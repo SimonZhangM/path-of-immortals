@@ -68,7 +68,7 @@ func _check_catalog() -> void:
 	_check(not model.replace_entries(invalid_outline).is_empty() and model.total_count() == 4, "artwork outline must be a positive integer")
 	var missing_mipmap := _fixtures()
 	missing_mipmap[0].icon = "res://assets/level-fanpin.webp"
-	_check(not model.replace_entries(missing_mipmap).is_empty() and model.total_count() == 4, "future item artwork without mipmaps is rejected")
+	_check(not model.replace_entries(missing_mipmap, true).is_empty() and model.total_count() == 4, "artwork audit rejects missing mipmaps without replacing contents")
 	model.reset_filters()
 	model.set_filter("category", "not_a_category")
 	_check(model.category == "all", "unknown filter rejected")

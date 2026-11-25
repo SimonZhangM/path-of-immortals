@@ -39,7 +39,7 @@ func run() -> void:
 	check(map.reward_dialog.card.entry.id==LETTER and map.reward_dialog.card.entry.quantity==1,"one letter on receipt")
 	check(map.reward_dialog.card.entry.icon=="res://assets/UI-other-letter from yesongnian.webp","requested letter art")
 	check(map.reward_dialog.close_button.visible,"receipt has close action")
-	check(state.records[LETTER].quest_item and "任务物品" in state.registry.get_item(LETTER).tags,"letter marked as quest item")
+	check(state.records[LETTER].key_item and "关键物品" in state.registry.get_item(LETTER).tags,"letter marked as quest item")
 	check(not state.inventory.equipment_allowed(state.registry.get_item(LETTER)),"letter cannot be equipped")
 	check(not MapShop.new()._sale_allowed(state,LETTER),"letter cannot be sold")
 	check(ItemTooltip.effect_text(state.registry.get_item(LETTER)).contains("叶松年"),"letter tooltip has task description")

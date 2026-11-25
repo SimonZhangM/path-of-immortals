@@ -56,7 +56,7 @@ func run() -> void:
 	check(sign_rect.position.x>left.end.x and sign_rect.end.x<right.position.x,"sign clears borders")
 	check(absf(sign_rect.get_center().y-left.get_center().y)<1.0,"vertical centering retained")
 	var original_size := Vector2((actions.direction_art.texture as AtlasTexture).atlas.get_image().get_used_rect().size)
-	var prior_factor := minf((right.position.x-left.end.x-16*ui.stage.scale.x)/original_size.x,left.size.y*0.8/original_size.y)
+	var prior_factor: float = (actions.ORIGINAL_SIGN_GAP-16.0)*ui.stage.scale.x/original_size.x
 	check(absf(sign_rect.size.x-solid_bounds((actions.direction_art.texture as AtlasTexture).atlas).size.x*prior_factor)<1.0,"sign visible size unchanged")
 	check(map.loadout.snapshot()==before,"no gameplay mutation")
 	if DisplayServer.get_name()!="headless":

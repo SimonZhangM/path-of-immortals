@@ -14,7 +14,7 @@
   "icon": "res://assets/item-enemy-xiwenlingyuan-jianxi.webp",
   "cooldown": 11.5,
   "stamina_cost": 0,
-  "spirit_cost": 2,
+  "spirit_cost": 1,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -32,5 +32,8 @@
       "target": "self",
       "gate": "always"
     }
+  ],
+  "material_tags": [
+    "base.material_type.spirit_energy"
   ]
 }

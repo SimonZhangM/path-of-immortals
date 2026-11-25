@@ -17,7 +17,7 @@ func _fixture(effects: Array, cd: float, uses: int = 0) -> Dictionary:
 	registry.load_base_content()
 	_check(registry.register_item({"id": "test.support.item", "name": "效果测试", "type": "artifact", "category": "artifact", "tags": [], "cooldown": cd, "uses_per_unit": uses, "size": [1, 1], "effects": effects}), "support effect registers")
 	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
+	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	hero.inventory.add_item("support", "test.support.item", Vector2i.ZERO)
 	# A slow attack keeps the battle active while isolating support timing.
 	registry.register_item({"id": "test.support.attack", "name": "慢攻击", "type": "weapon", "tags": [], "cooldown": 60, "size": [1, 1], "effects": [{"trigger": "on_activate", "effect": "damage", "value": 1}]})

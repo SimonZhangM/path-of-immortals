@@ -1,0 +1,83 @@
+{
+  "id": "base.enemy.shilianmukui",
+  "name": "试炼木傀",
+  "art_profile": "base.enemy.shilianmukui",
+  "max_hp": 500,
+  "max_stamina": 0,
+  "max_spirit": 0,
+  "innate_armor_type": "无甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "battle_enabled": true,
+  "progression_rewards": {},
+  "loot": [],
+  "loadout": [
+    {
+      "item_id": "base.organ.shilianmukui_mushou",
+      "cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_xiongfumushen",
+      "cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_zuomubi",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_youmubi",
+      "cell": [
+        3,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_gudingdizuo",
+      "cell": [
+        0,
+        3
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_jingbutonggu",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_yaobutonggu",
+      "cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.shilianmukui_sunxiaozu",
+      "cell": [
+        2,
+        3
+      ]
+    }
+  ],
+  "presentation": {
+    "rank_label": "考核器具",
+    "category_label": "木傀",
+    "description": "立在考核台上的木制傀儡，生命500，只承受攻击，不会还击。须在1分钟内击破，可全力攻击。",
+    "traits": [
+      "被动受击"
+    ],
+    "battle_background": "res://assets/battle-qinglanzong-shilianmukui.webp",
+    "summary": []
+  },
+  "battle_time_limit_seconds": 60
+}

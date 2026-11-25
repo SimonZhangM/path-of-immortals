@@ -23,12 +23,12 @@
   "exits": [
     {
       "point_id": "base.map.qingshizhen.point.n30",
-      "title": "前往 白沙村",
-      "scene": "res://scenes/maps/baishacun.tscn",
-      "target_point": "base.map.baishacun.point.n01",
+      "title": "前往 青禾原",
+      "scene": "res://scenes/maps/qingheyuan.tscn",
+      "target_point": "base.map.qingheyuan.point.n01",
       "target_facing": "right",
       "required_story_flag": "base.story.qingshihewan.cultivator_rescued",
-      "locked_hint": "完成主线「河湾逢险」后可前往白沙村。"
+      "locked_hint": "完成主线「河湾逢险」后可经青禾原前往白沙村。"
     },
     {
       "point_id": "base.map.qingshizhen.point.n25",

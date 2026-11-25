@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-cslz-4.webp",
   "cooldown": 7.5,
-  "stamina_cost": 2,
+  "stamina_cost": 1,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -30,5 +30,8 @@
       "target_name": "赤鬃獠牙",
       "value": 3
     }
+  ],
+  "material_tags": [
+    "base.material_type.fur"
   ]
 }

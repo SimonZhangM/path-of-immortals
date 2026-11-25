@@ -10,12 +10,14 @@ static func initial(day: int, location := "") -> Dictionary:
 	for target: Dictionary in definition.objectives: counts[target.id] = 0
 	var quest := {"counts":counts,"accepted_at":day,"updated_at":day,"accepted_location":location}
 	quest.story = QuestStory.migrated(quest)
-	return {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial()}
+	return {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial(),MountainSideQuests.PARCEL:MountainSideQuests.initial(),MountainSideQuests.NAME:MountainSideQuests.initial(),MountainSideQuests.MARKS:MountainSideQuests.initial()}
 
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary or not raw.get(ID) is Dictionary: return false
 	for id: String in raw:
-		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID]: return false
+		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID]+MountainSideQuests.IDS: return false
+	for id: String in MountainSideQuests.IDS:
+		if raw.has(id) and not MountainSideQuests.valid(id,raw[id]): return false
 	if raw.has(DeerRestQuest.ID) and not DeerRestQuest.valid(raw[DeerRestQuest.ID]): return false
 	if raw.has(RiverBountyQuest.ID) and not RiverBountyQuest.valid(raw[RiverBountyQuest.ID]): return false
 	if raw.has(QinglanDepartureQuest.ID) and not QinglanDepartureQuest.valid(raw[QinglanDepartureQuest.ID]): return false
@@ -47,6 +49,8 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
+	for id: String in MountainSideQuests.IDS:
+		result[id] = MountainSideQuests.normalized(result.get(id,MountainSideQuests.initial()), id)
 	for key in ["accepted_at","updated_at"]: result[ID][key] = int(result[ID][key])
 	for key: String in result[ID].counts: result[ID].counts[key] = int(result[ID].counts[key])
 	# A settled legacy quest stays settled when requirements increase.
@@ -131,6 +135,7 @@ static func sync_flags(state: MapLoadoutState) -> void:
 	HerbQuest.refresh_objectives(state)
 	RiverBountyQuest.refresh_objectives(state)
 	HomecomingQuest.sync_practice_flags(state)
+	QinglanDepartureQuest.sync_membership_flags(state)
 	state.narrative.flags["base.story.chaoshengguichu.guidance_standalone"] = true
 	if HomecomingQuest.ready_for_practice(state): state.narrative.flags[HomecomingQuest.GUIDED_FLAG] = true
 	if state.growth.has("breakthrough_attempt"):

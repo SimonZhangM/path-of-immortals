@@ -1,0 +1,22 @@
+{
+  "id": "base.armor.iron_armor",
+  "name": "铁甲",
+  "quality": "凡品",
+  "type": "armor",
+  "tags": [
+    "armor",
+    "iron"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/images/items/iron_armor.svg",
+  "cooldown": 0,
+  "effects": [],
+  "defense": 1,
+  "element": "base.element.none",
+  "material_tags": [
+    "base.material_type.iron"
+  ]
+}

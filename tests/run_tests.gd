@@ -36,15 +36,15 @@ func _fixture(count: int = 1, enemy_hp: int = 100, ally_hp: int = 100, stamina: 
 		raw["max_hp"] = ally_hp
 		raw["max_stamina"] = stamina
 		var member := PartyMemberState.new(raw, registry)
-		member.inventory.add_item(GameManager.sword_instance(index), GameManager.ITEM_ID, Vector2i.ZERO)
-		member.inventory.add_item(GameManager.armor_instance(index), GameManager.ARMOR_ID, Vector2i(1, 1))
+		member.inventory.add_item(GameManager.sword_instance(index), LegacyCombatFixture.ITEM_ID, Vector2i.ZERO)
+		member.inventory.add_item(GameManager.armor_instance(index), LegacyCombatFixture.ARMOR_ID, Vector2i(1, 1))
 		allies.append(member)
-	var dog_raw := registry.get_enemy(GameManager.ENEMY_ID)
+	var dog_raw := registry.get_enemy(LegacyCombatFixture.ENEMY_ID)
 	dog_raw["board_layout"] = "base.board.roots"
 	dog_raw["max_hp"] = enemy_hp
 	dog_raw["max_stamina"] = stamina
 	var dog := PartyMemberState.new(dog_raw, registry)
-	dog.inventory.add_item(GameManager.CLAW_INSTANCE, GameManager.CLAW_ID, Vector2i(1, 1))
+	dog.inventory.add_item(LegacyCombatFixture.CLAW_INSTANCE, LegacyCombatFixture.CLAW_ID, Vector2i(1, 1))
 	return LegacyCombatFixture.battle(allies, [dog], registry)
 
 func _test_retreat() -> void:
@@ -117,11 +117,11 @@ func _test_content() -> void:
 	registration.register_element(registry.get_element("base.element.fire"))
 	_check(registration.register_item(raw) and not registration.register_item(raw), "duplicate content ID rejected")
 	_check(registry.get_item("missing.item.id") == null, "unknown item absent")
-	var dog := registry.get_enemy(GameManager.ENEMY_ID)
+	var dog := registry.get_enemy(LegacyCombatFixture.ENEMY_ID)
 	_check(dog["max_hp"] == 100 and dog["max_stamina"] == 100 and dog["max_spirit"] == 0, "dog resources include zero spirit")
 	dog["max_spirit"] = -1
 	_check(not ContentRegistry.new().register_enemy(dog), "negative enemy resource rejected")
-	_check(registry.get_enemy(GameManager.ENEMY_ID)["max_spirit"] == 0, "definition reads isolated")
+	_check(registry.get_enemy(LegacyCombatFixture.ENEMY_ID)["max_spirit"] == 0, "definition reads isolated")
 	var hero := registry.get_character(GameManager.PARTY_IDS[0])
 	hero["max_stamina"] = 0
 	hero["max_spirit"] = 0
@@ -161,19 +161,19 @@ func _test_map_status() -> void:
 
 func _test_inventory() -> void:
 	var bag := InventoryState.new(registry)
-	_check(bag.add_item("sword", GameManager.ITEM_ID, Vector2i.ZERO), "sword 1x2")
-	_check(bag.add_item("armor", GameManager.ARMOR_ID, Vector2i(1, 1)), "armor 2x2")
+	_check(bag.add_item("sword", LegacyCombatFixture.ITEM_ID, Vector2i.ZERO), "sword 1x2")
+	_check(bag.add_item("armor", LegacyCombatFixture.ARMOR_ID, Vector2i(1, 1)), "armor 2x2")
 	_check(bag.occupied_cells() == 6 and bag.item_at(Vector2i(0, 1)) == "sword", "footprint occupancy")
-	_check(not bag.add_item("sword", GameManager.ITEM_ID, Vector2i(3, 0)), "duplicate instance rejected")
+	_check(not bag.add_item("sword", LegacyCombatFixture.ITEM_ID, Vector2i(3, 0)), "duplicate instance rejected")
 	for cell in [Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, 3)]:
 		_check(not bag.move_item("sword", cell), "overlap and overflow rejected")
 	_check(not bag.move_item("armor", Vector2i(3, 0)), "armor overflow rejected")
 	_check(bag.move_item("sword", Vector2i(0, 1)), "overlap with own footprint allowed")
 	_check(bag.move_item("sword", Vector2i(3, 2)) and bag.move_item("armor", Vector2i(0, 2)), "legal bottom corner positions")
 	bag.locked = true
-	_check(not bag.move_item("sword", Vector2i.ZERO) and not bag.add_item("another", GameManager.ITEM_ID, Vector2i.ZERO), "locked inventory immutable")
+	_check(not bag.move_item("sword", Vector2i.ZERO) and not bag.add_item("another", LegacyCombatFixture.ITEM_ID, Vector2i.ZERO), "locked inventory immutable")
 	bag.locked = false
-	_check(bag.add_item("another", GameManager.ITEM_ID, Vector2i.ZERO), "separate instances share definition")
+	_check(bag.add_item("another", LegacyCombatFixture.ITEM_ID, Vector2i.ZERO), "separate instances share definition")
 	var copy := bag.get_instance("sword")
 	copy["cell"] = Vector2i.ZERO
 	_check(bag.get_instance("sword")["cell"] == Vector2i(3, 2), "instance reads isolated")
@@ -343,10 +343,10 @@ func _test_battle() -> void:
 	_check(battle.state.time_usec == 0 and battle.queue.size() == 0, "preparation frozen")
 	_check(battle.start() and not battle.start() and battle.queue.size() == 2, "two active weapons scheduled once")
 	battle.advance(1.5)
-	_check(battle.activation_progress(GameManager.SWORD_INSTANCE) == 0.5 and battle.activation_progress(GameManager.CLAW_INSTANCE) == 0.5, "both sides reveal independently")
+	_check(battle.activation_progress(GameManager.SWORD_INSTANCE) == 0.5 and battle.activation_progress(LegacyCombatFixture.CLAW_INSTANCE) == 0.5, "both sides reveal independently")
 	battle.clock.paused = true
 	battle.advance(50)
-	_check(battle.state.time_usec == 1_500_000 and battle.activation_progress(GameManager.CLAW_INSTANCE) == 0.5, "pause freezes both sides")
+	_check(battle.state.time_usec == 1_500_000 and battle.activation_progress(LegacyCombatFixture.CLAW_INSTANCE) == 0.5, "pause freezes both sides")
 	battle.clock.paused = false
 	battle.advance(1.499999)
 	_check(battle.state.teams[1][0].hp == 100, "no early attack")
@@ -355,7 +355,7 @@ func _test_battle() -> void:
 	for member in battle.state.teams[0] + battle.state.teams[1]:
 		_check(member.stamina == 95, "each attacker pays five stamina")
 	var events := battle.drain_events().filter(func(e): return e["kind"] == "damage")
-	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PARTY_IDS[0] and events[1]["owner_id"] == GameManager.ENEMY_ID, "stable same-time ownership order")
+	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PARTY_IDS[0] and events[1]["owner_id"] == LegacyCombatFixture.ENEMY_ID, "stable same-time ownership order")
 	battle.advance(100)
 	_check(battle.state.result == "victory" and battle.state.finished_at_usec == 30_000_000, "unassisted battle victory at thirty seconds")
 	_check(battle.state.activation_counts == [10, 9] and battle.state.teams[0][0].hp == 64, "dead dog cannot retaliate at lethal timestamp")
@@ -392,7 +392,7 @@ func _test_battle() -> void:
 	var passive := _fixture(1)
 	for team in passive.state.teams:
 		team[0].inventory = InventoryState.new(registry)
-		team[0].inventory.add_item("armor." + team[0].id, GameManager.ARMOR_ID, Vector2i.ZERO)
+		team[0].inventory.add_item("armor." + team[0].id, LegacyCombatFixture.ARMOR_ID, Vector2i.ZERO)
 	passive = LegacyCombatFixture.battle(passive.state.teams[0], passive.state.teams[1], registry)
 	passive.start()
 	_check(passive.state.result == "draw" and passive.queue.size() == 0, "no active weapons ends safely")
@@ -530,7 +530,7 @@ func _test_storage_and_medicine() -> void:
 	_check(member.inventory.get_instance(reentry["instance_id"])["units"][0]["uses_left"] == 1, "returned unopened bottle waits three seconds then rotates before first use")
 	var revive := _medicine_fixture("stamina", 0, 1)
 	var tired: PartyMemberState = revive.state.teams[0][0]
-	tired.inventory.add_item("tired.sword", GameManager.ITEM_ID, Vector2i.ZERO)
+	tired.inventory.add_item("tired.sword", LegacyCombatFixture.ITEM_ID, Vector2i.ZERO)
 	revive.attach(tired, 0, "tired.sword", false)
 	revive.start()
 	revive.advance(9)
@@ -627,8 +627,8 @@ func _medicine_fixture(resource: String, initial: int, bottles: int) -> BattleSi
 	hero.inventory.put({"instance_id": "test.pill", "item_id": item_id, "units": units}, Vector2i(3, 0))
 	sim.attach(hero, 0, "test.pill", false)
 	# Enemy keeps a future offensive event so full-resource fixtures do not end immediately.
-	sim._definitions[GameManager.CLAW_INSTANCE] = ItemData.new({"id": GameManager.CLAW_ID, "name": "测试爪", "type": "weapon", "tags": [], "size": [1, 2], "cooldown": 1000, "effects": [{"trigger": "on_activate", "effect": "damage", "value": 5}]})
-	sim.state.item_runtime[GameManager.CLAW_INSTANCE]["ready_at_usec"] = 1_000_000_000
+	sim._definitions[LegacyCombatFixture.CLAW_INSTANCE] = ItemData.new({"id": LegacyCombatFixture.CLAW_ID, "name": "测试爪", "type": "weapon", "tags": [], "size": [1, 2], "cooldown": 1000, "effects": [{"trigger": "on_activate", "effect": "damage", "value": 5}]})
+	sim.state.item_runtime[LegacyCombatFixture.CLAW_INSTANCE]["ready_at_usec"] = 1_000_000_000
 	return sim
 
 func _test_defense_triggers() -> void:
@@ -741,8 +741,8 @@ func _test_board_mapping() -> void:
 	current._ready()
 	for actor: PartyMemberState in [current.party[0], current.enemies[0]]:
 		_check(actor.inventory.grid_size == Vector2i(3, 3), "live allies and enemies both use 3x3 authoritative inventory")
-		_check(not actor.inventory.add_item("out", GameManager.ITEM_ID, Vector2i(3, 0)), "invisible fourth column rejected")
-		_check(not actor.inventory.add_item("out", GameManager.ITEM_ID, Vector2i(0, 3)), "invisible fourth row rejected")
+		_check(not actor.inventory.add_item("out", LegacyCombatFixture.ITEM_ID, Vector2i(3, 0)), "invisible fourth column rejected")
+		_check(not actor.inventory.add_item("out", LegacyCombatFixture.ITEM_ID, Vector2i(0, 3)), "invisible fourth row rejected")
 		for cell in actor.inventory.available_cells("base.pill.huichun"):
 			_check(cell.x < 3 and cell.y < 3, "random placement candidates stay in 3x3")
 	_check(current.party[0].inventory.occupied_cells() == 6, "initial sword and armor both fit without dropping equipment")

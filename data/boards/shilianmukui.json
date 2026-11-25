@@ -1,0 +1,24 @@
+{
+  "id": "base.board.shilianmukui",
+  "name": "试炼木傀阵盘",
+  "resource_bonuses": {},
+  "texture": "res://assets/zhenpan-enemy-shilianmukui-4x4.webp",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "x_lines": [
+    177,
+    402,
+    627,
+    852,
+    1077
+  ],
+  "y_lines": [
+    177,
+    402,
+    627,
+    852,
+    1077
+  ]
+}

@@ -6,8 +6,8 @@
     "experience": 1
   },
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 51,
-  "max_stamina": 45,
+  "max_hp": 26,
+  "max_stamina": 23,
   "innate_armor_type": "重甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -53,7 +53,10 @@
     "rank_label": "凡人级",
     "category_label": "水栖甲兽类",
     "description": "常伏于河滩乱礁，甲壳坚厚，遭受威胁时会以粗尾横扫。",
-    "traits": ["重甲","护甲恢复"],
+    "traits": [
+      "重甲",
+      "护甲恢复"
+    ],
     "battle_background": "res://assets/battle-qingshihewan-qingkeheyuan.webp",
     "summary": [
       {

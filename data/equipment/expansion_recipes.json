@@ -1,0 +1,2670 @@
+{
+  "version": 1,
+  "recipes": {
+    "base.map_item.expansion_yulingjian": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 10
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.3,
+            "description": "以灵力驱动的窄刃铁剑。\n基础伤害12。\n冷却5.3秒。\n每次触发消耗2灵力。",
+            "base_damage": 12,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 12
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.0,
+            "description": "以灵力驱动的窄刃铁剑。\n基础伤害14。\n冷却5秒。\n每次触发消耗3灵力。",
+            "base_damage": 14,
+            "base_stamina_cost": 0,
+            "spirit_cost": 3,
+            "effects.0.value": 14
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_zhenyuezhongchui": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jianshi",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 30
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 6
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.8,
+            "description": "石制重锤，出手缓慢而沉重。\n基础伤害37。\n冷却9.8秒。\n每次触发消耗8体力。",
+            "base_damage": 37,
+            "base_stamina_cost": 8,
+            "spirit_cost": 0,
+            "effects.0.value": 37
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.5,
+            "description": "石制重锤，出手缓慢而沉重。\n基础伤害44。\n冷却9.5秒。\n每次触发消耗9体力。",
+            "base_damage": 44,
+            "base_stamina_cost": 9,
+            "spirit_cost": 0,
+            "effects.0.value": 44
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_yinlingfayi": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "barrier_capacity",
+          "label": "灵盾上限",
+          "base": 8
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.8,
+            "description": "定期恢复普通灵盾，已满时不累积。\n灵盾上限+10。\n每次恢复7普通灵盾。\n冷却5.8秒。\n每次触发消耗2灵力。",
+            "armor_capacity": 0,
+            "barrier_capacity": 10,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 7
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.5,
+            "description": "定期恢复普通灵盾，已满时不累积。\n灵盾上限+13。\n每次恢复9普通灵盾。\n冷却5.5秒。\n每次触发消耗2灵力。",
+            "armor_capacity": 0,
+            "barrier_capacity": 13,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 9
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_xingyunhutui": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.shupi",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "闪避提高3个百分点；同件只取最高值。\n护甲上限+3。",
+            "armor_capacity": 3,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.evasion": 0.03
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "闪避提高3个百分点；同件只取最高值。\n护甲上限+5。",
+            "armor_capacity": 5,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.evasion": 0.03
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_canglingpei": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.spirit_capacity",
+          "label": "灵力上限",
+          "base": 20
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "战斗中灵力上限提高30，不补充当前灵力；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.spirit_capacity": 30
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "战斗中灵力上限提高40，不补充当前灵力；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.spirit_capacity": 40
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_mingmujing": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.accuracy",
+          "label": "命中加成（比例）",
+          "base": 0.06
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击命中提高8个百分点；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.accuracy": 0.08
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击命中提高10个百分点；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.accuracy": 0.1
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_zhuofengjian": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.chitongkuang",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 12
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.3,
+            "description": "攻击处于灼烧中的敌人时，本次伤害提高25%。\n基础伤害15。\n冷却5.3秒。\n每次触发消耗3体力、1灵力。",
+            "base_damage": 15,
+            "base_stamina_cost": 3,
+            "spirit_cost": 1,
+            "effects.0.value": 15,
+            "equipment_rules.ratio": 0.25
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.0,
+            "description": "攻击处于灼烧中的敌人时，本次伤害提高25%。\n基础伤害19。\n冷却5秒。\n每次触发消耗4体力、1灵力。",
+            "base_damage": 19,
+            "base_stamina_cost": 4,
+            "spirit_cost": 1,
+            "effects.0.value": 19,
+            "equipment_rules.ratio": 0.25
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_sandieqiang": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 22
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 5
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 8.3,
+            "description": "每第三次自主攻击，伤害提高50%。未命中也计次，未能发动不计次。\n基础伤害28。\n冷却8.3秒。\n每次触发消耗6体力、1灵力。",
+            "base_damage": 28,
+            "base_stamina_cost": 6,
+            "spirit_cost": 1,
+            "effects.0.value": 28,
+            "equipment_rules.count": 3,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 8.0,
+            "description": "每第三次自主攻击，伤害提高50%。未命中也计次，未能发动不计次。\n基础伤害35。\n冷却8秒。\n每次触发消耗7体力、1灵力。",
+            "base_damage": 35,
+            "base_stamina_cost": 7,
+            "spirit_cost": 1,
+            "effects.0.value": 35,
+            "equipment_rules.count": 3,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_yizhengong": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.yingmu",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 15
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.8,
+            "description": "每相邻一件法器，伤害提高10%，最多计2件。\n基础伤害19。\n冷却6.8秒。\n每次触发消耗4体力、1灵力。",
+            "base_damage": 19,
+            "base_stamina_cost": 4,
+            "spirit_cost": 1,
+            "effects.0.value": 19,
+            "equipment_rules.ratio": 0.1,
+            "equipment_rules.limit": 2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.5,
+            "description": "每相邻一件法器，伤害提高10%，最多计2件。\n基础伤害24。\n冷却6.5秒。\n每次触发消耗5体力、1灵力。",
+            "base_damage": 24,
+            "base_stamina_cost": 5,
+            "spirit_cost": 1,
+            "effects.0.value": 24,
+            "equipment_rules.ratio": 0.1,
+            "equipment_rules.limit": 2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_panxijia": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jianshi",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 24
+        },
+        {
+          "key": "armor_gain",
+          "label": "回甲",
+          "base": 8
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+30。\n每次恢复10护甲。\n冷却7.8秒。",
+            "armor_capacity": 30,
+            "armor_gain": 10,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 10,
+            "equipment_rules.threshold": 0.25,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+38。\n每次恢复12护甲。\n冷却7.5秒。",
+            "armor_capacity": 38,
+            "armor_gain": 12,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 12,
+            "equipment_rules.threshold": 0.25,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_huijidun": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "反击伤害",
+          "base": 10
+        },
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 8
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 2
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "特性数值",
+          "base": 10
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成13无属性钝击伤害。反击后重开冷却。\n护甲上限+10。\n冷却7.8秒。\n每次触发消耗3体力。",
+            "base_damage": 13,
+            "armor_capacity": 10,
+            "armor_gain": 0,
+            "base_stamina_cost": 3,
+            "spirit_cost": 0,
+            "equipment_rules.power": 13
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成17无属性钝击伤害。反击后重开冷却。\n护甲上限+13。\n冷却7.5秒。\n每次触发消耗4体力。",
+            "base_damage": 17,
+            "armor_capacity": 13,
+            "armor_gain": 0,
+            "base_stamina_cost": 4,
+            "spirit_cost": 0,
+            "equipment_rules.power": 17
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_yaoluohuwan": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 4
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "回甲",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "实际使用丹药后回复4护甲。同名共用6秒冷却，入阵后先等6秒；满甲也消耗机会。\n护甲上限+5。",
+            "armor_capacity": 5,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 4,
+            "equipment_rules.icd": 6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "实际使用丹药后回复5护甲。同名共用6秒冷却，入阵后先等6秒；满甲也消耗机会。\n护甲上限+7。",
+            "armor_capacity": 7,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 5,
+            "equipment_rules.icd": 6
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_jiexipei": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "恢复体力",
+          "base": 16
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "体力低于35%时自动恢复，最多恢复至体力上限的2/3；未满足条件时保持待发。\n每次恢复20体力。\n冷却7.8秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "effects.0.value": 20,
+            "equipment_rules.threshold": 0.35
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "体力低于35%时自动恢复，最多恢复至体力上限的2/3；未满足条件时保持待发。\n每次恢复25体力。\n冷却7.5秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "effects.0.value": 25,
+            "equipment_rules.threshold": 0.35
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_chengxinling": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.8,
+            "description": "冷却完成后，自动移除自身虚弱。没有虚弱或灵力不足时保持待发。\n冷却9.8秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.5,
+            "description": "冷却完成后，自动移除自身虚弱。没有虚弱或灵力不足时保持待发。\n冷却9.5秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_chengluping": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 1
+        },
+        {
+          "key": "effects.0.value",
+          "label": "基础回血",
+          "base": 6
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "每邻接木器额外回血",
+          "base": 4
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "每相邻一件木属性器具，额外回复5气血，最多计2件。法术、书籍不计。\n每次恢复8气血。\n冷却7.8秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 8,
+            "equipment_rules.power": 5,
+            "equipment_rules.limit": 2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "每相邻一件木属性器具，额外回复6气血，最多计2件。法术、书籍不计。\n每次恢复10气血。\n冷却7.5秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 10,
+            "equipment_rules.power": 6,
+            "equipment_rules.limit": 2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_xunxuejingren": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 4
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 4.3,
+            "description": "自主攻击命中后回复2气血，每次攻击只触发一次。\n基础伤害5。\n冷却4.3秒。\n每次触发消耗1体力。",
+            "base_damage": 5,
+            "base_stamina_cost": 1,
+            "spirit_cost": 0,
+            "effects.0.value": 5,
+            "equipment_rules.power": 2
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 4.0,
+            "description": "自主攻击命中后回复2气血，每次攻击只触发一次。\n基础伤害7。\n冷却4秒。\n每次触发消耗2体力。",
+            "base_damage": 7,
+            "base_stamina_cost": 2,
+            "spirit_cost": 0,
+            "effects.0.value": 7,
+            "equipment_rules.power": 2
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_zhaifengdao": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 4
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 2.3,
+            "description": "轻巧窄刃，适合紧凑阵盘。\n基础伤害5。\n冷却2.3秒。\n每次触发消耗1体力。",
+            "base_damage": 5,
+            "base_stamina_cost": 1,
+            "spirit_cost": 0,
+            "effects.0.value": 5
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 2.0,
+            "description": "轻巧窄刃，适合紧凑阵盘。\n基础伤害6。\n冷却2秒。\n每次触发消耗2体力。",
+            "base_damage": 6,
+            "base_stamina_cost": 2,
+            "spirit_cost": 0,
+            "effects.0.value": 6
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_zhenwenshiyin": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jianshi",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 7
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.8,
+            "description": "命中后有20%概率使敌人虚弱5秒，伤害降低20%；不叠加。\n基础伤害9。\n冷却6.8秒。\n每次触发消耗2体力。",
+            "base_damage": 9,
+            "base_stamina_cost": 2,
+            "spirit_cost": 0,
+            "effects.0.value": 9,
+            "equipment_rules.chance": 0.2,
+            "equipment_rules.duration": 5
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.5,
+            "description": "命中后有20%概率使敌人虚弱5秒，伤害降低20%；不叠加。\n基础伤害11。\n冷却6.5秒。\n每次触发消耗3体力。",
+            "base_damage": 11,
+            "base_stamina_cost": 3,
+            "spirit_cost": 0,
+            "effects.0.value": 11,
+            "equipment_rules.chance": 0.2,
+            "equipment_rules.duration": 5
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_baoguandun": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 8
+        },
+        {
+          "key": "armor_gain",
+          "label": "周期回甲",
+          "base": 2
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "开场护甲",
+          "base": 5
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 11.8,
+            "description": "战前上阵时获得6护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+10。\n每次恢复3护甲。\n冷却11.8秒。",
+            "armor_capacity": 10,
+            "armor_gain": 3,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 3,
+            "equipment_rules.power": 6
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 11.5,
+            "description": "战前上阵时获得8护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+13。\n每次恢复4护甲。\n冷却11.5秒。",
+            "armor_capacity": 13,
+            "armor_gain": 4,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 4,
+            "equipment_rules.power": 8
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_xuanshajin": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "barrier_capacity",
+          "label": "灵盾上限",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。\n灵盾上限+4。",
+            "armor_capacity": 0,
+            "barrier_capacity": 4,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.spell_reduction": 0.08
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。\n灵盾上限+5。",
+            "armor_capacity": 0,
+            "barrier_capacity": 5,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.spell_reduction": 0.08
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_liguangyan": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 12
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 4.8,
+            "description": "以石砚中蕴藏的土灵攻击敌人。\n基础伤害15。\n冷却4.8秒。\n每次触发消耗3灵力。",
+            "base_damage": 15,
+            "base_stamina_cost": 0,
+            "spirit_cost": 3,
+            "effects.0.value": 15
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 4.5,
+            "description": "以石砚中蕴藏的土灵攻击敌人。\n基础伤害19。\n冷却4.5秒。\n每次触发消耗4灵力。",
+            "base_damage": 19,
+            "base_stamina_cost": 0,
+            "spirit_cost": 4,
+            "effects.0.value": 19
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_chisuideng": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 6
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 2.3,
+            "description": "以灵力点燃赤髓，发出火属性攻击。\n基础伤害7。\n冷却2.3秒。\n每次触发消耗2灵力。",
+            "base_damage": 7,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 7
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 2.0,
+            "description": "以灵力点燃赤髓，发出火属性攻击。\n基础伤害9。\n冷却2秒。\n每次触发消耗2灵力。",
+            "base_damage": 9,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 9
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_lixuehu": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "恢复灵力",
+          "base": 10
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "消耗气血恢复灵力。灵力已满或扣除后无法存活时不发动。\n每次恢复13灵力。\n冷却7.8秒。\n每次触发消耗4气血。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 13
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "消耗气血恢复灵力。灵力已满或扣除后无法存活时不发动。\n每次恢复17灵力。\n冷却7.5秒。\n每次触发消耗4气血。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 17
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_xubobi": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.barrier_capacity",
+          "label": "普通灵盾上限加成",
+          "base": 10
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "普通灵盾上限提高14，不产生当前灵盾；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.barrier_capacity": 14
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "普通灵盾上限提高18，不产生当前灵盾；同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.barrier_capacity": 18
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_fuxilu": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "恢复体力",
+          "base": 4
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.8,
+            "description": "消耗灵力恢复体力，体力已满时不发动。\n每次恢复5体力。\n冷却5.8秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "effects.0.value": 5
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.5,
+            "description": "消耗灵力恢复体力，体力已满时不发动。\n每次恢复7体力。\n冷却5.5秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "effects.0.value": 7
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_liangyifenren": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "基础伤害",
+          "base": 16
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 4
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "水分量伤害",
+          "base": 8
+        },
+        {
+          "key": "equipment_rules.secondary",
+          "label": "火分量伤害",
+          "base": 8
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.3,
+            "description": "一次攻击依次造成水、火伤害各10。共用一次命中与暴击判定。\n冷却6.3秒。\n每次触发消耗4体力、1灵力。",
+            "base_damage": 20,
+            "base_stamina_cost": 4,
+            "spirit_cost": 1,
+            "effects.0.value": 20,
+            "equipment_rules.power": 10,
+            "equipment_rules.secondary": 10
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.0,
+            "description": "一次攻击依次造成水、火伤害各13。共用一次命中与暴击判定。\n冷却6秒。\n每次触发消耗6体力、1灵力。",
+            "base_damage": 26,
+            "base_stamina_cost": 6,
+            "spirit_cost": 1,
+            "effects.0.value": 26,
+            "equipment_rules.power": 13,
+            "equipment_rules.secondary": 13
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_taxiqiang": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 21
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 5
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "位于阵盘边缘时，伤害提高20%。\n基础伤害26。\n冷却7.8秒。\n每次触发消耗6体力、1灵力。",
+            "base_damage": 26,
+            "base_stamina_cost": 6,
+            "spirit_cost": 1,
+            "effects.0.value": 26,
+            "equipment_rules.ratio": 0.2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "位于阵盘边缘时，伤害提高20%。\n基础伤害33。\n冷却7.5秒。\n每次触发消耗7体力、1灵力。",
+            "base_damage": 33,
+            "base_stamina_cost": 7,
+            "spirit_cost": 1,
+            "effects.0.value": 33,
+            "equipment_rules.ratio": 0.2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_huixiangong": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.yingmu",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 14
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.8,
+            "description": "未命中后，下次自身冷却缩短2秒，不叠加；不受外部冷却快慢调整，仍会受冻结、禁用等控制。\n基础伤害18。\n冷却6.8秒。\n每次触发消耗4体力、1灵力。",
+            "base_damage": 18,
+            "base_stamina_cost": 4,
+            "spirit_cost": 1,
+            "effects.0.value": 18,
+            "equipment_rules.seconds": 2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.5,
+            "description": "未命中后，下次自身冷却缩短2秒，不叠加；不受外部冷却快慢调整，仍会受冻结、禁用等控制。\n基础伤害23。\n冷却6.5秒。\n每次触发消耗5体力、1灵力。",
+            "base_damage": 23,
+            "base_stamina_cost": 5,
+            "spirit_cost": 1,
+            "effects.0.value": 23,
+            "equipment_rules.seconds": 2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_chenfengfu": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 18
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 4
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "攻击前敌人有护甲时，本次伤害提高40%。\n基础伤害23。\n冷却7.8秒。\n每次触发消耗5体力、1灵力。",
+            "base_damage": 23,
+            "base_stamina_cost": 5,
+            "spirit_cost": 1,
+            "effects.0.value": 23,
+            "equipment_rules.ratio": 0.4
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "攻击前敌人有护甲时，本次伤害提高40%。\n基础伤害29。\n冷却7.5秒。\n每次触发消耗6体力、1灵力。",
+            "base_damage": 29,
+            "base_stamina_cost": 6,
+            "spirit_cost": 1,
+            "effects.0.value": 29,
+            "equipment_rules.ratio": 0.4
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_mingguchui": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 14
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.3,
+            "description": "自主施放功法法术后充能一次，下次自主锤击伤害提高40%。充能不叠加，未命中也消耗。\n基础伤害18。\n冷却7.3秒。\n每次触发消耗4体力、1灵力。",
+            "base_damage": 18,
+            "base_stamina_cost": 4,
+            "spirit_cost": 1,
+            "effects.0.value": 18,
+            "equipment_rules.ratio": 0.4
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.0,
+            "description": "自主施放功法法术后充能一次，下次自主锤击伤害提高40%。充能不叠加，未命中也消耗。\n基础伤害23。\n冷却7秒。\n每次触发消耗5体力、1灵力。",
+            "base_damage": 23,
+            "base_stamina_cost": 5,
+            "spirit_cost": 1,
+            "effects.0.value": 23,
+            "equipment_rules.ratio": 0.4
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_cangfenglinyi": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 20
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "触发回甲",
+          "base": 6
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击命中并暴击后回复8护甲；同名共用6秒冷却，入阵后先等6秒。\n护甲上限+25。",
+            "armor_capacity": 25,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 8,
+            "equipment_rules.icd": 6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击命中并暴击后回复10护甲；同名共用6秒冷却，入阵后先等6秒。\n护甲上限+32。",
+            "armor_capacity": 32,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 10,
+            "equipment_rules.icd": 6
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_tingyuxiu": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "barrier_capacity",
+          "label": "灵盾上限",
+          "base": 4
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "触发恢复普通灵盾",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主施放功法法术后恢复4普通灵盾；同名共用6秒冷却，入阵后先等6秒。\n灵盾上限+5。\n每次触发消耗1灵力。",
+            "armor_capacity": 0,
+            "barrier_capacity": 5,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 4,
+            "equipment_rules.icd": 6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主施放功法法术后恢复5普通灵盾；同名共用6秒冷却，入阵后先等6秒。\n灵盾上限+7。\n每次触发消耗1灵力。",
+            "armor_capacity": 0,
+            "barrier_capacity": 7,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 5,
+            "equipment_rules.icd": 6
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_shouyuxue": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.shupi",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 4
+        },
+        {
+          "key": "armor_gain",
+          "label": "普通回甲",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+5。\n每次恢复3护甲。\n冷却7.8秒。",
+            "armor_capacity": 5,
+            "armor_gain": 3,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 3,
+            "equipment_rules.power": 3
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+7。\n每次恢复4护甲。\n冷却7.5秒。",
+            "armor_capacity": 7,
+            "armor_gain": 4,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 4,
+            "equipment_rules.power": 3
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_huichaoruanjia": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "count_each_stage": 8
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 12
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "单次转盾上限",
+          "base": 4
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "实际受到直接治疗后，将本次恢复量的50%转为普通灵盾，单次最多5。不计持续恢复；同名共用4秒冷却，入阵后先等4秒。\n护甲上限+15。\n每次触发消耗1灵力。",
+            "armor_capacity": 15,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 5,
+            "equipment_rules.ratio": 0.5,
+            "equipment_rules.icd": 4
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "实际受到直接治疗后，将本次恢复量的50%转为普通灵盾，单次最多6。不计持续恢复；同名共用4秒冷却，入阵后先等4秒。\n护甲上限+19。\n每次触发消耗1灵力。",
+            "armor_capacity": 19,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 6,
+            "equipment_rules.ratio": 0.5,
+            "equipment_rules.icd": 4
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_chenshahuyao": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.jingtiekuang",
+          "count_each_stage": 12
+        },
+        {
+          "material_id": "base.material.cutiekuang",
+          "count_each_stage": 16
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 6
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "受到攻击前护甲为0时，本次直接伤害降低10%；不减少持续跳伤，同件只取最高值。\n护甲上限+8。",
+            "armor_capacity": 8,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.unarmored_reduction": 0.1
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "受到攻击前护甲为0时，本次直接伤害降低10%；不减少持续跳伤，同件只取最高值。\n护甲上限+10。",
+            "armor_capacity": 10,
+            "armor_gain": 0,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.unarmored_reduction": 0.1
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_zhaoxizhenxia": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 18
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.8,
+            "description": "敌人气血低于35%时，本次伤害提高50%。\n基础伤害23。\n冷却5.8秒。\n每次触发消耗4灵力。",
+            "base_damage": 23,
+            "base_stamina_cost": 0,
+            "spirit_cost": 4,
+            "effects.0.value": 23,
+            "equipment_rules.threshold": 0.35,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 5.5,
+            "description": "敌人气血低于35%时，本次伤害提高50%。\n基础伤害29。\n冷却5.5秒。\n每次触发消耗5灵力。",
+            "base_damage": 29,
+            "base_stamina_cost": 0,
+            "spirit_cost": 5,
+            "effects.0.value": 29,
+            "equipment_rules.threshold": 0.35,
+            "equipment_rules.ratio": 0.5
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_luojinzhan": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 8
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 2
+        },
+        {
+          "key": "equipment_rules.power",
+          "label": "特性数值",
+          "base": 8
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "使用符箓后追加10火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗2灵力。",
+            "base_damage": 10,
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "equipment_rules.power": 10,
+            "equipment_rules.icd": 6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "使用符箓后追加13火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗3灵力。",
+            "base_damage": 13,
+            "base_stamina_cost": 0,
+            "spirit_cost": 3,
+            "equipment_rules.power": 13,
+            "equipment_rules.icd": 6
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_futingbo": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "base_damage",
+          "label": "伤害",
+          "base": 28
+        },
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 5
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "扣除灵力后锁定敌人，1秒后雷击；落地时判定命中。冻结暂停在途攻击，禁用取消，取消不退费。\n基础伤害35。\n冷却7.8秒。\n每次触发消耗6灵力。",
+            "base_damage": 35,
+            "base_stamina_cost": 0,
+            "spirit_cost": 6,
+            "effects.0.value": 35,
+            "equipment_rules.delay": 1
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "扣除灵力后锁定敌人，1秒后雷击；落地时判定命中。冻结暂停在途攻击，禁用取消，取消不退费。\n基础伤害44。\n冷却7.5秒。\n每次触发消耗8灵力。",
+            "base_damage": 44,
+            "base_stamina_cost": 0,
+            "spirit_cost": 8,
+            "effects.0.value": 44,
+            "equipment_rules.delay": 1
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_xukexia": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "破盾回甲",
+          "base": 8
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "敌方主动攻击击破普通灵盾后，若仍存活则回复10护甲；同名共用8秒冷却，入阵后先等8秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "equipment_rules.power": 10,
+            "equipment_rules.icd": 8
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "敌方主动攻击击破普通灵盾后，若仍存活则回复13护甲；同名共用8秒冷却，入阵后先等8秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "equipment_rules.power": 13,
+            "equipment_rules.icd": 8
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_yinbiqi": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 2
+        },
+        {
+          "key": "effects.0.value",
+          "label": "基础产盾",
+          "base": 8
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.8,
+            "description": "上方相邻有防具时，本次额外产生6普通灵盾。\n每次恢复10普通灵盾。\n冷却7.8秒。\n每次触发消耗2灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 2,
+            "effects.0.value": 10,
+            "equipment_rules.power": 6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 7.5,
+            "description": "上方相邻有防具时，本次额外产生6普通灵盾。\n每次恢复13普通灵盾。\n冷却7.5秒。\n每次触发消耗3灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 3,
+            "effects.0.value": 13,
+            "equipment_rules.power": 6
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_shoumingtaou": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "spirit_cost",
+          "label": "每次触发灵力消耗",
+          "base": 3
+        },
+        {
+          "key": "effects.0.value",
+          "label": "应急产盾",
+          "base": 18
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 11.8,
+            "description": "冷却完成且气血低于25%时自动产生普通灵盾；每人每战同名只能触发一次。\n每次恢复23普通灵盾。\n冷却11.8秒。\n每次触发消耗4灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 4,
+            "effects.0.value": 23,
+            "equipment_rules.threshold": 0.25
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 11.5,
+            "description": "冷却完成且气血低于25%时自动产生普通灵盾；每人每战同名只能触发一次。\n每次恢复29普通灵盾。\n冷却11.5秒。\n每次触发消耗5灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 5,
+            "effects.0.value": 29,
+            "equipment_rules.threshold": 0.25
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_yunxipan": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "恢复气血",
+          "base": 10
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.8,
+            "description": "消耗体力与灵力恢复气血，气血已满时不发动。\n每次恢复13气血。\n冷却9.8秒。\n每次触发消耗5体力。",
+            "base_stamina_cost": 5,
+            "spirit_cost": 0,
+            "effects.0.value": 13
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 9.5,
+            "description": "消耗体力与灵力恢复气血，气血已满时不发动。\n每次恢复17气血。\n冷却9.5秒。\n每次触发消耗5体力。",
+            "base_stamina_cost": 5,
+            "spirit_cost": 0,
+            "effects.0.value": 17
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_chenglikou": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "恢复体力",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击实际消耗至少4体力后，恢复3体力，最多恢复至体力上限的2/3；同名共用6秒冷却，入阵后先等6秒。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 3,
+            "equipment_rules.minimum": 4,
+            "equipment_rules.icd": 6,
+            "equipment_rules.cap": 0.6666666666667
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "自主武器攻击实际消耗至少4体力后，恢复4体力，最多恢复至体力上限的2/3；同名共用6秒冷却，入阵后先等6秒。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 4,
+            "equipment_rules.minimum": 4,
+            "equipment_rules.icd": 6,
+            "equipment_rules.cap": 0.6666666666667
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_shumaishu": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.8,
+            "description": "冷却完成后，自动净化2层毒蚀；没有毒蚀或灵力不足时保持待发。\n冷却6.8秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 2
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 6.5,
+            "description": "冷却完成后，自动净化2层毒蚀；没有毒蚀或灵力不足时保持待发。\n冷却6.5秒。\n每次触发消耗1灵力。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 1,
+            "equipment_rules.power": 2
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_dingweiyan": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "特性数值",
+          "base": 0.08
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "上方相邻的一件武器，命中提高10个百分点。同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0.1
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "上方相邻的一件武器，命中提高12个百分点。同件只取最高值。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0.12
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_tiaoyuanchi": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "目标追加体力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n右侧相邻的一件耗体武器自主实练时，追加2体力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 2,
+            "equipment_rules.secondary": 0,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n右侧相邻的一件耗体武器自主实练时，追加3体力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 3,
+            "equipment_rules.secondary": 0,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_ningxipan": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.secondary",
+          "label": "目标追加灵力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n上方相邻的一个已习得且耗灵的法术自主实练时，追加2灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0,
+            "equipment_rules.secondary": 2,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n上方相邻的一个已习得且耗灵的法术自主实练时，追加3灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0,
+            "equipment_rules.secondary": 3,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_jingyangyu": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "恢复体力",
+          "base": 5
+        },
+        {
+          "key": "effects.1.value",
+          "label": "恢复灵力",
+          "base": 4
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 8.8,
+            "description": "仅在修炼或突破中生效。\n定期恢复体力与灵力；体力最多恢复至体力上限的2/3，灵力最多恢复至灵力上限的2/3。\n每次恢复6体力。\n每次恢复5灵力。\n冷却8.8秒。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 6,
+            "effects.1.value": 5
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 8.5,
+            "description": "仅在修炼或突破中生效。\n定期恢复体力与灵力；体力最多恢复至体力上限的2/3，灵力最多恢复至灵力上限的2/3。\n每次恢复8体力。\n每次恢复6灵力。\n冷却8.5秒。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "effects.0.value": 8,
+            "effects.1.value": 6
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.expansion_hexigui": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "目标追加体力消耗",
+          "base": 1
+        },
+        {
+          "key": "equipment_rules.secondary",
+          "label": "目标追加灵力消耗",
+          "base": 1
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n左侧相邻的一个已习得且耗灵的法术自主实练时，追加体力、灵力消耗各2。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 2,
+            "equipment_rules.secondary": 2,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n左侧相邻的一个已习得且耗灵的法术自主实练时，追加体力、灵力消耗各3。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 3,
+            "equipment_rules.secondary": 3,
+            "equipment_rules.threshold": 0
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_xingxiling": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "每4次实练恢复体力",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n每完成4次实际付费的自主武器或已习得法术实练，恢复4体力，最多恢复至体力上限的2/3。同名共用计数。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 4,
+            "equipment_rules.count": 4,
+            "equipment_rules.cap": 0.6666666666667
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n每完成4次实际付费的自主武器或已习得法术实练，恢复5体力，最多恢复至体力上限的2/3。同名共用计数。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 5,
+            "equipment_rules.count": 4,
+            "equipment_rules.cap": 0.6666666666667
+          },
+          "fee": 16
+        }
+      ]
+    },
+    "base.map_item.expansion_liuzhenzhan": {
+      "quality": "良品",
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 4
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.secondary",
+          "label": "目标追加灵力消耗",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n灵力至少为60%时，下方相邻的一个已习得且耗灵的法术自主实练追加3灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0,
+            "equipment_rules.secondary": 3,
+            "equipment_rules.threshold": 0.6
+          },
+          "fee": 8
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "cooldown": 0,
+            "description": "仅在修炼或突破中生效。\n灵力至少为60%时，下方相邻的一个已习得且耗灵的法术自主实练追加4灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+            "base_stamina_cost": 0,
+            "spirit_cost": 0,
+            "equipment_rules.power": 0,
+            "equipment_rules.secondary": 4,
+            "equipment_rules.threshold": 0.6
+          },
+          "fee": 16
+        }
+      ]
+    }
+  }
+}

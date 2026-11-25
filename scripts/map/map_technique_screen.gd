@@ -191,29 +191,21 @@ func _build_sidebar() -> void:
 	# Match the inventory's original 208px sidebar, including its 22px inset.
 	return_slot = Control.new()
 	return_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return_slot.size = Vector2(164, 56)
+	return_slot.size = Vector2(LEFT_WIDTH, Inventory.BODY_HEIGHT)
 	body.add_child(return_slot)
 	return_button = BattleActionButton.new()
 	return_button.name = "ReturnToMap"
 	return_button.configure("res://assets/button-return.webp", Vector2(0, 56))
 	return_slot.add_child(return_button)
-	return_button.anchor_left = -0.22
-	return_button.anchor_right = 1.22
-	return_button.anchor_top = -0.1
-	return_button.anchor_bottom = 1.1
-	return_button.offset_top = -10.0
-	return_button.offset_bottom = -10.0
 	return_button.pressed.connect(func(): close_requested.emit())
-	var reference := BattleActionButton.trimmed_art("res://assets/UI-title-shuxingjiacheng.webp")
 	title_art = TextureRect.new()
 	title_art.name = "TechniqueLibraryTitle"
-	title_art.texture = BattleActionButton.trimmed_art("res://assets/UI-gongfa-left-title.webp")
+	title_art.texture = load("res://assets/UI-gongfa-left-gongfadianji.webp")
 	title_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	title_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	title_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Enlarge the previous attributes-title display bounds by one third.
-	title_art.size = reference.get_size() * (50.0 / reference.get_height()) * (4.0 / 3.0)
+	title_art.size = Inventory.sidebar_heading_size()
 	body.add_child(title_art)
 	_build_categories()
 	book_list = VBoxContainer.new()
@@ -422,11 +414,12 @@ func _layout() -> void:
 	right_panel.offset_left = -RIGHT_WIDTH
 	body.position = Vector2(Inventory.BODY_SIDE_MARGIN - extra_width * 0.5, 146)
 	body.size = Vector2(Inventory.BODY_WIDTH + extra_width, Inventory.BODY_HEIGHT)
-	return_slot.position = Vector2(22, 22)
-	# Reference red box maps to y68..156 between return artwork and categories.
-	title_art.position = Vector2((LEFT_WIDTH - title_art.size.x) * 0.5, 112.0 - title_art.size.y * 0.5)
+	return_slot.position = Vector2.ZERO
+	Inventory.layout_sidebar_return(return_button, return_slot.size)
+	title_art.position = Vector2((LEFT_WIDTH - title_art.size.x) * 0.5, 15)
 	# Fit the narrower sidebar while retaining balanced insets.
-	category_row.position = Vector2((LEFT_WIDTH - 241.0) * 0.5, 158.0)
+	# Task sidebar first row: top margin22 + title62 + gap14 + inset4.
+	category_row.position = Vector2((LEFT_WIDTH - 241.0) * 0.5, 102.0)
 	category_row.size = Vector2(241, 31)
-	book_list.position = Vector2(category_row.position.x, 204.0)
+	book_list.position = Vector2(category_row.position.x, 148.0)
 	book_list.size = Vector2(241, 0)

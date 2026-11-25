@@ -9,7 +9,7 @@
   "icon": "res://assets/item-enemy-yanfuduzhu-yanfujiake.webp",
   "cooldown": 6.5,
   "stamina_cost": 0,
-  "armor_capacity": 9,
+  "armor_capacity": 5,
   "type": "item",
   "category": "item",
   "tags": [
@@ -26,8 +26,11 @@
   "effects": [
     {
       "effect": "restore_armor",
-      "value": 3,
+      "value": 2,
       "trigger": "on_activate"
     }
+  ],
+  "material_tags": [
+    "base.material_type.shell"
   ]
 }

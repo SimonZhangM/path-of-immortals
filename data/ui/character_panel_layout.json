@@ -1,0 +1,298 @@
+{
+  "artwork": "res://assets/ui-mianban-character.webp",
+  "source_size": [
+    2909,
+    1637
+  ],
+  "reference_date": "2026-11-25",
+  "coordinate_note": "原图像素坐标；蒙版矩形按可见边界标记，金纹和灵根区域为目视近似包围框；不是数值控件或已确认的点击热区。",
+  "regions": {
+    "left_mask": [
+      79,
+      131,
+      896,
+      1167
+    ],
+    "right_mask": [
+      1746,
+      131,
+      1071,
+      1167
+    ],
+    "left_top_gold": [
+      159,
+      243,
+      706,
+      110
+    ],
+    "left_identity_icons": [
+      204,
+      370,
+      63,
+      183
+    ],
+    "left_middle_divider": [
+      182,
+      550,
+      678,
+      79
+    ],
+    "left_emblem": [
+      126,
+      683,
+      223,
+      218
+    ],
+    "left_emblem_rule": [
+      326,
+      711,
+      382,
+      27
+    ],
+    "left_lower_divider": [
+      180,
+      910,
+      683,
+      65
+    ],
+    "left_scroll_rule": [
+      180,
+      1045,
+      682,
+      109
+    ],
+    "right_top_gold": [
+      1835,
+      257,
+      885,
+      162
+    ],
+    "root_diagram": [
+      1848,
+      347,
+      839,
+      830
+    ],
+    "root_diagram_below": [
+      1770,
+      1180,
+      1020,
+      118
+    ],
+    "rank_description_icon": [
+      224,
+      909,
+      30,
+      28
+    ]
+  },
+  "future_masks": {
+    "implemented": true,
+    "opacity": 0.9,
+    "fade_power": 2.2,
+    "left_fade_power": 3.0,
+    "note": "两侧边缘不透明度90%，覆盖全高；左侧按1-t^3.0更慢渐隐，右侧保持1-t^2.2。透明终点仍为原left_mask右边／right_mask左边；顶部信息栏在蒙版上方。"
+  },
+  "text_layout": {
+    "coordinate_space": "原图2909×1637，与底图一起按1.025缩放；仅红框指定内容。",
+    "heading_font_size": 50,
+    "detail_font_size": 42,
+    "rank_font_size": 79,
+    "headings": {
+      "profile": {
+        "text": "身份信息",
+        "rect": [
+          320,
+          205,
+          470,
+          78
+        ],
+        "centered": true,
+        "texture": "res://assets/ui-mianban-character-left-shenfen.webp",
+        "source_sha256": "d894cd10c3314c26d99787e10a9e6ad7ad906e0224982adf4895af67bdc8d062"
+      },
+      "cultivation": {
+        "text": "修炼境界",
+        "rect": [
+          370,
+          643,
+          470,
+          70
+        ],
+        "texture": "res://assets/ui-mianban-character-left-jingjie.webp",
+        "source_sha256": "71c67d0c3c0ce3dc7833a1800c043d6d0479301be2305f7795dc39c5b553fc5d"
+      },
+      "technique": {
+        "text": "主修功法",
+        "rect": [
+          300,
+          1050,
+          470,
+          76
+        ],
+        "texture": "res://assets/ui-mianban-character-left-gongfa.webp",
+        "source_sha256": "cc467e3fd32a92d150510173bb218713c9fb1506043138f1e57b57c530537aa5"
+      },
+      "roots": {
+        "text": "灵根资质",
+        "rect": [
+          2070,
+          233,
+          400,
+          76
+        ],
+        "centered": true,
+        "texture": "res://assets/ui-mianban-character-left-linggen.webp",
+        "source_sha256": "b79a26dcc7a4976bc529ddd0451abeb3753d46c0a6287b67efe54d00a8a3cc2b"
+      }
+    },
+    "details": {
+      "identity": {
+        "text": "身份：",
+        "rect": [
+          285,
+          361.5,
+          640,
+          60
+        ],
+        "icon_center_y": 391.5
+      },
+      "age": {
+        "text": "年龄：",
+        "rect": [
+          285,
+          431.0,
+          640,
+          60
+        ],
+        "icon_center_y": 461
+      },
+      "lifespan": {
+        "text": "寿元：",
+        "rect": [
+          285,
+          495.0,
+          640,
+          60
+        ],
+        "icon_center_y": 525
+      }
+    },
+    "rank_rect": [
+      370,
+      746,
+      540,
+      98
+    ],
+    "heading_art_scale": 0.3,
+    "progress_rect": [
+      370,
+      866,
+      540,
+      20
+    ],
+    "description_font_size": 30,
+    "description_rect": [
+      275,
+      901,
+      620,
+      78
+    ]
+  },
+  "reference_sha256": "4704ef445ab71199690d8d73c49b06dc4a6cd34eb9493471f378aa8609e7bf86",
+  "source_sha256": "c1e33cd3b54c138840f8fb070198af79ceda3b927db81780d1c2906a97b8d3cc",
+  "side_art": {
+    "left": {
+      "texture": "res://assets/ui-mianban-character-left-xinxi.webp",
+      "rect": [
+        126,
+        207,
+        803,
+        1007
+      ],
+      "sha256": "442e1205c051792472f7435e3d54aa93d24c8f3eb09850dab66673b1d988fca2"
+    },
+    "right": {
+      "texture": "res://assets/ui-mianban-character-right-linggen.webp",
+      "rect": [
+        1833,
+        225,
+        898,
+        1100
+      ],
+      "sha256": "f931d3390d88b6100fd3a8b38dab13b4c851604b33929622a675d5be04433abe"
+    }
+  },
+  "root_orbs": {
+    "metal": {
+      "center": [
+        2269.5,
+        501.5
+      ],
+      "diameter": 203.5
+    },
+    "wood": {
+      "center": [
+        2039.5,
+        648.0
+      ],
+      "diameter": 204.5
+    },
+    "water": {
+      "center": [
+        2501.5,
+        647.5
+      ],
+      "diameter": 201.0
+    },
+    "fire": {
+      "center": [
+        1999.5,
+        875.0
+      ],
+      "diameter": 202.0
+    },
+    "earth": {
+      "center": [
+        2534.5,
+        874.0
+      ],
+      "diameter": 202.5
+    },
+    "wind": {
+      "center": [
+        2140.5,
+        1063.5
+      ],
+      "diameter": 197.0
+    },
+    "thunder": {
+      "center": [
+        2403.0,
+        1064.0
+      ],
+      "diameter": 200.5
+    }
+  },
+  "orb_alignment_note": "2026-11-25右栏898×1100原点保持(1833,225)，七球沿用上次校准，灰显与锁共用球心尺寸。最新底图仅配合顶部金纹将灵根标题相对上一版上移25原图px，球体和下方位置不变。",
+  "layer_descriptions": {
+    "base.cultivation.qi_refining": {
+      "1": "感受天地灵气，引气入体，初踏修仙之路。\n静心吐纳，先稳固根基。",
+      "2": "灵气渐聚，吐纳渐熟，气息愈发绵长。\n守住清气，稳步修持。",
+      "3": "吐纳渐趋有序，灵气渐稳，修行初见成效。\n细磨根基，不急求成。",
+      "4": "积气渐厚，运转渐熟，渐悟灵气流转之妙。\n潜心修持，稳步精进。",
+      "5": "修行渐入佳境，灵气收放愈发从容。\n静心积累，莫急求成。",
+      "6": "吐纳绵长，灵气充盈，行功愈发纯熟。\n凝神自省，守住根基。",
+      "7": "积累日深，气息凝练，修行更重精纯。\n沉心打磨，稳步精进。",
+      "8": "灵气渐臻浑厚，行功愈加自如。\n细磨根基，静候圆满。",
+      "9": "炼气将成，气息沉稳，渐近本境圆满。\n收敛浮躁，潜心积累。",
+      "10": "炼气十层功行圆满，一身修为渐趋稳固。\n静心蓄力，为筑基作准备。"
+    }
+  },
+  "root_lock": {
+    "texture": "res://assets/ui-mianban-character-right-lock.webp",
+    "diameter": 44,
+    "center_offset_y": 4,
+    "sha256": "eea270300deeacf274403705f89f9e893c8e057a74df5668ec66f02a066518eb"
+  }
+}

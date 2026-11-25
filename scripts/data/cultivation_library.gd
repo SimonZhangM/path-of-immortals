@@ -94,7 +94,7 @@ func inventory_records() -> Array[Dictionary]:
 	for item: ItemData in book_items.values():
 		result.append({"id": item.id, "name": item.display_name, "category": "book", "quality": item.quality,
 			"reading_only": item.combat.get("reading_only",false),
-			"quest_item": item.combat.get("quest_item",false),
+			"key_item": item.combat.get("key_item",false),
 			"element": item.element, "tags": item.tags.duplicate(), "icon": item.icon_path,
 			"card_frame": "",
 			"footprint_columns": item.grid_size.x, "footprint_rows": item.grid_size.y,

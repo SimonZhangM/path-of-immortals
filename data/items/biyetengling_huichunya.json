@@ -24,5 +24,8 @@
     "waste_on_insufficient": true,
     "drop_only": true
   },
-  "effects": []
+  "effects": [],
+  "material_tags": [
+    "base.material_type.plant_tissue"
+  ]
 }

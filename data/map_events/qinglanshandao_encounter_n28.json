@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.qinglanshandao.encounter_n28",
+  "type": "encounter",
+  "point_id": "base.map.qinglanshandao.point.n28",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/battle-qinglanshandao-08-N28.webp"
+  },
+  "title": "南崖草台",
+  "description": "岔道下方是一片临崖草台，青锋灵螳伏在长草间，两柄镰肢露出冷光。",
+  "enemy_id": "base.enemy.qingfenglingtang",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

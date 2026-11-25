@@ -67,7 +67,7 @@ func run() -> void:
 	check(manager.party[0].inventory.get_instances().size()==2,"preview only deploys spell and weapon")
 	manager.set_all_automatic(false)
 	check(manager.set_item_automatic("preview.spell",false),"per-item manual command")
-	check(not manager.set_item_automatic(GameManager.CLAW_INSTANCE,false),"UI command cannot change enemy mode")
+	check(not manager.set_item_automatic(manager.enemies[0].inventory.get_instances()[0].instance_id,false),"UI command cannot change enemy mode")
 	ui._battle_button.pressed.emit()
 	manager._process(8)
 	check(manager.simulation.state.item_runtime["preview.spell"].activation_count==0,"manual waits at zero in real scene")

@@ -2,9 +2,12 @@ class_name ItemData
 extends RefCounted
 
 var id: String
+var raw_data: Dictionary
+var enhanced_versions: Dictionary = {}
 var display_name: String
 var type: String
 var tags: Array
+var material_tags: Array # Internal art/content metadata; never merged into display tags.
 var cooldown_usec: int
 var stamina_cost: float
 var spirit_cost: float
@@ -23,11 +26,13 @@ var quality_level: int:
 var element: String
 var defense: int
 var armor_capacity: int
+var barrier_capacity: int
 var armor_type: String
 var armor_slot: String
 
 # Registry validates input before constructing an immutable-by-convention definition.
 func _init(raw: Dictionary) -> void:
+	raw_data = raw.duplicate(true)
 	training = bool(raw.get("training", false))
 	element = raw.get("element", "base.element.none")
 	id = raw["id"]
@@ -37,6 +42,7 @@ func _init(raw: Dictionary) -> void:
 	display_name = raw["name"]
 	type = raw["type"]
 	tags = raw["tags"].duplicate()
+	material_tags = raw.get("material_tags", combat.get("material_tags", [])).duplicate()
 	cooldown_usec = roundi(float(raw["cooldown"]) * 1_000_000.0)
 	stamina_cost = float(raw.get("stamina_cost", 0))
 	effects = raw["effects"].duplicate(true)
@@ -47,6 +53,7 @@ func _init(raw: Dictionary) -> void:
 	quality = raw.get("quality", "凡品")
 	defense = int(raw.get("defense", 0))
 	armor_capacity = int(raw.get("armor_capacity", 0))
+	barrier_capacity = int(raw.get("barrier_capacity", 0))
 	armor_type = raw.get("armor_type", "")
 	armor_slot = raw.get("armor_slot", "")
 
@@ -55,3 +62,9 @@ func is_consumable() -> bool:
 
 func effects_for(trigger: String) -> Array:
 	return effects.filter(func(effect: Dictionary): return effect["trigger"] == trigger)
+
+func is_key_item() -> bool:
+	return category == "key" or combat.get("key_item", false) or "关键物品" in tags
+
+func key_equipment_allowed() -> bool:
+	return not is_key_item() or combat.get("allow_key_equipment", false)

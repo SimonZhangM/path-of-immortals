@@ -14,7 +14,7 @@
   "icon": "res://assets/item-enemy-qingfenglingtang-jinfeng.webp",
   "cooldown": 8.9,
   "stamina_cost": 0,
-  "spirit_cost": 6,
+  "spirit_cost": 3,
   "rule_version": 1,
   "element": "base.element.metal",
   "armor_capacity": 0,
@@ -40,5 +40,8 @@
       "target": "enemy",
       "gate": "hit"
     }
+  ],
+  "material_tags": [
+    "base.material_type.spirit_energy"
   ]
 }

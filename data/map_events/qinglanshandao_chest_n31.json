@@ -1,0 +1,21 @@
+{
+  "id": "base.map_event.qinglanshandao.chest_n31",
+  "type": "chest",
+  "point_id": "base.map.qinglanshandao.point.n31",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-chaoanshixi1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qinglanshandao-chaoanshixi0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-chaoanshixi2.webp"
+  },
+  "title": "潮岸石隙",
+  "quality": "凡品",
+  "reward_id": "base.map_reward.qinglanshandao.chest_n31",
+  "observation": {
+    "location_name": "潮岸石隙",
+    "location_description": "海潮将碎石推上岸边，一只木箱卡在岸侧的岩石之间。",
+    "chest_name": "旧木箱",
+    "description": "一只旧木箱留在此处，箱盖仍合得严实。",
+    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+  }
+}

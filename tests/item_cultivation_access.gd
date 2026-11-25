@@ -102,7 +102,7 @@ func _run() -> void:
 	_check(game.party[0].inventory.add_item("rank.injected", high_raw.id, Vector2i.ZERO), "test injects forbidden saved equipment")
 	game.simulation.attach(game.party[0], 0, "rank.injected", false)
 	_check(not game.simulation.state.item_runtime.has("rank.injected"), "invalid preloaded gear cannot enter combat runtime")
-	_check(game.enemies[0].can_use_item(game.registry.get_item(GameManager.CLAW_ID)), "unranked creature innate attack is unaffected")
+	_check(game.enemies[0].can_use_item(game.registry.get_item("base.organ.shanlang_claw")), "creature innate attack is unaffected")
 	game.party[0].set_cultivation_rank("base.cultivation.spirit_transformation")
 	game.simulation.attach(game.party[0], 0, "rank.injected", false)
 	_check(game.simulation.state.item_runtime.has("rank.injected"), "sufficient cultivation permits combat runtime")

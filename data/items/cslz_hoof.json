@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-cslz-3.webp",
   "cooldown": 3,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -29,5 +29,8 @@
       "value": 3,
       "damage_type": "钝击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.keratin"
   ]
 }

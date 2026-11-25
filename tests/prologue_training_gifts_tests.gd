@@ -37,7 +37,7 @@ func run() -> void:
 	fixture.quests[RiverQuest.ID].done=["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival"]
 	fixture.quests[RiverQuest.ID].accepted_location=RiverQuest.RIVER
 	check(state.restore(fixture).is_empty(),"mortal clinic fixture")
-	check(state.records[GUIDE].quest_item and "任务物品" in state.registry.get_item(GUIDE).tags,"guide is protected before qi")
+	check(state.records[GUIDE].key_item and "关键物品" in state.registry.get_item(GUIDE).tags,"guide is protected before qi")
 	var shop := MapShop.new()
 	shop.profile={"categories":[{"id":"artifact","inventory_categories":["artifact"]}]}
 	check(not shop._sale_allowed(state,GUIDE),"protected guide cannot be sold")
@@ -115,17 +115,17 @@ func run() -> void:
 	candidate.growth.breakthrough_attempt.progress=20000
 	check(flow._settle_step(candidate,0.0).is_empty(),"candidate reaches actual success")
 	check(candidate.restore(candidate.snapshot()).is_empty(),"candidate refreshes ordinary guide")
-	check(not candidate.records[GUIDE].quest_item and state.records[GUIDE].quest_item,"candidate progression is isolated")
-	check(not flow._commit(candidate) and state.records[GUIDE].quest_item and "任务物品" in state.registry.get_item(GUIDE).tags,"failed save keeps task protection and tooltip")
+	check(not candidate.records[GUIDE].key_item and state.records[GUIDE].key_item,"candidate progression is isolated")
+	check(not flow._commit(candidate) and state.records[GUIDE].key_item and "关键物品" in state.registry.get_item(GUIDE).tags,"failed save keeps task protection and tooltip")
 	flow=Run.new()
 	flow.bind(state,map.player_status,path)
 	flow.set_paused(false)
 	flow.advance(6)
 	check(flow.phase=="succeeded","actual guide activation completes first qi")
-	check(int(state.growth.realm)==1 and not state.records[GUIDE].quest_item,"success converts guide to ordinary training item")
-	check("任务物品" not in state.registry.get_item(GUIDE).tags and shop._sale_allowed(state,GUIDE),"ordinary guide has normal tooltip and sale rules")
+	check(int(state.growth.realm)==1 and not state.records[GUIDE].key_item,"success converts guide to ordinary training item")
+	check("关键物品" not in state.registry.get_item(GUIDE).tags and shop._sale_allowed(state,GUIDE),"ordinary guide has normal tooltip and sale rules")
 	await switch_to("baishacun",5)
-	check(not state.records[GUIDE].quest_item and state.registry.get_item(GUIDE).training,"ordinary training item persists after reload")
+	check(not state.records[GUIDE].key_item and state.registry.get_item(GUIDE).training,"ordinary training item persists after reload")
 	var result := {"checks":checks,"failures":failures,"directory":directory,"render":render}
 	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
 	print("PROLOGUE_TRAINING_GIFTS "+JSON.stringify(result))

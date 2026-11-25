@@ -5,6 +5,60 @@ var events: Dictionary = {}
 var by_point: Dictionary = {}
 static var encounter_catalog: Dictionary = {}
 
+static func _validate_location_view(raw: Dictionary) -> String:
+	for key in ["title","description"]:
+		if not raw.get(key) is String or raw[key].strip_edges().is_empty(): return "地点场景文案缺失："+key
+	if not raw.presentation is Dictionary: return "地点场景展示配置无效。"
+	var p: Dictionary = raw.presentation
+	if not p.get("background") is String or not ResourceLoader.exists(p.background,"Texture2D"): return "地点场景底图不存在。"
+	if not p.get("source_size") is Array or p.source_size.size()!=2: return "地点场景尺寸无效。"
+	for value in p.source_size:
+		if not ContentRegistry._positive_integer(value): return "地点场景尺寸无效。"
+	var source_size := Vector2(p.source_size[0],p.source_size[1])
+	if (load(p.background) as Texture2D).get_size()!=source_size: return "地点场景底图尺寸不匹配。"
+	for key in ["title_rect","description_rect","return_rect"]:
+		if not _location_rect_valid(p.get(key),source_size): return "地点场景布局无效："+key
+	for key in ["title_font_size","description_font_size"]:
+		if not ContentRegistry._positive_integer(p.get(key)): return "地点场景字号无效。"
+	if not p.get("markers") is Array or p.markers.is_empty(): return "地点场景标识缺失。"
+	var ids := {}
+	for marker in p.markers:
+		if not marker is Dictionary or not marker.get("id") is String or not marker.id.begins_with("base.location_marker.") or ids.has(marker.id): return "地点场景标识ID无效或重复。"
+		ids[marker.id]=true
+		if not marker.get("text") is String or marker.text.strip_edges().is_empty(): return "地点场景标识文字缺失。"
+		if not marker.get("icon_pending",false) is bool: return "地点场景图标待绘标记无效。"
+		if marker.get("icon_pending",false):
+			if marker.get("icon","")!="": return "待绘图标不得引用旧图。"
+		elif not marker.get("icon") is String or not ResourceLoader.exists(marker.icon,"Texture2D"): return "地点场景图标不存在。"
+		if not ContentRegistry._positive_integer(marker.get("font_size")): return "地点场景标识字号无效。"
+		for key in ["text_rect","icon_rect"]:
+			if not _location_rect_valid(marker.get(key),source_size): return "地点场景标识超出底图。"
+		if marker.has("plate_rect") and not _location_rect_valid(marker.plate_rect,source_size): return "地点场景标牌范围无效。"
+		if not marker.get("vertical_text",false) is bool: return "地点场景文字方向无效。"
+		if marker.has("plate_image"):
+			if not marker.plate_image is String or not ResourceLoader.exists(marker.plate_image,"Texture2D"): return "地点场景标牌图片不存在。"
+			if not _location_rect_valid(marker.get("plate_rect"),source_size): return "地点场景标牌范围无效。"
+			var rotation: Variant = marker.get("plate_rotation",0)
+			if not (rotation is int or rotation is float) or (float(rotation)!=0.0 and float(rotation)!=90.0): return "地点场景标牌旋转无效。"
+		if marker.has("inspect"):
+			if marker.has("rest"): return "地点场景标识只能配置一种交互。"
+			if not _location_rect_valid(marker.get("button_rect"),source_size): return "地点场景查看按钮范围无效。"
+			if not marker.inspect is Dictionary or not marker.inspect.get("description") is String or marker.inspect.description.strip_edges().is_empty(): return "地点场景介绍缺失。"
+		if marker.has("rest"):
+			if not _location_rect_valid(marker.get("button_rect"),source_size): return "地点场景休息按钮范围无效。"
+			if not marker.rest is Dictionary or marker.rest.get("type")!="rest" or marker.rest.get("point_id")!=raw.point_id: return "地点场景休息配置无效。"
+			var nested := MapEventRegistry.new()
+			var error := nested.configure([marker.rest],[raw.point_id])
+			if not error.is_empty(): return error
+	return ""
+
+static func _location_rect_valid(values: Variant, source_size: Vector2) -> bool:
+	if not values is Array or values.size()!=4: return false
+	for value in values:
+		if not (value is float or value is int) or not is_finite(float(value)): return false
+	var rect := Rect2(values[0],values[1],values[2],values[3])
+	return rect.size.x>0 and rect.size.y>0 and rect.position.x>=0 and rect.position.y>=0 and rect.end.x<=source_size.x and rect.end.y<=source_size.y
+
 static func is_unlocked(state: MapLoadoutState, event: Dictionary) -> bool:
 	if event.get("id","")=="base.map_event.qingshizhen.shop" and MerchantRoadQuest.shop_away(state): return false
 	return event.get("enabled",true) and event.get("requires_story_flags",[]).all(func(flag): return state.narrative.flags.get(flag,false))
@@ -47,7 +101,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			return "地图事件字段不完整。"
 		if not raw.id is String or not raw.id.begins_with("base.map_event.") or loaded.has(raw.id):
 			return "地图事件ID无效或重复。"
-		if raw.type not in ["dialogue", "encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation"] or raw.point_id not in point_ids or point_index.has(raw.point_id):
+		if raw.type not in ["dialogue", "encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation", "location_view"] or raw.point_id not in point_ids or point_index.has(raw.point_id):
 			return "地图事件类型、节点或节点绑定无效。"
 		if raw.get("trigger", "click") not in ["arrival", "click"]:
 			return "地图事件触发方式无效。"
@@ -59,7 +113,25 @@ func configure(definitions: Array, point_ids: Array) -> String:
 		if not raw.get("story_flags_on_complete",[]) is Array: return "剧情完成标记无效。"
 		for flag: Variant in raw.get("story_flags_on_complete",[]):
 			if raw.type!="dialogue" or not flag is String or not flag.begins_with("base.story."): return "剧情完成标记引用无效。"
+		if raw.type == "location_view":
+			var error := _validate_location_view(raw)
+			if not error.is_empty(): return error
+			loaded[raw.id] = raw.duplicate(true)
+			point_index[raw.point_id] = raw.id
+			continue
 		if raw.type in ["clinic","inn","conversation"]:
+			if not raw.presentation is Dictionary: return "交谈展示配置无效。"
+			if not raw.presentation.get("simple_chat",false) is bool: return "简式交谈开关无效。"
+			if raw.presentation.get("simple_chat",false) and raw.type!="conversation": return "简式交谈只用于聊天地点。"
+			if raw.presentation.has("topic_placeholders"):
+				var placeholders: Variant = raw.presentation.topic_placeholders
+				if raw.type!="conversation" or not placeholders is Array or placeholders.size()>3: return "预留话题配置无效。"
+				for label: Variant in placeholders:
+					if not label is String or label.strip_edges().is_empty() or label.length()>6: return "预留话题名称无效。"
+			if raw.presentation.has("conversation_portrait") and (not raw.presentation.conversation_portrait is String or not ResourceLoader.exists(raw.presentation.conversation_portrait,"Texture2D")): return "交谈头像无效。"
+			if raw.presentation.get("background","") in ["res://assets/tanchuang-qinglanzong-3tangtongyong.webp","res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp"]:
+				for key in ["title_icon","inner_frame"]:
+					if not raw.presentation.get(key) is String or not ResourceLoader.exists(raw.presentation[key],"Texture2D"): return "堂务交谈素材不存在："+key
 			if raw.has("treatment"):
 				var treatment_error := MapClinicTreatment.configuration_error(raw.treatment)
 				if not treatment_error.is_empty(): return treatment_error
@@ -103,6 +175,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			var title_center: Variant = raw.presentation.get("title_center_y",133.0)
 			if (not title_center is float and not title_center is int) or not is_finite(float(title_center)) or float(title_center)<100 or float(title_center)>165: return "商铺标题中心位置无效。"
 			for key in ["background","illustration","frame"]:
+				if key == "illustration" and raw.presentation.get(key) == "": continue
 				if not raw.presentation.get(key) is String or not ResourceLoader.exists(raw.presentation[key],"Texture2D"): return "商铺素材不存在："+key
 			loaded[raw.id] = raw.duplicate(true)
 			point_index[raw.point_id] = raw.id
@@ -122,6 +195,11 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			if not ContentRegistry._positive_integer(raw.get("duration_days")): return "休息耗时无效。"
 			if raw.has("warehouse_id") and (not raw.warehouse_id is String or not raw.warehouse_id.begins_with("base.warehouse.") or raw.warehouse_id.trim_prefix("base.warehouse.").is_empty()): return "休息地点仓储标识无效。"
 			if not raw.presentation is Dictionary: return "休息展示配置无效。"
+			if not raw.presentation.get("hide_rest_icon",false) is bool: return "休息小图显隐配置无效。"
+			if not raw.presentation.get("hide_title_icon",false) is bool: return "休息标题图标显隐配置无效。"
+			for key in ["title_icon","rest_icon"]:
+				var icon: Variant = raw.presentation.get(key, "")
+				if not icon is String or (not icon.is_empty() and not ResourceLoader.exists(icon,"Texture2D")): return "休息图标不存在："+key
 			for key in ["background","illustration"]:
 				if key == "illustration" and raw.presentation.get(key) == "": continue
 				if not raw.presentation.get(key) is String or not ResourceLoader.exists(raw.presentation[key],"Texture2D"): return "休息图片不存在："+key
@@ -142,6 +220,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			point_index[raw.point_id] = raw.id
 			continue
 		if raw.type == "chest":
+			if raw.get("quality_mode", "fixed") not in ["fixed", "player_realm"]: return "宝箱品级模式无效。"
 			if raw.get("quality") not in ["下品", "凡品"] or not raw.get("reward_id") is String or not raw.reward_id.begins_with("base.map_reward."):
 				return "宝箱品级或奖励标识无效。"
 			if not raw.presentation is Dictionary: return "宝箱展示配置无效。"
@@ -331,7 +410,8 @@ func _validate_encounter(raw: Dictionary) -> String:
 	if not art is Dictionary or not art.has("illustration"):
 		return "地图遭遇美术配置不完整。"
 	for key in ["illustration"]:
-		if raw.get("direct_story_battle",false) and art[key]=="": continue
+		# Location art is optional; enemy/board/battle assets remain validated separately.
+		if art[key] == "": continue
 		if not art[key] is String or not ResourceLoader.exists(art[key], "Texture2D"):
 			return "地图遭遇图片不存在：" + key
 	for key in ["battle_background", "enemy_summary"]:

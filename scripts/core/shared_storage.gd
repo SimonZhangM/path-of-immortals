@@ -15,7 +15,7 @@ func put(entry: Dictionary) -> void:
 	copy.erase("cell")
 	# Each returned bottle keeps its stable identity when merged.
 	for id in _entries:
-		if _entries[id]["item_id"] == copy["item_id"]:
+		if _entries[id]["item_id"] == copy["item_id"] and EquipmentEnhancement.level(_entries[id]) == EquipmentEnhancement.level(copy):
 			_entries[id]["units"].append_array(copy["units"])
 			revision += 1
 			return

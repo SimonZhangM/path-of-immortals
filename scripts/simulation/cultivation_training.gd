@@ -57,10 +57,11 @@ func _activate(payload: Dictionary, at: int) -> void:
 	# Actual successful payment only. Weapon congestion surcharges do not train.
 	var p := _registry.library.resolved(owner,item.id) if item.category=="spell" else {}
 	var spirit := CultivationGrowth.quantize(item.spirit_cost*(1.0+float(p.get("cost_pct",0))))
+	var extra: Vector2 = state.item_runtime[id].get("training_extra",Vector2.ZERO)
 	var element := item.element.trim_prefix("base.element.") if item.category=="spell" else "none"
 	# Test-only spells can run on the board, but cannot bypass learned-source rules.
 	if item.category=="spell" and owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): element="none"
-	paid_actions.append({"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":element,"stamina":item.stamina_cost,"spirit":spirit,"at":at})
+	paid_actions.append({"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":element,"stamina":item.stamina_cost+extra.x,"spirit":spirit+extra.y,"at":at})
 
 func take_payments() -> Array[Dictionary]:
 	var result := paid_actions

@@ -6,8 +6,8 @@
     "experience": 1
   },
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 46,
-  "max_stamina": 45,
+  "max_hp": 23,
+  "max_stamina": 23,
   "innate_armor_type": "轻甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -50,11 +50,16 @@
     }
   ],
   "presentation": {
-    "preview_alignment": [0.5, 0.0],
+    "preview_alignment": [
+      0.5,
+      0.0
+    ],
     "rank_label": "凡人级",
     "category_label": "飞禽类",
     "description": "栖于溪谷林木，行动灵活，受惊时会以尖喙利爪发起攻击。",
-    "traits": ["攻守兼备"],
+    "traits": [
+      "攻守兼备"
+    ],
     "battle_background": "res://assets/battle-qingshihewan-qinglingyanzhi.webp",
     "summary": [
       {

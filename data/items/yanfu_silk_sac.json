@@ -8,7 +8,7 @@
   ],
   "icon": "res://assets/item-enemy-yanfuduzhu-dazhusinang.webp",
   "cooldown": 7,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "armor_capacity": 0,
   "type": "item",
   "category": "item",
@@ -32,5 +32,9 @@
       "selection": "all",
       "trigger": "on_activate"
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue",
+    "base.material_type.spider_silk"
   ]
 }

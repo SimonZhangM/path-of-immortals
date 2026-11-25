@@ -23,6 +23,10 @@ func town_fixture() -> Dictionary:
 	return fixture
 
 func run() -> void:
+	# Exercise the retained legacy implementation in this process only.
+	# Production suspension is covered by town_commission_suspension_tests.gd.
+	Bounty.data.enabled = true
+	Bounty.boards[Bounty.data.board_id].commissions = [Bounty.ID]
 	create_timer(55).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/river-bounty-20261107/run-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)

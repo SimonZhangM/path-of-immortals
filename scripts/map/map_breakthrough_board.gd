@@ -35,7 +35,7 @@ func refresh_cooldown_animation() -> void:
 func cooldown_state(id: String) -> Dictionary:
 	var entry := state.inventory.get_instance(id)
 	if entry.is_empty(): return {}
-	var item := state.registry.get_item(entry.item_id)
+	var item := state.registry.item_for_entry(entry)
 	if not _cooldowns.has(id):
 		return {"entry":0.0,"remaining":float(0 if item.combat.get("first_ready",false) else item.cooldown_usec),"duration":item.cooldown_usec}
 	var current: Dictionary = _cooldowns[id].duplicate()
@@ -53,7 +53,7 @@ func _draw_cooldowns() -> void:
 	# Battle is authored at 1080p; this screen uses a 1440p design canvas.
 	cooldown_overlay.draw_set_transform(Vector2.ZERO,0,Vector2.ONE*CD_DESIGN_SCALE)
 	for entry: Dictionary in state.inventory.get_instances():
-		var item := state.registry.get_item(entry.item_id)
+		var item := state.registry.item_for_entry(entry)
 		var cd := cooldown_state(entry.instance_id)
 		var footprint := layout.footprint_rect(entry.cell,item.grid_size,size)
 		var rect := Rect2(footprint.position/CD_DESIGN_SCALE,footprint.size/CD_DESIGN_SCALE).grow(-4)
@@ -71,7 +71,7 @@ func recovery_origin(event: Dictionary) -> Vector2:
 	var entry := state.inventory.get_instance(str(event.get("instance_id","")))
 	if entry.is_empty(): entry=event.get("entry",{})
 	if entry.is_empty(): return Vector2.INF
-	var item := state.registry.get_item(str(entry.get("item_id","")))
+	var item := state.registry.item_for_entry(entry)
 	if item==null: return Vector2.INF
 	var center := layout.footprint_rect(entry.cell,item.grid_size,size).get_center()
 	return get_global_transform_with_canvas()*center

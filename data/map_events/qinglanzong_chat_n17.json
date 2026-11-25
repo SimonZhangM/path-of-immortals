@@ -1,0 +1,20 @@
+{
+  "id": "base.map_event.qinglanzong.chat_liangshoucheng",
+  "type": "conversation",
+  "point_id": "base.map.qinglanzong.point.n17",
+  "trigger": "click",
+  "title": "货栈",
+  "description": "梁守诚 · 货栈管事\n宗门对外采买与售出的货物在此交接，来货清点入库，再分送各处。",
+  "leave_label": "离开货栈",
+  "presentation": {
+    "background": "res://assets/tanchuang-qinglanzong-3tangtongyong.webp",
+    "illustration": "res://assets/tanchuang-qinglanzong-huozhan-boss.webp",
+    "frame": "",
+    "simple_chat": true,
+    "title_icon": "res://assets/tanchuang-qinglanzong-huozhan-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "conversation_portrait": "res://assets/ui-portrait-liangshoucheng.webp",
+    "title_center_y": 145.5
+  },
+  "dialogue": "res://data/dialogues/liangshoucheng.json"
+}

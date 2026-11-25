@@ -1,0 +1,652 @@
+{
+  "id": "base.npc.chengsuning",
+  "name": "程素宁",
+  "portrait": "res://assets/ui-portrait-chengsuning.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.chengsuning.welcome",
+  "topics": [
+    {
+      "id": "overview",
+      "label": "青岚宗概况",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.chengsuning.overview.01",
+        "base.dialogue.chengsuning.overview.02",
+        "base.dialogue.chengsuning.overview.03"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "peaks",
+      "label": "宗里各峰",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.chengsuning.peaks.01",
+        "base.dialogue.chengsuning.peaks.02",
+        "base.dialogue.chengsuning.peaks.03",
+        "base.dialogue.chengsuning.peaks.04"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "闲聊",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.chengsuning.chat.01",
+        "base.dialogue.chengsuning.chat.02",
+        "base.dialogue.chengsuning.chat.03"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "segments": {
+    "base.dialogue.chengsuning.welcome": {
+      "topic": "welcome",
+      "label": "初次相识",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（案前的女子抬头看向你，目光在你脸上停了停，原本正要翻页的手也顿住了。）"
+        },
+        {
+          "speaker": "player",
+          "text": "……我是不是来得不巧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "没有，是我走神了。进来吧。"
+        },
+        {
+          "speaker": "player",
+          "text": "（她回过神来，将手边的册子合上，神情柔和了些。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "来总院找人，还是有什么想问的？"
+        },
+        {
+          "speaker": "player",
+          "text": "我来认认地方，想问问宗里的事。"
+        },
+        {
+          "speaker": "npc",
+          "text": "我叫程素宁，照看总院的日常事务。你怎么称呼？"
+        },
+        {
+          "speaker": "player",
+          "text": "{player.full_name}。"
+        },
+        {
+          "speaker": "player",
+          "text": "（她将案旁的椅子往外挪了挪，招呼你坐下。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就坐会儿。宗里的事，你想知道什么，我慢慢讲给你听。"
+        }
+      ],
+      "set_facts": [
+        "base.story.chengsuning.name_known"
+      ],
+      "variants": [
+        {
+          "id": "settled",
+          "requires_flags": [
+            "base.story.qinglanchujie.residence_settled"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "（案前的女子抬头看向你，目光在你脸上停了停，原本正要翻页的手也顿住了。）"
+            },
+            {
+              "speaker": "player",
+              "text": "……我是不是来得不巧？"
+            },
+            {
+              "speaker": "npc",
+              "text": "没有，是我走神了。进来吧。"
+            },
+            {
+              "speaker": "player",
+              "text": "（她回过神来，将手边的册子合上，神情柔和了些。）"
+            },
+            {
+              "speaker": "npc",
+              "text": "来总院找人，还是有什么想问的？"
+            },
+            {
+              "speaker": "player",
+              "text": "我已经入门，出来认认地方。"
+            },
+            {
+              "speaker": "npc",
+              "text": "原来如此。我叫程素宁，照看总院的日常事务。你怎么称呼？"
+            },
+            {
+              "speaker": "player",
+              "text": "{player.full_name}。"
+            },
+            {
+              "speaker": "npc",
+              "text": "记住了。住处可安排好了？"
+            },
+            {
+              "speaker": "player",
+              "text": "已经安顿好了。"
+            },
+            {
+              "speaker": "player",
+              "text": "（她将案旁的椅子往外挪了挪，招呼你坐下。）"
+            },
+            {
+              "speaker": "npc",
+              "text": "那就坐会儿。宗里的事，你想知道什么，我慢慢讲给你听。"
+            }
+          ]
+        }
+      ]
+    },
+    "base.dialogue.chengsuning.overview.01": {
+      "topic": "overview",
+      "label": "宗门从何而来",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "青岚宗最早是什么样的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "早年是前辈们在山中授徒，自然没有如今这么多殿堂院落。水、木两道的功法，就这样一代代传下来，慢慢有了根基。"
+        },
+        {
+          "speaker": "player",
+          "text": "那丹道、符箓这些呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "后来聚到这里的人多了，各有所长。有精于丹医的，也有钻研符箓、育养灵兽的。收徒授业渐渐成了规模，才有了如今各峰的分工。"
+        },
+        {
+          "speaker": "player",
+          "text": "原来不是一开始就有七座峰的传承。"
+        },
+        {
+          "speaker": "npc",
+          "text": "山一直在，传承却要靠人一点点积累。前人留下的书，后人读懂了，再把自己的所得写进去。"
+        },
+        {
+          "speaker": "npc",
+          "text": "你以后若对哪一脉感兴趣，也可以问问那一峰的教习。他们讲起自家传承，可比我说得细。"
+        }
+      ]
+    },
+    "base.dialogue.chengsuning.overview.02": {
+      "topic": "overview",
+      "label": "如今的宗门与堂院",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "宗里这么多地方，平常都是怎么分工的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗主与各峰峰主各有职掌。你刚入门，先认得日常办事的几处就好，不必一口气全记住。"
+        },
+        {
+          "speaker": "npc",
+          "text": "名册、入籍和住处手续，归沈知州那边的执事堂。总院这里照看大家的日常，遇上院里的事不明白，就来找我。"
+        },
+        {
+          "speaker": "player",
+          "text": "外事堂和戒律堂呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "外事堂管宗里与山外的往来、驻点消息和文书。戒律堂管门规，有争执需要分清经过，也归他们处理。"
+        },
+        {
+          "speaker": "player",
+          "text": "还有任务堂？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那是宗门差事归集的地方。你先记住各处做什么，具体有什么安排，再看各堂的说明。"
+        },
+        {
+          "speaker": "player",
+          "text": "一下听了不少，怕过会儿又记混。"
+        },
+        {
+          "speaker": "npc",
+          "text": "记混了就再来问。我在这里，不会因为你问过一次，就不肯再讲了。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.overview.01"
+      ]
+    },
+    "base.dialogue.chengsuning.overview.03": {
+      "topic": "overview",
+      "label": "水木传承与初入门",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "宗里以水、木两道见长，那别的灵根也能学吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗里接纳的弟子，灵根各有不同。外门的入门指导和基础典籍，会帮大家把起步的路认清。"
+        },
+        {
+          "speaker": "npc",
+          "text": "不过具体哪部功法适合你，仍要看它所需的灵根。青岚宗水木传承深厚，也不等于人人都能学同一部功法。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我是不是该赶紧选一座峰？"
+        },
+        {
+          "speaker": "npc",
+          "text": "不用急着定下来。先看看各峰在学什么，听听教习怎么说，慢慢弄清自己想学什么。"
+        },
+        {
+          "speaker": "npc",
+          "text": "一时拿不定主意，也可以来和我聊聊。修行上的细处我未必都答得出，但该向谁请教，我能帮你找。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.overview.02"
+      ]
+    },
+    "base.dialogue.chengsuning.peaks.01": {
+      "topic": "peaks",
+      "label": "云岚主峰",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "青岚宗一共有七座峰？"
+        },
+        {
+          "speaker": "npc",
+          "text": "对，一座主峰、六座传承峰。主峰叫云岚峰，宗门大殿、议事殿和藏经阁都在那边。"
+        },
+        {
+          "speaker": "player",
+          "text": "听着都是要紧的地方。"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗门大事多在那里商议，典籍也在那里收存。你去认地方时，可以先看看广场和廊前的景致。"
+        },
+        {
+          "speaker": "npc",
+          "text": "若想找人或进殿，先向值守弟子说明来意。他们会告诉你该往哪里走。"
+        }
+      ]
+    },
+    "base.dialogue.chengsuning.peaks.02": {
+      "topic": "peaks",
+      "label": "长青与碧澜",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "水、木两道，就是分别在碧澜峰和长青峰？"
+        },
+        {
+          "speaker": "npc",
+          "text": "对。长青峰以木行功法为主，传功处和演法场都能看到弟子练习。"
+        },
+        {
+          "speaker": "player",
+          "text": "木行是不是多学养护草木？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那只是其中一面。灵力运转、攻守术法，也都得学。你在场边看看那些藤枝怎样随术法变化，就知道没那么简单了。"
+        },
+        {
+          "speaker": "player",
+          "text": "碧澜峰呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "他们钻研水行功法，尤其讲究灵力控制。看着只是几道水流，收放、转向、聚散，里面都有功夫。"
+        },
+        {
+          "speaker": "npc",
+          "text": "旁观时站远些。别看得入神，水溅到衣裳上才想起躲。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.peaks.01"
+      ]
+    },
+    "base.dialogue.chengsuning.peaks.03": {
+      "topic": "peaks",
+      "label": "流云峰",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "想学剑，就去流云峰？"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯，剑道传承在那边。也有其他峰的弟子去练基础剑式和身法，演武场上常能见到。"
+        },
+        {
+          "speaker": "player",
+          "text": "不专门修剑，也会去？"
+        },
+        {
+          "speaker": "npc",
+          "text": "会。脚下怎么站、进退怎么留余地、手里器具怎么用，这些都是基础。真想深入钻研剑道，再去请教更细的传承。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我可以先看看大家怎么练。"
+        },
+        {
+          "speaker": "npc",
+          "text": "当然。你看哪个地方不明白，就记下来，等教习得空再问。留神别走进正在演练的场中就好。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.peaks.02"
+      ]
+    },
+    "base.dialogue.chengsuning.peaks.04": {
+      "topic": "peaks",
+      "label": "百草、云篆与灵栖",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "剩下三座峰，各学些什么？"
+        },
+        {
+          "speaker": "npc",
+          "text": "百草峰是丹医传承，辨药、炼丹、诊治，都有人钻研。那边有丹房、药堂和药园。"
+        },
+        {
+          "speaker": "player",
+          "text": "云篆峰听名字就和符有关。"
+        },
+        {
+          "speaker": "npc",
+          "text": "是符箓、符文这一脉。制符坊里能看见弟子练笔，成符展架上也有东西可看。有些符乍看很像，细处却差不少。"
+        },
+        {
+          "speaker": "player",
+          "text": "灵栖峰呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "御兽和灵兽培育。要学它们的习性，也要学怎么照料、怎么慢慢建立信任。园里的鹿、狐和兔子，你去时可以留意。"
+        },
+        {
+          "speaker": "npc",
+          "text": "不过别见着可爱就伸手抱，也别随手喂东西。先问照料它们的人。"
+        },
+        {
+          "speaker": "player",
+          "text": "听下来，每一座都想去看看。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就慢慢逛。回来若有什么新鲜事，也说给我听听。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.peaks.03"
+      ]
+    },
+    "base.dialogue.chengsuning.chat.01": {
+      "topic": "chat",
+      "label": "初见时的愣神",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "第一次见面的时候，你看着我愣了一下。是不是以前见过我？"
+        },
+        {
+          "speaker": "npc",
+          "text": "没有。不过你的眉眼，很像我弟弟。"
+        },
+        {
+          "speaker": "player",
+          "text": "他也在青岚宗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "不在，他住得远。平日不能常见，乍一看见你，就有些出神。"
+        },
+        {
+          "speaker": "player",
+          "text": "难怪你那时看了我好一会儿。"
+        },
+        {
+          "speaker": "npc",
+          "text": "让你奇怪了吧？本想招呼你进来，话到了嘴边，倒先忘了。"
+        },
+        {
+          "speaker": "player",
+          "text": "我还以为自己走错了地方。"
+        },
+        {
+          "speaker": "npc",
+          "text": "没走错。以后来找我，直接进来就是。"
+        }
+      ],
+      "set_facts": [
+        "base.story.chengsuning.brother_known"
+      ]
+    },
+    "base.dialogue.chengsuning.chat.02": {
+      "topic": "chat",
+      "label": "远方的弟弟",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "你和弟弟感情很好吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "小时候总跟在我后面，做什么都要凑过来看。有时嫌他缠人，真分开久了，又惦记。"
+        },
+        {
+          "speaker": "player",
+          "text": "现在也常联系吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有书信来往。只是一封信能写的总有限，我看完了，还想再问几句。"
+        },
+        {
+          "speaker": "player",
+          "text": "问他过得好不好？"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。他总说一切都好。我当然愿意信，可还是想亲眼看看。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我有空就来陪你说说话。"
+        },
+        {
+          "speaker": "player",
+          "text": "（她看着你笑了笑，将案旁的椅子又拉近了些。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "好啊。你愿意来，我很高兴。说说你自己的事也好，我也想多认识认识你。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.chat.01"
+      ]
+    },
+    "base.dialogue.chengsuning.chat.03": {
+      "topic": "chat",
+      "label": "又凉了的茶",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（程素宁端起手边的茶，抿了一口，又低头看了看杯子。）"
+        },
+        {
+          "speaker": "player",
+          "text": "怎么了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "又放凉了。刚才还记着要喝，一说话就忘了。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我下次提醒你。"
+        },
+        {
+          "speaker": "npc",
+          "text": "好。看见我光顾着说话，你就指指杯子，我准明白。"
+        },
+        {
+          "speaker": "player",
+          "text": "要是我也忘了呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就等想起来的时候，一起笑话这两个人记性不好。🙂"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.chengsuning.chat.02"
+      ]
+    }
+  },
+  "clues": {},
+  "greetings": {
+    "low_ratio": 0.5,
+    "close_interval": 0,
+    "ordinary": [
+      "base.dialogue.chengsuning.greeting.daily.01",
+      "base.dialogue.chengsuning.greeting.daily.02",
+      "base.dialogue.chengsuning.greeting.daily.03",
+      "base.dialogue.chengsuning.greeting.daily.04",
+      "base.dialogue.chengsuning.greeting.daily.05",
+      "base.dialogue.chengsuning.greeting.daily.06"
+    ],
+    "close": [],
+    "phases": [],
+    "entries": {
+      "base.dialogue.chengsuning.greeting.daily.01": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来了？坐吧。想问宗里的事，还是随便聊聊？"
+          }
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.daily.02": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "今日想听哪一处？我慢慢讲，你不用急着全记住。"
+          }
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.daily.03": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "等我把这页收好……好了，你说。"
+          }
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.daily.04": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "瞧见你过来，我就知道又有人陪我说话了。进来吧。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.chengsuning.chat.01"
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.daily.05": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来得正好，我也想听听你最近的事。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.chengsuning.chat.02"
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.daily.06": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "今日这杯还热着，你可不用替我惦记。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.chengsuning.chat.03"
+        ]
+      },
+      "base.dialogue.chengsuning.greeting.visit.01": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来了？今日想问哪一峰？"
+          },
+          {
+            "speaker": "player",
+            "text": "今天不问了，就是来看看你。"
+          },
+          {
+            "speaker": "npc",
+            "text": "那更好，省得我一开口又讲个没完。坐吧。"
+          },
+          {
+            "speaker": "player",
+            "text": "你呢？最近都在忙些什么？"
+          },
+          {
+            "speaker": "npc",
+            "text": "院里还是那些事。我自己倒有一处功法没想明白，得空就拿出来看看。"
+          },
+          {
+            "speaker": "player",
+            "text": "你也有看不明白的时候？"
+          },
+          {
+            "speaker": "npc",
+            "text": "自然有。等我弄明白了，再讲给你听。眼下你先陪我喝口茶，这杯还热着呢。"
+          }
+        ],
+        "archive_topic": "chat"
+      }
+    },
+    "once": [
+      {
+        "entry": "base.dialogue.chengsuning.greeting.visit.01",
+        "requires_done": [
+          "base.dialogue.chengsuning.chat.03"
+        ]
+      }
+    ]
+  }
+}

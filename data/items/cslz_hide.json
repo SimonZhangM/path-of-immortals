@@ -16,7 +16,7 @@
   "stamina_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
-  "armor_capacity": 6,
+  "armor_capacity": 3,
   "combat": {
     "source_location": "用户确认：赤鬃獠猪五件器官 2026-10-05",
     "hit_chance": 0.9,
@@ -26,7 +26,11 @@
     {
       "trigger": "on_activate",
       "effect": "restore_armor",
-      "value": 2
+      "value": 1
     }
+  ],
+  "material_tags": [
+    "base.material_type.leather",
+    "base.material_type.fur"
   ]
 }

@@ -5,9 +5,12 @@ const PAGE_SIZE := 8
 const MAX_QUANTITY := 999
 const RULES_PATH := "res://data/shops/trade_rules.json"
 const PRICES_PATH := "res://data/shops/item_base_prices.json"
+const Stock = preload("res://scripts/map/map_shop_stock.gd")
 var definition: Dictionary = {}
 var profile: Dictionary = {}
 var pricing := MapTradePricing.new()
+var monthly_material_quantity := 50
+var material_ids: Array[String] = []
 
 func load_catalog(path: String, state: MapLoadoutState) -> String:
 	if not FileAccess.file_exists(path): return "商铺商品配置不存在。"
@@ -23,6 +26,7 @@ func configure(raw: Variant, state: MapLoadoutState, trade_rules: Variant = null
 	if trade_rules == null: trade_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
 	if base_prices == null: base_prices = JSON.parse_string(FileAccess.get_file_as_string(PRICES_PATH))
 	if not trade_rules is Dictionary or not trade_rules.get("profiles") is Dictionary: return "商铺经营范围配置无效。"
+	if not WorldCalendar.integer_between(trade_rules.get("monthly_material_quantity", 50), 1, MAX_QUANTITY): return "材料月度库存数量无效。"
 	if not raw.get("profile") is String or not trade_rules.profiles.has(raw.profile): return "商铺经营类型不存在。"
 	var candidate_profile: Variant = trade_rules.profiles[raw.profile]
 	if not candidate_profile is Dictionary or not candidate_profile.get("categories") is Array or candidate_profile.categories.is_empty() or candidate_profile.categories.size()>4: return "商铺必须配置一至四个分类。"
@@ -59,20 +63,36 @@ func configure(raw: Variant, state: MapLoadoutState, trade_rules: Variant = null
 			if not id is String or not state.records.has(id) or discounted_ids.has(id): return "商铺购买优惠物品不存在或重复。"
 			discounted_ids[id] = true
 	if not raw.get("products") is Array: return "商铺商品列表无效。"
+	if raw.has("monthly_stock"):
+		var policy: Variant = raw.monthly_stock
+		if not policy is Dictionary or not policy.get("categories") is Array or policy.categories.is_empty(): return "月度货架分类无效。"
+		var seen_stock := {}
+		for key: Variant in policy.categories:
+			if not key is String or not categories.has(key) or seen_stock.has(key): return "月度货架分类无效。"
+			seen_stock[key] = true
+		for key in ["mortal_quotas", "cultivator_quotas"]:
+			if not policy.get(key) is Array or policy[key].size() != 3: return "月度货架配额无效。"
+			for amount: Variant in policy[key]:
+				if not WorldCalendar.integer_between(amount, 0, 16): return "月度货架配额无效。"
 	var ids := {}
+	var candidate_material_ids: Array[String] = []
 	for row: Variant in raw.products:
 		if not row is Dictionary or not row.get("item_id") is String or not state.records.has(row.item_id) or ids.has(row.item_id): return "商铺商品不存在或重复。"
 		if not row.get("category") is String or not categories.has(row.category): return "商品不在商铺经营范围内。"
 		if _category_for_profile(candidate_profile,state.records[row.item_id])!=row.category: return "商品分类与物品不符。"
 		if row.has("fixed_buy_price") and not WorldCalendar.integer_between(row.fixed_buy_price,1,MapTradePricing.MAX_BASE_PRICE): return "商品指定售价无效。"
+		if row.has("required_purchase_realm") and (not row.required_purchase_realm is String or state.registry.get_cultivation(row.required_purchase_realm).is_empty()): return "商品购买境界无效。"
 		# Do not accept the ambiguous old `price` field as a new base price.
 		if row.has("price"): return "请区分基准价与暂定成交价。"
 		if row.has("preview_buy_price"):
 			if raw.get("provisional")!=true or not WorldCalendar.integer_between(row.preview_buy_price,1,MapTradePricing.MAX_BASE_PRICE) or not MapTradePricing.valid_factor(raw.get("preview_buy_factor_bps")): return "暂定商品价格无效。"
 		ids[row.item_id] = true
+		if state.records[row.item_id].category in Stock.MATERIAL_CATEGORIES: candidate_material_ids.append(row.item_id)
 	definition = raw.duplicate(true)
 	profile = candidate_profile.duplicate(true)
 	pricing = candidate_pricing
+	monthly_material_quantity = int(trade_rules.get("monthly_material_quantity", 50))
+	material_ids = candidate_material_ids
 	return ""
 
 func categories() -> Array:
@@ -108,7 +128,56 @@ func buy_quote(item_id: String, quantity := 1) -> Dictionary:
 		"total":MapTradePricing._round_ratio(original*quantity*factor,MapTradePricing.BPS,true)}
 
 func products(category := "all", state: MapLoadoutState = null) -> Array:
-	return definition.get("products",[]).filter(func(row): return (category=="all" or row.category==category) and (state==null or state.ordinary_acquisition_allowed(row.item_id))).duplicate(true)
+	return definition.get("products",[]).filter(func(row): return (category=="all" or row.category==category) and (state==null or (state.ordinary_acquisition_allowed(row.item_id) and available_quantity(state, row.item_id)>0))).duplicate(true)
+
+func monthly_item(item_id: String) -> bool:
+	return product(item_id).get("category", "") in definition.get("monthly_stock", {}).get("categories", [])
+
+func monthly_material(item_id: String) -> bool:
+	return item_id in material_ids
+
+func uses_monthly_stock() -> bool:
+	return definition.has("monthly_stock") or not material_ids.is_empty()
+
+func available_quantity(state: MapLoadoutState, item_id: String) -> int:
+	if product(item_id).is_empty(): return 0
+	if not purchase_realm_allowed(state, item_id): return 0
+	if monthly_material(item_id):
+		var material_stock := _current_stock(state)
+		return maxi(0, monthly_material_quantity - int(material_stock.get("material_purchases", {}).get(item_id, 0)))
+	if not monthly_item(item_id): return MAX_QUANTITY
+	var stock: Dictionary = state.shop_stocks.get(definition.id, {})
+	if stock.get("month", -1) != Stock.month(state.calendar): return 0
+	return 1 if item_id in stock.get("items", []) and item_id not in stock.get("sold", []) else 0
+
+func purchase_realm_allowed(state: MapLoadoutState, item_id: String) -> bool:
+	var required: String = product(item_id).get("required_purchase_realm", "")
+	if required.is_empty(): return true
+	return int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", -1)) >= int(state.registry.get_cultivation(required).order)
+
+func ensure_stock(state: MapLoadoutState, save_path: String) -> String:
+	if not uses_monthly_stock(): return ""
+	var current: Dictionary = state.shop_stocks.get(definition.id, {})
+	if current.get("month", -1) == Stock.month(state.calendar) and (material_ids.is_empty() or current.has("material_purchases")): return ""
+	var prepared := MapLoadoutStore.candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var candidate: MapLoadoutState = prepared.state
+	candidate.shop_stocks[definition.id] = _current_stock(state)
+	var error := MapLoadoutStore.save(candidate, save_path)
+	if error.is_empty(): error = state.restore(candidate.snapshot())
+	return error
+
+func _current_stock(state: MapLoadoutState) -> Dictionary:
+	var current: Dictionary = state.shop_stocks.get(definition.id, {})
+	if current.get("month", -1) == Stock.month(state.calendar):
+		var migrated := current.duplicate(true)
+		if not migrated.has("material_purchases"): migrated.material_purchases = {}
+		return migrated
+	var rank := int(state.registry.get_cultivation(state.cultivation_rank_id).order)
+	var seed_value := hash("%s:%d:%d" % [definition.id, Stock.month(state.calendar), int(state.calendar.start_day)])
+	var eligible := definition.duplicate(true)
+	eligible.products=eligible.products.filter(func(row): return purchase_realm_allowed(state,row.item_id))
+	return Stock.generate(eligible, state.records, rank, state.calendar, seed_value)
 
 func product(item_id: String) -> Dictionary:
 	for row: Dictionary in definition.get("products",[]):
@@ -120,7 +189,7 @@ func product(item_id: String) -> Dictionary:
 func _sale_allowed(state: MapLoadoutState, item_id: String) -> bool:
 	var record: Dictionary = state.records.get(item_id,{})
 	if category_for(record).is_empty(): return false
-	if record.get("favorite",false) or record.get("key_item",false) or record.get("quest_item",false): return false
+	if record.get("favorite",false) or record.get("key_item",false): return false
 	if record.get("category","") in ["key","quest"]: return false
 	return record.get("board_layout","")!=state.board.id
 
@@ -132,7 +201,7 @@ func sale_items(state: MapLoadoutState, category := "all") -> Array:
 		if shop_category.is_empty() or (category!="all" and shop_category!=category): continue
 		if not _sale_allowed(state,entry.item_id): continue
 		if entry.units.is_empty(): continue
-		rows.append({"item_id":entry.item_id,"category":shop_category,"quantity":entry.units.size()})
+		rows.append({"item_id":entry.item_id,"category":shop_category,"quantity":entry.units.size(),"storage_id":entry.instance_id,"enhancement_level":EquipmentEnhancement.level(entry)})
 	rows.sort_custom(func(a: Dictionary,b: Dictionary):
 		var a_time: int = int(state.records[a.item_id].get("acquired_at",0))
 		var b_time: int = int(state.records[b.item_id].get("acquired_at",0))
@@ -140,13 +209,13 @@ func sale_items(state: MapLoadoutState, category := "all") -> Array:
 	)
 	return rows
 
-func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: String) -> String:
+func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: String, storage_id := "") -> String:
 	if quantity<1 or quantity>MAX_QUANTITY: return "出售数量无效。"
 	if state.inventory.locked: return "当前不能出售。"
 	if not _sale_allowed(state,item_id): return "此物品不在收购范围内或受到出售保护。"
 	var units: Array[String] = []
 	for entry: Dictionary in state.storage.entries():
-		if entry.item_id==item_id:
+		if entry.item_id==item_id and (entry.instance_id == storage_id if not storage_id.is_empty() else EquipmentEnhancement.level(entry) == 0):
 			for unit: Dictionary in entry.units: units.append(unit.id)
 	if quantity>units.size(): return "储物袋内可出售数量不足，请重新选择。"
 	var price := pricing.sell_unit_price(item_id)
@@ -154,7 +223,9 @@ func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: Str
 	var total := price*quantity
 	if state.spirit_stones+total>1000000000: return "出售后灵石将超过持有上限。"
 	var next := state.snapshot()
-	for unit_id: String in units.slice(0,quantity): next.owned_units.erase(unit_id)
+	for unit_id: String in units.slice(0,quantity):
+		next.owned_units.erase(unit_id)
+		next.unit_enhancements.erase(unit_id)
 	next.spirit_stones += total
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
@@ -169,11 +240,13 @@ func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: Str
 	return error
 
 func purchase(state: MapLoadoutState, item_id: String, quantity: int, save_path: String) -> String:
-	if not state.ordinary_acquisition_allowed(item_id): return "此任务物品当前无法购买。"
+	if not state.ordinary_acquisition_allowed(item_id): return "此关键物品当前无法购买。"
+	if not purchase_realm_allowed(state, item_id): return "尚未达到此商品要求的购买境界。"
 	# Price and item identity come from validated content, never from a UI total.
 	var row := product(item_id)
 	if row.is_empty() or quantity<1 or quantity>MAX_QUANTITY: return "商品或购买数量无效。"
 	if state.inventory.locked: return "当前不能购买。"
+	if quantity > available_quantity(state, item_id): return "本期库存不足或已售罄，请下月再来。"
 	var quote := buy_quote(item_id,quantity)
 	if quote.is_empty(): return "此物品尚未定价。"
 	var total: int = quote.total
@@ -182,6 +255,12 @@ func purchase(state: MapLoadoutState, item_id: String, quantity: int, save_path:
 	var next := state.snapshot()
 	next.spirit_stones -= total
 	next.purchase_serial += 1
+	if monthly_material(item_id):
+		if not next.has("shop_stocks"): next.shop_stocks = {}
+		next.shop_stocks[definition.id] = _current_stock(state)
+		var purchases: Dictionary = next.shop_stocks[definition.id].material_purchases
+		purchases[item_id] = int(purchases.get(item_id, 0)) + quantity
+	if monthly_item(item_id): next.shop_stocks[definition.id].sold.append(item_id)
 	for index in quantity:
 		var id := "purchase.%d.%d" % [int(next.purchase_serial),index]
 		if next.owned_units.has(id): return "交易流水冲突，未扣款。"

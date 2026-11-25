@@ -1,0 +1,20 @@
+{
+  "status": "confirmed",
+  "date": "2026-11-18",
+  "approval": "用户：采用完整方案，接入游戏",
+  "items": [
+    {"code":"qingtengjia","name":"青藤甲","quality":"凡品","category":"armor","slot":"身甲","armor_type":"重甲","element":"wood","size":[1,2],"capacity":[8,11,15],"protection":[3,4,5],"cooldown":[9,8.8,8.5],"stamina":[0,0,0],"spirit":[0,0,0],"material_tags":["rattan","leather"],"material_template":"t01_0071","price":176,"shop":"blacksmith","use_realm":0,"flavor":"老藤盘结成甲，叶脉间仍藏着一线青意，风雨不曾折去它的韧性。"},
+    {"code":"chantenghubi","name":"缠藤护臂","quality":"凡品","category":"armor","slot":"护具·臂","armor_type":"重甲","element":"wood","size":[1,1],"capacity":[2,3,5],"protection":[2,3,4],"cooldown":[8,7.8,7.5],"stamina":[0,0,0],"spirit":[0,0,0],"reactive":{"status":"生机","value":1,"cooldown":9},"material_tags":["rattan","leather"],"material_template":"t01_0071","price":120,"shop":"blacksmith","use_realm":0,"flavor":"藤条一圈圈缠紧臂弯，枯黄纹理之下，生意随震颤悄然回转。"},
+    {"code":"yinquanhuxiu","name":"引泉护袖","quality":"凡品","category":"armor","slot":"护具·臂","armor_type":"灵甲","element":"water","size":[1,1],"capacity":[3,4,6],"protection":[2,3,4],"cooldown":[7.5,7.3,7],"stamina":[0,0,0],"spirit":[1,1,1],"material_tags":["enchanted_cloth","jade"],"material_template":"t01_0014","price":144,"shop":"sect","use_realm":1,"flavor":"细细水纹顺袖而下，玉扣收住余波，举手间仿佛掬起一泓清泉。"},
+    {"code":"yinquanhulv","name":"引泉护履","quality":"凡品","category":"armor","slot":"护具·腿","armor_type":"灵甲","element":"water","size":[1,1],"capacity":[3,4,6],"protection":[3,4,5],"cooldown":[9,8.8,8.5],"stamina":[0,0,0],"spirit":[1,1,1],"material_tags":["enchanted_cloth","jade"],"material_template":"t01_0014","price":152,"shop":"sect","use_realm":1,"flavor":"青布裹足，泉纹绕踝，落步时衣履之间便有一缕灵息相接。"},
+    {"code":"chitonghubi","name":"赤铜护臂","quality":"凡品","category":"armor","slot":"护具·臂","armor_type":"重甲","element":"fire","size":[1,1],"capacity":[2,3,5],"protection":[2,3,4],"cooldown":[8,7.8,7.5],"stamina":[0,0,0],"spirit":[0,0,0],"reactive":{"status":"附炎","value":1,"cooldown":9},"material_tags":["copper","leather"],"material_template":"t01_0058","price":124,"shop":"blacksmith","use_realm":0,"flavor":"赤铜叠片扣住小臂，旧锤痕尚在，碰撞时隐隐透出炉火的余温。"},
+    {"code":"chitongjingjia","name":"赤铜胫甲","quality":"凡品","category":"armor","slot":"护具·腿","armor_type":"重甲","element":"fire","size":[1,1],"capacity":[3,4,6],"protection":[2,3,4],"cooldown":[9.5,9.3,9],"stamina":[0,0,0],"spirit":[0,0,0],"material_tags":["copper","leather"],"material_template":"t01_0058","price":120,"shop":"blacksmith","use_realm":0,"flavor":"厚铜护住迎面骨，皮带扎得稳实，踏过碎石时仍觉脚下有根。"},
+    {"code":"qingaiyaonang","name":"青艾药囊","quality":"下品","category":"artifact","slot":"法器","element":"none","size":[1,1],"cleanse":[1,2,3],"cooldown":[18,17.8,17.5],"stamina":[2,3,4],"spirit":[0,0,0],"material_tags":["cloth","herb"],"material_template":"t01_0014","price":88,"shop":"sect","use_realm":0,"flavor":"粗布囊中收着晒干的青艾，揉开一缕微苦清香，慢慢压下侵身的毒意。"}
+  ],
+  "links": [
+    {"lineage":"base.lineage.travel","members":["base.map_item.t01_0055","base.map_item.t01_0064","base.map_item.t01_0068"],"reward":{"capacity":3,"recovery":1,"stamina":3}},
+    {"lineage":"base.lineage.qingteng","members":["base.map_item.addition_qingtengjia","base.map_item.addition_chantenghubi","base.map_item.t01_0071"],"reward":{"capacity":4,"recovery":1,"periodic_status":{"生机":1}}},
+    {"lineage":"base.lineage.yinquan","members":["base.map_item.expansion_yinlingfayi","base.map_item.addition_yinquanhuxiu","base.map_item.addition_yinquanhulv"],"reward":{"capacity":4,"recovery":2}},
+    {"lineage":"base.lineage.chitong","members":["base.map_item.t01_0058","base.map_item.addition_chitonghubi","base.map_item.addition_chitongjingjia"],"reward":{"capacity":4,"recovery":1,"reactive_status":{"附炎":1}}}
+  ]
+}

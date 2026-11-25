@@ -34,7 +34,7 @@ func run() -> void:
 	screen.category_changed.connect(func(id: String): category_events.append(id))
 	check(sidebar.buttons.keys() == CATEGORY_IDS, "nine requested categories in exact order")
 	check(sidebar.selected_category_id == "all" and sidebar.buttons.all.button_pressed, "all tasks selected initially")
-	check(sidebar.title_art.texture.atlas.resource_path == "res://assets/UI-task-left-title.webp", "authored title used")
+	check(sidebar.title_art.texture.resource_path == "res://assets/UI-renwu-left-renwu.webp", "full canvas title used")
 	check(sidebar.highlights.all.texture.atlas.resource_path == "res://assets/UI-task-left-selected.webp", "authored selected frame used")
 	for index in CATEGORY_IDS.size():
 		var id: String = CATEGORY_IDS[index]
@@ -72,8 +72,7 @@ func run() -> void:
 		var mask := art.material as ShaderMaterial
 		check(is_equal_approx(mask.get_shader_parameter("top_fade_fraction"), 0.2) and mask.get_shader_parameter("panel_size") == screen.left_panel.size and mask.get_shader_parameter("art_position") == art.position and mask.get_shader_parameter("corner_radius") == 18.0, "20 percent top fade and rounded clipping use current layout")
 		check(art.texture.resource_path == "res://assets/UI-task-left-bg.webp" and art.texture.get_image().has_mipmaps(), "requested sidebar artwork imported with mipmaps")
-		var slot: Rect2 = sidebar.title_art.get_parent().get_global_rect()
-		check(title.get_center().distance_to(slot.get_center()) < 0.01 and title.size.distance_to(slot.size * 0.8) < 0.01, "title is exactly 80 percent around unchanged center")
+		check(absf(title.get_center().x-panel.get_center().x)<0.01 and sidebar.title_art.size.is_equal_approx(MapInventoryScreen.sidebar_heading_size()), "title shares inventory size and sidebar center")
 		var borders_match := true
 		var all_regular := true
 		for index in CATEGORY_IDS.size():

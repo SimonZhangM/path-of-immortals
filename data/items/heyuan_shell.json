@@ -16,7 +16,7 @@
   "stamina_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
-  "armor_capacity": 7,
+  "armor_capacity": 4,
   "combat": {
     "source_location": "用户确认：青石河湾四怪数据 2026-10-08",
     "hit_chance": 0.9,
@@ -27,7 +27,10 @@
     {
       "trigger": "on_activate",
       "effect": "restore_armor",
-      "value": 3
+      "value": 2
     }
+  ],
+  "material_tags": [
+    "base.material_type.shell"
   ]
 }

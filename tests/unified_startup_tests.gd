@@ -1,0 +1,149 @@
+extends SceneTree
+const Session = preload("res://scripts/entry/game_save_session.gd")
+var output := "res://artifacts/unified-startup-tests-%d/" % Time.get_ticks_usec()
+var checks := 0
+var failures := 0
+var captured_state: Dictionary = {}
+func _initialize() -> void: run.call_deferred()
+func check(ok: bool, label: String) -> void:
+	checks+=1
+	if not ok: failures+=1; push_error(label)
+func write_json(path: String, value: Variant) -> void:
+	FileAccess.open(path,FileAccess.WRITE).store_string(JSON.stringify(value))
+func settle() -> void:
+	for i in 4: await process_frame
+func enter(path: String, resume: bool) -> Node:
+	if is_instance_valid(current_scene):
+		current_scene.queue_free()
+		await settle()
+	Session.clear_selection()
+	if resume:
+		# Also exercises a target disappearing after the menu accepted it.
+		Session.active_path=path
+		Session.resume_requested=true
+	var router: Node = load("res://scenes/maps/session_start.tscn").instantiate()
+	router.inventory_save_path=path
+	root.add_child(router)
+	current_scene=router
+	await process_frame
+	check(root.has_node("GameLoadingOverlay"),"both entries show loading feedback")
+	var deadline := Time.get_ticks_msec()+20000
+	while is_instance_valid(router) or root.has_node("GameLoadingOverlay"):
+		if Time.get_ticks_msec()>deadline:
+			check(false,"entry completes within timeout"); quit(1); return null
+		await process_frame
+	return current_scene
+func check_map(map: Node) -> bool:
+	var ok: bool=map!=null and map.has_method("initialize_staged") and map.get("startup_error")==""
+	check(ok,"valid map reached")
+	if not ok: return false
+	check(map.staged_startup and map.defer_optional_views,"shared staged startup with lazy UI")
+	check(map.inventory_screen==null and map.technique_screen==null and map.reward_dialog==null,"optional views absent at entry")
+	check(map.process_mode==Node.PROCESS_MODE_INHERIT,"input restored after loading")
+	check(not Session.resume_requested,"resume request cleared")
+	return true
+func run() -> void:
+	create_timer(55).timeout.connect(func(): quit(2))
+	DirAccess.make_dir_recursive_absolute(output)
+	Session.index_path=output+"index.json"
+	load("res://scripts/entry/start_menu_background_cycle.gd").state_path=output+"background.cfg"
+	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false})
+	AudioServer.set_bus_volume_db(0,-75)
+	root.content_scale_size=Vector2i.ZERO
+	root.size=Vector2i(1920,1080)
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(),"fixture registry")
+	var created := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
+	check(created.error.is_empty(),"fixture definitions")
+	if not created.error.is_empty(): quit(1); return
+	var model: MapLoadoutState=created.state
+	model.spirit_stones=321
+	model.set_map_location("base.map.qingshizhen","base.map.qingshizhen.point.n31")
+	var fixture := model.snapshot()
+	fixture.map_shortcuts.unlocked.append("base.map_shortcut.techniques")
+	for mode: String in ["direct","resume"]:
+		var path := output+mode+".json"
+		write_json(path,fixture)
+		var map := await enter(path,mode=="resume")
+		if not check_map(map): quit(1); return
+		check(map.travel.current_node_id=="base.map.qingshizhen.point.n31" and map.loadout.spirit_stones==321,"saved position and currency restored")
+		var snapshot: Dictionary=map.loadout.snapshot()
+		if mode=="direct": captured_state=snapshot
+		else: check(snapshot==captured_state,"both entry paths restore identical gameplay state")
+		if mode=="direct":
+			var unseen := "res://assets/item-weapon-xp-yindaoshi.webp"
+			check(ResourceLoader.exists(unseen) and not ResourceLoader.has_cached(unseen),"unshown item artwork not eagerly loaded")
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(output+"ready.png")
+			var t := Time.get_ticks_usec()
+			map.set_inventory_open(true)
+			await settle()
+			print("FIRST_BAG_MS=",(Time.get_ticks_usec()-t)/1000.0)
+			check(map.is_inventory_open(),"bag opens on demand")
+			var bag: Control=map.inventory_screen
+			map.set_inventory_open(false)
+			map.set_inventory_open(true)
+			check(map.inventory_screen==bag,"bag reused")
+			map.set_inventory_open(false)
+			map.set_technique_open(true)
+			await settle()
+			check(map.is_technique_open(),"techniques open on demand")
+			var techniques: Control=map.technique_screen
+			map.set_technique_open(false)
+			map.set_technique_open(true)
+			check(map.technique_screen==techniques,"techniques reused")
+			map.set_technique_open(false)
+			map._ensure_event_views()
+			check(map.reward_dialog!=null and map.shop_dialog.purchase_requested.is_connected(map._purchase_shop_item),"deferred event commands connected")
+			var reward: Control=map.reward_dialog
+			map._ensure_event_views()
+			check(map.reward_dialog==reward,"event views reused")
+			check(map.loadout.snapshot()==snapshot,"opening panels does not alter gameplay state")
+		map.deactivate_location()
+	# Development entry with no save still initializes a valid default character.
+	var fresh := await enter(output+"no-save.json",false)
+	if not check_map(fresh): quit(1); return
+	fresh.deactivate_location()
+	# Invalid saved location falls back to an existing point without losing currency.
+	var invalid_location := fixture.duplicate(true)
+	invalid_location.map_location.point_id="base.map.qingshizhen.point.n999"
+	write_json(output+"old-point.json",invalid_location)
+	var fallback := await enter(output+"old-point.json",false)
+	if not check_map(fallback): quit(1); return
+	check(fallback.travel.node_positions.has(fallback.travel.current_node_id) and fallback.loadout.spirit_stones==321,"invalid point safely falls back")
+	fallback.deactivate_location()
+	# Backup restoration remains available for direct entry.
+	write_json(output+"backup.json.bak",fixture)
+	var backup := await enter(output+"backup.json",false)
+	if not check_map(backup): quit(1); return
+	check(backup.loadout.spirit_stones==321,"backup save restored")
+	backup.deactivate_location()
+	for resume in [false,true]:
+		var path := output+"broken-%s.json" % resume
+		write_json(path,{"version":2,"board_id":"unknown.board","placements":[],"owned_units":{}})
+		var before := FileAccess.get_sha256(path)
+		var menu := await enter(path,resume)
+		check(menu.scene_file_path.ends_with("start_menu.tscn") and menu.error_label.visible,"bad save returns to menu with message")
+		check(FileAccess.get_sha256(path)==before,"bad save bytes preserved")
+	var missing_path := output+"missing-resume.json"
+	var menu := await enter(missing_path,true)
+	check(menu.scene_file_path.ends_with("start_menu.tscn") and menu.error_label.visible,"missing resume returns to menu")
+	check(not FileAccess.file_exists(missing_path),"missing resume never creates replacement character")
+	var catalog := MapInventoryCatalog.new()
+	catalog.configure(JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json")))
+	var record: Dictionary=model.records.values()[0].duplicate(true)
+	var no_mips := ImageTexture.create_from_image(Image.create(8,8,false,Image.FORMAT_RGBA8))
+	check(ResourceSaver.save(no_mips,output+"no-mips.tres")==OK,"audit texture fixture saved")
+	record.icon=output+"no-mips.tres"
+	check(catalog.replace_entries([record]).is_empty(),"runtime checks resource without pixel readback")
+	check(not catalog.replace_entries([record],true).is_empty(),"explicit art audit rejects missing mipmaps")
+	record.icon=output+"missing.webp"
+	check(not catalog.replace_entries([record]).is_empty(),"runtime still rejects missing artwork")
+	record.icon=""
+	record.quantity=-1
+	check(not catalog.replace_entries([record]).is_empty(),"runtime still rejects invalid gameplay data")
+	write_json(output+"result.json",{"checks":checks,"failures":failures})
+	print("UNIFIED_STARTUP: %d checks; %d failures; %s" % [checks,failures,output])
+	if is_instance_valid(current_scene): current_scene.queue_free()
+	await settle()
+	quit(1 if failures else 0)

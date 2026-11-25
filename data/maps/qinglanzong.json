@@ -1,0 +1,50 @@
+{
+  "id": "base.map.qinglanzong",
+  "name": "青岚宗",
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72
+  },
+  "music": [
+    "res://assets/bgm-qinglanzong-1.mp3"
+  ],
+  "background": "res://assets/map-qinglanzong.webp",
+  "marker": "res://assets/mapdot.webp",
+  "source_size": [
+    3339,
+    2508
+  ],
+  "layout_scene": "res://scenes/maps/qinglanzong_layout.tscn",
+  "sign_motion": "res://data/ui/map_sign_motion.json",
+  "start_point": "base.map.qinglanzong.point.n01",
+  "show_map_title": true,
+  "title_image": "res://assets/map-title-qinglanzong-complete.webp",
+  "player_display_scale_multiplier": 1.005420054200542,
+  "exits": [
+    {
+      "point_id": "base.map.qinglanzong.point.n01",
+      "title": "前往 青岚山道",
+      "scene": "res://scenes/maps/qinglanshandao.tscn",
+      "target_point": "base.map.qinglanshandao.point.n22",
+      "target_facing": "left"
+    }
+  ],
+  "event_files": [
+    "res://data/map_events/qinglanzong_changqingfeng_view.json",
+    "res://data/map_events/qinglanzong_yunlanfeng_view.json",
+    "res://data/map_events/qinglanzong_bilanfeng_view.json",
+    "res://data/map_events/qinglanzong_liuyunfeng_view.json",
+    "res://data/map_events/qinglanzong_baicaofeng_view.json",
+    "res://data/map_events/qinglanzong_yunzhuanfeng_view.json",
+    "res://data/map_events/qinglanzong_lingqifeng_view.json",
+    "res://data/map_events/qinglanzong_rest_n32.json",
+    "res://data/map_events/qinglanzong_home_rest_n33.json",
+    "res://data/map_events/qinglanzong_sect_shop.json",
+    "res://data/map_events/qinglanzong_chat_n07.json",
+    "res://data/map_events/qinglanzong_chat_n19.json",
+    "res://data/map_events/qinglanzong_chat_n20.json",
+    "res://data/map_events/qinglanzong_chat_n02.json",
+    "res://data/map_events/qinglanzong_chat_n17.json",
+    "res://data/map_events/qinglanzong_chat_n18.json"
+  ]
+}

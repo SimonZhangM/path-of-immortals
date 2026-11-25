@@ -118,6 +118,7 @@ func run() -> void:
 	root.add_child(direct)
 	current_scene = direct
 	await settle()
+	while is_instance_valid(direct) or root.has_node("GameLoadingOverlay"): await process_frame
 	check(current_scene.get("startup_error") == "" and Session.resume_path(a) == b, "successfully using another save updates resume bookmark")
 	Session.clear_selection()
 	page = await menu(a)

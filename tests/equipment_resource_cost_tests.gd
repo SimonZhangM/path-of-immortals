@@ -1,0 +1,104 @@
+extends "res://tests/equipment_revision_tests.gd"
+const Model = preload("res://scripts/map/map_enhancement_model.gd")
+
+func fixture(id: String, stage: int, training := false) -> BattleSimulation:
+	var player := actor()
+	check(player.inventory.add_item("main", id, Vector2i.ZERO), "equip cost fixture")
+	player.inventory._instances.main.units[0].enhancement_level = stage
+	if training: return CultivationTraining.new(player, registry)
+	var enemy := actor()
+	enemy.id = "cost.enemy"
+	enemy.definition.id = enemy.id
+	enemy.definition.max_hp = 100000
+	enemy.hp = 100000
+	return BattleSimulation.new([player], [enemy], registry)
+
+func run() -> void:
+	check(registry.load_base_content(), "base registry")
+	var loaded := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
+	check(loaded.error.is_empty(), "catalog: " + loaded.error)
+	if not loaded.error.is_empty(): quit(1); return
+	registry = loaded.state.registry
+	var ledger: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment/resource_costs.json")).items
+	var model := Model.new()
+	for id: String in ledger:
+		for stage in 3:
+			var item := EquipmentEnhancement.item(registry.get_item(id), stage)
+			var expected: Dictionary = ledger[id].stages[stage]
+			check(item.stamina_cost == expected.base_stamina_cost and item.spirit_cost == expected.spirit_cost, "effective fees " + id)
+			if stage < 2:
+				var record: Dictionary = loaded.state.records[id].duplicate(true)
+				record.enhancement_level = stage
+				var preview: Dictionary = model.preview(record)
+				for pair in [["base_stamina_cost", "每次触发体力消耗"], ["spirit_cost", "每次触发灵力消耗"]]:
+					if ledger[id].stages[0][pair[0]] == ledger[id].stages[1][pair[0]] and ledger[id].stages[1][pair[0]] == ledger[id].stages[2][pair[0]]: continue
+					check(preview.rows.any(func(r): return r.label == pair[1] and r.before == str(int(expected[pair[0]])) and r.after == str(int(ledger[id].stages[stage+1][pair[0]]))), "preview fee " + id)
+	var samples := [
+		["base.map_item.t01_0028", [2,3,3], [0,0,0]],
+		[PREFIX+"zhenyuezhongchui", [6,8,9], [0,0,0]],
+		[PREFIX+"yulingjian", [0,0,0], [2,2,3]],
+		[PREFIX+"chisuideng", [0,0,0], [1,2,2]],
+		[PREFIX+"futingbo", [0,0,0], [5,6,8]],
+		[PREFIX+"zhuofengjian", [3,3,4], [1,1,1]],
+		[PREFIX+"chengluping", [0,0,0], [1,2,2]],
+		["base.map_item.t01_0059", [0,0,0], [1,1,1]],
+		["base.map_item.t01_0088", [0,0,0], [2,2,3]],
+		["base.map_item.t01_0098", [0,0,0], [1,2,2]],
+	]
+	for sample: Array in samples:
+		for stage in 3:
+			var sim := fixture(sample[0], stage)
+			check(sim.start(), "sample starts " + sample[0] + sim.configuration_error)
+			var p: PartyMemberState = sim.state.teams[0][0]
+			p.hp = 200
+			var item: ItemData = sim._definitions.main
+			var expected := Vector2(sample[1][stage], sample[2][stage])
+			check(sim.t01.costs(p, item, 0) == expected, "approved example fees")
+			var before := Vector2(p.stamina, p.spirit)
+			check(sim.t01.can_activate(p, item, 0), "affordable action")
+			sim.t01._activate("main", 0)
+			check(Vector2(p.stamina, p.spirit) == before - expected, "real payment once")
+			sim = fixture(sample[0], stage)
+			check(sim.start(), "insufficient fixture starts")
+			p = sim.state.teams[0][0]
+			p.hp = 200
+			p.stamina = 0
+			p.spirit = 0
+			for tick in 601: sim.advance(.1)
+			check(p.stamina >= 0 and p.spirit >= 0 and sim.state.item_runtime.main.activation_count == 0, "60s unaffordable action never pays or fires")
+	# One split action pays its summed base damage band exactly once.
+	var split := fixture(PREFIX+"liangyifenren", 2)
+	check(split.start(), "split starts")
+	var p: PartyMemberState = split.state.teams[0][0]
+	var split_item: ItemData = split._definitions.main
+	var total: float = split_item.combat.equipment_rules.power + split_item.combat.equipment_rules.secondary
+	var before := Vector2(p.stamina, p.spirit)
+	split.t01._activate("main", 0)
+	check(Vector2(p.stamina, p.spirit) == before - Vector2(ceilf(total/5), 1), "split pays one combined fee")
+	# Existing weapon-count surcharge survives the data update.
+	var sim := fixture("base.map_item.t01_0028", 1)
+	p = sim.state.teams[0][0]
+	check(p.inventory.add_item("second", "base.map_item.t01_0005", Vector2i(7,7)), "second weapon")
+	sim.attach(p,0,"second",false)
+	check(sim.start(), "two weapons start")
+	check(is_equal_approx(sim.t01.costs(p,sim._definitions.main,0).x, 3.8), "two weapons retain 25 percent fee and existing tenth rounding")
+	p.stamina = 80
+	for checkpoint in [30,60]:
+		for tick in 300: sim.advance(.1)
+		check(p.stamina >= 0 and p.spirit >= 0 and sim.state.item_runtime.main.activation_count > 0, "two-weapon battle checkpoint " + str(checkpoint))
+	# Training uses the same enhanced costs; retain directional helper addition.
+	for stage in [0,2]:
+		sim = fixture("base.map_item.t01_0028", stage, true)
+		check(sim.start(), "training starts")
+		for tick in 601: sim.advance(.1)
+		var payments: Array = sim.take_payments()
+		check(not payments.is_empty(), "60s real training payments")
+		for payment: Dictionary in payments:
+			check(payment.stamina == [2,3][int(stage/2)], "training uses stage fee")
+		p = sim.state.teams[0][0]
+		check(p.stamina >= 0 and p.spirit >= 0, "training stays nonnegative")
+	var result := {"checks":checks,"failures":failures}
+	var file := FileAccess.open("res://artifacts/equipment-resource-costs-20261118/result.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify(result,"\t")); file.close()
+	print("RESOURCE COSTS: %d checks, %d failures" % [checks,failures])
+	quit(1 if failures else 0)

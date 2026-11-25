@@ -3,6 +3,13 @@ extends Control
 
 const BASE_WIDTH := 1920.0
 const DEFAULT_TITLE_IMAGE := "res://assets/map-title-qshw-complete.webp"
+const MAP_TITLE_OFFSET_Y := -6.0
+const MAP_TITLE_OFFSET_X := 3.0
+const MAP_TITLE_CENTER_X := 60.48
+static var plaque_layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_plaque_layout.json"))
+
+static func map_title_axis_x(viewport_width: float) -> float:
+	return MAP_TITLE_CENTER_X * viewport_width / BASE_WIDTH + MAP_TITLE_OFFSET_X
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
 const RESOURCE_PATHS := ["res://assets/map-head.webp", "res://assets/map-head2.webp", "res://assets/map-head3.webp",
 	"res://assets/player-status-health.webp", "res://assets/player-status-stamina.webp", "res://assets/player-status-spirit.webp",
@@ -37,9 +44,9 @@ var portrait: TextureRect
 var _frame_rank_id := ""
 var _portrait_group: Control
 var _portrait_group_origin := Vector2.ZERO
-var hero_age: Label
+var calendar_readout: MapCalendarReadout
 var identity_container: CenterContainer
-var age_container: CenterContainer
+var date_container: CenterContainer
 var cultivation_caption: Label
 var resource_row: HBoxContainer
 var spirit_stones: Label
@@ -47,6 +54,8 @@ var experience: Label
 var spirit_stones_value: Label
 var experience_value: Label
 var map_title: TextureRect
+var _map_title_origin := Vector2.ZERO
+var _map_title_art_rect := Rect2()
 var content: Control
 var left_art: TextureRect
 var right_art: TextureRect
@@ -87,15 +96,20 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	if not ResourceLoader.exists(title_image, "Texture2D"):
 		return "地图标题图片不存在。"
 	var title_texture := load(title_image) as Texture2D
-	var title_region := Rect2(title_texture.get_image().get_used_rect())
-	if not title_region.has_area(): return "地图标题图片没有可见内容。"
-	# All complete plaques share the existing hanging axis and display height.
-	var title_size := title_region.size * (371.16 / title_region.size.y)
-	var title_origin := Vector2(60.48 - title_size.x * 0.5, 128)
+	# Register the opaque artwork, not faint alpha specks outside the plaque.
+	# Keep the full source (including antialiased edges), with calibrated bounds.
+	var raw_bounds: Array = plaque_layout.art_bounds.get(title_image.get_file(),plaque_layout.default_bounds)
+	var art_bounds := Rect2(raw_bounds[0],raw_bounds[1],raw_bounds[2],raw_bounds[3])
+	var visible_size := Vector2(plaque_layout.visible_size[0],plaque_layout.visible_size[1])
+	var art_scale := visible_size / art_bounds.size
+	var title_region := Rect2(Vector2.ZERO,title_texture.get_size())
+	var title_size := title_region.size * art_scale
+	_map_title_art_rect = Rect2(art_bounds.position * art_scale,visible_size)
+	var title_origin := Vector2(MAP_TITLE_CENTER_X-visible_size.x*0.5,128)-_map_title_art_rect.position
 	map_title = _image(title_image, title_region)
-	if title_image == "res://assets/map-title-qingshizhen-complete.webp":
-		title_origin.y -= 2.0
+	map_title.stretch_mode = TextureRect.STRETCH_SCALE
 	map_title.name = "MapTitle"
+	_map_title_origin = title_origin
 	map_title.position = title_origin
 	map_title.size = title_size
 	map_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -116,21 +130,22 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	_portrait_group_origin = portrait_group.position
 	content.add_child(portrait_group)
 	portrait.reparent(portrait_group, false)
-	portrait.size = Vector2.ONE * PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE * (48.0 / 216.0)
+	# Preserve the existing on-screen face diameter when adopting the new canvas.
+	var frame_scale := 456.0 * (48.0 / 216.0) / PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE
+	portrait.size = Vector2.ONE * PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE * frame_scale
 	portrait.position = Vector2(126, 66) - portrait.size * 0.5
 	var mask := ShaderMaterial.new()
 	mask.shader = preload("res://scripts/ui/portrait_mask.gdshader")
 	mask.set_shader_parameter("portrait_size", portrait.size)
 	portrait.material = mask
-	# Source ring center is (271, 300), independent of asymmetric source padding.
-	# Full source preserves upper/lower ornaments; portrait overlaps the circular rim.
+	# Full source preserves the PS-aligned canvas and upper/lower ornaments.
 	var rim := _image(PLAYER_FRAMES.path_for(state.cultivation_rank_id), Rect2(Vector2.ZERO, PLAYER_FRAMES.SOURCE_SIZE))
 	portrait_frame = rim
 	_frame_rank_id = state.cultivation_rank_id
 	rim.name = "PortraitFrame"
 	rim.reparent(portrait_group, false)
-	rim.size = PLAYER_FRAMES.SOURCE_SIZE * (48.0 / 216.0)
-	rim.position = portrait.position + portrait.size * 0.5 - PLAYER_FRAMES.SOURCE_CENTER * (48.0 / 216.0)
+	rim.size = PLAYER_FRAMES.SOURCE_SIZE * frame_scale
+	rim.position = portrait.position + portrait.size * 0.5 - PLAYER_FRAMES.SOURCE_CENTER * frame_scale
 	rim.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_fit_portrait_frame_top()
 	# Identity follows the supplied 301x91 reference at the 1920px design scale.
@@ -150,11 +165,10 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	hero_rank = _label(25, Color("ece6b5"), false)
 	identity_row.add_child(hero_rank)
 	_identity_serif(hero_rank, 700)
-	age_container = _center_container("AgeLifespanContainer", Rect2(186, 92, 244, 22))
-	hero_age = _label(15, Color("d6d7d3"), false)
-	age_container.add_child(hero_age)
-	hero_age.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_identity_serif(hero_age, 600)
+	# Center the visible KaiTi glyphs between the artwork's inner gold rules.
+	date_container = _center_container("GameDateContainer", Rect2(186, 93, 244, 22))
+	calendar_readout = MapCalendarReadout.new()
+	date_container.add_child(calendar_readout)
 	var row := HBoxContainer.new()
 	resource_row = row
 	row.position = Vector2(560, (CONNECTION_Y - 45.0) * 0.5)
@@ -249,8 +263,10 @@ func refresh() -> void:
 		portrait_frame.texture = atlas
 		_fit_portrait_frame_top()
 	hero_name.text = state.display_name
-	hero_rank.text = state.rank_name
-	hero_age.text = "年龄 %d岁  |  寿元 %d年" % [state.age, state.lifespan]
+	hero_rank.text = state.rank_name.get_slice("·", 0).strip_edges()
+	if state.cultivation_rank_id != "base.cultivation.mortal" and not hero_rank.text.ends_with("期"):
+		hero_rank.text += "期"
+	calendar_readout.present(state.calendar_record if not state.calendar_record.is_empty() else WorldCalendar.initial())
 	spirit_stones.text = "灵石"
 	experience.text = "历练"
 	spirit_stones_value.text = str(state.spirit_stones)
@@ -271,6 +287,9 @@ func _fit_portrait_frame_top() -> void:
 	_portrait_group.position = _portrait_group_origin
 	_portrait_group.position.y = maxf(_portrait_group_origin.y, 2.0 - top_in_group * _portrait_group.scale.y)
 
+func get_map_title_art_rect() -> Rect2:
+	return map_title.get_global_transform() * _map_title_art_rect
+
 func _layout() -> void:
 	# configure() runs before the header has a parent/width. Keep a valid
 	# transform until anchoring supplies its real size: a zero scale corrupts
@@ -280,6 +299,7 @@ func _layout() -> void:
 	var zoom := size.x / BASE_WIDTH
 	content.scale = Vector2.ONE * zoom
 	content.size = Vector2(BASE_WIDTH, 155)
+	map_title.position = _map_title_origin + Vector2(MAP_TITLE_OFFSET_X, MAP_TITLE_OFFSET_Y) / zoom
 	var left_scale := LEFT_SCALE
 	left_art.position = LEFT_ORIGIN
 	left_art.size = LEFT_REGION.size * left_scale

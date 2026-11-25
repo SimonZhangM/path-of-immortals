@@ -20,7 +20,7 @@ func _fixture(slow_attack := true) -> Dictionary:
 	registry.load_base_content()
 	MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
+	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	hero.definition.max_hp = 95
 	dog.definition.max_hp = 95
 	hero.hp = 100

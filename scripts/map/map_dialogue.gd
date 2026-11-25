@@ -4,6 +4,7 @@ extends Control
 signal advance_requested
 
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
+const STORY_PORTRAIT_FRAME := preload("res://assets/UI-portrait-putongren.webp")
 const Settings = preload("res://scripts/settings/game_settings.gd")
 const Illustration = preload("res://scripts/dialogue/dialogue_illustration.gd")
 const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
@@ -20,6 +21,7 @@ var text_label: RichTextLabel
 var speaker_name: Label
 var next_marker: TextureRect
 var picture: MapEventPicture
+var root_display: Control
 var _art: Dictionary = {}
 var _textures: Dictionary = {}
 var _pressed := false
@@ -34,8 +36,12 @@ func _init() -> void:
 	visible = false
 	picture = MapEventPicture.new()
 	add_child(picture)
+	root_display = preload("res://scripts/dialogue/dialogue_root_display.gd").new()
+	picture.window.add_child(root_display)
+	picture.window.resized.connect(root_display.update_layout)
 	picture.layout_changed.connect(_layout)
 	picture.dismissed.connect(func():
+		root_display.dismiss()
 		if _phase.is_empty(): hide())
 	portrait = _image("SpeakerPortrait")
 	portrait.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -162,7 +168,7 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 		portrait.texture = PLAYER_FRAMES.portrait_for(player_status.cultivation_rank_id)
 		speaker_name.text = player_status.display_name
 		if _art.get("speaker_rims",false):
-			portrait_rim.texture = load(PLAYER_FRAMES.path_for(player_status.cultivation_rank_id))
+			portrait_rim.texture = STORY_PORTRAIT_FRAME
 			_player_rim = true
 	else:
 		var speaker: Dictionary = event.get("speakers", {}).get(resolved_speaker, {})
@@ -184,7 +190,9 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 		show_picture = show_picture and line_index<=int(art.end_line)
 	if show_picture:
 		picture.configure(_textures[event.id].illustration_frame, _textures[event.id].illustration_images[maxi(0,page)], art.image_slot)
+		root_display.present(art.get("root_display",{}),line_index,picture.illustration.texture.get_size())
 	else:
+		root_display.dismiss()
 		picture.dismiss()
 	show()
 	_layout()
@@ -265,23 +273,12 @@ func _layout() -> void:
 		portrait.size = Vector2(slot[2], slot[3]) * factor
 	portrait.position = background.position + center * factor - portrait.size * 0.5
 	if portrait_rim.visible:
-		var diameter := minf(float(slot[2]),float(slot[3]))*factor
 		var anchor := background.position+center*factor
-		portrait.size = Vector2.ONE*diameter
-		if _player_rim:
-			# Enlarge the player's portrait and rim together around the same anchor.
-			var rim_scale := diameter/432.0*1.1025
-			portrait.size = Vector2.ONE*PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE*rim_scale
-			portrait_rim.position = anchor-PLAYER_FRAMES.SOURCE_CENTER*rim_scale
-			portrait_rim.size = PLAYER_FRAMES.SOURCE_SIZE*rim_scale
-		else:
-			# This source's painted rim occupies only 568 of its 627 pixels.
-			# Cover the original 446px oval mask with the painted rim, not its
-			# transparent texture bounds, so no crescent-shaped gap is exposed.
-			var rim_scale := 446.0/568.0*factor
-			portrait.size = Vector2.ONE*540.0*rim_scale
-			portrait_rim.position = anchor-Vector2(318,313)*rim_scale
-			portrait_rim.size = Vector2.ONE*627*rim_scale
+		# PS-aligned player/NPC files use identical canvas size, scale and center.
+		var rim_scale := 446.0/PLAYER_FRAMES.RING_REFERENCE_SIZE*factor
+		portrait.size = Vector2.ONE*PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE*rim_scale
+		portrait_rim.position = anchor-PLAYER_FRAMES.SOURCE_CENTER*rim_scale
+		portrait_rim.size = PLAYER_FRAMES.SOURCE_SIZE*rim_scale
 		portrait.position = anchor-portrait.size*0.5
 	portrait.material.set_shader_parameter("portrait_size", portrait.size)
 	var text_rect: Array = _art.text_rect
@@ -306,3 +303,5 @@ func _layout() -> void:
 		var next_rect: Array = _art.next_rect
 		next_marker.position = background.position + Vector2(next_rect[0], next_rect[1]) * factor
 		next_marker.size = Vector2(next_rect[2], next_rect[3]) * factor
+		# Single-line text is vertically centered in this authored text window.
+		next_marker.position.y = text_label.position.y + text_size.y * 0.5 - next_marker.size.y * 0.5

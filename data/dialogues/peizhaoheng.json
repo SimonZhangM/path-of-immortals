@@ -1,0 +1,144 @@
+{
+  "id": "base.npc.peizhaoheng",
+  "name": "裴照衡",
+  "portrait": "res://assets/ui-portrait-peizhaoheng.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.peizhaoheng.welcome",
+  "topics": [
+    {
+      "id": "rules",
+      "label": "门规与分寸",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.peizhaoheng.rules.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "disputes",
+      "label": "遇上争执",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.peizhaoheng.disputes.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "闲话几句",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.peizhaoheng.chat.01"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "clues": {},
+  "segments": {
+    "base.dialogue.peizhaoheng.welcome": {
+      "topic": "welcome",
+      "label": "初次招呼",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（堂里很安静。案前的执事合上卷宗，抬眼看向你。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "有事便进来说，不必站在门边。"
+        },
+        {
+          "speaker": "player",
+          "text": "我路过这里，想问问门规。"
+        },
+        {
+          "speaker": "npc",
+          "text": "可以。我叫裴照衡，在这里当值。有什么不明白的，你说。"
+        }
+      ]
+    },
+    "base.dialogue.peizhaoheng.rules.01": {
+      "topic": "rules",
+      "label": "门规与分寸",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "初来宗里，最该留心些什么？"
+        },
+        {
+          "speaker": "npc",
+          "text": "看见有人闭门修炼，别冒失闯进去；借了旁人的器物，约好什么时候还。"
+        },
+        {
+          "speaker": "player",
+          "text": "这些小事也要留心？"
+        },
+        {
+          "speaker": "npc",
+          "text": "当然。许多争执，开头不过是觉得一句话不用说、一件小事不用问。彼此多顾及些，能省不少麻烦。"
+        }
+      ]
+    },
+    "base.dialogue.peizhaoheng.disputes.01": {
+      "topic": "disputes",
+      "label": "遇上争执",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "若和同门起了争执，能来这里说吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "能。先把什么时候、在何处、发生了什么说清楚。有在场的人，也一并说明。"
+        },
+        {
+          "speaker": "player",
+          "text": "若双方说得不一样呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就分别听，再核实。谁声音大、谁先来告状，都不能替事情本身作证。"
+        },
+        {
+          "speaker": "player",
+          "text": "只是听旁人说的事呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "便明说是听来的。亲眼所见和转述，得分清。"
+        }
+      ]
+    },
+    "base.dialogue.peizhaoheng.chat.01": {
+      "topic": "chat",
+      "label": "闲话几句",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "您在这里待久了，会不会听见争吵就头疼？"
+        },
+        {
+          "speaker": "npc",
+          "text": "会。所以你若只是来闲聊，我倒乐得歇一歇耳朵。"
+        },
+        {
+          "speaker": "player",
+          "text": "我还以为您不爱说闲话。"
+        },
+        {
+          "speaker": "npc",
+          "text": "当值时得把事情问清楚，又不是整日都要板着脸。坐会儿吧，别拘束。"
+        }
+      ]
+    }
+  }
+}

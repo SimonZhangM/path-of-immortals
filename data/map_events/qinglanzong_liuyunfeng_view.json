@@ -1,0 +1,218 @@
+{
+  "id": "base.map_event.qinglanzong.liuyunfeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n13",
+  "trigger": "arrival",
+  "title": "青岚宗·流云峰",
+  "description": "全宗剑课与剑道传承之峰，练剑修身，步履如云。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-liuyunfeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.liuyunfeng.inheritance",
+        "text": "传承殿",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuanchengwailang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          741.15,
+          253.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          741.15,
+          253.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          813.15,
+          273.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          756.65,
+          270.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "殿门前走出几名负剑弟子，正说着什么。你侧身让路，只听见一人提到“方才那一剑”，其余人便又围着他比划起来。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.liuyunfeng.sword_ground",
+        "text": "剑修演武场",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiwuchang.webp",
+        "font_size": 28,
+        "plate_rect": [
+          1149.15,
+          635.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1149.15,
+          635.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1221.15,
+          655.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1164.65,
+          652.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "场中几人同时出剑，衣袖和剑锋带起一阵轻响。你刚看清前排的动作，后排已经换了步子，几道剑光在眼前交错而过。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.liuyunfeng.movement_ground",
+        "text": "身法试炼场",
+        "icon": "res://assets/UI-map-qinglanzong-liuyunfeng-shenfashilianchang.webp",
+        "font_size": 28,
+        "plate_rect": [
+          1164.15,
+          951.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1164.15,
+          951.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1236.15,
+          971.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1179.65,
+          968.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "一名弟子从木桩上轻巧落下，回头示意后面的人跟上。轮到第二人时，他在半空晃了一下，落地后揉着脚踝，重新望向起点。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.liuyunfeng.instructor",
+        "text": "演武教习",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
+        "font_size": 24,
+        "plate_rect": [
+          826.36,
+          476.24,
+          63.28,
+          163.52
+        ],
+        "button_rect": [
+          826.36,
+          476.24,
+          63.28000000000001,
+          163.52
+        ],
+        "text_rect": [
+          839.0,
+          532.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          839.44,
+          489.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "教习将一名弟子的剑尖压低了些，转头见你也在看，便说道：“先把脚下站稳，再看剑锋所向。”你顺着他的话望去，那人的后脚还没落稳。"
+        },
+        "vertical_text": true,
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rotation": 90
+      },
+      {
+        "id": "base.location_marker.liuyunfeng.sword_stele",
+        "text": "剑意碑",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          1579.15,
+          286.45,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "button_rect": [
+          1579.15,
+          286.45,
+          231.7,
+          79.1
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-liuyunfeng-jianyibei.webp",
+        "icon_pending": false,
+        "font_size": 30,
+        "text_rect": [
+          1651.15,
+          306.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1594.65,
+          303.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "石碑上的刻痕比远看时深，凑近还能看见边缘细小的缺口。一名弟子站在碑前，伸出两指沿着刻痕比划，半晌也没有挪步。"
+        }
+      }
+    ]
+  }
+}

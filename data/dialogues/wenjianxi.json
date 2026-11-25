@@ -1,0 +1,144 @@
+{
+  "id": "base.npc.wenjianxi",
+  "name": "温见溪",
+  "portrait": "res://assets/ui-portrait-wenjianxi.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.wenjianxi.welcome",
+  "topics": [
+    {
+      "id": "duties",
+      "label": "山外往来",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.wenjianxi.duties.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "travel",
+      "label": "出门见闻",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.wenjianxi.travel.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "家常闲话",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.wenjianxi.chat.01"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "clues": {},
+  "segments": {
+    "base.dialogue.wenjianxi.welcome": {
+      "topic": "welcome",
+      "label": "初次招呼",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（窗边的信匣分得整齐。案前的女子放下手里的文书，招呼你进来。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "找哪处驻点的人，还是来问路？"
+        },
+        {
+          "speaker": "player",
+          "text": "先随便看看。这里是外事堂吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "对。我叫温见溪，平日打理宗里与山外的往来。想知道什么就问，能说清的，我尽量说清。"
+        }
+      ]
+    },
+    "base.dialogue.wenjianxi.duties.01": {
+      "topic": "duties",
+      "label": "山外往来",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "外事堂和任务堂有什么不同？"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗里的差事去任务堂看。驻点送来的消息、对外的文书和接洽，多半从我们这里过。"
+        },
+        {
+          "speaker": "player",
+          "text": "那您认识不少山外的人？"
+        },
+        {
+          "speaker": "npc",
+          "text": "名字记了不少。可真要办事，还得问清对方如今在哪里、手头是什么情况，不能只凭以前打过交道。"
+        }
+      ]
+    },
+    "base.dialogue.wenjianxi.travel.01": {
+      "topic": "travel",
+      "label": "出门见闻",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "您常往山外走吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "从前跑得多。这几年多在堂里，听回来的人讲，也能攒一肚子见闻。"
+        },
+        {
+          "speaker": "player",
+          "text": "有什么印象深的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有回问路，三个人指了三个方向。我还以为遇上了什么阵法，后来才知道，附近有三个名字差不多的小村子。"
+        },
+        {
+          "speaker": "player",
+          "text": "那最后怎么找到的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "问了句村口有没有老榕树。这才对上。出门在外，多问一句细处，往往比急着赶路管用。"
+        }
+      ]
+    },
+    "base.dialogue.wenjianxi.chat.01": {
+      "topic": "chat",
+      "label": "家常闲话",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "修行的人离家远了，也会常想着家里吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "怎么不会？有的人在外办差，回来先不说正事，倒先问家乡那边有没有消息。"
+        },
+        {
+          "speaker": "player",
+          "text": "我以后也得记着报平安。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就把收信人的名字和住处写清楚，托给可靠的人。信里不必尽写漂亮话，过得怎么样，家里人最想知道。"
+        }
+      ]
+    }
+  }
+}

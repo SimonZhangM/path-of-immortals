@@ -32,6 +32,7 @@ static func create(parent: Node, record: Dictionary, edge: float, height: float 
 		art.anchor_top = inset_ratio
 		art.anchor_right = 1.0-inset_ratio
 		art.anchor_bottom = 1.0-inset_ratio
+	preload("res://scripts/ui/enhancement_badge.gd").add_to(panel, int(record.get("enhancement_level", 0)), edge * 0.22)
 	return panel
 
 static func _rectangular_background(panel: PanelContainer, record: Dictionary) -> void:

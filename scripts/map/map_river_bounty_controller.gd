@@ -22,6 +22,7 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 	return true
 
 func present() -> void:
+	if not RiverBountyQuest.enabled(): return
 	var saved := RiverBountyQuest.story(map.loadout)
 	if saved.active.is_empty(): return
 	var event := RiverBountyQuest.event(saved.active)

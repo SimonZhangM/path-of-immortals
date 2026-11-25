@@ -1,0 +1,445 @@
+{
+  "status": "approved_v2_integrated",
+  "date": "2026-11-22",
+  "chapter_policy": "第一章开启后按用户反馈另行调整，不自动恢复旧稿或恢复台功能",
+  "runtime_sources": [
+    {
+      "path": "data/map_events/qinglanzong_changqingfeng_view.json",
+      "sha256": "141fc12b1f7927508be45c955d3669f965ee57a874c5bc8b69aadb185f54b9f2"
+    },
+    {
+      "path": "data/map_events/qinglanzong_yunlanfeng_view.json",
+      "sha256": "ab60fefa9cbfef08b435d1f560b1033d72dff685eaa73aba60be1ef307fdfcb2"
+    },
+    {
+      "path": "data/map_events/qinglanzong_bilanfeng_view.json",
+      "sha256": "964037c32ca5c4ca6115393bd200bab64230d5135e05db0a8cabf007dd1aa1ff"
+    },
+    {
+      "path": "data/map_events/qinglanzong_liuyunfeng_view.json",
+      "sha256": "a52a1e2498ea597688e0ff9a7d3fbe719e51a55825a748425a8a5f33c4226e4a"
+    },
+    {
+      "path": "data/map_events/qinglanzong_baicaofeng_view.json",
+      "sha256": "3505ff78a1b74a7f57dea172137245fa22c88fc55bfdad5fb9675acd64f05467"
+    },
+    {
+      "path": "data/map_events/qinglanzong_yunzhuanfeng_view.json",
+      "sha256": "135c519ad12ce38b21841b95262131512c107ef5a7faa40e184c86fab2cdaeb2"
+    },
+    {
+      "path": "data/map_events/qinglanzong_lingqifeng_view.json",
+      "sha256": "8aa3217f3ce0be7b4147490f0ebd37655fd7aded478c9880981095875a867ce9"
+    }
+  ],
+  "points": [
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.recovery",
+      "label": "恢复台",
+      "runtime_mode": "rest",
+      "current_description": "长青峰外院的亭台临近古树与花木，可在此静坐调息，恢复精力。",
+      "draft_description": "古树下的亭台空无一人，枝叶在檐边轻轻摇动。你走到亭前，场上的呼喝声隔着花木传来，远处的流水声也渐渐清晰起来。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.teaching",
+      "label": "传功亭",
+      "runtime_mode": "label_only",
+      "current_description": "",
+      "draft_description": "一位年长者正对着身前的弟子缓缓讲解。你听见“收势”“气息”几个字，刚想细听，他已抬手让一名弟子再试一遍。",
+      "characters": 52,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.inheritance",
+      "label": "传承外廊",
+      "runtime_mode": "label_only",
+      "current_description": "",
+      "draft_description": "廊下几名弟子正低声交谈，其中一人摊开手掌，比划了几下。你走近时，他们正为一处说法争论，话里有几个词你还没听过。",
+      "characters": 55,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.training",
+      "label": "木系修炼场",
+      "runtime_mode": "label_only",
+      "current_description": "",
+      "draft_description": "一名弟子抬起双手，身前的藤枝随之向上舒展。你看得出神，直到旁边传来一声提醒，他才收势，那几道青光也慢慢淡了下去。",
+      "characters": 56,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.female",
+      "label": "女弟子",
+      "runtime_mode": "label_only",
+      "current_description": "",
+      "draft_description": "女子周身青光流转，数道光带随着她的手势盘旋，身前的藤枝接连舒展。你站在场边看了许久，那些繁复的变化仍让你有些目不暇接。",
+      "characters": 59,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "长青峰",
+      "marker_id": "base.location_marker.changqingfeng.male",
+      "label": "男师叔",
+      "runtime_mode": "label_only",
+      "current_description": "",
+      "draft_description": "有人唤了声“师叔”，那男子应声走到场中，扶正一名弟子的手肘。见你在旁观看，他笑着提醒：“站到石线外看，莫让藤枝扫着。”",
+      "characters": 59,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云岚峰",
+      "marker_id": "base.location_marker.yunlanfeng.residence",
+      "label": "宗主居所",
+      "runtime_mode": "inspect",
+      "current_description": "松荫掩着一进清静院落，石阶通往宗主起居之所。门前整洁肃然，往来弟子行至此处便放轻了脚步。",
+      "draft_description": "松枝掩着院门，里面比广场上安静许多。你沿阶前走过，一名弟子正将廊边落下的松针扫到一处，扫帚擦过石面的声音清晰可闻。",
+      "characters": 57,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云岚峰",
+      "marker_id": "base.location_marker.yunlanfeng.main_hall",
+      "label": "宗门大殿",
+      "runtime_mode": "inspect",
+      "current_description": "重檐之下，宗门大殿正门敞开。殿前广场连接诸处院阁，是宗门举行典礼、召集弟子的地方。",
+      "draft_description": "站到阶前，你才发觉殿门比远看时高出许多。几名弟子从身旁拾级而上，衣袖被风鼓起；你跟着抬头望去，金色檐角映在青山前。",
+      "characters": 57,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云岚峰",
+      "marker_id": "base.location_marker.yunlanfeng.library",
+      "label": "藏经阁",
+      "runtime_mode": "inspect",
+      "current_description": "高阁临崖而立，收藏着宗门典籍与修行札记。阁前自有值守，取阅之事须循阁中规矩。",
+      "draft_description": "一名弟子抱着几卷书走下阁前石阶，边走边回头与门边的人说话。你只听清“还差一卷”，便见他又折身往回去了。",
+      "characters": 51,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云岚峰",
+      "marker_id": "base.location_marker.yunlanfeng.council",
+      "label": "议事殿",
+      "runtime_mode": "inspect",
+      "current_description": "敞厅里案几排列整齐，已有数人相对而坐。各峰事务与宗门公议在此商谈，廊前弟子正低声等候。",
+      "draft_description": "敞厅里几人相对而坐，案上摊着纸卷。你经过廊前时，一人正指着纸上某处说话，旁边的人摇了摇头，声音低得听不分明。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云岚峰",
+      "marker_id": "base.location_marker.yunlanfeng.attendant",
+      "label": "值守弟子",
+      "runtime_mode": "inspect",
+      "current_description": "殿前弟子向你拱手：“若要寻人，可先说明来意。大殿与议事殿各有值守，莫在殿前高声喧哗。”",
+      "draft_description": "殿前弟子见你停下，向你拱手：“若要寻人，可先说明来意。只是殿里正有人说话，经过时请轻些。”你应了一声，他便让开了半步。",
+      "characters": 59,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "碧澜峰",
+      "marker_id": "base.location_marker.bilanfeng.teaching",
+      "label": "传功厅",
+      "runtime_mode": "inspect",
+      "current_description": "殿前水纹流转，廊下弟子正候着授课。这里讲授水行功法与控水基础，先辨水势，再求变化。",
+      "draft_description": "你在门旁听了一会儿。厅里有人讲到一半，忽然停下来问了一句，片刻安静后，后排才响起一个迟疑的回答。",
+      "characters": 48,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "碧澜峰",
+      "marker_id": "base.location_marker.bilanfeng.training",
+      "label": "水系修炼场",
+      "runtime_mode": "inspect",
+      "current_description": "圆台上水纹层层铺开，弟子轮番练习聚水、散水与收束灵力。一招一式，都要让水势随心而不失控。",
+      "draft_description": "几道水流绕着场中的人盘旋，竟没有立刻落下。你不由停住脚步，看着他转动手腕，水流便跟着拐了个弯，在身前散成一片亮晶晶的水珠。",
+      "characters": 61,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "碧澜峰",
+      "marker_id": "base.location_marker.bilanfeng.spring",
+      "label": "灵泉",
+      "runtime_mode": "inspect",
+      "current_description": "灵泉自刻有水纹的青石间涌出，汇成一池清碧。临池便觉水气清凉，池边石栏将泉眼与步道分开。",
+      "draft_description": "清水绕着发亮的石头涌起，落回池中时溅出细碎水花。你隔着石栏探头看了看，水底明明看得清楚，却找不见这股水是从哪里升起来的。",
+      "characters": 60,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "碧澜峰",
+      "marker_id": "base.location_marker.bilanfeng.pavilion",
+      "label": "观澜亭",
+      "runtime_mode": "inspect",
+      "current_description": "小亭临着飞瀑，桌边可听水声、观远山。弟子们常在此歇脚，交流方才练习控水时的心得。",
+      "draft_description": "瀑声盖过了亭里的谈笑。你走到近处，才听清两名弟子正在争论方才谁先被水溅湿；其中一人指了指自己的袖口，另一人笑着别过脸去。",
+      "characters": 60,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "碧澜峰",
+      "marker_id": "base.location_marker.bilanfeng.water_instructor",
+      "label": "传功教习",
+      "runtime_mode": "inspect",
+      "current_description": "教习收束身旁的水流，说道：“水势有缓急，灵力却不能忽收忽放。先把一道水流稳住，再谈变化。”",
+      "draft_description": "女教习接住散开的水流，对身旁弟子道：“水势有缓急，灵力却不能忽收忽放。”见你望过来，她略一点头，又放慢手势示范了一次。",
+      "characters": 59,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "流云峰",
+      "marker_id": "base.location_marker.liuyunfeng.inheritance",
+      "label": "传承殿",
+      "runtime_mode": "inspect",
+      "current_description": "石阶尽头是流云峰传承殿，殿前剑意肃然。各峰弟子由共同剑课入门，再循自己的方向深入研习。",
+      "draft_description": "殿门前走出几名负剑弟子，正说着什么。你侧身让路，只听见一人提到“方才那一剑”，其余人便又围着他比划起来。",
+      "characters": 52,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "流云峰",
+      "marker_id": "base.location_marker.liuyunfeng.sword_ground",
+      "label": "剑修演武场",
+      "runtime_mode": "inspect",
+      "current_description": "环形演武场上，弟子正在分列练剑。兵架与战鼓环场而设，出剑、步法与收势都在教习眼下反复磨练。",
+      "draft_description": "场中几人同时出剑，衣袖和剑锋带起一阵轻响。你刚看清前排的动作，后排已经换了步子，几道剑光在眼前交错而过。",
+      "characters": 52,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "流云峰",
+      "marker_id": "base.location_marker.liuyunfeng.movement_ground",
+      "label": "身法试炼场",
+      "runtime_mode": "inspect",
+      "current_description": "长台上木桩高低相间，弟子在桩间腾挪起落。此处侧重步法、落点与身形控制，每一步都需站稳再进。",
+      "draft_description": "一名弟子从木桩上轻巧落下，回头示意后面的人跟上。轮到第二人时，他在半空晃了一下，落地后揉着脚踝，重新望向起点。",
+      "characters": 55,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "流云峰",
+      "marker_id": "base.location_marker.liuyunfeng.instructor",
+      "label": "演武教习",
+      "runtime_mode": "inspect",
+      "current_description": "教习望着场中弟子的剑势，向你略一点头：“先把脚下站稳，再看剑锋所向。基础肯下功夫，往后才接得住变化。”",
+      "draft_description": "教习将一名弟子的剑尖压低了些，转头见你也在看，便说道：“先把脚下站稳，再看剑锋所向。”你顺着他的话望去，那人的后脚还没落稳。",
+      "characters": 62,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "流云峰",
+      "marker_id": "base.location_marker.liuyunfeng.sword_stele",
+      "label": "剑意碑",
+      "runtime_mode": "inspect",
+      "current_description": "练剑场旁立着一块高石碑，碑上剑纹醒目，旁侧刻着细小铭文。立于碑前，能看清剑纹自下而上贯穿石面的走向。",
+      "draft_description": "石碑上的刻痕比远看时深，凑近还能看见边缘细小的缺口。一名弟子站在碑前，伸出两指沿着刻痕比划，半晌也没有挪步。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "百草峰",
+      "marker_id": "base.location_marker.baicaofeng.alchemy",
+      "label": "丹房",
+      "runtime_mode": "inspect",
+      "current_description": "炉火映着铜壁，旁侧架上晾着待用药材。守炉弟子时而添料、时而察看火候，庭中满是温热药香。",
+      "draft_description": "还没走近，你便觉一股热气扑来。炉旁的弟子俯身看了看火口，又往后退了半步；随着炉火一亮，空气里的药味也浓了些。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "百草峰",
+      "marker_id": "base.location_marker.baicaofeng.medicine_hall",
+      "label": "药堂",
+      "runtime_mode": "inspect",
+      "current_description": "药堂临园而设，柜架上瓶罐分门别类。弟子在堂前核对药材，将辨药、配伍与诊治所需一一整理。",
+      "draft_description": "堂前一人捧着纸包，另一人正低头逐一查看。你经过时，他拈起一片干叶闻了闻，又放回包里，在旁边的小册上记了一笔。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "百草峰",
+      "marker_id": "base.location_marker.baicaofeng.herb_garden",
+      "label": "药园",
+      "runtime_mode": "inspect",
+      "current_description": "数畦药草沿石径整齐排开，各有木牌辨识。管园弟子穿行其间，察看叶色与土壤，细心照料不同药性所需的长势。",
+      "draft_description": "药畦里有几丛草叶与你在山下见过的颇像，近看却又有些不同。你沿石径慢慢走着，一名蹲在畦边的弟子正拨开叶片，查看藏在下面的新芽。",
+      "characters": 62,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "百草峰",
+      "marker_id": "base.location_marker.baicaofeng.gardener",
+      "label": "管园弟子",
+      "runtime_mode": "inspect",
+      "current_description": "持篮弟子停下脚步：“看药草不能只看花色，叶形、根性和采时都要辨清。沿着石径看就好，别踩进药畦。”",
+      "draft_description": "见你打量篮中的草叶，持篮女弟子将篮子稍稍抬起：“看药草不能只看花色，叶形也得辨清。”她又指了指脚下：“沿着石径看就好，别踩进药畦。”",
+      "characters": 66,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "百草峰",
+      "marker_id": "base.location_marker.baicaofeng.drying_rack",
+      "label": "晾药架",
+      "runtime_mode": "inspect",
+      "current_description": "丹房旁的木架分层摊放着药材，架下留出通风的空隙。采回的草药先在这里拣选、摊晾，再送往药堂与丹房。",
+      "draft_description": "风吹过木架，摊在上面的叶片沙沙作响。一名弟子抬手扶住将要翻起的竹匾，顺势翻了翻里面的药材；你从架旁经过，闻到一股微苦的气味。",
+      "characters": 62,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云篆峰",
+      "marker_id": "base.location_marker.yunzhuanfeng.inheritance",
+      "label": "传承殿",
+      "runtime_mode": "inspect",
+      "current_description": "重檐之下垂着紫色符幡，门前弟子正低声论道。殿中研习符文源流与用法，是云篆峰传授符道的所在。",
+      "draft_description": "殿前的紫色幡布被风吹得翻卷，露出一行行曲折的纹样。你正仰头辨认，几名弟子已从阶上走过，低声念着什么，你没能听清。",
+      "characters": 56,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云篆峰",
+      "marker_id": "base.location_marker.yunzhuanfeng.workshop",
+      "label": "制符坊",
+      "runtime_mode": "inspect",
+      "current_description": "敞开的坊间摆着笔墨与符纸，弟子伏案落笔。运笔须稳，灵力须匀，细小的转折也要反复核对。",
+      "draft_description": "坊内安静得能听见纸张挪动的声音。一人伏案运笔，画到中途忽然停住，把纸推到一旁，又重新铺开一张。你看着那张被弃下的纸，没瞧出哪里出了错。",
+      "characters": 67,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云篆峰",
+      "marker_id": "base.location_marker.yunzhuanfeng.display",
+      "label": "成符展架",
+      "runtime_mode": "inspect",
+      "current_description": "木架上悬着数张写成的符纸，朱纹各不相同。这里便于对照成符的笔势与纹路，辨认不同符式的用途。",
+      "draft_description": "架上的符纸被细夹固定着，朱色线条有疏有密。你侧过身比较相邻两张，发现末尾只差了小小一笔，身旁的弟子却看得十分认真。",
+      "characters": 57,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云篆峰",
+      "marker_id": "base.location_marker.yunzhuanfeng.quiet_pavilion",
+      "label": "静思亭",
+      "runtime_mode": "inspect",
+      "current_description": "石阶旁的小亭远离工坊案桌，一名弟子正闭目调息。山风轻拂符幡，适合静下心来理清方才所学。",
+      "draft_description": "亭中一人闭着眼，手指却还在膝上轻轻划动。你放慢脚步从亭边走过，远处的人声渐渐听不清了，只剩风掠过幡布的轻响。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "云篆峰",
+      "marker_id": "base.location_marker.yunzhuanfeng.talisman_disciple",
+      "label": "制符弟子",
+      "runtime_mode": "inspect",
+      "current_description": "案旁弟子暂且搁笔：“这笔转折最容易走偏。别急着画满一张，先将每一笔的起落练稳。”",
+      "draft_description": "你问起案边那张被搁下的符纸，制符弟子指了指末尾：“这笔转折最容易走偏。”他把纸移近些让你看，又笑道：“我也练了好几回。”",
+      "characters": 60,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "灵栖峰",
+      "marker_id": "base.location_marker.lingqifeng.raising_hall",
+      "label": "育兽堂",
+      "runtime_mode": "inspect",
+      "current_description": "院堂面向兽园，弟子在此整理照料用具、记录灵兽习性。培育之事重在日常，喂养、观察和安抚缺一不可。",
+      "draft_description": "一名弟子抱着一摞垫布从堂里出来，另一人伸手接过一半。两人边走边说着“刚洗好”，经过你身旁时，还带着一点皂角的气味。",
+      "characters": 57,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "灵栖峰",
+      "marker_id": "base.location_marker.lingqifeng.beast_garden",
+      "label": "灵兽园",
+      "runtime_mode": "inspect",
+      "current_description": "石栏内草木丰茂，白鹿与小狐自在活动。照料弟子蹲身相伴，让灵兽熟悉来人的气息，园中一片安宁。",
+      "draft_description": "草地上的白鹿抬起头，耳朵朝你这边转了转。一只小狐从它身旁钻过，追着地上晃动的树影跑了几步，又忽然停下来回望。",
+      "characters": 54,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "灵栖峰",
+      "marker_id": "base.location_marker.lingqifeng.keeper",
+      "label": "育兽弟子",
+      "runtime_mode": "inspect",
+      "current_description": "竹旁弟子轻轻放下食篮：“先让它认得你，再慢慢靠近。每只灵兽的性子都不同，照料时可急不得。”",
+      "draft_description": "女弟子把嫩叶送到白兔嘴边，见你走近，便轻声道：“先让它认得你，再慢慢靠近。”你停在原处，白兔缩了缩，过了一会儿又探出头来。",
+      "characters": 61,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "灵栖峰",
+      "marker_id": "base.location_marker.lingqifeng.waterfall_pavilion",
+      "label": "听瀑亭",
+      "runtime_mode": "inspect",
+      "current_description": "临崖小亭设着茶桌，两名弟子正在闲谈。抬眼可见石桥飞瀑，身后便是兽园，是照料间隙歇脚的地方。",
+      "draft_description": "亭里两人对坐饮茶，一句话常被瀑声截去半句。你扶着栏杆向下望，水雾从石桥下升起，刚想再看远些，脸上已沾了几粒凉水。",
+      "characters": 56,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    },
+    {
+      "peak": "灵栖峰",
+      "marker_id": "base.location_marker.lingqifeng.garden_patrol",
+      "label": "巡园弟子",
+      "runtime_mode": "inspect",
+      "current_description": "石径上的弟子放缓脚步，提醒道：“园里的小兽有的怕生，走动时别惊着它们。若见哪只精神不佳，先告诉照料它的同门。”",
+      "draft_description": "石径上的弟子放缓脚步，提醒道：“园里的小兽有的怕生，走动时别惊着它们。若见哪只精神不佳，先告诉照料它的同门。”",
+      "characters": 55,
+      "proposed_mode": "inspect",
+      "integrated_mode": "inspect"
+    }
+  ],
+  "revision": "v2",
+  "revision_notes": [
+    "恢复台无人",
+    "绿光女弟子练习高阶法术",
+    "男弟子改男师叔，辅助教习",
+    "巡园弟子保留原话",
+    "恢复适量自然交流，仍为待审正文"
+  ],
+  "approved_on": "2026-11-22",
+  "integrated_on": "2026-11-22",
+  "field_notes": "draft_description保存用户已确认并采用的第二稿；runtime_mode/current_description和runtime_sources为接入前快照，不代表当前运行状态。",
+  "deferred_recovery": "docs/sources/qinglanzong-changqingfeng-recovery-deferred-20261122.json"
+}

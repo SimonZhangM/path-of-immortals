@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.qinglanzong.chat_fangzhili_mission",
+  "type": "conversation",
+  "point_id": "base.map.qinglanzong.point.n18",
+  "trigger": "click",
+  "title": "任务堂",
+  "description": "各类委托在此汇集，可向方知礼询问委托与宗门贡献的相关事务。",
+  "leave_label": "离开任务堂",
+  "presentation": {
+    "background": "res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp",
+    "illustration": "res://assets/tanchuang-qinglanzong-renwutang-boss.webp",
+    "frame": "",
+    "title_icon": "res://assets/tanchuang-qinglanzong-renwutang-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "title_center_y": 145.5,
+    "conversation_portrait": "res://assets/ui-portrait-fangzhili.webp"
+  },
+  "dialogue": "res://data/dialogues/fangzhili_mission.json"
+}

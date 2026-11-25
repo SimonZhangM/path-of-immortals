@@ -67,7 +67,7 @@ func _update_outline_offsets() -> void:
 
 static func battle_record(game: GameManager, item: ItemData) -> Dictionary:
 	if game._durable_loadout != null and game._durable_loadout.records.has(item.id):
-		return game._durable_loadout.records[item.id]
+		return EquipmentEnhancement.record(game._durable_loadout.records[item.id], int(item.combat.get("enhancement_level", 0)))
 	return item_record(item)
 
 func place_on_board(footprint: Rect2, enlargement: float = 1.0) -> void:
@@ -96,6 +96,12 @@ func configure(record: Dictionary, storage_quality_glow: bool = false) -> void:
 		var trimmed := AtlasTexture.new()
 		trimmed.atlas = source
 		trimmed.region = TextureMetrics.inspect(source).used_rect
+		var display_scale := TextureMetrics.artwork_scale(source)
+		if display_scale > 0.0 and display_scale < 1.0:
+			# Symmetric transparent margins shrink the item about its center in
+			# every view, without changing the backing, hit area or source image.
+			var padding := trimmed.region.size * (1.0 / display_scale - 1.0)
+			trimmed.margin = Rect2(padding * 0.5, padding)
 		texture = trimmed
 		outline_source = trimmed
 	else:

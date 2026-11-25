@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.qingheyuan.chest_n25",
+  "type": "chest",
+  "point_id": "base.map.qingheyuan.point.n25",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-qingheyuan-tianweishicong1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingheyuan-tianweishicong0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingheyuan-tianweishicong2.webp"
+  },
+  "title": "田尾石丛",
+  "quality": "凡品",
+  "reward_id": "base.map_reward.qingheyuan.chest_n25",
+  "observation": {
+    "location_name": "田尾石丛",
+    "location_description": "菜圃外的小路绕过石丛，野花沿着田地与树林的边缘盛开。",
+    "chest_name": "旧木箱",
+    "description": "石丛旁藏着一只旧木箱，木板边缘已沾上泥土。",
+    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+  },
+  "quality_mode": "player_realm"
+}

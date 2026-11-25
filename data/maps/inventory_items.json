@@ -15,9 +15,9 @@
     "footprint_rows": 2,
     "footprint_columns": 1,
     "damage_type": "斩击",
-    "base_damage": 11,
+    "base_damage": 6,
     "cooldown": 5.5,
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "asset_id": "t01.asset.0001",
     "element": "base.element.none",
     "rule_version": 1,
@@ -25,14 +25,17 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 11,
+        "value": 6,
         "damage_type": "斩击"
       }
     ],
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A6",
     "uses_per_unit": 0,
-    "hit_chance": 0.9
+    "hit_chance": 0.9,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0002",
@@ -54,20 +57,23 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 6,
+        "value": 3,
         "damage_type": "斩击"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 4.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A7",
     "uses_per_unit": 0,
     "subcategory": "佩刀",
     "damage_type": "斩击",
-    "base_damage": 6,
+    "base_damage": 3,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0003",
@@ -89,20 +95,24 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 20,
+        "value": 10,
         "damage_type": "斩击"
       }
     ],
-    "base_stamina_cost": 6,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A8",
     "uses_per_unit": 0,
     "subcategory": "斧",
     "damage_type": "斩击",
-    "base_damage": 20,
+    "base_damage": 10,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.hunting_bow",
@@ -120,9 +130,9 @@
     "footprint_rows": 2,
     "footprint_columns": 1,
     "damage_type": "穿刺",
-    "base_damage": 14,
+    "base_damage": 7,
     "cooldown": 7,
-    "base_stamina_cost": 5,
+    "base_stamina_cost": 2,
     "asset_id": "t01.asset.0004",
     "element": "base.element.none",
     "rule_version": 1,
@@ -130,14 +140,18 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 14,
+        "value": 7,
         "damage_type": "穿刺"
       }
     ],
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A9",
     "uses_per_unit": 0,
-    "hit_chance": 0.9
+    "hit_chance": 0.9,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.fiber"
+    ]
   },
   {
     "id": "base.map_item.t01_0005",
@@ -159,20 +173,23 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 4,
+        "value": 2,
         "damage_type": "穿刺"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 3.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A10",
     "uses_per_unit": 0,
     "subcategory": "短刃",
     "damage_type": "穿刺",
-    "base_damage": 4,
+    "base_damage": 2,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0006",
@@ -194,20 +211,24 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 24,
+        "value": 12,
         "damage_type": "穿刺"
       }
     ],
-    "base_stamina_cost": 7,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A11",
     "uses_per_unit": 0,
     "subcategory": "枪",
     "damage_type": "穿刺",
-    "base_damage": 24,
+    "base_damage": 12,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.short_iron_hammer",
@@ -225,9 +246,9 @@
     "footprint_rows": 2,
     "footprint_columns": 1,
     "damage_type": "钝击",
-    "base_damage": 12,
+    "base_damage": 6,
     "cooldown": 6,
-    "base_stamina_cost": 4,
+    "base_stamina_cost": 2,
     "asset_id": "t01.asset.0007",
     "element": "base.element.none",
     "rule_version": 1,
@@ -235,14 +256,18 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 12,
+        "value": 6,
         "damage_type": "钝击"
       }
     ],
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A12",
     "uses_per_unit": 0,
-    "hit_chance": 0.9
+    "hit_chance": 0.9,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0008",
@@ -264,20 +289,23 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 8,
+        "value": 4,
         "damage_type": "钝击"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 6.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A13",
     "uses_per_unit": 0,
     "subcategory": "印",
     "damage_type": "钝击",
-    "base_damage": 8,
+    "base_damage": 4,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.stone"
+    ]
   },
   {
     "id": "base.map_item.t01_0009",
@@ -299,20 +327,23 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 10,
+        "value": 5,
         "damage_type": "钝击"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A14",
     "uses_per_unit": 0,
     "subcategory": "鞭",
     "damage_type": "钝击",
-    "base_damage": 10,
+    "base_damage": 5,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0028",
@@ -334,20 +365,23 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 18,
+        "value": 9,
         "damage_type": "斩击"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 5.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A15",
     "uses_per_unit": 0,
     "subcategory": "剑",
     "damage_type": "斩击",
-    "base_damage": 18,
+    "base_damage": 9,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0029",
@@ -369,7 +403,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 16,
+        "value": 8,
         "damage_type": "斩击"
       },
       {
@@ -381,16 +415,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 4,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 5.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A16",
     "uses_per_unit": 0,
     "subcategory": "剑",
     "damage_type": "斩击",
-    "base_damage": 16,
+    "base_damage": 8,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0030",
@@ -412,7 +449,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 17,
+        "value": 9,
         "damage_type": "斩击"
       },
       {
@@ -424,16 +461,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 4,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A17",
     "uses_per_unit": 0,
     "subcategory": "剑",
     "damage_type": "斩击",
-    "base_damage": 17,
+    "base_damage": 9,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0031",
@@ -455,7 +495,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 10,
+        "value": 5,
         "damage_type": "斩击"
       },
       {
@@ -467,16 +507,19 @@
         "gate": "hp_damage"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 4.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A18",
     "uses_per_unit": 0,
     "subcategory": "佩刀",
     "damage_type": "斩击",
-    "base_damage": 10,
+    "base_damage": 5,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.steel"
+    ]
   },
   {
     "id": "base.map_item.t01_0032",
@@ -498,7 +541,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 12,
+        "value": 6,
         "damage_type": "斩击"
       },
       {
@@ -510,16 +553,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 5.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A19",
     "uses_per_unit": 0,
     "subcategory": "佩刀",
     "damage_type": "斩击",
-    "base_damage": 12,
+    "base_damage": 6,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0033",
@@ -541,7 +587,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 11,
+        "value": 6,
         "damage_type": "斩击"
       },
       {
@@ -553,16 +599,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 5.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A20",
     "uses_per_unit": 0,
     "subcategory": "佩刀",
     "damage_type": "斩击",
-    "base_damage": 11,
+    "base_damage": 6,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0034",
@@ -584,7 +633,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 30,
+        "value": 15,
         "damage_type": "斩击"
       },
       {
@@ -596,16 +645,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 6,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A21",
     "uses_per_unit": 0,
     "subcategory": "斧",
     "damage_type": "斩击",
-    "base_damage": 30,
+    "base_damage": 15,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0035",
@@ -627,7 +680,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 28,
+        "value": 14,
         "damage_type": "斩击"
       },
       {
@@ -639,16 +692,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 6,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A22",
     "uses_per_unit": 0,
     "subcategory": "斧",
     "damage_type": "斩击",
-    "base_damage": 28,
+    "base_damage": 14,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0036",
@@ -670,7 +727,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 28,
+        "value": 14,
         "damage_type": "斩击"
       },
       {
@@ -682,16 +739,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 6,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A23",
     "uses_per_unit": 0,
     "subcategory": "斧",
     "damage_type": "斩击",
-    "base_damage": 28,
+    "base_damage": 14,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0037",
@@ -713,20 +774,24 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 24,
+        "value": 12,
         "damage_type": "穿刺"
       }
     ],
-    "base_stamina_cost": 5,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A24",
     "uses_per_unit": 0,
     "subcategory": "弓",
     "damage_type": "穿刺",
-    "base_damage": 24,
+    "base_damage": 12,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.fiber"
+    ]
   },
   {
     "id": "base.map_item.t01_0038",
@@ -748,7 +813,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 20,
+        "value": 10,
         "damage_type": "穿刺"
       },
       {
@@ -760,16 +825,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 5,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A25",
     "uses_per_unit": 0,
     "subcategory": "弓",
     "damage_type": "穿刺",
-    "base_damage": 20,
+    "base_damage": 10,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.fiber"
+    ]
   },
   {
     "id": "base.map_item.t01_0039",
@@ -791,7 +860,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 22,
+        "value": 11,
         "damage_type": "穿刺"
       },
       {
@@ -803,16 +872,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 6,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A26",
     "uses_per_unit": 0,
     "subcategory": "弓",
     "damage_type": "穿刺",
-    "base_damage": 22,
+    "base_damage": 11,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.fiber"
+    ]
   },
   {
     "id": "base.map_item.t01_0040",
@@ -834,7 +907,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 8,
+        "value": 4,
         "damage_type": "穿刺"
       },
       {
@@ -846,16 +919,19 @@
         "gate": "hp_damage"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 3.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A27",
     "uses_per_unit": 0,
     "subcategory": "短刃",
     "damage_type": "穿刺",
-    "base_damage": 8,
+    "base_damage": 4,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0041",
@@ -877,7 +953,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 7,
+        "value": 4,
         "damage_type": "穿刺"
       },
       {
@@ -889,16 +965,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A28",
     "uses_per_unit": 0,
     "subcategory": "短刃",
     "damage_type": "穿刺",
-    "base_damage": 7,
+    "base_damage": 4,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0042",
@@ -920,7 +999,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 34,
+        "value": 17,
         "damage_type": "穿刺"
       },
       {
@@ -932,16 +1011,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 7,
+    "base_stamina_cost": 4,
     "spirit_cost": 0,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A29",
     "uses_per_unit": 0,
     "subcategory": "枪",
     "damage_type": "穿刺",
-    "base_damage": 34,
+    "base_damage": 17,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0043",
@@ -963,7 +1046,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 38,
+        "value": 19,
         "damage_type": "穿刺"
       },
       {
@@ -975,16 +1058,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 8,
+    "base_stamina_cost": 4,
     "spirit_cost": 0,
     "cooldown": 9.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A30",
     "uses_per_unit": 0,
     "subcategory": "枪",
     "damage_type": "穿刺",
-    "base_damage": 38,
+    "base_damage": 19,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0044",
@@ -1006,7 +1093,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 20,
+        "value": 10,
         "damage_type": "钝击"
       },
       {
@@ -1018,16 +1105,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 4,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A31",
     "uses_per_unit": 0,
     "subcategory": "锤",
     "damage_type": "钝击",
-    "base_damage": 20,
+    "base_damage": 10,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0045",
@@ -1049,20 +1140,24 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 26,
+        "value": 13,
         "damage_type": "钝击"
       }
     ],
-    "base_stamina_cost": 5,
+    "base_stamina_cost": 3,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A32",
     "uses_per_unit": 0,
     "subcategory": "锤",
     "damage_type": "钝击",
-    "base_damage": 26,
+    "base_damage": 13,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0046",
@@ -1084,7 +1179,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 16,
+        "value": 8,
         "damage_type": "钝击"
       },
       {
@@ -1096,16 +1191,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A33",
     "uses_per_unit": 0,
     "subcategory": "印",
     "damage_type": "钝击",
-    "base_damage": 16,
+    "base_damage": 8,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.stone"
+    ]
   },
   {
     "id": "base.map_item.t01_0047",
@@ -1127,7 +1225,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 14,
+        "value": 7,
         "damage_type": "钝击"
       },
       {
@@ -1139,16 +1237,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A34",
     "uses_per_unit": 0,
     "subcategory": "印",
     "damage_type": "钝击",
-    "base_damage": 14,
+    "base_damage": 7,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.stone"
+    ]
   },
   {
     "id": "base.map_item.t01_0048",
@@ -1170,7 +1271,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 14,
+        "value": 7,
         "damage_type": "钝击"
       },
       {
@@ -1182,16 +1283,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A35",
     "uses_per_unit": 0,
     "subcategory": "鞭",
     "damage_type": "钝击",
-    "base_damage": 14,
+    "base_damage": 7,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.rattan"
+    ]
   },
   {
     "id": "base.map_item.t01_0049",
@@ -1213,7 +1317,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 15,
+        "value": 8,
         "damage_type": "钝击"
       },
       {
@@ -1225,16 +1329,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 4,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 4.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A36",
     "uses_per_unit": 0,
     "subcategory": "鞭",
     "damage_type": "钝击",
-    "base_damage": 15,
+    "base_damage": 8,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0050",
@@ -1256,7 +1364,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 8,
+        "value": 4,
         "damage_type": "穿刺"
       },
       {
@@ -1268,16 +1376,19 @@
         "gate": "hp_damage"
       }
     ],
-    "base_stamina_cost": 2,
+    "base_stamina_cost": 1,
     "spirit_cost": 0,
     "cooldown": 4.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A37",
     "uses_per_unit": 0,
     "subcategory": "短刃",
     "damage_type": "穿刺",
-    "base_damage": 8,
+    "base_damage": 4,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0051",
@@ -1299,7 +1410,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 32,
+        "value": 16,
         "damage_type": "钝击"
       },
       {
@@ -1311,16 +1422,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 7,
+    "base_stamina_cost": 4,
     "spirit_cost": 0,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A38",
     "uses_per_unit": 0,
     "subcategory": "锤",
     "damage_type": "钝击",
-    "base_damage": 32,
+    "base_damage": 16,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0052",
@@ -1342,7 +1457,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 13,
+        "value": 7,
         "damage_type": "钝击"
       },
       {
@@ -1354,16 +1469,19 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A39",
     "uses_per_unit": 0,
     "subcategory": "印",
     "damage_type": "钝击",
-    "base_damage": 13,
+    "base_damage": 7,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.stone"
+    ]
   },
   {
     "id": "base.map_item.t01_0053",
@@ -1385,7 +1503,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 16,
+        "value": 8,
         "damage_type": "钝击"
       },
       {
@@ -1397,16 +1515,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "cooldown": 4.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A40",
     "uses_per_unit": 0,
     "subcategory": "鞭",
     "damage_type": "钝击",
-    "base_damage": 16,
+    "base_damage": 8,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.rattan",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0054",
@@ -1428,7 +1550,7 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 36,
+        "value": 18,
         "damage_type": "穿刺"
       },
       {
@@ -1440,16 +1562,20 @@
         "gate": "hit"
       }
     ],
-    "base_stamina_cost": 8,
+    "base_stamina_cost": 4,
     "spirit_cost": 0,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A41",
     "uses_per_unit": 0,
     "subcategory": "枪",
     "damage_type": "穿刺",
-    "base_damage": 36,
+    "base_damage": 18,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.coarse_cloth_armor",
@@ -1468,8 +1594,8 @@
     "footprint_columns": 1,
     "footprint_rows": 2,
     "cooldown": 6,
-    "armor_gain": 4,
-    "armor_capacity": 7,
+    "armor_gain": 2,
+    "armor_capacity": 4,
     "asset_id": "t01.asset.0010",
     "element": "base.element.none",
     "rule_version": 1,
@@ -1477,7 +1603,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 2
       }
     ],
     "base_stamina_cost": 0,
@@ -1486,11 +1612,14 @@
     "uses_per_unit": 0,
     "lineage": "t01.lineage.cloth_water",
     "link_reward": {
-      "capacity": 3,
-      "recovery": 2,
+      "capacity": 2,
+      "recovery": 1,
       "stamina": 2
     },
-    "equipment_note": "套装：布护臂和布护腿同时与粗布甲紧贴，护甲上限+3。冷却完成，护甲回复+2，且额外恢复2点体力。"
+    "equipment_note": "套装：布护臂和布护腿同时与粗布甲紧贴，护甲上限+2。冷却完成，护甲回复+1，且额外恢复2点体力。",
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0011",
@@ -1512,7 +1641,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 5
+        "value": 3
       }
     ],
     "base_stamina_cost": 0,
@@ -1522,11 +1651,14 @@
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "重甲",
-    "armor_capacity": 10,
-    "armor_gain": 5,
+    "armor_capacity": 5,
+    "armor_gain": 3,
     "lineage": "t01.lineage.iron_armor",
     "equipment_note": "套装：铁护臂和铁护腿同时与铁甲紧贴，护甲上限+3。冷却完成，护甲回复+2。",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.old_iron_helmet",
@@ -1545,7 +1677,7 @@
     "footprint_rows": 1,
     "cooldown": 7.5,
     "armor_gain": 1,
-    "armor_capacity": 2,
+    "armor_capacity": 1,
     "asset_id": "t01.asset.0012",
     "element": "base.element.none",
     "rule_version": 1,
@@ -1560,7 +1692,10 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A8",
     "uses_per_unit": 0,
-    "armor_type": "重甲"
+    "armor_type": "重甲",
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.round_wood_shield",
@@ -1578,8 +1713,8 @@
     "footprint_columns": 1,
     "footprint_rows": 1,
     "cooldown": 7.5,
-    "armor_gain": 4,
-    "armor_capacity": 2,
+    "armor_gain": 2,
+    "armor_capacity": 1,
     "asset_id": "t01.asset.0013",
     "element": "base.element.none",
     "rule_version": 1,
@@ -1587,7 +1722,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 2
       }
     ],
     "base_stamina_cost": 0,
@@ -1598,6 +1733,9 @@
     "footprint_override": [
       1,
       1
+    ],
+    "material_tags": [
+      "base.material_type.wood"
     ]
   },
   {
@@ -1633,7 +1771,10 @@
     "armor_capacity": 1,
     "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0015",
@@ -1665,10 +1806,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "轻甲",
-    "armor_capacity": 2,
+    "armor_capacity": 1,
     "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0016",
@@ -1690,7 +1834,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       }
     ],
     "base_stamina_cost": 0,
@@ -1700,10 +1844,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
     "armor_type": "重甲",
-    "armor_capacity": 2,
-    "armor_gain": 2,
+    "armor_capacity": 1,
+    "armor_gain": 1,
     "lineage": "t01.lineage.iron_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0017",
@@ -1725,7 +1872,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 2
       }
     ],
     "base_stamina_cost": 0,
@@ -1735,10 +1882,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "重甲",
-    "armor_capacity": 3,
-    "armor_gain": 3,
+    "armor_capacity": 2,
+    "armor_gain": 2,
     "lineage": "t01.lineage.iron_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0055",
@@ -1760,7 +1910,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 7
+        "value": 4
       }
     ],
     "base_stamina_cost": 0,
@@ -1770,9 +1920,18 @@
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "轻甲",
-    "armor_capacity": 13,
-    "armor_gain": 7,
-    "art_outline_px": 1
+    "armor_capacity": 7,
+    "armor_gain": 4,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ],
+    "lineage": "base.lineage.travel",
+    "link_reward": {
+      "capacity": 3,
+      "recovery": 1,
+      "stamina": 3
+    }
   },
   {
     "id": "base.map_item.t01_0056",
@@ -1794,7 +1953,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 6
+        "value": 3
       },
       {
         "trigger": "on_activate",
@@ -1812,10 +1971,13 @@
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "轻甲",
-    "armor_capacity": 12,
-    "armor_gain": 6,
+    "armor_capacity": 6,
+    "armor_gain": 3,
     "lineage": "t01.lineage.cloth_water",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0057",
@@ -1837,7 +1999,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 8
+        "value": 4
       }
     ],
     "base_stamina_cost": 0,
@@ -1847,10 +2009,14 @@
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "重甲",
-    "armor_capacity": 18,
-    "armor_gain": 8,
+    "armor_capacity": 9,
+    "armor_gain": 4,
     "lineage": "t01.lineage.iron_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0058",
@@ -1872,7 +2038,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 6
+        "value": 3
       },
       {
         "trigger": "on_attacked",
@@ -1891,9 +2057,20 @@
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "重甲",
-    "armor_capacity": 16,
-    "armor_gain": 6,
-    "art_outline_px": 1
+    "armor_capacity": 8,
+    "armor_gain": 3,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.copper"
+    ],
+    "lineage": "base.lineage.chitong",
+    "link_reward": {
+      "capacity": 4,
+      "recovery": 1,
+      "reactive_status": {
+        "附炎": 1
+      }
+    }
   },
   {
     "id": "base.map_item.t01_0059",
@@ -1914,8 +2091,8 @@
     "effects": [
       {
         "trigger": "on_activate",
-        "effect": "restore_armor",
-        "value": 6
+        "effect": "barrier",
+        "value": 3
       },
       {
         "trigger": "on_activate",
@@ -1927,16 +2104,22 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 0,
+    "spirit_cost": 1,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A18",
     "uses_per_unit": 0,
     "subcategory": "身甲",
     "armor_type": "灵甲",
-    "armor_capacity": 14,
-    "armor_gain": 6,
+    "armor_gain": 0,
     "lineage": "t01.lineage.thunder_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 7,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.enchanted_cloth",
+      "base.material_type.spirit_silk"
+    ]
   },
   {
     "id": "base.map_item.t01_0060",
@@ -1958,7 +2141,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_attacked",
@@ -1977,9 +2160,12 @@
     "uses_per_unit": 0,
     "subcategory": "头具",
     "armor_type": "轻甲",
-    "armor_capacity": 4,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_capacity": 2,
+    "armor_gain": 1,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0061",
@@ -2001,7 +2187,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 2
       },
       {
         "trigger": "on_attacked",
@@ -2020,9 +2206,12 @@
     "uses_per_unit": 0,
     "subcategory": "头具",
     "armor_type": "重甲",
-    "armor_capacity": 4,
-    "armor_gain": 3,
-    "art_outline_px": 1
+    "armor_capacity": 2,
+    "armor_gain": 2,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0062",
@@ -2043,8 +2232,8 @@
     "effects": [
       {
         "trigger": "on_activate",
-        "effect": "restore_armor",
-        "value": 2
+        "effect": "barrier",
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2056,15 +2245,20 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 0,
+    "spirit_cost": 1,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A21",
     "uses_per_unit": 0,
     "subcategory": "头具",
     "armor_type": "灵甲",
-    "armor_capacity": 4,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_gain": 0,
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.spirit_wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0063",
@@ -2085,8 +2279,8 @@
     "effects": [
       {
         "trigger": "on_activate",
-        "effect": "restore_armor",
-        "value": 2
+        "effect": "barrier",
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2098,15 +2292,22 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 0,
+    "spirit_cost": 1,
     "cooldown": 8.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A22",
     "uses_per_unit": 0,
     "subcategory": "头具",
     "armor_type": "灵甲",
-    "armor_capacity": 3,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_gain": 0,
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.spirit_alloy",
+      "base.material_type.jade",
+      "base.material_type.silk"
+    ]
   },
   {
     "id": "base.map_item.t01_0064",
@@ -2128,7 +2329,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_attacked",
@@ -2147,9 +2348,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
     "armor_type": "轻甲",
-    "armor_capacity": 3,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_capacity": 2,
+    "armor_gain": 1,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather"
+    ],
+    "lineage": "base.lineage.travel"
   },
   {
     "id": "base.map_item.t01_0065",
@@ -2171,7 +2376,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 2
       },
       {
         "trigger": "on_activate",
@@ -2189,11 +2394,14 @@
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
     "armor_type": "重甲",
-    "armor_capacity": 3,
-    "armor_gain": 4,
+    "armor_capacity": 2,
+    "armor_gain": 2,
     "lineage": "t01.lineage.iron_armor",
     "art_outline_px": 1,
-    "display_name_override": "铁护臂"
+    "display_name_override": "铁护臂",
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0066",
@@ -2215,7 +2423,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_attacked",
@@ -2234,10 +2442,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
     "armor_type": "轻甲",
-    "armor_capacity": 3,
-    "armor_gain": 2,
+    "armor_capacity": 2,
+    "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0067",
@@ -2258,8 +2469,8 @@
     "effects": [
       {
         "trigger": "on_activate",
-        "effect": "restore_armor",
-        "value": 3
+        "effect": "barrier",
+        "value": 2
       },
       {
         "trigger": "on_attacked",
@@ -2272,17 +2483,21 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 0,
+    "spirit_cost": 1,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A26",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "重甲",
-    "armor_capacity": 4,
-    "armor_gain": 3,
+    "armor_type": "灵甲",
+    "armor_capacity": 0,
+    "armor_gain": 0,
     "lineage": "t01.lineage.thunder_armor",
     "art_outline_px": 1,
-    "display_name_override": "雷纹护臂"
+    "display_name_override": "雷纹护臂",
+    "barrier_capacity": 2,
+    "material_tags": [
+      "base.material_type.spirit_alloy"
+    ]
   },
   {
     "id": "base.map_item.t01_0068",
@@ -2304,7 +2519,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2322,9 +2537,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "轻甲",
-    "armor_capacity": 4,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_capacity": 2,
+    "armor_gain": 1,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather"
+    ],
+    "lineage": "base.lineage.travel"
   },
   {
     "id": "base.map_item.t01_0069",
@@ -2346,7 +2565,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 5
+        "value": 3
       },
       {
         "trigger": "on_attacked",
@@ -2365,10 +2584,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "重甲",
-    "armor_capacity": 4,
-    "armor_gain": 5,
+    "armor_capacity": 2,
+    "armor_gain": 3,
     "lineage": "t01.lineage.iron_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0070",
@@ -2390,7 +2612,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 2
       },
       {
         "trigger": "on_activate",
@@ -2408,10 +2630,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "轻甲",
-    "armor_capacity": 4,
-    "armor_gain": 3,
+    "armor_capacity": 2,
+    "armor_gain": 2,
     "lineage": "t01.lineage.cloth_water",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0071",
@@ -2433,7 +2658,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 2
       },
       {
         "trigger": "on_activate",
@@ -2451,9 +2676,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "重甲",
-    "armor_capacity": 5,
-    "armor_gain": 4,
-    "art_outline_px": 1
+    "armor_capacity": 3,
+    "armor_gain": 2,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.rattan"
+    ],
+    "lineage": "base.lineage.qingteng"
   },
   {
     "id": "base.map_item.t01_0072",
@@ -2489,9 +2718,12 @@
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
     "armor_type": "轻甲",
-    "armor_capacity": 8,
+    "armor_capacity": 4,
     "armor_gain": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0073",
@@ -2513,7 +2745,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 2
       },
       {
         "trigger": "on_attacked",
@@ -2532,9 +2764,12 @@
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
     "armor_type": "重甲",
-    "armor_capacity": 6,
-    "armor_gain": 3,
-    "art_outline_px": 1
+    "armor_capacity": 3,
+    "armor_gain": 2,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0074",
@@ -2569,9 +2804,14 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
     "armor_type": "灵甲",
-    "armor_capacity": 3,
     "armor_gain": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.spirit_silk"
+    ]
   },
   {
     "id": "base.map_item.t01_0075",
@@ -2593,7 +2833,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 6
+        "value": 3
       },
       {
         "trigger": "on_activate",
@@ -2611,9 +2851,13 @@
     "uses_per_unit": 0,
     "subcategory": "盾",
     "armor_type": "轻甲",
-    "armor_capacity": 5,
-    "armor_gain": 6,
-    "art_outline_px": 1
+    "armor_capacity": 3,
+    "armor_gain": 3,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0076",
@@ -2635,7 +2879,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 5
+        "value": 3
       },
       {
         "trigger": "on_attacked",
@@ -2654,9 +2898,12 @@
     "uses_per_unit": 0,
     "subcategory": "盾",
     "armor_type": "重甲",
-    "armor_capacity": 8,
-    "armor_gain": 5,
-    "art_outline_px": 1
+    "armor_capacity": 4,
+    "armor_gain": 3,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0077",
@@ -2678,7 +2925,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 5
+        "value": 3
       },
       {
         "trigger": "on_activate",
@@ -2696,9 +2943,12 @@
     "uses_per_unit": 0,
     "subcategory": "盾",
     "armor_type": "轻甲",
-    "armor_capacity": 6,
-    "armor_gain": 5,
-    "art_outline_px": 1
+    "armor_capacity": 3,
+    "armor_gain": 3,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0078",
@@ -2724,9 +2974,13 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
     "armor_type": "重甲",
-    "armor_capacity": 12,
+    "armor_capacity": 6,
     "armor_gain": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0079",
@@ -2748,7 +3002,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2766,9 +3020,12 @@
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
     "armor_type": "轻甲",
-    "armor_capacity": 4,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_capacity": 2,
+    "armor_gain": 1,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth"
+    ]
   },
   {
     "id": "base.map_item.t01_0080",
@@ -2789,8 +3046,8 @@
     "effects": [
       {
         "trigger": "on_activate",
-        "effect": "restore_armor",
-        "value": 2
+        "effect": "barrier",
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2802,16 +3059,22 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 0,
+    "spirit_cost": 1,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A39",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
     "armor_type": "灵甲",
-    "armor_capacity": 4,
-    "armor_gain": 2,
+    "armor_gain": 0,
     "lineage": "t01.lineage.thunder_armor",
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.spirit_alloy",
+      "base.material_type.leather"
+    ]
   },
   {
     "id": "base.map_item.t01_0081",
@@ -2833,7 +3096,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 1
       },
       {
         "trigger": "on_activate",
@@ -2851,9 +3114,12 @@
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
     "armor_type": "重甲",
-    "armor_capacity": 6,
-    "armor_gain": 2,
-    "art_outline_px": 1
+    "armor_capacity": 3,
+    "armor_gain": 1,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0082",
@@ -2888,19 +3154,26 @@
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
     "armor_type": "灵甲",
-    "armor_capacity": 4,
     "armor_gain": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.enchanted_cloth"
+    ]
   },
   {
     "id": "base.map_item.warm_jade",
+    "key_until_scene": {"quest_id": "quest.prologue.hewanfengxian", "scene": "return_jade"},
+    "allow_key_equipment": true,
     "recovery": true,
     "name": "温玉佩",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
-    "acquisition_flag": "base.story.qingshihewan.cultivator_rescued",
     "flavor_description": "贴身温热，握在掌中，仿佛留住了一小片春阳。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "下品",
     "quantity": 1,
     "acquired_at": 7,
@@ -2916,7 +3189,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "hp",
-        "value": 5,
+        "value": 3,
         "cap_numerator": 2,
         "cap_denominator": 3
       },
@@ -2924,7 +3197,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "stamina",
-        "value": 7,
+        "value": 4,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -2937,7 +3210,10 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A6",
     "uses_per_unit": 0,
     "subcategory": "法器",
-    "armor_capacity": 0
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.jade"
+    ]
   },
   {
     "id": "base.map_item.t01_0019",
@@ -2946,6 +3222,7 @@
     "name": "回春玉",
     "flavor_description": "玉色柔润，一缕生意藏在掌心的暖光里。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "下品",
     "quantity": 1,
     "acquired_at": 119,
@@ -2961,7 +3238,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "hp",
-        "value": 8,
+        "value": 4,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -2973,7 +3250,10 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ]
   },
   {
     "id": "base.map_item.t01_0020",
@@ -2982,6 +3262,7 @@
     "name": "养息珠",
     "flavor_description": "珠光明灭缓缓，如同长途行路后渐稳的呼吸。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "下品",
     "quantity": 1,
     "acquired_at": 120,
@@ -2997,7 +3278,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "stamina",
-        "value": 12,
+        "value": 6,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -3009,7 +3290,11 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0021",
@@ -3018,12 +3303,13 @@
     "name": "聚灵珠",
     "flavor_description": "点点灵光聚在珠心，像夜露落入一汪清泉。",
     "category": "artifact",
-    "quality": "下品",
+    "artifact_role": "recovery",
+    "quality": "凡品",
     "quantity": 1,
     "acquired_at": 121,
     "enhancement_level": 0,
     "icon": "res://assets/item-faqi-xp-julingzhu.webp",
-    "card_frame": "res://assets/level-1.webp",
+    "card_frame": "res://assets/level-2.webp",
     "footprint_columns": 1,
     "footprint_rows": 1,
     "element": "base.element.none",
@@ -3033,7 +3319,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "spirit",
-        "value": 8,
+        "value": 4,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -3045,7 +3331,12 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal",
+      "base.material_type.metal"
+    ],
+    "required_use_realm_order": 1
   },
   {
     "id": "base.map_item.t01_0083",
@@ -3054,6 +3345,7 @@
     "name": "回春佩",
     "flavor_description": "佩中灵光似新芽舒展，为受损生机添一分春色。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 183,
@@ -3069,7 +3361,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "hp",
-        "value": 13,
+        "value": 7,
         "cap_numerator": 1,
         "cap_denominator": 1
       }
@@ -3081,7 +3373,15 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ],
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "hp"
+    },
+    "waste_on_insufficient": false
   },
   {
     "id": "base.map_item.t01_0084",
@@ -3090,6 +3390,7 @@
     "name": "行气珠",
     "flavor_description": "珠内气纹循环不息，仿佛自有一套吐纳节律。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 184,
@@ -3105,7 +3406,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "stamina",
-        "value": 18,
+        "value": 9,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -3117,7 +3418,10 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ]
   },
   {
     "id": "base.map_item.t01_0085",
@@ -3126,6 +3430,7 @@
     "name": "聚元环",
     "flavor_description": "环中空明，灵气却在边缘流转，久久不散。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 185,
@@ -3141,7 +3446,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "spirit",
-        "value": 13,
+        "value": 7,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -3153,7 +3458,11 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0086",
@@ -3162,6 +3471,7 @@
     "name": "调息玉",
     "flavor_description": "温光与清气交融，握玉静坐，呼吸也渐从容。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 186,
@@ -3177,7 +3487,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "hp",
-        "value": 7,
+        "value": 4,
         "cap_numerator": 2,
         "cap_denominator": 3
       },
@@ -3185,7 +3495,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "spirit",
-        "value": 10,
+        "value": 5,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -3197,7 +3507,10 @@
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ]
   },
   {
     "id": "base.map_item.t01_0087",
@@ -3205,6 +3518,7 @@
     "name": "金光镜",
     "flavor_description": "镜面未必照得清人，却藏得住一道逼人的金芒。",
     "category": "artifact",
+    "artifact_role": "attack",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 187,
@@ -3232,7 +3546,7 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 6,
+    "spirit_cost": 4,
     "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A14",
     "uses_per_unit": 0,
@@ -3241,7 +3555,10 @@
     "damage_type": "法术型",
     "base_damage": 22,
     "hit_chance": 0.95,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0088",
@@ -3250,6 +3567,7 @@
     "name": "青木铃",
     "flavor_description": "铃音清越，余响中仿佛有草木抽芽。",
     "category": "artifact",
+    "artifact_role": "recovery",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 188,
@@ -3271,13 +3589,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A15",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ]
   },
   {
     "id": "base.map_item.t01_0089",
@@ -3285,6 +3607,7 @@
     "name": "寒水珠",
     "flavor_description": "一珠寒水不见波澜，溢出的冷意却能凝霜。",
     "category": "artifact",
+    "artifact_role": "attack",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 189,
@@ -3312,7 +3635,7 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 6,
+    "spirit_cost": 4,
     "cooldown": 7.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A16",
     "uses_per_unit": 0,
@@ -3321,7 +3644,10 @@
     "damage_type": "法术型",
     "base_damage": 23,
     "hit_chance": 0.95,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal"
+    ]
   },
   {
     "id": "base.map_item.t01_0090",
@@ -3329,6 +3655,7 @@
     "name": "火灵珠",
     "flavor_description": "珠心一点火色不熄，靠近兵刃时尤为明亮。",
     "category": "artifact",
+    "artifact_role": "attack",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 190,
@@ -3350,13 +3677,16 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 7.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A17",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal"
+    ]
   },
   {
     "id": "base.map_item.t01_0091",
@@ -3364,6 +3694,7 @@
     "name": "坤土珠",
     "flavor_description": "色如厚土，触感沉实，静握便觉山岳有根。",
     "category": "artifact",
+    "artifact_role": "defense",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 191,
@@ -3385,13 +3716,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A18",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0092",
@@ -3399,6 +3734,7 @@
     "name": "逐风旗",
     "flavor_description": "旗角猎猎，风向随之偏转，令人脚下难稳。",
     "category": "artifact",
+    "artifact_role": "utility",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 192,
@@ -3420,13 +3756,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 7.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A19",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.cloth",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0093",
@@ -3434,6 +3774,7 @@
     "name": "引雷珠",
     "flavor_description": "珠中电芒聚而不散，像在等待远天的一声回应。",
     "category": "artifact",
+    "artifact_role": "attack",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 193,
@@ -3455,13 +3796,16 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A20",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal"
+    ]
   },
   {
     "id": "base.map_item.t01_0094",
@@ -3469,6 +3813,7 @@
     "name": "护心镜",
     "flavor_description": "一面小镜护在心前，冷铁也有替人挡险的时候。",
     "category": "artifact",
+    "artifact_role": "defense",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 194,
@@ -3486,8 +3831,11 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A21",
     "uses_per_unit": 0,
     "subcategory": "法器",
-    "armor_capacity": 10,
-    "art_outline_px": 1
+    "armor_capacity": 5,
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0095",
@@ -3495,6 +3843,7 @@
     "name": "复甲环",
     "flavor_description": "环纹一圈圈亮起，像匠人细细补缀受损的甲片。",
     "category": "artifact",
+    "artifact_role": "defense",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 195,
@@ -3509,17 +3858,23 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 7
+        "value": 4
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 3,
+    "spirit_cost": 2,
     "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A22",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ],
+    "requires_missing_armor": true,
+    "waste_on_insufficient": false
   },
   {
     "id": "base.map_item.t01_0096",
@@ -3527,6 +3882,7 @@
     "name": "灵盾珠",
     "flavor_description": "柔光从珠心铺开，为持有者撑起一层灵盾。",
     "category": "artifact",
+    "artifact_role": "defense",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 196,
@@ -3545,14 +3901,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 6,
+    "spirit_cost": 3,
     "cooldown": 10.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A23",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
     "barrier_full_stop": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal"
+    ]
   },
   {
     "id": "base.map_item.t01_0097",
@@ -3560,6 +3919,7 @@
     "name": "枯脉瓶",
     "flavor_description": "瓶口寒气幽微，仿佛连奔流的气息也能渐渐耗尽。",
     "category": "artifact",
+    "artifact_role": "utility",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 197,
@@ -3581,13 +3941,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A24",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0098",
@@ -3595,6 +3959,7 @@
     "name": "清风拂",
     "flavor_description": "拂丝轻扬，清风扫过，浮尘与杂气一并散去。",
     "category": "artifact",
+    "artifact_role": "utility",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 198,
@@ -3616,13 +3981,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 1,
     "cooldown": 10.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A25",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.silk",
+      "base.material_type.wood"
+    ]
   },
   {
     "id": "base.map_item.t01_0099",
@@ -3630,6 +3999,7 @@
     "name": "锁雷环",
     "flavor_description": "电光循环游走，仿佛在替下一道雷霆寻路。",
     "category": "artifact",
+    "artifact_role": "attack",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 199,
@@ -3651,13 +4021,17 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 1,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A26",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.crystal",
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.t01_0100",
@@ -3665,6 +4039,7 @@
     "name": "蕴雷铃",
     "flavor_description": "铃声低回，雷意一点点聚起，静候破云之时。",
     "category": "artifact",
+    "artifact_role": "defense",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 200,
@@ -3686,13 +4061,16 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 4,
+    "spirit_cost": 2,
     "cooldown": 9,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A27",
     "uses_per_unit": 0,
     "subcategory": "法器",
     "armor_capacity": 0,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.metal"
+    ]
   },
   {
     "id": "base.map_item.hemostatic_pill",
@@ -4437,10 +4815,12 @@
   },
   {
     "id": "base.map_item.training_guide_stone",
+    "allow_key_equipment": true,
     "name": "导引石",
     "flavor_description": "一石引清息，寸心候初明。",
-    "description": "母亲交给你的青灰石，石面刻着浅金气纹，能帮助初学者梳理气息、练习引气入体。放入阵盘后，在修炼与突破时每3秒消耗3体力，辅助修炼。",
+    "description": "母亲交给你的青灰石，石面刻着浅金气纹，能帮助初学者梳理气息、练习引气入体。放入阵盘后，在修炼与突破时每3秒消耗2体力，辅助修炼。",
     "category": "artifact",
+    "artifact_role": "utility",
     "subcategory": "修炼",
     "quality": "下品",
     "quantity": 1,
@@ -4452,23 +4832,26 @@
     "footprint_rows": 1,
     "footprint_columns": 1,
     "cooldown": 3,
-    "base_stamina_cost": 3,
+    "base_stamina_cost": 2,
     "spirit_cost": 0,
     "training": true,
     "effects": [],
     "uses_per_unit": 0,
-    "quest_item": true,
+    "key_item": true,
     "quest_until_realm": 1,
-    "unlocked_description": "青灰石面刻着浅金气纹，能帮助修行者梳理气息。放入阵盘后，在修炼与突破时每3秒消耗3体力，帮助积累修为或所选功法的修炼度。",
-    "quest_description": "母亲交给你的青灰石，石面刻着浅金气纹，能帮助初学者梳理气息、练习引气入体。放入阵盘后，在修炼与突破时每3秒消耗3体力，辅助修炼。"
+    "unlocked_description": "青灰石面刻着浅金气纹，能帮助修行者梳理气息。放入阵盘后，在修炼与突破时每3秒消耗2体力，帮助积累修为或所选功法的修炼度。",
+    "quest_description": "母亲交给你的青灰石，石面刻着浅金气纹，能帮助初学者梳理气息、练习引气入体。放入阵盘后，在修炼与突破时每3秒消耗2体力，辅助修炼。",
+    "material_tags": [
+      "base.material_type.stone"
+    ]
   },
   {
     "id": "base.map_item.yesongnian_letter",
     "name": "叶松年的信",
     "category": "key",
-    "subcategory": "任务物品",
+    "subcategory": "关键物品",
     "quality": "",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
     "quantity": 1,
     "acquired_at": 0,
@@ -4487,9 +4870,9 @@
     "id": "base.map_item.broken_mirror",
     "name": "残破古镜",
     "category": "key",
-    "subcategory": "任务物品",
+    "subcategory": "关键物品",
     "quality": "",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
     "quantity": 1,
     "acquired_at": 0,
@@ -4519,9 +4902,9 @@
     "id": "base.map_item.fishing_net",
     "name": "渔网",
     "category": "key",
-    "subcategory": "任务物品",
+    "subcategory": "关键物品",
     "quality": "凡品",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
     "quantity": 1,
     "acquired_at": 0,
@@ -4539,9 +4922,9 @@
     "id": "base.map_item.toolkit",
     "name": "工具包",
     "category": "key",
-    "subcategory": "任务物品",
+    "subcategory": "关键物品",
     "quality": "",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
     "quantity": 1,
     "acquired_at": 0,
@@ -4560,9 +4943,9 @@
     "id": "base.map_item.ancient_tree_leaf",
     "name": "古树灵叶",
     "category": "key",
-    "subcategory": "任务物品",
+    "subcategory": "关键物品",
     "quality": "",
-    "quest_item": true,
+    "key_item": true,
     "grant_on_start": false,
     "quantity": 1,
     "acquired_at": 0,
@@ -4576,5 +4959,2954 @@
     "effects": [],
     "description": "在叠翠峰古树下整理鹿窝时拾得的灵叶。叶色青碧，脉络间隐有微光，暂不知有何用途。",
     "flavor_description": "老树无言，一叶藏光。"
+  },
+  {
+    "id": "base.map_item.qingbing_yaochan",
+    "name": "青柄药铲",
+    "category": "key",
+    "subcategory": "采药工具",
+    "quality": "凡品",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-gj-qingbingyaochan.webp",
+    "art_status": "user_approved_integrated_20261115",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "effects": [],
+    "gathering_tool": {
+      "activity": "herb",
+      "tier": 1,
+      "bonus_percent": 100,
+      "required_realm_order": 1
+    },
+    "description": "初级采药辅助器具，炼气起可用，筑基沿用。随身携带时采药效率+100%，相同天数的实际产量为原来的2倍。默认选用随身最高档且境界可用的采药工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。",
+    "flavor_description": "青木为柄，薄铁为铲，入土轻巧，不伤细根。"
+  },
+  {
+    "id": "base.map_item.hugen_lingchan",
+    "name": "护根灵铲",
+    "category": "key",
+    "subcategory": "采药工具",
+    "quality": "上品",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-gj-hugenlingchan.webp",
+    "art_status": "user_approved_integrated_20261115",
+    "card_frame": "res://assets/level-4.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "effects": [],
+    "gathering_tool": {
+      "activity": "herb",
+      "tier": 2,
+      "bonus_percent": 500,
+      "required_realm_order": 3
+    },
+    "description": "中级采药辅助器具，结丹起可用。随身携带时采药效率+500%，相同天数的实际产量为原来的6倍，优先于初级工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。使用不消耗体力或灵力。",
+    "flavor_description": "铲缘灵纹细密，分土护根，连柔嫩须根也能妥善取出。"
+  },
+  {
+    "id": "base.map_item.wutie_kuanggao",
+    "name": "乌铁矿镐",
+    "category": "key",
+    "subcategory": "采矿工具",
+    "quality": "凡品",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-gj-wutiekuanggao.webp",
+    "art_status": "user_approved_integrated_20261115",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "effects": [],
+    "gathering_tool": {
+      "activity": "mineral",
+      "tier": 1,
+      "bonus_percent": 100,
+      "required_realm_order": 1
+    },
+    "description": "初级采矿辅助器具，炼气起可用，筑基沿用。随身携带时普通矿材开采效率+100%，相同天数的实际产量为原来的2倍；对灵石矿无加成。默认选用随身最高档且境界可用的采矿工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。",
+    "flavor_description": "乌铁镐头沉实，循岩缝敲落，一击一块见真材。"
+  },
+  {
+    "id": "base.map_item.lieyan_linggao",
+    "name": "裂岩灵镐",
+    "category": "key",
+    "subcategory": "采矿工具",
+    "quality": "上品",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-gj-lieyanlinggao.webp",
+    "art_status": "user_approved_integrated_20261115",
+    "card_frame": "res://assets/level-4.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "effects": [],
+    "gathering_tool": {
+      "activity": "mineral",
+      "tier": 2,
+      "bonus_percent": 500,
+      "required_realm_order": 3
+    },
+    "description": "中级采矿辅助器具，结丹起可用。随身携带时普通矿材开采效率+500%，相同天数的实际产量为原来的6倍；对灵石矿无加成。优先于初级工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。使用不消耗体力或灵力。",
+    "flavor_description": "镐锋嵌着细密灵纹，借岩中裂隙，取出坚石深处的矿材。"
+  },
+  {
+    "id": "base.map_item.expansion_yulingjian",
+    "name": "御灵剑",
+    "category": "weapon",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 301,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-fp-yulingjian.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 10,
+        "damage_type": "斩击"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 5.5,
+    "source_location": "equipment-master-review-2026-11-15::01",
+    "uses_per_unit": 0,
+    "subcategory": "剑",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "精铁剑身；导灵槽为工艺，不改变主材质",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "细金纹藏于剑脊，灵息入刃，锋芒才醒。",
+    "description": "以灵力驱动的窄刃铁剑。\n基础伤害10。\n冷却5.5秒。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 10,
+    "damage_type": "斩击",
+    "hit_chance": 0.9
+  },
+  {
+    "id": "base.map_item.expansion_zhenyuezhongchui",
+    "name": "镇岳重锤",
+    "category": "weapon",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 302,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-fp-zhenyuezhongchui.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 2,
+    "footprint_rows": 2,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 30,
+        "damage_type": "钝击"
+      }
+    ],
+    "base_stamina_cost": 6,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 10,
+    "source_location": "equipment-master-review-2026-11-15::02",
+    "uses_per_unit": 0,
+    "subcategory": "锤",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "坚石锤头为主；硬木柄为辅",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "厚石为首，沉木作柄，落处如山根轻震。",
+    "description": "石制重锤，出手缓慢而沉重。\n基础伤害30。\n冷却10秒。\n每次触发消耗6体力。",
+    "waste_on_insufficient": true,
+    "base_damage": 30,
+    "damage_type": "钝击",
+    "hit_chance": 0.9
+  },
+  {
+    "id": "base.map_item.expansion_yinlingfayi",
+    "name": "引灵法衣",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 303,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-fp-yinlingfayi.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 6
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 6,
+    "source_location": "equipment-master-review-2026-11-15::03",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "布衣为本体；导灵水纹为工艺",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.enchanted_cloth"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "衣上水纹循息明灭，薄薄一袭，也能护住周身。",
+    "description": "定期恢复普通灵盾，已满时不累积。\n灵盾上限+8。\n每次恢复6普通灵盾。\n冷却6秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 0,
+    "armor_type": "灵甲",
+    "armor_gain": 0,
+    "barrier_capacity": 8,
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "barrier"
+    },
+    "lineage": "base.lineage.yinquan",
+    "link_reward": {
+      "capacity": 4,
+      "recovery": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xingyunhutui",
+    "name": "行云护腿",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 304,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-fp-xingyunhutui.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::04",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "grant_on_start": false,
+    "material_type": "皮质",
+    "material_detail": "熟皮为主；纤维绑带为辅",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.leather",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "皮面轻韧，束带贴腿，踏石过涧少一分牵绊。",
+    "description": "闪避提高3个百分点；同件只取最高值。\n护甲上限+2。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 2,
+    "armor_type": "轻甲",
+    "armor_gain": 0,
+    "equipment_rules": {
+      "op": "passive",
+      "evasion": 0.03
+    }
+  },
+  {
+    "id": "base.map_item.expansion_canglingpei",
+    "name": "藏灵佩",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 305,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-canglingpei.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::05",
+    "uses_per_unit": 0,
+    "subcategory": "佩",
+    "grant_on_start": false,
+    "material_type": "玉质",
+    "material_detail": "青白灵玉为主；金属嵌线为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.metal"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "玉腹留空，似藏一泓未动的清泉。",
+    "description": "战斗中灵力上限提高20，不补充当前灵力；同件只取最高值。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "passive",
+      "spirit_capacity": 20,
+      "battle_only": true
+    }
+  },
+  {
+    "id": "base.map_item.expansion_mingmujing",
+    "name": "明目镜",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 306,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-mingmujing.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::06",
+    "uses_per_unit": 0,
+    "subcategory": "镜",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜镜为主；玉环为功能辅材",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "拭去镜上尘，也拭去出手前一瞬犹疑。",
+    "description": "自主武器攻击命中提高6个百分点；同件只取最高值。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "passive",
+      "accuracy": 0.06
+    }
+  },
+  {
+    "id": "base.map_item.expansion_zhuofengjian",
+    "name": "灼锋剑",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 307,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-zhuofengjian.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 12,
+        "damage_type": "斩击"
+      }
+    ],
+    "base_stamina_cost": 3,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 5.5,
+    "source_location": "equipment-master-review-2026-11-15::07",
+    "uses_per_unit": 0,
+    "subcategory": "剑",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铁剑身为主；赤铜嵌纹为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.copper"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "刃锋不自行燃烧，却能借敌身余焰再进一寸。",
+    "description": "攻击处于灼烧中的敌人时，本次伤害提高25%。\n基础伤害12。\n冷却5.5秒。\n每次触发消耗3体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 12,
+    "damage_type": "斩击",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "target_status",
+      "status": "灼烧",
+      "ratio": 0.25
+    }
+  },
+  {
+    "id": "base.map_item.expansion_sandieqiang",
+    "name": "三叠枪",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 308,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-sandieqiang.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 3,
+    "footprint_rows": 1,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 22,
+        "damage_type": "穿刺"
+      }
+    ],
+    "base_stamina_cost": 5,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 8.5,
+    "source_location": "equipment-master-review-2026-11-15::08",
+    "uses_per_unit": 0,
+    "subcategory": "枪",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "精铁枪头为主；木枪杆为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "三环束锋，三度递进，沉劲尽在最后一送。",
+    "description": "每第三次自主攻击，伤害提高50%。未命中也计次，未能发动不计次。\n基础伤害22。\n冷却8.5秒。\n每次触发消耗5体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 22,
+    "damage_type": "穿刺",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "every_n",
+      "count": 3,
+      "ratio": 0.5
+    }
+  },
+  {
+    "id": "base.map_item.expansion_yizhengong",
+    "name": "倚阵弓",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 309,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-yizhengong.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 15,
+        "damage_type": "穿刺"
+      }
+    ],
+    "base_stamina_cost": 3,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 7,
+    "source_location": "equipment-master-review-2026-11-15::09",
+    "uses_per_unit": 0,
+    "subcategory": "弓",
+    "grant_on_start": false,
+    "material_type": "木质",
+    "material_detail": "桑木弓身为主；玉扣与弓弦为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "弓梢玉扣应着邻器微鸣，弦上便多一分稳劲。",
+    "description": "每相邻一件法器，伤害提高10%，最多计2件。\n基础伤害15。\n冷却7秒。\n每次触发消耗3体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 15,
+    "damage_type": "穿刺",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "adjacent_artifacts",
+      "ratio": 0.1,
+      "limit": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_panxijia",
+    "name": "磐息甲",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 310,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-panxijia.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 2,
+    "footprint_rows": 2,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 8
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::10",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "坚石甲片为主；铁扣与内衬为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.iron"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "层层磐片覆在胸前，危急时反而咬合得更紧。",
+    "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+24。\n每次恢复8护甲。\n冷却8秒。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 24,
+    "armor_type": "重甲",
+    "armor_gain": 8,
+    "equipment_rules": {
+      "op": "restore_bonus",
+      "condition": "low_armor",
+      "threshold": 0.25,
+      "ratio": 0.5
+    }
+  },
+  {
+    "id": "base.map_item.expansion_huijidun",
+    "name": "回棘盾",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 311,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-huijidun.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 2,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::11",
+    "uses_per_unit": 0,
+    "subcategory": "盾",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铁盾面和短棘为主；木芯为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "盾面留痕，铁棘藏锋，守住一步，也还人一步。",
+    "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成10无属性钝击伤害。反击后重开冷却。\n护甲上限+8。\n冷却8秒。\n每次触发消耗2体力。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 8,
+    "armor_type": "重甲",
+    "armor_gain": 0,
+    "prepared": true,
+    "damage_type": "钝击",
+    "base_damage": 10,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "attacked",
+      "action": "counter",
+      "power": 10,
+      "prepared": true
+    }
+  },
+  {
+    "id": "base.map_item.expansion_yaoluohuwan",
+    "name": "药络护腕",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 312,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-yaoluohuwan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::12",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "布护腕为主；药线与铜扣为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.cloth",
+      "base.material_type.copper"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "药线绕腕，温意随脉，将入口药力护成一层安稳。",
+    "description": "实际使用丹药后回复3护甲。同名共用6秒冷却，入阵后先等6秒；满甲也消耗机会。\n护甲上限+4。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 4,
+    "armor_type": "轻甲",
+    "armor_gain": 0,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "pill",
+      "action": "armor",
+      "power": 3,
+      "icd": 6,
+      "consume_full": true
+    }
+  },
+  {
+    "id": "base.map_item.expansion_jiexipei",
+    "name": "节息佩",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 313,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-jiexipei.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_capped",
+        "value": 16,
+        "resource": "stamina",
+        "cap_numerator": 2,
+        "cap_denominator": 3
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::13",
+    "uses_per_unit": 0,
+    "subcategory": "佩",
+    "grant_on_start": false,
+    "material_type": "玉质",
+    "material_detail": "灵玉为主；系绳为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "息急时温，息平时静，小佩替行路人留一口余力。",
+    "description": "体力低于35%时自动恢复，最多恢复至体力上限的2/3；未满足条件时保持待发。\n每次恢复16体力。\n冷却8秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": false,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "conditional",
+      "condition": "low_resource",
+      "resource": "stamina",
+      "threshold": 0.35
+    }
+  },
+  {
+    "id": "base.map_item.expansion_chengxinling",
+    "name": "澄心铃",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 314,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-chengxinling.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 10,
+    "source_location": "equipment-master-review-2026-11-15::14",
+    "uses_per_unit": 0,
+    "subcategory": "铃",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜铃为主；白玉铃舌为功能辅材",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "一声清越，散去心头沉重，余音便止。",
+    "description": "冷却完成后，自动移除自身虚弱。没有虚弱或灵力不足时保持待发。\n冷却10秒。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": false,
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "cleanse",
+      "status": "weakness"
+    }
+  },
+  {
+    "id": "base.map_item.expansion_chengluping",
+    "name": "承露瓶",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 315,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-chengluping.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "value": 6,
+        "resource": "hp"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::15",
+    "uses_per_unit": 0,
+    "subcategory": "瓶",
+    "grant_on_start": false,
+    "material_type": "陶瓷",
+    "material_detail": "青瓷瓶为主；藤饰与灵玉内芯为辅",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.porcelain",
+      "base.material_type.jade",
+      "base.material_type.rattan"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "瓶口承清露，邻木添生意，半瓶也有润物之功。",
+    "description": "每相邻一件木属性器具，额外回复4气血，最多计2件。法术、书籍不计。\n每次恢复6气血。\n冷却8秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "restore_bonus",
+      "condition": "adjacent_element",
+      "element": "base.element.wood",
+      "power": 4,
+      "limit": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xunxuejingren",
+    "name": "吮血荆刃",
+    "category": "weapon",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 316,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-fp-xunxuejingren.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 4,
+        "damage_type": "穿刺"
+      }
+    ],
+    "base_stamina_cost": 1,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 4.5,
+    "source_location": "equipment-master-review-2026-11-15::16",
+    "uses_per_unit": 0,
+    "subcategory": "短刃",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铁刃为主、荆木柄为辅",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "荆柄缠着暗红细槽，刃上饮过的血，似还留着余温。",
+    "description": "自主攻击命中后回复2气血，每次攻击只触发一次。\n基础伤害4。\n冷却4.5秒。\n每次触发消耗1体力。",
+    "waste_on_insufficient": true,
+    "base_damage": 4,
+    "damage_type": "穿刺",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "hit_restore",
+      "power": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_zhaifengdao",
+    "name": "窄锋刀",
+    "category": "weapon",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 317,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-fp-zhaifengdao.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 4,
+        "damage_type": "斩击"
+      }
+    ],
+    "base_stamina_cost": 1,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 2.5,
+    "source_location": "equipment-master-review-2026-11-15::17",
+    "uses_per_unit": 0,
+    "subcategory": "刀",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "窄钢刀身、短木柄",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.steel",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "刃窄柄短，藏得住锋芒，藏不住出手时的一线冷光。",
+    "description": "轻巧窄刃，适合紧凑阵盘。\n基础伤害4。\n冷却2.5秒。\n每次触发消耗1体力。",
+    "waste_on_insufficient": true,
+    "base_damage": 4,
+    "damage_type": "斩击",
+    "hit_chance": 0.9
+  },
+  {
+    "id": "base.map_item.expansion_zhenwenshiyin",
+    "name": "镇纹石印",
+    "category": "weapon",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 318,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-fp-zhenwenshiyin.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 7,
+        "damage_type": "钝击"
+      }
+    ],
+    "base_stamina_cost": 2,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 7,
+    "source_location": "equipment-master-review-2026-11-15::18",
+    "uses_per_unit": 0,
+    "subcategory": "印",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "坚石方印、粗绳环",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "深纹凿入顽石，握时无声，落下却叫人心头一沉。",
+    "description": "命中后有20%概率使敌人虚弱5秒，伤害降低20%；不叠加。\n基础伤害7。\n冷却7秒。\n每次触发消耗2体力。",
+    "waste_on_insufficient": true,
+    "base_damage": 7,
+    "damage_type": "钝击",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "hit_weakness",
+      "chance": 0.2,
+      "duration": 5
+    }
+  },
+  {
+    "id": "base.map_item.expansion_baoguandun",
+    "name": "抱关盾",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 319,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-fp-baoguandun.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 12,
+    "source_location": "equipment-master-review-2026-11-15::19",
+    "uses_per_unit": 0,
+    "subcategory": "盾",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铁盾面为主、木芯为辅",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "木芯裹铁，盾纹如闭门，持盾的人便是门后最后一道关。",
+    "description": "战前上阵时获得5护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+8。\n每次恢复2护甲。\n冷却12秒。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 8,
+    "armor_type": "重甲",
+    "armor_gain": 2,
+    "equipment_rules": {
+      "op": "opening_armor",
+      "power": 5
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xuanshajin",
+    "name": "玄纱巾",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 320,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-fp-xuanshajin.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::20",
+    "uses_per_unit": 0,
+    "subcategory": "头具",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "黑灰细纱与细金属束环",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.spirit_silk",
+      "base.material_type.metal"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "玄纱轻得拢不住风，细密经纬里却藏着护身的心思。",
+    "description": "承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。\n灵盾上限+3。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 0,
+    "armor_type": "灵甲",
+    "armor_gain": 0,
+    "barrier_capacity": 3,
+    "equipment_rules": {
+      "op": "passive",
+      "spell_reduction": 0.08
+    }
+  },
+  {
+    "id": "base.map_item.expansion_liguangyan",
+    "name": "砾光砚",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 321,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-liguangyan.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 12,
+        "damage_type": "法术型"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "equipment-master-review-2026-11-15::21",
+    "uses_per_unit": 0,
+    "subcategory": "砚",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "石砚为主、嵌粗灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "砚底不见墨，唯有细砾微明，似将一片山土磨入其中。",
+    "description": "以石砚中蕴藏的土灵攻击敌人。\n基础伤害12。\n冷却5秒。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "attack",
+    "base_damage": 12,
+    "damage_type": "法术型",
+    "hit_chance": 0.95
+  },
+  {
+    "id": "base.map_item.expansion_chisuideng",
+    "name": "赤髓灯",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 322,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-chisuideng.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 6,
+        "damage_type": "法术型"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 2.5,
+    "source_location": "equipment-master-review-2026-11-15::22",
+    "uses_per_unit": 0,
+    "subcategory": "灯",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜灯座、灵玉灯芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "铜座斑驳，玉芯赤亮，一点灯火也有灼人的脾气。",
+    "description": "以灵力点燃赤髓，发出火属性攻击。\n基础伤害6。\n冷却2.5秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "attack",
+    "base_damage": 6,
+    "damage_type": "法术型",
+    "hit_chance": 0.95
+  },
+  {
+    "id": "base.map_item.expansion_lixuehu",
+    "name": "沥血壶",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 323,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-lixuehu.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "value": 10,
+        "resource": "spirit"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 4,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::23",
+    "uses_per_unit": 0,
+    "subcategory": "壶",
+    "grant_on_start": false,
+    "material_type": "陶瓷",
+    "material_detail": "暗红陶壶、内嵌灵玉导流芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.pottery",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "暗红陶腹不盛酒，壶口一缕灵息，带着难散的血腥。",
+    "description": "消耗气血恢复灵力。灵力已满或扣除后无法存活时不发动。\n每次恢复10灵力。\n冷却8秒。\n每次触发消耗4气血。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "spirit"
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xubobi",
+    "name": "蓄波璧",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 324,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-xubobi.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::24",
+    "uses_per_unit": 0,
+    "subcategory": "璧",
+    "grant_on_start": false,
+    "material_type": "玉质",
+    "material_detail": "厚玉环与浅水纹凹槽",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "浅纹一圈圈收进玉里，像静水岸边留下的旧波痕。",
+    "description": "普通灵盾上限提高10，不产生当前灵盾；同件只取最高值。",
+    "waste_on_insufficient": true,
+    "artifact_role": "defense",
+    "equipment_rules": {
+      "op": "passive",
+      "barrier_capacity": 10
+    }
+  },
+  {
+    "id": "base.map_item.expansion_fuxilu",
+    "name": "扶息炉",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 325,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-fuxilu.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "value": 4,
+        "resource": "stamina"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 6,
+    "source_location": "equipment-master-review-2026-11-15::25",
+    "uses_per_unit": 0,
+    "subcategory": "炉",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "小铜炉、灵玉导气芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "小炉温温，清气缓出，疲乏时靠近些，呼吸也舒展几分。",
+    "description": "消耗灵力恢复体力，体力已满时不发动。\n每次恢复4体力。\n冷却6秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "stamina"
+    }
+  },
+  {
+    "id": "base.map_item.expansion_liangyifenren",
+    "name": "两仪分刃",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 326,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-liangyifenren.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 16,
+        "damage_type": "斩击"
+      }
+    ],
+    "base_stamina_cost": 4,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 6.5,
+    "source_location": "equipment-master-review-2026-11-15::26",
+    "uses_per_unit": 0,
+    "subcategory": "剑",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "双槽精铁刃、赤铜隔脊",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.copper"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "一脊隔开寒暖，两道锋光并行，水火在刃上各守半寸。",
+    "description": "一次攻击依次造成水、火伤害各8。共用一次命中与暴击判定。\n冷却6.5秒。\n每次触发消耗4体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 16,
+    "damage_type": "斩击",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "split_attack",
+      "power": 8,
+      "secondary": 8
+    }
+  },
+  {
+    "id": "base.map_item.expansion_taxiqiang",
+    "name": "踏隙枪",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 327,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-taxiqiang.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 3,
+    "footprint_rows": 1,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 21,
+        "damage_type": "穿刺"
+      }
+    ],
+    "base_stamina_cost": 5,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::27",
+    "uses_per_unit": 0,
+    "subcategory": "枪",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "精铁枪头、硬木直杆",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "长杆笔直，锋尖轻扬，狭路尽头也容得下一枪。",
+    "description": "位于阵盘边缘时，伤害提高20%。\n基础伤害21。\n冷却8秒。\n每次触发消耗5体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 21,
+    "damage_type": "穿刺",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "edge",
+      "ratio": 0.2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_huixiangong",
+    "name": "回弦弓",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 328,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-huixiangong.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 14,
+        "damage_type": "穿刺"
+      }
+    ],
+    "base_stamina_cost": 3,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 7,
+    "source_location": "equipment-master-review-2026-11-15::28",
+    "uses_per_unit": 0,
+    "subcategory": "弓",
+    "grant_on_start": false,
+    "material_type": "木质",
+    "material_detail": "弧形硬木弓身、纤维弦",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "弓梢回曲，余弦犹颤，一箭落空，握弓的手却未松开。",
+    "description": "未命中后，下次自身冷却缩短2秒，不叠加；不受外部冷却快慢调整，仍会受冻结、禁用等控制。\n基础伤害14。\n冷却7秒。\n每次触发消耗3体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 14,
+    "damage_type": "穿刺",
+    "hit_chance": 0.9,
+    "reject_external_cd": true,
+    "equipment_rules": {
+      "op": "miss_next_cd",
+      "seconds": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_chenfengfu",
+    "name": "沉锋斧",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 329,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-chenfengfu.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 2,
+    "footprint_rows": 1,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 18,
+        "damage_type": "斩击"
+      }
+    ],
+    "base_stamina_cost": 4,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::29",
+    "uses_per_unit": 0,
+    "subcategory": "斧",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "精铁阔斧刃、短硬木柄",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "厚锋沉沉，斧面少有花饰，只认甲片接缝处的一线寒光。",
+    "description": "攻击前敌人有护甲时，本次伤害提高40%。\n基础伤害18。\n冷却8秒。\n每次触发消耗4体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 18,
+    "damage_type": "斩击",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "target_armor",
+      "ratio": 0.4
+    }
+  },
+  {
+    "id": "base.map_item.expansion_mingguchui",
+    "name": "鸣鼓锤",
+    "category": "weapon",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 330,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-weapon-lp-mingguchui.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.thunder",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 14,
+        "damage_type": "钝击"
+      }
+    ],
+    "base_stamina_cost": 3,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 7.5,
+    "source_location": "equipment-master-review-2026-11-15::30",
+    "uses_per_unit": 0,
+    "subcategory": "锤",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜铁鼓形锤头、木柄",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.copper",
+      "base.material_type.wood"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "锤首浑圆如鼓，雷纹伏在铜铁间，待一声闷响唤醒。",
+    "description": "自主施放功法法术后充能一次，下次自主锤击伤害提高40%。充能不叠加，未命中也消耗。\n基础伤害14。\n冷却7.5秒。\n每次触发消耗3体力、1灵力。",
+    "waste_on_insufficient": true,
+    "base_damage": 14,
+    "damage_type": "钝击",
+    "hit_chance": 0.9,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "spell_charge",
+      "ratio": 0.4
+    }
+  },
+  {
+    "id": "base.map_item.expansion_cangfenglinyi",
+    "name": "藏锋鳞衣",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 331,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-cangfenglinyi.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 2,
+    "footprint_rows": 2,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::31",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "叠铁鳞片、布内衬",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.cloth"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "铁鳞层叠，锋缘内敛，衣上旧痕藏着攻守之间的分寸。",
+    "description": "自主武器攻击命中并暴击后回复6护甲；同名共用6秒冷却，入阵后先等6秒。\n护甲上限+20。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 20,
+    "armor_type": "重甲",
+    "armor_gain": 0,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "weapon_critical",
+      "action": "armor",
+      "power": 6,
+      "icd": 6
+    }
+  },
+  {
+    "id": "base.map_item.expansion_tingyuxiu",
+    "name": "听雨袖",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 332,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-tingyuxiu.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::32",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "浅蓝织布、导灵丝线",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.enchanted_cloth",
+      "base.material_type.spirit_silk"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "雨线织入浅蓝袖口，灵息拂过时，仿佛檐下细雨初歇。",
+    "description": "自主施放功法法术后恢复3普通灵盾；同名共用6秒冷却，入阵后先等6秒。\n灵盾上限+4。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 0,
+    "armor_type": "灵甲",
+    "armor_gain": 0,
+    "barrier_capacity": 4,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "spell",
+      "action": "barrier",
+      "power": 3,
+      "icd": 6
+    }
+  },
+  {
+    "id": "base.map_item.expansion_shouyuxue",
+    "name": "守隅靴",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 333,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-shouyuxue.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::33",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "grant_on_start": false,
+    "material_type": "皮质",
+    "material_detail": "熟皮靴、厚布底",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.leather",
+      "base.material_type.cloth"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "皮面贴脚，厚底踏实，守住墙隅的人也须站得稳当。",
+    "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+4。\n每次恢复2护甲。\n冷却8秒。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 4,
+    "armor_type": "轻甲",
+    "armor_gain": 2,
+    "equipment_rules": {
+      "op": "restore_bonus",
+      "condition": "corner",
+      "power": 3
+    }
+  },
+  {
+    "id": "base.map_item.expansion_huichaoruanjia",
+    "name": "回潮软甲",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 334,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-huichaoruanjia.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::34",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "柔韧织布、少量玉扣",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.cloth",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "布褶如潮，玉扣微润，一缕暖意入衣，便漾开层层水纹。",
+    "description": "实际受到直接治疗后，将本次恢复量的50%转为普通灵盾，单次最多4。不计持续恢复；同名共用4秒冷却，入阵后先等4秒。\n护甲上限+12。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 12,
+    "armor_type": "轻甲",
+    "armor_gain": 0,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "heal",
+      "action": "barrier",
+      "power": 4,
+      "ratio": 0.5,
+      "icd": 4
+    }
+  },
+  {
+    "id": "base.map_item.expansion_chenshahuyao",
+    "name": "沉砂护腰",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 335,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-chenshahuyao.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::35",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腰",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铁片腰封、皮质内衬",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.leather"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "铁片压着旧皮衬，砂纹沉暗，束紧后腰背便多一分稳重。",
+    "description": "受到攻击前护甲为0时，本次直接伤害降低10%；不减少持续跳伤，同件只取最高值。\n护甲上限+6。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 6,
+    "armor_type": "重甲",
+    "armor_gain": 0,
+    "equipment_rules": {
+      "op": "passive",
+      "unarmored_reduction": 0.1
+    }
+  },
+  {
+    "id": "base.map_item.expansion_zhaoxizhenxia",
+    "name": "照隙针匣",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 336,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-zhaoxizhenxia.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 18,
+        "damage_type": "法术型"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 3,
+    "hp_cost": 0,
+    "cooldown": 6,
+    "source_location": "equipment-master-review-2026-11-15::36",
+    "uses_per_unit": 0,
+    "subcategory": "针匣",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜铁小匣、灵玉瞄准芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "匣口只开一线，金针伏在暗处，等候敌手露出的破绽。",
+    "description": "敌人气血低于35%时，本次伤害提高50%。\n基础伤害18。\n冷却6秒。\n每次触发消耗3灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "attack",
+    "base_damage": 18,
+    "damage_type": "法术型",
+    "hit_chance": 0.95,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "target_low_hp",
+      "threshold": 0.35,
+      "ratio": 0.5
+    }
+  },
+  {
+    "id": "base.map_item.expansion_luojinzhan",
+    "name": "落烬盏",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 337,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-luojinzhan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::37",
+    "uses_per_unit": 0,
+    "subcategory": "盏",
+    "grant_on_start": false,
+    "material_type": "陶瓷",
+    "material_detail": "黑陶盏、灵玉承烬芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.pottery",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "符灰落尽，盏底尚红，烧过的纸也未必就此冷透。",
+    "description": "使用符箓后追加8火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "attack",
+    "base_damage": 8,
+    "damage_type": "法术型",
+    "hit_chance": 0.95,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "talisman",
+      "action": "derived_attack",
+      "power": 8,
+      "icd": 6
+    }
+  },
+  {
+    "id": "base.map_item.expansion_futingbo",
+    "name": "伏霆钵",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 338,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-futingbo.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.thunder",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 28,
+        "damage_type": "法术型"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 5,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::38",
+    "uses_per_unit": 0,
+    "subcategory": "钵",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "长腹铜钵、雷纹灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "铜腹深深，雷光伏底，钵中越静，越像山雨将至。",
+    "description": "扣除灵力后锁定敌人，1秒后雷击；落地时判定命中。冻结暂停在途攻击，禁用取消，取消不退费。\n基础伤害28。\n冷却8秒。\n每次触发消耗5灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "attack",
+    "base_damage": 28,
+    "damage_type": "法术型",
+    "hit_chance": 0.95,
+    "equipment_rules": {
+      "op": "delayed_attack",
+      "delay": 1
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xukexia",
+    "name": "续壳匣",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 339,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-xukexia.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::39",
+    "uses_per_unit": 0,
+    "subcategory": "匣",
+    "grant_on_start": false,
+    "material_type": "木质",
+    "material_detail": "硬木匣、灵玉壳纹芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "木匣嵌着壳纹玉片，层层细纹，像替破损处备下的补丁。",
+    "description": "敌方主动攻击击破普通灵盾后，若仍存活则回复8护甲；同名共用8秒冷却，入阵后先等8秒。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "defense",
+    "equipment_rules": {
+      "op": "listener",
+      "event": "barrier_broken",
+      "action": "armor",
+      "power": 8,
+      "icd": 8
+    }
+  },
+  {
+    "id": "base.map_item.expansion_yinbiqi",
+    "name": "引壁旗",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 340,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-yinbiqi.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 8
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 2,
+    "hp_cost": 0,
+    "cooldown": 8,
+    "source_location": "equipment-master-review-2026-11-15::40",
+    "uses_per_unit": 0,
+    "subcategory": "旗",
+    "grant_on_start": false,
+    "material_type": "布质",
+    "material_detail": "窄布旗、木杆、灵玉旗钮",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.cloth",
+      "base.material_type.wood",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "窄旗不绘山河，只绣一道城壁，风来时也有守土的模样。",
+    "description": "上方相邻有防具时，本次额外产生6普通灵盾。\n每次恢复8普通灵盾。\n冷却8秒。\n每次触发消耗2灵力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "defense",
+    "equipment_rules": {
+      "op": "restore_bonus",
+      "condition": "above_armor",
+      "power": 6
+    }
+  },
+  {
+    "id": "base.map_item.expansion_shoumingtaou",
+    "name": "守命陶偶",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 341,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-shoumingtaou.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 18
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 3,
+    "hp_cost": 0,
+    "cooldown": 12,
+    "source_location": "equipment-master-review-2026-11-15::41",
+    "uses_per_unit": 0,
+    "subcategory": "陶偶",
+    "grant_on_start": false,
+    "material_type": "陶瓷",
+    "material_detail": "朴素陶偶、胸内灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.pottery",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "陶偶低眉静坐，胸前一点玉光，替主人守着未尽的生机。",
+    "description": "冷却完成且气血低于25%时自动产生普通灵盾；每人每战同名只能触发一次。\n每次恢复18普通灵盾。\n冷却12秒。\n每次触发消耗3灵力。",
+    "waste_on_insufficient": false,
+    "artifact_role": "defense",
+    "equipment_rules": {
+      "op": "conditional",
+      "condition": "low_resource",
+      "resource": "hp",
+      "threshold": 0.25,
+      "once": true
+    }
+  },
+  {
+    "id": "base.map_item.expansion_yunxipan",
+    "name": "匀息盘",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 342,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-yunxipan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "value": 10,
+        "resource": "hp"
+      }
+    ],
+    "base_stamina_cost": 5,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 10,
+    "source_location": "equipment-master-review-2026-11-15::42",
+    "uses_per_unit": 0,
+    "subcategory": "盘",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "双槽石盘、灵玉导流芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "双槽曲折相通，清气缓缓归中，如将紊乱的呼吸重新理顺。",
+    "description": "消耗体力与灵力恢复气血，气血已满时不发动。\n每次恢复10气血。\n冷却10秒。\n每次触发消耗5体力。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "hp"
+    }
+  },
+  {
+    "id": "base.map_item.expansion_chenglikou",
+    "name": "承力扣",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 343,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-chenglikou.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::43",
+    "uses_per_unit": 0,
+    "subcategory": "扣",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "铜扣、磨圆灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "厚铜扣住温玉，握紧又松开的掌中，仿佛还留一分余劲。",
+    "description": "自主武器攻击实际消耗至少4体力后，恢复2体力，最多恢复至体力上限的2/3；同名共用6秒冷却，入阵后先等6秒。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "equipment_rules": {
+      "op": "listener",
+      "event": "weapon_cost",
+      "action": "stamina",
+      "power": 2,
+      "minimum": 4,
+      "icd": 6,
+      "cap": 0.6666666666667
+    }
+  },
+  {
+    "id": "base.map_item.expansion_shumaishu",
+    "name": "疏脉梳",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 344,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-shumaishu.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "hp_cost": 0,
+    "cooldown": 7,
+    "source_location": "equipment-master-review-2026-11-15::44",
+    "uses_per_unit": 0,
+    "subcategory": "梳",
+    "grant_on_start": false,
+    "material_type": "木质",
+    "material_detail": "硬木梳体、灵玉梳背",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "木齿疏而圆，玉背温润，梳过时似能解开脉中细结。",
+    "description": "冷却完成后，自动净化2层毒蚀；没有毒蚀或灵力不足时保持待发。\n冷却7秒。\n每次触发消耗1灵力。",
+    "waste_on_insufficient": false,
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "cleanse",
+      "status": "毒蚀",
+      "power": 2
+    }
+  },
+  {
+    "id": "base.map_item.expansion_dingweiyan",
+    "name": "定位砚",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 345,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-dingweiyan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::45",
+    "uses_per_unit": 0,
+    "subcategory": "砚",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "浅石砚、灵玉刻线芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "浅砚不蓄墨，刻线向前，方寸之间也讲究落笔不偏。",
+    "description": "上方相邻的一件武器，命中提高8个百分点。同件只取最高值。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "target_accuracy",
+      "direction": "up",
+      "power": 0.08
+    }
+  },
+  {
+    "id": "base.map_item.expansion_tiaoyuanchi",
+    "name": "调元尺",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 346,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-tiaoyuanchi.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::46",
+    "uses_per_unit": 0,
+    "subcategory": "尺",
+    "grant_on_start": false,
+    "material_type": "木质",
+    "material_detail": "短硬木尺、嵌粗灵玉导息片",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.wood",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "木尺短短，气纹分明，练到吃力处，才知一寸也有分量。",
+    "description": "仅在修炼或突破中生效。\n右侧相邻的一件耗体武器自主实练时，追加1体力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "training_only": true,
+    "equipment_rules": {
+      "op": "training_support",
+      "direction": "right",
+      "target_category": "weapon",
+      "power": 1,
+      "secondary": 0,
+      "threshold": 0
+    }
+  },
+  {
+    "id": "base.map_item.expansion_ningxipan",
+    "name": "凝息盘",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 347,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-ningxipan.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::47",
+    "uses_per_unit": 0,
+    "subcategory": "盘",
+    "grant_on_start": false,
+    "material_type": "石质",
+    "material_detail": "小石盘、中心灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.stone",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "石纹向玉心收拢，案前一盘静置，提醒修行人收住散乱心息。",
+    "description": "仅在修炼或突破中生效。\n上方相邻的一个已习得且耗灵的法术自主实练时，追加1灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "training_only": true,
+    "equipment_rules": {
+      "op": "training_support",
+      "direction": "up",
+      "target_category": "spell",
+      "power": 0,
+      "secondary": 1,
+      "threshold": 0
+    }
+  },
+  {
+    "id": "base.map_item.expansion_jingyangyu",
+    "name": "静养盂",
+    "category": "artifact",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 348,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-fp-jingyangyu.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_capped",
+        "value": 5,
+        "resource": "stamina",
+        "cap_numerator": 2,
+        "cap_denominator": 3
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "restore_capped",
+        "value": 4,
+        "resource": "spirit",
+        "cap_numerator": 2,
+        "cap_denominator": 3
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 9,
+    "source_location": "equipment-master-review-2026-11-15::48",
+    "uses_per_unit": 0,
+    "subcategory": "盂",
+    "grant_on_start": false,
+    "material_type": "陶瓷",
+    "material_detail": "青灰陶盂、内置灵玉芯",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.pottery",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "青灰陶盂素净无华，静坐相伴，急促的吐纳也渐渐平缓。",
+    "description": "仅在修炼或突破中生效。\n定期恢复体力与灵力；体力最多恢复至体力上限的2/3，灵力最多恢复至灵力上限的2/3。\n每次恢复5体力。\n每次恢复4灵力。\n冷却9秒。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "training_only": true
+  },
+  {
+    "id": "base.map_item.expansion_hexigui",
+    "name": "合息圭",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 349,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-hexigui.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::49",
+    "uses_per_unit": 0,
+    "subcategory": "圭",
+    "grant_on_start": false,
+    "material_type": "玉质",
+    "material_detail": "长形双槽玉圭、短绳结",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "玉上双槽并行而归，气与力各循其路，终在一息间相合。",
+    "description": "仅在修炼或突破中生效。\n左侧相邻的一个已习得且耗灵的法术自主实练时，追加体力、灵力消耗各1。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "training_only": true,
+    "equipment_rules": {
+      "op": "training_support",
+      "direction": "left",
+      "target_category": "spell",
+      "power": 1,
+      "secondary": 1,
+      "threshold": 0
+    }
+  },
+  {
+    "id": "base.map_item.expansion_xingxiling",
+    "name": "醒息铃",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 350,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-xingxiling.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::50",
+    "uses_per_unit": 0,
+    "subcategory": "铃",
+    "grant_on_start": false,
+    "material_type": "金属",
+    "material_detail": "小铜铃、灵玉铃舌",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "玉舌轻叩铜壁，一声不催人赶路，只唤回练功时的心神。",
+    "description": "仅在修炼或突破中生效。\n每完成4次实际付费的自主武器或已习得法术实练，恢复3体力，最多恢复至体力上限的2/3。同名共用计数。",
+    "waste_on_insufficient": true,
+    "artifact_role": "recovery",
+    "training_only": true,
+    "equipment_rules": {
+      "op": "listener",
+      "event": "practice",
+      "action": "stamina",
+      "power": 3,
+      "count": 4,
+      "cap": 0.6666666666667,
+      "consume_full": true
+    }
+  },
+  {
+    "id": "base.map_item.expansion_liuzhenzhan",
+    "name": "留真盏",
+    "category": "artifact",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 351,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-faqi-lp-liuzhenzhan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "equipment-master-review-2026-11-15::51",
+    "uses_per_unit": 0,
+    "subcategory": "盏",
+    "grant_on_start": false,
+    "material_type": "玉质",
+    "material_detail": "厚壁玉盏、内刻留息线",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade"
+    ],
+    "art_status": "用户WebP正式接入（2026-11-16）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "厚玉围住一圈清纹，盏中不盛茶，盛的是久练未散的真息。",
+    "description": "仅在修炼或突破中生效。\n灵力至少为60%时，下方相邻的一个已习得且耗灵的法术自主实练追加2灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "waste_on_insufficient": true,
+    "artifact_role": "utility",
+    "training_only": true,
+    "equipment_rules": {
+      "op": "training_support",
+      "direction": "down",
+      "target_category": "spell",
+      "power": 0,
+      "secondary": 2,
+      "threshold": 0.6
+    }
+  },
+  {
+    "id": "base.map_item.addition_qingtengjia",
+    "name": "青藤甲",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 400,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-qingtengjia.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 3
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9,
+    "subcategory": "身甲",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.rattan",
+      "base.material_type.leather"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "老藤盘结成甲，叶脉间仍藏着一线青意，风雨不曾折去它的韧性。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::qingtengjia",
+    "armor_type": "重甲",
+    "armor_capacity": 8,
+    "armor_gain": 3,
+    "lineage": "base.lineage.qingteng",
+    "link_reward": {
+      "capacity": 4,
+      "recovery": 1,
+      "periodic_status": {
+        "生机": 1
+      }
+    },
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_chantenghubi",
+    "name": "缠藤护臂",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 401,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-chantenghubi.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wood",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_attacked",
+        "effect": "apply_status",
+        "target": "self",
+        "gate": "always",
+        "status": "生机",
+        "value": 1,
+        "cooldown": 9
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 8,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.rattan",
+      "base.material_type.leather"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "藤条一圈圈缠紧臂弯，枯黄纹理之下，生意随震颤悄然回转。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::chantenghubi",
+    "armor_type": "重甲",
+    "armor_capacity": 2,
+    "armor_gain": 2,
+    "lineage": "base.lineage.qingteng",
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_yinquanhuxiu",
+    "name": "引泉护袖",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 402,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-yinquanhuxiu.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 2
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "cooldown": 7.5,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.enchanted_cloth",
+      "base.material_type.jade"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "细细水纹顺袖而下，玉扣收住余波，举手间仿佛掬起一泓清泉。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::yinquanhuxiu",
+    "armor_type": "灵甲",
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "barrier_capacity": 3,
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "barrier"
+    },
+    "waste_on_insufficient": false,
+    "lineage": "base.lineage.yinquan",
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_yinquanhulv",
+    "name": "引泉护履",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 403,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-yinquanhulv.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 3
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 1,
+    "cooldown": 9,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.enchanted_cloth",
+      "base.material_type.jade"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "青布裹足，泉纹绕踝，落步时衣履之间便有一缕灵息相接。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::yinquanhulv",
+    "armor_type": "灵甲",
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "barrier_capacity": 3,
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "barrier"
+    },
+    "waste_on_insufficient": false,
+    "lineage": "base.lineage.yinquan",
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_chitonghubi",
+    "name": "赤铜护臂",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 404,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-chitonghubi.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_attacked",
+        "effect": "apply_status",
+        "target": "self",
+        "gate": "always",
+        "status": "附炎",
+        "value": 1,
+        "cooldown": 9
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 8,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.leather"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "赤铜叠片扣住小臂，旧锤痕尚在，碰撞时隐隐透出炉火的余温。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::chitonghubi",
+    "armor_type": "重甲",
+    "armor_capacity": 2,
+    "armor_gain": 2,
+    "lineage": "base.lineage.chitong",
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_chitongjingjia",
+    "name": "赤铜胫甲",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 405,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-armor-fp-chitongjingjia.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      }
+    ],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9.5,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.leather"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "厚铜护住迎面骨，皮带扎得稳实，踏过碎石时仍觉脚下有根。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::chitongjingjia",
+    "armor_type": "重甲",
+    "armor_capacity": 3,
+    "armor_gain": 2,
+    "lineage": "base.lineage.chitong",
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.addition_qingaiyaonang",
+    "name": "青艾药囊",
+    "category": "artifact",
+    "quality": "下品",
+    "quantity": 1,
+    "acquired_at": 406,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "icon": "res://assets/item-faqi-xp-qingaiyaonang.webp",
+    "card_frame": "res://assets/level-1.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "uses_per_unit": 0,
+    "base_stamina_cost": 2,
+    "spirit_cost": 0,
+    "cooldown": 18,
+    "subcategory": "法器",
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.cloth",
+      "base.material_type.herb"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "粗布囊中收着晒干的青艾，揉开一缕微苦清香，慢慢压下侵身的毒意。",
+    "source_location": "docs/sources/low-grade-additions-20261118.json::qingaiyaonang",
+    "artifact_role": "utility",
+    "equipment_rules": {
+      "op": "cleanse",
+      "status": "毒蚀",
+      "power": 1
+    },
+    "waste_on_insufficient": false,
+    "art_status": "用户确认WebP正式接入（2026-11-18）"
+  },
+  {
+    "id": "base.map_item.family_parcel",
+    "name": "家中的包袱",
+    "category": "key",
+    "subcategory": "关键物品",
+    "quality": "",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-rw-jiazhongbaofu.webp",
+    "card_frame": "",
+    "card_border_color": "777f8a",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "cooldown": 0,
+    "effects": [],
+    "description": "杜守安托你交给杜明川的布包，装着夹衣、布鞋与干粮。请连同家人的叮嘱一起带到青岚山道码头。",
+    "flavor_description": "不必穿着宗门的衣服，才能进自家的门。"
   }
 ]

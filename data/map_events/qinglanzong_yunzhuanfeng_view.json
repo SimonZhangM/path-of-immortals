@@ -1,0 +1,218 @@
+{
+  "id": "base.map_event.qinglanzong.yunzhuanfeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n21",
+  "trigger": "arrival",
+  "title": "青岚宗·云篆峰",
+  "description": "符箓传承之峰，以笔引灵，以篆载法。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-yunzhuanfeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.yunzhuanfeng.inheritance",
+        "text": "传承殿",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuanchengwailang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1034.15,
+          367.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1034.15,
+          367.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1106.15,
+          387.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1049.65,
+          384.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "殿前的紫色幡布被风吹得翻卷，露出一行行曲折的纹样。你正仰头辨认，几名弟子已从阶上走过，低声念着什么，你没能听清。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunzhuanfeng.workshop",
+        "text": "制符坊",
+        "icon": "res://assets/UI-map-qinglanzong-yunzhuanfeng-zhifufang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1009.15,
+          817.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1009.15,
+          817.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1081.15,
+          837.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1024.65,
+          834.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "坊内安静得能听见纸张挪动的声音。一人伏案运笔，画到中途忽然停住，把纸推到一旁，又重新铺开一张。你看着那张被弃下的纸，没瞧出哪里出了错。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunzhuanfeng.display",
+        "text": "成符展架",
+        "icon": "res://assets/UI-map-qinglanzong-yunzhuanfeng-chengfuzhanjia.webp",
+        "font_size": 30,
+        "plate_rect": [
+          789.15,
+          653.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          789.15,
+          653.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          861.15,
+          673.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          804.65,
+          670.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "架上的符纸被细夹固定着，朱色线条有疏有密。你侧过身比较相邻两张，发现末尾只差了小小一笔，身旁的弟子却看得十分认真。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunzhuanfeng.quiet_pavilion",
+        "text": "静思亭",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1177.15,
+          941.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1177.15,
+          941.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1249.15,
+          961.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1192.65,
+          958.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "亭中一人闭着眼，手指却还在膝上轻轻划动。你放慢脚步从亭边走过，远处的人声渐渐听不清了，只剩风掠过幡布的轻响。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunzhuanfeng.talisman_disciple",
+        "text": "制符弟子",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          809.36,
+          760.24,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "button_rect": [
+          809.36,
+          760.24,
+          63.28,
+          163.52
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
+        "icon_pending": false,
+        "font_size": 24,
+        "text_rect": [
+          822.0,
+          816.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          822.44,
+          773.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "你问起案边那张被搁下的符纸，制符弟子指了指末尾：“这笔转折最容易走偏。”他把纸移近些让你看，又笑道：“我也练了好几回。”"
+        },
+        "vertical_text": true
+      }
+    ]
+  }
+}

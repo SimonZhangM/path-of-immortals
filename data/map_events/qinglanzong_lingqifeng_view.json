@@ -1,0 +1,219 @@
+{
+  "id": "base.map_event.qinglanzong.lingqifeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n10",
+  "trigger": "arrival",
+  "title": "青岚宗·灵栖峰",
+  "description": "御兽传承之峰，察性育灵，与万灵相亲。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-lingqifeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.lingqifeng.raising_hall",
+        "text": "育兽堂",
+        "icon": "res://assets/UI-map-qinglanzong-lingqifeng-yushoutang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1002.15,
+          470.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1002.15,
+          470.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1074.15,
+          490.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1017.6500000000001,
+          487.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "一名弟子抱着一摞垫布从堂里出来，另一人伸手接过一半。两人边走边说着“刚洗好”，经过你身旁时，还带着一点皂角的气味。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.lingqifeng.beast_garden",
+        "text": "灵兽园",
+        "icon": "res://assets/UI-map-qinglanzong-lingqifeng-lingshouyuan.webp",
+        "font_size": 30,
+        "plate_rect": [
+          473.15,
+          621.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          473.15,
+          621.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          545.15,
+          641.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          488.65,
+          638.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "草地上的白鹿抬起头，耳朵朝你这边转了转。一只小狐从它身旁钻过，追着地上晃动的树影跑了几步，又忽然停下来回望。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.lingqifeng.keeper",
+        "text": "育兽弟子",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-female.webp",
+        "font_size": 24,
+        "plate_rect": [
+          1022.36,
+          702.24,
+          63.28,
+          163.52
+        ],
+        "button_rect": [
+          1022.36,
+          702.24,
+          63.28000000000001,
+          163.52
+        ],
+        "text_rect": [
+          1035.0,
+          758.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          1035.44,
+          715.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "女弟子把嫩叶送到白兔嘴边，见你走近，便轻声道：“先让它认得你，再慢慢靠近。”你停在原处，白兔缩了缩，过了一会儿又探出头来。"
+        },
+        "vertical_text": true,
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rotation": 90
+      },
+      {
+        "id": "base.location_marker.lingqifeng.waterfall_pavilion",
+        "text": "听瀑亭",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1629.15,
+          631.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1629.15,
+          631.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1701.15,
+          651.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1644.65,
+          648.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "亭里两人对坐饮茶，一句话常被瀑声截去半句。你扶着栏杆向下望，水雾从石桥下升起，刚想再看远些，脸上已沾了几粒凉水。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.lingqifeng.garden_patrol",
+        "text": "巡园弟子",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          1546.36,
+          486.24,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "button_rect": [
+          1546.36,
+          486.24,
+          63.28,
+          163.52
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
+        "icon_pending": false,
+        "font_size": 24,
+        "text_rect": [
+          1559.0,
+          542.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          1559.44,
+          499.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "石径上的弟子放缓脚步，提醒道：“园里的小兽有的怕生，走动时别惊着它们。若见哪只精神不佳，先告诉照料它的同门。”"
+        },
+        "vertical_text": true
+      }
+    ]
+  }
+}

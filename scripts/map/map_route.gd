@@ -25,7 +25,7 @@ extends Path2D
 	set(value):
 		glow_color = value
 		queue_redraw()
-@export var shadow_color := Color(0.10, 0.065, 0.035, 0.42):
+@export var shadow_color := Color(0.10, 0.065, 0.035, 0.0):
 	set(value):
 		shadow_color = value
 		queue_redraw()

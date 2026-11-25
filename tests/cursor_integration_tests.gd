@@ -52,6 +52,19 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	AudioServer.set_bus_mute(0,true)
 	cursors = root.get_node("CursorManager")
+	if OS.get_environment("CURSOR_INVENTORY_ONLY") == "1":
+		var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
+		map.inventory_save_path = ""
+		map.defer_map_music = true
+		root.add_child(map)
+		current_scene = map
+		await settle(8)
+		check(map.startup_error.is_empty(), "inventory map startup")
+		await storage_inventory(map)
+		await battle_board()
+		print("INVENTORY CURSOR CHECKS ", checks, " FAILURES ", failures)
+		quit(1 if failures else 0)
+		return
 	check(cursors.custom_enabled and cursors.size_name == "normal", "default custom standard cursor")
 	for label in ["normal", "large"]:
 		for state in 5:
@@ -241,6 +254,9 @@ func map_and_inventory() -> void:
 	check(world.zoom_index==world.zoom_levels.size()-1 and cursors.current_state==State.INTERACT,"world popup button still selects maximum zoom and restores hover")
 	world.hide()
 	map._end_drag()
+	await storage_inventory(map)
+
+func storage_inventory(map: Node) -> void:
 	var model: MapLoadoutState = map.loadout
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
 	var catalog := MapInventoryCatalog.new()
@@ -260,12 +276,23 @@ func map_and_inventory() -> void:
 	var center := card.get_global_rect().get_center()
 	var before := model.snapshot()
 	await move(center)
-	check(cursors.current_state == State.DRAG_READY,"real storage draggable item")
+	check(cursors.current_state == State.INTERACT,"real storage item hover uses interaction")
 	await mouse(center,true)
+	check(cursors.current_state == State.DRAGGING and not root.gui_is_dragging(), "stationary card press shows grip before native drag")
 	await move(center+Vector2(2,0),true,Vector2(2,0))
-	check(not root.gui_is_dragging() and cursors.current_state == State.DRAG_READY, "card click does not become a drag")
+	check(not root.gui_is_dragging() and cursors.current_state == State.DRAGGING, "small held movement keeps grip before drag threshold")
 	await mouse(center+Vector2(2,0),false)
+	check(cursors.current_state == State.INTERACT, "click release restores interaction")
 	check(card.selected and model.snapshot()==before,"selection still preserves inventory")
+	card.equipment_actions_enabled = false
+	card._left_armed = true
+	check(not card.cursor_press_feedback_enabled(Vector2.ZERO), "selection-only popup cards retain click feedback")
+	card.equipment_actions_enabled = true
+	card._left_armed = false
+	var battle_card := BattleInventoryItemCard.new()
+	battle_card._left_armed = true
+	check(battle_card.cursor_hover_state(Vector2.ZERO) == State.INTERACT and battle_card.cursor_press_feedback_enabled(Vector2.ZERO) and battle_card.cursor_drag_state() == State.DRAGGING, "battle storage cards share interaction, hold and drag feedback")
+	battle_card.free()
 	await mouse(center,true)
 	await move(center+Vector2(15,0),true,Vector2(15,0))
 	check(root.gui_is_dragging(),"existing card threshold starts native drag")
@@ -273,7 +300,7 @@ func map_and_inventory() -> void:
 	var data: Variant = root.gui_get_drag_data()
 	var invalid_point := Vector2(2,2)
 	await move(board.get_global_transform()*invalid_point,true)
-	check(cursors.current_state == State.FORBIDDEN and not board._can_drop_data(invalid_point,data),"explicit bad board drop")
+	check(cursors.current_state == State.DRAGGING and not board._can_drop_data(invalid_point,data),"invalid board target keeps grip while placement is rejected")
 	var valid := Vector2.ZERO
 	for y in model.inventory.grid_size.y:
 		for x in model.inventory.grid_size.x:
@@ -293,7 +320,18 @@ func map_and_inventory() -> void:
 	await move(board.get_global_transform()*valid,true)
 	await mouse(board.get_global_transform()*valid,false)
 	check(not root.gui_is_dragging() and cursors._drag_owner == null,"native release ends drag")
-	check(model.snapshot()!=before and cursors.current_state==State.DRAG_READY,"successful drop keeps business placement and refreshes hover")
+	check(model.snapshot()!=before and cursors.current_state==State.INTERACT,"successful drop keeps business placement and restores interaction")
+	var equipped_snapshot := model.snapshot()
+	var equipped_center := board.get_global_transform() * valid
+	await mouse(equipped_center, true)
+	check(root.gui_is_dragging() and cursors.current_state == State.DRAGGING, "board item press starts grip")
+	await move(board.get_global_transform() * invalid_point, true)
+	check(cursors.current_state == State.DRAGGING, "board source keeps grip over invalid target")
+	await mouse(board.get_global_transform() * invalid_point, false)
+	check(not root.gui_is_dragging() and cursors._drag_owner == null, "invalid release clears board drag")
+	check(model.snapshot() == equipped_snapshot, "invalid release preserves placement")
+	await move(equipped_center)
+	check(cursors.current_state == State.INTERACT, "board item release restores interaction")
 	inventory.set_warehouse("cursor_test_warehouse")
 	await settle(5)
 	var transfer := inventory._warehouse_drag(records[0].id)
@@ -302,6 +340,17 @@ func map_and_inventory() -> void:
 	var reverse := inventory.warehouse_pane._warehouse_drag(records[0].id)
 	check(cursors.drop_state_for(inventory.grid,reverse)==1,"warehouse withdrawal accepts bag")
 	check(cursors.drop_state_for(inventory.warehouse_pane.grid,reverse)==0,"warehouse withdrawal rejects source")
+	var transfer_card: MapInventoryItemCard = inventory.grid.get_child(0)
+	var transfer_center := transfer_card.get_global_rect().get_center()
+	await move(transfer_center)
+	check(cursors.current_state == State.INTERACT, "warehouse transfer card hover uses interaction")
+	await mouse(transfer_center, true)
+	check(cursors.current_state == State.DRAGGING, "warehouse card hold shows grip")
+	await move(transfer_center + Vector2(15, 0), true, Vector2(15, 0))
+	check(root.gui_is_dragging() and cursors.current_state == State.DRAGGING, "warehouse drag keeps grip over rejected source pane")
+	await mouse(transfer_center + Vector2(15, 0), false)
+	check(not root.gui_is_dragging() and cursors.current_state == State.INTERACT, "warehouse release restores interaction")
+	check(model.snapshot() == equipped_snapshot, "rejected warehouse drop preserves ownership")
 	cursors.begin_drag(inventory,false)
 	var settings_panel = load("res://scripts/settings/settings_panel.gd").new()
 	root.add_child(settings_panel)
@@ -331,6 +380,12 @@ func battle_board() -> void:
 			break
 	var ui = scene.get_node("MainUI")
 	var board: InventoryView = ui.ally_panel.bags[0]
+	var legacy_card := StorageItemCard.new()
+	legacy_card.configure(game, game.storage.entries()[0])
+	legacy_card.target_board = board
+	check(legacy_card.cursor_hover_state(Vector2.ZERO) == State.INTERACT, "standalone battle storage card uses interaction")
+	check(legacy_card.cursor_drag_state() == State.DRAGGING, "standalone battle storage drag keeps grip")
+	legacy_card.free()
 	var entries := board.inventory.get_instances()
 	check(not entries.is_empty(),"battle board fixture")
 	if entries.is_empty():

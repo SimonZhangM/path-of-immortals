@@ -34,7 +34,7 @@
     "artifact_recipe": "器方",
     "talisman_recipe": "符方",
     "bait_recipe": "饵方",
-    "key": "任务",
+    "key": "关键",
     "misc": "杂物",
     "spell": "法术"
   },
@@ -45,7 +45,7 @@
     "cultivation": "功法",
     "consumable": "消耗",
     "material": "灵材",
-    "key": "任务",
+    "key": "关键",
     "misc": "杂物"
   },
   "book_elements": {
@@ -91,27 +91,33 @@
   "formation_icons": [
     {
       "name": "攻击",
-      "icon": "res://assets/zhen-zhandou.webp"
+      "icon": "res://assets/zhen-zhandou.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-gongji.webp"
     },
     {
       "name": "防御",
-      "icon": "res://assets/zhen-fangyu.webp"
+      "icon": "res://assets/zhen-fangyu.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-fangyu.webp"
     },
     {
       "name": "平衡",
-      "icon": "res://assets/zhen-pingheng.webp"
+      "icon": "res://assets/zhen-pingheng.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-pingheng.webp"
     },
     {
       "name": "修炼",
-      "icon": "res://assets/zhen-xiulian.webp"
+      "icon": "res://assets/zhen-xiulian.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-xiulian.webp"
     },
     {
       "name": "炼丹",
-      "icon": "res://assets/zhen-liandan.webp"
+      "icon": "res://assets/zhen-liandan.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-liandan.webp"
     },
     {
       "name": "炼器",
-      "icon": "res://assets/zhen-lianqi.webp"
+      "icon": "res://assets/zhen-lianqi.webp",
+      "sidebar_icon": "res://assets/UI-chuwudai-left-zhenxing-liandan.webp"
     }
   ]
 }

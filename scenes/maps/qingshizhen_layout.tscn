@@ -1,4 +1,4 @@
-[gd_scene load_steps=90 format=3]
+[gd_scene load_steps=93 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-qingshizhen.webp" id="1_bg"]
 [ext_resource type="Texture2D" path="res://assets/mapdot.webp" id="2_dot"]
@@ -121,7 +121,7 @@ point_count = 6
 [sub_resource type="Curve2D" id="Curve_2"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, -11.714109, 13.154091, 1697.044016, 202.221984, 15.31845, -20.902391, -15.31845, 20.902391, 1631.965632, 275.300268, -1.802171, -22.524129, 1.802171, 22.524129, 1611.941513, 318.346381, -12.074543, -27.209147, 12.074543, 27.209147, 1641.977691, 400.434316, -6.668031, -12.433319, 0, 0, 1679.022309, 469.508311)
+"points": PackedVector2Array(0, 0, -9, 10, 1675, 236, 15.31845, -20.902391, -15.31845, 20.902391, 1631.965632, 275.300268, -1.802171, -22.524129, 1.802171, 22.524129, 1611.941513, 318.346381, -12.074543, -27.209147, 12.074543, 27.209147, 1641.977691, 400.434316, -6.668031, -12.433319, 0, 0, 1679.022309, 469.508311)
 }
 point_count = 5
 
@@ -405,6 +405,28 @@ _data = {
 }
 point_count = 6
 
+
+[sub_resource type="Curve2D" id="Curve_49"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, 0, -17.722746, -3.742198, 956.151643, 879.947989, 36.022746, 7.492198, -36.022746, -7.492198, 838, 855, 18.3, 3.75, 0, 0, 716, 830)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_50"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, 0, 4.2, -4.05, 1675, 236, -5.25, 8.85, 5.25, -8.85, 1703, 209, 0.15, 11.1, -0.15, -11.1, 1710, 177, 1.2, 6.3, 0, 0, 1702, 135)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_51"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, 0, 1.2, -4.35, 1675, 236, 1.05, 8.7, -1.05, -8.7, 1683, 207, 8.25, 4.95, -8.25, -4.95, 1668, 178, 16.95, -3.15, -16.95, 3.15, 1628, 174, 10.95, -3.75, 0, 0, 1555, 199)
+}
+point_count = 5
+
 [node name="MapContent" type="Node2D"]
 
 [node name="Background" type="Sprite2D" parent="."]
@@ -421,11 +443,11 @@ route_id = "base.map.qingshizhen.route.r01"
 start_point = NodePath("../../Points/N01")
 end_point = NodePath("../../Points/N05")
 
-[node name="R02_N02_N07" type="Path2D" parent="Routes"]
+[node name="R02_N35_N07" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_2")
 script = ExtResource("4_route")
 route_id = "base.map.qingshizhen.route.r02"
-start_point = NodePath("../../Points/N02")
+start_point = NodePath("../../Points/N35")
 end_point = NodePath("../../Points/N07")
 
 [node name="R03_N03_N06" type="Path2D" parent="Routes"]
@@ -720,12 +742,12 @@ point_id = "base.map.qingshizhen.point.n01"
 location_note = "宗门商铺"
 
 [node name="N02" type="Sprite2D" parent="Points"]
-position = Vector2(1697.044016, 202.221984)
+position = Vector2(1702, 135)
 scale = Vector2(0.224, 0.224)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
 point_id = "base.map.qingshizhen.point.n02"
-location_note = "北侧出口"
+location_note = "叠翠峰山门出口"
 
 [node name="N03" type="Sprite2D" parent="Points"]
 position = Vector2(2594.124510, 312.339946)
@@ -1120,3 +1142,57 @@ texture = SubResource("Atlas_forge_sign")
 [node name="LocationIcon" type="Sprite2D" parent="Points/N32/Sign"]
 scale = Vector2(0.76087, 0.76087)
 texture = SubResource("Atlas_clinic_icon")
+
+[node name="N34" type="Sprite2D" parent="Points"]
+position = Vector2(716, 830)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("2_dot")
+script = ExtResource("3_point")
+point_id = "base.map.qingshizhen.point.n34"
+location_note = "集市小巷"
+
+[node name="N35" type="Sprite2D" parent="Points"]
+position = Vector2(1675, 236)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("2_dot")
+script = ExtResource("3_point")
+point_id = "base.map.qingshizhen.point.n35"
+location_note = "北门山径岔口"
+
+[node name="N36" type="Sprite2D" parent="Points"]
+position = Vector2(1555, 199)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("2_dot")
+script = ExtResource("3_point")
+point_id = "base.map.qingshizhen.point.n36"
+location_note = "西侧预留出口（暂未开放）"
+
+[node name="R49_N13_N34" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_49")
+script = ExtResource("4_route")
+route_id = "base.map.qingshizhen.route.r49"
+start_point = NodePath("../../Points/N13")
+end_point = NodePath("../../Points/N34")
+
+[node name="R50_N35_N02" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_50")
+script = ExtResource("4_route")
+route_id = "base.map.qingshizhen.route.r50"
+start_point = NodePath("../../Points/N35")
+end_point = NodePath("../../Points/N02")
+
+[node name="R51_N35_N36" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_51")
+script = ExtResource("4_route")
+route_id = "base.map.qingshizhen.route.r51"
+start_point = NodePath("../../Points/N35")
+end_point = NodePath("../../Points/N36")
+
+[node name="Sign" type="Sprite2D" parent="Points/N36"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_forge_sign")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N36/Sign"]
+scale = Vector2(0.802, 0.802)
+texture = SubResource("Atlas_exit_left_icon")

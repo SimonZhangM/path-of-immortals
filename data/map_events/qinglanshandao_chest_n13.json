@@ -1,0 +1,21 @@
+{
+  "id": "base.map_event.qinglanshandao.chest_n13",
+  "type": "chest",
+  "point_id": "base.map.qinglanshandao.point.n13",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-xinanhuaya1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qinglanshandao-xinanhuaya0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-xinanhuaya2.webp"
+  },
+  "title": "西南花崖",
+  "quality": "凡品",
+  "reward_id": "base.map_reward.qinglanshandao.chest_n13",
+  "observation": {
+    "location_name": "西南花崖",
+    "location_description": "花树环着一片狭小岩台，落叶积在树根与石缝之间。",
+    "chest_name": "旧木箱",
+    "description": "一只旧木箱留在此处，箱盖仍合得严实。",
+    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+  }
+}

@@ -8,7 +8,7 @@
   ],
   "icon": "res://assets/item-enemy-yanfuduzhu-yanfuaoya.webp",
   "cooldown": 3,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "armor_capacity": 0,
   "type": "item",
   "category": "item",
@@ -30,5 +30,8 @@
       "damage_type": "穿刺",
       "trigger": "on_activate"
     }
+  ],
+  "material_tags": [
+    "base.material_type.keratin"
   ]
 }

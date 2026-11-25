@@ -14,7 +14,7 @@
   "icon": "res://assets/item-enemy-yanbilingyuan-zhendi.webp",
   "cooldown": 11.8,
   "stamina_cost": 0,
-  "spirit_cost": 7,
+  "spirit_cost": 4,
   "rule_version": 1,
   "element": "base.element.earth",
   "armor_capacity": 0,
@@ -40,5 +40,8 @@
       "target": "enemy",
       "gate": "hit"
     }
+  ],
+  "material_tags": [
+    "base.material_type.spirit_energy"
   ]
 }

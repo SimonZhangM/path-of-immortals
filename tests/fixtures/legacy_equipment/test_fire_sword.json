@@ -1,0 +1,29 @@
+{
+  "id": "base.test.fire_sword",
+  "name": "玄火剑",
+  "quality": "凡品",
+  "type": "weapon",
+  "tags": [
+    "weapon",
+    "fire",
+    "sword"
+  ],
+  "size": [
+    1,
+    2
+  ],
+  "icon": "res://assets/images/items/fire_sword.svg",
+  "cooldown": 3.0,
+  "stamina_cost": 5,
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 10
+    }
+  ],
+  "element": "base.element.fire",
+  "material_tags": [
+    "base.material_type.metal"
+  ]
+}

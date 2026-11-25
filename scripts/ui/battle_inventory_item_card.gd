@@ -9,7 +9,7 @@ var _battle_drag_active := false
 func bind_battle(game: GameManager, board_view: InventoryView) -> void:
 	manager = game
 	battle_board = board_view
-	set_identified(manager._durable_loadout.can_use_item(entry.id) if entry.category == "board" else manager.party[0].can_use_item(manager.registry.get_item(entry.id)))
+	set_identified(manager._durable_loadout.can_use_item(entry.id) if entry.category == "board" else manager.party[0].can_use_item(manager.registry.item_for_entry(entry)))
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 func drag_data() -> Dictionary:
@@ -34,8 +34,6 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func cursor_hover_state(_point: Vector2) -> int:
-	if manager != null and manager.can_edit_inventory() and is_instance_valid(battle_board) and not drag_data().is_empty():
-		return GameCursorManager.State.DRAG_READY
 	return GameCursorManager.State.INTERACT
 
 func cursor_drag_is_valid(data: Variant) -> bool:
@@ -49,7 +47,7 @@ func _begin_drag(data: Dictionary) -> void:
 		return
 	if not is_instance_valid(battle_board):
 		return
-	var item := manager.registry.get_item(entry.id)
+	var item := manager.registry.item_for_entry(entry)
 	var units := manager.storage.peek_units(entry.storage_id, selected_quantity())
 	_battle_drag_active = true
 	ItemTooltipHost.for_control(self).dismiss()
@@ -81,6 +79,6 @@ func _notification(what: int) -> void:
 func build_item_tooltip(_for_text: String) -> Object:
 	var tooltip := ItemTooltip.new()
 	var context := manager.storage.get_entry(entry.storage_id)
-	context.merge(CultivationDescription.tooltip_context(manager.party[0].knowledge, entry.id, manager.registry.get_item(entry.id)), true)
-	tooltip.configure(manager.registry.get_item(entry.id), context, -1, 0, identified)
+	context.merge(CultivationDescription.tooltip_context(manager.party[0].knowledge, entry.id, manager.registry.item_for_entry(entry)), true)
+	tooltip.configure(manager.registry.item_for_entry(entry), context, -1, 0, identified)
 	return tooltip

@@ -1,0 +1,218 @@
+{
+  "id": "base.map_event.qinglanzong.baicaofeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n27",
+  "trigger": "arrival",
+  "title": "青岚宗·百草峰",
+  "description": "丹医传承之峰，辨草养药，以丹济人。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-baicaoyuan-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.baicaofeng.alchemy",
+        "text": "丹房",
+        "icon": "res://assets/UI-map-qinglanzong-baicaofeng-danfang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          436.15,
+          411.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          436.15,
+          411.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          508.15,
+          431.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          451.65,
+          428.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "还没走近，你便觉一股热气扑来。炉旁的弟子俯身看了看火口，又往后退了半步；随着炉火一亮，空气里的药味也浓了些。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.baicaofeng.medicine_hall",
+        "text": "药堂",
+        "icon": "res://assets/UI-map-qinglanzong-baicaofeng-yaotang.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1066.15,
+          391.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1066.15,
+          391.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1138.15,
+          411.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1081.65,
+          408.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "堂前一人捧着纸包，另一人正低头逐一查看。你经过时，他拈起一片干叶闻了闻，又放回包里，在旁边的小册上记了一笔。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.baicaofeng.herb_garden",
+        "text": "药园",
+        "icon": "res://assets/UI-map-qinglanzong-baicaofeng-yaoyuan.webp",
+        "font_size": 30,
+        "plate_rect": [
+          876.15,
+          812.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          876.15,
+          812.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          948.15,
+          832.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          891.65,
+          829.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "药畦里有几丛草叶与你在山下见过的颇像，近看却又有些不同。你沿石径慢慢走着，一名蹲在畦边的弟子正拨开叶片，查看藏在下面的新芽。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.baicaofeng.gardener",
+        "text": "管园弟子",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-female.webp",
+        "font_size": 24,
+        "plate_rect": [
+          1586.36,
+          618.24,
+          63.28,
+          163.52
+        ],
+        "button_rect": [
+          1586.36,
+          618.24,
+          63.28000000000001,
+          163.52
+        ],
+        "text_rect": [
+          1599.0,
+          674.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          1599.4399999999998,
+          631.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "见你打量篮中的草叶，持篮女弟子将篮子稍稍抬起：“看药草不能只看花色，叶形也得辨清。”她又指了指脚下：“沿着石径看就好，别踩进药畦。”"
+        },
+        "vertical_text": true,
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rotation": 90
+      },
+      {
+        "id": "base.location_marker.baicaofeng.drying_rack",
+        "text": "晾药架",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          254.15,
+          592.45,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "button_rect": [
+          254.15,
+          592.45,
+          231.7,
+          79.1
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-baicaofeng-liangyaojia.webp",
+        "icon_pending": false,
+        "font_size": 30,
+        "text_rect": [
+          326.15,
+          612.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          269.65,
+          609.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "风吹过木架，摊在上面的叶片沙沙作响。一名弟子抬手扶住将要翻起的竹匾，顺势翻了翻里面的药材；你从架旁经过，闻到一股微苦的气味。"
+        }
+      }
+    ]
+  }
+}

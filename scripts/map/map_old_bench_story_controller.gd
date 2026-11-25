@@ -43,7 +43,7 @@ func present() -> void:
 	if saved.reward_pending:
 		map._ensure_event_views()
 		var handover := OldBenchQuest.handing_over(map.loadout)
-		map.reward_dialog.present(OldBenchQuest.reward_record(map.loadout),"任务物品",handover,false,not handover)
+		map.reward_dialog.present(OldBenchQuest.reward_record(map.loadout),"关键物品",handover,false,not handover)
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 	if saved.choice_pending:

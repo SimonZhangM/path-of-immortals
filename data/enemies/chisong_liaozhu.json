@@ -6,8 +6,8 @@
     "experience": 2
   },
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 96,
-  "max_stamina": 98,
+  "max_hp": 48,
+  "max_stamina": 49,
   "innate_armor_type": "轻甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -76,7 +76,10 @@
     "rank_label": "凡人级·首领",
     "category_label": "野兽类",
     "description": "常出没于山脚疏林，气血旺盛，受惊后会蓄势猛烈冲击。",
-    "traits": ["高气血","蓄势爆发"],
+    "traits": [
+      "高气血",
+      "蓄势爆发"
+    ],
     "battle_background": "res://assets/battle-qingshihewan-chisongliaozhu.webp",
     "summary": [
       {

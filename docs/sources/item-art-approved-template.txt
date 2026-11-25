@@ -1,0 +1,9 @@
+Use case: stylized-concept. Create ONE finished transparent 2D inventory illustration for the Chinese xianxia game 苍澜界.
+Subject: {subject}. A fresh redraw based on the established game art style. Reference images only establish the existing game's painting style, NOT objects to repeat.
+Input images: {reference_roles}
+Authored material: {material}
+Authored silhouette and detail: {silhouette}
+Inventory footprint: {columns} columns x {rows} rows ({cells} cells), not rotatable. {orientation} Use a {ratio} canvas aspect ratio; fit the whole object with balanced transparent margin, no cropping.
+Style reference: match supplied current item artwork: precise hand-painted fantasy RPG cutout, crisp dark outer contour, simplified readable planes, detailed but restrained real material texture, narrow bright metallic highlights, soft cloth/leather shading, polished translucent jade where specified. Mild three-quarter perspective, consistent upper-left light, restrained warm metal trim, earthy midtones. Quality comparable to references even for simple equipment. Clear silhouette at small size.
+Priority for this redraw: match the supplied reference images' 2D painted RPG-icon finish. Preserve the crisp edges and broad painted light/shadow shapes. Keep surface detail subordinate to silhouette and volumes. Do not interpret precision as microscopic surface detail. No photographic texture, dense fibers, pores, speckles or photorealistic/PBR rendering; do not blur the drawing to simplify it.
+Output: true transparent background, full intact object only, no ground plane, no drop-shadow panel, no scenery, no character or hands, no frame, grid, labels, writing, numbers, watermarks, UI, extra unrelated items, explosive glow or particles. Decorative motifs are carved/embroidered, not written labels. Preserve the authored identity and low-grade equipment restraint.

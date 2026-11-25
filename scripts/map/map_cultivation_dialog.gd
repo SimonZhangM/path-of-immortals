@@ -1,10 +1,9 @@
 class_name MapCultivationDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal cancelled
 signal cultivation_requested(mode_id: String, duration_days: int)
 
-const FRAME := Rect2(32,32,1474,840)
 const INK := Color("fbf4bf")
 const BLUE := Color("92c4d9")
 const GOLD := Color("ffda69")
@@ -236,7 +235,7 @@ func _start_hover(active: bool) -> void:
 
 func _layout() -> void:
 	if canvas==null: return
-	var factor:=minf(size.x/1920.0,size.y/1080.0)*0.9
+	var factor := _frame_scale()
 	canvas.size=(FRAME.size*factor).round()
 	canvas.position=((size-canvas.size)*0.5).round()
 	for control in _geometry:

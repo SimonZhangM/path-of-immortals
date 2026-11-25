@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.qinglanshandao.mining_n30",
+  "type": "gathering",
+  "point_id": "base.map.qinglanshandao.point.n30",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-qinglanshandao-haianshikuang.webp",
+    "description": "海岸边青灰色岩层裸露，石质坚实，可从裂隙处开采坚石。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲取岩层表面\n裸露的坚石。",
+      "base.gathering.mining_vein": "沿着岩层裂隙，\n逐层开采坚石。",
+      "base.gathering.mining_deep": "凿开较深岩层，\n取出更多坚石。"
+    }
+  },
+  "title": "海岸石矿",
+  "item_id": "base.material.jianshi",
+  "reward_prefix": "base.map_reward.qinglanshandao.mining_n30"
+}

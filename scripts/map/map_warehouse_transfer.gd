@@ -55,7 +55,7 @@ static func perform(state: MapLoadoutState, id: String, item_id: String, withdra
 	error = MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return {"error":error}
 	error = state.restore(candidate.snapshot())
-	return {"error":error,"receipt":{"warehouse_id":id,"item_id":item_id,"withdraw":withdraw,"all_items":all_items,"units":units}}
+	return {"error":error,"receipt":{"warehouse_id":id,"item_id":state.selection_record(item_id).get("id", item_id),"withdraw":withdraw,"all_items":all_items,"units":units}}
 
 static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 	if state.inventory.locked: return "当前不能存取仓库。"
@@ -69,6 +69,7 @@ static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 			for unit: Dictionary in entry.units: destination[unit.id] = entry.item_id
 	for unit_id: String in units:
 		if destination.get(unit_id,"") != units[unit_id]: return "相关物品已被消耗、上阵或再次转移，暂时无法撤销。"
+		if receipt.get("withdraw",false) and state.is_key_item(units[unit_id]): return "关键物品不能存回仓库。"
 		if receipt.get("withdraw",false) and state.records[units[unit_id]].get("board_layout","") == state.board.id:
 			return "相关阵盘正在使用，暂时无法撤销。"
 	if not receipt.get("withdraw",false):
@@ -99,15 +100,18 @@ static func undo(state: MapLoadoutState, receipt: Dictionary, path: String) -> S
 	return state.restore(candidate.snapshot())
 
 static func preview(state: MapLoadoutState, id: String, item_id: String, withdraw: bool) -> Dictionary:
+	var selected := state.selection_record(item_id)
+	var level := int(selected.get("enhancement_level", 0))
+	item_id = selected.get("id", item_id)
 	var source := state.warehouse_records(id) if withdraw else state.storage_records()
 	var destination := state.storage_records() if withdraw else state.warehouse_records(id)
 	var available := 0
 	for record: Dictionary in source:
-		if record.id == item_id: available += int(record.quantity)
+		if record.id == item_id and int(record.enhancement_level) == level: available += int(record.quantity)
 	var used := state.storage_used_slots() if withdraw else destination.size()
 	var extra := 0 if item_id.is_empty() or destination.any(func(record: Dictionary): return record.id == item_id) else 1
 	if withdraw and not MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item(item_id)): extra = 0
 	var capacity := state.storage_capacity_limit() if withdraw else state.warehouse_capacity_limit(id)
-	var blocked: bool = not withdraw and state.records.get(item_id,{}).get("board_layout","") == state.board.id
+	var blocked: bool = not withdraw and (state.is_key_item(item_id) or state.records.get(item_id,{}).get("board_layout","") == state.board.id)
 	if withdraw and used+extra > maxi(used,capacity): blocked = true
 	return {"available":available,"used":used,"projected":used+extra,"capacity":capacity,"sufficient":used+extra <= capacity,"blocked":blocked}

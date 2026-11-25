@@ -34,5 +34,8 @@
       "resource": "stamina",
       "value": 2
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
   ]
 }

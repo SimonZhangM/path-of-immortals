@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-22",
+  "peaks": [
+    {
+      "peak": "长青峰",
+      "slug": "changqingfeng",
+      "place_labels": 4,
+      "person_labels": 2,
+      "total": 6,
+      "existing_icon_slots": 6,
+      "pending_icon_slots": 0,
+      "markers": [
+        "恢复台",
+        "传功亭",
+        "传承外廊",
+        "木系修炼场",
+        "女弟子",
+        "男师叔"
+      ]
+    },
+    {
+      "peak": "云岚峰",
+      "slug": "yunlanfeng",
+      "place_labels": 4,
+      "person_labels": 1,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "宗主居所",
+        "宗门大殿",
+        "藏经阁",
+        "议事殿",
+        "值守弟子"
+      ]
+    },
+    {
+      "peak": "碧澜峰",
+      "slug": "bilanfeng",
+      "place_labels": 4,
+      "person_labels": 1,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "传功厅",
+        "水系修炼场",
+        "灵泉",
+        "观澜亭",
+        "传功教习"
+      ]
+    },
+    {
+      "peak": "流云峰",
+      "slug": "liuyunfeng",
+      "place_labels": 4,
+      "person_labels": 1,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "传承殿",
+        "剑修演武场",
+        "身法试炼场",
+        "演武教习",
+        "剑意碑"
+      ]
+    },
+    {
+      "peak": "百草峰",
+      "slug": "baicaofeng",
+      "place_labels": 4,
+      "person_labels": 1,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "丹房",
+        "药堂",
+        "药园",
+        "管园弟子",
+        "晾药架"
+      ]
+    },
+    {
+      "peak": "云篆峰",
+      "slug": "yunzhuanfeng",
+      "place_labels": 4,
+      "person_labels": 1,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "传承殿",
+        "制符坊",
+        "成符展架",
+        "静思亭",
+        "制符弟子"
+      ]
+    },
+    {
+      "peak": "灵栖峰",
+      "slug": "lingqifeng",
+      "place_labels": 3,
+      "person_labels": 2,
+      "total": 5,
+      "existing_icon_slots": 5,
+      "pending_icon_slots": 0,
+      "markers": [
+        "育兽堂",
+        "灵兽园",
+        "育兽弟子",
+        "听瀑亭",
+        "巡园弟子"
+      ]
+    }
+  ],
+  "all_seven": {
+    "place_labels": 27,
+    "person_labels": 9,
+    "total": 36,
+    "existing_icon_slots": 36,
+    "pending_icon_slots": 0
+  },
+  "six_newer": {
+    "place_labels": 23,
+    "person_labels": 7,
+    "total": 30,
+    "existing_icon_slots": 30,
+    "pending_icon_slots": 0
+  },
+  "existing_icon_types": 22,
+  "existing_icon_usage": {
+    "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp": [
+      "长青峰·恢复台",
+      "碧澜峰·观澜亭",
+      "云篆峰·静思亭",
+      "灵栖峰·听瀑亭"
+    ],
+    "res://assets/UI-map-qinglanzong-changqingfeng-chuangongting.webp": [
+      "长青峰·传功亭",
+      "碧澜峰·传功厅"
+    ],
+    "res://assets/UI-map-qinglanzong-changqingfeng-chuanchengwailang.webp": [
+      "长青峰·传承外廊",
+      "流云峰·传承殿",
+      "云篆峰·传承殿"
+    ],
+    "res://assets/UI-map-qinglanzong-changqingfeng-xiwuchang.webp": [
+      "长青峰·木系修炼场",
+      "流云峰·剑修演武场"
+    ],
+    "res://assets/UI-map-qinglanzong-changqingfeng-female.webp": [
+      "长青峰·女弟子",
+      "碧澜峰·传功教习",
+      "百草峰·管园弟子",
+      "灵栖峰·育兽弟子"
+    ],
+    "res://assets/UI-map-qinglanzong-changqingfeng-male.webp": [
+      "长青峰·男弟子",
+      "云岚峰·值守弟子",
+      "流云峰·演武教习",
+      "云篆峰·制符弟子",
+      "灵栖峰·巡园弟子"
+    ],
+    "res://assets/UI-map-qinglanzong-yunlanfeng-zongzhujusuo.webp": [
+      "云岚峰·宗主居所"
+    ],
+    "res://assets/UI-map-qinglanzong-yunlanfeng-zongmendadian.webp": [
+      "云岚峰·宗门大殿"
+    ],
+    "res://assets/UI-map-qinglanzong-yunlanfeng-cangjingge.webp": [
+      "云岚峰·藏经阁"
+    ],
+    "res://assets/UI-map-qinglanzong-yunlanfeng-yishidian.webp": [
+      "云岚峰·议事殿"
+    ],
+    "res://assets/UI-map-qinglanzong-bilanfeng-shuixixiulianchang.webp": [
+      "碧澜峰·水系修炼场"
+    ],
+    "res://assets/UI-map-qinglanzong-bilanfeng-lingquan.webp": [
+      "碧澜峰·灵泉"
+    ],
+    "res://assets/UI-map-qinglanzong-liuyunfeng-shenfashilianchang.webp": [
+      "流云峰·身法试炼场"
+    ],
+    "res://assets/UI-map-qinglanzong-liuyunfeng-jianyibei.webp": [
+      "流云峰·剑意碑"
+    ],
+    "res://assets/UI-map-qinglanzong-baicaofeng-danfang.webp": [
+      "百草峰·丹房"
+    ],
+    "res://assets/UI-map-qinglanzong-baicaofeng-yaotang.webp": [
+      "百草峰·药堂"
+    ],
+    "res://assets/UI-map-qinglanzong-baicaofeng-yaoyuan.webp": [
+      "百草峰·药园"
+    ],
+    "res://assets/UI-map-qinglanzong-baicaofeng-liangyaojia.webp": [
+      "百草峰·晾药架"
+    ],
+    "res://assets/UI-map-qinglanzong-yunzhuanfeng-zhifufang.webp": [
+      "云篆峰·制符坊"
+    ],
+    "res://assets/UI-map-qinglanzong-yunzhuanfeng-chengfuzhanjia.webp": [
+      "云篆峰·成符展架"
+    ],
+    "res://assets/UI-map-qinglanzong-lingqifeng-yushoutang.webp": [
+      "灵栖峰·育兽堂"
+    ],
+    "res://assets/UI-map-qinglanzong-lingqifeng-lingshouyuan.webp": [
+      "灵栖峰·灵兽园"
+    ]
+  },
+  "pending_icons": [],
+  "newly_integrated_icon_types": 16,
+  "original_icon_types": 6
+}

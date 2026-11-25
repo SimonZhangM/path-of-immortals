@@ -46,7 +46,7 @@ func run() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
 	var catalog := MapInventoryCatalog.new()
 	catalog.configure(config)
-	check(config.categories.key=="任务" and config.collections.key=="任务","both task labels renamed")
+	check(config.categories.key=="关键" and config.collections.key=="关键","both key-item labels renamed")
 	check(catalog.replace_entries(state.storage_records()).is_empty(),"task storage records valid")
 	catalog.set_filter("collection","key")
 	for item_id in [LETTER,MIRROR,BOOK]:

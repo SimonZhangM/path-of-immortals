@@ -75,6 +75,7 @@ func cd_target(owner: PartyMemberState, caster: String, params: Dictionary, at: 
 		if not selection.is_empty() and id != selection: continue
 		if id == caster or not sim.timeline.timers.has(id) or sim.timeline.full_cd(id) <= 0 or sim.timeline.blocked(id, at): continue
 		var item: ItemData = sim._definitions[id]
+		if item.combat.get("reject_external_cd",false): continue
 		if not enemy:
 			var p := data(target, item)
 			if p.has("advance_cd") or p.get("opcode") == "change_cd": continue
@@ -105,6 +106,9 @@ func activation_source(id: String, at: int) -> Dictionary:
 	var item: ItemData = sim._definitions[id]
 	var cost: Vector2 = sim.state.item_runtime[id].get("fee_override",rules.costs(member,item,at))
 	sim.state.item_runtime[id].erase("fee_override")
+	var extra := sim.equipment.training_extra(id,cost+participant_cost(member,id,at),at)
+	cost+=extra
+	sim.state.item_runtime[id].training_extra=extra
 	if rules.active_injury(member,at)>0 and (cost.x>0 or cost.y>0): injury_event(status_source(member,"重伤"),at)
 	member.stamina = rules.resource_q(member,member.stamina - cost.x)
 	member.spirit = rules.resource_q(member,member.spirit - cost.y)
@@ -184,6 +188,7 @@ func _cast(id: String, at: int) -> void:
 			sim.timeline.change_cd(chosen, roundi((p.delay_cd if p.has("delay_cd") else -p.advance_cd) * 1_000_000), at)
 		_:
 			push_error("Prepared spell cannot be directly cast: " + p.opcode)
+	sim.equipment.completed(id,at,Vector2(src.stamina_cost,src.spirit_cost))
 	sim.timeline.restart(id, at)
 
 func spell_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, p: Dictionary, src: Dictionary, at: int) -> Dictionary:
@@ -327,6 +332,7 @@ func hit_chance(owner: PartyMemberState, target: PartyMemberState, base: float, 
 	if owner.temporary_effects.get("wind_accuracy",{}).get("until",0)>at: attack += .1
 	attack += float(owner.definition.get("food_modifiers",{}).get("accuracy",0))
 	evade += float(target.definition.get("food_modifiers",{}).get("evasion",0))
+	evade += EquipmentMechanics.passive(target,"evasion")
 	return clampf(base + attack - evade,0,1)
 
 func dodged(member: PartyMemberState, attacker: PartyMemberState, at: int) -> void:
@@ -474,7 +480,7 @@ func lightning(owner: PartyMemberState, target: PartyMemberState, p: Dictionary,
 		rules.consume(target,"雷印",10)
 		var highest := 0.0
 		for entry: Dictionary in owner.inventory.get_instances():
-			var def := sim._registry.get_item(entry.item_id)
+			var def := sim._registry.item_for_entry(entry)
 			if def.category=="spell":
 				var candidate := data(owner,def)
 				highest=maxf(highest,float(candidate.damage)*(1+float(candidate.get("damage_pct",0))))
@@ -562,6 +568,7 @@ func status_tick(member: PartyMemberState, status: String, pool: Dictionary, n: 
 			var prevented := minf(value,rules.active_injury(member,at)*injury_strength(member))
 			var feedback: Dictionary = sim.record_trace.current().duplicate(true)
 			feedback.recovery_status = status
+			feedback.periodic = true
 			var actual := rules.restore(member,"hp",value,at,-1.0,feedback)
 			if missing>0 and spec(source,"wood",5,"生生不息"): add_barrier(member,maxf(0,value-prevented-actual)*.5,"status.life")
 		"润脉","枯脉": resource_tick(member,status,pool,n,source,at)

@@ -55,7 +55,7 @@ func test_rules() -> void:
 				check(enemy.spirit == 0 and sim.state.item_runtime[entry.instance_id].activation_count == 1, "exact spirit fee paid once")
 	check(paid == 24, "all 24 current paid resource requirements covered")
 	var player := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
+	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	var library := registry.library
 	registry.library = null
 	var missing := BattleSimulation.new([player], [dog], registry)

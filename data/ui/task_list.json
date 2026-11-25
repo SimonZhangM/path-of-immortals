@@ -79,7 +79,19 @@
         "farewells": "娘赞成你先去青岚宗学些本事，也看看山外的生活。回青石镇，把这个打算告诉叶伯和清禾，再去山下驻点问清入宗的规矩。",
         "farewells_token": "谢云舒已交来沈砚舟留下的信牌，也讲明了入宗的规矩。出发前，还有故人未曾道别，先去当面说说吧。",
         "outpost": "叶伯鼓励你去试试，清禾也说起了自己日后上山求学的念头。去宗门铺找谢云舒，问问该怎样前往、怎样应试。",
-        "road": "谢云舒交来沈砚舟留下的牌子，说持它可请山门弟子通报。那只是寻人的凭信，考核还得自己过。收拾妥当，便沿山路去青岚宗吧。"
+        "road": "谢云舒交来沈砚舟留下的牌子，说持它可请山门弟子通报。那只是寻人的凭信，考核还得自己过。收拾妥当，便沿山路去青岚宗吧。",
+        "gate": "已抵达青岚山门。将沈砚舟留下的信牌交给值守弟子，说明来意，等候通报。",
+        "gate_passed": "值守弟子已核对信牌并通报，准许你入内寻找沈砚舟。由山门进入青岚宗；入门考核与正式登记仍在后面。",
+        "reunion_done": "与沈砚舟会合，前往庭院左侧测灵石核验灵根。",
+        "root_test_done": "邵定山已登记灵根，并说明对应功法的学习条件。前往庭院右侧木傀旁听取考核说明。",
+        "trial_preparation": "整理好阵盘与器物后，点击试炼木傀开始考核。木傀无攻击力，须在1分钟内击破；45秒内击破可获执事赞赏。",
+        "trial_cleared": "你已通过木傀考核。听取执事的评语后，到执事堂找沈知州，办理正式入门登记。",
+        "trial_rest": "本次考核超时。先到考核台后方的小屋休息一次，再调整阵盘、返回木傀处挑战。",
+        "registered": "沈知州已将你录入外门名册，身份牌也已收好。随沈砚舟到弟子居所，认认分给自己的房间。",
+        "settled": "行李已放下，先四处逛逛，熟悉青岚宗。进入七座主峰各自的场景，看一看宗里的日常。",
+        "homeward": "七座主峰都已走过一遍。回到自己的房间歇一歇，也该给娘和清禾写信报个平安了。",
+        "letters": "夜色渐深，灯下铺开两张信纸。把平安和山上的见闻写给母亲与清禾。",
+        "completed": "两封信已经写妥、封好，等着明日托寄。青岚宗的生活才刚开始，日后的路，还要一步一步走。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -187,6 +199,69 @@
         "gathering": "周镇长希望先清理常有人经过的河湾路段，以山狼尖牙和赤鬃獠牙作交验凭证。备齐后直接交给他，不必再回公告板。",
         "returning": "所需尖牙与獠牙已经备齐，回镇交给周秉和，领取这份悬赏的酬劳。",
         "completed": "凭证已经交给周秉和，八枚灵石的报酬也已收好。镇里会继续留意河湾的路况。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.prologue.shanmenwaidebaofu",
+      "category": "side",
+      "title": "山门外的包袱",
+      "summary": "替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。",
+      "image": "res://assets/UI-task-mid-zhi-shanmenwaidebaofu.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-shanmenwaidebaofu.webp",
+      "stage_id": "active",
+      "introductions": {
+        "active": "替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。",
+        "completed": "包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.prologue.jielaidexianming",
+      "category": "side",
+      "title": "借来的仙名",
+      "summary": "问不清巷中引荐的来由，找云舒一同去看看。",
+      "image": "res://assets/UI-task-mid-zhi-jielaidexianming.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-jielaidexianming.webp",
+      "stage_id": "active",
+      "introductions": {
+        "active": "问不清巷中引荐的来由，找云舒一同去看看。",
+        "completed": "行远收回钱款，留下了一块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.prologue.chaohenjiuji",
+      "category": "side",
+      "title": "潮痕旧记",
+      "summary": "记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。",
+      "image": "res://assets/UI-task-mid-zhi-chaohenjiuji.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-chaohenjiuji.webp",
+      "stage_id": "active",
+      "introductions": {
+        "active": "记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。",
+        "completed": "登岸、避潮、归泊三处记录已整理成册，今后的山海留痕从这里继续。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.exploration.shanhailiuhen",
+      "category": "side",
+      "title": "山海留痕",
+      "summary": "走遍苍澜界，记下各地刻痕的含义与它们指向的道路。",
+      "image": "res://assets/UI-task-mid-zhi-chaohenjiuji.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-chaohenjiuji.webp",
+      "stage_id": "ongoing",
+      "introductions": {
+        "ongoing": ""
       },
       "accepted_at": null,
       "updated_at": null,

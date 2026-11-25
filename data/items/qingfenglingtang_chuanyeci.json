@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-qingfenglingtang-chuanyeci.webp",
   "cooldown": 7.7,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -32,5 +32,8 @@
       "value": 14,
       "damage_type": "穿刺"
     }
+  ],
+  "material_tags": [
+    "base.material_type.shell"
   ]
 }

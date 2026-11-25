@@ -1,0 +1,21 @@
+{
+  "id": "base.map_event.qinglanshandao.chest_n05",
+  "type": "chest",
+  "point_id": "base.map.qinglanshandao.point.n05",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-xipuyatai1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qinglanshandao-xipuyatai0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-xipuyatai2.webp"
+  },
+  "title": "西瀑崖台",
+  "quality": "凡品",
+  "reward_id": "base.map_reward.qinglanshandao.chest_n05",
+  "observation": {
+    "location_name": "西瀑崖台",
+    "location_description": "瀑布西侧的崖台长满低矮灌木，绕过岩石便是山路的尽头。",
+    "chest_name": "旧木箱",
+    "description": "一只旧木箱留在此处，箱盖仍合得严实。",
+    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+  }
+}

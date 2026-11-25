@@ -1,0 +1,29 @@
+{
+  "id": "base.weapon.dog_claw",
+  "name": "爪子",
+  "quality": "凡品",
+  "type": "weapon",
+  "tags": [
+    "weapon",
+    "claw"
+  ],
+  "size": [
+    1,
+    2
+  ],
+  "icon": "res://assets/images/items/dog_claw.svg",
+  "cooldown": 3,
+  "stamina_cost": 3,
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "damage_type": "斩击",
+      "value": 3
+    }
+  ],
+  "element": "base.element.none",
+  "material_tags": [
+    "base.material_type.keratin"
+  ]
+}

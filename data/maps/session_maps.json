@@ -1,11 +1,14 @@
 {
   "default_map": "base.map.qingshihewan",
   "scenes": {
+    "base.map.qinglanzong": "res://scenes/maps/qinglanzong.tscn",
     "base.map.qingshihewan": "res://scenes/maps/qingshihewan.tscn",
     "base.map.qingshizhen": "res://scenes/maps/qingshizhen.tscn",
     "base.map.xiyuanyaopo": "res://scenes/maps/xiyuanyaopo.tscn",
     "base.map.wumingjiuci": "res://scenes/maps/wumingjiuci.tscn",
     "base.map.baishacun": "res://scenes/maps/baishacun.tscn",
-    "base.map.diecuifeng": "res://scenes/maps/diecuifeng.tscn"
+    "base.map.qingheyuan": "res://scenes/maps/qingheyuan.tscn",
+    "base.map.diecuifeng": "res://scenes/maps/diecuifeng.tscn",
+    "base.map.qinglanshandao": "res://scenes/maps/qinglanshandao.tscn"
   }
 }

@@ -1,6 +1,8 @@
 class_name T01Definition
 extends RefCounted
 
+const Materials = preload("res://scripts/data/item_materials.gd")
+
 const STATUS_GROUPS := {
 	"metal": ["反锋", "锋痕", "流血"], "wood": ["生机", "毒蚀", "缠绕"],
 	"water": ["润脉", "枯脉", "寒霜"], "fire": ["附炎", "灼烧", "破甲"],
@@ -13,11 +15,13 @@ static func item_record(record: Dictionary) -> Dictionary:
 	return {
 		"id": record.id, "name": record.name, "type": record.category, "category": record.category,
 		"quality": record.quality, "tags": [record.get("subcategory", ""), record.get("damage_type", "")],
+		"material_tags": record.get("material_tags", []).duplicate(),
 		"size": [record.footprint_columns, record.footprint_rows], "icon": record.icon,
 		"cooldown": record.cooldown, "stamina_cost": record.get("base_stamina_cost", 0),
 		"spirit_cost": record.get("spirit_cost", 0), "element": record.element,
 		"effects": record.effects.duplicate(true), "uses_per_unit": record.get("uses_per_unit", 0),
-		"armor_capacity": record.get("armor_capacity", 0), "armor_type": record.get("armor_type", ""),
+		"armor_capacity": record.get("armor_capacity", 0), "armor_type": Materials.armor_type(record.get("material_tags", []), record.get("armor_type", "")) if record.category == "armor" else record.get("armor_type", ""),
+		"barrier_capacity": record.get("barrier_capacity", 0),
 		"armor_slot": record.subcategory if record.category == "armor" else "",
 		"rule_version": 1, "combat": record.duplicate(true)
 	}
@@ -33,6 +37,8 @@ static func is_buff(status: String) -> bool:
 	return not element.is_empty() and STATUS_GROUPS[element][0] == status
 
 static func runtime_error(raw: Dictionary) -> String:
+	var material_error := Materials.validation_error(raw)
+	if not material_error.is_empty(): return material_error
 	if raw.get("rule_version", 0) != 0 and raw.get("rule_version", 0) != 1:
 		return "unsupported rule_version"
 	if raw.get("rule_version", 0) == 0:
@@ -40,6 +46,8 @@ static func runtime_error(raw: Dictionary) -> String:
 	var combat: Variant = raw.get("combat")
 	if not combat is Dictionary or not combat.get("source_location") is String:
 		return "T01 combat requires a source_location"
+	var equipment_error := EquipmentMechanics.validation_error(combat)
+	if not equipment_error.is_empty(): return equipment_error
 	for cost in [raw.get("stamina_cost", 0), raw.get("spirit_cost", 0)]:
 		if not (cost is int or cost is float) or not is_finite(cost) or cost < 0:
 			return "T01 costs must be finite nonnegative numbers"
@@ -63,6 +71,19 @@ static func runtime_error(raw: Dictionary) -> String:
 			var amount: Variant = reward.get(key, 0)
 			if not (amount is int or amount is float) or not is_finite(amount) or amount < 0 or amount != floorf(amount):
 				return "link_reward must contain nonnegative integers: " + key
+		for key: Variant in reward:
+			if key not in ["capacity", "recovery", "stamina", "periodic_status", "reactive_status"]:
+				return "unknown link_reward field"
+		for key in ["periodic_status", "reactive_status"]:
+			if not reward.has(key): continue
+			if not reward[key] is Dictionary or reward[key].is_empty(): return "link status reward must be a nonempty object"
+			for status: Variant in reward[key]:
+				if not status is String or status_element(status).is_empty() or not ContentRegistry._positive_integer(reward[key][status]):
+					return "invalid link status reward"
+				if key == "reactive_status" and not raw.get("effects", []).any(func(e): return e.get("trigger") == "on_attacked" and e.get("effect") == "apply_status" and e.get("status") == status):
+					return "reactive link reward requires matching on_attacked status"
+			if key == "periodic_status" and not raw.get("effects", []).any(func(e): return e.get("trigger") == "on_activate" and e.get("effect") in ["restore_armor", "barrier"]):
+				return "periodic link reward requires periodic protection"
 	for key in ["resource_threshold", "activation_threshold"]:
 		if not combat.has(key): continue
 		var threshold: Variant = combat[key]

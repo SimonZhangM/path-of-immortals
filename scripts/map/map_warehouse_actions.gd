@@ -8,6 +8,7 @@ const PAIR_GAP := 40.0
 const NEAR_EDGE_GAP := 50.0
 const TOP_GAP := 8.0
 const SIGN_SIDE_GAP := 8.0
+const ORIGINAL_SIGN_GAP := 128.0
 var withdraw_button: TextureButton
 var withdraw_all_button: TextureButton
 var deposit_button: TextureButton
@@ -33,6 +34,11 @@ func _init() -> void:
 	direction_art.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	direction_art.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(direction_art)
+	direction_art.size = original_direction_size()
+
+func original_direction_size() -> Vector2:
+	var original := TextureMetrics.inspect((direction_art.texture as AtlasTexture).atlas).used_rect as Rect2i
+	return direction_art.texture.get_size() * ((ORIGINAL_SIGN_GAP - SIGN_SIDE_GAP * 2.0) / original.size.x)
 
 func _visible_art(path: String) -> AtlasTexture:
 	var source: Texture2D = load(path)
@@ -85,10 +91,6 @@ func place_between(left: Rect2, right: Rect2) -> void:
 	right_group.size = right_group.get_combined_minimum_size()
 	left_group.position = Vector2(left.end.x - NEAR_EDGE_GAP - left_group.size.x,left.position.y - TOP_GAP - left_group.size.y)
 	right_group.position = Vector2(right.position.x + NEAR_EDGE_GAP,right.position.y - TOP_GAP - right_group.size.y)
-	var gap_width := maxf(0,right.position.x - left.end.x)
-	var art_size := direction_art.texture.get_size()
-	# Keep its previous display scale; only correct the visible center.
-	var prior_size := Vector2(TextureMetrics.inspect((direction_art.texture as AtlasTexture).atlas).used_rect.size)
-	var factor := minf(maxf(0,gap_width - SIGN_SIDE_GAP * 2) / prior_size.x,minf(left.size.y,right.size.y) * 0.8 / prior_size.y)
-	direction_art.size = art_size * factor
+	# Do not shrink the sign when redistributing the three empty gaps.
+	direction_art.size = original_direction_size()
 	direction_art.position = Vector2((left.end.x + right.position.x) * 0.5,left.get_center().y) - direction_art.size * 0.5

@@ -9,11 +9,14 @@ signal warehouse_quantity_transfer_requested(id: String, item_id: String, withdr
 signal warehouse_undo_requested(operation_id: int)
 
 # Reuse the bag and layout for home storage; its other two columns are reserved.
+var item_document: Control
+var document_host: MapInventoryScreen
 var warehouse_id := ""
 var warehouse_pane: MapInventoryScreen
 var is_warehouse_pane := false
 var warehouse_actions: Control
 var warehouse_sidebar: VBoxContainer
+var warehouse_title: TextureRect
 var warehouse_history_provider: Callable
 var _equipment_sections: Array[Control] = []
 
@@ -77,6 +80,7 @@ var body: HBoxContainer
 var sidebar_spacer: Control
 var sidebar: PanelContainer
 var sidebar_art: TextureRect
+var sidebar_formations: Control
 var faction_slot: Control
 var board_bonus_values: Dictionary = {}
 var cultivation_bonus_value: Label
@@ -109,6 +113,9 @@ var formation_message: Label
 var formation_save_callback: Callable
 var _editing_formation_id := ""
 var _selected_formation_icon := 0
+var _formation_dialog_options: Array[Dictionary] = []
+var _formation_preview: Control
+var _formation_status: Label
 var storage_panel: PanelContainer
 var board_art: TextureRect
 var return_button: Button
@@ -176,6 +183,7 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 	middle.name = "MiddleColumn"
 	middle.custom_minimum_size = Vector2(MIDDLE_WIDTH, BODY_HEIGHT)
 	body.add_child(middle)
+	middle.item_rect_changed.connect(_layout_warehouse_panel, CONNECT_DEFERRED)
 	_build_board(middle, board)
 	board_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_storage()
@@ -200,6 +208,11 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 		loadout.changed.connect(func(): catalog.replace_entries(loadout.storage_records()))
 		loadout.changed.connect(_refresh_board_capacity)
 		loadout.changed.connect(_refresh_buff_bonuses)
+		loadout.changed.connect(_restore_formation_view)
+		loadout.formations_changed.connect(_restore_formation_view)
+		visibility_changed.connect(func():
+			if not visible: _restore_formation_view()
+		)
 		var sounds := {}
 		for kind in ["pick", "place", "invalid"]:
 			var player := AudioStreamPlayer.new()
@@ -211,10 +224,30 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 			sounds[kind] = player
 		loadout.interaction.connect(func(kind: String): sounds[kind].play())
 
+func _open_item_document(item_id: String) -> void:
+	if document_host != null:
+		document_host._open_item_document(item_id)
+		return
+	if loadout == null or item_id not in loadout.snapshot().owned_units.values(): return
+	if item_document == null:
+		item_document = preload("res://scripts/map/map_item_document.gd").new()
+		add_child(item_document)
+		item_document.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		visibility_changed.connect(func():
+			if not visible: item_document.hide()
+		)
+	ItemTooltipHost.for_control(self).dismiss()
+	item_document.open_item(item_id)
+
+func is_item_document_open() -> bool:
+	return item_document != null and item_document.is_visible_in_tree()
+
 func is_board_change_dialog_open() -> bool:
 	return board_change_dialog != null and board_change_dialog.visible
 
 func set_warehouse(id: String = "") -> void:
+	if item_document != null: item_document.hide()
+	_restore_formation_view()
 	cancel_item_drag()
 	close_board_change_dialog()
 	close_formation_dialog()
@@ -223,6 +256,7 @@ func set_warehouse(id: String = "") -> void:
 	if not id.is_empty() and warehouse_pane == null:
 		warehouse_pane = MapInventoryScreen.new()
 		warehouse_pane.name = "WarehouseInventory"
+		warehouse_pane.document_host = self
 		warehouse_pane._configure_warehouse_pane(config,loadout,id)
 		board_panel.get_parent().add_child(warehouse_pane)
 		warehouse_pane.warehouse_transfer_requested.connect(func(wid: String, item: String, withdraw: bool): warehouse_transfer_requested.emit(wid,item,withdraw))
@@ -242,6 +276,18 @@ func set_warehouse(id: String = "") -> void:
 	board_panel.name = "BoardPanel" if id.is_empty() else "WarehousePanel"
 	if warehouse_actions != null: warehouse_actions.visible = not id.is_empty()
 	warehouse_sidebar.visible = not id.is_empty()
+	warehouse_title.visible = not id.is_empty()
+	# Preserve all three panel widths and the original direction sign. The
+	# empty gap before the warehouse equals each empty gap beside the sign.
+	var middle := board_panel.get_parent() as Control
+	if id.is_empty():
+		middle.custom_minimum_size.x = MIDDLE_WIDTH
+		body.add_theme_constant_override("separation", BODY_COLUMN_GAP)
+	else:
+		var grid_width := roundf(STORAGE_WIDTH)
+		var gap: float = (BODY_WIDTH - 208.0 - grid_width * 2.0 - warehouse_actions.original_direction_size().x) / 3.0
+		body.add_theme_constant_override("separation", roundi(gap))
+		middle.custom_minimum_size.x = BODY_WIDTH - 208.0 - grid_width - roundi(gap) * 2.0
 	_layout_warehouse_panel()
 	_refresh_warehouse_actions()
 
@@ -254,6 +300,14 @@ func _layout_warehouse_panel() -> void:
 	if warehouse_pane != null:
 		warehouse_pane.position = board_panel.position
 		warehouse_pane.size = Vector2(storage_panel.size.x,board_panel.size.y)
+		if not warehouse_id.is_empty():
+			var left := sidebar.get_global_rect()
+			var right := storage_panel.get_global_rect()
+			var factor := stage.scale.x
+			var gap: float = (right.position.x - left.end.x - (storage_panel.size.x + warehouse_actions.original_direction_size().x) * factor) / 3.0
+			# Correct fractional HBox rounding at the inner panel, preserving the
+			# integer grid widths and exact equality of the three visible spaces.
+			warehouse_pane.position.x = (board_panel.get_parent().get_global_transform().affine_inverse() * Vector2(left.end.x + gap, left.position.y)).x
 	_layout_warehouse_actions()
 
 func _layout_warehouse_actions() -> void:
@@ -265,10 +319,10 @@ func _selected_warehouse_item(withdraw: bool) -> String:
 	var card := ItemTooltipHost.for_control(self).selected_card
 	var source := warehouse_pane if withdraw else self
 	if source == null or not is_instance_valid(card) or card.is_queued_for_deletion() or card.get_parent() != source.grid: return ""
-	return card.entry.id if card.selected else ""
+	return card.entry.get("storage_id", card.entry.id) if card.selected else ""
 
 func _warehouse_item_depositable(item_id: String) -> bool:
-	return not item_id.is_empty() and loadout.records.get(item_id,{}).get("board_layout","") != loadout.board.id
+	return not item_id.is_empty() and not loadout.is_key_item(item_id) and loadout.selection_record(item_id).get("board_layout","") != loadout.board.id
 
 func _refresh_warehouse_actions() -> void:
 	if warehouse_actions == null or warehouse_id.is_empty(): return
@@ -312,6 +366,7 @@ func _refresh_warehouse_records() -> void:
 	if is_warehouse_pane: catalog.replace_entries(loadout.warehouse_records(warehouse_id))
 
 func _configure_card_transfer(card: MapInventoryItemCard) -> void:
+	if not card.document_requested.is_connected(_open_item_document): card.document_requested.connect(_open_item_document)
 	if not card.selection_changed.is_connected(_card_selection_changed): card.selection_changed.connect(_card_selection_changed)
 	card.equipment_actions_enabled = warehouse_id.is_empty()
 	if warehouse_id.is_empty(): card.configure_transfer(Callable(),Callable())
@@ -321,10 +376,11 @@ func _card_selection_changed() -> void:
 	warehouse_selection_changed.emit()
 
 func _warehouse_drag(item_id: String) -> Dictionary:
+	if not is_warehouse_pane and not _warehouse_item_depositable(item_id): return {}
 	return {"kind":"warehouse_transfer","owner":loadout.get_instance_id(),"revision":loadout.revision,"warehouse_id":warehouse_id,"item_id":item_id,"withdraw":is_warehouse_pane}
 
 func _can_transfer(data: Variant) -> bool:
-	return not warehouse_id.is_empty() and data is Dictionary and data.get("kind") == "warehouse_transfer" and data.get("owner") == loadout.get_instance_id() and data.get("revision") == loadout.revision and data.get("warehouse_id") == warehouse_id and data.get("withdraw") != is_warehouse_pane and data.get("item_id") is String
+	return not warehouse_id.is_empty() and data is Dictionary and data.get("kind") == "warehouse_transfer" and data.get("owner") == loadout.get_instance_id() and data.get("revision") == loadout.revision and data.get("warehouse_id") == warehouse_id and data.get("withdraw") != is_warehouse_pane and data.get("item_id") is String and (data.withdraw or _warehouse_item_depositable(data.item_id))
 
 func _open_board_change_dialog(data: Dictionary) -> void:
 	if not warehouse_id.is_empty() or not visible or is_board_change_dialog_open() or not loadout_board.can_request_board_change(data): return
@@ -509,7 +565,7 @@ func _section_heading(parent: Node, caption: String, icon_path: String = "", ico
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return row
 
-func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: float = 0.0) -> HBoxContainer:
+func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: float = 0.0, centered: bool = false) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "SectionHeading"
 	row.custom_minimum_size.y = 36
@@ -530,6 +586,12 @@ func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: f
 	art.size = art.texture.get_size() * (50.0 / art.texture.get_height())
 	art.position = Vector2(x_offset, -7)
 	slot.add_child(art)
+	if centered:
+		var half_width := art.size.x * 0.5
+		art.anchor_left = 0.5
+		art.anchor_right = 0.5
+		art.offset_left = x_offset - half_width
+		art.offset_right = x_offset + half_width
 	return row
 
 func _rule(parent: Node) -> void:
@@ -597,7 +659,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 	art_layer.name = "SidebarBackground"
 	sidebar.add_child(art_layer)
 	sidebar_art = TextureRect.new()
-	sidebar_art.texture = load("res://assets/inv-bg-4.webp")
+	sidebar_art.texture = load("res://assets/UI-chuwudai-left-bg.webp")
 	sidebar_art.self_modulate.a = 1.0
 	var sidebar_fade := ShaderMaterial.new()
 	sidebar_fade.shader = preload("res://scripts/map/map_inventory_panel_art.gdshader")
@@ -615,16 +677,23 @@ func _build_sidebar(board: BoardLayout) -> void:
 	var return_slot := Control.new()
 	return_slot.custom_minimum_size.y = 56
 	column.add_child(return_slot)
-	return_slot.add_child(return_button)
-	# A second 20% enlargement: 1.2 * 1.2 = 1.44 of the original width.
-	# Grow both axes around the same center to preserve the artwork's aspect.
-	return_button.anchor_left = -0.22
-	return_button.anchor_right = 1.22
-	return_button.anchor_top = -0.1
-	return_button.anchor_bottom = 1.1
-	# Align its center with the bag heading:22px panel inset +18px half-row.
-	return_button.offset_top = -10.0
-	return_button.offset_bottom = -10.0
+	warehouse_title = TextureRect.new()
+	warehouse_title.name = "WarehouseTitleArtwork"
+	warehouse_title.texture = load("res://assets/UI-cangchu-left-cangchu.webp")
+	warehouse_title.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	warehouse_title.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	warehouse_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	warehouse_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	warehouse_title.size = sidebar_heading_size()
+	warehouse_title.anchor_left = 0.5
+	warehouse_title.anchor_right = 0.5
+	warehouse_title.position = Vector2(-warehouse_title.size.x * 0.5, -7)
+	warehouse_title.hide()
+	return_slot.add_child(warehouse_title)
+	var return_layer := Node2D.new()
+	return_layer.name = "SidebarReturnButton"
+	sidebar.add_child(return_layer)
+	return_layer.add_child(return_button)
 	return_button.name = "ReturnToMap"
 	return_button.pressed.connect(func(): close_requested.emit())
 	warehouse_sidebar = preload("res://scripts/map/map_warehouse_sidebar.gd").new()
@@ -643,27 +712,46 @@ func _build_sidebar(board: BoardLayout) -> void:
 	var faction := _heading(faction_slot, config.faction_caption)
 	faction.add_theme_color_override("font_color", Color("fff0bd"))
 	faction.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Center the whole attribute block in the panel, independently of the return button.
-	var attribute_center := CenterContainer.new()
+	# Keep the sidebar heading centered and reserve room for its taller artwork.
+	var attribute_center := VBoxContainer.new()
 	attribute_center.name = "AttributeContentCenter"
 	_equipment_sections.append(attribute_center)
 	attribute_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sidebar.add_child(attribute_center)
 	var attributes := _column(attribute_center, 9)
 	attributes.name = "AttributeContentGroup"
+	attributes.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	attributes.custom_minimum_size.x = 164
-	_art_heading(attributes, "res://assets/UI-title-shuxingjiacheng.webp", "AttributesTitleArtwork")
-	var motto_group := _column(attributes, 9)
-	motto_group.name = "SidebarMotto"
-	var motto := _label(motto_group, config.motto, 17, Color("fff0bd"))
-	_rule(motto_group)
+	var attribute_heading := _art_heading(attributes, "res://assets/UI-chuwudai-left-shuxingjiacheng.webp", "AttributesTitleArtwork", 0.0, true)
+	# Move the following content up 23px while retaining the heading artwork position.
+	attribute_heading.custom_minimum_size.y = 45
+	var attribute_art := attribute_heading.find_child("AttributesTitleArtwork", true, false) as TextureRect
+	# These four headings share a source canvas; preserve its alpha margins.
+	attribute_art.texture = load("res://assets/UI-chuwudai-left-shuxingjiacheng.webp")
+	attribute_art.offset_left = -98
+	attribute_art.offset_right = 98
+	attribute_art.offset_bottom = attribute_art.offset_top + 196.0 * attribute_art.texture.get_height() / attribute_art.texture.get_width()
+	var details_margin := MarginContainer.new()
+	details_margin.add_theme_constant_override("margin_top", 12)
+	attributes.add_child(details_margin)
+	var details := _column(details_margin, 9)
 	var kai := SystemFont.new()
 	kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	motto.add_theme_font_override("font", kai)
-	var properties := VBoxContainer.new()
+	var properties := Control.new()
 	properties.name = "BoardResourceBonuses"
-	properties.add_theme_constant_override("separation", 9)
-	attributes.add_child(properties)
+	properties.custom_minimum_size = Vector2(164, 1440.0 * 196.0 / 1019.0)
+	details.add_child(properties)
+	var status_art := TextureRect.new()
+	status_art.name = "SevenStatusBackground"
+	var status_texture := AtlasTexture.new()
+	status_texture.atlas = load("res://assets/UI-chuwudai-left-7zhuangtai.webp")
+	# Retain the complete rounded panel; exclude the detached export strip below it.
+	status_texture.region = Rect2(0, 0, 1019, 1440)
+	status_art.texture = status_texture
+	status_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	status_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	status_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	properties.add_child(status_art)
 	var keys := ["hp", "stamina", "spirit"]
 	var captions := ["气血", "体力", "灵力"]
 	var icons := ["health", "stamina", "spirit"]
@@ -678,25 +766,90 @@ func _build_sidebar(board: BoardLayout) -> void:
 			icon_texture = health_atlas
 		board_bonus_values[keys[index]] = _attribute_row(properties, keys[index], captions[index], icon_texture, RESOURCE_MEANINGS[keys[index]], "+%d" % board.resource_bonus(keys[index]), kai, true)
 	cultivation_bonus_value = _attribute_row(properties, "cultivation", "修为", load("res://assets/player-status-level.webp"), "修为收益的额外加成，住宿加成也适用于战斗胜利修为。", "+0%", kai, true)
+	_attribute_row(properties, "experience", "历练", load("res://assets/player-status-exp.webp"), "历练收益的额外加成。", "+0%", kai, true)
 	var buffs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_buffs.json"))
 	for buff: Dictionary in buffs:
 		if buff.id not in ["armor", "shield"]: continue
 		buff_bonus_values[buff.id] = _attribute_row(properties, buff.id, buff.name, load(buff.icon_path), buff.description, "+0", kai)
-	_rule(properties)
-	var bottom_rule := properties.get_child(-1) as HSeparator
+	properties.resized.connect(_layout_attribute_rows.bind(properties, status_art))
+	_layout_attribute_rows(properties, status_art)
+	var bottom_rule := TextureRect.new()
 	bottom_rule.name = "AttributeBottomRule"
+	bottom_rule.texture = BattleActionButton.trimmed_art("res://assets/UI-chuwudai-left-fengexian.webp")
+	bottom_rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bottom_rule.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	bottom_rule.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	bottom_rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rule_slot := Control.new()
+	rule_slot.custom_minimum_size.y = 12
+	rule_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	details.add_child(rule_slot)
+	rule_slot.add_child(bottom_rule)
+	bottom_rule.size = bottom_rule.texture.get_size() * (164.0 * 1.1 / bottom_rule.texture.get_width())
+	bottom_rule.position = Vector2((164 - bottom_rule.size.x) * 0.5, (12 - bottom_rule.size.y) * 0.5)
 	# Preserve the remaining heading/resource rows' positions after removing 7 buffs.
 	var removed_rows_space := Control.new()
 	removed_rows_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	removed_rows_space.custom_minimum_size.y = 7 * 42 + 1 - bottom_rule.get_combined_minimum_size().y - 9
-	properties.add_child(removed_rows_space)
+	details.add_child(removed_rows_space)
 	# Reuse the reserved space so the existing attribute rows do not move.
-	var quick_heading := _art_heading(removed_rows_space, "res://assets/UI-title-kuaijiezhenxing.webp", "QuickFormationTitleArtwork")
+	var quick_heading := _art_heading(removed_rows_space, "res://assets/UI-title-kuaijiezhenxing.webp", "QuickFormationTitleArtwork", 0.0, true)
 	quick_heading.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	quick_heading.offset_top = 7
 	quick_heading.offset_bottom = 43
+	var quick_art := quick_heading.find_child("QuickFormationTitleArtwork", true, false) as TextureRect
+	quick_art.pivot_offset = quick_art.size * 0.5
+	quick_art.scale = Vector2.ONE * 1.1
+	var formation_layer := Node2D.new()
+	formation_layer.name = "SidebarFormationLayer"
+	sidebar.add_child(formation_layer)
+	sidebar_formations = preload("res://scripts/map/map_inventory_sidebar_formations.gd").new()
+	sidebar_formations.name = "SidebarFormations"
+	formation_layer.add_child(sidebar_formations)
+	_equipment_sections.append(sidebar_formations)
+	sidebar_formations.configure(loadout, config.formation_icons)
+	sidebar_formations.new_formation_requested.connect(_open_formation_dialog)
+	sidebar_formations.action_requested.connect(_sidebar_formation_action)
+	quick_art.item_rect_changed.connect(_layout_sidebar_formations, CONNECT_DEFERRED)
+	bottom_rule.item_rect_changed.connect(_layout_sidebar_formations, CONNECT_DEFERRED)
 	_add_panel_border(sidebar, 18.0, 2.0)
+	sidebar.move_child(return_layer, -1)
 	_layout_sidebar_art()
+	_layout_sidebar_formations.call_deferred()
+
+func _layout_sidebar_formations() -> void:
+	if sidebar_formations == null or return_button == null:
+		return
+	var quick_art := sidebar.find_child("QuickFormationTitleArtwork", true, false) as TextureRect
+	var rule := sidebar.find_child("AttributeBottomRule", true, false) as TextureRect
+	var status_art := sidebar.find_child("SevenStatusBackground", true, false) as TextureRect
+	var inverse := sidebar.get_global_transform().affine_inverse()
+	var top := (inverse * quick_art.get_global_rect().end).y + 8
+	var rule_center := (inverse * rule.get_global_rect().get_center()).y
+	# Ignore the status texture's transparent export padding when measuring its edge.
+	var status_bottom := (inverse * status_art.global_position).y + status_art.size.y * 1417.0 / 1440.0
+	sidebar_formations.return_gap = rule_center - status_bottom
+	sidebar_formations.position = Vector2(0, top)
+	# The return artwork has 42 source pixels of transparent padding above its frame.
+	var return_visible_top := return_button.position.y + return_button.size.y * 42.0 / 324.0
+	sidebar_formations.size = Vector2(sidebar.size.x, maxf(0, return_visible_top - top))
+	sidebar_formations._layout()
+
+func _layout_attribute_rows(properties: Control, art: TextureRect) -> void:
+	var art_scale := 196.0 / 1019.0
+	art.size = Vector2(196, 1440 * art_scale)
+	art.position = Vector2((properties.size.x - art.size.x) * 0.5, 0)
+	# Native divider centers: 269, 456, 643, 830, 1018, 1205.
+	# Middle five rows sit halfway between lines; end rows mirror the adjacent gap.
+	var centers := [175.5, 362.5, 549.5, 736.5, 924.0, 1111.5, 1298.5]
+	var index := 0
+	for child in properties.get_children():
+		if not child is HBoxContainer:
+			continue
+		var row := child as HBoxContainer
+		row.size = Vector2(properties.size.x, row.get_combined_minimum_size().y)
+		row.position = Vector2(0, centers[index] * art_scale - row.size.y * 0.5)
+		index += 1
 
 func _attribute_row(parent: Control, key: String, caption_text: String, texture: Texture2D, meaning: String, amount: String, font: Font, is_resource := false) -> Label:
 	var row := HBoxContainer.new()
@@ -721,6 +874,7 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 	icon.name = ("BoardBonusIcon_" if is_resource else "BuffIcon_") + key
 	icon.texture = texture
 	icon.custom_minimum_size = Vector2(27, 27)
+	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -730,12 +884,13 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 	caption.name = "AttributeCaption"
 	caption.add_theme_font_override("font", font)
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var value_slot := Control.new()
 	value_slot.custom_minimum_size.x = 44
 	value_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(value_slot)
-	var value := _label(value_slot, amount, 22, ATTRIBUTE_TEXT_COLOR)
+	var value := _label(value_slot, amount, 20, ATTRIBUTE_TEXT_COLOR)
 	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	value.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -766,6 +921,18 @@ func _layout_sidebar_art() -> void:
 	sidebar_art.size = sidebar.size
 	sidebar_art.position = Vector2.ZERO
 	_layout_panel_art(sidebar_art, sidebar, 18.0)
+	if return_button != null:
+		layout_sidebar_return(return_button, sidebar.size)
+	_layout_sidebar_formations.call_deferred()
+
+static func sidebar_heading_size() -> Vector2:
+	var reference := load("res://assets/UI-chuwudai-left-shuxingjiacheng.webp") as Texture2D
+	return Vector2(196, 196.0 * reference.get_height() / reference.get_width())
+
+static func layout_sidebar_return(button: Control, panel_size: Vector2) -> void:
+	# Same artwork size and visible bottom edge as the inventory sidebar.
+	button.size = Vector2(164 * 1.44, 56 * 1.2)
+	button.position = Vector2((panel_size.x - button.size.x) * 0.5, panel_size.y - button.size.y + button.size.y * 34.0 / 324.0)
 
 func _layout_panel_art(art: TextureRect, panel: Control, radius: float) -> void:
 	var material := art.material as ShaderMaterial
@@ -902,6 +1069,9 @@ func _layout_board_art(slot: Control, initial_board: BoardLayout) -> void:
 	var panel_center := slot.get_global_transform().affine_inverse() * board_panel.get_global_rect().get_center()
 	board_art.position = panel_center - current_board.source_to_view(visible.get_center(), board_art.size)
 	board_art.position.x += float(config.get("board_display_x_offsets", {}).get(current_board.id, 0.0))
+	if is_instance_valid(_formation_preview):
+		_formation_preview.position = board_art.position
+		_formation_preview.size = board_art.size
 
 func _add_panel_border(panel: PanelContainer, radius: float, line_width: float = MAIN_PANEL_BORDER_WIDTH) -> void:
 	var fill := panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
@@ -1127,101 +1297,24 @@ func _formation_name_label(parent: Node, caption: String, color: Color) -> Label
 	return name_label
 
 func _build_formation_dialog() -> void:
-	formation_dialog = Control.new()
-	formation_dialog.name = "FormationCreateDialog"
-	formation_dialog.z_index = 100
-	formation_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
-	formation_dialog.visible = false
-	stage.add_child(formation_dialog)
-	formation_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var dim := ColorRect.new()
-	dim.color = Color("02070bb8")
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	formation_dialog.add_child(dim)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	# PASS keeps the centered panel and its buttons interactive while the dim
-	# layer still blocks clicks outside the dialog.
-	center.mouse_filter = Control.MOUSE_FILTER_PASS
-	formation_dialog.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var panel := PanelContainer.new()
-	panel.name = "FormationDialogPanel"
-	# Let the content determine height so the creation view does not retain an
-	# empty footer sized for the taller edit view.
-	panel.custom_minimum_size = Vector2(FORMATION_DIALOG_WIDTH, 0)
-	panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	panel.add_theme_stylebox_override("panel", _box(Color("11181ee8"), Color("8e7950"), 18, 22))
-	center.add_child(panel)
-	var column := _column(panel, 12)
-	var chooser_title := _label(column, "选择阵型图标", 18, Color("cfc2a0"))
-	chooser_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var choices := VBoxContainer.new()
-	choices.name = "FormationIconChoices"
-	choices.add_theme_constant_override("separation", 12)
-	column.add_child(choices)
-	var choice_group := ButtonGroup.new()
-	formation_icon_buttons.clear()
-	var choice_row: HBoxContainer
-	for index in config.get("formation_icons", []).size():
-		if index % 3 == 0:
-			choice_row = HBoxContainer.new()
-			choice_row.alignment = BoxContainer.ALIGNMENT_CENTER
-			choice_row.add_theme_constant_override("separation", 12)
-			choices.add_child(choice_row)
-		var option: Dictionary = config.formation_icons[index]
-		var choice := _formation_icon_choice(choice_row, option.get("name", "阵型"), option.get("icon", ""))
-		choice.button_group = choice_group
-		choice.pressed.connect(_select_formation_icon.bind(index))
-		formation_icon_buttons.append(choice)
-	var name_caption := _label(column, "阵型名称", 18, Color("cfc2a0"))
-	name_caption.name = "FormationNameCaption"
-	formation_name_input = LineEdit.new()
-	formation_name_input.name = "FormationNameInput"
-	formation_name_input.placeholder_text = "请输入阵型名称"
-	formation_name_input.max_length = 12
-	formation_name_input.custom_minimum_size.y = 48
-	formation_name_input.add_theme_font_size_override("font_size", 17)
+	var dialog := preload("res://scripts/map/map_formation_create_dialog.gd").new()
+	add_child(dialog)
+	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dialog.configure(config)
+	formation_dialog = dialog
+	formation_dialog.hide()
+	formation_icon_buttons = dialog.choices
+	_formation_dialog_options = dialog.options
+	formation_name_input = dialog.name_input
+	formation_create_button = dialog.save_button
+	formation_cancel_button = dialog.cancel_button
+	formation_replace_layout = dialog.replace_layout
+	formation_message = dialog.message
+	for index in formation_icon_buttons.size():
+		formation_icon_buttons[index].pressed.connect(_select_formation_icon.bind(index))
 	formation_name_input.text_changed.connect(func(_value: String): _update_formation_create_enabled())
-	column.add_child(formation_name_input)
-	formation_replace_layout = CheckBox.new()
-	formation_replace_layout.name = "FormationLayoutChoice"
-	formation_replace_layout.text = "按当前阵盘的道具和格位保存"
-	formation_replace_layout.add_theme_font_size_override("font_size", 17)
-	# CheckBox hover_pressed otherwise falls back to a borderless style with
-	# different padding. Keep every toggle/hover state visually identical.
-	var layout_choice_style := _box(Color("10222d"), Color("334c58"), 7, 12)
-	for state_name in ["normal", "hover", "pressed", "hover_pressed"]:
-		formation_replace_layout.add_theme_stylebox_override(state_name, layout_choice_style)
-	for color_name in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-		formation_replace_layout.add_theme_color_override(color_name, Color("b5c7cb"))
-	var unchecked_icon := _checkbox_icon(false)
-	var checked_icon := _checkbox_icon(true)
-	formation_replace_layout.add_theme_icon_override("unchecked", unchecked_icon)
-	formation_replace_layout.add_theme_icon_override("unchecked_disabled", unchecked_icon)
-	formation_replace_layout.add_theme_icon_override("checked", checked_icon)
-	formation_replace_layout.add_theme_icon_override("checked_disabled", checked_icon)
-	formation_replace_layout.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	column.add_child(formation_replace_layout)
-	formation_message = _label(column, "", 16, Color("cfc2a0"))
-	formation_message.name = "FormationMessage"
-	formation_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	formation_message.visible = false
-	var actions := HBoxContainer.new()
-	actions.name = "FormationDialogActions"
-	actions.add_theme_constant_override("separation", 14)
-	column.add_child(actions)
-	formation_create_button = _button(actions, "新建")
-	formation_create_button.name = "FormationCreate"
-	formation_create_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	formation_create_button.custom_minimum_size = Vector2(0, 48)
-	formation_create_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	formation_name_input.text_submitted.connect(func(_value: String): _create_custom_formation())
 	formation_create_button.pressed.connect(_create_custom_formation)
-	formation_cancel_button = _button(actions, "取消")
-	formation_cancel_button.name = "FormationCancel"
-	formation_cancel_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	formation_cancel_button.custom_minimum_size = Vector2(0, 48)
-	formation_cancel_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	formation_cancel_button.pressed.connect(_close_formation_dialog)
 	_select_formation_icon(0)
 	_update_formation_create_enabled()
@@ -1281,24 +1374,30 @@ func _select_formation_icon(index: int) -> void:
 	if formation_icon_buttons.is_empty():
 		_selected_formation_icon = -1
 		return
-	_selected_formation_icon = clampi(index, 0, formation_icon_buttons.size() - 1)
+	_selected_formation_icon = -1 if index < 0 else clampi(index, 0, formation_icon_buttons.size() - 1)
 	for button_index in formation_icon_buttons.size():
-		formation_icon_buttons[button_index].set_pressed_no_signal(button_index == _selected_formation_icon)
+		formation_icon_buttons[button_index].button_pressed = button_index == _selected_formation_icon
 	_update_formation_create_enabled()
 
 func _open_formation_dialog(id: String = "") -> void:
 	if loadout == null:
 		return
 	cancel_item_drag()
-	for card in formation_cards.get_children():
-		if card.has_method("_reset_edit_hover"):
-			card._reset_edit_hover()
+	ItemTooltipHost.for_control(self).dismiss()
+	if formation_dialog == null:
+		_build_formation_dialog()
+	if formation_cards != null:
+		for card in formation_cards.get_children():
+			if card.has_method("_reset_edit_hover"):
+				card._reset_edit_hover()
 	_editing_formation_id = id
+	formation_dialog.title_label.text = "新建阵型" if id.is_empty() else "阵型配置"
+	formation_dialog.description_label.text = "将当前阵盘配置保存为快捷阵型" if id.is_empty() else "修改所选阵型的名称与类型"
 	formation_name_input.text = ""
-	formation_replace_layout.visible = true
+	formation_replace_layout.visible = not id.is_empty()
+	formation_dialog.save_note.visible = id.is_empty()
 	formation_replace_layout.text = "按当前阵盘的道具和格位保存" if id.is_empty() else "用当前阵盘布局更新已保存的道具记录"
 	formation_replace_layout.button_pressed = id.is_empty()
-	formation_create_button.text = "新建" if id.is_empty() else "保存修改"
 	formation_message.text = ""
 	formation_message.visible = false
 	_select_formation_icon(0)
@@ -1307,8 +1406,9 @@ func _open_formation_dialog(id: String = "") -> void:
 		if entry.is_empty():
 			return
 		formation_name_input.text = entry.name
-		for index in config.formation_icons.size():
-			if config.formation_icons[index].icon == entry.icon:
+		_select_formation_icon(-1)
+		for index in _formation_dialog_options.size():
+			if _formation_dialog_options[index].icon == entry.icon:
 				_select_formation_icon(index)
 	formation_dialog.visible = true
 	formation_name_input.grab_focus()
@@ -1325,8 +1425,8 @@ func _update_formation_create_enabled() -> void:
 func _create_custom_formation() -> void:
 	if formation_create_button.disabled:
 		return
-	var option: Dictionary = config.formation_icons[_selected_formation_icon]
-	var before := loadout.snapshot()
+	var option: Dictionary = _formation_dialog_options[_selected_formation_icon]
+	var before := loadout.formations.duplicate(true)
 	var error := loadout.save_formation(
 		formation_name_input.text.strip_edges(),
 		option.icon,
@@ -1335,12 +1435,18 @@ func _create_custom_formation() -> void:
 		formation_replace_layout.button_pressed
 	)
 	if error.is_empty():
-		error = _persist_formation_change(before)
+		error = _persist_formation_records(before)
 	if not error.is_empty():
 		formation_message.text = error
 		formation_message.visible = true
 		return
 	_close_formation_dialog()
+
+func _persist_formation_records(before: Array) -> String:
+	if not formation_save_callback.is_valid(): return ""
+	var error: String = formation_save_callback.call()
+	if not error.is_empty(): loadout.restore_formation_records(before)
+	return error
 
 func _persist_formation_change(before: Dictionary) -> String:
 	if not formation_save_callback.is_valid():
@@ -1349,6 +1455,63 @@ func _persist_formation_change(before: Dictionary) -> String:
 	if not error.is_empty():
 		loadout.restore(before)
 	return error
+
+func _sidebar_formation_action(action: String, id: String) -> void:
+	if loadout == null: return
+	match action:
+		"preview": _preview_formation(id)
+		"restore": _restore_formation_view()
+		"configure": _open_formation_dialog(id)
+		"delete":
+			var before := loadout.formations.duplicate(true)
+			var error := loadout.delete_formation(id)
+			if error.is_empty(): error = _persist_formation_records(before)
+			if not error.is_empty():
+				sidebar_formations.select_formation(id)
+				_show_formation_status(error)
+
+func _show_formation_status(text: String) -> void:
+	if _formation_status == null:
+		_formation_status = Label.new()
+		_formation_status.name = "FormationPreviewStatus"
+		_formation_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_formation_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_formation_status.add_theme_font_size_override("font_size", 18)
+		_formation_status.add_theme_color_override("font_color", GOLD)
+		board_art.get_parent().add_child(_formation_status)
+		_formation_status.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+		_formation_status.offset_top = 8
+		_formation_status.offset_bottom = 40
+	_formation_status.text = text
+	_formation_status.visible = not text.is_empty()
+
+func _preview_formation(id: String) -> void:
+	var entry := loadout.find_formation(id)
+	if entry.is_empty(): return
+	cancel_item_drag()
+	ItemTooltipHost.for_control(self).dismiss()
+	_restore_formation_view()
+	var preview := preload("res://scripts/map/map_formation_preview.gd").new()
+	var error := preview.configure(loadout, entry)
+	if not error.is_empty():
+		preview.free()
+		_show_formation_status(error)
+		return
+	preview.name = "SavedFormationPreview"
+	board_art.get_parent().add_child(preview)
+	preview.position = board_art.position
+	preview.size = board_art.size
+	_formation_preview = preview
+	board_art.hide()
+
+func _restore_formation_view() -> void:
+	if is_instance_valid(_formation_preview):
+		ItemTooltipHost.for_control(self).dismiss()
+		_formation_preview.get_parent().remove_child(_formation_preview)
+		_formation_preview.queue_free()
+		_formation_preview = null
+	if board_art != null: board_art.show()
+	if _formation_status != null: _formation_status.hide()
 
 func _apply_formation(id: String) -> void:
 	cancel_item_drag()
@@ -1585,18 +1748,18 @@ func _refresh() -> void:
 	var reusable := {}
 	for child in grid.get_children():
 		if child is MapInventoryItemCard:
-			reusable[child.entry.id] = child
+			reusable[child.entry.get("storage_id", child.entry.id)] = child
 		else:
 			grid.remove_child(child)
 			child.queue_free()
 	for index in entries.size():
 		var entry: Dictionary = entries[index]
-		var card: MapInventoryItemCard = reusable.get(entry.id)
+		var card: MapInventoryItemCard = reusable.get(entry.get("storage_id", entry.id))
 		if card != null and card.entry != entry:
 			grid.remove_child(card)
 			card.queue_free()
 			card = null
-		reusable.erase(entry.id)
+		reusable.erase(entry.get("storage_id", entry.id))
 		if card == null:
 			_add_item_card(entry)
 			grid.move_child(grid.get_child(-1), index)
@@ -1694,6 +1857,10 @@ func _layout() -> void:
 	_layout_warehouse_panel.call_deferred()
 
 func _input(event: InputEvent) -> void:
+	if visible and is_formation_dialog_open() and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		_close_formation_dialog()
+		get_viewport().set_input_as_handled()
+		return
 	if visible and is_board_change_dialog_open():
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed: close_board_change_dialog()
@@ -1705,18 +1872,6 @@ func _input(event: InputEvent) -> void:
 	if not visible or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
 		return
 	if is_formation_dialog_open():
-		for index in formation_icon_buttons.size():
-			if formation_icon_buttons[index].get_global_rect().has_point(event.position):
-				_select_formation_icon(index)
-				get_viewport().set_input_as_handled()
-				return
-		if formation_cancel_button.get_global_rect().has_point(event.position):
-			_close_formation_dialog()
-			get_viewport().set_input_as_handled()
-			return
-		if formation_create_button.get_global_rect().has_point(event.position) and not formation_create_button.disabled:
-			_create_custom_formation()
-			get_viewport().set_input_as_handled()
 		return
 	# Route the small edit target before the enclosing card, matching the modal
 	# buttons above. Limit hit testing to the visible scroll area.

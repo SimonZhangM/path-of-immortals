@@ -1,0 +1,506 @@
+extends Control
+signal enhancement_requested(main_id: String, auxiliary_ids: Array, material_id: String, expected_level: int)
+## UI overlay aligned to the user's unmodified 1536x901 blacksmith artwork.
+const Model = preload("res://scripts/map/map_enhancement_model.gd")
+const Picker = preload("res://scripts/map/map_enhancement_picker.gd")
+const Effect = preload("res://scripts/map/map_enhancement_effect.gd")
+const FRAME := Rect2(32, 32, 1474, 840)
+const START_BUTTON_RECT := Rect2(1191, 722, 236, 66)
+const SELECTION_SLOT_RECTS := [Rect2(629, 360, 138, 181), Rect2(820, 400, 77, 102), Rect2(906, 400, 77, 102)]
+const GOLD := Color("f3d58c")
+const ENOUGH := Color("86e79a")
+const SHORT := Color("ef8e85")
+var model := Model.new()
+var state: MapLoadoutState
+var main_record: Dictionary = {}
+var result_record: Dictionary = {}
+var result_rows: Array = []
+var auxiliaries: Array[Dictionary] = [{}, {}]
+var picker: Control
+var picker_slot := -1
+var selected_material := ""
+var material_button: Button
+var slot_bodies: Array[VBoxContainer] = []
+var slot_backgrounds: Array[TextureRect] = []
+var slot_badges: Array[TextureRect] = []
+var refresh_buttons: Array[Button] = []
+var plus_buttons: Array[Button] = []
+var slot_buttons: Array[Button] = []
+var stage_label: Label
+var attribute_rows: VBoxContainer
+var automatic_button: Button
+var start_button: TextureButton
+var start_label: Label
+var material_art: MapItemArtwork
+var material_name: Label
+var material_quantity: Label
+var stone_quantity: Label
+var status_label: Label
+var second_slot_shade: TextureRect
+var effect: Effect
+var animating := false
+var _consumption_tween: Tween
+var _font := SystemFont.new()
+
+func _init() -> void:
+	name = "EnhancementContent"
+	mouse_filter = MOUSE_FILTER_IGNORE
+	_font.font_names = PackedStringArray(["KaiTi", "楷体", "Microsoft YaHei"])
+	_label("主装备", Rect2(645, 320, 104, 29), 20, true)
+	_label("辅材", Rect2(849, 352, 103, 28), 20, true)
+	_label("强化结果", Rect2(1050, 320, 108, 29), 19, true)
+	stage_label = _label("首次强化", Rect2(1261, 319, 163, 36), 26)
+	_label("属性变化", Rect2(1238, 383, 174, 31), 23)
+	_label("强化消耗", Rect2(691, 584, 450, 29), 23)
+	for rect in [Rect2(638, 384, 120, 148), Rect2(827, 420, 64, 77), Rect2(913, 420, 64, 77), Rect2(1044, 384, 120, 148)]:
+		var slot_index := slot_bodies.size()
+		var backdrop_rect: Rect2 = [Rect2(632, 362, 133, 133), Rect2(822, 403, 73, 73), Rect2(908, 403, 73, 73), Rect2(1038, 362, 133, 133)][slot_index]
+		var backdrop := TextureRect.new()
+		backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		backdrop.mouse_filter = MOUSE_FILTER_IGNORE
+		var fade := ShaderMaterial.new()
+		fade.shader = preload("res://scripts/map/map_enhancement_item_background.gdshader")
+		backdrop.material = fade
+		_place(backdrop, backdrop_rect)
+		slot_backgrounds.append(backdrop)
+		var body := VBoxContainer.new()
+		body.mouse_filter = MOUSE_FILTER_IGNORE
+		body.add_theme_constant_override("separation", 3)
+		_place(body, rect)
+		slot_bodies.append(body)
+		var badge := TextureRect.new()
+		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		badge.mouse_filter = MOUSE_FILTER_IGNORE
+		var badge_size := 16.0 if slot_index in [1, 2] else 22.4
+		_place(badge, Rect2(backdrop_rect.position + Vector2(2, 2), Vector2.ONE * badge_size))
+		slot_badges.append(badge)
+	# Repaint this frame with a dimmed crop of the same source only when unused.
+	second_slot_shade = TextureRect.new()
+	var inactive_slot := AtlasTexture.new()
+	inactive_slot.atlas = load("res://assets/tanchuang-qingshizhen-tiejiangpu3.webp")
+	inactive_slot.region = Rect2(905, 398, 79, 105)
+	second_slot_shade.texture = inactive_slot
+	second_slot_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	second_slot_shade.modulate = Color(0.4, 0.4, 0.4)
+	second_slot_shade.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(second_slot_shade, inactive_slot.region)
+	move_child(second_slot_shade, slot_bodies[2].get_index())
+	second_slot_shade.hide()
+	for index in 3:
+		var rect: Rect2 = [Rect2(743, 357, 28, 28), Rect2(872, 396, 28, 28), Rect2(958, 396, 28, 28)][index]
+		var button := _button("", rect, 18)
+		button.name = "RefreshSlot%d" % index
+		button.z_index = 10
+		var refresh_path := "res://assets/tanchuang-qingshizhen-tiejiangpu3-shuaxin.webp"
+		if ResourceLoader.exists(refresh_path):
+			var glyph := TextureRect.new()
+			glyph.texture = _trimmed(refresh_path)
+			glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			glyph.mouse_filter = MOUSE_FILTER_IGNORE
+			button.add_child(glyph)
+			glyph.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+			glyph.offset_left = 3
+			glyph.offset_top = 3
+			glyph.offset_right = -3
+			glyph.offset_bottom = -3
+		button.pressed.connect(func(): open_picker(index))
+		button.hide()
+		refresh_buttons.append(button)
+		var hit_area := _button("", SELECTION_SLOT_RECTS[index], 18)
+		hit_area.name = "SelectSlotInterior%d" % index
+		hit_area.z_index = 5
+		hit_area.pressed.connect(func(): open_picker(index))
+		slot_buttons.append(hit_area)
+		var plus_size := 56.0 if index == 0 else 22.4
+		var plus_rect := Rect2(SELECTION_SLOT_RECTS[index].get_center() - Vector2.ONE * plus_size * 0.5, Vector2.ONE * plus_size)
+		var plus := _button("", plus_rect, 18)
+		plus.name = "SelectEmptySlot%d" % index
+		plus.z_index = 10
+		var plus_glyph := TextureRect.new()
+		plus_glyph.texture = _trimmed("res://assets/tanchuang-qingshizhen-tiejiangpu3-plus.webp")
+		plus_glyph.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		plus_glyph.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		plus_glyph.mouse_filter = MOUSE_FILTER_IGNORE
+		plus.add_child(plus_glyph)
+		plus_glyph.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		plus.pressed.connect(func(): open_picker(index))
+		plus_buttons.append(plus)
+	automatic_button = _button("自动选择辅材", Rect2(848, 514, 130, 27), 17)
+	automatic_button.name = "AutoSelectAuxiliaries"
+	automatic_button.pressed.connect(auto_select)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_place(scroll, Rect2(1202, 428, 215, 178))
+	attribute_rows = VBoxContainer.new()
+	attribute_rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	attribute_rows.add_theme_constant_override("separation", 9)
+	scroll.add_child(attribute_rows)
+	_label("固有特质保留", Rect2(1201, 614, 216, 27), 19, true)
+	# Cost halves share the exact midpoint of the source's 544px-wide frame.
+	var divider := ColorRect.new()
+	divider.color = Color("9e8857")
+	divider.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(divider, Rect2(900.5, 627, 1, 64))
+	material_art = MapItemArtwork.new()
+	_place(material_art, Rect2(650, 632, 65, 59))
+	material_name = _label("材料", Rect2(727, 628, 163, 28), 22)
+	material_quantity = _label("需求— / —", Rect2(727, 660, 163, 29), 21)
+	material_button = _button("", Rect2(645, 625, 248, 72), 18)
+	material_button.name = "SelectEnhancementMaterial"
+	material_button.pressed.connect(open_material_picker)
+	var stone := TextureRect.new()
+	stone.texture = _trimmed("res://assets/tanchuang-jiaoyi-coin.webp")
+	stone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	stone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	stone.mouse_filter = MOUSE_FILTER_IGNORE
+	_place(stone, Rect2(922, 632, 65, 59))
+	_label("灵石", Rect2(999, 628, 163, 28), 22)
+	stone_quantity = _label("需求— / —", Rect2(999, 660, 163, 29), 21)
+	_label("规则说明", Rect2(670, 722, 83, 29), 18, true)
+	var rules := VBoxContainer.new()
+	rules.add_theme_constant_override("separation", 5)
+	_place(rules, Rect2(773, 724, 409, 83))
+	for text in ["辅料需同品阶、同类别、同强化阶段", "材料由玩家提供，灵石为手工费", "辅材与材料将在强化后消耗"]:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 7)
+		rules.add_child(row)
+		row.add_child(preload("res://scripts/ui/task_heading_diamond.gd").new(Vector2(12, 22), GOLD))
+		var label := _make_label(text, 18)
+		label.size_flags_horizontal = SIZE_EXPAND_FILL
+		row.add_child(label)
+	start_button = TextureButton.new()
+	start_button.name = "StartEnhancement"
+	start_button.texture_normal = _trimmed("res://assets/tanchuang-baoxiang-dakai1.webp")
+	start_button.texture_hover = _trimmed("res://assets/tanchuang-baoxiang-dakai2.webp")
+	start_button.texture_pressed = start_button.texture_hover
+	start_button.ignore_texture_size = true
+	start_button.stretch_mode = TextureButton.STRETCH_SCALE
+	start_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	_place(start_button, START_BUTTON_RECT)
+	start_label = _label("开始强化", START_BUTTON_RECT, 31, true)
+	start_label.add_theme_color_override("font_color", Color.WHITE)
+	start_button.mouse_entered.connect(func(): start_label.add_theme_color_override("font_color", Color.BLACK))
+	start_button.mouse_exited.connect(func(): start_label.add_theme_color_override("font_color", Color.WHITE))
+	start_button.pressed.connect(_on_start)
+	status_label = _label("请先选择主装备", Rect2(1192, 792, 235, 27), 16, true)
+	status_label.hide()
+	effect = Effect.new()
+	add_child(effect)
+	effect.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	effect.revealed.connect(_reveal_enhanced_item)
+	picker = Picker.new()
+	picker.z_index = 20
+	add_child(picker)
+	picker.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	picker.confirmed.connect(_confirm_selection)
+	picker.dismissed.connect(close_picker)
+	visibility_changed.connect(func():
+		if not is_visible_in_tree():
+			close_picker()
+			effect.cancel())
+
+func configure(loadout: MapLoadoutState) -> void:
+	effect.cancel()
+	state = loadout
+	main_record = {}
+	result_record = {}
+	result_rows = []
+	selected_material = ""
+	auxiliaries = [{}, {}]
+	close_picker()
+	refresh()
+
+func refresh() -> void:
+	if state == null: return
+	var available := Model.bag_units(state)
+	if not main_record.is_empty():
+		var found := available.filter(func(row): return row.unit_id == main_record.unit_id)
+		main_record = found[0] if not found.is_empty() else {}
+	if not result_record.is_empty() and (result_record.get("unit_id") != main_record.get("unit_id") or result_record.get("enhancement_level") != main_record.get("enhancement_level")):
+		result_record = {}
+		result_rows = []
+	var needed := maxi(0, 2-int(main_record.get("enhancement_level", 0)))
+	var eligible := Model.bag_units(state, true)
+	var used: Array = [main_record.get("unit_id", "")]
+	for index in 2:
+		var record := auxiliaries[index]
+		var found := eligible.filter(func(row): return row.unit_id == record.get("unit_id", "") and row.unit_id not in used and Model.matches(main_record, row))
+		auxiliaries[index] = found[0] if index < needed and not found.is_empty() else {}
+		used.append(auxiliaries[index].get("unit_id", ""))
+	stage_label.text = "二次强化" if needed == 1 else "首次强化"
+	second_slot_shade.visible = needed == 1
+	_render_slot(slot_bodies[0], main_record, false, false)
+	plus_buttons[0].visible = main_record.is_empty()
+	refresh_buttons[0].visible = not main_record.is_empty()
+	for index in 2:
+		_render_slot(slot_bodies[index+1], auxiliaries[index], true, false, index >= needed)
+		plus_buttons[index+1].visible = index < needed and auxiliaries[index].is_empty()
+		plus_buttons[index+1].disabled = main_record.is_empty()
+		slot_buttons[index+1].visible = index < needed
+		slot_buttons[index+1].disabled = main_record.is_empty()
+		refresh_buttons[index+1].visible = index < needed and not auxiliaries[index].is_empty()
+		refresh_buttons[index+1].disabled = main_record.is_empty()
+	_render_result()
+	automatic_button.disabled = main_record.is_empty() or needed == 0
+	var material_options := model.material_candidates(state, main_record)
+	if not material_options.any(func(row): return row.id == selected_material):
+		selected_material = ""
+		for option: Dictionary in material_options:
+			if option.owned_count >= option.material_count: selected_material = option.id; break
+		if selected_material.is_empty() and not material_options.is_empty(): selected_material = material_options[0].id
+	var preview: Dictionary = model.preview(main_record, selected_material)
+	var material_id: String = preview.material_id
+	var material: Dictionary = state.records.get(material_id, {})
+	remove_child(material_art)
+	material_art.queue_free()
+	material_art = MapItemArtwork.new()
+	_place(material_art, Rect2(650, 632, 65, 59))
+	move_child(material_art, 0)
+	if not material.is_empty(): material_art.configure(material)
+	material_name.text = material.get("name", "材料待确认" if not main_record.is_empty() else "材料")
+	_set_requirement(material_quantity, preview.material_count, Model.count_material(state, material_id) if not material_id.is_empty() else -1)
+	_set_requirement(stone_quantity, preview.fee, state.spirit_stones)
+	material_button.disabled = main_record.is_empty() or needed == 0
+	start_button.disabled = not preview.confirmed
+	start_label.modulate.a = 1.0 if preview.confirmed else 0.5
+	start_label.text = "开始强化" if preview.confirmed or main_record.is_empty() else ("已完成强化" if needed == 0 else "数值待定")
+	if start_button.disabled: start_label.add_theme_color_override("font_color", Color.WHITE)
+	if int(main_record.get("enhancement_level", 0)) == 2: stage_label.text = "已完成强化"
+	status_label.hide()
+	plus_buttons[0].disabled = false
+	refresh_buttons[0].disabled = false
+	slot_buttons[0].disabled = false
+	if animating: _lock_animation_controls()
+
+func open_material_picker() -> void:
+	if animating or state == null or main_record.is_empty(): return
+	picker_slot = 3
+	picker.present(model.material_candidates(state, main_record), "选择强化材料（每次只用一种）", false)
+
+func open_picker(slot: int) -> void:
+	if animating or state == null or slot < 0 or slot > 2: return
+	if slot > 0 and (main_record.is_empty() or int(main_record.get("enhancement_level", 0)) >= 2): return
+	if slot == 2 and int(main_record.get("enhancement_level", 0)) == 1: return
+	picker_slot = slot
+	var rows := Model.bag_units(state, slot > 0)
+	if slot > 0:
+		var other: String = auxiliaries[1 if slot == 1 else 0].get("unit_id", "")
+		rows = rows.filter(func(record): return record.unit_id != main_record.unit_id and record.unit_id != other and Model.matches(main_record, record))
+	picker.present(rows, "选择主装备" if slot == 0 else "选择辅材", slot == 0)
+
+func _confirm_selection(record: Dictionary) -> void:
+	if animating: return
+	if picker_slot == 3:
+		if model.material_candidates(state, main_record).any(func(row): return row.id == record.id): selected_material = record.id
+		close_picker()
+		refresh()
+		return
+	# Revalidate against live inventory after a picker has been open.
+	var rows := Model.bag_units(state, picker_slot > 0)
+	var valid := rows.filter(func(row): return row.unit_id == record.unit_id)
+	if valid.is_empty(): close_picker(); refresh(); return
+	if picker_slot == 0:
+		main_record = valid[0]
+		result_record = {}
+		result_rows = []
+		selected_material = ""
+		auxiliaries = [{}, {}]
+	elif picker_slot > 0:
+		var other: String = auxiliaries[1 if picker_slot == 1 else 0].get("unit_id", "")
+		if record.unit_id == main_record.get("unit_id") or record.unit_id == other or not Model.matches(main_record, valid[0]): return
+		auxiliaries[picker_slot-1] = valid[0]
+	close_picker()
+	refresh()
+
+func auto_select() -> void:
+	if animating or main_record.is_empty(): return
+	var rows := Model.bag_units(state, true).filter(func(record): return record.unit_id != main_record.unit_id and Model.matches(main_record, record))
+	var needed := 1 if int(main_record.get("enhancement_level", 0)) == 1 else 2
+	auxiliaries = [{}, {}]
+	for index in mini(needed, rows.size()): auxiliaries[index] = rows[index]
+	refresh()
+	if rows.size() < needed: status_label.text = "符合条件的辅材不足"
+
+func close_picker() -> void:
+	if is_instance_valid(picker): picker.hide()
+	picker_slot = -1
+
+func handle_modal_input(event: InputEvent) -> bool:
+	if not is_visible_in_tree() or not picker.visible: return false
+	if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT):
+		close_picker()
+		return true
+	return false
+
+func _on_start() -> void:
+	if animating: return
+	refresh()
+	if main_record.is_empty() or start_button.disabled: return
+	var ids: Array = []
+	for record: Dictionary in auxiliaries:
+		if not record.is_empty(): ids.append(record.unit_id)
+	enhancement_requested.emit(main_record.unit_id, ids, selected_material, int(main_record.enhancement_level))
+
+func show_result(error: String) -> void:
+	if error.is_empty() and not main_record.is_empty() and is_visible_in_tree():
+		result_record = {}
+		result_rows = model.preview(main_record, selected_material).rows.duplicate(true)
+		_render_result()
+		animating = true
+		close_picker()
+		_lock_animation_controls()
+		var sources: Array[Rect2] = [slot_backgrounds[0].get_rect()]
+		_consumption_tween = create_tween().set_parallel(true)
+		for index in 2:
+			if auxiliaries[index].is_empty(): continue
+			sources.append(slot_backgrounds[index + 1].get_rect())
+			for item: CanvasItem in [slot_bodies[index + 1], slot_backgrounds[index + 1], slot_badges[index + 1]]:
+				_consumption_tween.tween_property(item, "modulate:a", 0.0, 0.4).set_delay(0.18)
+		effect.play(sources, slot_backgrounds[3].get_rect())
+		await effect.finished
+		animating = false
+		_reset_slot_opacity()
+		if effect.exiting: return
+		if result_record.is_empty(): _reveal_enhanced_item()
+	refresh()
+	status_label.text = "强化成功" if error.is_empty() else error
+	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	status_label.show()
+
+func _lock_animation_controls() -> void:
+	for button: Button in plus_buttons + refresh_buttons + slot_buttons:
+		button.disabled = true
+	for button: BaseButton in [automatic_button, material_button, start_button]:
+		button.disabled = true
+	start_label.text = "强化中"
+
+func _reset_slot_opacity() -> void:
+	if is_instance_valid(_consumption_tween): _consumption_tween.kill()
+	_consumption_tween = null
+	for slots: Array in [slot_bodies, slot_backgrounds, slot_badges]:
+		for item: CanvasItem in slots:
+			item.modulate = Color.WHITE
+
+func _reveal_enhanced_item() -> void:
+	_reset_slot_opacity()
+	refresh()
+	result_record = main_record.duplicate(true)
+	_render_result()
+	status_label.text = "强化成功"
+	status_label.show()
+
+func _render_result() -> void:
+	_render_slot(slot_bodies[3], result_record, false, true)
+	_clear(attribute_rows)
+	if result_record.is_empty():
+		attribute_rows.add_child(_make_label("强化后显示属性变化", 17))
+		return
+	_add_attribute_row("属性", "原值", "强化后", true)
+	for row: Dictionary in result_rows: _add_attribute_row(row.label, row.before, row.after)
+
+func _render_slot(body: VBoxContainer, record: Dictionary, small: bool, result: bool, unused := false) -> void:
+	_clear(body)
+	var index := slot_bodies.find(body)
+	var backdrop := slot_backgrounds[index]
+	var badge := slot_badges[index]
+	backdrop.visible = not record.is_empty() and not unused
+	badge.hide()
+	if backdrop.visible:
+		backdrop.texture = load(MapItemQuality.small_background_path(record))
+		var level := mini(2, int(record.get("enhancement_level", 0)))
+		if level in [1, 2]:
+			badge.texture = _trimmed("res://assets/ui-item-upgrade-level%d.webp" % level)
+			badge.show()
+	if record.is_empty():
+		if not unused and not result: return
+		var text := "无需放入" if unused else "强化后显示"
+		var label := _make_label(text, 13 if small else 18, true)
+		label.size_flags_vertical = SIZE_EXPAND_FILL
+		body.add_child(label)
+		return
+	var art := MapItemArtwork.new()
+	art.configure(record)
+	if small:
+		art.size_flags_vertical = SIZE_EXPAND_FILL
+		art.custom_minimum_size.y = 33
+		body.add_child(art)
+	else:
+		# Keep the text layout and original image area, inset only the artwork 20%.
+		var art_area := Control.new()
+		art_area.mouse_filter = MOUSE_FILTER_IGNORE
+		art_area.size_flags_vertical = SIZE_EXPAND_FILL
+		art_area.custom_minimum_size.y = 86
+		body.add_child(art_area)
+		art_area.add_child(art)
+		art.anchor_left = 0.1
+		art.anchor_top = 0.1
+		art.anchor_right = 0.9
+		art.anchor_bottom = 0.9
+	body.add_child(_make_label(record.name, 14 if small else 20, true))
+	body.add_child(_make_label(Model.stage_name(int(record.enhancement_level)), 12 if small else 17, true))
+
+func _set_requirement(label: Label, required: Variant, owned: int) -> void:
+	label.text = "需求%s / %s" % ["—" if required == null else str(int(required)), "—" if owned < 0 else str(owned)]
+	label.add_theme_color_override("font_color", GOLD if required == null or owned < 0 else (ENOUGH if owned >= int(required) else SHORT))
+
+func _add_attribute_row(title: String, before: String, after: String, header := false) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 3)
+	attribute_rows.add_child(row)
+	for index in 4:
+		var label := _make_label([title, before, "" if header else "→", after][index], 17, index > 0)
+		label.custom_minimum_size.x = [72, 43, 22, 65][index]
+		label.size_flags_horizontal = SIZE_EXPAND_FILL if index == 0 else SIZE_FILL
+		label.add_theme_color_override("font_color", GOLD if header else (ENOUGH if index == 3 and after != "待确认" else Color("f8ecc8")))
+		row.add_child(label)
+
+func _place(control: Control, rect: Rect2) -> void:
+	add_child(control)
+	control.anchor_left = (rect.position.x-FRAME.position.x)/FRAME.size.x
+	control.anchor_top = (rect.position.y-FRAME.position.y)/FRAME.size.y
+	control.anchor_right = (rect.end.x-FRAME.position.x)/FRAME.size.x
+	control.anchor_bottom = (rect.end.y-FRAME.position.y)/FRAME.size.y
+
+func _make_label(text: String, font_size: int, centered := false) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = MOUSE_FILTER_IGNORE
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.add_theme_font_override("font", _font)
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", Color("f8ecc8"))
+	return label
+
+func _label(text: String, rect: Rect2, font_size: int, centered := false) -> Label:
+	var label := _make_label(text, font_size, centered)
+	_place(label, rect)
+	return label
+
+func _button(text: String, rect: Rect2, font_size: int) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	button.focus_mode = FOCUS_NONE
+	button.add_theme_font_override("font", _font)
+	button.add_theme_font_size_override("font_size", font_size)
+	button.add_theme_color_override("font_color", GOLD)
+	for key in ["normal", "hover", "pressed", "focus", "disabled"]: button.add_theme_stylebox_override(key, StyleBoxEmpty.new())
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	_place(button, rect)
+	return button
+
+func _trimmed(path: String) -> AtlasTexture:
+	var source: Texture2D = load(path)
+	var texture := AtlasTexture.new()
+	texture.atlas = source
+	texture.region = preload("res://scripts/map/map_texture_metrics.gd").inspect(source).visible_rect
+	return texture
+
+func _clear(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()

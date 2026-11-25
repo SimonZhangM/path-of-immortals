@@ -117,7 +117,7 @@ func run() -> void:
 	await shot("02-pharmacy")
 	finish_departure()
 	check(task_entry().stage_id=="road" and Departure.story(state).done.size()==4,"all four done but full main quest remains active")
-	check(task_entry().objectives.back().id=="mountain_gate" and not task_entry().objectives.back().completed and QuestTracking.targets(task_entry()).is_empty(),"future mountain objective has no fabricated map target")
+	check(task_entry().objectives.back().id=="mountain_gate" and not task_entry().objectives.back().completed and QuestTracking.targets(task_entry()).size()==1 and QuestTracking.targets(task_entry())[0].point_id==Departure.data.locations.gate.point_id,"mountain objective targets the existing gate")
 	check(not state.narrative.flags.get("base.story.qinglan.joined",false),"conversation does not grant admission")
 	check(Departure.arrival(state,Departure.data.locations.pharmacy.map_id,Departure.data.locations.pharmacy.point_id).is_empty(),"completed farewell does not repeat")
 	map.set_task_open(true)

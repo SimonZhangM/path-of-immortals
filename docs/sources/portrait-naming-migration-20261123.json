@@ -1,0 +1,1520 @@
+{
+  "date": "2026-11-23",
+  "rule": "Only protagonist mother linwanqing keeps mom.",
+  "files": [
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-dumingchuan.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-dumingchuan.webp",
+      "sha256": "146b7c9d51c2a996e61528d9a086e39f236fc4cc1e71ca656435c3c335d5fd15",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-dumingchuan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-dumingchuan.webp.import",
+      "sha256": "f4996a58235e3aa1ba20b9820e14ed47cd95dbd693223d7e2297c30db5b92553",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-dushouan.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-dushouan.webp",
+      "sha256": "8f6a09dabffa6617d4057619a328bc726c0efea6bcc4cc74ae52b044907d0447",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-dushouan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-dushouan.webp.import",
+      "sha256": "9d9fa3d24915ba2d44feeb88e6203599921488ae72a3dcc9ee58cd53f18ce483",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-fangzhili.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-fangzhili.webp",
+      "sha256": "1eb0233cdb52d07ca506105b1a1b9265d3ef66e852264656f1e0d5988dc2f2f3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-fangzhili.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-fangzhili.webp.import",
+      "sha256": "ea19520e18bcbd5927bd9151ce4010d4aff498599f97028df64f7e2edbfcbeef",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-guchengyue.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-guchengyue.webp",
+      "sha256": "2320d2a522f32e93e2254d457031fcdd1b664547586045f137a978d3f44a352f",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-guchengyue.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-guchengyue.webp.import",
+      "sha256": "100fb9f35b5e43c3bbb36a6651fb73e253f76cb10d7c96c60b0c015f7c10c5c8",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-luochengan.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-luochengan.webp",
+      "sha256": "7f4aeecfc2b9ed19d8a40c1e70c0a38243f3ceb39d3dd836ad7949d75590cad9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-luochengan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-luochengan.webp.import",
+      "sha256": "a3856773bb18c76a0ee4bea1dd1ed7a2908fbc0a594368b0b796aaf438350c1d",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-lurenshixiong.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-lurenshixiong.webp",
+      "sha256": "c334219a0f25726b743ff10904fedaffa874db208181b4a12b2fbe76fbdefb24",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-lurenshixiong.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-lurenshixiong.webp.import",
+      "sha256": "aefa5e3e751e88031768450ee5d1da8bc474784e2f68c602618885e16aed5a74",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-luxingyuan.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-luxingyuan.webp",
+      "sha256": "5a9ca5aeb29eb3f05563fed7d5cbd7cc69eb4c122d2154961789e59cbc72b133",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-luxingyuan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-luxingyuan.webp.import",
+      "sha256": "c017edd48c6303a6a070ef6b31584c8529c30d5e541b0ab1cfc62066648c4e31",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-peizhaoheng.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-peizhaoheng.webp",
+      "sha256": "744e23a81de7fedbc7cd46643f2fcae1bd4e10133641516904936c9000e94763",
+      "collision": true,
+      "kept_sha256": "1959ee945720692ccb30d5708cf5d40dd1542491754741076d34a49625ea8558",
+      "backup": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\命名调整_20261123\\退役旧资源\\ui-portrait-peizhaoheng.webp"
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-peizhaoheng.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-peizhaoheng.webp.import",
+      "sha256": "48d0bfa4930644610b9d4a5e932f70a9e636f13dd6063903259e69c97f341dff",
+      "collision": true,
+      "kept_sha256": "031f0b281831c6e4c095c2f36f7e3d97b9ace130b76e25c7c135ed9f90109d41",
+      "backup": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\命名调整_20261123\\退役旧资源\\ui-portrait-peizhaoheng.webp.import"
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shanmenzhishou.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shanmenzhishou.webp",
+      "sha256": "2835f3c7818741b5c46641c3f2e4cb2c446c9affbb52230ba0dff90f0b0b4f34",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shanmenzhishou.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shanmenzhishou.webp.import",
+      "sha256": "77c09a67ba4794d3e2ed34c7e1dfc6bba83a48288fb2bd3bd3fa36ce13e38d9c",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shaodingshan.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shaodingshan.webp",
+      "sha256": "b14cc74c5857773ab068ceeb713621ef86ca2462483496f9231bde5455295693",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shaodingshan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shaodingshan.webp.import",
+      "sha256": "ad100e7e0df0b65a3f831c78e88de16d26d4481cf49f81d530d6a9ebdb53b9d7",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shilianmukui.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shilianmukui.webp",
+      "sha256": "6ce21c5abf9360a4639c413b83acc6c5f1bc58f4ea7227a17f4a9b1d71d9c537",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-shilianmukui.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-shilianmukui.webp.import",
+      "sha256": "0da1fc07d3438e3e895fa6b6e956d860e2964c6b9bf634468451b952510ed59e",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-tangyinghe.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-tangyinghe.webp",
+      "sha256": "0e34c30f41511b54102412f11044d9853b76f209aac45cd36c9ffe8ccdc238be",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-tangyinghe.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-tangyinghe.webp.import",
+      "sha256": "ff9814bade502cbdfb732c2aeddfc4dac25fe217cd47c0801fe16248b999dedf",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-wenjianxi.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-wenjianxi.webp",
+      "sha256": "faa46f1332f364324354c6938ff968bfdd09cead9ed0ac5cd09725fb3137f7db",
+      "collision": true,
+      "kept_sha256": "944d231da4b34d297f00dabaa7e616fc109704a8969d8c285829b7988b37a459",
+      "backup": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\命名调整_20261123\\退役旧资源\\ui-portrait-wenjianxi.webp"
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-wenjianxi.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-wenjianxi.webp.import",
+      "sha256": "8d36159e6954b012b70a842837f7b05f48b92c88fc04f0fa2482c0b367bdc352",
+      "collision": true,
+      "kept_sha256": "fce08d0d0c5eea2699c811a5af9d87fad2de98df4c450ff12f79b03efdcfd009",
+      "backup": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\命名调整_20261123\\退役旧资源\\ui-portrait-wenjianxi.webp.import"
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-yinluren.webp",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-yinluren.webp",
+      "sha256": "ec000325128c0d981767afc2430ab6ab6fc42f3efd1198f5eb99219d54040c36",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\assets\\ui-portrait-mom-yinluren.webp.import",
+      "target": "E:\\games\\path-of-immortals\\assets\\ui-portrait-yinluren.webp.import",
+      "sha256": "82b61034a395f9dd96f4a28b586065a9d8ab0f00f4470c26e26e29ef7fd3cd28",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-dumingchuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-dumingchuan.png",
+      "sha256": "b2e30369cf09884d37e49147bde9aa0ce7e538a3ae8068dbe2c924f4a512b1d4",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-dumingchuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-dumingchuan.png.import",
+      "sha256": "db5fb02497e4436a8c6584c0b16721128bf96a47115e8aa70bd2be18228076db",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-dushouan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-dushouan.png",
+      "sha256": "80125c7f05f3f7cfb4b6860e349835e75be6efcca7db75bf60a3e1d0090a8cd2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-dushouan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-dushouan.png.import",
+      "sha256": "123a4548749c83e85433cb870740b4ab84294aeeaeceecb5c831cafa04cbe0f7",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-guchengyue.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-guchengyue.png",
+      "sha256": "3b2e1d6b111606519c729d5222ef4d531ff297be48d9afad4451678269b5866d",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-guchengyue.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-guchengyue.png.import",
+      "sha256": "ad3d086b1386613fe586896ff1653c2e72721d65c927864e88696e273e1dc071",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-luxingyuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-luxingyuan.png",
+      "sha256": "d29f20503d75334250b5f17ad56f824ff25f07356dd084c834bf71bc307e3637",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-luxingyuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-luxingyuan.png.import",
+      "sha256": "e000488c6ba35747073a5f484e613114f0e0715162c6b09f815e011330415da1",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-yinluren.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-yinluren.png",
+      "sha256": "89fcceada2d107188261404be3234a20cc6ce3767ede3af27a5a48f5faa382c2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-mom-yinluren.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\下载旧图备份\\ui-portrait-yinluren.png.import",
+      "sha256": "a7883bcc9a0bd7c91b31932f41395540bf23639dee1b03617a6d871d25abe3f4",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-dumingchuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-dumingchuan.png",
+      "sha256": "4c5e89c8b2694a8d9c47bacbf5c64c507424f937bc7e8b2f1df9d15f09259234",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-dumingchuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-dumingchuan.png.import",
+      "sha256": "c94de2acd79e0666f60ce49dc7d26b003003816b5b4590b81e1044fbaf3ce576",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-dushouan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-dushouan.png",
+      "sha256": "90eb96f194f4119dadc3a8f25eabf8a0ed51a2c73cce0735692bc46717ab7249",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-dushouan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-dushouan.png.import",
+      "sha256": "a2bd0ab8ade91cbea26dc4607d8351507e76c1e8e1993ff855587f56da008764",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-fangzhili.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-fangzhili.png",
+      "sha256": "896e3cee9f0cc40d55ed65ed66bc1e8dbc2f1525a42cee3aa478c91e45a0e332",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-fangzhili.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-fangzhili.png.import",
+      "sha256": "341eb3c62fe09023ccd994c3a0d999da3635b7e3f1fdf0101680090d58065680",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-guchengyue.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-guchengyue.png",
+      "sha256": "7c51ed1b011a73a188c55ff9482d7e7438e29dd8d4e91b9078761ffd3227fbff",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-guchengyue.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-guchengyue.png.import",
+      "sha256": "71be18e0e98696ede886eadd49260e12925e6c92fef5cc9baeae5e5ef417ac6a",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-luochengan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-luochengan.png",
+      "sha256": "5a02cb26b7c241556a8d0cbac351c7a8684a7789afd511498ce19d294e97fbbe",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-luochengan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-luochengan.png.import",
+      "sha256": "c3eb93628aa83f1c92e74ad8cd17ae7c0363f377253ebe18cba7f1feb3715c30",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-luxingyuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-luxingyuan.png",
+      "sha256": "d037d65af396e1aac517da638e1ec318e06b4e4f730799054efd2740435853d6",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-luxingyuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-luxingyuan.png.import",
+      "sha256": "9ae947cd201e06897b46dc2086e5c790f8200ad678a5ab3d4335d2a9181de0c9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-shanmenzhishou.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-shanmenzhishou.png",
+      "sha256": "d3f8578c180f9dd76ef2dc2c9e7c971554e71dbdcf805823a471f6451d979436",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-shanmenzhishou.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-shanmenzhishou.png.import",
+      "sha256": "61456ce377dadca1fb84564a6ec35e030278875b0fe8eff194c4578daa11f6bb",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-shaodingshan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-shaodingshan.png",
+      "sha256": "aea19fa9b14f0461d6150f18b6fd0a3ce5764fcdcbc400554cfc19f89edda47a",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-shaodingshan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-shaodingshan.png.import",
+      "sha256": "3ddb25328bd996505ad1fe88c0ed8eb3650152679da3a3b8cbdf8990acbc23c4",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-yinluren.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-yinluren.png",
+      "sha256": "7bf1c57c8b131473084d873774c908bb50e693d229d8960d5543a92d7590f967",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-mom-yinluren.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\40percent\\ui-portrait-yinluren.png.import",
+      "sha256": "4105fa38cb7ef0597508ba292c8a2e15bcf87bdb930164e8b890a7b301987300",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-dumingchuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-dumingchuan.png",
+      "sha256": "11e8f3b79fedcc9eff0de014b8af4d038768ac0a46df57ba517a130f42c4540c",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-dumingchuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-dumingchuan.png.import",
+      "sha256": "50215aafb7cd1b7bb798539d357681cb0edcff4211bbd2b941d822c9547a2450",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-dushouan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-dushouan.png",
+      "sha256": "d038ef251d5bfd43778100f7e15cc81c9478f80f3e42e73a3d51dd5809453e53",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-dushouan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-dushouan.png.import",
+      "sha256": "6b2f6d1e98d5019ba912210e95ea43880901a864536bad5f9d30077b02098147",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-fangzhili.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-fangzhili.png",
+      "sha256": "bb23a5ef350d50ee406c2c0d69ca5fc6bed3ccdc10c78c9caebf998df5754b02",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-fangzhili.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-fangzhili.png.import",
+      "sha256": "15a086a9fa349bc72a320e55ca9933931c619e1f8bd6f0e87caeed75b2e98467",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-guchengyue.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-guchengyue.png",
+      "sha256": "4e28a077210a41233c332f116f4bf9bfafb6aa19a45037c94d11c82aff4b8e2b",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-guchengyue.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-guchengyue.png.import",
+      "sha256": "a640777dc7d835a391504875519087f1004670bd4089952c2c036cc1467d8f28",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-luochengan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-luochengan.png",
+      "sha256": "f2afe1b6acd526eeb899242e1dd3f5bb23d325e3c906c0e6a2c2b81142d691c1",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-luochengan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-luochengan.png.import",
+      "sha256": "4efa19313cffeee0d0cf8043c3e74d34c950bc68b4bc4e6c61be2fe6e3392970",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-luxingyuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-luxingyuan.png",
+      "sha256": "7ba8a397304a50a961c8117b16316129aef8a9eac73940ced30245952c8dc403",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-luxingyuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-luxingyuan.png.import",
+      "sha256": "41a88b1712f4eddd21d8da7825e677c6c177e0a99b6810e8be8bfc8f158e28f8",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-shanmenzhishou.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-shanmenzhishou.png",
+      "sha256": "9c2b8be428f5209040e6da274815e17c6319782d7912a7b1d8ad5ae63247b072",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-shanmenzhishou.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-shanmenzhishou.png.import",
+      "sha256": "309fa3c51bafa2291f26205a13c9d845457d45b17640dd45cd80325225d4d9db",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-shaodingshan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-shaodingshan.png",
+      "sha256": "06b6518b1eb06c7b051aa1ede8557f9d5c1454ac617603cd39ca811fc800c0b6",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-shaodingshan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-shaodingshan.png.import",
+      "sha256": "267bd9c491d0efb089b8f6195bab5a30399e632b937bb9045a9c0723855ef6ed",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-yinluren.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-yinluren.png",
+      "sha256": "b34460a5656299c797f104ffb6540fce14297e44b0d76bc72679b8902e16dc14",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-mom-yinluren.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\缩放前下载备份\\ui-portrait-yinluren.png.import",
+      "sha256": "e478004966a2f86265751c1611c3dcf5cefe6288c9d6d1bd6c253c2f8643cdf9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-dumingchuan.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-dumingchuan.webp",
+      "sha256": "146b7c9d51c2a996e61528d9a086e39f236fc4cc1e71ca656435c3c335d5fd15",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-dumingchuan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-dumingchuan.webp.import",
+      "sha256": "500357c2d34b491e30c73440071323b59cdd47f7582b81d628be45bd5870540d",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-dushouan.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-dushouan.webp",
+      "sha256": "8f6a09dabffa6617d4057619a328bc726c0efea6bcc4cc74ae52b044907d0447",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-dushouan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-dushouan.webp.import",
+      "sha256": "f54fce287d0c8ec54844f9a6cca25d108964e5257ccd4f33c088364251cd4e66",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-fangzhili.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-fangzhili.webp",
+      "sha256": "1eb0233cdb52d07ca506105b1a1b9265d3ef66e852264656f1e0d5988dc2f2f3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-fangzhili.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-fangzhili.webp.import",
+      "sha256": "64f1ef02b39e4ac19eb21dca23974940e8a0c9a0eb6f823f9e7bfb80ba038c5e",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-guchengyue.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-guchengyue.webp",
+      "sha256": "2320d2a522f32e93e2254d457031fcdd1b664547586045f137a978d3f44a352f",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-guchengyue.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-guchengyue.webp.import",
+      "sha256": "b5795997a9d3969fd01e3e5837d0ffaae3d573462f70b51a352f85ea8186aebb",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-luochengan.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-luochengan.webp",
+      "sha256": "7f4aeecfc2b9ed19d8a40c1e70c0a38243f3ceb39d3dd836ad7949d75590cad9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-luochengan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-luochengan.webp.import",
+      "sha256": "d5796feeff30ecfdc961ab66f81d65219911062c7d03516570626a0c0dc925bf",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-luxingyuan.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-luxingyuan.webp",
+      "sha256": "5a9ca5aeb29eb3f05563fed7d5cbd7cc69eb4c122d2154961789e59cbc72b133",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-luxingyuan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-luxingyuan.webp.import",
+      "sha256": "78c520bdbb99201c8d95c753dfe34649262277c5d8ad0e5938fc2236d8aa2fcc",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-shanmenzhishou.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-shanmenzhishou.webp",
+      "sha256": "2835f3c7818741b5c46641c3f2e4cb2c446c9affbb52230ba0dff90f0b0b4f34",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-shanmenzhishou.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-shanmenzhishou.webp.import",
+      "sha256": "2dc0e8ae059827c82fbf3fb86d2a59393b1574e804a8769d314bf37c9e8f2427",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-shaodingshan.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-shaodingshan.webp",
+      "sha256": "b14cc74c5857773ab068ceeb713621ef86ca2462483496f9231bde5455295693",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-shaodingshan.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-shaodingshan.webp.import",
+      "sha256": "008840f4c9ff71d1474e1d456d3d48457dcf04d6f0e966f47c9d0c4349b0a134",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-yinluren.webp",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-yinluren.webp",
+      "sha256": "ec000325128c0d981767afc2430ab6ab6fc42f3efd1198f5eb99219d54040c36",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-mom-yinluren.webp.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\ui-portrait-yinluren.webp.import",
+      "sha256": "eeac87eebadccd78575c8005f64e22c456919eedbfc3af546c319138bd00eeda",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\试炼木傀\\ui-portrait-mom-shilianmukui.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\试炼木傀\\ui-portrait-shilianmukui.png",
+      "sha256": "a938e001e0464c08df63bf73cd70ee4fe71d8255bb60e5a86fa4faf5bc479fe2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\试炼木傀\\ui-portrait-mom-shilianmukui.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\试炼木傀\\ui-portrait-shilianmukui.png.import",
+      "sha256": "43e4d506f658a259ecceb661e5269bf25e3f48948a7a88c3d2569c1fd2fa298c",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\v01_20261123\\ui-portrait-mom-tangyinghe.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\v01_20261123\\ui-portrait-tangyinghe.png",
+      "sha256": "f4f8ed0ab187f793b24ced4f6b4a593922e9e9fa857364ddc6fe1c67e905de9b",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\v01_20261123\\ui-portrait-mom-tangyinghe.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\v01_20261123\\ui-portrait-tangyinghe.png.import",
+      "sha256": "832da36d56f0e77f8988a5ef17e9936ca0986c59b2c0cb1f925b1c3e85c31a5a",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\v01_20261123\\ui-portrait-mom-wenjianxi.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\v01_20261123\\ui-portrait-wenjianxi.png",
+      "sha256": "7014e8f5b2925c510a0e39f33a5f1521914d03e6bee8a27098f64d33fdc11d31",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\v01_20261123\\ui-portrait-mom-wenjianxi.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\v01_20261123\\ui-portrait-wenjianxi.png.import",
+      "sha256": "d18b3a56ee1d4208cc326939ae72f2c30ac07c035ceddf49c48fb5b431fd1018",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\交付40%\\ui-portrait-mom-wenjianxi.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\交付40%\\ui-portrait-wenjianxi.png",
+      "sha256": "0e5eeb812d2adc5c863a8c28412afcc3f6ce5dd556054ac287db4b2e4f444d23",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\交付40%\\ui-portrait-mom-wenjianxi.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\交付40%\\ui-portrait-wenjianxi.png.import",
+      "sha256": "d855548ae9501e18b7f720c4facb9f0b3c67e8dde2fcf99341e45630f4aea8e2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v01_20261123\\ui-portrait-mom-peizhaoheng.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v01_20261123\\ui-portrait-peizhaoheng.png",
+      "sha256": "0022c5fac1bc1a6f2deb9a6fe28aa3592d8641cbb87a9595b805cff22cda0c30",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v01_20261123\\ui-portrait-mom-peizhaoheng.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v01_20261123\\ui-portrait-peizhaoheng.png.import",
+      "sha256": "28c6380e8a734827329cf7d3421978075e17d135921d2e93fcabb70a88c573c4",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v02_20261123\\ui-portrait-mom-peizhaoheng.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v02_20261123\\ui-portrait-peizhaoheng.png",
+      "sha256": "1c172f34e4d21cd40a14bf2303d8c392a0d22404dfdcb4ea1adf7254228904eb",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v02_20261123\\ui-portrait-mom-peizhaoheng.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v02_20261123\\ui-portrait-peizhaoheng.png.import",
+      "sha256": "155c2b854a7fd330639497c74f4f06e3e17be354c8283d0f3e83ea42214fb7ea",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\交付40%\\ui-portrait-mom-peizhaoheng.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\交付40%\\ui-portrait-peizhaoheng.png",
+      "sha256": "e8c3ca7bf9aa54cd730250ac1863a20730c9f838677074afc2483db5660816fa",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\交付40%\\ui-portrait-mom-peizhaoheng.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\交付40%\\ui-portrait-peizhaoheng.png.import",
+      "sha256": "65c379f58be7e80d50389de559d894166e9190402474fc359470cc8c6fce7e59",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\delivery-40pct\\ui-portrait-mom-lurenshixiong.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\delivery-40pct\\ui-portrait-lurenshixiong.png",
+      "sha256": "c652af2a061af9eb0b0c963ec6066c44a43968cbcfba0513c87a49b892b0c571",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\delivery-40pct\\ui-portrait-mom-lurenshixiong.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\delivery-40pct\\ui-portrait-lurenshixiong.png.import",
+      "sha256": "6825f8952f5f618aa24612594d60d6751bc74e340c7648358cdd7106d0e4487e",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\ui-portrait-mom-lurenshixiong.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\ui-portrait-lurenshixiong.png",
+      "sha256": "9378b4e383cdd2d5e3f774069d504e023480aefaa3cdd329ccd2e39ef633cbb2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\ui-portrait-mom-lurenshixiong.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\ui-portrait-lurenshixiong.png.import",
+      "sha256": "b67728fb498aac6159f441fe70cee518b0985790362b3e3a86268e6f057d0f97",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-liuzhiwei.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-liuzhiwei.png",
+      "sha256": "996f0e60a22bf6d15a92fa2f4d4a227470ff840e77b23981728ce5daa42aadd5",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-liuzhiwei.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-liuzhiwei.png.import",
+      "sha256": "3b59759ea3c086d4ea26512336cf1a1f3e01c8d4f628c1b10466cb66cb3997c3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-ningchengqiu.png",
+      "sha256": "297795bcce86a58cc47de1e0719006ee6d343a71a6bd808a4c1de1f76296061e",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "3e715fe00f8c52f2a96c2ea1421cc8fa880cfea078f70ad70c0a2793821691d8",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-tangjian.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-tangjian.png",
+      "sha256": "095aa3b4dca87cd3d189df64a53d604801630b636e2ad04de217e04caaf18aab",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-tangjian.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-tangjian.png.import",
+      "sha256": "70b3ba515ee0b40a5cc71cd3be661f24ff44f71650a01dfdeb2b5512d9931a29",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-taoxiaoman.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-taoxiaoman.png",
+      "sha256": "684437595351c08c40d358f276a1c17eaccd0194d64f6f713faadd7c7c0ad6ee",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-taoxiaoman.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-taoxiaoman.png.import",
+      "sha256": "3419c1168b00e0d8350148d81bbb9865be3af09c3ea9e50f96d595e6a72aa16b",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-xuhuaipu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-xuhuaipu.png",
+      "sha256": "cbf01ba27233c487f5a1ccb81022428d10a8ad5ee2dc3cf230a5f628ec248fa0",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-mom-xuhuaipu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\ui-portrait-xuhuaipu.png.import",
+      "sha256": "bfc8e02ca6a9eebdbf6d82ba62d65342897c04a54288b079bb34c90db13454b9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\downloads-before-v04\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\downloads-before-v04\\ui-portrait-ningchengqiu.png",
+      "sha256": "a0950ee1f679fb028b418ae754b89a0827c63ff1f3aa9c311837a5e61aa746e9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\downloads-before-v04\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\downloads-before-v04\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "5aef3f36e6a8d527e5724b32bbaa8550a01dc6bc0c2382fece99e65147a72526",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\ui-portrait-ningchengqiu.png",
+      "sha256": "8df934c3ceae56daab73dff95bc72bf77ed341b08462daf1f6380f27973a8060",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "b4c052e4058d3ca0382bfdb0c1bcfd9c5574a0067488cc974a97ccf319fe3bce",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\downloads-before-v03\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\downloads-before-v03\\ui-portrait-ningchengqiu.png",
+      "sha256": "006209a1f4720eca8714542a25e65bf31239c4c5826bcccfe610b94411ef7ba3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\downloads-before-v03\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\downloads-before-v03\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "0b3387e4e070a0a28b47d17e6d3f76e0e7fd7c57ddeddb9b204994f15baa3c02",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\ui-portrait-ningchengqiu.png",
+      "sha256": "44ac11b65b7c4a1ab67d1cf77dd7a0a7ac938be6b5c7d28c0d24190d8d3f7128",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "0b20563affbc28585a9876a35ea6c2defb8138a73fe1a03a6dc74d2cb09ba424",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-liuzhiwei.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-liuzhiwei.png",
+      "sha256": "8d5d5b90f22ec67b3eec2f62d5c0f016f4162e5a805a60aaffcc89596b6cb73b",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-liuzhiwei.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-liuzhiwei.png.import",
+      "sha256": "e64394b4aabf67160cd82c043f9b09d5cfd35e1e259764708b2c570605ecd487",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-ningchengqiu.png",
+      "sha256": "83bdd6377aac57887b8f4856e0273f81c04f660346cfd8722dc68699009bdcaa",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "f3a313236d6027ac881460496dbd8fcc3986d5a8197993991a592af45415d226",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-tangjian.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-tangjian.png",
+      "sha256": "5199989827921bab252bec6ca76a64d0cf2eef18a7b29271c3130b310328b6c5",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-tangjian.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-tangjian.png.import",
+      "sha256": "23cf6d1d94d599f1e905938aa6d3892c6232a8f6b1496ad025ec360508291e24",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-taoxiaoman.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-taoxiaoman.png",
+      "sha256": "3e6476e7e5faca0f1f5fd2cd994d0b30239ce2ae4e1b3c2ddb8c7ab1cfa62f31",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-taoxiaoman.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-taoxiaoman.png.import",
+      "sha256": "aa2a91f0f2241e9830cb03be5f5b86f9146b097691726c86b4e5b795a9627751",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-xuhuaipu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-xuhuaipu.png",
+      "sha256": "94fdada2cbb77ffc45fb3bc1bfea4040deaca954ac4fe8dc82ad224df7537378",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-mom-xuhuaipu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-before-v02\\ui-portrait-xuhuaipu.png.import",
+      "sha256": "8fa9931f984b88e953efc28fe70e4745ebfbd72add37cf0b36af4b877fed9b9e",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-liuzhiwei.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-liuzhiwei.png",
+      "sha256": "80feaf26ab0fd8921b90b57b39972519d91d151f4592efa939562d55932b9084",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-liuzhiwei.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-liuzhiwei.png.import",
+      "sha256": "a8c522d0bec03dbb06724036206bb0aca90add7eeaba3270d89c3356f6f3da96",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-ningchengqiu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-ningchengqiu.png",
+      "sha256": "24b35ef58fb7de2af63d86f5f5f5e423df1293e37df54ef9b63ef60bc0cb2f88",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-ningchengqiu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-ningchengqiu.png.import",
+      "sha256": "b8fd8b554fb65ddf62d8007d63a7070bcf38352c2a311e108e9fee1df5b53bd1",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-tangjian.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-tangjian.png",
+      "sha256": "16b516a669d5a6ba1a75dc5f77c5a09a1970f6c6b1a5dc355720c1e7e3ae8c85",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-tangjian.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-tangjian.png.import",
+      "sha256": "6f9f9b25953e32ab48862003305f8924642fcc2c23b1f7263c07cc863c4d6e64",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-taoxiaoman.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-taoxiaoman.png",
+      "sha256": "1d6fa751101917f6c26e51e0b5c9dcf1b05ef80a6628e877f2cedb8e0630f9c7",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-taoxiaoman.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-taoxiaoman.png.import",
+      "sha256": "0b8d1531c80ed5c823d0eea2a7237aa682943d35b1b514554927b3bebcadef6d",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-xuhuaipu.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-xuhuaipu.png",
+      "sha256": "969cdf8e0ccbb1ef199686f1df7a61197334935c03e7a313097fabae31f260cf",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-mom-xuhuaipu.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\ui-portrait-xuhuaipu.png.import",
+      "sha256": "aafb560a93f91e59255154df72994dba231c6a1ff1db3a2d24cb12b77fb08136",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\downloads-before-v03\\ui-portrait-mom-liuzhiwei.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\downloads-before-v03\\ui-portrait-liuzhiwei.png",
+      "sha256": "a76e5ce6aa59d0b3de02c648b358201d8dfbb61beb333e3585524067a562b1c4",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\downloads-before-v03\\ui-portrait-mom-liuzhiwei.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\downloads-before-v03\\ui-portrait-liuzhiwei.png.import",
+      "sha256": "24bb735350aba432aaf05ac4a667fb47ed0412efe56b57dc548268573e2d1de9",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\ui-portrait-mom-liuzhiwei.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\ui-portrait-liuzhiwei.png",
+      "sha256": "d0b7bf153ac764d248d5fc0149a44a50e6526b23a7f595388899040d33b22f65",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\ui-portrait-mom-liuzhiwei.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\ui-portrait-liuzhiwei.png.import",
+      "sha256": "c08f87d201e12ea8ccaecaf39f316c0528bd35f42548179c50f64399ed85590f",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-fangzhili.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-fangzhili.png",
+      "sha256": "4b7fe97ddd8930390100330d35138e84be889fdd34f83e596bccbba279e8b5b3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-fangzhili.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-fangzhili.png.import",
+      "sha256": "73df16b17363c2749a6e1df4fb20504614417b3873931c4f122e67cc3df02b5f",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-luochengan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-luochengan.png",
+      "sha256": "f2afe1b6acd526eeb899242e1dd3f5bb23d325e3c906c0e6a2c2b81142d691c1",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-luochengan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-luochengan.png.import",
+      "sha256": "f127d7ae5431e1ec055b56e3152fc4102cea26dc51e65c78d4f33b2d2a844950",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-shanmenzhishou.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-shanmenzhishou.png",
+      "sha256": "9c2b8be428f5209040e6da274815e17c6319782d7912a7b1d8ad5ae63247b072",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-shanmenzhishou.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-shanmenzhishou.png.import",
+      "sha256": "8fe52b4bd73ee193d7f6f7766829c92634fff1cf8f7c17159c07f31eb9ae7215",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-shaodingshan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-shaodingshan.png",
+      "sha256": "06b6518b1eb06c7b051aa1ede8557f9d5c1454ac617603cd39ca811fc800c0b6",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-mom-shaodingshan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\ui-portrait-shaodingshan.png.import",
+      "sha256": "0cf1e3c639a799f40ab051e5cf9cc760ad5ad9d15af33812fdb7cce0fb65a0f3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\方知礼微调_v02\\ui-portrait-mom-fangzhili.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\方知礼微调_v02\\ui-portrait-fangzhili.png",
+      "sha256": "bb23a5ef350d50ee406c2c0d69ca5fc6bed3ccdc10c78c9caebf998df5754b02",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\方知礼微调_v02\\ui-portrait-mom-fangzhili.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\方知礼微调_v02\\ui-portrait-fangzhili.png.import",
+      "sha256": "e2fdeff3e23fed8672a7e51ed63bd6606521b61c7b20dc89593fd23a710cc960",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚山道\\杜明川\\ui-portrait-mom-dumingchuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚山道\\杜明川\\ui-portrait-dumingchuan.png",
+      "sha256": "11e8f3b79fedcc9eff0de014b8af4d038768ac0a46df57ba517a130f42c4540c",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚山道\\杜明川\\ui-portrait-mom-dumingchuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青岚山道\\杜明川\\ui-portrait-dumingchuan.png.import",
+      "sha256": "7b33e4a3b2b2c0c7c4728e0f9c571a494dac14e30d30a1659b2dd64cbc7083ac",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\引路人\\ui-portrait-mom-yinluren.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\引路人\\ui-portrait-yinluren.png",
+      "sha256": "b34460a5656299c797f104ffb6540fce14297e44b0d76bc72679b8902e16dc14",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\引路人\\ui-portrait-mom-yinluren.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\引路人\\ui-portrait-yinluren.png.import",
+      "sha256": "65d53348953aa44db909d18c9015a9ef9299eeeb494f49045d70c81823a7b7e2",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\杜守安\\ui-portrait-mom-dushouan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\杜守安\\ui-portrait-dushouan.png",
+      "sha256": "d038ef251d5bfd43778100f7e15cc81c9478f80f3e42e73a3d51dd5809453e53",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\杜守安\\ui-portrait-mom-dushouan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\杜守安\\ui-portrait-dushouan.png.import",
+      "sha256": "755dadefdd5650f9ba9f9aa63e5808ad9486cbda13c3b439128f9cbeed7d2233",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\陆行远\\ui-portrait-mom-luxingyuan.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\陆行远\\ui-portrait-luxingyuan.png",
+      "sha256": "7ba8a397304a50a961c8117b16316129aef8a9eac73940ced30245952c8dc403",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\陆行远\\ui-portrait-mom-luxingyuan.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\陆行远\\ui-portrait-luxingyuan.png.import",
+      "sha256": "67c19f17aab28e5a74b49ec6ec5491a19095f18416855a638092cdc4b3b544c0",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\顾承岳\\ui-portrait-mom-guchengyue.png",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\顾承岳\\ui-portrait-guchengyue.png",
+      "sha256": "4e28a077210a41233c332f116f4bf9bfafb6aa19a45037c94d11c82aff4b8e2b",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\顾承岳\\ui-portrait-mom-guchengyue.png.import",
+      "target": "E:\\games\\path-of-immortals\\output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\顾承岳\\ui-portrait-guchengyue.png.import",
+      "sha256": "fb960cc6b5ca2176b2bec81c587fb868530d28d5e65f730c57bdc26ffc218e00",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    }
+  ],
+  "reference_files": [
+    "docs\\序章任务\\05_实施衔接与待办.md",
+    "docs\\tangyinghe-dialogue-design.md",
+    "docs\\story-art-style-guide.md",
+    "tools\\build_tangyinghe_dialogue.py",
+    "tools\\build_qinglan_hall_chats.py",
+    "tools\\build_mountain_side_quests.py",
+    "docs\\02_专题路线图_后续设计任务.md",
+    "docs\\portrait-art-style-guide.md",
+    "docs\\qinglanzong-direction-review-20261119.md",
+    "docs\\qinglan-assessment-integration.md",
+    "docs\\qinglanzong-three-halls-chat.md",
+    "data\\dialogues\\fangzhili.json",
+    "data\\dialogues\\tangyinghe.json",
+    "data\\quests\\qinglan_departure.json",
+    "data\\quests\\mountain_side_stories.json",
+    "data\\map_events\\qinglanzong_sect_shop.json",
+    "scripts\\map\\map_shop_dialog.gd",
+    "tests\\qinglan_gate_tests.gd",
+    "tests\\qinglan_senior_portrait_tests.gd",
+    "output\\imagegen\\人物与剧情图片\\README.md",
+    "output\\imagegen\\人物与剧情图片\\剧情图片\\三支线_20261119\\reference-hashes.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\顾承岳\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\陆行远\\README.md",
+    "output\\imagegen\\人物与剧情图片\\任务配图\\制作记录\\side06-08-20261119\\references.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\杜守安\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青石镇\\引路人\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚山道\\杜明川\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\方知礼微调_v02\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗首批_20261119\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\九头像40%交付_20261119\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\export_downloads.py",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\柳知微_容貌重设_v03\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\mountain_side_stories-before.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\九头像接入_20261119\\adopted.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\容貌重绘_v02\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\v01_20261123\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\唐映禾\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\重绘前记录\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\重绘前记录\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\重绘前记录\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\重绘前记录\\delivery-validation.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\v01_20261123\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\路人师兄\\deliver-download.py",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\export_downloads.py",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛微调_v03\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\画风统一重绘_20261119\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\三支线脸谱_20261119\\delivery-validation.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\inputs.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\export_downloads.py",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\宁澄秋_眼睛参考陶小满_v04\\downloads-export.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\v02_20261123\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\裴照衡\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\preview.html",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗第二批_20261120\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\README.md",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\试炼木傀\\manifest.json",
+    "output\\imagegen\\人物与剧情图片\\人物头像\\青岚宗\\温见溪\\v01_20261123\\manifest.json",
+    "output\\imagegen\\弹窗插图\\青岚宗\\商铺\\N05-宗门商铺\\制作稿\\20261123_v01\\README.md",
+    "output\\imagegen\\弹窗插图\\青岚宗\\传功\\N22-长青峰传功厅\\制作稿\\20261121_v01\\metadata.json",
+    "00_新线程必读_当前进度与下一步.md",
+    "PROJECT_PROGRESS.md"
+  ],
+  "preserved_historical_prompt_records": true,
+  "downloads": [
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-lurenshixiong.webp",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-lurenshixiong.webp",
+      "sha256": "c334219a0f25726b743ff10904fedaffa874db208181b4a12b2fbe76fbdefb24",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-peizhaoheng.png",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-peizhaoheng.png",
+      "sha256": "e8c3ca7bf9aa54cd730250ac1863a20730c9f838677074afc2483db5660816fa",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-shilianmukui.png",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-shilianmukui.png",
+      "sha256": "e4581b587063b4818a31e942e9c0dec76e3f09682eb92882dd689e376229b1a3",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-tangyinghe.webp",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-tangyinghe.webp",
+      "sha256": "0e34c30f41511b54102412f11044d9853b76f209aac45cd36c9ffe8ccdc238be",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-wenjianxi.png",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-wenjianxi.png",
+      "sha256": "0e5eeb812d2adc5c863a8c28412afcc3f6ce5dd556054ac287db4b2e4f444d23",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    },
+    {
+      "source": "C:\\Users\\Administrator\\Downloads\\ui-portrait-mom-xuchanghai.png",
+      "target": "C:\\Users\\Administrator\\Downloads\\ui-portrait-xuchanghai.png",
+      "sha256": "a1694300f32a22df42ae22d99a19cf31f0fc114edfc8771b5a4f1643155a7cc5",
+      "collision": false,
+      "kept_sha256": null,
+      "backup": null
+    }
+  ]
+}

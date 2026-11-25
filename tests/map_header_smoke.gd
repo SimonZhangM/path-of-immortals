@@ -31,8 +31,8 @@ func _run() -> void:
 	board_raw.erase("resource_bonuses")
 	_check(BoardLayout.validate(board_raw) and BoardLayout.new(board_raw).resource_bonus("hp") == 0, "older boards without bonuses remain valid and default to zero")
 	_check(header.get_parent() == screen and header.is_visible_in_tree(), "header is persistent outside map transform")
-	_check(header.hero_name.text == "张辰宇" and header.hero_rank.text == "元婴", "map identity uses actual character cultivation rank")
-	_check(header.hero_age.text == "年龄 15岁  |  寿元 80年", "prologue age and lifespan come from map state")
+	_check(header.hero_name.text == "张辰宇" and header.hero_rank.text == "元婴期", "map identity uses actual character cultivation rank")
+	_check(header.calendar_readout.caption.text == WorldCalendar.date_text(screen.loadout.calendar).trim_prefix(str(WorldCalendar.rules().world_name)+"·"), "header date comes from current calendar")
 	_check(header.spirit_stones.text == "灵石" and header.experience.text == "历练" and header.spirit_stones_value.text == "0" and header.experience_value.text == "0", "currency and experience display configured zero values")
 	_check(header.settings_button != null and header.settings_button.tooltip_text == "设置（功能将在后续开放）" and header.settings_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "left header edge exposes the future settings button with a simple hint")
 	_check(header.tasks_button != null and header.tasks_button.tooltip_text == "任务列表（功能将在后续开放）" and header.tasks_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "right header edge exposes the future task-list button with a simple hint")
@@ -79,7 +79,7 @@ func _run() -> void:
 		root.size = dimensions
 		await _settle()
 		var view: Control = screen.map_viewport
-		_check(header.map_title.is_visible_in_tree() and is_equal_approx(header.map_title.size.aspect(), 236.0 / 1031.0), "hanging map title retains source artwork aspect")
+		_check(header.map_title.is_visible_in_tree() and is_equal_approx(header.get_map_title_art_rect().size.aspect(), 180.0 / 948.0), "hanging map title uses normalized visible artwork size")
 		_check(view.clip_contents and screen.content.get_parent() == view, "map renders only inside its independent clipped viewport")
 		_check(is_equal_approx(view.position.y, header.size.y) and view.get_rect().end.is_equal_approx(screen.size), "map starts immediately below gold rule and reaches screen bottom")
 		_check(is_equal_approx(view.position.y, header.CONNECTION_Y * header.content.scale.y), "map boundary uses gold rule, not protruding head3 ornament")

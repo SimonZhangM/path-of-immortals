@@ -1,0 +1,566 @@
+{
+  "date": "2026-11-16",
+  "items": [
+    {
+      "review_no": "01",
+      "draft_id": "draft.item.yulingjian",
+      "id": "base.map_item.expansion_yulingjian",
+      "name": "御灵剑",
+      "art": "青灰窄剑，暗金导灵槽，竖向完整剑身；不做飞剑群。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "02",
+      "draft_id": "draft.item.zhenyuezhongchui",
+      "id": "base.map_item.expansion_zhenyuezhongchui",
+      "name": "镇岳重锤",
+      "art": "宽大石锤头与厚木柄斜向置于方形四格，土黄嵌缝；体量明显大于短柄铁锤。",
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "review_no": "03",
+      "draft_id": "draft.item.yinlingfayi",
+      "id": "base.map_item.expansion_yinlingfayi",
+      "name": "引灵法衣",
+      "art": "淡青布衣，领口与袖口细密水纹，衣摆纵向收束。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "04",
+      "draft_id": "draft.item.xingyunhutui",
+      "id": "base.map_item.expansion_xingyunhutui",
+      "name": "行云护腿",
+      "art": "一对轻薄皮护腿收拢成单格，灰青皮面、浅色云纹与简短绑带。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "05",
+      "draft_id": "draft.item.canglingpei",
+      "id": "base.map_item.expansion_canglingpei",
+      "name": "藏灵佩",
+      "art": "厚润青白玉佩，中央凹槽与一线沉金，紧凑方形构图。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "06",
+      "draft_id": "draft.item.mingmujing",
+      "id": "base.map_item.expansion_mingmujing",
+      "name": "明目镜",
+      "art": "小巧圆铜镜，清亮镜心、窄玉环与短穗；保持单格完整轮廓。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "07",
+      "draft_id": "draft.item.zhuofengjian",
+      "id": "base.map_item.expansion_zhuofengjian",
+      "name": "灼锋剑",
+      "art": "暗铁剑身，刃根赤铜嵌纹与少量余烬红光；纵向两格。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "08",
+      "draft_id": "draft.item.sandieqiang",
+      "id": "base.map_item.expansion_sandieqiang",
+      "name": "三叠枪",
+      "art": "横向长枪，枪颈三道金属节环，枪杆细长，缨穗克制。",
+      "size": [
+        3,
+        1
+      ]
+    },
+    {
+      "review_no": "09",
+      "draft_id": "draft.item.yizhengong",
+      "id": "base.map_item.expansion_yizhengong",
+      "name": "倚阵弓",
+      "art": "深色桑木长弓，两端嵌青玉，弓弦与弓身纵向展开。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "10",
+      "draft_id": "draft.item.panxijia",
+      "id": "base.map_item.expansion_panxijia",
+      "name": "磐息甲",
+      "art": "宽厚石片重甲，四格方形展开，土黄裂纹与铁扣，不画破碎失效。",
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "review_no": "11",
+      "draft_id": "draft.item.huijidun",
+      "id": "base.map_item.expansion_huijidun",
+      "name": "回棘盾",
+      "art": "纵向铁木长盾，中央短棘与厚盾缘；棘不过度外伸，盾面覆土纹。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "12",
+      "draft_id": "draft.item.yaoluohuwan",
+      "id": "base.map_item.expansion_yaoluohuwan",
+      "name": "药络护腕",
+      "art": "浅褐布护腕，青色药线和小铜扣，一对紧凑收拢于单格。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "13",
+      "draft_id": "draft.item.jiexipei",
+      "id": "base.map_item.expansion_jiexipei",
+      "name": "节息佩",
+      "art": "灰白扁玉佩，双环回纹与低饱和青绳，单格紧凑。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "14",
+      "draft_id": "draft.item.chengxinling",
+      "id": "base.map_item.expansion_chengxinling",
+      "name": "澄心铃",
+      "art": "小铜铃配白玉舌与浅青短穗，铃口完整可见，无大范围光环。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "15",
+      "draft_id": "draft.item.chengluping",
+      "id": "base.map_item.expansion_chengluping",
+      "name": "承露瓶",
+      "art": "修长青瓷瓶，木藤绕颈、瓶腹露珠纹，纵向两格。 内含灵玉导灵芯，不外露；用于说明既有灵玉强化路线。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "16",
+      "draft_id": "draft.batch2.xunxuejingren",
+      "id": "base.map_item.expansion_xunxuejingren",
+      "name": "吮血荆刃",
+      "art": "单格短铁刃，荆木握柄与暗红细槽，不画吸血光柱。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "17",
+      "draft_id": "draft.batch2.zhaifengdao",
+      "id": "base.map_item.expansion_zhaifengdao",
+      "name": "窄锋刀",
+      "art": "短窄钢刀略斜置单格，刀背朴素，主体完整。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "18",
+      "draft_id": "draft.batch2.zhenwenshiyin",
+      "id": "base.map_item.expansion_zhenwenshiyin",
+      "name": "镇纹石印",
+      "art": "土灰方印，压痕般深刻篆纹，单格厚重轮廓。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "19",
+      "draft_id": "draft.batch2.baoguandun",
+      "id": "base.map_item.expansion_baoguandun",
+      "name": "抱关盾",
+      "art": "竖向两格厚铁盾、木衬与闭合门环纹，保持原物品完整轮廓。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "20",
+      "draft_id": "draft.batch2.xuanshajin",
+      "id": "base.map_item.expansion_xuanshajin",
+      "name": "玄纱巾",
+      "art": "薄纱头巾收拢单格，灰黑纱面与窄束环，非金属头盔。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "21",
+      "draft_id": "draft.batch2.liguangyan",
+      "id": "base.map_item.expansion_liguangyan",
+      "name": "砾光砚",
+      "art": "方形石砚、沉土色粉尘与暗玉芯，单格完整。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "22",
+      "draft_id": "draft.batch2.chisuideng",
+      "id": "base.map_item.expansion_chisuideng",
+      "name": "赤髓灯",
+      "art": "小铜油灯，赤色玉芯，火苗克制且主体清楚。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "23",
+      "draft_id": "draft.batch2.lixuehu",
+      "id": "base.map_item.expansion_lixuehu",
+      "name": "沥血壶",
+      "art": "紧凑暗红陶壶，壶口内藏玉管，不画血肉器官。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "24",
+      "draft_id": "draft.batch2.xubobi",
+      "id": "base.map_item.expansion_xubobi",
+      "name": "蓄波璧",
+      "art": "厚青玉璧，环内水纹，单格完整圆轮廓。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "25",
+      "draft_id": "draft.batch2.fuxilu",
+      "id": "base.map_item.expansion_fuxilu",
+      "name": "扶息炉",
+      "art": "小铜香炉，短足、封盖，玉芯藏炉膛，单格。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "26",
+      "draft_id": "draft.batch2.liangyifenren",
+      "id": "base.map_item.expansion_liangyifenren",
+      "name": "两仪分刃",
+      "art": "竖向两格双槽剑，水蓝/暗红各一槽，仍是一把完整剑。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "27",
+      "draft_id": "draft.batch2.taxiqiang",
+      "id": "base.map_item.expansion_taxiqiang",
+      "name": "踏隙枪",
+      "art": "横向三格风纹长枪，直枪杆，枪缨与锋尖完整。",
+      "size": [
+        3,
+        1
+      ]
+    },
+    {
+      "review_no": "28",
+      "draft_id": "draft.batch2.huixiangong",
+      "id": "base.map_item.expansion_huixiangong",
+      "name": "回弦弓",
+      "art": "竖向两格反曲木弓，弓梢回纹，不画多支飞箭。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "29",
+      "draft_id": "draft.batch2.chenfengfu",
+      "id": "base.map_item.expansion_chenfengfu",
+      "name": "沉锋斧",
+      "art": "横两格厚刃斧，刃口沉金色，柄完整，不加碎甲数字。",
+      "size": [
+        2,
+        1
+      ]
+    },
+    {
+      "review_no": "30",
+      "draft_id": "draft.batch2.mingguchui",
+      "id": "base.map_item.expansion_mingguchui",
+      "name": "鸣鼓锤",
+      "art": "竖向鼓槌形金属锤，鼓面雷纹，木柄笔直。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "31",
+      "draft_id": "draft.batch2.cangfenglinyi",
+      "id": "base.map_item.expansion_cangfenglinyi",
+      "name": "藏锋鳞衣",
+      "art": "四格方形铁鳞身甲，鳞片向内收锋，留完整肩胸轮廓。",
+      "size": [
+        2,
+        2
+      ]
+    },
+    {
+      "review_no": "32",
+      "draft_id": "draft.batch2.tingyuxiu",
+      "id": "base.map_item.expansion_tingyuxiu",
+      "name": "听雨袖",
+      "art": "一对收拢的浅蓝护袖，单格布质，袖口雨线。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "33",
+      "draft_id": "draft.batch2.shouyuxue",
+      "id": "base.map_item.expansion_shouyuxue",
+      "name": "守隅靴",
+      "art": "一双短皮靴紧凑并列单格，厚靴底、土色缝线。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "34",
+      "draft_id": "draft.batch2.huichaoruanjia",
+      "id": "base.map_item.expansion_huichaoruanjia",
+      "name": "回潮软甲",
+      "art": "竖向两格水纹软甲，布层叠褶，细小玉扣，不画金属板甲。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "35",
+      "draft_id": "draft.batch2.chenshahuyao",
+      "id": "base.map_item.expansion_chenshahuyao",
+      "name": "沉砂护腰",
+      "art": "单格横卷铁片腰封，暗砂纹，皮衬边缘可见。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "36",
+      "draft_id": "draft.batch2.zhaoxizhenxia",
+      "id": "base.map_item.expansion_zhaoxizhenxia",
+      "name": "照隙针匣",
+      "art": "单格铜针匣，开口一线金针与暗玉芯，不画三段飞针。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "37",
+      "draft_id": "draft.batch2.luojinzhan",
+      "id": "base.map_item.expansion_luojinzhan",
+      "name": "落烬盏",
+      "art": "乌黑小陶盏，盏底暗红灵玉，少量灰烬贴底。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "38",
+      "draft_id": "draft.batch2.futingbo",
+      "id": "base.map_item.expansion_futingbo",
+      "name": "伏霆钵",
+      "art": "纵向两格长腹铜钵，钵内雷纹玉芯，雷光局限内部。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "39",
+      "draft_id": "draft.batch2.xukexia",
+      "id": "base.map_item.expansion_xukexia",
+      "name": "续壳匣",
+      "art": "紧凑木匣，贝壳纹玉片嵌在匣面，单格。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "40",
+      "draft_id": "draft.batch2.yinbiqi",
+      "id": "base.map_item.expansion_yinbiqi",
+      "name": "引壁旗",
+      "art": "竖两格窄旗，旗杆垂直、布面城壁纹，玉钮清楚。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "41",
+      "draft_id": "draft.batch2.shoumingtaou",
+      "id": "base.map_item.expansion_shoumingtaou",
+      "name": "守命陶偶",
+      "art": "单格坐姿朴素陶偶，胸口小玉片，无人物肖像细节。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "42",
+      "draft_id": "draft.batch2.yunxipan",
+      "id": "base.map_item.expansion_yunxipan",
+      "name": "匀息盘",
+      "art": "竖长石盘，双槽连成缓弯，灵玉导流芯在中央。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "43",
+      "draft_id": "draft.batch2.chenglikou",
+      "id": "base.map_item.expansion_chenglikou",
+      "name": "承力扣",
+      "art": "单格厚铜扣，中嵌圆滑玉核，背面短皮带可见。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "44",
+      "draft_id": "draft.batch2.shumaishu",
+      "id": "base.map_item.expansion_shumaishu",
+      "name": "疏脉梳",
+      "art": "单格深木短梳，玉背与疏齿，不添加药瓶。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "45",
+      "draft_id": "draft.batch2.dingweiyan",
+      "id": "base.map_item.expansion_dingweiyan",
+      "name": "定位砚",
+      "art": "单格浅石砚，朝上的对齐刻线和玉芯清晰，无现代准星。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "46",
+      "draft_id": "draft.training.tiaoyuanchi",
+      "id": "base.map_item.expansion_tiaoyuanchi",
+      "name": "调元尺",
+      "art": "短木尺斜置单格，刻度化为气纹、玉片嵌于尺端，非现代直尺。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "47",
+      "draft_id": "draft.training.ningxipan",
+      "id": "base.map_item.expansion_ningxipan",
+      "name": "凝息盘",
+      "art": "单格浅灰圆石盘，玉心与内收气纹，透明底，完整圆形。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "48",
+      "draft_id": "draft.training.jingyangyu",
+      "id": "base.map_item.expansion_jingyangyu",
+      "name": "静养盂",
+      "art": "一只小陶盂，内外两道淡色气纹、底部玉芯，单格俯视三分之二。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "49",
+      "draft_id": "draft.training.hexigui",
+      "id": "base.map_item.expansion_hexigui",
+      "name": "合息圭",
+      "art": "竖向两格长玉圭，两条气槽并行归一，不画成阵盘底座。",
+      "size": [
+        1,
+        2
+      ]
+    },
+    {
+      "review_no": "50",
+      "draft_id": "draft.training.xingxiling",
+      "id": "base.map_item.expansion_xingxiling",
+      "name": "醒息铃",
+      "art": "单格小铜铃、短青绳与内收玉舌，不画音波光环。",
+      "size": [
+        1,
+        1
+      ]
+    },
+    {
+      "review_no": "51",
+      "draft_id": "draft.training.liuzhenzhan",
+      "id": "base.map_item.expansion_liuzhenzhan",
+      "name": "留真盏",
+      "art": "单格厚壁白玉盏，盏内留一圈清晰刻线，柔和低亮，非发光水池。",
+      "size": [
+        1,
+        1
+      ]
+    }
+  ]
+}

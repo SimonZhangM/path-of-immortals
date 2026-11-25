@@ -71,7 +71,10 @@ func run() -> void:
 	map.set_world_map_open(true)
 	map._open_system_menu()
 	map._open_save_browser()
-	check(map.is_task_open() and not map.is_inventory_open() and not map.is_technique_open() and not map.is_world_map_open() and not map.is_system_menu_open() and not map.is_save_browser_open(),"other full-screen entrypoints do not overlap tasks")
+	check(map.is_task_open() and not map.is_inventory_open() and not map.is_technique_open() and not map.is_world_map_open() and map.is_system_menu_open() and map.is_save_browser_open(),"system menu and saves overlay tasks while other full-screen entrypoints remain exclusive")
+	map.save_browser_controller.close()
+	map.system_menu_controller.close()
+	await settle()
 	var position: Vector2 = map.travel.map_position
 	map._process(10)
 	check(map.travel.map_position==position,"map stays paused")
@@ -113,9 +116,9 @@ func run() -> void:
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size = resolution
 		await settle()
-		check(settings._key_buttons.size()==11 and settings._key_buttons.map_tasks.text=="R","settings exposes single task key")
+		check(settings._key_buttons.size()==settings._config.bindings.size() and settings._key_buttons.map_tasks.text=="R","settings exposes single task key")
 		var last: Control = settings._key_buttons.speed_double.get_parent().get_parent()
-		check(last.get_rect().end.y<524,"eleven bindings fit above toggles")
+		check(last.get_rect().end.y<524,"configured bindings fit above toggles")
 		if DisplayServer.get_name()!="headless": await capture("bindings-%d" % resolution.x)
 	settings.queue_free()
 	check(map.loadout.snapshot()==before,"UI and shortcuts do not mutate gameplay state")

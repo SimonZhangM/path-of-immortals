@@ -2,7 +2,7 @@ extends Control
 ## Fixed-size artwork shared by all map shortcut descriptions.
 const SettingsInput = preload("res://scripts/settings/settings_input.gd")
 const Settings = preload("res://scripts/settings/game_settings.gd")
-const ART_SCALE := 0.8
+const ART_SCALE := 0.8 * 0.9
 const POINTER_CENTER := Vector2(1, 49) * ART_SCALE
 var title_label: Label
 var body_label: Label

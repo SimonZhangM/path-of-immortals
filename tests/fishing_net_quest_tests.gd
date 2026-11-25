@@ -68,7 +68,7 @@ func run() -> void:
 	check(Net.story(state).reward_pending and not Net.story(state).net_received,"net granted only after second scene")
 	check(map.reward_dialog.visible and map.dialogue.visible and not map.reward_dialog.shade.visible,"receipt overlays dialogue without black shade")
 	check(map.reward_dialog.card.entry.icon=="res://assets/item-qita-rw-yuwang.webp","net uses specified art")
-	check(state.records[Net.data.item_id].quest_item and not MapShop.new()._sale_allowed(state,Net.data.item_id),"net is protected task item")
+	check(state.records[Net.data.item_id].key_item and not MapShop.new()._sale_allowed(state,Net.data.item_id),"net is protected task item")
 	await shot("net-receipt")
 	var capacity: Dictionary = state.storage_capacity_rules.duplicate(true)
 	state.storage_capacity_rules.test_capacity_override = state.storage_used_slots()

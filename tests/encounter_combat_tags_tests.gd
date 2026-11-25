@@ -19,7 +19,7 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(2560,1440)
-	var registry := ContentRegistry.new()
+	var registry := LegacyCombatFixture.registry()
 	check(registry.load_base_content(), "content loads")
 	var catalog := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(catalog.error.is_empty(), "map drop materials registered")

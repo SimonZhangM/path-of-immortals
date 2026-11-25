@@ -47,5 +47,8 @@
       "interval": 2
     }
   ],
-  "uses_per_unit": 1
+  "uses_per_unit": 1,
+  "material_tags": [
+    "base.material_type.plant_tissue"
+  ]
 }

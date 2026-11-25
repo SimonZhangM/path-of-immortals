@@ -96,7 +96,7 @@ func rebuild() -> void:
 	for key in _filters:
 		_filters[key].set_pressed_no_signal(key == category)
 	for entry in manager.storage.entries():
-		var item := manager.registry.get_item(entry["item_id"])
+		var item := manager.registry.item_for_entry(entry)
 		if category != "all" and item.category != category:
 			continue
 		var card := StorageItemCard.new()

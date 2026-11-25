@@ -1,4 +1,5 @@
 {
+  "res://assets/item-qita-gj-qingbingyaochan.webp": {"artwork_scale": 0.85},
   "res://assets/item-enemy-cslz-4.webp": {"optical_centroid": true},
   "res://assets/weapon-dbtc.webp": {"tooltip_optical_centroid": true, "tooltip_offset": [4, -5]},
   "res://assets/item-armor-xp-buhutui.webp": {

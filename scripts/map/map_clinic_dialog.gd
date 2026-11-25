@@ -1,5 +1,5 @@
 class_name MapClinicDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal cancelled
 signal dialogue_requested(action: String, topic: String)
@@ -7,7 +7,6 @@ signal treatment_requested
 signal herb_quest_requested
 
 # Clinic uses the shop-sized authored canvas, without a trading catalog or wallet.
-const FRAME := Rect2(32,32,1474,840)
 const METRICS = preload("res://scripts/map/map_texture_metrics.gd")
 const Settings = preload("res://scripts/settings/game_settings.gd")
 const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
@@ -16,10 +15,16 @@ const TOPIC_ROW_RECT := Rect2(624,745,806,44)
 const TOPIC_SEPARATION := 29
 const TOPIC_WIDTH := (TOPIC_ROW_RECT.size.x-TOPIC_SEPARATION*2.0)/3.0
 const TOPIC_ICON_RIGHT := [62.0,63.0,62.0]
+const HALL_BACKGROUND := "res://assets/tanchuang-qinglanzong-3tangtongyong.webp"
+const SECT_SHOP_BACKGROUND := "res://assets/tanchuang-tongyong-zongmenshangpu-chat.webp"
+const MISSION_CHAT_BACKGROUND := "res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp"
+const HALL_ILLUSTRATION := Rect2(78,84,536,744)
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
 var picture_frame: TextureRect
+var title_icon: TextureRect
+var inner_frame: TextureRect
 var title_label: Label
 var description_label: Label
 var leave_button: Button
@@ -32,6 +37,7 @@ var conversation_options: HBoxContainer
 var library: NpcDialogueLibrary
 var dialogue_scroll: ScrollContainer
 var dialogue_rows: VBoxContainer
+var empty_conversation: Label
 var continue_button: Button
 var topic_continue_hint: Label
 var dialogue_note: Label
@@ -74,6 +80,12 @@ func _init() -> void:
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	backing = _image(FRAME,null)
+	title_icon = _image(Rect2(624,114,66,64),null)
+	title_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	title_icon.hide()
+	inner_frame = _image(FRAME,null)
+	inner_frame.z_index = 1
+	inner_frame.hide()
 	title_label = _label(Rect2(704,107,465,70),52,_hei)
 	title_label.add_theme_color_override("font_color",MapGatheringDialog.INK)
 	description_label = _label(Rect2(624,181,792,40),23,_kai)
@@ -104,6 +116,17 @@ func _init() -> void:
 	dialogue_rows.size_flags_horizontal = SIZE_EXPAND_FILL
 	dialogue_rows.add_theme_constant_override("separation",5)
 	dialogue_scroll.add_child(dialogue_rows)
+	empty_conversation = Label.new()
+	empty_conversation.text = "暂无可交谈的话题"
+	empty_conversation.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	empty_conversation.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	empty_conversation.size_flags_vertical = SIZE_EXPAND_FILL
+	empty_conversation.mouse_filter = MOUSE_FILTER_IGNORE
+	empty_conversation.add_theme_font_override("font",_kai)
+	empty_conversation.add_theme_font_size_override("font_size",23)
+	empty_conversation.add_theme_color_override("font_color",Color("b8ad96"))
+	empty_conversation.hide()
+	conversation_content.add_child(empty_conversation)
 	dialogue_note = _label(Rect2(624,714,624,26),18,_kai)
 	continue_button = _button("点击继续 ▸",Rect2(1217,790,177,26),21)
 	continue_button.add_theme_font_override("font",_kai)
@@ -214,7 +237,12 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	treatment_content.configure(event.get("treatment",{}),loadout,status)
 	_view = {"rows":[],"topics":[],"can_continue":false,"selected":"welcome"}
 	for child: Node in dialogue_rows.get_children(): child.free()
-	for button: Button in topic_buttons.values(): button.hide()
+	for button: Button in topic_buttons.values():
+		button.hide()
+		button.disabled = false
+		button.modulate = Color.WHITE
+	empty_conversation.hide()
+	dialogue_scroll.show()
 	dialogue_note.text = ""
 	library = null
 	if event.has("dialogue"):
@@ -224,13 +252,51 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 			dialogue_note.text = error
 			library = null
 	_presentation = event.presentation.duplicate(true)
+	var hall_layout: bool = _presentation.background==HALL_BACKGROUND
+	var sect_layout: bool = _presentation.background in [SECT_SHOP_BACKGROUND,MISSION_CHAT_BACKGROUND]
+	title_icon.visible = hall_layout or (sect_layout and _presentation.has("title_icon"))
+	inner_frame.visible = hall_layout or sect_layout
+	if title_icon.visible:
+		var logo := AtlasTexture.new()
+		logo.atlas = load(_presentation.title_icon)
+		logo.region = METRICS.solid_rect(logo.atlas).grow(1).intersection(Rect2(Vector2.ZERO,logo.atlas.get_size()))
+		title_icon.texture = logo
+	if hall_layout or sect_layout:
+		var inner := AtlasTexture.new()
+		inner.atlas = load(_presentation.inner_frame)
+		inner.region = FRAME
+		inner_frame.texture = inner
+	description_label.position = Vector2(624,204 if hall_layout else (197 if sect_layout else 181))-FRAME.position
+	leave_button.position.y = (121 if hall_layout or sect_layout else 107)-FRAME.position.y
+	# Match the shop exit's subtle text feedback; the authored background owns its frame.
+	leave_button.add_theme_color_override("font_hover_color",Color("fffbea") if hall_layout else Color("f8ecc8"))
+	leave_button.add_theme_color_override("font_hover_pressed_color",Color("e5c985") if hall_layout else Color("f8ecc8"))
+	leave_button.add_theme_color_override("font_pressed_color",Color("e5c985") if hall_layout else Color("f8ecc8"))
+	var simple_chat: bool = _presentation.get("simple_chat",false)
+	var upper_topics: bool = simple_chat and not hall_layout
+	conversation_tab.visible = not simple_chat
+	conversation_options.position = (Vector2(624,233) if upper_topics else TOPIC_ROW_RECT.position)-FRAME.position
+	conversation_options.size = Vector2(594,49) if upper_topics else TOPIC_ROW_RECT.size
+	conversation_options.add_theme_constant_override("separation",12 if upper_topics else TOPIC_SEPARATION)
+	for button: Button in topic_buttons.values():
+		button.get_node("TopicFrame").visible = not upper_topics
+		button.alignment = HORIZONTAL_ALIGNMENT_CENTER if upper_topics else HORIZONTAL_ALIGNMENT_LEFT
 	treatment_tab.visible = event.type!="conversation"
 	if library!=null and _presentation.has("conversation_portrait"):
 		library.definition.portrait = _presentation.conversation_portrait
 		library.definition.erase("portrait_region")
 	if is_instance_valid(illustration): illustration.free()
 	if is_instance_valid(picture_frame): picture_frame.free()
-	if not _presentation.frame.is_empty():
+	if hall_layout or sect_layout:
+		illustration = _image(HALL_ILLUSTRATION,load(_presentation.illustration))
+		illustration.z_index = 0
+		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		illustration.clip_contents = true
+		var fade := ShaderMaterial.new()
+		fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
+		fade.set_shader_parameter("draw_width",HALL_ILLUSTRATION.size.x)
+		illustration.material = fade
+	elif not _presentation.frame.is_empty():
 		var frame_texture := AtlasTexture.new()
 		frame_texture.atlas = load(_presentation.frame)
 		frame_texture.region = METRICS.inspect(frame_texture.atlas).visible_rect
@@ -239,14 +305,20 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		illustration.clip_contents = true
 		picture_frame = _image(rect,frame_texture)
+	elif simple_chat and not _presentation.illustration.is_empty():
+		# These halls use the complete square portrait, without inventing a full-body scene.
+		illustration = _image(Rect2(98,200,502,502),load(_presentation.illustration))
+		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	title_label.text = event.title
 	title_label.position.y = float(_presentation.get("title_center_y",133.0))+1.0-title_label.size.y*0.5-FRAME.position.y
 	description_label.text = event.description
-	# Keep the full introduction on the authored single line, fitting long copy.
+	# Hall identity and location introduction occupy two lines; fit the longest line.
 	var font_size := 23
-	while font_size>16 and _kai.get_string_size(event.description,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>792:
+	while font_size>16 and _kai.get_multiline_string_size(event.description,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>792:
 		font_size -= 1
 	description_label.add_theme_font_size_override("font_size",font_size)
+	# Resize after text changes so the previous multiline minimum cannot hold a legacy label open.
+	description_label.size.y = 72 if hall_layout else (32 if sect_layout else 40)
 	leave_button.text = event.leave_label
 	set_mode("conversation")
 	show()
@@ -285,7 +357,24 @@ func _topic_style(selected: bool, left_margin: float = 72.5) -> StyleBoxFlat:
 	return style
 
 func refresh_dialogue(error := "") -> void:
-	if library==null or _loadout==null or _status==null: return
+	if library==null:
+		var labels: Array = _presentation.get("topic_placeholders",[])
+		if not labels.is_empty():
+			dialogue_scroll.hide()
+			empty_conversation.show()
+			for index: int in topic_buttons:
+				var button: Button = topic_buttons[index]
+				button.visible = index<labels.size()
+				if not button.visible: continue
+				button.text = labels[index]
+				button.disabled = true
+				button.modulate.a = 0.55
+				button.add_theme_font_size_override("font_size",21)
+				button.add_theme_stylebox_override("disabled",_topic_style(false))
+				if button.has_node("Unread"): button.get_node("Unread").hide()
+			_refresh_continue_hint()
+		return
+	if _loadout==null or _status==null: return
 	var journal_error := ""
 	if _loadout.narrative.npcs.has(library.definition.id): journal_error = library.journal_error(_loadout.narrative.npcs[library.definition.id])
 	_view = DialogueJournal.view(_loadout.narrative,library,_loadout.map_visited) if journal_error.is_empty() else {"rows":[],"topics":[],"can_continue":false,"selected":"welcome"}
@@ -324,9 +413,12 @@ func refresh_dialogue(error := "") -> void:
 		button.text = topic.label
 		var font_size := 21
 		var left_margin := float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
-		while font_size>16 and _topic_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>TOPIC_WIDTH-left_margin-4:
+		var simple_chat: bool = _presentation.get("simple_chat",false) and _presentation.background!=HALL_BACKGROUND
+		var topic_width := 190.0 if simple_chat else TOPIC_WIDTH
+		if simple_chat: left_margin = 8.0
+		while font_size>16 and _topic_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>topic_width-left_margin-4:
 			font_size -= 1
-			left_margin = float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
+			left_margin = 8.0 if simple_chat else float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
 		button.add_theme_font_size_override("font_size",font_size)
 		button.add_theme_stylebox_override("normal",_topic_style(topic.id==_view.selected,left_margin))
 		for state_name in ["hover","pressed","hover_pressed"]:
@@ -343,6 +435,7 @@ func refresh_dialogue(error := "") -> void:
 			button.add_child(badge)
 			badge.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
 			badge.position = Vector2(26,4)
+		badge.position = Vector2(8,4) if simple_chat else Vector2(26,4)
 		badge.visible = topic.new
 	_refresh_continue_hint()
 	dialogue_note.text = ""
@@ -376,7 +469,7 @@ func _waiting_to_open_topics() -> bool:
 	return not _greeting_id.is_empty() and not _topics_opened and not _view.get("can_continue",false) and not _view.get("topics",[]).is_empty()
 
 func _layout() -> void:
-	var factor := minf(size.x/1920.0,size.y/1080.0)*0.9
+	var factor := _frame_scale()
 	canvas.size = FRAME.size
 	canvas.scale = Vector2.ONE*factor
 	canvas.position = ((size-FRAME.size*factor)*0.5).round()

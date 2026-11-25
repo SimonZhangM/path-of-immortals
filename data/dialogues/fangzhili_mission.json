@@ -1,0 +1,590 @@
+{
+  "id": "base.npc.fangzhili_mission",
+  "name": "方知礼",
+  "portrait": "res://assets/ui-portrait-fangzhili.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.fangzhili_mission.welcome",
+  "topics": [
+    {
+      "id": "commission",
+      "label": "委托咨询",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili_mission.commission.01",
+        "base.dialogue.fangzhili_mission.commission.02",
+        "base.dialogue.fangzhili_mission.commission.03",
+        "base.dialogue.fangzhili_mission.commission.04"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "contribution",
+      "label": "宗门贡献",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili_mission.contribution.01",
+        "base.dialogue.fangzhili_mission.contribution.02",
+        "base.dialogue.fangzhili_mission.contribution.03"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "闲聊",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili_mission.chat.01",
+        "base.dialogue.fangzhili_mission.chat.02",
+        "base.dialogue.fangzhili_mission.chat.03"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "segments": {
+    "base.dialogue.fangzhili_mission.welcome": {
+      "topic": "welcome",
+      "label": "初次相识",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（案上摆着几叠委托书。案后的男子在其中一张上补了几字，抬头看向你。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "来问委托的？"
+        },
+        {
+          "speaker": "player",
+          "text": "想先了解一下，这里都能接些什么事。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就慢慢看。我叫方知礼，任务堂这些委托由我经手。"
+        },
+        {
+          "speaker": "player",
+          "text": "方管事好。我叫{player.full_name}。"
+        },
+        {
+          "speaker": "npc",
+          "text": "好。有什么不明白的，尽管问。"
+        },
+        {
+          "speaker": "player",
+          "text": "不会耽误你吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "不会。接之前多问两句，省得出了门又折回来。"
+        },
+        {
+          "speaker": "player",
+          "text": "（他将手边的笔搁下，把案前压着的一张委托书转向你。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "想先听哪一桩？"
+        }
+      ],
+      "set_facts": [
+        "base.story.fangzhili_mission.name_known"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.commission.01": {
+      "topic": "commission",
+      "label": "三类委托",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "这些委托分成三处，有什么区别？"
+        },
+        {
+          "speaker": "npc",
+          "text": "按来处分的。宗门委托、青石镇委托，还有其他委托。"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗门这一类，是各峰、各堂有事要人帮忙。补些药材、送一批物资，或是去山道上巡查，都可能有。"
+        },
+        {
+          "speaker": "player",
+          "text": "青石镇的事，也送到这里来？"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。镇上遇到需要宗门帮手的事，就把请求送来，我们在这里受理。你要接，也是来任务堂。"
+        },
+        {
+          "speaker": "player",
+          "text": "接了以后再下山办？"
+        },
+        {
+          "speaker": "npc",
+          "text": "看事情在哪里。有的是去镇里见人，有的是去镇外查看，告示上会写清。"
+        },
+        {
+          "speaker": "player",
+          "text": "那其他委托呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "譬如同门想寻一本遗失的札记，或有人托你送封家信，这类个人相托也会登记在这里。"
+        },
+        {
+          "speaker": "npc",
+          "text": "三处都能看。先弄清谁托的、要做什么，再挑合适的。"
+        }
+      ]
+    },
+    "base.dialogue.fangzhili_mission.commission.02": {
+      "topic": "commission",
+      "label": "先选什么差事",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "要是头一回接，有什么合适的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "可以先看地点熟、要求清楚的。送物、补一批常用药材，都容易估量自己做不做得来。"
+        },
+        {
+          "speaker": "player",
+          "text": "巡查山道呢？听着也不复杂。"
+        },
+        {
+          "speaker": "npc",
+          "text": "得看查什么。看看路有没有塌、问问过路人，和循着兽迹找过去，可差得远。"
+        },
+        {
+          "speaker": "player",
+          "text": "不能光看名字。"
+        },
+        {
+          "speaker": "npc",
+          "text": "对。还有找走失的小兽，也未必是追上去打一场。问清它爱吃什么，兴许比拔剑管用。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我先把要求看仔细。"
+        },
+        {
+          "speaker": "npc",
+          "text": "遇到拿不准的就拿来问我。山外的情形要是和说好的不同，也别硬撑着往前走。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.commission.01"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.commission.03": {
+      "topic": "commission",
+      "label": "有期限的委托",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "接下的事，都得马上去办吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有些不急，有些耽搁不得。期限要单独看，不能见上一张宽裕，就以为下一张也一样。"
+        },
+        {
+          "speaker": "player",
+          "text": "什么样的最急？"
+        },
+        {
+          "speaker": "npc",
+          "text": "譬如有人外出采药，过了约定的时候还没回来。你多等一天，山里的人可能就多难熬一天。"
+        },
+        {
+          "speaker": "player",
+          "text": "这种得先安排好手头的事。"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。出发前把期限、去处和联系的人问明白。路程不熟，也先问，别到了山下才找方向。"
+        },
+        {
+          "speaker": "player",
+          "text": "如果接了，后来又发现办不成呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "尽快回来说明缘由。有托付的东西，也要交代清楚。具体怎么收尾，得看那份委托的约定。"
+        },
+        {
+          "speaker": "npc",
+          "text": "别怕说自己做不来。最耽误事的是人一直不回来，旁人还以为事情有人照应着。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.commission.02"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.commission.04": {
+      "topic": "commission",
+      "label": "办完以后怎么办",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "办完之后，都回来找你？"
+        },
+        {
+          "speaker": "npc",
+          "text": "先看交给谁验。有的由我核，有的得请托事的人当面看过。送去的东西对不对、要查的地方有没有查到，总得有人说得清。"
+        },
+        {
+          "speaker": "player",
+          "text": "报酬呢，也是到时候再说？"
+        },
+        {
+          "speaker": "npc",
+          "text": "接之前就该说清。给灵石、给东西，或是记宗门贡献，都看那份委托写了什么。"
+        },
+        {
+          "speaker": "player",
+          "text": "如果对方临时又添了事情呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "先问清多了什么，别含含糊糊就应下。和原先差得多，就回来找我把话说清楚。"
+        },
+        {
+          "speaker": "player",
+          "text": "原来交接也有这么多讲究。"
+        },
+        {
+          "speaker": "npc",
+          "text": "事情做得好，就该让人知道你做到了哪一步。出门前多看一眼交付要求，回来能少费不少口舌。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.commission.03"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.contribution.01": {
+      "topic": "contribution",
+      "label": "贡献是怎么回事",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "我想问问，宗门贡献是怎么回事？"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗里总有些公事要弟子出力。合适的委托会列出贡献回报，做完核实，就记下这一份。"
+        },
+        {
+          "speaker": "player",
+          "text": "那只要在这里接的，都能记？"
+        },
+        {
+          "speaker": "npc",
+          "text": "不能只看在哪里接。先看报酬里有没有这一项。青石镇的请求、个人的相托，各有各的约定。"
+        },
+        {
+          "speaker": "player",
+          "text": "它和灵石有什么不同？"
+        },
+        {
+          "speaker": "npc",
+          "text": "灵石出门买东西用得上。贡献则是你在宗里出过力，日后可以凭它换取宗门备下的东西，帮衬自己的修行。"
+        },
+        {
+          "speaker": "player",
+          "text": "明白了，得先看清这趟差事给什么。"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯，也看看要花多少工夫。别光盯着最后那一行报酬。"
+        }
+      ]
+    },
+    "base.dialogue.fangzhili_mission.contribution.02": {
+      "topic": "contribution",
+      "label": "可以换些什么",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "宗门备下的东西，都有什么？"
+        },
+        {
+          "speaker": "npc",
+          "text": "大致是修行和出门用得上的。丹药、符箓、材料，还有适合弟子研习的功法书。"
+        },
+        {
+          "speaker": "player",
+          "text": "功法书也能换？"
+        },
+        {
+          "speaker": "npc",
+          "text": "可以。不过有哪些可供换取、适合什么境界、需要多少贡献，得看当时的兑换名录。"
+        },
+        {
+          "speaker": "player",
+          "text": "听着倒有不少可选的。"
+        },
+        {
+          "speaker": "npc",
+          "text": "先想想自己缺什么。若是常往山外跑，随身补给要顾上；已有了想修的功法，再慢慢攒，也有个盼头。"
+        },
+        {
+          "speaker": "player",
+          "text": "等我攒了贡献，能先看一看，再决定换什么吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "自然。到时看明白了再换，不用因为别人都挑某一样，就跟着挑。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.contribution.01"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.contribution.03": {
+      "topic": "contribution",
+      "label": "先用还是攒着",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "要攒着换功法，平时是不是该省一点？"
+        },
+        {
+          "speaker": "npc",
+          "text": "省也得看省在哪里。出门前连疗伤的东西都舍不得备，受了伤耽误几日，就未必划算。"
+        },
+        {
+          "speaker": "player",
+          "text": "可攒得慢，总有点着急。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就先挑几件合手的差事。你擅长什么、哪些地方走得熟，做过几回，自己心里就有数了。"
+        },
+        {
+          "speaker": "player",
+          "text": "总比一上来就挑报酬最高的强。"
+        },
+        {
+          "speaker": "npc",
+          "text": "你肯这么想，我能少操不少心。"
+        },
+        {
+          "speaker": "player",
+          "text": "来这里的人，都要听你劝一遍？"
+        },
+        {
+          "speaker": "npc",
+          "text": "倒也不是。有的人比我还仔细，接个送货的，连下雨走哪条路都问好了。我听着也踏实。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.contribution.02"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.chat.01": {
+      "topic": "chat",
+      "label": "告示上没写的事",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "这些委托书，都要你重新写一遍？"
+        },
+        {
+          "speaker": "npc",
+          "text": "写得清楚的不用。怕的是托事的人心里明白，纸上却没写。"
+        },
+        {
+          "speaker": "player",
+          "text": "比如呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "前些时候有一张，请人去取东西。怎么拿、怎么放，写得仔细，末了还添了半页谢辞。"
+        },
+        {
+          "speaker": "player",
+          "text": "这不是挺周全？"
+        },
+        {
+          "speaker": "npc",
+          "text": "没写去哪儿取。"
+        },
+        {
+          "speaker": "player",
+          "text": "……那半页谢辞白看了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "也不白看，知道人家是真心感激。就是接差事的人再感动，也不能靠这半页话认路。"
+        },
+        {
+          "speaker": "player",
+          "text": "（他笑着点了点案上的纸，将空着的地点一栏补全。）"
+        }
+      ]
+    },
+    "base.dialogue.fangzhili_mission.chat.02": {
+      "topic": "chat",
+      "label": "门口多看一眼",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（说话间，他又朝门外望了一眼，见有人经过，稍稍坐直了些。）"
+        },
+        {
+          "speaker": "player",
+          "text": "你刚才往门外看了好几回，在等人？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有个弟子来问过一趟山路，说回来告诉我近况。我这会儿得闲，想起了就看一眼。"
+        },
+        {
+          "speaker": "player",
+          "text": "委托交出去，你还一直惦记着？"
+        },
+        {
+          "speaker": "npc",
+          "text": "哪能每一张都一直想着。只是有的人头一回出远门，问路时又紧张，就容易记住。"
+        },
+        {
+          "speaker": "player",
+          "text": "怕他出事？"
+        },
+        {
+          "speaker": "npc",
+          "text": "盼着他平平安安回来。有时候人回来了，站在这儿讲得眉飞色舞，我也能听到不少山里的新鲜事。"
+        },
+        {
+          "speaker": "player",
+          "text": "那我往后出去，见到有趣的，也给你讲讲。"
+        },
+        {
+          "speaker": "npc",
+          "text": "好啊。路上要是有坍塌、断桥之类，也顺带告诉我，省得后头的人白跑。"
+        },
+        {
+          "speaker": "player",
+          "text": "聊着聊着，又给你添进册子里了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "你讲你的，我记我的，不耽误。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.chat.01"
+      ]
+    },
+    "base.dialogue.fangzhili_mission.chat.03": {
+      "topic": "chat",
+      "label": "你也接过委托吗",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "你从前也常接这些差事？"
+        },
+        {
+          "speaker": "npc",
+          "text": "接过。头一回去修园子的篱笆，出发前还觉得，不过是搬些木料，能有多难。"
+        },
+        {
+          "speaker": "player",
+          "text": "后来遇到麻烦了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "木料搬齐了，钉子也数了。人走到园门口，才想起来没带锤。"
+        },
+        {
+          "speaker": "player",
+          "text": "那你又回来取？"
+        },
+        {
+          "speaker": "npc",
+          "text": "回来了。来回多走一趟，倒把那条路记得很牢。"
+        },
+        {
+          "speaker": "player",
+          "text": "难怪你总提醒人，出门前先看仔细。"
+        },
+        {
+          "speaker": "npc",
+          "text": "我也走过冤枉路，顺口提一句。要是这句话能替你省一趟腿，就算没白说。"
+        },
+        {
+          "speaker": "player",
+          "text": "这件事也记在你的册子里？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那倒没有。你记着带锤就行，不必替我四处讲。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.fangzhili_mission.chat.02"
+      ]
+    }
+  },
+  "clues": {},
+  "greetings": {
+    "low_ratio": 0.5,
+    "close_interval": 0,
+    "ordinary": [
+      "base.dialogue.fangzhili_mission.greeting.daily.01",
+      "base.dialogue.fangzhili_mission.greeting.daily.02",
+      "base.dialogue.fangzhili_mission.greeting.daily.03",
+      "base.dialogue.fangzhili_mission.greeting.daily.04"
+    ],
+    "close": [],
+    "phases": [],
+    "entries": {
+      "base.dialogue.fangzhili_mission.greeting.daily.01": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来了？先看看，想问什么再叫我。"
+          }
+        ]
+      },
+      "base.dialogue.fangzhili_mission.greeting.daily.02": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "这边有空，站这里说，别挤在门口。"
+          }
+        ]
+      },
+      "base.dialogue.fangzhili_mission.greeting.daily.03": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来问差事，还是坐着聊两句？"
+          }
+        ]
+      },
+      "base.dialogue.fangzhili_mission.greeting.daily.04": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "东西带齐了再出门。嗯……你知道我为什么总说这句。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.fangzhili_mission.chat.03"
+        ]
+      }
+    }
+  }
+}

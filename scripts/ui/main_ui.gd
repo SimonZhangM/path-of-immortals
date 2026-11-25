@@ -475,7 +475,7 @@ func _build_retreat_dialog() -> void:
 func _exit_battle() -> void:
 	if _exit_button.disabled:
 		return
-	_exit_button.disabled = true
+	_retreat_dialog.set_busy(true)
 	if victory_view != VictoryView.NONE: victory_rewards.set_busy(true)
 	# Flush same-frame play requests before stopping all polyphonic voices.
 	await get_tree().process_frame
@@ -489,7 +489,7 @@ func _exit_battle() -> void:
 			else:
 				_review_note.text = error
 				_review_note.show()
-			_exit_button.disabled = false
+			_retreat_dialog.set_busy(false)
 		return
 	game_audio.stop_all()
 	# Let the audio mixer release active streams before closing the application.
@@ -704,6 +704,7 @@ func _refresh() -> void:
 	_retreat_dialog.visible = not reviewing and state.is_finished() and state.result != "victory" and (state.result == "defeat" or battle_exit_handler.is_valid())
 	if _retreat_dialog.visible:
 		_result_heading.text = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局", "retreat": "战斗失败"}.get(state.result, "战斗结束")
+		if state.finish_reason == "timeout": _result_heading.text = "考核超时"
 		_loot_label.text = manager.loot_summary
 		_loot_label.visible = not manager.loot_summary.is_empty()
 	if preparing:
@@ -712,6 +713,10 @@ func _refresh() -> void:
 		_status.text = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局 · 无法继续攻击", "retreat": "战斗失败"}[state.result]
 	else:
 		_status.text = "战斗已暂停" if sim.clock.paused else "战斗进行中"
+	if state.finish_reason == "timeout":
+		_status.text = "考核超时"
+	elif sim.time_limit_usec > 0 and not state.is_finished():
+		_status.text += " · 剩余%d秒" % ceili(maxi(0, sim.time_limit_usec - sim.presentation_time_usec()) / 1_000_000.0)
 
 func _on_restart() -> void:
 	_set_replay(false)
@@ -719,7 +724,7 @@ func _on_restart() -> void:
 	victory_view = VictoryView.NONE
 	victory_banner.reset()
 	victory_rewards.hide()
-	_exit_button.disabled = false
+	_retreat_dialog.set_busy(false)
 	_close_board_change()
 	_bind_board_change_request()
 	_bind_background_focus()

@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.qinglanshandao.encounter_n17",
+  "type": "encounter",
+  "point_id": "base.map.qinglanshandao.point.n17",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/battle-qinglanshandao-06-N17.webp"
+  },
+  "title": "南崖横径",
+  "description": "长阶尽头的横径紧贴山崖，岚翎灵隼从上方俯冲而下，锋利的羽影掠过路面。",
+  "enemy_id": "base.enemy.lanlinglingsun",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

@@ -1,0 +1,27 @@
+{
+  "status": "deferred_not_loaded_by_game",
+  "date": "2026-11-22",
+  "reason": "用户确认初访阶段改为见闻；第一章开启后按反馈另行调整，不自动启用",
+  "marker_id": "base.location_marker.changqingfeng.recovery",
+  "event": {
+    "id": "base.map_event.qinglanzong.changqingfeng_recovery",
+    "type": "rest",
+    "point_id": "base.map.qinglanzong.point.n22",
+    "trigger": "click",
+    "presentation": {
+      "illustration": "res://assets/tanchuang-huifu-qinglanzong-changqingfeng-huifutai.webp",
+      "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp",
+      "hide_rest_icon": true,
+      "title_icon": "res://assets/tanchuang-huifu-qinglanzong-changqingfeng-huifutai-icon.webp",
+      "rest_icon": "res://assets/tanchuang-huifu-qinglanzong-changqingfeng-huifutai-small.webp"
+    },
+    "title": "恢复台",
+    "rest_kind": "outdoor",
+    "description": "长青峰外院的亭台临近古树与花木，可在此静坐调息，恢复精力。",
+    "note": "静坐调息，\n养神歇息。",
+    "action_label": "开始恢复",
+    "recovery_percent": 100,
+    "duration_days": 1,
+    "allow_food": true
+  }
+}

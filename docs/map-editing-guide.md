@@ -1,5 +1,17 @@
 # 青石河湾地图预览与微调
 
+**青石镇小巷／北门调整（2026-11-25）：**现34点45线，新增N34小巷、N35普通岔口、N36左向预留出口；原N02移到山门并沿原ID对接叠翠峰。[坐标、连路与验证](map-route-design.md#青石镇集市小巷与北门岔路2026-11-25)。
+
+**青禾原晒场新通路（2026-11-25）：**现30点／30段曲线，新增N27—N30及R28—R30连续通路，R08／R22拆分接回旧路且保留形状。源计划仍为qingheyuan-route-plan-annotated-20261119.json，生成器支持显式handles和--output；[坐标、标注与检查](qingheyuan-map-integration.md#晒场东西通路与四个节点2026-11-25最新)。覆盖下方26点25线版本。
+
+**青岚宗标注路线（2026-11-20）：**27点28线，编辑qinglanzong_layout.tscn；[编号地点与源JSON](qinglanzong-map-integration.md#用户标注路线与4-7途中重逢2026-11-20最新)。N01山道出口，图示14=N03；4-7位于R01弧长0.41366863处的途中检查点，无额外节点。修改入口曲线后应重新核对蓝点弧长；旧N01～N16保持可解析。
+
+**青禾原用户标注路线（2026-11-19最新）：**现26点／25线，3宝箱＋止血草＋粗铁矿，两预留出口；[节点与来源](qingheyuan-map-integration.md)。重建读取qingheyuan-route-plan-annotated-20261119.json，下方10点为初次接入历史。
+
+**青禾原基础主路（2026-11-19）：**2885×1649，10普通点／9段曲线；镇N30↔原N01、原N10↔村N01，覆盖下方白沙村原直连说明。[运行及坐标源](qingheyuan-map-integration.md)。编辑qingheyuan_layout.tscn，当前不含互动点或支路。
+
+**青岚山道海岸路点（2026-11-19）：**N25移至码头阶上蓝圆，新增N32绿圆（N25分支）及N33黑圆（N30分支）；当前33节点33路线。[坐标、用途与验证](qinglanshandao-map-integration.md#海岸剧情观察点与码头移位2026-11-19最新)。
+
 ## 叠翠峰节点与路线（2026-11-09）
 
 原生3040×1711，33节点／35段可编辑Curve2D，显示和行走共用曲线。[节点表与转场](diecuifeng-map-integration.md)、[布局](../scenes/maps/diecuifeng_layout.tscn)、[坐标和连线](sources/diecuifeng-route-plan-20261109.json)。直接专项为tests/diecuifeng_tests.gd。
@@ -188,6 +200,8 @@ N20的presentation.illustration配置事件框、插画及image_slot内窗。实
 
 ## 调整发光虚线
 
+2026-11-17临时视觉调整将底部阴影Alpha设为0，供用户查看效果，完整路线及探索提示段同步生效。恢复原效果时将MapRoute默认shadow_color的Alpha设回0.42。
+
 选中Routes中的路线，检查器可直接调整：
 
 | 属性 | 当前值 | 用途 |
@@ -197,7 +211,7 @@ N20的presentation.illustration配置事件框、插画及image_slot内窗。实
 | Line Width | 4 | 亮线粗细 |
 | Light Color | fff2af | 中心亮色 |
 | Glow Color | ffbf42 | 周边金色光晕 |
-| Shadow Color | 深棕黑，Alpha为0.42 | 路线下方阴影颜色及浓度，降低Alpha可减淡 |
+| Shadow Color | 深棕黑，Alpha为0（临时） | 路线下方阴影颜色及浓度，原Alpha为0.42 |
 | Shadow Width | 5 | 阴影比亮线多出的宽度，阴影向下偏移2原图像素 |
 
 长度单位均为原图像素，随地图整体缩放。可多选路线批量改这些属性。光晕由半透明笔画叠加绘制，在编辑器和Mobile渲染器内可见，无需开启全屏Bloom。图片文件没有被涂改。

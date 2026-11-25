@@ -47,7 +47,7 @@ func run() -> void:
 	check(view.player_location_id == "base.world_location.diecuifeng", "normal world-map entry identifies the current peak")
 	check(view.location_marker.visible, "current peak pointer is visible")
 	var navigation := preload("res://scripts/quests/quest_navigation.gd").new()
-	check(navigation.definitions.has(PEAK) and not navigation.definitions.has(ROAD), "routing reads available map definitions")
+	check(navigation.definitions.has(PEAK) and navigation.definitions.has(ROAD), "routing reads both registered mountain maps")
 	check(MapEventRegistry.encounter_at(PEAK + ".point.n02").get("type") == "encounter", "encounter catalog accepts the pending road entry")
 	for dimensions: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.size = dimensions
@@ -64,7 +64,7 @@ func run() -> void:
 			check(marker.get_rect().get_center().is_equal_approx(center), "landmark follows world-image transform")
 			check(is_equal_approx(view.location_marker.get_rect().get_center().x, center.x + 0.5), "current-position pointer aligns with landmark")
 			check(view.map_window.get_rect().size.y > marker.get_rect().get_center().y, "current landmark stays within the viewport")
-			check(view.sidebar.picture.visible == (current == PEAK), "available peak artwork and pending road artwork display correctly")
+			check(view.sidebar.picture.visible, "both registered mountain maps show available artwork")
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				var path := output + "/%s-%d.png" % [current.get_slice(".", 2), dimensions.x]

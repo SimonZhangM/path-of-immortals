@@ -68,6 +68,7 @@ func blocked(id: String, at: int, listener := false) -> bool:
 func speed(id: String, at: int) -> float:
 	if not timers[id].get("threshold_active", true) and timers[id].entry <= 0: return 0
 	if blocked(id, at) or sim.state.item_runtime[id].get("barrier_stopped", false): return 0
+	if sim._definitions[id].combat.get("reject_external_cd",false): return 1.0
 	var value := 1.0
 	for modifier: float in timers[id].speed_modifiers.values(): value += modifier
 	for c: Dictionary in controls.values():
@@ -125,6 +126,9 @@ func wake(at: int) -> void:
 		if member.paralyzed_until > at: continue
 		if not sim.item_rules.available(id) or not BattleItemRules.conditions_met(member, item): continue
 		if not sim._can_activate(id):
+			if item.combat.has("equipment_rules") or item.combat.get("training_only",false):
+				if item.combat.get("waste_on_insufficient",false): restart(id,at)
+				continue
 			# Ordinary automatic weapons waste this cycle when they cannot pay.
 			# Recovery later in the cycle must not release a saved attack.
 			if (item.category == "weapon" or item.combat.get("waste_on_insufficient", false)) and t.auto:
@@ -249,6 +253,7 @@ func cleanse(member: PartyMemberState, at: int) -> void:
 	clear_control(member, "all", ["weakness"], at)
 
 func change_cd(id: String, delta: int, at: int) -> bool:
+	if sim._definitions.has(id) and sim._definitions[id].combat.get("reject_external_cd",false): return false
 	if not timers.has(id) or full_cd(id) <= 0 or blocked(id, at): return false
 	settle(id, at)
 	if timers[id].entry > 0: return false
@@ -261,6 +266,7 @@ func change_cd(id: String, delta: int, at: int) -> bool:
 	return true
 
 func set_speed(id: String, source: String, value: float, at: int) -> bool:
+	if sim._definitions.has(id) and sim._definitions[id].combat.get("reject_external_cd",false): return false
 	if not timers.has(id) or not is_finite(value): return false
 	settle(id, at)
 	timers[id].speed_modifiers[source] = value

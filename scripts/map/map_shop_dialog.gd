@@ -1,5 +1,5 @@
 class_name MapShopDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal cancelled
 signal purchase_requested(item_id: String, quantity: int)
@@ -7,19 +7,26 @@ signal sale_requested(item_id: String, quantity: int)
 signal dialogue_requested(action: String, topic: String)
 signal benefit_tooltip_shown
 
-const FRAME := Rect2(32,32,1474,840)
 const GOLD := Color("f3d58c")
 const DISCOUNT_INK := Color("86e79a")
 const SimpleTooltip := preload("res://scripts/ui/simple_tooltip.gd")
 const METRICS = preload("res://scripts/map/map_texture_metrics.gd")
+const EnhancementPanel = preload("res://scripts/map/map_enhancement_panel.gd")
 # Source-canvas slots retain the original eight positions. Future products reuse these
 # positions by page, never add a ninth slot or individual item-specific geometry.
 const SLOT_SIZE := Vector2(118,166)
 const SLOT_ORIGIN := Vector2(634,375)
 const SLOT_STEP := Vector2(136,180)
 const TRADE_BUTTON_RECT := Rect2(1206,722,200,58)
+# Native 1536x901 sect-shop template. Keep this second-frame footprint when
+# replacing the backing; a future transparent trim must draw above the portrait.
+const SECT_BACKGROUND := "res://assets/tanchuang-tongyong-zongmenshangpu-business.webp"
+const SECT_INNER_FRAME := Rect2(76,82,1381,748)
+const SECT_ILLUSTRATION := Rect2(78,84,536,744)
+const SECT_DESCRIPTION := Rect2(624,197,792,32)
 var canvas: Control
 var backing: TextureRect
+var inner_frame: TextureRect
 var illustration: TextureRect
 var picture_frame: TextureRect
 var title_label: Label
@@ -28,7 +35,7 @@ var leave_button: Button
 var sell_button: Button
 var buy_tab: Button
 var craft_tab: Button
-var crafting_panel: Control
+var crafting_panel: EnhancementPanel
 var trade_controls: Array[CanvasItem] = []
 var filters: Dictionary = {}
 var slots: Array[Button] = []
@@ -58,6 +65,7 @@ var state: MapLoadoutState
 var category := ""
 var page := 0
 var selected_id := ""
+var selected_storage_id := ""
 var quantity := 1
 var busy := false
 var selling := false
@@ -90,6 +98,9 @@ func _init() -> void:
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	backing = _image(canvas,FRAME, null)
+	inner_frame = _image(canvas,FRAME,null)
+	inner_frame.z_index = 1
+	inner_frame.hide()
 	title_label = _label(canvas,"",Rect2(704,107,465,70),52)
 	title_label.add_theme_font_override("font",_hei)
 	title_label.add_theme_color_override("font_color",MapGatheringDialog.INK)
@@ -209,11 +220,8 @@ func _init() -> void:
 	message = _label(canvas,"",Rect2(623,797,794,23),17,true)
 	message.add_theme_color_override("font_color",Color("ebd6a9"))
 	trade_controls.append(message)
-	# Empty reserved content area; future crafting UI attaches here.
-	crafting_panel = Control.new()
-	crafting_panel.name = "CraftingContent"
-	crafting_panel.mouse_filter = MOUSE_FILTER_IGNORE
-	_place(crafting_panel,Rect2(623,300,804,492))
+	crafting_panel = EnhancementPanel.new()
+	_place(crafting_panel,FRAME)
 	crafting_panel.hide()
 	resized.connect(_layout)
 
@@ -395,6 +403,12 @@ func _show_price(label: Label, value: String, original := -1) -> void:
 	label.add_theme_color_override("font_color",DISCOUNT_INK if original>=0 else Color("f8ecc8"))
 
 func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, status: MapPlayerStatus = null) -> void:
+	# Yunshu is meeting the player in town; Gu keeps trade available at the counter.
+	var substitute: bool = event.id=="base.map_event.qingshizhen.sect" and MountainSideQuests.xie_away(loadout)
+	if substitute:
+		event = event.duplicate(true)
+		event.presentation.erase("conversation_background")
+		event.presentation.illustration = "res://assets/ui-portrait-guchengyue.webp"
 	if is_instance_valid(conversation_view): conversation_view.free()
 	conversation_view = null
 	conversing = false
@@ -417,6 +431,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	if state!=null and state.changed.is_connected(_on_inventory_changed): state.changed.disconnect(_on_inventory_changed)
 	shop = catalog
 	state = loadout
+	crafting_panel.configure(loadout)
 	shop.pricing.changed.connect(_refresh_page)
 	state.changed.connect(_on_inventory_changed)
 	var atlas := AtlasTexture.new()
@@ -427,15 +442,35 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	if is_instance_valid(picture_frame): picture_frame.free()
 	var frame_texture := _trimmed(event.presentation.frame)
 	var rect := Rect2(Vector2(349,451)-frame_texture.get_size()*0.5,frame_texture.get_size())
-	illustration = _image(canvas,rect.grow(-5),load(event.presentation.illustration))
+	var portrait: Texture2D = null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
+	var sect_layout: bool=event.presentation.background==SECT_BACKGROUND
+	inner_frame.visible = sect_layout
+	if sect_layout:
+		var inner := AtlasTexture.new()
+		inner.atlas = load(event.presentation.inner_frame)
+		inner.region = FRAME
+		inner_frame.texture = inner
+	illustration = _image(canvas,SECT_ILLUSTRATION if sect_layout else rect.grow(-5),portrait)
+	illustration.z_index = 0
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents = true
+	if sect_layout:
+		var fade:=ShaderMaterial.new()
+		fade.shader=preload("res://scripts/map/map_rest_illustration.gdshader")
+		fade.set_shader_parameter("draw_width",SECT_ILLUSTRATION.size.x)
+		illustration.material=fade
 	picture_frame = _image(canvas,rect,frame_texture)
+	picture_frame.visible=not sect_layout
 	title_label.text = shop.definition.title
 	# Logo is baked into the original artwork. Move only the title; compensate
 	# the blackface font's visible glyph center by one source pixel.
-	title_label.position.y = float(event.presentation.get("title_center_y",133.0))+1.0-title_label.size.y*0.5-FRAME.position.y
+	title_label.position.y = (145.5 if sect_layout else float(event.presentation.get("title_center_y",133.0)))+1.0-title_label.size.y*0.5-FRAME.position.y
+	var description_rect:=SECT_DESCRIPTION if sect_layout else Rect2(624,181,792,40)
+	description_label.position=description_rect.position-FRAME.position
+	description_label.size=description_rect.size
+	leave_button.position.y=(121.0 if sect_layout else 107.0)-FRAME.position.y
 	description_label.text = shop.definition.description
+	if substitute: description_label.text = "云舒暂时外出，顾承岳在此照看铺子。"
 	leave_button.text = shop.definition.get("leave_label","离开商铺")
 	craft_tab.visible = shop.definition.get("crafting_tab",false)
 	craft_tab.text = shop.definition.get("crafting_label","打造")
@@ -559,7 +594,10 @@ func _refresh_trade_art() -> void:
 
 func _on_inventory_changed() -> void:
 	if not visible: return
-	if selling or crafting: _refresh_page(not busy)
+	if crafting and busy:
+		refresh_checkout()
+		return
+	if selling or crafting or shop.uses_monthly_stock(): _refresh_page(not busy)
 	else: refresh_checkout()
 
 func _products() -> Array:
@@ -570,12 +608,12 @@ func _unit_price(item_id: String) -> int:
 	return shop.pricing.sell_unit_price(item_id) if selling else shop.buy_unit_price(item_id)
 
 func _quantity_limit() -> int:
-	if not selling: return MapShop.MAX_QUANTITY
+	if not selling: return shop.available_quantity(state, selected_id)
 	return mini(MapShop.MAX_QUANTITY,_available_quantity())
 
 func _available_quantity() -> int:
 	for row: Dictionary in _visible_products:
-		if row.item_id==selected_id: return int(row.quantity)
+		if row.item_id==selected_id and row.get("storage_id", "") == selected_storage_id: return int(row.quantity)
 	return 0
 
 func set_category(value: String) -> void:
@@ -602,6 +640,7 @@ func _refresh_page(auto_select := true) -> void:
 		_visible_products = []
 		selected_id = ""
 		_clear(details)
+		crafting_panel.refresh()
 		refresh_checkout()
 		return
 	var products := _products()
@@ -618,7 +657,7 @@ func _refresh_page(auto_select := true) -> void:
 		slot_contents[index].visible = slots[index].visible
 		if index>=_visible_products.size(): continue
 		var row: Dictionary = _visible_products[index]
-		var record: Dictionary = state.records[row.item_id]
+		var record: Dictionary = EquipmentEnhancement.record(state.records[row.item_id], int(row.get("enhancement_level", 0)))
 		var thumbnail := _thumbnail(slot_contents[index],record,98)
 		thumbnail.position = Vector2(10,8)
 		if selling and int(row.quantity)>1:
@@ -653,28 +692,32 @@ func _refresh_page(auto_select := true) -> void:
 	page_label.text = "%d / %d" % [page+1,maxi(1,ceili(products.size()/8.0))]
 	previous_button.disabled = page==0
 	next_button.disabled = (page+1)*8>=products.size()
-	if not _visible_products.any(func(row): return row.item_id==selected_id):
+	if not _visible_products.any(func(row): return row.item_id==selected_id and row.get("storage_id", "") == selected_storage_id):
 		selected_id = ""
 		quantity = 1
-		if auto_select and not _visible_products.is_empty(): selected_id = _visible_products[0].item_id
+		selected_storage_id = ""
+		if auto_select and not _visible_products.is_empty():
+			selected_id = _visible_products[0].item_id
+			selected_storage_id = _visible_products[0].get("storage_id", "")
 	_refresh_selection()
 
 func select_slot(index: int) -> void:
 	if busy or crafting or index<0 or index>=_visible_products.size(): return
 	selected_id = _visible_products[index].item_id
+	selected_storage_id = _visible_products[index].get("storage_id", "")
 	quantity = 1
 	message.text = ""
 	_refresh_selection()
 
 func _refresh_selection() -> void:
 	for index in _visible_products.size():
-		slots[index].add_theme_stylebox_override("normal",_selection_box(false) if _visible_products[index].item_id==selected_id else StyleBoxEmpty.new())
+		slots[index].add_theme_stylebox_override("normal",_selection_box(false) if _visible_products[index].item_id==selected_id and _visible_products[index].get("storage_id", "") == selected_storage_id else StyleBoxEmpty.new())
 	_clear(details)
 	if selected_id.is_empty():
 		refresh_checkout()
 		return
-	var record: Dictionary = state.records[selected_id]
-	var item := state.registry.get_item(selected_id)
+	var record: Dictionary = state.selection_record(selected_storage_id) if selling else state.records[selected_id]
+	var item := state.registry.item_for_entry(record)
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation",9)
 	details.add_child(heading)
@@ -700,6 +743,13 @@ func _refresh_selection() -> void:
 		var available := _label(details,"可售数量：%d" % _available_quantity(),Rect2(),18)
 		available.name = "AvailableQuantity"
 		available.add_theme_color_override("font_color",GOLD)
+	elif shop.monthly_material(selected_id):
+		var stock_label := _label(details, "本月剩余%d份\n每月1日补满%d份" % [shop.available_quantity(state, selected_id), shop.monthly_material_quantity], Rect2(), 17)
+		stock_label.name = "MonthlyMaterialStock"
+		stock_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		stock_label.add_theme_color_override("font_color", GOLD)
+	elif shop.monthly_item(selected_id):
+		_label(details, "本月限购1件 · 每月1日换货", Rect2(), 17).add_theme_color_override("font_color", GOLD)
 	var flavor: String = item.combat.get("flavor_description","")
 	if not flavor.is_empty():
 		var prose := _label(details,"“%s”" % flavor,Rect2(),16)
@@ -769,10 +819,13 @@ func _refresh_buy_color() -> void:
 	buy_label.add_theme_color_override("font_color",Color.BLACK if hovered else Color.WHITE)
 
 func _layout() -> void:
-	var factor := minf(size.x/1920.0,size.y/1080.0)*0.9
+	var factor := _frame_scale()
 	canvas.size = FRAME.size
 	canvas.scale = Vector2.ONE*factor
 	canvas.position = ((size-FRAME.size*factor)*0.5).round()
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()
+
+func handle_modal_input(event: InputEvent) -> bool:
+	return crafting and crafting_panel.handle_modal_input(event)

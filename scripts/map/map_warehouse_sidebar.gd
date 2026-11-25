@@ -33,8 +33,6 @@ func _init() -> void:
 	theme.default_font = ItemTooltip.summary_body_font()
 	add_theme_constant_override("separation",12)
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	var title := _art(self,"UI-title-cangku-cangchucaozuo",Vector2(164,44))
-	title.name = "WarehouseOperationsTitle"
 	var chosen := _section("当前选中")
 	var selection_center := CenterContainer.new()
 	selection_center.name = "SelectedItemCenter"
@@ -143,7 +141,7 @@ func present(state: MapLoadoutState, id: String, item_id: String, withdraw: bool
 		for child in selected_art.get_children():
 			selected_art.remove_child(child)
 			child.queue_free()
-		var record: Dictionary = state.records.get(item_id,{})
+		var record: Dictionary = state.selection_record(item_id)
 		item_name.text = ItemTooltip.summary_name(record.get("name","未选中"),record.get("category",""))
 		item_name.tooltip_text = record.get("name","未选中")
 		category.text = category_names.get(record.get("category",""),"—")
@@ -247,7 +245,10 @@ func _section(caption: String) -> VBoxContainer:
 	var heading_text := _label(heading,caption,18,Color("d7e1e8"))
 	heading_text.add_theme_font_override("font",ItemTooltip.summary_title_font())
 	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel",_box(PANEL_FILL,PANEL_BORDER,10,8))
+	var style := _box(PANEL_FILL,PANEL_BORDER,10,8)
+	style.content_margin_left = 5
+	style.content_margin_right = 5
+	panel.add_theme_stylebox_override("panel",style)
 	group.add_child(panel)
 	var content := VBoxContainer.new()
 	content.add_theme_constant_override("separation",12)

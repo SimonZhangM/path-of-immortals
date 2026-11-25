@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-24",
+  "scope": "新生成人物头像；本轮标准也用于后续重绘",
+  "template": "docs/sources/portrait-art-baseline-template-20261124.txt",
+  "references": [
+    {
+      "name": "沈砚舟",
+      "role": "primary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/三人标准化_20261124_v01/ui-portrait-shenyanzhou.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "137b0e2eca69bbeecf75ea80c12ba73318b9115816964c53575759ad0db44523"
+    },
+    {
+      "name": "佟婉棠",
+      "role": "primary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/三人标准化_20261124_v01/ui-portrait-tongwantang.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "9ce30dccc0b003bce3652c1d10a94607d4434b26e352b41f7bec7f7de775de02"
+    },
+    {
+      "name": "苏清禾",
+      "role": "primary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/苏清禾左肩微调_20261124_v02/ui-portrait-suqinghe.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "5e970f68bf288cc3eb9bbd6f20a359239a7fcc73e1ebbe1ec76844ffacb26cd3"
+    },
+    {
+      "name": "谢云舒",
+      "role": "supplementary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/谢云舒肩颈调整_20261124_v04/ui-portrait-xieyunshu.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "ba63b2ddb5a3ad54104d53ab78e8f78bcea29ba8c661742d5961119d396d7533"
+    },
+    {
+      "name": "韩铁山",
+      "role": "supplementary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/青石镇店主自然姿态_20261124_v03/ui-portrait-hantieshan.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "ebc30829ad22d5151ac771ac44d54f771fc833c2871148956449710a30e56c6e"
+    },
+    {
+      "name": "钱万顺",
+      "role": "supplementary",
+      "path": "output/imagegen/人物与剧情图片/人物头像/青石镇三店主标准化_20261124_v02/ui-portrait-qianwanshun.png",
+      "size": [
+        1254,
+        1254
+      ],
+      "sha256": "1a458f6f98aa631e74f0525e41acea25f61481c72d37417b5a3f1bcc63ed955f"
+    }
+  ],
+  "note": "主基准固定顺序；补充图按年龄体型姿态需要添加。路径相对项目根目录。历史文件保留；游戏assets未替换。"
+}

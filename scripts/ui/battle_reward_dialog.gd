@@ -6,6 +6,7 @@ var review_button: TextureButton
 var scroll: ScrollContainer
 var grid: GridContainer
 var empty_label: Label
+var _busy := false
 
 func _init() -> void:
 	super()
@@ -28,6 +29,9 @@ func _init() -> void:
 	var caption := _label("复盘", Rect2(Vector2.ZERO, ACTION_SIZE), 26, Color.WHITE, review_button)
 	caption.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	review_button.pressed.connect(func(): review_requested.emit())
+	for button: TextureButton in [accept_button,review_button]:
+		button.set_meta("cursor_hover",func(_point: Vector2) -> int:
+			return GameCursorManager.State.FORBIDDEN if button.disabled and not _busy else GameCursorManager.State.INTERACT)
 	scroll = ScrollContainer.new()
 	scroll.name = "LootScroll"
 	scroll.position = Vector2(66, 155)
@@ -72,5 +76,6 @@ func present_loot(records: Array[Dictionary], _categories: Dictionary, error: St
 	_layout()
 
 func set_busy(busy: bool) -> void:
+	_busy = busy
 	accept_button.disabled = busy
 	review_button.disabled = busy

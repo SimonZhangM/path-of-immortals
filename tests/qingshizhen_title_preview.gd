@@ -25,18 +25,17 @@ func run() -> void:
 		assert(atlas.atlas.resource_path == expected)
 		assert(atlas.atlas.get_size() == Vector2(384, 1024))
 		assert(atlas.atlas.get_image().has_mipmaps())
-		assert(atlas.region == Rect2(atlas.atlas.get_image().get_used_rect()))
-		assert(is_equal_approx(title.size.y, 371.16))
-		assert(is_equal_approx(title.position.x + title.size.x * 0.5, 60.48))
-		assert(is_equal_approx(title.position.y, 126.0 if map_name == "qingshizhen" else 128.0))
-		assert(is_equal_approx(title.size.aspect(), atlas.region.size.aspect()))
+		assert(atlas.region == Rect2(Vector2.ZERO,atlas.atlas.get_size()))
+		assert(title.stretch_mode == TextureRect.STRETCH_SCALE)
 		for dimensions: Vector2i in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 			root.size = dimensions
 			await settle()
-			var rect := title.get_global_rect()
+			var rect: Rect2 = map.status_header.get_map_title_art_rect()
 			var factor := float(dimensions.x) / 1920.0
 			assert(is_equal_approx(rect.size.y, 371.16 * factor))
-			assert(is_equal_approx(rect.get_center().x, 60.48 * factor))
+			assert(is_equal_approx(rect.size.x, 70.4734177215 * factor))
+			assert(is_equal_approx(rect.get_center().x, 60.48 * factor + 3.0))
+			assert(is_equal_approx(rect.position.y, 128.0 * factor - 6.0))
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("res://artifacts/plaque-v2-integration-20261113/%s-%d.png" % [map_name, dimensions.x])
@@ -47,5 +46,5 @@ func run() -> void:
 		node.stop()
 		node.stream = null
 	await settle()
-	print("PLAQUE V2: six maps, two resolutions; complete alpha crop, shared axis/height, mipmaps; no interaction or real saves")
+	print("PLAQUE: six maps, two resolutions; calibrated visible bounds, shared size and axis, mipmaps; no interaction or real saves")
 	quit()

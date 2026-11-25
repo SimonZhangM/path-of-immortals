@@ -234,12 +234,11 @@ func _add_row(parent: Node, entry: Dictionary) -> void:
 	caption.custom_minimum_size.x = 100
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_child(caption)
-	var value := _label(entry.value, 22 if entry.primary else 19)
+	var value := _label(entry.value)
 	value.name = "MetricValue"
 	value.size_flags_horizontal = SIZE_EXPAND_FILL
 	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if entry.primary:
-		value.add_theme_font_override("font", _bold_term_font)
 		value.add_theme_color_override("font_color", Color("fff1c2"))
 	line.add_child(value)
 

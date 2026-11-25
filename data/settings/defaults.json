@@ -17,6 +17,7 @@
   "cursor_size": "normal",
   "bindings": {
     "map_tasks": 82,
+    "map_character": 67,
     "map_breakthrough": 84,
     "map_inventory": 73,
     "map_techniques": 71,

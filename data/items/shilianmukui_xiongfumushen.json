@@ -1,0 +1,28 @@
+{
+  "id": "base.organ.shilianmukui_xiongfumushen",
+  "name": "胸腹木身",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-shilianmukui-xiongfumushen.webp",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "2026-11-22用户确认：试炼木傀无功能结构部件",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "description": "试炼木傀的结构部件，仅用于支撑和连接木身，不发动招式。"
+  },
+  "effects": []
+}

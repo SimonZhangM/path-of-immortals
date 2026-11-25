@@ -7,6 +7,9 @@ static var _metrics: Dictionary = {}
 static var _mipmap_status: Dictionary = {}
 static var _alignment_overrides: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/item_art_alignment.json"))
 
+static func artwork_scale(texture: Texture2D) -> float:
+	return float(_alignment_overrides.get(texture.resource_path, {}).get("artwork_scale", 1.0))
+
 static func alignment_center(texture: Texture2D, context: String = "") -> Vector2:
 	var center := Rect2(inspect(texture).visible_rect).get_center()
 	var authored: Dictionary = _alignment_overrides.get(texture.resource_path, {})

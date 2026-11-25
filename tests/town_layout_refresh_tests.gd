@@ -23,7 +23,7 @@ func run() -> void:
 	check(map.startup_error.is_empty(),"updated town starts")
 	var points: Node2D = map.content.get_node("Points")
 	var routes: Node2D = map.content.get_node("Routes")
-	check(points.get_child_count()==31 and routes.get_child_count()==42,"31 nodes and 42 routes")
+	check(points.get_child_count()==34 and routes.get_child_count()==45,"34 nodes and 45 routes")
 	check(not points.has_node("N12") and points.has_node("N32/Sign") and points.has_node("N33"),"old alchemy removed and clinic/junction added")
 	for route_name in ["R08_N06_N12","R09_N06_N17","R17_N12_N14","R18_N12_N22"]:
 		check(not routes.has_node(route_name),"removed old courtyard branch or crossing diagonal")

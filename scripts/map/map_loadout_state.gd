@@ -12,6 +12,7 @@ signal map_shortcuts_changed
 const MapShortcuts = preload("res://scripts/map/map_shortcut_state.gd")
 var map_shortcuts: Dictionary = {}
 var is_test_save := false
+var test_allow_overcapacity_running := false
 
 func _init() -> void:
 	changed.connect(sync_map_shortcuts)
@@ -73,6 +74,7 @@ var battle_rewards: Dictionary = {}
 var chest_offers: Dictionary = {}
 var chest_cooldowns: Dictionary = {}
 var gathering_offers: Dictionary = {}
+var shop_stocks: Dictionary = {}
 var map_visited: Dictionary = {}
 var map_location: Dictionary = {}
 var map_previous_location: Dictionary = {}
@@ -88,6 +90,7 @@ var storage_capacity_rules: Dictionary = JSON.parse_string(FileAccess.get_file_a
 var bag_capacity: int = int(storage_capacity_rules.starting_capacity)
 var spirit_stones: int = int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).spirit_stones)
 var purchase_serial := 0
+var unit_enhancements: Dictionary = {} # Stable unit ID -> level; absent means zero.
 var warehouses: Dictionary = {} # warehouse_id -> {unit_id: item_id}; owned, not carried.
 var warehouse_rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/warehouses.json"))
 var _rng := RandomNumberGenerator.new()
@@ -116,6 +119,12 @@ static func normalized_map_location(value: Dictionary) -> Dictionary:
 	# The old alchemy courtyard was removed; resume at its new service location.
 	if location.get("map_id") == "base.map.qingshizhen" and location.get("point_id") == "base.map.qingshizhen.point.n12":
 		location.point_id = "base.map.qingshizhen.point.n19"
+	# Sect services moved off the two retired dead-end branches.
+	if location.get("map_id") == "base.map.qinglanzong":
+		if location.get("point_id") == "base.map.qinglanzong.point.n16":
+			location.point_id = "base.map.qinglanzong.point.n15"
+		elif location.get("point_id") == "base.map.qinglanzong.point.n25":
+			location.point_id = "base.map.qinglanzong.point.n24"
 	return location
 
 func set_map_location(map_id: String, point_id: String) -> bool:
@@ -160,6 +169,8 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 		formation_icons.append(option.icon)
 	_rng.randomize()
 	for record: Dictionary in definitions:
+		if not preload("res://scripts/map/map_gathering_tools.gd").valid_definition(record):
+			return "采集辅助器具配置无效。"
 		if record.category in ["book", "spell"]:
 			var book: ItemData = registry.get_item(record.id)
 			if book == null or book.display_name != record.name:
@@ -170,6 +181,8 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 			return "物品常驻增益加成无效。"
 		if record.category not in ["weapon", "armor", "artifact", "pill", "throwable", "plant", "beast", "mineral", "board", "food", "key"]:
 			return "此物品尚未接入行囊战斗：" + String(record.name)
+		var role_error := preload("res://scripts/data/artifact_role.gd").validation_error(record)
+		if not role_error.is_empty(): return role_error
 		if record.get("rule_version", 0) == 0 and record.category in ["artifact", "pill"] and (not record.get("effects") is Array or not ContentRegistry._positive_number(record.get("cooldown"))):
 			return "法器／丹药缺少战斗效果或轮转：" + String(record.name)
 		var raw := {
@@ -192,15 +205,15 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 		else:
 			raw.effects = record.effects.duplicate(true)
 			raw.uses_per_unit = record.get("uses_per_unit", 0)
-		if record.get("recovery", false): raw.tags.append("恢复")
-		if record.get("quest_item",false): raw.tags.append("任务物品")
+		preload("res://scripts/data/artifact_role.gd").append_tag(raw.tags, record)
+		if record.get("key_item",false): raw.tags.append("关键物品")
 		if record.category=="key":
 			raw.combat = {"description":record.get("description",""),"flavor_description":record.get("flavor_description","")}
 		if record.category == "food":
 			if not MapFood.valid_definition(record.get("food")): return "食品效果无效。"
 			raw.combat = {"description": MapFood.effect_text(record), "flavor_description": record.get("description", "")}
 		if record.get("training",false):
-			raw.combat={"description":record.get("description",""),"flavor_description":record.get("flavor_description","")}
+			raw.combat=record.duplicate(true)
 		if record.category == "board":
 			if registry.get_board(record.get("board_layout", "")) == null or registry.get_cultivation(record.get("required_cultivation", "")).is_empty():
 				return "阵盘引用或境界无效。"
@@ -215,42 +228,48 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 			_owned[id] = String(record.id)
 			storage.put(_unit(id, record.id))
 	_seed_owned = _owned.duplicate()
-	_refresh_quest_item_status()
+	_refresh_key_item_status()
 	inventory._registry = registry
 	return ""
 
-func _refresh_quest_item_status() -> void:
+func _refresh_key_item_status() -> void:
 	var updates: Array[Dictionary] = []
 	var realm := int(registry.get_cultivation(cultivation_rank_id).order)
 	for id: String in records:
 		var record: Dictionary = records[id]
-		if not record.has("quest_until_realm") and not record.has("story_identity"): continue
-		var protected: bool = record.get("quest_item",false)
-		var description: String = record.description
+		if not record.has("quest_until_realm") and not record.has("key_until_scene") and not record.has("story_identity"): continue
+		var protected: bool = record.get("key_item",false)
+		var description: String = record.get("description", "")
 		var display_name: String = record.name
 		if record.has("quest_until_realm"):
 			protected = realm<int(record.quest_until_realm)
 			description = record.quest_description if protected else record.unlocked_description
+		if record.has("key_until_scene"):
+			var condition: Dictionary = record.key_until_scene
+			protected = condition.scene not in quests.get(condition.quest_id, {}).get("done", [])
 		if record.has("story_identity"):
 			var identity: Dictionary = record.story_identity
 			var version: Dictionary = identity.after if narrative.get("flags",{}).get(identity.flag,false) else identity.before
 			display_name = version.name
 			description = version.description
-		if record.get("quest_item",false)==protected and record.description==description and record.name==display_name: continue
+		if record.get("key_item",false)==protected and record.get("description", "")==description and record.name==display_name: continue
 		if updates.is_empty(): records = records.duplicate()
 		record = record.duplicate(true)
-		record.quest_item = protected
+		record.key_item = protected
 		record.name = display_name
 		record.description = description
 		records[id] = record
 		var tags: Array = [record.subcategory]
-		if protected and "任务物品" not in tags: tags.append("任务物品")
-		updates.append({"id":id,"name":record.name,"type":record.category,"category":record.category,
+		preload("res://scripts/data/artifact_role.gd").append_tag(tags, record)
+		if protected and "关键物品" not in tags: tags.append("关键物品")
+		var updated_raw := registry.get_item(id).raw_data.duplicate(true)
+		updated_raw.merge({"id":id,"name":record.name,"type":record.category,"category":record.category,
 			"quality":record.quality,"tags":tags,"size":[record.footprint_columns,record.footprint_rows],
 			"icon":record.icon,"cooldown":record.cooldown,"stamina_cost":record.get("base_stamina_cost",0),
 			"spirit_cost":record.get("spirit_cost",0),"training":record.get("training",false),
 			"effects":record.effects,"uses_per_unit":record.get("uses_per_unit",0),
-			"combat":{"description":description,"flavor_description":record.flavor_description}})
+			"combat":record.duplicate(true)}, true)
+		updates.append(updated_raw)
 	if not updates.is_empty(): registry = registry.with_item_overrides(updates)
 
 static func board_description(record: Dictionary, layout: BoardLayout, rank: Dictionary) -> String:
@@ -278,9 +297,11 @@ func has_reward(reward_id: String) -> bool:
 func buff_bonus_totals(rank: Dictionary = {}) -> Dictionary:
 	var equipped: Array = []
 	for entry: Dictionary in inventory.get_instances():
-		equipped.append(records[entry.item_id])
+		equipped.append(EquipmentEnhancement.record(records[entry.item_id], EquipmentEnhancement.level(entry)))
 	var totals := preload("res://scripts/map/map_buff_bonuses.gd").sum_sources(rank, board.buff_bonuses, equipped)
-	totals.armor += T01CombatRules.inventory_link_bonus(inventory, registry).capacity
+	var linked := T01CombatRules.inventory_link_bonus(inventory, registry)
+	totals.armor += linked.capacity
+	totals.shield += linked.barrier_capacity
 	return totals
 
 func reward_candidate(reward: Dictionary) -> Dictionary:
@@ -330,13 +351,23 @@ func add_reward(reward: Dictionary) -> String:
 			index += 1
 	return restore(next, true)
 
-func _unit(id: String, item_id: String) -> Dictionary:
-	return {"instance_id": id, "item_id": item_id, "units": [{"id": id, "uses_left": registry.get_item(item_id).uses_per_unit}]}
+func _unit(id: String, item_id: String, levels: Variant = null) -> Dictionary:
+	var source: Dictionary = unit_enhancements if levels == null else levels
+	return {"instance_id": id, "item_id": item_id, "units": [{"id": id, "uses_left": registry.get_item(item_id).uses_per_unit, "enhancement_level":int(source.get(id, 0))}]}
+
+func record_for_entry(entry: Dictionary) -> Dictionary:
+	return EquipmentEnhancement.record(records.get(entry.get("item_id", entry.get("id", "")), {}), EquipmentEnhancement.level(entry))
+
+func selection_record(selection: String) -> Dictionary:
+	if records.has(selection): return records[selection].duplicate(true)
+	var item_id: String = _owned.get(selection, "")
+	if item_id.is_empty(): return {}
+	return EquipmentEnhancement.record(records[item_id], int(unit_enhancements.get(selection, 0)))
 
 func storage_records() -> Array:
 	var result: Array = []
 	for entry in storage.entries():
-		var record: Dictionary = records[entry.item_id].duplicate(true)
+		var record: Dictionary = record_for_entry(entry)
 		record.quantity = entry.units.size()
 		record.storage_id = entry.instance_id
 		record.identified = can_use_item(entry.item_id)
@@ -364,13 +395,16 @@ func storage_capacity_limit() -> int:
 func storage_over_capacity() -> bool:
 	return storage_used_slots() > storage_capacity_limit()
 
+func storage_blocks_running() -> bool:
+	return storage_over_capacity() and not (is_test_save and test_allow_overcapacity_running)
+
 func warehouse_records(id: String) -> Array:
 	var grouped := SharedStorage.new()
 	for unit_id: String in warehouses.get(id, {}):
 		grouped.put(_unit(unit_id, warehouses[id][unit_id]))
 	var result: Array = []
 	for entry: Dictionary in grouped.entries():
-		var record: Dictionary = records[entry.item_id].duplicate(true)
+		var record: Dictionary = record_for_entry(entry)
 		record.quantity = entry.units.size()
 		record.storage_id = entry.instance_id
 		record.identified = can_use_item(entry.item_id)
@@ -388,19 +422,28 @@ func carried_owned() -> Dictionary:
 	return result
 
 func ordinary_acquisition_allowed(item_id: String) -> bool:
+	if records.get(item_id, {}).has("key_until_scene"): return not is_key_item(item_id)
 	var flag: String = records.get(item_id,{}).get("acquisition_flag","")
 	return flag.is_empty() or narrative.flags.get(flag,false)
 
+func is_key_item(item_id: String) -> bool:
+	var record := selection_record(item_id)
+	return record.get("category") == "key" or record.get("key_item", false)
+
 func transfer_warehouse(id: String, item_id: String, withdraw: bool, all_items: bool = false, quantity: int = -1) -> String:
+	var selected := selection_record(item_id)
+	var selected_level := int(selected.get("enhancement_level", 0))
+	if not selected.is_empty(): item_id = selected.id
 	if not warehouse_rules.has(id) or (not all_items and not records.has(item_id)): return "仓库或物品无效。"
 	if inventory.locked: return "当前不能存取仓库。"
+	if not all_items and not withdraw and is_key_item(item_id): return "关键物品不能存入仓库。"
 	if not all_items and not withdraw and records[item_id].get("board_layout", "") == board.id: return "正在使用的阵盘不能存入仓库。"
 	if not all_items:
 		if quantity == 0 or quantity < -1: return "转移数量无效。"
 		var available := 0
 		var source := warehouse_records(id) if withdraw else storage_records()
 		for record: Dictionary in source:
-			if record.id == item_id: available += int(record.quantity)
+			if record.id == item_id and int(record.enhancement_level) == selected_level: available += int(record.quantity)
 		if quantity > available: return "转移数量超过该侧当前拥有数量。"
 	var next := snapshot()
 	if not next.has("warehouses"): next.warehouses = {}
@@ -409,14 +452,14 @@ func transfer_warehouse(id: String, item_id: String, withdraw: bool, all_items: 
 	if withdraw:
 		for unit_id: String in next.warehouses[id].keys():
 			if not all_items and quantity > 0 and moved >= quantity: break
-			if all_items or next.warehouses[id][unit_id] == item_id:
+			if all_items or (next.warehouses[id][unit_id] == item_id and int(unit_enhancements.get(unit_id, 0)) == selected_level):
 				next.warehouses[id].erase(unit_id)
 				moved += 1
 	else:
 		for entry: Dictionary in storage.entries():
-			if not all_items and entry.item_id != item_id: continue
+			if not all_items and (entry.item_id != item_id or EquipmentEnhancement.level(entry) != selected_level): continue
 			# Only loose bag stacks move; the active board stays with the player.
-			if records[entry.item_id].get("board_layout", "") == board.id: continue
+			if is_key_item(entry.item_id) or records[entry.item_id].get("board_layout", "") == board.id: continue
 			for unit: Dictionary in entry.units:
 				if not all_items and quantity > 0 and moved >= quantity: break
 				next.warehouses[id][unit.id] = entry.item_id
@@ -438,7 +481,7 @@ static func bag_used_slots(contents: SharedStorage, content_registry: ContentReg
 
 static func counts_toward_bag_capacity(item: ItemData) -> bool:
 	if item == null: return true
-	return item.category not in ["spell", "key"] and "任务物品" not in item.tags
+	return item.category != "spell" and not item.is_key_item()
 
 # Legacy overfull bags may be organized without deleting items. Each successful
 # operation may keep/reduce their kind count, never increase it beyond capacity.
@@ -468,7 +511,11 @@ func set_bag_capacity(value: int) -> String:
 	return ""
 
 func can_use_item(item_id: String) -> bool:
+	if registry.get_item(item_id)!=null and int(registry.get_cultivation(cultivation_rank_id).get("order",0))<int(registry.get_item(item_id).combat.get("required_use_realm_order",0)): return false
 	var item := registry.get_item(item_id)
+	var tool: Dictionary = records.get(item_id, {}).get("gathering_tool", {})
+	if not tool.is_empty():
+		return int(registry.get_cultivation(cultivation_rank_id).get("order", -1)) >= int(tool.required_realm_order)
 	if item != null and item.category in ["book","key"]: return true
 	if item != null and item.category == "spell":
 		return content_grants.get(TEST_SPELL_GRANT, false) or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
@@ -500,7 +547,7 @@ func select_board(item_id: String) -> String:
 
 func drag_data(source: String, id: String, quantity: int = 1) -> Dictionary:
 	var entry := storage.get_entry(id) if source == "storage" else inventory.get_instance(id)
-	if entry.is_empty():
+	if entry.is_empty() or (source == "storage" and not registry.get_item(entry.item_id).key_equipment_allowed()):
 		return {}
 	return {"kind": "map_loadout", "owner": get_instance_id(), "revision": revision, "source": source, "id": id, "quantity": quantity}
 
@@ -523,7 +570,7 @@ func placement_kind(data: Variant, cell: Vector2i) -> String:
 		if not inventory.swap_target(data.id, cell).is_empty(): return "swap"
 		return "place" if inventory.can_move(data.id, cell) else "invalid"
 	var item := registry.get_item(entry.item_id)
-	if item.category in ["plant", "beast", "mineral", "board", "food", "book"]: return "invalid"
+	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key"]: return "invalid"
 	if item.is_consumable():
 		var matching := inventory.matching_stack(item.id)
 		if entry.units.size() > 10:
@@ -608,6 +655,7 @@ func snapshot() -> Dictionary:
 	var result := layout_snapshot()
 	result.map_shortcuts=map_shortcuts.duplicate(true)
 	result.is_test_save=is_test_save
+	if is_test_save and test_allow_overcapacity_running: result.test_allow_overcapacity_running = true
 	result.version = 2
 	if not growth.is_empty():
 		result.growth = growth.duplicate(true)
@@ -615,6 +663,7 @@ func snapshot() -> Dictionary:
 	result.bag_capacity = bag_capacity
 	result.spirit_stones = spirit_stones
 	result.purchase_serial = purchase_serial
+	if not shop_stocks.is_empty(): result.shop_stocks = shop_stocks.duplicate(true)
 	result.respawn_rules_version = RESPAWN_RULES.VERSION
 	if not calendar.is_empty(): result.calendar = calendar.duplicate(true)
 	if not lodging_bonus.is_empty(): result.lodging_bonus = lodging_bonus.duplicate(true)
@@ -631,6 +680,9 @@ func snapshot() -> Dictionary:
 	for entry: Dictionary in storage.entries() + inventory.get_instances():
 		for unit: Dictionary in entry.units:
 			result.owned_units[unit.id] = entry.item_id
+	result.unit_enhancements = {}
+	for id: String in unit_enhancements:
+		if result.owned_units.has(id): result.unit_enhancements[id] = unit_enhancements[id]
 	result.content_grants = content_grants.duplicate()
 	if not battle_rewards.is_empty(): result.battle_rewards = battle_rewards.duplicate(true)
 	if not chest_offers.is_empty(): result.chest_offers = chest_offers.duplicate(true)
@@ -712,6 +764,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	var saved_shortcuts: Variant=raw.get("map_shortcuts",{})
 	if not MapShortcuts.valid(saved_shortcuts): return "地图入口提示记录无效。"
 	if raw.has("is_test_save") and not raw.is_test_save is bool: return "测试存档标记无效。"
+	if not raw.get("test_allow_overcapacity_running", false) is bool: return "测试存档跑步设置无效。"
 	var saved_stones: Variant = raw.get("spirit_stones", int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).spirit_stones))
 	var saved_serial: Variant = raw.get("purchase_serial", 0)
 	if not WorldCalendar.integer_between(saved_stones,0,1000000000) or not WorldCalendar.integer_between(saved_serial,0,1000000000): return "灵石或交易流水存档无效。"
@@ -719,6 +772,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not ContentRegistry._positive_integer(saved_capacity): return "储物袋容量存档无效。"
 	var saved_calendar: Variant = raw.get("calendar",WorldCalendar.initial())
 	if not WorldCalendar.valid_record(saved_calendar): return "游戏日历存档无效。"
+	var saved_shop_stocks: Variant = raw.get("shop_stocks", {})
+	if not preload("res://scripts/map/map_shop_stock.gd").valid(saved_shop_stocks, records): return "商店月度库存存档无效。"
 	var saved_lodging: Variant = raw.get("lodging_bonus",{})
 	if not MapInnLodging.valid_bonus(saved_lodging): return "住宿加成存档无效。"
 	var saved_food: Variant = raw.get("food_bonus",{})
@@ -817,7 +872,12 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		for item_id: String in carried.values():
 			if records[item_id].get("board_layout", "") == selected.id: board_carried = true
 		if not board_carried: return "当前阵盘必须随身携带。"
-	var checked := _validate_layout(raw, carried, true, selected, receipts.get(TEST_SPELL_GRANT, false))
+	var saved_levels: Variant = raw.get("unit_enhancements", {})
+	if not saved_levels is Dictionary: return "强化阶段存档无效。"
+	for id: Variant in saved_levels:
+		if not id is String or not owned.has(id) or not WorldCalendar.integer_between(saved_levels[id], 0, 2): return "强化单位或阶段无效。"
+		if int(saved_levels[id]) > 0 and not EquipmentEnhancement.available(owned[id], int(saved_levels[id])): return "此物品强化数值尚未开放。"
+	var checked := _validate_layout(raw, carried, true, selected, receipts.get(TEST_SPELL_GRANT, false), saved_levels)
 	if not checked.error.is_empty():
 		return checked.error
 	if enforce_capacity:
@@ -841,6 +901,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		ids[entry.id] = true
 		restored_formations.append({"id": entry.id, "name": entry.name, "icon": entry.icon, "layout": layout.layout})
 	_owned = owned
+	unit_enhancements = saved_levels.duplicate()
+	for id: String in unit_enhancements: unit_enhancements[id] = int(unit_enhancements[id])
 	warehouses = saved_warehouses.duplicate(true)
 	content_grants = receipts.duplicate()
 	content_grants["t01.115.v1"] = true
@@ -851,6 +913,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	chest_offers = offers.duplicate(true)
 	chest_cooldowns = chest_waiting.duplicate(true)
 	calendar = WorldCalendar.normalized(saved_calendar)
+	shop_stocks = saved_shop_stocks.duplicate(true)
+	for stock: Dictionary in shop_stocks.values(): stock.month = int(stock.month)
 	lodging_bonus = saved_lodging.duplicate(true)
 	food_bonus = saved_food.duplicate(true)
 	if not food_bonus.is_empty():
@@ -864,6 +928,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	quest_tracking = saved_tracking.duplicate(true)
 	map_shortcuts=saved_shortcuts.duplicate(true)
 	is_test_save=saved_test
+	test_allow_overcapacity_running = saved_test and raw.get("test_allow_overcapacity_running", false)
 	if quests[QuestState.ID].counts.deliver>0: quest_tracking.ids.erase(QuestState.ID)
 	bag_capacity = int(saved_capacity)
 	spirit_stones = int(saved_stones)
@@ -888,7 +953,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	formations = restored_formations
 	board = selected
 	quest_tracking = QuestTracking.normalized(quest_tracking,QuestTracking.entries(self))
-	_refresh_quest_item_status()
+	_refresh_key_item_status()
 	checked.inventory._registry = registry
 	_apply_checked_layout(checked)
 	QuestState.sync_flags(self)
@@ -924,7 +989,7 @@ func _validate_formation_layout(raw: Variant) -> Dictionary:
 	_sort_placements(placements)
 	return {"error": "", "layout": {"placements": placements}}
 
-func _validate_layout(raw: Variant, available_owned: Variant = null, return_unusable: bool = false, selected: BoardLayout = null, test_spells: bool = false) -> Dictionary:
+func _validate_layout(raw: Variant, available_owned: Variant = null, return_unusable: bool = false, selected: BoardLayout = null, test_spells: bool = false, levels: Variant = null) -> Dictionary:
 	var owned: Dictionary = carried_owned() if available_owned == null else available_owned
 	if selected == null: selected = board
 	if not raw is Dictionary or (raw.get("version") != 1 and raw.get("version") != 2) or raw.get("board_id") != selected.id or not raw.get("placements") is Array:
@@ -955,7 +1020,7 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 		for unit_id: Variant in unit_ids:
 			if not unit_id is String or owned.get(unit_id) != entry.item_id or used.has(unit_id):
 				return {"error": "行囊叠内单位缺失或重复。"}
-			units.append(_unit(unit_id, entry.item_id).units[0])
+			units.append(_unit(unit_id, entry.item_id, levels).units[0])
 			used[unit_id] = true
 		if restored.put({"instance_id": entry.instance_id, "item_id": entry.item_id, "units": units}, Vector2i(int(cell[0]), int(cell[1]))).is_empty():
 			var item := registry.get_item(entry.item_id)
@@ -969,7 +1034,7 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 	var remaining := SharedStorage.new()
 	for id: String in owned:
 		if not used.has(id):
-			remaining.put(_unit(id, owned[id]))
+			remaining.put(_unit(id, owned[id], levels))
 	return {"error": "", "inventory": restored, "storage": remaining, "layout": {"version": 1, "board_id": selected.id, "placements": placements}}
 
 func _apply_checked_layout(checked: Dictionary) -> void:
@@ -1012,6 +1077,21 @@ func save_formation(formation_name: String, icon: String, id: String = "", repla
 	revision += 1
 	formations_changed.emit()
 	return ""
+
+func restore_formation_records(previous: Array) -> void:
+	# Transaction rollback from an in-memory copy, without save hydration/migration.
+	formations.assign(previous.duplicate(true))
+	revision += 1
+	formations_changed.emit()
+
+func delete_formation(id: String) -> String:
+	for index in formations.size():
+		if formations[index].id == id:
+			formations.remove_at(index)
+			revision += 1
+			formations_changed.emit()
+			return ""
+	return "该阵型已不存在。"
 
 func apply_formation(id: String) -> String:
 	var entry := find_formation(id)

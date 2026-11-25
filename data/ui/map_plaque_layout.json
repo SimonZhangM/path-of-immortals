@@ -1,0 +1,15 @@
+{
+  "visible_size": [70.4734177215, 371.16],
+  "default_bounds": [102, 12, 180, 948],
+  "art_bounds": {
+    "map-title-qshw-complete.webp": [102, 12, 180, 948],
+    "map-title-qingshizhen-complete.webp": [104, 12, 176, 948],
+    "map-title-xiyuanyaopo-complete.webp": [103, 12, 177, 948],
+    "map-title-wumingjiuci-complete.webp": [103, 12, 178, 948],
+    "map-title-baishacun-complete.webp": [103, 12, 178, 948],
+    "map-title-diecuifeng-complete.webp": [105, 12, 174, 948],
+    "map-title-qinglanshandao-complete.webp": [101, 12, 182, 948],
+    "map-title-qinglanzong-complete.webp": [101, 12, 182, 948],
+    "map-title-qingheyuan-complete.webp": [102, 12, 179, 948]
+  }
+}

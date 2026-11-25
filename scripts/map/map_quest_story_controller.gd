@@ -50,7 +50,7 @@ func _process(_delta: float) -> void:
 	# Staged loading disables this node until the loading cover has disappeared.
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree(): return
 	if not map.startup_error.is_empty() or map.event_state.is_active(): return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	set_process(false)
 	var saved: Dictionary = model.story(map.loadout)
 	if model==QuestStory and saved.wake_pending and map.definition.id==model.data.home.map_id and map.travel.current_node_id==model.data.home.point_id:
@@ -127,7 +127,7 @@ func present() -> void:
 			var event: Dictionary = model.event(saved.active)
 			map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			var handover: bool = model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout)
-			map.reward_dialog.present(record,"任务物品",handover,false,not handover)
+			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 			map.reward_dialog.card.loadout = map.loadout
 			map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		else:

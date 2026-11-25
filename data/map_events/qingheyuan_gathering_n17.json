@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.qingheyuan.gathering_n17",
+  "type": "gathering",
+  "point_id": "base.map.qingheyuan.point.n17",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-qingheyuan-tianpancaocong.webp",
+    "description": "田边草丛沿着树荫铺开，叶缘微红的止血草散生在野花与碎石之间。",
+    "notes": {
+      "base.gathering.quick": "采下近处成熟的止血草，\n省时省力。",
+      "base.gathering.careful": "仔细分辨草丛，\n采集完好的止血草。",
+      "base.gathering.deep": "沿着田畔树荫，\n寻找更多止血草。"
+    }
+  },
+  "title": "田畔草丛",
+  "item_id": "base.material.zhixuecao",
+  "reward_prefix": "base.map_reward.qingheyuan.gathering_n17"
+}

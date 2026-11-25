@@ -79,7 +79,7 @@ func run() -> void:
 		if n == 2: await capture("ready-encounter")
 		map._retreat_encounter()
 		if n == 2: check(map.travel.current_node_id == PEAK+".point.n01", "cancel returns to previous node")
-	for n in [16,32]:
+	for n in [16]:
 		place(map,n)
 		check(not map._try_open_exit(map.travel.current_node_id) and map.content.get_node("Points/N%02d/Sign" % n).visible, "future exit keeps sign without transfer")
 	for n in [13,23]:

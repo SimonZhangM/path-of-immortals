@@ -23,8 +23,8 @@
       "portrait_region": [
         0,
         0,
-        411,
-        411
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -50,8 +50,8 @@
     "portrait_region": [
       0,
       0,
-      411,
-      411
+      502,
+      502
     ],
     "portrait_slot": [
       68,

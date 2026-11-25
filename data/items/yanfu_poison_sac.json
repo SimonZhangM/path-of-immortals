@@ -8,7 +8,7 @@
   ],
   "icon": "res://assets/item-enemy-yanfuduzhu-fudunang.webp",
   "cooldown": 6,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "armor_capacity": 0,
   "type": "item",
   "category": "item",
@@ -35,5 +35,8 @@
       "target": "enemy",
       "gate": "always"
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
   ]
 }

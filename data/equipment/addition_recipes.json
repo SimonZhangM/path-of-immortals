@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "recipes": {
+    "base.map_item.addition_qingtengjia": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.yingmu",
+          "kind": "basic",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.biyetengling_rentengxu",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_tengpi",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 8
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供护甲",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 11,
+            "effects.0.value": 4,
+            "armor_gain": 4,
+            "cooldown": 8.8,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 15,
+            "effects.0.value": 5,
+            "armor_gain": 5,
+            "cooldown": 8.5,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_chantenghubi": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.yingmu",
+          "kind": "basic",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.biyetengling_rentengxu",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_tengpi",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 2
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供护甲",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 3,
+            "effects.0.value": 3,
+            "armor_gain": 3,
+            "cooldown": 7.8,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 5,
+            "effects.0.value": 4,
+            "armor_gain": 4,
+            "cooldown": 7.5,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_yinquanhuxiu": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "kind": "basic",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.huizhu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.yanfu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_rentengxu",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_tengpi",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "barrier_capacity",
+          "label": "灵盾上限",
+          "base": 3
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供灵盾",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "barrier_capacity": 4,
+            "effects.0.value": 3,
+            "cooldown": 7.3,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "barrier_capacity": 6,
+            "effects.0.value": 4,
+            "cooldown": 7,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_yinquanhulv": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "kind": "basic",
+          "count_each_stage": 4
+        },
+        {
+          "material_id": "base.material.huizhu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.yanfu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_rentengxu",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_tengpi",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "barrier_capacity",
+          "label": "灵盾上限",
+          "base": 3
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供灵盾",
+          "base": 3
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "barrier_capacity": 4,
+            "effects.0.value": 4,
+            "cooldown": 8.8,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "barrier_capacity": 6,
+            "effects.0.value": 5,
+            "cooldown": 8.5,
+            "base_stamina_cost": 0,
+            "spirit_cost": 1
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_chitonghubi": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cutiekuang",
+          "kind": "basic",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.jingtiekuang",
+          "kind": "basic",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.qingfenglingtang_qingtangjiake",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 2
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供护甲",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 3,
+            "effects.0.value": 3,
+            "armor_gain": 3,
+            "cooldown": 7.8,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 5,
+            "effects.0.value": 4,
+            "armor_gain": 4,
+            "cooldown": 7.5,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_chitongjingjia": {
+      "quality": "凡品",
+      "material_options": [
+        {
+          "material_id": "base.material.cutiekuang",
+          "kind": "basic",
+          "count_each_stage": 8
+        },
+        {
+          "material_id": "base.material.jingtiekuang",
+          "kind": "basic",
+          "count_each_stage": 6
+        },
+        {
+          "material_id": "base.material.qingfenglingtang_qingtangjiake",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "armor_capacity",
+          "label": "护甲上限",
+          "base": 3
+        },
+        {
+          "key": "effects.0.value",
+          "label": "提供护甲",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 4,
+            "effects.0.value": 3,
+            "armor_gain": 3,
+            "cooldown": 9.3,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 4
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "armor_capacity": 6,
+            "effects.0.value": 4,
+            "armor_gain": 4,
+            "cooldown": 9,
+            "base_stamina_cost": 0,
+            "spirit_cost": 0
+          },
+          "fee": 8
+        }
+      ]
+    },
+    "base.map_item.addition_qingaiyaonang": {
+      "quality": "下品",
+      "material_options": [
+        {
+          "material_id": "base.material.cumabu",
+          "kind": "basic",
+          "count_each_stage": 2
+        },
+        {
+          "material_id": "base.material.huizhu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.yanfu_silk",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_rentengxu",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.biyetengling_tengpi",
+          "kind": "special_drop",
+          "count_each_stage": 1
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "kind": "refined_general",
+          "count_each_stage": 2
+        }
+      ],
+      "display_attributes": [
+        {
+          "key": "equipment_rules.power",
+          "label": "净化毒蚀层数",
+          "base": 1
+        },
+        {
+          "key": "base_stamina_cost",
+          "label": "每次触发体力消耗",
+          "base": 2
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "equipment_rules.power": 2,
+            "cooldown": 17.8,
+            "base_stamina_cost": 3,
+            "spirit_cost": 0
+          },
+          "fee": 2
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "equipment_rules.power": 3,
+            "cooldown": 17.5,
+            "base_stamina_cost": 4,
+            "spirit_cost": 0
+          },
+          "fee": 4
+        }
+      ]
+    }
+  }
+}

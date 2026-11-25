@@ -6,16 +6,28 @@ const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
 var map
 var menu: Control
 var settings: Control
+var _suspended_panels: Dictionary = {}
+var _map_title_was_visible := false
+var _player_was_playing := false
 
 func is_open() -> bool:
 	return is_instance_valid(menu)
 
 func open() -> void:
 	if is_open() or map.loadout==null or not map.startup_error.is_empty() or MapPresentation.transitioning: return
-	if map.is_save_browser_open() or map.is_world_map_open() or map.is_inventory_open() or map.is_technique_open() or map.is_task_open() or map.is_breakthrough_open() or map.is_exit_open(): return
-	if map.event_state!=null and map.event_state.is_active(): return
+	if map.is_save_browser_open() or map.is_exit_open(): return
+	var panels: Array = [map.character_screen,map.inventory_screen,map.technique_screen,map.task_screen,map.breakthrough_screen,map.world_map]
+	var fullscreen_open := panels.any(func(panel): return is_instance_valid(panel) and panel.visible)
+	if map.event_state!=null and map.event_state.is_active() and not fullscreen_open: return
+	_map_title_was_visible = map.status_header.map_title.visible
+	_player_was_playing = map.player.is_playing()
+	for panel: Control in panels:
+		if is_instance_valid(panel) and panel.visible:
+			_suspended_panels[panel] = panel.process_mode
+			panel.process_mode = Node.PROCESS_MODE_DISABLED
 	menu = Menu.new()
 	map.add_child(menu)
+	menu.z_index = 200
 	menu.action_requested.connect(_act)
 	ItemTooltipHost.for_control(map).dismiss()
 	map._end_drag()
@@ -27,14 +39,18 @@ func close() -> void:
 	if not is_open() or menu.busy or map.is_save_browser_open() or is_instance_valid(settings): return
 	menu.queue_free()
 	menu = null
-	map.player.play()
-	map.status_header.map_title.visible = bool(map.definition.get("show_map_title",true))
+	for panel: Control in _suspended_panels:
+		if is_instance_valid(panel): panel.process_mode = _suspended_panels[panel]
+	_suspended_panels.clear()
+	if _player_was_playing: map.player.play()
+	map.status_header.map_title.visible = _map_title_was_visible
 	map._update_optional_view_visibility()
 
 func return_from_saves() -> void:
 	if not is_open(): return
 	menu.show()
 	map.player.pause()
+	map.status_header.map_title.visible = _map_title_was_visible
 	map._update_optional_view_visibility()
 
 func _act(action: String) -> void:
@@ -49,6 +65,7 @@ func _act(action: String) -> void:
 			if is_instance_valid(settings): return
 			settings = SettingsPanel.new()
 			map.add_child(settings)
+			settings.z_index = menu.z_index+10
 			settings.closed.connect(_close_settings)
 			menu.hide()
 		"main_menu", "quit": _leave(action)
@@ -71,11 +88,14 @@ func _leave(action: String) -> void:
 		menu.busy = false
 		return
 	Metadata.stop()
-	map.deactivate_location()
 	if action=="quit":
+		# Keep the complete frame until the window closes, including the shortcut rail.
 		get_tree().quit()
 		return
 	await MapPresentation.fade_out(false,0.2)
+	# The busy modal already pauses gameplay and blocks input during the music fade.
+	# Deactivate only when removing the scene, so no UI layer disappears early.
+	map.deactivate_location()
 	var result := get_tree().change_scene_to_file("res://scenes/entry/start_menu.tscn")
 	if result!=OK:
 		map.activate_location()

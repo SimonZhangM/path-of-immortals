@@ -41,6 +41,9 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	error = catalog.load_entries("res://data/maps/minerals.json")
 	if not error.is_empty(): return {"state": null, "error": error}
 	definitions.append_array(catalog.visible_entries())
+	error = catalog.load_entries("res://data/maps/enhancement_materials.json")
+	if not error.is_empty(): return {"state": null, "error": error}
+	definitions.append_array(catalog.visible_entries())
 	var boards: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qinglan_boards.json"))
 	error = catalog.load_entries("res://data/maps/foods.json")
 	if not error.is_empty(): return {"state": null, "error": error}
@@ -53,6 +56,7 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	if not error.is_empty(): return {"state": null, "error": error}
 	definitions.append_array(catalog.visible_entries())
 	error = state.configure(registry, board, definitions)
+	if error.is_empty(): error = EquipmentEnhancement.validation_error(state.records)
 	if error.is_empty():
 		for enemy: Dictionary in registry._enemies.values():
 			for row: Dictionary in enemy.get("loot", []):

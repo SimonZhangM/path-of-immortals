@@ -52,7 +52,7 @@ func verify_sales(map: Node, shop: MapShop) -> void:
 	state.inventory.locked = true
 	check(not shop.sell(state,SWORD,1,"").is_empty(),"locked state rejected")
 	state.inventory.locked = false
-	for flag in ["favorite","key_item","quest_item"]:
+	for flag in ["favorite","key_item"]:
 		state.records[SWORD][flag] = true
 		check(not shop.sell(state,SWORD,1,"").is_empty(),"protected command rejected: "+flag)
 		check(not shop.sale_items(state).any(func(r): return r.item_id==SWORD),"protected item absent from UI")

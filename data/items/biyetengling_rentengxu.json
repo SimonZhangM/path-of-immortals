@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-biyetengling-rentengxu.webp",
   "cooldown": 3.5,
-  "stamina_cost": 2,
+  "stamina_cost": 1,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -33,5 +33,8 @@
       "value": 12,
       "damage_type": "钝击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.rattan"
   ]
 }

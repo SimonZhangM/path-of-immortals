@@ -1,0 +1,204 @@
+{
+  "id": "base.npc.fangzhili",
+  "name": "沈知州",
+  "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.fangzhili.welcome",
+  "topics": [
+    {
+      "id": "duties",
+      "label": "堂里的事",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili.duties.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "life",
+      "label": "入门日常",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili.life.01"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "案前闲谈",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.fangzhili.chat.01"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "clues": {},
+  "segments": {
+    "base.dialogue.fangzhili.welcome": {
+      "topic": "welcome",
+      "label": "初次招呼",
+      "lines": [
+        {
+          "speaker": "npc",
+          "text": "来执事堂找人，还是有事想问？我叫沈知州，堂里的名册和住处安排由我经手。"
+        },
+        {
+          "speaker": "player",
+          "text": "沈执事，我想问问宗里的事。"
+        },
+        {
+          "speaker": "npc",
+          "text": "问吧。初来不熟悉，多问几句，往后便少走些弯路。"
+        }
+      ],
+      "variants": [
+        {
+          "id": "registered",
+          "requires_flags": [
+            "base.story.qinglan.joined"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "手续已经办妥了。还有哪处没弄清楚？"
+            },
+            {
+              "speaker": "player",
+              "text": "想再向沈执事请教几句。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好，你说。"
+            }
+          ]
+        }
+      ]
+    },
+    "base.dialogue.fangzhili.duties.01": {
+      "topic": "duties",
+      "label": "堂里的事",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "执事堂平日都管些什么？"
+        },
+        {
+          "speaker": "npc",
+          "text": "新弟子录籍、核对名册、安排住处，这些归我们经手。"
+        },
+        {
+          "speaker": "player",
+          "text": "那宗里的差事也是在这里领？"
+        },
+        {
+          "speaker": "npc",
+          "text": "领差事去任务堂，和山外驻点往来则找外事堂。要是哪处没弄明白，先来问，我给你指路。"
+        }
+      ]
+    },
+    "base.dialogue.fangzhili.life.01": {
+      "topic": "life",
+      "label": "入门日常",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "刚入门，有什么要留心的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "先认清自己的住处和常去的地方，听讲习时把不懂的记下来。修炼也得有个次序。"
+        },
+        {
+          "speaker": "player",
+          "text": "要是记漏了呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "补问就是。没人指望你头一天便什么都懂，别不好意思开口。"
+        }
+      ]
+    },
+    "base.dialogue.fangzhili.chat.01": {
+      "topic": "chat",
+      "label": "案前闲谈",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（案边压着几张写得整齐的纸，沈知州顺手把翘起的一角抚平。）"
+        },
+        {
+          "speaker": "player",
+          "text": "这么多名字和住处，您都记得清？"
+        },
+        {
+          "speaker": "npc",
+          "text": "记得一些，但办事不能只凭记性。要紧的总得再核一遍。"
+        },
+        {
+          "speaker": "player",
+          "text": "原来如此。"
+        },
+        {
+          "speaker": "npc",
+          "text": "名字写错一个字，找人时就可能多跑半天。多看这一眼，比事后补救省心。"
+        }
+      ],
+      "variants": [
+        {
+          "id": "registered_brothers",
+          "requires_flags": [
+            "base.story.qinglan.joined"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "（案边压着几张写得整齐的纸，沈知州顺手把翘起的一角抚平。）"
+            },
+            {
+              "speaker": "player",
+              "text": "这么多名字和住处，您都记得清？"
+            },
+            {
+              "speaker": "npc",
+              "text": "记得一些，但办事不能只凭记性。要紧的总得再核一遍。"
+            },
+            {
+              "speaker": "player",
+              "text": "原来如此。"
+            },
+            {
+              "speaker": "npc",
+              "text": "名字写错一个字，找人时就可能多跑半天。多看这一眼，比事后补救省心。"
+            },
+            {
+              "speaker": "player",
+              "text": "您和砚舟师兄，平时也常这样说话？"
+            },
+            {
+              "speaker": "npc",
+              "text": "他小时候就嫌我叮嘱得多。如今出了门，还是报喜不报忧。"
+            },
+            {
+              "speaker": "player",
+              "text": "他倒是一直挺照顾我的。"
+            },
+            {
+              "speaker": "npc",
+              "text": "他认准了朋友，就肯用心。你们往后相互照应，我也放心些。"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

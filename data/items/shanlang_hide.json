@@ -23,5 +23,9 @@
     "waste_on_insufficient": true,
     "art_outline_px": 1
   },
-  "effects": []
+  "effects": [],
+  "material_tags": [
+    "base.material_type.leather",
+    "base.material_type.fur"
+  ]
 }

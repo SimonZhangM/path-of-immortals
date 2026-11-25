@@ -15,6 +15,8 @@ func attach(id: String) -> void:
 	var key: String = entry.units[0].id
 	if units.has(key):
 		units[key].id = id
+		units[key].item = sim._definitions[id]
+		units[key].owner = sim._owners[id]
 		return
 	units[key] = {"id": id, "owner": sim._owners[id], "item": sim._definitions[id], "uses": 0, "triggered": false, "started": false}
 	if sim.state.phase == GameState.Phase.BATTLE: start_unit(key, sim.state.time_usec)
@@ -61,7 +63,7 @@ func periodic_tick(key: String, at: int) -> void:
 		sim.record_trace.begin(sim.t01.record_source(owner, sim.t01.item_source(record.id)), at, "periodic")
 		sim.t01.emit("replay_trigger", at, {"target_id":owner.id})
 		for resource: String in periodic.resources:
-			sim.t01.restore(owner, resource, periodic.resources[resource], at, -1.0, sim.t01.item_source(record.id))
+			sim.t01.restore(owner, resource, periodic.resources[resource], at, -1.0, sim.t01.item_source(record.id).merged({"periodic":true}))
 		sim.record_trace.end()
 	record.next = at + roundi(periodic.interval * 1_000_000)
 	sim.queue.schedule(record.next, "item_periodic", {"key": key}, 2)

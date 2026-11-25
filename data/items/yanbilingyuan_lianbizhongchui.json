@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-yanbilingyuan-lianbizhongchui.webp",
   "cooldown": 8.2,
-  "stamina_cost": 6,
+  "stamina_cost": 3,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -36,5 +36,8 @@
       "value": 11,
       "damage_type": "钝击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
   ]
 }

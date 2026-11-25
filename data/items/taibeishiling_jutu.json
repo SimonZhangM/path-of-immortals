@@ -14,7 +14,7 @@
   "icon": "res://assets/item-enemy-taibeishiling-jutu.webp",
   "cooldown": 13,
   "stamina_cost": 0,
-  "spirit_cost": 4,
+  "spirit_cost": 2,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -28,7 +28,7 @@
     {
       "trigger": "on_activate",
       "effect": "restore_armor",
-      "value": 11
+      "value": 6
     },
     {
       "trigger": "on_activate",
@@ -38,5 +38,9 @@
       "target": "self",
       "gate": "always"
     }
+  ],
+  "material_tags": [
+    "base.material_type.soil",
+    "base.material_type.stone"
   ]
 }

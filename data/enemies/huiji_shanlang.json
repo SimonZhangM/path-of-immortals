@@ -6,8 +6,8 @@
     "experience": 1
   },
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 45,
-  "max_stamina": 42,
+  "max_hp": 23,
+  "max_stamina": 21,
   "innate_armor_type": "无甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -53,7 +53,9 @@
     "rank_label": "凡人级",
     "category_label": "野兽类",
     "description": "游猎于山径林缘，警觉凶狠，擅用利爪和尖牙快速扑袭。",
-    "traits": ["快攻"],
+    "traits": [
+      "快攻"
+    ],
     "battle_background": "res://assets/battle-qingshihewan-shanjihuilang.webp",
     "summary": [
       {

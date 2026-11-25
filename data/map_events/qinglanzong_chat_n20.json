@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.qinglanzong.chat_wenjianxi",
+  "type": "conversation",
+  "point_id": "base.map.qinglanzong.point.n20",
+  "trigger": "click",
+  "title": "外事堂",
+  "description": "温见溪 · 外事堂堂主\n接洽山外来客，整理各地文书，宗门与外界的往来由此联络。",
+  "leave_label": "离开外事堂",
+  "dialogue": "res://data/dialogues/wenjianxi.json",
+  "presentation": {
+    "background": "res://assets/tanchuang-qinglanzong-3tangtongyong.webp",
+    "illustration": "res://assets/tanchuang-qinglanzong-waishitang.webp",
+    "frame": "",
+    "simple_chat": true,
+    "title_icon": "res://assets/tanchuang-qinglanzong-waishitang-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "title_center_y": 145.5
+  }
+}

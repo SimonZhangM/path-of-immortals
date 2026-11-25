@@ -7,7 +7,17 @@
     "res://assets/UI-game-bg2.webp",
     "res://assets/UI-game-bg3.webp",
     "res://assets/UI-game-bg4.webp",
-    "res://assets/UI-game-bg5.webp"
+    "res://assets/UI-game-bg5.webp",
+    "res://assets/UI-game-bg6.webp",
+    "res://assets/UI-game-bg7.webp",
+    "res://assets/UI-game-bg8.webp",
+    "res://assets/UI-game-bg9.webp",
+    "res://assets/UI-game-bg10.webp",
+    "res://assets/UI-game-bg11.webp",
+    "res://assets/UI-game-bg12.webp",
+    "res://assets/UI-game-bg13.webp",
+    "res://assets/UI-game-bg14.webp",
+    "res://assets/UI-game-bg15.webp"
   ],
   "shade": {"opacity": 0.82, "fade_start": 0.10, "fade_end": 0.70},
   "logo": "res://assets/UI-game-canglanjie.webp",

@@ -34,7 +34,7 @@ func run() -> void:
 	check(RiverQuest.story(state).line==2 and RiverQuest.story(state).reward_pending,"receipt after pickup action")
 	check(map.reward_dialog.visible and map.dialogue.visible and not map.reward_dialog.shade.visible,"receipt over dialogue without black shade")
 	check(map.reward_dialog.card.entry.name=="残破古镜" and map.reward_dialog.card.entry.icon=="res://assets/item-faqi-rw-canpogujing.webp","requested name and art")
-	check(map.reward_dialog.card.entry.quest_item,"task item")
+	check(map.reward_dialog.card.entry.key_item,"task item")
 	check(ItemTooltip.effect_text(state.registry.get_item(MIRROR)).contains("来历与用途尚不明"),"mysterious tooltip description")
 	await switch_to("wumingjiuci",5)
 	check(RiverQuest.story(state).reward_pending and map.reward_dialog.visible,"pending receipt reload")

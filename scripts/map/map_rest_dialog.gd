@@ -1,12 +1,11 @@
 class_name MapRestDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal rest_requested
 signal warehouse_requested
 signal cancelled
 
 # Same authored canvas and native-pixel typography as chest observation.
-const FRAME := Rect2(32,32,1474,840)
 const INK := Color("fbf4bf")
 const GOLD := Color("ffda69")
 const PICTURE_FRAME := preload("res://assets/tanchuang-huifu-picframe.webp")
@@ -14,11 +13,26 @@ const START_IDLE := preload("res://assets/tanchuang-huifu-kaishi1.webp")
 const START_HOVER := preload("res://assets/tanchuang-huifu-kaishi2.webp")
 const WAREHOUSE_IDLE := preload("res://assets/tanchuang-huifu-cangku1.webp")
 const WAREHOUSE_HOVER := preload("res://assets/tanchuang-huifu-cangku2.webp")
+# Native 1536x901 common recovery artwork. The transparent trim uses the same
+# canvas/crop as the backing, preserving center alignment and authored margins.
+const COMMON_BACKGROUND := "res://assets/tanchuang-tongyong-huifu.webp"
+const HOME_BACKGROUND := "res://assets/tanchuang-qingshizhen-shineizijia1.webp"
+const HOME_REST_ICON_COVER := Rect2(866,401,202,202)
+const HOME_REST_ICON_RECT := Rect2(875,410,184,184)
+const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
+const COMMON_INNER_FRAME := Rect2(76,82,1381,748)
+const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
+const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
+var empty_rest_icon: TextureRect
+var empty_title_icon: TextureRect
+var title_icon: TextureRect
+var rest_icon: TextureRect
 var picture_frame: TextureRect
+var inner_frame: TextureRect
 var heading: Label
 var description: Label
 var location_kind: Label
@@ -74,12 +88,27 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
+	# Optional blank region for locations whose small illustration is not supplied yet.
+	empty_rest_icon=_image(Rect2(866,375,202,198))
+	empty_rest_icon.hide()
+	empty_title_icon=_image(Rect2(838,104,91,82))
+	empty_title_icon.hide()
+	title_icon=_image(Rect2(850,116,66,64))
+	rest_icon=_image(Rect2(875,382,184,184))
 	var picture_rect:=Rect2(Vector2(460,451)-PICTURE_FRAME.get_size()*0.5,PICTURE_FRAME.get_size())
 	illustration=_image(picture_rect.grow(-4))
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
 	picture_frame=_image(picture_rect)
 	picture_frame.texture=PICTURE_FRAME
+	inner_frame=_image(FRAME)
+	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
+	var inner_atlas:=AtlasTexture.new()
+	inner_atlas.atlas=COMMON_FRAME_ART
+	inner_atlas.region=FRAME
+	inner_frame.texture=inner_atlas
+	inner_frame.z_index=illustration.z_index+1
+	inner_frame.hide()
 	heading=_label("",Rect2(936,107,270,81),50)
 	heading.add_theme_font_override("font",_hei)
 	description=_label("",Rect2(850,221,562,119),26)
@@ -228,6 +257,37 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	atlas.atlas=load(event.presentation.background)
 	atlas.region=FRAME
 	backing.texture=atlas
+	var common_background: bool=event.presentation.background==COMMON_BACKGROUND
+	picture_frame.visible=not common_background
+	inner_frame.visible=common_background
+	illustration.material=null
+	if common_background:
+		illustration.set_meta("source_rect",COMMON_ILLUSTRATION)
+		var fade:=ShaderMaterial.new()
+		fade.shader=ILLUSTRATION_FADE
+		illustration.material=fade
+	var title_path: String=event.presentation.get("title_icon","")
+	var rest_path: String=event.presentation.get("rest_icon","")
+	empty_title_icon.visible=not common_background and (event.presentation.get("hide_title_icon",false) or not title_path.is_empty())
+	if empty_title_icon.visible:
+		var blank_title:=AtlasTexture.new()
+		blank_title.atlas=atlas.atlas
+		blank_title.region=Rect2(390,100,91,82)
+		empty_title_icon.texture=blank_title
+	_set_optional_icon(title_icon,title_path)
+	_set_optional_icon(rest_icon,rest_path)
+	empty_rest_icon.visible=not common_background and (event.presentation.get("hide_rest_icon",false) or not rest_path.is_empty())
+	if empty_rest_icon.visible:
+		var blank:=AtlasTexture.new()
+		blank.atlas=atlas.atlas
+		blank.region=Rect2(390,100,202,198)
+		if event.presentation.background==HOME_BACKGROUND:
+			# This legacy template bakes a taller bed/ring below the generic slot.
+			# Cover its entire interior footprint while preserving the gold rim.
+			empty_rest_icon.set_meta("source_rect",HOME_REST_ICON_COVER)
+			blank.region=Rect2(390,100,202,202)
+			rest_icon.set_meta("source_rect",HOME_REST_ICON_RECT)
+		empty_rest_icon.texture=blank
 	illustration.texture=null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
 	heading.text=event.title
 	description.text=event.description
@@ -248,6 +308,16 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	set_busy(false)
 	show()
 	_layout()
+
+func _set_optional_icon(target: TextureRect, path: String) -> void:
+	target.texture=null
+	target.visible=not path.is_empty()
+	if path.is_empty(): return
+	var texture: Texture2D=load(path)
+	var cropped:=AtlasTexture.new()
+	cropped.atlas=texture
+	cropped.region=preload("res://scripts/map/map_texture_metrics.gd").solid_rect(texture).grow(1).intersection(Rect2(Vector2.ZERO,texture.get_size()))
+	target.texture=cropped
 
 func _refresh_food() -> void:
 	var selected: Dictionary = _food_state.records.get(selected_food_id,{}) if _food_state!=null else {}
@@ -292,7 +362,7 @@ func cancel() -> void:
 
 func _layout() -> void:
 	if canvas==null: return
-	var factor:=minf(size.x/1920.0,size.y/1080.0)*0.9
+	var factor := _frame_scale()
 	canvas.size=(FRAME.size*factor).round()
 	canvas.position=((size-canvas.size)*0.5).round()
 	for control in _geometry:
@@ -301,6 +371,8 @@ func _layout() -> void:
 			control.add_theme_font_size_override("font_size",maxi(1,roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position=((rect.position-FRAME.position)*factor).round()
 		control.size=(rect.size*factor).round()
+	if illustration.material is ShaderMaterial:
+		illustration.material.set_shader_parameter("draw_width",illustration.size.x)
 	if warning.text.contains("\n"):
 		# The baked warning icon is centered at source y=703; align the first line to it.
 		var first_line_center:=warning.size.y*0.5-float(warning.get_line_height())*0.5

@@ -1,12 +1,21 @@
 class_name LegacyCombatFixture
 extends RefCounted
 
+const ITEM_ID := "base.test.fire_sword"
+const ARMOR_ID := "base.armor.iron_armor"
+const CLAW_ID := "base.weapon.dog_claw"
+const CLAW_INSTANCE := "run.enemy.0.claw"
+const ENEMY_ID := "base.enemy.wild_dog"
+const STORAGE_IDS := ["base.weapon.qingfeng", "base.weapon.chixiao", "base.armor.xuantie", "base.armor.qinglin", "base.pill.huichun", "base.pill.yunling", "base.pill.yiqi"]
+
 # Retain the historical V0.10 regression baseline explicitly. Real scenes use
 # ContentRegistry and the default consumable-armor simulation, never this file.
 class LegacyRegistry extends ContentRegistry:
 	func load_base_content() -> bool:
 		if not super.load_base_content():
 			return false
+		_load_directory("res://tests/fixtures/legacy_equipment", "item")
+		if not errors.is_empty(): return false
 		# Historical combat fixtures predate board resource bonuses.
 		for board in _boards.values():
 			board.resource_bonuses.clear()
@@ -23,6 +32,15 @@ static func configure(game: GameManager) -> void:
 	game.registry = registry()
 	game.use_saved_loadout = false
 	game.legacy_fixed_defense = true
+	game.enemy_id = ENEMY_ID
+	game.initial_enemy_equipment.assign([
+		{"instance_id": CLAW_INSTANCE, "item_id": CLAW_ID, "cell": Vector2i(1, 1)}
+	])
+	game.initial_equipment.assign([
+		{"instance_id": GameManager.SWORD_INSTANCE, "item_id": ITEM_ID, "cell": Vector2i.ZERO},
+		{"instance_id": GameManager.ARMOR_INSTANCE, "item_id": ARMOR_ID, "cell": Vector2i(1, 1)}
+	])
+	game.initial_storage_ids.assign(STORAGE_IDS)
 
 static func game() -> GameManager:
 	var instance := GameManager.new()

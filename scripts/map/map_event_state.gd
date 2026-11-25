@@ -22,6 +22,7 @@ var enemy_available: Callable
 var event_unlocked: Callable
 var chest_resolver: Callable
 var _active_snapshot: Dictionary = {}
+var _location_parent: Dictionary = {}
 var narrative_rng := RandomNumberGenerator.new()
 
 func _init(content: MapEventRegistry, completion_record: Variant = null, encounter_record: Variant = null) -> void:
@@ -58,7 +59,7 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 	if event.type == "rest" and trigger == "arrival":
 		if not first_visit: return false
 	# Arrival encounters can be retried by clicking while standing at the node.
-	elif event.get("trigger", "click") != trigger and not (event.type in ["encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation"] and trigger == "click"):
+	elif event.get("trigger", "click") != trigger and not (event.type in ["encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation", "location_view"] and trigger == "click"):
 		return false
 	for prerequisite in registry.events[event_id].get("requires_completed", []):
 		if not completed.has(prerequisite):
@@ -71,7 +72,7 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 		var descriptions: Array = enemy.get("encounter_descriptions", [])
 		if not descriptions.is_empty(): _active_snapshot.description = descriptions[narrative_rng.randi_range(0, descriptions.size() - 1)]
 	line_index = 0
-	phase = event.type if event.type in ["encounter","chest","gathering","rest","shop","clinic","inn","cultivation"] else ("illustration" if event.presentation.has("illustration") else "dialogue")
+	phase = event.type if event.type in ["encounter","chest","gathering","rest","shop","clinic","inn","cultivation","location_view"] else ("illustration" if event.presentation.has("illustration") else "dialogue")
 	if event.type == "conversation": phase = "clinic"
 	if event.type == "chest" and event.has("observation"):
 		phase = "chest_observation"
@@ -95,7 +96,7 @@ func current_speaker_id() -> String:
 func advance() -> String:
 	if not is_active():
 		return ""
-	if phase in ["reward", "encounter", "chest_observation", "chest", "gathering", "gathering_animation", "gathering_reward", "rest", "shop", "clinic", "inn", "cultivation"]:
+	if phase in ["reward", "encounter", "chest_observation", "chest", "gathering", "gathering_animation", "gathering_reward", "rest", "shop", "clinic", "inn", "cultivation", "location_view"]:
 		return ""
 	if phase == "illustration":
 		phase = "dialogue"
@@ -132,11 +133,31 @@ func open_chest() -> bool:
 
 func close_rest() -> bool:
 	if phase != "rest": return false
+	if not _location_parent.is_empty():
+		_active_snapshot = _location_parent
+		_location_parent = {}
+		active_id = _active_snapshot.id
+		phase = "location_view"
+		line_index = 0
+		return true
 	# A rest site is reusable; closing it never completes or removes its sign.
 	active_id=""
 	phase=""
 	line_index=0
 	return true
+
+func open_location_rest(marker_id: String) -> bool:
+	if phase != "location_view" or not _location_parent.is_empty(): return false
+	var parent := active_event()
+	for marker: Dictionary in parent.presentation.markers:
+		if marker.id != marker_id or not marker.has("rest"): continue
+		_location_parent = parent
+		_active_snapshot = marker.rest.duplicate(true)
+		active_id = _active_snapshot.id
+		phase = "rest"
+		line_index = 0
+		return true
+	return false
 
 func close_shop() -> bool:
 	if phase != "shop": return false
@@ -157,6 +178,14 @@ func close_cultivation() -> bool:
 	active_id = ""
 	phase = ""
 	line_index = 0
+	return true
+
+func close_location_view() -> bool:
+	if phase != "location_view": return false
+	active_id = ""
+	phase = ""
+	line_index = 0
+	_active_snapshot.clear()
 	return true
 
 func close_inn() -> bool:

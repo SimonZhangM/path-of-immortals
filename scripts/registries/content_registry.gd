@@ -150,8 +150,11 @@ func register_trait(raw: Dictionary) -> bool:
 	_traits[raw["id"]] = raw.duplicate(true)
 	return true
 
-func get_item(id: String) -> ItemData:
-	return _items.get(id)
+func get_item(id: String, enhancement_level: int = 0) -> ItemData:
+	return EquipmentEnhancement.item(_items.get(id), enhancement_level)
+
+func item_for_entry(entry: Dictionary) -> ItemData:
+	return get_item(str(entry.get("item_id", entry.get("id", ""))), EquipmentEnhancement.level(entry))
 
 func get_enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {}).duplicate(true)
@@ -259,6 +262,8 @@ func register_item(raw: Dictionary) -> bool:
 	if error.is_empty():
 		var cooldown: Variant = raw.get("cooldown")
 		var rotates: bool = raw.get("training",false) == true
+		var capability: Dictionary = raw.get("combat",{}).get("equipment_rules",{})
+		rotates = rotates or capability.get("op")=="cleanse" or capability.get("prepared",false)
 		for effect in raw["effects"]:
 			if effect is Dictionary and effect.get("trigger") == "on_activate":
 				rotates = true
@@ -283,6 +288,8 @@ func register_item(raw: Dictionary) -> bool:
 		error = "defense must be a nonnegative integer"
 	if error.is_empty() and not _nonnegative_integer(raw.get("armor_capacity", 0)):
 		error = "armor capacity must be a nonnegative integer"
+	if error.is_empty() and not _nonnegative_integer(raw.get("barrier_capacity", 0)):
+		error = "barrier capacity must be a nonnegative integer"
 	if error.is_empty() and raw.get("armor_slot", "") not in ["", "衣甲", "头盔", "盾"] + T01Definition.SLOTS:
 		error = "invalid armor slot"
 	if error.is_empty() and raw.get("armor_type", "") not in ["", "轻甲", "重甲", "灵甲"]:
@@ -330,6 +337,8 @@ func register_enemy(raw: Dictionary) -> bool:
 	var error := _validate_identity(raw)
 	if error.is_empty() and not raw.get("battle_enabled", true) is bool:
 		error = "battle_enabled must be boolean"
+	if error.is_empty() and raw.has("battle_time_limit_seconds") and (not _positive_integer(raw.battle_time_limit_seconds) or raw.battle_time_limit_seconds > 86400):
+		error = "battle_time_limit_seconds must be an integer from 1 to 86400"
 	if error.is_empty() and raw.has("presentation"):
 		error = EnemyPresentation.validation_error(raw.presentation, raw.get("battle_enabled", true))
 	if error.is_empty() and raw.has("encounter_descriptions"):

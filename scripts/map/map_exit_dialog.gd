@@ -20,6 +20,7 @@ var error_label: Label
 var _design_size := DESIGN_SIZE
 var _compact_content: MarginContainer
 var _notice_only := false
+var _busy := false
 
 func _init() -> void:
 	name = "MapExitDialog"
@@ -168,6 +169,9 @@ func _button(text: String, path: String, index: int) -> TextureButton:
 	var row_width := button.size.x * 2.0 + ACTION_GAP
 	button.position = Vector2(INNER_LEFT + (INNER_WIDTH - row_width) * 0.5 + index * (button.size.x + ACTION_GAP) + CONTENT_OFFSET_X, DESIGN_SIZE.y - MapRewardDialog.ACTION_BOTTOM_GAP - button.size.y)
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	button.set_meta("cursor_hover", func(_point: Vector2) -> int:
+		return GameCursorManager.State.FORBIDDEN if button.disabled and not _busy else GameCursorManager.State.INTERACT
+	)
 	button.focus_mode = FOCUS_NONE
 	canvas.add_child(button)
 	var caption := _label(text, Rect2(Vector2.ZERO, button.size), 26, Color.WHITE, button)
@@ -183,6 +187,7 @@ func present(title: String) -> void:
 	_layout()
 
 func set_busy(busy: bool) -> void:
+	_busy = busy
 	confirm_button.disabled = busy
 	cancel_button.disabled = busy
 

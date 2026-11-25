@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.qinglanshandao.rest_n16",
+  "type": "rest",
+  "point_id": "base.map.qinglanshandao.point.n16",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-qinglanshandao-songyincaoping.webp",
+    "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp"
+  },
+  "title": "松荫草坪",
+  "rest_kind": "outdoor",
+  "description": "长阶旁的松荫遮住日光，草地平整，可在此歇脚调息。",
+  "note": "暂歇片刻，\n调息养神。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

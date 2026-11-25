@@ -3,6 +3,7 @@ extends RefCounted
 
 const SPIRIT_STONE_ID := "base.currency.spirit_stones"
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
+const Tools = preload("res://scripts/map/map_gathering_tools.gd")
 
 # A presentation record only: currency never enters the item registry or bag.
 static func record_for(records: Dictionary, id: String) -> Dictionary:
@@ -37,7 +38,7 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 			if options.methods[i].id == offer.get("method_id"): index = i
 		if index < 0: return false
 		var forecast := options.forecast(index)
-		if offer.quantity < forecast.total_min or offer.quantity > forecast.total_max or offer.get("days") != forecast.days: return false
+		if offer.get("days") != forecast.days or not Tools.valid_offer(offer, forecast, records, record): return false
 	return true
 
 static func pending(state: MapLoadoutState, event: Dictionary) -> Dictionary:
@@ -62,6 +63,12 @@ static func prepare(state: MapLoadoutState, event: Dictionary, method_id: String
 	var offer := {"id": "%s.%d" % [event.reward_prefix,number], "item_id": event.item_id,
 		"quantity": forecast.base + rng.randi_range(forecast.extra_min,forecast.extra_max),
 		"method_id": method_id, "days": forecast.days}
+	var tool := Tools.best(state, record)
+	if not tool.is_empty():
+		offer.tool_id = tool.id
+		offer.tool_bonus_percent = tool.bonus_percent
+		offer.base_quantity = offer.quantity
+		offer.quantity *= 1 + int(tool.bonus_percent) / 100
 	if QuestState.stage(state.quests)=="gathering": offer.quest_id = QuestState.ID
 	var candidate := MapLoadoutState.new()
 	candidate.registry = state.registry

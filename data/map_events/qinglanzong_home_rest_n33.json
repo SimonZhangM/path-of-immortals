@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.qinglanzong.home_rest",
+  "type": "rest",
+  "point_id": "base.map.qinglanzong.point.n33",
+  "trigger": "click",
+  "rest_kind": "indoor",
+  "title": "我的住所",
+  "description": "这是你目前在青岚宗的住所。屋内简朴安静，可安心休憩。\n这里可供你休息恢复，也可存放各类物品。",
+  "note": "清静安宁\n助你安心休养",
+  "action_label": "开始休息",
+  "recovery_percent": 100,
+  "duration_days": 1,
+  "warehouse_id": "base.warehouse.qinglanzong.home",
+  "presentation": {
+    "background": "res://assets/tanchuang-qingshizhen-shineizijia1.webp",
+    "illustration": "res://assets/tanchuang-huifu-qinglanzong-wodezhusuo.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-qinglanzong-wodezhusuo-small.webp"
+  }
+}

@@ -47,7 +47,7 @@ func run() -> void:
 		for card: Button in visible_cards:
 			check(screen.left_panel.get_global_rect().encloses(card.get_global_rect()), "five cards fit left panel")
 			check(card.size.is_equal_approx(visible_cards[0].size), "selected and unselected cards same dimensions")
-		check(absf(visible_cards[0].get_global_rect().position.y-row.end.y-15*factor)<0.1, "list stays at y204 below resized categories")
+		check(absf(visible_cards[0].get_global_rect().position.y-row.end.y-15*factor)<0.1, "list retains fifteen pixel gap below raised categories")
 		check(absf((row.position.x-screen.left_panel.get_global_rect().position.x)/factor-6.166667)<0.01 and visible_cards[0].size==Vector2(241,94), "category row and cards use tighter side margins")
 	root.size = Vector2i(2560,1440)
 	await settle()

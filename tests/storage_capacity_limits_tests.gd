@@ -45,7 +45,12 @@ func test_quest_capacity(source: MapLoadoutState) -> void:
 		check(state.storage_used_slots()==100 and not state.storage_over_capacity(),"quest stack consumes no capacity "+item_id)
 		check(state.storage_records().any(func(record: Dictionary): return record.id==item_id and record.quantity==3),"quest items remain visible "+item_id)
 	var letter: String = quest_ids[0]
-	check(Transfer.execute(state,HOME,letter,false,"").is_empty(),"quest stack deposits")
+	check(not Transfer.execute(state,HOME,letter,false,"").is_empty(),"key stack deposit blocked")
+	var legacy := state.snapshot()
+	legacy.warehouses[HOME] = {}
+	for unit_id: String in legacy.owned_units:
+		if legacy.owned_units[unit_id] == letter: legacy.warehouses[HOME][unit_id] = letter
+	check(state.restore(legacy).is_empty(), "legacy warehouse keys remain recoverable")
 	var preview := Transfer.preview(state,HOME,letter,true)
 	check(preview.projected==100 and not preview.blocked and preview.sufficient,"quest withdrawal preview consumes no capacity")
 	check(Transfer.execute(state,HOME,letter,true,"").is_empty() and state.storage_used_slots()==100,"full bag accepts quest withdrawal")
@@ -65,7 +70,7 @@ func test_quest_capacity(source: MapLoadoutState) -> void:
 	next.growth=CultivationGrowth.initial(1)
 	error=state.restore(next)
 	check(error.is_empty(),"unlocked guide fixture restores "+error)
-	check(not state.records["base.map_item.training_guide_stone"].quest_item and MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item("base.map_item.training_guide_stone")) and state.storage_over_capacity(),"unlocked ordinary guide consumes capacity")
+	check(not state.records["base.map_item.training_guide_stone"].key_item and MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item("base.map_item.training_guide_stone")) and state.storage_over_capacity(),"unlocked ordinary guide consumes capacity")
 
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))

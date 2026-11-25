@@ -118,5 +118,13 @@
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
     "board_layout": "base.board.yanbilingyuan"
+  },
+  {
+    "id": "base.enemy.shilianmukui",
+    "name": "试炼木傀",
+    "portrait": "res://assets/portrait-enemy-shilianmukui.webp",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
+    "board_layout": "base.board.shilianmukui"
   }
 ]

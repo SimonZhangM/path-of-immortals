@@ -2,6 +2,7 @@ class_name MapInventoryItemCard
 extends Control
 
 signal selection_changed
+signal document_requested(item_id: String)
 
 const DESIGN_WIDTH := 190.0
 # Card height divided by width.
@@ -54,15 +55,21 @@ func set_selected(value: bool) -> void:
 	selection_changed.emit()
 
 func _storage_drag_data() -> Dictionary:
-	if transfer_drag_provider.is_valid(): return transfer_drag_provider.call(entry.id)
+	if transfer_drag_provider.is_valid(): return transfer_drag_provider.call(entry.get("storage_id", entry.id))
 	if entry.category == "book": return {}
 	return loadout.drag_data("storage", entry.get("storage_id", ""), selected_quantity()) if loadout != null and equipment_actions_enabled else {}
 
 func cursor_hover_state(_point: Vector2) -> int:
-	if transfer_drag_provider.is_valid(): return GameCursorManager.State.DRAG_READY
+	if square_layout or transfer_drag_provider.is_valid(): return GameCursorManager.State.INTERACT
 	if loadout != null and equipment_actions_enabled and entry.category != "book" and loadout.can_use_item(entry.id) and not _storage_drag_data().is_empty():
-		return GameCursorManager.State.DRAG_READY
-	return GameCursorManager.State.INTERACT if square_layout else GameCursorManager.State.NORMAL
+		return GameCursorManager.State.INTERACT
+	return GameCursorManager.State.NORMAL
+
+func cursor_press_feedback_enabled(_point: Vector2) -> bool:
+	return (equipment_actions_enabled or transfer_drag_provider.is_valid()) and (_left_armed or _drag_requested)
+
+func cursor_drag_state() -> int:
+	return GameCursorManager.State.DRAGGING
 
 func cursor_drag_is_valid(data: Variant) -> bool:
 	if not data is Dictionary or loadout == null: return false
@@ -110,8 +117,13 @@ func bind_loadout(model: MapLoadoutState, board: MapLoadoutBoard) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	if _handle_selection_input(event): return
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not preload("res://scripts/map/map_item_document.gd").pages_for(entry.id).is_empty():
+		ItemTooltipHost.for_control(self).dismiss()
+		document_requested.emit(entry.id)
+		accept_event()
+		return
 	if transfer_request.is_valid() and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		transfer_request.call(entry.id)
+		transfer_request.call(entry.get("storage_id", entry.id))
 		accept_event()
 		return
 	if loadout == null or not equipment_actions_enabled or not event is InputEventMouseButton or not event.pressed:
@@ -138,7 +150,7 @@ func build_item_tooltip(_for_text: String) -> Object:
 	if loadout == null:
 		return null
 	var tooltip := ItemTooltip.new()
-	tooltip.configure(loadout.registry.get_item(entry.id), CultivationDescription.tooltip_context(loadout.knowledge, entry.id, loadout.registry.get_item(entry.id)), -1, 0, loadout.can_use_item(entry.id))
+	tooltip.configure(loadout.registry.item_for_entry(entry), CultivationDescription.tooltip_context(loadout.knowledge, entry.id, loadout.registry.item_for_entry(entry)), -1, 0, loadout.can_use_item(entry.id))
 	return tooltip
 
 func _begin_drag(data: Dictionary) -> void:
@@ -174,6 +186,7 @@ func _notification(what: int) -> void:
 func configure(record: Dictionary, category_name: String, square: bool = false) -> void:
 	square_layout = square
 	entry = record.duplicate(true)
+	preload("res://scripts/ui/enhancement_badge.gd").add_to(self, int(entry.get("enhancement_level", 0)), 24)
 	name = "Item_" + String(entry.id).get_file()
 	var frame_path := str(entry.get("card_frame", "")) if entry.category == "book" or entry.quality.is_empty() else MapItemQuality.background_path(entry.quality)
 	frame = load(frame_path) if not frame_path.is_empty() else null
@@ -233,6 +246,10 @@ func configure(record: Dictionary, category_name: String, square: bool = false) 
 	if entry.category == "mineral": categories = ["矿石"]
 	if entry.category == "board": categories = [entry.get("board_level", "")]
 	var subcategory: String = entry.get("subcategory", "")
+	# Compact cards show the authored purpose; the shared tooltip retains details
+	# such as 修炼 alongside the purpose and task-protection tags.
+	var artifact_caption := preload("res://scripts/data/artifact_role.gd").caption(entry)
+	if not artifact_caption.is_empty(): subcategory = artifact_caption
 	if entry.category == "armor" and subcategory.begins_with("护具·"):
 		subcategory = ItemTooltip.classification_caption(subcategory)
 	if not subcategory.is_empty():
@@ -240,12 +257,12 @@ func configure(record: Dictionary, category_name: String, square: bool = false) 
 	if entry.category == "weapon" and entry.has("damage_type"):
 		categories.append(entry.damage_type)
 	if entry.category == "book": categories.assign(entry.get("tags", []))
-	if entry.category == "artifact" and entry.get("recovery", false): categories.append("恢复")
-	if entry.get("quest_item",false) and "任务物品" not in categories: categories.append("任务物品")
+	if entry.get("key_item",false) and "关键物品" not in categories: categories.append("关键物品")
 	if entry.has("armor_type"):
 		categories.append(entry.armor_type)
 	var seen_tags := {}
 	for caption: String in categories:
+		caption = ItemTooltip.classification_caption(caption)
 		if caption.is_empty() or seen_tags.has(caption):
 			continue
 		seen_tags[caption] = true

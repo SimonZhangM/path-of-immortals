@@ -61,8 +61,8 @@
       "portrait_region": [
         0,
         0,
-        411,
-        411
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -72,8 +72,8 @@
       "portrait_region": [
         0,
         0,
-        411,
-        411
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -83,8 +83,8 @@
       "portrait_region": [
         0,
         0,
-        354,
-        354
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     }
@@ -785,7 +785,7 @@
     },
     "jade_missing": {
       "lines": [
-        "（该把温玉佩还给沈砚舟了。先将玉佩从阵盘或仓库收回行囊；若还包在行李里，就腾出一个空位再来。）"
+        "（该把温玉佩还给沈砚舟了。先将玉佩从阵盘收回行囊；若还包在行李里，就取出来再来。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu"

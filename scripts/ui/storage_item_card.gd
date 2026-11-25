@@ -17,7 +17,7 @@ func configure(game: GameManager, entry: Dictionary) -> void:
 	manager = game
 	storage_id = entry["instance_id"]
 	_entry = entry.duplicate(true)
-	item = manager.registry.get_item(entry["item_id"])
+	item = manager.registry.item_for_entry(entry)
 	custom_minimum_size = Vector2(144, 186)
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var box := StyleBoxFlat.new()
@@ -144,7 +144,10 @@ func selected_quantity() -> int:
 	return int(quantity_picker.value) if quantity_picker != null else 1
 
 func cursor_hover_state(_point: Vector2) -> int:
-	return GameCursorManager.State.DRAG_READY if not drag_data().is_empty() else GameCursorManager.State.NORMAL
+	return GameCursorManager.State.INTERACT if not drag_data().is_empty() else GameCursorManager.State.NORMAL
+
+func cursor_drag_state() -> int:
+	return GameCursorManager.State.DRAGGING
 
 func cursor_drag_is_valid(data: Variant) -> bool:
 	return data is Dictionary and data.get("epoch") == manager.interaction_epoch and not drag_data().is_empty()

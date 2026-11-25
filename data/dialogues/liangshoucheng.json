@@ -1,0 +1,540 @@
+{
+  "id": "base.npc.liangshoucheng",
+  "name": "梁守诚",
+  "portrait": "res://assets/ui-portrait-liangshoucheng.webp",
+  "portrait_region": [
+    0,
+    0,
+    502,
+    502
+  ],
+  "portrait_frame": "res://assets/UI-portrait-putongren.webp",
+  "welcome": "base.dialogue.liangshoucheng.welcome",
+  "topics": [
+    {
+      "id": "cargo",
+      "label": "货栈事务",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.liangshoucheng.cargo.01",
+        "base.dialogue.liangshoucheng.cargo.02",
+        "base.dialogue.liangshoucheng.cargo.03",
+        "base.dialogue.liangshoucheng.cargo.04"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "visitors",
+      "label": "山下来客",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.liangshoucheng.visitors.01",
+        "base.dialogue.liangshoucheng.visitors.02",
+        "base.dialogue.liangshoucheng.visitors.03"
+      ],
+      "story": [],
+      "revisits": []
+    },
+    {
+      "id": "chat",
+      "label": "闲聊",
+      "fixed_label": true,
+      "initial": [
+        "base.dialogue.liangshoucheng.chat.01",
+        "base.dialogue.liangshoucheng.chat.02"
+      ],
+      "story": [],
+      "revisits": []
+    }
+  ],
+  "segments": {
+    "base.dialogue.liangshoucheng.welcome": {
+      "topic": "welcome",
+      "label": "初次相识",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（案后的男子正对着货单清点木箱。看见你进来，他抬了抬手，又低头核了一遍数目。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "稍等……嗯，齐了。找我有事？"
+        },
+        {
+          "speaker": "player",
+          "text": "路过进来看看。这里就是货栈？"
+        },
+        {
+          "speaker": "npc",
+          "text": "是。宗里从外头买进来的、往外头卖出去的，都在这里交接。我叫梁守诚，管货栈这些事。"
+        },
+        {
+          "speaker": "player",
+          "text": "我叫{player.full_name}。"
+        },
+        {
+          "speaker": "npc",
+          "text": "好，记住了。叫我梁管事就行。"
+        },
+        {
+          "speaker": "player",
+          "text": "（他把货单压在镇纸下，朝案旁空着的地方示意了一下。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "进来吧。门口得留着搬货，咱们站这边说。"
+        },
+        {
+          "speaker": "player",
+          "text": "会不会耽误你做事？"
+        },
+        {
+          "speaker": "npc",
+          "text": "这批已经点完了。你想问什么？"
+        }
+      ],
+      "set_facts": [
+        "base.story.liangshoucheng.name_known"
+      ]
+    },
+    "base.dialogue.liangshoucheng.cargo.01": {
+      "topic": "cargo",
+      "label": "这些货送去哪儿",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "这里这么多箱子，都是给旁边商铺的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "铺里只占一部分。还有各处日用的东西、送往各峰的物料，也有要发往山外的，得分开放。"
+        },
+        {
+          "speaker": "player",
+          "text": "你怎么分得清？"
+        },
+        {
+          "speaker": "npc",
+          "text": "箱上有签，册上也有记。哪一批来的、里面装什么、送到哪里，先核清楚，再放到一处。"
+        },
+        {
+          "speaker": "player",
+          "text": "领货的人来了，照着拿就行？"
+        },
+        {
+          "speaker": "npc",
+          "text": "还得当面点一遍。少了什么、哪件磕坏了，就在这儿说清，别等搬远了才发现。"
+        },
+        {
+          "speaker": "player",
+          "text": "那不是又要搬回来？"
+        },
+        {
+          "speaker": "npc",
+          "text": "可不是。抬出去容易，再请人抬回来，人家看我的眼神可就不一样了。"
+        }
+      ]
+    },
+    "base.dialogue.liangshoucheng.cargo.02": {
+      "topic": "cargo",
+      "label": "连绳结也要看",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（他经过一只木箱时，伸手拉了拉箱上的绳结，又低头看了一眼箱底。）"
+        },
+        {
+          "speaker": "player",
+          "text": "绳结也要检查？"
+        },
+        {
+          "speaker": "npc",
+          "text": "当然。抬起来才发现松了，箱子往下一坠，可来不及再系。"
+        },
+        {
+          "speaker": "player",
+          "text": "箱底呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "看看有没有受潮。有回送来的纸，外头摸着还好，底下的草垫已经湿透了。"
+        },
+        {
+          "speaker": "player",
+          "text": "纸也湿了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "底下几包湿了，幸好发现得早，及时拆开分放，没把整箱都闷坏。那次忙了好一阵。"
+        },
+        {
+          "speaker": "npc",
+          "text": "所以现在多看两眼。真出了事，可比弯这一下腰费工夫。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.cargo.01"
+      ]
+    },
+    "base.dialogue.liangshoucheng.cargo.03": {
+      "topic": "cargo",
+      "label": "往山外卖的丹符",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "宗里也有东西拿到外头卖？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有。宗里炼制的一些丹药、绘成的符箓，会经这里发往天河商域，交给合作的商家出售。"
+        },
+        {
+          "speaker": "player",
+          "text": "到了他们手里，你这里就忙完了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "还得核交接。什么丹、什么符，品相、数目，都得跟单子对上。有出入，也得把事情弄清楚。"
+        },
+        {
+          "speaker": "player",
+          "text": "自己宗里的东西，出门前也查得这么细？"
+        },
+        {
+          "speaker": "npc",
+          "text": "更得查。瓶子封没封好，符有没有折损，送出去前看明白。总不能等人家来问，我才回头找。"
+        },
+        {
+          "speaker": "player",
+          "text": "看来发货也不轻省。"
+        },
+        {
+          "speaker": "npc",
+          "text": "是啊。人家接下来的，是青岚宗的货。真有疏漏，我这边也得给个交代。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.cargo.02"
+      ]
+    },
+    "base.dialogue.liangshoucheng.cargo.04": {
+      "topic": "cargo",
+      "label": "灵兽和它们的口粮",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "除了这些物料，还会从外面买什么？"
+        },
+        {
+          "speaker": "npc",
+          "text": "灵兽也有。有些是从天河商域购来的，喂它们的食物也会从那边进。"
+        },
+        {
+          "speaker": "player",
+          "text": "连吃的都要买这么远？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有些口粮，山上未必备得齐。要哪一种、备多少，得问照料它们的人，再照单去办。"
+        },
+        {
+          "speaker": "player",
+          "text": "那灵兽送来，也是你查验？"
+        },
+        {
+          "speaker": "npc",
+          "text": "我先核来处和交接的单子，再请懂育兽的弟子来看。路上吃得怎样、有没有不舒服，这些得让他们问仔细。"
+        },
+        {
+          "speaker": "player",
+          "text": "你经手这么多，总该懂一些吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "常见的认得些。可认得名字，和知道怎么养，还是两回事。有只不肯吃东西的，我可不敢自己乱喂。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.cargo.03"
+      ]
+    },
+    "base.dialogue.liangshoucheng.visitors.01": {
+      "topic": "visitors",
+      "label": "货从哪儿来",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "这些货，都是从哪里送来的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "宗里缺的东西，小部分从青石镇买，大部分要从天河商域进。"
+        },
+        {
+          "speaker": "player",
+          "text": "我还以为有山下的镇子，就够了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "镇上能买齐的，自然方便。不过宗里用的东西多，总有那边没有的。天河商域商家多，能找的货也多，我们跟不少商家都有来往。"
+        },
+        {
+          "speaker": "player",
+          "text": "这么多人，你都认得？"
+        },
+        {
+          "speaker": "npc",
+          "text": "常来的，大多认得。有个老伙计，人还没到，先在外头喊我备水。"
+        },
+        {
+          "speaker": "player",
+          "text": "听着很熟了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "来往多了嘛。他哪回换了副新扁担，我都看得出来。"
+        },
+        {
+          "speaker": "player",
+          "text": "货迟了，你会催吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "得问清缘故。遇上雨，山路不好走，总得让人慢些。真有急用，我就先把消息送过去，免得等货的人干着急。"
+        }
+      ]
+    },
+    "base.dialogue.liangshoucheng.visitors.02": {
+      "topic": "visitors",
+      "label": "门边的长凳",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（门边放着一条长凳，旁边的小桌上有水壶和几只粗瓷碗。）"
+        },
+        {
+          "speaker": "player",
+          "text": "这儿是给送货的人歇脚的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。一路挑上来，卸完货，总得坐会儿再走。"
+        },
+        {
+          "speaker": "player",
+          "text": "你还给他们备了茶？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有时有茶，有时就一壶热水。都喝得惯。"
+        },
+        {
+          "speaker": "player",
+          "text": "那你平常也坐这儿？"
+        },
+        {
+          "speaker": "npc",
+          "text": "坐。有时听他们说说山下的新鲜事。"
+        },
+        {
+          "speaker": "player",
+          "text": "听过什么有趣的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "前阵子有人夸镇上一家的面，说了一碗茶的工夫。把我说饿了，问他是哪家，他竟想不起名字。"
+        },
+        {
+          "speaker": "player",
+          "text": "那不是白听了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "可不。我让他下回先认清招牌，再来跟我说。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.visitors.01"
+      ]
+    },
+    "base.dialogue.liangshoucheng.visitors.03": {
+      "topic": "visitors",
+      "label": "各有各的熟门路",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "天河商域那么多商家，宗里是固定找一家进货？"
+        },
+        {
+          "speaker": "npc",
+          "text": "不止一家。各家熟悉的东西不同，哪能指望一家把所有货都备齐。"
+        },
+        {
+          "speaker": "player",
+          "text": "也是，卖符纸的，未必就懂灵兽。"
+        },
+        {
+          "speaker": "npc",
+          "text": "正是。买什么就找熟悉那一行的。宗里的丹药、符箓往外卖，也有常合作的商家接。"
+        },
+        {
+          "speaker": "player",
+          "text": "合作久了，是不是就省心些？"
+        },
+        {
+          "speaker": "npc",
+          "text": "好商量些。缺了哪样、哪批得晚些，彼此早说一声。不过送来的东西，还是得照样查。"
+        },
+        {
+          "speaker": "player",
+          "text": "熟人也不例外？"
+        },
+        {
+          "speaker": "npc",
+          "text": "熟人才好当面说清。少了一件，当时添上就是；隔了几个月再提，两边都想不起来，多别扭。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.visitors.02"
+      ]
+    },
+    "base.dialogue.liangshoucheng.chat.01": {
+      "topic": "chat",
+      "label": "也有记错的时候",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "你管这么多东西，就没记混过？"
+        },
+        {
+          "speaker": "npc",
+          "text": "有。最早帮着点货时，我还觉得自己记性好，听一遍就够了。"
+        },
+        {
+          "speaker": "player",
+          "text": "后来呢？"
+        },
+        {
+          "speaker": "npc",
+          "text": "把两处要的数目记反了。一边多送，一边少送。我拿着单子来回跑，赶在别人开箱前又换回来。"
+        },
+        {
+          "speaker": "player",
+          "text": "没人发现？"
+        },
+        {
+          "speaker": "npc",
+          "text": "怎么没有？两边的人都看着我搬呢。带我的人还问我，怎么一早上见了我三回。"
+        },
+        {
+          "speaker": "player",
+          "text": "那你怎么说？"
+        },
+        {
+          "speaker": "npc",
+          "text": "照实说呗。总不能说我想多认认路。"
+        },
+        {
+          "speaker": "npc",
+          "text": "后来就老老实实记下来。现在你看我翻册子快，是翻得多了，真没什么过人的记性。"
+        }
+      ]
+    },
+    "base.dialogue.liangshoucheng.chat.02": {
+      "topic": "chat",
+      "label": "隔壁的唐姑娘",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "隔壁商铺的人，也常到你这里来？"
+        },
+        {
+          "speaker": "npc",
+          "text": "常来。唐映禾就在那边当值，铺里的货，我们时常要一起核。"
+        },
+        {
+          "speaker": "npc",
+          "text": "有回她等我写单子，顺手在纸边画了只小兽。我多看了两眼，她就问我画得像不像。"
+        },
+        {
+          "speaker": "player",
+          "text": "你看得出来？"
+        },
+        {
+          "speaker": "npc",
+          "text": "那只我没经手过，光看画还真认不出来，只好说，画得挺精神。"
+        },
+        {
+          "speaker": "player",
+          "text": "她怎么说？"
+        },
+        {
+          "speaker": "npc",
+          "text": "笑我夸得一点用都没有。不过还是把名字告诉我了，又指着耳朵和尾巴讲了半天。"
+        },
+        {
+          "speaker": "player",
+          "text": "你倒跟着学了一回。"
+        },
+        {
+          "speaker": "npc",
+          "text": "是啊。我还让她以后把名字写在画边上。下回再问，我总不能还只会那一句。"
+        }
+      ],
+      "requires_done": [
+        "base.dialogue.liangshoucheng.chat.01"
+      ]
+    }
+  },
+  "clues": {},
+  "greetings": {
+    "low_ratio": 0.5,
+    "close_interval": 0,
+    "ordinary": [
+      "base.dialogue.liangshoucheng.greeting.daily.01",
+      "base.dialogue.liangshoucheng.greeting.daily.02",
+      "base.dialogue.liangshoucheng.greeting.daily.03",
+      "base.dialogue.liangshoucheng.greeting.daily.04"
+    ],
+    "close": [],
+    "phases": [],
+    "entries": {
+      "base.dialogue.liangshoucheng.greeting.daily.01": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "来了？这边有空，过来说。"
+          }
+        ]
+      },
+      "base.dialogue.liangshoucheng.greeting.daily.02": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "找我啊？正好，这会儿不忙。"
+          }
+        ]
+      },
+      "base.dialogue.liangshoucheng.greeting.daily.03": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "等我把这笔记完……好了，你说。"
+          }
+        ]
+      },
+      "base.dialogue.liangshoucheng.greeting.daily.04": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "想喝水就自己倒，碗在壶边。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.liangshoucheng.visitors.02"
+        ]
+      }
+    }
+  }
+}

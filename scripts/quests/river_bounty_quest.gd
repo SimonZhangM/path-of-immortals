@@ -6,6 +6,9 @@ const PREFIX := "base.map_event.quest.hewanchuhuan."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/river_bounty.json"))
 static var boards: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/notice_boards.json"))
 
+static func enabled() -> bool:
+	return data.get("enabled", true)
+
 static func initial() -> Dictionary:
 	return {"active":"","line":0,"location":{},"choice_pending":false,"reward_pending":false,"accepted_location":"","accepted_at":0,"updated_at":0,"informed":false,"delivery_revealed":false,"completed":false}
 
@@ -19,7 +22,7 @@ static func accepted(state: MapLoadoutState) -> bool:
 	return not story(state).accepted_location.is_empty()
 
 static func available(state: MapLoadoutState) -> bool:
-	return MerchantRoadQuest.story(state).stage=="completed"
+	return enabled() and MerchantRoadQuest.story(state).stage=="completed"
 
 static func quantity(state: MapLoadoutState, item_id: String) -> int:
 	return state.carried_owned().values().count(item_id)
@@ -30,11 +33,12 @@ static func ready(state: MapLoadoutState) -> bool:
 	return true
 
 static func refresh_objectives(state: MapLoadoutState) -> void:
+	if not enabled(): return
 	if accepted(state) and story(state).informed and ready(state): story(state).delivery_revealed = true
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID or not boards.has(data.get("board_id","")): return "河湾除患配置无效。"
-	if ID not in boards[data.board_id].commissions: return "公告板未登记河湾除患。"
+	if enabled() and ID not in boards[data.board_id].commissions: return "公告板未登记河湾除患。"
 	for location: Dictionary in [board(),data.mayor]:
 		if not MapLoadoutState.valid_map_location(location): return "河湾除患地点无效。"
 	for scene: Dictionary in data.scenes.values():
@@ -71,6 +75,7 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	return result
 
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
+	if not enabled(): return ""
 	var location := {"map_id":map_id,"point_id":point_id}
 	var saved := story(state)
 	if not saved.active.is_empty(): return saved.active if saved.location==location else ""
@@ -81,6 +86,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	return "delivery" if ready(state) else ""
 
 static func interaction(state: MapLoadoutState, map_id: String, point_id: String) -> String:
+	if not enabled(): return ""
 	var scene := arrival(state,map_id,point_id)
 	if not scene.is_empty(): return scene
 	if accepted(state) and story(state).informed and not story(state).completed and {"map_id":map_id,"point_id":point_id}==data.mayor: return "reminder"
@@ -110,6 +116,7 @@ static func _finish(saved: Dictionary) -> void:
 	saved.reward_pending = false
 
 static func command(state: MapLoadoutState, path: String, action: String, scene := "") -> String:
+	if not enabled(): return "此委托暂未开放。"
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state

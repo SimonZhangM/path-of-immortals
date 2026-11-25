@@ -35,6 +35,8 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var gates := RiverQuest.gates(map.loadout,map.definition.id)
+	if QinglanDepartureQuest.garden_route_closed(map.loadout,map.definition.id):
+		gates.routes[QinglanDepartureQuest.data.garden_route_id] = true
 	# Merge gates before publishing them so independent quest adapters cannot overwrite each other.
 	if map.definition.id==FishingNetQuest.data.reef.map_id and not FishingNetQuest.route_open(map.loadout):
 		gates.routes[FishingNetQuest.data.route_id] = true
@@ -80,7 +82,7 @@ func _claim_parcels() -> void:
 func _process(_delta: float) -> void:
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree() or not map.startup_error.is_empty(): return
 	if map.event_state.is_active(): return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	set_process(false)
 	if not RiverQuest.story(map.loadout).parcels.is_empty(): _claim_parcels()
 	try_arrival(map.travel.current_node_id)

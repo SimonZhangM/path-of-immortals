@@ -7,6 +7,7 @@ var random_seed: int = DEFAULT_RANDOM_SEED
 const INSERTION_COOLDOWN_USEC := 3_000_000
 var insertion_cooldown_usec: int = INSERTION_COOLDOWN_USEC
 var settlement_interval_usec: int = 0
+var time_limit_usec: int = 0
 var clock := SimulationClock.new()
 var queue := EventQueue.new()
 var state: GameState
@@ -29,6 +30,7 @@ var t01: T01CombatRules
 var timeline: CombatTimeline
 var cultivation: CultivationCombat
 var item_rules: BattleItemRules
+var equipment: EquipmentMechanics
 
 func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_companions: Array = [], enemy_companions: Array = [], legacy_fixed_defense: bool = false, battle_seed: int = DEFAULT_RANDOM_SEED) -> void:
 	random_seed = battle_seed
@@ -56,11 +58,13 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 					configuration_error = "Unknown or changed trait definition"
 					return
 	# Rule selection is explicit, independent of map inventory registration.
+	time_limit_usec = int(state.teams[1][0].definition.get("battle_time_limit_seconds", 0)) * 1_000_000
 	if not legacy_fixed_defense:
 		t01 = T01CombatRules.new(self)
 		timeline = CombatTimeline.new(self)
 		cultivation = CultivationCombat.new(self)
 		item_rules = BattleItemRules.new(self)
+		equipment = EquipmentMechanics.new(self)
 	for side in 2:
 		for member in state.teams[side]:
 			member.defense_sources.clear()
@@ -163,7 +167,7 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		_owners[id].defense_sources.erase(id)
 		_owners[id].remove_armor_source(id)
 	_versions[id] = int(_versions.get(id, 0)) + 1
-	var item := _registry.get_item(entry["item_id"])
+	var item := _registry.item_for_entry(entry)
 	if not member.can_use_item(item):
 		detach(id)
 		return
@@ -198,6 +202,7 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 	state.item_runtime[id] = {"item_id": item.id, "owner_id": member.id, "side": side, "next_activation_usec": 0, "activation_count": 0, "frozen_until_usec": frozen_until, "ready_at_usec": frozen_until + item.cooldown_usec, "entered": false}
 	if t01 != null:
 		timeline.attach(id, inserted_during_battle)
+		equipment.register(id, state.time_usec, inserted_during_battle)
 		t01.refresh_equipment(member)
 		state.item_runtime[id].reactive_ready = state.time_usec + 9_000_000
 		if item.combat.get("first_ready", false):
@@ -260,6 +265,9 @@ func start() -> bool:
 	if not configuration_error.is_empty() or state.phase != GameState.Phase.PREPARATION:
 		return false
 	state.phase = GameState.Phase.BATTLE
+	if time_limit_usec > 0:
+		# Damage at the deadline resolves first; never use a UI/wall-clock timer.
+		queue.schedule(time_limit_usec, "time_limit", {}, 10)
 	_pending_events.append({"kind": "started", "at_usec": 0, "random_seed": random_seed})
 	if t01 != null:
 		for team: Array in state.teams:
@@ -270,6 +278,7 @@ func start() -> bool:
 			if team[0].definition.get("initialize_equipped_full", false):
 				for resource in ["hp", "stamina", "spirit"]: team[0].set(resource, team[0].maximum(resource))
 		item_rules.start()
+		equipment.start()
 	_sync_toxins()
 	if timeline != null:
 		for id: String in _definitions: timeline.sync(id, 0)
@@ -289,7 +298,7 @@ func _can_activate(id: String) -> bool:
 	var item: ItemData = _definitions[id]
 	if item_rules != null and not item_rules.available(id): return false
 	if t01 != null and (item.rule_version == 1 or item.category == "weapon" and item.effects.all(func(e: Dictionary): return e.effect == "damage")):
-		return owner.can_use_item(item) and not item.effects_for("on_activate").is_empty() and t01.can_activate(owner, item, state.time_usec)
+		return owner.can_use_item(item) and (not item.effects_for("on_activate").is_empty() or equipment.has_action(item)) and equipment.can_activate(id,state.time_usec) and t01.can_activate(owner, item, state.time_usec)
 	if not owner.can_use_item(item) or owner.hp <= 0 or item.effects_for("on_activate").is_empty() or owner.stamina < item.stamina_cost:
 		return false
 	if item.is_consumable():
@@ -319,6 +328,7 @@ func request_retreat() -> bool:
 
 # Wake on commands/resource events, never poll items each rendered frame.
 func _wake_items(at_usec: int) -> void:
+	if equipment != null: equipment.sync_flights(at_usec)
 	if item_rules != null: item_rules.wake(at_usec)
 	if timeline != null:
 		timeline.wake(at_usec)
@@ -400,7 +410,11 @@ func advance(real_delta: float, flush_pending := false) -> void:
 		var event := queue.pop_next()
 		var at_usec: int = event["due_usec"]
 		state.time_usec = at_usec
-		if event["kind"] == "retreat":
+		if event["kind"] == "time_limit":
+			_check_result(at_usec)
+			if not state.is_finished(): _finish("timeout", at_usec)
+			break
+		elif event["kind"] == "retreat":
 			_check_result(at_usec)
 			if not state.is_finished():
 				_finish("retreat", at_usec)
@@ -430,6 +444,8 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			item_rules.periodic_tick(event.payload.key, at_usec)
 		elif event.kind == "item_followup":
 			item_rules.followup(event.payload, at_usec)
+		elif event.kind == "equipment_flight":
+			equipment.flight_event(event.payload,at_usec)
 		else:
 			_activate(event["payload"], at_usec)
 		_wake_items(at_usec)
@@ -646,6 +662,9 @@ func _check_result(at_usec: int) -> void:
 	elif not state.has_survivor(1):
 		_finish("victory", at_usec)
 	else:
+		# Timed assessments remain available for paused loadout adjustments,
+		# even if the current loadout cannot attack. The deadline ends the trial.
+		if time_limit_usec > 0: return
 		if t01 != null:
 			for team: Array in state.teams:
 				var member: PartyMemberState = team[0]
@@ -656,6 +675,7 @@ func _check_result(at_usec: int) -> void:
 					return
 		if _pending_restores > 0:
 			return
+		if equipment != null and not equipment.flights.is_empty(): return
 		if item_rules != null and item_rules.has_future_recovery(): return
 		for side in 2:
 			if state.teams[side][0].toxin_stacks > 0:
@@ -680,7 +700,7 @@ func _check_result(at_usec: int) -> void:
 
 func _finish(result: String, at_usec: int) -> void:
 	state.finish_reason = result
-	if result == "retreat": result = "defeat"
+	if result in ["retreat", "timeout"]: result = "defeat"
 	state.result = result
 	state.retreat_at_usec = -1
 	state.phase = GameState.Phase.FINISHED
@@ -691,6 +711,7 @@ func _finish(result: String, at_usec: int) -> void:
 	queue.clear()
 	_scheduled_toxins.clear()
 	_pending_restores = 0
+	if equipment != null: equipment.flights.clear()
 	if timeline != null:
 		timeline.controls.clear()
 	if t01 != null:

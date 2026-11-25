@@ -77,7 +77,7 @@ func run() -> void:
 	finish_bench()
 	check(Bench.story(state).line==5 and Bench.story(state).reward_pending,"tool receipt follows taking tools line")
 	check(map.dialogue.visible and map.reward_dialog.visible and not map.reward_dialog.shade.visible,"receipt overlays dialogue without black shade")
-	check(state.records[Bench.data.item_id].quest_item and not MapShop.new()._sale_allowed(state,Bench.data.item_id),"toolkit is protected quest item")
+	check(state.records[Bench.data.item_id].key_item and not MapShop.new()._sale_allowed(state,Bench.data.item_id),"toolkit is protected quest item")
 	await shot("tool-receipt")
 	var capacity: Dictionary = state.storage_capacity_rules.duplicate(true)
 	state.storage_capacity_rules.test_capacity_override = state.storage_used_slots()

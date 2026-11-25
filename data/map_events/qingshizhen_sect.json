@@ -6,9 +6,10 @@
   "catalog": "res://data/shops/qingshizhen_sect.json",
   "dialogue": "res://data/dialogues/xieyunshu.json",
   "presentation": {
-    "title_center_y": 132.5,
-    "background": "res://assets/tanchuang-qingshizhen-zongmenpu.webp",
-    "conversation_background": "res://assets/tanchuang-qingshizhen-zongmenpu2.webp",
+    "title_center_y": 145.5,
+    "background": "res://assets/tanchuang-tongyong-zongmenshangpu-business.webp",
+    "conversation_background": "res://assets/tanchuang-tongyong-zongmenshangpu-chat.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "conversation_portrait": "res://assets/ui-portrait-xieyunshu.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-zongmenshangpu-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"

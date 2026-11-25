@@ -1,11 +1,10 @@
 class_name MapGatheringDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal cancelled
 signal gathering_requested(forecast: Dictionary)
 
 # Coordinates follow the existing artwork; trim only the outer transparent canvas.
-const FRAME := Rect2(32, 32, 1474, 840)
 const CARD_RECTS := [Rect2(657,548,216,245), Rect2(918,548,211,245), Rect2(1175,548,214,245)]
 # Source-art bands calibrated to the 2026-10-09 background update.
 const HERB_FRAME := Rect2(730,198,267,286)
@@ -14,7 +13,7 @@ const HERB_NAME_BOTTOM := 449.0
 const FORECAST_FRAME := Rect2(1049,198,268,286)
 const METHOD_TIME_BOTTOM := 733.0
 const INK := Color("fbf4bf")
-const DISPLAY_SCALE := 0.9
+const Tools = preload("res://scripts/map/map_gathering_tools.gd")
 # Source-art inner rim x80 / y80..822 and heading divider's left end x618.
 const ILLUSTRATION_AREA := Rect2(80, 80, 538, 742)
 var options := MapGatheringOptions.new()
@@ -45,6 +44,9 @@ var _kai_font: SystemFont
 var _idle_textures: Array[Texture2D] = []
 var _selected_textures: Array[Texture2D] = []
 var _busy := false
+var _gathering_model: MapLoadoutState
+var _gathering_record: Dictionary = {}
+var yield_labels: Array[Label] = []
 
 class HerbSlot extends Control:
 	var model: MapLoadoutState
@@ -103,10 +105,10 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	_label("稍后再说", Rect2(1235,114,167,43), 27, INK, true, true)
 	_label(">", Rect2(1379,114,18,43), 27, INK, true, true).name = "LaterChevron"
 	_label("预计收获", Rect2(FORECAST_FRAME.get_center().x-42,213,84,36), 20, INK, true, true)
-	var names := ["基础收获", "随机额外", options.activity+"方式", options.activity+"耗时"]
+	var names := ["基础收获", "随机额外", options.activity+"方式", "实用工具"]
 	for row in 4:
 		var y := 257.5 + row * 41.0
-		_label(names[row], Rect2(1105,y,92,35), 18, INK, false, true)
+		_label(names[row], Rect2(1105,y,92,35), 18, INK, false, true).name = "ForecastCaption%d" % row
 		var value := _rich_label("—", Rect2(1191,y,98,35), 19, Color("8be2bb"))
 		value.add_theme_font_override("normal_font", _kai_font)
 		value_labels.append(value)
@@ -155,6 +157,8 @@ func _build_location_illustration() -> void:
 	_place(location_frame, frame_rect)
 
 func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Dictionary = {}) -> void:
+	_gathering_model = model
+	_gathering_record = record.duplicate(true)
 	_location = options.locations.get(record.id, {}).duplicate(true)
 	_location.merge(presentation, true)
 	if location_illustration != null:
@@ -252,6 +256,7 @@ func _build_method(index: int) -> void:
 	_label(method.name, Rect2(rect.position.x+8,600+options.method_name_offset_y,rect.size.x-16,39), 26, Color(method.color), true, true).name = "MethodName%d" % index
 	var forecast := options.forecast(index)
 	var gain := _label("获得 %d～%d %s" % [forecast.total_min,forecast.total_max,options.unit], Rect2(rect.position.x+76,649,rect.size.x-85,38), 18)
+	yield_labels.append(gain)
 	var time := _label("耗时 %d天" % forecast.days, Rect2(rect.position.x+76,694,rect.size.x-85,37), 18)
 	gain.add_theme_font_override("font", _kai_font)
 	time.add_theme_font_override("font", _kai_font)
@@ -319,10 +324,17 @@ func activate_method(index: int) -> void:
 		select_method(index)
 		return
 	set_busy(true)
-	gathering_requested.emit(options.forecast(index))
+	gathering_requested.emit(_forecast(index))
+
+func _forecast(index: int) -> Dictionary:
+	return Tools.forecast(options, index, _gathering_model, _gathering_record)
 
 func _refresh_selection() -> void:
+	var tool := Tools.best(_gathering_model, _gathering_record)
+	var tool_name: String = tool.get("name", "无工具")
 	for index in action_buttons.size():
+		var gain := _forecast(index)
+		yield_labels[index].text = "获得 %d～%d %s" % [gain.total_min,gain.total_max,options.unit]
 		selection_frames[index].visible = index == selected_index
 		# Selection determines the art; pointer hover does not change it.
 		if options.text_buttons:
@@ -334,13 +346,16 @@ func _refresh_selection() -> void:
 			action.texture_hover = texture
 			action.texture_pressed = texture
 			action.texture_disabled = texture
-	var forecast := options.forecast(selected_index)
+	var forecast := _forecast(selected_index)
 	if forecast.is_empty():
 		for label in value_labels: label.text = "—"
+		value_labels[3].text = "[right]%s[/right]" % tool_name
 		method_note.text = ""
 		return
 	method_note.text = _location.get("notes", {}).get(forecast.method_id, "")
-	var values := ["%d[color=#ffffff]%s[/color]" % [forecast.base,options.unit], "%d～%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit], forecast.name, "%d[color=#ffffff]天[/color]" % forecast.days]
+	var values := ["%d[color=#ffffff]%s[/color]" % [forecast.base,options.unit], "%d～%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit], forecast.name, tool_name]
+	if forecast.multiplier > 1:
+		values[1] = "%d或%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit]
 	for index in value_labels.size(): value_labels[index].text = "[right]%s[/right]" % values[index]
 
 func set_busy(value: bool) -> void:
@@ -365,7 +380,7 @@ func _input(event: InputEvent) -> void:
 
 func _layout() -> void:
 	if canvas == null: return
-	var factor := minf(size.x / 1920.0, size.y / 1080.0) * DISPLAY_SCALE
+	var factor := _frame_scale()
 	canvas.size = (FRAME.size * factor).round()
 	canvas.position = ((size - canvas.size) * 0.5).round()
 	# Native pixel layout and integer font sizes avoid a scaled text surface at 2K.

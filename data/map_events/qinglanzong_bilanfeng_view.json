@@ -1,0 +1,218 @@
+{
+  "id": "base.map_event.qinglanzong.bilanfeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n23",
+  "trigger": "arrival",
+  "title": "青岚宗·碧澜峰",
+  "description": "水系核心传承之峰，观澜御水，静中求变。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-bilanfeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.bilanfeng.teaching",
+        "text": "传功厅",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuangongting.webp",
+        "font_size": 30,
+        "plate_rect": [
+          784.15,
+          377.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          784.15,
+          377.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          856.15,
+          397.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          799.65,
+          394.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "你在门旁听了一会儿。厅里有人讲到一半，忽然停下来问了一句，片刻安静后，后排才响起一个迟疑的回答。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.bilanfeng.training",
+        "text": "水系修炼场",
+        "icon": "res://assets/UI-map-qinglanzong-bilanfeng-shuixixiulianchang.webp",
+        "font_size": 28,
+        "plate_rect": [
+          919.15,
+          724.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          919.15,
+          724.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          991.15,
+          744.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          934.65,
+          741.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "几道水流绕着场中的人盘旋，竟没有立刻落下。你不由停住脚步，看着他转动手腕，水流便跟着拐了个弯，在身前散成一片亮晶晶的水珠。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.bilanfeng.spring",
+        "text": "灵泉",
+        "icon": "res://assets/UI-map-qinglanzong-bilanfeng-lingquan.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1504.15,
+          934.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1504.15,
+          934.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1576.15,
+          954.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1519.65,
+          951.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "清水绕着发亮的石头涌起，落回池中时溅出细碎水花。你隔着石栏探头看了看，水底明明看得清楚，却找不见这股水是从哪里升起来的。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.bilanfeng.pavilion",
+        "text": "观澜亭",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp",
+        "font_size": 30,
+        "plate_rect": [
+          173.15,
+          449.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          173.15,
+          449.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          245.15,
+          469.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          188.65,
+          466.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "瀑声盖过了亭里的谈笑。你走到近处，才听清两名弟子正在争论方才谁先被水溅湿；其中一人指了指自己的袖口，另一人笑着别过脸去。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.bilanfeng.water_instructor",
+        "text": "传功教习",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          1126.36,
+          544.24,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "button_rect": [
+          1126.36,
+          544.24,
+          63.28,
+          163.52
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-female.webp",
+        "icon_pending": false,
+        "font_size": 24,
+        "text_rect": [
+          1139.0,
+          600.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          1139.44,
+          557.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "女教习接住散开的水流，对身旁弟子道：“水势有缓急，灵力却不能忽收忽放。”见你望过来，她略一点头，又放慢手势示范了一次。"
+        },
+        "vertical_text": true
+      }
+    ]
+  }
+}

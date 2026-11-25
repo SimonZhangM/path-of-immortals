@@ -16,6 +16,7 @@ var _candidate_key := ""
 var _hover_time := 0.0
 var _leave_time := 0.0
 var _suppressed: Control
+var _suppressed_key := ""
 var _anchor := Vector2.ZERO
 var _awaiting_layout := false
 
@@ -44,11 +45,15 @@ func select_card(card: Control) -> void:
 	card.set_selected(true)
 	# Outside-click dismissal runs before the card's GUI input. A second click
 	# on the same selected card must not rearm the tooltip immediately.
-	if not same_card: _suppressed = null
+	if not same_card:
+		_suppressed = null
+		_suppressed_key = ""
 	if source == card and is_instance_valid(tooltip): pinned = true
 
 func dismiss(suppress_reopen := true) -> void:
-	if suppress_reopen: _suppressed = source
+	if suppress_reopen:
+		_suppressed = source
+		_suppressed_key = source_key
 	if is_instance_valid(tooltip):
 		tooltip.hide()
 		tooltip.queue_free()
@@ -104,11 +109,15 @@ func _process(delta: float) -> void:
 				_leave_time = 0.0
 				return
 	var hovered := _hover_source()
-	if hovered != _suppressed: _suppressed = null
 	var key := ""
 	if is_instance_valid(hovered) and hovered.is_visible_in_tree():
 		var local := hovered.get_global_transform_with_canvas().affine_inverse() * _pointer
 		key = str(hovered.get_meta(SOURCE_META).key_at.call(local))
+	# A board is one Control containing many independent item targets.
+	# Dismiss only the current item until the pointer leaves that target.
+	if hovered != _suppressed or key != _suppressed_key:
+		_suppressed = null
+		_suppressed_key = ""
 	if hovered == source and key == source_key and not key.is_empty():
 		_leave_time = 0.0
 		return

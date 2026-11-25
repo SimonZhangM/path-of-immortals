@@ -81,7 +81,7 @@ func bind_game(game: GameManager, index: int = 0, is_enemy: bool = false) -> voi
 	manager.selection_changed.connect(queue_redraw)
 	manager.presentation_events.connect(_on_presentation_events)
 	for instance in inventory.get_instances():
-		var item := manager.registry.get_item(instance["item_id"])
+		var item := manager.registry.item_for_entry(instance)
 		if not item.icon_path.is_empty():
 			_textures[item.id] = load(item.icon_path)
 	_refresh_artworks()
@@ -147,10 +147,11 @@ func _refresh_artworks() -> void:
 	for instance: Dictionary in entries:
 		var id: String = instance.instance_id
 		visible_ids[id] = true
-		var item := manager.registry.get_item(instance.item_id)
+		var item := manager.registry.item_for_entry(instance)
 		if not _artworks.has(id):
 			var art := MapItemArtwork.new()
 			art.configure(MapItemArtwork.battle_record(manager, item))
+			preload("res://scripts/ui/enhancement_badge.gd").add_to(art, EquipmentEnhancement.level(instance))
 			art.show_behind_parent = true
 			add_child(art)
 			_artworks[id] = art
@@ -174,7 +175,7 @@ func _on_presentation_events(events: Array[Dictionary]) -> void:
 			continue
 		var entry: Dictionary = event["entry"]
 		var id: String = entry["instance_id"]
-		if manager.registry.get_item(entry.item_id).category == "weapon":
+		if manager.registry.item_for_entry(entry).category == "weapon":
 			if not show_cooldown_badges: continue
 			if _weapon_feedback.has(id): _weapon_feedback[id].queue_free()
 			var effect = WEAPON_FEEDBACK.new()
@@ -189,7 +190,7 @@ func _on_presentation_events(events: Array[Dictionary]) -> void:
 		var overlay := TextureRect.new()
 		overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		overlay.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		var icon_path := manager.registry.get_item(entry["item_id"]).icon_path
+		var icon_path := manager.registry.item_for_entry(entry).icon_path
 		if not icon_path.is_empty():
 			var source: Texture2D = load(icon_path)
 			var trimmed := AtlasTexture.new()
@@ -237,7 +238,7 @@ func recovery_origin(event: Dictionary) -> Vector2:
 	var entry := inventory.get_instance(event.get("instance_id", ""))
 	if entry.is_empty(): entry = event.get("entry", {})
 	if entry.is_empty(): return Vector2.INF
-	var item := manager.registry.get_item(entry.get("item_id", ""))
+	var item := manager.registry.item_for_entry(entry)
 	if item == null: return Vector2.INF
 	var dimensions := Vector2i(1, 2) if entry.get("vertical_book", false) else item.grid_size
 	var center := board_layout.footprint_rect(entry.cell, dimensions, size).get_center()
@@ -282,7 +283,7 @@ func _draw() -> void:
 		if inventory.get_instance(id).is_empty():
 			visible_items.append(_pulses[id]["entry"])
 	for instance in visible_items:
-		var item := manager.registry.get_item(instance["item_id"])
+		var item := manager.registry.item_for_entry(instance)
 		if not _textures.has(item.id) and not item.icon_path.is_empty():
 			_textures[item.id] = load(item.icon_path)
 		var rect := board_layout.footprint_rect(instance["cell"], Vector2i(1,2) if instance.get("vertical_book",false) else item.grid_size, size).grow(-4)
@@ -405,7 +406,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		var entry := manager.storage.peek_units(data.get("storage_id", ""), int(data.get("quantity", 1)))
 		if entry.is_empty():
 			return false
-		_hover_item = manager.registry.get_item(entry["item_id"])
+		_hover_item = manager.registry.item_for_entry(entry)
 		_hover_dimensions = Vector2i(1,2) if entry.get("vertical_book",false) else _hover_item.grid_size
 		_hover_cell = nearest_footprint_cell(point, _hover_dimensions)
 		var stack := inventory.matching_stack(_hover_item.id)
@@ -416,7 +417,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		var entry := inventory.get_instance(data.get("instance_id", ""))
 		if entry.is_empty():
 			return false
-		_hover_item = manager.registry.get_item(entry["item_id"])
+		_hover_item = manager.registry.item_for_entry(entry)
 		_hover_dimensions = Vector2i(1,2) if entry.get("vertical_book",false) else _hover_item.grid_size
 		_hover_cell = nearest_footprint_cell(point, _hover_dimensions)
 		_drag_instance = data["instance_id"]
@@ -468,14 +469,13 @@ func _tooltip_key_at(at_position: Vector2) -> String:
 	var entry := inventory.get_instance(inventory.item_at(_cell_at(at_position)))
 	if entry.is_empty():
 		return ""
-	var item := manager.registry.get_item(entry["item_id"])
 	_tooltip_entry = entry
-	return ("replay/%s/%s" % [manager.simulation.replay.battle_id,entry.instance_id]) if replay_mode else item.id
+	return ("replay/%s/%s" % [manager.simulation.replay.battle_id,entry.instance_id]) if replay_mode else str(entry.instance_id)
 
 func build_item_tooltip(_for_text: String) -> Object:
 	if _tooltip_entry.is_empty():
 		return null
-	var item := manager.registry.get_item(_tooltip_entry["item_id"])
+	var item := manager.registry.item_for_entry(_tooltip_entry)
 	var owner: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
 	if replay_mode:
 		var stats_panel = preload("res://scripts/ui/battle_replay_tooltip.gd").new()

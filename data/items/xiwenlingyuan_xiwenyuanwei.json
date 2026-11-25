@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-xiwenlingyuan-xiwenyuanwei.webp",
   "cooldown": 3.8,
-  "stamina_cost": 2,
+  "stamina_cost": 1,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -33,5 +33,8 @@
       "value": 11,
       "damage_type": "钝击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
   ]
 }

@@ -45,6 +45,8 @@ var cultivation_rank_id: String = ""
 var _registry: ContentRegistry
 var _defense_items_revision := -1
 var _defense_items: Dictionary = {}
+var _barrier_equipment_revision := -1
+var _barrier_equipment_capacity := 0.0
 var cultivation: Dictionary:
 	get:
 		return _registry.get_cultivation(cultivation_rank_id)
@@ -79,7 +81,7 @@ func equip_definition_loadout() -> void:
 		var instance_id := "run.%s.organ.%d" % [id, index]
 		var added := inventory.add_item(instance_id, entry.item_id, Vector2i(entry.cell[0], entry.cell[1]))
 		assert(added, "Registry-validated enemy loadout must fit")
-		var item := _registry.get_item(entry.item_id)
+		var item := _registry.item_for_entry(entry)
 		armor_capacity_sources[instance_id] = item.armor_capacity
 		index += 1
 
@@ -90,9 +92,16 @@ func has_defense_item(resource: String) -> bool:
 	_defense_items_revision = inventory.revision
 	_defense_items = {"armor": false, "barrier": false}
 	for entry: Dictionary in inventory.get_instances():
-		var item := _registry.get_item(entry.item_id)
+		var item := _registry.item_for_entry(entry)
 		if item.armor_capacity > 0:
 			_defense_items.armor = true
+		if item.barrier_capacity > 0:
+			_defense_items.barrier = true
+		var equipment := EquipmentMechanics.config(item)
+		if equipment.get("action") == "armor" or equipment.get("op") == "opening_armor":
+			_defense_items.armor = true
+		if equipment.get("action")=="barrier" or equipment.get("barrier_capacity",0)>0:
+			_defense_items.barrier = true
 		for effect: Dictionary in item.effects:
 			if effect.get("effect") == "restore_armor" or effect.get("resource") == "armor":
 				_defense_items.armor = true
@@ -108,8 +117,9 @@ func maximum(resource: String) -> int:
 			total += int(bonus)
 		return total
 	var value := int(definition["max_" + resource]) + (board.resource_bonus(resource) if board != null else 0)
+	if resource=="spirit": value+=int(EquipmentMechanics.passive(self,"spirit_capacity"))
 	for entry: Dictionary in inventory.get_instances():
-		value += int(_registry.get_item(entry.item_id).combat.get("resource_bonuses", {}).get(resource, 0))
+		value += int(_registry.item_for_entry(entry).combat.get("resource_bonuses", {}).get(resource, 0))
 	if resource == "hp":
 		for bonus in max_hp_sources.values():
 			value += int(bonus)
@@ -162,6 +172,7 @@ func apply_toxin(stacks: int, at_usec: int, source: Dictionary = {}) -> bool:
 	return true
 
 func can_use_item(item: ItemData) -> bool:
+	if item != null and not cultivation_rank_id.is_empty() and int(cultivation.get("order",0))<int(item.combat.get("required_use_realm_order",0)): return false
 	if item != null and item.category == "book": return true
 	if item != null and item.category == "spell": return test_spell_access or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
 	# Creatures without cultivation use innate attacks, not player equipment ranks.

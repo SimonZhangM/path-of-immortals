@@ -21,6 +21,13 @@
   "title_image": "res://assets/map-title-diecuifeng-complete.webp",
   "exits": [
     {
+      "point_id": "base.map.diecuifeng.point.n32",
+      "title": "前往 青岚山道",
+      "scene": "res://scenes/maps/qinglanshandao.tscn",
+      "target_point": "base.map.qinglanshandao.point.n01",
+      "target_facing": "right"
+    },
+    {
       "point_id": "base.map.diecuifeng.point.n01",
       "title": "前往 青石镇",
       "scene": "res://scenes/maps/qingshizhen.tscn",

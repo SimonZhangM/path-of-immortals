@@ -1,0 +1,55 @@
+{
+  "id": "base.map.qinglanshandao",
+  "name": "青岚山道",
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72
+  },
+  "music": [
+    "res://assets/bgm-diecuifeng-qinglanshandao.mp3"
+  ],
+  "background": "res://assets/map-qinglanshandao.webp",
+  "marker": "res://assets/mapdot.webp",
+  "source_size": [
+    3040,
+    1711
+  ],
+  "layout_scene": "res://scenes/maps/qinglanshandao_layout.tscn",
+  "sign_motion": "res://data/ui/map_sign_motion.json",
+  "start_point": "base.map.qinglanshandao.point.n01",
+  "show_map_title": true,
+  "title_image": "res://assets/map-title-qinglanshandao-complete.webp",
+  "exits": [
+    {
+      "point_id": "base.map.qinglanshandao.point.n22",
+      "title": "前往 青岚宗",
+      "scene": "res://scenes/maps/qinglanzong.tscn",
+      "target_point": "base.map.qinglanzong.point.n01",
+      "target_facing": "right"
+    },
+    {
+      "point_id": "base.map.qinglanshandao.point.n01",
+      "title": "前往 叠翠峰",
+      "scene": "res://scenes/maps/diecuifeng.tscn",
+      "target_point": "base.map.diecuifeng.point.n32",
+      "target_facing": "left"
+    }
+  ],
+  "event_files": [
+    "res://data/map_events/qinglanshandao_encounter_n04.json",
+    "res://data/map_events/qinglanshandao_chest_n05.json",
+    "res://data/map_events/qinglanshandao_encounter_n07.json",
+    "res://data/map_events/qinglanshandao_encounter_n08.json",
+    "res://data/map_events/qinglanshandao_encounter_n09.json",
+    "res://data/map_events/qinglanshandao_encounter_n12.json",
+    "res://data/map_events/qinglanshandao_chest_n13.json",
+    "res://data/map_events/qinglanshandao_rest_n16.json",
+    "res://data/map_events/qinglanshandao_encounter_n17.json",
+    "res://data/map_events/qinglanshandao_encounter_n18.json",
+    "res://data/map_events/qinglanshandao_gathering_n24.json",
+    "res://data/map_events/qinglanshandao_encounter_n28.json",
+    "res://data/map_events/qinglanshandao_encounter_n29.json",
+    "res://data/map_events/qinglanshandao_mining_n30.json",
+    "res://data/map_events/qinglanshandao_chest_n31.json"
+  ]
+}

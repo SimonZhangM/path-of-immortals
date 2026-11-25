@@ -51,7 +51,7 @@ func preview(map: Node) -> void:
 		for label: Label in [dialog.location_description, dialog.chest_description]:
 			check(label.get_visible_line_count()==label.get_line_count(), "all copy visible: "+suffix)
 			var source: Rect2 = label.get_meta("source_rect")
-			check(label.size.y <= roundf(source.size.y * 1.2)+1, "copy stays in authored band: "+suffix)
+			check(label.size.y <= roundf(source.size.y*dialog._frame_scale())+1, "copy stays in authored band: "+suffix)
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/chest-observation-"+suffix+".png")
 		dialog.hide()

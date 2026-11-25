@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-qingfenglingtang-qingfenglianzhi.webp",
   "cooldown": 3.8,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -37,5 +37,8 @@
       "value": 7,
       "damage_type": "斩击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.shell"
   ]
 }

@@ -29,5 +29,8 @@
       "bonus": 0.2
     }
   },
-  "effects": []
+  "effects": [],
+  "material_tags": [
+    "base.material_type.spirit_energy"
+  ]
 }

@@ -53,7 +53,8 @@ func _refresh_items() -> void:
 	_items.clear()
 	for entry in state.inventory.get_instances():
 		var art := MapItemArtwork.new()
-		art.configure(state.records[entry.item_id])
+		art.configure(state.record_for_entry(entry))
+		preload("res://scripts/ui/enhancement_badge.gd").add_to(art, EquipmentEnhancement.level(entry))
 		add_child(art)
 		_items[entry.instance_id] = art
 	_layout_items()
@@ -65,7 +66,7 @@ func _layout_items() -> void:
 	_board_art.position = art_rect.position
 	_board_art.size = art_rect.size
 	for entry in state.inventory.get_instances():
-		_items[entry.instance_id].place_on_board(layout.footprint_rect(entry.cell, state.registry.get_item(entry.item_id).grid_size, size))
+		_items[entry.instance_id].place_on_board(layout.footprint_rect(entry.cell, state.registry.item_for_entry(entry).grid_size, size))
 	queue_redraw()
 
 func nearest_cell(point: Vector2, dimensions: Vector2i) -> Vector2i:
@@ -100,8 +101,8 @@ func make_preview(data: Dictionary) -> Control:
 		holder.add_child(preview)
 		return holder
 	var art := MapItemArtwork.new()
-	art.configure(state.records[entry.item_id])
-	var dimensions := state.registry.get_item(entry.item_id).grid_size
+	art.configure(state.record_for_entry(entry))
+	var dimensions := state.registry.item_for_entry(entry).grid_size
 	holder.add_child(art)
 	var footprint_size := layout.footprint_rect(Vector2i.ZERO, dimensions, size).size
 	art.place_on_board(Rect2(-footprint_size * 0.5, footprint_size))
@@ -114,7 +115,13 @@ func _ready() -> void:
 func cursor_hover_state(point: Vector2) -> int:
 	if state == null or state.inventory.locked or _tooltip_key_at(point).is_empty():
 		return GameCursorManager.State.NORMAL
-	return GameCursorManager.State.DRAG_READY
+	return GameCursorManager.State.INTERACT
+
+func cursor_press_feedback_enabled(point: Vector2) -> bool:
+	return cursor_hover_state(point) == GameCursorManager.State.INTERACT
+
+func cursor_drag_state() -> int:
+	return GameCursorManager.State.DRAGGING
 
 func cursor_drop_state(point: Vector2, data: Variant) -> int:
 	return int(_can_drop_data(point, data))
@@ -135,8 +142,8 @@ func build_item_tooltip(for_text: String) -> Object:
 	if entry.is_empty():
 		return null
 	var tooltip := ItemTooltip.new()
-	entry.merge(CultivationDescription.tooltip_context(state.knowledge, entry.item_id, state.registry.get_item(entry.item_id)), true)
-	tooltip.configure(state.registry.get_item(entry.item_id), entry, -1, 0, state.can_use_item(entry.item_id))
+	entry.merge(CultivationDescription.tooltip_context(state.knowledge, entry.item_id, state.registry.item_for_entry(entry)), true)
+	tooltip.configure(state.registry.item_for_entry(entry), entry, -1, 0, state.can_use_item(entry.item_id))
 	return tooltip
 
 func _gui_input(event: InputEvent) -> void:
@@ -173,7 +180,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 	if entry.is_empty() or not layout.footprint_rect(Vector2i.ZERO, state.inventory.grid_size, size).has_point(point):
 		queue_redraw()
 		return false
-	_hover_dimensions = state.registry.get_item(entry.item_id).grid_size
+	_hover_dimensions = state.registry.item_for_entry(entry).grid_size
 	_hover_cell = nearest_cell(point, _hover_dimensions)
 	var kind := state.placement_kind(data, _hover_cell)
 	_hover_valid = kind != "invalid"

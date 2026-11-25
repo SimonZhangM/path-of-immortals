@@ -1,0 +1,247 @@
+{
+  "id": "base.map_event.qinglanzong.changqingfeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n22",
+  "trigger": "arrival",
+  "title": "青岚宗·长青峰",
+  "description": "宗门木系核心传承之峰，崇木养元，生生不息。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-changqingfeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.changqingfeng.recovery",
+        "text": "恢复台",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp",
+        "text_rect": [
+          356,
+          554.35,
+          144,
+          41.65
+        ],
+        "icon_rect": [
+          300.0,
+          552.0,
+          46,
+          46
+        ],
+        "font_size": 30,
+        "button_rect": [
+          292,
+          543,
+          218,
+          65
+        ],
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          284.5,
+          534.75,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "inspect": {
+          "description": "古树下的亭台空无一人，枝叶在檐边轻轻摇动。你走到亭前，场上的呼喝声隔着花木传来，远处的流水声也渐渐清晰起来。"
+        }
+      },
+      {
+        "id": "base.location_marker.changqingfeng.teaching",
+        "text": "传功亭",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuangongting.webp",
+        "text_rect": [
+          892,
+          340.35,
+          144,
+          41.65
+        ],
+        "icon_rect": [
+          836.0,
+          338.0,
+          46,
+          46
+        ],
+        "font_size": 30,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          820.5,
+          320.75,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "inspect": {
+          "description": "一位年长者正对着身前的弟子缓缓讲解。你听见“收势”“气息”几个字，刚想细听，他已抬手让一名弟子再试一遍。"
+        },
+        "button_rect": [
+          820.5,
+          320.75,
+          231.7,
+          79.1
+        ]
+      },
+      {
+        "id": "base.location_marker.changqingfeng.inheritance",
+        "text": "传承外廊",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuanchengwailang.webp",
+        "text_rect": [
+          1625,
+          379.35,
+          142,
+          41.65
+        ],
+        "icon_rect": [
+          1569.0,
+          377.0,
+          46,
+          46
+        ],
+        "font_size": 28,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          1553.5,
+          359.75,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "inspect": {
+          "description": "廊下几名弟子正低声交谈，其中一人摊开手掌，比划了几下。你走近时，他们正为一处说法争论，话里有几个词你还没听过。"
+        },
+        "button_rect": [
+          1553.5,
+          359.75,
+          231.7,
+          79.1
+        ]
+      },
+      {
+        "id": "base.location_marker.changqingfeng.training",
+        "text": "木系修炼场",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiwuchang.webp",
+        "text_rect": [
+          1098,
+          827.35,
+          141,
+          41.65
+        ],
+        "icon_rect": [
+          1042.0,
+          825.0,
+          46,
+          46
+        ],
+        "font_size": 26,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rect": [
+          1026.5,
+          807.75,
+          231.7,
+          79.1
+        ],
+        "plate_rotation": 0,
+        "inspect": {
+          "description": "一名弟子抬起双手，身前的藤枝随之向上舒展。你看得出神，直到旁边传来一声提醒，他才收势，那几道青光也慢慢淡了下去。"
+        },
+        "button_rect": [
+          1026.5,
+          807.75,
+          231.7,
+          79.1
+        ]
+      },
+      {
+        "id": "base.location_marker.changqingfeng.female",
+        "text": "女\n弟\n子",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-female.webp",
+        "text_rect": [
+          1036,
+          573.6,
+          32,
+          99.96
+        ],
+        "icon_rect": [
+          1034.0,
+          533.0,
+          36,
+          36
+        ],
+        "font_size": 24,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          1020.92,
+          520.2,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "inspect": {
+          "description": "女子周身青光流转，数道光带随着她的手势盘旋，身前的藤枝接连舒展。你站在场边看了许久，那些繁复的变化仍让你有些目不暇接。"
+        },
+        "button_rect": [
+          1020.92,
+          520.2,
+          63.28,
+          163.52
+        ]
+      },
+      {
+        "id": "base.location_marker.changqingfeng.male",
+        "text": "男\n师\n叔",
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
+        "text_rect": [
+          1579,
+          680.6,
+          32,
+          99.96
+        ],
+        "icon_rect": [
+          1577.0,
+          640.0,
+          36,
+          36
+        ],
+        "font_size": 24,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          1563.92,
+          627.2,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "inspect": {
+          "description": "有人唤了声“师叔”，那男子应声走到场中，扶正一名弟子的手肘。见你在旁观看，他笑着提醒：“站到石线外看，莫让藤枝扫着。”"
+        },
+        "button_rect": [
+          1563.92,
+          627.2,
+          63.28,
+          163.52
+        ]
+      }
+    ]
+  }
+}

@@ -22,7 +22,7 @@ func _fixture(support := false, weapon := true) -> Dictionary:
 	var created := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	_check(created.error.is_empty(), "all canonical items register")
 	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
+	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	dog.hp = 1000
 	hero.inventory.add_item("cloth", CLOTH, Vector2i(0, 0))
 	hero.inventory.add_item("helmet", HELMET, Vector2i(0, 2))
@@ -38,7 +38,7 @@ func _fixture(support := false, weapon := true) -> Dictionary:
 	return {"registry": registry, "hero": hero, "dog": dog, "battle": battle, "loadout": created.state}
 
 func _hit(fixture: Dictionary, amount: int) -> Dictionary:
-	return EffectSystem.new().apply({"trigger": "on_activate", "effect": "damage", "value": amount}, fixture.battle.state, fixture.hero, fixture.battle.state.time_usec, {"side": 1, "owner_name": "测试目标", "item_id": GameManager.CLAW_ID, "stamina_cost": 0})
+	return EffectSystem.new().apply({"trigger": "on_activate", "effect": "damage", "value": amount}, fixture.battle.state, fixture.hero, fixture.battle.state.time_usec, {"side": 1, "owner_name": "测试目标", "item_id": LegacyCombatFixture.CLAW_ID, "stamina_cost": 0})
 
 func _run() -> void:
 	var f := _fixture()

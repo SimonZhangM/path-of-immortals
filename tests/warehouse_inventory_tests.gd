@@ -10,6 +10,8 @@ func run() -> void:
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(),"registry")
 	var state: MapLoadoutState = MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag")).state
+	check(MapLoadoutStore.load_into(state, "").is_empty(), "initialize isolated growth before save fixture")
+	var starting_slots := state.storage_used_slots()
 	var original := state.snapshot()
 	var item := ""
 	var quantity := 0
@@ -23,7 +25,7 @@ func run() -> void:
 		check(Transfer.execute(state,WAREHOUSE,item,false,"").is_empty(),"deposit full stack")
 		check(state.warehouse_records(WAREHOUSE).size() == 1,"one kind stored")
 		check(state.warehouse_records(WAREHOUSE)[0].quantity == quantity,"all units stored")
-		check(state.storage_used_slots() == 121,"bag count excludes deposited kind")
+		check(state.storage_used_slots() == starting_slots-1,"bag count excludes deposited kind")
 		check(state.snapshot().owned_units == original.owned_units,"ownership conserved")
 		check(not state.transfer_warehouse(WAREHOUSE,item,false).is_empty(),"repeat deposit rejected")
 		var saved := state.snapshot()
@@ -41,7 +43,8 @@ func run() -> void:
 		var fresh: MapLoadoutState = recreated.state
 		var reload_error := MapLoadoutStore.load_into(fresh,path)
 		check(reload_error.is_empty(),"reload: "+reload_error)
-		check(fresh.snapshot() == state.snapshot(),"warehouse survives reload, absent from bag")
+		# JSON numbers deserialize as floats; compare the persisted representation.
+		check(JSON.parse_string(JSON.stringify(fresh.snapshot())) == JSON.parse_string(JSON.stringify(state.snapshot())),"warehouse survives reload, absent from bag")
 		var manager := GameManager.new()
 		manager.registry = reload_registry
 		manager.loadout_save_path = ""
@@ -58,7 +61,7 @@ func run() -> void:
 		check(manager._durable_snapshot.owned_units.size() == saved.owned_units.size()-1,"only carried consumed unit removed")
 		manager.free()
 		check(Transfer.execute(state,WAREHOUSE,item,true,"").is_empty(),"withdraw full stack")
-		check(state.warehouse_records(WAREHOUSE).is_empty() and state.storage_used_slots() == 122,"counts restored")
+		check(state.warehouse_records(WAREHOUSE).is_empty() and state.storage_used_slots() == starting_slots,"counts restored")
 		check(state.snapshot().owned_units == original.owned_units,"withdraw conserves ownership")
 		check(not state.transfer_warehouse(WAREHOUSE,"base.map_item.bag_board",false).is_empty(),"active board protected")
 		# Existing formations cannot retrieve items left at home.
@@ -81,6 +84,7 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"map ready")
 	var ui_owned: Dictionary = map.loadout.snapshot().owned_units
+	var ui_starting_slots: int = map.loadout.storage_used_slots()
 	var ui: MapInventoryScreen = map.inventory_screen
 	ui.set_warehouse(WAREHOUSE)
 	ui.show()
@@ -101,7 +105,7 @@ func run() -> void:
 		var card := find_card(ui,item)
 		await click(card.get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)
 		check(map.loadout.warehouse_records(WAREHOUSE).size() == 1,"real right click deposits")
-		check(pane.storage_capacity.text == "1/99" and ui.storage_capacity.text == "121/99","both counts update")
+		check(pane.storage_capacity.text == "1/99" and ui.storage_capacity.text == "%d/%d" % [ui_starting_slots-1,map.loadout.storage_capacity_limit()],"both counts update")
 		card = find_card(pane,item)
 		await click(card.get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)
 		check(map.loadout.warehouse_records(WAREHOUSE).is_empty(),"real right click withdraws")

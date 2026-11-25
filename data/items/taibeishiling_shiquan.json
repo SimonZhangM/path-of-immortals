@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-taibeishiling-shiquan.webp",
   "cooldown": 4.5,
-  "stamina_cost": 3,
+  "stamina_cost": 2,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
@@ -32,5 +32,8 @@
       "value": 15,
       "damage_type": "钝击"
     }
+  ],
+  "material_tags": [
+    "base.material_type.stone"
   ]
 }

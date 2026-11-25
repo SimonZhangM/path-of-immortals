@@ -21,7 +21,7 @@ func run() -> void:
 		map.set_process(false)
 		await settle()
 		assert(map.startup_error.is_empty())
-		assert(not map.calendar_readout.is_visible_in_tree())
+		assert(map.calendar_readout.is_visible_in_tree())
 		var before: Dictionary = map.loadout.calendar.duplicate(true)
 		var ui: MapInventoryScreen = map.inventory_screen
 		ui.show()

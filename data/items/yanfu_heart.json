@@ -35,5 +35,8 @@
       "value": 2,
       "trigger": "on_activate"
     }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
   ]
 }

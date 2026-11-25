@@ -21,6 +21,8 @@ const KEY_COLOR := "a3f3cd"
 const HARD_BREAK_GAP := 11
 const STATUS_KEYWORDS_PATH := "res://data/ui/combat_status_keywords.json"
 const GENERAL_KEYWORDS_PATH := "res://data/ui/tooltip_keywords.json"
+const FUNCTIONAL_DESCRIPTIONS_PATH := "res://data/equipment/functional_descriptions.json"
+static var _functional_descriptions: Dictionary = {}
 const GLOSSARY_EXCLUDED := ["斩击", "穿刺", "钝击", "法术型", "命中", "轻甲", "重甲", "无甲", "灵甲"]
 static var _tooltip_theme: Theme
 static var _keyword_theme: Theme
@@ -198,12 +200,14 @@ static func _box(fill: Color, border: Color, radius: int, padding: int) -> Style
 	return box
 
 static func classification_caption(value: String) -> String:
+	if value == "任务": return "关键"
+	if value == "任务物品": return "关键物品"
 	return "护"+value.trim_prefix("护具·") if value.begins_with("护具·") else value
 
 static func classification_tags(item: ItemData, vertical_book := false, owner_armor_type := "") -> Array:
 	if item.category == "book" and not item.combat.get("description", "").is_empty():
-		return item.tags.duplicate()
-	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"任务物品"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
+		return item.tags.map(func(tag): return classification_caption(str(tag)))
+	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"关键物品"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
 	if item.category == "spell": tags = item.tags.duplicate()
 	if item.category == "board": tags = []
 	if item.category == "item" and "器官" in item.tags: tags[0] = "器官"
@@ -230,9 +234,17 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 	var footprint := Vector2i(1,2) if vertical_book else item.grid_size
 	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key"]:
 		tags.append("占格 %d×%d" % [footprint.x, footprint.y])
+	var enhancement := int(item.combat.get("enhancement_level", 0))
+	if enhancement in [1, 2]: tags.append("强化一次" if enhancement == 1 else "强化二次")
 	return tags.map(func(tag): return classification_caption(str(tag)))
 
 static func effect_text(item: ItemData) -> String:
+	if _functional_descriptions.is_empty():
+		_functional_descriptions = JSON.parse_string(FileAccess.get_file_as_string(FUNCTIONAL_DESCRIPTIONS_PATH)).get("items", {})
+	var versions: Dictionary = _functional_descriptions.get(item.id, {})
+	var stage := str(int(item.combat.get("enhancement_level", 0)))
+	if versions.has(stage): return str(versions[stage])
+	if item.combat.get("authored_description",false): return item.combat.get("description","")
 	if item.category in ["plant", "mineral", "food", "key"]: return item.combat.get("description", "")
 	if item.category == "board" or item.training: return item.combat.get("description", "")
 	if item.category == "beast": return item.combat.get("description", "兽材，仅作材料，不能放入战斗阵盘。")
@@ -254,12 +266,13 @@ static func effect_text(item: ItemData) -> String:
 		lines.append("气血首次降至%d%%及以下时，物理伤害提高%d%%，持续%s秒，每场仅一次。" % [roundi(100.0 * buff.numerator / buff.denominator), roundi(buff.bonus*100), EffectSystem.number_text(buff.duration)])
 	if item.armor_capacity > 0:
 		lines.append("上限：护甲+%d。" % item.armor_capacity)
+	if item.barrier_capacity > 0:
+		lines.append("上限：灵盾+%d。" % item.barrier_capacity)
 	for status: String in item.combat.get("status_capacity_bonuses", {}):
 		lines.append("上限：%s施加容量+%d层。" % [status, item.combat.status_capacity_bonuses[status]])
 	if item.defense > 0:
 		lines.append("基础属性：防御 +%d。" % item.defense)
 	var active: PackedStringArray = []
-	var capped: PackedStringArray = []
 	if item.rule_version == 1 and item.spirit_cost > 0:
 		active.append("每次实际发动消耗%s灵力。" % EffectSystem.number_text(item.spirit_cost))
 	if item.rule_version == 1 and item.is_consumable():
@@ -282,7 +295,7 @@ static func effect_text(item: ItemData) -> String:
 			"restore_instant":
 				active.append("立即恢复%d点%s。" % [effect.value, RESOURCES[effect.resource]])
 			"barrier":
-				active.append("增加%d普通灵盾，受当前上限限制；满值停用，受攻击减值后重开完整CD。" % effect.value)
+				active.append(("增加%d普通灵盾，受当前上限限制；满值停用，受攻击减值后重开完整CD。" if item.combat.get("barrier_full_stop", false) else "增加%d普通灵盾，受当前上限限制。") % effect.value)
 			"resistance":
 				active.append("对应%s直接伤害降低%d%%，持续%s秒；不减少持续跳伤。" % [{"fire":"火", "water":"水", "metal":"金", "wood":"木", "earth":"土"}[String(effect.element).trim_prefix("base.element.")], roundi(effect.value * 100), EffectSystem.number_text(effect.duration)])
 			"damage":
@@ -299,7 +312,11 @@ static func effect_text(item: ItemData) -> String:
 			"apply_toxin":
 				active.append("对敌方施加%d层毒蚀。" % effect.value)
 			"restore_capped":
-				capped.append("%d点%s" % [effect.value, RESOURCES[effect.resource]])
+				var resource_name: String = RESOURCES[effect.resource]
+				var limit := "最多恢复至%s上限" % resource_name
+				if effect.cap_numerator != effect.cap_denominator:
+					limit += "的%d/%d" % [effect.cap_numerator, effect.cap_denominator]
+				active.append("恢复%d点%s，%s。" % [effect.value, resource_name, limit])
 			"restore_ticks":
 				active.append(("使用后消耗一瓶。\n" if item.rule_version == 0 else "") + "持续：每%s秒恢复%d点%s，共%d次，总计%d点。" % [String.num(float(effect.interval), 2), effect.value, RESOURCES[effect.resource], effect.ticks, effect.value * effect.ticks])
 			"cleanse_toxin":
@@ -310,9 +327,6 @@ static func effect_text(item: ItemData) -> String:
 				lines.append("进场时增加 %d 防御，卸下后移除。" % effect.value)
 			"counter_damage":
 				lines.append("受到普通攻击后反击 %d 点伤害，无视防御；反击不引发反击。" % effect.value)
-	if not capped.is_empty():
-		var cap: Dictionary = item.effects.filter(func(effect: Dictionary): return effect.effect == "restore_capped")[0]
-		active.append("同时恢复%s。\n恢复上限：各自最大值的%d/%d（向下取整）。" % ["、".join(capped), cap.cap_numerator, cap.cap_denominator])
 	if not active.is_empty():
 		lines.insert(0, "冷却：%s秒，%s" % [str(item.cooldown_usec / 1_000_000.0), "\n".join(active)])
 	if item.combat.has("resource_threshold"):

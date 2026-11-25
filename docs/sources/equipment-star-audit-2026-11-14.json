@@ -1,0 +1,4189 @@
+{
+  "as_of": "2026-11-14",
+  "status": "Historical first-draft snapshot. Three-stage enhancement and the proposed 20% resale factor are superseded; NOT current rules or combat validation.",
+  "source_sha256": {
+    "data/maps/inventory_items.json": "617bd497acc7432046086c8fd4e98580c41c95c1f1ae7d8b1eba4076d72b24a0",
+    "data/shops/item_base_prices.json": "f75b9924c04baaeaaa3ec7c2dcbc404aacffdbec1bf0d6cdc91af3dfcac0e41e",
+    "data/shops/trade_rules.json": "e21f940d6f8d7d2e4e465eb3d59801a27bdb6037da109adb4958489ccdd2f46f",
+    "data/shops/qingshizhen_alchemy.json": "710a2581cff023f20c03b236f63950283c8f240b0525aaf2e7fac77b5648d09d",
+    "data/shops/qingshizhen_blacksmith.json": "13e3c708845471e90b9b15001bbd00373e7444014e6300cd170169b8c35e2a85",
+    "data/shops/qingshizhen_herbalist.json": "214312b4afde17bd10e2c38885bb694f9281a838eb88272b5b445024a08a0fbd",
+    "data/shops/qingshizhen_inn.json": "211c6ee2e855426a655c53d047762285690c031ce712c7d21303e9d04330edc4",
+    "data/shops/qingshizhen_sect.json": "142d35b33055ccbfeed4b0a01b8c8f4c73def537aedf65d00ccdfbb08140bca5",
+    "data/shops/qingshizhen_shop.json": "71211b74654c6a7c2c823afec19a4ee5f2cf72fde8e157434e6a5bc4c5404f82",
+    "data/maps/minerals.json": "a989f3518dfdc73283ed48bdb5bd7d80e429afed526eddf44754730126fd314d",
+    "data/maps/enemy_materials.json": "578c59b79ef5a21bb125e1ee0de9a826084d01e39ff525330ab6583dc3ced4e4",
+    "data/enemies/biyetengling.json": "55e841cf970daa7a01bc58318898b95080afe7d5f473482ab917b26b7dede71f",
+    "data/enemies/chisong_liaozhu.json": "9537125ac2dc2d0e9f7b3df6f131cdf879429fcaa32bc093674c8efe05450e47",
+    "data/enemies/heiwei_cishu.json": "f525efdf43bc1753747ded198bec694a29d5728ef100d4e1914ab0bfadf62d27",
+    "data/enemies/huiji_shanlang.json": "067ba28b2e466b8d64a4e77eda206e6f5119f1166d00fd0bfc1b76a69be1e882",
+    "data/enemies/huiyi_fu.json": "2a8b4a77a854d3f41d6b3b001e43b7bb1d4df346bf22e8e555017281a67b427f",
+    "data/enemies/lanlinglingsun.json": "c43a14c3be4c3a08d545faef73d0eeb1a50ac070d3ebb5f6dd3b901c3cab927b",
+    "data/enemies/qingfenglingtang.json": "ab255e7db155d50c3aefded5a3abc0b2799a8891931daee2d0bb787b7a2d4768",
+    "data/enemies/qingke_heyuan.json": "cba2a166f1ab7672b6df3362e898dabc6a969a9f3b547baa00bd11b49bbe04bd",
+    "data/enemies/qingling_yanzhi.json": "c2347ac46ff5b4de3bb269e963d2e68bebb9023184b16973cc35d3b15d2e3576",
+    "data/enemies/taibeishiling.json": "33afcf439afc23810fef720d83df66879d43ca00fe0d2b910a97d44063efbc57",
+    "data/enemies/test_dummy.json": "46f8c6c1d0f8037b19ef5dfed2ac03bfb6f8d66189a9ea8b07745fe74932f561",
+    "data/enemies/wild_dog.json": "ecbbcbadebf9349ee7dfb177d346970a646cc3d6a0e3c2cb34b5fd3b1b667111",
+    "data/enemies/xiwenlingyuan.json": "b1551990ffc418edc45211ad30a2ac722eb0ec5212769f83f8cd560d6b5c6d7d",
+    "data/enemies/xueju_huizhu.json": "63dca95f55ad267af86120bf4f1c2bd6019bdcbc32460d8abb40716879473673",
+    "data/enemies/yanbilingyuan_huguo.json": "75937934ae0b24fccf4687dbf3461160d50daa32cec5feb736b2c6ee70f4dc68",
+    "data/enemies/yanbilingyuan_shouxue.json": "15b2383092aaa80f0a09bd50064c82ddf5a6c76c698e484eb490bb15221b3514",
+    "data/enemies/yanfu_duzhu.json": "9890699d26a60bd04afe4809f09760ca8bc5221d4a4c085b0831f88ecdc4bcb5",
+    "data/map_events/baishacun_chest_n10.json": "1921aadf50bd5efc6ed953dc1c636ff871c4289542f30f03d476d5177e82102f",
+    "data/map_events/baishacun_chest_n19.json": "5a335fcc01fdbd1f54a9c0351f96fb213a5912bf067004d8a9676158fdb09177",
+    "data/map_events/diecuifeng_chest_n08.json": "8538d500413d4b8854ecfb126b6c331ad96d981384977e9ef79c2a8461513024",
+    "data/map_events/diecuifeng_chest_n15.json": "dd5f3bc3c4c4f366c917399d58439933fc600878dcfb31347dbc4b3e8f47bce6",
+    "data/map_events/qingshihewan_chest_n06.json": "09d65f7cddccd7c76a65619147a030bcc6dc6e7937d7fc01c1313d4fc40a7ad9",
+    "data/map_events/qingshihewan_chest_n14.json": "108b4ccdf4d6e7387806cbc05cb0e135d59ce7f0f4c92316f3b2d4bd8866f683",
+    "data/map_events/qingshihewan_chest_n22.json": "f659ca311da2892dcb4dc045d5c9fdb20bb4d22362e7918053e1e8c1c32287b9",
+    "data/map_events/qingshihewan_chest_n27.json": "f70370465a30b7f2eb7afd5c059e12baa9f58e10f6130ac9e9d660711316eea4",
+    "data/map_events/qingshihewan_chest_n34.json": "3e94ba4870df23c11a4c86540fe3a09edbcadb2e21aa486017f33f0b90ae951a",
+    "data/map_events/wumingjiuci_chest_n11.json": "06a830f312368fec6f92e36a8a2093db9562313af82e133d0bcf8a8040fdade8",
+    "data/map_events/wumingjiuci_chest_n27.json": "0cc236510bddcdc40286bdb3ecc60b9cf264298279aad4fef06c8647fb02e7ce",
+    "data/map_events/xiyuanyaopo_chest_n05.json": "4725fb24cbf96659209ea7e440ade9e55ae2ce06c41e72bfb20e1be04a2729ea",
+    "data/map_events/xiyuanyaopo_chest_n16.json": "aa413fedb8f22f6aeae7af15f3293cf901b615f69b621c81fb7fe91071cad418",
+    "data/maps/chest_pools.json": "c155bf87f05fc9da2d4f5ec65ea08ae63bc76a9f6c5dc69cff90af0b2f36168e"
+  },
+  "current_trade_rules": {
+    "buy_factor_bps": 15000,
+    "sell_factor_bps": 5000,
+    "buy_rounding": "ceil",
+    "sell_rounding": "floor"
+  },
+  "equipment_count": 95,
+  "counts": {
+    "weapon/下品": 9,
+    "weapon/凡品": 27,
+    "armor/下品": 8,
+    "armor/凡品": 28,
+    "artifact/下品": 5,
+    "artifact/凡品": 18
+  },
+  "artifact_proposed_group_counts": {
+    "恢复": 9,
+    "攻击": 5,
+    "防护": 5,
+    "功能": 4
+  },
+  "equipment": [
+    {
+      "id": "base.map_item.qingshi_short_sword",
+      "name": "青石短剑",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 60,
+      "current_buy_quote": 90,
+      "current_sell_quote": 30,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 5.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 11,
+          "damage_type": "斩击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0002",
+      "name": "铁刀",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 36,
+      "current_buy_quote": 54,
+      "current_sell_quote": 18,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4.5,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 6,
+          "damage_type": "斩击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0003",
+      "name": "柴斧",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 56,
+      "current_buy_quote": 84,
+      "current_sell_quote": 28,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 6,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 20,
+          "damage_type": "斩击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.hunting_bow",
+      "name": "猎弓",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 5,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 14,
+          "damage_type": "穿刺"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0005",
+      "name": "匕首",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 30,
+      "current_buy_quote": 45,
+      "current_sell_quote": 15,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 3.5,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 4,
+          "damage_type": "穿刺"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0006",
+      "name": "长枪",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 72,
+      "current_buy_quote": 108,
+      "current_sell_quote": 36,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 7,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 24,
+          "damage_type": "穿刺"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.short_iron_hammer",
+      "name": "短柄铁锤",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 60,
+      "current_buy_quote": 90,
+      "current_sell_quote": 30,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 4,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 12,
+          "damage_type": "钝击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0008",
+      "name": "石印",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 30,
+      "current_buy_quote": 45,
+      "current_sell_quote": 15,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 8,
+          "damage_type": "钝击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0009",
+      "name": "皮鞭",
+      "quality": "下品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 10,
+          "damage_type": "钝击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0028",
+      "name": "铁剑",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 140,
+      "current_buy_quote": 210,
+      "current_sell_quote": 70,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 5.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 18,
+          "damage_type": "斩击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0029",
+      "name": "赤纹剑",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 160,
+      "current_buy_quote": 240,
+      "current_sell_quote": 80,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 5.5,
+      "base_stamina_cost": 4,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 16,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "灼烧",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0030",
+      "name": "寒水剑",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 168,
+      "current_buy_quote": 252,
+      "current_sell_quote": 84,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 4,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 17,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "寒霜",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0031",
+      "name": "钢刀",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 112,
+      "current_buy_quote": 168,
+      "current_sell_quote": 56,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4.5,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 10,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "流血",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hp_damage"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0032",
+      "name": "金纹刀",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 128,
+      "current_buy_quote": 192,
+      "current_sell_quote": 64,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 5.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 12,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "锋痕",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0033",
+      "name": "赤焰刀",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 128,
+      "current_buy_quote": 192,
+      "current_sell_quote": 64,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 5.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 11,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "破甲",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0034",
+      "name": "开山斧",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 188,
+      "current_buy_quote": 282,
+      "current_sell_quote": 94,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 6,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 30,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "疲惫",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0035",
+      "name": "金刚斧",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 184,
+      "current_buy_quote": 276,
+      "current_sell_quote": 92,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 6,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 28,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "锋痕",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0036",
+      "name": "厚土斧",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "斩击",
+      "base_price": 184,
+      "current_buy_quote": 276,
+      "current_sell_quote": 92,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 6,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 28,
+          "damage_type": "斩击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "重伤",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0037",
+      "name": "桑木弓",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 152,
+      "current_buy_quote": 228,
+      "current_sell_quote": 76,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 5,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 24,
+          "damage_type": "穿刺"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0038",
+      "name": "水纹弓",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 164,
+      "current_buy_quote": 246,
+      "current_sell_quote": 82,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 5,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 20,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "枯脉",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0039",
+      "name": "雷纹弓",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 6,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 22,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "连环",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0040",
+      "name": "精铁匕",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 104,
+      "current_buy_quote": 156,
+      "current_sell_quote": 52,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 3.5,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 8,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "流血",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hp_damage"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0041",
+      "name": "风刃匕",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 128,
+      "current_buy_quote": 192,
+      "current_sell_quote": 64,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 3,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 7,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "失衡",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0042",
+      "name": "青木枪",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 196,
+      "current_buy_quote": 294,
+      "current_sell_quote": 98,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 7,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 34,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "缠绕",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0043",
+      "name": "雷纹枪",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 216,
+      "current_buy_quote": 324,
+      "current_sell_quote": 108,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9.5,
+      "base_stamina_cost": 8,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 38,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷印",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0044",
+      "name": "炎纹锤",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 160,
+      "current_buy_quote": 240,
+      "current_sell_quote": 80,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 4,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 20,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "破甲",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0045",
+      "name": "石骨锤",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 164,
+      "current_buy_quote": 246,
+      "current_sell_quote": 82,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 5,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 26,
+          "damage_type": "钝击"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0046",
+      "name": "镇土印",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 112,
+      "current_buy_quote": 168,
+      "current_sell_quote": 56,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 16,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "疲惫",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0047",
+      "name": "雷纹印",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 136,
+      "current_buy_quote": 204,
+      "current_sell_quote": 68,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 14,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷蕴",
+          "value": 1,
+          "target": "self",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0048",
+      "name": "藤鞭",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 14,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "毒蚀",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0049",
+      "name": "雷鞭",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 184,
+      "current_buy_quote": 276,
+      "current_sell_quote": 92,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4.5,
+      "base_stamina_cost": 4,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 15,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷印",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0050",
+      "name": "刺血匕",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 136,
+      "current_buy_quote": 204,
+      "current_sell_quote": 68,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4.5,
+      "base_stamina_cost": 2,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 8,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "流血",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hp_damage"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0051",
+      "name": "震骨锤",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 196,
+      "current_buy_quote": 294,
+      "current_sell_quote": 98,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 7,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 32,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "重伤",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0052",
+      "name": "清风印",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 168,
+      "current_buy_quote": 252,
+      "current_sell_quote": 84,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 13,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "驱散",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0053",
+      "name": "荆鞭",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "钝击",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4.5,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 16,
+          "damage_type": "钝击"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "缠绕",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0054",
+      "name": "赤焰枪",
+      "quality": "凡品",
+      "category": "weapon",
+      "proposed_match_group": "穿刺",
+      "base_price": 208,
+      "current_buy_quote": 312,
+      "current_sell_quote": 104,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 8,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 36,
+          "damage_type": "穿刺"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "灼烧",
+          "value": 2,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.coarse_cloth_armor",
+      "name": "粗布甲",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 48,
+      "current_buy_quote": 72,
+      "current_sell_quote": 24,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 7,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 4
+        }
+      ],
+      "link_reward": {
+        "capacity": 3,
+        "recovery": 2,
+        "stamina": 2
+      }
+    },
+    {
+      "id": "base.map_item.t01_0011",
+      "name": "铁甲",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 10,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 5
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.old_iron_helmet",
+      "name": "旧铁盔",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "头具",
+      "base_price": 16,
+      "current_buy_quote": 24,
+      "current_sell_quote": 8,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 2,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 1
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.round_wood_shield",
+      "name": "木圆盾",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "盾",
+      "base_price": 28,
+      "current_buy_quote": 42,
+      "current_sell_quote": 14,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 2,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 4
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0014",
+      "name": "布护臂",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 12,
+      "current_buy_quote": 18,
+      "current_sell_quote": 6,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 1,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 1
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0015",
+      "name": "布护腿",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 16,
+      "current_buy_quote": 24,
+      "current_sell_quote": 8,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 2,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 1
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0016",
+      "name": "铁护臂",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 24,
+      "current_buy_quote": 36,
+      "current_sell_quote": 12,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 2,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0017",
+      "name": "铁护腿",
+      "quality": "下品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 30,
+      "current_buy_quote": 45,
+      "current_sell_quote": 15,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0055",
+      "name": "细布衣",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 108,
+      "current_buy_quote": 162,
+      "current_sell_quote": 54,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 13,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 7
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0056",
+      "name": "水纹衣",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 144,
+      "current_buy_quote": 216,
+      "current_sell_quote": 72,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 12,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 6
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "润脉",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0057",
+      "name": "札甲",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 160,
+      "current_buy_quote": 240,
+      "current_sell_quote": 80,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 18,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 8
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0058",
+      "name": "赤铜甲",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 168,
+      "current_buy_quote": 252,
+      "current_sell_quote": 84,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 16,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 6
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "附炎",
+          "value": 2,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0059",
+      "name": "雷纹法袍",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "身甲",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 14,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 6
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷蕴",
+          "value": 2,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0060",
+      "name": "皮帽",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "头具",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "轻灵",
+          "value": 1,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0061",
+      "name": "铁盔",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "头具",
+      "base_price": 80,
+      "current_buy_quote": 120,
+      "current_sell_quote": 40,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 3
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "坚韧",
+          "value": 1,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0062",
+      "name": "木纹冠",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "头具",
+      "base_price": 88,
+      "current_buy_quote": 132,
+      "current_sell_quote": 44,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "生机",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0063",
+      "name": "风纹冠",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "头具",
+      "base_price": 80,
+      "current_buy_quote": 120,
+      "current_sell_quote": 40,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "轻灵",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0064",
+      "name": "皮护臂",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "反锋",
+          "value": 1,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0065",
+      "name": "铁护臂",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 88,
+      "current_buy_quote": 132,
+      "current_sell_quote": 44,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 4
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "反锋",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0066",
+      "name": "水纹护臂",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 80,
+      "current_buy_quote": 120,
+      "current_sell_quote": 40,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "润脉",
+          "value": 1,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0067",
+      "name": "雷纹护臂",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 96,
+      "current_buy_quote": 144,
+      "current_sell_quote": 48,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 3
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "雷蕴",
+          "value": 2,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0068",
+      "name": "皮护腿",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 72,
+      "current_buy_quote": 108,
+      "current_sell_quote": 36,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "轻灵",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0069",
+      "name": "铁胫甲",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 104,
+      "current_buy_quote": 156,
+      "current_sell_quote": 52,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 5
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "坚韧",
+          "value": 2,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0070",
+      "name": "水纹护腿",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 88,
+      "current_buy_quote": 132,
+      "current_sell_quote": 44,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 3
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "润脉",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0071",
+      "name": "藤甲护腿",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 104,
+      "current_buy_quote": 156,
+      "current_sell_quote": 52,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 10.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 5,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 4
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "生机",
+          "value": 2,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0072",
+      "name": "皮护肩",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·肩",
+      "base_price": 72,
+      "current_buy_quote": 108,
+      "current_sell_quote": 36,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 0,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 8,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "坚韧",
+          "value": 1,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0073",
+      "name": "金纹护肩",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·肩",
+      "base_price": 96,
+      "current_buy_quote": 144,
+      "current_sell_quote": 48,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 6,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 3
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "反锋",
+          "value": 2,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0074",
+      "name": "灵丝腰带",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腰",
+      "base_price": 104,
+      "current_buy_quote": 156,
+      "current_sell_quote": 52,
+      "stocked_at": [
+        "青石商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 3,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "轻灵",
+          "value": 2,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0075",
+      "name": "包铁木盾",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "盾",
+      "base_price": 116,
+      "current_buy_quote": 174,
+      "current_sell_quote": 58,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 5,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 6
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "生机",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0076",
+      "name": "铁盾",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "盾",
+      "base_price": 124,
+      "current_buy_quote": 186,
+      "current_sell_quote": 62,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 8,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 5
+        },
+        {
+          "trigger": "on_attacked",
+          "effect": "apply_status",
+          "status": "反锋",
+          "value": 2,
+          "target": "self",
+          "gate": "always",
+          "cooldown": 9
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0077",
+      "name": "水纹盾",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "盾",
+      "base_price": 120,
+      "current_buy_quote": 180,
+      "current_sell_quote": 60,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 6,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 5
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "润脉",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0078",
+      "name": "束甲带",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腰",
+      "base_price": 72,
+      "current_buy_quote": 108,
+      "current_sell_quote": 36,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 0,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 12,
+      "armor_type": "重甲",
+      "effects": [],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0079",
+      "name": "燎火护臂",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·臂",
+      "base_price": 80,
+      "current_buy_quote": 120,
+      "current_sell_quote": 40,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "轻甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "附炎",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0080",
+      "name": "雷纹护腿",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腿",
+      "base_price": 88,
+      "current_buy_quote": 132,
+      "current_sell_quote": 44,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷蕴",
+          "value": 1,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0081",
+      "name": "炎纹护肩",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·肩",
+      "base_price": 96,
+      "current_buy_quote": 144,
+      "current_sell_quote": 48,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 10,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 6,
+      "armor_type": "重甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 2
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "附炎",
+          "value": 2,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0082",
+      "name": "润脉腰带",
+      "quality": "凡品",
+      "category": "armor",
+      "proposed_match_group": "护具·腰",
+      "base_price": 104,
+      "current_buy_quote": 156,
+      "current_sell_quote": 52,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 4,
+      "armor_type": "灵甲",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "润脉",
+          "value": 2,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.warm_jade",
+      "name": "温玉佩",
+      "quality": "下品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 96,
+      "current_buy_quote": 144,
+      "current_sell_quote": 48,
+      "stocked_at": [
+        "宗门商铺"
+      ],
+      "quest_item": true,
+      "quest_until_realm": null,
+      "acquisition_flag": "base.story.qingshihewan.cultivator_rescued",
+      "cooldown": 6,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "hp",
+          "value": 5,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "stamina",
+          "value": 7,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0019",
+      "name": "回春玉",
+      "quality": "下品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 80,
+      "current_buy_quote": 120,
+      "current_sell_quote": 40,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "hp",
+          "value": 8,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0020",
+      "name": "养息珠",
+      "quality": "下品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 88,
+      "current_buy_quote": 132,
+      "current_sell_quote": 44,
+      "stocked_at": [
+        "宗门商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "stamina",
+          "value": 12,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0021",
+      "name": "聚灵珠",
+      "quality": "下品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 96,
+      "current_buy_quote": 144,
+      "current_sell_quote": 48,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "spirit",
+          "value": 8,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0083",
+      "name": "回春佩",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 188,
+      "current_buy_quote": 282,
+      "current_sell_quote": 94,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 2,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "hp",
+          "value": 13,
+          "cap_numerator": 1,
+          "cap_denominator": 1
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0084",
+      "name": "行气珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 180,
+      "current_buy_quote": 270,
+      "current_sell_quote": 90,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "stamina",
+          "value": 18,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0085",
+      "name": "聚元环",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 200,
+      "current_buy_quote": 300,
+      "current_sell_quote": 100,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "spirit",
+          "value": 13,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0086",
+      "name": "调息玉",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 196,
+      "current_buy_quote": 294,
+      "current_sell_quote": 98,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 8.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "hp",
+          "value": 7,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "restore_capped",
+          "resource": "spirit",
+          "value": 10,
+          "cap_numerator": 2,
+          "cap_denominator": 3
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0087",
+      "name": "金光镜",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "攻击",
+      "base_price": 220,
+      "current_buy_quote": 330,
+      "current_sell_quote": 110,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7,
+      "base_stamina_cost": 0,
+      "spirit_cost": 6,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 22,
+          "damage_type": "法术型"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "锋痕",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0088",
+      "name": "青木铃",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "恢复",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 4,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "生机",
+          "value": 3,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0089",
+      "name": "寒水珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "攻击",
+      "base_price": 228,
+      "current_buy_quote": 342,
+      "current_sell_quote": 114,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 6,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "damage",
+          "value": 23,
+          "damage_type": "法术型"
+        },
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "寒霜",
+          "value": 1,
+          "target": "enemy",
+          "gate": "hit"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0090",
+      "name": "火灵珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "攻击",
+      "base_price": 176,
+      "current_buy_quote": 264,
+      "current_sell_quote": 88,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "附炎",
+          "value": 3,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0091",
+      "name": "坤土珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "防护",
+      "base_price": 168,
+      "current_buy_quote": 252,
+      "current_sell_quote": 84,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "坚韧",
+          "value": 3,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0092",
+      "name": "逐风旗",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "功能",
+      "base_price": 188,
+      "current_buy_quote": 282,
+      "current_sell_quote": 94,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 7.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "失衡",
+          "value": 4,
+          "target": "enemy",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0093",
+      "name": "引雷珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "攻击",
+      "base_price": 192,
+      "current_buy_quote": 288,
+      "current_sell_quote": 96,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷印",
+          "value": 4,
+          "target": "enemy",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0094",
+      "name": "护心镜",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "防护",
+      "base_price": 64,
+      "current_buy_quote": 96,
+      "current_sell_quote": 32,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 0,
+      "base_stamina_cost": 0,
+      "spirit_cost": 0,
+      "armor_capacity": 10,
+      "armor_type": "",
+      "effects": [],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0095",
+      "name": "复甲环",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "防护",
+      "base_price": 148,
+      "current_buy_quote": 222,
+      "current_sell_quote": 74,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 6,
+      "base_stamina_cost": 0,
+      "spirit_cost": 3,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "restore_armor",
+          "value": 7
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0096",
+      "name": "灵盾珠",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "防护",
+      "base_price": 216,
+      "current_buy_quote": 324,
+      "current_sell_quote": 108,
+      "stocked_at": [
+        "宗门商铺"
+      ],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 10.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 6,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "barrier",
+          "value": 15
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0097",
+      "name": "枯脉瓶",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "功能",
+      "base_price": 180,
+      "current_buy_quote": 270,
+      "current_sell_quote": 90,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "枯脉",
+          "value": 3,
+          "target": "enemy",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0098",
+      "name": "清风拂",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "功能",
+      "base_price": 200,
+      "current_buy_quote": 300,
+      "current_sell_quote": 100,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 10.5,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "驱散",
+          "value": 2,
+          "target": "enemy",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0099",
+      "name": "锁雷环",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "攻击",
+      "base_price": 184,
+      "current_buy_quote": 276,
+      "current_sell_quote": 92,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "连环",
+          "value": 2,
+          "target": "enemy",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.t01_0100",
+      "name": "蕴雷铃",
+      "quality": "凡品",
+      "category": "artifact",
+      "proposed_match_group": "防护",
+      "base_price": 184,
+      "current_buy_quote": 276,
+      "current_sell_quote": 92,
+      "stocked_at": [],
+      "quest_item": false,
+      "quest_until_realm": null,
+      "acquisition_flag": "",
+      "cooldown": 9,
+      "base_stamina_cost": 0,
+      "spirit_cost": 4,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [
+        {
+          "trigger": "on_activate",
+          "effect": "apply_status",
+          "status": "雷蕴",
+          "value": 3,
+          "target": "self",
+          "gate": "always"
+        }
+      ],
+      "link_reward": {}
+    },
+    {
+      "id": "base.map_item.training_guide_stone",
+      "name": "导引石",
+      "quality": "下品",
+      "category": "artifact",
+      "proposed_match_group": "功能",
+      "base_price": null,
+      "current_buy_quote": null,
+      "current_sell_quote": null,
+      "stocked_at": [],
+      "quest_item": true,
+      "quest_until_realm": 1,
+      "acquisition_flag": "",
+      "cooldown": 3,
+      "base_stamina_cost": 3,
+      "spirit_cost": 0,
+      "armor_capacity": 0,
+      "armor_type": "",
+      "effects": [],
+      "link_reward": {}
+    }
+  ],
+  "materials_without_base_price": [
+    "base.material.cishu_tooth",
+    "base.material.cishu_claw",
+    "base.material.cishu_tail",
+    "base.material.huifu_tooth",
+    "base.material.huifu_echo_sac",
+    "base.material.huifu_membrane",
+    "base.material.huizhu_shell",
+    "base.material.huizhu_fang",
+    "base.material.huizhu_silk_sac",
+    "base.material.huizhu_silk",
+    "base.material.yanfu_shell",
+    "base.material.yanfu_fang",
+    "base.material.yanfu_poison_sac",
+    "base.material.yanfu_silk_sac",
+    "base.material.yanfu_silk",
+    "base.material.yanfu_heart",
+    "base.material.biyetengling_rentengxu",
+    "base.material.biyetengling_biwenlingye",
+    "base.material.biyetengling_tengpi",
+    "base.material.biyetengling_xulubao",
+    "base.material.biyetengling_huichunya",
+    "base.material.xiwenlingyuan_xiwenyuanwei",
+    "base.material.xiwenlingyuan_shuiwenyuanpi",
+    "base.material.xiwenlingyuan_shuixinang",
+    "base.material.taibeishiling_shiquan",
+    "base.material.taibeishiling_yanjicu",
+    "base.material.taibeishiling_yanke",
+    "base.material.lanlinglingsun_sunhui",
+    "base.material.lanlinglingsun_luefengfeiyu",
+    "base.material.lanlinglingsun_lansunfuyu",
+    "base.material.lanlinglingsun_guixiweiyu",
+    "base.material.qingfenglingtang_qingfenglianzhi",
+    "base.material.qingfenglingtang_qingtangjiake",
+    "base.material.yanbilingyuan_yanwenyuanpi",
+    "base.material.yanbilingyuan_yanyuanzhanggu",
+    "base.material.yanbilingyuan_yanyuanbigu",
+    "base.material.yanbilingyuan_shanlingguo"
+  ],
+  "nonzero_catalog_enhancement_levels": [],
+  "enemy_equipment_loot": [],
+  "chest_rules": {
+    "version": 2,
+    "allowed_qualities": [
+      "下品",
+      "凡品"
+    ],
+    "pools": [
+      {
+        "id": "base.chest_pool.equipment",
+        "weight": 40,
+        "slots": [
+          [
+            "weapon"
+          ],
+          [
+            "armor"
+          ]
+        ]
+      },
+      {
+        "id": "base.chest_pool.consumables",
+        "weight": 40,
+        "slots": [
+          [
+            "pill",
+            "throwable"
+          ],
+          [
+            "pill",
+            "throwable"
+          ]
+        ]
+      },
+      {
+        "id": "base.chest_pool.artifacts",
+        "weight": 20,
+        "slots": [
+          [
+            "artifact"
+          ],
+          [
+            "artifact"
+          ]
+        ]
+      }
+    ]
+  },
+  "chest_quality_counts": {
+    "下品": 11,
+    "凡品": 2
+  },
+  "candidate_cumulative_recipe": [
+    {
+      "star": 1,
+      "equipment_units": 3,
+      "cumulative_fee": 2,
+      "cumulative_materials": 1
+    },
+    {
+      "star": 2,
+      "equipment_units": 9,
+      "cumulative_fee": 10,
+      "cumulative_materials": 5
+    },
+    {
+      "star": 3,
+      "equipment_units": 18,
+      "cumulative_fee": 28,
+      "cumulative_materials": 13
+    }
+  ],
+  "sample_calculations": [
+    {
+      "name": "猎弓（匕首辅材）",
+      "main": "base.map_item.hunting_bow",
+      "auxiliary": "base.map_item.t01_0005",
+      "benchmark": "base.map_item.t01_0039",
+      "benchmark_stock": [
+        "青石商铺"
+      ],
+      "main_buy": 96,
+      "auxiliary_buy": 45,
+      "material": "base.material.cutiekuang",
+      "material_buy": 12,
+      "material_sell": 4,
+      "material_stock": [
+        "铁匠铺"
+      ],
+      "proposed_stats_zero_to_three": [
+        [
+          14
+        ],
+        [
+          19
+        ],
+        [
+          24
+        ],
+        [
+          27
+        ]
+      ],
+      "scenarios": [
+        {
+          "equipment_sell_factor_bps": 5000,
+          "main_sell": 32,
+          "auxiliary_sell": 15,
+          "replacement_net_quote": 232,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 30,
+              "with_owned_materials": 36,
+              "with_purchased_materials_quote": 44
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 120,
+              "with_owned_materials": 150,
+              "with_purchased_materials_quote": 190
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 255,
+              "with_owned_materials": 335,
+              "with_purchased_materials_quote": 439
+            }
+          ],
+          "two_star_saving_owned_materials": 82,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 150,
+              "with_purchased_materials_quote": 190
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 180,
+              "with_purchased_materials_quote": 220
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 210,
+              "with_purchased_materials_quote": 250
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 240,
+              "with_purchased_materials_quote": 280
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 270,
+              "with_purchased_materials_quote": 310
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 300,
+              "with_purchased_materials_quote": 340
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 330,
+              "with_purchased_materials_quote": 370
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 360,
+              "with_purchased_materials_quote": 400
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 390,
+              "with_purchased_materials_quote": 430
+            }
+          ]
+        },
+        {
+          "equipment_sell_factor_bps": 2000,
+          "main_sell": 12,
+          "auxiliary_sell": 6,
+          "replacement_net_quote": 252,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 12,
+              "with_owned_materials": 18,
+              "with_purchased_materials_quote": 26
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 48,
+              "with_owned_materials": 78,
+              "with_purchased_materials_quote": 118
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 102,
+              "with_owned_materials": 182,
+              "with_purchased_materials_quote": 286
+            }
+          ],
+          "two_star_saving_owned_materials": 174,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 78,
+              "with_purchased_materials_quote": 118
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 117,
+              "with_purchased_materials_quote": 157
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 156,
+              "with_purchased_materials_quote": 196
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 195,
+              "with_purchased_materials_quote": 235
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 234,
+              "with_purchased_materials_quote": 274
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 273,
+              "with_purchased_materials_quote": 313
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 312,
+              "with_purchased_materials_quote": 352
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 351,
+              "with_purchased_materials_quote": 391
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 390,
+              "with_purchased_materials_quote": 430
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "猎弓（猎弓辅材）",
+      "main": "base.map_item.hunting_bow",
+      "auxiliary": "base.map_item.hunting_bow",
+      "benchmark": "base.map_item.t01_0039",
+      "benchmark_stock": [
+        "青石商铺"
+      ],
+      "main_buy": 96,
+      "auxiliary_buy": 96,
+      "material": "base.material.cutiekuang",
+      "material_buy": 12,
+      "material_sell": 4,
+      "material_stock": [
+        "铁匠铺"
+      ],
+      "proposed_stats_zero_to_three": [
+        [
+          14
+        ],
+        [
+          19
+        ],
+        [
+          24
+        ],
+        [
+          27
+        ]
+      ],
+      "scenarios": [
+        {
+          "equipment_sell_factor_bps": 5000,
+          "main_sell": 32,
+          "auxiliary_sell": 32,
+          "replacement_net_quote": 232,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 64,
+              "with_owned_materials": 70,
+              "with_purchased_materials_quote": 78
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 256,
+              "with_owned_materials": 286,
+              "with_purchased_materials_quote": 326
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 544,
+              "with_owned_materials": 624,
+              "with_purchased_materials_quote": 728
+            }
+          ],
+          "two_star_saving_owned_materials": -54,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 286,
+              "with_purchased_materials_quote": 326
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 350,
+              "with_purchased_materials_quote": 390
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 414,
+              "with_purchased_materials_quote": 454
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 478,
+              "with_purchased_materials_quote": 518
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 542,
+              "with_purchased_materials_quote": 582
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 606,
+              "with_purchased_materials_quote": 646
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 670,
+              "with_purchased_materials_quote": 710
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 734,
+              "with_purchased_materials_quote": 774
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 798,
+              "with_purchased_materials_quote": 838
+            }
+          ]
+        },
+        {
+          "equipment_sell_factor_bps": 2000,
+          "main_sell": 12,
+          "auxiliary_sell": 12,
+          "replacement_net_quote": 252,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 24,
+              "with_owned_materials": 30,
+              "with_purchased_materials_quote": 38
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 96,
+              "with_owned_materials": 126,
+              "with_purchased_materials_quote": 166
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 204,
+              "with_owned_materials": 284,
+              "with_purchased_materials_quote": 388
+            }
+          ],
+          "two_star_saving_owned_materials": 126,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 126,
+              "with_purchased_materials_quote": 166
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 210,
+              "with_purchased_materials_quote": 250
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 294,
+              "with_purchased_materials_quote": 334
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 378,
+              "with_purchased_materials_quote": 418
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 462,
+              "with_purchased_materials_quote": 502
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 546,
+              "with_purchased_materials_quote": 586
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 630,
+              "with_purchased_materials_quote": 670
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 714,
+              "with_purchased_materials_quote": 754
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 798,
+              "with_purchased_materials_quote": 838
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "匕首",
+      "main": "base.map_item.t01_0005",
+      "auxiliary": "base.map_item.t01_0005",
+      "benchmark": "base.map_item.t01_0040",
+      "benchmark_stock": [],
+      "main_buy": 45,
+      "auxiliary_buy": 45,
+      "material": "base.material.cutiekuang",
+      "material_buy": 12,
+      "material_sell": 4,
+      "material_stock": [
+        "铁匠铺"
+      ],
+      "proposed_stats_zero_to_three": [
+        [
+          4
+        ],
+        [
+          6
+        ],
+        [
+          8
+        ],
+        [
+          9
+        ]
+      ],
+      "scenarios": [
+        {
+          "equipment_sell_factor_bps": 5000,
+          "main_sell": 15,
+          "auxiliary_sell": 15,
+          "replacement_net_quote": 141,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 30,
+              "with_owned_materials": 36,
+              "with_purchased_materials_quote": 44
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 120,
+              "with_owned_materials": 150,
+              "with_purchased_materials_quote": 190
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 255,
+              "with_owned_materials": 335,
+              "with_purchased_materials_quote": 439
+            }
+          ],
+          "two_star_saving_owned_materials": -9,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 150,
+              "with_purchased_materials_quote": 190
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 180,
+              "with_purchased_materials_quote": 220
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 210,
+              "with_purchased_materials_quote": 250
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 240,
+              "with_purchased_materials_quote": 280
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 270,
+              "with_purchased_materials_quote": 310
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 300,
+              "with_purchased_materials_quote": 340
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 330,
+              "with_purchased_materials_quote": 370
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 360,
+              "with_purchased_materials_quote": 400
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 390,
+              "with_purchased_materials_quote": 430
+            }
+          ]
+        },
+        {
+          "equipment_sell_factor_bps": 2000,
+          "main_sell": 6,
+          "auxiliary_sell": 6,
+          "replacement_net_quote": 150,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 12,
+              "with_owned_materials": 18,
+              "with_purchased_materials_quote": 26
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 48,
+              "with_owned_materials": 78,
+              "with_purchased_materials_quote": 118
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 102,
+              "with_owned_materials": 182,
+              "with_purchased_materials_quote": 286
+            }
+          ],
+          "two_star_saving_owned_materials": 72,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 78,
+              "with_purchased_materials_quote": 118
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 117,
+              "with_purchased_materials_quote": 157
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 156,
+              "with_purchased_materials_quote": 196
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 195,
+              "with_purchased_materials_quote": 235
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 234,
+              "with_purchased_materials_quote": 274
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 273,
+              "with_purchased_materials_quote": 313
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 312,
+              "with_purchased_materials_quote": 352
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 351,
+              "with_purchased_materials_quote": 391
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 390,
+              "with_purchased_materials_quote": 430
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "粗布甲",
+      "main": "base.map_item.coarse_cloth_armor",
+      "auxiliary": "base.map_item.coarse_cloth_armor",
+      "benchmark": "base.map_item.t01_0055",
+      "benchmark_stock": [],
+      "main_buy": 72,
+      "auxiliary_buy": 72,
+      "material": "base.material.shanlang_hide",
+      "material_buy": 24,
+      "material_sell": 8,
+      "material_stock": [],
+      "proposed_stats_zero_to_three": [
+        [
+          7,
+          4
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          13,
+          7
+        ],
+        [
+          15,
+          8
+        ]
+      ],
+      "scenarios": [
+        {
+          "equipment_sell_factor_bps": 5000,
+          "main_sell": 24,
+          "auxiliary_sell": 24,
+          "replacement_net_quote": 138,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 48,
+              "with_owned_materials": 58,
+              "with_purchased_materials_quote": 74
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 192,
+              "with_owned_materials": 242,
+              "with_purchased_materials_quote": 322
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 408,
+              "with_owned_materials": 540,
+              "with_purchased_materials_quote": 748
+            }
+          ],
+          "two_star_saving_owned_materials": -104,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 242,
+              "with_purchased_materials_quote": 322
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 290,
+              "with_purchased_materials_quote": 370
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 338,
+              "with_purchased_materials_quote": 418
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 386,
+              "with_purchased_materials_quote": 466
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 434,
+              "with_purchased_materials_quote": 514
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 482,
+              "with_purchased_materials_quote": 562
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 530,
+              "with_purchased_materials_quote": 610
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 578,
+              "with_purchased_materials_quote": 658
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 626,
+              "with_purchased_materials_quote": 706
+            }
+          ]
+        },
+        {
+          "equipment_sell_factor_bps": 2000,
+          "main_sell": 9,
+          "auxiliary_sell": 9,
+          "replacement_net_quote": 153,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 18,
+              "with_owned_materials": 28,
+              "with_purchased_materials_quote": 44
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 72,
+              "with_owned_materials": 122,
+              "with_purchased_materials_quote": 202
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 153,
+              "with_owned_materials": 285,
+              "with_purchased_materials_quote": 493
+            }
+          ],
+          "two_star_saving_owned_materials": 31,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 122,
+              "with_purchased_materials_quote": 202
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 185,
+              "with_purchased_materials_quote": 265
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 248,
+              "with_purchased_materials_quote": 328
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 311,
+              "with_purchased_materials_quote": 391
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 374,
+              "with_purchased_materials_quote": 454
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 437,
+              "with_purchased_materials_quote": 517
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 500,
+              "with_purchased_materials_quote": 580
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 563,
+              "with_purchased_materials_quote": 643
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 626,
+              "with_purchased_materials_quote": 706
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "养息珠",
+      "main": "base.map_item.t01_0020",
+      "auxiliary": "base.map_item.t01_0020",
+      "benchmark": "base.map_item.t01_0084",
+      "benchmark_stock": [],
+      "main_buy": 132,
+      "auxiliary_buy": 132,
+      "material": "base.material.xilutai",
+      "material_buy": 9,
+      "material_sell": 3,
+      "material_stock": [
+        "药材铺"
+      ],
+      "proposed_stats_zero_to_three": [
+        [
+          12
+        ],
+        [
+          15
+        ],
+        [
+          18
+        ],
+        [
+          20
+        ]
+      ],
+      "scenarios": [
+        {
+          "equipment_sell_factor_bps": 5000,
+          "main_sell": 44,
+          "auxiliary_sell": 44,
+          "replacement_net_quote": 226,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 88,
+              "with_owned_materials": 93,
+              "with_purchased_materials_quote": 99
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 352,
+              "with_owned_materials": 377,
+              "with_purchased_materials_quote": 407
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 748,
+              "with_owned_materials": 815,
+              "with_purchased_materials_quote": 893
+            }
+          ],
+          "two_star_saving_owned_materials": -151,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 377,
+              "with_purchased_materials_quote": 407
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 465,
+              "with_purchased_materials_quote": 495
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 553,
+              "with_purchased_materials_quote": 583
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 641,
+              "with_purchased_materials_quote": 671
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 729,
+              "with_purchased_materials_quote": 759
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 817,
+              "with_purchased_materials_quote": 847
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 905,
+              "with_purchased_materials_quote": 935
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 993,
+              "with_purchased_materials_quote": 1023
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 1081,
+              "with_purchased_materials_quote": 1111
+            }
+          ]
+        },
+        {
+          "equipment_sell_factor_bps": 2000,
+          "main_sell": 17,
+          "auxiliary_sell": 17,
+          "replacement_net_quote": 253,
+          "costs": [
+            {
+              "star": 1,
+              "auxiliary_opportunity_cost": 34,
+              "with_owned_materials": 39,
+              "with_purchased_materials_quote": 45
+            },
+            {
+              "star": 2,
+              "auxiliary_opportunity_cost": 136,
+              "with_owned_materials": 161,
+              "with_purchased_materials_quote": 191
+            },
+            {
+              "star": 3,
+              "auxiliary_opportunity_cost": 289,
+              "with_owned_materials": 356,
+              "with_purchased_materials_quote": 434
+            }
+          ],
+          "two_star_saving_owned_materials": 92,
+          "missing_auxiliaries": [
+            {
+              "missing_auxiliaries": 0,
+              "with_owned_materials": 161,
+              "with_purchased_materials_quote": 191
+            },
+            {
+              "missing_auxiliaries": 1,
+              "with_owned_materials": 276,
+              "with_purchased_materials_quote": 306
+            },
+            {
+              "missing_auxiliaries": 2,
+              "with_owned_materials": 391,
+              "with_purchased_materials_quote": 421
+            },
+            {
+              "missing_auxiliaries": 3,
+              "with_owned_materials": 506,
+              "with_purchased_materials_quote": 536
+            },
+            {
+              "missing_auxiliaries": 4,
+              "with_owned_materials": 621,
+              "with_purchased_materials_quote": 651
+            },
+            {
+              "missing_auxiliaries": 5,
+              "with_owned_materials": 736,
+              "with_purchased_materials_quote": 766
+            },
+            {
+              "missing_auxiliaries": 6,
+              "with_owned_materials": 851,
+              "with_purchased_materials_quote": 881
+            },
+            {
+              "missing_auxiliaries": 7,
+              "with_owned_materials": 966,
+              "with_purchased_materials_quote": 996
+            },
+            {
+              "missing_auxiliaries": 8,
+              "with_owned_materials": 1081,
+              "with_purchased_materials_quote": 1111
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

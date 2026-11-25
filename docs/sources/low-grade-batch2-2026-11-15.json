@@ -1,0 +1,6508 @@
+{
+  "version": 1,
+  "date": "2026-11-15",
+  "status": "review_draft_not_runtime",
+  "common_rules": {
+    "状态": "第二批30件全新待审设计：10凡品、20良品。第一批15件保留；本轮不接运行、不绘图、不发物品。所有数值为当前减半后预算，不能再次除2。",
+    "框架": "武器/防具/法器仍是现有三类；攻击类型、元素、甲型、材质、用途独立。列×行矩形全占、不可旋转。身甲最多1件、头具沿现有限制、其他护具不按部位限1。无耐久、射程、制造或新装备槽。",
+    "品阶": "只采用品级矩阵◎/○/基础许可，无△/◇/?例外；凡品一个直接特色，良品一个主要循环。SDK common不直接等于本项目凡品。不开放公共状态消费、他器减CD、禁用/沉默、共享资源池或正式连携。",
+    "境界": "凡品武器及防具凡人可用；本批5件凡品法器均从炼气一层购买和使用。全部良品从炼气一层购买/使用。凡人灵力当前值和上限仍为0。",
+    "数字": "点数为伤害/护甲/资源，时间单位秒，比例用百分比或百分点。三阶段依次未强化/首次/二次。固定特色百分比、条件阈值、状态量、触发ICD、延迟、费用不随强化变化，逐件明写特例除外。",
+    "命中与伤害": "武器本体90%命中、5%普通暴击、1.5倍；本批伤害法器95%命中且不普通暴击。基础闪避已包含，不再次扣10%。每次攻击只一次命中；双属性刃共用命中和暴击，各元素分量按现行修正分别算，不复制整份伤害。同基础百分比加算，名义伤害最低0。",
+    "来源": "正常轮转攻击为自身主动来源。落烬盏是事件派生法器伤害，不是武器追击/反击/功法法术；不普通暴击、不读取共鸣、不触发连携/追击或新增状态。其他攻击按现行所属来源资格处理，不因SPELL被当成功法。",
+    "普通轮转": "战前已上阵从完整主CD起步；真正战内新入阵先走3秒入阵CD再主CD。普通自动武器费用不足空转并重开CD；本批周期法器也采用无合法收益/费用不足不付费并重开本轮。手动就绪规则沿现行。",
+    "待发": "本批待发器具CD结束后等条件，默认开启，可关闭；不再设计手动绕过。条件不足或资源不足继续等待；实际生效才扣费并重开主CD。没有事件追溯补发。",
+    "事件ICD": "事件器具没有自主周期动作；入阵完成后先等待完整ICD。按模拟时间流逝，不受主CD强化减幅；同名效果共享ICD，选收益最高且能支付的一件，平局按固定阵盘逐行从左到右扫描。无有效收益/费用不足不消费机会，下一次真实事件才重试；成功效果后开ICD。",
+    "控制及离阵": "冻结/禁用不监听、不计数、不补记；特殊主动效果不能绕过麻痹等现有控制。静态护甲容量和明确被动属性按既有固有加成规则保留。主CD/在途/待发受控处理沿核心01。充能、ICD、每战额度按单位或同名键留至战末，离阵再入不洗记录；同次暂停整理沿已有计时保留规则。",
+    "基础与重复": "普通攻击/回甲各件正常运行，防具上限贡献可相加。每件行内注明特殊同名叠加规则；未说明的特殊静态加成同名只取最高，强化等级不视为不同名字。事件受同名ICD约束，不用多件绕过。",
+    "恢复": "气血最多到有效上限；体力/灵力依逐件上限。已高于该器具恢复上限不截现有值、不继续恢复；无实际可恢复量不付费。资源消耗和敌方伤害区分；费用整组提交，不部分扣费，按现行合法费用修正。沥血壶扣后气血必须大于0，费用不触发受击/护盾/减伤/免死。",
+    "盾甲": "普通开战当前护甲0；抱关盾是明确的初始护甲特例。所有回甲受统一池上限限制。普通灵盾使用现行池、30%吸收及境界基础10/20/30/40/50/60上限，加明确加成；不作独立盾、不改雷盾优先/替换及同击规则。",
+    "空间": "边缘/角落指阵盘可用矩形外边界，非背包列表或空洞。多格物品以所有占格构成的外边判定；方向邻接仅指定边正交接触，非斜角。多格同件只计一次。条件在该次发动前快照；被动选靶在合法布局/生效状态改变时更新。",
+    "资源循环": "允许有限频率、有占格和资源投入的续航组合；不以同刻资源变动再次调用原器具。沥血壶/匀息盘/扶息炉形成有CD成本的交换链，实战收益仍需验证，不能因没有零时间递归就宣称平衡。",
+    "强化": "100%成功；首次主装+2件同品同类未强化辅装，二次主装+1件同品同类一次强化辅装。武器按攻击类别，防具按甲型，法器按用途匹配；不要求同名。主CD累计减0.2/0.5秒，无主CD不减。每次工艺料任选一种，不混合，两阶段用量相同。",
+    "强化边界": "本批给出90条完整阶段预算，供审阅；没有对应上品实物的良品二次值不声称达到“略超上品”。凡品无可靠同形态良品对照的也属于待审预算。不替原73件凡品填值或开放强化。",
+    "经济": "基价为建议；买价向上取整×1.5、卖价向下取整×0.5，强化无售价溢价。凡品手工4/8沿现行，良品8/16沿第一批建议。材料按第一批凡品/良品4/8份或矿石选项；灵玉2/4份。良品配方数量仍是建议。",
+    "投放": "只加入对应商铺同品同类候选池的建议；候选等权，使用现有各铺配额，抽中后当月限1件，不保证月月出现。无赠送、任务、掉落、打造、升品路线。不是关键物品，按占格计容量，独立单位不堆成战斗实例。",
+    "美术": "统一现用细腻仙侠手绘、清晰材质、完整主体、透明背景。武器和防具按列×行塑形，其他物品也列尺寸；不把横三格枪画成方形，不增设素材路径。",
+    "实现等级": "A=基础效果字段已有，可优先数据化；B=需补参数解析/组合；C=需新增可复用事件或效果能力。均仅静态预判，A也未接入或运行验证；不为每件建独立脚本。"
+  },
+  "source_sha256": {
+    "data/maps/inventory_items.json": "d155a8f96b7c9a8e4e281cdbb40e2ef2a849bce40759abb4de27d3ce7281479a",
+    "data/shops/trade_rules.json": "857bea1a090dee5500f173e75bc43d97b687086ad1fd1a6f606756d86b74feb6",
+    "docs/01_核心定案_七系功法与战斗规则.md": "a7f7ccd3b8f49b35141797e28500e87461ebbe8109af79ba3a75f5eb227b3fcb",
+    "docs/equipment-star-enhancement-design.md": "9af4793ac01f1b8085e36228e5db2d51a8e6c1c6ee8adb8c19dce71ef0426498",
+    "docs/sources/low-grade-expansion-review-2026-11-15.json": "bedfe5f361ac7f7bf14c729ae388eb892e630d96e2ae421b2bc256c118335961",
+    "scripts/systems/effect_system.gd": "df34a22f1eb32180502bb78f74a5813a4ab693a22cedc18623184ac0d7f0fc60",
+    "scripts/data/item_data.gd": "7e20cd501851f4f8406c7ac883c193b9b77e2946824f430fdc4b8a4f91216f52",
+    "scripts/simulation/battle_simulation.gd": "4f9cefcb8543573047d776b7b45c0dd596b541e0c8bc27a8cbbf029b02cb57d7",
+    "scripts/data/artifact_role.gd": "b397b8b0e0d013796e72a1a5d74ae8b34b818b9c81e197fa78dda242bdd632eb",
+    "output/spreadsheet/t01-03-品级机制权限矩阵-260928.xlsx": "566506a17537b0dfcf556e7c4e2d76bfbc5f49ee29e7f8c08765ec8d522334e4"
+  },
+  "sdk_source": {
+    "path": "D:\\SteamLibrary\\steamapps\\common\\口袋修仙 Demo\\ModSDK\\reference\\domains\\items\\base-item-public-catalog.json",
+    "sha256": "eabd3dd124aeec6ecc7c52551090ca8ecd2c8cf1de3158e7192160b2143f2f1e",
+    "catalog_count": 2085
+  },
+  "counts": {
+    "quality": {
+      "凡品": 10,
+      "良品": 20
+    },
+    "category": {
+      "武器": 8,
+      "防具": 7,
+      "法器": 15
+    },
+    "artifact_roles": {
+      "攻击": 5,
+      "恢复": 4,
+      "防护": 4,
+      "功能": 2
+    }
+  },
+  "items": [
+    {
+      "code": "xunxuejingren",
+      "proposed_id": "draft.batch2.xunxuejingren",
+      "name": "吮血荆刃",
+      "quality": "凡品",
+      "category": "武器",
+      "form": "短刃",
+      "size": [
+        1,
+        1
+      ],
+      "element": "木",
+      "attack_type": "穿刺",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "铁刃为主、荆木柄为辅",
+      "usable_realm": "凡人",
+      "purchase_realm": "凡人",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 2,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          4,
+          5,
+          7
+        ],
+        "命中回血": [
+          2,
+          2,
+          2
+        ]
+      },
+      "parameters": {},
+      "feature": "命中续命",
+      "rules": "自身自主轮转本体命中后恢复气血2，吸收至盾/甲仍算命中，未命中不恢复；每次发动最多一次，不按伤害量吸血。追击/反击/调用不附送此恢复，满血溢出作废。",
+      "tradeoff": "伤害与刺血匕相近，放弃流血产层，换低额稳定续航；强化只升伤害，回血固定2。",
+      "base_price": 128,
+      "buy_price": 192,
+      "sell_price": 64,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          6
+        ],
+        [
+          "粗铁矿",
+          8
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C016",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：自主武器命中后定额恢复",
+      "sdk_references": [],
+      "local_reference": "刺血匕4伤/4.5秒；区别为回血而非流血。",
+      "art": "单格短铁刃，荆木握柄与暗红细槽，不画吸血光柱。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 4.5,
+          "values": {
+            "伤害": 4,
+            "命中回血": 2
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 4.3,
+          "values": {
+            "伤害": 5,
+            "命中回血": 2
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 4.0,
+          "values": {
+            "伤害": 7,
+            "命中回血": 2
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C016",
+          "name": "使用自身命中／受击的直接特效",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "zhaifengdao",
+      "proposed_id": "draft.batch2.zhaifengdao",
+      "name": "窄锋刀",
+      "quality": "凡品",
+      "category": "武器",
+      "form": "刀",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "斩击",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "窄钢刀身、短木柄",
+      "usable_realm": "凡人",
+      "purchase_realm": "凡人",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 2,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          4,
+          5,
+          6
+        ]
+      },
+      "parameters": {},
+      "feature": "高频耗体",
+      "rules": "每轮一次无属性斩击，无附加状态，无额外命中次数。两次强化CD2.3/2秒，频率收益必须一并计入。",
+      "tradeoff": "相比钢刀5伤/4.5秒，用更高体力消耗率交换频率；适合有补体来源的阵盘。",
+      "base_price": 104,
+      "buy_price": 156,
+      "sell_price": 52,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          6
+        ],
+        [
+          "粗铁矿",
+          8
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "A：普通伤害/费用/CD",
+      "sdk_references": [
+        400120
+      ],
+      "local_reference": "钢刀5伤/4.5秒、风刃匕4伤/3秒；补快斩击，非再做穿刺快刃。",
+      "art": "短窄钢刀略斜置单格，刀背朴素，主体完整。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 2.5,
+          "values": {
+            "伤害": 4
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 2.3,
+          "values": {
+            "伤害": 5
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 2.0,
+          "values": {
+            "伤害": 6
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400120,
+          "name": "迅捷短匕",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 4,
+                "label": "消耗 1 点法力，<battle>对敌人造成 1 点伤害</battle>",
+                "primaryStatCosts": [
+                  {
+                    "stat": "mana",
+                    "amount": 1
+                  }
+                ],
+                "damageHealth": {
+                  "target": "enemy",
+                  "amount": 1
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 2 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 2
+                    }
+                  }
+                },
+                "2": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 3 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 3
+                    }
+                  }
+                },
+                "3": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 4 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 4
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "zhenwenshiyin",
+      "proposed_id": "draft.batch2.zhenwenshiyin",
+      "name": "镇纹石印",
+      "quality": "凡品",
+      "category": "武器",
+      "form": "印",
+      "size": [
+        1,
+        1
+      ],
+      "element": "土",
+      "attack_type": "钝击",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "石质",
+      "material_detail": "坚石方印、粗绳环",
+      "usable_realm": "凡人",
+      "purchase_realm": "凡人",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 2,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          7,
+          9,
+          11
+        ]
+      },
+      "parameters": {
+        "虚弱概率": 0.2,
+        "虚弱秒": 5
+      },
+      "feature": "命中削弱",
+      "rules": "自主本体命中后独立20%概率施加既有虚弱：效果-20%、普通5秒；复施按较晚到期。不叠层、不提高触发率，不扩展到禁用或沉默。",
+      "tradeoff": "低于镇土印8伤的直接输出，以不稳定短时削弱压低敌方攻击；不能保证常驻。",
+      "base_price": 132,
+      "buy_price": 198,
+      "sell_price": 66,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "坚石",
+          4
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C016",
+        "C029",
+        "C045",
+        "C054",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：命中概率门控施加既有虚弱",
+      "sdk_references": [],
+      "local_reference": "镇土印8伤/7秒；沿虚弱现行固定规则。",
+      "art": "土灰方印，压痕般深刻篆纹，单格厚重轮廓。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 7,
+          "values": {
+            "伤害": 7
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 6.8,
+          "values": {
+            "伤害": 9
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 6.5,
+          "values": {
+            "伤害": 11
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C016",
+          "name": "使用自身命中／受击的直接特效",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C045",
+          "name": "简单S2战术状态",
+          "allowance": "◎"
+        },
+        {
+          "id": "C054",
+          "name": "简单状态刷新",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "baoguandun",
+      "proposed_id": "draft.batch2.baoguandun",
+      "name": "抱关盾",
+      "quality": "凡品",
+      "category": "防具",
+      "form": "盾",
+      "size": [
+        1,
+        2
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "重甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "铁盾面为主、木芯为辅",
+      "usable_realm": "凡人",
+      "purchase_realm": "凡人",
+      "mode": "开战一次",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "护甲上限": [
+          9,
+          11,
+          14
+        ],
+        "开场护甲": [
+          6,
+          8,
+          10
+        ]
+      },
+      "parameters": {},
+      "feature": "开场护甲",
+      "rules": "只有战前已上阵、点击战斗开始时授予本件开场护甲一次，受统一上限限制；同名只用最高一件的初始值，所有盾容量正常叠加。中途换入不触发，换出换回不刷新。不自行周期回甲。",
+      "tradeoff": "用于接住第一轮，持久战依赖其他回甲；不把其他防具开战值改成满甲。",
+      "base_price": 164,
+      "buy_price": 246,
+      "sell_price": 82,
+      "shop": "铁匠铺／防具",
+      "materials": [
+        [
+          "精铁矿",
+          6
+        ],
+        [
+          "粗铁矿",
+          8
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：每战一次且限战前装备的初甲事件",
+      "sdk_references": [
+        400011
+      ],
+      "local_reference": "核心01§1.31允许明确初甲特例；铁盾4上限/9秒，抱关盾以放弃周期恢复换初甲。",
+      "art": "长方铁盾与木衬，竖向两格、厚盾缘，无尖刺。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 9,
+            "开场护甲": 6
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 11,
+            "开场护甲": 8
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 14,
+            "开场护甲": 10
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400011,
+          "name": "护心小镜",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "startOnly": true,
+                "buffGains": [
+                  {
+                    "buffId": "armor",
+                    "count": 4
+                  }
+                ],
+                "label": "如果上方相邻装备，获得 4 层护甲",
+                "activationRequirements": {
+                  "directionalNeighbors": [
+                    {
+                      "direction": "up",
+                      "features": [
+                        "equipment"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label": "如果上方相邻装备，获得 4 层护甲",
+              "starOverrides": {
+                "1": {
+                  "label": "如果上方相邻装备，获得 8 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 8
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "如果上方相邻装备，获得 12 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 12
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "如果上方相邻装备，获得 16 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 16
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "xuanshajin",
+      "proposed_id": "draft.batch2.xuanshajin",
+      "name": "玄纱巾",
+      "quality": "凡品",
+      "category": "防具",
+      "form": "头具",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "灵甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "布质",
+      "material_detail": "黑灰细纱与细金属束环",
+      "usable_realm": "凡人",
+      "purchase_realm": "凡人",
+      "mode": "被动常驻",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "护甲上限": [
+          3,
+          4,
+          5
+        ]
+      },
+      "parameters": {
+        "SPELL承伤修正": -0.08
+      },
+      "feature": "法术型防御",
+      "rules": "上阵固有加成：入射SPELL攻击类型伤害的同基础百分比修正-8个百分点；包含SPELL法器/符箓，非按功法来源筛选。不作用于状态跳伤、非SPELL包。同名只取最高，不自行回甲。",
+      "tradeoff": "占用头具位置，防物理收益主要来自护甲，固定8个百分点不随强化成长。",
+      "base_price": 120,
+      "buy_price": 180,
+      "sell_price": 60,
+      "shop": "宗门商铺／防具",
+      "materials": [
+        [
+          "粗麻布",
+          4
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C018",
+        "C029",
+        "C082",
+        "C085",
+        "C103"
+      ],
+      "implementation": "B：按伤害类型的被动承伤修正",
+      "sdk_references": [],
+      "local_reference": "现有头具多为容量+回甲/状态；补专门面对法术型攻击的头具。",
+      "art": "薄纱头巾收拢单格，灰黑纱面与窄束环，非金属头盔。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 3
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 4
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 5
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C018",
+          "name": "简单属性／类别过滤",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        },
+        {
+          "id": "C103",
+          "name": "简单静态附加数值",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "liguangyan",
+      "proposed_id": "draft.batch2.liguangyan",
+      "name": "砾光砚",
+      "quality": "凡品",
+      "category": "法器",
+      "form": "砚",
+      "size": [
+        1,
+        1
+      ],
+      "element": "土",
+      "attack_type": "法术型",
+      "armor_type": "不适用",
+      "artifact_type": "攻击",
+      "artifact_role": "attack",
+      "material_type": "石质",
+      "material_detail": "石砚为主、嵌粗灵玉芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          12,
+          15,
+          19
+        ]
+      },
+      "parameters": {},
+      "feature": "节灵攻击",
+      "rules": "每轮一次土属性法术型伤害，无产层、无反击、无地形。消耗灵力1，按普通伤害法器命中95%。",
+      "tradeoff": "比金光镜22伤/7秒/耗灵3节省灵力，代价是伤害率较低且不附状态。",
+      "base_price": 168,
+      "buy_price": 252,
+      "sell_price": 84,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          4
+        ],
+        [
+          "灵玉",
+          2
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "A：法器damage+SPELL",
+      "sdk_references": [
+        400120
+      ],
+      "local_reference": "金光镜22伤/7秒/3灵；本品12/5=2.4名义伤害每秒，非含命中的实战值。",
+      "art": "方形石砚、沉土色粉尘与暗玉芯，单格完整。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.95,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 5,
+          "values": {
+            "伤害": 12
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 4.8,
+          "values": {
+            "伤害": 15
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 4.5,
+          "values": {
+            "伤害": 19
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400120,
+          "name": "迅捷短匕",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 4,
+                "label": "消耗 1 点法力，<battle>对敌人造成 1 点伤害</battle>",
+                "primaryStatCosts": [
+                  {
+                    "stat": "mana",
+                    "amount": 1
+                  }
+                ],
+                "damageHealth": {
+                  "target": "enemy",
+                  "amount": 1
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 2 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 2
+                    }
+                  }
+                },
+                "2": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 3 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 3
+                    }
+                  }
+                },
+                "3": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 4 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 4
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "chisuideng",
+      "proposed_id": "draft.batch2.chisuideng",
+      "name": "赤髓灯",
+      "quality": "凡品",
+      "category": "法器",
+      "form": "灯",
+      "size": [
+        1,
+        1
+      ],
+      "element": "火",
+      "attack_type": "法术型",
+      "armor_type": "不适用",
+      "artifact_type": "攻击",
+      "artifact_role": "attack",
+      "material_type": "金属",
+      "material_detail": "铜灯座、灵玉灯芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          6,
+          7,
+          9
+        ]
+      },
+      "parameters": {},
+      "feature": "高频火攻",
+      "rules": "每轮一次火属性法术型伤害，不自行附加灼烧/附炎。与砾光砚相同基础伤害率但灵力消耗频率翻倍；强化只升单次伤害并缩主CD。",
+      "tradeoff": "为已具备合法火攻响应的组合提供频率，资源效率差，不能凭火属性自动赋予新状态。",
+      "base_price": 176,
+      "buy_price": 264,
+      "sell_price": 88,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          4
+        ],
+        [
+          "灵玉",
+          2
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "A：快速法器伤害",
+      "sdk_references": [
+        400120
+      ],
+      "local_reference": "砾光砚12/5与本品6/2.5同为2.4/秒；后者0.4灵/秒、前者0.2灵/秒。",
+      "art": "小铜油灯，赤色玉芯，火苗克制且主体清楚。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.95,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 2.5,
+          "values": {
+            "伤害": 6
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 2.3,
+          "values": {
+            "伤害": 7
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 2.0,
+          "values": {
+            "伤害": 9
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400120,
+          "name": "迅捷短匕",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 4,
+                "label": "消耗 1 点法力，<battle>对敌人造成 1 点伤害</battle>",
+                "primaryStatCosts": [
+                  {
+                    "stat": "mana",
+                    "amount": 1
+                  }
+                ],
+                "damageHealth": {
+                  "target": "enemy",
+                  "amount": 1
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 2 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 2
+                    }
+                  }
+                },
+                "2": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 3 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 3
+                    }
+                  }
+                },
+                "3": {
+                  "label": "消耗 1 点法力，<battle>对敌人造成 4 点伤害</battle>",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 1
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 4
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "lixuehu",
+      "proposed_id": "draft.batch2.lixuehu",
+      "name": "沥血壶",
+      "quality": "凡品",
+      "category": "法器",
+      "form": "壶",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "恢复",
+      "artifact_role": "recovery",
+      "material_type": "陶瓷",
+      "material_detail": "暗红陶壶、内嵌灵玉导流芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 4,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "恢复灵力": [
+          10,
+          13,
+          17
+        ]
+      },
+      "parameters": {},
+      "feature": "气血换灵",
+      "rules": "以气血4为固定基础费用恢复灵力，最多到灵力上限100%；当前灵力已满不扣血，扣费后气血必须>0。气血费用不是伤害，不触发被击/护盾/免死。无需一定可容纳全额，只要求至少可恢复0.1；满血或濒死时均不自动改变费用。",
+      "tradeoff": "可用回血维持法器，但牺牲存活余量；不能绕过凡人零灵力。",
+      "base_price": 184,
+      "buy_price": 276,
+      "sell_price": 92,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          4
+        ],
+        [
+          "灵玉",
+          2
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：原子气血费用及恢复收益前置检查",
+      "sdk_references": [
+        400030
+      ],
+      "local_reference": "聚元环免费回灵7/7.5秒至2/3；本品以每次4血换更高回灵量并可补满，需回血来源支撑。",
+      "art": "紧凑暗红陶壶，壶口内藏玉管，不画血肉器官。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "恢复灵力": 10
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "恢复灵力": 13
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "恢复灵力": 17
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400030,
+          "name": "逆息铜铃",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "label": "使用相邻装备时，将 1 点气血转化为 1 点体力",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "grantResources",
+                "grants": [
+                  {
+                    "type": "primaryStat",
+                    "stat": "health",
+                    "delta": -1
+                  },
+                  {
+                    "type": "primaryStat",
+                    "stat": "stamina",
+                    "delta": 1
+                  }
+                ],
+                "eventSource": {
+                  "target": {
+                    "type": "adjacent"
+                  },
+                  "filter": {
+                    "features": [
+                      "equipment"
+                    ]
+                  }
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "使用相邻装备时，将 2 点气血转化为 2 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -2
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 2
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "使用相邻装备时，将 3 点气血转化为 3 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -3
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 3
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "使用相邻装备时，将 4 点气血转化为 4 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -4
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 4
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "xubobi",
+      "proposed_id": "draft.batch2.xubobi",
+      "name": "蓄波璧",
+      "quality": "凡品",
+      "category": "法器",
+      "form": "璧",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "防护",
+      "artifact_role": "defense",
+      "material_type": "玉质",
+      "material_detail": "厚玉环与浅水纹凹槽",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "被动常驻",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "普通灵盾上限加成": [
+          10,
+          14,
+          18
+        ]
+      },
+      "parameters": {},
+      "feature": "灵盾扩容",
+      "rules": "只提高普通灵盾容量上限，不给予当前盾值、不提高吸收率、不影响雷盾或剑幕。同名只取最高；移出使池值截至新上限，再入不补盾。",
+      "tradeoff": "必须搭配产盾来源，占一格换更大缓冲；无产盾来源时本件没有即时防御收益。",
+      "base_price": 160,
+      "buy_price": 240,
+      "sell_price": 80,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          4
+        ],
+        [
+          "灵玉",
+          2
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085",
+        "C103"
+      ],
+      "implementation": "B：普通灵盾池上限来源",
+      "sdk_references": [
+        400046
+      ],
+      "local_reference": "核心01§1.3明确允许法器增加普通灵盾上限；灵盾珠每10.5秒产15。",
+      "art": "厚青玉璧，环内水纹，单格完整圆轮廓。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "普通灵盾上限加成": 10
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "普通灵盾上限加成": 14
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "普通灵盾上限加成": 18
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        },
+        {
+          "id": "C103",
+          "name": "简单静态附加数值",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400046,
+          "name": "蓝灵护心佩",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "passive",
+              "passiveEffect": {
+                "type": "buffStackCapBonus",
+                "buffId": "armor",
+                "value": 2,
+                "label": "每有 1 个相邻防具，护甲上限 +2",
+                "scaling": {
+                  "mode": "count",
+                  "source": "adjacentItems",
+                  "features": [
+                    "armor"
+                  ]
+                }
+              },
+              "label": "每有 1 个相邻防具，护甲上限 +2",
+              "starOverrides": {
+                "1": {
+                  "label": "每有 1 个相邻防具，护甲上限 +4",
+                  "passiveEffect": {
+                    "value": 4
+                  }
+                },
+                "2": {
+                  "label": "每有 1 个相邻防具，护甲上限 +6",
+                  "passiveEffect": {
+                    "value": 6
+                  }
+                },
+                "3": {
+                  "label": "每有 1 个相邻防具，护甲上限 +8",
+                  "passiveEffect": {
+                    "value": 8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "fuxilu",
+      "proposed_id": "draft.batch2.fuxilu",
+      "name": "扶息炉",
+      "quality": "凡品",
+      "category": "法器",
+      "form": "炉",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "恢复",
+      "artifact_role": "recovery",
+      "material_type": "金属",
+      "material_detail": "小铜炉、灵玉导气芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "恢复体力": [
+          4,
+          5,
+          7
+        ]
+      },
+      "parameters": {},
+      "feature": "补满体力",
+      "rules": "耗灵1恢复体力，最多到体力上限100%；满体时不付款并重开CD。不增加体力上限，不改变其他恢复器具的2/3上限。",
+      "tradeoff": "比行气珠9/7.5秒恢复慢且耗灵，专门填补最后1/3体力。",
+      "base_price": 156,
+      "buy_price": 234,
+      "sell_price": 78,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          4
+        ],
+        [
+          "灵玉",
+          2
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        4,
+        8
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "A：restore_capped 1/1",
+      "sdk_references": [
+        400007
+      ],
+      "local_reference": "行气珠免费回体9至2/3；本品少量补到满，用来为高费用动作备体。",
+      "art": "小铜香炉，短足、封盖，玉芯藏炉膛，单格。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 6,
+          "values": {
+            "恢复体力": 4
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 5.8,
+          "values": {
+            "恢复体力": 5
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 5.5,
+          "values": {
+            "恢复体力": 7
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400007,
+          "name": "回元壶",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 10,
+                "label": "将 1 点法力转化为 2 点体力",
+                "primaryStatCosts": [
+                  {
+                    "stat": "mana",
+                    "amount": 1
+                  }
+                ],
+                "primaryStatGains": [
+                  {
+                    "stat": "stamina",
+                    "amount": 2
+                  }
+                ]
+              },
+              "label": "将 1 点法力转化为 2 点体力",
+              "starOverrides": {
+                "1": {
+                  "label": "将 2 点法力转化为 4 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 2
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 4
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "将 3 点法力转化为 6 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 3
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 6
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "将 4 点法力转化为 8 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 4
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 8
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "liangyifenren",
+      "proposed_id": "draft.batch2.liangyifenren",
+      "name": "两仪分刃",
+      "quality": "良品",
+      "category": "武器",
+      "form": "剑",
+      "size": [
+        1,
+        2
+      ],
+      "element": "水+火",
+      "attack_type": "斩击",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "双槽精铁刃、赤铜隔脊",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 3,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "水分量伤害": [
+          8,
+          10,
+          13
+        ],
+        "火分量伤害": [
+          8,
+          10,
+          13
+        ]
+      },
+      "parameters": {
+        "元素分配": "水50%/火50%",
+        "顺序": [
+          "水",
+          "火"
+        ]
+      },
+      "feature": "固定双属性",
+      "rules": "一次主动武器攻击含水/火两个分量，各8/10/13，合计16/20/26；只一次命中、一次普通暴击、一次付款和武器使用事件。各分量独立适用元素修正并量化，按水后火固定顺序进入同次伤害流程。暴击同时乘两分量，不逐分量再掷。无额外状态。",
+      "tradeoff": "适应不同防御元素，但不能把16当成两份完整16；同一攻击的全局触发次数限制保持。",
+      "base_price": 352,
+      "buy_price": 528,
+      "sell_price": 176,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C007",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：单攻击双元素分量的内容表达与复核",
+      "sdk_references": [],
+      "local_reference": "核心01§1.10与§5.121混合伤害；第一批只用单元素本体。",
+      "art": "竖向两格双槽剑，水蓝/暗红各一槽，仍是一把完整剑。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 6.5,
+          "values": {
+            "水分量伤害": 8,
+            "火分量伤害": 8
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 6.3,
+          "values": {
+            "水分量伤害": 10,
+            "火分量伤害": 10
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 6.0,
+          "values": {
+            "水分量伤害": 13,
+            "火分量伤害": 13
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C007",
+          "name": "固定双属性／复合标签（攻击／检索）",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "taxiqiang",
+      "proposed_id": "draft.batch2.taxiqiang",
+      "name": "踏隙枪",
+      "quality": "良品",
+      "category": "武器",
+      "form": "枪",
+      "size": [
+        3,
+        1
+      ],
+      "element": "风",
+      "attack_type": "穿刺",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "精铁枪头、硬木直杆",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 4,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          21,
+          26,
+          33
+        ]
+      },
+      "parameters": {
+        "贴边增伤": 0.2
+      },
+      "feature": "边缘进攻",
+      "rules": "发动前自身任一占格贴阵盘外边界时，本体伤害+20%；贴两条边仍只加一次。不按储物袋位置，不要求整件全贴边。位置变化只影响之后发动的攻击。",
+      "tradeoff": "横三格限制摆盘，中央位置失去收益；紧凑3×3盘几乎必贴边，不能把该条件当作很高的强度折扣。",
+      "base_price": 368,
+      "buy_price": 552,
+      "sell_price": 184,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C029",
+        "C032",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：固定边缘条件伤害",
+      "sdk_references": [
+        400004,
+        400029
+      ],
+      "local_reference": "青木枪17/8.5、雷纹枪19/9.5；满足条件为25.2/8秒，但多耗灵1。",
+      "art": "横向三格风纹长枪，直枪杆，枪缨与锋尖完整。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "伤害": 21
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "伤害": 26
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "伤害": 33
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C032",
+          "name": "边缘／角落／同行／同列",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400004,
+          "name": "铁砂绑腿",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "passive",
+              "passiveEffect": {
+                "type": "primaryStatMaxFlatBonus",
+                "stat": "stamina",
+                "value": 2,
+                "label": "位于储物袋底部时，体力上限 +2",
+                "activationRequirements": {
+                  "sourceEdges": [
+                    "bottom"
+                  ]
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "位于储物袋底部时，体力上限 +4",
+                  "passiveEffect": {
+                    "value": 4
+                  }
+                },
+                "2": {
+                  "label": "位于储物袋底部时，体力上限 +6",
+                  "passiveEffect": {
+                    "value": 6
+                  }
+                },
+                "3": {
+                  "label": "位于储物袋底部时，体力上限 +8",
+                  "passiveEffect": {
+                    "value": 8
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "numericId": 400029,
+          "name": "嵌玉负岳甲",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 8,
+                "label": "位于储物袋顶部时，获得 6 层蓄势",
+                "buffGains": [
+                  {
+                    "buffId": "heavy",
+                    "count": 6
+                  }
+                ],
+                "activationRequirements": {
+                  "sourceEdges": [
+                    "top"
+                  ]
+                }
+              },
+              "label": "位于储物袋顶部时，获得 6 层蓄势",
+              "starOverrides": {
+                "1": {
+                  "label": "位于储物袋顶部时，获得 12 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 12
+                      }
+                    ],
+                    "label": "位于储物袋顶部时，获得 12 层蓄势"
+                  }
+                },
+                "2": {
+                  "label": "位于储物袋顶部时，获得 18 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 18
+                      }
+                    ],
+                    "label": "位于储物袋顶部时，获得 18 层蓄势"
+                  }
+                },
+                "3": {
+                  "label": "位于储物袋顶部时，获得 24 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 24
+                      }
+                    ],
+                    "label": "位于储物袋顶部时，获得 24 层蓄势"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "huixiangong",
+      "proposed_id": "draft.batch2.huixiangong",
+      "name": "回弦弓",
+      "quality": "良品",
+      "category": "武器",
+      "form": "弓",
+      "size": [
+        1,
+        2
+      ],
+      "element": "木",
+      "attack_type": "穿刺",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "木质",
+      "material_detail": "弧形硬木弓身、纤维弦",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 3,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          14,
+          18,
+          23
+        ]
+      },
+      "parameters": {
+        "未命中下轮CD减秒": 2
+      },
+      "feature": "失手缩短下轮",
+      "rules": "自主本体未命中时，紧接着的下一轮基础CD比本阶段正常CD少2秒：5/4.8/4.5秒；命中则下轮7/6.8/6.5秒。每次只决定一轮、不累积；空转/资源不足/取消不算未命中。不是推进已有倒计时，也不影响别的器具。",
+      "tradeoff": "减少空箭后的等待，代价是相对高费用、仍损失本次资源；命中修正高时特色较少生效。带自身减CD能力，按现行防互推规则不能接受外部减CD推进。",
+      "base_price": 312,
+      "buy_price": 468,
+      "sell_price": 156,
+      "shop": "青石商铺／武器",
+      "materials": [
+        [
+          "硬木",
+          8
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C016",
+        "C029",
+        "C067",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：攻击结果确定自身下一轮间隔",
+      "sdk_references": [],
+      "local_reference": "桑木弓12伤/7秒；基础90%命中下只约10%攻击获得短下轮，非永久5秒。",
+      "art": "竖向两格反曲木弓，弓梢回纹，不画多支飞箭。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 7,
+          "values": {
+            "伤害": 14
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 6.8,
+          "values": {
+            "伤害": 18
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 6.5,
+          "values": {
+            "伤害": 23
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C016",
+          "name": "使用自身命中／受击的直接特效",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C067",
+          "name": "修改自身下一轮基础CD",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "chenfengfu",
+      "proposed_id": "draft.batch2.chenfengfu",
+      "name": "沉锋斧",
+      "quality": "良品",
+      "category": "武器",
+      "form": "斧",
+      "size": [
+        2,
+        1
+      ],
+      "element": "金",
+      "attack_type": "斩击",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "精铁阔斧刃、短硬木柄",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 4,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          18,
+          23,
+          29
+        ]
+      },
+      "parameters": {
+        "有当前护甲增伤": 0.4
+      },
+      "feature": "有甲目标压制",
+      "rules": "发动前目标当前护甲>0，本体伤害+40%；护甲为0则不加成。加成针对本次完整伤害包，越过剩余护甲的余量照常入血，不拆成独立削甲。不忽略护盾/甲型，不直接删除护甲。",
+      "tradeoff": "对重甲仍有斩击-20%甲型修正，与+40%同基础相加；能处理有甲目标，裸甲时失去特色。",
+      "base_price": 344,
+      "buy_price": 516,
+      "sell_price": 172,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C011",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：目标当前护甲条件增伤",
+      "sdk_references": [
+        400116
+      ],
+      "local_reference": "开山斧15/8.5；SDK直接移除护甲改成现有流水线内的条件增伤。",
+      "art": "横两格厚刃斧，刃口沉金色，柄完整，不加碎甲数字。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "伤害": 18
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "伤害": 23
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "伤害": 29
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C011",
+          "name": "简单条件发动",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400116,
+          "name": "破甲爪腕",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 10,
+                "label": "<battle>移除敌人 6 层护甲，对敌人造成 2 点伤害</battle>",
+                "removeBuffStacks": [
+                  {
+                    "target": "enemy",
+                    "buffId": "armor",
+                    "count": 6
+                  }
+                ],
+                "damageHealth": {
+                  "target": "enemy",
+                  "amount": 2
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "<battle>移除敌人 12 层护甲，对敌人造成 4 点伤害</battle>",
+                  "periodicPulse": {
+                    "removeBuffStacks": [
+                      {
+                        "count": 12
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 4
+                    }
+                  }
+                },
+                "2": {
+                  "label": "<battle>移除敌人 18 层护甲，对敌人造成 6 点伤害</battle>",
+                  "periodicPulse": {
+                    "removeBuffStacks": [
+                      {
+                        "count": 18
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 6
+                    }
+                  }
+                },
+                "3": {
+                  "label": "<battle>移除敌人 24 层护甲，对敌人造成 8 点伤害</battle>",
+                  "periodicPulse": {
+                    "removeBuffStacks": [
+                      {
+                        "buffId": "armor",
+                        "count": 24
+                      }
+                    ],
+                    "damageHealth": {
+                      "amount": 8
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "mingguchui",
+      "proposed_id": "draft.batch2.mingguchui",
+      "name": "鸣鼓锤",
+      "quality": "良品",
+      "category": "武器",
+      "form": "锤",
+      "size": [
+        1,
+        2
+      ],
+      "element": "雷",
+      "attack_type": "钝击",
+      "armor_type": "不适用",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "铜铁鼓形锤头、木柄",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 4,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          14,
+          18,
+          23
+        ]
+      },
+      "parameters": {
+        "充能上限": 1,
+        "充能增伤": 0.4
+      },
+      "feature": "法武交替充能",
+      "rules": "己方功法法术自主施放成功并提交费用后获得1点内部充能，上限1，不累计次数；下次本锤自主攻击发出时消耗该点，本体伤害+40%。未命中也消耗；资源不足不消耗。法器/符箓/雷击/外部调用不充能，旧充能离阵不刷新，战后清空。",
+      "tradeoff": "不施法时基础伤害偏低；重复多次施法只存一击，鼓励交替而非无限囤积。",
+      "base_price": 356,
+      "buy_price": 534,
+      "sell_price": 178,
+      "shop": "铁匠铺／武器",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C017",
+        "C020",
+        "C023",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：真实功法施放充能与本器攻击消费",
+      "sdk_references": [
+        400010
+      ],
+      "local_reference": "震骨锤16/9；取SDK法术使用监听，改成下一击充能而非直接回灵。",
+      "art": "竖向鼓槌形金属锤，鼓面雷纹，木柄笔直。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.9,
+      "crit_chance": 0.05,
+      "crit_multiplier": 1.5,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 7.5,
+          "values": {
+            "伤害": 14
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.3,
+          "values": {
+            "伤害": 18
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.0,
+          "values": {
+            "伤害": 23
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C020",
+          "name": "按实际来源筛选监听",
+          "allowance": "○"
+        },
+        {
+          "id": "C023",
+          "name": "单一充能池",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400010,
+          "name": "回响小铃",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "modifyPlayerPrimaryStat",
+                "stat": "mana",
+                "delta": 3,
+                "eventSource": {
+                  "target": {
+                    "type": "other"
+                  },
+                  "filter": {
+                    "categories": [
+                      "spell"
+                    ]
+                  }
+                }
+              },
+              "label": "主动释放招式时，恢复 3 点法力",
+              "starOverrides": {
+                "1": {
+                  "label": "主动释放招式时，恢复 4 点法力",
+                  "triggeredEffect": {
+                    "delta": 4
+                  }
+                },
+                "2": {
+                  "label": "主动释放招式时，恢复 5 点法力",
+                  "triggeredEffect": {
+                    "delta": 5
+                  }
+                },
+                "3": {
+                  "label": "主动释放招式时，恢复 6 点法力",
+                  "triggeredEffect": {
+                    "delta": 6
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "cangfenglinyi",
+      "proposed_id": "draft.batch2.cangfenglinyi",
+      "name": "藏锋鳞衣",
+      "quality": "良品",
+      "category": "防具",
+      "form": "身甲",
+      "size": [
+        2,
+        2
+      ],
+      "element": "金",
+      "attack_type": "不适用",
+      "armor_type": "重甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "叠铁鳞片、布内衬",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 6,
+      "stats": {
+        "护甲上限": [
+          20,
+          25,
+          32
+        ],
+        "触发回甲": [
+          6,
+          8,
+          10
+        ]
+      },
+      "parameters": {},
+      "feature": "暴击回甲",
+      "rules": "己方合格自主武器本体普通暴击且命中后恢复护甲，ICD6秒；多包暴击只记一次。法术/法器/追击/反击不算。无自主回甲；同名触发共享ICD，容量仍正常贡献。",
+      "tradeoff": "4格身甲绑定武器频率及暴击，开场0甲，暴击少时明显弱于稳定回甲。",
+      "base_price": 376,
+      "buy_price": 564,
+      "sell_price": 188,
+      "shop": "铁匠铺／防具",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C017",
+        "C020",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：真实武器暴击事件恢复",
+      "sdk_references": [
+        400121
+      ],
+      "local_reference": "札甲9上限/8.5秒回4；本甲用20容量换4格和不稳定回甲。",
+      "art": "四格方形铁鳞身甲，鳞片向内收锋，留完整肩胸轮廓。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 20,
+            "触发回甲": 6
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 25,
+            "触发回甲": 8
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 32,
+            "触发回甲": 10
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C020",
+          "name": "按实际来源筛选监听",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400121,
+          "name": "对扣护臂",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "battleDamageHealth",
+                "amount": 1,
+                "eventSource": {
+                  "target": {
+                    "type": "directional-adjacent",
+                    "direction": "both-horizontal"
+                  },
+                  "filter": {
+                    "features": [
+                      "weapon"
+                    ]
+                  }
+                }
+              },
+              "label": "<battle>使用两侧相邻武器时，对敌人造成 1 点伤害</battle>",
+              "starOverrides": {
+                "1": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 2 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 2
+                  }
+                },
+                "2": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 3 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 3
+                  }
+                },
+                "3": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 4 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 4
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "tingyuxiu",
+      "proposed_id": "draft.batch2.tingyuxiu",
+      "name": "听雨袖",
+      "quality": "良品",
+      "category": "防具",
+      "form": "护具·臂",
+      "size": [
+        1,
+        1
+      ],
+      "element": "水",
+      "attack_type": "不适用",
+      "armor_type": "灵甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "布质",
+      "material_detail": "浅蓝织布、导灵丝线",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 6,
+      "stats": {
+        "护甲上限": [
+          4,
+          5,
+          7
+        ],
+        "触发回甲": [
+          3,
+          4,
+          5
+        ]
+      },
+      "parameters": {},
+      "feature": "施法护甲",
+      "rules": "己方功法法术自主成功施放后恢复护甲，ICD6秒。一次施法只一次，持续跳伤/多段/法器SPELL均不算；命中与否不影响已成功施放。没有法术时不回甲。",
+      "tradeoff": "法术构筑有收益，纯武器构筑只得到容量；多副不能绕过同名ICD。",
+      "base_price": 224,
+      "buy_price": 336,
+      "sell_price": 112,
+      "shop": "宗门商铺／防具",
+      "materials": [
+        [
+          "粗麻布",
+          8
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C017",
+        "C020",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：功法施放事件回甲",
+      "sdk_references": [
+        400010
+      ],
+      "local_reference": "第一批药络护腕监听服丹；本件只服务功法施放，不能把所有SPELL混进来。",
+      "art": "一对收拢的浅蓝护袖，单格布质，袖口雨线。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 4,
+            "触发回甲": 3
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 5,
+            "触发回甲": 4
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 7,
+            "触发回甲": 5
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C020",
+          "name": "按实际来源筛选监听",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400010,
+          "name": "回响小铃",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "modifyPlayerPrimaryStat",
+                "stat": "mana",
+                "delta": 3,
+                "eventSource": {
+                  "target": {
+                    "type": "other"
+                  },
+                  "filter": {
+                    "categories": [
+                      "spell"
+                    ]
+                  }
+                }
+              },
+              "label": "主动释放招式时，恢复 3 点法力",
+              "starOverrides": {
+                "1": {
+                  "label": "主动释放招式时，恢复 4 点法力",
+                  "triggeredEffect": {
+                    "delta": 4
+                  }
+                },
+                "2": {
+                  "label": "主动释放招式时，恢复 5 点法力",
+                  "triggeredEffect": {
+                    "delta": 5
+                  }
+                },
+                "3": {
+                  "label": "主动释放招式时，恢复 6 点法力",
+                  "triggeredEffect": {
+                    "delta": 6
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "shouyuxue",
+      "proposed_id": "draft.batch2.shouyuxue",
+      "name": "守隅靴",
+      "quality": "良品",
+      "category": "防具",
+      "form": "护具·腿",
+      "size": [
+        1,
+        1
+      ],
+      "element": "土",
+      "attack_type": "不适用",
+      "armor_type": "轻甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "皮质",
+      "material_detail": "熟皮靴、厚布底",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "护甲上限": [
+          4,
+          5,
+          7
+        ],
+        "普通回甲": [
+          2,
+          3,
+          4
+        ],
+        "角落额外回甲": [
+          3,
+          3,
+          3
+        ]
+      },
+      "parameters": {},
+      "feature": "角落防护",
+      "rules": "每轮回甲2/3/4；本件位于阵盘四个外角之一时另加3，同次合并为5/6/7。位置在本次发动前判定，不新增另一事件；角落以可用矩形边界为准。",
+      "tradeoff": "竞争四角有限位置，非角落恢复偏低；多件各占真实角落才分别获得额外回甲。",
+      "base_price": 208,
+      "buy_price": 312,
+      "sell_price": 104,
+      "shop": "青石商铺／防具",
+      "materials": [
+        [
+          "熟皮",
+          8
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C029",
+        "C032",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：角落判定加回甲",
+      "sdk_references": [
+        400028
+      ],
+      "local_reference": "SDK角落产蓄势改成回甲，不恢复已停用的蓄势系统。",
+      "art": "一双短皮靴紧凑并列单格，厚靴底、土色缝线。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "护甲上限": 4,
+            "普通回甲": 2,
+            "角落额外回甲": 3
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "护甲上限": 5,
+            "普通回甲": 3,
+            "角落额外回甲": 3
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "护甲上限": 7,
+            "普通回甲": 4,
+            "角落额外回甲": 3
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C032",
+          "name": "边缘／角落／同行／同列",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400028,
+          "name": "负山护符",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 10,
+                "label": "位于角落时，获得 1 层蓄势",
+                "buffGains": [
+                  {
+                    "buffId": "heavy",
+                    "count": 1
+                  }
+                ],
+                "activationRequirements": {
+                  "requireCorner": true
+                }
+              },
+              "label": "位于角落时，获得 1 层蓄势",
+              "starOverrides": {
+                "1": {
+                  "label": "位于角落时，获得 2 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 2
+                      }
+                    ],
+                    "intervalSec": 10
+                  }
+                },
+                "2": {
+                  "label": "位于角落时，获得 3 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 3
+                      }
+                    ],
+                    "intervalSec": 10
+                  }
+                },
+                "3": {
+                  "label": "位于角落时，获得 4 层蓄势",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 4
+                      }
+                    ],
+                    "intervalSec": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "huichaoruanjia",
+      "proposed_id": "draft.batch2.huichaoruanjia",
+      "name": "回潮软甲",
+      "quality": "良品",
+      "category": "防具",
+      "form": "身甲",
+      "size": [
+        1,
+        2
+      ],
+      "element": "水",
+      "attack_type": "不适用",
+      "armor_type": "轻甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "布质",
+      "material_detail": "柔韧织布、少量玉扣",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 4,
+      "stats": {
+        "护甲上限": [
+          12,
+          15,
+          19
+        ],
+        "单次转盾上限": [
+          4,
+          5,
+          6
+        ]
+      },
+      "parameters": {
+        "实际直接回血转盾比例": 0.5
+      },
+      "feature": "治疗转盾",
+      "rules": "自身获得一次真实直接气血恢复后，额外生成该次实际回血×50%的普通灵盾，每次最多4/5/6，ICD4秒，实际产盾才耗灵1。原回血保留；过量治疗、持续跳恢复、费用退回、读档不触发。原始恢复事件只算一次；盾池满不扣灵不占ICD。",
+      "tradeoff": "本甲不自行回甲，依赖回血来源及盾池空间；多套回血能增加机会但不能越过ICD。",
+      "base_price": 360,
+      "buy_price": 540,
+      "sell_price": 180,
+      "shop": "青石商铺／防具",
+      "materials": [
+        [
+          "粗麻布",
+          8
+        ]
+      ],
+      "material_basis": "主要受力材质；附属金属/系带不增加独立费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C017",
+        "C029",
+        "C066",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：真实直接治疗事件按量生成普通灵盾",
+      "sdk_references": [],
+      "local_reference": "第一批引灵法衣花灵回甲；本甲花灵把真实治疗的一部分量额外做成盾。",
+      "art": "竖向两格水纹软甲，布层叠褶，细小玉扣，不画金属板甲。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 12,
+            "单次转盾上限": 4
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 15,
+            "单次转盾上限": 5
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 19,
+            "单次转盾上限": 6
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C066",
+          "name": "恢复／护甲／护盾的成熟转换",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "chenshahuyao",
+      "proposed_id": "draft.batch2.chenshahuyao",
+      "name": "沉砂护腰",
+      "quality": "良品",
+      "category": "防具",
+      "form": "护具·腰",
+      "size": [
+        1,
+        1
+      ],
+      "element": "土",
+      "attack_type": "不适用",
+      "armor_type": "重甲",
+      "artifact_type": "不适用",
+      "artifact_role": null,
+      "material_type": "金属",
+      "material_detail": "铁片腰封、皮质内衬",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "被动常驻",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "护甲上限": [
+          6,
+          8,
+          10
+        ]
+      },
+      "parameters": {
+        "空甲承伤修正": -0.1
+      },
+      "feature": "无甲缓冲",
+      "rules": "承受攻击前当前护甲=0时，对本次攻击直接伤害加入-10个百分点同基础修正，含武器/法术/法器及合法派生攻击；判断一次，不能因本击刚击破护甲再回溯减伤。不减状态持续跳伤及资源费用。同名只取一份；无自主回甲。",
+      "tradeoff": "为护甲空档提供缓冲，有甲时只有容量；对刚破甲的大击余量无额外保护。",
+      "base_price": 232,
+      "buy_price": 348,
+      "sell_price": 116,
+      "shop": "铁匠铺／防具",
+      "materials": [
+        [
+          "精铁矿",
+          12
+        ],
+        [
+          "粗铁矿",
+          16
+        ]
+      ],
+      "material_basis": "主要金属受力件；复合柄/内衬不追加另一种材料费用",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C011",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：攻击前统一护甲池条件承伤",
+      "sdk_references": [],
+      "local_reference": "束甲带6容量；本品保留空甲时的减伤窗口，不给免费全程护盾。",
+      "art": "单格横卷铁片腰封，暗砂纹，皮衬边缘可见。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 6
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 8
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "护甲上限": 10
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C011",
+          "name": "简单条件发动",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "zhaoxizhenxia",
+      "proposed_id": "draft.batch2.zhaoxizhenxia",
+      "name": "照隙针匣",
+      "quality": "良品",
+      "category": "法器",
+      "form": "针匣",
+      "size": [
+        1,
+        1
+      ],
+      "element": "金",
+      "attack_type": "法术型",
+      "armor_type": "不适用",
+      "artifact_type": "攻击",
+      "artifact_role": "attack",
+      "material_type": "金属",
+      "material_detail": "铜铁小匣、灵玉瞄准芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 2
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          18,
+          23,
+          29
+        ]
+      },
+      "parameters": {
+        "敌气血比例阈值": 0.35,
+        "条件增伤": 0.5
+      },
+      "feature": "低血收尾",
+      "rules": "发动前目标当前气血严格低于有效上限35%，本体伤害+50%；否则正常18/23/29。仍走命中与盾甲流水线，不直接扣血、不斩杀、不重复触发。针是法器投射表现，不消耗暗器库存。",
+      "tradeoff": "目标高血时输出普通；低血增伤也可能被盾甲拦住，不保证击杀。",
+      "base_price": 320,
+      "buy_price": 480,
+      "sell_price": 160,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C011",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：目标气血阈值增伤",
+      "sdk_references": [
+        400079
+      ],
+      "local_reference": "SDK首次低血直扣改成普通轮转条件增伤；金光镜22/7秒/3灵。",
+      "art": "单格铜针匣，开口一线金针与暗玉芯，不画三段飞针。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.95,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 6,
+          "values": {
+            "伤害": 18
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 5.8,
+          "values": {
+            "伤害": 23
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 5.5,
+          "values": {
+            "伤害": 29
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C011",
+          "name": "简单条件发动",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400079,
+          "name": "断脉残碑",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "label": "<battle>当敌方气血首次低于 50% 时，对其造成 10 点伤害</battle>",
+              "triggeredEffect": {
+                "trigger": "onEnemyHealthRatioFirstBelow",
+                "type": "battleDamageHealth",
+                "amount": 10,
+                "enemyHealthRatioThreshold": 0.5,
+                "support": "battleOnly"
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "<battle>当敌方气血首次低于 60% 时，对其造成 15 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 15,
+                    "enemyHealthRatioThreshold": 0.6
+                  }
+                },
+                "2": {
+                  "label": "<battle>当敌方气血首次低于 70% 时，对其造成 20 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 20,
+                    "enemyHealthRatioThreshold": 0.7
+                  }
+                },
+                "3": {
+                  "label": "<battle>当敌方气血首次低于 80% 时，对其造成 25 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 25,
+                    "enemyHealthRatioThreshold": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "luojinzhan",
+      "proposed_id": "draft.batch2.luojinzhan",
+      "name": "落烬盏",
+      "quality": "良品",
+      "category": "法器",
+      "form": "盏",
+      "size": [
+        1,
+        1
+      ],
+      "element": "火",
+      "attack_type": "法术型",
+      "armor_type": "不适用",
+      "artifact_type": "攻击",
+      "artifact_role": "attack",
+      "material_type": "陶瓷",
+      "material_detail": "黑陶盏、灵玉承烬芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 6,
+      "stats": {
+        "伤害": [
+          8,
+          10,
+          13
+        ]
+      },
+      "parameters": {},
+      "feature": "用符追加火伤",
+      "rules": "己方符箓成功消耗并完成使用事件后，对当前合法敌人发出一次火属性法术型派生伤害，ICD6秒。一次使用不论消耗数量只一次；丢弃/出售/取消不算，无敌人不扣灵。事件在原符效果后处理，若敌人已死不追击。",
+      "tradeoff": "依赖有数量成本的符箓，不能靠法术代替；共享ICD阻止同刻多符刷屏。",
+      "base_price": 288,
+      "buy_price": 432,
+      "sell_price": 144,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C017",
+        "C020",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：真实符箓消耗事件派生法器伤害",
+      "sdk_references": [
+        400102
+      ],
+      "local_reference": "借鉴耗符监听，移除SDK炎热状态依赖，不新增本项目公共状态。",
+      "art": "乌黑小陶盏，盏底暗红灵玉，少量灰烬贴底。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.95,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "伤害": 8
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "伤害": 10
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "伤害": 13
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C020",
+          "name": "按实际来源筛选监听",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400102,
+          "name": "朱砂引焰匣",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "label": "相邻符箓耗尽时，获得 10 层炎热",
+              "triggeredEffect": {
+                "trigger": "onConsumableExhausted",
+                "type": "applyBuff",
+                "buffId": "heat",
+                "count": 10,
+                "eventSource": {
+                  "target": {
+                    "type": "adjacent"
+                  },
+                  "filter": {
+                    "categories": [
+                      "talisman"
+                    ]
+                  },
+                  "keywordIds": [
+                    "exhaust"
+                  ]
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "相邻符箓耗尽时，获得 15 层炎热",
+                  "triggeredEffect": {
+                    "count": 15
+                  }
+                },
+                "2": {
+                  "label": "相邻符箓耗尽时，获得 20 层炎热",
+                  "triggeredEffect": {
+                    "count": 20
+                  }
+                },
+                "3": {
+                  "label": "相邻符箓耗尽时，获得 25 层炎热",
+                  "triggeredEffect": {
+                    "count": 25
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "futingbo",
+      "proposed_id": "draft.batch2.futingbo",
+      "name": "伏霆钵",
+      "quality": "良品",
+      "category": "法器",
+      "form": "钵",
+      "size": [
+        1,
+        2
+      ],
+      "element": "雷",
+      "attack_type": "法术型",
+      "armor_type": "不适用",
+      "artifact_type": "攻击",
+      "artifact_role": "attack",
+      "material_type": "金属",
+      "material_detail": "长腹铜钵、雷纹灵玉芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 3
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "伤害": [
+          28,
+          35,
+          44
+        ]
+      },
+      "parameters": {
+        "延迟秒": 1
+      },
+      "feature": "延迟落雷",
+      "rules": "成功发动扣灵3，锁定当前敌人，1秒后结算一次雷属性法术型伤害；CD从发动时起8/7.8/7.5秒。延迟不是蓄势。只在落地掷一次命中并读目标当时防御，基础伤害快照于发动。目标失效则落空不退费、不重选；在途被冻结暂停，禁用废止，战末清除。",
+      "tradeoff": "较高单击需承担延迟内目标死亡/控制损失，不能提前结算雷印；原攻击仍按现行雷攻资格。",
+      "base_price": 384,
+      "buy_price": 576,
+      "sell_price": 192,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C006",
+        "C013",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：一次延迟效果的可冻结在途调度",
+      "sdk_references": [],
+      "local_reference": "金光镜22/7；提高单次而保持耗灵，延迟不是额外施法前摇/连发。",
+      "art": "纵向两格长腹铜钵，钵内雷纹玉芯，雷光局限内部。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": 0.95,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "伤害": 28
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "伤害": 35
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "伤害": 44
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C006",
+          "name": "器具固定自带单一元素属性",
+          "allowance": "◎"
+        },
+        {
+          "id": "C013",
+          "name": "简单延迟生效",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "xukexia",
+      "proposed_id": "draft.batch2.xukexia",
+      "name": "续壳匣",
+      "quality": "良品",
+      "category": "法器",
+      "form": "匣",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "防护",
+      "artifact_role": "defense",
+      "material_type": "木质",
+      "material_detail": "硬木匣、灵玉壳纹芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 2
+      },
+      "internal_cooldown": 8,
+      "stats": {
+        "破盾回甲": [
+          8,
+          10,
+          13
+        ]
+      },
+      "parameters": {},
+      "feature": "灵盾破后回甲",
+      "rules": "当前普通灵盾因敌方合格攻击由>0降到0时，在整次攻击伤害完成、持有者仍存活后恢复护甲，ICD8秒。只认普通灵盾，不认雷盾/剑幕，不认离阵截池/替换/主动消耗；同一攻击只一次。不能倒回吸收致死击，护甲满不扣灵。",
+      "tradeoff": "需先有产盾和护甲容量，初期占格投入较高；自身不会造盾，避免自我循环。",
+      "base_price": 304,
+      "buy_price": 456,
+      "sell_price": 152,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C017",
+        "C029",
+        "C066",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：攻击破普通盾后结算事件",
+      "sdk_references": [
+        400039
+      ],
+      "local_reference": "仅借SDK耗尽后补给的思路；在本项目改为普通盾破事件，非器具耗尽。",
+      "art": "紧凑木匣，贝壳纹玉片嵌在匣面，单格。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "破盾回甲": 8
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "破盾回甲": 10
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "破盾回甲": 13
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C066",
+          "name": "恢复／护甲／护盾的成熟转换",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400039,
+          "name": "碧云灵珠",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "triggeredEffect": {
+                "trigger": "onConsumableExhausted",
+                "type": "modifyPlayerPrimaryStat",
+                "stat": "mana",
+                "delta": 4,
+                "eventSource": {
+                  "target": {
+                    "type": "any"
+                  }
+                }
+              },
+              "label": "每当有道具耗尽时，恢复 4 点法力",
+              "starOverrides": {
+                "1": {
+                  "label": "每当有道具耗尽时，恢复 6 点法力",
+                  "triggeredEffect": {
+                    "delta": 6
+                  }
+                },
+                "2": {
+                  "label": "每当有道具耗尽时，恢复 8 点法力",
+                  "triggeredEffect": {
+                    "delta": 8
+                  }
+                },
+                "3": {
+                  "label": "每当有道具耗尽时，恢复 10 点法力",
+                  "triggeredEffect": {
+                    "delta": 10
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "yinbiqi",
+      "proposed_id": "draft.batch2.yinbiqi",
+      "name": "引壁旗",
+      "quality": "良品",
+      "category": "法器",
+      "form": "旗",
+      "size": [
+        1,
+        2
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "防护",
+      "artifact_role": "defense",
+      "material_type": "布质",
+      "material_detail": "窄布旗、木杆、灵玉旗钮",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 2
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "基础产盾": [
+          8,
+          10,
+          13
+        ],
+        "上邻防具额外产盾": [
+          6,
+          6,
+          6
+        ]
+      },
+      "parameters": {},
+      "feature": "定向邻接产盾",
+      "rules": "每轮产普通灵盾8/10/13；上边正交邻接至少一件已完成入阵且未冻结/禁用的防具时额外6，总14/16/19。邻接几件也只加一次，未邻接仍有基础值；普通盾池满不付款重开CD。",
+      "tradeoff": "争上边邻接与两格空间，产盾可能溢出，适合与蓄波璧配套但不是必须绑定。",
+      "base_price": 304,
+      "buy_price": 456,
+      "sell_price": 152,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C018",
+        "C029",
+        "C030",
+        "C031",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：上邻防具条件产盾",
+      "sdk_references": [
+        400011
+      ],
+      "local_reference": "灵盾珠15/10.5秒/3灵；新旗14/8秒/2灵需占2格和上邻防具。",
+      "art": "竖两格窄旗，旗杆垂直、布面城壁纹，玉钮清楚。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 8,
+          "values": {
+            "基础产盾": 8,
+            "上邻防具额外产盾": 6
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 7.8,
+          "values": {
+            "基础产盾": 10,
+            "上邻防具额外产盾": 6
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 7.5,
+          "values": {
+            "基础产盾": 13,
+            "上邻防具额外产盾": 6
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C018",
+          "name": "简单属性／类别过滤",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C030",
+          "name": "正交邻接",
+          "allowance": "◎"
+        },
+        {
+          "id": "C031",
+          "name": "定向邻接",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400011,
+          "name": "护心小镜",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "startOnly": true,
+                "buffGains": [
+                  {
+                    "buffId": "armor",
+                    "count": 4
+                  }
+                ],
+                "label": "如果上方相邻装备，获得 4 层护甲",
+                "activationRequirements": {
+                  "directionalNeighbors": [
+                    {
+                      "direction": "up",
+                      "features": [
+                        "equipment"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label": "如果上方相邻装备，获得 4 层护甲",
+              "starOverrides": {
+                "1": {
+                  "label": "如果上方相邻装备，获得 8 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 8
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "如果上方相邻装备，获得 12 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 12
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "如果上方相邻装备，获得 16 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 16
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "shoumingtaou",
+      "proposed_id": "draft.batch2.shoumingtaou",
+      "name": "守命陶偶",
+      "quality": "良品",
+      "category": "法器",
+      "form": "陶偶",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "防护",
+      "artifact_role": "defense",
+      "material_type": "陶瓷",
+      "material_detail": "朴素陶偶、胸内灵玉芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期待发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 2
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "应急产盾": [
+          18,
+          23,
+          29
+        ]
+      },
+      "parameters": {
+        "自身气血比例阈值": 0.25,
+        "同名每战次数": 1
+      },
+      "feature": "每战一次应急盾",
+      "rules": "主CD完成待发；自身存活且气血<25%上限、盾池可容纳收益时耗灵2产普通灵盾，每名角色同名每战最多成功一次。未生效不占次数，换入换出/多件/强化不同都不刷新；可以原本已低血。致死伤害先结算，不拦截死亡，不复活。",
+      "tradeoff": "未强化开战12秒前不能救急、整场只有一次，若盾池上限20则首次强化23已会溢出。",
+      "base_price": 264,
+      "buy_price": 396,
+      "sell_price": 132,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C011",
+        "C012",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：同名每战一次待发额度",
+      "sdk_references": [
+        400079
+      ],
+      "local_reference": "借鉴一次阈值事件，不采用SDK直接改血；严格遵守普通灵盾上限。",
+      "art": "单格坐姿朴素陶偶，胸口小玉片，无人物肖像细节。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 12,
+          "values": {
+            "应急产盾": 18
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 11.8,
+          "values": {
+            "应急产盾": 23
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 11.5,
+          "values": {
+            "应急产盾": 29
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C011",
+          "name": "简单条件发动",
+          "allowance": "◎"
+        },
+        {
+          "id": "C012",
+          "name": "待发／预备式",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400079,
+          "name": "断脉残碑",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "label": "<battle>当敌方气血首次低于 50% 时，对其造成 10 点伤害</battle>",
+              "triggeredEffect": {
+                "trigger": "onEnemyHealthRatioFirstBelow",
+                "type": "battleDamageHealth",
+                "amount": 10,
+                "enemyHealthRatioThreshold": 0.5,
+                "support": "battleOnly"
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "<battle>当敌方气血首次低于 60% 时，对其造成 15 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 15,
+                    "enemyHealthRatioThreshold": 0.6
+                  }
+                },
+                "2": {
+                  "label": "<battle>当敌方气血首次低于 70% 时，对其造成 20 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 20,
+                    "enemyHealthRatioThreshold": 0.7
+                  }
+                },
+                "3": {
+                  "label": "<battle>当敌方气血首次低于 80% 时，对其造成 25 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 25,
+                    "enemyHealthRatioThreshold": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "yunxipan",
+      "proposed_id": "draft.batch2.yunxipan",
+      "name": "匀息盘",
+      "quality": "良品",
+      "category": "法器",
+      "form": "盘",
+      "size": [
+        1,
+        2
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "恢复",
+      "artifact_role": "recovery",
+      "material_type": "石质",
+      "material_detail": "双槽石盘、灵玉导流芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期轮转",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 5,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "恢复气血": [
+          10,
+          13,
+          17
+        ]
+      },
+      "parameters": {},
+      "feature": "体力换气血",
+      "rules": "实际耗体5后恢复气血至有效上限100%，无气血缺口则不付款重开CD。体力不足不拿气血/灵力代付。费用沿现行增耗减耗，不把治疗量当成退费。",
+      "tradeoff": "无灵力费用，适合富体缺血，但占两格并与武器争体力；与沥血壶组合有真实时间和占格成本。",
+      "base_price": 264,
+      "buy_price": 396,
+      "sell_price": 132,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "A：固定体力费用+气血恢复",
+      "sdk_references": [
+        400007,
+        400030
+      ],
+      "local_reference": "回春佩7/7.5秒/1灵/1格；本品以体代灵、两格、10秒换10血。",
+      "art": "竖长石盘，双槽连成缓弯，灵玉导流芯在中央。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 10,
+          "values": {
+            "恢复气血": 10
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 9.8,
+          "values": {
+            "恢复气血": 13
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 9.5,
+          "values": {
+            "恢复气血": 17
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400007,
+          "name": "回元壶",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "intervalSec": 10,
+                "label": "将 1 点法力转化为 2 点体力",
+                "primaryStatCosts": [
+                  {
+                    "stat": "mana",
+                    "amount": 1
+                  }
+                ],
+                "primaryStatGains": [
+                  {
+                    "stat": "stamina",
+                    "amount": 2
+                  }
+                ]
+              },
+              "label": "将 1 点法力转化为 2 点体力",
+              "starOverrides": {
+                "1": {
+                  "label": "将 2 点法力转化为 4 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 2
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 4
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "将 3 点法力转化为 6 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 3
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 6
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "将 4 点法力转化为 8 点体力",
+                  "periodicPulse": {
+                    "primaryStatCosts": [
+                      {
+                        "amount": 4
+                      }
+                    ],
+                    "primaryStatGains": [
+                      {
+                        "amount": 8
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "numericId": 400030,
+          "name": "逆息铜铃",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "label": "使用相邻装备时，将 1 点气血转化为 1 点体力",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "grantResources",
+                "grants": [
+                  {
+                    "type": "primaryStat",
+                    "stat": "health",
+                    "delta": -1
+                  },
+                  {
+                    "type": "primaryStat",
+                    "stat": "stamina",
+                    "delta": 1
+                  }
+                ],
+                "eventSource": {
+                  "target": {
+                    "type": "adjacent"
+                  },
+                  "filter": {
+                    "features": [
+                      "equipment"
+                    ]
+                  }
+                }
+              },
+              "starOverrides": {
+                "1": {
+                  "label": "使用相邻装备时，将 2 点气血转化为 2 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -2
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 2
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "使用相邻装备时，将 3 点气血转化为 3 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -3
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 3
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "使用相邻装备时，将 4 点气血转化为 4 点体力",
+                  "triggeredEffect": {
+                    "trigger": "onItemUse",
+                    "type": "grantResources",
+                    "grants": [
+                      {
+                        "type": "primaryStat",
+                        "stat": "health",
+                        "delta": -4
+                      },
+                      {
+                        "type": "primaryStat",
+                        "stat": "stamina",
+                        "delta": 4
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "chenglikou",
+      "proposed_id": "draft.batch2.chenglikou",
+      "name": "承力扣",
+      "quality": "良品",
+      "category": "法器",
+      "form": "扣",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "恢复",
+      "artifact_role": "recovery",
+      "material_type": "金属",
+      "material_detail": "铜扣、磨圆灵玉芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "事件触发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 6,
+      "stats": {
+        "恢复体力": [
+          2,
+          3,
+          4
+        ]
+      },
+      "parameters": {
+        "单次实际耗体阈值": 4
+      },
+      "feature": "重耗后补体",
+      "rules": "己方自主武器一次实际提交体力费用>=4并发动成功后恢复体力，最多至上限2/3，ICD6秒；按修改后的真实费用判断，不看面板基础耗体。先全额付款才有恢复，不能用未来回体垫付；未命中仍算发动，调用/费用失败不算。",
+      "tradeoff": "适合高耗武器；只回部分且有ICD，低耗高速武器不能稳定套用。",
+      "base_price": 240,
+      "buy_price": 360,
+      "sell_price": 120,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C017",
+        "C020",
+        "C029",
+        "C082",
+        "C085"
+      ],
+      "implementation": "C：真实武器付款事件阈值恢复",
+      "sdk_references": [
+        400031
+      ],
+      "local_reference": "参考磨骨针囊，但增加本项目自主武器来源过滤、2/3上限和ICD。",
+      "art": "单格厚铜扣，中嵌圆滑玉核，背面短皮带可见。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "恢复体力": 2
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "恢复体力": 3
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "恢复体力": 4
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C017",
+          "name": "监听其他器具或全盘事件",
+          "allowance": "◎"
+        },
+        {
+          "id": "C020",
+          "name": "按实际来源筛选监听",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400031,
+          "name": "磨骨针囊",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "passive",
+              "passiveEffect": {
+                "type": "staminaConsumedPrimaryStatGain",
+                "label": "每当一次性消耗至少 4 点体力时，恢复 2 点体力",
+                "minStaminaCost": 4,
+                "stat": "stamina",
+                "value": 2
+              },
+              "label": "每当一次性消耗至少 4 点体力时，恢复 2 点体力",
+              "starOverrides": {
+                "1": {
+                  "label": "每当一次性消耗至少 6 点体力时，恢复 3 点体力",
+                  "passiveEffect": {
+                    "minStaminaCost": 6,
+                    "value": 3
+                  }
+                },
+                "2": {
+                  "label": "每当一次性消耗至少 8 点体力时，恢复 4 点体力",
+                  "passiveEffect": {
+                    "minStaminaCost": 8,
+                    "value": 4
+                  }
+                },
+                "3": {
+                  "label": "每当一次性消耗至少 10 点体力时，恢复 5 点体力",
+                  "passiveEffect": {
+                    "minStaminaCost": 10,
+                    "value": 5
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "shumaishu",
+      "proposed_id": "draft.batch2.shumaishu",
+      "name": "疏脉梳",
+      "quality": "良品",
+      "category": "法器",
+      "form": "梳",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "功能",
+      "artifact_role": "utility",
+      "material_type": "木质",
+      "material_detail": "硬木梳体、灵玉梳背",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "周期待发",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 1
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "减少毒蚀层数": [
+          2,
+          2,
+          2
+        ]
+      },
+      "parameters": {},
+      "feature": "削减毒蚀",
+      "rules": "主CD完成后等待自己有毒蚀，耗灵1移除最多2层当前毒蚀，按减少状态量记录，不作为消耗层数兑现，也不触发毒蚀伤害。没有毒蚀继续待发；不清流血/灼烧/虚弱/冻结等。强化只减主CD。",
+      "tradeoff": "专门抗毒，其他敌人面前无收益；少量削层不能保证抵消高频叠毒。",
+      "base_price": 224,
+      "buy_price": 336,
+      "sell_price": 112,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C012",
+        "C029",
+        "C056",
+        "C082",
+        "C085"
+      ],
+      "implementation": "B：指定S1状态削层+待发",
+      "sdk_references": [],
+      "local_reference": "第一批澄心铃整份净化虚弱；本件处理S1毒蚀层数，两者不互相替代。",
+      "art": "单格深木短梳，玉背与疏齿，不添加药瓶。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 7,
+          "values": {
+            "减少毒蚀层数": 2
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 6.8,
+          "values": {
+            "减少毒蚀层数": 2
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 6.5,
+          "values": {
+            "减少毒蚀层数": 2
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C012",
+          "name": "待发／预备式",
+          "allowance": "○"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C056",
+          "name": "减少状态量",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": []
+    },
+    {
+      "code": "dingweiyan",
+      "proposed_id": "draft.batch2.dingweiyan",
+      "name": "定位砚",
+      "quality": "良品",
+      "category": "法器",
+      "form": "砚",
+      "size": [
+        1,
+        1
+      ],
+      "element": "无",
+      "attack_type": "不适用",
+      "armor_type": "不适用",
+      "artifact_type": "功能",
+      "artifact_role": "utility",
+      "material_type": "石质",
+      "material_detail": "浅石砚、灵玉刻线芯",
+      "usable_realm": "炼气一层",
+      "purchase_realm": "炼气一层",
+      "mode": "被动常驻",
+      "base_cost": {
+        "hp": 0,
+        "stamina": 0,
+        "spirit": 0
+      },
+      "internal_cooldown": 0,
+      "stats": {
+        "目标命中百分点": [
+          8,
+          10,
+          12
+        ]
+      },
+      "parameters": {},
+      "feature": "定向武器校准",
+      "rules": "为上边正交邻接的一件合格武器本体提供命中+8/10/12个百分点；多件候选按逐行从左到右选首件，不累计。目标需完成入阵且未冻结/禁用；同一武器受到多枚定位砚只取最高。不改法术/法器/追击/反击命中，不赋必中。",
+      "tradeoff": "收益集中在一件武器，摆盘受限，基础90%下超过100%的部分裁掉；可对冲额外闪避，但不能绕过必闪。",
+      "base_price": 256,
+      "buy_price": 384,
+      "sell_price": 128,
+      "shop": "宗门商铺／法器",
+      "materials": [
+        [
+          "粗灵玉",
+          8
+        ],
+        [
+          "灵玉",
+          4
+        ]
+      ],
+      "material_basis": "玉质器身或注明的灵玉功能核心；两种灵玉任选其一，不强制把本体做成玉质",
+      "enhancement_fees": [
+        8,
+        16
+      ],
+      "permissions": [
+        "C001",
+        "C002",
+        "C003",
+        "C004",
+        "C005",
+        "C018",
+        "C029",
+        "C030",
+        "C031",
+        "C082",
+        "C085",
+        "C103"
+      ],
+      "implementation": "B：方向选靶的单目标被动命中加成",
+      "sdk_references": [
+        400011,
+        400121
+      ],
+      "local_reference": "第一批明目镜全武器+4/5/6个百分点；本件用方向和单目标限制换更大加成。",
+      "art": "单格浅石砚，朝上的对齐刻线和玉芯清晰，无现代准星。",
+      "draft_status": "第二批待审设计；未接运行",
+      "battle_eligible": true,
+      "enhancement_eligible": true,
+      "key_item": false,
+      "sellable": true,
+      "grant_on_start": false,
+      "craftable": false,
+      "drop_chance": 0,
+      "hit_chance": null,
+      "crit_chance": 0,
+      "crit_multiplier": 1,
+      "stages": [
+        {
+          "level": 0,
+          "cooldown": 0,
+          "values": {
+            "目标命中百分点": 8
+          }
+        },
+        {
+          "level": 1,
+          "cooldown": 0,
+          "values": {
+            "目标命中百分点": 10
+          }
+        },
+        {
+          "level": 2,
+          "cooldown": 0,
+          "values": {
+            "目标命中百分点": 12
+          }
+        }
+      ],
+      "mechanism_status": "框架许可；具体内容待审",
+      "permission_evidence": [
+        {
+          "id": "C001",
+          "name": "基础攻击／防护／恢复",
+          "allowance": "◎"
+        },
+        {
+          "id": "C002",
+          "name": "基础参数与类别固有标签",
+          "allowance": "◎"
+        },
+        {
+          "id": "C003",
+          "name": "基础轮转与手动／自动模式",
+          "allowance": "◎"
+        },
+        {
+          "id": "C004",
+          "name": "标准事件、叠加与资格检查",
+          "allowance": "基础"
+        },
+        {
+          "id": "C005",
+          "name": "真实来源记录与显示",
+          "allowance": "基础"
+        },
+        {
+          "id": "C018",
+          "name": "简单属性／类别过滤",
+          "allowance": "◎"
+        },
+        {
+          "id": "C029",
+          "name": "自身格／直接目标",
+          "allowance": "◎"
+        },
+        {
+          "id": "C030",
+          "name": "正交邻接",
+          "allowance": "◎"
+        },
+        {
+          "id": "C031",
+          "name": "定向邻接",
+          "allowance": "○"
+        },
+        {
+          "id": "C082",
+          "name": "简单生命周期与持续时间",
+          "allowance": "◎"
+        },
+        {
+          "id": "C085",
+          "name": "单资源费用",
+          "allowance": "◎"
+        },
+        {
+          "id": "C103",
+          "name": "简单静态附加数值",
+          "allowance": "◎"
+        }
+      ],
+      "sdk_reference_records": [
+        {
+          "numericId": 400011,
+          "name": "护心小镜",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "periodicPulse",
+              "periodicPulse": {
+                "startOnly": true,
+                "buffGains": [
+                  {
+                    "buffId": "armor",
+                    "count": 4
+                  }
+                ],
+                "label": "如果上方相邻装备，获得 4 层护甲",
+                "activationRequirements": {
+                  "directionalNeighbors": [
+                    {
+                      "direction": "up",
+                      "features": [
+                        "equipment"
+                      ]
+                    }
+                  ]
+                }
+              },
+              "label": "如果上方相邻装备，获得 4 层护甲",
+              "starOverrides": {
+                "1": {
+                  "label": "如果上方相邻装备，获得 8 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 8
+                      }
+                    ]
+                  }
+                },
+                "2": {
+                  "label": "如果上方相邻装备，获得 12 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 12
+                      }
+                    ]
+                  }
+                },
+                "3": {
+                  "label": "如果上方相邻装备，获得 16 层护甲",
+                  "periodicPulse": {
+                    "buffGains": [
+                      {
+                        "count": 16
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "numericId": 400121,
+          "name": "对扣护臂",
+          "isPublished": true,
+          "isObtainable": true,
+          "grade": "common",
+          "effectList": [
+            {
+              "kind": "triggered",
+              "triggeredEffect": {
+                "trigger": "onItemUse",
+                "type": "battleDamageHealth",
+                "amount": 1,
+                "eventSource": {
+                  "target": {
+                    "type": "directional-adjacent",
+                    "direction": "both-horizontal"
+                  },
+                  "filter": {
+                    "features": [
+                      "weapon"
+                    ]
+                  }
+                }
+              },
+              "label": "<battle>使用两侧相邻武器时，对敌人造成 1 点伤害</battle>",
+              "starOverrides": {
+                "1": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 2 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 2
+                  }
+                },
+                "2": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 3 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 3
+                  }
+                },
+                "3": {
+                  "label": "<battle>使用两侧相邻武器时，对敌人造成 4 点伤害</battle>",
+                  "triggeredEffect": {
+                    "amount": 4
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

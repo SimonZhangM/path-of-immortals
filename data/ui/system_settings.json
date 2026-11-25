@@ -11,6 +11,7 @@
   "first_row_y": 90,
   "tabs": [{"id":"game","label":"游戏"},{"id":"controls","label":"操作"},{"id":"display","label":"画面"},{"id":"audio","label":"声音"},{"id":"other","label":"其他"}],
   "bindings": [
+    {"action":"map_character","label":"打开角色"},
     {"action":"map_inventory","label":"打开储物袋"},
     {"action":"map_techniques","label":"打开功法"},
     {"action":"map_tasks","label":"打开任务"},

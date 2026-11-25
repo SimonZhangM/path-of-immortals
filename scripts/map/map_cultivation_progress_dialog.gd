@@ -1,12 +1,11 @@
 class_name MapCultivationProgressDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal ended
 signal pause_requested
 signal board_requested
 signal technique_requested
 
-const FRAME := MapCultivationDialog.FRAME
 const INK := MapCultivationDialog.INK
 const PICTURE_FRAME := MapCultivationDialog.PICTURE_FRAME
 # Source-image anchors: heading divider and cultivation-info outer frame top.
@@ -250,7 +249,7 @@ func _percentage(progress: Dictionary) -> String:
 
 func _layout() -> void:
 	if canvas==null: return
-	var factor:=minf(size.x/1920.0,size.y/1080.0)*0.9
+	var factor := _frame_scale()
 	canvas.size=(FRAME.size*factor).round()
 	canvas.position=((size-canvas.size)*0.5).round()
 	for control in _geometry:

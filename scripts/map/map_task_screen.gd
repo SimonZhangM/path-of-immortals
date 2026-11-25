@@ -1,6 +1,7 @@
 extends Control
 ## Task workspace shell. Content and quest state are deliberately not invented.
 signal category_changed(category_id: String)
+signal close_requested
 const Inventory = preload("res://scripts/map/map_inventory_screen.gd")
 const Technique = preload("res://scripts/map/map_technique_screen.gd")
 const Sidebar = preload("res://scripts/map/map_task_sidebar.gd")
@@ -20,6 +21,7 @@ var middle_background_art: TextureRect
 var right_background_art: TextureRect
 var stamina_bar: Control
 var sidebar: Control
+var return_button: BattleActionButton
 var task_list: Control
 var detail_header: Control
 var detail_body: Control
@@ -108,6 +110,12 @@ func _build_sidebar() -> void:
 	layer.add_child(sidebar)
 	left_panel.resized.connect(func(): sidebar.size = left_panel.size)
 	sidebar.category_changed.connect(func(id: String): category_changed.emit(id))
+	return_button = BattleActionButton.new()
+	return_button.name = "ReturnToMap"
+	return_button.configure("res://assets/button-return.webp", Vector2(0, 56))
+	layer.add_child(return_button)
+	return_button.pressed.connect(func(): close_requested.emit())
+	left_panel.resized.connect(func(): Inventory.layout_sidebar_return(return_button, left_panel.size))
 
 func _build_column_background(panel: PanelContainer, texture_path: String) -> TextureRect:
 	var layer := Node2D.new()

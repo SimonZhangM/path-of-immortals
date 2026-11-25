@@ -138,7 +138,7 @@ func run() -> void:
 	finish_deer()
 	check(Deer.story(state).reward_pending and Deer.story(state).stage=="cleared" and map.reward_dialog.visible,"completion waits for one material receipt")
 	check(map.reward_dialog.card.entry.id==Deer.data.completion_reward.item_id,"receipt uses ancient tree quest leaf")
-	check(state.records[Deer.data.completion_reward.item_id].quest_item and not MapShop.new()._sale_allowed(state,Deer.data.completion_reward.item_id),"ancient tree leaf is a protected task item")
+	check(state.records[Deer.data.completion_reward.item_id].key_item and not MapShop.new()._sale_allowed(state,Deer.data.completion_reward.item_id),"ancient tree leaf is a protected task item")
 	await shot("04-leaf-receipt")
 	var pending := state.snapshot()
 	map.inventory_save_path = directory+"missing/leaf.json"

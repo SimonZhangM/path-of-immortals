@@ -23,42 +23,7 @@ static func saved_location(path: String) -> Dictionary:
 func start() -> void:
 	if _started: return
 	_started = true
-	if MapLoadoutStore.GameSaveSession.resume_requested:
-		await _start_with_loading()
-		return
-	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
-	var path := MapLoadoutStore.session_path(inventory_save_path)
-	if MapLoadoutStore.GameSaveSession.resume_requested and not MapLoadoutStore.GameSaveSession.has_save(path):
-		_return_to_menu("最后使用的存档已不可读取。")
-		return
-	var location := saved_location(path)
-	var map_id: String = location.get("map_id", catalog.default_map)
-	if not catalog.scenes.has(map_id): map_id = catalog.default_map
-	var destination = load(catalog.scenes[map_id]).instantiate()
-	if not location.is_empty():
-		var found := false
-		for point in destination.get_node("MapViewport/MapContent/Points").get_children():
-			if point.point_id == location.point_id:
-				found = true
-				break
-		if not found:
-			destination.free()
-			destination = load(catalog.scenes[catalog.default_map]).instantiate()
-			push_warning("存档落点已失效，使用默认地图起点。")
-	destination.inventory_save_path = path
-	destination.defer_map_music = defer_map_music
-	get_tree().root.add_child(destination)
-	if not destination.startup_error.is_empty():
-		startup_error = destination.startup_error
-		# Direct F5 startup must reject partial maps just like the loading flow.
-		# Preserve the save and report the failure instead of leaving a nil model.
-		destination.process_mode = Node.PROCESS_MODE_DISABLED
-		destination.queue_free()
-		_return_to_menu("存档读取失败：" + startup_error)
-		return
-	MapLoadoutStore.GameSaveSession.resume_requested = false
-	get_tree().current_scene = destination
-	queue_free()
+	await _start_with_loading(MapLoadoutStore.GameSaveSession.resume_requested)
 
 func _load_map_scene(path: String) -> PackedScene:
 	if not ResourceLoader.exists(path, "PackedScene"): return null
@@ -72,14 +37,14 @@ func _load_map_scene(path: String) -> PackedScene:
 		await get_tree().process_frame
 	return null
 
-func _start_with_loading() -> void:
+func _start_with_loading(require_save := true) -> void:
 	preload("res://scripts/entry/entry_music.gd").stop_for_loading(get_tree())
 	var overlay := LoadingOverlay.show_for(get_tree())
 	# Ensure the loading UI is rendered before any synchronous metadata work.
 	await RenderingServer.frame_post_draw
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
 	var path := MapLoadoutStore.session_path(inventory_save_path)
-	if not MapLoadoutStore.GameSaveSession.has_save(path):
+	if require_save and not MapLoadoutStore.GameSaveSession.has_save(path):
 		await _loading_failed(overlay, "最后使用的存档已不可读取。")
 		return
 	var location := saved_location(path)
@@ -109,7 +74,8 @@ func _start_with_loading() -> void:
 	destination.defer_optional_views = true
 	destination.process_mode = Node.PROCESS_MODE_DISABLED
 	get_tree().root.add_child(destination)
-	await destination.initialize_staged()
+	if destination.startup_error.is_empty():
+		await destination.initialize_staged()
 	if not destination.startup_error.is_empty():
 		startup_error = destination.startup_error
 		destination.queue_free()
@@ -136,8 +102,3 @@ func _loading_failed(overlay: CanvasLayer, message: String) -> void:
 	var tree := get_tree()
 	tree.scene_changed.connect(overlay.queue_free, CONNECT_ONE_SHOT)
 	tree.change_scene_to_file("res://scenes/entry/start_menu.tscn")
-
-func _return_to_menu(message: String) -> void:
-	MapLoadoutStore.GameSaveSession.resume_error = message
-	MapLoadoutStore.GameSaveSession.clear_selection()
-	get_tree().change_scene_to_file("res://scenes/entry/start_menu.tscn")

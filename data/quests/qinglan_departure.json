@@ -17,6 +17,62 @@
     "outpost": {
       "map_id": "base.map.qingshizhen",
       "point_id": "base.map.qingshizhen.point.n01"
+    },
+    "gate": {
+      "map_id": "base.map.qinglanshandao",
+      "point_id": "base.map.qinglanshandao.point.n22"
+    },
+    "road_departure": {
+      "map_id": "base.map.diecuifeng",
+      "point_id": "base.map.diecuifeng.point.n03"
+    },
+    "road_signpost": {
+      "map_id": "base.map.qinglanshandao",
+      "point_id": "base.map.qinglanshandao.point.n02"
+    },
+    "road_approach": {
+      "map_id": "base.map.qinglanshandao",
+      "point_id": "base.map.qinglanshandao.point.n20"
+    },
+    "root_test": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n30"
+    },
+    "trial_intro": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n31"
+    },
+    "trial_passed": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n31"
+    },
+    "trial_retry": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n31"
+    },
+    "garden_visit": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n26"
+    },
+    "garden_landing": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n27"
+    },
+    "garden_return": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n26"
+    },
+    "registration": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n07"
+    },
+    "residence": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n33"
+    },
+    "letters": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n33"
     }
   },
   "presentation": {
@@ -81,8 +137,8 @@
       "portrait_region": [
         0,
         0,
-        431,
-        431
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -92,8 +148,8 @@
       "portrait_region": [
         0,
         0,
-        428,
-        428
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -103,8 +159,8 @@
       "portrait_region": [
         0,
         0,
-        354,
-        354
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -114,8 +170,8 @@
       "portrait_region": [
         0,
         0,
-        410,
-        410
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -125,8 +181,63 @@
       "portrait_region": [
         0,
         0,
-        411,
-        411
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qinglan_gate_guard": {
+      "name": "守门弟子",
+      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.fangzhili": {
+      "name": "沈知州",
+      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.shaodingshan": {
+      "name": "邵定山",
+      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luochengan": {
+      "name": "罗承安",
+      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qinglan_helpful_senior": {
+      "name": "热心师兄",
+      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     }
@@ -419,6 +530,678 @@
           "base.story.xieyunshu.knows_cultivation"
         ]
       }
+    },
+    "gate": {
+      "step": "gate",
+      "lines": [
+        "来者何人？到青岚宗有何事？",
+        "我叫{player.full_name}，从青石镇来，想参加入门考核。沈砚舟师兄留了这块牌子，让我到山门找他。",
+        "（取出信牌，递给守门弟子。）",
+        "（核对牌上的记号与姓名，转身向门内传话。片刻后，才将信牌还给你。）",
+        "已经通报了。沈师兄在门内候着，你进去找他吧。",
+        "多谢。",
+        "（收好信牌，准备入内。）"
+      ],
+      "line_speakers": [
+        "base.npc.qinglan_gate_guard",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_gate_guard",
+        "base.npc.qinglan_gate_guard",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "reunion": {
+      "step": "reunion",
+      "lines": [
+        "{player.familiar_name}，你真来了！",
+        "上回来见你，还在病床上。现在伤恢复得怎么样了？",
+        "好多了。宗里有人照看，剩下的慢慢养。倒是你……",
+        "（目光在你身上停了停，神情有些惊喜。）",
+        "已经{player.cultivation}了？",
+        "嗯，照着《引气诀》学，后来又请人指点，才弄明白。",
+        "好！看来这阵子没少下工夫。",
+        "入门还要考核吧？云舒跟我说过一点。",
+        "是。走，我带你去考核台。先测灵根，执事会把后面的规矩说清楚。",
+        "这回换你带路了。",
+        "宗里的路我熟，你跟着就行。",
+        "（随沈砚舟向宗内走去。）"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.npc.shenyanzhou",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "road_departure": {
+      "step": "road_departure",
+      "lines": [
+        "（走过最后一段临镇的石路，身后的人声渐渐远了。山风穿过树梢，路边的石阶一直向上。）",
+        "牌子、书、包袱……都带着。走吧。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "road_signpost": {
+      "step": "road_signpost",
+      "lines": [
+        "（在岔口停下，认出路标上的青岚宗字样。你拢了拢包袱，沿着有路标的一侧继续向上。）",
+        "是这边。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "road_approach": {
+      "step": "road_approach",
+      "lines": [
+        "（转过最后一道山弯，石阶尽头的山门终于完整地露了出来。门前有弟子值守，衣上的纹样与沈砚舟所穿的相同。）",
+        "到了。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "root_test_1": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（落笔的手停了一下，又俯身看了看石面，神色明显认真起来。）",
+        "{实际属性列表}系……天灵根？嗯，确实只有这一道。难得，倒叫我今日碰上了。",
+        "这算很好？",
+        "是副好根骨。往这一系深处学，值得好好下功夫。不过，先别忙着高兴，入门这一关还得你自己过。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "root_test_2": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（辨清两道光纹，在册上记下属性，点了点头。）",
+        "{实际属性列表}双灵根。不错，两门功法都有得选，往后也能看看怎样配合着用。",
+        "那我可以两边都学？",
+        "可以。只是刚入门时，先把一门练明白。等知道自己缺什么，再添另一门，比一开始就忙着全学稳妥。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "root_test_3": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（逐一看过三道光纹，将结果记在名字旁边。）",
+        "{实际属性列表}三系，真灵根。可学的路子不少。你以后去挑功法，恐怕得多花些心思。",
+        "怕我挑不过来？",
+        "（笑了一下。）",
+        "怕你看哪本都想学。先想清楚自己要练什么，再挑合用的，别一摞书抱回去，哪本都只翻了开头。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "root_test_4": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（数到第四道光纹时稍停了停，语气里带了些惋惜。）",
+        "{实际属性列表}四系，伪灵根。可惜，没赶上单、双灵根那份好资质。",
+        "那……还能参加考核吗？",
+        "当然。你都已经引气了，怎么不能考？灵根的名目归名目，台上能把本事使出来，才是今日要看的。",
+        "你能选四系功法，也有自己的长处。往后把心思用在合适的功法上，别一直惦记这两个字。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "root_test_5": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
+        "{实际属性列表}五系，也是伪灵根。可惜了……你这一路引气、上山，想必也费了不少心思。",
+        "是不大好？",
+        "论资质，确实叫人替你惋惜。但既然已经走到这里，就先把眼前这一步走好。",
+        "你能学的属性多。先从里面挑一门真正合用的，练熟了，再看看还缺什么。五系都有，不等于你非得五系一起练。",
+        "嗯。我先把能学的学扎实。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "root_test_other": {
+      "step": "root_test",
+      "lines": [
+        "执事，这位是{player.full_name}，已经引气，今日来应入门考核。",
+        "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+        "先测灵根。手掌放上去，放松便好，不必强催灵力。",
+        "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
+        "（将石面显出的属性逐一记下。）",
+        "{实际属性列表}。结果记好了，先把合用的功法练扎实，今日的考核还得看你自己的本事。",
+        "（收回手，低头看了看自己的掌心。）",
+        "方才您说，挑功法要看灵根。它到底管什么？",
+        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
+        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
+        "比如没有火灵根，就学不了火系功法？",
+        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
+        "那灵根少的，是专心学一系；多的，就能多选几系？",
+        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
+        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
+        "明白了。先挑我能学、眼下又用得上的。",
+        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
+        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-8.webp",
+        "root_display": {
+          "start_line": 4,
+          "region": [
+            0.119,
+            0.213,
+            0.225,
+            0.395
+          ]
+        }
+      }
+    },
+    "trial_intro": {
+      "step": "trial_intro",
+      "lines": [
+        "（随沈砚舟来到台边，望见场中立着一具试炼木傀。执事翻过候试册，抬手示意你先做准备。）",
+        "先检查阵盘和器物。开战后计时，须在一分钟内击破木傀，才算通过。",
+        "考核时有什么要注意的？",
+        "这具木傀没有攻击力，也不会还手，你尽管全力攻击。若到时还没击破，就先下台歇息，把阵盘配置调整好，再来试过。",
+        "我在台边等你。把阵盘理好，心里有数了再开始。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-9.webp",
+        "start_line": 0
+      }
+    },
+    "trial_passed": {
+      "step": "trial_passed",
+      "lines": [
+        "（木傀胸前的靶心暗了下去。执事抬手示意考核结束，你平复气息，走回台边。）",
+        "时限之内击破，考核通过。器物用得还算稳当。去执事堂找沈知州办理入门登记吧。",
+        "（沈砚舟在台边等你下来，笑着拍了拍你的肩。）",
+        "走吧，先去执事堂把名字录上。",
+        "沈师兄。",
+        "这声听着倒挺顺。登记完，我再带你去住处。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou"
+      ]
+    },
+    "trial_retry": {
+      "step": "trial_retry",
+      "lines": [
+        "（计时已到，执事抬手止住考核。木傀仍立在台上，你收起器物，回到台边。）",
+        "一分钟到了，这一场还未通过。先去考核台后方的小屋休息一次，不必急着再上台。",
+        "木傀不会攻击，你要把阵盘配置重新调整一下，多留些位置给进攻器物，也看看体力、灵力够不够支撑。准备妥当再来。",
+        "我陪你看看。方才哪些器物没使上力，先找出来，换一换再试。",
+        "好，我调整好再来。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.shaodingshan",
+        "base.npc.shaodingshan",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "garden_visit": {
+      "step": "garden_visit",
+      "lines": [
+        "（石栏外云雾翻涌，对面山坡上却整整齐齐地种着一畦畦草木，旁边还立着一座丹炉。）",
+        "那边种得这么齐整……应该是药园吧？可这中间连座桥都没有。",
+        "我还不会御剑。等以后学会了，一定得过去看看。",
+        "想去药园啊？来，算你运气好，碰上我这么个乐于助人的师兄。带你过去看看！",
+        "真的？那就多谢师兄了！",
+        "站稳，抓紧了啊！"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_helpful_senior",
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_helpful_senior"
+      ]
+    },
+    "garden_landing": {
+      "step": "garden_landing",
+      "lines": [
+        "（剑光掠过云隙，稳稳落在药圃旁。近处草叶青翠，风里还带着一股清淡的药香。）",
+        "到了。随便看看，药草可别乱碰。我在这儿等你，看完再带你回去。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_helpful_senior"
+      ]
+    },
+    "garden_return": {
+      "step": "garden_return",
+      "lines": [
+        "（师兄带你御剑回到石栏旁。双脚重新踩上石地，你才松开攥紧的手。）",
+        "来回都麻烦师兄了，多谢！要不是你，我还真只能站在这儿看着。",
+        "顺手的事。怎么样，比隔着云看有意思吧？",
+        "嗯！等我学会御剑，就不用每回都麻烦师兄了。",
+        "那就好好练。行了，去逛吧。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_helpful_senior",
+        "base.map_player.chen_yu",
+        "base.npc.qinglan_helpful_senior"
+      ]
+    },
+    "registration": {
+      "step": "registration",
+      "lines": [
+        "（走进执事堂，沈知州正在案前核对名册。见你和沈砚舟进来，他翻到了新弟子那一页。）",
+        "考核的结果已经送来了。灵根和木傀两项都已核过，可以正式录籍了。",
+        "（沈知州将你的名字写入名册，取过一枚身份牌，递到你面前。）",
+        "从今日起，你便是青岚宗外门弟子。这是你的身份牌，收好了，往后在宗内办事都用得上。",
+        "住处已给你安排在弟子居所。日常功课与门规，入门讲习时会详细说明；有不清楚的，也可以来执事堂问。",
+        "弟子记下了，多谢沈执事。",
+        "对了，还没跟你说，这位是我亲哥，沈知州。",
+        "原来是兄弟，难怪看着有几分相像。",
+        "砚舟回来后，把青石镇的事都跟我说了。多亏你找药、请医，又把他接回镇上。这声谢，我一直想当面说。",
+        "当时看他伤得重，哪能放着不管。也是叶伯和清禾姑娘出了力。",
+        "他们的情，我也记着。你刚来宗里，往后遇到难处，或有什么拿不准的，就来执事堂找我，别拘着。",
+        "好，那以后少不了要叨扰您了。",
+        "来便是。我不在堂里，就让当值弟子捎句话。",
+        "哥，那我先带人去安顿了。走，先去住处，把行李放下，认认自己的门。",
+        "好，有劳沈师兄。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.fangzhili",
+        "base.map_player.chen_yu",
+        "base.npc.fangzhili",
+        "base.npc.fangzhili",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.fangzhili",
+        "base.map_player.chen_yu",
+        "base.npc.fangzhili",
+        "base.map_player.chen_yu",
+        "base.npc.fangzhili",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-10a.webp",
+        "start_line": 2
+      }
+    },
+    "residence": {
+      "step": "residence",
+      "lines": [
+        "（跟着沈砚舟走到弟子居所。他在一扇门前停下，示意你推门进去。）",
+        "就是这间。",
+        "（屋里有床、桌椅和一处放行李的木柜。窗外能看见院中的树，桌面收拾得很干净。）",
+        "以后我就住这里了？",
+        "嗯。要用什么、不明白什么，先来问我。只是我这阵子还得养伤，跑远路的事可帮不了你。",
+        "你安心养着。真有不明白的，我再来找你。",
+        "好。今日跑了不少地方，先歇歇。缓过劲来，也可以在附近走走，熟悉一下。",
+        "往后在宗里，每日的修炼可别落下。刚入门的时候，进境慢些不打紧，先把根基打牢。",
+        "功法里有拿不准的地方，就来问我，或去请教执事。弄明白了再练，别自己硬试。",
+        "记住了。我会好好修炼的。",
+        "那就好。我先回去了，你也早些休息。",
+        "（将行李放进屋里，回头看时，他已带上门走了。你把《引气诀》放在桌边，将古镜仍用布包好。）"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.npc.shenyanzhou",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-4-10b.webp",
+        "start_line": 2,
+        "end_line": 10
+      }
+    },
+    "letters": {
+      "step": "letters",
+      "lines": [
+        "（回到自己的房间，将门轻轻带上。用过晚饭，夜色也落了下来，院里的说话声渐渐停了。你点亮桌上的灯，铺开纸，写下第一个字。）",
+        "先给娘报个平安。",
+        "（把在山上的近况写给母亲。）",
+        "（将给娘的信折好，另取一张纸。写下“清禾姐”时，想起她在医馆门口叮嘱的模样，不由笑了一下。）",
+        "（写下给清禾的信。）",
+        "（在两封信末尾写下自己的名字，封好，分别注明去处，放在明日要托寄的东西旁。）",
+        "都写好了。明天托人带下山。",
+        "（吹熄灯，躺到床上。窗外是山风穿过树叶的声音。你听了一会儿，慢慢闭上眼睛。）",
+        "序章·青石凡尘 完"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ],
+      "documents": {
+        "2": {
+          "title": "给母亲的信",
+          "body": "娘：\n\n我已到青岚宗，考核也过了，现在是外门弟子。沈师兄带我认了住处，屋里很整齐，窗外有棵树，晚上能听见风声。\n\n你教的吐纳，我会接着练。带来的东西都收好了，饭也吃过，你放心。\n\n鱼干要是忙不过来，就少接一些活，别总坐到天黑才起身。得空我便回去看你，家里若有事，也托人给我捎个信。\n\n等见面了，再慢慢跟你说山上的事。",
+          "button": "收好这封信"
+        },
+        "4": {
+          "title": "给苏清禾的信",
+          "body": "清禾姐：\n\n答应你的信，这就写了。我已通过考核，在青岚宗安顿下来了。路上平安，沈师兄的伤也好了不少，还能笑着催我把行李收好。\n\n宗门比我想的要大。我把各峰都走了一遍，也认了百草峰的药园和丹房。这里还有许多不懂的，你想知道的事，我会接着留意，问清了再告诉你。\n\n替我向叶伯问好，就说他交代的，我都记着。你也别总忙到顾不上自己。\n\n等你来时，我应该已经认得路了。到时候换我带你走。",
+          "button": "收好这封信"
+        },
+        "8": {
+          "layout": "small",
+          "title": "序章·青石凡尘 完",
+          "body": "山门已入，修行初始。\n\n两封家书已经写妥，等待明日托寄。",
+          "button": "结束"
+        }
+      },
+      "facts_after": {
+        "5": [
+          "base.story.qinglanchujie.letters_ready"
+        ]
+      }
     }
   },
   "rewards": [],
@@ -442,6 +1225,18 @@
     "shen": {
       "name": "沈砚舟",
       "portrait": "res://assets/ui-portrait-shenyanzhou.webp"
+    },
+    "examiner": {
+      "name": "邵定山",
+      "portrait": "res://assets/ui-portrait-shaodingshan.webp"
+    },
+    "puppet": {
+      "name": "试炼木傀",
+      "portrait": "res://assets/ui-portrait-shilianmukui.webp"
+    },
+    "registrar": {
+      "name": "沈知州",
+      "portrait": "res://assets/ui-portrait-shenzhizhou.webp"
     }
   },
   "objectives": [
@@ -502,7 +1297,239 @@
       "text": "沿山路抵达青岚宗",
       "show_count": false,
       "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanshandao",
+          "point_id": "base.map.qinglanshandao.point.n22",
+          "world_location_id": "base.world_location.qinglanshandao"
+        }
+      ]
+    },
+    {
+      "id": "gate",
+      "text": "向山门值守弟子出示信牌，等候通报",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanshandao",
+          "point_id": "base.map.qinglanshandao.point.n22",
+          "world_location_id": "base.world_location.qinglanshandao"
+        }
+      ]
+    },
+    {
+      "id": "reunion",
+      "text": "入宗后与沈砚舟会合",
+      "show_count": false,
+      "completed": false,
       "targets": []
+    },
+    {
+      "id": "root_test",
+      "text": "随沈砚舟前往测灵石，核验灵根",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n30",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
+    },
+    {
+      "id": "trial_intro",
+      "text": "前往试炼木傀旁，听取考核说明",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n31",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
+    },
+    {
+      "id": "trial_battle",
+      "text": "在1分钟内击破试炼木傀",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n31",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
+    },
+    {
+      "id": "registration",
+      "text": "到执事堂找沈知州，办理入门登记",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n07",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
+    },
+    {
+      "id": "residence",
+      "text": "前往我的住所安顿",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n33",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
+    },
+    {
+      "id": "explore_peaks",
+      "text": "四处逛逛，探索青岚宗各主峰",
+      "show_count": true,
+      "current": 0,
+      "required": 7,
+      "completed": false,
+      "targets": []
+    },
+    {
+      "id": "letters",
+      "text": "回到我的住所休息，写信报平安",
+      "show_count": false,
+      "current": 0,
+      "required": 2,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.qinglanzong",
+          "point_id": "base.map.qinglanzong.point.n33",
+          "world_location_id": "base.world_location.qinglanzong"
+        }
+      ]
     }
-  ]
+  ],
+  "token_icon": "res://assets/item-qita-rw-shenyanzhouxinpai.webp",
+  "pending_locations": {},
+  "route_triggers": {
+    "reunion": {
+      "map_id": "base.map.qinglanzong",
+      "route_id": "base.map.qinglanzong.route.r01",
+      "from_point": "base.map.qinglanzong.point.n01",
+      "to_point": "base.map.qinglanzong.point.n30",
+      "progress": 0.5
+    }
+  },
+  "legacy_route_triggers": {
+    "reunion": {
+      "map_id": "base.map.qinglanzong",
+      "route_id": "base.map.qinglanzong.route.r01",
+      "from_point": "base.map.qinglanzong.point.n01",
+      "to_point": "base.map.qinglanzong.point.n03",
+      "progress": 0.41366863,
+      "position": [
+        670.21,
+        2304.3
+      ]
+    }
+  },
+  "battle": {
+    "id": "base.map_event.quest.qinglanchujie.battle",
+    "type": "encounter",
+    "point_id": "base.map.qinglanzong.point.n31",
+    "trigger": "click",
+    "presentation": {
+      "illustration": ""
+    },
+    "title": "木傀考核",
+    "description": "试炼木傀生命500，无攻击力，可以全力攻击。须在1分钟内击破；未通过则先休息、调整阵盘后再战。45秒内击破可获考核执事赞赏。",
+    "enemy_id": "base.enemy.shilianmukui",
+    "battle_scene": "res://scenes/main/main.tscn",
+    "enabled": true,
+    "direct_story_battle": true
+  },
+  "trial_rules": {
+    "excellent_seconds": 45,
+    "excellent_line": "好！四十五秒之内便击破了木傀！初入修行就能有这样的表现，实在难得。阵盘配得好，出手也利落，这一场考得漂亮！去执事堂找沈知州办理入门登记吧。",
+    "timeout_summary": "一分钟已到，考核尚未通过。请先到考核台后方的休息处休息一次，调整阵盘配置后再来挑战。",
+    "choice_line": "准备好了便上台。木傀有五百生命，没有攻击力，可以全力攻击；一分钟内击破才算通过。也可先休息、调整阵盘，再来试过。"
+  },
+  "garden_route_id": "base.map.qinglanzong.route.r28",
+  "trial_rest_location": {
+    "map_id": "base.map.qinglanzong",
+    "point_id": "base.map.qinglanzong.point.n32"
+  },
+  "legacy_locations": {
+    "residence": {
+      "map_id": "base.map.qinglanzong",
+      "point_id": "base.map.qinglanzong.point.n03"
+    }
+  },
+  "exploration": {
+    "peaks": [
+      {
+        "id": "yunlanfeng",
+        "name": "云岚峰",
+        "event_id": "base.map_event.qinglanzong.yunlanfeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n15",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "changqingfeng",
+        "name": "长青峰",
+        "event_id": "base.map_event.qinglanzong.changqingfeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n22",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "bilanfeng",
+        "name": "碧澜峰",
+        "event_id": "base.map_event.qinglanzong.bilanfeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n23",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "liuyunfeng",
+        "name": "流云峰",
+        "event_id": "base.map_event.qinglanzong.liuyunfeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n13",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "baicaofeng",
+        "name": "百草峰",
+        "event_id": "base.map_event.qinglanzong.baicaofeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n27",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "yunzhuanfeng",
+        "name": "云篆峰",
+        "event_id": "base.map_event.qinglanzong.yunzhuanfeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n21",
+        "world_location_id": "base.world_location.qinglanzong"
+      },
+      {
+        "id": "lingqifeng",
+        "name": "灵栖峰",
+        "event_id": "base.map_event.qinglanzong.lingqifeng_view",
+        "map_id": "base.map.qinglanzong",
+        "point_id": "base.map.qinglanzong.point.n10",
+        "world_location_id": "base.world_location.qinglanzong"
+      }
+    ],
+    "complete_hint": "七座主峰都已走过一遍。回到我的住所，歇一歇吧。"
+  }
 }

@@ -21,8 +21,24 @@ static func load_rules() -> String:
 			for category: Variant in slot:
 				if category not in ["weapon", "armor", "pill", "throwable", "artifact"]: return "宝箱栏类别无效。"
 		ids[pool.id] = true
+	if not raw.get("realm_quality_steps") is Array or raw.realm_quality_steps.is_empty(): return "宝箱境界品级配置无效。"
+	var previous_order := -1
+	for step: Variant in raw.realm_quality_steps:
+		if not step is Dictionary or not ContentRegistry._nonnegative_integer(step.get("min_realm_order")) or int(step.min_realm_order) <= previous_order or step.get("quality") not in raw.allowed_qualities:
+			return "宝箱境界品级配置无效。"
+		if previous_order == -1 and int(step.min_realm_order) != 0: return "宝箱境界品级须从凡人开始。"
+		previous_order = int(step.min_realm_order)
 	_rules = raw
 	return ""
+
+static func reward_quality(state: MapLoadoutState, event: Dictionary) -> String:
+	if event.get("quality_mode", "fixed") != "player_realm": return str(event.get("quality", ""))
+	if not load_rules().is_empty(): return ""
+	var order := int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", -1))
+	var quality := ""
+	for step: Dictionary in _rules.realm_quality_steps:
+		if order >= int(step.min_realm_order): quality = step.quality
+	return quality
 
 static func pool_definition(id: String) -> Dictionary:
 	if not load_rules().is_empty(): return {}
@@ -39,11 +55,12 @@ static func pool_for_roll(roll: int) -> Dictionary:
 
 static func candidates(state: MapLoadoutState, event: Dictionary, pool: Dictionary) -> Array:
 	var result: Array = []
+	var quality := reward_quality(state, event)
 	for categories: Array in pool.slots:
 		var ids: Array[String] = []
 		for id: String in state.records:
 			var record: Dictionary = state.records[id]
-			if record.quality == event.quality and record.category in categories and state.ordinary_acquisition_allowed(id): ids.append(id)
+			if record.quality == quality and record.category in categories and state.ordinary_acquisition_allowed(id): ids.append(id)
 		ids.sort()
 		result.append(ids)
 	return result
@@ -51,7 +68,8 @@ static func candidates(state: MapLoadoutState, event: Dictionary, pool: Dictiona
 static func configuration_error(state: MapLoadoutState, event: Dictionary) -> String:
 	var error := load_rules()
 	if not error.is_empty(): return error
-	if event.get("quality") not in _rules.allowed_qualities: return "宝箱品级超出当前开放范围。"
+	if event.get("quality_mode", "fixed") not in ["fixed", "player_realm"]: return "宝箱品级模式无效。"
+	if reward_quality(state,event) not in _rules.allowed_qualities: return "宝箱品级超出当前开放范围。"
 	for pool: Dictionary in _rules.pools:
 		var slots := candidates(state,event,pool)
 		if slots[0].is_empty() or slots[1].is_empty() or (slots[0].size()==1 and slots[1]==slots[0]):
@@ -60,6 +78,7 @@ static func configuration_error(state: MapLoadoutState, event: Dictionary) -> St
 
 static func current_event(state: MapLoadoutState, event: Dictionary) -> Dictionary:
 	var result := event.duplicate(true)
+	result.quality = reward_quality(state,event)
 	var base_id: String = event.get("source_reward_id",event.reward_id)
 	var cooldown: Dictionary = state.chest_cooldowns.get(base_id,{})
 	var cycle := int(cooldown.get("cycle",1))
@@ -112,7 +131,7 @@ static func validate_cooldowns(raw: Variant, grants: Variant) -> bool:
 
 static func _current_offer(state: MapLoadoutState, event: Dictionary) -> bool:
 	var offer: Variant = state.chest_offers.get(event.reward_id)
-	return offer is Dictionary and offer.get("version")==2 and validate_offers({event.reward_id:offer},state.records) and state.records[offer.items[0]].quality==event.quality and offer.items.all(func(id): return state.ordinary_acquisition_allowed(id))
+	return offer is Dictionary and offer.get("version")==2 and validate_offers({event.reward_id:offer},state.records) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return state.ordinary_acquisition_allowed(id))
 
 static func _candidate(state: MapLoadoutState) -> Dictionary:
 	var candidate := MapLoadoutState.new()

@@ -18,7 +18,7 @@ func open_forge(map: Node) -> void:
 	check(map.event_state.active_id==FORGE_EVENT and map.shop_dialog.visible and map.travel.paused,"manual blacksmith interaction pauses travel")
 
 func verify_crafting(dialog: MapShopDialog) -> void:
-	check(dialog.crafting and dialog.crafting_panel.visible and dialog.crafting_panel.get_child_count()==0,"craft page is selectable with empty reserved content")
+	check(dialog.crafting and dialog.crafting_panel.visible and dialog.crafting_panel.has_node("RefreshSlot0"),"enhancement page exposes equipment selection")
 	check(dialog.selected_id.is_empty() and dialog._visible_products.is_empty(),"craft page clears trade selection")
 	check(dialog.trade_controls.all(func(control): return not control.visible),"craft page hides products, details, quantity and checkout")
 	check(dialog.filters.values().all(func(button): return not button.visible),"craft page has no trade filters")
@@ -27,7 +27,8 @@ func verify_crafting(dialog: MapShopDialog) -> void:
 func exercise(map: Node) -> void:
 	var dialog: MapShopDialog = map.shop_dialog
 	var shop: MapShop = map.shops[FORGE_EVENT]
-	check(dialog.category=="ore" and dialog._visible_products.size()==2,"both existing ores stocked")
+	dialog.set_category("material")
+	check(dialog._visible_products.size()==2,"both existing ores stocked under materials")
 	await click(dialog.sell_button)
 	check(dialog.selling and dialog.selected_id==ORE,"sell mode lists carried ore")
 	var before: Dictionary = map.loadout.snapshot()
@@ -39,17 +40,18 @@ func exercise(map: Node) -> void:
 	check(count(map.loadout,ORE)==amount-2 and map.loadout.spirit_stones==wallet+2*shop.pricing.sell_unit_price(ORE),"ore sale commits exact units and money")
 	check(dialog.message.text.contains("已出售"),"sale result shown")
 	await click(dialog.filters.material)
+	dialog.select_slot(dialog._visible_products.find_custom(func(row): return row.item_id==HIDE))
 	check(dialog.selected_id==HIDE,"beast materials mapped to material tab")
 	await click(dialog.buy_button)
 	check(count(map.loadout,HIDE)==0,"beast material can be sold")
 	await click(dialog.buy_tab)
-	await click(dialog.filters.throwable)
-	check(dialog._visible_products.size()==2 and dialog.selected_id==NEEDLE,"existing throwing stock available")
-	amount = count(map.loadout,NEEDLE)
+	await click(dialog.filters.weapon)
+	var weapon_id := dialog.selected_id
+	check(not weapon_id.is_empty() and dialog.plus_button.disabled,"monthly weapons available one each")
+	amount = count(map.loadout,weapon_id)
 	wallet = map.loadout.spirit_stones
-	await click(dialog.plus_button)
 	await click(dialog.buy_button)
-	check(count(map.loadout,NEEDLE)==amount+2 and map.loadout.spirit_stones==wallet-2*shop.buy_unit_price(NEEDLE),"throwing weapon purchase commits at shared price")
+	check(count(map.loadout,weapon_id)==amount+1 and map.loadout.spirit_stones==wallet-shop.buy_unit_price(weapon_id),"weapon purchase commits at shared price")
 	var reloaded: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	check(MapLoadoutStore.load_into(reloaded,map.inventory_save_path).is_empty() and reloaded.snapshot()==map.loadout.snapshot(),"blacksmith transactions survive disk reload")
 	check(map.loadout.calendar==before.calendar,"trading does not spend days")
@@ -65,7 +67,7 @@ func exercise(map: Node) -> void:
 		check(map.loadout.snapshot()==snapshot,"crafting cannot emit a live trade or mutate inventory/time")
 		verify_crafting(dialog)
 		await click(mode)
-		check(not dialog.crafting and not dialog.crafting_panel.visible and dialog.filters.throwable.visible,"return from crafting restores trading")
+		check(not dialog.crafting and not dialog.crafting_panel.visible and dialog.filters.weapon.visible,"return from crafting restores trading")
 		check(dialog.selling==(mode==dialog.sell_button),"selected trade mode restored")
 	await click(dialog.filters.equipment_recipe)
 	check(dialog._visible_products.is_empty() and dialog.buy_button.disabled,"unimplemented recipes remain empty")
@@ -79,7 +81,7 @@ func exercise(map: Node) -> void:
 	check(not dialog.visible and not map.event_state.is_active() and not map.travel.paused,"right click exits craft page")
 	check(map._try_start_event(FORGE_POINT,"click",true),"blacksmith can reopen while staying at N23")
 	await settle()
-	check(not dialog.crafting and not dialog.selling and dialog.category=="ore","reopening resets to buy page")
+	check(not dialog.crafting and not dialog.selling and dialog.category=="weapon","reopening resets to weapons")
 	var escape := InputEventKey.new()
 	escape.keycode = KEY_ESCAPE
 	escape.pressed = true
@@ -112,6 +114,8 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	var fixture: Dictionary = map.loadout.snapshot()
 	fixture.spirit_stones = 1000
+	var forge: MapShop = map.shops[FORGE_EVENT]
+	fixture.shop_stocks = {forge.definition.id: forge.Stock.generate(forge.definition,map.loadout.records,1,map.loadout.calendar,12345)}
 	for index in 3: fixture.owned_units["forge.ore.%d" % index] = ORE
 	fixture.owned_units["forge.hide"] = HIDE
 	check(map.loadout.restore(fixture).is_empty(),"isolated mineral/material fixture")
@@ -119,8 +123,8 @@ func run() -> void:
 	await open_forge(map)
 	var dialog: MapShopDialog = map.shop_dialog
 	check(dialog.title_label.text=="铁匠铺" and dialog.leave_button.text=="离开铁匠铺","blacksmith captions")
-	check("|".join(dialog.filters.values().map(func(b):return b.text))=="矿石|材料|暗器|器方","four approved trade categories")
-	check(dialog.craft_tab.visible and dialog.craft_tab.text=="打造","third mode enabled by catalog")
+	check("|".join(dialog.filters.values().map(func(b):return b.text))=="武器|防具|材料|器方","four approved trade categories")
+	check(dialog.craft_tab.visible and dialog.craft_tab.text=="强化","enhancement mode enabled by catalog")
 	check(not dialog.craft_tab.get_global_rect().intersects(dialog.balance_label.get_global_rect()),"wallet avoids third tab")
 	check(dialog.backing.texture.atlas.resource_path.ends_with("tiejiangpu.webp") and dialog.illustration.texture.resource_path.ends_with("tiejiangpu-boss.webp"),"uses both dedicated artworks")
 	for texture: Texture2D in [dialog.backing.texture.atlas,dialog.illustration.texture]: check(texture.get_image().has_mipmaps(),"new artwork mipmaps enabled")
@@ -132,7 +136,7 @@ func run() -> void:
 		await exercise(map)
 	else:
 		var before: Dictionary = map.loadout.snapshot()
-		dialog.set_category("throwable")
+		dialog.set_category("weapon")
 		await settle()
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/blacksmith-buy.png")

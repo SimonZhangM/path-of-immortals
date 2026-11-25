@@ -20,7 +20,7 @@ func run() -> void:
 	dialog.present("山坡荒地")
 	dialog.select_method(0)
 	for i in 5: await process_frame
-	assert(dialog.canvas.size == (dialog.FRAME.size * 1.2).round())
+	assert(dialog.canvas.size == (dialog.FRAME.size * 1.1).round())
 	assert(absf(dialog.method_heading.get_global_rect().get_center().x - dialog.method_cards[1].get_global_rect().get_center().x) <= 1)
 	assert(dialog.method_heading.get_meta("source_font_size") == 23)
 	assert(dialog.herb_name.get_meta("source_rect").get_center().y == 429)

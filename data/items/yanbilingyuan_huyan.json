@@ -14,7 +14,7 @@
   "icon": "res://assets/item-enemy-yanbilingyuan-huyan.webp",
   "cooldown": 13.5,
   "stamina_cost": 0,
-  "spirit_cost": 5,
+  "spirit_cost": 3,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -28,7 +28,7 @@
     {
       "trigger": "on_activate",
       "effect": "restore_armor",
-      "value": 14
+      "value": 7
     },
     {
       "trigger": "on_activate",
@@ -38,5 +38,9 @@
       "target": "self",
       "gate": "always"
     }
+  ],
+  "material_tags": [
+    "base.material_type.stone",
+    "base.material_type.spirit_energy"
   ]
 }

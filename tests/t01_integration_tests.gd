@@ -2,7 +2,7 @@ extends SceneTree
 
 var checks := 0
 var failures: Array[String] = []
-var registry := ContentRegistry.new()
+var registry := LegacyCombatFixture.registry()
 var loadout: MapLoadoutState
 
 func check(ok: bool, message: String) -> void:
@@ -90,7 +90,7 @@ func test_save() -> void:
 	check(loadout.snapshot().owned_units.size() == before.owned_units.size() + 2, "reward retry conserved")
 	var file := "user://t01_test_isolated_inventory.json"
 	check(MapLoadoutStore.save(loadout, file).is_empty(), "v2 atomic save")
-	var registry2 := ContentRegistry.new()
+	var registry2 := LegacyCombatFixture.registry()
 	check(registry2.load_base_content(), "second registry")
 	var state2: MapLoadoutState = MapLoadoutStore.create_state(registry2, registry2.get_board("base.board.bag")).state
 	var disk_error := MapLoadoutStore.load_into(state2, file)
@@ -158,7 +158,8 @@ func test_rules() -> void:
 	check(buffs.t01.apply_status(owner,"雷蕴",10,owner,0) and owner.thunder_shields.size() == 1 and buffs.t01.layers(owner,"雷蕴") == 0, "thunder grant success even net stacks0")
 	# Explicit mixed-grade member identity and actual adjacency.
 	var linked := make_battle("base.map_item.coarse_cloth_armor", [["arm","base.map_item.t01_0066",Vector2i(1,0)],["leg","base.map_item.t01_0015",Vector2i(1,1)]])
-	check(linked.state.teams[0][0].maximum("armor") == 15, "mixed link coarse cloth reward once (7+3+2+3)")
+	var linked_owner: PartyMemberState = linked.state.teams[0][0]
+	check(linked.t01.link_bonus(linked_owner).capacity == 0, "mixed-quality armor never grants a link bonus")
 
 func tick(rules: T01CombatRules, member: PartyMemberState, status: String, at: int) -> void:
 	rules.tick_status({"member": member, "status": status}, at)
@@ -315,7 +316,7 @@ func test_attack_boundaries() -> void:
 	check(attacker.combat_statuses.is_empty() and attacker.temporary_effects.is_empty() and attacker.thunder_shields.is_empty() and attacker.barrier == 0 and attacker.paralyzed_until == 0 and attacker.frozen_until == 0, "C17 terminal cleanup removes status pools, shields, temporary effects and controls")
 
 func test_stacks_and_control() -> void:
-	var content := ContentRegistry.new()
+	var content := LegacyCombatFixture.registry()
 	check(content.load_base_content(), "fresh stack registry")
 	var state: MapLoadoutState = MapLoadoutStore.create_state(content, content.get_board("base.board.bag")).state
 	check(state.add_reward({"id":"base.map_reward.stack_test","item_id":"base.map_item.hemostatic_pill","quantity":11}).is_empty(), "stack test stock")
@@ -329,7 +330,7 @@ func test_stacks_and_control() -> void:
 	for unit_id: String in oversized.owned_units:
 		if oversized.owned_units[unit_id] == "base.map_item.hemostatic_pill" and unit_id not in oversized.placements[0].unit_ids:
 			oversized.placements[0].unit_ids.append(unit_id)
-	var migrated_content := ContentRegistry.new()
+	var migrated_content := LegacyCombatFixture.registry()
 	check(migrated_content.load_base_content(), "fresh migration registry")
 	var migrated: MapLoadoutState = MapLoadoutStore.create_state(migrated_content, migrated_content.get_board("base.board.bag")).state
 	check(migrated.restore(oversized).is_empty(), "old oversized stack migrates without blocking load")

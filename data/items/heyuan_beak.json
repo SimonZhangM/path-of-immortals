@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-qingkeheyuan-jianhui.webp",
   "cooldown": 3.5,
-  "stamina_cost": 2,
+  "stamina_cost": 1,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -30,5 +30,8 @@
       "value": 5,
       "damage_type": "穿刺"
     }
+  ],
+  "material_tags": [
+    "base.material_type.keratin"
   ]
 }

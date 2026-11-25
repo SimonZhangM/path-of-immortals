@@ -25,13 +25,15 @@ func run() -> void:
 		var initial := ConfigFile.new()
 		initial.set_value("background", "next_index", 0)
 		check(initial.save(Cycle.state_path) == OK, "create isolated sequence")
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
+	var count: int = config.backgrounds.size()
 	var first := 3 if second_process else 0
 	for index in range(first, first + 3):
 		var page = load("res://scenes/entry/start_menu.tscn").instantiate()
 		page.continue_fallback_path = ""
 		root.add_child(page)
 		current_scene = page
-		var number := index % 5 + 1
+		var number := index % count + 1
 		var selected: Texture2D = page.background.texture
 		check(selected.resource_path == "res://assets/UI-game-bg%d.webp" % number, "ordered entry %d" % index)
 		check(selected.get_image().has_mipmaps(), "background has mipmaps")
@@ -41,7 +43,7 @@ func run() -> void:
 		await create_timer(0.15).timeout
 		check(page.background.texture == selected, "background stays fixed after entrance")
 		var persisted := ConfigFile.new()
-		check(persisted.load(Cycle.state_path) == OK and persisted.get_value("background", "next_index") == (index + 1) % 5,
+		check(persisted.load(Cycle.state_path) == OK and persisted.get_value("background", "next_index") == (index + 1) % count,
 			"advance exactly once per visit and persist next entry")
 		page.queue_free()
 		await process_frame

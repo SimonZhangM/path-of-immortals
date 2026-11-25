@@ -51,6 +51,8 @@ func _record_result() -> void:
 					player_status.award_progression(manager.enemies[0].definition.get("progression_rewards", {}))
 				_progression_recorded = true
 		_recorded = events.resolve_encounter(event_id, manager.simulation.state.result)
+		if event_id==QinglanDepartureQuest.data.battle.id and manager.simulation.state.finish_reason=="timeout":
+			manager.loot_summary = QinglanDepartureQuest.data.trial_rules.timeout_summary
 
 func _award_victory() -> String:
 	if manager.simulation == null or manager.simulation.state.result != "victory": return "仅战斗胜利后可结算掉落。"
@@ -90,6 +92,7 @@ func _award_victory() -> String:
 	if error.is_empty():
 		MerchantRoadQuest.record_victory(state,event_id)
 		DeerRestQuest.record_victory(state,event_id)
+		QinglanDepartureQuest.record_victory(state,event_id,manager.simulation.state.finished_at_usec)
 		error = MapLoadoutStore.save(state, save_path)
 	if not error.is_empty(): return error
 	# Publish ownership only after the inventory and first-victory receipt save.
@@ -101,7 +104,8 @@ func _award_victory() -> String:
 	var names: PackedStringArray = []
 	for item_id: String in prepared.drops: names.append(manager.registry.get_item(item_id).display_name + " ×1")
 	manager.loot_summary = "获得材料：\n" + "\n".join(names) if not names.is_empty() else "本次未掉落材料。"
-	if state.storage_over_capacity(): manager.loot_summary += "\n储物袋已超容量，地图上暂时只能行走。"
+	if event_id==QinglanDepartureQuest.data.battle.id: manager.loot_summary = "木傀考核通过。返回台边，与执事交谈。"
+	if state.storage_blocks_running(): manager.loot_summary += "\n储物袋已超容量，地图上暂时只能行走。"
 	return ""
 
 func return_to_map() -> String:
@@ -125,6 +129,8 @@ func return_to_map() -> String:
 		if manager.simulation.state.result!="victory" and player_status!=null and not next.growth.is_empty():
 			for key: String in player_status.resources: next.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		next.set_map_location(point_id.get_slice(".point.",0),landing_point)
+		if manager.simulation.state.finish_reason=="timeout":
+			QinglanDepartureQuest.record_timeout(next,event_id)
 		next.visit_map_point(point_id.get_slice(".point.",0),landing_point)
 		if landing_point!=point_id: next.map_previous_location.clear()
 		var save_error:=MapLoadoutStore.save(next,save_path)

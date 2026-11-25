@@ -1,0 +1,19 @@
+{
+  "inset_blue_center": [
+    191.16531165311653,
+    180.40108401084012
+  ],
+  "scale": 0.4285,
+  "trimmed_rgb_error": 8.817750969409737,
+  "mapped_blue_position": [
+    671.326281570867,
+    2308.634968520047
+  ],
+  "projected_curve_position": [
+    670.2119722222222,
+    2304.29787037037
+  ],
+  "projection_error_pixels": 4.47795775822055,
+  "route_progress": 0.41366863,
+  "note": "Source-coordinate blue point projected onto R01 Curve2D; no extra graph node."
+}

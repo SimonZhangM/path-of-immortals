@@ -45,7 +45,7 @@ static func capacity(member: PartyMemberState, status: String = "") -> int:
 static func item_capacity_sources(member: PartyMemberState, status: String) -> Array:
 	var result: Array = []
 	for entry: Dictionary in member.inventory.get_instances():
-		var item := member._registry.get_item(entry.item_id)
+		var item := member._registry.item_for_entry(entry)
 		var value: int = item.combat.get("status_capacity_bonuses", {}).get(status, 0)
 		if value > 0: result.append({"name": item.display_name, "value": value})
 	return result
@@ -57,8 +57,19 @@ func clamp_buff_capacities(member: PartyMemberState) -> void:
 		if T01Definition.is_buff(status):
 			consume(member, status, maxi(0, layers(member, status) - capacity(member, status)))
 
-static func barrier_capacity(member: PartyMemberState) -> float:
-	return float((rank(member) + 1) * 10)
+static func barrier_capacity(member: PartyMemberState, excluded_id := "") -> float:
+	var total := float((rank(member) + 1) * 10)+EquipmentMechanics.passive(member,"barrier_capacity",excluded_id)
+	if excluded_id.is_empty() and member._barrier_equipment_revision == member.inventory.revision:
+		return total + member._barrier_equipment_capacity
+	var equipment := 0.0
+	for entry: Dictionary in member.inventory.get_instances():
+		if entry.instance_id != excluded_id:
+			equipment += member._registry.item_for_entry(entry).barrier_capacity
+	equipment += inventory_link_bonus(member.inventory, member._registry, excluded_id).barrier_capacity
+	if excluded_id.is_empty():
+		member._barrier_equipment_revision = member.inventory.revision
+		member._barrier_equipment_capacity = equipment
+	return total + equipment
 
 static func resonance_cap(member: PartyMemberState) -> int:
 	return maxi(0, rank(member) - 2) * 10
@@ -308,6 +319,7 @@ func restore(member: PartyMemberState, resource: String, value: float, at: int, 
 		elif requested > 0 and value <= 0:
 			feedback.restore_reason = "injury" if resource == "hp" else "reduced"
 	emit_restore(member, resource, actual, at, feedback)
+	if resource=="hp" and actual>0: sim.equipment.dispatch(member,"heal",at,{"amount":actual,"periodic":attribution.get("periodic",false)})
 	return actual
 
 # Presentation attribution is captured at activation, including consumed item cells.
@@ -323,7 +335,7 @@ func emit_restore(member: PartyMemberState, resource: String, actual: float, at:
 func costs(member: PartyMemberState, item: ItemData, at: int) -> Vector2:
 	var weapons := 0
 	for entry: Dictionary in member.inventory.get_instances():
-		if sim._registry.get_item(entry.item_id).category == "weapon":
+		if sim._registry.item_for_entry(entry).category == "weapon":
 			weapons += 1
 	var multiplier: float = 1.0 + maxi(0, weapons - 1) * 0.25
 	var injury := active_injury(member, at) * sim.cultivation.injury_strength(member)
@@ -338,7 +350,7 @@ func configuration_issue() -> String:
 		var target: PartyMemberState = sim.state.teams[1-side][0]
 		if rank(owner) == rank(target) or target.defense_element == "base.element.none": continue
 		for entry: Dictionary in owner.inventory.get_instances():
-			var item := sim._registry.get_item(entry.item_id)
+			var item := sim._registry.item_for_entry(entry)
 			if item.element != "base.element.none" and (item.category == "spell" and sim.cultivation.data(owner,item).damage > 0 or item.effects.any(func(e: Dictionary): return e.effect == "damage")):
 				return "跨境界属性克制尚未定案，此攻击／防御元素组合暂停：" + item.display_name
 	return ""
@@ -379,6 +391,7 @@ func delay_cooldowns(target: PartyMemberState, effect: Dictionary, at: int, sour
 		var id: String = entry.instance_id
 		if not sim.timeline.timers.has(id) or sim.timeline.full_cd(id) <= 0 or sim.timeline.blocked(id, at): continue
 		var item: ItemData = sim._definitions[id]
+		if item.combat.get("reject_external_cd",false): continue
 		if item.category in ["spell", "book"]: continue
 		if effect.item_scope == "attack_items" and not item.effects_for("on_activate").any(func(e: Dictionary): return e.effect == "damage"): continue
 		sim.timeline.settle(id, at)
@@ -409,6 +422,9 @@ func _activate(id: String, at: int) -> void:
 	var side: int = runtime.side
 	var cost: Vector2 = runtime.get("fee_override",costs(owner,item,at))
 	runtime.erase("fee_override")
+	var extra := sim.equipment.training_extra(id,cost,at)
+	cost+=extra
+	runtime.training_extra=extra
 	if active_injury(owner,at)>0 and (cost.x>0 or cost.y>0): sim.cultivation.injury_event(sim.cultivation.status_source(owner,"重伤"),at)
 	owner.stamina = resource_q(owner,owner.stamina - cost.x)
 	owner.spirit = resource_q(owner,owner.spirit - cost.y)
@@ -421,6 +437,7 @@ func _activate(id: String, at: int) -> void:
 	source = sim.record_trace.capture(source)
 	activation.entry = source.entry
 	emit("item_activated", at, activation)
+	sim.equipment.begin_action(id,at)
 	var target := sim.state.target_for(side)
 	var attack: Dictionary = {}
 	for e: Dictionary in item.effects_for("on_activate"):
@@ -438,9 +455,11 @@ func _activate(id: String, at: int) -> void:
 			source.replay_flat_support = owner.pending_attack_origins[item.id].duplicate(true)
 		owner.pending_item_attacks.erase(item.id)
 		owner.pending_attack_origins.erase(item.id)
-		var result := attack_item(owner, target, item, attack, at, source)
-		hit = result.hit
-		hp_loss = result.hp_loss
+		sim.equipment.modify_attack(id,attack,source,target,at)
+		if not sim.equipment.delay_attack(id,attack,source,target,at):
+			var result := attack_item(owner, target, item, attack, at, source)
+			hit = result.hit
+			hp_loss = result.hp_loss
 		var combo: Dictionary = item.combat.get("multi_hit", {})
 		for strike in range(1, int(combo.get("count", 1))):
 			sim.queue.schedule(at + roundi(strike * combo.interval * 1_000_000), "item_followup", {"owner": owner, "target": target, "item": item, "attack": attack.duplicate(true), "source": source.duplicate(true)})
@@ -460,19 +479,19 @@ func _activate(id: String, at: int) -> void:
 					apply_status(owner if e.target == "self" else target, e.status, e.value, owner, at, false, -1, source)
 			"restore_capped":
 				restore(owner, e.resource, e.value, at, floorf(float(owner.maximum(e.resource)) * e.cap_numerator / e.cap_denominator), source)
-			"restore_instant": restore(owner, e.resource, e.value, at, -1.0, source)
+			"restore_instant": restore(owner, e.resource, sim.equipment.restore_value(id,e.value,at), at, -1.0, source)
 			"restore_armor":
 				var bonus := link_bonus(owner)
-				restore(owner, "armor", e.value + bonus.recovery.get(id, 0), at, -1.0, source)
+				restore(owner, "armor", sim.equipment.restore_value(id,e.value,at) + bonus.recovery.get(id, 0), at, -1.0, source)
 				var stamina_bonus: int = bonus.stamina_recovery.get(id, 0)
 				if stamina_bonus > 0: restore(owner, "stamina", stamina_bonus, at, -1.0, source)
 			"restore_ticks":
 				if restore_token < 0:
 					_serial += 1
 					restore_token = _serial
-				owner.temporary_effects[item.id] = {"until": maxi(int(owner.temporary_effects.get(item.id, {}).get("until", 0)), at + roundi(e.interval * e.ticks * 1_000_000)), "token": restore_token}
+					owner.temporary_effects[item.id] = {"until": maxi(int(owner.temporary_effects.get(item.id, {}).get("until", 0)), at + roundi(e.interval * e.ticks * 1_000_000)), "token": restore_token}
 				for tick in range(1, int(e.ticks) + 1):
-					sim.queue.schedule(at + roundi(tick * float(e.interval) * 1_000_000), "t01_restore", {"member": owner, "resource": e.resource, "value": e.value, "item_id": item.id, "token": restore_token, "source": source.duplicate(true)}, -3)
+					sim.queue.schedule(at + roundi(tick * float(e.interval) * 1_000_000), "t01_restore", {"member": owner, "resource": e.resource, "value": e.value, "item_id": item.id, "token": restore_token, "source": source.merged({"periodic":true})}, -3)
 					sim._pending_restores += 1
 			"cleanse_toxin":
 				var removed := layers(owner, "毒蚀")
@@ -482,26 +501,36 @@ func _activate(id: String, at: int) -> void:
 				if removed > 0: emit("status_removed", at, {"target_id": owner.id, "target_name": owner.definition.name, "status": "毒蚀", "value": removed, "removal": "净化"})
 				emit("temporary_buff", at, {"target_id": owner.id, "target_name": owner.definition.name, "label": "毒蚀免疫", "duration": e.duration})
 			"barrier":
-				sim.cultivation.add_barrier(owner, e.value, item.id)
+				var bonus := link_bonus(owner)
+				sim.cultivation.add_barrier(owner, sim.equipment.restore_value(id,e.value,at) + bonus.barrier_recovery.get(id, 0), item.id)
 			"resistance":
 				owner.temporary_effects[item.id] = {"until": at + roundi(e.duration * 1_000_000), "element": e.element, "reduction": e.value, "replay_sources":Attribution.sources(source)}
 				sim.queue.schedule(at + roundi(e.duration * 1_000_000), "t01_wake", {}, -2)
 				emit("temporary_buff", at, {"target_id": owner.id, "target_name": owner.definition.name, "label": "元素伤害减免", "value": e.value, "duration": e.duration})
 			_: assert(false, "Unimplemented effect %s on %s" % [e.effect, item.id])
+	# A linked body grants its periodic status once per activation, even at full armor.
+	var linked_statuses: Dictionary = link_bonus(owner).periodic_status.get(id, {})
+	for status: String in linked_statuses:
+		apply_status(owner, status, linked_statuses[status], owner, at, false, -1, source)
 	if item.is_consumable():
 		var consumed := owner.inventory.use_consumable(id)
 		emit("pill_used", at, {"owner_name": owner.definition.name, "item_id": item.id, "consumed": consumed})
+		if consumed: sim.equipment.dispatch(owner,"pill" if item.category=="pill" else "talisman" if item.category=="talisman" else "other",at,{})
 		if owner.inventory.get_instance(id).is_empty():
 			sim.detach(id)
 			return
 	runtime.ready_at_usec = at + item.cooldown_usec
+	sim.equipment.completed(id,at,cost)
 	sim.timeline.restart(id, at)
 
 func attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemData, attack: Dictionary, at: int, source: Dictionary) -> Dictionary:
+	var shield_before := target.barrier
+	source.unarmored_before=target.armor<=0
 	source = record_source(owner, source)
 	sim.record_trace.begin_attack(source, at)
 	emit("attack_started", at, {"target_id": target.id, "target_name": target.definition.name})
 	var result := _attack_item(owner, target, item, attack, at, source)
+	sim.equipment.after_attack(owner,target,item,source,result,at,shield_before,result.get("critical",false))
 	sim.record_trace.end()
 	return result
 
@@ -536,7 +565,10 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 			owner.weapon_enchantment.clear()
 		var force_id := art.prepared(owner,"force_critical",at)
 		if not force_id.is_empty(): source.forced=art.trigger(force_id,at)
-	var chance := art.hit_chance(owner, target, float(item.combat.get("hit_chance", .95 if item.category == "spell" else .9)) + float(p.get("hit_bonus", 0)), item.element, at)
+	var item_accuracy := 0.0
+	if weapon and source.get("kind")=="active" and source.get("item_id")==item.id and not source.has("spell") and sim._definitions.has(source.get("instance_id","")):
+		item_accuracy=sim.equipment.accuracy(source.instance_id,at)
+	var chance := art.hit_chance(owner, target, float(item.combat.get("hit_chance", .95 if item.category == "spell" else .9)) + float(p.get("hit_bonus", 0))+item_accuracy, item.element, at)
 	var dodge_id := art.prepared(target, "dodge", at)
 	var dodge := art.trigger(dodge_id, at) if not dodge_id.is_empty() else {}
 	if not dodge.is_empty() or roll() >= chance:
@@ -698,7 +730,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	defer_thunder -= 1
 	if target.hp > 0: convert_thunder(target,at)
 	if owner.hp > 0: convert_thunder(owner,at)
-	return {"hit":true,"hp_loss":direct_hp_loss,"armor_loss":armor_loss,"effective":effective,"post_shield":post_shield}
+	return {"hit":true,"hp_loss":direct_hp_loss,"armor_loss":armor_loss,"effective":effective,"post_shield":post_shield,"critical":critical}
 
 # An attack shares one shield phase across its attribute/physical components.
 # Deduct the complete actual shield loss before reacting; a lethal shield counter
@@ -786,6 +818,7 @@ func adjusted_damage(owner: PartyMemberState, target: PartyMemberState, base: fl
 				multiplier -= float(effect.reduction)
 				supports.append({"label":"元素伤害减免","value":-float(effect.reduction),"replay_sources":effect.get("replay_sources",[])})
 	multiplier += sim.cultivation.damage_bonus(owner,target,element,attack_type,source,active)
+	multiplier += sim.equipment.incoming(target,attack_type,source)
 	if attack_type in ["斩击", "穿刺", "钝击"]:
 		for effect: Dictionary in owner.temporary_effects.values():
 			if int(effect.get("until", 0)) > at:
@@ -948,6 +981,7 @@ func freeze(member: PartyMemberState, duration: int, at: int) -> void:
 func on_attacked(member: PartyMemberState, at: int) -> void:
 	if member.frozen_until > at:
 		return
+	var linked_statuses: Dictionary = link_bonus(member).reactive_status
 	for id: String in sim._definitions:
 		if sim._owners[id] != member:
 			continue
@@ -955,7 +989,7 @@ func on_attacked(member: PartyMemberState, at: int) -> void:
 		if sim.timeline.blocked(id, at, true) or not rt.entered or at < int(rt.get("reactive_ready", 9_000_000)):
 			continue
 		for e: Dictionary in sim._definitions[id].effects_for("on_attacked"):
-			if e.effect == "apply_status" and apply_status(member, e.status, e.value, member, at, false, -1, item_source(id)):
+			if e.effect == "apply_status" and apply_status(member, e.status, e.value + linked_statuses.get(id, {}).get(e.status, 0), member, at, false, -1, item_source(id)):
 				emit("replay_trigger",at,item_source(id))
 				rt.reactive_ready = at + roundi(e.cooldown * 1_000_000)
 				sim.timeline.timers[id].reactive = float(e.cooldown)*1_000_000
@@ -969,6 +1003,7 @@ func wake_barrier_items(member: PartyMemberState, at: int) -> void:
 			sim._schedule(id, rt.ready_at_usec)
 
 func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> void:
+	member._barrier_equipment_revision = -1
 	member.armor_capacity_sources.clear()
 	member.armor_type_sources.clear()
 	var armor_weights := {}
@@ -979,7 +1014,7 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 	member.body_element="base.element.none"
 	for entry: Dictionary in ordered:
 		if entry.instance_id == excluded_id: continue
-		var item := sim._registry.get_item(entry.item_id)
+		var item := sim._registry.item_for_entry(entry)
 		member.armor_capacity_sources[entry.instance_id] = item.armor_capacity
 		if item.category != "armor": continue
 		var weight := item.grid_size.x * item.grid_size.y * (2 if item.armor_slot in ["身甲", "衣甲"] else 1)
@@ -1009,19 +1044,23 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 			member.defense_element = element
 	member.armor_capacity_sources.t01_link = link_bonus(member, excluded_id).capacity
 	member.armor = minf(member.armor, member.maximum("armor"))
+	if member.barrier>barrier_capacity(member,excluded_id):
+		sim.cultivation.spend_barrier(member,member.barrier-barrier_capacity(member,excluded_id))
 	for resource in ["hp", "stamina", "spirit"]:
-		member.set(resource, minf(member.get(resource), member.maximum(resource)))
+		var maximum := float(member.maximum(resource))
+		if resource=="spirit" and not excluded_id.is_empty(): maximum-=EquipmentMechanics.passive(member,"spirit_capacity")-EquipmentMechanics.passive(member,"spirit_capacity",excluded_id)
+		member.set(resource, minf(member.get(resource), maximum))
 
 func link_bonus(member: PartyMemberState, excluded_id: String = "") -> Dictionary:
 	return inventory_link_bonus(member.inventory, sim._registry, excluded_id)
 
 # Shared read-only calculation for battle settlement and map loadout totals.
 static func inventory_link_bonus(inventory: InventoryState, registry: ContentRegistry, excluded_id: String = "") -> Dictionary:
-	var result := {"capacity": 0, "recovery": {}, "stamina_recovery": {}}
+	var result := {"capacity": 0, "barrier_capacity": 0, "recovery": {}, "barrier_recovery": {}, "stamina_recovery": {}, "periodic_status": {}, "reactive_status": {}}
 	var groups := {}
 	for entry: Dictionary in inventory.get_instances():
 		if entry.instance_id == excluded_id: continue
-		var item := registry.get_item(entry.item_id)
+		var item := registry.item_for_entry(entry)
 		var lineage: String = item.combat.get("lineage", "")
 		if lineage.is_empty(): continue
 		if not groups.has(lineage): groups[lineage] = {}
@@ -1038,20 +1077,24 @@ static func inventory_link_bonus(inventory: InventoryState, registry: ContentReg
 			# Keep all same-slot accessories; a remote extra must not mask a
 			# touching member. Inventory order selects one stable valid trio.
 			for part: Dictionary in group[slot]:
+				if part.item.quality != body.item.quality: continue
 				if _link_adjacent(body, part):
 					selected = part
 					break
 			if selected.is_empty():
 				valid = false
 				break
-			low = low or selected.item.quality == "下品"
 		if valid:
 			var iron := lineage == "t01.lineage.iron_armor"
 			var reward: Dictionary = body.item.combat.get("link_reward", {})
-			result.capacity += int(reward.get("capacity", (3 if low else 4) if iron else (2 if low else 3)))
-			result.recovery[body.entry.instance_id] = int(reward.get("recovery", 2 if iron else 1))
+			var capacity_key := "barrier_capacity" if body.item.armor_type == "灵甲" else "capacity"
+			var recovery_key := "barrier_recovery" if body.item.armor_type == "灵甲" else "recovery"
+			result[capacity_key] += int(reward.get("capacity", (3 if low else 4) if iron else (2 if low else 3)))
+			result[recovery_key][body.entry.instance_id] = int(reward.get("recovery", 2 if iron else 1))
 			if int(reward.get("stamina",0)) > 0:
 				result.stamina_recovery[body.entry.instance_id] = int(reward.stamina)
+			for key in ["periodic_status", "reactive_status"]:
+				if reward.has(key): result[key][body.entry.instance_id] = reward[key].duplicate()
 	return result
 
 static func _link_adjacent(body: Dictionary, part: Dictionary) -> bool:

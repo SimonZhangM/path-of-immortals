@@ -89,7 +89,7 @@ func run() -> void:
 			modal.present(event,game.enemies[0])
 			await settle()
 			check_layers(modal.portrait,modal.portrait_frame,ENEMIES[i]+" encounter")
-			var factor: float = minf(viewport_size.x/1920.0,viewport_size.y/1080.0)*MapEncounterDialog.DISPLAY_SCALE
+			var factor: float = minf(viewport_size.x/2560.0,viewport_size.y/1440.0)*MapEncounterDialog.DISPLAY_SCALE
 			check(modal.portrait.size == (Vector2.ONE*183*factor).round(), "encounter original portrait size preserved")
 			if i == 0:
 				first_modal = modal.portrait.get_global_rect()

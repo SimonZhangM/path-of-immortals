@@ -13,9 +13,12 @@ var _hovered := ""
 var _visible_ids: Array = []
 var _motion: Tween
 var _animating := false
+var _interactive := true
 
 func _ready() -> void:
 	name="MapShortcutBar"
+	# Match the map header and hanging plaque beneath modal shades.
+	z_index = 30
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for entry: Dictionary in State.config.entries: add_entry(entry)
@@ -24,6 +27,7 @@ func _ready() -> void:
 	toggle_button.size=Vector2.ONE*float(State.config.toggle_diameter)
 	add_child(toggle_button)
 	toggle_button.pressed.connect(func():
+		if not _interactive: return
 		set_collapsed(not collapsed,true)
 		collapsed_changed.emit(collapsed))
 	hover_timer=Timer.new()
@@ -43,22 +47,37 @@ func add_entry(entry: Dictionary) -> void:
 	var button := RoundButton.new()
 	button.name=entry.id.get_slice(".",2)
 	button.art=load(entry.icon)
+	var icon_offset: Array = entry.get("icon_offset",[0,0])
+	button.art_offset=Vector2(float(icon_offset[0]),float(icon_offset[1]))
+	if entry.has("backdrop"): button.backdrop=load(entry.backdrop)
 	button.red_dot=load(State.config.red_dot)
 	button.size=Vector2.ONE*float(State.config.icon_diameter)
 	button.set_meta("entry",entry.duplicate(true))
 	add_child(button)
 	buttons[entry.id]=button
+	button.mouse_filter = _entry_mouse_filter()
 	button.pressed.connect(func():
-		if _animating: return
+		if not _interactive or _animating: return
 		dismiss_hint()
 		entry_requested.emit(entry.action))
 	button.mouse_entered.connect(func():
-		if _animating or collapsed: return
+		if not _interactive or _animating or collapsed: return
 		dismiss_hint()
 		_hovered=entry.id
 		hover_timer.start())
 	button.mouse_exited.connect(func():
 		if _hovered==entry.id: dismiss_hint())
+
+func set_interactive(value: bool) -> void:
+	if _interactive == value: return
+	_interactive = value
+	if not value: dismiss_hint()
+	for button: Control in buttons.values():
+		button.mouse_filter = _entry_mouse_filter()
+	toggle_button.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
+
+func _entry_mouse_filter() -> Control.MouseFilter:
+	return Control.MOUSE_FILTER_STOP if _interactive and not _animating else Control.MOUSE_FILTER_IGNORE
 
 func refresh(record: Dictionary) -> void:
 	var ids: Array = []
@@ -103,11 +122,13 @@ func set_collapsed(value: bool, animate: bool) -> void:
 		_layout())
 
 func _factor() -> float:
+	return _viewport_factor() * float(State.config.get("group_scale",1.0))
+
+func _viewport_factor() -> float:
 	return minf(size.x/1920.0,size.y/1080.0)
 
 func _anchor() -> Vector2:
-	var factor := _factor()
-	return Vector2(float(State.config.left_center)*factor,size.y-float(State.config.bottom_center)*factor)
+	return Vector2(MapStatusHeader.map_title_axis_x(size.x),size.y-float(State.config.bottom_center)*_viewport_factor())
 
 func _entry_center(index: int) -> Vector2:
 	return _anchor()-Vector2(0,(_visible_ids.size()-1-index)*float(State.config.icon_step)*_factor())
@@ -126,13 +147,13 @@ func _layout() -> void:
 		button.scale=Vector2.ONE*factor
 		button.visible=id in _visible_ids and not collapsed
 		button.modulate.a=0.0 if collapsed else 1.0
-		button.mouse_filter=Control.MOUSE_FILTER_STOP
+		button.mouse_filter = _entry_mouse_filter()
 		button.position=(_anchor() if collapsed else _entry_center(_visible_ids.find(id)))-button.size*factor*0.5
 	toggle_button.scale=Vector2.ONE*factor
 	toggle_button.position=_toggle_center()-toggle_button.size*factor*0.5
 	toggle_button.visible=not _visible_ids.is_empty()
 	if tooltip!=null:
-		tooltip.scale=Vector2.ONE*factor
+		tooltip.scale=Vector2.ONE*_viewport_factor()
 		dismiss_hint()
 
 func dismiss_hint() -> void:
@@ -141,13 +162,13 @@ func dismiss_hint() -> void:
 	if tooltip!=null: tooltip.hide()
 
 func _show_hint() -> void:
-	if _hovered.is_empty() or collapsed or _animating or not is_visible_in_tree(): return
+	if not _interactive or _hovered.is_empty() or collapsed or _animating or not is_visible_in_tree(): return
 	var button: Control=buttons[_hovered]
 	if not button.is_visible_in_tree(): return
 	tooltip.present(button.get_meta("entry"))
 	var center := button.position+button.size*button.scale*0.5
-	var factor := _factor()
+	var factor := _viewport_factor()
 	tooltip.position = Vector2(
-		center.x + (float(State.config.icon_diameter) * 0.5 + 10) * factor,
+		center.x + float(State.config.icon_diameter) * 0.5 * _factor() + 10 * factor,
 		center.y - tooltip.POINTER_CENTER.y * factor)
 	tooltip.position.y = clampf(tooltip.position.y, 4 * factor, size.y - (tooltip.size.y + 4) * factor)

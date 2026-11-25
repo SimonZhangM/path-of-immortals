@@ -29,5 +29,8 @@
       }
     }
   },
-  "effects": []
+  "effects": [],
+  "material_tags": [
+    "base.material_type.animal_tissue"
+  ]
 }

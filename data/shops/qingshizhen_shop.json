@@ -5,6 +5,28 @@
   "description": "云游四方，汇聚天地奇珍。青石商铺，愿与道友结善缘。",
   "products": [
     {
+      "item_id": "base.map_item.qingbing_yaochan",
+      "category": "grocery",
+      "fixed_buy_price": 60
+    },
+    {
+      "item_id": "base.map_item.hugen_lingchan",
+      "category": "grocery",
+      "fixed_buy_price": 600,
+      "required_purchase_realm": "base.cultivation.golden_core"
+    },
+    {
+      "item_id": "base.map_item.wutie_kuanggao",
+      "category": "grocery",
+      "fixed_buy_price": 60
+    },
+    {
+      "item_id": "base.map_item.lieyan_linggao",
+      "category": "grocery",
+      "fixed_buy_price": 600,
+      "required_purchase_realm": "base.cultivation.golden_core"
+    },
+    {
       "item_id": "base.map_item.qingshi_short_sword",
       "category": "weapon"
     },
@@ -79,6 +101,49 @@
     {
       "item_id": "base.map_item.t01_0056",
       "category": "armor"
+    },
+    {
+      "item_id": "base.material.cumabu",
+      "category": "grocery"
+    },
+    {
+      "item_id": "base.material.shupi",
+      "category": "grocery"
+    },
+    {
+      "item_id": "base.map_item.expansion_xingyunhutui",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.expansion_yaoluohuwan",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_shouyuxue",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_huichaoruanjia",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
     }
-  ]
+  ],
+  "monthly_stock": {
+    "categories": [
+      "weapon",
+      "armor"
+    ],
+    "mortal_quotas": [
+      0,
+      7,
+      1
+    ],
+    "cultivator_quotas": [
+      4,
+      10,
+      2
+    ]
+  }
 }

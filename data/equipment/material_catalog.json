@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "materials": {
+    "base.material_type.cloth": {
+      "name": "布",
+      "family": "织物",
+      "armor_type": "轻甲"
+    },
+    "base.material_type.leather": {
+      "name": "皮",
+      "family": "皮革",
+      "armor_type": "轻甲"
+    },
+    "base.material_type.wood": {
+      "name": "木",
+      "family": "木材",
+      "armor_type": "轻甲"
+    },
+    "base.material_type.silk": {
+      "name": "丝",
+      "family": "织物",
+      "armor_type": "轻甲"
+    },
+    "base.material_type.fiber": {
+      "name": "纤维",
+      "family": "纤维",
+      "armor_type": "轻甲"
+    },
+    "base.material_type.iron": {
+      "name": "铁",
+      "family": "金属",
+      "armor_type": "重甲"
+    },
+    "base.material_type.steel": {
+      "name": "钢",
+      "family": "金属",
+      "armor_type": "重甲"
+    },
+    "base.material_type.copper": {
+      "name": "铜",
+      "family": "金属",
+      "armor_type": "重甲"
+    },
+    "base.material_type.metal": {
+      "name": "金属",
+      "family": "金属",
+      "armor_type": "重甲"
+    },
+    "base.material_type.rattan": {
+      "name": "藤",
+      "family": "藤材",
+      "armor_type": "重甲"
+    },
+    "base.material_type.stone": {
+      "name": "石",
+      "family": "石材",
+      "armor_type": "重甲"
+    },
+    "base.material_type.jade": {
+      "name": "玉",
+      "family": "玉石",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.crystal": {
+      "name": "晶石",
+      "family": "晶石",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.spirit_silk": {
+      "name": "灵蚕丝",
+      "family": "织物",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.enchanted_cloth": {
+      "name": "导灵法布",
+      "family": "织物",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.spirit_wood": {
+      "name": "灵纹木",
+      "family": "木材",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.spirit_alloy": {
+      "name": "御灵合金",
+      "family": "金属",
+      "armor_type": "灵甲"
+    },
+    "base.material_type.pottery": {
+      "name": "陶",
+      "family": "陶瓷",
+      "armor_type": ""
+    },
+    "base.material_type.porcelain": {
+      "name": "瓷",
+      "family": "陶瓷",
+      "armor_type": ""
+    },
+    "base.material_type.keratin": {
+      "name": "角质",
+      "family": "角质",
+      "armor_type": ""
+    },
+    "base.material_type.bone": {
+      "name": "骨",
+      "family": "骨材",
+      "armor_type": ""
+    },
+    "base.material_type.tooth": {
+      "name": "齿",
+      "family": "齿材",
+      "armor_type": ""
+    },
+    "base.material_type.feather": {
+      "name": "羽",
+      "family": "羽毛",
+      "armor_type": ""
+    },
+    "base.material_type.fur": {
+      "name": "毛",
+      "family": "毛发",
+      "armor_type": ""
+    },
+    "base.material_type.scales": {
+      "name": "鳞",
+      "family": "鳞片",
+      "armor_type": ""
+    },
+    "base.material_type.shell": {
+      "name": "甲壳",
+      "family": "甲壳",
+      "armor_type": ""
+    },
+    "base.material_type.membrane": {
+      "name": "皮膜",
+      "family": "皮膜",
+      "armor_type": ""
+    },
+    "base.material_type.spider_silk": {
+      "name": "蛛丝",
+      "family": "丝纤",
+      "armor_type": ""
+    },
+    "base.material_type.plant_tissue": {
+      "name": "植物组织",
+      "family": "植物组织",
+      "armor_type": ""
+    },
+    "base.material_type.animal_tissue": {
+      "name": "生物组织",
+      "family": "生物组织",
+      "armor_type": ""
+    },
+    "base.material_type.spirit_energy": {
+      "name": "灵力",
+      "family": "非实体",
+      "armor_type": ""
+    },
+    "base.material_type.soil": {
+      "name": "土",
+      "family": "土质",
+      "armor_type": ""
+    },
+    "base.material_type.herb": {
+      "name": "药草",
+      "family": "植物",
+      "armor_type": ""
+    }
+  }
+}

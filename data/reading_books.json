@@ -10,7 +10,7 @@
       "tags": [
         "功法",
         "书籍",
-        "任务物品"
+        "关键物品"
       ],
       "size": [
         2,
@@ -22,7 +22,7 @@
       "effects": [],
       "combat": {
         "reading_only": true,
-        "quest_item": true,
+        "key_item": true,
         "flavor_description": "先读，不急着练。",
         "description": "记载入门吐纳法的薄册，由沈砚舟赠予。书中讲述引气入体的基础，可先行翻阅，待有人指导后再实际修行。"
       }

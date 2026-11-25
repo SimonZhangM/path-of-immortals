@@ -38,12 +38,12 @@ func advance_saved(map: Node, days: int) -> void:
 	check(map.loadout.restore(prepared.state.snapshot()).is_empty(),"publish advanced calendar")
 	await settle()
 func verify_readout(map: Node) -> void:
-	check(not map.calendar_readout.visible,"date remains hidden on maps")
+	check(map.calendar_readout.is_visible_in_tree(),"date stays in shared header on maps")
 	check(map.calendar_readout.caption.text==WorldCalendar.date_text(map.loadout.calendar).trim_prefix(str(WorldCalendar.rules().world_name)+"·"),"short date reflects authority without world prefix")
 	check(map.calendar_readout.tooltip_text==WorldCalendar.date_text(map.loadout.calendar,true),"full date includes cycle")
 	check(not map.calendar_readout.caption.text.contains("纪") and map.calendar_readout.tooltip_text.contains("纪"),"cycle hidden in compact date")
 	check(Rect2(Vector2.ZERO,Vector2(root.size)).encloses(map.calendar_readout.get_global_rect()),"date contained in viewport")
-	check(map.calendar_readout.position.y>=MapStatusHeader.height_for_width(map.size.x),"date clears existing header")
+	check(map.calendar_readout.get_parent()==map.status_header.date_container,"date embedded below character name")
 
 func arithmetic() -> void:
 	check(WorldCalendar.configuration_error().is_empty(),"calendar rules valid")

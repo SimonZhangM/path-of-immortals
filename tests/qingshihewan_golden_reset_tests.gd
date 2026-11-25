@@ -43,7 +43,7 @@ func run() -> void:
 		check(is_equal_approx(status.resources[key],raw.growth.resources[key]/100.0),"map current "+key)
 		check(map.status_header.values[key].text=="%d/%d" % [status.resources[key],status.maxima[key]],"header values "+key)
 	check(map.status_header._frame_rank_id==RANK,"map portrait rank refreshed")
-	check(map.status_header.hero_rank.text==status.rank_name,"header rank")
+	check(map.status_header.hero_rank.text=="结丹期","header rank")
 	check(map.status_header.values.cultivation.text=="20.8/25000","header cultivation")
 	for id: String in plan.encounters:
 		check(map.event_registry.events.has(id),"encounter registered "+id)

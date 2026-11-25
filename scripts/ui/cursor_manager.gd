@@ -141,7 +141,10 @@ func refresh_state() -> void:
 				_native_drag = false
 		if _drag_owner != null:
 			next = State.DRAGGING
-			if _native_drag and drop_state_for(hovered, get_viewport().gui_get_drag_data()) == 0:
+			var source := _drag_owner.get_ref() as Control
+			if source.has_method("cursor_drag_state"):
+				next = int(source.call("cursor_drag_state")) as State
+			elif _native_drag and drop_state_for(hovered, get_viewport().gui_get_drag_data()) == 0:
 				next = State.FORBIDDEN
 		else:
 			next = hover_state_for(hovered)

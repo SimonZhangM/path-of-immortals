@@ -4,17 +4,349 @@
   "title": "铁匠铺",
   "leave_label": "离开铁匠铺",
   "crafting_tab": true,
-  "description": "以装备打造为主，材料交易为辅。",
+  "crafting_label": "强化",
+  "description": "以装备强化为主，材料交易为辅。",
+  "monthly_stock": {
+    "categories": [
+      "weapon",
+      "armor"
+    ],
+    "mortal_quotas": [
+      0,
+      6,
+      2
+    ],
+    "cultivator_quotas": [
+      2,
+      10,
+      4
+    ]
+  },
   "products": [
-    {"item_id":"base.material.cutiekuang","category":"ore"},
-    {"item_id":"base.material.chitongkuang","category":"ore"},
     {
-      "item_id": "base.map_item.t01_0111",
-      "category": "throwable"
+      "item_id": "base.map_item.qingshi_short_sword",
+      "category": "weapon"
     },
     {
-      "item_id": "base.map_item.t01_0112",
-      "category": "throwable"
+      "item_id": "base.map_item.t01_0002",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0003",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.hunting_bow",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0005",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0006",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.short_iron_hammer",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0008",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0009",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0028",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0029",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0030",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0031",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0032",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0033",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0034",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0035",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0036",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0037",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0038",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0039",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0040",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0041",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0042",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0043",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0044",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0045",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0046",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0047",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0048",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0049",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0050",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0051",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0052",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0053",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0054",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.t01_0011",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.old_iron_helmet",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0016",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0017",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0057",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0058",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0061",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0065",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0067",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0069",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0071",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0073",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0076",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0078",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0081",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.material.cutiekuang",
+      "category": "material"
+    },
+    {
+      "item_id": "base.material.chitongkuang",
+      "category": "material"
+    },
+    {
+      "item_id": "base.material.jingtiekuang",
+      "category": "material"
+    },
+    {
+      "item_id": "base.material.yingmu",
+      "category": "material"
+    },
+    {
+      "item_id": "base.material.jianshi",
+      "category": "material"
+    },
+    {
+      "item_id": "base.map_item.expansion_yulingjian",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_zhenyuezhongchui",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.expansion_zhuofengjian",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_sandieqiang",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_yizhengong",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_panxijia",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_huijidun",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_xunxuejingren",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.expansion_zhaifengdao",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.expansion_zhenwenshiyin",
+      "category": "weapon"
+    },
+    {
+      "item_id": "base.map_item.expansion_baoguandun",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.expansion_liangyifenren",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_taxiqiang",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_huixiangong",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chenfengfu",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_mingguchui",
+      "category": "weapon",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_cangfenglinyi",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chenshahuyao",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_qingtengjia",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_chantenghubi",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_chitonghubi",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_chitongjingjia",
+      "category": "armor"
     }
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.qinglanzong.chat_fangzhili",
+  "type": "conversation",
+  "point_id": "base.map.qinglanzong.point.n07",
+  "trigger": "click",
+  "title": "执事堂",
+  "description": "沈知州 · 执事堂堂主\n宗门弟子的录籍、名册与住处安排在此办理，案上卷册井然有序。",
+  "leave_label": "离开执事堂",
+  "dialogue": "res://data/dialogues/fangzhili.json",
+  "presentation": {
+    "background": "res://assets/tanchuang-qinglanzong-3tangtongyong.webp",
+    "illustration": "res://assets/tanchuang-qinglanzong-zhishitang.webp",
+    "frame": "",
+    "simple_chat": true,
+    "title_icon": "res://assets/tanchuang-qinglanzong-zhishitang-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "title_center_y": 145.5
+  }
+}

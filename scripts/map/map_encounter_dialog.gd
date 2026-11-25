@@ -1,12 +1,10 @@
 class_name MapEncounterDialog
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal fight_requested
 signal retreat_requested
 signal intimidate_requested
 
-const FRAME := Rect2(32, 32, 1474, 840)
-const DISPLAY_SCALE := 0.9
 const ILLUSTRATION_AREA := Rect2(80, 80, 538, 742)
 const LOOT_OFFSET_Y := -3.0
 const ACTION_OFFSET_Y := 3.0
@@ -341,7 +339,7 @@ func set_busy(value: bool) -> void:
 
 func _layout() -> void:
 	if canvas == null: return
-	var factor := minf(size.x/1920.0, size.y/1080.0)*DISPLAY_SCALE
+	var factor := _frame_scale()
 	var tag_font_size := maxi(1,roundi(18*factor))
 	if _tag_layout_font_size != tag_font_size:
 		_tag_layout_font_size = tag_font_size

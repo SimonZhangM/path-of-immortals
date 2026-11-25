@@ -380,7 +380,7 @@ func _test_activation_feedback() -> void:
 	manager.start_battle()
 	manager._process(3)
 	_check(bag._weapon_feedback.has(GameManager.SWORD_INSTANCE) and bag._pulses.has(pill_id), "weapon ghost and medicine pulse trigger visual feedback")
-	_check(ui.enemy_panel.bags[0]._weapon_feedback.has(GameManager.CLAW_INSTANCE), "enemy weapon activation uses same feedback")
+	_check(ui.enemy_panel.bags[0]._weapon_feedback.has(LegacyCombatFixture.CLAW_INSTANCE), "enemy weapon activation uses same feedback")
 	for board in ui.ally_panel.bags + ui.enemy_panel.bags:
 		board._process(InventoryView.PULSE_DURATION * 0.35)
 	await _capture("v07_activation_peak")

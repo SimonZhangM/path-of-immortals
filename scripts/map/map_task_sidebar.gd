@@ -41,20 +41,23 @@ func _init() -> void:
 	heading.add_theme_constant_override("margin_left", 6)
 	heading.add_theme_constant_override("margin_right", 6)
 	column.add_child(heading)
-	# Retain the old slot and center; only the title artwork shrinks to 80%.
+	# Preserve the shared source canvas, including identical alpha margins.
 	var title_slot := Control.new()
 	title_slot.name = "TaskTitleSlot"
 	title_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_slot.custom_minimum_size.y = 62
 	heading.add_child(title_slot)
-	title_art = _picture(_trimmed_texture(definition.title_texture))
+	title_art = _picture(load(definition.title_texture))
 	title_art.name = "TaskTitle"
-	title_slot.add_child(title_art)
-	title_art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	title_art.anchor_left = 0.1
-	title_art.anchor_right = 0.9
-	title_art.anchor_top = 0.1
-	title_art.anchor_bottom = 0.9
+	# Anchor to the sidebar itself, avoiding nested Container pixel rounding.
+	add_child(title_art)
+	title_art.size = MapInventoryScreen.sidebar_heading_size()
+	title_art.anchor_left = 0.5
+	title_art.anchor_right = 0.5
+	title_art.offset_left = -MapInventoryScreen.sidebar_heading_size().x * 0.5
+	title_art.offset_right = MapInventoryScreen.sidebar_heading_size().x * 0.5
+	title_art.offset_top = 15
+	title_art.offset_bottom = 15 + MapInventoryScreen.sidebar_heading_size().y
 	var rows_margin := MarginContainer.new()
 	rows_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	# Keep the list's top edge fixed while taller rows extend downwards.

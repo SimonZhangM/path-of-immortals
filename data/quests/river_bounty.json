@@ -1,5 +1,6 @@
 {
   "quest_id": "quest.prologue.hewanchuhuan",
+  "enabled": false,
   "board_id": "base.notice_board.qingshizhen",
   "mayor": {
     "map_id": "base.map.qingshizhen",
@@ -78,8 +79,8 @@
       "portrait_region": [
         0,
         0,
-        410,
-        410
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     }

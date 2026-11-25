@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "confirmed_on": "2026-11-25",
+  "cooldown_reductions_by_level": [0, 0.5, 1.0],
+  "note": "相对基础冷却累计减少；无主动冷却保持0；不改变受击等效果的独立触发间隔。"
+}

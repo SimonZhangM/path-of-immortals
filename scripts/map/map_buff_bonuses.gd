@@ -21,6 +21,7 @@ static func sum_sources(rank: Dictionary, board_bonuses: Dictionary, equipped: A
 		_add(totals, record.get("buff_bonuses", {}))
 		# Capacity contributed by armor, not its timed refill.
 		totals.armor += float(record.get("armor_capacity", 0))
+		totals.shield += float(record.get("barrier_capacity", 0))
 	return totals
 
 static func _add(totals: Dictionary, source: Dictionary) -> void:

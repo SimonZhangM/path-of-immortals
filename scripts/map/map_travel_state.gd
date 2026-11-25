@@ -2,6 +2,9 @@ class_name MapTravelState
 extends RefCounted
 
 signal node_arrived(point_id: String)
+signal route_checkpoint_reached(checkpoint_id: String, resume: Dictionary)
+# One-shot arc-length checkpoints, indexed by the current route rather than distance polling.
+var route_checkpoints: Dictionary = {}
 var paused := false
 var exploration_enabled := false
 var revealed_points: Dictionary = {}
@@ -34,6 +37,7 @@ func configure(points: Dictionary, edges: Array[Dictionary], start_id: String, w
 	revealed_points.clear()
 	revealed_routes.clear()
 	adjacency.clear()
+	route_checkpoints.clear()
 	for id in points:
 		if not points[id] is Vector2:
 			return "地图节点坐标无效。"
@@ -161,6 +165,41 @@ func set_running_allowed(value: bool) -> void:
 	if mode != "idle":
 		mode = "run" if running_allowed and journey_node_count > 1 else "walk"
 
+func set_route_checkpoint(checkpoint_id: String, route_id: String, progress: float) -> void:
+	if not route_checkpoints.has(route_id): route_checkpoints[route_id] = {}
+	route_checkpoints[route_id][checkpoint_id] = clampf(progress, 0.000001, 0.999999)
+
+func remove_route_checkpoint(checkpoint_id: String, route_id: String) -> void:
+	if route_checkpoints.has(route_id): route_checkpoints[route_id].erase(checkpoint_id)
+
+func restore_route_checkpoint(saved: Dictionary) -> bool:
+	var from: String = saved.get("from", "")
+	var to: String = saved.get("to", "")
+	var target: String = saved.get("destination", "")
+	if not adjacency.has(from) or not node_positions.has(target): return false
+	var selected: Dictionary = {}
+	for edge: Dictionary in adjacency[from]:
+		if edge.id == saved.get("route_id") and edge.to == to and edge_allowed(edge): selected = edge
+	if selected.is_empty(): return false
+	var was_exploring := exploration_enabled
+	exploration_enabled = false
+	var tail := shortest_path(to, target)
+	exploration_enabled = was_exploring
+	if to != target and tail.is_empty(): return false
+	_path = [selected]
+	_path.append_array(tail)
+	_edge_index = 0
+	var offset: float = float(saved.progress) * selected.length
+	_edge_distance = selected.length - offset if selected.reverse else offset
+	current_node_id = from
+	destination_id = target
+	pending_destination_id = saved.get("pending_destination", "")
+	journey_node_count = _path.size()
+	mode = "run" if running_allowed and journey_node_count > 1 else "walk"
+	map_position = selected.curve.sample_baked(offset)
+	paused = true
+	return true
+
 func advance(delta: float) -> void:
 	var remaining := maxf(delta, 0.0)
 	while remaining > 0 and mode != "idle" and not paused:
@@ -169,6 +208,25 @@ func advance(delta: float) -> void:
 			stop_at_current_node()
 			return
 		var speed := run_speed if mode == "run" else walk_speed
+		var checkpoint := ""
+		var checkpoint_distance: float = INF
+		var markers: Dictionary = route_checkpoints.get(edge.id, {})
+		var marker_ids: Array = markers.keys()
+		marker_ids.sort()
+		for id: String in marker_ids:
+			var offset: float = float(markers[id]) * edge.length
+			var distance: float = edge.length - offset if edge.reverse else offset
+			if distance + 0.000001 >= _edge_distance and distance < checkpoint_distance:
+				checkpoint = id
+				checkpoint_distance = distance
+		if not checkpoint.is_empty() and checkpoint_distance <= _edge_distance + remaining * speed + 0.000001:
+			remaining = maxf(remaining - (checkpoint_distance - _edge_distance) / speed, 0.0)
+			_edge_distance = checkpoint_distance
+			var progress: float = markers[checkpoint]
+			map_position = edge.curve.sample_baked(progress * edge.length)
+			markers.erase(checkpoint)
+			route_checkpoint_reached.emit(checkpoint, {"route_id":edge.id,"from":edge.from,"to":edge.to,"progress":progress,"destination":destination_id,"pending_destination":pending_destination_id})
+			continue
 		var time_to_node: float = (edge.length - _edge_distance) / speed
 		if remaining + 0.000000001 < time_to_node:
 			_edge_distance += remaining * speed

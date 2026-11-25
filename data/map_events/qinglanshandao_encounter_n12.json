@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.qinglanshandao.encounter_n12",
+  "type": "encounter",
+  "point_id": "base.map.qinglanshandao.point.n12",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/battle-qinglanshandao-05-N12.webp"
+  },
+  "title": "花林松根",
+  "description": "花林边的松根横出岩隙，岚翎灵隼守在树旁，低鸣声盖过了远处的水声。",
+  "enemy_id": "base.enemy.lanlinglingsun",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

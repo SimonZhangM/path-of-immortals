@@ -1,0 +1,224 @@
+{
+  "id": "base.shop.qinglanzong.sect",
+  "profile": "base.shop_profile.sect",
+  "title": "宗门商铺",
+  "description": "修士专用器具与修炼资源。",
+  "products": [
+    {
+      "item_id": "base.map_item.warm_jade",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0020",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0096",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0059",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0062",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0063",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0074",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0080",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0082",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.material.culingyu",
+      "category": "material"
+    },
+    {
+      "item_id": "base.material.lingyu",
+      "category": "material"
+    },
+    {
+      "item_id": "base.map_item.expansion_yinlingfayi",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_canglingpei",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_mingmujing",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.expansion_jiexipei",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chengxinling",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chengluping",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_xuanshajin",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.expansion_liguangyan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chisuideng",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_lixuehu",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_xubobi",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_fuxilu",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_tingyuxiu",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_zhaoxizhenxia",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_futingbo",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_xukexia",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_yinbiqi",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_shoumingtaou",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_yunxipan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_chenglikou",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_shumaishu",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_dingweiyan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_tiaoyuanchi",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.expansion_ningxipan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_jingyangyu",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_hexigui",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_xingxiling",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_liuzhenzhan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.t01_0021",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_yinquanhuxiu",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_yinquanhulv",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_qingaiyaonang",
+      "category": "artifact"
+    }
+  ],
+  "monthly_stock": {
+    "categories": [
+      "artifact",
+      "armor"
+    ],
+    "mortal_quotas": [
+      0,
+      3,
+      1
+    ],
+    "cultivator_quotas": [
+      2,
+      10,
+      4
+    ]
+  }
+}

@@ -37,7 +37,7 @@ func run() -> void:
 		await RenderingServer.frame_post_draw
 		var original := root.get_texture().get_image()
 		for source in [Vector2(620,300),Vector2(1370,230),Vector2(650,500)]:
-			var pixel := Vector2i(dialog.canvas.position+(source-dialog.FRAME.position)*1.2)
+			var pixel := Vector2i(dialog.canvas.position+(source-dialog.FRAME.position)*dialog._frame_scale())
 			assert(shifted.get_pixelv(pixel).is_equal_approx(original.get_pixelv(pixel)))
 	dialog.queue_free()
 	for i in 4: await process_frame

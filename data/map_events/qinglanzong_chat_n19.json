@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.qinglanzong.chat_peizhaoheng",
+  "type": "conversation",
+  "point_id": "base.map.qinglanzong.point.n19",
+  "trigger": "click",
+  "title": "戒律堂",
+  "description": "裴照衡 · 戒律堂堂主\n门规卷册与案卷收存于此。堂内肃静，问事先听经过，再核实情。",
+  "leave_label": "离开戒律堂",
+  "dialogue": "res://data/dialogues/peizhaoheng.json",
+  "presentation": {
+    "background": "res://assets/tanchuang-qinglanzong-3tangtongyong.webp",
+    "illustration": "res://assets/tanchuang-qinglanzong-jielvtang.webp",
+    "frame": "",
+    "simple_chat": true,
+    "title_icon": "res://assets/tanchuang-qinglanzong-jielvtang-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "title_center_y": 145.5
+  }
+}

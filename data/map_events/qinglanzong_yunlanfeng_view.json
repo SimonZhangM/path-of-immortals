@@ -1,0 +1,218 @@
+{
+  "id": "base.map_event.qinglanzong.yunlanfeng_view",
+  "type": "location_view",
+  "point_id": "base.map.qinglanzong.point.n15",
+  "trigger": "arrival",
+  "title": "青岚宗·云岚峰",
+  "description": "宗门统领主峰，殿宇巍然，诸峰共仰。",
+  "presentation": {
+    "background": "res://assets/map-qinglanzong-yunlanfeng-fengkou.webp",
+    "source_size": [
+      1963,
+      1233
+    ],
+    "title_rect": [
+      310,
+      146,
+      425,
+      55
+    ],
+    "title_font_size": 35,
+    "description_rect": [
+      294,
+      209,
+      449,
+      32
+    ],
+    "description_font_size": 21,
+    "return_rect": [
+      1465,
+      140,
+      307,
+      60
+    ],
+    "markers": [
+      {
+        "id": "base.location_marker.yunlanfeng.residence",
+        "text": "宗主居所",
+        "icon": "res://assets/UI-map-qinglanzong-yunlanfeng-zongzhujusuo.webp",
+        "font_size": 30,
+        "plate_rect": [
+          134.15,
+          450.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          134.15,
+          450.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          206.15,
+          470.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          149.65,
+          467.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "松枝掩着院门，里面比广场上安静许多。你沿阶前走过，一名弟子正将廊边落下的松针扫到一处，扫帚擦过石面的声音清晰可闻。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunlanfeng.main_hall",
+        "text": "宗门大殿",
+        "icon": "res://assets/UI-map-qinglanzong-yunlanfeng-zongmendadian.webp",
+        "font_size": 30,
+        "plate_rect": [
+          859.15,
+          514.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          859.15,
+          514.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          931.15,
+          534.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          874.65,
+          531.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "站到阶前，你才发觉殿门比远看时高出许多。几名弟子从身旁拾级而上，衣袖被风鼓起；你跟着抬头望去，金色檐角映在青山前。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunlanfeng.library",
+        "text": "藏经阁",
+        "icon": "res://assets/UI-map-qinglanzong-yunlanfeng-cangjingge.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1516.15,
+          372.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1516.15,
+          372.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1588.15,
+          392.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1531.65,
+          389.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "一名弟子抱着几卷书走下阁前石阶，边走边回头与门边的人说话。你只听清“还差一卷”，便见他又折身往回去了。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunlanfeng.council",
+        "text": "议事殿",
+        "icon": "res://assets/UI-map-qinglanzong-yunlanfeng-yishidian.webp",
+        "font_size": 30,
+        "plate_rect": [
+          1534.15,
+          644.45,
+          231.7,
+          79.1
+        ],
+        "button_rect": [
+          1534.15,
+          644.45,
+          231.7,
+          79.1
+        ],
+        "text_rect": [
+          1606.15,
+          664.05,
+          145,
+          41.65
+        ],
+        "icon_rect": [
+          1549.65,
+          661.7,
+          46,
+          46
+        ],
+        "inspect": {
+          "description": "敞厅里几人相对而坐，案上摊着纸卷。你经过廊前时，一人正指着纸上某处说话，旁边的人摇了摇头，声音低得听不分明。"
+        },
+        "icon_pending": false,
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
+        "plate_rotation": 0
+      },
+      {
+        "id": "base.location_marker.yunlanfeng.attendant",
+        "text": "值守弟子",
+        "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
+        "plate_rect": [
+          1088.36,
+          618.24,
+          63.28,
+          163.52
+        ],
+        "plate_rotation": 90,
+        "button_rect": [
+          1088.36,
+          618.24,
+          63.28,
+          163.52
+        ],
+        "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
+        "icon_pending": false,
+        "font_size": 24,
+        "text_rect": [
+          1101.0,
+          674.64,
+          34,
+          99.96
+        ],
+        "icon_rect": [
+          1101.44,
+          631.04,
+          36,
+          36
+        ],
+        "inspect": {
+          "description": "殿前弟子见你停下，向你拱手：“若要寻人，可先说明来意。只是殿里正有人说话，经过时请轻些。”你应了一声，他便让开了半步。"
+        },
+        "vertical_text": true
+      }
+    ]
+  }
+}

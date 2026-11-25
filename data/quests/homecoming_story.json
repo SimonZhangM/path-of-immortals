@@ -65,8 +65,8 @@
       "portrait_region": [
         0,
         0,
-        428,
-        428
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
@@ -76,8 +76,8 @@
       "portrait_region": [
         0,
         0,
-        431,
-        431
+        502,
+        502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     }

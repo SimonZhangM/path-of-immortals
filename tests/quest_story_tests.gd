@@ -91,7 +91,7 @@ func run() -> void:
 	await settle()
 	check(not map.quest_story_controller.waiting_idle and map.dialogue.visible,"one full idle loop starts dialogue")
 	check(map.dialogue.text_label.get_parsed_text()==QuestStory.data.scenes.wake.lines[0],"exact authored parenthetical opening")
-	check(map.dialogue.portrait_rim.visible and map.dialogue.speaker_name.text==DialogueJournal.full_name(state.narrative),"player identity and rank frame used")
+	check(map.dialogue.portrait_rim.visible and map.dialogue.portrait_rim.texture.resource_path=="res://assets/UI-portrait-putongren.webp" and map.dialogue.speaker_name.text==DialogueJournal.full_name(state.narrative),"player identity and ordinary story frame used")
 	await shot("wake-1920x1080")
 	map._advance_dialogue()
 	check(QuestStory.story(state).line==1 and map.dialogue.text_label.get_parsed_text()=="这会儿，叶伯该开铺了。","wake has exact second line without quotation marks")

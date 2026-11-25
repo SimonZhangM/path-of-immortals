@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.qingheyuan.mining_n26",
+  "type": "gathering",
+  "point_id": "base.map.qingheyuan.point.n26",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-qingheyuan-tianlongshikuang.webp",
+    "description": "田垄尽头露出一片灰黑色岩石，石缝中夹杂着粗铁矿，可沿裂隙开采。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲取岩石表面\n裸露的粗铁矿。",
+      "base.gathering.mining_vein": "沿着矿石纹理，\n逐层开采粗铁矿。",
+      "base.gathering.mining_deep": "凿开较深岩层，\n取出更多粗铁矿。"
+    }
+  },
+  "title": "田垄石矿",
+  "item_id": "base.material.cutiekuang",
+  "reward_prefix": "base.map_reward.qingheyuan.mining_n26"
+}

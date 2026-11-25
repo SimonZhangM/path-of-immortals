@@ -9,7 +9,7 @@
   "icon": "res://assets/item-enemy-xuejuhuizhu-huizhijiake.webp",
   "cooldown": 5.5,
   "stamina_cost": 0,
-  "armor_capacity": 4,
+  "armor_capacity": 2,
   "type": "item",
   "category": "item",
   "tags": [
@@ -26,8 +26,11 @@
   "effects": [
     {
       "effect": "restore_armor",
-      "value": 2,
+      "value": 1,
       "trigger": "on_activate"
     }
+  ],
+  "material_tags": [
+    "base.material_type.shell"
   ]
 }

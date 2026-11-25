@@ -12,17 +12,15 @@ signal inventory_interaction(kind: String)
 signal battle_review_requested
 signal battle_exit_requested
 
-const ITEM_ID := "base.test.fire_sword"
 const BATTLE_SETTLEMENT_USEC := 500_000
 const Settings = preload("res://scripts/settings/game_settings.gd")
-const ENEMY_ID := "base.enemy.wild_dog"
-const CLAW_ID := "base.weapon.dog_claw"
-const ARMOR_ID := "base.armor.iron_armor"
+const ENEMY_ID := "base.enemy.huiji_shanlang"
 const SWORD_INSTANCE := "run.item.001"
 const ARMOR_INSTANCE := "run.item.002"
-const CLAW_INSTANCE := "run.enemy.0.claw"
 const PARTY_IDS := ["base.character.chen_yu", "base.character.role_2", "base.character.role_3"]
-const STORAGE_IDS := ["base.weapon.qingfeng", "base.weapon.chixiao", "base.armor.xuantie", "base.armor.qinglin", "base.pill.huichun", "base.pill.yunling", "base.pill.yiqi"]
+var initial_equipment: Array[Dictionary] = [] # Explicit, isolated preview/test setup only.
+var initial_storage_ids: Array[String] = []
+var initial_enemy_equipment: Array[Dictionary] = [] # Explicit legacy fixtures only.
 var registry := ContentRegistry.new()
 var party: Array[PartyMemberState] = []
 var enemies: Array[PartyMemberState] = []
@@ -59,14 +57,17 @@ var loot_error := ""
 func _ready() -> void:
 	if not registry.load_base_content():
 		startup_error = "\n".join(registry.errors)
-	elif registry.get_item(ITEM_ID) == null or registry.get_item(ARMOR_ID) == null or registry.get_item(CLAW_ID) == null or registry.get_enemy(enemy_id).is_empty():
-		startup_error = "缺少原型所需的装备或敌人配置。"
+	elif registry.get_enemy(enemy_id).is_empty():
+		startup_error = "缺少战斗所需的敌人配置。"
 	else:
 		startup_error = registry.enemy_battle_error(enemy_id)
 	for id in PARTY_IDS:
 		if registry.get_character(id).is_empty():
 			startup_error += "\n缺少角色配置：" + id
-	for id in STORAGE_IDS:
+	for entry: Dictionary in initial_equipment:
+		if registry.get_item(entry.item_id) == null:
+			startup_error += "\n缺少预览装备配置：" + str(entry.item_id)
+	for id in initial_storage_ids:
 		if registry.get_item(id) == null:
 			startup_error += "\n缺少储物袋物品配置：" + id
 	if not startup_error.is_empty():
@@ -84,8 +85,9 @@ func _ready() -> void:
 	for index in 1:
 		var definition: Dictionary = player_snapshot.character if not player_snapshot.is_empty() else registry.get_character(PARTY_IDS[index])
 		var member := PartyMemberState.new(definition, registry)
-		member.inventory.add_item(sword_instance(index), ITEM_ID, Vector2i.ZERO)
-		member.inventory.add_item(armor_instance(index), ARMOR_ID, Vector2i(1, 1))
+		if not use_saved_loadout:
+			for entry: Dictionary in initial_equipment:
+				member.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
 		party.append(member)
 	var roster: Array = player_snapshot.get("companion_ids", []) if not player_snapshot.is_empty() else PARTY_IDS.slice(1)
 	for id in roster:
@@ -93,8 +95,8 @@ func _ready() -> void:
 	var enemy := PartyMemberState.new(registry.get_enemy(enemy_id), registry)
 	if enemy.definition.has("loadout"):
 		enemy.equip_definition_loadout()
-	else:
-		enemy.inventory.add_item(CLAW_INSTANCE, CLAW_ID, Vector2i(1, 1))
+	for entry: Dictionary in initial_enemy_equipment:
+		enemy.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
 	enemies.append(enemy)
 	if use_saved_loadout:
 		loadout_save_path = MapLoadoutStore.session_path(loadout_save_path)
@@ -138,7 +140,7 @@ func _ready() -> void:
 	restart()
 
 func _seed_storage() -> void:
-	for id in STORAGE_IDS:
+	for id in initial_storage_ids:
 		var item := registry.get_item(id)
 		var units: Array = []
 		for index in (10 if item.is_consumable() else 1):
@@ -199,6 +201,7 @@ func _persist_inventory(save_layout := false) -> bool:
 	for unit_id: String in next.owned_units.keys():
 		if not surviving.has(unit_id):
 			next.owned_units.erase(unit_id)
+			next.get("unit_enhancements", {}).erase(unit_id)
 			removed = true
 	if not removed and not save_layout: return true
 	var placements: Array = []
@@ -666,8 +669,10 @@ func _prepare_preview_conditions() -> void:
 	var spell := registry.library.resolved(p,preview_spell_id)
 	# Temporary fixtures make reactive spells observable without changing any
 	# player save or formal growth values.
-	simulation.timeline.timers[CLAW_INSTANCE].cd = 12_000_000.0
-	simulation.timeline.sync(CLAW_INSTANCE,0)
+	for entry: Dictionary in e.inventory.get_instances():
+		if not simulation.timeline.timers.has(entry.instance_id): continue
+		simulation.timeline.timers[entry.instance_id].cd = 12_000_000.0
+		simulation.timeline.sync(entry.instance_id,0)
 	match spell.opcode:
 		"heal": p.hp = 20
 		"armor_counter":

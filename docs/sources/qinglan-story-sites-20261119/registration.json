@@ -1,0 +1,36 @@
+[
+  {
+    "source": "C:/Users/Administrator/AppData/Local/Temp/codex-clipboard-d317db80-4d65-4f02-b74e-11c62ad23fcc.png",
+    "scale_translation": [
+      1.3573999999999993,
+      1824.7999999999997,
+      551.7999999999997
+    ],
+    "fit_error": 80.8485446863491,
+    "mapped": {
+      "blue": [
+        2375,
+        1100
+      ],
+      "green": [
+        2430,
+        1240
+      ]
+    }
+  },
+  {
+    "source": "C:/Users/Administrator/AppData/Local/Temp/codex-clipboard-b3d4d2c7-ddf1-45c8-b0b2-a7c399921177.png",
+    "scale_translation": [
+      1.3590000000000002,
+      1922.0,
+      1120.2
+    ],
+    "fit_error": 68.46072269111887,
+    "mapped": {
+      "black": [
+        2398,
+        1532
+      ]
+    }
+  }
+]

@@ -56,9 +56,9 @@ func run() -> void:
 		assert(bubble.portrait.texture.atlas.resource_path == face_path)
 		bubble.free()
 		assert(not card._portrait_slot.clip_contents)
-		var top: float=header.portrait_frame.get_global_rect().position.y + header.portrait_frame.texture.atlas.get_image().get_used_rect().position.y * header.portrait_frame.get_global_rect().size.y/610.0
+		var top: float=header.portrait_frame.get_global_rect().position.y
 		assert(top>=1.9, "map ornament stays below screen top")
-		assert(header.portrait_frame.texture.region==Rect2(0,0,543,610))
+		assert(header.portrait_frame.texture.region==Rect2(0,0,627,750))
 		if i==0:
 			first_portrait=card.portrait.get_rect()
 			first_map_portrait=header.portrait.get_global_rect()

@@ -118,6 +118,24 @@ static func target(growth: Dictionary) -> int:
 	if realm == 0 or layer == 10: return cents(float(definition.breakthrough))
 	return cents(float(definition.upgrade) * float(rules().step_weights[layer-1]))
 
+# Read-only progress from this realm's first layer to its tenth layer.
+# Breakthrough preparation is a separate slot, not another small-layer segment.
+static func realm_progress(growth: Dictionary) -> Dictionary:
+	if int(growth.realm) == 0:
+		var required := target(growth)
+		return {"current": clampi(int(growth.progress), 0, required), "required": required, "thresholds": []}
+	var current := 0
+	var required := 0
+	var thresholds: Array[int] = []
+	var layer := int(growth.layer)
+	for step in range(1, 10):
+		var amount := target({"realm": growth.realm, "layer": step})
+		required += amount
+		if step < layer: current += amount
+		if step == layer: current += clampi(int(growth.progress), 0, amount)
+		if step < 9: thresholds.append(required)
+	return {"current": current, "required": required, "thresholds": thresholds}
+
 # Returns the amount actually credited, including steps crossed this command.
 static func award(growth: Dictionary, amount: int) -> int:
 	var left := maxi(0, amount)

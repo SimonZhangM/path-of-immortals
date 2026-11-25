@@ -102,7 +102,8 @@ func run() -> void:
 			check(not dialog.location_illustration.visible and not dialog.location_frame.visible and dialog.location_illustration.texture == null, "unreleased herb has no stale scene image")
 		check(dialog.heading.get_meta("source_rect").position.x-689 == 26, "title-logo gap halved")
 		check(dialog.location_description.get_global_rect().position.x > dialog.heading.get_global_rect().end.x, "description is to right of title")
-		var divider_y := dialog.canvas.global_position.y+(179-dialog.FRAME.position.y)*1.2
+		var factor := dialog._frame_scale()
+		var divider_y := dialog.canvas.global_position.y+(179-dialog.FRAME.position.y)*factor
 		check(dialog.location_description.get_global_rect().end.y < divider_y, "wrapped description stays above divider")
 		check(dialog.location_description.get_global_rect().end.x < dialog.later_button.get_global_rect().position.x, "description avoids later button")
 		check(dialog.herb_name.get_meta("source_font_size") == 26 and dialog.herb_grade.get_meta("source_font_size") == 14, "herb text reduced one size")
@@ -111,8 +112,8 @@ func run() -> void:
 			var bottom := 449.0 if label == dialog.herb_name else 484.0
 			var rect := label.get_global_rect()
 			var offset := dialog.options.item_name_offset_y if label == dialog.herb_name else dialog.options.item_tags_offset_y
-			check(rect.position.y >= dialog.canvas.global_position.y+(top+offset-32)*1.2-1 and rect.end.y <= dialog.canvas.global_position.y+(bottom+offset-32)*1.2+1, "label bounds fit their shifted layout bands")
-			check(absf(rect.get_center().y-(dialog.canvas.global_position.y+((top+bottom)*0.5+offset-32)*1.2)) <= 1, "text uses mining band offsets")
+			check(rect.position.y >= dialog.canvas.global_position.y+(top+offset-32)*factor-1 and rect.end.y <= dialog.canvas.global_position.y+(bottom+offset-32)*factor+1, "label bounds fit their shifted layout bands")
+			check(absf(rect.get_center().y-(dialog.canvas.global_position.y+((top+bottom)*0.5+offset-32)*factor)) <= 1, "text uses mining band offsets")
 		for index in 3:
 			dialog.select_method(index)
 			await settle()
@@ -122,7 +123,7 @@ func run() -> void:
 			check(dialog.method_note.get_theme_font("font").get_font_name() == "KaiTi", "method note uses KaiTi")
 			check(dialog.method_note.get_meta("source_font_size") == 18 and dialog.method_note.get_meta("source_rect").get_center().y == 450, "note enlarged by two and vertically centered in freed band")
 			check(not dialog._geometry.any(func(control): return control is RichTextLabel and control.get_parsed_text().begins_with("预计合计")), "total summary removed")
-			check(dialog.method_note.get_global_rect().end.y < dialog.canvas.global_position.y+(484-32)*1.2, "note stays inside forecast frame")
+			check(dialog.method_note.get_global_rect().end.y < dialog.canvas.global_position.y+(484-32)*factor, "note stays inside forecast frame")
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://artifacts/gathering-copy-%s.png" % item_id.get_slice(".",2))

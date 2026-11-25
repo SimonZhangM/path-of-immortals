@@ -163,11 +163,11 @@ func preview() -> void:
 		check(rim.material.get_shader_parameter("line_width") == 2.0, "same 2px stroke")
 		check(rim.material.get_shader_parameter("line_color") == Color("d9bb72"), "same gold color")
 	check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
-	check(screen.return_button.get_global_rect().is_equal_approx(old_return), "return button same size and screen position as inventory")
-	check(screen.title_art.size.is_equal_approx(reference_size * (4.0 / 3.0)), "title enlarged one third from attributes title bounds")
+	check(screen.return_button.get_global_rect().size.is_equal_approx(old_return.size), "return button preserves shared inventory dimensions after bag button moves to bottom")
+	check(screen.title_art.size.is_equal_approx(reference_size), "title matches inventory full canvas bounds")
 	check(absf(screen.title_art.get_global_rect().get_center().x-left.get_center().x)<0.01, "title centered in left column")
-	check(absf(screen.title_art.position.y+screen.title_art.size.y*0.5-112.0)<0.01, "title centered vertically in reference red box")
-	check(screen.title_art.texture.atlas.get_image().has_mipmaps(), "new title has mipmaps")
+	check(absf(screen.title_art.position.y-15.0)<0.01, "title shares fifteen pixel top inset")
+	check(screen.title_art.texture.get_image().has_mipmaps(), "new title has mipmaps")
 	var original: TextureRect = map.inventory_screen.background_art
 	check(screen.background_art.texture == original.texture, "same full-page artwork")
 	check(screen.background_art.self_modulate == original.self_modulate, "same background opacity")
@@ -179,7 +179,7 @@ func preview() -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://artifacts/technique-screen.png")
 	map.set_technique_open(false)
-	check(not map.calendar_readout.visible, "date hidden again on travel map")
+	check(map.calendar_readout.visible, "date retained in shared travel header")
 	print("TECHNIQUE SCREEN STATIC: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 

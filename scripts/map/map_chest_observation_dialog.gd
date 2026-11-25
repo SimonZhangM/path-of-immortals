@@ -1,11 +1,9 @@
-extends Control
+extends "res://scripts/map/map_large_dialog.gd"
 
 signal open_requested
 signal cancelled
 
 # Source-art geometry; render labels at their final pixel size, not a scaled viewport.
-const FRAME := Rect2(32, 32, 1474, 840)
-const DISPLAY_SCALE := 0.9
 const INK := Color("fbf4bf")
 const BACKGROUND := preload("res://assets/tanchuang-baoxiang1.webp")
 const RESULT_BACKGROUND := preload("res://assets/tanchuang-baoxiang2.webp")
@@ -175,7 +173,7 @@ func cancel() -> void:
 
 func _layout() -> void:
 	if canvas == null: return
-	var factor := minf(size.x / 1920.0, size.y / 1080.0) * DISPLAY_SCALE
+	var factor := _frame_scale()
 	canvas.size = (FRAME.size * factor).round()
 	canvas.position = ((size-canvas.size)*0.5).round()
 	for control in _geometry:

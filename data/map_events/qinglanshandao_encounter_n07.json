@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.qinglanshandao.encounter_n07",
+  "type": "encounter",
+  "point_id": "base.map.qinglanshandao.point.n07",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/battle-qinglanshandao-02-N07.webp"
+  },
+  "title": "瀑东松台",
+  "description": "瀑布东侧的松根攀住岩台，岚翎灵隼盘踞其上，盯着从溪桥走来的行人。",
+  "enemy_id": "base.enemy.lanlinglingsun",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

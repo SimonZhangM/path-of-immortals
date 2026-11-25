@@ -94,21 +94,19 @@ func configure(speaker: String, lines: Array, library: NpcDialogueLibrary, statu
 			atlas.region = Rect2(crop[0],crop[1],crop[2],crop[3])
 			face = atlas
 	portrait = _image(face,Rect2(portrait_x+8,20,88,88))
-	if is_player:
-		portrait.size = Vector2.ONE * 88.0 * PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE / 432.0
+	var frame_path: String = PLAYER_FRAMES.path_for(status.cultivation_rank_id) if is_player else library.definition.portrait_frame
+	var frame_scale := 102.0 / PLAYER_FRAMES.SOURCE_SIZE.x
+	if not frame_path.is_empty():
+		portrait.size = Vector2.ONE * PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE * frame_scale
 		portrait.position = Vector2(portrait_x + 52, 64) - portrait.size * 0.5
 	var mask := ShaderMaterial.new()
 	mask.shader = preload("res://scripts/ui/portrait_mask.gdshader")
 	mask.set_shader_parameter("portrait_size",portrait.size)
 	portrait.material = mask
 	var center := portrait.position+portrait.size*0.5
-	if is_player:
-		var scale_factor := 88.0/432.0
-		rim = _image(load(PLAYER_FRAMES.path_for(status.cultivation_rank_id)),Rect2(center-PLAYER_FRAMES.SOURCE_CENTER*scale_factor,PLAYER_FRAMES.SOURCE_SIZE*scale_factor))
-	elif not library.definition.portrait_frame.is_empty():
-		# Original ring is centered near (318,313) in its 627px source.
-		var scale_factor := 102.0/627.0
-		rim = _image(load(library.definition.portrait_frame),Rect2(center-Vector2(318,313)*scale_factor,Vector2.ONE*102))
+	if not frame_path.is_empty():
+		# Frame is added after the masked face; both share the full-file center.
+		rim = _image(load(frame_path),Rect2(center-PLAYER_FRAMES.SOURCE_CENTER*frame_scale,PLAYER_FRAMES.SOURCE_SIZE*frame_scale))
 	var name_texture := AtlasTexture.new()
 	name_texture.atlas = load("res://assets/name-bg.webp")
 	name_texture.region = Rect2(14,35,612,136)

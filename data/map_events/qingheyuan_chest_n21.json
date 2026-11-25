@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.qingheyuan.chest_n21",
+  "type": "chest",
+  "point_id": "base.map.qingheyuan.point.n21",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-qingheyuan-hualishuying1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingheyuan-hualishuying0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingheyuan-hualishuying2.webp"
+  },
+  "title": "花篱树影",
+  "quality": "凡品",
+  "reward_id": "base.map_reward.qingheyuan.chest_n21",
+  "observation": {
+    "location_name": "花篱树影",
+    "location_description": "田地尽头的花树投下浓荫，竹篱旁的小径隐入草丛。",
+    "chest_name": "旧木箱",
+    "description": "花树下留着一只旧木箱，半掩在草叶与树影之间。",
+    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+  },
+  "quality_mode": "player_realm"
+}

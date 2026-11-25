@@ -13,7 +13,7 @@
   ],
   "icon": "res://assets/item-enemy-cslz-1.webp",
   "cooldown": 5,
-  "stamina_cost": 5,
+  "stamina_cost": 3,
   "rule_version": 1,
   "element": "base.element.none",
   "armor_capacity": 0,
@@ -29,5 +29,8 @@
       "value": 7,
       "damage_type": "穿刺"
     }
+  ],
+  "material_tags": [
+    "base.material_type.tooth"
   ]
 }

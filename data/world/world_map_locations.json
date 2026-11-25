@@ -1,11 +1,37 @@
 {
   "source_size": [3156, 2412],
   "locations": {
+    "base.world_location.qinglanzong": {
+      "name": "青岚宗",
+      "map_id": "base.map.qinglanzong",
+      "position": [
+        2737,
+        1510
+      ],
+      "marker_texture": "res://assets/UI-map-size1.webp",
+      "marker_width": 40,
+      "map_definition": "res://data/maps/qinglanzong.json",
+      "region_id": "base.world_region.qinglanshanlu",
+      "picture": "res://assets/map-worldmap-qinglanzong.webp",
+      "phrase": "青岚入云 · 松瀑环殿",
+      "description": "循青岚山道入山，蓝瓦金檐隐现层峰之间。石阶与长桥串起庭院，古木荫下松风徐来，清瀑穿崖而落，宗门弟子往来其间。",
+      "title_image": "res://assets/map-worldmap-title-qinglanzong.webp"
+    },
+    "base.world_location.qingheyuan": {
+      "name": "青禾原", "map_id": "base.map.qingheyuan", "position": [2426, 1928], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
+      "map_definition": "res://data/maps/qingheyuan.json",
+      "region_id": "base.world_region.qinglanshanlu",
+      "picture": "res://assets/map-worldmap-qingheyuan.webp",
+      "title_image": "res://assets/map-worldmap-title-qingheyuan.webp",
+      "phrase": "禾风拂野 · 阡陌连村",
+      "description": "青禾铺野，土路穿过田垄与竹篱，几户农舍散落树荫之间。此地连着青石镇与白沙村，风送稻香，往来行人循阡陌而过。"
+    },
     "base.world_location.baishacun": {
       "name": "白沙村", "map_id": "base.map.baishacun", "position": [2511, 2061], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/baishacun.json",
       "region_id": "base.world_region.qinglanshanlu",
       "picture": "res://assets/map-worldmap-baishacun.webp",
+      "title_image": "res://assets/map-worldmap-title-baishacun.webp",
       "phrase": "白沙映潮 · 渔火归家",
       "description": "村舍依着海崖与白沙而建，竹篱间晒着鱼干，渔人沿木栈桥归家。潮声穿过小路，炊烟从屋瓦间缓缓升起。"
     },
@@ -40,11 +66,19 @@
       "name": "叠翠峰", "map_id": "base.map.diecuifeng", "position": [2591, 1613], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/diecuifeng.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-diecuifeng.webp"
+      "picture": "res://assets/map-worldmap-diecuifeng.webp",
+      "title_image": "res://assets/map-worldmap-title-diecuifeng.webp",
+      "phrase": "层峦叠翠 · 古木鸣泉",
+      "description": "层峦叠翠，古木盘根，清泉穿石汇入碧潭。山径绕过花林与幽谷，林间偶有灵兽出没，循路渐近青岚山门。"
     },
     "base.world_location.qinglanshandao": {
       "name": "青岚山道", "map_id": "base.map.qinglanshandao", "position": [2748, 1628], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
-      "region_id": "base.world_region.qinglanshanlu"
+      "map_definition": "res://data/maps/qinglanshandao.json",
+      "picture": "res://assets/map-worldmap-qinglanshandao.webp",
+      "region_id": "base.world_region.qinglanshanlu",
+      "title_image": "res://assets/map-worldmap-title-qinglanshandao.webp",
+      "phrase": "石径临海 · 云开山门",
+      "description": "石阶沿海崖盘旋，松风与潮声相和，青岚山门隐现林间。溪瀑穿过层岩，栈桥泊着小舟，来人循此道入山。"
     },
     "base.world_location.xiyuanyaopo": {
       "name": "溪源药坡", "map_id": "base.map.xiyuanyaopo", "position": [2569, 1746], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,

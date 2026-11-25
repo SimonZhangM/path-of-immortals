@@ -34,7 +34,7 @@ func run() -> void:
 	var dialog: MapShopDialog = map.shop_dialog
 	for row in [
 		["herbalist","n14","药材铺","药材|诱饵","yaocaipu","herb",["bait"]],
-		["sect","n01","宗门商铺","法器|符箓|阵盘|功法","zongmenshangpu","artifact",["talisman","manual"]]
+		["sect","n01","宗门商铺","法器|防具|符箓|材料","zongmenshangpu","artifact",["talisman"]]
 	]:
 		var event_id: String = "base.map_event.qingshizhen."+row[0]
 		var point: String = "base.map.qingshizhen.point."+row[1]

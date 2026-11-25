@@ -53,7 +53,10 @@ func run() -> void:
 	map.set_world_map_open(true)
 	map._open_system_menu()
 	map._open_save_browser()
-	check(active(map).count(true)==1 and map.is_breakthrough_open() and not map.is_system_menu_open() and not map.is_save_browser_open(),"other direct entrypoints respect breakthrough boundary")
+	check(active(map).count(true)==1 and map.is_breakthrough_open() and map.is_system_menu_open() and map.is_save_browser_open(),"system menu and saves overlay the active breakthrough panel")
+	map.save_browser_controller.close()
+	map.system_menu_controller.close()
+	await settle()
 	await key(KEY_T)
 	check(active(map).count(true)==0 and map.status_header.map_title.visible,"T returns to travel")
 	await key(KEY_R)
@@ -123,7 +126,7 @@ func run() -> void:
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size = resolution
 		await settle()
-		check(settings._key_buttons.size()==11 and settings._key_buttons.map_tasks.text=="R" and settings._key_buttons.map_breakthrough.text=="T","settings shows R tasks and T breakthrough")
+		check(settings._key_buttons.size()==settings._config.bindings.size() and settings._key_buttons.map_tasks.text=="R" and settings._key_buttons.map_breakthrough.text=="T","settings shows R tasks and T breakthrough")
 		var previous_end := 0.0
 		for button: Button in settings._key_buttons.values():
 			var row: Control = button.get_parent().get_parent()

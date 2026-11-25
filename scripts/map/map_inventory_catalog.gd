@@ -40,18 +40,21 @@ func subcategories() -> Array:
 	if collection == "material": return ["material"]
 	return category_groups.get(collection, []).duplicate()
 
-func replace_entries(records: Array) -> String:
+func replace_entries(records: Array, inspect_artwork := false) -> String:
 	var validated: Array[Dictionary] = []
 	var ids := {}
 	for raw: Variant in records:
 		if not raw is Dictionary:
 			return "物品记录必须为对象。"
+		if not preload("res://scripts/map/map_gathering_tools.gd").valid_definition(raw):
+			return "采集辅助器具配置无效。"
 		if not preload("res://scripts/map/map_buff_bonuses.gd").valid(raw.get("buff_bonuses", {})):
 			return "物品常驻增益加成无效。"
 		for key in ["id", "name", "category"]:
 			if not raw.get(key) is String or raw[key].strip_edges().is_empty():
 				return "物品字段无效：" + key
-		if ids.has(raw.id) or raw.category in ["all", "recovery"] or not category_names.has(raw.category):
+		var catalog_key: String = raw.get("storage_id", raw.id)
+		if ids.has(catalog_key) or raw.category in ["all", "recovery"] or not category_names.has(raw.category):
 			return "物品ID重复或类别无效。"
 		if not raw.get("quality") is String or (MapItemQuality.level(raw.quality) == 0 and not (raw.category in ["book", "key"] and raw.quality.is_empty())):
 			return "物品品级须为下品、凡品、良品、上品、灵品、玄品或仙品。"
@@ -60,6 +63,8 @@ func replace_entries(records: Array) -> String:
 		if raw.has("subcategory"):
 			if not raw.subcategory is String or raw.subcategory.strip_edges().is_empty():
 				return "物品细分类须为非空文字。"
+		var role_error := preload("res://scripts/data/artifact_role.gd").validation_error(raw)
+		if not role_error.is_empty(): return role_error
 		if raw.category == "food" and not MapFood.valid_definition(raw.get("food")):
 			return "食品恢复或辅助效果无效。"
 		if not ContentRegistry._nonnegative_integer(raw.get("enhancement_level", 0)):
@@ -85,9 +90,13 @@ func replace_entries(records: Array) -> String:
 				if not identity.get(stage) is Dictionary: return "物品缺少识名前后说明。"
 				for field in ["name","description"]:
 					if not identity[stage].get(field) is String or identity[stage][field].strip_edges().is_empty(): return "物品识名内容无效。"
-		for key in ["favorite", "common", "recipe", "key_item", "quest_item", "recovery"]:
+		for key in ["favorite", "common", "recipe", "key_item", "allow_key_equipment", "recovery"]:
 			if not raw.get(key, false) is bool:
 				return "物品标签须为布尔值。"
+		if raw.has("key_until_scene"):
+			var condition: Variant = raw.key_until_scene
+			if not condition is Dictionary or not condition.get("quest_id") is String or not condition.get("scene") is String: return "关键物品解除条件无效。"
+		if raw.get("allow_key_equipment", false) and raw.category not in ["weapon", "armor", "artifact", "pill", "throwable"]: return "关键物品上阵特例类别无效。"
 		if raw.get("recovery", false) and raw.category != "artifact":
 			return "恢复分类标签仅适用于法器。"
 		var icon_path: Variant = raw.get("icon", "")
@@ -96,7 +105,9 @@ func replace_entries(records: Array) -> String:
 		var icon_path_text := String(icon_path)
 		if not icon_path_text.is_empty() and not ResourceLoader.exists(icon_path_text, "Texture2D"):
 			return "物品图片须为有效资源路径。"
-		if not icon_path_text.is_empty():
+		# Pixel inspection belongs to the explicit content audit, not startup or
+		# every inventory refresh. Resource/definition checks above still apply.
+		if inspect_artwork and not icon_path_text.is_empty():
 			var icon_texture := load(icon_path_text) as Texture2D
 			if not TextureMetrics.has_mipmaps(icon_texture):
 				return "物品图片必须启用mipmap。"
@@ -109,12 +120,16 @@ func replace_entries(records: Array) -> String:
 				if not ContentRegistry._positive_integer(raw.get(key)):
 					return "物品占格须包含正整数行数和列数。"
 		if raw.get("rule_version", 0) == 1:
+			var material_error := preload("res://scripts/data/item_materials.gd").validation_error(raw)
+			if not material_error.is_empty(): return material_error
+			var equipment_error := EquipmentMechanics.validation_error(raw)
+			if not equipment_error.is_empty(): return equipment_error
 			if not raw.get("effects") is Array:
 				return "%s：缺少效果数组 (%s)" % [raw.id, raw.get("source_location", "")]
 			for effect: Variant in raw.effects:
 				if not effect is Dictionary or not EffectSystem.validate_definition(effect):
 					return "%s：未知或无效效果 %s (%s)" % [raw.id, str(effect), raw.get("source_location", "")]
-			ids[raw.id] = true
+			ids[catalog_key] = true
 			validated.append(raw.duplicate(true))
 			continue
 		if raw.has("damage_type"):
@@ -135,7 +150,7 @@ func replace_entries(records: Array) -> String:
 					return "护甲恢复和上限须为非负整数。"
 			if raw.has("armor_type") and (raw.subcategory != "衣甲" or raw.armor_type not in ["轻甲", "重甲", "灵甲"]):
 				return "只有衣甲可以设置甲型。"
-		ids[raw.id] = true
+		ids[catalog_key] = true
 		if raw.category in ["artifact", "pill"] and (raw.has("effects") or raw.has("cooldown") or raw.has("uses_per_unit")):
 			if not ContentRegistry._positive_number(raw.get("cooldown")) or not ContentRegistry._nonnegative_integer(raw.get("uses_per_unit", 0)):
 				return "法器／丹药轮转或使用次数无效。"
@@ -228,7 +243,7 @@ func _in_collection(entry: Dictionary, key: String) -> bool:
 		return true
 	if key == "favorite":
 		return entry.get("favorite", false)
-	if key == "key": return entry.category=="key" or entry.get("quest_item",false)
+	if key == "key": return entry.category=="key" or entry.get("key_item",false)
 	if key in ["key", "misc", "book", "spell"]:
 		return entry.category == key
 	return entry.category in category_groups.get(key, [])

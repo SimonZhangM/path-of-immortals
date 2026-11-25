@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.qinglanshandao.encounter_n18",
+  "type": "encounter",
+  "point_id": "base.map.qinglanshandao.point.n18",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/battle-qinglanshandao-07-N18.webp"
+  },
+  "title": "藤洞前径",
+  "description": "古藤垂覆洞口，岩臂灵猿立在洞前的狭径上，双臂抵地，不许来人再近一步。",
+  "enemy_id": "base.enemy.yanbilingyuan_shouxue",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}
