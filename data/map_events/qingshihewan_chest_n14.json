@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshihewan.chest_n14",
   "type": "chest",
-  "point_id": "base.map.qingshihewan.point.n39",
+  "point_id": "base.map.quyu.qingshihewan.point.n39",
   "trigger": "arrival",
   "quality": "下品",
   "reward_id": "base.map_reward.qingshihewan.chest_n14",

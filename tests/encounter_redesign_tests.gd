@@ -51,7 +51,7 @@ func run() -> void:
 	for path in ["res://assets/tanchuang-zaoyuzhan.webp",dialog.options.illustration_frame]:
 		check((load(path) as Texture2D).get_image().has_mipmaps(),"shell/frame mipmaps")
 	for row in LOCATIONS:
-		var point := "base.map.qingshihewan.point.n%02d" % row[1]
+		var point := "base.map.quyu.qingshihewan.point.n%02d" % row[1]
 		var id: String = map.event_registry.by_point[point]
 		var event: Dictionary = map.event_registry.events[id]
 		map.travel.current_node_id = point
@@ -89,7 +89,7 @@ func run() -> void:
 		check(not dialog.visible and not map.event_state.completed.has(id),"leaving preserves enemy and completion")
 	if not rendering:
 		# Isolated native GUI input only for this task's new three-card behavior.
-		var event: Dictionary = map.event_registry.events[map.event_registry.by_point["base.map.qingshihewan.point.n30"]]
+		var event: Dictionary = map.event_registry.events[map.event_registry.by_point["base.map.quyu.qingshihewan.point.n30"]]
 		var enemy: PartyMemberState = map._encounter_enemies[event.id]
 		var sample := MapEncounterDialog.new()
 		root.add_child(sample)

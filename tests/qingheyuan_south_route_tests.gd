@@ -1,5 +1,5 @@
 extends "res://tests/save_actions_tests.gd"
-const PREFIX := "base.map.qingheyuan.point.n"
+const PREFIX := "base.map.quyu.qingheyuan.point.n"
 
 func place(map, number: int) -> void:
 	map.travel.stop_at_current_node()

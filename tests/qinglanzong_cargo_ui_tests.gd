@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 
-const POINT := "base.map.qinglanzong.point.n17"
+const POINT := "base.map.quyu.qinglanzong.point.n17"
 
 func click_at(point: Vector2) -> void:
 	for down in [true,false]:

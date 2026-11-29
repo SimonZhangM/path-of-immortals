@@ -1,0 +1,17 @@
+{
+  "id": "base.map_event.qinglanshandao.gathering_n35",
+  "type": "gathering",
+  "point_id": "base.map.quyu.qinglanshandao.point.n35",
+  "trigger": "arrival",
+  "presentation": {
+    "description": "老松扎根岩隙，坡边薄土下露出黄褐相接的根节。",
+    "notes": {
+      "base.gathering.quick": "挖取浅处根节，\n少翻松根旁土层。",
+      "base.gathering.careful": "顺着根节松土，\n取出完整岩节根。",
+      "base.gathering.deep": "沿岩隙逐处查找，\n寻找更深的药根。"
+    }
+  },
+  "reward_prefix": "base.map_reward.qinglanshandao.gathering_n35",
+  "title": "松根石隙",
+  "item_id": "base.material.yanjiegen"
+}

@@ -157,6 +157,10 @@ func _process(_delta: float) -> void:
 				if control.member == member and control.kind not in ["freeze", "root"] and control.until > now:
 					parts.append("%s %.1fs" % [CombatTimeline.CONTROL_NAMES[control.kind],(control.until-now)/1000000.0])
 		for effect_id: String in member.temporary_effects:
+			var effect: Dictionary = member.temporary_effects[effect_id]
+			if TalismanRules.active(effect,now):
+				parts.append("%s %d次"%[effect.name,effect.charges] if effect.get("charges",0)>0 else "%s %.1fs"%[effect.name,(effect.until-now)/1000000.0])
+				continue
 			if effect_id in ["weakness", "toxin_immunity"]: continue
 			if member.temporary_effects[effect_id].until > now:
 				var item := manager.registry.get_item(effect_id)

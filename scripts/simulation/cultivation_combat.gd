@@ -182,6 +182,7 @@ func _cast(id: String, at: int) -> void:
 			src.damage_pct = p.get("weapon_pct", 0)
 			var result := rules.attack_item(owner, target, sim._definitions[main], weapon_attack(sim._definitions[main]), at, src)
 			for effect: Dictionary in inherited:
+				if result.get("talisman_blocked",false) and effect.target != "self": continue
 				if effect.gate == "hit" and result.hit or effect.gate == "hp_damage" and result.hp_loss > 0 or effect.gate == "always": rules.apply_status(owner if effect.target == "self" else target, effect.status, effect.value, owner, at)
 		"change_cd":
 			var chosen := cd_target(owner, id, p, at, sim.timeline.timers[id].selection)
@@ -333,6 +334,7 @@ func hit_chance(owner: PartyMemberState, target: PartyMemberState, base: float, 
 	attack += float(owner.definition.get("food_modifiers",{}).get("accuracy",0))
 	evade += float(target.definition.get("food_modifiers",{}).get("evasion",0))
 	evade += EquipmentMechanics.passive(target,"evasion")
+	evade += float(target.definition.get("achievement_bonuses",{}).get("evasion_bp",0))/10000.0
 	return clampf(base + attack - evade,0,1)
 
 func dodged(member: PartyMemberState, attacker: PartyMemberState, at: int) -> void:
@@ -387,6 +389,7 @@ func _counter_attack(owner: PartyMemberState, target: PartyMemberState, value: f
 	var add := float(p.get("damage_pct",0))
 	if element=="thunder" and general(owner,"thunder",1,"雷罡"): add+=.2
 	var result := rules.damage(owner,target,value,"法术型","base.element."+element,at,{"kind":"counter","label":p.get("name","返剑"),"damage_pct":add},false,{"special":has_special(target)})
+	if result.get("talisman_blocked",false): return
 	result.hit=true
 	statuses(owner,target,p,result,at)
 
@@ -553,7 +556,7 @@ func status_tick(member: PartyMemberState, status: String, pool: Dictionary, n: 
 				var ordinal := count(source,"poison")
 				if not (spec(source,"wood",5,"蚀骨难消") and ordinal%3==0): rules.consume(member,status,1)
 			var before := member.hp
-			rules.direct_hp(member,n*status_strength(source,status),source,at,status)
+			rules.direct_hp(member,n,source,at,status,status_strength(source,status)-1.0)
 			if status=="毒蚀" and before>member.hp and spec(source,"wood",3,"以毒养生"): rules.apply_status(source,"生机",1,source,at)
 			if status=="流血" and spec(source,"metal",3,"血养锋势"): rules.apply_status(source,"反锋",1,source,at)
 		"灼烧":
@@ -664,16 +667,16 @@ func tax_attempt(id: String, at: int) -> bool:
 	var enemy := source_for(member)
 	var tax := prepared(enemy,"tax_cast",at)
 	if tax.is_empty(): return true
-	var normal := rules.costs(member,item,at)
 	var fees := participant_fees(member,id,at)
 	var participation := Vector2.ZERO
 	for fee: Vector2 in fees.values(): participation += fee
 	var p := trigger(tax,at)
 	if p.is_empty(): return true
 	var extra := Vector2(item.stamina_cost,item.spirit_cost)*float(p.surcharge)
-	var enough := member.stamina>=rules.q(normal.x+extra.x+participation.x) and member.spirit>=rules.q(normal.y+extra.y+participation.y)
+	var normal := rules.costs(member,item,at,1.0,extra)
+	var enough := member.stamina>=rules.resource_q(member,normal.x+participation.x) and member.spirit>=rules.resource_q(member,normal.y+participation.y)
 	# New injury is applied after the fee snapshot and cannot affect this cast.
-	sim.state.item_runtime[id].fee_override=Vector2(rules.q(normal.x+extra.x),rules.q(normal.y+extra.y))
+	sim.state.item_runtime[id].fee_override=normal
 	sim.state.item_runtime[id].participant_fees=fees
 	sim.record_trace.resume(p.record_source)
 	rules.apply_status(member,"重伤",p.injury,enemy,at)
@@ -706,6 +709,6 @@ func participant_fees(owner: PartyMemberState, id: String, at: int) -> Dictionar
 	if p.get("opcode") not in ["command_weapon","weapon_union"]: return result
 	var ids := selected_weapons(owner,id,at) if p.opcode=="command_weapon" else weapons(owner,at)
 	for weapon: String in ids:
-		var cost := rules.costs(owner,sim._definitions[weapon],at)*(0.5 if p.opcode=="weapon_union" else 1.0)
+		var cost := rules.costs(owner,sim._definitions[weapon],at,0.5 if p.opcode=="weapon_union" else 1.0)
 		result[weapon]=Vector2(rules.q(cost.x),rules.q(cost.y))
 	return result

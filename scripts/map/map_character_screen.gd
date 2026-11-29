@@ -21,6 +21,7 @@ var detail_values: Dictionary = {}
 var rank_value: Label
 var rank_progress: ResourceBar
 var rank_description: Label
+var technique_empty: Label
 var _font: SystemFont
 var _status: MapPlayerStatus
 var _loadout: MapLoadoutState
@@ -167,6 +168,12 @@ func _build_text() -> void:
 	rank_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	text_canvas.add_child(rank_description)
 	_place(rank_description, spec.description_rect)
+	# No persistent primary-technique selection exists yet. A temporary training
+	# session's book selection is not the character's primary technique.
+	technique_empty = _label(spec.technique_empty_text, int(spec.detail_font_size), Color("fff9e8"))
+	technique_empty.name = "PrimaryTechniqueEmpty"
+	text_canvas.add_child(technique_empty)
+	_place(technique_empty, spec.technique_empty_rect)
 
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var label := Label.new()
@@ -191,13 +198,17 @@ func bind_state(status: MapPlayerStatus, loadout: MapLoadoutState) -> void:
 
 func refresh() -> void:
 	if _status == null or _loadout == null: return
+	var artwork: String = layout_reference.get("artwork_by_rank", {}).get(_status.cultivation_rank_id, layout_reference.artwork)
+	if background_art.texture.resource_path != artwork:
+		background_art.texture = load(artwork)
+		_layout()
 	var joined := bool(_loadout.narrative.get("flags", {}).get(QinglanDepartureQuest.JOINED_FLAG, false))
 	detail_values.identity.text = "青岚宗·外门弟子" if joined else "未入宗门"
 	detail_values.age.text = "%d岁" % _status.age
 	detail_values.lifespan.text = "%d年" % _status.lifespan
 	rank_value.text = _status.rank_name.replace(" ·", "·").replace("· ", "·")
 	var descriptions: Dictionary = layout_reference.layer_descriptions.get(_status.cultivation_rank_id, {})
-	rank_description.text = descriptions.get(str(_status.growth.get("layer", 0)), "")
+	rank_description.text = descriptions.get(str(_status.growth.get("layer", 1)), "")
 	rank_description.visible = not rank_description.text.is_empty()
 	_align_description()
 	_refresh_roots()

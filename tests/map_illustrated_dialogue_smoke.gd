@@ -12,7 +12,7 @@ func _run() -> void:
 	MapEventState.session_completed.clear()
 	await _load_map()
 	_check(screen.startup_error.is_empty(), "illustrated event loads with map")
-	_check(not screen.event_state.try_start("base.map.qingshihewan.point.n20", "base.map.qingshihewan.point.n20", true, "arrival"), "N20 prerequisite blocks direct arrival")
+	_check(not screen.event_state.try_start("base.map.quyu.qingshihewan.point.n20", "base.map.quyu.qingshihewan.point.n20", true, "arrival"), "N20 prerequisite blocks direct arrival")
 	_check(not screen.dialogue.visible and screen.content.get_node("Points/N20/Sign").visible, "N20 remains locked before N37")
 	_walk_to("N37")
 	_check(screen.event_state.is_active() and not screen.dialogue.picture.visible, "N37 still has no illustration")
@@ -97,7 +97,7 @@ func _run() -> void:
 	MapEventState.session_completed.clear()
 	await _load_map()
 	_check(screen.content.get_node("Points/N20/Sign").visible and screen.content.get_node("Points/N37/Sign").visible, "new run restores both signs")
-	_check(not screen.event_state.try_start("base.map.qingshihewan.point.n20", "base.map.qingshihewan.point.n20", true, "arrival"), "new run requires bridge completion")
+	_check(not screen.event_state.try_start("base.map.quyu.qingshihewan.point.n20", "base.map.quyu.qingshihewan.point.n20", true, "arrival"), "new run requires bridge completion")
 	_check(not screen.dialogue.visible, "new run also restores prerequisite lock")
 	screen.queue_free()
 	await process_frame

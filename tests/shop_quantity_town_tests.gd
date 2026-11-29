@@ -29,7 +29,7 @@ func town_interactions(map: Node) -> void:
 	# A future town story can explicitly opt into arrival without a global blocker.
 	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_bridge_dialogue.json"))
 	story.id = "base.map_event.test.town_story"
-	story.point_id = "base.map.qingshizhen.point.n03"
+	story.point_id = "base.map.quyu.qingshizhen.point.n03"
 	var registry := MapEventRegistry.new()
 	check(registry.configure([story],[story.point_id]).is_empty(),"explicit town story configuration accepted")
 	var events := MapEventState.new(registry,{})

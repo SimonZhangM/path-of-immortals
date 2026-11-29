@@ -3,8 +3,8 @@
   "npc_id": "base.npc.yesongnian",
   "accept_segment": "base.dialogue.yesongnian.quest.morning",
   "deliver_segment": "base.dialogue.yesongnian.quest.returning",
-  "map_id": "base.map.xiyuanyaopo",
-  "shop_map_id": "base.map.qingshizhen",
+  "map_id": "base.map.quyu.xiyuanyaopo",
+  "shop_map_id": "base.map.quyu.qingshizhen",
   "objectives": [
     {
       "id": "talk",
@@ -14,8 +14,8 @@
       "required": 1,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n14",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n14",
           "point_marker": true,
           "world_location_id": "base.world_location.qingshizhen"
         }
@@ -29,8 +29,8 @@
       "required": 1,
       "targets": [
         {
-          "map_id": "base.map.xiyuanyaopo",
-          "point_id": "base.map.xiyuanyaopo.point.n01",
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n01",
           "world_location_id": "base.world_location.xiyuanyaopo"
         }
       ]
@@ -45,13 +45,13 @@
       "item_id": "base.material.kuaiye",
       "targets": [
         {
-          "map_id": "base.map.xiyuanyaopo",
-          "point_id": "base.map.xiyuanyaopo.point.n07",
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n07",
           "world_location_id": "base.world_location.xiyuanyaopo"
         },
         {
-          "map_id": "base.map.xiyuanyaopo",
-          "point_id": "base.map.xiyuanyaopo.point.n12",
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n12",
           "world_location_id": "base.world_location.xiyuanyaopo"
         }
       ]
@@ -66,13 +66,13 @@
       "item_id": "base.material.xilutai",
       "targets": [
         {
-          "map_id": "base.map.xiyuanyaopo",
-          "point_id": "base.map.xiyuanyaopo.point.n13",
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n13",
           "world_location_id": "base.world_location.xiyuanyaopo"
         },
         {
-          "map_id": "base.map.xiyuanyaopo",
-          "point_id": "base.map.xiyuanyaopo.point.n18",
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n18",
           "world_location_id": "base.world_location.xiyuanyaopo"
         }
       ]
@@ -85,8 +85,8 @@
       "required": 1,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n14",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n14",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -110,19 +110,19 @@
   "locations": {
     "morning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.webp"
     },
     "gathering": {
       "name": "溪源药坡",
-      "image": "res://assets/map-xiyuanyaopo.webp"
+      "image": "res://assets/map-quyu-xiyuanyaopo.webp"
     },
     "returning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.webp"
     },
     "travel": {
       "name": "溪源药坡",
-      "image": "res://assets/map-xiyuanyaopo.webp"
+      "image": "res://assets/map-quyu-xiyuanyaopo.webp"
     }
   },
   "display_objectives": [

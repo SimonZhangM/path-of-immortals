@@ -71,7 +71,7 @@ func run() -> void:
 	entries=QuestTracking.entries(state)
 	check(entries.any(func(e):return e.id==MerchantRoadQuest.ID) and entries.any(func(e):return e.id==HomecomingQuest.ID),"both tasks retained independently")
 	var merchant:=MerchantRoadQuest.display_entry(state,{})
-	check(merchant.objectives.size()==1 and merchant.objectives[0].targets[0].point_id=="base.map.qingshihewan.point.n17" and merchant.rewards[0].quantity==10,"side target and documented reward shown without payout")
+	check(merchant.objectives.size()==1 and merchant.objectives[0].targets[0].point_id=="base.map.quyu.qingshihewan.point.n17" and merchant.rewards[0].quantity==10,"side target and documented reward shown without payout")
 	check(state.spirit_stones==before.spirit_stones,"acceptance grants no completion reward")
 	if render:
 		map.set_task_open(true)

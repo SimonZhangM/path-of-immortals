@@ -5,7 +5,7 @@ ROOT = Path(__file__).resolve().parents[2]
 plan = json.loads((ROOT/'docs/sources/qinglanzong-route-plan-annotated-20261120.json').read_text(encoding='utf-8'))
 signs = json.loads((ROOT/'docs/sources/qinglanzong-signs-20261120.json').read_text(encoding='utf-8'))
 parts = ['[gd_scene load_steps=1 format=3]\n\n']
-resources = {'bg':('Texture2D','assets/map-qinglanzong.webp'), 'dot':('Texture2D','assets/mapdot.webp'), 'point':('Script','scripts/map/map_route_point.gd'), 'route':('Script','scripts/map/map_route.gd'), 'square':('Texture2D','assets/mapdot5.webp'), 'exit':('Texture2D','assets/map-likai-zuo.webp')}
+resources = {'bg':('Texture2D','assets/map-quyu-qinglanzong.webp'), 'dot':('Texture2D','assets/mapdot.webp'), 'point':('Script','scripts/map/map_route_point.gd'), 'route':('Script','scripts/map/map_route.gd'), 'square':('Texture2D','assets/mapdot5.webp'), 'exit':('Texture2D','assets/map-likai-zuo.webp')}
 has_round_signs = bool(signs.get('rest_points')) or any(icon.get('frame') == 'round' for icon in signs['icons'].values())
 if has_round_signs:
     resources.update({'rest_frame':('Texture2D','assets/mapdot3.webp'), 'outdoor_rest':('Texture2D','assets/map-xiux-shiwai.webp')})
@@ -35,11 +35,11 @@ parts.append('[node name="QinglanzongLayout" type="Node2D"]\ntexture_filter = 4\
 for index,r in enumerate(plan['routes'],1):
     num = r.get('number', index)
     a,b=r['from'],r['to']
-    parts.append(f'[node name="R{num:02d}_N{a:02d}_N{b:02d}" type="Path2D" parent="Routes"]\ncurve = SubResource("Curve_{num}")\nscript = ExtResource("route")\nroute_id = "base.map.qinglanzong.route.r{num:02d}"\nstart_point = NodePath("../../Points/N{a:02d}")\nend_point = NodePath("../../Points/N{b:02d}")\n\n')
+    parts.append(f'[node name="R{num:02d}_N{a:02d}_N{b:02d}" type="Path2D" parent="Routes"]\ncurve = SubResource("Curve_{num}")\nscript = ExtResource("route")\nroute_id = "base.map.quyu.qinglanzong.route.r{num:02d}"\nstart_point = NodePath("../../Points/N{a:02d}")\nend_point = NodePath("../../Points/N{b:02d}")\n\n')
 parts.append('[node name="Points" type="Node2D" parent="."]\n\n')
 for n in plan['nodes']:
     i=n['number']; x,y=n['position']
-    parts.append(f'[node name="N{i:02d}" type="Sprite2D" parent="Points"]\nposition = Vector2({x}, {y})\nscale = Vector2(0.224, 0.224)\ntexture = ExtResource("dot")\nscript = ExtResource("point")\npoint_id = "base.map.qinglanzong.point.n{i:02d}"\nlocation_note = "{n["name"]}"\n\n')
+    parts.append(f'[node name="N{i:02d}" type="Sprite2D" parent="Points"]\nposition = Vector2({x}, {y})\nscale = Vector2(0.224, 0.224)\ntexture = ExtResource("dot")\nscript = ExtResource("point")\npoint_id = "base.map.quyu.qinglanzong.point.n{i:02d}"\nlocation_note = "{n["name"]}"\n\n')
     if n['kind']=='exit':
         parts.append(f'[node name="Sign" type="Sprite2D" parent="Points/N{i:02d}"]\nposition = Vector2(0, -223.928571)\nscale = Vector2(0.95663265, 0.95663265)\ntexture = SubResource("Atlas_square")\n\n[node name="LocationIcon" type="Sprite2D" parent="Points/N{i:02d}/Sign"]\nscale = Vector2(0.820143885, 0.820143885)\ntexture = SubResource("Atlas_exit")\n\n')
     elif f'N{i:02d}' in signs.get('rest_points', []):

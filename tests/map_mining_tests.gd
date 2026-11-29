@@ -91,7 +91,7 @@ func run() -> void:
 	var gained := 0
 	for index in 2:
 		var row: Array = rows[index]
-		var point: String = "base.map.qingshihewan.point."+row[0]
+		var point: String = "base.map.quyu.qingshihewan.point."+row[0]
 		var event: Dictionary = map.event_registry.events[map.event_registry.by_point[point]]
 		check(event.title == row[1] and event.item_id == "base.material."+row[2], "red/blue node mapping")
 		await arrive(map,point)
@@ -137,7 +137,7 @@ func run() -> void:
 		check(not map.content.get_node("Points/"+row[0].to_upper()+"/Sign").visible, "completed mine sign hidden")
 	check(map.loadout.snapshot().owned_units.size() == before_count+gained, "only mined quantities added")
 	# Switch the shared dialog back to herbs, exercising the unchanged middle tier.
-	await arrive(map,"base.map.qingshihewan.point.n04")
+	await arrive(map,"base.map.quyu.qingshihewan.point.n04")
 	check(map.gathering_dialog.options.unit == "株" and map.gathering_dialog.action_buttons[1] is TextureButton, "herb profile restored")
 	await click(map.gathering_dialog.action_buttons[1])
 	await click(map.gathering_dialog.action_buttons[1])
@@ -147,7 +147,7 @@ func run() -> void:
 	await dispose_map(map)
 	MapEventState.session_completed.clear()
 	map = await new_map()
-	await arrive(map,"base.map.qingshihewan.point.n19")
+	await arrive(map,"base.map.quyu.qingshihewan.point.n19")
 	check(map.event_state.phase == "gathering", "restart mine available after claimed roll")
 	await click(map.gathering_dialog.action_buttons[1])
 	await click(map.gathering_dialog.action_buttons[1])

@@ -46,7 +46,7 @@ func run() -> void:
 		check(EnemyPresentation.background_path(definition)==background,row[0]+" mapped filename")
 		var texture := load(background) as Texture2D
 		check(texture != null and texture.get_image().has_mipmaps(),row[0]+" background mipmaps")
-		var point := "base.map.qingshihewan.point.n%02d" % row[2]
+		var point := "base.map.quyu.qingshihewan.point.n%02d" % row[2]
 		map.travel.current_node_id = point
 		map.travel.mode = "idle"
 		map.travel.node_arrived.emit(point)

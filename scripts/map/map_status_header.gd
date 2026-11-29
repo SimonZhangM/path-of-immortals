@@ -34,6 +34,11 @@ const RIGHT_TIP_Y := 89.92 + 1.0
 const LINE_OVERLAP := 3.0
 const LINE_COLOR := Color("d9bb72")
 const LINE_WIDTH := 1.2
+# Positions in the header's 1920-wide artwork.
+const NAME_AXIS := 304.0
+const NAME_MAX_WIDTH := 200.0
+const RANK_START := 394.0
+const RANK_RIGHT := 484.0
 var state: MapPlayerStatus
 var bars: Dictionary = {}
 var values: Dictionary = {}
@@ -45,7 +50,8 @@ var _frame_rank_id := ""
 var _portrait_group: Control
 var _portrait_group_origin := Vector2.ZERO
 var calendar_readout: MapCalendarReadout
-var identity_container: CenterContainer
+var identity_container: Control
+var rank_container: Control
 var date_container: CenterContainer
 var cultivation_caption: Label
 var resource_row: HBoxContainer
@@ -150,23 +156,39 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	_fit_portrait_frame_top()
 	# Identity follows the supplied 301x91 reference at the 1920px design scale.
 	# Name is calligraphic; rank and secondary details use a heavier Song serif.
-	identity_container = _center_container("IdentityContainer", Rect2(178, 22, 320, 62))
-	var identity_row := HBoxContainer.new()
-	identity_row.add_theme_constant_override("separation", 18)
-	identity_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	identity_container.add_child(identity_row)
+	identity_container = Control.new()
+	identity_container.name = "IdentityContainer"
+	identity_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(identity_container)
+	identity_container.position = Vector2(NAME_AXIS - 122, 22)
+	identity_container.size = Vector2(244, 93)
 	hero_name = _label(48, Color("f9f6d3"), false)
+	hero_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hero_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	identity_row.add_child(hero_name)
+	hero_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	identity_container.add_child(hero_name)
+	hero_name.position.x = (identity_container.size.x - NAME_MAX_WIDTH) * 0.5
+	hero_name.size = Vector2(NAME_MAX_WIDTH, 62)
 	var name_font := FontVariation.new()
 	name_font.base_font = hero_name.get_theme_font("font")
 	name_font.variation_embolden = 0.4
 	hero_name.add_theme_font_override("font", name_font)
+	rank_container = Control.new()
+	rank_container.name = "RankContainer"
+	rank_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(rank_container)
+	rank_container.position = Vector2(RANK_START, 22)
 	hero_rank = _label(25, Color("ece6b5"), false)
-	identity_row.add_child(hero_rank)
+	rank_container.add_child(hero_rank)
+	hero_rank.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_identity_serif(hero_rank, 700)
 	# Center the visible KaiTi glyphs between the artwork's inner gold rules.
-	date_container = _center_container("GameDateContainer", Rect2(186, 93, 244, 22))
+	date_container = CenterContainer.new()
+	date_container.name = "GameDateContainer"
+	date_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identity_container.add_child(date_container)
+	date_container.position.y = 71
+	date_container.size = Vector2(identity_container.size.x, 22)
 	calendar_readout = MapCalendarReadout.new()
 	date_container.add_child(calendar_readout)
 	var row := HBoxContainer.new()
@@ -262,10 +284,15 @@ func refresh() -> void:
 		atlas.region = Rect2(Vector2.ZERO, PLAYER_FRAMES.SOURCE_SIZE)
 		portrait_frame.texture = atlas
 		_fit_portrait_frame_top()
-	hero_name.text = state.display_name
-	hero_rank.text = state.rank_name.get_slice("·", 0).strip_edges()
-	if state.cultivation_rank_id != "base.cultivation.mortal" and not hero_rank.text.ends_with("期"):
-		hero_rank.text += "期"
+	var rank_text := state.rank_name.get_slice("·", 0).strip_edges()
+	if state.cultivation_rank_id != "base.cultivation.mortal":
+		var layer := int(state.growth.get("layer", 1))
+		var phase := "初" if layer <= 3 else "中" if layer <= 6 else "后" if layer <= 9 else "成"
+		rank_text = "%s·%s" % [rank_text.trim_suffix("期"), phase]
+	if hero_name.text != state.display_name or hero_rank.text != rank_text:
+		hero_name.text = state.display_name
+		hero_rank.text = rank_text
+		_layout_identity()
 	calendar_readout.present(state.calendar_record if not state.calendar_record.is_empty() else WorldCalendar.initial())
 	spirit_stones.text = "灵石"
 	experience.text = "历练"
@@ -332,14 +359,23 @@ static func height_for_width(width: float) -> float:
 func _has_point(point: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, Vector2(size.x, height_for_width(size.x))).has_point(point)
 
-func _center_container(node_name: String, area: Rect2) -> CenterContainer:
-	var container := CenterContainer.new()
-	container.name = node_name
-	container.position = area.position
-	container.size = area.size
-	container.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(container)
-	return container
+func _layout_identity() -> void:
+	var name_font := hero_name.get_theme_font("font")
+	var name_size := 48
+	var name_width := name_font.get_string_size(hero_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
+	if name_width > NAME_MAX_WIDTH:
+		name_size = maxi(18, floori(name_size * NAME_MAX_WIDTH / name_width))
+		name_width = name_font.get_string_size(hero_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x
+	hero_name.add_theme_font_size_override("font_size", name_size)
+	var name_right := NAME_AXIS + minf(NAME_MAX_WIDTH, name_width) * 0.5
+	rank_container.position.x = maxf(RANK_START, name_right + 7.0)
+	var available := RANK_RIGHT - rank_container.position.x
+	rank_container.size = Vector2(available, 62)
+	var rank_font := hero_rank.get_theme_font("font")
+	var font_size := 25
+	while font_size > 1 and rank_font.get_string_size(hero_rank.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > available:
+		font_size -= 1
+	hero_rank.add_theme_font_size_override("font_size", font_size)
 
 func _image(path: String, region: Rect2) -> TextureRect:
 	var rect := TextureRect.new()

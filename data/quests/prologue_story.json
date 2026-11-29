@@ -1,15 +1,15 @@
 {
   "quest_id": "quest.prologue.yaoxiangruchang",
   "home": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n03"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n03"
   },
   "shop": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n14"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n14"
   },
-  "slope_map": "base.map.xiyuanyaopo",
-  "waterfall_point": "base.map.xiyuanyaopo.point.n19",
+  "slope_map": "base.map.quyu.xiyuanyaopo",
+  "waterfall_point": "base.map.quyu.xiyuanyaopo.point.n19",
   "presentation": {
     "background": "res://assets/map-event-chatframe.webp",
     "background_region": [
@@ -96,11 +96,11 @@
         "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
         "叶伯，我来了。今天有什么要我帮忙的？",
         "来得正好。铺里的苦艾叶快用完了，替我去山脚采三株回来。",
-        "好的，叶伯。还是去瀑布旁边那片吧？前些日子看着长得挺好。",
+        "还是瀑布旁那片吧？前些日子看着长得挺好。",
         "嗯，再去溪边采三株溪露苔。两样分开放，别让湿苔沾着叶子。",
-        "好的，我记着了。我带了块干净的布，会分开包好的。",
+        "记着呢，我带了布，两样分开包。",
         "溪边石头滑，够不着的就别采，不差那几株。",
-        "好的，叶伯，我知道了。我就在岸边找，不往水里去，您放心。",
+        "我就在岸边找，您放心。",
         "行，去吧。",
         "（将干净的包药布放进药篓，背好后出了门。）"
       ],
@@ -126,13 +126,13 @@
         "（放下手里的活，过来翻看采回的草药。）",
         "叶伯，药采回来了。溪露苔只取了岸边的，您看看够不够。",
         "够了。这些挑得不错，没混进枯叶。",
-        "按您叮嘱的，两样都分开包好了，苦艾叶没沾水。",
+        "苦艾叶没沾水，溪露苔另包着呢。",
         "那就好。先放着，坐下歇会儿。",
         "谢谢叶伯。我先把苦艾叶摊开，免得一直闷在篓里。",
         "旁边那只竹筛空着，用那个吧。",
         "（将苦艾叶摊进竹筛，再把包好的溪露苔放到一旁。）",
         "这是这趟采药的工钱，收着吧。",
-        "好的，谢谢叶伯。我先把药篓放回去。",
+        "谢谢叶伯。我把篓子收好就来。",
         "嗯。对了，清禾先前来取药时还问起你，说有点事找你。她在医馆，得空过去一趟吧。",
         "好，叶伯。我把这边收拾妥当就去。",
         "（将空篓放回门边，把用过的包药布叠好。）"

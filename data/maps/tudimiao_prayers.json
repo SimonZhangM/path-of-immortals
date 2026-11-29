@@ -1,0 +1,6 @@
+[
+  {"id":"base.prayer.cultivation","name":"融会贯通","summary":"愿心神澄明，修行日进。","effect_label":"修为获取","change":"＋10%","description":"心有所悟","detail":"获得的修为提高10%。","effect_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-xiuwei.webp","description_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-xinyou.webp"},
+  {"id":"base.prayer.experience","name":"见多识广","summary":"愿行有所见，历有所成。","effect_label":"历练获取","change":"＋10%","description":"行有所获","detail":"获得的历练提高10%。","effect_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-lilian.webp","description_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-xingyou.webp"},
+  {"id":"base.prayer.trade","name":"巧舌如簧","summary":"愿言谈得宜，买卖两顺。","effect_label":"交易差价","change":"－20%","description":"生意顺遂","detail":"买价与卖价向物品基准价靠近。","effect_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-jiaoyi.webp","description_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-shengyi.webp"},
+  {"id":"base.prayer.gathering","name":"满载而归","summary":"愿山泽相赠，采撷有所得。","effect_label":"采集收获","change":"×2","description":"山泽相赠","detail":"采药、采矿收获的数量翻倍。","effect_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-caiji.webp","description_icon":"res://assets/tanchuang-qingshizhen-tudimiao-jingxiangqiyuan-shanze.webp"}
+]

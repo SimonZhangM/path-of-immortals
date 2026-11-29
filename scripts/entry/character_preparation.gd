@@ -14,6 +14,13 @@ const RootSelectionSpin = preload("res://scripts/entry/root_selection_spin.gd")
 const RootCatalog = preload("res://scripts/entry/character_root_catalog.gd")
 const RootPanel = preload("res://scripts/entry/root_selection_panel.gd")
 const PageTransition = preload("res://scripts/entry/entry_page_transition.gd")
+const LoadingPreview = preload("res://scripts/entry/loading_preview.gd")
+var loading_preview: LoadingPreview
+@export var loading_preview_only := false
+var creation_busy := false
+var creation_error_dialog: MapExitDialog
+var created_save_path := ""
+var created_details: Dictionary = {}
 var screen := 1
 var current_page := 1
 var highest_visited_page := 1
@@ -235,15 +242,82 @@ func _finish_root_selection(element_ids: Array[String]) -> void:
 	root_result_revealed.emit(element_ids)
 
 func _request_preparation() -> void:
-	if page_transition.active: return
+	if page_transition.active or creation_busy: return
+	if is_instance_valid(creation_error_dialog) and creation_error_dialog.visible: return
+	if current_page != 4 or is_instance_valid(loading_preview): return
 	if root_panel.enter_button.disabled: return
-	# Formal character creation will consume this draft; never overwrite an existing save here.
-	preparation_requested.emit({
+	var details := {
 		"is_test_save": false,
 		"full_name": creation_draft.full_name, "surname": creation_draft.surname,
 		"given_name": creation_draft.given_name, "gender": creation_draft.gender,
 		"root_selection": creation_draft.root_selection.duplicate(true)
-	})
+	}
+	preparation_requested.emit(details.duplicate(true))
+	if not loading_preview_only:
+		await _start_new_game(details)
+		return
+	loading_preview = LoadingPreview.new()
+	loading_preview.name = "LoadingArtPreview"
+	loading_preview.closed.connect(func(): loading_preview = null)
+	add_child(loading_preview)
+
+func _start_new_game(details: Dictionary) -> void:
+	creation_busy = true
+	var tree := get_tree()
+	var session = preload("res://scripts/entry/game_save_session.gd")
+	var cover := preload("res://scripts/entry/game_loading_overlay.gd").show_for(tree, null, true)
+	var beginner_tips: Array[String] = ["base.loading_tip.character", "base.loading_tip.inventory", "base.loading_tip.pathfinding", "base.loading_tip.map_drag", "base.loading_tip.map_zoom", "base.loading_tip.exploration", "base.loading_tip.node_interaction", "base.loading_tip.item_tooltip", "base.loading_tip.letters", "base.loading_tip.dialogue_continue", "base.loading_tip.dialogue_settings"]
+	cover.loading_view.choose_tip(beginner_tips)
+	await RenderingServer.frame_post_draw
+	if created_save_path.is_empty() or created_details != details or not session.has_save(created_save_path):
+		var registry := ContentRegistry.new()
+		if not registry.load_base_content():
+			_creation_failed(cover, "开局内容读取失败：" + "; ".join(registry.errors))
+			return
+		cover.set_progress(0.02)
+		await tree.process_frame
+		var made := preload("res://scripts/entry/new_game_state.gd").create(details, registry)
+		if not made.error.is_empty():
+			_creation_failed(cover, made.error)
+			return
+		var catalog = preload("res://scripts/entry/save_catalog.gd").new()
+		catalog.entries()
+		if not catalog.error.is_empty():
+			_creation_failed(cover, catalog.error)
+			return
+		var target: Dictionary = catalog.next_manual_slot()
+		var issue := preload("res://scripts/entry/save_operations.gd").store_manual(catalog, made.state, "", target.path, true)
+		if not issue.is_empty():
+			_creation_failed(cover, issue)
+			return
+		created_save_path = target.path
+		created_details = details.duplicate(true)
+	cover.set_progress(0.04)
+	var remembered: Error = session.remember(created_save_path)
+	if remembered != OK:
+		_creation_failed(cover, "新角色已保存，但续玩记录未写入，请重试。")
+		return
+	if not session.begin_resume(created_save_path):
+		_creation_failed(cover, "新角色存档暂不可读取，请重试。")
+		return
+	var router = load("res://scenes/maps/session_start.tscn").instantiate()
+	router.illustrated_loading = true
+	router.inventory_save_path = created_save_path
+	get_window().title = "苍澜界"
+	tree.root.add_child(router)
+	tree.current_scene = router
+	queue_free()
+
+func _creation_failed(cover: CanvasLayer, message: String) -> void:
+	cover.queue_free()
+	creation_busy = false
+	preload("res://scripts/entry/entry_music.gd").ensure_for(get_tree())
+	if creation_error_dialog == null:
+		creation_error_dialog = MapExitDialog.new()
+		add_child(creation_error_dialog)
+		creation_error_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		creation_error_dialog.confirmed.connect(creation_error_dialog.hide)
+	creation_error_dialog.present_notice(message)
 
 func _revisit_page(number: int) -> void:
 	if number >= 4 and not creation_draft.identity_complete(): return
@@ -417,6 +491,11 @@ func _button_feedback() -> void:
 	primary_button.self_modulate = Color(0.85, 0.85, 0.85) if primary_button.is_pressed() else (Color(1.12, 1.12, 1.12) if primary_button.is_hovered() or primary_button.has_focus() else Color.WHITE)
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if creation_busy: return
+	if is_instance_valid(creation_error_dialog) and creation_error_dialog.visible:
+		creation_error_dialog.handle_confirmation_input(event)
+		return
+	if is_instance_valid(loading_preview): return
 	if page_transition.active: return
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		get_viewport().set_input_as_handled()

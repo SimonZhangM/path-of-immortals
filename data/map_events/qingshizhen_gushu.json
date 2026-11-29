@@ -1,0 +1,8 @@
+{
+  "id": "base.map_event.qingshizhen.gushu",
+  "type": "achievement_panel",
+  "point_id": "base.map.quyu.qingshizhen.point.n11",
+  "trigger": "click",
+  "title": "镇中古树",
+  "presentation": {"layout": "res://data/ui/gushu_achievement_panel.json"}
+}

@@ -66,7 +66,7 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "前阵子在河湾，我遇到一位受伤的青岚宗弟子。后来和清禾姐一起，把他接回医馆了。"
+          "text": "前阵子在河湾，我遇到一位被山兽打伤的青岚宗弟子。后来和清禾姐一起，把他接回医馆了。"
         },
         {
           "speaker": "npc",
@@ -78,7 +78,7 @@
         },
         {
           "speaker": "npc",
-          "text": "（正要收起信，手指却忽然停住。她看向药篓，神情渐渐认真起来。）"
+          "text": "（听你说起旧祠，她忽然望向放在一旁的药篓，神情认真了些。）"
         },
         {
           "speaker": "npc",
@@ -219,7 +219,7 @@
         },
         {
           "speaker": "npc",
-          "text": "（指腹在信纸的折痕上轻轻压过，过了一会儿才开口。）"
+          "text": "（手停在膝上，过了一会儿才开口。）"
         },
         {
           "speaker": "npc",
@@ -645,30 +645,63 @@
       "topic": "chat",
       "label": "修行的准备",
       "lines": [
-        {"speaker": "player", "text": "娘，我这几日一直照你教的练，能再试试引气了吗？"},
-        {"speaker": "npc", "text": "还得再下些功夫，别急着赶这一步。静下心来，把娘教的慢慢练熟。出门也照顾好自己，你平平安安的，娘才放心。"}
+        {
+          "speaker": "player",
+          "text": "娘，我这几日一直照你教的练，能再试试引气了吗？"
+        },
+        {
+          "speaker": "npc",
+          "text": "还得再下些功夫，别急着赶这一步。静下心来，把娘教的慢慢练熟。出门也照顾好自己，你平平安安的，娘才放心。"
+        }
       ],
-      "requires_flags": ["base.story.chaoshengguichu.practice_pending"],
-      "retire_flags": ["base.story.chaoshengguichu.practice_ready", "base.story.chaoshengguichu.practice_failed", "base.story.chaoshengguichu.practice_finished"]
+      "requires_flags": [
+        "base.story.chaoshengguichu.practice_pending"
+      ],
+      "retire_flags": [
+        "base.story.chaoshengguichu.practice_ready",
+        "base.story.chaoshengguichu.practice_failed",
+        "base.story.chaoshengguichu.practice_finished"
+      ]
     },
     "base.dialogue.mother.practice_ready": {
       "topic": "chat",
       "label": "准备尝试引气",
       "lines": [
-        {"speaker": "npc", "text": "前面的工夫够了。等精神养足，再照教过你的法子引气，娘在旁边。"}
+        {
+          "speaker": "npc",
+          "text": "前面的工夫够了。等精神养足，再照教过你的法子引气，娘在旁边。"
+        }
       ],
-      "requires_flags": ["base.story.chaoshengguichu.practice_ready"],
-      "retire_flags": ["base.story.chaoshengguichu.practice_pending", "base.story.chaoshengguichu.practice_failed", "base.story.chaoshengguichu.practice_finished"]
+      "requires_flags": [
+        "base.story.chaoshengguichu.practice_ready"
+      ],
+      "retire_flags": [
+        "base.story.chaoshengguichu.practice_pending",
+        "base.story.chaoshengguichu.practice_failed",
+        "base.story.chaoshengguichu.practice_finished"
+      ]
     },
     "base.dialogue.mother.practice_failed": {
       "topic": "chat",
       "label": "引气未成",
       "lines": [
-        {"speaker": "player", "text": "娘，我照着练了，可还是留不住那口气。"},
-        {"speaker": "npc", "text": "刚开始会这样。先停一停，把书里这一段再看一遍，别只想着赶紧练成。"}
+        {
+          "speaker": "player",
+          "text": "娘，我照着练了，可还是留不住那口气。"
+        },
+        {
+          "speaker": "npc",
+          "text": "刚开始会这样。先停一停，把书里这一段再看一遍，别只想着赶紧练成。"
+        }
       ],
-      "requires_flags": ["base.story.chaoshengguichu.practice_failed"],
-      "retire_flags": ["base.story.chaoshengguichu.practice_pending", "base.story.chaoshengguichu.practice_ready", "base.story.chaoshengguichu.practice_finished"]
+      "requires_flags": [
+        "base.story.chaoshengguichu.practice_failed"
+      ],
+      "retire_flags": [
+        "base.story.chaoshengguichu.practice_pending",
+        "base.story.chaoshengguichu.practice_ready",
+        "base.story.chaoshengguichu.practice_finished"
+      ]
     },
     "base.dialogue.mother.qi_after": {
       "topic": "chat",

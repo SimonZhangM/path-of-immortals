@@ -20,6 +20,7 @@ var close_button: Button
 var close_as_accept := false
 var error_label: Label
 var pick_sound: AudioStreamPlayer
+var change_cards: Array[Control] = []
 
 func _init() -> void:
 	name = "MapRewardDialog"
@@ -119,6 +120,7 @@ func _label(text: String, rect: Rect2, font_size: int, color: Color, parent: Con
 	return label
 
 func present(record: Dictionary, _category_name: String, handover := false, dim_background := true, closing_accepts := false) -> void:
+	_clear_changes()
 	close_as_accept = closing_accepts
 	close_button.visible = close_as_accept
 	shade.visible = dim_background
@@ -135,6 +137,44 @@ func present(record: Dictionary, _category_name: String, handover := false, dim_
 	canvas.add_child(card)
 	error_label.text = ""
 	accept_button.disabled = false
+	show()
+	_layout()
+
+func _clear_changes() -> void:
+	for tile: Control in change_cards:
+		canvas.remove_child(tile)
+		tile.queue_free()
+	change_cards.clear()
+
+func present_changes(changes: Array) -> void:
+	# A receipt for an already committed exchange. Confirmation never grants items.
+	_clear_changes()
+	if card != null:
+		canvas.remove_child(card)
+		card.queue_free()
+		card = null
+	close_as_accept = true
+	close_button.show()
+	shade.show()
+	heading.text = "获得物品"
+	accept_button.get_node("AcceptCaption").text = "确认"
+	error_label.text = ""
+	accept_button.disabled = false
+	var edge := 126.0
+	var spacing := 18.0
+	var total := changes.size() * edge + (changes.size() - 1) * spacing
+	for i in changes.size():
+		var row: Dictionary = changes[i].duplicate(true)
+		var quantity := int(row.quantity)
+		row.quantity = absi(quantity)
+		var tile := RewardTile.new()
+		tile.configure(row, edge)
+		tile.name_label.add_theme_font_size_override("font_size", 24)
+		tile.custom_minimum_size.x = edge
+		tile.quantity_label.text = ("−" if quantity < 0 else "+") + str(absi(quantity))
+		tile.position = Vector2((DESIGN_SIZE.x - total) * 0.5 + i * (edge + spacing), 175)
+		canvas.add_child(tile)
+		change_cards.append(tile)
 	show()
 	_layout()
 

@@ -1,6 +1,6 @@
 extends "res://tests/map_shop_tests.gd"
 
-const INN_POINT := "base.map.qingshizhen.point.n13"
+const INN_POINT := "base.map.quyu.qingshizhen.point.n13"
 const INN_EVENT := "base.map_event.qingshizhen.inn"
 
 func open_inn(map: Node) -> void:

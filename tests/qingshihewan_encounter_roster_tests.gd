@@ -37,7 +37,7 @@ func run() -> void:
 	var pig_ids: Array[String] = []
 	for species: String in GROUPS:
 		for n: int in GROUPS[species]:
-			var point := "base.map.qingshihewan.point.n%02d" % n
+			var point := "base.map.quyu.qingshihewan.point.n%02d" % n
 			var id: String = map.event_registry.by_point[point]
 			var event: Dictionary = map.event_registry.events[id]
 			var enabled := true

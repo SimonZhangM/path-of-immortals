@@ -25,6 +25,7 @@ var last_rest: Dictionary = {}
 var calendar_record: Dictionary = {}
 var initial_age := 15
 var growth: Dictionary = {}
+var achievements: Dictionary = {}
 var _growth_registry: ContentRegistry
 
 func configure(registry: ContentRegistry, config: Dictionary) -> String:
@@ -177,7 +178,8 @@ func apply_growth(value: Dictionary) -> void:
 	if int(growth.realm)>0: rank_name += " · " + names[layer-1] + "层"
 	character_definition.cultivation_rank = cultivation_rank_id
 	character_definition.cultivation_stage = names[layer-1]+"层" if int(growth.realm)>0 else ""
-	var base := CultivationGrowth.maxima(growth)
+	var base := preload("res://scripts/core/game_achievements.gd").maxima(growth,achievements)
+	character_definition.achievement_bonuses = preload("res://scripts/core/game_achievements.gd").bonuses(achievements)
 	for key: String in base:
 		character_definition["max_"+key] = base[key]
 		maxima[key] = int(base[key])+int(_active_board_bonuses.get(key,0))

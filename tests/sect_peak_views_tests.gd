@@ -22,11 +22,11 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(1920,1080)
-	var map := await boot("qinglanzong","base.map.qinglanzong.point.n15")
+	var map := await boot("qinglanzong","base.map.quyu.qinglanzong.point.n15")
 	if not map.startup_error.is_empty(): quit(1); return
 	check(map.event_registry.events.size()==7,"six additional peaks plus original Changqing")
 	check(map.travel.node_positions.size()==29 and map.content.get_node("Routes").get_child_count()==31,"current sect nodes and routes retained")
-	check(not map.event_registry.by_point.has("base.map.qinglanzong.point.n26"),"unassigned N26 remains unassigned")
+	check(not map.event_registry.by_point.has("base.map.quyu.qinglanzong.point.n26"),"unassigned N26 remains unassigned")
 	var completed: Dictionary = map.event_state.completed.duplicate(true)
 	var group := OS.get_environment("PEAK_VIEWS_GROUP")
 	var peak_names: Array = PEAKS.keys()
@@ -34,7 +34,7 @@ func run() -> void:
 	elif group=="2": peak_names=peak_names.slice(3,6)
 	for peak: String in peak_names:
 		var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qinglanzong_"+peak+"_view.json"))
-		var point: String = "base.map.qinglanzong.point."+PEAKS[peak][0]
+		var point: String = "base.map.quyu.qinglanzong.point."+PEAKS[peak][0]
 		check(raw.point_id==point and map.event_registry.by_point[point]==raw.id,"correct point binding "+peak)
 		check(raw.presentation.markers.size()<=5,"at most five points "+peak)
 		var texts: Array = raw.presentation.markers.map(func(m): return m.text)
@@ -98,8 +98,8 @@ func run() -> void:
 			await click_at(view.return_button.get_global_rect().get_center())
 			check(not view.visible and not map.event_state.is_active() and not map.travel.paused and map.travel.current_node_id==point,"return retains original node "+peak)
 	# Right click pops just the description, then the scene.
-	place(map,"base.map.qinglanzong.point.n10")
-	check(map._try_start_event("base.map.qinglanzong.point.n10","arrival",true),"arrival can reopen")
+	place(map,"base.map.quyu.qinglanzong.point.n10")
+	check(map._try_start_event("base.map.quyu.qinglanzong.point.n10","arrival",true),"arrival can reopen")
 	await click_at(map.location_view.marker_buttons.values()[0].get_global_rect().get_center())
 	for step in 2:
 		var right := InputEventMouseButton.new()

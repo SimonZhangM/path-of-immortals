@@ -77,13 +77,13 @@ func run() -> void:
 	check(not battle.music.playing, "one-shot music still ends normally")
 	battle.queue_free()
 	manager.free()
-	for map_id in ["base.map.diecuifeng", "base.map.qinglanshandao", "base.map.qingshihewan", ""]:
+	for map_id in ["base.map.quyu.diecuifeng", "base.map.quyu.qinglanshandao", "base.map.quyu.qingshihewan", ""]:
 		var regional_manager := GameManager.new()
 		var regional_audio := GameAudio.new()
 		root.add_child(regional_audio)
 		regional_audio.configure(regional_manager, true, map_id)
 		regional_audio.start_music()
-		var expected_path := "res://assets/battle2.mp3" if map_id in ["base.map.diecuifeng", "base.map.qinglanshandao"] else "res://assets/battle.mp3"
+		var expected_path := "res://assets/battle2.mp3" if map_id in ["base.map.quyu.diecuifeng", "base.map.quyu.qinglanshandao"] else "res://assets/battle.mp3"
 		var expected := load(expected_path) as AudioStreamMP3
 		check(regional_audio.music.stream.data == expected.data and regional_audio.music.stream.loop, "regional battle track: " + map_id)
 		regional_audio.play_victory()

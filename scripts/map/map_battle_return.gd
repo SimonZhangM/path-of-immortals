@@ -45,6 +45,7 @@ func _record_result() -> void:
 				return
 			if not _progression_recorded and player_status != null:
 				if not manager._durable_snapshot.get("growth",{}).is_empty():
+					player_status.achievements=manager._durable_snapshot.get("achievements",{})
 					player_status.apply_growth(manager._durable_snapshot.growth)
 				else:
 					player_status.cultivation_bonus_percent = manager._durable_loadout.cultivation_bonus_percent()
@@ -52,7 +53,10 @@ func _record_result() -> void:
 				_progression_recorded = true
 		_recorded = events.resolve_encounter(event_id, manager.simulation.state.result)
 		if event_id==QinglanDepartureQuest.data.battle.id and manager.simulation.state.finish_reason=="timeout":
-			manager.loot_summary = QinglanDepartureQuest.data.trial_rules.timeout_summary
+			manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_timeout_summary if _trial_replay() else QinglanDepartureQuest.data.trial_rules.timeout_summary
+
+func _trial_replay() -> bool:
+	return manager._durable_loadout!=null and "trial_passed" in QinglanDepartureQuest.story(manager._durable_loadout).done
 
 func _award_victory() -> String:
 	if manager.simulation == null or manager.simulation.state.result != "victory": return "仅战斗胜利后可结算掉落。"
@@ -71,6 +75,8 @@ func _award_victory() -> String:
 	state.formation_icons = manager._durable_loadout.formation_icons
 	var error := state.restore(manager._durable_snapshot)
 	if not error.is_empty(): return error
+	# The receipt covers progression and achievements as well as physical loot.
+	if state.battle_rewards.has(_battle_id): return ""
 	var remaining_items: Array = manager.enemies[0].inventory.get_instances().map(func(entry: Dictionary): return entry.item_id)
 	var prepared := BattleLoot.candidate(state, enemy, _battle_id, _loot_rolls, remaining_items)
 	if not prepared.error.is_empty(): return prepared.error
@@ -86,10 +92,11 @@ func _award_victory() -> String:
 	if error.is_empty() and not state.growth.is_empty() and player_status!=null:
 		for key: String in player_status.resources: state.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		var rewards: Dictionary=enemy.get("progression_rewards",{})
-		var cultivation_reward := snappedf(float(rewards.get("cultivation",0))*(1.0+state.cultivation_bonus_percent()/100.0),0.1)
-		CultivationGrowth.award(state.growth,CultivationGrowth.cents(cultivation_reward))
-		state.growth.experience=int(state.growth.get("experience",0))+int(rewards.get("experience",0))
+		var cultivation_reward := MapLoadoutState.Achievements.cultivation(state,CultivationGrowth.cents(float(rewards.get("cultivation",0))))
+		if CultivationGrowth.award(state.growth,cultivation_reward)<cultivation_reward: state.achievements.cultivation_remainder=0
+		state.growth.experience=int(state.growth.get("experience",0))+MapLoadoutState.Achievements.experience(state,int(rewards.get("experience",0)))
 	if error.is_empty():
+		MapLoadoutState.Achievements.record_battle(state,_battle_id,manager.enemies.map(func(member): return member.definition),manager.party[0].combat_hp_loss==0,manager.simulation.state.finished_at_usec)
 		MerchantRoadQuest.record_victory(state,event_id)
 		DeerRestQuest.record_victory(state,event_id)
 		QinglanDepartureQuest.record_victory(state,event_id,manager.simulation.state.finished_at_usec)
@@ -104,7 +111,8 @@ func _award_victory() -> String:
 	var names: PackedStringArray = []
 	for item_id: String in prepared.drops: names.append(manager.registry.get_item(item_id).display_name + " ×1")
 	manager.loot_summary = "获得材料：\n" + "\n".join(names) if not names.is_empty() else "本次未掉落材料。"
-	if event_id==QinglanDepartureQuest.data.battle.id: manager.loot_summary = "木傀考核通过。返回台边，与执事交谈。"
+	if event_id==QinglanDepartureQuest.data.battle.id:
+		manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_victory_summary if _trial_replay() else "木傀考核通过。返回台边，与执事交谈。"
 	if state.storage_blocks_running(): manager.loot_summary += "\n储物袋已超容量，地图上暂时只能行走。"
 	return ""
 

@@ -22,6 +22,11 @@ static func has_save(path: String) -> bool:
 	file.close()
 	if error != OK or not parser.data is Dictionary: return false
 	var raw: Dictionary = parser.data
+	var info: Variant = raw.get("save_info", {})
+	if info is Dictionary and info.has("new_character_start"):
+		if not info.new_character_start is bool: return false
+		if info.new_character_start:
+			if Slots.is_system(path) or Slots.is_working(path) or not _is_new_character_start(raw): return false
 	return (raw.get("version", 0) == 1 or raw.get("version", 0) == 2) and raw.get("board_id", "") is String \
 		and not str(raw.get("board_id", "")).is_empty() and raw.get("placements") is Array \
 		and (raw.version == 1 or raw.get("owned_units") is Dictionary)
@@ -40,11 +45,24 @@ static func resume_path(legacy_path: String) -> String:
 			if timestamp>latest_time:
 				latest = candidate
 				latest_time = timestamp
+	# A freshly created character must be resumable before its first checkpoint,
+	# without replacing an older character's shared quick/automatic snapshots.
+	var indexed := _indexed_path()
+	if not indexed.is_empty() and not Slots.is_working(indexed) and has_save(indexed):
+		var source_file := indexed if FileAccess.file_exists(indexed) else indexed + ".bak"
+		var raw := Files.read(source_file)
+		if _is_new_character_start(raw):
+			var timestamp := _initial_timestamp(raw, source_file)
+			if timestamp >= latest_time:
+				latest = indexed
+				latest_time = timestamp
 	if not latest.is_empty(): return latest
+	# Ordinary manual-save behavior remains unchanged when no shared checkpoint exists.
+	return indexed if not Slots.is_working(indexed) and has_save(indexed) else ""
+
+static func _indexed_path() -> String:
 	var source := index_path if FileAccess.file_exists(index_path) else index_path + ".bak"
-	if not FileAccess.file_exists(source):
-		# One-time compatibility for the existing single-save installation.
-		return legacy_path if has_save(legacy_path) else ""
+	if not FileAccess.file_exists(source): return ""
 	var file := FileAccess.open(source, FileAccess.READ)
 	if file == null: return ""
 	var parser := JSON.new()
@@ -53,8 +71,24 @@ static func resume_path(legacy_path: String) -> String:
 	if error != OK or not parser.data is Dictionary: return ""
 	var path: Variant = parser.data.get("path", "")
 	if not path is String or parser.data.get("version", 0) != 1: return ""
-	# A missing/damaged last-used save never silently selects another character.
-	return path if not Slots.is_working(path) and has_save(path) else ""
+	return path
+
+static func _is_new_character_start(raw: Dictionary) -> bool:
+	var info: Variant = raw.get("save_info", {})
+	if not info is Dictionary or not info.get("new_character_start") is bool or not info.new_character_start: return false
+	if info.get("save_kind", "") != "manual" or raw.get("version", 0) != 2: return false
+	var version: Variant = raw.get("new_game_version", 0)
+	if not (version is int or version is float) or float(version) != 1.0: return false
+	if not raw.get("is_test_save") is bool or raw.is_test_save: return false
+	return _initial_timestamp(raw, "") >= 0
+
+static func _initial_timestamp(raw: Dictionary, path: String) -> int:
+	var info: Dictionary = raw.get("save_info", {})
+	var value: Variant = info.get("saved_at_unix_ms", info.get("saved_at_unix", 0))
+	if not (value is int or value is float) or not is_finite(float(value)) or float(value) < 0.0 or float(value) != floorf(float(value)): return -1
+	if info.has("saved_at_unix_ms"): return int(value)
+	if info.has("saved_at_unix"): return int(value) * 1000
+	return int(FileAccess.get_modified_time(path)) * 1000 if not path.is_empty() else 0
 
 static func remember(path: String) -> Error:
 	if path.is_empty() or path == PREVIEW_PATH or Slots.is_working(path): return OK

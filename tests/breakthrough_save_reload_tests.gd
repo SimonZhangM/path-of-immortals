@@ -77,7 +77,7 @@ func run() -> void:
 	await create_timer(0.15).timeout
 	var position: float=presentation.music.get_playback_position()
 	await create_timer(0.2).timeout
-	check(presentation.map_id=="base.map.baishacun" and presentation.playlist==["res://assets/bgm-baishacun.mp3"],"village track bound")
+	check(presentation.map_id=="base.map.quyu.baishacun" and presentation.playlist==["res://assets/bgm-baishacun.mp3"],"village track bound")
 	check(presentation.music.playing and not presentation.music.stream_paused and presentation.music.get_playback_position()>position,"village audio playback advances")
 	for pair in [["map_inventory","is_inventory_open"],["map_breakthrough","is_breakthrough_open"],["map_tasks","is_task_open"],["map_world_map","is_world_map_open"]]:
 		await shortcut(pair[0])
@@ -87,10 +87,10 @@ func run() -> void:
 		elif pair[0]=="map_tasks": map.set_task_open(false)
 		else: map.set_world_map_open(false)
 		await settle()
-	var home := "base.map.baishacun.point.n05"
+	var home := "base.map.quyu.baishacun.point.n05"
 	map.travel.current_node_id=home
 	map.travel.stop_at_current_node()
-	map.loadout.set_map_location("base.map.baishacun",home)
+	map.loadout.set_map_location("base.map.quyu.baishacun",home)
 	check(map._start_registered_event(home,"click",true),"mother conversation opens")
 	await settle()
 	check(map.clinic_dialog.dialogue_rows.get_child_count()>0 and map.clinic_dialog._view.topics.size()==3,"mother text and three topics present")
@@ -99,16 +99,16 @@ func run() -> void:
 	check(map.clinic_dialog._view.selected=="chat" and map.clinic_dialog.dialogue_rows.get_child_count()>0,"mother chat content opens")
 	if DisplayServer.get_name()!="headless": await capture("mother-chat-restored")
 	map._close_clinic()
-	var exit_point := "base.map.baishacun.point.n01"
+	var exit_point := "base.map.quyu.baishacun.point.n01"
 	map.travel.current_node_id=exit_point
 	map.travel.stop_at_current_node()
-	map.loadout.set_map_location("base.map.baishacun",exit_point)
+	map.loadout.set_map_location("base.map.quyu.baishacun",exit_point)
 	check(map._try_open_exit(exit_point),"village exit opens")
 	map._confirm_exit()
 	await create_timer(2.8).timeout
 	var town = current_scene
-	check(is_instance_valid(town) and town!=map and town.definition.id=="base.map.qingshizhen" and town.startup_error.is_empty(),"actual village-to-town transition succeeds")
-	check(presentation.map_id=="base.map.qingshizhen" and presentation.music.playing,"destination music resumes")
+	check(is_instance_valid(town) and town!=map and town.definition.id=="base.map.quyu.qingshizhen" and town.startup_error.is_empty(),"actual village-to-town transition succeeds")
+	check(presentation.map_id=="base.map.quyu.qingshizhen" and presentation.music.playing,"destination music resumes")
 	if is_instance_valid(town) and town.has_method("deactivate_location"): town.deactivate_location()
 	Meta.stop()
 	# Invalid direct-F5 input reports the error instead of retaining a partial map.

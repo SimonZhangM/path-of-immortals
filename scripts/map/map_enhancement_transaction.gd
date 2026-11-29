@@ -42,6 +42,7 @@ static func execute(state: MapLoadoutState, main_id: String, auxiliary_ids: Arra
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
 	var error := candidate.restore(next, true)
+	if error.is_empty() and level+1==2: MapLoadoutState.Achievements.add_kind(candidate,"enhanced_kinds",main.id)
 	if error.is_empty(): error = MapLoadoutStore.save(candidate, save_path)
 	if not error.is_empty(): return error
 	error = state.restore(candidate.snapshot())

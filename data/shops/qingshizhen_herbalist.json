@@ -3,7 +3,7 @@
   "profile": "base.shop_profile.herbalist",
   "title": "药材铺",
   "leave_label": "离开药材铺",
-  "description": "药香盈柜，百草常备。叶伯在此收售药材、丹药、丹方与特制诱饵。",
+  "description": "药香盈柜，百草常备。叶伯在此收售药材与特制诱饵。",
   "purchase_discount": {
     "label": "学徒待遇",
     "tooltip": "正在叶伯铺中帮忙学药，\n购入常规药材与常用丹药时，\n可享八折学徒优惠。",
@@ -31,6 +31,38 @@
     },
     {
       "item_id": "base.material.xilutai",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.baisuihua",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.shiruzhi",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.yanjiegen",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.qingsuizhi",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.huilanye",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.ningluhua",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.chixushen",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.fuzhangguo",
       "category": "herb"
     }
   ]

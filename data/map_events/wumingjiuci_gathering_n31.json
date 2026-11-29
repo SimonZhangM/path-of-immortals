@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.wumingjiuci.gathering_n31",
   "type": "gathering",
-  "point_id": "base.map.wumingjiuci.point.n31",
+  "point_id": "base.map.quyu.wumingjiuci.point.n31",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-wumingjiuci-duanyuantengxi.webp",

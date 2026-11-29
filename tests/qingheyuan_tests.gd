@@ -1,7 +1,7 @@
 extends "res://tests/world_map_discovery_tests.gd"
 ## New transit map, existing story gate, save/resume, and static world art.
-const FIELD := "base.map.qingheyuan"
-const VILLAGE := "base.map.baishacun"
+const FIELD := "base.map.quyu.qingheyuan"
+const VILLAGE := "base.map.quyu.baishacun"
 const FIELD_LOCATION := "base.world_location.qingheyuan"
 const GATE := "base.story.qingshihewan.cultivator_rescued"
 

@@ -16,7 +16,7 @@ func run() -> void:
 	var texture := load(ASSET) as Texture2D
 	check(texture != null and texture.get_size() == Vector2(502, 502), "adopted 502-square portrait loads")
 	check(texture.get_image().has_mipmaps(), "actual imported texture has mipmaps")
-	var map := await boot("qinglanzong", "base.map.qinglanzong.point.n26")
+	var map := await boot("qinglanzong", "base.map.quyu.qinglanzong.point.n26")
 	current_scene = map
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()

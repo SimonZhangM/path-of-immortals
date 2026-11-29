@@ -6,7 +6,7 @@ const F := "base.story.xieyunshu."
 const JOIN := "base.story.qinglan.joined"
 const TASK := "base.story.tianhe.material_inquiry_assigned"
 const COMPLETE := "base.story.tianhe.inquiry_completed"
-const POINT_XIE := "base.map.qingshizhen.point.n01"
+const POINT_XIE := "base.map.quyu.qingshizhen.point.n01"
 const BAD_PATH := "res://artifacts/no-xie-directory/save.json"
 
 func finish(n: Dictionary, lib: NpcDialogueLibrary, day := 0) -> void:
@@ -88,7 +88,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 		var intro := "\n".join(DialogueJournal.view(late,lib,{}).rows.map(func(row):return row.text))
 		check("欧阳岚" in intro and "先前在镇上的药材铺" in intro and "原来是同门" in intro,"same-sect introduction uses real stage and name")
 		read(late,lib,"cultivation")
-		check("欧阳师弟" in "\n".join(DialogueJournal.view(late,lib,{}).rows.map(func(row):return row.text)),"surname-specific address supports compound surname")
+		var joined_words := "\n".join(DialogueJournal.view(late,lib,{}).rows.map(func(row):return row.text))
+		check("换个称呼" in joined_words and "师弟" not in joined_words and "师妹" not in joined_words,"joined banter works for either player gender")
 		read(late,lib,"cultivation")
 		check("家离青岚宗又不算远" in joined_text(lib,late,"cultivation.01"),"already joined player still gets valid life account")
 		check(late.npcs[XIE].seen.get(P+"welcome",0)==(1 if interrupted else 0),"only actually read old welcome remains")
@@ -170,10 +171,16 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	for flag in ["observable_comparison_ready","sample_and_reference_available"]:state.narrative.flags[F+flag]=true
 	DialogueJournal.select(state.narrative,lib,"shop",0,{})
 	for i in lib.segments[P+"shop.compare"].lines.size()-2:DialogueJournal.advance(state.narrative,lib,0)
+	check(state.restore(state.snapshot()).is_empty(),"normalize directly-authored dialogue fixture before disk comparison")
 	var before:=state.snapshot()
 	check(not NpcDialogueActions.command(state,lib,"advance",BAD_PATH).is_empty() and state.snapshot()==before,"failed save cannot publish a material discovery")
 	var path:="res://artifacts/xie-dialogue-%d.json" % Time.get_ticks_usec()
-	check(MapLoadoutStore.save(state,path).is_empty() and MapLoadoutStore.load_into(state,path).is_empty() and state.snapshot()==before,"partial reference branch survives reload")
+	var save_error := MapLoadoutStore.save(state,path)
+	var reload_error := MapLoadoutStore.load_into(state,path)
+	# JSON decodes the unrelated map-shortcut version as 1.0. Compare both
+	# snapshots in the same serialized representation, retaining every field.
+	var same_saved_values: bool = JSON.parse_string(JSON.stringify(state.snapshot()))==JSON.parse_string(JSON.stringify(before))
+	check(save_error.is_empty() and reload_error.is_empty() and same_saved_values,"partial reference branch survives reload: "+save_error+reload_error)
 	check(NpcDialogueActions.command(state,lib,"advance",path).is_empty() and MapLoadoutStore.load_into(state,path).is_empty() and state.narrative.flags.get(F+"compared_materials",false),"retry persists final line and participation together")
 	for other in ["yesongnian","suqinghe","qianwanshun","luhuaizhen","hantieshan"]:
 		var other_lib:=NpcDialogueLibrary.new()
@@ -197,6 +204,17 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town with Xie starts")
 	if not map.startup_error.is_empty():quit(1);return
+	# Text/knowledge revisions can exercise the model without the unrelated
+	# pointer-driven shop fixture, which predates staged optional-view loading.
+	if OS.get_environment("DIALOGUE_MODEL_ONLY")=="1":
+		var library := NpcDialogueLibrary.new()
+		check(library.load_file("res://data/dialogues/xieyunshu.json").is_empty(),"Xie library valid")
+		model_checks(map,library)
+		map.queue_free()
+		await settle()
+		print("XIE DIALOGUE MODEL: %d checks; %d failures"%[checks,failures])
+		quit(1 if failures else 0)
+		return
 	var dialog:=await open_person(map,POINT_XIE)
 	check(dialog.library!=null and dialog.library.definition.id==XIE,"N01 binds Xie")
 	if DisplayServer.get_name()=="headless":model_checks(map,dialog.library)

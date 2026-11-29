@@ -29,7 +29,7 @@ func run() -> void:
 			sign_count += 1
 			check(not point.location_note.strip_edges().is_empty(),"authored location name "+point.point_id)
 		layout.free()
-	var map := await boot("qinglanzong","base.map.qinglanzong.point.n09")
+	var map := await boot("qinglanzong","base.map.quyu.qinglanzong.point.n09")
 	if not map.startup_error.is_empty(): quit(1); return
 	var tip: PanelContainer = map.sign_tooltip
 	check(tip != null,"real map creates shared tooltip")
@@ -76,9 +76,9 @@ func run() -> void:
 	# A temporary quest overlay uses the same location and does not expose hidden base art.
 	var quest_signs = load("res://scripts/map/map_quest_signs.gd").new()
 	quest_signs.configure(map.content.get_node("Points"),map.sign_motion)
-	var quest_points: Array[String] = ["base.map.qinglanzong.point.n10"]
+	var quest_points: Array[String] = ["base.map.quyu.qinglanzong.point.n10"]
 	quest_signs.show_at(quest_points)
-	var overlay: Sprite2D = quest_signs.entries["base.map.qinglanzong.point.n10"].overlay
+	var overlay: Sprite2D = quest_signs.entries["base.map.quyu.qinglanzong.point.n10"].overlay
 	check(tip.sign_at(overlay.global_position)==overlay and tip.location_name(overlay)=="灵栖峰","runtime quest overlay shares location name")
 	quest_points.clear()
 	quest_signs.show_at(quest_points)
@@ -109,8 +109,8 @@ func run() -> void:
 	await move_mouse(a)
 	tip.started_usec=Time.get_ticks_usec()-1600000
 	await settle()
-	place(map,"base.map.qinglanzong.point.n10")
-	check(map._try_start_event("base.map.qinglanzong.point.n10","click",true),"open actual peak modal")
+	place(map,"base.map.quyu.qinglanzong.point.n10")
+	check(map._try_start_event("base.map.quyu.qinglanzong.point.n10","click",true),"open actual peak modal")
 	await settle()
 	check(not tip.visible and tip.hovered_sign==null,"modal state hides tooltip")
 	map._close_location_view()

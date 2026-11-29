@@ -1,5 +1,5 @@
 {
-  "id": "base.map.diecuifeng",
+  "id": "base.map.quyu.diecuifeng",
   "name": "叠翠峰",
   "exploration": {
     "enabled": true,
@@ -8,7 +8,7 @@
   "music": [
     "res://assets/bgm-diecuifeng-qinglanshandao.mp3"
   ],
-  "background": "res://assets/map-diecuifeng.webp",
+  "background": "res://assets/map-quyu-diecuifeng.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     3040,
@@ -16,22 +16,22 @@
   ],
   "layout_scene": "res://scenes/maps/diecuifeng_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
-  "start_point": "base.map.diecuifeng.point.n01",
+  "start_point": "base.map.quyu.diecuifeng.point.n01",
   "show_map_title": true,
   "title_image": "res://assets/map-title-diecuifeng-complete.webp",
   "exits": [
     {
-      "point_id": "base.map.diecuifeng.point.n32",
+      "point_id": "base.map.quyu.diecuifeng.point.n32",
       "title": "前往 青岚山道",
       "scene": "res://scenes/maps/qinglanshandao.tscn",
-      "target_point": "base.map.qinglanshandao.point.n01",
+      "target_point": "base.map.quyu.qinglanshandao.point.n01",
       "target_facing": "right"
     },
     {
-      "point_id": "base.map.diecuifeng.point.n01",
+      "point_id": "base.map.quyu.diecuifeng.point.n01",
       "title": "前往 青石镇",
       "scene": "res://scenes/maps/qingshizhen.tscn",
-      "target_point": "base.map.qingshizhen.point.n02",
+      "target_point": "base.map.quyu.qingshizhen.point.n02",
       "target_facing": "left"
     }
   ],
@@ -52,6 +52,7 @@
     "res://data/map_events/diecuifeng_encounter_n28.json",
     "res://data/map_events/diecuifeng_encounter_n30.json",
     "res://data/map_events/diecuifeng_gathering_n31.json",
-    "res://data/map_events/diecuifeng_encounter_n33.json"
+    "res://data/map_events/diecuifeng_encounter_n33.json",
+    "res://data/map_events/diecuifeng_gathering_n34.json"
   ]
 }

@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshizhen.herbalist",
   "type": "shop",
-  "point_id": "base.map.qingshizhen.point.n14",
+  "point_id": "base.map.quyu.qingshizhen.point.n14",
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_herbalist.json",
   "presentation": {

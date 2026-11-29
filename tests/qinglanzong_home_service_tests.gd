@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 
-const POINT := "base.map.qinglanzong.point.n33"
+const POINT := "base.map.quyu.qinglanzong.point.n33"
 const EVENT := "base.map_event.qinglanzong.home_rest"
 const WAREHOUSE := "base.warehouse.qinglanzong.home"
 const TOWN_WAREHOUSE := "base.warehouse.qingshizhen.home"

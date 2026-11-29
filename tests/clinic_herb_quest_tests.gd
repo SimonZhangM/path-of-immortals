@@ -44,7 +44,7 @@ func run() -> void:
 	var before := state.snapshot()
 	check(not HerbQuest.command(state,path,"begin","intro").is_empty() and state.snapshot()==before,"cannot start away from clinic")
 	check(HerbQuest.exit_blocked(state,RiverQuest.TOWN,HerbQuest.data.river_exit),"river exit initially locked")
-	check(not HerbQuest.exit_blocked(state,RiverQuest.TOWN,"base.map.qingshizhen.point.n04"),"herb slope exit stays available")
+	check(not HerbQuest.exit_blocked(state,RiverQuest.TOWN,"base.map.quyu.qingshizhen.point.n04"),"herb slope exit stays available")
 	var fixture := state.snapshot()
 	for id: String in fixture.quests[QuestState.ID].counts:
 		fixture.quests[QuestState.ID].counts[id] = 1

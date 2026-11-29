@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.diecuifeng.chest_n15",
   "type": "chest",
-  "point_id": "base.map.diecuifeng.point.n15",
+  "point_id": "base.map.quyu.diecuifeng.point.n15",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-baoxiang-diecuifeng-beilingshuxia1.webp",

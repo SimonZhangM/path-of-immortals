@@ -1,0 +1,17 @@
+{
+  "id": "base.map_event.qingshizhen.gathering_n22",
+  "type": "gathering",
+  "point_id": "base.map.quyu.qingshizhen.point.n22",
+  "trigger": "arrival",
+  "presentation": {
+    "description": "竹篱旁参畦松润，绿叶间露出红褐根颈。",
+    "notes": {
+      "base.gathering.quick": "挖取畦边参根，\n避开细小幼株。",
+      "base.gathering.careful": "沿根颈缓缓松土，\n保留细长赤须。",
+      "base.gathering.deep": "逐垄查看参株，\n寻找更多成熟参。"
+    }
+  },
+  "reward_prefix": "base.map_reward.qingshizhen.gathering_n22",
+  "title": "篱畔参圃",
+  "item_id": "base.material.chixushen"
+}

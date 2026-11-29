@@ -188,7 +188,7 @@ func sidebar_only(screen: Control) -> bool:
 
 func special_contexts(map: Node, scene_path: String) -> void:
 	var home := scene_path.contains("qingshizhen")
-	var point := "base.map.qingshizhen.point.n03" if home else "base.map.qingshihewan.point.n32"
+	var point := "base.map.quyu.qingshizhen.point.n03" if home else "base.map.quyu.qingshihewan.point.n32"
 	map.travel.current_node_id = point
 	map.travel.map_position = map.travel.node_positions[point]
 	map.travel.stop_at_current_node()

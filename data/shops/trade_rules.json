@@ -10,51 +10,189 @@
     "base.shop_profile.inn": {
       "label": "客栈吃食",
       "categories": [
-        {"id":"drink","label":"酒水","inventory_categories":["food"],"subcategories":["酒水"]},
-        {"id":"staple","label":"主食","inventory_categories":["food"],"subcategories":["主食"]},
-        {"id":"dish","label":"菜品","inventory_categories":["food"],"subcategories":["菜品"]},
-        {"id":"soup","label":"热汤","inventory_categories":["food"],"subcategories":["热汤"]}
+        {
+          "id": "drink",
+          "label": "酒水",
+          "inventory_categories": [
+            "food"
+          ],
+          "subcategories": [
+            "酒水"
+          ]
+        },
+        {
+          "id": "staple",
+          "label": "主食",
+          "inventory_categories": [
+            "food"
+          ],
+          "subcategories": [
+            "主食"
+          ]
+        },
+        {
+          "id": "dish",
+          "label": "菜品",
+          "inventory_categories": [
+            "food"
+          ],
+          "subcategories": [
+            "菜品"
+          ]
+        },
+        {
+          "id": "soup",
+          "label": "热汤",
+          "inventory_categories": [
+            "food"
+          ],
+          "subcategories": [
+            "热汤"
+          ]
+        }
       ]
     },
     "base.shop_profile.general": {
       "label": "普通商铺",
       "categories": [
-        {"id":"weapon","label":"武器","inventory_categories":["weapon"]},
-        {"id":"armor","label":"防具","inventory_categories":["armor"]},
-        {"id":"food","label":"食物","inventory_categories":[]},
-        {"id":"grocery","label":"杂货","inventory_categories":["plant","beast","key"],"subcategories":["布料","皮革","采药工具","采矿工具"]}
+        {
+          "id": "weapon",
+          "label": "武器",
+          "inventory_categories": [
+            "weapon"
+          ]
+        },
+        {
+          "id": "armor",
+          "label": "防具",
+          "inventory_categories": [
+            "armor"
+          ]
+        },
+        {
+          "id": "food",
+          "label": "食物",
+          "inventory_categories": []
+        },
+        {
+          "id": "grocery",
+          "label": "杂货",
+          "inventory_categories": [
+            "plant",
+            "beast",
+            "key",
+            "misc"
+          ],
+          "subcategories": [
+            "布料",
+            "皮革",
+            "采药工具",
+            "采矿工具",
+            "敬香用品"
+          ]
+        }
       ]
     },
     "base.shop_profile.herbalist": {
       "label": "药材铺",
       "categories": [
-        {"id":"herb","label":"药材","inventory_categories":["plant"]},
-        {"id":"bait","label":"诱饵","inventory_categories":[]}
+        {
+          "id": "herb",
+          "label": "药材",
+          "inventory_categories": [
+            "plant"
+          ]
+        },
+        {
+          "id": "bait",
+          "label": "诱饵",
+          "inventory_categories": []
+        }
       ]
     },
     "base.shop_profile.alchemy": {
       "label": "炼丹房",
       "categories": [
-        {"id":"pill","label":"丹药","inventory_categories":["pill"]},
-        {"id":"pill_recipe","label":"丹方","inventory_categories":[]}
+        {
+          "id": "pill",
+          "label": "丹药",
+          "inventory_categories": [
+            "pill"
+          ]
+        },
+        {
+          "id": "pill_recipe",
+          "label": "丹方",
+          "inventory_categories": []
+        }
       ]
     },
     "base.shop_profile.sect": {
       "label": "宗门商铺",
       "categories": [
-        {"id":"artifact","label":"法器","inventory_categories":["artifact"]},
-        {"id":"armor","label":"防具","inventory_categories":["armor"]},
-        {"id":"talisman","label":"符箓","inventory_categories":[]},
-        {"id":"material","label":"材料","inventory_categories":["mineral","beast","plant"]}
+        {
+          "id": "artifact",
+          "label": "法器",
+          "inventory_categories": [
+            "artifact"
+          ]
+        },
+        {
+          "id": "armor",
+          "label": "防具",
+          "inventory_categories": [
+            "armor"
+          ]
+        },
+        {
+          "id": "talisman",
+          "label": "符箓",
+          "inventory_categories": [
+            "talisman"
+          ]
+        },
+        {
+          "id": "material",
+          "label": "材料",
+          "inventory_categories": [
+            "mineral",
+            "beast",
+            "plant"
+          ]
+        }
       ]
     },
     "base.shop_profile.blacksmith": {
       "label": "铁匠铺",
       "categories": [
-        {"id":"weapon","label":"武器","inventory_categories":["weapon"]},
-        {"id":"armor","label":"防具","inventory_categories":["armor"]},
-        {"id":"material","label":"材料","inventory_categories":["mineral","beast","plant"]},
-        {"id":"equipment_recipe","label":"器方","inventory_categories":[]}
+        {
+          "id": "weapon",
+          "label": "武器",
+          "inventory_categories": [
+            "weapon"
+          ]
+        },
+        {
+          "id": "armor",
+          "label": "防具",
+          "inventory_categories": [
+            "armor"
+          ]
+        },
+        {
+          "id": "material",
+          "label": "材料",
+          "inventory_categories": [
+            "mineral",
+            "beast",
+            "plant"
+          ]
+        },
+        {
+          "id": "equipment_recipe",
+          "label": "器方",
+          "inventory_categories": []
+        }
       ]
     }
   }

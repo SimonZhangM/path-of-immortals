@@ -6,9 +6,9 @@
 
 ## 已完成的节点与任务衔接
 
-- 地图：`base.map.qinglanzong`，采用用户更新的3339×2508底图；无损mipmap导入，源图不改。
-- 蓝圈：`base.map.qinglanzong.point.n32`，名称“考核休息处”，原图坐标`(685, 2187)`，小屋门前。
-- 红线：`base.map.qinglanzong.route.r34`，双向连接N31木傀与N32，依台阶弯曲。现30节点／32路线，其余节点与路线保持。
+- 地图：`base.map.quyu.qinglanzong`，采用用户更新的3339×2508底图；无损mipmap导入，源图不改。
+- 蓝圈：`base.map.quyu.qinglanzong.point.n32`，名称“考核休息处”，原图坐标`(685, 2187)`，小屋门前。
+- 红线：`base.map.quyu.qinglanzong.route.r34`，双向连接N31木傀与N32，依台阶弯曲。现30节点／32路线，其余节点与路线保持。
 - 作者数据：`docs/sources/qinglanzong-route-plan-annotated-20261120.json`；用`docs/sources/build_qinglanzong_layout.py`重建，不直接改生成场景后丢失节点。
 - 目标地点配置：`data/quests/qinglan_departure.json`的`trial_rest_location`。
 
@@ -18,7 +18,7 @@
 
 ## 下一线程接入约定
 
-将正式`type: rest`事件绑定N32，建议稳定事件ID：`base.map_event.qinglanzong.rest_n32`；使用既有`MapTimeActions.rest()`流程。事件必须携带`point_id: base.map.qinglanzong.point.n32`，玩家实际`map_location`也必须在N32。
+将正式`type: rest`事件绑定N32，建议稳定事件ID：`base.map_event.qinglanzong.rest_n32`；使用既有`MapTimeActions.rest()`流程。事件必须携带`point_id: base.map.quyu.qinglanzong.point.n32`，玩家实际`map_location`也必须在N32。
 
 `MapTimeActions.rest()`已在成功候选、原子保存之前调用`QinglanDepartureQuest.record_rest(candidate, event)`。新事件使用原流程即可，无需再写任务状态或额外保存。保存失败则资源、日历和任务目标均不发布。若采用其他休息事务，仍应在同一次候选提交前调用此方法；不能在点击“开始”、弹窗打开或到达节点时调用。
 

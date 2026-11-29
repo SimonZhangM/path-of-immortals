@@ -32,6 +32,6 @@ registration={'inset_blue_center':center.tolist(),'scale':best[1],'trimmed_rgb_e
 (out/'reunion-registration.json').write_text(json.dumps(registration,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 p=ROOT/'data/quests/qinglan_departure.json';data=json.loads(p.read_text(encoding='utf-8'))
 data.get('pending_locations',{}).pop('reunion',None)
-data['route_triggers']={'reunion':{'map_id':'base.map.qinglanzong','route_id':'base.map.qinglanzong.route.r01','from_point':'base.map.qinglanzong.point.n01','to_point':'base.map.qinglanzong.point.n03','progress':progress,'position':[round(float(v),2) for v in samples[nearest]]}}
+data['route_triggers']={'reunion':{'map_id':'base.map.quyu.qinglanzong','route_id':'base.map.quyu.qinglanzong.route.r01','from_point':'base.map.quyu.qinglanzong.point.n01','to_point':'base.map.quyu.qinglanzong.point.n03','progress':progress,'position':[round(float(v),2) for v in samples[nearest]]}}
 p.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(registration))

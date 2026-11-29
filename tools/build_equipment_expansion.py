@@ -224,7 +224,7 @@ for shop in shops.values():shop['products']=[p for p in shop['products'] if p['i
 for x,r in zip(review['items'],records):
     prices['prices'][r['id']]=x['base_price']
     # User decision 2026-11-16: keep the definition, release with talisman content.
-    if x['code']=='luojinzhan': continue
+    if x['code']=='luojinzhan' and not any(r.get('category') == 'talisman' for r in inventory): continue
     which='qingshizhen_sect' if r['category']=='artifact' or r.get('armor_type')=='灵甲' else 'qingshizhen_blacksmith' if r['category']=='weapon' or r.get('armor_type')=='重甲' else 'qingshizhen_shop'
     product=dict(item_id=r['id'],category=r['category'])
     if x['purchase_realm']!='凡人':product['required_purchase_realm']='base.cultivation.qi_refining'

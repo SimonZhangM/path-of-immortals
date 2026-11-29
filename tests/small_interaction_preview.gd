@@ -12,7 +12,7 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
-	var map := await boot("qinglanzong","base.map.qinglanzong.point.n33")
+	var map := await boot("qinglanzong","base.map.quyu.qinglanzong.point.n33")
 	current_scene = map
 	var document := preload("res://scripts/map/map_story_document.gd").new()
 	map.add_child(document)

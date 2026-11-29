@@ -2,7 +2,7 @@
   "id": "base.map_event.qingshizhen.inn",
   "type": "inn",
   "trigger": "click",
-  "point_id": "base.map.qingshizhen.point.n13",
+  "point_id": "base.map.quyu.qingshizhen.point.n13",
   "title": "清石客栈",
   "dialogue": "res://data/dialogues/tongwantang.json",
   "description": "山路行人歇脚处，一壶暖酒，几样热菜，也是一日辛劳后的安稳。",

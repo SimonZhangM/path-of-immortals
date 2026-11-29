@@ -109,7 +109,7 @@ func run() -> void:
 	var before_visits: Dictionary = map.loadout.map_visited.duplicate(true)
 	await click(tracker.cards[0])
 	check(map.player.position==character_position and map.travel.mode=="idle","locating does not walk character")
-	var target: Vector2 = map.travel.node_positions["base.map.qingshizhen.point.n14"]
+	var target: Vector2 = map.travel.node_positions["base.map.quyu.qingshizhen.point.n14"]
 	check(map.map_viewport.get_rect().has_point(map.map_to_screen(target)),"shop target in visible camera area")
 	var marker_art: Control = controller.markers.get_child(0).get_child(0)
 	var before_y := marker_art.position.y

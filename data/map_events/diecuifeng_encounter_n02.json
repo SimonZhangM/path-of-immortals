@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.diecuifeng.encounter_n02",
   "type": "encounter",
-  "point_id": "base.map.diecuifeng.point.n02",
+  "point_id": "base.map.quyu.diecuifeng.point.n02",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/battle-diecuifeng-01-N02.webp"

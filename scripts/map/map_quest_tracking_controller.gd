@@ -65,12 +65,22 @@ func refresh() -> void:
 	tracker.display(entries)
 	_sync_visibility()
 	var targets := []
-	for entry: Dictionary in entries: targets.append_array(navigation.markers_for(entry,map.definition.id))
+	for entry: Dictionary in entries: targets.append_array(_available_markers(entry))
 	var signature := JSON.stringify(targets)
 	if signature!=_marker_signature:
 		_marker_signature = signature
 		_refresh_markers(targets)
 	_layout.call_deferred()
+
+func _available_markers(entry: Dictionary) -> Array:
+	var targets: Array = navigation.markers_for(entry,map.definition.id)
+	if map.event_state==null: return targets
+	# A partial harvest can leave the material objective unfinished while this
+	# node is exhausted. Read the same availability used by node interaction.
+	return targets.filter(func(target: Dictionary):
+		var event_id: String = map.event_state.registry.by_point.get(target.point_id,"")
+		var event: Dictionary = map.event_state.registry.events.get(event_id,{})
+		return event.get("type","")!="gathering" or not map.event_state.completed.has(event_id))
 
 func _layout() -> void:
 	var factor: float = minf(map.size.x/1920.0,map.size.y/1080.0)
@@ -126,7 +136,7 @@ func locate(entry: Dictionary) -> void:
 	var targets := QuestTracking.targets(entry)
 	if targets.is_empty(): return
 	var local := []
-	for target: Dictionary in navigation.markers_for(entry,map.definition.id):
+	for target: Dictionary in _available_markers(entry):
 		if target.map_id==map.definition.id and map.travel.node_positions.has(target.point_id): local.append(target)
 	if map.is_task_open(): map.set_task_open(false)
 	if not local.is_empty():

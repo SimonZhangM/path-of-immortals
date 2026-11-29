@@ -3,7 +3,7 @@ extends "res://tests/qingheyuan_tests.gd"
 const NPC := "base.npc.chengsuning"
 const P := "base.dialogue.chengsuning."
 const F := "base.story.chengsuning."
-const POINT := "base.map.qinglanzong.point.n02"
+const POINT := "base.map.quyu.qinglanzong.point.n02"
 
 func canonical(value: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(value))
@@ -154,7 +154,7 @@ func run() -> void:
 	check(map._try_start_event(POINT,"click",true), "reopen completed history")
 	check(dialog._view.rows[0].segment_id!=P+"greeting.visit.01", "return scene not repeated after load")
 	map._close_clinic()
-	place(map,"base.map.qinglanzong.point.n19")
+	place(map,"base.map.quyu.qinglanzong.point.n19")
 	check(map._try_start_event(map.travel.current_node_id,"click",true), "existing hall remains accessible")
 	check(dialog.library.definition.id=="base.npc.peizhaoheng", "shared view switches back to other NPC")
 	map._close_clinic()

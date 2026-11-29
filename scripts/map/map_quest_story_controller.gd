@@ -7,6 +7,11 @@ var retry_begin := ""
 var signs: RefCounted
 var defer_receipt_button: Button
 
+func _event(scene: String) -> Dictionary:
+	if model in [HomecomingQuest,MerchantRoadQuest]:
+		return model.event(scene,map.loadout)
+	return model.event(scene)
+
 func _ready() -> void:
 	map.startup_error = model.configuration_error()
 	if not map.startup_error.is_empty():
@@ -14,7 +19,7 @@ func _ready() -> void:
 		return
 	var registry := MapEventRegistry.new()
 	for scene: String in model.data.scenes:
-		var event: Dictionary = model.event(scene)
+		var event: Dictionary = _event(scene)
 		registry.events[event.id] = event
 	map.startup_error = map.dialogue.prepare(registry)
 	if not map.startup_error.is_empty():
@@ -75,7 +80,7 @@ func owns_dialogue() -> bool:
 
 func occupy(scene: String, phase := "dialogue") -> void:
 	map.event_state.active_id = model.PREFIX+scene
-	map.event_state._active_snapshot = model.event(scene)
+	map.event_state._active_snapshot = _event(scene)
 	map.event_state.phase = phase
 	map.travel.paused = true
 	map._end_drag()
@@ -96,7 +101,7 @@ func begin(scene: String) -> void:
 	var error: String = model.command(map.loadout,map.inventory_save_path,"begin",scene)
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
-		var event: Dictionary = model.event(scene)
+		var event: Dictionary = _event(scene)
 		map.dialogue.present(event,event.lines[0]+"\n"+error,event.line_speakers[0])
 		return
 	present()
@@ -109,7 +114,7 @@ func advance() -> void:
 	var previous: String = model.story(map.loadout).active
 	var error: String = model.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
-		map.dialogue.set_line_text(str(model.event(previous).lines[model.story(map.loadout).line])+"\n"+error,false)
+		map.dialogue.set_line_text(str(_event(previous).lines[model.story(map.loadout).line])+"\n"+error,false)
 		return
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()
@@ -124,7 +129,7 @@ func present() -> void:
 		map._ensure_event_views()
 		var record: Dictionary = model.reward_record(map.loadout)
 		if model in [HomecomingQuest,FishingNetQuest]:
-			var event: Dictionary = model.event(saved.active)
+			var event: Dictionary = _event(saved.active)
 			map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			var handover: bool = model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout)
 			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
@@ -134,7 +139,7 @@ func present() -> void:
 			map.dialogue.dismiss()
 			map.reward_dialog.present(record,"灵石")
 	else:
-		var event: Dictionary = model.event(saved.active)
+		var event: Dictionary = _event(saved.active)
 		map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
 
 func accept_reward() -> void:

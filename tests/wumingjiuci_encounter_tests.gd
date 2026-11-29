@@ -2,7 +2,7 @@ extends SceneTree
 
 const Session = preload("res://scripts/entry/game_save_session.gd")
 const DIR := "res://artifacts/wumingjiuci/"
-const MAP := "base.map.wumingjiuci"
+const MAP := "base.map.quyu.wumingjiuci"
 const DISTRIBUTION := {3:"huiyi_fu",4:"yanfu_duzhu",8:"xueju_huizhu",10:"heiwei_cishu",16:"xueju_huizhu",18:"heiwei_cishu",20:"huiyi_fu",23:"yanfu_duzhu",26:"xueju_huizhu",28:"huiyi_fu",30:"heiwei_cishu"}
 var checks := 0
 var failures := 0

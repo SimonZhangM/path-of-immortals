@@ -47,7 +47,7 @@ func run() -> void:
 	await settle()
 	if OS.get_environment("START_MENU_VISUAL_ONLY") == "1" and OS.get_environment("START_MENU_SHOW_CONTINUE") == "1":
 		page.continue_button.show()
-	check(page.background.texture.resource_path.ends_with("UI-game-bg1.webp"), "specified landscape")
+	check(page.background.texture.resource_path.ends_with("UI-startbg-haianyuantiao.webp"), "specified landscape")
 	check(page.logo.texture.atlas.resource_path.ends_with("UI-game-canglanjie.webp"), "specified logo")
 	check(page.version_label.text == "版本 v0.1", "concept interface wording removed")
 	check(page.tagline_label.text.replace(" ", "") == "凡尘尽处·仙途始于苍澜", "reference tagline")

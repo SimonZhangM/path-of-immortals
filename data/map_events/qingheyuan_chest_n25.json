@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingheyuan.chest_n25",
   "type": "chest",
-  "point_id": "base.map.qingheyuan.point.n25",
+  "point_id": "base.map.quyu.qingheyuan.point.n25",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-baoxiang-qingheyuan-tianweishicong1.webp",

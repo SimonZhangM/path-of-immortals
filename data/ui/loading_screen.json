@@ -1,0 +1,50 @@
+{
+  "reference_size": [2784, 1566],
+  "background": "res://assets/UI-loadingbg-shanmenyuanwang.webp",
+  "backgrounds": [
+    "res://assets/UI-loadingbg-shanmenyuanwang.webp",
+    "res://assets/UI-loadingbg-linchuangdujuan.webp",
+    "res://assets/UI-loadingbg-shuixianghegang.webp",
+    "res://assets/UI-loadingbg-yunshanjushi.webp",
+    "res://assets/UI-loadingbg-yaopucaiyao.webp",
+    "res://assets/UI-loadingbg-tingyuandanlu.webp",
+    "res://assets/UI-loadingbg-dukouzhouchuan.webp",
+    "res://assets/UI-loadingbg-musejushi.webp",
+    "res://assets/UI-loadingbg-lingshouxiangban.webp",
+    "res://assets/UI-loadingbg-yuntailianjian.webp"
+  ],
+  "loading_art": {
+    "texture": "res://assets/UI-loading-jindu-jiazai.webp",
+    "rect": [1085, 1139, 606, 141]
+  },
+  "caption_rect": [1260, 1203, 256, 65],
+  "caption_font_size": 43,
+  "caption_shade": {"padding": [34, 22], "opacity": 0.36},
+  "dots_rect": [1328, 1246, 120, 40],
+  "dots_spacing": 16,
+  "dots_radius": 2.4,
+  "dot_step_seconds": 0.38,
+  "dot_hold_seconds": 0.65,
+  "bar": {
+    "background": "res://assets/UI-loading-jindu-bg.webp",
+    "frame": "res://assets/UI-loading-jindu-frame.webp",
+    "rect": [668, 1223, 1437.92, 189.2],
+    "source_size": [1520, 200],
+    "fill_rect": [179, 75, 1161, 61],
+    "head": {
+      "texture": "res://assets/UI-loading-jindu-xiaoguo.webp",
+      "size": [83.2, 83.2],
+      "anchor": [198, 137],
+      "curve_center": [94, 137],
+      "curve_radius": [104, 111],
+      "overlap": 4
+    }
+  },
+  "tips_art": {
+    "texture": "res://assets/UI-loading-jindu-tips.webp",
+    "rect": [792, 1391, 1192, 90],
+    "text_rect": [220, 24, 746, 53]
+  },
+  "tips_font_size": 26,
+  "preview_seconds": 10.0
+}

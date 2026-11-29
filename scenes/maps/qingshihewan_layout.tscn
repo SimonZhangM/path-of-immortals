@@ -1,6 +1,6 @@
 [gd_scene load_steps=77 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/map-qingheshiwan.webp" id="1_bg"]
+[ext_resource type="Texture2D" path="res://assets/map-quyu-qingheshiwan.webp" id="1_bg"]
 [ext_resource type="Texture2D" path="res://assets/mapdot.webp" id="2_dot"]
 [ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="3_point"]
 [ext_resource type="Script" path="res://scripts/map/map_route.gd" id="4_route"]
@@ -409,308 +409,308 @@ metadata/_edit_lock_ = true
 [node name="R01_N01_N02" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_1")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r01"
+route_id = "base.map.quyu.qingshihewan.route.r01"
 start_point = NodePath("../../Points/N01")
 end_point = NodePath("../../Points/N02")
 
 [node name="R02_N02_N03" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_2")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r02"
+route_id = "base.map.quyu.qingshihewan.route.r02"
 start_point = NodePath("../../Points/N02")
 end_point = NodePath("../../Points/N03")
 
 [node name="R03_N03_N05" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_3")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r03"
+route_id = "base.map.quyu.qingshihewan.route.r03"
 start_point = NodePath("../../Points/N03")
 end_point = NodePath("../../Points/N05")
 
 [node name="R04_N05_N04" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_4")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r04"
+route_id = "base.map.quyu.qingshihewan.route.r04"
 start_point = NodePath("../../Points/N05")
 end_point = NodePath("../../Points/N04")
 
 [node name="R05_N05_N07" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_5")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r05"
+route_id = "base.map.quyu.qingshihewan.route.r05"
 start_point = NodePath("../../Points/N05")
 end_point = NodePath("../../Points/N07")
 
 [node name="R06_N07_N06" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_6")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r06"
+route_id = "base.map.quyu.qingshihewan.route.r06"
 start_point = NodePath("../../Points/N07")
 end_point = NodePath("../../Points/N06")
 
 [node name="R07_N07_N09" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_7")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r07"
+route_id = "base.map.quyu.qingshihewan.route.r07"
 start_point = NodePath("../../Points/N07")
 end_point = NodePath("../../Points/N09")
 
 [node name="R08_N08_N10" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_8")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r08"
+route_id = "base.map.quyu.qingshihewan.route.r08"
 start_point = NodePath("../../Points/N08")
 end_point = NodePath("../../Points/N10")
 
 [node name="R09_N09_N10" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_9")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r09"
+route_id = "base.map.quyu.qingshihewan.route.r09"
 start_point = NodePath("../../Points/N09")
 end_point = NodePath("../../Points/N10")
 
 [node name="R10_N10_N11" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_10")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r10"
+route_id = "base.map.quyu.qingshihewan.route.r10"
 start_point = NodePath("../../Points/N10")
 end_point = NodePath("../../Points/N11")
 
 [node name="R11_N11_N12" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_11")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r11"
+route_id = "base.map.quyu.qingshihewan.route.r11"
 start_point = NodePath("../../Points/N11")
 end_point = NodePath("../../Points/N12")
 
 [node name="R12_N12_N14" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_12")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r12"
+route_id = "base.map.quyu.qingshihewan.route.r12"
 start_point = NodePath("../../Points/N12")
 end_point = NodePath("../../Points/N14")
 
 [node name="R13_N14_N13" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_13")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r13"
+route_id = "base.map.quyu.qingshihewan.route.r13"
 start_point = NodePath("../../Points/N14")
 end_point = NodePath("../../Points/N13")
 
 [node name="R14_N14_N15" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_14")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r14"
+route_id = "base.map.quyu.qingshihewan.route.r14"
 start_point = NodePath("../../Points/N14")
 end_point = NodePath("../../Points/N15")
 
 [node name="R15_N15_N16" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_15")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r15"
+route_id = "base.map.quyu.qingshihewan.route.r15"
 start_point = NodePath("../../Points/N15")
 end_point = NodePath("../../Points/N16")
 
 [node name="R16_N15_N37" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_16")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r16"
+route_id = "base.map.quyu.qingshihewan.route.r16"
 start_point = NodePath("../../Points/N15")
 end_point = NodePath("../../Points/N37")
 
 [node name="R17_N15_EastExit" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_17")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r17"
+route_id = "base.map.quyu.qingshihewan.route.r17"
 start_point = NodePath("../../Points/N15")
 end_point = NodePath("../../Points/EastExit")
 
 [node name="R18_N37_N40" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_18")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r18"
+route_id = "base.map.quyu.qingshihewan.route.r18"
 start_point = NodePath("../../Points/N37")
 end_point = NodePath("../../Points/N40")
 
 [node name="R19_N20_N21" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_19")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r19"
+route_id = "base.map.quyu.qingshihewan.route.r19"
 start_point = NodePath("../../Points/N20")
 end_point = NodePath("../../Points/N21")
 
 [node name="R20_N21_N09" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_20")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r20"
+route_id = "base.map.quyu.qingshihewan.route.r20"
 start_point = NodePath("../../Points/N21")
 end_point = NodePath("../../Points/N09")
 
 [node name="R21_N20_N22" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_21")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r21"
+route_id = "base.map.quyu.qingshihewan.route.r21"
 start_point = NodePath("../../Points/N20")
 end_point = NodePath("../../Points/N22")
 
 [node name="R22_N20_N19" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_22")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r22"
+route_id = "base.map.quyu.qingshihewan.route.r22"
 start_point = NodePath("../../Points/N20")
 end_point = NodePath("../../Points/N19")
 
 [node name="R23_N19_N18" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_23")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r23"
+route_id = "base.map.quyu.qingshihewan.route.r23"
 start_point = NodePath("../../Points/N19")
 end_point = NodePath("../../Points/N18")
 
 [node name="R24_N18_N17" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_24")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r24"
+route_id = "base.map.quyu.qingshihewan.route.r24"
 start_point = NodePath("../../Points/N18")
 end_point = NodePath("../../Points/N17")
 
 [node name="R25_N16_N41" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_25")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r25"
+route_id = "base.map.quyu.qingshihewan.route.r25"
 start_point = NodePath("../../Points/N16")
 end_point = NodePath("../../Points/N41")
 
 [node name="R26_N41_N27" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_26")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r26"
+route_id = "base.map.quyu.qingshihewan.route.r26"
 start_point = NodePath("../../Points/N41")
 end_point = NodePath("../../Points/N27")
 
 [node name="R27_N27_N26" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_27")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r27"
+route_id = "base.map.quyu.qingshihewan.route.r27"
 start_point = NodePath("../../Points/N27")
 end_point = NodePath("../../Points/N26")
 
 [node name="R28_N26_N25" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_28")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r28"
+route_id = "base.map.quyu.qingshihewan.route.r28"
 start_point = NodePath("../../Points/N26")
 end_point = NodePath("../../Points/N25")
 
 [node name="R29_N25_N24" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_29")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r29"
+route_id = "base.map.quyu.qingshihewan.route.r29"
 start_point = NodePath("../../Points/N25")
 end_point = NodePath("../../Points/N24")
 
 [node name="R30_N24_N23" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_30")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r30"
+route_id = "base.map.quyu.qingshihewan.route.r30"
 start_point = NodePath("../../Points/N24")
 end_point = NodePath("../../Points/N23")
 
 [node name="R31_N23_N20" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_31")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r31"
+route_id = "base.map.quyu.qingshihewan.route.r31"
 start_point = NodePath("../../Points/N23")
 end_point = NodePath("../../Points/N20")
 
 [node name="R32_N23_N28" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_32")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r32"
+route_id = "base.map.quyu.qingshihewan.route.r32"
 start_point = NodePath("../../Points/N23")
 end_point = NodePath("../../Points/N28")
 
 [node name="R33_N28_N29" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_33")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r33"
+route_id = "base.map.quyu.qingshihewan.route.r33"
 start_point = NodePath("../../Points/N28")
 end_point = NodePath("../../Points/N29")
 
 [node name="R34_N29_N30" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_34")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r34"
+route_id = "base.map.quyu.qingshihewan.route.r34"
 start_point = NodePath("../../Points/N29")
 end_point = NodePath("../../Points/N30")
 
 [node name="R35_N30_N03" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_35")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r35"
+route_id = "base.map.quyu.qingshihewan.route.r35"
 start_point = NodePath("../../Points/N30")
 end_point = NodePath("../../Points/N03")
 
 [node name="R36_N03_N31" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_36")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r36"
+route_id = "base.map.quyu.qingshihewan.route.r36"
 start_point = NodePath("../../Points/N03")
 end_point = NodePath("../../Points/N31")
 
 [node name="R37_N29_N38" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_37")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r37"
+route_id = "base.map.quyu.qingshihewan.route.r37"
 start_point = NodePath("../../Points/N29")
 end_point = NodePath("../../Points/N38")
 
 [node name="R38_N36_N35" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_38")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r38"
+route_id = "base.map.quyu.qingshihewan.route.r38"
 start_point = NodePath("../../Points/N36")
 end_point = NodePath("../../Points/N35")
 
 [node name="R39_N35_N33" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_39")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r39"
+route_id = "base.map.quyu.qingshihewan.route.r39"
 start_point = NodePath("../../Points/N35")
 end_point = NodePath("../../Points/N33")
 
 [node name="R40_N33_N32" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_40")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r40"
+route_id = "base.map.quyu.qingshihewan.route.r40"
 start_point = NodePath("../../Points/N33")
 end_point = NodePath("../../Points/N32")
 
 [node name="R41_N33_N34" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_41")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r41"
+route_id = "base.map.quyu.qingshihewan.route.r41"
 start_point = NodePath("../../Points/N33")
 end_point = NodePath("../../Points/N34")
 
 [node name="R42_N38_N36" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_42")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r42"
+route_id = "base.map.quyu.qingshihewan.route.r42"
 start_point = NodePath("../../Points/N38")
 end_point = NodePath("../../Points/N36")
 
 [node name="R43_N38_N28" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_43")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r43"
+route_id = "base.map.quyu.qingshihewan.route.r43"
 start_point = NodePath("../../Points/N38")
 end_point = NodePath("../../Points/N28")
 
 [node name="R44_N14_N39" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_44")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r44"
+route_id = "base.map.quyu.qingshihewan.route.r44"
 start_point = NodePath("../../Points/N14")
 end_point = NodePath("../../Points/N39")
 
@@ -718,7 +718,7 @@ end_point = NodePath("../../Points/N39")
 [node name="R45_N40_N20" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_45")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r45"
+route_id = "base.map.quyu.qingshihewan.route.r45"
 start_point = NodePath("../../Points/N40")
 end_point = NodePath("../../Points/N20")
 
@@ -730,7 +730,7 @@ position = Vector2(334.5521, 202.343324)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n01"
+point_id = "base.map.quyu.qingshihewan.point.n01"
 location_note = "雾松崖径"
 
 [node name="N02" type="Sprite2D" parent="Points"]
@@ -738,7 +738,7 @@ position = Vector2(532.359253, 362.495913)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n02"
+point_id = "base.map.quyu.qingshihewan.point.n02"
 location_note = "西侧山门"
 
 [node name="N03" type="Sprite2D" parent="Points"]
@@ -746,7 +746,7 @@ position = Vector2(821.329705, 539.86921)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n03"
+point_id = "base.map.quyu.qingshihewan.point.n03"
 location_note = "西桥岔路"
 
 [node name="N04" type="Sprite2D" parent="Points"]
@@ -754,7 +754,7 @@ position = Vector2(900.452566, 341.831063)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n04"
+point_id = "base.map.quyu.qingshihewan.point.n04"
 location_note = "林间草坡"
 
 [node name="N05" type="Sprite2D" parent="Points"]
@@ -762,7 +762,7 @@ position = Vector2(952.054432, 438.26703)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n05"
+point_id = "base.map.quyu.qingshihewan.point.n05"
 location_note = "林间篝火"
 
 [node name="N06" type="Sprite2D" parent="Points"]
@@ -770,7 +770,7 @@ position = Vector2(972.695179, 133.46049)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n06"
+point_id = "base.map.quyu.qingshihewan.point.n06"
 location_note = "河心乱礁"
 
 [node name="N07" type="Sprite2D" parent="Points"]
@@ -778,7 +778,7 @@ position = Vector2(1173.942457, 236.784741)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n07"
+point_id = "base.map.quyu.qingshihewan.point.n07"
 location_note = "河心乱礁"
 
 [node name="N08" type="Sprite2D" parent="Points"]
@@ -786,7 +786,7 @@ position = Vector2(1397.550544, 90.408719)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n08"
+point_id = "base.map.quyu.qingshihewan.point.n08"
 location_note = "北岸林阶"
 
 [node name="N09" type="Sprite2D" parent="Points"]
@@ -794,7 +794,7 @@ position = Vector2(1593.637636, 337.525886)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n09"
+point_id = "base.map.quyu.qingshihewan.point.n09"
 location_note = "北中水岸岔口"
 
 [node name="N10" type="Sprite2D" parent="Points"]
@@ -802,7 +802,7 @@ position = Vector2(1861.967341, 200.621253)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n10"
+point_id = "base.map.quyu.qingshihewan.point.n10"
 location_note = "青溪渡口"
 
 [node name="N11" type="Sprite2D" parent="Points"]
@@ -810,7 +810,7 @@ position = Vector2(2027.093313, 124.850136)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n11"
+point_id = "base.map.quyu.qingshihewan.point.n11"
 location_note = "东北山口"
 
 [node name="N12" type="Sprite2D" parent="Points"]
@@ -818,7 +818,7 @@ position = Vector2(2214.580093, 274.6703)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n12"
+point_id = "base.map.quyu.qingshihewan.point.n12"
 location_note = "翻车商道"
 
 [node name="N13" type="Sprite2D" parent="Points"]
@@ -826,7 +826,7 @@ position = Vector2(2503.550544, 350.441417)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n13"
+point_id = "base.map.quyu.qingshihewan.point.n13"
 location_note = "山道歇舍"
 
 [node name="N14" type="Sprite2D" parent="Points"]
@@ -834,7 +834,7 @@ position = Vector2(2451.948678, 433.100817)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n14"
+point_id = "base.map.quyu.qingshihewan.point.n14"
 location_note = "东北商道岔口"
 
 [node name="N15" type="Sprite2D" parent="Points"]
@@ -842,7 +842,7 @@ position = Vector2(2491.510109, 720.686649)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n15"
+point_id = "base.map.quyu.qingshihewan.point.n15"
 location_note = "东桥岔口"
 
 [node name="N16" type="Sprite2D" parent="Points"]
@@ -850,7 +850,7 @@ position = Vector2(2558.592535, 970.386921)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n16"
+point_id = "base.map.quyu.qingshihewan.point.n16"
 location_note = "东南田边"
 
 [node name="N17" type="Sprite2D" parent="Points"]
@@ -858,7 +858,7 @@ position = Vector2(2275, 1188)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n17"
+point_id = "base.map.quyu.qingshihewan.point.n17"
 location_note = "临水双林"
 
 [node name="N18" type="Sprite2D" parent="Points"]
@@ -866,7 +866,7 @@ position = Vector2(2097, 1165)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n18"
+point_id = "base.map.quyu.qingshihewan.point.n18"
 location_note = "林岸浅滩"
 
 [node name="N19" type="Sprite2D" parent="Points"]
@@ -874,7 +874,7 @@ position = Vector2(1910.129082, 1046.158038)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n19"
+point_id = "base.map.quyu.qingshihewan.point.n19"
 location_note = "溪湾砂矿"
 
 [node name="N20" type="Sprite2D" parent="Points"]
@@ -882,7 +882,7 @@ position = Vector2(1788.004666, 825.73297)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n20"
+point_id = "base.map.quyu.qingshihewan.point.n20"
 location_note = "中央小屋岔口"
 
 [node name="N21" type="Sprite2D" parent="Points"]
@@ -890,7 +890,7 @@ position = Vector2(1652.119751, 567.422343)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n21"
+point_id = "base.map.quyu.qingshihewan.point.n21"
 location_note = "回水岭径"
 
 [node name="N22" type="Sprite2D" parent="Points"]
@@ -898,7 +898,7 @@ position = Vector2(1588.477449, 717.242507)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n22"
+point_id = "base.map.quyu.qingshihewan.point.n22"
 location_note = "西崖矿隙"
 
 [node name="N23" type="Sprite2D" parent="Points"]
@@ -906,7 +906,7 @@ position = Vector2(1457.752722, 989.3297)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n23"
+point_id = "base.map.quyu.qingshihewan.point.n23"
 location_note = "中央南侧岔口"
 
 [node name="N24" type="Sprite2D" parent="Points"]
@@ -914,7 +914,7 @@ position = Vector2(1566.116641, 1183.923706)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n24"
+point_id = "base.map.quyu.qingshihewan.point.n24"
 location_note = "断阶水口"
 
 [node name="N25" type="Sprite2D" parent="Points"]
@@ -922,7 +922,7 @@ position = Vector2(1865.407465, 1342.354223)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n25"
+point_id = "base.map.quyu.qingshihewan.point.n25"
 location_note = "东南水道"
 
 [node name="N26" type="Sprite2D" parent="Points"]
@@ -930,7 +930,7 @@ position = Vector2(2154.377916, 1383.683924)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n26"
+point_id = "base.map.quyu.qingshihewan.point.n26"
 location_note = "南岸深林"
 
 [node name="N27" type="Sprite2D" parent="Points"]
@@ -938,7 +938,7 @@ position = Vector2(2484, 1305)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n27"
+point_id = "base.map.quyu.qingshihewan.point.n27"
 location_note = "南坡岩径"
 
 [node name="N28" type="Sprite2D" parent="Points"]
@@ -946,7 +946,7 @@ position = Vector2(1222.104199, 892.893733)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n28"
+point_id = "base.map.quyu.qingshihewan.point.n28"
 location_note = "临溪石坡"
 
 [node name="N29" type="Sprite2D" parent="Points"]
@@ -954,7 +954,7 @@ position = Vector2(1008.816485, 842.953678)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n29"
+point_id = "base.map.quyu.qingshihewan.point.n29"
 location_note = "西南石阶岔口"
 
 [node name="N30" type="Sprite2D" parent="Points"]
@@ -962,7 +962,7 @@ position = Vector2(964.094868, 669.024523)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n30"
+point_id = "base.map.quyu.qingshihewan.point.n30"
 location_note = "落英林径"
 
 [node name="N31" type="Sprite2D" parent="Points"]
@@ -970,7 +970,7 @@ position = Vector2(766.287714, 746.517711)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n31"
+point_id = "base.map.quyu.qingshihewan.point.n31"
 location_note = "山坡荒地"
 
 [node name="N32" type="Sprite2D" parent="Points"]
@@ -978,7 +978,7 @@ position = Vector2(528.919129, 789.569482)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n32"
+point_id = "base.map.quyu.qingshihewan.point.n32"
 location_note = "瀑下静台"
 
 [node name="N33" type="Sprite2D" parent="Points"]
@@ -986,7 +986,7 @@ position = Vector2(497.958009, 1121.929155)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n33"
+point_id = "base.map.quyu.qingshihewan.point.n33"
 location_note = "南湾沙洲"
 
 [node name="N34" type="Sprite2D" parent="Points"]
@@ -994,7 +994,7 @@ position = Vector2(114.384137, 875.673025)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n34"
+point_id = "base.map.quyu.qingshihewan.point.n34"
 location_note = "西瀑石台"
 
 [node name="N35" type="Sprite2D" parent="Points"]
@@ -1002,7 +1002,7 @@ position = Vector2(771.4479, 1338.910082)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n35"
+point_id = "base.map.quyu.qingshihewan.point.n35"
 location_note = "西南小岛"
 
 [node name="N36" type="Sprite2D" parent="Points"]
@@ -1010,7 +1010,7 @@ position = Vector2(1026.017107, 1180.479564)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n36"
+point_id = "base.map.quyu.qingshihewan.point.n36"
 location_note = "潮湿溪石"
 
 [node name="N37" type="Sprite2D" parent="Points"]
@@ -1018,7 +1018,7 @@ position = Vector2(2135.457232, 765.46049)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n37"
+point_id = "base.map.quyu.qingshihewan.point.n37"
 location_note = "大桥西端"
 
 [node name="EastExit" type="Sprite2D" parent="Points"]
@@ -1026,7 +1026,7 @@ position = Vector2(2677.276827, 708.632153)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.east_exit"
+point_id = "base.map.quyu.qingshihewan.point.east_exit"
 location_note = "东侧道路末端"
 
 [node name="N38" type="Sprite2D" parent="Points"]
@@ -1034,7 +1034,7 @@ position = Vector2(1091.379471, 977.275204)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n38"
+point_id = "base.map.quyu.qingshihewan.point.n38"
 location_note = "瀑顶分岔"
 
 [node name="N39" type="Sprite2D" parent="Points"]
@@ -1042,7 +1042,7 @@ position = Vector2(2287.682737, 587.226158)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n39"
+point_id = "base.map.quyu.qingshihewan.point.n39"
 location_note = "桥东石滩"
 
 [node name="Sign" type="Sprite2D" parent="Points/N01"]
@@ -1295,7 +1295,7 @@ position = Vector2(1958.290824, 789.569482)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n40"
+point_id = "base.map.quyu.qingshihewan.point.n40"
 location_note = "小庙前血迹"
 
 [node name="N41" type="Sprite2D" parent="Points"]
@@ -1303,12 +1303,12 @@ position = Vector2(2446, 1103)
 scale = Vector2(0.192647, 0.192647)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
-point_id = "base.map.qingshihewan.point.n41"
+point_id = "base.map.quyu.qingshihewan.point.n41"
 location_note = "田边林岔"
 
 [node name="R46_N17_N41" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_46")
 script = ExtResource("4_route")
-route_id = "base.map.qingshihewan.route.r46"
+route_id = "base.map.quyu.qingshihewan.route.r46"
 start_point = NodePath("../../Points/N17")
 end_point = NodePath("../../Points/N41")

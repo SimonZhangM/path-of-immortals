@@ -3,9 +3,16 @@ extends RefCounted
 const Files = preload("res://scripts/entry/save_file.gd")
 const Metadata = preload("res://scripts/entry/save_metadata.gd")
 
-static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_path: String, path: String) -> String:
+static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_path: String, path: String, new_character_start := false) -> String:
 	if not catalog.can_store(path):
 		return "自动存档不能手动覆盖，请选择快速或手动档位。"
+	if new_character_start:
+		if state.get("new_game_version") != 1 or state.is_test_save:
+			return "新角色初始存档状态无效。"
+		if catalog.is_system(path) or MapLoadoutStore.SaveSlots.is_system(path) or MapLoadoutStore.SaveSlots.is_working(path):
+			return "新角色必须使用空的手动存档位。"
+		if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
+			return "新角色存档位已被占用，原存档保留。"
 	catalog.entries()
 	if not catalog.error.is_empty(): return catalog.error
 	var registered: Array = catalog.paths()
@@ -13,6 +20,7 @@ static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_pat
 	var snapshot := Metadata.stamp(state.snapshot(),source_path)
 	var quick: bool = catalog.is_quick(path) or MapLoadoutStore.SaveSlots.is_quick(path)
 	snapshot.save_info.save_kind = "quick" if quick else "manual"
+	if new_character_start: snapshot.save_info.new_character_start = true
 	if quick: snapshot.save_info.checkpoint_reason = "manual_save"
 	var result := Files.write(path,snapshot)
 	if result != OK: return "存储失败，原存档保留："+error_string(result)

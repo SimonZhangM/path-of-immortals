@@ -90,15 +90,25 @@ func test_all_spells() -> void:
 			sim.t01.forced_rolls.assign([0.0,.99,0.0,.99,0.0,.99,0.0,.99])
 			var spell := sim.cultivation.data(p,registry.get_item(id))
 			if spell.opcode=="change_cd": sim.timeline.change_cd("weapon",30_000_000,0)
-			sim.advance(float(sim.timeline.full_cd("spell"))/1_000_000)
 			var old_spirit := p.spirit
+			sim.advance(float(sim.timeline.full_cd("spell"))/1_000_000)
 			if spell.prepared:
 				check(sim.state.item_runtime.spell.activation_count==0 and p.spirit==old_spirit,"prepared waits without fee "+id+choice)
 				check(sim.cultivation.prepared(p,spell.opcode,sim.state.time_usec)=="spell","prepared is eligible "+id)
 			else:
+				sim.drain_events()
 				check(sim.timeline.request("spell"),"manual cast "+id+choice)
 				check(sim.state.item_runtime.spell.activation_count==1,"one activation "+id+choice)
-				check(p.spirit<old_spirit,"paid fee "+id+choice)
+				# Payment precedes recovery. Net spirit may stay full (燃灵指·回流).
+				# Derive the fee from content and branch rules, not the cost implementation.
+				var expected_fee := floorf(float(definition.spirit_cost)*(1.0+float(spell.get("cost_pct",0)))*10.0+.5)/10.0
+				var paid := -1.0
+				var restored := 0.0
+				for event: Dictionary in sim.drain_events():
+					if event.kind=="item_activated" and event.get("instance_id")=="spell": paid=float(event.spirit_cost)
+					if event.kind=="restore" and event.get("target_id")==p.id and event.get("resource")=="spirit": restored+=float(event.value)
+				check(expected_fee>0 and is_equal_approx(paid,expected_fee),"paid fee "+id+choice)
+				check(is_equal_approx(old_spirit+restored-p.spirit,expected_fee),"spirit ledger balances payment and recovery "+id+choice)
 				if spell.damage>0: check(e.hp<e.maximum("hp"),"spell causes damage "+id+choice)
 				if spell.opcode=="sword_screen": check(is_equal_approx(p.sword_screen.value,spell.shield),"screen value "+choice)
 				if spell.opcode=="status": check(sim.t01.layers(p,spell.statuses[0].status)>0 or not p.thunder_shields.is_empty(),"self status effect "+id+choice)
@@ -114,7 +124,8 @@ func test_review_revisions() -> void:
 	fast.advance(3)
 	var spirit := caster.spirit
 	fast.t01.forced_rolls.assign([0.0])
-	check(fast.timeline.request("spell") and is_equal_approx(spirit-caster.spirit,4.0),"疾羽 actually pays four spirit")
+	# 2026-11-14 halves the base fee to 2; 疾羽 still only reduces cooldown.
+	check(fast.timeline.request("spell") and is_equal_approx(spirit-caster.spirit,2.0),"疾羽 pays two spirit without a branch discount")
 	var normal := battle("base.spell.wind_01","透风")
 	check(normal.timeline.full_cd("spell")==4_000_000,"透风 keeps four-second CD")
 	for choice: String in ["风锋","灵行"]:
@@ -157,7 +168,7 @@ func test_review_revisions() -> void:
 	check(not tianluo.choose(registry.library,"base.cultivation_book.wood_05",8,"引火召雷"),"no link selection after active choice")
 	for id: String in registry.library.books:
 		var text := CultivationDescription.book(registry.get_item(id).combat)
-		check(text.contains("特定场所修炼") and not text.contains("赢得战斗"),"mechanical description identifies site cultivation requirement")
+		check(text.contains("修炼点") and text.contains("修炼度升重") and not text.contains("赢得战斗"),"mechanical description identifies site cultivation requirement "+id)
 	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_02").combat).contains("连携系统开放后可用"),"deferred options visible as preview only")
 	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_03").combat).contains("【学成常驻】"),"specialization persistent label")
 	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_04").combat).contains("【上阵生效】"),"combat book explains independent spells")
@@ -227,7 +238,7 @@ func test_special() -> void:
 	var many := battle()
 	p=many.state.teams[0][0]
 	for i in range(2,6): p.inventory.add_item("w"+str(i),"base.map_item.qingshi_short_sword",Vector2i(i,3))
-	check(is_equal_approx(many.t01.costs(p,registry.get_item("base.map_item.qingshi_short_sword"),0).x,6.0),"five weapons 200 percent stamina")
+	check(is_equal_approx(many.t01.costs(p,registry.get_item("base.map_item.qingshi_short_sword"),0).x,4.0),"five weapons 200 percent of two stamina")
 
 func test_prepared() -> void:
 	var sim := battle("base.spell.wind_05","留风")
@@ -238,7 +249,7 @@ func test_prepared() -> void:
 	var spirit := p.spirit
 	sim.t01.forced_rolls.assign([0.0,.99])
 	sim.timeline.request("enemy_weapon")
-	check(p.hp==hp and is_equal_approx(spirit-p.spirit,6),"ready dodge avoids hit and pays on trigger")
+	check(p.hp==hp and is_equal_approx(spirit-p.spirit,3),"ready dodge avoids hit and pays three spirit on trigger")
 	check(sim.t01.layers(p,"轻灵")==4,"dodge success produces agility")
 	check(sim.timeline.remaining("spell")==8_000_000,"dodge restarts CD after actual trigger")
 	var force := battle("base.spell.earth_06")
@@ -248,14 +259,23 @@ func test_prepared() -> void:
 	force.t01.forced_rolls.assign([0.0])
 	force.timeline.request("weapon")
 	check(force.state.item_runtime.spell.activation_count==1 and force.t01.layers(e,"疲惫")==10,"forced critical does not consume fatigue")
-	var tax := battle("base.spell.earth_07")
-	p=tax.state.teams[0][0]; e=tax.state.teams[1][0]
-	tax.advance(10)
-	e.stamina=3.4
-	var hp_before := p.hp
-	tax.timeline.request("enemy_weapon")
-	check(p.hp==hp_before and e.stamina==3.4 and tax.t01.layers(e,"重伤")==3,"tax interrupts unaffordable cast, no enemy fee, still injury")
-	check(tax.state.item_runtime.spell.activation_count==1,"tax pays once")
+	# Sword base 2 + 镇脉诀 50% = 3. Test one tenth below and exactly at cost.
+	for stamina: float in [2.9,3.0]:
+		var tax := battle("base.spell.earth_07")
+		p=tax.state.teams[0][0]; e=tax.state.teams[1][0]
+		tax.advance(10)
+		e.stamina=stamina
+		var hp_before := p.hp
+		var spirit_before := p.spirit
+		tax.t01.forced_rolls.assign([0.0,.99])
+		tax.timeline.request("enemy_weapon")
+		if stamina<3.0:
+			check(p.hp==hp_before and e.stamina==stamina and tax.state.item_runtime.enemy_weapon.activation_count==0,"tax interrupts unaffordable cast without enemy payment")
+		else:
+			check(p.hp<hp_before and e.stamina==0 and tax.state.item_runtime.enemy_weapon.activation_count==1,"tax allows exact payment without charging newly applied injury")
+		check(tax.t01.layers(e,"重伤")==3,"tax applies injury whether payment succeeds or fails")
+		check(tax.timeline.remaining("enemy_weapon")==5_500_000,"taxed weapon restarts full CD")
+		check(tax.state.item_runtime.spell.activation_count==1 and is_equal_approx(spirit_before-p.spirit,5),"tax pays its own fee once")
 
 func finish() -> void:
 	print("CULTIVATION CHECKS %d; FAILURES %d" % [checks,failures.size()])
@@ -273,7 +293,8 @@ func test_boundaries() -> void:
 	var sim := battle()
 	var p: PartyMemberState = sim.state.teams[0][0]
 	var e: PartyMemberState = sim.state.teams[1][0]
-	var expected := [3.0,3.8,4.5,5.3,6.0]
+	# Approved short sword base fee 2; each additional weapon adds 25%.
+	var expected := [2.0,2.5,3.0,3.5,4.0]
 	for n in 5:
 		if n>0: check(p.inventory.add_item("extra"+str(n),"base.map_item.qingshi_short_sword",Vector2i(n,3)),"weapon limit removed "+str(n+1))
 		check(is_equal_approx(sim.t01.costs(p,registry.get_item("base.map_item.qingshi_short_sword"),0).x,expected[n]),"weapon fee "+str(n+1))
@@ -317,26 +338,37 @@ func test_boundaries() -> void:
 	command.t01.forced_rolls.assign([0.0,.99])
 	check(command.timeline.request("spell","weapon"),"manual command chooses eligible weapon")
 	check(command.timeline.remaining("weapon")==old_cd and command.state.item_runtime.weapon.activation_count==0,"external command preserves weapon cycle")
-	check(is_equal_approx(old_spirit-p.spirit,4.5),"fast command fee branch")
+	check(is_equal_approx(old_spirit-p.spirit,2.3),"fast command pays 3 times 75 percent rounded to one decimal")
 	var union := battle("base.spell.metal_08","主兵")
 	p=union.state.teams[0][0]
 	p.inventory.add_item("second","base.map_item.qingshi_short_sword",Vector2i(1,3)); union.attach(p,0,"second",false); union.timeline.set_mode("second",false)
 	union.advance(6)
 	old_cd=union.timeline.remaining("weapon")
-	p.stamina=3.8
+	# Two weapons: each 2 * 1.25 * .5 = 1.25 -> 1.3, total 2.6.
+	p.stamina=2.5
+	old_spirit=p.spirit
+	check(not union.timeline.request("spell") and p.stamina==2.5 and p.spirit==old_spirit and union.state.item_runtime.spell.activation_count==0,"union cannot round the combined 2.5 instead of each participant fee")
+	p.stamina=2.6
 	union.t01.forced_rolls.assign([0.0,.99])
 	check(union.timeline.request("spell") and p.stamina==0,"union charges two separately rounded half fees once")
 	check(union.timeline.remaining("weapon")==old_cd and union.state.item_runtime.second.activation_count==0,"union preserves participant CDs")
-	var tax := battle("base.spell.earth_07")
-	p=tax.state.teams[0][0]; e=tax.state.teams[1][0]
-	add_spell(tax,e,"base.spell.wind_05","enemy_dodge",Vector2i(2,0))
-	tax.advance(10)
-	e.spirit=6
-	tax.t01.forced_rolls.assign([0.0,.99])
-	var old_hp := e.hp
-	tax.timeline.request("weapon")
-	check(e.hp<old_hp and e.spirit==6 and tax.state.item_runtime.enemy_dodge.activation_count==0,"tax cancels unaffordable prepared dodge before effect")
-	check(tax.state.item_runtime.spell.activation_count==1 and tax.timeline.remaining("enemy_dodge")==8_000_000,"tax paid once and failed prepared restarts")
+	# 听风步 base 3 + 镇脉诀 50% = 4.5; both cases can pay the untaxed fee.
+	for spirit: float in [4.4,4.5]:
+		var tax := battle("base.spell.earth_07")
+		p=tax.state.teams[0][0]; e=tax.state.teams[1][0]
+		add_spell(tax,e,"base.spell.wind_05","enemy_dodge",Vector2i(2,0))
+		tax.advance(10)
+		e.spirit=spirit
+		tax.t01.forced_rolls.assign([0.0,.99])
+		var old_hp := e.hp
+		var spirit_before := p.spirit
+		tax.timeline.request("weapon")
+		if spirit<4.5:
+			check(e.hp<old_hp and e.spirit==spirit and tax.state.item_runtime.enemy_dodge.activation_count==0,"tax cancels unaffordable prepared dodge before effect")
+		else:
+			check(e.hp==old_hp and e.spirit==0 and tax.state.item_runtime.enemy_dodge.activation_count==1,"taxed prepared dodge succeeds at exact payment threshold")
+		check(tax.t01.layers(e,"重伤")==3,"tax applies injury to prepared dodge on either payment outcome")
+		check(tax.state.item_runtime.spell.activation_count==1 and is_equal_approx(spirit_before-p.spirit,5) and tax.timeline.remaining("enemy_dodge")==8_000_000,"tax paid once and prepared restarts")
 	var guard := battle("base.spell.earth_05","蓄岳")
 	p=guard.state.teams[0][0]; e=guard.state.teams[1][0]
 	guard.advance(8)
@@ -344,14 +376,15 @@ func test_boundaries() -> void:
 	guard.t01.forced_rolls.assign([0.0,.01])
 	guard.timeline.request("enemy_weapon")
 	check(guard.t01.layers(p,"坚韧")==14,"guard bypasses tenacity consume then grants4")
-	check(is_equal_approx(p.maximum("hp")-p.hp,11.0),"guard suppresses critical and applies20 percent reduction: "+str(p.maximum("hp")-p.hp))
+	# Sword 6 * (unarmored slash 1.2 - guard .2) = 6, with no critical multiplier.
+	check(is_equal_approx(p.maximum("hp")-p.hp,6.0),"guard suppresses critical and applies20 percent reduction: "+str(p.maximum("hp")-p.hp))
 	var disabled := battle("base.spell.wind_05")
 	p=disabled.state.teams[0][0]
 	disabled.timeline.set_enabled("spell",false); disabled.advance(8)
 	check(disabled.cultivation.prepared(p,"dodge",8_000_000).is_empty(),"prepared off ignores trigger")
 	disabled.timeline.set_enabled("spell",true); p.spirit=0
 	check(disabled.cultivation.prepared(p,"dodge",8_000_000).is_empty(),"prepared short of resource remains waiting")
-	p.spirit=6
+	p.spirit=3
 	check(disabled.cultivation.prepared(p,"dodge",8_000_000)=="spell","resource restored reopens eligible trigger")
 
 func test_shield_order() -> void:
@@ -443,18 +476,29 @@ func test_attribution_and_weights() -> void:
 	check(p.armor_choice_required and sim.t01.configuration_issue().contains("甲型"),"exceptional tie without body needs explicit player selection")
 	p.armor_choice="轻甲"; sim.t01.refresh_equipment(p)
 	check(not p.armor_choice_required and p.armor_type=="轻甲","exceptional tie command accepts only highest candidates")
-	var mixed := battle()
-	p=mixed.state.teams[0][0]; e=mixed.state.teams[1][0]
-	learn(e,"base.cultivation_book.thunder_03",5,"雷罡反震")
-	mixed.advance(6)
-	p.weapon_enchantment={"ratio":.5}
-	p.hp=1
-	e.thunder_shields.assign([5.0,100.0])
-	mixed.t01.forced_rolls.assign([0.0,.99,0.0])
-	mixed.timeline.request("weapon")
-	check(p.hp==0 and e.hp==e.maximum("hp"),"shield reflection stops entire mixed attack before HP stage")
-	# 11*1.2 + (11*.5)*1.1 = 19.3; .6 absorption -> 11.6.
-	check(e.thunder_shields.size()==1 and is_equal_approx(e.thunder_shields[0],93.4),"reflection base uses actual full shield loss across both packets")
+	for lethal: bool in [true,false]:
+		var mixed := battle()
+		p=mixed.state.teams[0][0]; e=mixed.state.teams[1][0]
+		learn(e,"base.cultivation_book.thunder_03",5,"雷罡反震")
+		mixed.advance(6)
+		p.weapon_enchantment={"ratio":.5}
+		p.hp=1 if lethal else 20
+		e.thunder_shields.assign([5.0,100.0] if lethal else [2.0,3.0,100.0])
+		mixed.drain_events()
+		mixed.t01.forced_rolls.assign([0.0,.99,0.0])
+		mixed.timeline.request("weapon")
+		if lethal:
+			check(p.hp==0 and e.hp==e.maximum("hp"),"shield reflection stops entire mixed attack before HP stage")
+		else:
+			# Reflect the entire 6.3 absorbed, including the unbroken final layer:
+			# 6.3 * .5 * 1.1 = 3.465 -> 3.5. The original attack's 4.2 continues.
+			check(is_equal_approx(p.hp,16.5) and is_equal_approx(e.maximum("hp")-e.hp,4.2),"nonlethal reflection uses total shield loss and resumes remaining damage")
+		# Sword 6*1.2 + enchant (6*.5)*1.1 = 10.5; .6 absorption -> 6.3.
+		check(e.thunder_shields.size()==1 and is_equal_approx(e.thunder_shields[0],98.7),"reflection consumes full shield loss across both packets")
+		var reflections := 0
+		for event: Dictionary in mixed.drain_events():
+			if event.kind=="attack_started" and event.get("label")=="雷罡反震": reflections+=1
+		check(reflections==1,"one reflection even when the attack breaks multiple shield layers")
 	var frost := battle("base.spell.water_01","覆霜")
 	p=frost.state.teams[0][0]; e=frost.state.teams[1][0]
 	learn(p,"base.cultivation_book.water_03",1,"初霜")
@@ -464,6 +508,18 @@ func test_attribution_and_weights() -> void:
 	check(frost.t01.layers(e,"寒霜")==1 and e.frozen_until==0,"initial frost bonus survives cancellation but cannot trigger in same attack")
 
 func test_passives_and_recovery() -> void:
+	# 燃灵指·回流 pays 2 first, returns half the actual drain (at most 6),
+	# and clips recovery at the caster's maximum. A net gain is legitimate.
+	for drained_spirit: float in [0.0,1.0,6.0]:
+		var drain := battle("base.spell.water_05","回流")
+		var caster: PartyMemberState = drain.state.teams[0][0]
+		var target: PartyMemberState = drain.state.teams[1][0]
+		drain.advance(4)
+		caster.spirit=10
+		target.spirit=drained_spirit
+		drain.t01.forced_rolls.assign([0.0])
+		check(drain.timeline.request("spell"),"drain-return casts against available spirit "+str(drained_spirit))
+		check(target.spirit==0 and is_equal_approx(caster.spirit,8.0+drained_spirit*.5),"drain-return restores half the actual drain after paying two")
 	var sim := battle()
 	var p: PartyMemberState = sim.state.teams[0][0]
 	var e: PartyMemberState = sim.state.teams[1][0]
@@ -509,9 +565,10 @@ func test_passives_and_recovery() -> void:
 	var return_flow := battle("base.spell.water_08","回澜")
 	p=return_flow.state.teams[0][0]; e=return_flow.state.teams[1][0]
 	return_flow.advance(10)
-	p.spirit=p.maximum("spirit")*.2+20; p.stamina=p.maximum("stamina")*.5
+	# Current fee is 10. Keep the intended 20% / 50% ratios AFTER payment.
+	p.spirit=p.maximum("spirit")*.2+10; p.stamina=p.maximum("stamina")*.5
 	e.spirit=e.maximum("spirit")*.5; e.stamina=e.maximum("stamina")*.5
-	var before_spirit := p.spirit-20
+	var before_spirit := p.spirit-10
 	var before_stamina := p.stamina
 	return_flow.t01.forced_rolls.assign([0.0]); return_flow.timeline.request("spell")
 	# SPELL against NONE:60*(1.1+.5)=96; R=96*.5/1.5=32.

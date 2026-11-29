@@ -1,8 +1,8 @@
 {
   "quest_id": "quest.prologue.chaoshengguichu",
   "shop": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n14"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n14"
   },
   "presentation": {
     "background": "res://assets/map-event-chatframe.webp",
@@ -115,7 +115,20 @@
         "item_id": "base.map_item.yesongnian_letter",
         "quantity": 1
       },
-      "reward_after_line": 0
+      "reward_after_line": 0,
+      "pending_merchant_lines": [
+        "（从柜台内取出一封折好的信，放到你面前。）",
+        "你娘前些日子托人问你在铺里学得怎样，我给她写了回信。等你回村时，替我带给她。",
+        "好，我先放进包里。也有些日子没回去看她了。",
+        "手头的事忙妥了，就回去陪她住几天，铺里不用担心。",
+        "铺里要补的药……",
+        "缺什么我会安排。你把自己的东西带齐就行。",
+        "（将信收好，又低头看了一眼封口。）",
+        "叶伯，您没把我小时候认错药的事也写进去吧？",
+        "她问的是你如今学得怎样，我提那些做什么。倒是夸了你两句，可别翘尾巴。",
+        "那我可得亲手交给她。",
+        "去吧。也替我问声好。"
+      ]
     },
     "reunion": {
       "lines": [
@@ -256,17 +269,17 @@
         "真的成了……方才还怕是自己感觉错了。",
         "娘看过了，没有错。你自己再慢慢感受一下。",
         "（依言静了片刻。那缕灵息并未散去，你这才放下心来，抬头朝娘笑了笑。）",
-        "还在。前些时候总留不住，我还以为是哪里练错了。今天总算成了。",
-        "这阵子的工夫没白费。你肯静下心来练，不明白的地方也肯细问，娘都看在眼里。",
+        "还在……原来书里说的“引气入体”，是这样的。",
+        "这阵子的工夫没白费。方才那一段，你自己已经能走稳了。",
         "从前在镇上见到修士，总觉得离自己远得很。没想到，我也会有这一天。",
-        "要不是娘一点点讲给我听，那几页书，我还不知道要琢磨多久。",
-        "你愿意学，娘自然愿意教。看着你练成，娘心里也高兴。",
+        "从前只会照着书念，今天才觉出那些话的意思。",
+        "娘能讲给你听，终究还得你自己练明白。今天做得很好。",
         "（替你理了理衣领，低头看见摊开的书，又轻轻笑了。）",
-        "刚回来时，你还说这几页有好些地方看不明白。如今再看，是不是不一样了？",
-        "嗯。有几句话，以前只是记着，今天才算明白了。",
-        "那就好。以后也是这样，书要看，自己也要慢慢练。",
-        "我还想再坐一会儿。这次好不容易练成，总想多体会一下。",
-        "娘知道你高兴。不过今天先到这里，让气息稳一稳，明天再练。",
+        "还有哪里拿不准吗？",
+        "眼下没有。我想再坐一会儿，把刚才的感觉记牢。",
+        "记着就好，不必急着再练一遍。",
+        "嗯，今天先到这里。",
+        "这才好。起来慢些，气息刚稳，别猛地起身。",
         "好。刚才只顾着行气，倒没觉得饿，现在才想起还没吃饭。",
         "饭还温着呢。起来慢些，娘去给你盛。😊",
         "（将书合好，放到桌边。起身时，你又静静感受了一下，那缕灵息仍在体内。）",
@@ -336,6 +349,9 @@
       ],
       "line_speakers": [
         "base.npc.yesongnian"
+      ],
+      "pending_merchant_lines": [
+        "对了，还有封信，你先收着。"
       ]
     }
   },
@@ -348,31 +364,31 @@
   "locations": {
     "intro": {
       "name": "青石镇",
-      "image": "res://assets/map-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.webp"
     },
     "homeward": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     },
     "chat": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     },
     "talks": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     },
     "practice": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     },
     "guidance": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     },
     "rejoice": {
       "name": "白沙村",
-      "image": "res://assets/map-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.webp"
     }
   },
   "objectives": {
@@ -384,8 +400,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n14",
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n14",
             "world_location_id": "base.world_location.qingshizhen",
             "point_marker": false
           }
@@ -407,8 +423,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun"
           }
         ]
@@ -422,8 +438,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun",
             "point_marker": true
           }
@@ -438,8 +454,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun"
           }
         ]
@@ -453,8 +469,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.qingshihewan",
-            "point_id": "base.map.qingshihewan.point.n32",
+            "map_id": "base.map.quyu.qingshihewan",
+            "point_id": "base.map.quyu.qingshihewan.point.n32",
             "world_location_id": "base.world_location.qingshihewan"
           }
         ]
@@ -466,8 +482,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun",
             "point_marker": true
           }
@@ -482,8 +498,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun",
             "point_marker": false
           }
@@ -498,8 +514,8 @@
         "show_count": false,
         "targets": [
           {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n05",
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05",
             "world_location_id": "base.world_location.baishacun"
           }
         ]
@@ -507,8 +523,8 @@
     ]
   },
   "home": {
-    "map_id": "base.map.baishacun",
-    "point_id": "base.map.baishacun.point.n05"
+    "map_id": "base.map.quyu.baishacun",
+    "point_id": "base.map.quyu.baishacun.point.n05"
   },
   "mother_person": {
     "name": "林晚晴",

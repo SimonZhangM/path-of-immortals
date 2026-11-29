@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshizhen.cultivation",
   "type": "cultivation",
-  "point_id": "base.map.qingshizhen.point.n05",
+  "point_id": "base.map.quyu.qingshizhen.point.n05",
   "trigger": "click",
   "title": "修炼所",
   "description": "镇中一处清静修行之所。\n可在此调息导气，演练器具，稳固修为。",

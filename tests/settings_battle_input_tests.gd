@@ -95,7 +95,7 @@ func run() -> void:
 	var view := WorldMap.new()
 	root.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	view.present("base.map.qingshihewan",{})
+	view.present("base.map.quyu.qingshihewan",{})
 	await settle()
 	check(view.close_keys.text=="N/Esc", "world map closing hint follows remapped key")
 	var anchor: Vector2 = view.map_window.size*0.5

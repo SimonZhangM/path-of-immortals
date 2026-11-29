@@ -1,5 +1,39 @@
 # 苍澜界
 
+**运行诊断日志（2026-11-28）：**重启后默认记录关键操作、错误、地图／界面现场、战斗种子和疑似主线程停更。卡住后保留用户目录`logs`：原生日志`godot.log`与`diagnostics`子目录一起查看。[位置、保留规则及排查方法](docs/runtime-diagnostics-options.md)。后台写盘，正常暂停仍保留心跳；未正常退出不等于已确认崩溃。详细诊断／转储尚未开启。
+
+**读档统一加载画面（2026-11-28）：**开始菜单／游戏内存档页“读取”和“继续修行”已使用同一套加载背景、状态、真实进度条和随机小贴士。重启生效；[界面与验证](docs/loading-screen-preview.md#读档统一加载与固定点号2026-11-28最新)。隔离APPDATA／LOCALAPPDATA后可运行`tests/run_t01.ps1 -Script res://tests/illustrated_resume_tests.gd -Render`，本轮48项通过。
+
+**九种药材物品图已接（2026-11-28）：**采用用户提供的627²透明WebP，重启游戏查看。仅更新物品图片与无损mipmap导入，采药地点弹窗保持；[采用记录](docs/sources/herb-art-adoption-20261128.json)。
+
+**药材地图节点更新（2026-11-28）：**8种普通药材的实际采集地点已配置，[8处节点与弹窗交接表](docs/herb-node-popup-handoff-20261128.md)供另一线程处理场景插图／描述。隔离APPDATA／LOCALAPPDATA后执行`tests/run_t01.ps1 -Script res://tests/herb_node_placement_tests.gd`；246项通过，3张布局及4处局部已渲染核对。弹窗素材本轮未修改。
+
+**九种药材已接入（2026-11-28）：**前8种可在青石镇药材铺购买；金髓果每轮战胜叠翠峰N30护果灵猿后，点击树下领取1枚，沿20天刷新。9张配图已交付Downloads根目录627²透明PNG，待用户WebP后绑定。[数据与边界](docs/herb-expansion-review-20261128.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行`tests/run_t01.ps1 -Script res://tests/herb_expansion_tests.gd -Render`；本轮99项通过。
+
+**Godot运行加载画面（2026-11-28）：**项目管理器点击“运行”或编辑器F5，使用UI-loadingbg-*共10张加载图，每次等概率随机选一张、当次固定，允许连续重复；山门远望最终可用版已接。显示真实进度、弧形光效、粒子和随机提示，完成后回到原存档地图。开始页UI-startbg-*共6张仍顺序轮换。重启生效。[随机规则与验证](docs/loading-screen-preview.md#山门远望定稿与随机加载2026-11-28最新) · [入口说明](docs/game-entry-points.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/loading_background_random_tests.gd -Render`。
+
+**正式创角已接通（2026-11-27）：**从开始菜单“开启新程”或[踏入仙途入口](测试踏入仙途.cmd)完成四页，第4页点击“踏入仙途”会创建新角色，经真实加载进度自动进入青石镇家中，播放晨起对白并展开主线一。普通行囊、青石短剑、粗布甲各1件且已装备；女性暂共用现有外观，真实性别保存。初始快照使用新的空手动槽；继续修行与Godot直接运行仍沿原续玩入口。原10秒动画预览仅在开发时显式设置`loading_preview_only=true`启用。[初始规则、存档边界与50项专项验证](docs/new-game-integration.md) · [加载图层与短提示](docs/loading-screen-preview.md)。
+
+**测试档也可体验成就（2026-11-27最新）：**保留is_test_save标记，成就统计、领取与加成正常生效。当前炼气档重启后进入古树，可点击“引气入道”的可达成；未记录的过去次数不补造。“历程成就”替换传奇分类名称，进度与状态标签改为卡片右侧中部。最新模型89项＋UI52项通过，证据`artifacts/gushu-status-test-save-20261127/`；运行方法沿下方专项命令，先隔离用户目录。
+
+**古树当前档交互（2026-11-27最新）：**每系列只显示当前档。点“可达成”领奖后保留“已达成”，再点后者才换下一档；累计数值保留，重开／读档保持切档状态。末档保留完成，进入炼气即可满足引气入道。古树左插图已接，顶部计数缩小避开分割线。隔离APPDATA／LOCALAPPDATA后运行`tests/run_t01.ps1 -Script res://tests/gushu_current_tier_tests.gd -Render`，本轮46项通过、双分辨率截图位于`artifacts/gushu-current-tier-20261127/`；重启验收。
+
+**成就扩至16系列（2026-11-27最新）：**14项已开放、功行圆满／强敌克胜2项长期预览；完成率只统计36个发布档，未来26档不计。从容应试要求45模拟秒内通过木傀挑战，古树领取后武器暴击率＋0.5个百分点。完成4-9考核结果对白后，可回青岚宗N31点击“再次挑战”，无需重置主线。[本轮范围与304项验证](docs/achievement-expansion-20261127.md)。隔离APPDATA／LOCALAPPDATA后运行`tests/run_t01.ps1 -Script res://tests/achievement_expansion_tests.gd -Render`，覆盖重试、保存、领取与预览。
+
+**古树成就卡与16系列图标（2026-11-27最新）：**左图标已按系列接入，各档复用；保留原框比例与三行结构。重启后到青石镇N11查看。纯视觉预览先隔离APPDATA／LOCALAPPDATA，再运行`tests/run_t01.ps1 -Script res://tools/preview_gushu_card_layout.gd -Render`；按当前单档规则输出五分类分页的1080p／2K预览至`artifacts/gushu-current-tier-20261127/layout/`，核对16种纹理，不执行点击／领取或读取真实存档。
+
+**古树回顾限一次（2026-11-27修正）：**重启后，N11旧凳修好回顾读完一次就会保存已读，之后点击直接进入成就弹窗。旧档此前未记录是否读过，更新后最多再显示一次；正常支线流程保持。隔离用户目录后，直接相关检查为`tests/run_t01.ps1 -Script res://tests/old_bench_quest_tests.gd`，本轮66项通过。
+
+**成就与古树弹窗（2026-11-27最新）：**重启后到青石镇N11古树，停稳点击打开；旧凳剧情仍优先。六分类可切换，左成就／右加成分别滚轮查看；达标后点击“可达成”才获得加成，成功后渐隐进度并渐显“已达成”，离开／Esc／右键关闭。当前36档发布、未来26档不入分母，旧已领取收益保留，右侧图标暂空、左侧大场景待补。[规则、布局与历史UI验证](docs/achievement-system-integration.md)。测试先将APPDATA／LOCALAPPDATA指向artifacts下隔离目录，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/gushu_achievement_ui_tests.gd -Render`；此专项含测试鼠标事件注入和双分辨率渲染。模型／实际结算检查将Script换为`res://tests/achievement_tests.gd`／`res://tests/achievement_integration_tests.gd`并去掉`-Render`，均不读取真实存档。
+
+**序章对白修订（2026-11-27）：**18组审阅稿已接，重启游戏后继续原档即可；旧测灵中途存档自动续接新句位。[实施范围与验证](docs/prologue-dialogue-integration-20261127.md)。开发验证先隔离APPDATA／LOCALAPPDATA，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/prologue_dialogue_revision_tests.gd`；静态文案预览将脚本换为`res://tools/preview_prologue_dialogue_revision.gd`并加`-Render`。
+
+**香已接入（2026-11-27）：**青石镇普通商铺“杂货”购买，每支买2／卖1灵石；储物袋归杂物，每单位1支，不可上阵。祈愿实际扣香与祝福结算仍待开发。图片／两店专项：`tests/item_art_shop_adoption_tests.gd -Render`（使用既有runner并隔离APPDATA／LOCALAPPDATA）。
+
+**符箓29种（2026-11-27最新）：**重启后在青石镇或青岚宗宗门商铺“符箓”购买，4页共29种；炼气起用，战斗中双击己方阵盘上的即用／持续符箓，被动自动触发。即用共享2秒、持续默认1个、所有符无上阵CD。29张用户正式WebP及9持续符效图标已接（2026-11-27）；[29张配图已交付审阅](output/imagegen/物品汇总/符箓/制作稿/三类符箓_横卷与薄纸_20261126/README.md)，用户已授权采用。[正式规则与验证](docs/talisman-integration-20261126.md)。隔离APPDATA／LOCALAPPDATA后运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/talisman_v2_tests.gd`；商铺／战斗静态预览将Script改为`res://tests/talisman_visual_tests.gd`／`res://tests/talisman_battle_visual_tests.gd`并加`-Render`，均只写测试存档。
+
+**成长纪事UI与年龄（2026-11-26）：**重启后到青石镇N27土地庙，选择“成长纪事”；按现有剧情事实显示八条中已完成的经历，每屏五条，滚轮翻阅、点击查看。阶段条紧跟完成时年龄，之后不会随当前年龄改变；旧档缺日期显示“年龄未记”。32张配图已接：每条左栏图、右栏大图及两项收获图按ID对应；左图72²、右图180²，收获图文分别居中、中间圆点固定；见[UI记录](docs/tudimiao-ui-integration.md#成长纪事ui接入2026-11-26最新)。不新增奖励。隔离APPDATA／LOCALAPPDATA后，年龄专项运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/growth_chronicle_completion_tests.gd`；纯视觉预览将Script改为 `res://tools/preview_tudimiao_chronicle_art.gd` 并加 `-Render`，不跑鼠标套件。
+
 **启动优化（2026-11-25）：**Godot直接运行与“继续修行”已统一分阶段加载；首屏不再预建储物袋／功法／事件弹窗，不全量加载物品贴图。停止当前游戏后重新运行生效。[测量口径、限制与检查命令](docs/game-entry-points.md#统一启动优化2026-11-25已接入)。美术更新后隔离APPDATA／LOCALAPPDATA，执行`tests/run_t01.ps1 -Script res://tools/validate_inventory_art.gd`检查实际图片和mipmap；不把全量图片检查放回每次启动。
 
 **关键物品与信件（2026-11-25）：**关键物品不占储物袋容量，不可存仓／出售，默认不可上阵；温玉佩和导引石为可上阵特例。温玉佩归还后恢复普通法器，可由宗门商铺交易；导引石进入炼气后解除关键标记。右键“叶松年的信”阅读两页正文，Esc关闭。规则及定向检查见[储物袋设计](docs/map-inventory-design.md)，123项隔离验证通过，真实档未改。
@@ -679,7 +713,7 @@ Godot 4.7.2 / GDScript / Mobile Renderer。F5恢复存档中的最后地图与�
 
 **115件道具：**旧10件保留身份与图片，数值更新为08当前分类正文；27件下品、27件凡品武器及28件凡品护具已补齐图片，其余33件空图可查看与使用。27下品／88凡品均已逐件验证激活或被动来源；丹药首瓶检查条件后开局可用，实际服用消耗一瓶、再进入CD。持续恢复按2／4／6秒结算，耗尽腾格后既有药效仍继续。详细数量和当前参数可悬浮查看。
 
-**青石镇独立预览：**打开`scenes/maps/qingshizhen.tscn`后按F6。 使用`assets/map-qingshizhen.webp`原底图，参考`map-qingshizhen-route.webp`绘制30个mapdot节点、39段与河湾相同的金色发光虚线路线；参考图红线、红勾和蓝框不在游戏中显示。主角默认站在西南桥头、行商旁的N25节点（187,1469）。修炼所N01、仙门商铺N05、仓库N12、酒馆N13、草药铺N14、商铺N16、公告栏N18、医馆N19、悬赏栏N21、铁匠铺N23、驿站N24使用地点方框路牌；许愿树N11、植物N22、土地祠N27使用mapdot2，家N03使用mapdot3。水井N10保留路径点、不显示路牌；其余路标及剧情、遇敌尚未配置，等素材和规则后补。微调可打开`scenes/maps/qingshizhen_layout.tscn`，移动Points或编辑Routes曲线；打开青石镇场景按F6查看。地图仍按图宽适配、初始125%、可拖动／缩放，点击节点按最短路线移动；地图与战斗储物袋沿用现有共享入口。
+**青石镇独立预览：**打开`scenes/maps/qingshizhen.tscn`后按F6。 使用`assets/map-quyu-qingshizhen.webp`原底图，参考`map-qingshizhen-route.webp`绘制30个mapdot节点、39段与河湾相同的金色发光虚线路线；参考图红线、红勾和蓝框不在游戏中显示。主角默认站在西南桥头、行商旁的N25节点（187,1469）。修炼所N01、仙门商铺N05、仓库N12、酒馆N13、草药铺N14、商铺N16、公告栏N18、医馆N19、悬赏栏N21、铁匠铺N23、驿站N24使用地点方框路牌；许愿树N11、植物N22、土地祠N27使用mapdot2，家N03使用mapdot3。水井N10保留路径点、不显示路牌；其余路标及剧情、遇敌尚未配置，等素材和规则后补。微调可打开`scenes/maps/qingshizhen_layout.tscn`，移动Points或编辑Routes曲线；打开青石镇场景按F6查看。地图仍按图宽适配、初始125%、可拖动／缩放，点击节点按最短路线移动；地图与战斗储物袋沿用现有共享入口。
 
 **青石镇路牌动效（2026-09-30）：**20块路牌与河湾共用配置：16块地点牌仅底框缓慢明暗呼吸，许愿树／植物／土地祠整牌轻浮，家园圆牌仅内部图标呼吸。路径圆点与坐标保持静止，已采用同款mipmap过滤。具体参数见[地图交互](docs/map-interaction-design.md)。
 
@@ -839,7 +873,9 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 ./tests/run_t01.ps1 -Script res://tests/cultivation_entry_tests.gd -Render
 ```
 
-书术行为2410项、新入口199项（headless与OpenGL）、原集成972项／入口22项及相关回归通过，详见两批验证记录。计数包含逐项配置断言，不代表穷尽七系组合或平衡通过。未运行下方整套历史runner；旧地图测试仍有10件／全有图假设需迁移。导入器`python -X utf8 tools/import_t01_assets.py`只读08并重新导出定义／映射，运行后必须重新验收；书术映射工具为`tools/map_t01_spells.py`，运行参数构建器为`tools/build_cultivation_library.py`。构建工具均不发库存或授予学习。
+2026-11-27书术套件维护：`cultivation_combat_tests.gd`现为2698项、0失败；原51项旧预期／测试条件已按现行规则修正，见[修复对照](docs/cultivation-suite-repair-20261127.md)。执行前将APPDATA／LOCALAPPDATA指向artifacts下的隔离目录，不使用真实存档。
+
+早期两批结果：书术行为2410项、新入口199项（headless与OpenGL）、原集成972项／入口22项及相关回归通过，详见两批验证记录。计数包含逐项配置断言，不代表穷尽七系组合或平衡通过。未运行下方整套历史runner；旧地图测试仍有10件／全有图假设需迁移。导入器`python -X utf8 tools/import_t01_assets.py`只读08并重新导出定义／映射，运行后必须重新验收；书术映射工具为`tools/map_t01_spells.py`，运行参数构建器为`tools/build_cultivation_library.py`。构建工具均不发库存或授予学习。
 
 地图玩家配置见 `data/maps/player.json`，规则与设计见[地图玩家移动与帧动画](docs/map-player-design.md)。新增36项纯移动、52项无窗口玩家UI及55项渲染玩家UI检查，验证最短路、2/3节点动作阈值、下个节点改道、点击/拖动隔离及三种动画真实换帧。
 
@@ -866,3 +902,8 @@ powershell -ExecutionPolicy Bypass -File .\tests\run.ps1 -Render
 地图／战斗资源衔接直接检查：./tests/run_t01.ps1 -Script res://tests/map_battle_resource_tests.gd；覆盖双向资源、各种战果、真实致命攻击后的战败画面与地图1点气血、跨地图、小数及地图栏读数，不操作鼠标、不使用正式存档。
 
 四怪战场接入直接检查：`./tests/run_t01.ps1 -Script res://tests/qingshihewan_battle_ready_tests.gd`；加`-Render`可查看各怪预览／战场截图（artifacts/river-ready-<enemy>-encounter或battle.png）。使用独立临时库存，验证实际弹窗指令／转场／战斗开始和首轮器官效果；不操作系统鼠标。原生2K渲染采用项目默认渲染器。
+
+
+土地庙互济（2026-11-26）：[当前规则](docs/tudimiao-mutual-aid-design.md#正式接入2026-11-26当前规则)。N27停稳点击打开，第一条默认、三项每月各一次。专项：`./tests/run_t01.ps1 -Script res://tests/tudimiao_mutual_aid_tests.gd -Render`；仅排版预览：`./tests/run_t01.ps1 -Script res://tests/tudimiao_aid_layout_preview.gd -Render`。均先隔离APPDATA／LOCALAPPDATA，不读取真实档。
+
+敬香祈愿UI（2026-11-26）：[四愿预览与布局](docs/tudimiao-ui-integration.md#敬香祈愿页接入2026-11-26)，[八张正式图标及误名修复](docs/tudimiao-ui-integration.md#四愿八图标正式接入2026-11-26)已接。纯视觉预览：`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tools/preview_tudimiao_prayer_icons.gd -Render`；完整交互专项仍为`res://tests/tudimiao_prayer_ui_tests.gd`，纯视觉任务不跑鼠标套件。均先隔离APPDATA／LOCALAPPDATA；实际祝福／扣香未接。

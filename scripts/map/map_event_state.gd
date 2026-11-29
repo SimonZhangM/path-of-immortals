@@ -21,6 +21,7 @@ var enemy_lookup: Callable
 var enemy_available: Callable
 var event_unlocked: Callable
 var chest_resolver: Callable
+var encounter_followup_resolver: Callable
 var _active_snapshot: Dictionary = {}
 var _location_parent: Dictionary = {}
 var narrative_rng := RandomNumberGenerator.new()
@@ -37,6 +38,7 @@ func resolved_event(event_id: String) -> Dictionary:
 	if event.get("type") == "encounter" and not event.get("pending_enemy", false):
 		var sequence: Array = event.get("enemy_sequence", [event.enemy_id])
 		event.enemy_id = sequence[int(encounters.get(event_id, {}).get("index", 0)) % sequence.size()]
+		if encounter_followup_resolver.is_valid(): event = encounter_followup_resolver.call(event)
 	return event
 
 func _available(event: Dictionary) -> bool:
@@ -50,9 +52,10 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 	if is_active() or not stationary or point_id != current_point_id:
 		return false
 	var event_id: String = registry.by_point.get(point_id, "")
-	if event_id.is_empty() or completed.has(event_id):
+	if event_id.is_empty():
 		return false
 	var event := resolved_event(event_id)
+	if completed.has(event_id) and not event.has("harvest_source_event_id"): return false
 	if not _available(event): return false
 	if event.type == "chest" and reward_claimed.is_valid() and reward_claimed.call(event.reward_id): return false
 	# Rest sites introduce themselves only on first arrival; deliberate clicks remain reusable.
@@ -72,8 +75,9 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 		var descriptions: Array = enemy.get("encounter_descriptions", [])
 		if not descriptions.is_empty(): _active_snapshot.description = descriptions[narrative_rng.randi_range(0, descriptions.size() - 1)]
 	line_index = 0
-	phase = event.type if event.type in ["encounter","chest","gathering","rest","shop","clinic","inn","cultivation","location_view"] else ("illustration" if event.presentation.has("illustration") else "dialogue")
+	phase = event.type if event.type in ["encounter","chest","gathering","rest","shop","clinic","inn","cultivation","location_view","service_panel","achievement_panel"] else ("illustration" if event.presentation.has("illustration") else "dialogue")
 	if event.type == "conversation": phase = "clinic"
+	if event.has("harvest_source_event_id"): phase = "reward"
 	if event.type == "chest" and event.has("observation"):
 		phase = "chest_observation"
 	return true
@@ -96,7 +100,7 @@ func current_speaker_id() -> String:
 func advance() -> String:
 	if not is_active():
 		return ""
-	if phase in ["reward", "encounter", "chest_observation", "chest", "gathering", "gathering_animation", "gathering_reward", "rest", "shop", "clinic", "inn", "cultivation", "location_view"]:
+	if phase in ["reward", "encounter", "chest_observation", "chest", "gathering", "gathering_animation", "gathering_reward", "rest", "shop", "clinic", "inn", "cultivation", "location_view", "service_panel", "achievement_panel"]:
 		return ""
 	if phase == "illustration":
 		phase = "dialogue"
@@ -182,6 +186,22 @@ func close_cultivation() -> bool:
 
 func close_location_view() -> bool:
 	if phase != "location_view": return false
+	active_id = ""
+	phase = ""
+	line_index = 0
+	_active_snapshot.clear()
+	return true
+
+func close_service_panel() -> bool:
+	if phase != "service_panel": return false
+	active_id = ""
+	phase = ""
+	line_index = 0
+	_active_snapshot.clear()
+	return true
+
+func close_achievement_panel() -> bool:
+	if phase != "achievement_panel": return false
 	active_id = ""
 	phase = ""
 	line_index = 0

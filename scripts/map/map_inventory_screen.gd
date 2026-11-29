@@ -84,6 +84,7 @@ var sidebar_formations: Control
 var faction_slot: Control
 var board_bonus_values: Dictionary = {}
 var cultivation_bonus_value: Label
+var experience_bonus_value: Label
 var buff_bonus_values: Dictionary = {}
 const ATTRIBUTE_TEXT_COLOR := Color("fbf4bf")
 const AttributeLabel := preload("res://scripts/map/map_attribute_label.gd")
@@ -277,6 +278,7 @@ func set_warehouse(id: String = "") -> void:
 	if warehouse_actions != null: warehouse_actions.visible = not id.is_empty()
 	warehouse_sidebar.visible = not id.is_empty()
 	warehouse_title.visible = not id.is_empty()
+	_layout_sidebar_formations.call_deferred()
 	# Preserve all three panel widths and the original direction sign. The
 	# empty gap before the warehouse equals each empty gap beside the sign.
 	var middle := board_panel.get_parent() as Control
@@ -766,7 +768,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 			icon_texture = health_atlas
 		board_bonus_values[keys[index]] = _attribute_row(properties, keys[index], captions[index], icon_texture, RESOURCE_MEANINGS[keys[index]], "+%d" % board.resource_bonus(keys[index]), kai, true)
 	cultivation_bonus_value = _attribute_row(properties, "cultivation", "修为", load("res://assets/player-status-level.webp"), "修为收益的额外加成，住宿加成也适用于战斗胜利修为。", "+0%", kai, true)
-	_attribute_row(properties, "experience", "历练", load("res://assets/player-status-exp.webp"), "历练收益的额外加成。", "+0%", kai, true)
+	experience_bonus_value = _attribute_row(properties, "experience", "历练", load("res://assets/player-status-exp.webp"), "历练收益的额外加成。", "+0%", kai, true)
 	var buffs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_buffs.json"))
 	for buff: Dictionary in buffs:
 		if buff.id not in ["armor", "shield"]: continue
@@ -820,6 +822,9 @@ func _build_sidebar(board: BoardLayout) -> void:
 func _layout_sidebar_formations() -> void:
 	if sidebar_formations == null or return_button == null:
 		return
+	layout_sidebar_return(return_button, sidebar.size)
+	if not warehouse_id.is_empty():
+		return
 	var quick_art := sidebar.find_child("QuickFormationTitleArtwork", true, false) as TextureRect
 	var rule := sidebar.find_child("AttributeBottomRule", true, false) as TextureRect
 	var status_art := sidebar.find_child("SevenStatusBackground", true, false) as TextureRect
@@ -834,6 +839,11 @@ func _layout_sidebar_formations() -> void:
 	var return_visible_top := return_button.position.y + return_button.size.y * 42.0 / 324.0
 	sidebar_formations.size = Vector2(sidebar.size.x, maxf(0, return_visible_top - top))
 	sidebar_formations._layout()
+	# Keep the divider and formation controls anchored. Center the button's
+	# painted frame (42..290 in the trimmed texture) in the remaining band.
+	var divider_y: float = top + sidebar_formations.return_rule.get_rect().get_center().y
+	var bottom_border_y := sidebar.size.y - 1.0 # center of the 2px outline
+	return_button.position.y = (divider_y + bottom_border_y) * 0.5 - return_button.size.y * 166.0 / 324.0
 
 func _layout_attribute_rows(properties: Control, art: TextureRect) -> void:
 	var art_scale := 196.0 / 1019.0
@@ -901,6 +911,9 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 	return value
 
 func _refresh_buff_bonuses() -> void:
+	if experience_bonus_value!=null:
+		var bonus := MapLoadoutState.Achievements.bonuses(loadout.achievements) if loadout!=null else {}
+		experience_bonus_value.text = "+%s%%" % EffectSystem.number_text(float(bonus.get("experience_bp",0))/100.0)
 	if cultivation_bonus_value!=null:
 		var percent := loadout.cultivation_bonus_percent() if loadout!=null else 0
 		cultivation_bonus_value.text = "+%d%%" % percent
@@ -921,8 +934,6 @@ func _layout_sidebar_art() -> void:
 	sidebar_art.size = sidebar.size
 	sidebar_art.position = Vector2.ZERO
 	_layout_panel_art(sidebar_art, sidebar, 18.0)
-	if return_button != null:
-		layout_sidebar_return(return_button, sidebar.size)
 	_layout_sidebar_formations.call_deferred()
 
 static func sidebar_heading_size() -> Vector2:
@@ -930,7 +941,7 @@ static func sidebar_heading_size() -> Vector2:
 	return Vector2(196, 196.0 * reference.get_height() / reference.get_width())
 
 static func layout_sidebar_return(button: Control, panel_size: Vector2) -> void:
-	# Same artwork size and visible bottom edge as the inventory sidebar.
+	# Bottom-aligned default used by sidebars without a footer divider.
 	button.size = Vector2(164 * 1.44, 56 * 1.2)
 	button.position = Vector2((panel_size.x - button.size.x) * 0.5, panel_size.y - button.size.y + button.size.y * 34.0 / 324.0)
 

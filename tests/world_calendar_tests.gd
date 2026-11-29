@@ -23,7 +23,7 @@ func new_map() -> Node:
 	check(map.startup_error.is_empty(),"map startup: "+map.startup_error)
 	return map
 func open_at(map: Node, suffix: String) -> void:
-	map.travel.current_node_id="base.map.qingshihewan.point."+suffix
+	map.travel.current_node_id="base.map.quyu.qingshihewan.point."+suffix
 	map.travel.map_position=map.travel.node_positions[map.travel.current_node_id]
 	map.travel.mode="idle"
 	map.travel.paused=false
@@ -202,7 +202,7 @@ func run() -> void:
 		var date_before: Dictionary=map.loadout.calendar.duplicate(true)
 		map._process(20)
 		check(map.loadout.calendar==date_before,"idle frames cost no game time")
-		map.travel.current_node_id="base.map.qingshihewan.point.east_exit"
+		map.travel.current_node_id="base.map.quyu.qingshihewan.point.east_exit"
 		map.travel.mode="idle"
 		check(map._try_open_exit(map.travel.current_node_id),"cross-map exit")
 		await map._complete_exit()

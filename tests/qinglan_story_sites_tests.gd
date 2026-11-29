@@ -1,5 +1,5 @@
 extends "res://tests/world_map_discovery_tests.gd"
-const ROAD := "base.map.qinglanshandao"
+const ROAD := "base.map.quyu.qinglanshandao"
 
 func run() -> void:
 	output = "res://artifacts/qinglan-story-sites-20261119"

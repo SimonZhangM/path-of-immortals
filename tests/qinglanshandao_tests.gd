@@ -1,6 +1,6 @@
 extends "res://tests/world_map_discovery_tests.gd"
-const ROAD := "base.map.qinglanshandao"
-const PEAK := "base.map.diecuifeng"
+const ROAD := "base.map.quyu.qinglanshandao"
+const PEAK := "base.map.quyu.diecuifeng"
 const ENEMIES := {4:"qingfenglingtang",7:"lanlinglingsun",8:"qingfenglingtang",9:"lanlinglingsun",12:"lanlinglingsun",17:"lanlinglingsun",18:"yanbilingyuan_shouxue",28:"qingfenglingtang",29:"qingfenglingtang"}
 
 func place(map: Control, n: int) -> void:

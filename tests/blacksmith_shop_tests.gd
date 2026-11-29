@@ -1,7 +1,7 @@
 extends "res://tests/map_shop_tests.gd"
 
 const FORGE_EVENT := "base.map_event.qingshizhen.blacksmith"
-const FORGE_POINT := "base.map.qingshizhen.point.n23"
+const FORGE_POINT := "base.map.quyu.qingshizhen.point.n23"
 const ORE := "base.material.cutiekuang"
 const HIDE := "base.material.cslz_hide"
 const NEEDLE := "base.map_item.t01_0111"

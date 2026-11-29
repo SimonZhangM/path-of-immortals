@@ -58,7 +58,7 @@ func run() -> void:
 	if not created.error.is_empty(): quit(1); return
 	var model: MapLoadoutState=created.state
 	model.spirit_stones=321
-	model.set_map_location("base.map.qingshizhen","base.map.qingshizhen.point.n31")
+	model.set_map_location("base.map.quyu.qingshizhen","base.map.quyu.qingshizhen.point.n31")
 	var fixture := model.snapshot()
 	fixture.map_shortcuts.unlocked.append("base.map_shortcut.techniques")
 	for mode: String in ["direct","resume"]:
@@ -66,7 +66,7 @@ func run() -> void:
 		write_json(path,fixture)
 		var map := await enter(path,mode=="resume")
 		if not check_map(map): quit(1); return
-		check(map.travel.current_node_id=="base.map.qingshizhen.point.n31" and map.loadout.spirit_stones==321,"saved position and currency restored")
+		check(map.travel.current_node_id=="base.map.quyu.qingshizhen.point.n31" and map.loadout.spirit_stones==321,"saved position and currency restored")
 		var snapshot: Dictionary=map.loadout.snapshot()
 		if mode=="direct": captured_state=snapshot
 		else: check(snapshot==captured_state,"both entry paths restore identical gameplay state")
@@ -106,7 +106,7 @@ func run() -> void:
 	fresh.deactivate_location()
 	# Invalid saved location falls back to an existing point without losing currency.
 	var invalid_location := fixture.duplicate(true)
-	invalid_location.map_location.point_id="base.map.qingshizhen.point.n999"
+	invalid_location.map_location.point_id="base.map.quyu.qingshizhen.point.n999"
 	write_json(output+"old-point.json",invalid_location)
 	var fallback := await enter(output+"old-point.json",false)
 	if not check_map(fallback): quit(1); return

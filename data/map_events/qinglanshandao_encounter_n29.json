@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanshandao.encounter_n29",
   "type": "encounter",
-  "point_id": "base.map.qinglanshandao.point.n29",
+  "point_id": "base.map.quyu.qinglanshandao.point.n29",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/battle-qinglanshandao-09-N29.webp"

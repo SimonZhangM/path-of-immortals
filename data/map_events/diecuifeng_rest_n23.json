@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.diecuifeng.rest_n23",
   "type": "rest",
-  "point_id": "base.map.diecuifeng.point.n23",
+  "point_id": "base.map.quyu.diecuifeng.point.n23",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan.webp",

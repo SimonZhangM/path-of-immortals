@@ -1,6 +1,6 @@
 extends "res://tests/world_map_discovery_tests.gd"
 
-const VILLAGE := "base.map.baishacun"
+const VILLAGE := "base.map.quyu.baishacun"
 const VILLAGE_LOCATION := "base.world_location.baishacun"
 const ACCEPTED := "base.story.qingshihewan.cultivator_rescued"
 
@@ -101,7 +101,7 @@ func run() -> void:
 	check(view.catalog.region_progress("base.world_region.qinglanshanlu", {}).total == 144, "five maps contribute current valid nodes")
 	icon = village.content.get_node("Points/N01/Sign/LocationIcon")
 	check(icon.texture.atlas.resource_path == "res://assets/map-likai-zuo.webp", "village uses left exit icon")
-	check((load("res://assets/map-baishacun.webp") as Texture2D).get_image().has_mipmaps(), "map background mipmaps")
+	check((load("res://assets/map-quyu-baishacun.webp") as Texture2D).get_image().has_mipmaps(), "map background mipmaps")
 	check(not village.status_header.map_title.visible, "unprovided village title does not show another location")
 	for dimensions: Vector2i in [Vector2i(1920,1080), Vector2i(2560,1440)]:
 		root.size = dimensions

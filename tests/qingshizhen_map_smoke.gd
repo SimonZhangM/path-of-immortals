@@ -20,15 +20,15 @@ func _run() -> void:
 		return
 	var points: Node2D = screen.content.get_node("Points")
 	var routes: Node2D = screen.content.get_node("Routes")
-	_check(screen.definition.id == "base.map.qingshizhen", "town definition loads")
+	_check(screen.definition.id == "base.map.quyu.qingshizhen", "town definition loads")
 	_check(points.get_child_count() == 34, "removed riverside board is excluded")
 	_check(routes.get_child_count() == 45, "board branches removed; clinic connections retained")
-	_check(screen.content.get_node("Background").texture.resource_path == "res://assets/map-qingshizhen.webp", "plain town artwork is used instead of marked reference")
+	_check(screen.content.get_node("Background").texture.resource_path == "res://assets/map-quyu-qingshizhen.webp", "plain town artwork is used instead of marked reference")
 	_check(screen.content.get_node("Background").texture.get_size() == Vector2(3321, 1862), "town artwork uses updated dimensions")
-	_check(screen.travel.current_node_id == "base.map.qingshizhen.point.n25", "player starts at southwest bridge node")
+	_check(screen.travel.current_node_id == "base.map.quyu.qingshizhen.point.n25", "player starts at southwest bridge node")
 	_check(screen.player.position.distance_to(Vector2(187, 1469)*Vector2(3321.0/3317.0,1867.0/1865.0)+Vector2(0,-5)) < 1.0, "player stands at rescaled southwest bridge entry")
 	_check(points.get_node("N31").position.distance_to(Vector2(821,1450.486575)*Vector2(3321.0/3317.0,1867.0/1865.0)+Vector2(0,-5)) < .01, "roadside house node follows updated artwork")
-	_check(screen.travel.adjacency["base.map.qingshizhen.point.n31"].size() == 2, "new node joins both halves of original road")
+	_check(screen.travel.adjacency["base.map.quyu.qingshizhen.point.n31"].size() == 2, "new node joins both halves of original road")
 	_check(screen.event_registry.events.size() == 7, "five shops, home rest and clinic registered")
 	_check(not screen.status_header.map_title.visible, "river-bay title artwork is hidden in town")
 	var ids := {}
@@ -75,7 +75,7 @@ func _run() -> void:
 				_check(icon != null and icon.texture is AtlasTexture and icon.texture.atlas.resource_path == location_icons[point.name], "assigned emblem appears inside its signpost")
 		else:
 			_check(not point.has_node("Sign"), "other town signposts remain unassigned")
-		_check(point.point_id.begins_with("base.map.qingshizhen.point.") and not ids.has(point.point_id), "town point has a unique stable ID")
+		_check(point.point_id.begins_with("base.map.quyu.qingshizhen.point.") and not ids.has(point.point_id), "town point has a unique stable ID")
 		ids[point.point_id] = true
 	for route: MapRoute in routes.get_children():
 		_check(route._get_configuration_warnings().is_empty(), "town route has editable curve and endpoints")

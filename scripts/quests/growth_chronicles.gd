@@ -1,0 +1,60 @@
+extends RefCounted
+## Story-domain catalog and completion receipts. Independent of widgets and wall time.
+const DATA := "res://data/maps/tudimiao_chronicles.json"
+static var _catalog: Array = []
+
+static func catalog() -> Array:
+	if _catalog.is_empty(): _catalog = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	return _catalog
+
+static func entries(quests: Dictionary, narrative: Dictionary) -> Array:
+	var result: Array = []
+	for record: Dictionary in catalog():
+		if not _eligible(record, quests, narrative): continue
+		var entry := record.duplicate(true)
+		var receipt: Dictionary = narrative.get("chronicles", {}).get(record.id, {})
+		if not receipt.is_empty():
+			entry.completed_age = int(receipt.age)
+			entry.completed_day = int(receipt.completed_day)
+		result.append(entry)
+	return result
+
+static func _eligible(record: Dictionary, quests: Dictionary, narrative: Dictionary) -> bool:
+	if record.get("requires", []).is_empty(): return false
+	for condition: Dictionary in record.requires:
+		if not _matches(condition, quests, narrative): return false
+	return true
+
+static func _matches(condition: Dictionary, quests: Dictionary, narrative: Dictionary) -> bool:
+	if condition.source == "flag":
+		return narrative.get("flags", {}).get(condition.id, false) == true
+	var state: Dictionary
+	match condition.source:
+		"quest": state = quests.get(condition.id, {})
+		"npc": state = narrative.get("npcs", {}).get(condition.id, {})
+		_: return false
+	for step: String in condition.get("done", []):
+		if step not in state.get("done", []): return false
+	return not condition.get("done", []).is_empty()
+
+static func record_new(before_quests: Dictionary, before_narrative: Dictionary, quests: Dictionary, narrative: Dictionary, calendar: Dictionary) -> void:
+	# Called only on a transaction candidate, never on load or when reading the page.
+	for record: Dictionary in catalog():
+		if narrative.get("chronicles", {}).has(record.id): continue
+		if _eligible(record, before_quests, before_narrative) or not _eligible(record, quests, narrative): continue
+		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
+		var age: int = int(config.age) + int(calendar.elapsed_days) / WorldCalendar.DAYS_PER_YEAR
+		if not narrative.has("chronicles"): narrative.chronicles = {}
+		narrative.chronicles[record.id] = {"completed_day": WorldCalendar.current_day(calendar), "age": age}
+
+static func valid_receipts(value: Variant, calendar: Dictionary = {}) -> bool:
+	if not value is Dictionary: return false
+	var ids: Array = []
+	for record: Dictionary in catalog(): ids.append(record.id)
+	for id: Variant in value:
+		if id not in ids or not value[id] is Dictionary: return false
+		var receipt: Dictionary = value[id]
+		if not WorldCalendar.integer_between(receipt.get("completed_day"), 0, WorldCalendar.MAX_DAY): return false
+		if not WorldCalendar.integer_between(receipt.get("age"), 0, WorldCalendar.MAX_DAY): return false
+		if not calendar.is_empty() and (receipt.completed_day < calendar.start_day or receipt.completed_day > WorldCalendar.current_day(calendar)): return false
+	return true

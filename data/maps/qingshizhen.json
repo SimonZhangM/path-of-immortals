@@ -1,5 +1,5 @@
 {
-  "id": "base.map.qingshizhen",
+  "id": "base.map.quyu.qingshizhen",
   "name": "青石镇",
   "exploration": {
     "enabled": true,
@@ -9,7 +9,7 @@
     "res://assets/bgm-qingshizhen-1.mp3",
     "res://assets/bgm-qingshizhen-2.mp3"
   ],
-  "background": "res://assets/map-qingshizhen.webp",
+  "background": "res://assets/map-quyu-qingshizhen.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     3321,
@@ -17,37 +17,37 @@
   ],
   "layout_scene": "res://scenes/maps/qingshizhen_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
-  "start_point": "base.map.qingshizhen.point.n25",
+  "start_point": "base.map.quyu.qingshizhen.point.n25",
   "show_map_title": true,
   "title_image": "res://assets/map-title-qingshizhen-complete.webp",
   "exits": [
     {
-      "point_id": "base.map.qingshizhen.point.n30",
+      "point_id": "base.map.quyu.qingshizhen.point.n30",
       "title": "前往 青禾原",
       "scene": "res://scenes/maps/qingheyuan.tscn",
-      "target_point": "base.map.qingheyuan.point.n01",
+      "target_point": "base.map.quyu.qingheyuan.point.n01",
       "target_facing": "right",
       "required_story_flag": "base.story.qingshihewan.cultivator_rescued",
       "locked_hint": "完成主线「河湾逢险」后可经青禾原前往白沙村。"
     },
     {
-      "point_id": "base.map.qingshizhen.point.n25",
+      "point_id": "base.map.quyu.qingshizhen.point.n25",
       "title": "前往 青石河湾",
       "scene": "res://scenes/maps/qingshihewan.tscn",
-      "target_point": "base.map.qingshihewan.point.east_exit"
+      "target_point": "base.map.quyu.qingshihewan.point.east_exit"
     },
     {
-      "point_id": "base.map.qingshizhen.point.n04",
+      "point_id": "base.map.quyu.qingshizhen.point.n04",
       "title": "前往 西源药坡",
       "scene": "res://scenes/maps/xiyuanyaopo.tscn",
-      "target_point": "base.map.xiyuanyaopo.point.n01",
+      "target_point": "base.map.quyu.xiyuanyaopo.point.n01",
       "target_facing": "right"
     },
     {
-      "point_id": "base.map.qingshizhen.point.n02",
+      "point_id": "base.map.quyu.qingshizhen.point.n02",
       "title": "前往 叠翠峰",
       "scene": "res://scenes/maps/diecuifeng.tscn",
-      "target_point": "base.map.diecuifeng.point.n01",
+      "target_point": "base.map.quyu.diecuifeng.point.n01",
       "target_facing": "right",
       "required_story_flags": [
         "base.story.qinglanchujie.mother_done",
@@ -59,6 +59,8 @@
     }
   ],
   "event_files": [
+    "res://data/map_events/qingshizhen_gushu.json",
+    "res://data/map_events/qingshizhen_tudimiao.json",
     "res://data/map_events/qingshizhen_home_rest.json",
     "res://data/map_events/qingshizhen_shop.json",
     "res://data/map_events/qingshizhen_blacksmith.json",
@@ -67,6 +69,7 @@
     "res://data/map_events/qingshizhen_alchemy.json",
     "res://data/map_events/qingshizhen_clinic.json",
     "res://data/map_events/qingshizhen_inn.json",
-    "res://data/map_events/qingshizhen_cultivation.json"
+    "res://data/map_events/qingshizhen_cultivation.json",
+    "res://data/map_events/qingshizhen_gathering_n22.json"
   ]
 }

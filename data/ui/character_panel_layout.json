@@ -1,5 +1,8 @@
 {
   "artwork": "res://assets/ui-mianban-character.webp",
+  "artwork_by_rank": {
+    "base.cultivation.mortal": "res://assets/ui-mianban-character-fanren.webp"
+  },
   "source_size": [
     2909,
     1637
@@ -191,6 +194,8 @@
       540,
       20
     ],
+    "technique_empty_text": "暂无",
+    "technique_empty_rect": [285, 1170, 610, 65],
     "description_font_size": 30,
     "description_rect": [
       275,
@@ -276,6 +281,9 @@
   },
   "orb_alignment_note": "2026-11-25右栏898×1100原点保持(1833,225)，七球沿用上次校准，灰显与锁共用球心尺寸。最新底图仅配合顶部金纹将灵根标题相对上一版上移25原图px，球体和下方位置不变。",
   "layer_descriptions": {
+    "base.cultivation.mortal": {
+      "1": "尚未引气入体，仍是凡俗之身。\n养精蓄锐，初寻仙途。"
+    },
     "base.cultivation.qi_refining": {
       "1": "感受天地灵气，引气入体，初踏修仙之路。\n静心吐纳，先稳固根基。",
       "2": "灵气渐聚，吐纳渐熟，气息愈发绵长。\n守住清气，稳步修持。",

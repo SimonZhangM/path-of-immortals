@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const BANK := SECT + ".point.n26"
 const GARDEN := SECT + ".point.n27"
 

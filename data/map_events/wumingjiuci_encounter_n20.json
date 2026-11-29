@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.wumingjiuci.encounter_n20",
   "type": "encounter",
-  "point_id": "base.map.wumingjiuci.point.n20",
+  "point_id": "base.map.quyu.wumingjiuci.point.n20",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/battle-wumingjiuci-07-N20.webp"

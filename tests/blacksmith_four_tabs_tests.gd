@@ -19,7 +19,7 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town loaded")
 	if not map.startup_error.is_empty(): quit(1); return
-	var point := "base.map.qingshizhen.point.n23"
+	var point := "base.map.quyu.qingshizhen.point.n23"
 	map.travel.current_node_id = point
 	map.travel.mode = "idle"
 	check(map._try_start_event(point,"click",true),"N23 opens")

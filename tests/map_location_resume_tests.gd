@@ -1,7 +1,7 @@
 extends SceneTree
 
-const RIVER := "base.map.qingshihewan"
-const TOWN := "base.map.qingshizhen"
+const RIVER := "base.map.quyu.qingshihewan"
+const TOWN := "base.map.quyu.qingshizhen"
 var path := "res://artifacts/location-resume-%d.json" % Time.get_ticks_usec()
 var checks := 0
 

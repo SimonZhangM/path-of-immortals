@@ -1,7 +1,7 @@
 extends "res://tests/qingheyuan_tests.gd"
 ## Isolated map registration, main route, gate round-trip, save and static rendering.
-const SECT := "base.map.qinglanzong"
-const ROAD := "base.map.qinglanshandao"
+const SECT := "base.map.quyu.qinglanzong"
+const ROAD := "base.map.quyu.qinglanshandao"
 const SECT_LOCATION := "base.world_location.qinglanzong"
 
 func run() -> void:
@@ -43,7 +43,7 @@ func run() -> void:
 	check(sect._source_size() == Vector2(3339,2508), "actual user map dimensions")
 	check(sect.definition.music == ["res://assets/bgm-qinglanzong-1.mp3"], "sect soundtrack")
 	check(sect.status_header.map_title.visible and sect.status_header.map_title.texture.atlas.resource_path=="res://assets/map-title-qinglanzong-complete.webp", "approved sect plaque displayed")
-	check((load("res://assets/map-qinglanzong.webp") as Texture2D).get_image().has_mipmaps(), "map imported with mipmaps")
+	check((load("res://assets/map-quyu-qinglanzong.webp") as Texture2D).get_image().has_mipmaps(), "map imported with mipmaps")
 	for route: MapRoute in sect.content.get_node("Routes").get_children():
 		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position) and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "route endpoints " + route.route_id)
 	sect.travel.exploration_enabled = false

@@ -1,0 +1,416 @@
+{
+  "status": "copy_applied_eight_images_delivered_waiting_user_webp",
+  "date": "2026-11-28",
+  "ratio": "2:3",
+  "download_scale": 0.7,
+  "references": [
+    "assets/tanchuang-caiyao-zhixuecao1.webp",
+    "assets/tanchuang-caiyao-xilutai.webp"
+  ],
+  "entries": [
+    {
+      "area": "diecuifeng",
+      "area_name": "叠翠峰",
+      "node": "N34",
+      "item_id": "base.material.baisuihua",
+      "item_name": "白穗花",
+      "current_title": "南麓花径",
+      "proposed_title": "石阶花径",
+      "event_file": "data/map_events/diecuifeng_gathering_n34.json",
+      "event_sha256": "cb737c56ec3ca5e4ec730012963016fae282fdea670269fcf888075ffec1f73e",
+      "source_map": "res://assets/map-quyu-diecuifeng.webp",
+      "node_position": [
+        718.6233957304318,
+        1182.0083560319486
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/diecuifeng-N34-context.png",
+      "crop_rect": [
+        339,
+        802,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-baisuihua.png",
+      "old_illustration": "",
+      "planned_basename": "tanchuang-caiyao-diecuifeng-shijiehuajing",
+      "description": "石阶旁的草坡洒满日光，乳白花穗从灰绿细叶间探出。",
+      "notes": {
+        "base.gathering.quick": "摘取近旁花穗，\n避开未开的花苞。",
+        "base.gathering.careful": "拨开灰绿细叶，\n挑取完整花穗。",
+        "base.gathering.deep": "沿石阶草坡寻觅，\n寻找更多白穗花。"
+      },
+      "scene_brief": "石阶接弯曲土路，灰岩台地、松树与粉花灌丛；白穗花在路边自然丛生。乳白花穗及灰绿细叶清晰，石阶退居中景。",
+      "avoid": "不添加溪流、瀑布、海岸、宗门建筑。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "石阶花径",
+      "output_dir": "output/imagegen/弹窗插图/叠翠峰/采药/N34-石阶花径/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N34-石阶花径\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N34-石阶花径\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N34-石阶花径\\制作稿\\20261128_v01\\reference-herb.png"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/叠翠峰/采药/N34-石阶花径/制作稿/20261128_v01/tanchuang-caiyao-diecuifeng-shijiehuajing.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/叠翠峰/采药/N34-石阶花径/制作稿/20261128_v01/tanchuang-caiyao-diecuifeng-shijiehuajing.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-diecuifeng-shijiehuajing.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ca3d3202-6ba7-4fef-b58d-df8afee99acf.png"
+    },
+    {
+      "area": "diecuifeng",
+      "area_name": "叠翠峰",
+      "node": "N31",
+      "item_id": "base.material.qingsuizhi",
+      "item_name": "青髓芝",
+      "current_title": "东北药坡",
+      "proposed_title": "松荫芝坡",
+      "event_file": "data/map_events/diecuifeng_gathering_n31.json",
+      "event_sha256": "4e3a29b1d12a425ef859c02d8ef5c8c3463dc8f2e25ff0a6fe5c883025c7eab3",
+      "source_map": "res://assets/map-quyu-diecuifeng.webp",
+      "node_position": [
+        2468.5156,
+        344.2775
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/diecuifeng-N31-context.png",
+      "crop_rect": [
+        2089,
+        0,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-qingsuizhi.png",
+      "old_illustration": "res://assets/tanchuang-caiyao-diecuifeng-dongbeiyaopo.webp",
+      "planned_basename": "tanchuang-caiyao-diecuifeng-songyinzhipo",
+      "description": "山径旁树荫斑驳，青绿厚芝藏在岩脚湿土与落叶之间。",
+      "notes": {
+        "base.gathering.quick": "采下近处厚芝，\n保留幼小菌株。",
+        "base.gathering.careful": "拨开落叶细看，\n采取完整青髓芝。",
+        "base.gathering.deep": "沿树根岩脚搜寻，\n寻找隐蔽芝丛。"
+      },
+      "scene_brief": "保留旧图山径、右侧岩坡树根、左侧林谷和远处粉花，改成树荫下小片青绿厚菌盖。成熟芝盖浅玉色边缘与短柄参照物品图；自然小簇，不画巨型菌林。",
+      "avoid": "移除旧苦艾叶丛，不带入水体、海岸、夸张灵光。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "松荫芝坡",
+      "output_dir": "output/imagegen/弹窗插图/叠翠峰/采药/N31-松荫芝坡/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N31-松荫芝坡\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N31-松荫芝坡\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N31-松荫芝坡\\制作稿\\20261128_v01\\reference-herb.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\叠翠峰\\采药\\N31-松荫芝坡\\制作稿\\20261128_v01\\reference-old-scene.webp"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/叠翠峰/采药/N31-松荫芝坡/制作稿/20261128_v01/tanchuang-caiyao-diecuifeng-songyinzhipo.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/叠翠峰/采药/N31-松荫芝坡/制作稿/20261128_v01/tanchuang-caiyao-diecuifeng-songyinzhipo.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-diecuifeng-songyinzhipo.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-245ad521-88a4-4451-9af9-c567a4498f25.png"
+    },
+    {
+      "area": "qinglanshandao",
+      "area_name": "青岚山道",
+      "node": "N34",
+      "item_id": "base.material.shiruzhi",
+      "item_name": "石乳芝",
+      "current_title": "瀑边白芝",
+      "proposed_title": "瀑畔芝隙",
+      "event_file": "data/map_events/qinglanshandao_gathering_n34.json",
+      "event_sha256": "b024193d117ab839fae61f421e61dc35f0dc3b17cd8f9695eef1c8537cfdf68d",
+      "source_map": "res://assets/map-quyu-qinglanshandao.webp",
+      "node_position": [
+        778,
+        284
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/qinglanshandao-N34-context.png",
+      "crop_rect": [
+        398,
+        0,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-shiruzhi.png",
+      "old_illustration": "",
+      "planned_basename": "tanchuang-caiyao-qinglanshandao-pupanzhixi",
+      "description": "瀑水溅湿岩壁，几簇乳白石乳芝贴着阴凉石隙生长。",
+      "notes": {
+        "base.gathering.quick": "采下外缘白芝，\n避开湿滑石面。",
+        "base.gathering.careful": "沿石隙轻取，\n保持菌盖完整。",
+        "base.gathering.deep": "细查背阴岩脚，\n寻找更多石乳芝。"
+      },
+      "scene_brief": "瀑布上游侧的林荫石台、流水与湿岩；乳白扇形芝盖、短粗菌柄在前景阴湿裂隙自然生长，瀑水只作中远景环境。",
+      "avoid": "不画海岸、室内、旧祠；不把节点搬到瀑底深潭。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "瀑畔芝隙",
+      "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N34-瀑畔芝隙/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N34-瀑畔芝隙\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N34-瀑畔芝隙\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N34-瀑畔芝隙\\制作稿\\20261128_v01\\reference-herb.png"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/青岚山道/采药/N34-瀑畔芝隙/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-pupanzhixi.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/青岚山道/采药/N34-瀑畔芝隙/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-pupanzhixi.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-qinglanshandao-pupanzhixi.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-61bd0f38-020b-4115-9650-99a76d22f39e.png"
+    },
+    {
+      "area": "qinglanshandao",
+      "area_name": "青岚山道",
+      "node": "N24",
+      "item_id": "base.material.huilanye",
+      "item_name": "回岚叶",
+      "current_title": "望海岚坡",
+      "proposed_title": "望海岚坡",
+      "event_file": "data/map_events/qinglanshandao_gathering_n24.json",
+      "event_sha256": "9fd41d375c9f9e02321dee3ca6e7f5063dc314e29e7191f1c48ca383642d9a32",
+      "source_map": "res://assets/map-quyu-qinglanshandao.webp",
+      "node_position": [
+        2638.0,
+        544.0
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/qinglanshandao-N24-context.png",
+      "crop_rect": [
+        2258,
+        164,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-huilanye.png",
+      "old_illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghaiaipo.webp",
+      "planned_basename": "tanchuang-caiyao-qinglanshandao-wanghailanpo",
+      "description": "海风掠过崖边草坡，银青叶片微微卷曲，映着天光。",
+      "notes": {
+        "base.gathering.quick": "摘取近处叶片，\n留住嫩芽。",
+        "base.gathering.careful": "细辨银青卷叶，\n采下完整回岚叶。",
+        "base.gathering.deep": "沿迎风岩坡寻觅，\n寻找更多药株。"
+      },
+      "scene_brief": "保留旧图高处护栏山道、临海岩崖、松树和远海。银青狭长自然内卷叶为前景主角，风向一致，植物保持真实灌草尺度。",
+      "avoid": "删除旧艾草的裂叶形态；不添加瀑布，不用荧光蓝叶片替代银青叶。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "望海岚坡",
+      "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N24-望海岚坡/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N24-望海岚坡\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N24-望海岚坡\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N24-望海岚坡\\制作稿\\20261128_v01\\reference-herb.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N24-望海岚坡\\制作稿\\20261128_v01\\reference-old-scene.webp"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/青岚山道/采药/N24-望海岚坡/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-wanghailanpo.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/青岚山道/采药/N24-望海岚坡/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-wanghailanpo.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-qinglanshandao-wanghailanpo.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-477ccba5-bf1f-4439-a0c2-31e40eb82c51.png"
+    },
+    {
+      "area": "qinglanshandao",
+      "area_name": "青岚山道",
+      "node": "N35",
+      "item_id": "base.material.yanjiegen",
+      "item_name": "岩节根",
+      "current_title": "松根石隙",
+      "proposed_title": "松根石隙",
+      "event_file": "data/map_events/qinglanshandao_gathering_n35.json",
+      "event_sha256": "da281a338c825831d42bc0444d57c336a23b39b149eef0c8f1ee2b4553fb3848",
+      "source_map": "res://assets/map-quyu-qinglanshandao.webp",
+      "node_position": [
+        1247,
+        1168
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/qinglanshandao-N35-context.png",
+      "crop_rect": [
+        867,
+        788,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-yanjiegen.png",
+      "old_illustration": "",
+      "planned_basename": "tanchuang-caiyao-qinglanshandao-songgenshixi",
+      "description": "老松扎根岩隙，坡边薄土下露出黄褐相接的根节。",
+      "notes": {
+        "base.gathering.quick": "挖取浅处根节，\n少翻松根旁土层。",
+        "base.gathering.careful": "顺着根节松土，\n取出完整岩节根。",
+        "base.gathering.deep": "沿岩隙逐处查找，\n寻找更深的药根。"
+      },
+      "scene_brief": "N16休息点向右延伸支路的尽头，位于树根旁小片草地、粉白花丛与灰岩脚附近；这是上层台地，不是下方N19洞口。岩节根在树根旁薄土中局部露出黄褐节段，避免把大树主根当药根。",
+      "avoid": "不画成洞内、洞口前、海边或溪边；不把镜头移到N19，不画悬浮根段或把整株药根倒插土中。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "松根石隙",
+      "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N35-松根石隙/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N35-松根石隙\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N35-松根石隙\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青岚山道\\采药\\N35-松根石隙\\制作稿\\20261128_v01\\reference-herb.png"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/青岚山道/采药/N35-松根石隙/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-songgenshixi.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/青岚山道/采药/N35-松根石隙/制作稿/20261128_v01/tanchuang-caiyao-qinglanshandao-songgenshixi.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-qinglanshandao-songgenshixi.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-23939e48-5fc5-41c4-b732-51c1de1975b7.png"
+    },
+    {
+      "area": "qingheyuan",
+      "area_name": "青禾原",
+      "node": "N17",
+      "item_id": "base.material.ningluhua",
+      "item_name": "凝露花",
+      "current_title": "田畔草丛",
+      "proposed_title": "田畔草丛",
+      "event_file": "data/map_events/qingheyuan_gathering_n17.json",
+      "event_sha256": "d8475e0c6eba2868e6b5aa9acf6ecb517bd79215621a4b5212af3e05434af356",
+      "source_map": "res://assets/map-quyu-qingheyuan.webp",
+      "node_position": [
+        1484.0,
+        249.0
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/qingheyuan-N17-context.png",
+      "crop_rect": [
+        1104,
+        0,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-ningluhua.png",
+      "old_illustration": "res://assets/tanchuang-caiyao-qingheyuan-tianpancaocong.webp",
+      "planned_basename": "tanchuang-caiyao-qingheyuan-tianpancaocong",
+      "description": "田畔树荫落在草间，几朵淡蓝小花舒展，花心凝着露珠。",
+      "notes": {
+        "base.gathering.quick": "摘取近旁花朵，\n避开未开的花苞。",
+        "base.gathering.careful": "分开草叶细采，\n保留完整凝露花。",
+        "base.gathering.deep": "沿田畔树荫搜寻，\n寻找更多蓝花。"
+      },
+      "scene_brief": "保留旧图大树荫、碎石、竹篱与青绿金黄农田；止血草换为淡蓝杯状花及凝露，附近仍为普通草丛。保持干地田畔环境。",
+      "avoid": "不得引入溪流、桥、湖、瀑布；移除红缘止血草，不把露珠画成光球。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "田畔草丛",
+      "output_dir": "output/imagegen/弹窗插图/青禾原/采药/N17-田畔草丛/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青禾原\\采药\\N17-田畔草丛\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青禾原\\采药\\N17-田畔草丛\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青禾原\\采药\\N17-田畔草丛\\制作稿\\20261128_v01\\reference-herb.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青禾原\\采药\\N17-田畔草丛\\制作稿\\20261128_v01\\reference-old-scene.webp"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/青禾原/采药/N17-田畔草丛/制作稿/20261128_v01/tanchuang-caiyao-qingheyuan-tianpancaocong.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/青禾原/采药/N17-田畔草丛/制作稿/20261128_v01/tanchuang-caiyao-qingheyuan-tianpancaocong.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-qingheyuan-tianpancaocong.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-9d42b0aa-ab74-4ee3-8a3c-546e8b175fc8.png"
+    },
+    {
+      "area": "xiyuanyaopo",
+      "area_name": "西源药坡",
+      "node": "N20",
+      "item_id": "base.material.fuzhangguo",
+      "item_name": "伏瘴果",
+      "current_title": "溪畔紫果丛",
+      "proposed_title": "溪畔紫果丛",
+      "event_file": "data/map_events/xiyuanyaopo_gathering_n20.json",
+      "event_sha256": "c9a7de023606e21a876fcba8f8d1ee3b39f3d5928cb7127de3db8ead1c50e127",
+      "source_map": "res://assets/map-quyu-xiyuanyaopo.webp",
+      "node_position": [
+        2261.8382147359926,
+        756.319202262795
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/xiyuanyaopo-N20-context.png",
+      "crop_rect": [
+        1882,
+        376,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-fuzhangguo.png",
+      "old_illustration": "",
+      "planned_basename": "tanchuang-caiyao-xiyuanyaopo-xipanziguocong",
+      "description": "岩脚土径绕过旧树桩，暗紫果实藏在路旁厚绿叶间。",
+      "notes": {
+        "base.gathering.quick": "摘取外侧熟果，\n避开青涩小果。",
+        "base.gathering.careful": "拨开厚叶细采，\n挑取完整紫果。",
+        "base.gathering.deep": "绕过灌丛查看，\n寻找隐蔽熟果。"
+      },
+      "scene_brief": "N17至N18土路中段，枯树桩旁、岩壁下灌丛前；暗紫伏瘴果在路边厚叶灌丛内。附近地图原有红果灌木只是环境参照，本图采集主体按伏瘴果正式物品图画为暗紫果实。溪流位于更远的N18一侧，不作为前景主场景。",
+      "avoid": "不把节点画在溪水中或贴水采集；不以原地图红果代替伏瘴果，不突出邻近蓝晶矿石。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "溪畔紫果丛",
+      "output_dir": "output/imagegen/弹窗插图/西源药坡/采药/N20-溪畔紫果丛/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\西源药坡\\采药\\N20-溪畔紫果丛\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\西源药坡\\采药\\N20-溪畔紫果丛\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\西源药坡\\采药\\N20-溪畔紫果丛\\制作稿\\20261128_v01\\reference-herb.png"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/西源药坡/采药/N20-溪畔紫果丛/制作稿/20261128_v01/tanchuang-caiyao-xiyuanyaopo-xipanziguocong.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/西源药坡/采药/N20-溪畔紫果丛/制作稿/20261128_v01/tanchuang-caiyao-xiyuanyaopo-xipanziguocong.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-xiyuanyaopo-xipanziguocong.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-d1b155e1-ee4b-44f8-a854-01fdddf5e243.png"
+    },
+    {
+      "area": "qingshizhen",
+      "area_name": "青石镇",
+      "node": "N22",
+      "item_id": "base.material.chixushen",
+      "item_name": "赤须参",
+      "current_title": "镇东参地",
+      "proposed_title": "篱畔参圃",
+      "event_file": "data/map_events/qingshizhen_gathering_n22.json",
+      "event_sha256": "655cc70147080cb3bf8752866c728ea85a07041329ec335b13fd251f8b7f5a17",
+      "source_map": "res://assets/map-quyu-qingshizhen.webp",
+      "node_position": [
+        3076.705758,
+        1206.297587
+      ],
+      "crop_reference": "artifacts/herb-popup-preparation-20261128/qingshizhen-N22-context.png",
+      "crop_rect": [
+        2561,
+        826,
+        760,
+        760
+      ],
+      "item_reference": "output/imagegen/物品汇总/药材/新增九味_20261128/item-cailiao-chixushen.png",
+      "old_illustration": "",
+      "planned_basename": "tanchuang-caiyao-qingshizhen-lipanshenpu",
+      "description": "竹篱旁参畦松润，绿叶间露出红褐根颈。",
+      "notes": {
+        "base.gathering.quick": "挖取畦边参根，\n避开细小幼株。",
+        "base.gathering.careful": "沿根颈缓缓松土，\n保留细长赤须。",
+        "base.gathering.deep": "逐垄查看参株，\n寻找更多成熟参。"
+      },
+      "scene_brief": "镇边竹篱围合的整齐药畦，田间土径、邻近灰瓦白墙屋舍、木架为远景；绿叶与红褐根颈落在前景，少量须根于松土边缘自然显露。",
+      "avoid": "不画荒山寻参、悬崖或完整参根倒插地面；不新增人物、主人或收费规则。",
+      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "adopted_title": "篱畔参圃",
+      "output_dir": "output/imagegen/弹窗插图/青石镇/采药/N22-篱畔参圃/制作稿/20261128_v01",
+      "generation_references": [
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青石镇\\采药\\N22-篱畔参圃\\制作稿\\20261128_v01\\reference-style.webp",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青石镇\\采药\\N22-篱畔参圃\\制作稿\\20261128_v01\\reference-environment.png",
+        "E:\\games\\path-of-immortals\\output\\imagegen\\弹窗插图\\青石镇\\采药\\N22-篱畔参圃\\制作稿\\20261128_v01\\reference-herb.png"
+      ],
+      "prompt_file": "output/imagegen/弹窗插图/青石镇/采药/N22-篱畔参圃/制作稿/20261128_v01/tanchuang-caiyao-qingshizhen-lipanshenpu.prompt.txt",
+      "generated_original": "output/imagegen/弹窗插图/青石镇/采药/N22-篱畔参圃/制作稿/20261128_v01/tanchuang-caiyao-qingshizhen-lipanshenpu.png",
+      "download_path": "C:\\Users\\Administrator\\Downloads\\tanchuang-caiyao-qingshizhen-lipanshenpu.png",
+      "download_size": [
+        717,
+        1075
+      ],
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ba904900-b556-4b37-a8f5-899452a8e5df.png"
+    }
+  ],
+  "scope_clarification": "用户重发的是已交另一线程实施的历史标注。地图节点已完成，本线程仅处理8处地点插图及弹窗文案；5张新增图不代表5个新增地图节点。"
+}

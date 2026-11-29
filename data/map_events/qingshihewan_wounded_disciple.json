@@ -2,7 +2,7 @@
   "id": "base.map_event.qingshihewan.wounded_disciple",
   "type": "dialogue",
   "trigger": "arrival",
-  "point_id": "base.map.qingshihewan.point.n20",
+  "point_id": "base.map.quyu.qingshihewan.point.n20",
   "requires_completed": [
     "base.map_event.qingshihewan.bridge_traces"
   ],

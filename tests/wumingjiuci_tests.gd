@@ -1,6 +1,6 @@
 extends SceneTree
 
-const MAP := "base.map.wumingjiuci"
+const MAP := "base.map.quyu.wumingjiuci"
 const DIR := "res://artifacts/wumingjiuci/"
 const Session = preload("res://scripts/entry/game_save_session.gd")
 const Catalog = preload("res://scripts/map/world_map_catalog.gd")
@@ -166,10 +166,10 @@ func run() -> void:
 		check(map._try_open_exit(MAP+".point.n01"),"exit confirmation")
 		map.exit_dialog.confirm_button.pressed.emit()
 		while is_instance_valid(map): await process_frame
-		var river := find_map("base.map.qingshihewan")
-		check(river!=null and river.travel.current_node_id=="base.map.qingshihewan.point.n02","arrive at marked river temple")
+		var river := find_map("base.map.quyu.qingshihewan")
+		check(river!=null and river.travel.current_node_id=="base.map.quyu.qingshihewan.point.n02","arrive at marked river temple")
 		if river!=null:
-			check(river._try_open_exit("base.map.qingshihewan.point.n02"),"river return confirmation")
+			check(river._try_open_exit("base.map.quyu.qingshihewan.point.n02"),"river return confirmation")
 			river.exit_dialog.confirm_button.pressed.emit()
 			while is_instance_valid(river): await process_frame
 			map=find_map(MAP)

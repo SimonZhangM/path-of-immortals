@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -17,7 +17,7 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(Departure.configuration_error().is_empty(),"configuration valid")
-	check(map.travel.node_positions.size()==30 and map.content.get_node("Routes").get_child_count()==32,"assessment nodes and added rest branch")
+	check(map.travel.node_positions.size()==31 and map.content.get_node("Routes").get_child_count()==33,"assessment nodes, rest branch and existing residence node")
 	for route: MapRoute in map.content.get_node("Routes").get_children():
 		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position) and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position),"attached "+route.route_id)
 	var fixture: Dictionary = map.loadout.snapshot()

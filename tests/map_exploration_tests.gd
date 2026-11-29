@@ -3,7 +3,7 @@ extends SceneTree
 var checks := 0
 var failures := 0
 var save_path := "res://artifacts/exploration-%d.json" % Time.get_ticks_usec()
-const PREFIX := "base.map.qingshihewan.point."
+const PREFIX := "base.map.quyu.qingshihewan.point."
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:
 	checks += 1
@@ -96,7 +96,7 @@ func run() -> void:
 	var record: Dictionary = map.loadout.snapshot()
 	check(map.loadout.restore(record).is_empty() and map.loadout.map_visited == before, "inventory round trip retains exploration")
 	var invalid: Dictionary = record.duplicate(true)
-	invalid.map_visited = {"base.map.qingshihewan": [PREFIX + "n15", PREFIX + "n15"]}
+	invalid.map_visited = {"base.map.quyu.qingshihewan": [PREFIX + "n15", PREFIX + "n15"]}
 	check(not map.loadout.restore(invalid).is_empty() and map.loadout.map_visited == before, "invalid duplicate record rejected atomically")
 	var old: Dictionary = record.duplicate(true)
 	old.erase("map_visited")

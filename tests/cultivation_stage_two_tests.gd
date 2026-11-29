@@ -1,6 +1,6 @@
 extends "res://tests/map_shop_tests.gd"
 
-const CULTIVATION_POINT := "base.map.qingshihewan.point.n32"
+const CULTIVATION_POINT := "base.map.quyu.qingshihewan.point.n32"
 const CULTIVATION_EVENT := "base.map_event.qingshihewan.cultivation_n32"
 
 func run() -> void:

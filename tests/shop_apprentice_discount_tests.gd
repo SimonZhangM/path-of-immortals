@@ -1,7 +1,7 @@
 extends "res://tests/map_shop_tests.gd"
 
 const HERBAL_EVENT := "base.map_event.qingshizhen.herbalist"
-const HERBAL_POINT := "base.map.qingshizhen.point.n14"
+const HERBAL_POINT := "base.map.quyu.qingshizhen.point.n14"
 const HERB := "base.material.zhixuecao"
 
 func prices(map: Node) -> void:

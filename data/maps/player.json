@@ -1,6 +1,6 @@
 {
   "id": "base.map_player.chen_yu",
-  "start_point": "base.map.qingshihewan.point.east_exit",
+  "start_point": "base.map.quyu.qingshihewan.point.east_exit",
   "initial_facing": "left",
   "walk_speed": 200.0,
   "run_speed": 360.0,

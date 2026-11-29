@@ -2,6 +2,7 @@ extends Node
 
 # Presentation time only: survives map/battle scenes, never drives simulation.
 const MUSIC_FADE := 3.0
+const LOADING_MUSIC_FADE := 0.5
 const WIPE_OUT := 1.0
 const WIPE_IN := 1.0
 const BATTLE_FADE := 0.5
@@ -49,6 +50,21 @@ func validate_music(definition: Dictionary) -> String:
 		if not path is String or not ResourceLoader.exists(path, "AudioStream"):
 			return "地图音乐文件不存在。"
 	return ""
+
+func finish_loading_music(definition: Dictionary, play_destination := true) -> void:
+	# The source survives scene replacement and plays throughout loading. Only
+	# after 100% do we fade it out, then start the destination's separate fade-in.
+	var entry := get_tree().root.get_node_or_null("EntryMusic")
+	var has_source: bool = music.playing or (entry != null and entry.playing)
+	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), LOADING_MUSIC_FADE)
+	if has_source:
+		await fade_out(false, LOADING_MUSIC_FADE)
+	else:
+		_cancel_fade()
+		music.stop()
+		music_state = "stopped"
+	if play_destination:
+		enter_map(definition, LOADING_MUSIC_FADE)
 
 func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), seconds)

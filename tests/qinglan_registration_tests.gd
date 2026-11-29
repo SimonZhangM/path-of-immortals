@@ -1,7 +1,7 @@
 extends "res://tests/qingheyuan_tests.gd"
 ## Main 4-10: real map arrival, atomic chapter receipts and persisted dialogue.
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const HALL := SECT + ".point.n07"
 const HOUSE := SECT + ".point.n33"
 const OLD_HOUSE := SECT + ".point.n03"

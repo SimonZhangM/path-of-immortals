@@ -129,8 +129,11 @@ static func available(state: MapLoadoutState, id: String) -> bool:
 		"mountain": return QinglanDepartureQuest.farewells_done(QinglanDepartureQuest.story(state))
 	return true
 
-static func xu_known(state: MapLoadoutState) -> bool:
-	return bool(state.narrative.flags.get(XU_KNOWN,false)) or FishingNetQuest.accepted(state)
+static func xu_known(_state: MapLoadoutState) -> bool:
+	# The player grew up in Baishacun. Xu is an established family acquaintance,
+	# regardless of whether the fishing-net quest has been accepted. Keep legacy
+	# unmet cursors readable, but do not start a stranger introduction in new play.
+	return true
 
 static func xie_away(state: MapLoadoutState) -> bool:
 	var done: Array = story(state,NAME).done
@@ -285,6 +288,7 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 		if not reward_error.is_empty(): return reward_error
 	story(next,id).updated_at = WorldCalendar.current_day(next.calendar)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
+	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, next.quests, next.narrative, next.calendar)
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
 	error = state.restore(next.snapshot())
@@ -333,10 +337,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 			for row: Dictionary in result.objectives:
 				if not row.completed: pending.append(row.text)
 			result.introductions.active = def.summary+"\n\n当前："+"；".join(pending)
-	var map_id := "base.map.qinglanshandao"
+	var map_id := "base.map.quyu.qinglanshandao"
 	for row: Dictionary in result.objectives:
 		if not row.completed and not row.targets.is_empty():
 			map_id = row.targets[0].map_id
 			break
-	result.location = {"name":{"base.map.qingshizhen":"青石镇","base.map.baishacun":"白沙村","base.map.qinglanshandao":"青岚山道"}[map_id],"image":"res://assets/map-"+map_id.get_slice(".",2)+".webp"}
+	result.location = {"name":{"base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道"}[map_id],"image":"res://assets/map-quyu-"+map_id.trim_prefix("base.map.quyu.")+".webp"}
 	return result

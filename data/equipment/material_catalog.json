@@ -165,6 +165,16 @@
       "name": "药草",
       "family": "植物",
       "armor_type": ""
+    },
+    "base.material_type.talisman_paper": {
+      "name": "符纸",
+      "family": "纸质",
+      "armor_type": ""
+    },
+    "base.material_type.cinnabar_ink": {
+      "name": "朱砂符墨",
+      "family": "矿物",
+      "armor_type": ""
     }
   }
 }

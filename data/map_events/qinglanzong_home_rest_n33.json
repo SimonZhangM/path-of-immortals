@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.home_rest",
   "type": "rest",
-  "point_id": "base.map.qinglanzong.point.n33",
+  "point_id": "base.map.quyu.qinglanzong.point.n33",
   "trigger": "click",
   "rest_kind": "indoor",
   "title": "我的住所",

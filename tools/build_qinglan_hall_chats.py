@@ -68,7 +68,7 @@ def portraits(downloads=False):
             with Image.open(target) as image:
                 image.resize(tuple(int(v*.4+.5) for v in image.size), Image.Resampling.LANCZOS).save(target)
             assert hashlib.sha256(target.read_bytes()).hexdigest() == hashlib.sha256(delivery.read_bytes()).hexdigest()
-        references = ['assets/ui-portrait-xieyunshu.webp','assets/ui-portrait-luhuaizhen.webp' if slug=='peizhaoheng' else 'assets/UI-portrait-suqinghe.webp','assets/ui-portrait-mom-linwanqing.webp','assets/map-qinglanzong.webp']
+        references = ['assets/ui-portrait-xieyunshu.webp','assets/ui-portrait-luhuaizhen.webp' if slug=='peizhaoheng' else 'assets/UI-portrait-suqinghe.webp','assets/ui-portrait-mom-linwanqing.webp','assets/map-quyu-qinglanzong.webp']
         dump(ART/name/version/'manifest.json', dict(tool='built-in image_gen', character=name,
              source=str(source), sha256=digest, original_size=original_size, delivery_size=delivery_size,
              current_version=version, references_v01=references,
@@ -102,7 +102,7 @@ def build():
                         portrait_frame='res://assets/UI-portrait-putongren.webp',welcome=prefix+'welcome',topics=topics,clues={},segments=segments)
         dump(ROOT/f'data/dialogues/{slug}.json',definition)
         ep=f'data/map_events/qinglanzong_chat_{spec["node"]}.json'
-        event=dict(id=f'base.map_event.qinglanzong.chat_{slug}',type='conversation',point_id=f'base.map.qinglanzong.point.{spec["node"]}',
+        event=dict(id=f'base.map_event.qinglanzong.chat_{slug}',type='conversation',point_id=f'base.map.quyu.qinglanzong.point.{spec["node"]}',
                    trigger='click',title=spec['hall'],description=f'{spec["name"]} · {spec["hall"]}执事',leave_label='告辞',dialogue=f'res://data/dialogues/{slug}.json',
                    presentation=dict(background='res://assets/tanchuang-qingshizhen-zongmenpu2.webp',illustration=portrait,frame='',simple_chat=True))
         dump(ROOT/ep,event); paths.append('res://'+ep)

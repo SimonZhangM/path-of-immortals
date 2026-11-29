@@ -21,11 +21,11 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(1920,1080)
-	var map:=await boot("qinglanzong","base.map.qinglanzong.point.n02")
+	var map:=await boot("qinglanzong","base.map.quyu.qinglanzong.point.n02")
 	current_scene=map
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
-	var point: String="base.map.qinglanzong.point.n02"
+	var point: String="base.map.quyu.qinglanzong.point.n02"
 	place(map,point)
 	var before: Dictionary=JSON.parse_string(JSON.stringify(map.loadout.snapshot()))
 	await click_at(map.map_to_screen(map.travel.node_positions[point]))
@@ -59,7 +59,7 @@ func run() -> void:
 	check(map._try_start_event(point,"click",true),"reopening available")
 	map._close_clinic()
 	# Reusing the component for an existing hall must retain its own topics.
-	place(map,"base.map.qinglanzong.point.n07")
+	place(map,"base.map.quyu.qinglanzong.point.n07")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"existing hall opens after empty interface")
 	check(map.clinic_dialog.library!=null and not map.clinic_dialog.empty_conversation.visible,"real dialogue restored")
 	for i in 12:

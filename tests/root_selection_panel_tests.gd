@@ -11,6 +11,7 @@ func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	root.content_scale_size = Vector2i.ZERO
 	var page = PAGE.instantiate()
+	page.loading_preview_only = true
 	root.add_child(page)
 	current_scene = page
 	await settle()
@@ -68,6 +69,8 @@ func run() -> void:
 	page.preparation_requested.connect(func(details: Dictionary): confirmed = details)
 	await click(panel.enter_button)
 	check(confirmed.has("root_selection") and confirmed.root_selection == page.creation_draft.root_selection, "enter emits current draft hook")
+	page.loading_preview.close_preview()
+	await settle()
 	var previous: Dictionary = page.creation_draft.root_selection.duplicate(true)
 	await click(panel.random_button)
 	page.show_page(3)

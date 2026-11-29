@@ -21,13 +21,9 @@ static func ensure_for(tree: SceneTree) -> AudioStreamPlayer:
 	tree.root.add_child.call_deferred(player)
 	return player
 
-static func stop_for_loading(tree: SceneTree) -> void:
-	var player := tree.root.get_node_or_null(NODE_NAME)
-	if player != null: player.stop()
-
 static func finish_for(tree: SceneTree, seconds: float) -> void:
 	var player := tree.root.get_node_or_null(NODE_NAME)
-	if player != null: player.fade_out(seconds)
+	if player != null and not player.is_queued_for_deletion(): player.fade_out(seconds)
 
 func _ready() -> void:
 	if _pending_player == self: _pending_player = null

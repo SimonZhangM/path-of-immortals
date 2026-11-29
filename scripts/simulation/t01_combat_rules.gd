@@ -191,7 +191,7 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 			pool.batches[-1].fresh_bonus = mini(remaining,maxi(0,accepted-original_amount))
 		pool.source_id = source.id
 		pool.feedback_source = sim.record_trace.capture(record_source(source, feedback_source))
-		if status=="流血" and not fresh and sim.cultivation.spec(source,"metal",1,"血沸"): direct_hp(member,remaining*sim.cultivation.status_strength(source,status),source,at,status)
+		if status=="流血" and not fresh and sim.cultivation.spec(source,"metal",1,"血沸"): direct_hp(member,remaining,source,at,status,sim.cultivation.status_strength(source,status)-1.0)
 		if status=="灼烧" and not fresh and sim.cultivation.spec(source,"fire",1,"复燃"): pool.revival_until=at+5_000_000
 		if status in ["流血", "灼烧"]:
 			pool.expires = (pool.start if fresh else at) + (5_000_000 if status == "流血" else 10_000_000)
@@ -296,6 +296,7 @@ func restore(member: PartyMemberState, resource: String, value: float, at: int, 
 		return 0
 	var requested := value
 	if resource == "armor":
+		value = sim.talismans.armor_gain(member,value,attribution,at)
 		var source := sim.cultivation.status_source(member,"破甲")
 		if sim.cultivation.spec(source,"fire",5,"熔甲难复"): value*=maxf(0,1-(layers(member,"破甲")/10)*.1)
 	if resource == "hp":
@@ -319,7 +320,9 @@ func restore(member: PartyMemberState, resource: String, value: float, at: int, 
 		elif requested > 0 and value <= 0:
 			feedback.restore_reason = "injury" if resource == "hp" else "reduced"
 	emit_restore(member, resource, actual, at, feedback)
-	if resource=="hp" and actual>0: sim.equipment.dispatch(member,"heal",at,{"amount":actual,"periodic":attribution.get("periodic",false)})
+	if resource=="hp" and actual>0:
+		sim.equipment.dispatch(member,"heal",at,{"amount":actual,"periodic":attribution.get("periodic",false)})
+		sim.talismans.healed(member,at,attribution)
 	return actual
 
 # Presentation attribution is captured at activation, including consumed item cells.
@@ -332,7 +335,7 @@ func emit_restore(member: PartyMemberState, resource: String, actual: float, at:
 	event.merge({"target_id": member.id, "target_name": member.definition.name, "resource": resource, "value": actual}, true)
 	emit("restore", at, event)
 
-func costs(member: PartyMemberState, item: ItemData, at: int) -> Vector2:
+func costs(member: PartyMemberState, item: ItemData, at: int, fee_multiplier := 1.0, surcharge := Vector2.ZERO) -> Vector2:
 	var weapons := 0
 	for entry: Dictionary in member.inventory.get_instances():
 		if sim._registry.item_for_entry(entry).category == "weapon":
@@ -340,7 +343,9 @@ func costs(member: PartyMemberState, item: ItemData, at: int) -> Vector2:
 	var multiplier: float = 1.0 + maxi(0, weapons - 1) * 0.25
 	var injury := active_injury(member, at) * sim.cultivation.injury_strength(member)
 	var fee_scale := 1 + float(sim.cultivation.data(member, item).get("cost_pct", 0))
-	return Vector2(resource_q(member,item.stamina_cost * multiplier + injury) if item.stamina_cost > 0 else 0, resource_q(member,item.spirit_cost * fee_scale + injury) if item.spirit_cost > 0 else 0)
+	var stamina_scale := 1.0-TalismanRules.bonus(member,"stamina_reduction",at) if not sim is CultivationTraining else 1.0
+	var spirit_scale := 1.0-TalismanRules.bonus(member,"spirit_reduction",at) if not sim is CultivationTraining else 1.0
+	return Vector2(resource_q(member,((item.stamina_cost * multiplier + injury)*fee_multiplier+surcharge.x)*maxf(0,stamina_scale)) if item.stamina_cost > 0 else 0, resource_q(member,((item.spirit_cost * fee_scale + injury)*fee_multiplier+surcharge.y)*maxf(0,spirit_scale)) if item.spirit_cost > 0 else 0)
 
 func configuration_issue() -> String:
 	var player: PartyMemberState = sim.state.teams[0][0]
@@ -351,11 +356,12 @@ func configuration_issue() -> String:
 		if rank(owner) == rank(target) or target.defense_element == "base.element.none": continue
 		for entry: Dictionary in owner.inventory.get_instances():
 			var item := sim._registry.item_for_entry(entry)
-			if item.element != "base.element.none" and (item.category == "spell" and sim.cultivation.data(owner,item).damage > 0 or item.effects.any(func(e: Dictionary): return e.effect == "damage")):
+			if item.element != "base.element.none" and (item.category == "spell" and sim.cultivation.data(owner,item).damage > 0 or item.effects.any(func(e: Dictionary): return e.effect == "damage" or e.effect == "talisman_action" and str(e.get("op", "")).begins_with("damage"))):
 				return "跨境界属性克制尚未定案，此攻击／防御元素组合暂停：" + item.display_name
 	return ""
 
 func can_activate(member: PartyMemberState, item: ItemData, at: int) -> bool:
+	if item.category == "talisman": return sim.talismans.can_use(member,item,at)
 	if item.category == "spell":
 		var id := sim.cultivation.instance(member, item.id)
 		if id.is_empty() or not sim.cultivation.can_cast(id, at): return false
@@ -446,6 +452,7 @@ func _activate(id: String, at: int) -> void:
 			attack.damage_type = e.get("damage_type","钝击")
 	var hit := false
 	var hp_loss := 0.0
+	var attack_blocked := false
 	if not attack.is_empty() and target != null:
 		# One pending enhancement per concrete target item, consumed on an actual
 		# attack attempt (including a miss), never on an unaffordable cycle.
@@ -456,16 +463,19 @@ func _activate(id: String, at: int) -> void:
 		owner.pending_item_attacks.erase(item.id)
 		owner.pending_attack_origins.erase(item.id)
 		sim.equipment.modify_attack(id,attack,source,target,at)
+		sim.talismans.begin_weapon(owner,item,target,source)
 		if not sim.equipment.delay_attack(id,attack,source,target,at):
 			var result := attack_item(owner, target, item, attack, at, source)
 			hit = result.hit
 			hp_loss = result.hp_loss
+			attack_blocked = result.get("talisman_blocked",false)
 		var combo: Dictionary = item.combat.get("multi_hit", {})
 		for strike in range(1, int(combo.get("count", 1))):
 			sim.queue.schedule(at + roundi(strike * combo.interval * 1_000_000), "item_followup", {"owner": owner, "target": target, "item": item, "attack": attack.duplicate(true), "source": source.duplicate(true)})
 	var restore_token := -1
 	for e: Dictionary in item.effects_for("on_activate"):
 		match e.effect:
+			"talisman_action": sim.talismans.activate(owner,item,e,at,source)
 			"delay_cooldown": delay_cooldowns(target, e, at, source)
 			"prime_item_attack":
 				owner.pending_item_attacks[e.target_item] = e.value
@@ -473,6 +483,7 @@ func _activate(id: String, at: int) -> void:
 				emit("attack_primed", at, {"target_id": owner.id, "target_name": owner.definition.name, "primed_item_id": e.target_item, "value": e.value})
 			"damage": pass
 			"apply_status":
+				if attack_blocked and e.target != "self": continue
 				if e.status == "寒霜" and not attack.is_empty():
 					continue # Applied before the hit's freeze trigger in attack_item.
 				if e.gate == "always" or e.gate == "hit" and hit or e.gate == "hp_damage" and hp_loss > 0:
@@ -519,6 +530,7 @@ func _activate(id: String, at: int) -> void:
 		if owner.inventory.get_instance(id).is_empty():
 			sim.detach(id)
 			return
+		if consumed: sim.item_rules.attach(id)
 	runtime.ready_at_usec = at + item.cooldown_usec
 	sim.equipment.completed(id,at,cost)
 	sim.timeline.restart(id, at)
@@ -530,7 +542,9 @@ func attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemDa
 	sim.record_trace.begin_attack(source, at)
 	emit("attack_started", at, {"target_id": target.id, "target_name": target.definition.name})
 	var result := _attack_item(owner, target, item, attack, at, source)
-	sim.equipment.after_attack(owner,target,item,source,result,at,shield_before,result.get("critical",false))
+	var shield_broken := shield_before > 0 and target.barrier <= 0
+	if not result.get("talisman_blocked",false): sim.equipment.after_attack(owner,target,item,source,result,at,shield_before,result.get("critical",false))
+	sim.talismans.after_attack(owner,target,source,result,at,shield_broken)
 	sim.record_trace.end()
 	return result
 
@@ -567,7 +581,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		if not force_id.is_empty(): source.forced=art.trigger(force_id,at)
 	var item_accuracy := 0.0
 	if weapon and source.get("kind")=="active" and source.get("item_id")==item.id and not source.has("spell") and sim._definitions.has(source.get("instance_id","")):
-		item_accuracy=sim.equipment.accuracy(source.instance_id,at)
+		item_accuracy=sim.equipment.accuracy(source.instance_id,at)+TalismanRules.bonus(owner,"sustained_accuracy",at)
 	var chance := art.hit_chance(owner, target, float(item.combat.get("hit_chance", .95 if item.category == "spell" else .9)) + float(p.get("hit_bonus", 0))+item_accuracy, item.element, at)
 	var dodge_id := art.prepared(target, "dodge", at)
 	var dodge := art.trigger(dodge_id, at) if not dodge_id.is_empty() else {}
@@ -584,6 +598,8 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		art.dodged(target, owner, at)
 		emit("miss", at, {"target_id": target.id, "target_name": target.definition.name, "owner_name": owner.definition.name, "reason": "闪避" if not dodge.is_empty() else "未命中"})
 		return {"hit": false, "hp_loss": 0.0, "armor_loss": 0.0, "effective": 0.0}
+	if sim.talismans.block(target,at):
+		return {"hit":false,"hp_loss":0.0,"armor_loss":0.0,"effective":0.0,"talisman_blocked":true}
 	defer_thunder += 1
 	if art.spec(owner, "fire", 5, "火种不灭"): apply_status(owner, "附炎", roundi(flame * .5), owner, at, false, -1, {"replay_sources":flame_origins})
 	var critical := false
@@ -594,7 +610,9 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	var used_fatigue := 0
 	if weapon or item.combat.get("physical_attack", false):
 		var fatigue_owner := art.status_source(target,"疲惫")
-		var unresisted := .05+layers(target,"疲惫")*(.01+art.bonus(fatigue_owner,"earth",2,"困乏",.004)+art.bonus(fatigue_owner,"earth",4,"疲极",.006))
+		var talisman_critical := TalismanRules.bonus(owner,"sustained_critical_chance",at) if weapon and source.get("kind") == "active" and not source.has("spell") else 0.0
+		var achievement_critical := float(owner.definition.get("achievement_bonuses",{}).get("crit_bp",0))/10000.0 if weapon else 0.0
+		var unresisted := .05+achievement_critical+talisman_critical+layers(target,"疲惫")*(.01+art.bonus(fatigue_owner,"earth",2,"困乏",.004)+art.bonus(fatigue_owner,"earth",4,"疲极",.006))
 		var r := 0.0 if not forced.is_empty() else roll()
 		var would_critical := not forced.is_empty() or r<clampf(unresisted,0,1)
 		var guard_id := art.prepared(target,"guard_critical",at) if would_critical else ""
@@ -786,6 +804,7 @@ func adjusted_damage(owner: PartyMemberState, target: PartyMemberState, base: fl
 	if source.has("replay_flat_support"):
 		supports.append(source.replay_flat_support.merged({"label":"攻击强化","flat":true}))
 	var multiplier := EffectSystem.armor_multiplier(attack_type, target.armor_type)
+	multiplier += float(owner.definition.get("achievement_bonuses",{}).get("damage_bp",0))/10000.0
 	var element := element_id.trim_prefix("base.element.")
 	var defense := target.defense_element.trim_prefix("base.element.")
 	if element != "none" and defense != "none" and rank(owner) == rank(target) and rank(owner) >= 2:
@@ -819,6 +838,7 @@ func adjusted_damage(owner: PartyMemberState, target: PartyMemberState, base: fl
 				supports.append({"label":"元素伤害减免","value":-float(effect.reduction),"replay_sources":effect.get("replay_sources",[])})
 	multiplier += sim.cultivation.damage_bonus(owner,target,element,attack_type,source,active)
 	multiplier += sim.equipment.incoming(target,attack_type,source)
+	multiplier += sim.talismans.damage_modifier(owner,target,source,at)
 	if attack_type in ["斩击", "穿刺", "钝击"]:
 		for effect: Dictionary in owner.temporary_effects.values():
 			if int(effect.get("until", 0)) > at:
@@ -864,6 +884,9 @@ func damage(owner: PartyMemberState, target: PartyMemberState, base: float, atta
 func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, attack_type: String, element_id: String, at: int, source: Dictionary, active: bool, round_context: Dictionary, critical := 1.0) -> Dictionary:
 	if target.hp <= 0:
 		return {}
+	# Whole active attacks are checked once in _attack_item, before their components.
+	if not active and TalismanRules.direct(source) and sim.talismans.block(target,at):
+		return {"hp_loss":0.0,"armor_loss":0.0,"effective":0.0,"post_shield":0.0,"talisman_blocked":true}
 	var shield_resource: String = round_context.get("shield_resource", "sword_screen" if not target.sword_screen.is_empty() else ("thunder_shield" if not target.thunder_shields.is_empty() else "barrier"))
 	var armor_before := target.armor
 	var hp_before := target.hp
@@ -957,10 +980,11 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 		emit("fallen", at, {"target_id": target.id, "target_name": target.definition.name})
 	return {"effective": q(shield_loss + armor_loss + hp_loss), "adjusted": adjusted, "hp_loss": hp_loss, "post_shield": post_shield, "armor_loss":armor_loss}
 
-func direct_hp(member: PartyMemberState, amount: float, source: PartyMemberState, at: int, label: String) -> void:
+func direct_hp(member: PartyMemberState, amount: float, source: PartyMemberState, at: int, label: String, damage_bonus := 0.0) -> void:
 	var separate: bool = sim.record_trace.current().get("record_mode", "") != "dot"
 	if separate: sim.record_trace.begin(record_source(source, {"label": label}), at, "derived")
-	var actual := q(minf(member.hp, amount))
+	var bonus := float(source.definition.get("achievement_bonuses",{}).get("damage_bp",0))/10000.0 if source != member else 0.0
+	var actual := q(minf(member.hp, amount*(1.0+damage_bonus+bonus)))
 	member.hp = q(member.hp - actual)
 	var side := 0 if source == sim.state.teams[0][0] else 1
 	sim.state.damage_totals[side] += actual

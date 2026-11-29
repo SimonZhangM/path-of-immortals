@@ -1,6 +1,6 @@
 extends "res://tests/clinic_continue_input_tests.gd"
 
-const HERB_POINT := "base.map.qingshizhen.point.n14"
+const HERB_POINT := "base.map.quyu.qingshizhen.point.n14"
 
 func open_person(map: Node, point: String) -> MapClinicDialog:
 	map.travel.current_node_id = point

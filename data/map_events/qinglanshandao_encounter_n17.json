@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanshandao.encounter_n17",
   "type": "encounter",
-  "point_id": "base.map.qinglanshandao.point.n17",
+  "point_id": "base.map.quyu.qinglanshandao.point.n17",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/battle-qinglanshandao-06-N17.webp"

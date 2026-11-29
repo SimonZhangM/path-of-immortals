@@ -1,8 +1,8 @@
 {
   "base.notice_board.qingshizhen": {
     "location": {
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n18"
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n18"
     },
     "commissions": [],
     "notices": []

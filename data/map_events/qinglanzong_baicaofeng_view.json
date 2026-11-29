@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.baicaofeng_view",
   "type": "location_view",
-  "point_id": "base.map.qinglanzong.point.n27",
+  "point_id": "base.map.quyu.qinglanzong.point.n27",
   "trigger": "arrival",
   "title": "青岚宗·百草峰",
   "description": "丹医传承之峰，辨草养药，以丹济人。",

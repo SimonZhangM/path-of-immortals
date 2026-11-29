@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.wumingjiuci.chest_n11",
   "type": "chest",
-  "point_id": "base.map.wumingjiuci.point.n11",
+  "point_id": "base.map.quyu.wumingjiuci.point.n11",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-baoxiang-wumingjiuci-canjieshixi1.webp",

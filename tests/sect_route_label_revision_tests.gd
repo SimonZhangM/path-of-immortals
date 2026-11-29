@@ -1,6 +1,6 @@
 extends "res://tests/changqingfeng_view_tests.gd"
 
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 
 func run() -> void:
 	output="res://artifacts/sect-routes-labels-20261121"

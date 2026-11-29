@@ -31,6 +31,7 @@ var timeline: CombatTimeline
 var cultivation: CultivationCombat
 var item_rules: BattleItemRules
 var equipment: EquipmentMechanics
+var talismans: TalismanRules
 
 func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_companions: Array = [], enemy_companions: Array = [], legacy_fixed_defense: bool = false, battle_seed: int = DEFAULT_RANDOM_SEED) -> void:
 	random_seed = battle_seed
@@ -65,6 +66,7 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 		cultivation = CultivationCombat.new(self)
 		item_rules = BattleItemRules.new(self)
 		equipment = EquipmentMechanics.new(self)
+		talismans = TalismanRules.new(self)
 	for side in 2:
 		for member in state.teams[side]:
 			member.defense_sources.clear()
@@ -196,9 +198,9 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 			_paused_returns.erase(unit.id)
 		state.revision += 1
 		return
-	var frozen_until := state.time_usec + insertion_cooldown_usec if inserted_during_battle else 0
+	var frozen_until := state.time_usec + insertion_cooldown_usec if inserted_during_battle and item.category != "talisman" else state.time_usec
 	if inserted_during_battle:
-		register_inserted_units(entry["units"])
+		register_inserted_units(entry["units"], item)
 	state.item_runtime[id] = {"item_id": item.id, "owner_id": member.id, "side": side, "next_activation_usec": 0, "activation_count": 0, "frozen_until_usec": frozen_until, "ready_at_usec": frozen_until + item.cooldown_usec, "entered": false}
 	if t01 != null:
 		timeline.attach(id, inserted_during_battle)
@@ -215,8 +217,11 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		_wake_items(state.time_usec)
 	state.revision += 1
 
-func register_inserted_units(units: Array) -> void:
+func register_inserted_units(units: Array, item: ItemData = null) -> void:
 	for unit in units:
+		if item != null and item.category == "talisman":
+			_unit_entry_until[unit.id] = 0
+			continue
 		if clock.paused and _paused_returns.has(unit.id) and _paused_returns[unit.id].at == state.time_usec:
 			continue
 		_unit_entry_until[unit["id"]] = state.time_usec + insertion_cooldown_usec
@@ -239,6 +244,7 @@ func clear_paused_returns() -> void:
 	_paused_returns.clear()
 
 func _entry_deadline(id: String) -> int:
+	if _definitions[id].category == "talisman": return 0
 	var deadline: int = state.item_runtime[id]["frozen_until_usec"]
 	var entry: Dictionary = _owners[id].inventory.get_instance(id)
 	if not entry.is_empty():
@@ -277,6 +283,11 @@ func start() -> bool:
 			team[0].armor = clampf(float(team[0].definition.get("initial_armor", 0)), 0.0, team[0].maximum("armor"))
 			if team[0].definition.get("initialize_equipped_full", false):
 				for resource in ["hp", "stamina", "spirit"]: team[0].set(resource, team[0].maximum(resource))
+	for team: Array in state.teams:
+		for member: PartyMemberState in team:
+			member.combat_hp_loss=0.0
+			member.combat_tracking=true
+	if t01 != null:
 		item_rules.start()
 		equipment.start()
 	_sync_toxins()
@@ -379,6 +390,8 @@ func activation_progress(id: String) -> float:
 	if cooling_remaining_usec(id) > 0:
 		return 0.0
 	var item: ItemData = _definitions[id]
+	if item.category == "talisman" and TalismanRules.subtype(item) == "instant":
+		return clampf(1.0 - float(talismans.remaining(_owners[id],item,presentation_time_usec())) / 2_000_000.0,0,1)
 	if item.cooldown_usec == 0:
 		return 1.0
 	var runtime: Dictionary = state.item_runtime[id]
@@ -438,6 +451,8 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			var p: Dictionary = event.payload
 			if p.member.temporary_effects.get(p.item_id, {}).get("token", -1) == p.token:
 				t01.restore(p.member, p.resource, p.value, at_usec, -1.0, p.get("source", {}))
+		elif event.kind == "talisman_pulse":
+			talismans.pulse(event.payload,at_usec)
 		elif event.kind == "t01_wake":
 			pass
 		elif event.kind == "item_periodic":
@@ -594,14 +609,14 @@ func _tick_toxin(payload: Dictionary, at_usec: int) -> void:
 	var target: PartyMemberState = payload.target
 	if target.hp <= 0 or target.toxin_stacks <= 0 or payload.version != target.toxin_version or target.toxin_next_tick_usec != at_usec:
 		return
-	var amount := target.toxin_stacks
+	var source_side := int(target.toxin_source.get("side", 1 - int(payload.side)))
+	var amount := target.toxin_stacks*(1.0+float(state.teams[source_side][0].definition.get("achievement_bonuses",{}).get("damage_bp",0))/10000.0)
 	var dealt := minf(target.hp, float(amount))
 	target.hp = maxf(0.0, target.hp - dealt)
 	if is_zero_approx(target.hp):
 		target.hp = 0.0
 	target.toxin_stacks -= 1
 	target.toxin_next_tick_usec = at_usec + 1_000_000 if target.toxin_stacks > 0 else 0
-	var source_side := int(target.toxin_source.get("side", 1 - int(payload.side)))
 	state.damage_totals[source_side] += dealt
 	state.revision += 1
 	_pending_events.append({"kind": "toxin_damage", "at_usec": at_usec, "side": source_side, "target_id": target.id, "target_name": target.definition.name, "value": dealt, "raw_damage": amount, "hp_after": target.hp, "stacks_after": target.toxin_stacks})
@@ -712,6 +727,9 @@ func _finish(result: String, at_usec: int) -> void:
 	_scheduled_toxins.clear()
 	_pending_restores = 0
 	if equipment != null: equipment.flights.clear()
+	if talismans != null:
+		talismans.actions.clear()
+		talismans.shared_ready.clear()
 	if timeline != null:
 		timeline.controls.clear()
 	if t01 != null:

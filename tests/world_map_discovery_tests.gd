@@ -1,7 +1,7 @@
 extends SceneTree
 ## Only first-entry visibility, hidden-location input and isolated save/reload.
-const TOWN := "base.map.qingshizhen"
-const SLOPE := "base.map.xiyuanyaopo"
+const TOWN := "base.map.quyu.qingshizhen"
+const SLOPE := "base.map.quyu.xiyuanyaopo"
 var checks := 0
 var failures := 0
 var output := "res://artifacts/world-map-discovery-20261101/run-%d" % Time.get_ticks_usec()
@@ -30,7 +30,7 @@ func boot(scene_name: String, point_id: String = "") -> Control:
 	await settle()
 	return map
 func location_id(map_id: String) -> String:
-	return map_id.replace("base.map.", "base.world_location.")
+	return map_id.replace("base.map.quyu.", "base.world_location.")
 func visible_count(view: Control) -> int:
 	var count := 0
 	for marker: TextureRect in view.landmark_markers.values():

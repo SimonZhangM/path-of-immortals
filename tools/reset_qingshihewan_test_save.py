@@ -38,7 +38,7 @@ def prepare():
     for key, limit in limits.items():
         growth['resources'][key] = min(growth['resources'][key], limit * 100)
     encounters = sorted(row['id'] for row in (read(path) for path in (ROOT / 'data/map_events').glob('*.json'))
-                        if row.get('type') == 'encounter' and row.get('point_id', '').startswith('base.map.qingshihewan.point.'))
+                        if row.get('type') == 'encounter' and row.get('point_id', '').startswith('base.map.quyu.qingshihewan.point.'))
     assert len(encounters) == 11
     removed = {key: after.get('encounter_cooldowns', {}).pop(key) for key in encounters if key in after.get('encounter_cooldowns', {})}
     for key in before:

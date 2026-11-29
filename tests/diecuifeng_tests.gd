@@ -1,6 +1,6 @@
 extends "res://tests/world_map_discovery_tests.gd"
 
-const PEAK := "base.map.diecuifeng"
+const PEAK := "base.map.quyu.diecuifeng"
 
 func place(map: Control, n: int) -> void:
 	var id := PEAK + ".point.n%02d" % n

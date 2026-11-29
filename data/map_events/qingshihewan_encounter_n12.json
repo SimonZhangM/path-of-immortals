@@ -2,7 +2,7 @@
   "id": "base.map_event.qingshihewan.encounter_n12",
   "type": "encounter",
   "trigger": "arrival",
-  "point_id": "base.map.qingshihewan.point.n27",
+  "point_id": "base.map.quyu.qingshihewan.point.n27",
   "title": "南坡岩径",
   "description": "南坡小径沿着林缘绕过山脚，临路岩石间传来碎石滚动的声响。一头灰脊山狼从岩后钻出，压低身体，守住了通往南岸树林的去路。",
   "enemy_id": "base.enemy.huiji_shanlang",

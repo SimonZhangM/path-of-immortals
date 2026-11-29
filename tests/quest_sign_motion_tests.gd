@@ -35,7 +35,7 @@ func run() -> void:
 			var count := motion.signs.size()
 			var overlays = preload("res://scripts/map/map_quest_signs.gd").new()
 			overlays.configure(points, motion)
-			var id := "base.map.%s.point.%s" % [map_name, cases[map_name]]
+			var id := "base.map.quyu.%s.point.%s" % [map_name, cases[map_name]]
 			var wanted: Array[String] = [id]
 			overlays.show_at(wanted)
 			var overlay: Sprite2D = overlays.entries[id].overlay

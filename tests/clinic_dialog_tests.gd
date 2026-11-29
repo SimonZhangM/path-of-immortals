@@ -1,6 +1,6 @@
 extends "res://tests/map_shop_tests.gd"
 
-const CLINIC_POINT := "base.map.qingshizhen.point.n32"
+const CLINIC_POINT := "base.map.quyu.qingshizhen.point.n32"
 const CLINIC_EVENT := "base.map_event.qingshizhen.clinic"
 
 func open_clinic(map: Node) -> void:

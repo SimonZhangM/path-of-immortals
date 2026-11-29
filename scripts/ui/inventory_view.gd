@@ -307,8 +307,9 @@ func _draw() -> void:
 		var remaining := manager.simulation.cooling_remaining_usec(instance["instance_id"])
 		if remaining > 0 and show_cooldown_badges:
 			CooldownRing.paint_text(self, rotation_ring_center(rect, item), str(ceili(remaining / 1_000_000.0)), 22 if compact else 32)
-		if remaining == 0 and item.cooldown_usec > 0:
-			var seconds := item.cooldown_usec / 1_000_000.0
+		var cycle := 2_000_000 if item.category == "talisman" and TalismanRules.subtype(item) == "instant" else item.cooldown_usec
+		if remaining == 0 and cycle > 0:
+			var seconds := cycle / 1_000_000.0
 			var left := seconds if manager.simulation.state.phase == GameState.Phase.PREPARATION else seconds * (1.0 - cooldown_progress(id))
 			if manager.simulation.state.phase == GameState.Phase.PREPARATION and item.combat.get("first_ready",false): left = 0
 			if show_cooldown_badges:
@@ -333,6 +334,16 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if not enemy_side and event is InputEventMouseButton and event.pressed:
 		manager.select_member(member_index)
+	if not enemy_side and not replay_mode and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+		var id := inventory.item_at(_cell_at(event.position))
+		if not id.is_empty():
+			var item := manager.registry.item_for_entry(inventory.get_instance(id))
+			if item.category == "talisman":
+				if TalismanRules.subtype(item) == "passive": feedback.emit("被动型符箓在条件满足时自动触发")
+				elif manager.activate_manual(id): feedback.emit("已使用" + item.display_name)
+				else: feedback.emit("当前无法使用：请检查灵力、使用间隔与持续符箓名额")
+				accept_event()
+				return
 	if enemy_side or inventory.locked or not manager.can_edit_inventory():
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:

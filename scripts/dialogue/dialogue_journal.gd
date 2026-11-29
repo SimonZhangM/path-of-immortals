@@ -7,16 +7,27 @@ static func initial() -> Dictionary:
 
 static func valid_name(value: Variant) -> bool:
 	if not value is Dictionary or not value.get("surname") is String or not value.get("given_name") is String: return false
+	if value.has("gender") and value.gender not in ["male", "female"]: return false
+	if value.has("full_name"):
+		if not _valid_name_part(value.full_name, 24): return false
+		# Manual input is authoritative; a single field cannot reliably split a compound surname.
+		if value.surname.is_empty() and value.given_name.is_empty(): return true
+		if value.full_name != value.surname + value.given_name: return false
 	for key in ["surname","given_name"]:
-		var text: String = value[key]
-		if text.strip_edges()!=text or text.is_empty() or text.length()>12: return false
-		for forbidden in ["\n","\r","\t","{","}"]:
-			if forbidden in text: return false
+		if not _valid_name_part(value[key], 12): return false
+	return true
+
+static func _valid_name_part(value: Variant, limit: int) -> bool:
+	if not value is String: return false
+	if value.strip_edges() != value or value.replace("　", "").strip_edges().is_empty() or value.length() > limit: return false
+	for forbidden in ["\n", "\r", "\t", "{", "}"]:
+		if forbidden in value: return false
 	return true
 
 static func valid_record(raw: Variant) -> bool:
 	if not raw is Dictionary or raw.get("version")!=1 or not valid_name(raw.get("identity")): return false
 	if not WorldCalendar.integer_between(raw.get("story_revision"),0,1000000000): return false
+	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(raw.get("chronicles", {})): return false
 	for key in ["flags","clues","npcs"]:
 		if not raw.get(key) is Dictionary: return false
 	for id: Variant in raw.flags:
@@ -56,12 +67,15 @@ static func valid_record(raw: Variant) -> bool:
 	return true
 
 static func full_name(narrative: Dictionary) -> String:
-	return narrative.identity.surname+narrative.identity.given_name
+	return str(narrative.identity.get("full_name", narrative.identity.surname+narrative.identity.given_name))
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
 	result.version = int(result.version)
 	result.story_revision = int(result.story_revision)
+	for receipt: Dictionary in result.get("chronicles", {}).values():
+		receipt.age = int(receipt.age)
+		receipt.completed_day = int(receipt.completed_day)
 	for npc: Dictionary in result.npcs.values():
 		if npc.has("content_revision"): npc.content_revision = int(npc.content_revision)
 		if npc.has("greeting"):
@@ -74,9 +88,12 @@ static func normalized(raw: Dictionary) -> Dictionary:
 
 static func render_text(text: String, narrative: Dictionary) -> String:
 	var given: String = narrative.identity.given_name
+	var surname: String = narrative.identity.surname
+	if given.is_empty(): given = full_name(narrative)
+	if surname.is_empty(): surname = full_name(narrative)
 	var familiar := "阿"+given if given.length()==1 else given
 	# Legacy authored literals are normalized too; player labels never use this path.
-	return text.replace("张辰宇","{player.full_name}").replace("辰宇","{player.familiar_name}").replace("{player.full_name}",full_name(narrative)).replace("{player.surname}",narrative.identity.surname).replace("{player.given_name}",given).replace("{player.familiar_name}",familiar)
+	return text.replace("张辰宇","{player.full_name}").replace("辰宇","{player.familiar_name}").replace("{player.full_name}",full_name(narrative)).replace("{player.surname}",surname).replace("{player.given_name}",given).replace("{player.familiar_name}",familiar)
 
 static func _eligible(narrative: Dictionary, segment: Dictionary, explored: Dictionary, npc_id: String) -> bool:
 	if not DialogueConditions.eligible(narrative,segment,npc_id): return false

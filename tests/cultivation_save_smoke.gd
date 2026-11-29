@@ -18,7 +18,7 @@ func run() -> void:
 	check(map.loadout.growth.roots.size()==7,"seven roots loaded")
 	check(map.loadout.storage_used_slots()==96,"existing inventory retained")
 	check(map.loadout.knowledge.learned.is_empty(),"existing zero mastery retained")
-	var point: String="base.map.qingshizhen.point.n05"
+	var point: String="base.map.quyu.qingshizhen.point.n05"
 	map.travel.current_node_id=point
 	map.travel.map_position=map.travel.node_positions[point]
 	map.travel.stop_at_current_node()

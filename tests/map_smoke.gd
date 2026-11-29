@@ -30,7 +30,7 @@ func _run() -> void:
 	var neighbors: Dictionary = {}
 	for point in points.get_children():
 		var id: String = point.point_id
-		_check(not identities.has(id) and id.begins_with("base.map.qingshihewan.point."), "unique stable point id")
+		_check(not identities.has(id) and id.begins_with("base.map.quyu.qingshihewan.point."), "unique stable point id")
 		identities[id] = true
 		neighbors[point] = []
 	var curve_ids: Dictionary = {}

@@ -172,5 +172,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.net_received
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩","image":"res://assets/map-baishacun.webp"}
+	result.location = {"name":"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩","image":"res://assets/map-quyu-baishacun.webp"}
 	return result

@@ -4,7 +4,7 @@
   "requires_story_flags": [
     "base.story.hewanfengxian.cultivation_unlocked"
   ],
-  "point_id": "base.map.qingshihewan.point.n32",
+  "point_id": "base.map.quyu.qingshihewan.point.n32",
   "trigger": "arrival",
   "title": "瀑下静台",
   "description": "飞瀑自高崖倾泻而下，清音涤荡尘心。\n石台临水而立，灵气充沛，正是修炼养神之佳处。",

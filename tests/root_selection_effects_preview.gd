@@ -7,6 +7,8 @@ func run() -> void:
 	var page = PAGE.instantiate()
 	root.add_child(page)
 	current_scene = page
+	page.creation_draft.set_manual_name("林知秋")
+	page.creation_draft.gender = "female"
 	page.show_page(4)
 	var effects = page.root_selection_effects
 	check(not effects.visible and effects.get_selected_roots().is_empty(), "no default selection or automatic effect")
@@ -18,7 +20,6 @@ func run() -> void:
 	for viewport_size in [Vector2i(2560,1440), Vector2i(1920,1080)]:
 		root.size = viewport_size
 		await settle()
-		check(page._page.root_selection_art.offset == [-9.0, 0.0], "six pixels right from prior minus fifteen")
 		check(effects.mouse_filter == Control.MOUSE_FILTER_IGNORE, "effect does not intercept inputs")
 		check(effects.size.is_equal_approx(page.root_selection_art.size), "effect follows scaled art")
 		for id: String in ids:

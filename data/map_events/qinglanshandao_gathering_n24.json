@@ -1,18 +1,18 @@
 {
   "id": "base.map_event.qinglanshandao.gathering_n24",
   "type": "gathering",
-  "point_id": "base.map.qinglanshandao.point.n24",
+  "point_id": "base.map.quyu.qinglanshandao.point.n24",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghaiaipo.webp",
-    "description": "临海山坡风急，苦艾草散生在石缝与草丛之间。",
+    "description": "海风掠过崖边草坡，银青叶片微微卷曲，映着天光。",
     "notes": {
-      "base.gathering.quick": "采下近处的苦艾叶，\n省时省力。",
-      "base.gathering.careful": "仔细查看石隙，\n采集成熟的苦艾叶。",
-      "base.gathering.deep": "沿着临海草坡，\n寻找更多苦艾叶。"
+      "base.gathering.quick": "摘取近处叶片，\n留住嫩芽。",
+      "base.gathering.careful": "细辨银青卷叶，\n采下完整回岚叶。",
+      "base.gathering.deep": "沿迎风岩坡寻觅，\n寻找更多药株。"
     }
   },
-  "title": "望海艾坡",
-  "item_id": "base.material.kuaiye",
+  "title": "望海岚坡",
+  "item_id": "base.material.huilanye",
   "reward_prefix": "base.map_reward.qinglanshandao.gathering_n24"
 }

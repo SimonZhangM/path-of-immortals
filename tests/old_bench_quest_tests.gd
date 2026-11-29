@@ -33,7 +33,7 @@ func run() -> void:
 	check(Bench.configuration_error().is_empty(),"quest data valid")
 	var legacy := state.snapshot()
 	legacy.quests.erase(Bench.ID)
-	legacy.map_visited["base.map.qingshizhen"] = [Bench.data.tree.point_id]
+	legacy.map_visited["base.map.quyu.qingshizhen"] = [Bench.data.tree.point_id]
 	check(state.restore(legacy).is_empty() and Bench.story(state).visits==0,"old discovered tree does not invent visit count")
 	check(entry().is_empty(),"unaccepted task hidden from task list")
 	arrive(11); arrive(10); arrive(11)
@@ -43,7 +43,7 @@ func run() -> void:
 	unlocked.quests[QuestState.ID].story = QuestStory.migrated({"counts":unlocked.quests[QuestState.ID].counts})
 	unlocked.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
 	unlocked.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
-	unlocked.quests[MerchantRoadQuest.ID].accepted_location = "base.map.qingshizhen"
+	unlocked.quests[MerchantRoadQuest.ID].accepted_location = "base.map.quyu.qingshizhen"
 	unlocked.quests[MerchantRoadQuest.ID].stage = "completed"
 	unlocked.quests[MerchantRoadQuest.ID].town_talk_done = true
 	check(state.restore(unlocked).is_empty(),"completed side two fixture")
@@ -131,9 +131,30 @@ func run() -> void:
 	check(Bench.command(state,path,"accept").is_empty() and state.spirit_stones==stones+2,"double payment confirmation harmless")
 	await switch_to("qingshizhen",11)
 	check(Bench.story(state).completed and Bench.story(state).active.is_empty(),"finished task does not autoplay after reload")
-	check(map.old_bench_story_controller.try_arrival(Bench.data.tree.point_id,true),"repaired bench can be viewed manually")
+	var old_completed := state.snapshot()
+	old_completed.quests[Bench.ID].erase("after_seen")
+	check(state.restore(old_completed).is_empty() and not Bench.story(state).after_seen,"legacy save without read marker allows observation once")
+	var invalid := state.snapshot()
+	invalid.quests[Bench.ID].after_seen = "true"
+	check(not state.restore(invalid).is_empty() and not Bench.story(state).after_seen,"invalid read marker rejected without modifying progress")
+	check(map._try_start_event(Bench.data.tree.point_id,"click",true) and Bench.story(state).active=="after","first tree click prioritizes unread repaired-bench observation")
+	var old_active := state.snapshot()
+	old_active.quests[Bench.ID].erase("after_seen")
+	check(state.restore(old_active).is_empty() and Bench.story(state).active=="after","legacy active observation remains resumable")
+	before = state.snapshot()
+	map.inventory_save_path = directory+"missing/fail.json"
+	map._advance_dialogue()
+	check(state.snapshot()==before and not Bench.story(state).after_seen,"failed observation save does not consume the line")
+	map.inventory_save_path = path
 	finish_bench()
 	check(state.spirit_stones==stones+2,"post-completion observation grants nothing")
+	check(Bench.story(state).after_seen and not map.old_bench_story_controller.try_arrival(Bench.data.tree.point_id,true),"read observation no longer intercepts tree clicks")
+	check(map._try_start_event(Bench.data.tree.point_id,"click",true) and map.event_state.phase=="achievement_panel" and map.achievement_panel.visible,"next real node click opens achievement panel")
+	map._close_achievement_panel()
+	await switch_to("qingshizhen",11)
+	check(Bench.story(state).after_seen and Bench.story(state).active.is_empty(),"read marker survives map reload")
+	check(map._try_start_event(Bench.data.tree.point_id,"click",true) and map.event_state.phase=="achievement_panel","reloaded tree opens achievements directly")
+	map._close_achievement_panel()
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(Bench.ID)
 	await shot("completed-task")

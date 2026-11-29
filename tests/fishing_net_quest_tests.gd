@@ -42,7 +42,7 @@ func run() -> void:
 	fixture.quests[HomecomingQuest.ID].accepted_location = RiverQuest.TOWN
 	fixture.quests[HomecomingQuest.ID].letter_received = true
 	fixture.quests[HomecomingQuest.ID].home_reunited = true
-	fixture.map_visited["base.map.baishacun"].erase(Net.data.route_start)
+	fixture.map_visited["base.map.quyu.baishacun"].erase(Net.data.route_start)
 	check(state.restore(fixture).is_empty(),"post-reunion fixture")
 	check(Net.arrival(state,Net.data.dock.map_id,Net.data.dock.point_id)=="intro","reunion unlocks dock dialogue")
 	var sign: Sprite2D = map.fishing_net_story_controller.signs.entries[Net.data.dock.point_id].overlay
@@ -56,8 +56,8 @@ func run() -> void:
 	check(Net.accepted(state) and not map.travel.paused,"intro finishes and restores free movement")
 	check(not map.travel.hidden_points.has(Net.data.reef.point_id),"route opens after final introduction line")
 	check(map.content.get_node("Points/N21").visible and map.content.get_node("Routes/R24_N18_N21").visible,"new point and route revealed by introduction even before N18 visit")
-	check(not state.map_visited["base.map.baishacun"].has(Net.data.reef.point_id),"revealing new route does not credit an actual visit")
-	check(not map.travel.shortest_path("base.map.baishacun.point.n18",Net.data.reef.point_id).is_empty(),"new path is navigable")
+	check(not state.map_visited["base.map.quyu.baishacun"].has(Net.data.reef.point_id),"revealing new route does not credit an actual visit")
+	check(not map.travel.shortest_path("base.map.quyu.baishacun.point.n18",Net.data.reef.point_id).is_empty(),"new path is navigable")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save accepted errand")
 	await switch_to("baishacun",18)
 	check(not map.travel.hidden_points.has(Net.data.reef.point_id),"unlocked route survives reload")

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const REST := SECT+".point.n32"
 var checks := 0
 var failures := 0

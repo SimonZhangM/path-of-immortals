@@ -1,0 +1,72 @@
+[
+  {
+    "id": "base.mutual_aid.travel_medicine",
+    "title": "为远行者添一份心意",
+    "note": "铺里想为进山的人多备些外伤药。烦请放四株止血草在竹篓里，旁边谢礼任选一份。——叶松年",
+    "thanks": "多谢相助。愿你出门在外，也有人照应。——叶松年",
+    "requirements": [
+      {
+        "item_id": "base.material.zhixuecao",
+        "quantity": 4
+      }
+    ],
+    "rewards": [
+      {
+        "item_id": "base.map_item.hemostatic_pill",
+        "quantity": 2
+      },
+      {
+        "item_id": "base.map_item.talisman_huxingfu",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "base.mutual_aid.road_repairs",
+    "title": "给乡路添些修补材料",
+    "note": "街坊们想备些木栏、扶手的修补料，还缺硬木、粗铁矿各两份。劳烦放进木箱，谢礼自取。——河边街坊",
+    "thanks": "多谢搭手，街坊们都承你这份情。——河边街坊",
+    "requirements": [
+      {
+        "item_id": "base.material.yingmu",
+        "quantity": 2
+      },
+      {
+        "item_id": "base.material.cutiekuang",
+        "quantity": 2
+      }
+    ],
+    "rewards": [
+      {
+        "item_id": "base.map_item.sinew_pill",
+        "quantity": 2
+      },
+      {
+        "item_id": "base.map_item.talisman_qingshenfu",
+        "quantity": 1
+      }
+    ]
+  },
+  {
+    "id": "base.mutual_aid.night_medicine",
+    "title": "为守夜的人备些药",
+    "note": "想为巡夜的修士多备些回灵药。烦请留四份溪露苔在匣里，旁边谢礼任选一份。——陆怀真",
+    "thanks": "多谢惦记，愿你今后走夜路，也能一路平安。——陆怀真",
+    "requirements": [
+      {
+        "item_id": "base.material.xilutai",
+        "quantity": 4
+      }
+    ],
+    "rewards": [
+      {
+        "item_id": "base.map_item.t01_0025",
+        "quantity": 2
+      },
+      {
+        "item_id": "base.map_item.talisman_jielingfu",
+        "quantity": 1
+      }
+    ]
+  }
+]

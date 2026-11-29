@@ -65,8 +65,8 @@ func run() -> void:
 	# Use an empty narrative/knowledge fixture, without touching any player save.
 	state.knowledge.learned.clear()
 	state.quests=QuestState.initial(0)
-	state.map_visited={"base.map.qingshizhen":["base.map.qingshizhen.point.n03"]}
-	state.map_location={"map_id":"base.map.qingshizhen","point_id":"base.map.qingshizhen.point.n03"}
+	state.map_visited={"base.map.quyu.qingshizhen":["base.map.quyu.qingshizhen.point.n03"]}
+	state.map_location={"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n03"}
 	state.map_shortcuts={}
 	state.sync_map_shortcuts()
 	map.travel.paused=false
@@ -82,16 +82,16 @@ func run() -> void:
 	state.quests[QuestState.ID].counts.talk=1
 	state.changed.emit()
 	check(TASKS in state.map_shortcuts.unlocked and TASKS in state.map_shortcuts.unread,"first actual quest unlocks task and notifies")
-	state.visit_map_point("base.map.xiyuanyaopo","base.map.xiyuanyaopo.point.n01")
+	state.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	check(WORLD in state.map_shortcuts.unlocked and WORLD in state.map_shortcuts.unread,"first departure unlocks map and notifies")
 	var book_id: String=state.registry.library.books.keys()[0]
 	state.knowledge.acquire(state.registry.library,book_id)
 	state.changed.emit()
 	check(BOOKS in state.map_shortcuts.unlocked and BOOKS in state.map_shortcuts.unread,"first book unlocks techniques")
 	state.mark_map_shortcut_read("map_world_map")
-	state.visit_map_point("base.map.xiyuanyaopo","base.map.xiyuanyaopo.point.n02")
+	state.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n02")
 	check(WORLD not in state.map_shortcuts.unread,"walking within known region does not create false coordinate alert")
-	state.visit_map_point("base.map.diecuifeng","base.map.diecuifeng.point.n01")
+	state.visit_map_point("base.map.quyu.diecuifeng","base.map.quyu.diecuifeng.point.n01")
 	check(WORLD in state.map_shortcuts.unread,"new world location notifies")
 	var item_id: String=state._owned.values()[0]
 	var reward := {"id":"base.map_reward.shortcut_test","item_id":item_id,"quantity":1}
@@ -102,7 +102,7 @@ func run() -> void:
 	check(BAG not in state.map_shortcuts.unread,"no new acquisition does not relight")
 	check(TASKS in state.map_shortcuts.unread and WORLD in state.map_shortcuts.unread,"reading bag leaves other alerts intact")
 	state.mark_map_shortcut_read("map_tasks")
-	state.quests[HerbQuest.ID].accepted_location="base.map.qingshizhen"
+	state.quests[HerbQuest.ID].accepted_location="base.map.quyu.qingshizhen"
 	state.changed.emit()
 	check(TASKS in state.map_shortcuts.unread,"new accepted side quest notifies independently of task presentation")
 	state.mark_map_shortcut_read("map_techniques")
@@ -202,7 +202,7 @@ func run() -> void:
 		map.system_menu_controller.close()
 		map.travel.paused=false
 		map._sync_shortcut_visibility()
-		var shop_point := "base.map.qingshizhen.point.n14"
+		var shop_point := "base.map.quyu.qingshizhen.point.n14"
 		map.travel.current_node_id = shop_point
 		map.travel.map_position = map.travel.node_positions[shop_point]
 		map.travel.mode = "idle"

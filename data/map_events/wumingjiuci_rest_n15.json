@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.wumingjiuci.rest_n15",
   "type": "rest",
-  "point_id": "base.map.wumingjiuci.point.n15",
+  "point_id": "base.map.quyu.wumingjiuci.point.n15",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-wumingjiuci-taijiehuotang.webp",

@@ -3,7 +3,7 @@ extends SceneTree
 var checks := 0
 var failures := 0
 const EVENT_PATH := "res://data/map_events/qingshihewan_bridge_dialogue.json"
-const POINT := "base.map.qingshihewan.point.n37"
+const POINT := "base.map.quyu.qingshihewan.point.n37"
 
 func _initialize() -> void:
 	var registry := MapEventRegistry.new()
@@ -64,7 +64,7 @@ func _initialize() -> void:
 
 func _check_illustrated_event() -> void:
 	var registry := MapEventRegistry.new()
-	var second_point := "base.map.qingshihewan.point.n20"
+	var second_point := "base.map.quyu.qingshihewan.point.n20"
 	_check(registry.load_files([EVENT_PATH, "res://data/map_events/qingshihewan_wounded_disciple.json"], [POINT, second_point]).is_empty(), "load prerequisite and illustrated dialogue")
 	var record: Dictionary = {}
 	var state := MapEventState.new(registry, record)

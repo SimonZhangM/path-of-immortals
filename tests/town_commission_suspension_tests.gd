@@ -88,7 +88,7 @@ func run() -> void:
 		print("SHOP_DIAGNOSIS ", JSON.stringify(report))
 		check(state.restore(before).is_empty(), "diagnostic fixture restored")
 	map.set_world_map_open(true)
-	map.world_map.present("base.map.baishacun", {})
+	map.world_map.present("base.map.quyu.baishacun", {})
 	await settle()
 	var title: TextureRect = map.world_map.sidebar.location_title
 	check(title.visible and title.texture != null, "Baisha calligraphy title is visible")

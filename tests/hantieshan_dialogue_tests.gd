@@ -4,7 +4,7 @@ const HAN := "base.npc.hantieshan"
 const P := "base.dialogue.hantieshan."
 const F := "base.story.hantieshan."
 const H := "base.story.hechuan."
-const FORGE := "base.map.qingshizhen.point.n23"
+const FORGE := "base.map.quyu.qingshizhen.point.n23"
 const BAD_PATH := "res://artifacts/no-han-directory/save.json"
 
 func finish(n: Dictionary, lib: NpcDialogueLibrary, day := 0) -> void:

@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Session = preload("res://scripts/entry/game_save_session.gd")
-const MAP := "base.map.xiyuanyaopo"
+const MAP := "base.map.quyu.xiyuanyaopo"
 const DIR := "res://artifacts/xiyuanyaopo/"
 var checks := 0
 var failures := 0
@@ -61,7 +61,7 @@ func run() -> void:
 	check(map.travel.node_positions.size()==19 and map.content.get_node("Routes").get_child_count()==18, "19 nodes and 18 routes")
 	check(map.event_registry.events.size()==9, "seven gathering and two chest events")
 	check(map.travel.current_node_id==MAP+".point.n01", "southwest spawn")
-	check(map.exits_by_point[MAP+".point.n01"].target_point=="base.map.qingshizhen.point.n04", "exit targets town northeast")
+	check(map.exits_by_point[MAP+".point.n01"].target_point=="base.map.quyu.qingshizhen.point.n04", "exit targets town northeast")
 	var seen := {MAP+".point.n01":true}
 	var pending: Array = seen.keys()
 	while not pending.is_empty():
@@ -72,7 +72,7 @@ func run() -> void:
 	for route: MapRoute in map.content.get_node("Routes").get_children():
 		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position), "curve start " + route.name)
 		check(route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "curve end " + route.name)
-	check((load("res://assets/map-xiyuanyaopo.webp") as Texture2D).get_image().has_mipmaps(), "map mipmaps")
+	check((load("res://assets/map-quyu-xiyuanyaopo.webp") as Texture2D).get_image().has_mipmaps(), "map mipmaps")
 	await capture("entry")
 	# Review the complete authored geometry without granting exploration progress.
 	for point: MapRoutePoint in map.content.get_node("Points").get_children(): point.present_exploration(true,true)
@@ -204,10 +204,10 @@ func exercise_exits(map: Node) -> void:
 	check(map._try_open_exit(MAP+".point.n01"),"exit confirmation")
 	map.exit_dialog.confirm_button.pressed.emit()
 	while is_instance_valid(map): await process_frame
-	var town := find_map("base.map.qingshizhen")
-	check(town!=null and town.travel.current_node_id=="base.map.qingshizhen.point.n04","arrive at town northeast")
+	var town := find_map("base.map.quyu.qingshizhen")
+	check(town!=null and town.travel.current_node_id=="base.map.quyu.qingshizhen.point.n04","arrive at town northeast")
 	if town==null: return
-	check(town._try_open_exit("base.map.qingshizhen.point.n04"),"town northeast return link")
+	check(town._try_open_exit("base.map.quyu.qingshizhen.point.n04"),"town northeast return link")
 	town.exit_dialog.confirm_button.pressed.emit()
 	while is_instance_valid(town): await process_frame
 	var returned := find_map(MAP)

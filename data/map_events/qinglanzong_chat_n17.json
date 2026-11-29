@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_liangshoucheng",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n17",
+  "point_id": "base.map.quyu.qinglanzong.point.n17",
   "trigger": "click",
   "title": "货栈",
   "description": "梁守诚 · 货栈管事\n宗门对外采买与售出的货物在此交接，来货清点入库，再分送各处。",

@@ -57,6 +57,7 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	definitions.append_array(catalog.visible_entries())
 	error = state.configure(registry, board, definitions)
 	if error.is_empty(): error = EquipmentEnhancement.validation_error(state.records)
+	if error.is_empty(): error = MapLoadoutState.Achievements.registry_error(registry)
 	if error.is_empty():
 		for enemy: Dictionary in registry._enemies.values():
 			for row: Dictionary in enemy.get("loot", []):
@@ -73,7 +74,10 @@ static func adopt_session(state: MapLoadoutState, path: String) -> Dictionary:
 	return {"path": target, "error": ""}
 
 static func load_into(state: MapLoadoutState, path: String, legacy_growth: Dictionary = {}) -> String:
-	return _load_inventory(state, path, legacy_growth)
+	var op := RuntimeTrace.begin("loadout.read", {"file": path.get_file()})
+	var error := _load_inventory(state, path, legacy_growth)
+	RuntimeTrace.end(op, error)
+	return error
 
 static func _initialize_growth(state: MapLoadoutState, legacy_growth: Dictionary) -> String:
 	var value := state.initial_growth(legacy_growth) if state.growth.is_empty() else state.growth
@@ -114,7 +118,7 @@ static func _load_inventory(state: MapLoadoutState, path: String, legacy_growth:
 	for placement: Dictionary in parser.data.get("placements", []):
 		var item := state.registry.get_item(str(placement.get("item_id", "")))
 		if item != null and item.category == "book": removed_book = true
-	if parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != state.formations or path != target_path or not parser.data.has("calendar") or not parser.data.has("bag_capacity") or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != state.content_grants:
+	if not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != state.formations or path != target_path or not parser.data.has("calendar") or not parser.data.has("bag_capacity") or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != state.content_grants:
 		if not SaveSlots.is_snapshot(target_path): error = save(state, target_path)
 	return error
 
@@ -130,13 +134,31 @@ static func candidate(state: MapLoadoutState) -> Dictionary:
 	return {"state":copy,"error":copy.restore(state.snapshot())}
 
 static func save(state: MapLoadoutState, path: String, metadata_source := "") -> String:
+	var before := state.achievements
+	# Do not mutate a ledger still referenced by player/UI models before commit.
+	state.achievements = before.duplicate(true)
+	MapLoadoutState.Achievements.reconcile(state,SaveMetadata.current_playtime_ms(path))
+	var after := state.achievements.duplicate(true)
+	var snapshot := state.snapshot()
+	state.achievements = before
+	var error := _write(snapshot,path,metadata_source)
+	if error.is_empty(): state.achievements = after
+	return error
+
+static func _write(snapshot: Dictionary, path: String, metadata_source: String) -> String:
+	var op := RuntimeTrace.begin("loadout.write", {"file": path.get_file()})
+	var error := _write_impl(snapshot, path, metadata_source)
+	RuntimeTrace.end(op, error)
+	return error
+
+static func _write_impl(snapshot: Dictionary, path: String, metadata_source: String) -> String:
 	if path.is_empty():
 		return ""
 	if SaveSlots.is_snapshot(path): return "可读取的存档为独立快照，即时结算不能覆盖。"
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return "无法保存行囊，请检查本地目录的写入权限。"
-	file.store_string(JSON.stringify(SaveMetadata.stamp(state.snapshot(), path, metadata_source), "\t"))
+	file.store_string(JSON.stringify(SaveMetadata.stamp(snapshot, path, metadata_source), "\t"))
 	file.flush()
 	var error := file.get_error()
 	file.close()

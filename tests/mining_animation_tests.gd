@@ -71,7 +71,7 @@ func run() -> void:
 		MapEventState.session_completed.clear()
 		save_path = "res://artifacts/" + animation_label().to_lower() + "-animation-tier%d-%d.json" % [tier, Time.get_ticks_usec()]
 		map = await new_map()
-		await arrive(map, "base.map.qingshihewan.point." + animation_nodes()[tier % animation_nodes().size()])
+		await arrive(map, "base.map.quyu.qingshihewan.point." + animation_nodes()[tier % animation_nodes().size()])
 		var event: Dictionary = map.event_state.active_event()
 		var forecast := options.forecast(tier)
 		var count: int = animation_frame_counts()[tier]
@@ -124,12 +124,12 @@ func run() -> void:
 	MapEventState.session_completed.clear()
 	save_path = "res://artifacts/" + animation_label().to_lower() + "-animation-interrupted-%d.json" % Time.get_ticks_usec()
 	map = await new_map()
-	await arrive(map, "base.map.qingshihewan.point." + animation_nodes()[0])
+	await arrive(map, "base.map.quyu.qingshihewan.point." + animation_nodes()[0])
 	map._begin_gathering(options.forecast(0))
 	var saved: Dictionary = map.loadout.snapshot()
 	await dispose_map(map)
 	map = await new_map()
-	await arrive(map, "base.map.qingshihewan.point." + animation_nodes()[0])
+	await arrive(map, "base.map.quyu.qingshihewan.point." + animation_nodes()[0])
 	check(map.event_state.phase == "gathering_reward" and not map.gathering_animation.visible and map.player.visible, "interrupted pending offer resumes directly at result")
 	check(map.loadout.gathering_offers == saved.gathering_offers and map.loadout.calendar == saved.calendar, "restart preserves result and date")
 	await dispose_map(map)
@@ -146,7 +146,7 @@ func render_previews(map: Node, options: MapGatheringOptions) -> void:
 	for entry: Array in cases:
 		root.size = entry[0]
 		await settle()
-		var point_id: String = "base.map.qingshihewan.point." + entry[2]
+		var point_id: String = "base.map.quyu.qingshihewan.point." + entry[2]
 		map.travel.current_node_id = point_id
 		map.travel.map_position = map.travel.node_positions[point_id]
 		map._visit_exploration(point_id)

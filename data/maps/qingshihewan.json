@@ -1,11 +1,11 @@
 {
-  "id": "base.map.qingshihewan",
+  "id": "base.map.quyu.qingshihewan",
   "name": "青石河湾",
   "exploration": {"enabled": true, "hint_length": 72.0},
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
-  "background": "res://assets/map-qingheshiwan.webp",
+  "background": "res://assets/map-quyu-qingheshiwan.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     2765,
@@ -15,18 +15,18 @@
   "sign_motion": "res://data/ui/map_sign_motion.json",
   "exits": [
     {
-      "point_id": "base.map.qingshihewan.point.n02",
+      "point_id": "base.map.quyu.qingshihewan.point.n02",
       "trigger": "arrival",
       "title": "前往 无名旧祠",
       "scene": "res://scenes/maps/wumingjiuci.tscn",
-      "target_point": "base.map.wumingjiuci.point.n01",
+      "target_point": "base.map.quyu.wumingjiuci.point.n01",
       "target_facing": "left"
     },
     {
-      "point_id": "base.map.qingshihewan.point.east_exit",
+      "point_id": "base.map.quyu.qingshihewan.point.east_exit",
       "title": "前往 青石镇",
       "scene": "res://scenes/maps/qingshizhen.tscn",
-      "target_point": "base.map.qingshizhen.point.n25",
+      "target_point": "base.map.quyu.qingshizhen.point.n25",
       "target_facing": "right"
     }
   ],

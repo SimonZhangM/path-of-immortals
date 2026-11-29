@@ -107,7 +107,7 @@ func run() -> void:
 	var runtime=Run.new()
 	runtime.bind(state,map.player_status,"")
 	check(runtime.eligibility_error()==Access.eligibility_error(state),"entry and runtime share requirements")
-	state.set_map_location(Access.rule.map_id,"base.map.baishacun.point.n01")
+	state.set_map_location(Access.rule.map_id,"base.map.quyu.baishacun.point.n01")
 	check(not Access.can_open(state) and not rail.buttons[ID].visible,"leaving eligible node in same region removes icon immediately")
 	state.set_map_location(Access.rule.map_id,Access.rule.point_id)
 	check(rail.buttons[ID].visible,"returning to eligible node restores icon")

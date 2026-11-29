@@ -36,12 +36,12 @@ func model_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	check(narrative==partial,"archive click and continue never replay or regrant clue")
 	var branching := NpcDialogueLibrary.new()
 	var branch_data := library.definition.duplicate(true)
-	branch_data.segments[PREFIX+"family.02"].requires_points = [{"map_id":"base.map.qingshihewan","point_id":"base.map.qingshihewan.point.n01"}]
+	branch_data.segments[PREFIX+"family.02"].requires_points = [{"map_id":"base.map.quyu.qingshihewan","point_id":"base.map.quyu.qingshihewan.point.n01"}]
 	check(branching.configure(branch_data).is_empty(),"future exploration-conditioned branch accepted")
 	DialogueJournal.select(narrative,library,"family",0,{})
 	finish(narrative,library,0)
 	check(DialogueJournal.next_segment(narrative,branching,"family",{}).is_empty(),"unvisited point gates branch")
-	check(DialogueJournal.next_segment(narrative,branching,"family",{"base.map.qingshihewan":["base.map.qingshihewan.point.n01"]})==PREFIX+"family.02","real exploration fact unlocks branch")
+	check(DialogueJournal.next_segment(narrative,branching,"family",{"base.map.quyu.qingshihewan":["base.map.quyu.qingshihewan.point.n01"]})==PREFIX+"family.02","real exploration fact unlocks branch")
 	for stage in 3:
 		DialogueJournal.select(narrative,library,"chat",0,{})
 		finish(narrative,library,0)

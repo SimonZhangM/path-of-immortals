@@ -37,7 +37,7 @@ func quest_state() -> MapLoadoutState:
 	saved.done = ["mother","pharmacy","clinic","outpost","mountain_gate","gate","reunion","root_test","trial_intro"]
 	saved.token_received = true
 	model.quests[Quest.ID] = saved
-	model.set_map_location("base.map.qinglanzong", Quest.data.battle.point_id)
+	model.set_map_location("base.map.quyu.qinglanzong", Quest.data.battle.point_id)
 	return model
 
 func run() -> void:
@@ -98,7 +98,7 @@ func run() -> void:
 	var model := quest_state()
 	for attempt in 2:
 		Quest.record_timeout(model, Quest.data.battle.id)
-		check(Quest.arrival(model, "base.map.qinglanzong", Quest.data.battle.point_id) == "trial_retry", "timeout dialogue resumes on arrival")
+		check(Quest.arrival(model, "base.map.quyu.qinglanzong", Quest.data.battle.point_id) == "trial_retry", "timeout dialogue resumes on arrival")
 		while not Quest.story(model).active.is_empty():
 			var error := Quest.command(model, OUTPUT + "/retry.json", "advance")
 			check(error.is_empty(), "timeout dialogue advances atomically")

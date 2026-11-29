@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.baishacun.chest_n10",
   "type": "chest",
-  "point_id": "base.map.baishacun.point.n10",
+  "point_id": "base.map.quyu.baishacun.point.n10",
   "trigger": "arrival",
   "quality": "下品",
   "reward_id": "base.map_reward.baishacun.chest_n10",

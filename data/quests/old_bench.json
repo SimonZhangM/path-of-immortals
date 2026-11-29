@@ -1,12 +1,12 @@
 {
   "quest_id": "quest.prologue.shuxiajiudeng",
   "tree": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n11"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n11"
   },
   "smith": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n23"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n23"
   },
   "accepted_location": "青石镇·古树",
   "item_id": "base.map_item.toolkit",
@@ -263,8 +263,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n23",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n23",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -276,8 +276,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n11",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n11",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -289,8 +289,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n23",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n23",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]

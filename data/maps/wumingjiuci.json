@@ -1,5 +1,5 @@
 {
-  "id": "base.map.wumingjiuci",
+  "id": "base.map.quyu.wumingjiuci",
   "name": "无名旧祠",
   "exploration": {
     "enabled": true,
@@ -8,7 +8,7 @@
   "music": [
     "res://assets/bgm-wumingguci1.mp3"
   ],
-  "background": "res://assets/map-wumingjiuci.webp",
+  "background": "res://assets/map-quyu-wumingjiuci.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     2780,
@@ -16,15 +16,15 @@
   ],
   "layout_scene": "res://scenes/maps/wumingjiuci_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
-  "start_point": "base.map.wumingjiuci.point.n01",
+  "start_point": "base.map.quyu.wumingjiuci.point.n01",
   "show_map_title": true,
   "title_image": "res://assets/map-title-wumingjiuci-complete.webp",
   "exits": [
     {
-      "point_id": "base.map.wumingjiuci.point.n01",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "title": "前往 青石河湾",
       "scene": "res://scenes/maps/qingshihewan.tscn",
-      "target_point": "base.map.qingshihewan.point.n02",
+      "target_point": "base.map.quyu.qingshihewan.point.n02",
       "target_facing": "right"
     }
   ],

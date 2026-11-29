@@ -49,7 +49,7 @@ func run() -> void:
 	if DisplayServer.get_name() != "headless":
 		for row in [["blacksmith","n23","material"],["shop","n16","grocery"],["sect","n01","material"]]:
 			if material_filter == "shupi" and row[0] != "shop": continue
-			map.travel.current_node_id = "base.map.qingshizhen.point."+row[1]
+			map.travel.current_node_id = "base.map.quyu.qingshizhen.point."+row[1]
 			map.travel.mode = "idle"
 			check(map._try_start_event(map.travel.current_node_id,"click",true), "open shop for static render " + row[0])
 			map.shop_dialog.set_selling(false)

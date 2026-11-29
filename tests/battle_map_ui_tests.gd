@@ -29,7 +29,7 @@ func _run() -> void:
 	presentation = root.get_node("MapPresentation")
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = ""
-	map.arrival_point_id = "base.map.qingshihewan.point.n14"
+	map.arrival_point_id = "base.map.quyu.qingshihewan.point.n14"
 	root.add_child(map)
 	current_scene = map
 	await settle()
@@ -38,7 +38,7 @@ func _run() -> void:
 	map.player_status.set_resource("stamina", 37)
 	var snapshot: Dictionary = map.player_status.battle_snapshot()
 	check(snapshot.companion_ids.is_empty(), "actual roster starts empty")
-	map.travel.request_destination("base.map.qingshihewan.point.n30")
+	map.travel.request_destination("base.map.quyu.qingshihewan.point.n30")
 	map.travel.advance(1000)
 	check(map.encounter_dialog.visible, "real encounter open")
 	map._confirm_encounter()

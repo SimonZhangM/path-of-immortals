@@ -1,5 +1,5 @@
 extends "res://tests/save_actions_tests.gd"
-const TOWN := "base.map.qingshizhen"
+const TOWN := "base.map.quyu.qingshizhen"
 
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))

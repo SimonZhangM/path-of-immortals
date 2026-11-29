@@ -219,7 +219,7 @@ func preview(map: Node, lib: NpcDialogueLibrary, sid: String, image_name: String
 		stage(n,lib,"medical",450)
 	else:all_chats(n,lib,9)
 	map.loadout.narrative=n
-	var point: String=CLINIC_POINT if lib.definition.id==SU else "base.map.qingshizhen.point.n01"
+	var point: String=CLINIC_POINT if lib.definition.id==SU else "base.map.quyu.qingshizhen.point.n01"
 	map.travel.current_node_id=point
 	map.travel.map_position=map.travel.node_positions[point]
 	map.travel.stop_at_current_node()

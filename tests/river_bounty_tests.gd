@@ -55,7 +55,7 @@ func run() -> void:
 	fixture = state.snapshot()
 	fixture.quests[Bench.ID].visits = 0
 	var merchant: Dictionary = fixture.quests[MerchantRoadQuest.ID]
-	merchant.accepted_location = "base.map.qingshizhen"
+	merchant.accepted_location = "base.map.quyu.qingshizhen"
 	merchant.stage = "escorting"
 	merchant.town_talk_done = true
 	merchant.active = "shop_return"
@@ -66,8 +66,8 @@ func run() -> void:
 	check(not Bounty.available(state) and not Bench.available(state),"rescue and return alone do not unlock before side two ends")
 	check(MerchantRoadQuest.command(state,path,"accept").is_empty(),"finish side two through actual reward transaction")
 	check(Bounty.available(state) and Bench.available(state) and Bench.story(state).visits==0,"both offers unlock with zero tree visits")
-	check(Bounty.marker_points(state,"base.map.qingshizhen")==[Bounty.board().point_id],"commission begins at announcement board only")
-	check(Bench.data.tree.point_id in Bench.marker_points(state,"base.map.qingshizhen"),"bench offer independently visible")
+	check(Bounty.marker_points(state,"base.map.quyu.qingshizhen")==[Bounty.board().point_id],"commission begins at announcement board only")
+	check(Bench.data.tree.point_id in Bench.marker_points(state,"base.map.quyu.qingshizhen"),"bench offer independently visible")
 	var board_sign: Sprite2D = map.river_bounty_controller.signs.entries[Bounty.board().point_id].overlay
 	var tree_sign: Sprite2D = map.old_bench_story_controller.signs.entries[Bench.data.tree.point_id].overlay
 	check(board_sign.visible and tree_sign.visible and board_sign.get_meta("optional") and tree_sign.get_meta("optional"),"both non-main tasks have yellow exclamations")
@@ -91,7 +91,7 @@ func run() -> void:
 	await click(map.river_bounty_controller.choice_dialog.confirm_button)
 	finish_bounty()
 	check(Bounty.accepted(state) and not Bounty.story(state).informed and commission_entry().category=="commission","acceptance creates commission category entry")
-	check(Bounty.marker_points(state,"base.map.qingshizhen")==[Bounty.data.mayor.point_id],"accepted task guides to actual mayor away from board")
+	check(Bounty.marker_points(state,"base.map.quyu.qingshizhen")==[Bounty.data.mayor.point_id],"accepted task guides to actual mayor away from board")
 	var blank := state.snapshot()
 	for id: String in blank.owned_units.keys():
 		if blank.owned_units[id] in ["base.material.shanlang_fang","base.material.cslz_tusk"]: blank.owned_units.erase(id)
@@ -144,7 +144,7 @@ func run() -> void:
 	var settled := state.snapshot()
 	check(Bounty.command(state,path,"accept").is_empty() and state.snapshot()==settled,"repeat confirmation cannot repay")
 	check(commission_entry().stage_id=="completed" and commission_entry().objectives.all(func(row):return row.completed),"completion remains checked after material deduction")
-	check(Bounty.marker_points(state,"base.map.qingshizhen").is_empty(),"commission markers retire after completion")
+	check(Bounty.marker_points(state,"base.map.quyu.qingshizhen").is_empty(),"commission markers retire after completion")
 	arrive(10); arrive(11)
 	check(Bench.story(state).active=="intro" and Bench.story(state).visits==0,"bench starts on first visit after unlock with no visit requirement")
 	await create_timer(0.4).timeout

@@ -6,7 +6,7 @@ const PREFIX := "base.map_event.quest.shuxiajiudeng."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/old_bench.json"))
 
 static func initial() -> Dictionary:
-	return {"visits":0,"last_arrival":{},"offered":false,"active":"","line":0,"location":{},"choice_pending":false,"reward_pending":false,"accepted_at":0,"updated_at":0,"accepted_location":"","tools_received":false,"iron_used":false,"repaired":false,"tools_returned":false,"completed":false}
+	return {"visits":0,"last_arrival":{},"offered":false,"active":"","line":0,"location":{},"choice_pending":false,"reward_pending":false,"accepted_at":0,"updated_at":0,"accepted_location":"","tools_received":false,"iron_used":false,"repaired":false,"tools_returned":false,"completed":false,"after_seen":false}
 
 static func story(state: MapLoadoutState) -> Dictionary:
 	return state.quests[ID]
@@ -34,6 +34,9 @@ static func valid(raw: Variant) -> bool:
 		if not raw.get(key) is String: return false
 	for key in ["offered","choice_pending","reward_pending","tools_received","iron_used","repaired","tools_returned","completed"]:
 		if not raw.get(key) is bool: return false
+	# Older saves did not record whether the optional repaired-bench line was read.
+	if not raw.get("after_seen",false) is bool: return false
+	if raw.get("after_seen",false) and not raw.repaired: return false
 	for key in ["accepted_at","updated_at"]:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
 	if not WorldCalendar.integer_between(raw.get("visits"),0,2) or not WorldCalendar.integer_between(raw.get("line"),0,1000): return false
@@ -69,6 +72,7 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
+	result.after_seen = raw.get("after_seen",false)
 	for key in ["visits","line","accepted_at","updated_at"]: result[key] = int(result[key])
 	return result
 
@@ -93,7 +97,7 @@ static func interaction(state: MapLoadoutState, map_id: String, point_id: String
 	var location := {"map_id":map_id,"point_id":point_id}
 	var saved := story(state)
 	if location==data.tree:
-		if saved.repaired: return "after"
+		if saved.repaired and not saved.after_seen: return "after"
 		if saved.offered and not accepted(state): return "offer"
 		if accepted(state) and not saved.tools_received: return "tree_reminder"
 	if location==data.smith and saved.tools_received and not saved.repaired: return "smith_reminder"
@@ -173,6 +177,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			elif saved.active=="returning": saved.reward_pending = true
 			else:
 				if saved.active=="repair": saved.repaired = true
+				if saved.active=="after": saved.after_seen = true
 				_finish(saved)
 		"accept":
 			if not saved.reward_pending: return ""
@@ -221,5 +226,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.repaired
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺","image":"res://assets/map-qingshizhen.webp"}
+	result.location = {"name":"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺","image":"res://assets/map-quyu-qingshizhen.webp"}
 	return result

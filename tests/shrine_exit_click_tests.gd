@@ -1,6 +1,6 @@
 extends SceneTree
 const Session = preload("res://scripts/entry/game_save_session.gd")
-const POINT := "base.map.qingshihewan.point.n02"
+const POINT := "base.map.quyu.qingshihewan.point.n02"
 var checks := 0
 var failures := 0
 func _initialize() -> void: run.call_deferred()
@@ -32,7 +32,7 @@ func run() -> void:
 	check(map.startup_error.is_empty(),"river starts")
 	check(map.exits_by_point[POINT].trigger=="arrival","shrine gate uses arrival")
 	# Approach from N03; N01 has an unrelated automatic encounter on departure.
-	var from := "base.map.qingshihewan.point.n03"
+	var from := "base.map.quyu.qingshihewan.point.n03"
 	map.travel.exploration_enabled=false
 	place(map,from)
 	check(map.travel.request_destination(POINT),"request gate destination")
@@ -40,8 +40,8 @@ func run() -> void:
 	map.travel.advance(1000)
 	check(map.travel.current_node_id==POINT and map.travel.mode=="idle","stops at chosen gate")
 	check(map.is_exit_open() and map.travel.paused,"arrival automatically opens confirmation and pauses movement")
-	check(map._active_exit.scene=="res://scenes/maps/wumingjiuci.tscn" and map._active_exit.target_point=="base.map.wumingjiuci.point.n01","arrival confirmation retains destination")
-	check(map.definition.id=="base.map.qingshihewan","arrival only asks for confirmation without switching maps")
+	check(map._active_exit.scene=="res://scenes/maps/wumingjiuci.tscn" and map._active_exit.target_point=="base.map.quyu.wumingjiuci.point.n01","arrival confirmation retains destination")
+	check(map.definition.id=="base.map.quyu.qingshihewan","arrival only asks for confirmation without switching maps")
 	map._cancel_exit()
 	check(not map.is_exit_open() and not map.travel.paused,"cancel restores movement")
 	map.travel.advance(1000)
@@ -56,7 +56,7 @@ func run() -> void:
 	check(map.is_exit_open() and map._active_exit.point_id==POINT,"returning to gate automatically reopens confirmation")
 	map._cancel_exit()
 	# The river's original town exit retains the default automatic trigger.
-	var other := "base.map.qingshihewan.point.east_exit"
+	var other := "base.map.quyu.qingshihewan.point.east_exit"
 	place(map,other)
 	map._on_node_arrived(other)
 	check(map.is_exit_open() and map._active_exit.point_id==other,"other exit still auto-opens")

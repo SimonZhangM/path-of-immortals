@@ -3,8 +3,8 @@
   "enabled": false,
   "board_id": "base.notice_board.qingshizhen",
   "mayor": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n11"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n11"
   },
   "accepted_location": "青石镇·公告板",
   "materials": [
@@ -189,8 +189,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n11",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n11",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -202,18 +202,18 @@
       "required": 2,
       "targets": [
         {
-          "map_id": "base.map.qingshihewan",
-          "point_id": "base.map.qingshihewan.point.n27",
+          "map_id": "base.map.quyu.qingshihewan",
+          "point_id": "base.map.quyu.qingshihewan.point.n27",
           "world_location_id": "base.world_location.qingshihewan"
         },
         {
-          "map_id": "base.map.qingshihewan",
-          "point_id": "base.map.qingshihewan.point.n21",
+          "map_id": "base.map.quyu.qingshihewan",
+          "point_id": "base.map.quyu.qingshihewan.point.n21",
           "world_location_id": "base.world_location.qingshihewan"
         },
         {
-          "map_id": "base.map.qingshihewan",
-          "point_id": "base.map.qingshihewan.point.n33",
+          "map_id": "base.map.quyu.qingshihewan",
+          "point_id": "base.map.quyu.qingshihewan.point.n33",
           "world_location_id": "base.world_location.qingshihewan"
         }
       ]
@@ -225,8 +225,8 @@
       "required": 1,
       "targets": [
         {
-          "map_id": "base.map.qingshihewan",
-          "point_id": "base.map.qingshihewan.point.n12",
+          "map_id": "base.map.quyu.qingshihewan",
+          "point_id": "base.map.quyu.qingshihewan.point.n12",
           "world_location_id": "base.world_location.qingshihewan"
         }
       ]
@@ -238,8 +238,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n11",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n11",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]

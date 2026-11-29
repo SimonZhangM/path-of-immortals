@@ -128,6 +128,11 @@
       "item_id": "base.map_item.expansion_huichaoruanjia",
       "category": "armor",
       "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.xiang",
+      "category": "grocery",
+      "fixed_buy_price": 2
     }
   ],
   "monthly_stock": {

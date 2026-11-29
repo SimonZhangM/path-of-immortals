@@ -1,12 +1,12 @@
 {
   "quest_id": "quest.prologue.lumianchu",
   "deer": {
-    "map_id": "base.map.diecuifeng",
-    "point_id": "base.map.diecuifeng.point.n18"
+    "map_id": "base.map.quyu.diecuifeng",
+    "point_id": "base.map.quyu.diecuifeng.point.n18"
   },
   "tree": {
-    "map_id": "base.map.diecuifeng",
-    "point_id": "base.map.diecuifeng.point.n09"
+    "map_id": "base.map.quyu.diecuifeng",
+    "point_id": "base.map.quyu.diecuifeng.point.n09"
   },
   "accepted_location": "叠翠峰·鹿鸣草地",
   "presentation": {
@@ -191,7 +191,7 @@
   "battle": {
     "id": "base.map_event.quest.lumianchu.battle",
     "type": "encounter",
-    "point_id": "base.map.diecuifeng.point.n09",
+    "point_id": "base.map.quyu.diecuifeng.point.n09",
     "trigger": "click",
     "presentation": {
       "illustration": ""
@@ -211,8 +211,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.diecuifeng",
-          "point_id": "base.map.diecuifeng.point.n09"
+          "map_id": "base.map.quyu.diecuifeng",
+          "point_id": "base.map.quyu.diecuifeng.point.n09"
         }
       ]
     },
@@ -223,8 +223,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.diecuifeng",
-          "point_id": "base.map.diecuifeng.point.n09"
+          "map_id": "base.map.quyu.diecuifeng",
+          "point_id": "base.map.quyu.diecuifeng.point.n09"
         }
       ]
     },
@@ -235,8 +235,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.diecuifeng",
-          "point_id": "base.map.diecuifeng.point.n09"
+          "map_id": "base.map.quyu.diecuifeng",
+          "point_id": "base.map.quyu.diecuifeng.point.n09"
         }
       ]
     }
@@ -253,8 +253,8 @@
     }
   ],
   "legacy_tree": {
-    "map_id": "base.map.diecuifeng",
-    "point_id": "base.map.diecuifeng.point.n11"
+    "map_id": "base.map.quyu.diecuifeng",
+    "point_id": "base.map.quyu.diecuifeng.point.n11"
   },
   "completion_reward": {
     "id": "base.map_reward.lumianchu.leaf",

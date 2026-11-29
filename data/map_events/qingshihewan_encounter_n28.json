@@ -2,7 +2,7 @@
   "id": "base.map_event.qingshihewan.encounter_n28",
   "type": "encounter",
   "trigger": "arrival",
-  "point_id": "base.map.qingshihewan.point.n28",
+  "point_id": "base.map.quyu.qingshihewan.point.n28",
   "title": "临溪石坡",
   "description": "临溪石坡遍布湿润的岩石，茂密树枝伸向水面。头顶忽然传来一阵扑翅声，一只青翎岩雉停在斜枝上，警惕地俯视着你。",
   "enemy_id": "base.enemy.qingling_yanzhi",

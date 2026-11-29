@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.xiyuanyaopo.chest_n16",
   "type": "chest",
-  "point_id": "base.map.xiyuanyaopo.point.n16",
+  "point_id": "base.map.quyu.xiyuanyaopo.point.n16",
   "trigger": "arrival",
   "quality": "下品",
   "reward_id": "base.map_reward.xiyuanyaopo.chest_n16",

@@ -1,6 +1,6 @@
 extends "res://tests/map_shop_tests.gd"
 
-const PREFIX := "base.map.qingshizhen.point."
+const PREFIX := "base.map.quyu.qingshizhen.point."
 
 func run() -> void:
 	AudioServer.set_bus_mute(0,true)
@@ -30,7 +30,7 @@ func run() -> void:
 			var start: String = PREFIX+pair[0]
 			var finish: String = PREFIX+pair[1]
 			var path: Array = map.travel.shortest_path(start,finish)
-			check(path.size()==1 and path[0].id=="base.map.qingshizhen.route."+pair[2],"new connection used directly both ways")
+			check(path.size()==1 and path[0].id=="base.map.quyu.qingshizhen.route."+pair[2],"new connection used directly both ways")
 			map.travel.current_node_id = start
 			map.travel.map_position = map.travel.node_positions[start]
 			map.travel.stop_at_current_node()

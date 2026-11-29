@@ -20,7 +20,7 @@ func run() -> void:
 	var before := []
 	for path in real_paths: before.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "missing")
 	var raw := Files.read(Slots.AUTO_PATH)
-	raw.map_location = {"map_id":"base.map.qingshizhen","point_id":"base.map.qingshizhen.point.n25"}
+	raw.map_location = {"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n25"}
 	raw.save_info.saved_at_unix = 1000
 	raw.save_info.saved_at_unix_ms = 1000000
 	Slots.auto_path = directory+"auto.json"
@@ -133,19 +133,19 @@ func run() -> void:
 	controller.close()
 	check(FileAccess.get_sha256(manual)==manual_hash,"legacy manual content unchanged")
 	# Actual map transition produces a quick checkpoint at the destination node.
-	place(map,"base.map.qingshizhen.point.n25")
+	place(map,"base.map.quyu.qingshizhen.point.n25")
 	check(map._try_open_exit(map.travel.current_node_id),"map exit opens")
 	var elapsed_before: float = clock.schedule.elapsed
 	await map._complete_exit()
 	await settle()
 	map = current_scene
-	check(map.definition.id=="base.map.qingshihewan","actual map transition completes")
+	check(map.definition.id=="base.map.quyu.qingshihewan","actual map transition completes")
 	check(Files.read(Slots.quick_path()).map_location==map.loadout.map_location and Files.read(Slots.quick_path()).save_info.checkpoint_reason=="map_arrival","quick records destination after valid transition")
 	check(clock.schedule.elapsed==elapsed_before,"map switch does not reset auto interval")
 	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"map switch preserves timed auto")
 	check(Session.resume_path(Slots.auto_path)==Slots.quick_path(),"continue chooses newer quick")
 	# An encounter checkpoint stays intact through battle consumption and return.
-	place(map,"base.map.qingshihewan.point.n30")
+	place(map,"base.map.quyu.qingshihewan.point.n30")
 	map.event_state.completed.erase("base.map_event.qingshihewan.cliff_encounter")
 	map.loadout.encounter_cooldowns.erase("base.map_event.qingshihewan.cliff_encounter")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"encounter opens")

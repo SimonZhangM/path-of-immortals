@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.xiyuanyaopo.mining_n10",
   "type": "gathering",
-  "point_id": "base.map.xiyuanyaopo.point.n10",
+  "point_id": "base.map.quyu.xiyuanyaopo.point.n10",
   "trigger": "arrival",
   "title": "西崖灵矿",
   "item_id": "base.currency.spirit_stones",

@@ -18,10 +18,10 @@ func run() -> void:
 		if a.name=="N41": next_nodes.append(b.point_id)
 		if b.name=="N41": next_nodes.append(a.point_id)
 	next_nodes.sort()
-	check(next_nodes==["base.map.qingshihewan.point.n16","base.map.qingshihewan.point.n17","base.map.qingshihewan.point.n27"],"new junction joins north road / forest / south road")
+	check(next_nodes==["base.map.quyu.qingshihewan.point.n16","base.map.quyu.qingshihewan.point.n17","base.map.quyu.qingshihewan.point.n27"],"new junction joins north road / forest / south road")
 	for pair in [["qingshihewan_encounter_n17","n12"],["qingshihewan_encounter_n12","n27"],["qingshihewan_chest_n27","n17"]]:
 		var event:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/"+pair[0]+".json"))
-		check(event.point_id=="base.map.qingshihewan.point."+pair[1],"content moved with stable event identity "+pair[0])
+		check(event.point_id=="base.map.quyu.qingshihewan.point."+pair[1],"content moved with stable event identity "+pair[0])
 	check(layout.has_node("Points/N17/Sign/EventIcon") and layout.has_node("Points/N27/Sign/EnemyIcon"),"chest and encounter signs follow content")
 	for scene in ["ambush","rescued"]:
 		var old:=Merchant.initial()

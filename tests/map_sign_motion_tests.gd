@@ -1,6 +1,6 @@
 extends SceneTree
 
-const N37 := "base.map.qingshihewan.point.n37"
+const N37 := "base.map.quyu.qingshihewan.point.n37"
 const BRIDGE := "base.map_event.qingshihewan.bridge_traces"
 var checks := 0
 var failures := 0
@@ -87,7 +87,7 @@ func _run() -> void:
 				check(entry.icon.global_transform == dot_transform, "story dot remains stationary during swing")
 	check(counts == {"battle":11, "opportunity":10, "rest":3, "story":4, "location":2}, "five authored categories")
 	check(phases.values()[0] != phases.values()[1], "stable phases are staggered")
-	var floating: Dictionary = motion.signs["base.map.qingshihewan.point.n04"]
+	var floating: Dictionary = motion.signs["base.map.quyu.qingshihewan.point.n04"]
 	for dimensions in [Vector2i(1920,1080), Vector2i(1280,720)]:
 		root.size = dimensions
 		await settle()

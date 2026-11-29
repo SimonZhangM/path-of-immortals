@@ -29,7 +29,7 @@ func switch_to(name_: String, number: int) -> void:
 		map.free()
 	map = load("res://scenes/maps/"+name_+".tscn").instantiate()
 	map.inventory_save_path = path
-	map.arrival_point_id = "base.map."+name_+".point.n%02d"%number
+	map.arrival_point_id = "base.map.quyu."+name_+".point.n%02d"%number
 	map.defer_map_music = true
 	map.defer_optional_views = true
 	root.add_child(map)

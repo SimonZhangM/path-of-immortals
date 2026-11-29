@@ -3,7 +3,7 @@ extends "res://tests/map_shop_tests.gd"
 const NPC := "base.npc.yesongnian"
 const PREFIX := "base.dialogue.yesongnian."
 const HERBALIST := "base.map_event.qingshizhen.herbalist"
-const HERB_POINT := "base.map.qingshizhen.point.n14"
+const HERB_POINT := "base.map.quyu.qingshizhen.point.n14"
 const RESCUE := "base.story.qingshihewan.rescue_completed"
 const KNOWN := "base.story.yesongnian.knows_rescue"
 const WATER := "base.story.qingshihewan.water_observed"
@@ -182,7 +182,7 @@ func bridge_checks() -> void:
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(),"river startup")
-	var point := "base.map.qingshihewan.point.n37"
+	var point := "base.map.quyu.qingshihewan.point.n37"
 	check(map.event_state.try_start(point,point,true,"arrival"),"bridge story begins")
 	map._present_event_progress()
 	var event: Dictionary = map.event_state.active_event()

@@ -2,7 +2,7 @@ extends SceneTree
 
 var checks := 0
 var failures := 0
-const POINT := "base.map.qingshizhen.point.n16"
+const POINT := "base.map.quyu.qingshizhen.point.n16"
 const EVENT := "base.map_event.qingshizhen.shop"
 const SHOP_PATH := "res://data/shops/qingshizhen_shop.json"
 

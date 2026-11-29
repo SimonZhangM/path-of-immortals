@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.liuyunfeng_view",
   "type": "location_view",
-  "point_id": "base.map.qinglanzong.point.n13",
+  "point_id": "base.map.quyu.qinglanzong.point.n13",
   "trigger": "arrival",
   "title": "青岚宗·流云峰",
   "description": "全宗剑课与剑道传承之峰，练剑修身，步履如云。",

@@ -2,12 +2,12 @@
   "source_size": [1226, 1400],
   "padding": 38,
   "elements": [
-    {"id": "metal", "center": [611, 316], "radii": [123, 124], "angle": -5, "color": "ffd47c"},
-    {"id": "wood", "center": [295, 506], "radii": [128, 127], "angle": -12, "color": "78f7a3"},
-    {"id": "water", "center": [923, 505], "radii": [132, 127], "angle": -14, "color": "6bd8ff"},
-    {"id": "fire", "center": [242, 821], "radii": [136, 133], "angle": -12, "color": "ff9161"},
-    {"id": "earth", "center": [974, 818], "radii": [132, 130], "angle": 8, "color": "ffc66e"},
-    {"id": "wind", "center": [424, 1078], "radii": [138, 131], "angle": -15, "color": "a6f2ff"},
-    {"id": "thunder", "center": [791, 1077], "radii": [128, 128], "angle": 12, "color": "d4a0ff"}
+    {"id": "metal", "center": [609.2, 316.3], "radii": [123.2, 122.3], "angle": -54, "color": "ffd47c"},
+    {"id": "wood", "center": [293.9, 507.4], "radii": [125.8, 124.2], "angle": -46, "color": "78f7a3"},
+    {"id": "water", "center": [926.1, 506.7], "radii": [122.2, 122.9], "angle": 0, "color": "6bd8ff"},
+    {"id": "fire", "center": [240.2, 821.3], "radii": [133.7, 130.9], "angle": -55, "color": "ff9161"},
+    {"id": "earth", "center": [973.9, 819.7], "radii": [131.2, 129.1], "angle": -73, "color": "ffc66e"},
+    {"id": "wind", "center": [433.3, 1078.8], "radii": [127.8, 127.1], "angle": 23, "color": "a6f2ff"},
+    {"id": "thunder", "center": [791.6, 1079.1], "radii": [129.2, 126.5], "angle": -61, "color": "d4a0ff"}
   ]
 }

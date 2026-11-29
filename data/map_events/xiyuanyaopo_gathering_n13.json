@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.xiyuanyaopo.gathering_n13",
   "type": "gathering",
-  "point_id": "base.map.xiyuanyaopo.point.n13",
+  "point_id": "base.map.quyu.xiyuanyaopo.point.n13",
   "trigger": "arrival",
   "title": "溪桥苔石",
   "item_id": "base.material.xilutai",

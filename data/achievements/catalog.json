@@ -1,0 +1,908 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "base.achievement.realm",
+      "title": "境界突破",
+      "category": "修行",
+      "metric": "realm",
+      "unit": "境",
+      "tiers": [
+        {
+          "id": "base.achievement.realm.1",
+          "target": 1,
+          "reward": {
+            "resource_bp": 100
+          },
+          "available": true,
+          "title": "引气入道",
+          "condition": "由凡人进入炼气期。"
+        },
+        {
+          "id": "base.achievement.realm.2",
+          "target": 2,
+          "reward": {
+            "resource_bp": 100
+          },
+          "available": false,
+          "title": "道基初成",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.realm.3",
+          "target": 3,
+          "reward": {
+            "resource_bp": 200
+          },
+          "available": false,
+          "title": "金丹既成",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.realm.4",
+          "target": 4,
+          "reward": {
+            "resource_bp": 200
+          },
+          "available": false,
+          "title": "元婴初现",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.realm.5",
+          "target": 5,
+          "reward": {
+            "resource_bp": 400
+          },
+          "available": false,
+          "title": "化境通神",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "突破{target}个大境界。"
+    },
+    {
+      "id": "base.achievement.training",
+      "title": "勤修不辍",
+      "category": "修行",
+      "metric": "training_usec",
+      "unit": "游戏日",
+      "tiers": [
+        {
+          "id": "base.achievement.training.1",
+          "target": 1800000000,
+          "reward": {
+            "cultivation_bp": 100
+          },
+          "available": true,
+          "title": "勤修不辍·1阶"
+        },
+        {
+          "id": "base.achievement.training.2",
+          "target": 10800000000,
+          "reward": {
+            "cultivation_bp": 100
+          },
+          "available": true,
+          "title": "勤修不辍·2阶"
+        },
+        {
+          "id": "base.achievement.training.3",
+          "target": 43200000000,
+          "reward": {
+            "cultivation_bp": 100,
+            "spirit_regen_bp": 10
+          },
+          "available": true,
+          "title": "勤修不辍·3阶"
+        },
+        {
+          "id": "base.achievement.training.4",
+          "target": 108000000000,
+          "reward": {
+            "cultivation_bp": 200
+          },
+          "available": true,
+          "title": "勤修不辍·4阶"
+        }
+      ],
+      "condition_template": "普通修炼{target}游戏日。"
+    },
+    {
+      "id": "base.achievement.depth",
+      "title": "一脉深研",
+      "category": "功法",
+      "metric": "depth",
+      "unit": "重",
+      "tiers": [
+        {
+          "id": "base.achievement.depth.1",
+          "target": 3,
+          "reward": {
+            "spirit_flat": 5
+          },
+          "available": true,
+          "title": "一脉深研·1阶"
+        },
+        {
+          "id": "base.achievement.depth.2",
+          "target": 8,
+          "reward": {
+            "spirit_flat": 10
+          },
+          "available": false,
+          "title": "一脉深研·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.depth.3",
+          "target": 16,
+          "reward": {
+            "spirit_flat": 15
+          },
+          "available": false,
+          "title": "一脉深研·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.depth.4",
+          "target": 24,
+          "reward": {
+            "spirit_flat": 20
+          },
+          "available": false,
+          "title": "一脉深研·4阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "同系战斗功法共{target}重。"
+    },
+    {
+      "id": "base.achievement.mastery",
+      "title": "功行圆满",
+      "category": "功法",
+      "metric": "mastery",
+      "unit": "门",
+      "tiers": [
+        {
+          "id": "base.achievement.mastery.1",
+          "target": 1,
+          "reward": {
+            "cultivation_bp": 100
+          },
+          "available": false,
+          "title": "功行圆满·1阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.mastery.2",
+          "target": 2,
+          "reward": {
+            "cultivation_bp": 200
+          },
+          "available": false,
+          "title": "功行圆满·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.mastery.3",
+          "target": 4,
+          "reward": {
+            "cultivation_bp": 200
+          },
+          "available": false,
+          "title": "功行圆满·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "战斗功法圆满{target}门。",
+      "preview": true,
+      "preview_hint": "需修至全书最终重数，随高境界开放。"
+    },
+    {
+      "id": "base.achievement.kills",
+      "title": "百战磨锋",
+      "category": "战斗",
+      "metric": "kills",
+      "unit": "只",
+      "tiers": [
+        {
+          "id": "base.achievement.kills.1",
+          "target": 100,
+          "reward": {
+            "damage_bp": 200
+          },
+          "available": true,
+          "title": "百战磨锋·1阶"
+        },
+        {
+          "id": "base.achievement.kills.2",
+          "target": 500,
+          "reward": {
+            "damage_bp": 300
+          },
+          "available": true,
+          "title": "百战磨锋·2阶"
+        },
+        {
+          "id": "base.achievement.kills.3",
+          "target": 2000,
+          "reward": {
+            "damage_bp": 400
+          },
+          "available": true,
+          "title": "百战磨锋·3阶"
+        },
+        {
+          "id": "base.achievement.kills.4",
+          "target": 5000,
+          "reward": {
+            "damage_bp": 500
+          },
+          "available": true,
+          "title": "百战磨锋·4阶"
+        },
+        {
+          "id": "base.achievement.kills.5",
+          "target": 10000,
+          "reward": {
+            "damage_bp": 600
+          },
+          "available": true,
+          "title": "百战磨锋·5阶"
+        }
+      ],
+      "condition_template": "击败{target}只怪物。"
+    },
+    {
+      "id": "base.achievement.species",
+      "title": "识敌知胜",
+      "category": "战斗",
+      "metric": "enemy_kinds",
+      "unit": "种",
+      "tiers": [
+        {
+          "id": "base.achievement.species.1",
+          "target": 5,
+          "reward": {
+            "experience_bp": 100
+          },
+          "available": true,
+          "title": "识敌知胜·1阶"
+        },
+        {
+          "id": "base.achievement.species.2",
+          "target": 10,
+          "reward": {
+            "experience_bp": 100
+          },
+          "available": true,
+          "title": "识敌知胜·2阶"
+        },
+        {
+          "id": "base.achievement.species.3",
+          "target": 20,
+          "reward": {
+            "experience_bp": 100
+          },
+          "available": false,
+          "title": "识敌知胜·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.species.4",
+          "target": 40,
+          "reward": {
+            "experience_bp": 200
+          },
+          "available": false,
+          "title": "识敌知胜·4阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "击败{target}种怪物。"
+    },
+    {
+      "id": "base.achievement.bosses",
+      "title": "强敌克胜",
+      "category": "战斗",
+      "metric": "strong_enemies",
+      "unit": "位",
+      "tiers": [
+        {
+          "id": "base.achievement.bosses.1",
+          "target": 3,
+          "reward": {
+            "crit_bp": 50
+          },
+          "available": false,
+          "title": "强敌克胜·1阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.bosses.2",
+          "target": 6,
+          "reward": {
+            "crit_bp": 50
+          },
+          "available": false,
+          "title": "强敌克胜·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.bosses.3",
+          "target": 10,
+          "reward": {
+            "crit_bp": 100
+          },
+          "available": false,
+          "title": "强敌克胜·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "击败{target}位不同强敌。",
+      "preview": true,
+      "preview_hint": "正式强敌挑战开放后可达成。"
+    },
+    {
+      "id": "base.achievement.trial",
+      "title": "从容应试",
+      "category": "战斗",
+      "metric": "trial",
+      "unit": "次",
+      "tiers": [
+        {
+          "id": "base.achievement.trial.1",
+          "target": 1,
+          "reward": {
+            "crit_bp": 50
+          },
+          "available": true,
+          "title": "从容应试"
+        }
+      ],
+      "condition_template": "45秒内击败木傀。"
+    },
+    {
+      "id": "base.achievement.flawless",
+      "title": "游刃有余",
+      "category": "战斗",
+      "metric": "flawless_kills",
+      "unit": "只",
+      "tiers": [
+        {
+          "id": "base.achievement.flawless.1",
+          "target": 10,
+          "reward": {
+            "evasion_bp": 50
+          },
+          "available": true,
+          "title": "游刃有余·1阶"
+        },
+        {
+          "id": "base.achievement.flawless.2",
+          "target": 50,
+          "reward": {
+            "evasion_bp": 50
+          },
+          "available": true,
+          "title": "游刃有余·2阶"
+        },
+        {
+          "id": "base.achievement.flawless.3",
+          "target": 200,
+          "reward": {
+            "evasion_bp": 100
+          },
+          "available": true,
+          "title": "游刃有余·3阶"
+        },
+        {
+          "id": "base.achievement.flawless.4",
+          "target": 500,
+          "reward": {
+            "evasion_bp": 100
+          },
+          "available": true,
+          "title": "游刃有余·4阶"
+        }
+      ],
+      "condition_template": "无伤击败{target}只怪物。"
+    },
+    {
+      "id": "base.achievement.vitality",
+      "title": "生息绵绵",
+      "category": "战斗",
+      "metric": "kills",
+      "unit": "只",
+      "tiers": [
+        {
+          "id": "base.achievement.vitality.1",
+          "target": 200,
+          "reward": {
+            "hp_regen_bp": 10
+          },
+          "available": true,
+          "title": "生息绵绵"
+        }
+      ],
+      "condition_template": "击败{target}只怪物。"
+    },
+    {
+      "id": "base.achievement.herbs",
+      "title": "采撷有成",
+      "category": "百业",
+      "metric": "herbs",
+      "unit": "份",
+      "tiers": [
+        {
+          "id": "base.achievement.herbs.1",
+          "target": 100,
+          "reward": {
+            "stamina_flat": 5
+          },
+          "available": true,
+          "title": "采撷有成·1阶"
+        },
+        {
+          "id": "base.achievement.herbs.2",
+          "target": 500,
+          "reward": {
+            "stamina_flat": 5
+          },
+          "available": true,
+          "title": "采撷有成·2阶"
+        },
+        {
+          "id": "base.achievement.herbs.3",
+          "target": 2000,
+          "reward": {
+            "stamina_flat": 10
+          },
+          "available": true,
+          "title": "采撷有成·3阶"
+        },
+        {
+          "id": "base.achievement.herbs.4",
+          "target": 10000,
+          "reward": {
+            "stamina_flat": 20
+          },
+          "available": true,
+          "title": "采撷有成·4阶"
+        }
+      ],
+      "condition_template": "采得{target}份草药。"
+    },
+    {
+      "id": "base.achievement.minerals",
+      "title": "掘石成藏",
+      "category": "百业",
+      "metric": "minerals",
+      "unit": "份",
+      "tiers": [
+        {
+          "id": "base.achievement.minerals.1",
+          "target": 100,
+          "reward": {
+            "hp_flat": 5
+          },
+          "available": true,
+          "title": "掘石成藏·1阶"
+        },
+        {
+          "id": "base.achievement.minerals.2",
+          "target": 500,
+          "reward": {
+            "hp_flat": 10
+          },
+          "available": true,
+          "title": "掘石成藏·2阶"
+        },
+        {
+          "id": "base.achievement.minerals.3",
+          "target": 2000,
+          "reward": {
+            "hp_flat": 15
+          },
+          "available": true,
+          "title": "掘石成藏·3阶"
+        },
+        {
+          "id": "base.achievement.minerals.4",
+          "target": 10000,
+          "reward": {
+            "hp_flat": 20
+          },
+          "available": true,
+          "title": "掘石成藏·4阶"
+        }
+      ],
+      "condition_template": "采得{target}份矿物。"
+    },
+    {
+      "id": "base.achievement.enhancement",
+      "title": "精工淬炼",
+      "category": "百业",
+      "metric": "enhanced_kinds",
+      "unit": "种",
+      "tiers": [
+        {
+          "id": "base.achievement.enhancement.1",
+          "target": 3,
+          "reward": {
+            "stamina_flat": 5
+          },
+          "available": true,
+          "title": "精工淬炼·1阶"
+        },
+        {
+          "id": "base.achievement.enhancement.2",
+          "target": 10,
+          "reward": {
+            "stamina_flat": 10,
+            "stamina_regen_bp": 10
+          },
+          "available": true,
+          "title": "精工淬炼·2阶"
+        },
+        {
+          "id": "base.achievement.enhancement.3",
+          "target": 20,
+          "reward": {
+            "stamina_flat": 15
+          },
+          "available": true,
+          "title": "精工淬炼·3阶"
+        }
+      ],
+      "condition_template": "{target}种装备强化两次。"
+    },
+    {
+      "id": "base.achievement.alchemy",
+      "title": "丹火日熟",
+      "category": "百业",
+      "metric": "alchemy_pills",
+      "unit": "颗",
+      "tiers": [
+        {
+          "id": "base.achievement.alchemy.1",
+          "target": 100,
+          "reward": {
+            "alchemy_bp": 100
+          },
+          "available": false,
+          "title": "丹火日熟·1阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.alchemy.2",
+          "target": 500,
+          "reward": {
+            "alchemy_bp": 200
+          },
+          "available": false,
+          "title": "丹火日熟·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.alchemy.3",
+          "target": 2000,
+          "reward": {
+            "alchemy_bp": 300
+          },
+          "available": false,
+          "title": "丹火日熟·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.alchemy.4",
+          "target": 5000,
+          "reward": {
+            "alchemy_bp": 400
+          },
+          "available": false,
+          "title": "丹火日熟·4阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "炼成{target}颗丹药。"
+    },
+    {
+      "id": "base.achievement.playtime",
+      "title": "仙途相伴",
+      "category": "游历",
+      "metric": "playtime_ms",
+      "unit": "小时",
+      "tiers": [
+        {
+          "id": "base.achievement.playtime.1",
+          "target": 36000000,
+          "reward": {
+            "stamina_flat": 5
+          },
+          "available": true,
+          "title": "仙途相伴·1阶"
+        },
+        {
+          "id": "base.achievement.playtime.2",
+          "target": 180000000,
+          "reward": {
+            "stamina_flat": 10
+          },
+          "available": true,
+          "title": "仙途相伴·2阶"
+        },
+        {
+          "id": "base.achievement.playtime.3",
+          "target": 360000000,
+          "reward": {
+            "stamina_flat": 15
+          },
+          "available": true,
+          "title": "仙途相伴·3阶"
+        },
+        {
+          "id": "base.achievement.playtime.4",
+          "target": 1080000000,
+          "reward": {
+            "stamina_flat": 20
+          },
+          "available": true,
+          "title": "仙途相伴·4阶"
+        }
+      ],
+      "condition_template": "游玩累计{target}小时。"
+    },
+    {
+      "id": "base.achievement.dungeons",
+      "title": "寻幽探秘",
+      "category": "游历",
+      "metric": "dungeons",
+      "unit": "处",
+      "tiers": [
+        {
+          "id": "base.achievement.dungeons.1",
+          "target": 1,
+          "reward": {
+            "evasion_bp": 25
+          },
+          "available": false,
+          "title": "寻幽探秘·1阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.dungeons.2",
+          "target": 3,
+          "reward": {
+            "evasion_bp": 25
+          },
+          "available": false,
+          "title": "寻幽探秘·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.dungeons.3",
+          "target": 6,
+          "reward": {
+            "evasion_bp": 50
+          },
+          "available": false,
+          "title": "寻幽探秘·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.dungeons.4",
+          "target": 10,
+          "reward": {
+            "evasion_bp": 50
+          },
+          "available": false,
+          "title": "寻幽探秘·4阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "通关{target}座不同秘境。"
+    },
+    {
+      "id": "base.achievement.volumes",
+      "title": "山海成卷",
+      "category": "游历",
+      "metric": "volumes",
+      "unit": "卷",
+      "tiers": [
+        {
+          "id": "base.achievement.volumes.1",
+          "target": 1,
+          "reward": {
+            "experience_bp": 100
+          },
+          "available": false,
+          "title": "山海成卷·1阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.volumes.2",
+          "target": 3,
+          "reward": {
+            "experience_bp": 200
+          },
+          "available": false,
+          "title": "山海成卷·2阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        },
+        {
+          "id": "base.achievement.volumes.3",
+          "target": 5,
+          "reward": {
+            "experience_bp": 200
+          },
+          "available": false,
+          "title": "山海成卷·3阶",
+          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+        }
+      ],
+      "condition_template": "完成{target}卷区域刻痕。"
+    },
+    {
+      "id": "base.achievement.river",
+      "title": "河湾结缘",
+      "category": "传奇",
+      "metric": "river",
+      "unit": "",
+      "tiers": [
+        {
+          "id": "base.achievement.river.1",
+          "target": 1,
+          "reward": {
+            "hp_flat": 5
+          },
+          "available": true,
+          "title": "河湾结缘"
+        }
+      ],
+      "condition_template": "河湾救援与医馆收尾。"
+    },
+    {
+      "id": "base.achievement.prologue",
+      "title": "此去青岚",
+      "category": "传奇",
+      "metric": "prologue",
+      "unit": "",
+      "tiers": [
+        {
+          "id": "base.achievement.prologue.1",
+          "target": 1,
+          "reward": {
+            "hp_flat": 10
+          },
+          "available": true,
+          "title": "此去青岚"
+        }
+      ],
+      "condition_template": "读完序章末两封信。"
+    }
+  ],
+  "enemy_rules": {
+    "base.enemy.biyetengling": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.biyetengling"
+    },
+    "base.enemy.chisong_liaozhu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.chisong_liaozhu"
+    },
+    "base.enemy.heiwei_cishu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.heiwei_cishu"
+    },
+    "base.enemy.huiji_shanlang": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.huiji_shanlang"
+    },
+    "base.enemy.huiyi_fu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.huiyi_fu"
+    },
+    "base.enemy.lanlinglingsun": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.lanlinglingsun"
+    },
+    "base.enemy.qingfenglingtang": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.qingfenglingtang"
+    },
+    "base.enemy.qingke_heyuan": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.qingke_heyuan"
+    },
+    "base.enemy.qingling_yanzhi": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.qingling_yanzhi"
+    },
+    "base.enemy.shilianmukui": {
+      "counts": false,
+      "can_attack": false,
+      "species": "base.enemy.shilianmukui"
+    },
+    "base.enemy.taibeishiling": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.taibeishiling"
+    },
+    "base.test.dummy": {
+      "counts": false,
+      "can_attack": false,
+      "species": "base.test.dummy"
+    },
+    "base.enemy.wild_dog": {
+      "counts": false,
+      "can_attack": false,
+      "species": "base.enemy.wild_dog"
+    },
+    "base.enemy.xiwenlingyuan": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.xiwenlingyuan"
+    },
+    "base.enemy.xueju_huizhu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.xueju_huizhu"
+    },
+    "base.enemy.yanbilingyuan_huguo": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.yanbilingyuan"
+    },
+    "base.enemy.yanbilingyuan_shouxue": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.yanbilingyuan"
+    },
+    "base.enemy.yanfu_duzhu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.yanfu_duzhu"
+    }
+  },
+  "book_ids": [
+    "base.cultivation_book.metal_02",
+    "base.cultivation_book.metal_03",
+    "base.cultivation_book.metal_04",
+    "base.cultivation_book.metal_05",
+    "base.cultivation_book.wood_02",
+    "base.cultivation_book.wood_03",
+    "base.cultivation_book.wood_04",
+    "base.cultivation_book.wood_05",
+    "base.cultivation_book.water_02",
+    "base.cultivation_book.water_03",
+    "base.cultivation_book.water_04",
+    "base.cultivation_book.water_05",
+    "base.cultivation_book.fire_02",
+    "base.cultivation_book.fire_03",
+    "base.cultivation_book.fire_04",
+    "base.cultivation_book.fire_05",
+    "base.cultivation_book.earth_02",
+    "base.cultivation_book.earth_03",
+    "base.cultivation_book.earth_04",
+    "base.cultivation_book.earth_05",
+    "base.cultivation_book.wind_02",
+    "base.cultivation_book.wind_03",
+    "base.cultivation_book.wind_04",
+    "base.cultivation_book.wind_05",
+    "base.cultivation_book.thunder_02",
+    "base.cultivation_book.thunder_03",
+    "base.cultivation_book.thunder_04",
+    "base.cultivation_book.thunder_05"
+  ]
+}

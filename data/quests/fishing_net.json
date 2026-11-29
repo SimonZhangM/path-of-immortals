@@ -1,15 +1,15 @@
 {
   "quest_id": "quest.prologue.jiuwangdaichao",
   "dock": {
-    "map_id": "base.map.baishacun",
-    "point_id": "base.map.baishacun.point.n14"
+    "map_id": "base.map.quyu.baishacun",
+    "point_id": "base.map.quyu.baishacun.point.n14"
   },
   "reef": {
-    "map_id": "base.map.baishacun",
-    "point_id": "base.map.baishacun.point.n21"
+    "map_id": "base.map.quyu.baishacun",
+    "point_id": "base.map.quyu.baishacun.point.n21"
   },
-  "route_id": "base.map.baishacun.route.r24",
-  "route_start": "base.map.baishacun.point.n18",
+  "route_id": "base.map.quyu.baishacun.route.r24",
+  "route_start": "base.map.quyu.baishacun.point.n18",
   "accepted_location": "白沙村·码头",
   "item_id": "base.map_item.fishing_net",
   "net_reward": {
@@ -206,8 +206,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.baishacun",
-          "point_id": "base.map.baishacun.point.n21",
+          "map_id": "base.map.quyu.baishacun",
+          "point_id": "base.map.quyu.baishacun.point.n21",
           "world_location_id": "base.world_location.baishacun"
         }
       ]
@@ -219,8 +219,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.baishacun",
-          "point_id": "base.map.baishacun.point.n21",
+          "map_id": "base.map.quyu.baishacun",
+          "point_id": "base.map.quyu.baishacun.point.n21",
           "world_location_id": "base.world_location.baishacun"
         }
       ]
@@ -232,8 +232,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.baishacun",
-          "point_id": "base.map.baishacun.point.n14",
+          "map_id": "base.map.quyu.baishacun",
+          "point_id": "base.map.quyu.baishacun.point.n14",
           "world_location_id": "base.world_location.baishacun"
         }
       ]

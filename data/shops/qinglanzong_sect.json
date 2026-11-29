@@ -203,6 +203,156 @@
     {
       "item_id": "base.map_item.addition_qingaiyaonang",
       "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.talisman_zhenweifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_huxingfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_bifengfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_qingshenfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_jielingfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.expansion_luojinzhan",
+      "category": "artifact",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_chiyanfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_liejiafu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_zhixuefu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_shumaifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_sanlingfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_ningshuangfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_keleifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_fuzhifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_xujiafu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_yundianfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_fenmaifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_jingtingfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_guanjiafu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_shiyuanfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_qingefu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_zhaoyingfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_ranrenfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_ruiyifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_guyuanfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_xuzhangfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_huixifu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_yuzefu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_tianjinfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.talisman_jifengfu",
+      "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
     }
   ],
   "monthly_stock": {

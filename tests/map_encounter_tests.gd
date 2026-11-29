@@ -2,9 +2,9 @@ extends SceneTree
 
 const SAVE := "res://artifacts/map-encounter-test.json"
 const EVENT := "base.map_event.qingshihewan.cliff_encounter"
-const POINT := "base.map.qingshihewan.point.n30"
-const NEIGHBOR := "base.map.qingshihewan.point.n29"
-const BEYOND := "base.map.qingshihewan.point.n03"
+const POINT := "base.map.quyu.qingshihewan.point.n30"
+const NEIGHBOR := "base.map.quyu.qingshihewan.point.n29"
+const BEYOND := "base.map.quyu.qingshihewan.point.n03"
 const ENEMY := "base.enemy.chisong_liaozhu"
 var checks := 0
 var failures := 0
@@ -57,7 +57,7 @@ func _run() -> void:
 	await _settle()
 	_check(map.startup_error.is_empty(), "map starts with dialogue and encounter together")
 	_check(map.travel.node_positions[POINT].is_equal_approx(Vector2(1121, 777)), "pig encounter bound to red circle N30")
-	_check(not map.event_registry.events[map.event_registry.by_point["base.map.qingshihewan.point.n12"]].enabled, "N12 reserved for wolf")
+	_check(not map.event_registry.events[map.event_registry.by_point["base.map.quyu.qingshihewan.point.n12"]].enabled, "N12 reserved for wolf")
 	for entry: Dictionary in map.loadout.storage.entries():
 		if entry.item_id == "base.map_item.qingshi_short_sword":
 			_check(map.loadout.place(map.loadout.drag_data("storage", entry.instance_id), Vector2i.ZERO), "isolated sword loadout prepared")

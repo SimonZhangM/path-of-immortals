@@ -267,7 +267,10 @@ func register_item(raw: Dictionary) -> bool:
 		for effect in raw["effects"]:
 			if effect is Dictionary and effect.get("trigger") == "on_activate":
 				rotates = true
-		if not rotates:
+		if raw.get("category", "") == "talisman":
+			if not (cooldown is int or cooldown is float) or float(cooldown) != 0.0:
+				error = "talismans require zero item cooldown"
+		elif not rotates:
 			if not (cooldown is int or cooldown is float) or float(cooldown) != 0.0:
 				error = "passive items must use cooldown 0"
 		elif not _positive_number(cooldown) or float(cooldown) < 0.001 or float(cooldown) > 86400.0:
@@ -298,7 +301,7 @@ func register_item(raw: Dictionary) -> bool:
 		error = "only body armor can define armor type"
 	if error.is_empty() and not _nonnegative_integer(raw.get("uses_per_unit", 0)):
 		error = "uses_per_unit must be a nonnegative integer"
-	if error.is_empty() and raw.get("category", raw["type"]) not in ["weapon", "armor", "pill", "item", "talisman", "artifact", "throwable", "book", "spell", "plant", "beast", "mineral", "board", "food", "key"]:
+	if error.is_empty() and raw.get("category", raw["type"]) not in ["weapon", "armor", "pill", "item", "talisman", "artifact", "throwable", "book", "spell", "plant", "beast", "mineral", "board", "food", "key", "misc"]:
 		error = "unsupported category"
 	if error.is_empty() and not raw.get("quality", "凡品") is String:
 		error = "quality must be a string"

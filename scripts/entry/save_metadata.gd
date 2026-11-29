@@ -19,12 +19,19 @@ static func start(path: String) -> void:
 	complete_history = bool(info.get("playtime_complete",false))
 	started_ms = Time.get_ticks_msec()
 
+static func current_playtime_ms(path: String) -> int:
+	if path.is_empty() or path != active_path: return -1
+	return base_ms + maxi(0,Time.get_ticks_msec()-started_ms)
+
 static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dictionary:
 	var result := raw.duplicate(true)
 	var source := path if metadata_source.is_empty() else metadata_source
 	var previous := Files.read(source if FileAccess.file_exists(source) else source+".bak")
 	var info: Dictionary = previous.get("save_info",{}) if previous.get("save_info",{}) is Dictionary else {}
 	info = info.duplicate(true)
+	# Only the explicit initial-character snapshot writer may add this marker.
+	# Working sessions and later manual/quick/automatic copies must not inherit it.
+	info.erase("new_character_start")
 	info.version = 1
 	info.saved_at_unix = int(Time.get_unix_time_from_system())
 	info.saved_at_unix_ms = int(Time.get_unix_time_from_system()*1000.0)

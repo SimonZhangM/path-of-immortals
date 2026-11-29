@@ -55,7 +55,7 @@ func run() -> void:
 	seed.unit_enhancements["ui.enhance.3"]=1
 	for i in 20: seed.owned_units["ui.ore.%d" % i]=ORE
 	check(state.restore(seed).is_empty(),"isolated flow fixture")
-	map.travel.current_node_id="base.map.qingshizhen.point.n23"
+	map.travel.current_node_id="base.map.quyu.qingshizhen.point.n23"
 	map.travel.mode="idle"
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"open blacksmith")
 	var dialog: MapShopDialog=map.shop_dialog

@@ -1,0 +1,135 @@
+{
+  "source_size": [
+    1536,
+    901
+  ],
+  "background": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi.webp",
+  "header_title": "成长纪事",
+  "header_subtitle": "记下修行足迹与故乡点滴，见证一路成长。",
+  "header_title_rect": [
+    870,
+    306,
+    310,
+    49
+  ],
+  "header_subtitle_rect": [
+    650,
+    363,
+    747,
+    34
+  ],
+  "row_rects": [
+    [
+      634,
+      426,
+      235,
+      62
+    ],
+    [
+      634,
+      501,
+      235,
+      63
+    ],
+    [
+      634,
+      577,
+      235,
+      62
+    ],
+    [
+      634,
+      653,
+      235,
+      62
+    ],
+    [
+      634,
+      729,
+      235,
+      62
+    ]
+  ],
+  "row_icon_rect": [0, -5, 72, 72],
+  "row_text_rect": [
+    72,
+    4,
+    155,
+    54
+  ],
+  "row_font_size": 23,
+  "phase_font_size": 16,
+  "timeline_x": 619,
+  "timeline_radius": 5,
+  "timeline_tail_dash": 5,
+  "timeline_tail_gap": 4,
+  "timeline_width": 2,
+  "ellipsis_radius": 2,
+  "ellipsis_step": 6,
+  "ellipsis_first_offset": 3,
+  "detail_border_rect": [
+    877,
+    425,
+    558,
+    383
+  ],
+  "detail_title_rect": [
+    1048,
+    444,
+    352,
+    45
+  ],
+  "detail_phase_rect": [
+    1065,
+    491,
+    172,
+    23
+  ],
+  "detail_art_rect": [
+    881,
+    438,
+    180,
+    180
+  ],
+  "detail_summary_rect": [
+    1048,
+    529,
+    370,
+    84
+  ],
+  "gains_heading_rect": [
+    903,
+    614,
+    111,
+    26
+  ],
+  "gains_rect": [
+    916,
+    647,
+    483,
+    39
+  ],
+  "gain_group_rects": [[916, 638.5, 241.5, 56], [1157.5, 638.5, 241.5, 56]],
+  "gains_separator_rect": [1147.5, 647, 20, 39],
+  "gain_icon_size": 56,
+  "gain_icon_gap": 8,
+  "memo_heading_rect": [
+    903,
+    703,
+    111,
+    26
+  ],
+  "memo_rect": [
+    905,
+    739,
+    501,
+    58
+  ],
+  "empty_rect": [
+    916,
+    543,
+    483,
+    52
+  ],
+  "baked_row_frames": true
+}

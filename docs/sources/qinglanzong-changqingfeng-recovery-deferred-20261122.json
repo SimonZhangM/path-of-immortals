@@ -6,7 +6,7 @@
   "event": {
     "id": "base.map_event.qinglanzong.changqingfeng_recovery",
     "type": "rest",
-    "point_id": "base.map.qinglanzong.point.n22",
+    "point_id": "base.map.quyu.qinglanzong.point.n22",
     "trigger": "click",
     "presentation": {
       "illustration": "res://assets/tanchuang-huifu-qinglanzong-changqingfeng-huifutai.webp",

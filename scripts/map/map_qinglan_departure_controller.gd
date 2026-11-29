@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 
 func try_arrival(point_id: String, clicked := false) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
-	if clicked and point_id==QinglanDepartureQuest.data.battle.point_id and QinglanDepartureQuest.battle_ready(map.loadout):
+	if clicked and point_id==QinglanDepartureQuest.data.battle.point_id and QinglanDepartureQuest.can_start_trial(map.loadout):
 		show_trial_choice()
 		return true
 	var saved := QinglanDepartureQuest.story(map.loadout)
@@ -157,7 +157,10 @@ func show_trial_choice() -> void:
 	for button: Button in choices.get_children(): button.disabled = false
 	occupy("trial_intro","dialogue_paused")
 	var event := QinglanDepartureQuest.event("trial_intro",map.loadout)
-	map.dialogue.present(event,QinglanDepartureQuest.data.trial_rules.choice_line,"base.npc.shaodingshan","dialogue_paused")
+	var replay := QinglanDepartureQuest.trial_replay_ready(map.loadout)
+	fight_button.text = "再次挑战" if replay else "开始考核"
+	var line: String = QinglanDepartureQuest.data.trial_rules.replay_choice_line if replay else QinglanDepartureQuest.data.trial_rules.choice_line
+	map.dialogue.present(event,line,"base.npc.shaodingshan","dialogue_paused")
 	fight_button.disabled = false
 	choices.show()
 	_layout_choices.call_deferred()
@@ -186,7 +189,7 @@ func advance() -> void:
 		map.travel.stop_at_current_node()
 
 func start_trial() -> void:
-	if _trial_starting or not choices.visible or fight_button.disabled or not QinglanDepartureQuest.battle_ready(map.loadout): return
+	if _trial_starting or not choices.visible or fight_button.disabled or not QinglanDepartureQuest.can_start_trial(map.loadout): return
 	_trial_starting = true
 	for button: Button in choices.get_children(): button.disabled = true
 	map.dialogue.dismiss()

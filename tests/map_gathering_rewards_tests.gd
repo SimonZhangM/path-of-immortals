@@ -71,7 +71,7 @@ func run() -> void:
 	var gained := 0
 	for index in 3:
 		var row: Array = expected[index]
-		var point := "base.map.qingshihewan.point." + str(row[0])
+		var point := "base.map.quyu.qingshihewan.point." + str(row[0])
 		var event: Dictionary = map.event_registry.events[map.event_registry.by_point[point]]
 		check(event.title == row[1] and event.item_id == "base.material."+str(row[2]), "node title/material mapping")
 		await arrive(map,point)
@@ -130,7 +130,7 @@ func run() -> void:
 	await settle()
 	MapEventState.session_completed.clear() # New process test respawn, inventory remains saved.
 	map = await new_map()
-	await arrive(map,"base.map.qingshihewan.point.n04")
+	await arrive(map,"base.map.quyu.qingshihewan.point.n04")
 	check(map.gathering_dialog.visible and map.event_state.phase == "gathering", "restart restores point after claimed result")
 	await click(map.gathering_dialog.action_buttons[0])
 	await click(map.gathering_dialog.action_buttons[0])

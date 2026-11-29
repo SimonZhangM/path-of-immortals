@@ -7,7 +7,7 @@
   "traits_status": "updated_2026-10-31",
   "events": [
     {
-      "point_id": "base.map.wumingjiuci.point.n03",
+      "point_id": "base.map.quyu.wumingjiuci.point.n03",
       "event_id": "base.map_event.wumingjiuci.encounter_n03",
       "color": "白",
       "enemy_id": "base.enemy.huiyi_fu",
@@ -17,7 +17,7 @@
       "illustration": "res://assets/battle-wumingjiuci-01-N03.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n04",
+      "point_id": "base.map.quyu.wumingjiuci.point.n04",
       "event_id": "base.map_event.wumingjiuci.encounter_n04",
       "color": "红",
       "enemy_id": "base.enemy.yanfu_duzhu",
@@ -27,7 +27,7 @@
       "illustration": "res://assets/battle-wumingjiuci-02-N04.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n08",
+      "point_id": "base.map.quyu.wumingjiuci.point.n08",
       "event_id": "base.map_event.wumingjiuci.encounter_n08",
       "color": "黄",
       "enemy_id": "base.enemy.xueju_huizhu",
@@ -37,7 +37,7 @@
       "illustration": "res://assets/battle-wumingjiuci-03-N08.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n10",
+      "point_id": "base.map.quyu.wumingjiuci.point.n10",
       "event_id": "base.map_event.wumingjiuci.encounter_n10",
       "color": "蓝",
       "enemy_id": "base.enemy.heiwei_cishu",
@@ -47,7 +47,7 @@
       "illustration": "res://assets/battle-wumingjiuci-04-N10.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n16",
+      "point_id": "base.map.quyu.wumingjiuci.point.n16",
       "event_id": "base.map_event.wumingjiuci.encounter_n16",
       "color": "黄",
       "enemy_id": "base.enemy.xueju_huizhu",
@@ -57,7 +57,7 @@
       "illustration": "res://assets/battle-wumingjiuci-05-N16.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n18",
+      "point_id": "base.map.quyu.wumingjiuci.point.n18",
       "event_id": "base.map_event.wumingjiuci.encounter_n18",
       "color": "蓝",
       "enemy_id": "base.enemy.heiwei_cishu",
@@ -67,7 +67,7 @@
       "illustration": "res://assets/battle-wumingjiuci-06-N18.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n20",
+      "point_id": "base.map.quyu.wumingjiuci.point.n20",
       "event_id": "base.map_event.wumingjiuci.encounter_n20",
       "color": "白",
       "enemy_id": "base.enemy.huiyi_fu",
@@ -77,7 +77,7 @@
       "illustration": "res://assets/battle-wumingjiuci-07-N20.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n23",
+      "point_id": "base.map.quyu.wumingjiuci.point.n23",
       "event_id": "base.map_event.wumingjiuci.encounter_n23",
       "color": "红",
       "enemy_id": "base.enemy.yanfu_duzhu",
@@ -87,7 +87,7 @@
       "illustration": "res://assets/battle-wumingjiuci-08-N23.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n26",
+      "point_id": "base.map.quyu.wumingjiuci.point.n26",
       "event_id": "base.map_event.wumingjiuci.encounter_n26",
       "color": "黄",
       "enemy_id": "base.enemy.xueju_huizhu",
@@ -97,7 +97,7 @@
       "illustration": "res://assets/battle-wumingjiuci-09-N26.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n28",
+      "point_id": "base.map.quyu.wumingjiuci.point.n28",
       "event_id": "base.map_event.wumingjiuci.encounter_n28",
       "color": "白",
       "enemy_id": "base.enemy.huiyi_fu",
@@ -107,7 +107,7 @@
       "illustration": "res://assets/battle-wumingjiuci-10-N28.webp"
     },
     {
-      "point_id": "base.map.wumingjiuci.point.n30",
+      "point_id": "base.map.quyu.wumingjiuci.point.n30",
       "event_id": "base.map_event.wumingjiuci.encounter_n30",
       "color": "蓝",
       "enemy_id": "base.enemy.heiwei_cishu",

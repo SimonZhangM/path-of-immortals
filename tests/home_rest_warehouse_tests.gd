@@ -4,7 +4,7 @@ var checks := 0
 var failures := 0
 var normal_bag_rect := Rect2()
 var normal_middle_rect := Rect2()
-const POINT := "base.map.qingshizhen.point.n03"
+const POINT := "base.map.quyu.qingshizhen.point.n03"
 const EVENT := "base.map_event.qingshizhen.home_rest"
 
 func _initialize() -> void: run.call_deferred()

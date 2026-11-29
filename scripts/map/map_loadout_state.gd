@@ -2,6 +2,7 @@ class_name MapLoadoutState
 extends RefCounted
 
 const RESPAWN_RULES = preload("res://scripts/map/map_respawn_rules.gd")
+const Achievements = preload("res://scripts/core/game_achievements.gd")
 const TEST_SPELL_GRANT := "test.combat_spells.20261019"
 
 signal changed
@@ -12,6 +13,7 @@ signal map_shortcuts_changed
 const MapShortcuts = preload("res://scripts/map/map_shortcut_state.gd")
 var map_shortcuts: Dictionary = {}
 var is_test_save := false
+var new_game_version := 0 # Explicit formal creation; old developer saves keep their prior defaults.
 var test_allow_overcapacity_running := false
 
 func _init() -> void:
@@ -63,6 +65,7 @@ var inventory: InventoryState
 var storage := SharedStorage.new()
 var knowledge := CultivationKnowledge.new()
 var growth: Dictionary = {}
+var achievements: Dictionary = Achievements.initial()
 var records: Dictionary = {}
 var revision := 0
 var formations: Array[Dictionary] = []
@@ -114,17 +117,17 @@ static func valid_map_location(value: Variant) -> bool:
 static func normalized_map_location(value: Dictionary) -> Dictionary:
 	var location := value.duplicate()
 	# The removed riverside board now resumes at the neighbouring surviving board.
-	if location.get("map_id") == "base.map.qingshizhen" and location.get("point_id") == "base.map.qingshizhen.point.n21":
-		location.point_id = "base.map.qingshizhen.point.n18"
+	if location.get("map_id") == "base.map.quyu.qingshizhen" and location.get("point_id") == "base.map.quyu.qingshizhen.point.n21":
+		location.point_id = "base.map.quyu.qingshizhen.point.n18"
 	# The old alchemy courtyard was removed; resume at its new service location.
-	if location.get("map_id") == "base.map.qingshizhen" and location.get("point_id") == "base.map.qingshizhen.point.n12":
-		location.point_id = "base.map.qingshizhen.point.n19"
+	if location.get("map_id") == "base.map.quyu.qingshizhen" and location.get("point_id") == "base.map.quyu.qingshizhen.point.n12":
+		location.point_id = "base.map.quyu.qingshizhen.point.n19"
 	# Sect services moved off the two retired dead-end branches.
-	if location.get("map_id") == "base.map.qinglanzong":
-		if location.get("point_id") == "base.map.qinglanzong.point.n16":
-			location.point_id = "base.map.qinglanzong.point.n15"
-		elif location.get("point_id") == "base.map.qinglanzong.point.n25":
-			location.point_id = "base.map.qinglanzong.point.n24"
+	if location.get("map_id") == "base.map.quyu.qinglanzong":
+		if location.get("point_id") == "base.map.quyu.qinglanzong.point.n16":
+			location.point_id = "base.map.quyu.qinglanzong.point.n15"
+		elif location.get("point_id") == "base.map.quyu.qinglanzong.point.n25":
+			location.point_id = "base.map.quyu.qinglanzong.point.n24"
 	return location
 
 func set_map_location(map_id: String, point_id: String) -> bool:
@@ -179,7 +182,7 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 			continue
 		if not preload("res://scripts/map/map_buff_bonuses.gd").valid(record.get("buff_bonuses", {})):
 			return "物品常驻增益加成无效。"
-		if record.category not in ["weapon", "armor", "artifact", "pill", "throwable", "plant", "beast", "mineral", "board", "food", "key"]:
+		if record.category not in ["weapon", "armor", "artifact", "pill", "throwable", "talisman", "plant", "beast", "mineral", "board", "food", "key", "misc"]:
 			return "此物品尚未接入行囊战斗：" + String(record.name)
 		var role_error := preload("res://scripts/data/artifact_role.gd").validation_error(record)
 		if not role_error.is_empty(): return role_error
@@ -389,6 +392,7 @@ func apply_book_presentation(record: Dictionary) -> void:
 	record.progress_target = CultivationGrowth.book_target(registry.library,knowledge,record.id)/100.0
 
 func storage_capacity_limit() -> int:
+	if new_game_version > 0: return bag_capacity
 	var test_limit := int(storage_capacity_rules.get("test_capacity_override", 0))
 	return test_limit if test_limit > 0 else bag_capacity
 
@@ -570,7 +574,7 @@ func placement_kind(data: Variant, cell: Vector2i) -> String:
 		if not inventory.swap_target(data.id, cell).is_empty(): return "swap"
 		return "place" if inventory.can_move(data.id, cell) else "invalid"
 	var item := registry.get_item(entry.item_id)
-	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key"]: return "invalid"
+	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc"]: return "invalid"
 	if item.is_consumable():
 		var matching := inventory.matching_stack(item.id)
 		if entry.units.size() > 10:
@@ -655,6 +659,8 @@ func snapshot() -> Dictionary:
 	var result := layout_snapshot()
 	result.map_shortcuts=map_shortcuts.duplicate(true)
 	result.is_test_save=is_test_save
+	if new_game_version > 0: result.new_game_version = new_game_version
+	result.achievements=achievements.duplicate(true)
 	if is_test_save and test_allow_overcapacity_running: result.test_allow_overcapacity_running = true
 	result.version = 2
 	if not growth.is_empty():
@@ -701,7 +707,8 @@ func layout_snapshot() -> Dictionary:
 
 func cultivation_bonus_percent() -> int:
 	var today := WorldCalendar.current_day(calendar)
-	return int(lodging_bonus.percent) if not lodging_bonus.is_empty() and today>=int(lodging_bonus.start_day) and today<int(lodging_bonus.expires_day) else 0
+	var lodging := int(lodging_bonus.percent) if not lodging_bonus.is_empty() and today>=int(lodging_bonus.start_day) and today<int(lodging_bonus.expires_day) else 0
+	return lodging + int(Achievements.bonuses(achievements).cultivation_bp) / 100
 
 func cultivation_bonus_days() -> int:
 	return maxi(0,int(lodging_bonus.expires_day)-WorldCalendar.current_day(calendar)) if not lodging_bonus.is_empty() else 0
@@ -733,6 +740,7 @@ func initial_growth(fallback: Dictionary = {}) -> Dictionary:
 # Hydration accepts legacy overflow; inventory-changing commands opt into the guard.
 func restore(raw: Variant, enforce_capacity: bool = false, legacy_growth: Dictionary = {}) -> String:
 	if not raw is Dictionary or not CultivationGrowth.valid(raw.get("growth", {})): return "修炼成长存档无效。"
+	if not Achievements.valid(raw.get("achievements",{})): return "成就存档无效，原记录保留。"
 	if raw.has("learning") and not raw.learning is Dictionary: return "学习存档格式无效。"
 	var previous_growth := growth
 	var previous_rank := cultivation_rank_id
@@ -764,6 +772,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	var saved_shortcuts: Variant=raw.get("map_shortcuts",{})
 	if not MapShortcuts.valid(saved_shortcuts): return "地图入口提示记录无效。"
 	if raw.has("is_test_save") and not raw.is_test_save is bool: return "测试存档标记无效。"
+	if not WorldCalendar.integer_between(raw.get("new_game_version", 0), 0, 1): return "正式创角版本无效。"
 	if not raw.get("test_allow_overcapacity_running", false) is bool: return "测试存档跑步设置无效。"
 	var saved_stones: Variant = raw.get("spirit_stones", int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).spirit_stones))
 	var saved_serial: Variant = raw.get("purchase_serial", 0)
@@ -788,6 +797,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not QuestTracking.valid(saved_tracking,true): return "任务追踪存档无效。"
 	var saved_narrative: Variant = raw.get("narrative",DialogueJournal.initial())
 	if not DialogueJournal.valid_record(saved_narrative): return "人物姓名或对话存档无效。"
+	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(saved_narrative.get("chronicles", {}), saved_calendar): return "成长纪事的完成日期无效。"
 	var enemy_waiting: Variant = raw.get("encounter_cooldowns",{})
 	if not enemy_waiting is Dictionary: return "怪物重生日期无效。"
 	for event_id: Variant in enemy_waiting:
@@ -881,7 +891,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not checked.error.is_empty():
 		return checked.error
 	if enforce_capacity:
-		var test_limit := int(storage_capacity_rules.get("test_capacity_override", 0))
+		var test_limit := 0 if int(raw.get("new_game_version", 0)) > 0 else int(storage_capacity_rules.get("test_capacity_override", 0))
 		var effective_limit := test_limit if test_limit > 0 else mini(storage_capacity_limit(), int(saved_capacity))
 		var capacity_issue := capacity_error(storage, checked.storage, effective_limit, registry)
 		if not capacity_issue.is_empty(): return capacity_issue
@@ -928,6 +938,11 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	quest_tracking = saved_tracking.duplicate(true)
 	map_shortcuts=saved_shortcuts.duplicate(true)
 	is_test_save=saved_test
+	new_game_version = int(raw.get("new_game_version", 0))
+	achievements=Achievements.normalized(raw.get("achievements",{}))
+	var saved_info: Dictionary = raw.get("save_info",{}) if raw.get("save_info",{}) is Dictionary else {}
+	var saved_playtime: Variant = saved_info.get("playtime_ms",0)
+	Achievements.reconcile(self,int(saved_playtime) if Achievements.integer(saved_playtime) else 0,not raw.has("achievements"))
 	test_allow_overcapacity_running = saved_test and raw.get("test_allow_overcapacity_running", false)
 	if quests[QuestState.ID].counts.deliver>0: quest_tracking.ids.erase(QuestState.ID)
 	bag_capacity = int(saved_capacity)

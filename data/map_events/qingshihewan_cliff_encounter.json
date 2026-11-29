@@ -2,7 +2,7 @@
   "id": "base.map_event.qingshihewan.cliff_encounter",
   "type": "encounter",
   "trigger": "arrival",
-  "point_id": "base.map.qingshihewan.point.n30",
+  "point_id": "base.map.quyu.qingshihewan.point.n30",
   "title": "落英林径",
   "description": "林间小径落英遍地，花枝忽然剧烈摇晃。一头赤鬃獠猪冲出灌木，踏碎满地花瓣，獠牙直指前方，似乎已被你的脚步惊动。",
   "enemy_id": "base.enemy.chisong_liaozhu",

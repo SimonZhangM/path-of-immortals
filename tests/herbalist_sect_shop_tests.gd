@@ -37,7 +37,7 @@ func run() -> void:
 		["sect","n01","宗门商铺","法器|防具|符箓|材料","zongmenshangpu","artifact",["talisman"]]
 	]:
 		var event_id: String = "base.map_event.qingshizhen."+row[0]
-		var point: String = "base.map.qingshizhen.point."+row[1]
+		var point: String = "base.map.quyu.qingshizhen.point."+row[1]
 		var shop: MapShop = map.shops[event_id]
 		map.travel.current_node_id = point
 		map.travel.map_position = map.travel.node_positions[point]

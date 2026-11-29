@@ -1,7 +1,7 @@
 extends SceneTree
 var checks := 0
 var failures := 0
-const POINT := "base.map.qingshihewan.point.n30"
+const POINT := "base.map.quyu.qingshihewan.point.n30"
 const EVENT := "base.map_event.qingshihewan.cliff_encounter"
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:
@@ -76,7 +76,7 @@ func run() -> void:
 	check_resources(map,{"hp":28.3,"stamina":11.2,"spirit":7.8},"victory return")
 	check(status.cultivation_progress == 32 and status.spirit_stones == 123 and status.experience == 47,"victory adds configured progression and preserves spirit stones")
 	# The normal map-exit command must carry the same state too.
-	map.travel.current_node_id = "base.map.qingshihewan.point.east_exit"
+	map.travel.current_node_id = "base.map.quyu.qingshihewan.point.east_exit"
 	map.travel.mode = "idle"
 	check(map._try_open_exit(map.travel.current_node_id),"map exit opens")
 	await map._complete_exit()

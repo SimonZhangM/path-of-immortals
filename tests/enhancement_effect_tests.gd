@@ -41,7 +41,7 @@ func run() -> void:
 	seed.unit_enhancements["effect.main.3"] = 1
 	for index in 20: seed.owned_units["effect.ore.%d" % index] = ORE
 	check(state.restore(seed).is_empty(), "isolated animation fixture")
-	map.travel.current_node_id = "base.map.qingshizhen.point.n23"
+	map.travel.current_node_id = "base.map.quyu.qingshizhen.point.n23"
 	map.travel.mode = "idle"
 	check(map._try_start_event(map.travel.current_node_id, "click", true), "normal blacksmith entry")
 	var dialog: MapShopDialog = map.shop_dialog

@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshihewan.rest_n05",
   "type": "rest",
-  "point_id": "base.map.qingshihewan.point.n05",
+  "point_id": "base.map.quyu.qingshihewan.point.n05",
   "trigger": "arrival",
   "rest_kind": "outdoor",
   "title": "林间篝火",

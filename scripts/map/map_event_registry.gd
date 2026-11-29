@@ -5,6 +5,38 @@ var events: Dictionary = {}
 var by_point: Dictionary = {}
 static var encounter_catalog: Dictionary = {}
 
+static func _validate_service_panel(raw: Dictionary) -> String:
+	if not raw.get("title") is String or raw.title.strip_edges().is_empty(): return "服务面板标题缺失。"
+	if not raw.presentation is Dictionary: return "服务面板展示配置无效。"
+	var p: Dictionary = raw.presentation
+	for key in ["background", "illustration", "title_icon", "inner_frame", "delivery_image", "delivered_image"]:
+		if not p.get(key) is String or not ResourceLoader.exists(p[key], "Texture2D"): return "服务面板图片不存在：" + key
+	if not p.get("layout") is String or not FileAccess.file_exists(p.layout): return "服务面板布局不存在。"
+	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(p.layout))
+	if not layout is Dictionary or not layout.get("source_size") is Array or layout.source_size.size() != 2: return "服务面板布局尺寸无效。"
+	for value in layout.source_size:
+		if not ContentRegistry._positive_integer(value): return "服务面板布局尺寸无效。"
+	if Vector2(layout.source_size[0], layout.source_size[1]) != Vector2(1536, 901): return "服务面板布局尺寸无效。"
+	if (load(p.background) as Texture2D).get_size() != Vector2(1536, 901): return "服务面板底图尺寸无效。"
+	for key in ["frame", "inner_frame_rect", "illustration_rect", "title_rect", "logo_rect", "leave_rect", "content_rect", "request_rect", "gift_heading_rect", "footer_rect"]:
+		if not _location_rect_valid(layout.get(key), Vector2(1536, 901)): return "服务面板区域无效：" + key
+	for key in ["leave_label", "gift_heading"]:
+		if not layout.get(key) is String or layout[key].strip_edges().is_empty(): return "服务面板文案缺失。"
+	if not layout.get("tabs") is Array or layout.tabs.size() != 3: return "服务面板分类无效。"
+	var ids := []
+	for tab in layout.tabs:
+		if not tab is Dictionary or not tab.get("id") is String or tab.id in ids or not tab.get("label") is String or not _location_rect_valid(tab.get("rect"), Vector2(1536, 901)): return "服务面板页签无效。"
+		ids.append(tab.id)
+	if "mutual_aid" not in ids: return "服务面板初始分类缺失。"
+	if not layout.get("reward_slots") is Array or layout.reward_slots.size() != 2: return "服务面板谢礼区域缺失。"
+	for slot in layout.reward_slots:
+		if not slot is Dictionary or not slot.get("id") is String or not _location_rect_valid(slot.get("rect"), Vector2(1536, 901)) or not _location_rect_valid(slot.get("caption_rect"), Vector2(1536, 901)): return "服务面板谢礼区域无效。"
+	if not layout.get("delivery_center") is Array or layout.delivery_center.size() != 2: return "交付图片中心无效。"
+	for value in layout.delivery_center:
+		if not (value is int or value is float) or not is_finite(float(value)): return "交付图片中心无效。"
+	if not (layout.get("delivery_scale") is int or layout.get("delivery_scale") is float) or not is_finite(float(layout.delivery_scale)) or float(layout.delivery_scale) <= 0: return "交付图片比例无效。"
+	return ""
+
 static func _validate_location_view(raw: Dictionary) -> String:
 	for key in ["title","description"]:
 		if not raw.get(key) is String or raw[key].strip_edges().is_empty(): return "地点场景文案缺失："+key
@@ -101,7 +133,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			return "地图事件字段不完整。"
 		if not raw.id is String or not raw.id.begins_with("base.map_event.") or loaded.has(raw.id):
 			return "地图事件ID无效或重复。"
-		if raw.type not in ["dialogue", "encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation", "location_view"] or raw.point_id not in point_ids or point_index.has(raw.point_id):
+		if raw.type not in ["dialogue", "encounter", "chest", "gathering", "rest", "shop", "clinic", "inn", "cultivation", "conversation", "location_view", "service_panel", "achievement_panel"] or raw.point_id not in point_ids or point_index.has(raw.point_id):
 			return "地图事件类型、节点或节点绑定无效。"
 		if raw.get("trigger", "click") not in ["arrival", "click"]:
 			return "地图事件触发方式无效。"
@@ -113,6 +145,23 @@ func configure(definitions: Array, point_ids: Array) -> String:
 		if not raw.get("story_flags_on_complete",[]) is Array: return "剧情完成标记无效。"
 		for flag: Variant in raw.get("story_flags_on_complete",[]):
 			if raw.type!="dialogue" or not flag is String or not flag.begins_with("base.story."): return "剧情完成标记引用无效。"
+		if raw.type == "achievement_panel":
+			if not raw.get("title") is String or not raw.presentation is Dictionary: return "成就弹窗配置无效。"
+			var path: String = str(raw.presentation.get("layout", ""))
+			if not FileAccess.file_exists(path): return "成就弹窗布局缺失。"
+			var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+			if not layout is Dictionary: return "成就弹窗布局无效。"
+			for key in ["background", "gift_icon", "level_icon", "ready_image", "completed_image"]:
+				if not layout.get(key) is String or not ResourceLoader.exists(layout[key], "Texture2D"): return "成就弹窗图片缺失：" + key
+			loaded[raw.id] = raw.duplicate(true)
+			point_index[raw.point_id] = raw.id
+			continue
+		if raw.type == "service_panel":
+			var error := _validate_service_panel(raw)
+			if not error.is_empty(): return error
+			loaded[raw.id] = raw.duplicate(true)
+			point_index[raw.point_id] = raw.id
+			continue
 		if raw.type == "location_view":
 			var error := _validate_location_view(raw)
 			if not error.is_empty(): return error
@@ -240,6 +289,8 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			point_index[raw.point_id] = raw.id
 			continue
 		if raw.type == "encounter":
+			var harvest_error := preload("res://scripts/map/map_encounter_harvest.gd").validation_error(raw)
+			if not harvest_error.is_empty(): return harvest_error
 			var encounter_error := _validate_encounter(raw)
 			if not encounter_error.is_empty():
 				return encounter_error

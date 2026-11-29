@@ -4,8 +4,8 @@ const SAVE := "res://artifacts/story-reward-test.json"
 const JADE := "base.map_item.warm_jade"
 const REWARD := "base.map_reward.qingshihewan.warm_jade"
 const BRIDGE := "base.map_event.qingshihewan.bridge_traces"
-const N20 := "base.map.qingshihewan.point.n20"
-const N37 := "base.map.qingshihewan.point.n37"
+const N20 := "base.map.quyu.qingshihewan.point.n20"
+const N37 := "base.map.quyu.qingshihewan.point.n37"
 var checks := 0
 var failures := 0
 var screen: Control

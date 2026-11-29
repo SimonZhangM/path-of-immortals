@@ -485,7 +485,7 @@ PlaybackButton的播放／双速／四速三角形在实心填充外增加抗锯
 
 用户提供《口袋修仙》的六张破境后人物图作为讨论参考，提出本项目可考虑专门绘制破境图，并明确画风应参考本游戏开局轮换背景。此处记录美术参考方向；尚未指定本轮出图的境界、人物性别、张数或接入位置，不代表已生成或已实现。
 
-实际轮换来源已核对[data/ui/start_menu.json](../data/ui/start_menu.json)：[海天群山与修士](../assets/UI-game-bg1.webp)、[灵树瀑布](../assets/UI-game-bg2.webp)、[雪山仙城](../assets/UI-game-bg3.webp)、[云山书阁](../assets/UI-game-bg4.webp)、[水乡城池](../assets/UI-game-bg5.webp)。五张均已打开目视；它们是破境图的主要画风参考，不与创角四页UI-start-bg系列混淆。
+实际轮换来源已核对[data/ui/start_menu.json](../data/ui/start_menu.json)：[海天群山与修士](../assets/UI-startbg-haianyuantiao.webp)、[灵树瀑布](../assets/UI-startbg-lingshufeipu.webp)、[雪山仙城](../assets/UI-startbg-xueyuchengchi.webp)、[云山书阁](../assets/UI-loadingbg-linchuangdujuan.webp)、[水乡城池](../assets/UI-loadingbg-shuixianghegang.webp)。五张均已打开目视；它们是破境图的主要画风参考，不与创角四页UI-start-bg系列混淆。
 
 目视特征：细腻半写实仙侠插画，清楚的岩石、建筑、植物与衣料质感，通透自然光，蓝青天空水色与暖光相映，云雾形成远近层次，人物光照融入环境。外部六图可用于理解晋境仪式感和男女版本的表现方式，不能据此替换本项目人物身份与美术基准。
 

@@ -1,5 +1,5 @@
 {
-  "id": "base.map.qinglanzong",
+  "id": "base.map.quyu.qinglanzong",
   "name": "青岚宗",
   "exploration": {
     "enabled": true,
@@ -8,7 +8,7 @@
   "music": [
     "res://assets/bgm-qinglanzong-1.mp3"
   ],
-  "background": "res://assets/map-qinglanzong.webp",
+  "background": "res://assets/map-quyu-qinglanzong.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     3339,
@@ -16,16 +16,16 @@
   ],
   "layout_scene": "res://scenes/maps/qinglanzong_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
-  "start_point": "base.map.qinglanzong.point.n01",
+  "start_point": "base.map.quyu.qinglanzong.point.n01",
   "show_map_title": true,
   "title_image": "res://assets/map-title-qinglanzong-complete.webp",
   "player_display_scale_multiplier": 1.005420054200542,
   "exits": [
     {
-      "point_id": "base.map.qinglanzong.point.n01",
+      "point_id": "base.map.quyu.qinglanzong.point.n01",
       "title": "前往 青岚山道",
       "scene": "res://scenes/maps/qinglanshandao.tscn",
-      "target_point": "base.map.qinglanshandao.point.n22",
+      "target_point": "base.map.quyu.qinglanshandao.point.n22",
       "target_facing": "left"
     }
   ],

@@ -39,16 +39,16 @@ func policy_checks() -> void:
 	check(QuestTracking.normalized(old,available).ids==[SIDE_B], "migration keeps most recently selected available task")
 	check(initial=={"ids":[],"shown":false} and old.ids.size()==3, "policy commands do not mutate input")
 	var nav = load("res://scripts/quests/quest_navigation.gd").new()
-	check(nav.exit_toward("base.map.qingshizhen","base.map.xiyuanyaopo").point_id=="base.map.qingshizhen.point.n04", "town to slope uses actual exit")
-	check(nav.exit_toward("base.map.qingshizhen","base.map.wumingjiuci").point_id=="base.map.qingshizhen.point.n25", "multi-scene route starts toward river")
-	check(nav.exit_toward("base.map.wumingjiuci","base.map.xiyuanyaopo").point_id=="base.map.wumingjiuci.point.n01", "indirect route points at current scene exit")
-	check(nav.exit_toward("base.map.qingshizhen","base.map.missing").is_empty(), "unconfigured route never invents a point")
-	var entry := {"objectives":[{"completed":false,"targets":[{"map_id":"base.map.xiyuanyaopo","point_id":"base.map.xiyuanyaopo.point.n07"}]}]}
-	check(nav.markers_for(entry,"base.map.xiyuanyaopo").size()==1, "task scene marks its target by default")
+	check(nav.exit_toward("base.map.quyu.qingshizhen","base.map.quyu.xiyuanyaopo").point_id=="base.map.quyu.qingshizhen.point.n04", "town to slope uses actual exit")
+	check(nav.exit_toward("base.map.quyu.qingshizhen","base.map.quyu.wumingjiuci").point_id=="base.map.quyu.qingshizhen.point.n25", "multi-scene route starts toward river")
+	check(nav.exit_toward("base.map.quyu.wumingjiuci","base.map.quyu.xiyuanyaopo").point_id=="base.map.quyu.wumingjiuci.point.n01", "indirect route points at current scene exit")
+	check(nav.exit_toward("base.map.quyu.qingshizhen","base.map.missing").is_empty(), "unconfigured route never invents a point")
+	var entry := {"objectives":[{"completed":false,"targets":[{"map_id":"base.map.quyu.xiyuanyaopo","point_id":"base.map.quyu.xiyuanyaopo.point.n07"}]}]}
+	check(nav.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==1, "task scene marks its target by default")
 	entry.objectives[0].targets[0].point_marker = false
-	check(nav.markers_for(entry,"base.map.xiyuanyaopo").is_empty(), "explicit scene exception hides pinpoint")
+	check(nav.markers_for(entry,"base.map.quyu.xiyuanyaopo").is_empty(), "explicit scene exception hides pinpoint")
 	entry.objectives[0].targets[0].point_marker = true
-	check(nav.markers_for(entry,"base.map.xiyuanyaopo").size()==1, "explicit node permission enables pinpoint")
+	check(nav.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==1, "explicit node permission enables pinpoint")
 
 func fixture(id: String) -> Dictionary:
 	var base: Dictionary = QuestState.display_entry(map.loadout,QuestTracking.presentation.display_entries[0])
@@ -57,7 +57,7 @@ func fixture(id: String) -> Dictionary:
 	base.title = "测试支线" if id==SIDE_A else "测试人物任务"
 	base.stage_id = "active"
 	base.objectives = [{"id":"fixture","text":"测试目标","completed":false,"show_count":false,
-		"targets":[{"map_id":"base.map.qingshizhen","point_id":"base.map.qingshizhen.point.n03"}]}]
+		"targets":[{"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n03"}]}]
 	return base
 
 func travel_stage() -> void:
@@ -135,7 +135,7 @@ func render_checks() -> void:
 		root.size = dimensions
 		await settle()
 		var controller = map.quest_tracker_controller
-		var point: Vector2 = map.travel.node_positions["base.map.qingshizhen.point.n04"]
+		var point: Vector2 = map.travel.node_positions["base.map.quyu.qingshizhen.point.n04"]
 		map.content.position = map.map_viewport.size*0.5-point*map.content.scale
 		map._clamp_position()
 		check(controller.tracker.cards.size()==1 and controller.tracker.visible, "one visible tracked task")
@@ -172,12 +172,12 @@ func run() -> void:
 	var art: TextureRect = controller.markers.get_child(0).get_child(0)
 	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp", "exact requested pointer artwork")
 	var entry: Dictionary = QuestTracking.entries(map.loadout)[0]
-	check(controller.navigation.markers_for(entry,"base.map.xiyuanyaopo")[0].point_id=="base.map.xiyuanyaopo.point.n01", "travel target points at slope entrance")
+	check(controller.navigation.markers_for(entry,"base.map.quyu.xiyuanyaopo")[0].point_id=="base.map.quyu.xiyuanyaopo.point.n01", "travel target points at slope entrance")
 	var raw: Dictionary = map.loadout.snapshot()
 	raw.quests[MAIN].counts.visit = 1
 	check(map.loadout.restore(raw).is_empty(), "restore gathering stage")
 	entry = QuestTracking.entries(map.loadout)[0]
-	check(controller.navigation.markers_for(entry,"base.map.xiyuanyaopo").size()==4, "gathering stage marks four herb nodes by default")
+	check(controller.navigation.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==4, "gathering stage marks four herb nodes by default")
 	travel_stage()
 	if "--visual-only" in OS.get_cmdline_user_args():
 		await render_checks()

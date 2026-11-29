@@ -1,6 +1,6 @@
 extends SceneTree
 
-const TOWN := "base.map.qingshizhen"
+const TOWN := "base.map.quyu.qingshizhen"
 var checks := 0
 var failures := 0
 

@@ -1,11 +1,11 @@
 {
   "quest_id": "quest.prologue.yiguanbeiyao",
   "clinic": {
-    "map_id": "base.map.qingshizhen",
-    "point_id": "base.map.qingshizhen.point.n32"
+    "map_id": "base.map.quyu.qingshizhen",
+    "point_id": "base.map.quyu.qingshizhen.point.n32"
   },
   "clinic_event": "base.map_event.qingshizhen.clinic",
-  "river_exit": "base.map.qingshizhen.point.n25",
+  "river_exit": "base.map.quyu.qingshizhen.point.n25",
   "accepted_location": "青石镇·医馆",
   "item_id": "base.material.zhixuecao",
   "presentation": {
@@ -84,7 +84,7 @@
         "顺利，两样药都采齐了。溪边石头滑，我就照叶伯说的，只取了岸边的。",
         "嗯，这样就好。先坐会儿，我把这几包药收好。",
         "（将药包放进柜中，回到案边。）",
-        "我想请你帮医馆补些止血草。前些日子用去不少，柜里该添一些了。你得空的时候，去青石河湾找找，好不好？",
+        "我想请你帮医馆补一份止血草。前些日子用去不少，你得空时去青石河湾采些，好不好？",
         "行。林间草坡那片我熟，背阴处就有。",
         "嗯，就去那片。挑些叶子完整的，采到了直接送来医馆。眼下还够用，不用急着赶过去。",
         "好。我带块干净的布，采好了给你包回来。",
@@ -114,13 +114,13 @@
         "（正站在案边整理药包，见你进来，腾出一块空处。）",
         "（将带来的止血草放到案上。）",
         "清禾姐，止血草带来了。",
-        "带回来啦？放这儿吧，我看看。🙂",
+        "带回来啦？我看看。🙂",
         "（摊开包药布，翻看草叶，确认无损后收进药篮。）",
         "叶子都还完整，这些正合用。辛苦你啦。",
         "没敢往篓底塞，怕压坏了。",
         "（取出药钱，递到你手边。）",
         "这是药钱，收好呀。🙂",
-        "好。药给你，我就放心了。",
+        "好，药钱我收好了。",
         "嗯，交给我吧。你有事就先去忙。",
         "（将止血草分好，收进药柜。）"
       ],
@@ -156,8 +156,8 @@
       "required": 1,
       "targets": [
         {
-          "map_id": "base.map.qingshihewan",
-          "point_id": "base.map.qingshihewan.point.n04",
+          "map_id": "base.map.quyu.qingshihewan",
+          "point_id": "base.map.quyu.qingshihewan.point.n04",
           "world_location_id": "base.world_location.qingshihewan"
         }
       ]
@@ -168,8 +168,8 @@
       "show_count": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n32",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n32",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ],
@@ -201,11 +201,11 @@
     },
     "returning": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.webp"
     },
     "completed": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.webp"
     }
   }
 }

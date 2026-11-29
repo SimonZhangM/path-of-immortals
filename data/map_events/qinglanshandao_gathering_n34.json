@@ -1,0 +1,17 @@
+{
+  "id": "base.map_event.qinglanshandao.gathering_n34",
+  "type": "gathering",
+  "point_id": "base.map.quyu.qinglanshandao.point.n34",
+  "trigger": "arrival",
+  "presentation": {
+    "description": "瀑水溅湿岩壁，几簇乳白石乳芝贴着阴凉石隙生长。",
+    "notes": {
+      "base.gathering.quick": "采下外缘白芝，\n避开湿滑石面。",
+      "base.gathering.careful": "沿石隙轻取，\n保持菌盖完整。",
+      "base.gathering.deep": "细查背阴岩脚，\n寻找更多石乳芝。"
+    }
+  },
+  "reward_prefix": "base.map_reward.qinglanshandao.gathering_n34",
+  "title": "瀑畔芝隙",
+  "item_id": "base.material.shiruzhi"
+}

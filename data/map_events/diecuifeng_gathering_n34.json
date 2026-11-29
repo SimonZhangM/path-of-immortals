@@ -1,0 +1,17 @@
+{
+  "id": "base.map_event.diecuifeng.gathering_n34",
+  "type": "gathering",
+  "point_id": "base.map.quyu.diecuifeng.point.n34",
+  "trigger": "arrival",
+  "presentation": {
+    "description": "石阶旁的草坡洒满日光，乳白花穗从灰绿细叶间探出。",
+    "notes": {
+      "base.gathering.quick": "摘取近旁花穗，\n避开未开的花苞。",
+      "base.gathering.careful": "拨开灰绿细叶，\n挑取完整花穗。",
+      "base.gathering.deep": "沿石阶草坡寻觅，\n寻找更多白穗花。"
+    }
+  },
+  "reward_prefix": "base.map_reward.diecuifeng.gathering_n34",
+  "title": "石阶花径",
+  "item_id": "base.material.baisuihua"
+}

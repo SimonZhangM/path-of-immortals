@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.yunzhuanfeng_view",
   "type": "location_view",
-  "point_id": "base.map.qinglanzong.point.n21",
+  "point_id": "base.map.quyu.qinglanzong.point.n21",
   "trigger": "arrival",
   "title": "青岚宗·云篆峰",
   "description": "符箓传承之峰，以笔引灵，以篆载法。",

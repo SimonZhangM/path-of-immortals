@@ -2,6 +2,12 @@ extends RefCounted
 ## Small atomic JSON boundary shared by game saves and the slot index.
 
 static func read(path: String) -> Dictionary:
+	var op := RuntimeTrace.begin("save.read", {"file": path.get_file()})
+	var result := _read_impl(path)
+	RuntimeTrace.end(op, "" if not result.is_empty() else "missing_or_invalid", {"file": path.get_file()})
+	return result
+
+static func _read_impl(path: String) -> Dictionary:
 	if path.is_empty() or not FileAccess.file_exists(path): return {}
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null: return {}
@@ -9,6 +15,12 @@ static func read(path: String) -> Dictionary:
 	return value if value is Dictionary else {}
 
 static func write(path: String, value: Dictionary) -> Error:
+	var op := RuntimeTrace.begin("save.write", {"file": path.get_file()})
+	var result := _write_impl(path, value)
+	RuntimeTrace.end(op, "" if result == OK else error_string(result))
+	return result
+
+static func _write_impl(path: String, value: Dictionary) -> Error:
 	var file := FileAccess.open(path+".tmp", FileAccess.WRITE)
 	if file == null: return FileAccess.get_open_error()
 	file.store_string(JSON.stringify(value,"\t"))

@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_peizhaoheng",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n19",
+  "point_id": "base.map.quyu.qinglanzong.point.n19",
   "trigger": "click",
   "title": "戒律堂",
   "description": "裴照衡 · 戒律堂堂主\n门规卷册与案卷收存于此。堂内肃静，问事先听经过，再核实情。",

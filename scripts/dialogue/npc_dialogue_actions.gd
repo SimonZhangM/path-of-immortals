@@ -36,7 +36,10 @@ static func command(state: MapLoadoutState, library: NpcDialogueLibrary, action:
 
 # Creation screen will pass the two fields directly; never guess surname length.
 static func set_player_name(state: MapLoadoutState, surname: String, given_name: String, path: String) -> String:
-	var identity := {"surname":surname,"given_name":given_name}
+	var identity: Dictionary = state.narrative.identity.duplicate(true)
+	identity.surname = surname
+	identity.given_name = given_name
+	if identity.has("full_name"): identity.full_name = surname + given_name
 	if not DialogueJournal.valid_name(identity): return "姓名格式无效。"
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
@@ -70,6 +73,7 @@ static func set_story_flags(state: MapLoadoutState, flags: Array, path: String) 
 	return _publish(state,prepared.state,path)
 
 static func _publish(state: MapLoadoutState, candidate: MapLoadoutState, path: String) -> String:
+	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, candidate.quests, candidate.narrative, candidate.calendar)
 	var error := MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return error
 	return state.restore(candidate.snapshot())

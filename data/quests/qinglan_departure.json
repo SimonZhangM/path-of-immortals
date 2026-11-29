@@ -3,76 +3,76 @@
   "accepted_location": "白沙村·母亲的家",
   "locations": {
     "mother": {
-      "map_id": "base.map.baishacun",
-      "point_id": "base.map.baishacun.point.n05"
+      "map_id": "base.map.quyu.baishacun",
+      "point_id": "base.map.quyu.baishacun.point.n05"
     },
     "pharmacy": {
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n14"
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n14"
     },
     "clinic": {
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32"
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32"
     },
     "outpost": {
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n01"
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n01"
     },
     "gate": {
-      "map_id": "base.map.qinglanshandao",
-      "point_id": "base.map.qinglanshandao.point.n22"
+      "map_id": "base.map.quyu.qinglanshandao",
+      "point_id": "base.map.quyu.qinglanshandao.point.n22"
     },
     "road_departure": {
-      "map_id": "base.map.diecuifeng",
-      "point_id": "base.map.diecuifeng.point.n03"
+      "map_id": "base.map.quyu.diecuifeng",
+      "point_id": "base.map.quyu.diecuifeng.point.n03"
     },
     "road_signpost": {
-      "map_id": "base.map.qinglanshandao",
-      "point_id": "base.map.qinglanshandao.point.n02"
+      "map_id": "base.map.quyu.qinglanshandao",
+      "point_id": "base.map.quyu.qinglanshandao.point.n02"
     },
     "road_approach": {
-      "map_id": "base.map.qinglanshandao",
-      "point_id": "base.map.qinglanshandao.point.n20"
+      "map_id": "base.map.quyu.qinglanshandao",
+      "point_id": "base.map.quyu.qinglanshandao.point.n20"
     },
     "root_test": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n30"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n30"
     },
     "trial_intro": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n31"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n31"
     },
     "trial_passed": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n31"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n31"
     },
     "trial_retry": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n31"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n31"
     },
     "garden_visit": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n26"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n26"
     },
     "garden_landing": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n27"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n27"
     },
     "garden_return": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n26"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n26"
     },
     "registration": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n07"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n07"
     },
     "residence": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n33"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n33"
     },
     "letters": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n33"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n33"
     }
   },
   "presentation": {
@@ -628,17 +628,14 @@
         "这算很好？",
         "是副好根骨。往这一系深处学，值得好好下功夫。不过，先别忙着高兴，入门这一关还得你自己过。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "那我就先专心练这一系？",
+        "先挑一门眼下合用的，把它练熟。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -650,9 +647,6 @@
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -673,7 +667,29 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        10,
+        10,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
     },
     "root_test_2": {
       "step": "root_test",
@@ -683,21 +699,18 @@
         "先测灵根。手掌放上去，放松便好，不必强催灵力。",
         "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
         "（辨清两道光纹，在册上记下属性，点了点头。）",
-        "{实际属性列表}双灵根。不错，两门功法都有得选，往后也能看看怎样配合着用。",
+        "{实际属性列表}双灵根。不错，两系功法都能选，往后也能看看怎样配合着用。",
         "那我可以两边都学？",
         "可以。只是刚入门时，先把一门练明白。等知道自己缺什么，再添另一门，比一开始就忙着全学稳妥。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "有几系灵根，就得几系一起学吗？",
+        "不必。先挑眼下合用的，把它练熟。以后要不要兼修，再看自己的需要。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -709,9 +722,6 @@
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -732,7 +742,29 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        10,
+        10,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
     },
     "root_test_3": {
       "step": "root_test",
@@ -747,17 +779,14 @@
         "（笑了一下。）",
         "怕你看哪本都想学。先想清楚自己要练什么，再挑合用的，别一摞书抱回去，哪本都只翻了开头。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "有几系灵根，就得几系一起学吗？",
+        "不必。先挑眼下合用的，把它练熟。以后要不要兼修，再看自己的需要。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -770,9 +799,6 @@
         "base.npc.shaodingshan",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -793,7 +819,30 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        11,
+        11,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "root_test_4": {
       "step": "root_test",
@@ -803,22 +852,19 @@
         "先测灵根。手掌放上去，放松便好，不必强催灵力。",
         "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
         "（数到第四道光纹时稍停了停，语气里带了些惋惜。）",
-        "{实际属性列表}四系，伪灵根。可惜，没赶上单、双灵根那份好资质。",
+        "{实际属性列表}四系，归在伪灵根一类。资质上有些可惜，不过你已引气，先看今日的考核。",
         "那……还能参加考核吗？",
         "当然。你都已经引气了，怎么不能考？灵根的名目归名目，台上能把本事使出来，才是今日要看的。",
         "你能选四系功法，也有自己的长处。往后把心思用在合适的功法上，别一直惦记这两个字。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "有几系灵根，就得几系一起学吗？",
+        "不必。先挑眼下合用的，把它练熟。以后要不要兼修，再看自己的需要。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -831,9 +877,6 @@
         "base.npc.shaodingshan",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -854,7 +897,30 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        11,
+        11,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17
+      ]
     },
     "root_test_5": {
       "step": "root_test",
@@ -864,23 +930,20 @@
         "先测灵根。手掌放上去，放松便好，不必强催灵力。",
         "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
         "（等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
-        "{实际属性列表}五系，也是伪灵根。可惜了……你这一路引气、上山，想必也费了不少心思。",
+        "{实际属性列表}五系，也是伪灵根。资质上有些可惜，不过能引气走到这里，前面的功夫没有白下。",
         "是不大好？",
-        "论资质，确实叫人替你惋惜。但既然已经走到这里，就先把眼前这一步走好。",
+        "不必只盯着这个名目。今天能不能过关，还是看你怎样用手里的本事。",
         "你能学的属性多。先从里面挑一门真正合用的，练熟了，再看看还缺什么。五系都有，不等于你非得五系一起练。",
         "嗯。我先把能学的学扎实。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "有几系灵根，就得几系一起学吗？",
+        "不必。先挑眼下合用的，把它练熟。以后要不要兼修，再看自己的需要。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -894,9 +957,6 @@
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -917,7 +977,31 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        12,
+        12,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18
+      ]
     },
     "root_test_other": {
       "step": "root_test",
@@ -929,17 +1013,14 @@
         "（将石面显出的属性逐一记下。）",
         "{实际属性列表}。结果记好了，先把合用的功法练扎实，今日的考核还得看你自己的本事。",
         "（收回手，低头看了看自己的掌心。）",
-        "方才您说，挑功法要看灵根。它到底管什么？",
-        "灵根是你感应天地灵气、修习相应法门的根基。身上有哪种灵根，便能学哪一系的功法。",
-        "你测出来的是{实际属性列表}，往后挑属性功法，就从这里面选。没有的属性，即便拿到了书，也修习不了。",
-        "比如没有火灵根，就学不了火系功法？",
-        "对。书可以收着，也可以另作处置，可不能拿在手里，就当自己一定能练。",
-        "那灵根少的，是专心学一系；多的，就能多选几系？",
-        "一系灵根，便往这一系深处钻研；有几系灵根，就多几种选择。要不要兼修，看你缺什么、想练什么，不是测出几系就得全学。",
-        "还有，灵根合适，也得看功法要求的境界。你今日能学的，和往后能学的，可不是一回事。拿不准就问教习。",
-        "明白了。先挑我能学、眼下又用得上的。",
-        "这就对了。结果已经记好，去台边准备吧。资质怎样都一样，入门考核得自己过。",
-        "走，我陪你过去。先看清木傀，再看看你带的器物够不够用。"
+        "那往后挑功法，就得先看自己的灵根？",
+        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "有几系灵根，就得几系一起学吗？",
+        "不必。先挑眼下合用的，把它练熟。以后要不要兼修，再看自己的需要。",
+        "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
+        "明白了，先看能不能学，再看用不用得上。",
+        "嗯，结果记好了。去台边准备，接下来看看你手上的本事。",
+        "走，我陪你过去。先看看木傀，再理一理阵盘。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",
@@ -949,9 +1030,6 @@
         "base.npc.shaodingshan",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.npc.shaodingshan",
-        "base.npc.shaodingshan",
         "base.map_player.chen_yu",
         "base.npc.shaodingshan",
         "base.map_player.chen_yu",
@@ -972,7 +1050,27 @@
             0.395
           ]
         }
-      }
+      },
+      "legacy_line_map": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        8,
+        8,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
     },
     "trial_intro": {
       "step": "trial_intro",
@@ -1002,8 +1100,8 @@
         "时限之内击破，考核通过。器物用得还算稳当。去执事堂找沈知州办理入门登记吧。",
         "（沈砚舟在台边等你下来，笑着拍了拍你的肩。）",
         "走吧，先去执事堂把名字录上。",
-        "沈师兄。",
-        "这声听着倒挺顺。登记完，我再带你去住处。"
+        "总算过了。方才上台前，我还有些没底。",
+        "这下踏实了吧。登记完，我再带你去住处。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
@@ -1068,7 +1166,7 @@
         "来回都麻烦师兄了，多谢！要不是你，我还真只能站在这儿看着。",
         "顺手的事。怎么样，比隔着云看有意思吧？",
         "嗯！等我学会御剑，就不用每回都麻烦师兄了。",
-        "那就好好练。行了，去逛吧。"
+        "那就好好练。我还有事，先走了，你慢慢逛。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
@@ -1090,9 +1188,9 @@
         "对了，还没跟你说，这位是我亲哥，沈知州。",
         "原来是兄弟，难怪看着有几分相像。",
         "砚舟回来后，把青石镇的事都跟我说了。多亏你找药、请医，又把他接回镇上。这声谢，我一直想当面说。",
-        "当时看他伤得重，哪能放着不管。也是叶伯和清禾姑娘出了力。",
+        "当时看他伤得重，总不能不管。包扎是跟叶伯学的，后来请清禾姐来，才把人稳稳当当接回镇上。",
         "他们的情，我也记着。你刚来宗里，往后遇到难处，或有什么拿不准的，就来执事堂找我，别拘着。",
-        "好，那以后少不了要叨扰您了。",
+        "那我先谢过您。有拿不准的，就来请教。",
         "来便是。我不在堂里，就让当值弟子捎句话。",
         "哥，那我先带人去安顿了。走，先去住处，把行李放下，认认自己的门。",
         "好，有劳沈师兄。"
@@ -1247,8 +1345,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.baishacun",
-          "point_id": "base.map.baishacun.point.n05",
+          "map_id": "base.map.quyu.baishacun",
+          "point_id": "base.map.quyu.baishacun.point.n05",
           "world_location_id": "base.world_location.baishacun"
         }
       ]
@@ -1260,8 +1358,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n14",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n14",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -1273,8 +1371,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n32",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n32",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -1286,8 +1384,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qingshizhen",
-          "point_id": "base.map.qingshizhen.point.n01",
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n01",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -1299,8 +1397,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanshandao",
-          "point_id": "base.map.qinglanshandao.point.n22",
+          "map_id": "base.map.quyu.qinglanshandao",
+          "point_id": "base.map.quyu.qinglanshandao.point.n22",
           "world_location_id": "base.world_location.qinglanshandao"
         }
       ]
@@ -1312,8 +1410,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanshandao",
-          "point_id": "base.map.qinglanshandao.point.n22",
+          "map_id": "base.map.quyu.qinglanshandao",
+          "point_id": "base.map.quyu.qinglanshandao.point.n22",
           "world_location_id": "base.world_location.qinglanshandao"
         }
       ]
@@ -1332,8 +1430,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n30",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n30",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1345,8 +1443,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n31",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n31",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1358,8 +1456,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n31",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n31",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1371,8 +1469,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n07",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n07",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1384,8 +1482,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n33",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n33",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1408,8 +1506,8 @@
       "completed": false,
       "targets": [
         {
-          "map_id": "base.map.qinglanzong",
-          "point_id": "base.map.qinglanzong.point.n33",
+          "map_id": "base.map.quyu.qinglanzong",
+          "point_id": "base.map.quyu.qinglanzong.point.n33",
           "world_location_id": "base.world_location.qinglanzong"
         }
       ]
@@ -1419,19 +1517,19 @@
   "pending_locations": {},
   "route_triggers": {
     "reunion": {
-      "map_id": "base.map.qinglanzong",
-      "route_id": "base.map.qinglanzong.route.r01",
-      "from_point": "base.map.qinglanzong.point.n01",
-      "to_point": "base.map.qinglanzong.point.n30",
+      "map_id": "base.map.quyu.qinglanzong",
+      "route_id": "base.map.quyu.qinglanzong.route.r01",
+      "from_point": "base.map.quyu.qinglanzong.point.n01",
+      "to_point": "base.map.quyu.qinglanzong.point.n30",
       "progress": 0.5
     }
   },
   "legacy_route_triggers": {
     "reunion": {
-      "map_id": "base.map.qinglanzong",
-      "route_id": "base.map.qinglanzong.route.r01",
-      "from_point": "base.map.qinglanzong.point.n01",
-      "to_point": "base.map.qinglanzong.point.n03",
+      "map_id": "base.map.quyu.qinglanzong",
+      "route_id": "base.map.quyu.qinglanzong.route.r01",
+      "from_point": "base.map.quyu.qinglanzong.point.n01",
+      "to_point": "base.map.quyu.qinglanzong.point.n03",
       "progress": 0.41366863,
       "position": [
         670.21,
@@ -1442,7 +1540,7 @@
   "battle": {
     "id": "base.map_event.quest.qinglanchujie.battle",
     "type": "encounter",
-    "point_id": "base.map.qinglanzong.point.n31",
+    "point_id": "base.map.quyu.qinglanzong.point.n31",
     "trigger": "click",
     "presentation": {
       "illustration": ""
@@ -1458,17 +1556,20 @@
     "excellent_seconds": 45,
     "excellent_line": "好！四十五秒之内便击破了木傀！初入修行就能有这样的表现，实在难得。阵盘配得好，出手也利落，这一场考得漂亮！去执事堂找沈知州办理入门登记吧。",
     "timeout_summary": "一分钟已到，考核尚未通过。请先到考核台后方的休息处休息一次，调整阵盘配置后再来挑战。",
-    "choice_line": "准备好了便上台。木傀有五百生命，没有攻击力，可以全力攻击；一分钟内击破才算通过。也可先休息、调整阵盘，再来试过。"
+    "choice_line": "准备好了便上台。木傀有五百生命，没有攻击力，可以全力攻击；一分钟内击破才算通过。也可先休息、调整阵盘，再来试过。",
+    "replay_choice_line": "还想试试身手？木傀仍是五百生命，不会还手，限时一分钟。四十五秒内击破，可达成“从容应试”。准备好就上台吧。",
+    "replay_victory_summary": "木傀挑战完成。成绩已记录，可回到台边再次挑战。",
+    "replay_timeout_summary": "一分钟已到，本次挑战结束。可以休息、调整阵盘后再来，不影响已经通过的入门考核。"
   },
-  "garden_route_id": "base.map.qinglanzong.route.r28",
+  "garden_route_id": "base.map.quyu.qinglanzong.route.r28",
   "trial_rest_location": {
-    "map_id": "base.map.qinglanzong",
-    "point_id": "base.map.qinglanzong.point.n32"
+    "map_id": "base.map.quyu.qinglanzong",
+    "point_id": "base.map.quyu.qinglanzong.point.n32"
   },
   "legacy_locations": {
     "residence": {
-      "map_id": "base.map.qinglanzong",
-      "point_id": "base.map.qinglanzong.point.n03"
+      "map_id": "base.map.quyu.qinglanzong",
+      "point_id": "base.map.quyu.qinglanzong.point.n03"
     }
   },
   "exploration": {
@@ -1477,56 +1578,56 @@
         "id": "yunlanfeng",
         "name": "云岚峰",
         "event_id": "base.map_event.qinglanzong.yunlanfeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n15",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n15",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "changqingfeng",
         "name": "长青峰",
         "event_id": "base.map_event.qinglanzong.changqingfeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n22",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n22",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "bilanfeng",
         "name": "碧澜峰",
         "event_id": "base.map_event.qinglanzong.bilanfeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n23",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n23",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "liuyunfeng",
         "name": "流云峰",
         "event_id": "base.map_event.qinglanzong.liuyunfeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n13",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n13",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "baicaofeng",
         "name": "百草峰",
         "event_id": "base.map_event.qinglanzong.baicaofeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n27",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n27",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "yunzhuanfeng",
         "name": "云篆峰",
         "event_id": "base.map_event.qinglanzong.yunzhuanfeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n21",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n21",
         "world_location_id": "base.world_location.qinglanzong"
       },
       {
         "id": "lingqifeng",
         "name": "灵栖峰",
         "event_id": "base.map_event.qinglanzong.lingqifeng_view",
-        "map_id": "base.map.qinglanzong",
-        "point_id": "base.map.qinglanzong.point.n10",
+        "map_id": "base.map.quyu.qinglanzong",
+        "point_id": "base.map.quyu.qinglanzong.point.n10",
         "world_location_id": "base.world_location.qinglanzong"
       }
     ],

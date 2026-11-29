@@ -32,7 +32,7 @@ ids['青年'] = 'base.npc.luxingyuan.unknown'
 speakers[ids['青年']] = dict(speakers[ids['陆行远']], name='青年')
 
 def location(area,n):
-    return {'map_id':'base.map.'+area,'point_id':f'base.map.{area}.point.n{n:02}'}
+    return {'map_id':'base.map.quyu.'+area,'point_id':f'base.map.quyu.{area}.point.n{n:02}'}
 def section(part,title):
     return part.split('#### '+title,1)[1].split('\n#### ',1)[0].split('\n### ',1)[0]
 def lines(raw):
@@ -82,6 +82,7 @@ s['snacks']['transfer']={'line':pay_index-1,'kind':'spend_coins','quantity':1}
 shortfall=lines(section(parts[1],'第四段 这顿你请').split('##### 灵石不足分支',1)[1].split('**支付衔接',1)[0])
 s['snacks']['shortfall_lines']=s['snacks']['lines'][:pay_index]+[t for _,t in shortfall]+s['snacks']['lines'][pay_index+1:]
 s['snacks']['shortfall_speakers']=s['snacks']['line_speakers'][:pay_index]+[speaker for speaker,_ in shortfall]+s['snacks']['line_speakers'][pay_index+1:]
+s['snacks']['shortfall_lines']=[t.replace('不是给你买的吗？','还分给我呀？').replace('又没说不给你吃。拿着，小心掉渣。','一包呢，我一个人哪吃得完。拿着，小心掉渣。') for t in s['snacks']['shortfall_lines']]
 quests[q7]['final']='snacks'
 quests[q7]['rewards']=[{'item_id':'base.currency.spirit_stone','name':'灵石','quantity':1,'icon':'res://assets/item-lingshi.webp'}]
 # Use the existing currency reward record (icon/id) rather than creating a currency.
@@ -95,9 +96,9 @@ mine,shore=third.split('**潮岸石隙旁',1)
 s['mine']=scene(mine,location('qinglanshandao',33),['explain'],'记录海岸石矿旁的刻痕','8-3a')
 s['shore']=scene(shore,location('qinglanshandao',32),['explain'],'记录潮岸石隙旁的刻痕','8-3b')
 quests[q8]['scenes']={k:s[k] for k in ['intro','explain','mine','shore','compile']}
-s['intro']['unmet_lines']=s['intro']['lines'][:-1]+['村里有位常年出海的长辈，回白沙村时去请教一下。']
+s['intro']['unmet_lines']=s['intro']['lines'][:-1]+['许伯以前常出海，回村时拿给他看看。']
 s['intro']['unmet_speakers']=s['intro']['line_speakers'][:]
-s['explain']['unmet_lines']=['老人家，听说您从前常出海，我想请教几道岸边的刻痕。','我叫许长海，叫我许伯就好。你是？','我叫{player.full_name}，家就在村里。这是我在青岚山道码头边记下来的。']+s['explain']['lines'][1:]
+s['explain']['unmet_lines']=['许伯，我在青岚山道的码头边见到几道刻痕，想请您看看。','拿来吧。在哪块石头上，朝着哪边，还记得吗？','记着。我把旁边的木桩和山路也画下来了。']+s['explain']['lines'][1:]
 s['explain']['unmet_speakers']=[ids['主角'],ids['许长海'],ids['主角']]+s['explain']['line_speakers'][1:]
 quests[q8]['final']='compile'
 quests[q8]['completion_unlock']='base.story.travel.docks_unlocked'

@@ -1,14 +1,14 @@
 {
-  "default_map": "base.map.qingshihewan",
+  "default_map": "base.map.quyu.qingshihewan",
   "scenes": {
-    "base.map.qinglanzong": "res://scenes/maps/qinglanzong.tscn",
-    "base.map.qingshihewan": "res://scenes/maps/qingshihewan.tscn",
-    "base.map.qingshizhen": "res://scenes/maps/qingshizhen.tscn",
-    "base.map.xiyuanyaopo": "res://scenes/maps/xiyuanyaopo.tscn",
-    "base.map.wumingjiuci": "res://scenes/maps/wumingjiuci.tscn",
-    "base.map.baishacun": "res://scenes/maps/baishacun.tscn",
-    "base.map.qingheyuan": "res://scenes/maps/qingheyuan.tscn",
-    "base.map.diecuifeng": "res://scenes/maps/diecuifeng.tscn",
-    "base.map.qinglanshandao": "res://scenes/maps/qinglanshandao.tscn"
+    "base.map.quyu.qinglanzong": "res://scenes/maps/qinglanzong.tscn",
+    "base.map.quyu.qingshihewan": "res://scenes/maps/qingshihewan.tscn",
+    "base.map.quyu.qingshizhen": "res://scenes/maps/qingshizhen.tscn",
+    "base.map.quyu.xiyuanyaopo": "res://scenes/maps/xiyuanyaopo.tscn",
+    "base.map.quyu.wumingjiuci": "res://scenes/maps/wumingjiuci.tscn",
+    "base.map.quyu.baishacun": "res://scenes/maps/baishacun.tscn",
+    "base.map.quyu.qingheyuan": "res://scenes/maps/qingheyuan.tscn",
+    "base.map.quyu.diecuifeng": "res://scenes/maps/diecuifeng.tscn",
+    "base.map.quyu.qinglanshandao": "res://scenes/maps/qinglanshandao.tscn"
   }
 }

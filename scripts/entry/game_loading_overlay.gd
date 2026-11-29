@@ -12,13 +12,17 @@ var ticks := 0
 var max_frame_ms := 0.0
 var _last_tick := 0
 var _fading := false
+var illustrated := false
+var loading_view: Control
+var progress := 0.0
 
-static func show_for(tree: SceneTree, image: Texture2D = null) -> CanvasLayer:
+static func show_for(tree: SceneTree, image: Texture2D = null, use_illustrated := false) -> CanvasLayer:
 	var existing := tree.root.get_node_or_null("GameLoadingOverlay")
 	if existing != null: return existing
 	var overlay = load("res://scripts/entry/game_loading_overlay.gd").new()
 	overlay.name = "GameLoadingOverlay"
 	overlay.cover_image = image
+	overlay.illustrated = use_illustrated
 	tree.root.add_child(overlay)
 	return overlay
 
@@ -30,6 +34,14 @@ func _ready() -> void:
 	cover.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(cover)
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_last_tick = Time.get_ticks_usec()
+	if illustrated:
+		loading_view = load("res://scripts/entry/loading_screen.gd").new()
+		loading_view.name = "LoadingScreen"
+		cover.add_child(loading_view)
+		loading_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		loading_view.set_progress(progress)
+		return
 	if cover_image != null:
 		backdrop = TextureRect.new()
 		backdrop.texture = cover_image
@@ -63,7 +75,11 @@ func _ready() -> void:
 	ellipsis = row.get_child(1)
 	cover.resized.connect(_layout)
 	_layout()
-	_last_tick = Time.get_ticks_usec()
+
+func set_progress(value: float) -> void:
+	if not is_finite(value): return
+	progress = maxf(progress, clampf(value, 0.0, 1.0))
+	if loading_view != null: loading_view.set_progress(progress)
 
 func _layout() -> void:
 	var font_size := maxi(18, roundi(36.0 * minf(cover.size.x/2560.0, cover.size.y/1440.0)))
@@ -76,7 +92,8 @@ func _process(delta: float) -> void:
 	var now := Time.get_ticks_usec()
 	if not _fading: max_frame_ms = maxf(max_frame_ms, (now-_last_tick)/1000.0)
 	_last_tick = now
-	ellipsis.modulate.a = 0.3 + 0.7 * (0.5 + 0.5 * sin(elapsed * TAU / 1.2))
+	if ellipsis != null:
+		ellipsis.modulate.a = 0.3 + 0.7 * (0.5 + 0.5 * sin(elapsed * TAU / 1.2))
 
 func _input(_event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()

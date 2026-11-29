@@ -109,7 +109,7 @@ func run() -> void:
 	check(MapGatheringRewards.claim(state,herb,save_path).is_empty() and state.quests[QuestState.ID].counts.kuaiye==0,"pre-arrangement gathering and old inventory do not count")
 	gather(state,herb)
 	check(state.quests[QuestState.ID].counts.kuaiye==0,"collection before slope entry cannot advance the unrevealed gathering objective")
-	state.set_map_location("base.map.xiyuanyaopo","base.map.xiyuanyaopo.point.n01")
+	state.set_map_location("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	check(state.quests[QuestState.ID].counts.visit==1,"actual map arrival completes location objective")
 	await settle()
 	check(QuestState.stage(state.quests)=="gathering" and body.objective_rows.get_node_or_null("Objective_kuaiye")!=null and body.objective_rows.get_node_or_null("Objective_xilutai")!=null,"arrival reveals two parallel herb objectives")

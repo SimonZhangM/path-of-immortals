@@ -1,7 +1,7 @@
 extends "res://tests/map_shop_tests.gd"
 
 const ALCHEMY := "base.map_event.qingshizhen.alchemy"
-const ALCHEMY_POINT := "base.map.qingshizhen.point.n19"
+const ALCHEMY_POINT := "base.map.quyu.qingshizhen.point.n19"
 const PILL := "base.map_item.hemostatic_pill"
 
 func open_store(map: Node, point: String) -> void:
@@ -101,13 +101,13 @@ func run() -> void:
 		await capture("alchemy-empty")
 		map._close_shop()
 	check(not map.event_state.is_active() and not map.travel.paused,"leave restores travel")
-	await open_store(map,"base.map.qingshizhen.point.n14")
+	await open_store(map,"base.map.quyu.qingshizhen.point.n14")
 	check("|".join(dialog.filters.values().map(func(b):return b.text))=="药材|诱饵" and not dialog.craft_tab.visible,"herbalist has two categories without production tab")
 	check(dialog._visible_products.size()==4,"four approved herbs stocked")
 	if not headless: await capture("herbalist-two-categories")
 	map._close_shop()
 	if headless:
-		await open_store(map,"base.map.qingshizhen.point.n23")
+		await open_store(map,"base.map.quyu.qingshizhen.point.n23")
 		check(dialog.craft_tab.visible and dialog.craft_tab.text=="打造" and dialog.filters.size()==4,"blacksmith still says crafting and keeps four categories")
 		map._close_shop()
 	check(map.loadout.calendar==before.calendar,"no calendar advancement")

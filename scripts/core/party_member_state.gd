@@ -9,7 +9,12 @@ var definition: Dictionary
 var knowledge := CultivationKnowledge.new()
 var inventory: InventoryState
 var board: BoardLayout
-var hp: float
+var combat_tracking := false
+var combat_hp_loss := 0.0
+var hp: float:
+	set(value):
+		if combat_tracking and value < hp: combat_hp_loss += hp-value
+		hp = value
 var stamina: float
 var spirit: float
 var combat_statuses: Dictionary = {}
@@ -126,6 +131,8 @@ func maximum(resource: String) -> int:
 	return value
 
 func reset_resources() -> void:
+	combat_tracking = false
+	combat_hp_loss = 0.0
 	combat_statuses.clear()
 	temporary_effects.clear()
 	pending_item_attacks.clear()

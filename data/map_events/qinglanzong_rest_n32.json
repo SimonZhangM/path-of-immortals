@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.rest_n32",
   "type": "rest",
-  "point_id": "base.map.qinglanzong.point.n32",
+  "point_id": "base.map.quyu.qinglanzong.point.n32",
   "trigger": "arrival",
   "rest_kind": "outdoor",
   "title": "考核休息处",

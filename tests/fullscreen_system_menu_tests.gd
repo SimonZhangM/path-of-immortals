@@ -27,7 +27,7 @@ func open_panel(map: Control, id: String) -> void:
 		"breakthrough": map.set_breakthrough_open(true)
 		"world": map.set_world_map_open(true)
 		"warehouse":
-			var point := "base.map.qingshizhen.point.n03"
+			var point := "base.map.quyu.qingshizhen.point.n03"
 			map.travel.current_node_id = point
 			map.travel.map_position = map.travel.node_positions[point]
 			map.travel.mode = "idle"
@@ -68,7 +68,7 @@ func run() -> void:
 	map.loadout.is_test_save = true
 	map.loadout.quests[QuestState.ID].counts.talk = 1
 	map.loadout.knowledge.acquire(map.loadout.registry.library,map.loadout.registry.library.books.keys()[0])
-	map.loadout.visit_map_point("base.map.xiyuanyaopo","base.map.xiyuanyaopo.point.n01")
+	map.loadout.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	map.loadout.changed.emit()
 	check(MapLoadoutStore.save(map.loadout,map.inventory_save_path).is_empty(),"isolated save ready")
 	var catalog := Catalog.new()

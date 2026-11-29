@@ -1,8 +1,8 @@
 extends SceneTree
 
 const SAVE := "res://artifacts/map-exit-dialog-test.json"
-const EXIT := "base.map.qingshihewan.point.east_exit"
-const NEIGHBOR := "base.map.qingshihewan.point.n15"
+const EXIT := "base.map.quyu.qingshihewan.point.east_exit"
+const NEIGHBOR := "base.map.quyu.qingshihewan.point.n15"
 var checks := 0
 var failures := 0
 
@@ -124,12 +124,12 @@ func _run() -> void:
 	_click(modal.confirm_button.get_global_rect().get_center())
 	await _wait_transition()
 	var destination = current_scene
-	_check(destination != map and destination.definition.id == "base.map.qingshizhen", "real confirm loads town")
-	_check(destination.startup_error.is_empty() and destination.travel.current_node_id == "base.map.qingshizhen.point.n25", "town starts at configured southwest bridge entrance")
+	_check(destination != map and destination.definition.id == "base.map.quyu.qingshizhen", "real confirm loads town")
+	_check(destination.startup_error.is_empty() and destination.travel.current_node_id == "base.map.quyu.qingshizhen.point.n25", "town starts at configured southwest bridge entrance")
 	_check(destination.inventory_save_path == SAVE and destination.loadout.snapshot() == before, "inventory and custom save path survive transition")
 	destination.set_process(false)
 	_check(destination.exit_dialog != null and not destination.is_exit_open(), "town has reciprocal exit without automatic opening")
-	var town_point := "base.map.qingshizhen.point.n25"
+	var town_point := "base.map.quyu.qingshizhen.point.n25"
 	var nearby: String = destination.travel.adjacency[town_point][0].to
 	destination.travel.request_destination(nearby)
 	destination.travel.advance(1000)
@@ -153,7 +153,7 @@ func _run() -> void:
 	_check(current_scene == destination and not destination.is_exit_open(), "reverse cancel stays in town")
 	_click(town_position)
 	await _settle()
-	destination._active_exit.target_point = "base.map.qingshihewan.point.missing"
+	destination._active_exit.target_point = "base.map.quyu.qingshihewan.point.missing"
 	_click(return_modal.confirm_button.get_global_rect().get_center())
 	await _settle()
 	_check(current_scene == destination and destination.is_exit_open() and return_modal.error_label.text == "目的地路径节点不存在。", "invalid arrival node leaves source live and retryable")
@@ -165,11 +165,11 @@ func _run() -> void:
 	await _wait_transition()
 	var river = current_scene
 	river.set_process(false)
-	_check(river.definition.id == "base.map.qingshihewan" and river.travel.current_node_id == EXIT, "reverse confirmation returns exactly to paired river node")
+	_check(river.definition.id == "base.map.quyu.qingshihewan" and river.travel.current_node_id == EXIT, "reverse confirmation returns exactly to paired river node")
 	_check(not river.is_exit_open() and river.loadout.snapshot() == before, "round trip preserves inventory and does not auto-reopen modal")
 	# Temporary second link proves destinations do not depend on the default spawn.
 	var links: Array = river.definition.exits.duplicate(true)
-	links.append({"point_id": NEIGHBOR, "title": "测试第二出口", "scene": "res://scenes/maps/qingshizhen.tscn", "target_point": "base.map.qingshizhen.point.n30"})
+	links.append({"point_id": NEIGHBOR, "title": "测试第二出口", "scene": "res://scenes/maps/qingshizhen.tscn", "target_point": "base.map.quyu.qingshizhen.point.n30"})
 	_check(river._configure_exits(links).is_empty() and river.exits_by_point.size() == 2, "multiple source nodes may have independent links")
 	var duplicate := links.duplicate(true)
 	duplicate.append(links[0])
@@ -185,7 +185,7 @@ func _run() -> void:
 	_click(river.exit_dialog.confirm_button.get_global_rect().get_center())
 	await _wait_transition()
 	var second_destination = current_scene
-	_check(second_destination.travel.current_node_id == "base.map.qingshizhen.point.n30" and second_destination.definition.start_point == town_point, "explicit arrival overrides default spawn without changing it")
+	_check(second_destination.travel.current_node_id == "base.map.quyu.qingshizhen.point.n30" and second_destination.definition.start_point == town_point, "explicit arrival overrides default spawn without changing it")
 	_check(second_destination.loadout.snapshot() == before, "second link preserves inventory too")
 	second_destination.queue_free()
 	await _settle()

@@ -290,11 +290,14 @@ func _advance_chunk(seconds: float) -> bool:
 		if enforce_daily_cap:
 			available = mini(maxi(0,cap-int(growth.budget)),available)
 			growth.budget=int(growth.budget)+available
-		var value := CultivationGrowth.cents(available/100.0*float(mode[0])*(1.0+next.cultivation_bonus_percent()/100.0))
+		var value := 0
 		if direct_resource_cultivation:
 			value=CultivationGrowth.cents(float(payment.stamina)+float(payment.spirit))
+		else:
+			value=MapLoadoutState.Achievements.cultivation(next,CultivationGrowth.cents(available/100.0*float(mode[0])))
 		var payment_offset := int(payment.at)-simulation_started_usec
 		var credited := int(award_cultivation.call(next,value,payment_offset)) if award_cultivation.is_valid() else CultivationGrowth.award(growth,value)
+		if credited<value and not direct_resource_cultivation: next.achievements.cultivation_remainder=0
 		gained += credited
 		if credited>0:
 			events.append({"kind":"cultivation_gained","value":credited/100.0,"at_usec":payment.at,
@@ -315,6 +318,8 @@ func _advance_chunk(seconds: float) -> bool:
 	if completed:
 		growth.day_usec=0; growth.budget=0; growth.day_paid=false
 		error=next.advance_days(1,event.id)
+	if error.is_empty() and not direct_resource_cultivation and is_equal_approx(calendar_day_seconds,60.0):
+		MapLoadoutState.Achievements.add(next,"training_usec",simulation.state.time_usec-simulation_started_usec)
 	if error.is_empty() and before_step_save.is_valid(): error=before_step_save.call(next,seconds)
 	if error.is_empty(): error=MapLoadoutStore.save(next,save_path)
 	if not error.is_empty():
@@ -323,6 +328,7 @@ func _advance_chunk(seconds: float) -> bool:
 		return false
 	error=loadout.restore(next.snapshot())
 	if not error.is_empty(): paused=true; simulation=null; return false
+	player.achievements=loadout.achievements
 	player.apply_growth(loadout.growth)
 	cultivation_gain+=gained
 	for id: String in books_gained: gains[id]=int(gains.get(id,0))+int(books_gained[id])
@@ -371,6 +377,7 @@ func breakthrough() -> bool:
 	if error.is_empty(): error=MapLoadoutStore.save(next,save_path)
 	if not error.is_empty(): changed.emit(); return false
 	loadout.restore(next.snapshot())
+	player.achievements=loadout.achievements
 	player.apply_growth(loadout.growth)
 	paused=true
 	preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")

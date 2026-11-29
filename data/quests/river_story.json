@@ -99,8 +99,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n40",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n40",
       "requires": []
     },
     "injured": {
@@ -152,8 +152,8 @@
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "traces"
       ],
@@ -181,8 +181,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n01",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "requires": [
         "injured"
       ],
@@ -197,8 +197,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n01",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "requires": [
         "entrance"
       ],
@@ -213,8 +213,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n01",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "requires": [
         "root"
       ],
@@ -232,8 +232,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n31",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n31",
       "requires": [
         "entrance"
       ]
@@ -247,8 +247,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n31",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n31",
       "requires": [
         "entrance"
       ],
@@ -292,8 +292,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n05",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n05",
       "requires": [
         "root",
         "courtyard_check"
@@ -332,8 +332,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n01",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "requires": [
         "mirror"
       ]
@@ -351,8 +351,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n17",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n17",
       "requires": [],
       "optional": true,
       "next_scene": "fox_choice",
@@ -367,8 +367,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n17",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n17",
       "requires": [
         "fox_notice"
       ],
@@ -411,8 +411,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n17",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n17",
       "requires": [
         "fox_notice"
       ],
@@ -429,8 +429,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n17",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n17",
       "requires": [
         "fox_notice"
       ],
@@ -458,8 +458,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n02",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n02",
       "requires": [
         "fox_rescue"
       ],
@@ -482,8 +482,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n26",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n26",
       "requires": [],
       "optional": true
     },
@@ -494,8 +494,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n26",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n26",
       "requires": [
         "array"
       ],
@@ -516,8 +516,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n33",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n33",
       "requires": [],
       "optional": true
     },
@@ -528,8 +528,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n33",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n33",
       "requires": [
         "wood_door"
       ],
@@ -550,8 +550,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n23",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n23",
       "requires": [],
       "optional": true
     },
@@ -562,8 +562,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.wumingjiuci",
-      "point_id": "base.map.wumingjiuci.point.n23",
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n23",
       "requires": [
         "stone_door"
       ],
@@ -578,8 +578,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n04",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n04",
       "any_point": true,
       "requires": [
         "injured"
@@ -620,8 +620,8 @@
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "beasts_gone"
       ],
@@ -647,8 +647,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "beasts_gone"
       ],
@@ -685,8 +685,8 @@
         "base.map_player.chen_yu",
         "base.npc.suqinghe"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "medicine"
       ],
@@ -723,8 +723,8 @@
         "base.npc.suqinghe",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "invite_doctor"
       ],
@@ -749,8 +749,8 @@
         "base.npc.suqinghe",
         "base.npc.shenyanzhou"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "pickup"
       ],
@@ -767,8 +767,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "medicine"
       ],
@@ -790,8 +790,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n20",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
       "requires": [
         "medicine"
       ],
@@ -815,8 +815,8 @@
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "clinic_arrival"
       ],
@@ -849,8 +849,8 @@
         "base.npc.suqinghe",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "gift_book"
       ],
@@ -869,8 +869,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "invite_doctor"
       ],
@@ -883,8 +883,8 @@
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "pickup"
       ],
@@ -905,8 +905,8 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshihewan",
-      "point_id": "base.map.qingshihewan.point.n03",
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n03",
       "requires": [
         "injured"
       ],
@@ -914,7 +914,7 @@
         "entrance"
       ],
       "recovery_points": [
-        "base.map.qingshihewan.point.n02"
+        "base.map.quyu.qingshihewan.point.n02"
       ]
     },
     "gift_board": {
@@ -922,8 +922,8 @@
         "（又从包裹里取出一方小阵盘，放在薄册旁。）",
         "还有这个，叫“晓岚”，是我们青岚宗的入门阵盘，也给你。",
         "这就是阵盘？我该怎么用？",
-        "把合用的器具安放在盘上，便能借阵纹贯通灵气。修炼时，器具耗去的体力、灵力，可以经由阵盘转为修为。往后用功，阵盘是少不了的。",
-        "先照《引气诀》学吐纳。河湾的瀑下静台清静，正好借这阵盘练习，等熟悉了再试着闯关。急不得，一步步来。",
+        "把合用的器具安放在盘上，阵纹便能将它们连起来。练习时耗去的体力、灵力，也能借阵盘积成修为。往后用功，会常用到它。",
+        "河湾的瀑下静台清静，可以去熟悉阵盘，把基础功夫练稳。《引气诀》里拿不准的地方，先找人讲明白，别急着独自尝试引气。",
         "多谢你还替我想着这些。只是……这阵盘是不是很贵重？",
         "别拘着。这就是个很普通的入门阵盘，连凡人也能驱使，算不得什么贵重东西。你救了我，留着它好好用便是。",
         "那我就收下了。多谢你，书和阵盘我都会好好用。你先安心养伤。"
@@ -938,8 +938,8 @@
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu"
       ],
-      "map_id": "base.map.qingshizhen",
-      "point_id": "base.map.qingshizhen.point.n32",
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n32",
       "requires": [
         "gift_book"
       ],
@@ -959,15 +959,15 @@
     }
   },
   "river_gate_routes": [
-    "base.map.qingshihewan.route.r14",
-    "base.map.qingshihewan.route.r15"
+    "base.map.quyu.qingshihewan.route.r14",
+    "base.map.quyu.qingshihewan.route.r15"
   ],
-  "shrine_hidden_point": "base.map.wumingjiuci.point.n04",
+  "shrine_hidden_point": "base.map.quyu.wumingjiuci.point.n04",
   "shrine_hidden_routes": [
-    "base.map.wumingjiuci.route.r03",
-    "base.map.wumingjiuci.route.r05",
-    "base.map.wumingjiuci.route.r06",
-    "base.map.wumingjiuci.route.r07"
+    "base.map.quyu.wumingjiuci.route.r03",
+    "base.map.quyu.wumingjiuci.route.r05",
+    "base.map.quyu.wumingjiuci.route.r06",
+    "base.map.quyu.wumingjiuci.route.r07"
   ],
   "training_notice": "青石河湾·瀑下静台已可修炼。"
 }

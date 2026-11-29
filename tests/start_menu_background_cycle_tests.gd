@@ -35,7 +35,7 @@ func run() -> void:
 		current_scene = page
 		var number := index % count + 1
 		var selected: Texture2D = page.background.texture
-		check(selected.resource_path == "res://assets/UI-game-bg%d.webp" % number, "ordered entry %d" % index)
+		check(selected.resource_path == config.backgrounds[index % count], "ordered entry %d" % index)
 		check(selected.get_image().has_mipmaps(), "background has mipmaps")
 		while page.entrance.active: await process_frame
 		await RenderingServer.frame_post_draw

@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanshandao.mining_n30",
   "type": "gathering",
-  "point_id": "base.map.qinglanshandao.point.n30",
+  "point_id": "base.map.quyu.qinglanshandao.point.n30",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-qinglanshandao-haianshikuang.webp",

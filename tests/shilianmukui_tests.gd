@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const POINT := SECT+".point.n31"
 
 func run() -> void:

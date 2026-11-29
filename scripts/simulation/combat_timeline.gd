@@ -23,7 +23,8 @@ func full_cd(id: String) -> int:
 
 func attach(id: String, inserted: bool) -> void:
 	var item: ItemData = sim._definitions[id]
-	timers[id] = {"reactive": 9_000_000.0, "entry": float(sim.insertion_cooldown_usec if inserted else 0), "cd": float(0 if item.combat.get("first_ready", false) else full_cd(id)), "at": sim.state.time_usec, "speed": 1.0, "token": 0, "auto": true, "enabled": true, "request": false, "selection": "", "speed_modifiers": {}}
+	timers[id] = {"reactive": 9_000_000.0, "entry": float(sim.insertion_cooldown_usec if inserted and item.category != "talisman" else 0), "cd": float(0 if item.combat.get("first_ready", false) else full_cd(id)), "at": sim.state.time_usec, "speed": 1.0, "token": 0, "auto": true, "enabled": true, "request": false, "selection": "", "speed_modifiers": {}}
+	if item.category == "talisman": timers[id].auto = false
 	if item.combat.has("resource_threshold"):
 		timers[id].threshold_active = false
 		timers[id].speed = 0.0
@@ -118,7 +119,8 @@ func wake(at: int) -> void:
 		if t.speed != speed(id, at): sync(id, at)
 		if blocked(id, at) or not t.get("threshold_active", true) or rt.get("barrier_stopped", false) or t.entry > 0 or t.cd > 0: continue
 		rt.entered = true
-		if item.cooldown_usec <= 0: continue
+		if item.cooldown_usec <= 0 and item.category != "talisman": continue
+		if item.category == "talisman" and TalismanRules.subtype(item) == "passive": continue
 		if item.combat.get("prepared", false):
 			rt.prepared = t.enabled
 			continue
@@ -172,6 +174,7 @@ func activation_failed(id: String, at: int, reason: String) -> void:
 
 func set_mode(id: String, automatic: bool) -> bool:
 	if not timers.has(id) or sim._definitions[id].combat.get("prepared", false): return false
+	if sim._definitions[id].category == "talisman" and TalismanRules.subtype(sim._definitions[id]) == "passive": return false
 	timers[id].auto = automatic
 	timers[id].request = false
 	if sim.state.phase == GameState.Phase.BATTLE: wake(sim.state.time_usec)
@@ -179,7 +182,7 @@ func set_mode(id: String, automatic: bool) -> bool:
 
 func set_all(member: PartyMemberState, automatic: bool) -> void:
 	for id: String in timers:
-		if sim._owners[id]==member and not sim._definitions[id].combat.get("prepared",false):
+		if sim._owners[id]==member and not sim._definitions[id].combat.get("prepared",false) and TalismanRules.subtype(sim._definitions[id]) != "passive":
 			timers[id].auto=automatic
 			timers[id].request=false
 	if sim.state.phase==GameState.Phase.BATTLE: wake(sim.state.time_usec)
@@ -198,7 +201,7 @@ func request(id: String, target_id := "") -> bool:
 	if not sim._can_activate(id): return false
 	timers[id].request = true
 	wake(sim.state.time_usec)
-	return not timers[id].request
+	return not timers.has(id) or not timers[id].request
 
 func apply_control(member: PartyMemberState, kind: String, scope: String, duration: int, source: String, at: int) -> bool:
 	error = ""
@@ -284,12 +287,20 @@ func remaining_at(id: String, at: int, entry := false) -> int:
 	var work := maxf(0, at - int(timer.at)) * float(timer.speed)
 	var entry_work := minf(work, float(timer.entry))
 	# Presentation estimates the pending fraction without settling authority.
-	return ceili(maxf(0, float(timer.entry) - entry_work) if entry else maxf(0, float(timer.cd) - (work - entry_work)))
+	var result := ceili(maxf(0, float(timer.entry) - entry_work) if entry else maxf(0, float(timer.cd) - (work - entry_work)))
+	if not entry and sim._definitions[id].category=="talisman":
+		result=maxi(result,sim.talismans.remaining(sim._owners[id],sim._definitions[id],at))
+	return result
 
 # Waiting for an affordable manual cast is meaningful; an exhausted board with
 # no pending resource recovery must still terminate as a draw.
 func has_future_action(id: String, at: int) -> bool:
-	if not timers.has(id) or full_cd(id) <= 0: return false
+	if not timers.has(id): return false
+	var definition: ItemData = sim._definitions[id]
+	if definition.category == "talisman":
+		if TalismanRules.subtype(definition) == "passive": return false
+		return sim.talismans.can_use(sim._owners[id],definition,at+sim.talismans.remaining(sim._owners[id],definition,at))
+	if full_cd(id) <= 0: return false
 	if not sim.item_rules.available(id): return false
 	var member: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]

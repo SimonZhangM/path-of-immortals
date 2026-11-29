@@ -1,7 +1,7 @@
 extends SceneTree
 ## Current-region anchors, partial location metadata and static rendering.
-const PEAK := "base.map.diecuifeng"
-const ROAD := "base.map.qinglanshandao"
+const PEAK := "base.map.quyu.diecuifeng"
+const ROAD := "base.map.quyu.qinglanshandao"
 const EXPECTED := {PEAK: Vector2(2591, 1613), ROAD: Vector2(2748, 1628)}
 var checks := 0
 var failures := 0
@@ -55,7 +55,7 @@ func run() -> void:
 		for current: String in [PEAK, ROAD]:
 			view.present(current, {})
 			await settle()
-			var id: String = current.replace("base.map.", "base.world_location.")
+			var id: String = current.replace("base.map.quyu.", "base.world_location.")
 			var marker: TextureRect = view.landmark_markers[id]
 			check(view.player_world_position == EXPECTED[current], "registered source anchor " + current)
 			check(view.player_location_id == id and view.selected_location_id == id, "current region owns pointer and selected location")
@@ -67,14 +67,14 @@ func run() -> void:
 			check(view.sidebar.picture.visible, "both registered mountain maps show available artwork")
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				var path := output + "/%s-%d.png" % [current.get_slice(".", 2), dimensions.x]
+				var path := output + "/%s-%d.png" % [current.trim_prefix("base.map.quyu."), dimensions.x]
 				root.get_texture().get_image().save_png(path)
 				print("WORLD_LOCATION_CAPTURE ", path)
-	view.present("base.map.qingshizhen", {})
+	view.present("base.map.quyu.qingshizhen", {})
 	for current: String in [PEAK, ROAD]:
-		var id: String = current.replace("base.map.", "base.world_location.")
+		var id: String = current.replace("base.map.quyu.", "base.world_location.")
 		check(not view.landmark_markers[id].visible, "unvisited mountain region stays hidden")
-	view.present("base.map.qingshizhen", {PEAK: [PEAK + ".point.n01"]})
+	view.present("base.map.quyu.qingshizhen", {PEAK: [PEAK + ".point.n01"]})
 	check(view.landmark_markers["base.world_location.diecuifeng"].visible, "existing peak visits discover the new marker")
 	check(map.loadout.snapshot() == before, "world-map presentation preserves the player's state")
 	map.deactivate_location()

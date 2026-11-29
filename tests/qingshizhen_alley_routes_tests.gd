@@ -1,6 +1,6 @@
 extends "res://tests/mountain_side_quests_tests.gd"
 
-const TOWN := "base.map.qingshizhen"
+const TOWN := "base.map.quyu.qingshizhen"
 const PREFIX := TOWN + ".point.n"
 
 func place(number: int) -> void:

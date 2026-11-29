@@ -267,11 +267,9 @@ func _continue_game() -> void:
 	await _load_game(SaveSession.resume_path(continue_fallback_path))
 
 func _show_loading_cover() -> CanvasLayer:
-	# Retain only the current landscape, excluding menu artwork and its shade.
-	return LoadingOverlay.show_for(get_tree(), background.texture)
+	return LoadingOverlay.show_for(get_tree(), null, true)
 
 func _load_game(path: String) -> void:
-	EntryMusic.stop_for_loading(get_tree())
 	var loading := _show_loading_cover()
 	await RenderingServer.frame_post_draw
 	if not SaveSession.begin_resume(path):

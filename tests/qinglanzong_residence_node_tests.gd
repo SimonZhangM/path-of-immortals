@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const RESIDENCE := SECT+".point.n33"
 const ENTRANCE := SECT+".point.n03"
 const LINK := SECT+".route.r35"

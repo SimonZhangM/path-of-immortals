@@ -86,7 +86,7 @@ func run() -> void:
 	check(title_ink_center.is_equal_approx(Vector2(1271,84)),"visible gold title lettering uses requested plaque offset")
 	check(view.zoom_control.get_index()>view.frame.get_index(),"slider stays above frame and map")
 	check_default(map.definition.id)
-	check(view.locations.size()==4 and view.world_position_for("base.map.qingshizhen")==Vector2(2381,1776),"four user specified anchors configured")
+	check(view.locations.size()==4 and view.world_position_for("base.map.quyu.qingshizhen")==Vector2(2381,1776),"four user specified anchors configured")
 	check(view.shade.color.a > 0 and view.shade.color.a < 1,"translucent black backdrop")
 	check(view.map_image.texture.get_image().has_mipmaps() and view.frame.texture.get_image().has_mipmaps(),"mipmaps")
 	contained()
@@ -154,16 +154,16 @@ func sidebar_checks() -> void:
 	check(view.sidebar.description.get_theme_font("font").resource_path.ends_with("HarmonyOS_Sans_SC_Regular.ttf"),"description uses Huawei Regular")
 	check(view.sidebar.region_name.get_theme_font("font").resource_path.ends_with("HarmonyOS_Sans_SC_Regular.ttf"),"region content uses Huawei Regular")
 	var fixture := {
-		"base.map.qingshihewan":["base.map.qingshihewan.point.n01","base.map.qingshihewan.point.n01","base.map.qingshihewan.point.east_exit","deleted"],
-		"base.map.qingshizhen":["base.map.qingshizhen.point.n01","base.map.qingshihewan.point.n02"],
-		"base.map.xiyuanyaopo":["base.map.xiyuanyaopo.point.n19"],
+		"base.map.quyu.qingshihewan":["base.map.quyu.qingshihewan.point.n01","base.map.quyu.qingshihewan.point.n01","base.map.quyu.qingshihewan.point.east_exit","deleted"],
+		"base.map.quyu.qingshizhen":["base.map.quyu.qingshizhen.point.n01","base.map.quyu.qingshihewan.point.n02"],
+		"base.map.quyu.xiyuanyaopo":["base.map.quyu.xiyuanyaopo.point.n19"],
 		"obsolete.map":["old"],"": ["planned.shrine.point"]
 	}
 	var progress: Dictionary = view.catalog.region_progress(region,fixture)
 	check(progress.total==144 and progress.visited==4,"unique valid nodes only: five developed maps")
-	check(view.catalog._points_by_map["base.map.qingshihewan"].size()==41,"river includes east exit")
-	check(view.catalog._points_by_map["base.map.qingshizhen"].size()==34,"all surviving town nodes in denominator")
-	check(view.catalog._points_by_map["base.map.xiyuanyaopo"].size()==19,"all slope nodes in denominator")
+	check(view.catalog._points_by_map["base.map.quyu.qingshihewan"].size()==41,"river includes east exit")
+	check(view.catalog._points_by_map["base.map.quyu.qingshizhen"].size()==34,"all surviving town nodes in denominator")
+	check(view.catalog._points_by_map["base.map.quyu.xiyuanyaopo"].size()==19,"all slope nodes in denominator")
 	check(view.catalog.region_progress(region,{}).visited==0,"empty ledger does not imply revealed nodes are visited")
 	var complete: Dictionary = {}
 	for map_id: String in view.catalog._points_by_map:
@@ -322,7 +322,7 @@ func slider_checks() -> void:
 		check_star()
 	await mouse(view.scroll_star.get_global_rect().get_center(),MOUSE_BUTTON_LEFT,false)
 	check(not view._star_dragging and not view.dragging,"star release never starts map panning")
-	for map_id in ["base.map.qingshizhen","base.map.xiyuanyaopo","base.map.qingshihewan"]:
+	for map_id in ["base.map.quyu.qingshizhen","base.map.quyu.xiyuanyaopo","base.map.quyu.qingshihewan"]:
 		view.present(map_id)
 		check_default(map_id)
 		contained()

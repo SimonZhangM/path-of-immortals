@@ -207,7 +207,7 @@ static func classification_caption(value: String) -> String:
 static func classification_tags(item: ItemData, vertical_book := false, owner_armor_type := "") -> Array:
 	if item.category == "book" and not item.combat.get("description", "").is_empty():
 		return item.tags.map(func(tag): return classification_caption(str(tag)))
-	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"关键物品"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
+	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"关键物品","misc":"杂物"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
 	if item.category == "spell": tags = item.tags.duplicate()
 	if item.category == "board": tags = []
 	if item.category == "item" and "器官" in item.tags: tags[0] = "器官"
@@ -232,7 +232,7 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 	if item.category in ["plant", "beast", "mineral", "exotic", "material"]:
 		tags = tags.filter(func(tag): return tag not in ["无甲", "轻甲", "重甲", "灵甲"] and not EffectSystem.ARMOR_MULTIPLIERS.has(tag))
 	var footprint := Vector2i(1,2) if vertical_book else item.grid_size
-	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key"]:
+	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key", "misc"]:
 		tags.append("占格 %d×%d" % [footprint.x, footprint.y])
 	var enhancement := int(item.combat.get("enhancement_level", 0))
 	if enhancement in [1, 2]: tags.append("强化一次" if enhancement == 1 else "强化二次")
@@ -245,7 +245,7 @@ static func effect_text(item: ItemData) -> String:
 	var stage := str(int(item.combat.get("enhancement_level", 0)))
 	if versions.has(stage): return str(versions[stage])
 	if item.combat.get("authored_description",false): return item.combat.get("description","")
-	if item.category in ["plant", "mineral", "food", "key"]: return item.combat.get("description", "")
+	if item.category in ["plant", "mineral", "food", "key", "misc"]: return item.combat.get("description", "")
 	if item.category == "board" or item.training: return item.combat.get("description", "")
 	if item.category == "beast": return item.combat.get("description", "兽材，仅作材料，不能放入战斗阵盘。")
 	if item.category == "book":

@@ -74,7 +74,7 @@ static func unlocked_by_progress(entry: Dictionary, state, current: Dictionary) 
 		"task": return not current.quests.is_empty()
 		"world":
 			for id: String in current.locations:
-				if id!="base.map.qingshizhen": return true
+				if id!="base.map.quyu.qingshizhen": return true
 		"story_flag": return bool(state.narrative.get("flags",{}).get(entry.get("flag",""),false))
 	return false
 

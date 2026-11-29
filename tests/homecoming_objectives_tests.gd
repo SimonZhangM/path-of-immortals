@@ -35,7 +35,7 @@ func run() -> void:
 	state.narrative.flags[HomecomingQuest.PREPARATION_FLAG]=true
 	state.growth.progress=CultivationGrowth.target(state.growth)-1
 	entry=HomecomingQuest.display_entry(state,{})
-	check(not entry.objectives[5].completed and entry.objectives[5].targets[0].map_id=="base.map.qingshihewan" and entry.objectives[6].targets.is_empty(),"below 100 percent points to battle cultivation only")
+	check(not entry.objectives[5].completed and entry.objectives[5].targets[0].map_id=="base.map.quyu.qingshihewan" and entry.objectives[6].targets.is_empty(),"below 100 percent points to battle cultivation only")
 	state.growth.progress+=1
 	entry=HomecomingQuest.display_entry(state,{})
 	check(entry.objectives[5].completed and not entry.objectives[6].completed,"full ordinary cultivation completes prerequisite only")

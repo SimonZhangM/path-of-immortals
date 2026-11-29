@@ -97,6 +97,10 @@ static func claim(state: MapLoadoutState, event: Dictionary, path: String) -> St
 	var prepared := state.reward_candidate(offer)
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
+	if offer.item_id != SPIRIT_STONE_ID:
+		var category: String = record_for(state.records,offer.item_id).get("category","")
+		if category in ["plant","mineral"]:
+			MapLoadoutState.Achievements.add(candidate,"herbs" if category=="plant" else "minerals",int(offer.quantity))
 	QuestState.gathered(candidate,offer)
 	RiverQuest.gathered(candidate,event)
 	var error := MapLoadoutStore.save(candidate,path)

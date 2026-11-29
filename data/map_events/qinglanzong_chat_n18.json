@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_fangzhili_mission",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n18",
+  "point_id": "base.map.quyu.qinglanzong.point.n18",
   "trigger": "click",
   "title": "任务堂",
   "description": "各类委托在此汇集，可向方知礼询问委托与宗门贡献的相关事务。",

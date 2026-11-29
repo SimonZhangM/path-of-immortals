@@ -37,19 +37,19 @@ func run() -> void:
 	await settle()
 	travel_stage()
 	# The player already visited the shop to accept this delivery task.
-	map._visit_exploration("base.map.qingshizhen.point.n14")
+	map._visit_exploration("base.map.quyu.qingshizhen.point.n14")
 	var controller = map.quest_tracker_controller
 	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n04","travel points toward slope exit")
-	await capture_location("slope-exit","base.map.qingshizhen.point.n04")
+	await capture_location("slope-exit","base.map.quyu.qingshizhen.point.n04")
 	var raw: Dictionary = map.loadout.snapshot()
 	raw.quests[MAIN].counts.visit = 1
 	check(map.loadout.restore(raw).is_empty(),"restore gathering stage")
 	var entry: Dictionary = QuestTracking.entries(map.loadout)[0]
-	check(controller.navigation.markers_for(entry,"base.map.xiyuanyaopo").size()==4,"all four current herb nodes marked")
+	check(controller.navigation.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==4,"all four current herb nodes marked")
 	raw.quests[MAIN].counts.kuaiye = 3
 	check(map.loadout.restore(raw).is_empty(),"restore one herb complete")
 	entry = QuestTracking.entries(map.loadout)[0]
-	check(controller.navigation.markers_for(entry,"base.map.xiyuanyaopo").size()==2,"completed herb targets removed")
+	check(controller.navigation.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==2,"completed herb targets removed")
 	raw.quests[MAIN].counts.xilutai = 3
 	check(map.loadout.restore(raw).is_empty(),"restore delivery stage")
 	for herb: String in ["kuaiye","xilutai"]:
@@ -59,12 +59,12 @@ func run() -> void:
 	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n14","delivery marker appears at herbalist N14")
 	var art: TextureRect = controller.markers.get_child(0).get_child(0)
 	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp","requested location artwork")
-	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.qingshizhen.point.n14"].overlay
+	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.quyu.qingshizhen.point.n14"].overlay
 	check(sign.is_visible_in_tree() and sign.texture.atlas.resource_path=="res://assets/mapdot4o.webp","active task sign uses new frame")
 	check(sign.texture.atlas.get_image().has_mipmaps(),"new frame has mipmaps")
 	check(sign.texture.region.encloses(Rect2(sign.texture.atlas.get_image().get_used_rect())),"frame crop preserves visible artwork")
 	check(sign.get_node("StoryIcon/SwaySymbol")!=null,"shared task icon sway retained")
-	await capture_location("deliver-herbs","base.map.qingshizhen.point.n14")
+	await capture_location("deliver-herbs","base.map.quyu.qingshizhen.point.n14")
 	raw = map.loadout.snapshot()
 	raw.quest_tracking.shown = false
 	check(map.loadout.restore(raw).is_empty(),"restore hidden tracker")
@@ -79,7 +79,7 @@ func run() -> void:
 	raw.quests[MAIN].story.done = ["wake","morning","slope","returning"]
 	check(map.loadout.restore(raw).is_empty(),"restore completed quest")
 	entry = QuestTracking.entries(map.loadout)[0]
-	check(controller.navigation.markers_for(entry,"base.map.qingshizhen").is_empty(),"completed task has no obsolete marker")
+	check(controller.navigation.markers_for(entry,"base.map.quyu.qingshizhen").is_empty(),"completed task has no obsolete marker")
 	map.queue_free()
 	await settle()
 	print("TASK LOCATION MARKERS: %d checks, %d failures"%[checks,failures])

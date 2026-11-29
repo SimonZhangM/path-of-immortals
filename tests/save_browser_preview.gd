@@ -41,7 +41,7 @@ func run() -> void:
 	var world = load("res://scripts/map/map_world_map.gd").new()
 	root.add_child(world)
 	world.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	world.present("base.map.qingshizhen",Files.read(MapLoadoutStore.DEFAULT_PATH).get("map_visited",{}))
+	world.present("base.map.quyu.qingshizhen",Files.read(MapLoadoutStore.DEFAULT_PATH).get("map_visited",{}))
 	for icon in ["dazongmen","cunzhuang","dongxue","yiji","mijing"]:
 		var texture: Texture2D = load("res://assets/UI-map-%s.webp" % icon)
 		check(texture.get_image().has_mipmaps(),"updated icon mipmaps "+icon)

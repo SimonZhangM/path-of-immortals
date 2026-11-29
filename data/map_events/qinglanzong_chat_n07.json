@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_fangzhili",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n07",
+  "point_id": "base.map.quyu.qinglanzong.point.n07",
   "trigger": "click",
   "title": "执事堂",
   "description": "沈知州 · 执事堂堂主\n宗门弟子的录籍、名册与住处安排在此办理，案上卷册井然有序。",

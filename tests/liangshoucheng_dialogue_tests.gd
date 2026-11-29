@@ -2,7 +2,7 @@ extends "res://tests/qingheyuan_tests.gd"
 
 const NPC := "base.npc.liangshoucheng"
 const P := "base.dialogue.liangshoucheng."
-const POINT := "base.map.qinglanzong.point.n17"
+const POINT := "base.map.quyu.qinglanzong.point.n17"
 
 func canonical(value: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(value))

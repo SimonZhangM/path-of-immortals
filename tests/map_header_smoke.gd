@@ -31,7 +31,7 @@ func _run() -> void:
 	board_raw.erase("resource_bonuses")
 	_check(BoardLayout.validate(board_raw) and BoardLayout.new(board_raw).resource_bonus("hp") == 0, "older boards without bonuses remain valid and default to zero")
 	_check(header.get_parent() == screen and header.is_visible_in_tree(), "header is persistent outside map transform")
-	_check(header.hero_name.text == "张辰宇" and header.hero_rank.text == "元婴期", "map identity uses actual character cultivation rank")
+	_check(header.hero_name.text == "张辰宇" and header.hero_rank.text == "元婴·初", "map identity uses actual character cultivation rank")
 	_check(header.calendar_readout.caption.text == WorldCalendar.date_text(screen.loadout.calendar).trim_prefix(str(WorldCalendar.rules().world_name)+"·"), "header date comes from current calendar")
 	_check(header.spirit_stones.text == "灵石" and header.experience.text == "历练" and header.spirit_stones_value.text == "0" and header.experience_value.text == "0", "currency and experience display configured zero values")
 	_check(header.settings_button != null and header.settings_button.tooltip_text == "设置（功能将在后续开放）" and header.settings_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "left header edge exposes the future settings button with a simple hint")

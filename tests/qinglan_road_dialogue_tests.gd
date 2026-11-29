@@ -12,7 +12,7 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"dialogue_speed":"instant","dialogue_auto":false})
 	AudioServer.set_bus_mute(0,true)
 	root.size = Vector2i(1920,1080)
-	var map := await boot("diecuifeng","base.map.diecuifeng.point.n03")
+	var map := await boot("diecuifeng","base.map.quyu.diecuifeng.point.n03")
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(Departure.configuration_error().is_empty(),"road dialogue configuration valid")
@@ -29,12 +29,12 @@ func run() -> void:
 	saved.done.append("clinic")
 	check(map.loadout.restore(fixture).is_empty(),"legacy road-stage save with no new flags loads")
 	var old_fixture: Dictionary = map.loadout.snapshot()
-	check(Departure.data.locations.road_departure.point_id=="base.map.diecuifeng.point.n03","image 1 node")
-	check(Departure.data.locations.road_signpost.point_id=="base.map.qinglanshandao.point.n02","image 2 node")
-	check(Departure.data.locations.road_approach.point_id=="base.map.qinglanshandao.point.n20","image 3 node")
+	check(Departure.data.locations.road_departure.point_id=="base.map.quyu.diecuifeng.point.n03","image 1 node")
+	check(Departure.data.locations.road_signpost.point_id=="base.map.quyu.qinglanshandao.point.n02","image 2 node")
+	check(Departure.data.locations.road_approach.point_id=="base.map.quyu.qinglanshandao.point.n20","image 3 node")
 	for key: String in Departure.ROAD_SCENES:
 		var loc: Dictionary = Departure.data.locations[key]
-		var slug: String = loc.map_id.trim_prefix("base.map.")
+		var slug: String = loc.map_id.trim_prefix("base.map.quyu.")
 		if map.definition.id!=loc.map_id:
 			map.queue_free()
 			await settle()
@@ -69,7 +69,7 @@ func run() -> void:
 		check(not map.travel.paused and not map.event_state.is_active(),"travel resumes "+key)
 		check(Departure.arrival(map.loadout,loc.map_id,loc.point_id).is_empty() and not map.qinglan_departure_controller.try_arrival(loc.point_id,true),"revisit/click does not replay "+key)
 	check(Departure.display_entry(map.loadout,{}).stage_id=="road","road observations do not grant gate permission")
-	place(map,"base.map.qinglanshandao.point.n22")
+	place(map,"base.map.quyu.qinglanshandao.point.n22")
 	map._on_node_arrived(map.travel.current_node_id)
 	check(Departure.story(map.loadout).active=="gate" and not map.is_exit_open(),"N22 still starts 4-6 before transfer")
 	while Departure.story(map.loadout).active=="gate": map._advance_dialogue()

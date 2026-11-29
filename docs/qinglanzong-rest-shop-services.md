@@ -77,7 +77,7 @@ N32恢复改为100%，生命／体力／灵力按现有通用结算封顶回满�
 
 ## N32 考核休息处
 
-稳定事件`base.map_event.qinglanzong.rest_n32`，节点`base.map.qinglanzong.point.n32`，沿用“考核休息处”名称。节点(685,2187)、R34和考核逻辑不变；补通用圆形室外休息路牌，纳入原有探索显隐、任务牌覆盖及名称悬浮。配置源为`data/map_events/qinglanzong_rest_n32.json`，路牌在作者配置`docs/sources/qinglanzong-signs-20261120.json`的`rest_points`维护并经原生成器重建。
+稳定事件`base.map_event.qinglanzong.rest_n32`，节点`base.map.quyu.qinglanzong.point.n32`，沿用“考核休息处”名称。节点(685,2187)、R34和考核逻辑不变；补通用圆形室外休息路牌，纳入原有探索显隐、任务牌覆盖及名称悬浮。配置源为`data/map_events/qinglanzong_rest_n32.json`，路牌在作者配置`docs/sources/qinglanzong-signs-20261120.json`的`rest_points`维护并经原生成器重建。
 
 接现有室外模板：三项状态各恢复上限的30%，耗时1天，可选进食。这里采用既有青石河湾／青岚山道模板，不采用交接测试的1%，也不自动沿用长青峰特例100%。首次到达自动弹，之后停稳点击；满状态也可实际休息。标题、说明和按钮文案已配置：檐下坐凳与茶案、花木隔开台前动静，按钮“稍作歇脚”。
 
@@ -87,7 +87,7 @@ N32恢复改为100%，生命／体力／灵力按现有通用结算封顶回满�
 
 ## N05 宗门商铺
 
-稳定事件`base.map_event.qinglanzong.sect_shop`，节点`base.map.qinglanzong.point.n05`。停稳点击打开现有`MapShopDialog`，沿用青石镇宗门商铺底图、商品卡、购买／出售、数量及价格展示。配置`data/map_events/qinglanzong_sect_shop.json`。
+稳定事件`base.map_event.qinglanzong.sect_shop`，节点`base.map.quyu.qinglanzong.point.n05`。停稳点击打开现有`MapShopDialog`，沿用青石镇宗门商铺底图、商品卡、购买／出售、数量及价格展示。配置`data/map_events/qinglanzong_sect_shop.json`。
 
 本轮临时复制青石镇宗门商铺的43项候选商品、分类、既有价格／境界条件／按月货架规则，落在独立目录`data/shops/qinglanzong_sect.json`，稳定商店ID`base.shop.qinglanzong.sect`。43项是候选目录，不代表每月同时全部上架。独立月库存和材料购买记录，不与青石镇扣同一份库存；全局物品、价格表和青石镇目录不改。后续独有货品由用户另定。
 
@@ -95,7 +95,7 @@ N32恢复改为100%，生命／体力／灵力按现有通用结算封顶回满�
 
 ## N32 三张图片制作需求
 
-以[当前地图](../assets/map-qinglanzong.webp)与[节点附近实景](../artifacts/qinglanzong-services-20261123/n32-environment.png)为位置依据：蓝瓦金边檐棚、白石柱与后方灰石墙，中央已有坐凳和矮茶案，前方石阶通往考核广场；周围绿灌木、淡粉花树。恢复氛围来自檐下阴凉、可坐的座位、热茶和柔和光影，避免只画空建筑。
+以[当前地图](../assets/map-quyu-qinglanzong.webp)与[节点附近实景](../artifacts/qinglanzong-services-20261123/n32-environment.png)为位置依据：蓝瓦金边檐棚、白石柱与后方灰石墙，中央已有坐凳和矮茶案，前方石阶通往考核广场；周围绿灌木、淡粉花树。恢复氛围来自檐下阴凉、可坐的座位、热茶和柔和光影，避免只画空建筑。
 
 | 图片 | 内容与画风 | 比例／透明 | 游戏引用 |
 | --- | --- | --- | --- |

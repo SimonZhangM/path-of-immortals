@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanshandao.chest_n31",
   "type": "chest",
-  "point_id": "base.map.qinglanshandao.point.n31",
+  "point_id": "base.map.quyu.qinglanshandao.point.n31",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-baoxiang-qinglanshandao-chaoanshixi1.webp",

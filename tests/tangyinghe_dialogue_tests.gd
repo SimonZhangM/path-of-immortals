@@ -3,7 +3,7 @@ extends "res://tests/qingheyuan_tests.gd"
 const NPC := "base.npc.tangyinghe"
 const P := "base.dialogue.tangyinghe."
 const F := "base.story.tangyinghe."
-const SHOP_POINT := "base.map.qinglanzong.point.n05"
+const SHOP_POINT := "base.map.quyu.qinglanzong.point.n05"
 
 func finish(n: Dictionary, lib: NpcDialogueLibrary, day := 0) -> void:
 	for i in 40:

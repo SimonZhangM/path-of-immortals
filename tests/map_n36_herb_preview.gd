@@ -10,7 +10,7 @@ func run() -> void:
 	root.add_child(layout)
 	var point: Node2D = layout.get_node("Points/N36")
 	assert(point.position == Vector2(1193,1371))
-	assert(point.point_id == "base.map.qingshihewan.point.n36")
+	assert(point.point_id == "base.map.quyu.qingshihewan.point.n36")
 	var icon: Sprite2D = point.get_node("Sign/EventIcon")
 	var reference: Sprite2D = layout.get_node("Points/N31/Sign/EventIcon")
 	assert(icon.texture == reference.texture)

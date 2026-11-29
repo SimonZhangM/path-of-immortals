@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-28",
+  "images": [
+    {
+      "old": "assets/UI-game-bg1.webp",
+      "new": "assets/UI-startbg-haianyuantiao.webp",
+      "title": "海岸远眺",
+      "group": "start",
+      "sha256": "2a719e38a693c45a37e657ce78aca7029dc339855f522d7ab80031d0b4fe8b1b",
+      "uid": "uid://b8hejctsfxexp"
+    },
+    {
+      "old": "assets/UI-game-bg2.webp",
+      "new": "assets/UI-startbg-lingshufeipu.webp",
+      "title": "灵树飞瀑",
+      "group": "start",
+      "sha256": "951d90b0cfa83aa8ca5a97b3d2f29880be5179c24ab3dcb5282122f15d329685",
+      "uid": "uid://dthyron6d5myu"
+    },
+    {
+      "old": "assets/UI-game-bg3.webp",
+      "new": "assets/UI-startbg-xueyuchengchi.webp",
+      "title": "雪域城池",
+      "group": "start",
+      "sha256": "4db2b4fd466c28cfb66708135298f57e657bc6c6c0f8005268acfe4cd32bf058",
+      "uid": "uid://bck6goecfrou"
+    },
+    {
+      "old": "assets/UI-game-bg4.webp",
+      "new": "assets/UI-loadingbg-linchuangdujuan.webp",
+      "title": "临窗读卷",
+      "group": "loading",
+      "sha256": "a0ad87d9346727802e023a9b255aa923201b2151a62d14ed175cc2f6e689c4dd",
+      "uid": "uid://bx5isjj5x37j0"
+    },
+    {
+      "old": "assets/UI-game-bg5.webp",
+      "new": "assets/UI-loadingbg-shuixianghegang.webp",
+      "title": "水乡河港",
+      "group": "loading",
+      "sha256": "b37b2035b527a04424efd0ed29c93692454beed09d141a51f4025717c67dbe96",
+      "uid": "uid://bp4dvfurrql7l"
+    },
+    {
+      "old": "assets/UI-game-bg6.webp",
+      "new": "assets/UI-loadingbg-yunshanjushi.webp",
+      "title": "云山居室",
+      "group": "loading",
+      "sha256": "11d34de5506d69616224608ec83829a1195b32e35f9d40e338a7b7b23fc8fee7",
+      "uid": "uid://hcjntvv3nkbt"
+    },
+    {
+      "old": "assets/UI-game-bg7.webp",
+      "new": "assets/UI-loadingbg-yaopucaiyao.webp",
+      "title": "药圃采药",
+      "group": "loading",
+      "sha256": "74a04c6b8087401279d335e585322f4ab50c149f52fbeb9ee38461dce356db68",
+      "uid": "uid://dhd72nyymoapu"
+    },
+    {
+      "old": "assets/UI-game-bg8.webp",
+      "new": "assets/UI-startbg-rongyanweijing.webp",
+      "title": "熔岩危境",
+      "group": "start",
+      "sha256": "fde5885e68a88683f92d7e6444e161f315f6199af240ecf94d0f921484b93b32",
+      "uid": "uid://bh8s3ugplvj7k"
+    },
+    {
+      "old": "assets/UI-game-bg9.webp",
+      "new": "assets/UI-loadingbg-tingyuandanlu.webp",
+      "title": "庭院丹炉",
+      "group": "loading",
+      "sha256": "d0629b147e3e1c26aec042078cf3527138f26a74efd993ca031d6971f6acf918",
+      "uid": "uid://btob1obvjbd4e"
+    },
+    {
+      "old": "assets/UI-game-bg10.webp",
+      "new": "assets/UI-loadingbg-dukouzhouchuan.webp",
+      "title": "渡口舟船",
+      "group": "loading",
+      "sha256": "376863925a37da5c67f33bd3db92e486475bc14d47397d474029f8951bf14dd6",
+      "uid": "uid://bolcq1huty6vu"
+    },
+    {
+      "old": "assets/UI-game-bg11.webp",
+      "new": "assets/UI-startbg-yunhaiyiji.webp",
+      "title": "云海遗迹",
+      "group": "start",
+      "sha256": "3b3ee2079b19097a37c5741c3bfb1d588020298648489b9066b046e92af5e904",
+      "uid": "uid://c7hgvix24r2lv"
+    },
+    {
+      "old": "assets/UI-game-bg12.webp",
+      "new": "assets/UI-startbg-yunhaixiangong.webp",
+      "title": "云海仙宫",
+      "group": "start",
+      "sha256": "e976607126f2a10da6137f409d2cd34c3c0302f8afdcdb271f565e611178341f",
+      "uid": "uid://ci1jxtm8xb6cq"
+    },
+    {
+      "old": "assets/UI-game-bg13.webp",
+      "new": "assets/UI-loadingbg-musejushi.webp",
+      "title": "暮色居室",
+      "group": "loading",
+      "sha256": "bf7977edfe65d6cd10e5e10209e0644c68122da9a2ff95c4381a41b82654aaba",
+      "uid": "uid://e587buegwhu3"
+    },
+    {
+      "old": "assets/UI-game-bg14.webp",
+      "new": "assets/UI-loadingbg-lingshouxiangban.webp",
+      "title": "灵兽相伴",
+      "group": "loading",
+      "sha256": "15bf46a90d789a25d3decf7657de11d049d3ae8a3c838f9fb057eba0ce94d68c",
+      "uid": "uid://ru30khsomntc"
+    },
+    {
+      "old": "assets/UI-game-bg15.webp",
+      "new": "assets/UI-loadingbg-yuntailianjian.webp",
+      "title": "云台练剑",
+      "group": "loading",
+      "sha256": "5ce10f131f50eaf7eca59c42c8e668687cd6baf9c0be0893725eaef924b81cfd",
+      "uid": "uid://tui2omfrgjbi"
+    },
+    {
+      "old": "assets/UI-loading-test.webp",
+      "new": "assets/UI-loadingbg-shanmenyuanwang.webp",
+      "title": "山门远望",
+      "group": "loading",
+      "sha256": "3f3c24da16af03eb9c9d4f6c393634a363b2cb221c7ac52c9324488dea923de3",
+      "uid": "uid://2loymicc3ko1"
+    }
+  ]
+}

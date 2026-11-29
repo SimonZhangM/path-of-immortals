@@ -2,7 +2,7 @@ extends "res://tests/npc_topic_gate_tests.gd"
 
 const LU := "base.npc.luhuaizhen"
 const P := "base.dialogue.luhuaizhen."
-const ALCHEMY := "base.map.qingshizhen.point.n19"
+const ALCHEMY := "base.map.quyu.qingshizhen.point.n19"
 const START := "base.story.cultivation.started"
 const JOIN := "base.story.qinglan.joined"
 const TASK := "base.story.tianhe.material_inquiry_assigned"

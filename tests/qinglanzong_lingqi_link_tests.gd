@@ -1,6 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 
-const SECT := "base.map.qinglanzong"
+const SECT := "base.map.quyu.qinglanzong"
 const LINK := SECT+".route.r31"
 
 func run() -> void:

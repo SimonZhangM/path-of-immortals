@@ -1,13 +1,18 @@
 {
   "id": "base.map_event.diecuifeng.gathering_n31",
   "type": "gathering",
-  "point_id": "base.map.diecuifeng.point.n31",
+  "point_id": "base.map.quyu.diecuifeng.point.n31",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-diecuifeng-dongbeiyaopo.webp",
-    "description": "山坡草间生着一丛苦艾草，灰绿的叶片散出清苦气味。"
+    "description": "山径旁树荫斑驳，青绿厚芝藏在岩脚湿土与落叶之间。",
+    "notes": {
+      "base.gathering.quick": "采下近处厚芝，\n保留幼小菌株。",
+      "base.gathering.careful": "拨开落叶细看，\n采取完整青髓芝。",
+      "base.gathering.deep": "沿树根岩脚搜寻，\n寻找隐蔽芝丛。"
+    }
   },
-  "title": "东北药坡",
-  "item_id": "base.material.kuaiye",
+  "title": "松荫芝坡",
+  "item_id": "base.material.qingsuizhi",
   "reward_prefix": "base.map_reward.diecuifeng.gathering_n31"
 }

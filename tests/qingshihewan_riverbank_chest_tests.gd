@@ -1,5 +1,5 @@
 extends SceneTree
-const PREFIX := "base.map.qingshihewan.point."
+const PREFIX := "base.map.quyu.qingshihewan.point."
 var checks:=0
 var failures:=0
 func _initialize() -> void: run.call_deferred()

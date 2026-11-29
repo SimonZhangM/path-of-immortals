@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-28",
+  "status": "nodes_integrated_popups_pending",
+  "placements": [
+    {
+      "area": "diecuifeng",
+      "node": "N34",
+      "item_id": "base.material.baisuihua",
+      "name": "白穗花",
+      "title": "南麓花径",
+      "change": "新增／N02—N34—N03",
+      "position": [
+        718.6233957304318,
+        1182.0083560319486
+      ],
+      "event_file": "data/map_events/diecuifeng_gathering_n34.json",
+      "previous_item": null,
+      "popup_status": "pending_other_thread",
+      "current_presentation": {}
+    },
+    {
+      "area": "diecuifeng",
+      "node": "N31",
+      "item_id": "base.material.qingsuizhi",
+      "name": "青髓芝",
+      "title": "东北药坡",
+      "change": "替换苦艾叶",
+      "position": [
+        2468.5156,
+        344.2775
+      ],
+      "event_file": "data/map_events/diecuifeng_gathering_n31.json",
+      "previous_item": "base.material.kuaiye",
+      "popup_status": "pending_other_thread",
+      "current_presentation": {
+        "illustration": "res://assets/tanchuang-caiyao-diecuifeng-dongbeiyaopo.webp",
+        "description": "山坡草间生着一丛苦艾草，灰绿的叶片散出清苦气味。"
+      }
+    },
+    {
+      "area": "qinglanshandao",
+      "node": "N34",
+      "item_id": "base.material.shiruzhi",
+      "name": "石乳芝",
+      "title": "瀑边白芝",
+      "change": "新增／N07—N34",
+      "position": [
+        778,
+        284
+      ],
+      "event_file": "data/map_events/qinglanshandao_gathering_n34.json",
+      "previous_item": null,
+      "popup_status": "pending_other_thread",
+      "current_presentation": {}
+    },
+    {
+      "area": "qinglanshandao",
+      "node": "N24",
+      "item_id": "base.material.huilanye",
+      "name": "回岚叶",
+      "title": "望海岚坡",
+      "change": "替换苦艾叶",
+      "position": [
+        2638.0,
+        544.0
+      ],
+      "event_file": "data/map_events/qinglanshandao_gathering_n24.json",
+      "previous_item": "base.material.kuaiye",
+      "popup_status": "pending_other_thread",
+      "current_presentation": {
+        "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghaiaipo.webp",
+        "description": "临海山坡风急，苦艾草散生在石缝与草丛之间。",
+        "notes": {
+          "base.gathering.quick": "采下近处的苦艾叶，\n省时省力。",
+          "base.gathering.careful": "仔细查看石隙，\n采集成熟的苦艾叶。",
+          "base.gathering.deep": "沿着临海草坡，\n寻找更多苦艾叶。"
+        }
+      }
+    },
+    {
+      "area": "qinglanshandao",
+      "node": "N35",
+      "item_id": "base.material.yanjiegen",
+      "name": "岩节根",
+      "title": "松根石隙",
+      "change": "新增／N16—N35",
+      "position": [
+        1247,
+        1168
+      ],
+      "event_file": "data/map_events/qinglanshandao_gathering_n35.json",
+      "previous_item": null,
+      "popup_status": "pending_other_thread",
+      "current_presentation": {}
+    },
+    {
+      "area": "qingheyuan",
+      "node": "N17",
+      "item_id": "base.material.ningluhua",
+      "name": "凝露花",
+      "title": "田畔草丛",
+      "change": "替换止血草",
+      "position": [
+        1484.0,
+        249.0
+      ],
+      "event_file": "data/map_events/qingheyuan_gathering_n17.json",
+      "previous_item": "base.material.zhixuecao",
+      "popup_status": "pending_other_thread",
+      "current_presentation": {
+        "illustration": "res://assets/tanchuang-caiyao-qingheyuan-tianpancaocong.webp",
+        "description": "田边草丛沿着树荫铺开，叶缘微红的止血草散生在野花与碎石之间。",
+        "notes": {
+          "base.gathering.quick": "采下近处成熟的止血草，\n省时省力。",
+          "base.gathering.careful": "仔细分辨草丛，\n采集完好的止血草。",
+          "base.gathering.deep": "沿着田畔树荫，\n寻找更多止血草。"
+        }
+      }
+    },
+    {
+      "area": "xiyuanyaopo",
+      "node": "N20",
+      "item_id": "base.material.fuzhangguo",
+      "name": "伏瘴果",
+      "title": "溪畔紫果丛",
+      "change": "新增／N17—N20—N18",
+      "position": [
+        2261.8382147359926,
+        756.319202262795
+      ],
+      "event_file": "data/map_events/xiyuanyaopo_gathering_n20.json",
+      "previous_item": null,
+      "popup_status": "pending_other_thread",
+      "current_presentation": {}
+    },
+    {
+      "area": "qingshizhen",
+      "node": "N22",
+      "item_id": "base.material.chixushen",
+      "name": "赤须参",
+      "title": "镇东参地",
+      "change": "原植物点新增采集事件",
+      "position": [
+        3076.705758,
+        1206.297587
+      ],
+      "event_file": "data/map_events/qingshizhen_gathering_n22.json",
+      "previous_item": null,
+      "popup_status": "pending_other_thread",
+      "current_presentation": {}
+    }
+  ],
+  "curve_policy": "existing road curves split with de Casteljau; old IDs retained on first section",
+  "yield_policy": "existing shared gathering methods and tool bonuses unchanged"
+}

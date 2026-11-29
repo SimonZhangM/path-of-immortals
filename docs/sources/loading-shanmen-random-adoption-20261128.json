@@ -1,0 +1,18 @@
+{
+  "date": "2026-11-28",
+  "asset": "res://assets/UI-loadingbg-shanmenyuanwang.webp",
+  "size": [2784, 1566],
+  "sha256": "318d7a196a72ab0de87ca6728f331f96c350eea4d752a950b6c0299e5a3be734",
+  "source_md5": "9a5767a3f41557d86ed412379685a546",
+  "previous_cache_source_md5": "028db38199054df4cc54d87b3dbcff99",
+  "cache_current_after": true,
+  "lossless": true,
+  "mipmaps": true,
+  "original_bytes_unchanged": true,
+  "imported_base_pixels_match_source": true,
+  "loading_selection": "uniform independent random draw from the existing ten backgrounds, once per loading screen; repeats allowed",
+  "start_menu_selection": "unchanged sequential cycle",
+  "checks": 75,
+  "failures": 0,
+  "evidence": "artifacts/loading-random-20261128/"
+}

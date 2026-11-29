@@ -97,7 +97,7 @@ func run() -> void:
 	check(count == 5,"exactly five configured chests")
 	var total_before: int = map.loadout.snapshot().owned_units.size()
 	for point: String in expected:
-		var point_id := "base.map.qingshihewan.point." + point
+		var point_id := "base.map.quyu.qingshihewan.point." + point
 		var event: Dictionary = map.event_registry.events[map.event_registry.by_point[point_id]]
 		check(event.quality == expected[point],"all river bay chests use lower grade: " + point)
 		await arrive(map,point_id)
@@ -254,7 +254,7 @@ func run() -> void:
 	MapEventState.session_completed.clear()
 	map = await new_map()
 	for point: String in expected:
-		var id := "base.map.qingshihewan.point." + point
+		var id := "base.map.quyu.qingshihewan.point." + point
 		var event_id: String = map.event_registry.by_point[id]
 		check(map.event_state.completed.has(event_id),"claimed state survives fresh session")
 		var event: Dictionary=map.event_registry.events[event_id]

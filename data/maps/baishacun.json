@@ -1,5 +1,5 @@
 {
-  "id": "base.map.baishacun",
+  "id": "base.map.quyu.baishacun",
   "name": "白沙村",
   "exploration": {
     "enabled": true,
@@ -8,7 +8,7 @@
   "music": [
     "res://assets/bgm-baishacun.mp3"
   ],
-  "background": "res://assets/map-baishacun.webp",
+  "background": "res://assets/map-quyu-baishacun.webp",
   "marker": "res://assets/mapdot.webp",
   "source_size": [
     2780,
@@ -16,15 +16,15 @@
   ],
   "layout_scene": "res://scenes/maps/baishacun_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
-  "start_point": "base.map.baishacun.point.n01",
+  "start_point": "base.map.quyu.baishacun.point.n01",
   "show_map_title": true,
   "title_image": "res://assets/map-title-baishacun-complete.webp",
   "exits": [
     {
-      "point_id": "base.map.baishacun.point.n01",
+      "point_id": "base.map.quyu.baishacun.point.n01",
       "title": "前往 青禾原",
       "scene": "res://scenes/maps/qingheyuan.tscn",
-      "target_point": "base.map.qingheyuan.point.n10",
+      "target_point": "base.map.quyu.qingheyuan.point.n10",
       "target_facing": "left"
     }
   ],

@@ -32,6 +32,10 @@ static func configuration_error() -> String:
 	if data.get("quest_id")!=ID or not MapLoadoutState.valid_map_location(data.shop): return "潮声归处接取地点无效。"
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "潮声归处对白与说话人不匹配。"
+		if scene.has("pending_merchant_lines"):
+			if not scene.pending_merchant_lines is Array or scene.pending_merchant_lines.size()!=scene.lines.size(): return "潮声归处商路衔接对白长度不一致。"
+			for text: Variant in scene.pending_merchant_lines:
+				if not text is String or text.is_empty(): return "潮声归处商路衔接对白无效。"
 		if scene.has("reward") and not WorldCalendar.integer_between(scene.get("reward_after_line"),0,scene.lines.size()-2): return "潮声归处物品领取时机无效。"
 		for index in scene.lines.size():
 			if scene.lines[index].is_empty() or not data.speakers.has(scene.line_speakers[index]): return "潮声归处对白内容无效。"
@@ -131,8 +135,12 @@ static func after_dialogue(state: MapLoadoutState) -> void:
 	if ready_for_practice(state): state.narrative.flags[GUIDED_FLAG] = true
 	story(state).updated_at = WorldCalendar.current_day(state.calendar)
 
-static func event(scene: String) -> Dictionary:
+static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 	var result: Dictionary = data.scenes[scene].duplicate(true)
+	# Neither quest is a prerequisite for the other. Only the wording changes;
+	# matching line counts preserve the letter receipt and saved read position.
+	if state!=null and result.has("pending_merchant_lines") and MerchantRoadQuest.accepted(state) and MerchantRoadQuest.story(state).stage!="completed":
+		result.lines = result.pending_merchant_lines.duplicate()
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu",
 		"presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	result.presentation.dismiss_together = result.get("dismiss_together",false)
@@ -216,6 +224,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		_: return "未知潮声归处指令。"
 	story(next).updated_at = WorldCalendar.current_day(next.calendar)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
+	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, next.quests, next.narrative, next.calendar)
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
 	error = state.restore(next.snapshot())

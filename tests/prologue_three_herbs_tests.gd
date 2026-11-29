@@ -36,7 +36,7 @@ func run() -> void:
 	base.quests[QUEST].counts.visit = 1
 	base.quests[QUEST].story = QuestStory.initial()
 	base.quests[QUEST].story.done = ["wake","morning","slope"]
-	base.map_location = {"map_id":"base.map.xiyuanyaopo","point_id":"base.map.xiyuanyaopo.point.n01"}
+	base.map_location = {"map_id":"base.map.quyu.xiyuanyaopo","point_id":"base.map.quyu.xiyuanyaopo.point.n01"}
 	check(state.restore(base).is_empty(),"accepted gathering fixture")
 	for herb: String in ["kuaiye","xilutai"]:
 		check(QuestState.required_quantity(herb)==3,"configured three " + herb)

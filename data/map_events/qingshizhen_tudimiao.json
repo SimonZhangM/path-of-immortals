@@ -1,0 +1,16 @@
+{
+  "id": "base.map_event.qingshizhen.tudimiao",
+  "type": "service_panel",
+  "point_id": "base.map.quyu.qingshizhen.point.n27",
+  "trigger": "click",
+  "title": "土地庙",
+  "presentation": {
+    "layout": "res://data/ui/tudimiao_panel.json",
+    "background": "res://assets/tanchuang-qingshizhen-tudimiao-xianglihuji.webp",
+    "illustration": "res://assets/tanchuang-qingshizhen-tudimiao.webp",
+    "title_icon": "res://assets/tanchuang-qingshizhen-tudimiao-icon.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "delivery_image": "res://assets/tanchuang-qingshizhen-tudimiao-xianglihuji-jiaofu.webp",
+    "delivered_image": "res://assets/tanchuang-qingshizhen-tudimiao-xianglihuji-yijiaofu.webp"
+  }
+}

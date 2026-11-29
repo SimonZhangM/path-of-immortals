@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshizhen.sect",
   "type": "shop",
-  "point_id": "base.map.qingshizhen.point.n01",
+  "point_id": "base.map.quyu.qingshizhen.point.n01",
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_sect.json",
   "dialogue": "res://data/dialogues/xieyunshu.json",

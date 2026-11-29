@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_chengsuning",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n02",
+  "point_id": "base.map.quyu.qinglanzong.point.n02",
   "trigger": "click",
   "title": "外门总院",
   "description": "程素宁 · 外门总院主管\n外门弟子的日常指引与院务在此协调，窗明案净，来往有序。",

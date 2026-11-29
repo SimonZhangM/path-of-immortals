@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.xiyuanyaopo.gathering_n12",
   "type": "gathering",
-  "point_id": "base.map.xiyuanyaopo.point.n12",
+  "point_id": "base.map.quyu.xiyuanyaopo.point.n12",
   "trigger": "arrival",
   "title": "北坡艾丛",
   "item_id": "base.material.kuaiye",

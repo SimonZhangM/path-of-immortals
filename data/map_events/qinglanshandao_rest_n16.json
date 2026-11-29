@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanshandao.rest_n16",
   "type": "rest",
-  "point_id": "base.map.qinglanshandao.point.n16",
+  "point_id": "base.map.quyu.qinglanshandao.point.n16",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-qinglanshandao-songyincaoping.webp",

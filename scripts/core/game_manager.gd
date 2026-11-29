@@ -26,6 +26,8 @@ var party: Array[PartyMemberState] = []
 var enemies: Array[PartyMemberState] = []
 var companions: Array[CompanionState] = []
 var enemy_companions: Array[CompanionState] = []
+var _diagnostic_seed := 0
+var _diagnostic_finished := false
 var simulation: BattleSimulation
 var startup_error: String = ""
 var storage := SharedStorage.new()
@@ -55,6 +57,7 @@ var loot_error := ""
 @export var loadout_save_path := MapLoadoutStore.DEFAULT_PATH
 
 func _ready() -> void:
+	add_to_group("diagnostic_battle")
 	if not registry.load_base_content():
 		startup_error = "\n".join(registry.errors)
 	elif registry.get_enemy(enemy_id).is_empty():
@@ -120,7 +123,8 @@ func _ready() -> void:
 				if not loadout.growth.is_empty():
 					party[0].cultivation_rank_id=CultivationGrowth.rank_id(loadout.growth)
 					party[0].definition.cultivation_rank=party[0].cultivation_rank_id
-					var limits:=CultivationGrowth.maxima(loadout.growth)
+					var limits:=MapLoadoutState.Achievements.maxima(loadout.growth,loadout.achievements)
+					party[0].definition.achievement_bonuses=MapLoadoutState.Achievements.bonuses(loadout.achievements)
 					for key: String in limits: party[0].definition["max_"+key]=limits[key]
 					# Map snapshots already contain live resources. Standalone entry reads durable values.
 					player_snapshot.character=party[0].definition.duplicate(true)
@@ -168,6 +172,9 @@ func _publish_simulation_events() -> void:
 		if use_saved_loadout and events.any(func(event: Dictionary): return event.kind == "pill_used" and event.get("consumed", false)):
 			persist_consumption()
 		if simulation.state.is_finished():
+			if not _diagnostic_finished:
+				_diagnostic_finished = true
+				RuntimeTrace.event("battle.finished", diagnostic_context())
 			set_adjustment(false)
 		presentation_events.emit(events)
 		inventory_changed.emit()
@@ -273,6 +280,9 @@ func restart() -> void:
 	adjustment_open = false
 	interaction_epoch += 1
 	var battle_seed := battle_seed_override if battle_seed_override >= 0 else _next_battle_seed()
+	_diagnostic_seed = battle_seed
+	_diagnostic_finished = false
+	RuntimeTrace.event("battle.prepared", {"enemy": enemy_id, "seed": battle_seed, "board": party[0].board.id})
 	simulation = BattleSimulation.new(party, enemies, registry, companions, enemy_companions, legacy_fixed_defense, battle_seed)
 	simulation.settlement_interval_usec = BATTLE_SETTLEMENT_USEC
 	# A new encounter takes the preference once; in-battle commands stay local.
@@ -292,6 +302,7 @@ func start_battle() -> void:
 		interaction_epoch += 1
 		for member in party + enemies:
 			member.inventory.locked = true
+		RuntimeTrace.event("battle.started", diagnostic_context())
 		battle_started.emit()
 		adjustment_changed.emit()
 	elif simulation != null and not simulation.configuration_error.is_empty():
@@ -441,7 +452,7 @@ func equip(storage_id: String, member_index: int, cell: Vector2i, quantity: int 
 	if not stacking:
 		simulation.attach(party[member_index], 0, placed, simulation.state.phase == GameState.Phase.BATTLE)
 	elif simulation.state.phase == GameState.Phase.BATTLE:
-		simulation.register_inserted_units(entry["units"])
+		simulation.register_inserted_units(entry["units"], registry.get_item(entry.item_id))
 	inventory_changed.emit()
 	return _inventory_result(true)
 
@@ -507,6 +518,7 @@ func pause_battle() -> void:
 func request_retreat() -> bool:
 	if simulation == null: return false
 	if not _flush_pending_simulation(): return false
+	RuntimeTrace.event("battle.retreat", diagnostic_context())
 	return simulation.request_retreat()
 
 func request_battle_review() -> void:
@@ -639,8 +651,7 @@ func activate_manual(id: String, target_id := "") -> bool:
 	if not _flush_pending_simulation(): return false
 	var result := simulation.timeline.request(id,target_id)
 	if result:
-		presentation_events.emit(simulation.drain_events())
-		inventory_changed.emit()
+		_publish_simulation_events()
 	return result
 
 func _setup_cultivation_preview() -> void:
@@ -684,3 +695,7 @@ func _prepare_preview_conditions() -> void:
 		"change_cd":
 			simulation.timeline.timers["preview.weapon"].cd = 20_000_000.0
 			simulation.timeline.sync("preview.weapon",0)
+
+func diagnostic_context() -> Dictionary:
+	if simulation == null: return {"enemy": enemy_id, "startup_error": startup_error}
+	return {"enemy": enemy_id, "seed": _diagnostic_seed, "phase": simulation.state.phase, "result": simulation.state.result, "simulation_usec": simulation.clock.time_usec, "paused": simulation.clock.paused, "speed": simulation.clock.speed_multiplier, "adjustment": adjustment_open, "save_error": consumption_save_error}

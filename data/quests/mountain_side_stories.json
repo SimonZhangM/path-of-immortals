@@ -132,6 +132,61 @@
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
+    "base.npc.qinglan_gate_guard": {
+      "name": "守门弟子",
+      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.fangzhili": {
+      "name": "沈知州",
+      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.shaodingshan": {
+      "name": "邵定山",
+      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luochengan": {
+      "name": "罗承安",
+      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qinglan_helpful_senior": {
+      "name": "热心师兄",
+      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
     "base.npc.dushouan": {
       "name": "杜守安",
       "portrait": "res://assets/ui-portrait-dushouan.webp",
@@ -208,8 +263,8 @@
       "scenes": {
         "intro": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n10"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n10"
           },
           "requires": [],
           "objective": "向杜守安问明托付",
@@ -234,8 +289,8 @@
         },
         "meet": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n25"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n25"
           },
           "requires": [
             "intro"
@@ -245,10 +300,10 @@
             "（等年轻人把肩上的货包放稳，才走上前。）",
             "你是杜明川吧？我从青石镇来，杜伯托我问问你的近况。",
             "我爹……他还好吗？",
-            "惦记着你。你信里说在准备考核，怎么在这里做工？",
-            "考过几回，都没过。住处、吃饭，还有练习用的东西，总要花钱。",
-            "我原想等过了再回去。出来时说得那么响，空着手回家，实在不知道怎么开口。",
-            "可他现在连你过得怎么样都不知道。",
+            "挺好的，就是惦记你。听他说你在准备考核，最近怎么样？",
+            "考过几回，都没过。平日就在这里做些工，吃住和练习用的东西，总要花钱。",
+            "原想考过了再回去。可一直没过，越拖越不知道怎么跟家里说。",
+            "杜伯不知道这些，还担心你是不是遇上了难处。",
             "（把掌心沾着的麻屑慢慢搓掉。）",
             "你就照实说吧。说我没生病，也没欠人钱，还想再试试。是我自己一直没好意思写。"
           ],
@@ -269,8 +324,8 @@
         },
         "parcel": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n10"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n10"
           },
           "requires": [
             "meet"
@@ -311,8 +366,8 @@
         },
         "deliver": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n25"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n25"
           },
           "requires": [
             "parcel"
@@ -326,12 +381,12 @@
             "他没骂我？",
             "没有。他知道你平安，就先松了口气。",
             "（低着头，将鞋放回包里，又把松开的包角折好。）",
-            "我总想着，得有点出息再回去。倒没想过，他们等的是我这个人。",
-            "这边的活我会交代好，尽快回家看看他们。以后有什么事，我自己说，不再躲在信里。",
-            "谢谢你，来回跑了这么远，还替我把这些话带来。",
-            "回去的时候，好好陪他们吃顿饭。",
-            "对了，这两块灵石你收着。来回跑了这么远，路上买点吃的。",
-            "那我就收下了。你也早些回家，别又让他们等。"
+            "我还怕他问考核的事，一直不敢回去。原来他只想着我能回家吃顿饭……",
+            "等把这边的活交代好，我就回去。没考过的事，也当面跟他们说清楚。",
+            "谢谢你，还特意把这些话带给我。",
+            "杜伯听了，肯定高兴。",
+            "这两块灵石收着。劳你跑了两趟，路上买点吃的。",
+            "好，那我收下了。你也记着，早些回去。"
           ],
           "line_speakers": [
             "base.map_player.chen_yu",
@@ -359,8 +414,8 @@
         },
         "after": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n10"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n10"
           },
           "requires": [
             "deliver"
@@ -378,8 +433,8 @@
         },
         "reward_claim": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n25"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n25"
           },
           "requires": [
             "deliver"
@@ -387,8 +442,8 @@
           "completion_receipt": true,
           "objective": "向杜明川收下谢礼",
           "lines": [
-            "对了，这两块灵石你收着。来回跑了这么远，路上买点吃的。",
-            "那我就收下了。你也早些回家，别又让他们等。"
+            "这两块灵石收着。劳你跑了两趟，路上买点吃的。",
+            "好，那我收下了。你也记着，早些回去。"
           ],
           "line_speakers": [
             "base.npc.dumingchuan",
@@ -456,8 +511,8 @@
       "scenes": {
         "intro": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n34"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n34"
           },
           "requires": [],
           "objective": "询问巷中的入宗交易",
@@ -479,7 +534,7 @@
             "他说能先替我问问资质合不合适，再帮着安排。我怕自己上去，连找谁都不知道。",
             "可连名字都不说，这钱……",
             "钱不是白拿的。名单我带过，回话我也带来了。你有你认识的人，他有他的门路，何必非要在这儿问个底？",
-            "（对方说得具体，却始终避开接应的人是谁。想起云舒交付信牌时的解释，一时拿不准这些安排究竟算什么。）",
+            "（他始终不肯说接应的人是谁。可“递过名字、带回话”的说法，又让你想起云舒交付信牌时的解释：都是找人引见，规矩究竟差在哪里？你一时拿不准。）",
             "我没想坏谁的事。只是问一问。",
             "那就劳驾。我们还有话没说完。",
             "（退回巷口。青年迟疑了一下，也跟过来。）",
@@ -518,15 +573,15 @@
           },
           "legacy_locations": [
             {
-              "map_id": "base.map.qingshizhen",
-              "point_id": "base.map.qingshizhen.point.n09"
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n09"
             }
           ]
         },
         "help": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n01"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n01"
           },
           "requires": [
             "intro"
@@ -570,8 +625,8 @@
         },
         "confront": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n34"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n34"
           },
           "requires": [
             "help"
@@ -652,22 +707,22 @@
           "illustration": {
             "image": "res://assets/map-event-z7-3.webp"
           },
+          "legacy_locations": [
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n09"
+            }
+          ],
           "transfer": {
             "line": 24,
             "kind": "grant_coins",
             "quantity": 1
-          },
-          "legacy_locations": [
-            {
-              "map_id": "base.map.qingshizhen",
-              "point_id": "base.map.qingshizhen.point.n09"
-            }
-          ]
+          }
         },
         "snacks": {
           "location": {
-            "map_id": "base.map.qingshizhen",
-            "point_id": "base.map.qingshizhen.point.n09"
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n09"
           },
           "requires": [
             "confront"
@@ -688,7 +743,7 @@
             "答得倒快。",
             "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
             "快来呀，都说好了，可不许反悔。",
-            "我也没说要反悔啊。",
+            "（跟到摊前，要了一包桂花酥，等摊主包好后，伸手去取钱。）",
             "（在摊前付了钱，将包好的桂花酥递给云舒。）",
             "（拆开纸包，挑了一块完整的递过来。）",
             "喏，尝尝。",
@@ -724,6 +779,12 @@
           "illustration": {
             "image": "res://assets/map-event-z7-4.webp"
           },
+          "legacy_locations": [
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n13"
+            }
+          ],
           "transfer": {
             "line": 14,
             "kind": "spend_coins",
@@ -744,7 +805,7 @@
             "答得倒快。",
             "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
             "快来呀，都说好了，可不许反悔。",
-            "我也没说要反悔啊。",
+            "（跟到摊前，要了一包桂花酥，等摊主包好后，伸手去取钱。）",
             "（伸手摸了摸钱袋，动作忽然停住。）",
             "云舒……我身上没有灵石了。",
             "啊？一块都没有？",
@@ -757,8 +818,8 @@
             "（云舒掏出一块灵石递给摊主，接过了包好的桂花酥。）",
             "（拆开纸包，挑了一块完整的递过来。）",
             "喏，尝尝。",
-            "不是给你买的吗？",
-            "又没说不给你吃。拿着，小心掉渣。",
+            "还分给我呀？",
+            "一包呢，我一个人哪吃得完。拿着，小心掉渣。",
             "（自己也拈起一块咬了一口，眉眼慢慢弯起来。）",
             "嗯……还是这家好吃。😋"
           ],
@@ -794,12 +855,6 @@
             "base.npc.xieyunshu",
             "base.npc.xieyunshu",
             "base.npc.xieyunshu"
-          ],
-          "legacy_locations": [
-            {
-              "map_id": "base.map.qingshizhen",
-              "point_id": "base.map.qingshizhen.point.n13"
-            }
           ]
         }
       },
@@ -861,8 +916,8 @@
       "scenes": {
         "intro": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n26"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n26"
           },
           "requires": [],
           "objective": "记录栈桥旁的旧刻痕",
@@ -882,7 +937,7 @@
             "（码头边的石面上有一段浅弧，像舟底。弧线上方另有一道折起的刻线，朝着来路。）",
             "这两道不像是绳子磨出来的。刻的时候，似乎还特意避开了石缝。",
             "（将刻痕的形状描下来，又在旁边记下它朝向哪边、附近的木桩和山路。）",
-            "村里有位常年出海的长辈，回白沙村时去请教一下。"
+            "许伯以前常出海，回村时拿给他看看。"
           ],
           "unmet_speakers": [
             "base.map_player.chen_yu",
@@ -893,8 +948,8 @@
         },
         "explain": {
           "location": {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n14"
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n14"
           },
           "requires": [
             "intro"
@@ -907,8 +962,8 @@
             "我还以为是哪个船家留下的名字。",
             "有些记号真是认人的，这个是认路。你把朝向也画下来了，这就对了。只抄个样子，换块石头一放，意思就可能反了。",
             "您以前也走过这里？",
-            "年轻时跟货船跑过几趟近海。有一回风起得快，我见礁边有个回钩，想着沿近岸过去能少走一段。",
-            "船上的老师傅一把拉住我，说那是叫人折回去的。我还嫌他绕远，爬上石阶再往下看，那片低礁已经没在浪里了。",
+            "年轻时跟货船跑过几趟近海。有一回靠岸避风，我想沿礁边抄近路，见石头上刻着个回钩，也没看懂。",
+            "同船的老师傅一把拉住我，说那是叫人折回去的。我还嫌绕远，等跟他上了石阶再往下看，那片低礁已经没在浪里了。",
             "后来才记牢这个？",
             "牢得很。跑船那几年，什么地方能靠，哪段岸不能贪近，都是这样一点点认出来的。",
             "青岚那边靠石阶的岩上、再往下的石隙边，我记得还有两处。你若再去，把周围的路也画上。如今变成什么样，得以你亲眼看见的为准。",
@@ -932,16 +987,16 @@
             "image": "res://assets/map-event-z8-2.webp"
           },
           "unmet_lines": [
-            "老人家，听说您从前常出海，我想请教几道岸边的刻痕。",
-            "我叫许长海，叫我许伯就好。你是？",
-            "我叫{player.full_name}，家就在村里。这是我在青岚山道码头边记下来的。",
+            "许伯，我在青岚山道的码头边见到几道刻痕，想请您看看。",
+            "拿来吧。在哪块石头上，朝着哪边，还记得吗？",
+            "记着。我把旁边的木桩和山路也画下来了。",
             "（把记录转了半圈，又按主角记下的朝向摆正。）",
             "认得。这一带跑船的人用过。弧是舟，折上去的是登岸后进山的路。",
             "我还以为是哪个船家留下的名字。",
             "有些记号真是认人的，这个是认路。你把朝向也画下来了，这就对了。只抄个样子，换块石头一放，意思就可能反了。",
             "您以前也走过这里？",
-            "年轻时跟货船跑过几趟近海。有一回风起得快，我见礁边有个回钩，想着沿近岸过去能少走一段。",
-            "船上的老师傅一把拉住我，说那是叫人折回去的。我还嫌他绕远，爬上石阶再往下看，那片低礁已经没在浪里了。",
+            "年轻时跟货船跑过几趟近海。有一回靠岸避风，我想沿礁边抄近路，见石头上刻着个回钩，也没看懂。",
+            "同船的老师傅一把拉住我，说那是叫人折回去的。我还嫌绕远，等跟他上了石阶再往下看，那片低礁已经没在浪里了。",
             "后来才记牢这个？",
             "牢得很。跑船那几年，什么地方能靠，哪段岸不能贪近，都是这样一点点认出来的。",
             "青岚那边靠石阶的岩上、再往下的石隙边，我记得还有两处。你若再去，把周围的路也画上。如今变成什么样，得以你亲眼看见的为准。",
@@ -966,8 +1021,8 @@
         },
         "mine": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n33"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n33"
           },
           "requires": [
             "explain"
@@ -989,8 +1044,8 @@
         },
         "shore": {
           "location": {
-            "map_id": "base.map.qinglanshandao",
-            "point_id": "base.map.qinglanshandao.point.n32"
+            "map_id": "base.map.quyu.qinglanshandao",
+            "point_id": "base.map.quyu.qinglanshandao.point.n32"
           },
           "requires": [
             "explain"
@@ -1012,8 +1067,8 @@
         },
         "compile": {
           "location": {
-            "map_id": "base.map.baishacun",
-            "point_id": "base.map.baishacun.point.n14"
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n14"
           },
           "requires": [
             "mine",
@@ -1033,8 +1088,8 @@
             "（把青岚海岸三处记录整理在最前面，后面的纸页还空着。）",
             "那就从这里开始。以后走到哪里，就记到哪里。",
             "回来有空，也讲给我听听。我如今不跑那么远了，听你说说，也挺好。",
-            "沿海的码头之间有船来往。我把搭船的门路也一并告诉你，往后就不用回回绕着山路走了。",
-            "那可省事多了，多谢许伯。"
+            "沿海码头间有船来往。以后走得远了，也留心船家的消息，知道什么时候能搭船，能省不少脚程。",
+            "好，我记着了。多谢许伯。"
           ],
           "line_speakers": [
             "base.map_player.chen_yu",

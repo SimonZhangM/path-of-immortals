@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.changqingfeng_view",
   "type": "location_view",
-  "point_id": "base.map.qinglanzong.point.n22",
+  "point_id": "base.map.quyu.qinglanzong.point.n22",
   "trigger": "arrival",
   "title": "青岚宗·长青峰",
   "description": "宗门木系核心传承之峰，崇木养元，生生不息。",

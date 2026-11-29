@@ -48,7 +48,7 @@ func run() -> void:
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
-	fixture.quests[MerchantRoadQuest.ID].accepted_location = "base.map.qingshizhen"
+	fixture.quests[MerchantRoadQuest.ID].accepted_location = "base.map.quyu.qingshizhen"
 	fixture.quests[HomecomingQuest.ID].accepted_location = HomecomingQuest.data.shop.map_id
 	fixture.quests[HomecomingQuest.ID].letter_received = true
 	fixture.quests[HomecomingQuest.ID].home_reunited = true

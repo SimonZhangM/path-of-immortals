@@ -1,8 +1,10 @@
 extends RefCounted
 ## Prefetch only map-entry presentation, never the full inventory artwork.
+signal progress_changed(value: float)
 var retained: Array[Resource] = []
 
 func prepare(tree: SceneTree, definition: Dictionary) -> void:
+	progress_changed.emit(0.0)
 	var paths: Dictionary = {}
 	for path: String in MapStatusHeader.startup_textures(definition.get("title_image", "")): paths[path] = true
 	# Dynamic player/dialogue textures are not PackedScene dependencies.
@@ -18,6 +20,10 @@ func prepare(tree: SceneTree, definition: Dictionary) -> void:
 		if Time.get_ticks_usec()-request_budget > 6000:
 			await tree.process_frame
 			request_budget = Time.get_ticks_usec()
+	var requested := pending.size()
+	if requested == 0:
+		progress_changed.emit(1.0)
+		return
 	while not pending.is_empty():
 		var budget := Time.get_ticks_usec()
 		for index in range(pending.size()-1, -1, -1):
@@ -29,6 +35,7 @@ func prepare(tree: SceneTree, definition: Dictionary) -> void:
 				if resource != null:
 					retained.append(resource)
 			pending.remove_at(index)
+			progress_changed.emit(float(requested - pending.size()) / requested)
 			# Yield while binding completed resources; no GPU image readbacks here.
 			if Time.get_ticks_usec()-budget > 6000: break
 		await tree.process_frame

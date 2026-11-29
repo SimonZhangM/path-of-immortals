@@ -7,7 +7,7 @@ const JOIN := "base.story.qinglan.joined"
 const RETURN := "base.story.qinglan.first_town_return"
 const RESCUE := "base.story.qingshihewan.rescue_completed"
 const XIE_KNOWN := "base.story.xieyunshu.name_known"
-const POINT_TONG := "base.map.qingshizhen.point.n13"
+const POINT_TONG := "base.map.quyu.qingshizhen.point.n13"
 
 func finish(n: Dictionary, lib: NpcDialogueLibrary, day := 0) -> void:
 	var guard := 0

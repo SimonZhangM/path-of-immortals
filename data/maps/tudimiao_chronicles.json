@@ -1,0 +1,209 @@
+[
+  {
+    "id": "base.chronicle.river_aid",
+    "title": "河湾援手",
+    "phase": "凡尘行路",
+    "summary": "河湾采药时，遇见重伤的沈砚舟。我替他止血，寻药后又回镇请来清禾姐，将人接回医馆。临别，他赠我《引气诀》与晓岚阵盘，修行从此有了可以循着学的门径。",
+    "gains": [
+      "学有所用",
+      "尽己所能"
+    ],
+    "memo": "药布上不再渗血时，我才松了口气。叶伯平日教的那些，这回真用上了。剩下的伤还得请清禾姐来，自己不会的，不能硬撑。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.hewanfengxian",
+        "done": [
+          "closing"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-river-aid.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-river-aid.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-river-aid-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-river-aid-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.family_past",
+    "title": "潮声家话",
+    "phase": "归家叙旧",
+    "summary": "带信回家，听娘说起从前的事。她也曾在外修行，在海上遇险后被爹救起。爹出海未归，她沿岸找过，也托人打听过。我答应，往后若有消息，就陪她一起打听。",
+    "gains": [
+      "体谅亲心",
+      "共担牵挂"
+    ],
+    "memo": "娘也曾走过很远的路，也有找不到的人。我说往后有消息就一起打听，这句话得记在心里，不能只让她听着宽心。",
+    "requires": [
+      {
+        "source": "npc",
+        "id": "base.npc.mother",
+        "done": [
+          "base.dialogue.mother.mirror",
+          "base.dialogue.mother.past"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-family-past.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-family-past.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-family-past-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-family-past-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.first_qi",
+    "title": "引气初成",
+    "phase": "修行初启",
+    "summary": "娘陪我读《引气诀》，讲解吐纳与行气，又给了我导引石。经过一段时日的练习，体内终于留住一缕灵息。经她察看，已是炼气一层；那些先前只记在书上的道理，渐渐成了自己的体会。",
+    "gains": [
+      "引气入体",
+      "勤学有成"
+    ],
+    "memo": "那几页书还是原来的字，我却有几句，今天才算读懂了。娘说饭还温着，我收起书时，又悄悄感受了一下——那缕灵息真的还在。",
+    "requires": [
+      {
+        "source": "flag",
+        "id": "base.story.chaoshengguichu.completed"
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-first-qi.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-first-qi.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-first-qi-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-first-qi-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.departure",
+    "title": "辞乡赴青岚",
+    "phase": "辞乡求学",
+    "summary": "引气初成后，我向娘说起去青岚宗求学的打算，又回镇向叶伯、清禾姐辞别。带上沈砚舟留下的信牌，循着山路前行。有人愿意引见，入门的考核仍须自己去过。",
+    "gains": [
+      "自择前路",
+      "启程求学"
+    ],
+    "memo": "临走前，娘又替我把包袱系紧了。想学本事的是我，这条路得自己一步步走。她说有难处可以写信，我记着，也会记得回家看看。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.qinglanchujie",
+        "done": [
+          "reunion"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-departure.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-departure.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-departure-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-departure-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.sect_entry",
+    "title": "名入青岚",
+    "phase": "初入宗门",
+    "summary": "在青岚宗测明灵根、通过木傀考核后，沈知州将我的名字录入名册，交来外门弟子的身份牌。沈师兄又带我认了住处。求学的心愿有了着落，往后的日常修炼，也要从这里一点点做起。",
+    "gains": [
+      "考核有成",
+      "名列外门"
+    ],
+    "memo": "名字录进名册时，我心里着实高兴。可功法里还有许多不懂的地方，往后要一一问明白、练扎实。能进这道门，总得学出些本事。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.qinglanchujie",
+        "done": [
+          "registration",
+          "residence"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-sect-entry.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-sect-entry.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-sect-entry-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-sect-entry-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.two_letters",
+    "title": "灯下两封信",
+    "phase": "灯下报安",
+    "summary": "走过七座主峰，回到住处，我在灯下给娘和清禾姐各写了一封信。报平安，也说山上的见闻；答应继续留意清禾姐想学的事。两封信封好放在桌旁，等明日托人带下山。",
+    "gains": [
+      "践行承诺",
+      "彼此照应"
+    ],
+    "memo": "写到“换我带你走”时，才发现自己也有能讲给清禾姐听的事了。山上的路还得多认认，她想知道的那些，也要替她留心。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.qinglanchujie",
+        "done": [
+          "letters"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-two-letters.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-two-letters.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-two-letters-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-two-letters-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.borrowed_name",
+    "title": "借来的仙名",
+    "phase": "市井识人",
+    "summary": "集市小巷里，有人收钱替陆行远引荐入宗。我听得拿不准，便请云舒一同问询。那人退还灵石离去，背后是谁仍没问明白。事情暂歇，云舒又拉着我去买桂花酥。",
+    "gains": [
+      "审慎辨事",
+      "虚心求教"
+    ],
+    "memo": "回想那人的话，仍有几处说不清。幸好去找了云舒。以后拿不准的事，得先问一问，不能只听人家说得笃定。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.jielaidexianming",
+        "done": [
+          "snacks"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-borrowed-name.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-borrowed-name.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-borrowed-name-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-borrowed-name-2.webp"
+    ]
+  },
+  {
+    "id": "base.chronicle.first_journal",
+    "title": "山海第一页",
+    "phase": "山海初识",
+    "summary": "从栈桥旁的一处旧痕起，我请教许伯，又沿海岸寻到另外两处，连同朝向和路形一并记下。三份记录整理成册，才看清登岸、避潮与归泊之间的联系，也定下往后走一处、记一处的打算。",
+    "gains": [
+      "察形辨路",
+      "行有所记"
+    ],
+    "memo": "册子后面还空着，够我再走许多地方。许伯说，认不出的别急着编个意思。我记住了，往后先看仔细、问明白，再添下一笔。",
+    "requires": [
+      {
+        "source": "quest",
+        "id": "quest.prologue.chaohenjiuji",
+        "done": [
+          "compile"
+        ]
+      }
+    ],
+    "list_icon": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-list-first-journal.webp",
+    "detail_art": "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-detail-first-journal.webp",
+    "gain_icons": [
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-first-journal-1.webp",
+      "res://assets/tanchuang-qingshizhen-tudimiao-chengzhangjishi-gain-first-journal-2.webp"
+    ]
+  }
+]

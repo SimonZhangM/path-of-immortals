@@ -1,0 +1,29 @@
+{
+  "id": "base.new_game.prologue",
+  "version": 1,
+  "character_id": "base.character.chen_yu",
+  "cultivation_rank": "base.cultivation.mortal",
+  "initial_age": 15,
+  "birthday": [1, 1],
+  "spirit_stones": 0,
+  "experience": 0,
+  "cultivation_progress": 0,
+  "bag_capacity": 100,
+  "board_id": "base.board.bag",
+  "items": [
+    {
+      "item_id": "base.map_item.bag_board",
+      "instance_id": "owned.base.map_item.bag_board.0"
+    },
+    {
+      "item_id": "base.map_item.qingshi_short_sword",
+      "instance_id": "owned.base.map_item.qingshi_short_sword.0",
+      "cell": [0, 0]
+    },
+    {
+      "item_id": "base.map_item.coarse_cloth_armor",
+      "instance_id": "owned.base.map_item.coarse_cloth_armor.0",
+      "cell": [1, 0]
+    }
+  ]
+}

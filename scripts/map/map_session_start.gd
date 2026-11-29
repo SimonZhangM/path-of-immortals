@@ -1,6 +1,7 @@
 extends Node
 ## Read only routing metadata here; the map validates/restores the complete save.
 @export var inventory_save_path := MapLoadoutStore.DEFAULT_PATH
+@export var illustrated_loading := false
 var startup_error := ""
 var defer_map_music := false
 const LoadingOverlay = preload("res://scripts/entry/game_loading_overlay.gd")
@@ -25,21 +26,36 @@ func start() -> void:
 	_started = true
 	await _start_with_loading(MapLoadoutStore.GameSaveSession.resume_requested)
 
-func _load_map_scene(path: String) -> PackedScene:
+func _load_map_scene(path: String, overlay: CanvasLayer = null) -> PackedScene:
+	var op := RuntimeTrace.begin("map.resource_load", {"resource": path})
+	var result := await _load_map_scene_impl(path, overlay)
+	RuntimeTrace.end(op, "" if result != null else "resource_load_failed")
+	return result
+
+func _load_map_scene_impl(path: String, overlay: CanvasLayer = null) -> PackedScene:
 	if not ResourceLoader.exists(path, "PackedScene"): return null
 	var error := ResourceLoader.load_threaded_request(path, "PackedScene")
 	if error != OK: return null
 	while true:
-		var status := ResourceLoader.load_threaded_get_status(path)
+		var resource_progress: Array = []
+		var status := ResourceLoader.load_threaded_get_status(path, resource_progress)
+		if overlay != null and not resource_progress.is_empty():
+			overlay.set_progress(lerpf(0.05, 0.32, clampf(float(resource_progress[0]), 0.0, 1.0)))
 		if status == ResourceLoader.THREAD_LOAD_LOADED:
+			if overlay != null: overlay.set_progress(0.32)
 			return ResourceLoader.load_threaded_get(path) as PackedScene
 		if status != ResourceLoader.THREAD_LOAD_IN_PROGRESS: return null
 		await get_tree().process_frame
 	return null
 
 func _start_with_loading(require_save := true) -> void:
-	preload("res://scripts/entry/entry_music.gd").stop_for_loading(get_tree())
-	var overlay := LoadingOverlay.show_for(get_tree())
+	var op := RuntimeTrace.begin("session.load", {"require_save": require_save, "file": inventory_save_path.get_file()})
+	await _start_with_loading_impl(require_save)
+	RuntimeTrace.end(op, startup_error)
+
+func _start_with_loading_impl(require_save := true) -> void:
+	# All entry routes share the illustrated loading view; save policy stays separate.
+	var overlay := LoadingOverlay.show_for(get_tree(), null, true)
 	# Ensure the loading UI is rendered before any synchronous metadata work.
 	await RenderingServer.frame_post_draw
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
@@ -50,7 +66,8 @@ func _start_with_loading(require_save := true) -> void:
 	var location := saved_location(path)
 	var map_id: String = location.get("map_id", catalog.default_map)
 	if not catalog.scenes.has(map_id): map_id = catalog.default_map
-	var scene := await _load_map_scene(catalog.scenes[map_id])
+	overlay.set_progress(0.05)
+	var scene := await _load_map_scene(catalog.scenes[map_id], overlay)
 	if scene == null:
 		await _loading_failed(overlay, "地图资源读取失败，请稍后重试。")
 		return
@@ -61,7 +78,7 @@ func _start_with_loading(require_save := true) -> void:
 			if point.point_id == location.point_id: found = true; break
 		if not found:
 			destination.free()
-			scene = await _load_map_scene(catalog.scenes[catalog.default_map])
+			scene = await _load_map_scene(catalog.scenes[catalog.default_map], overlay)
 			if scene == null:
 				await _loading_failed(overlay, "默认地图资源读取失败。")
 				return
@@ -73,22 +90,25 @@ func _start_with_loading(require_save := true) -> void:
 	destination.staged_startup = true
 	destination.defer_optional_views = true
 	destination.process_mode = Node.PROCESS_MODE_DISABLED
+	var progress_listener := func(value: float): overlay.set_progress(lerpf(0.32, 0.98, clampf(value, 0.0, 1.0)))
+	destination.startup_progress.connect(progress_listener)
 	get_tree().root.add_child(destination)
 	if destination.startup_error.is_empty():
 		await destination.initialize_staged()
+	destination.startup_progress.disconnect(progress_listener)
+	if illustrated_loading and destination.startup_error.is_empty() and not destination.location_save_error.is_empty():
+		destination.startup_error = destination.location_save_error
 	if not destination.startup_error.is_empty():
 		startup_error = destination.startup_error
 		destination.queue_free()
 		await _loading_failed(overlay, "存档读取失败：" + startup_error)
 		return
-	# Restore first, render behind the cover, then reveal without a minimum wait.
+	# Restore and render first; the completed cover remains during source audio fade.
 	await RenderingServer.frame_post_draw
+	overlay.set_progress(1.0)
 	MapLoadoutStore.GameSaveSession.resume_requested = false
 	destination.defer_map_music = defer_map_music
-	if not defer_map_music:
-		MapPresentation.enter_map(destination.definition, LoadingOverlay.FADE_SECONDS)
-	else:
-		preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), LoadingOverlay.FADE_SECONDS)
+	await MapPresentation.finish_loading_music(destination.definition, not defer_map_music)
 	await overlay.reveal()
 	destination.process_mode = Node.PROCESS_MODE_INHERIT
 	MapLoadoutStore.SaveMetadata.start(destination.inventory_save_path)
@@ -96,8 +116,13 @@ func _start_with_loading(require_save := true) -> void:
 	queue_free()
 
 func _loading_failed(overlay: CanvasLayer, message: String) -> void:
+	startup_error = message
 	MapLoadoutStore.GameSaveSession.resume_error = message
 	MapLoadoutStore.GameSaveSession.clear_selection()
+	# A failed in-game read must not leave map audio under the returning menu.
+	# Menu-origin failures keep their existing entry playlist uninterrupted.
+	if MapPresentation.music.playing:
+		await MapPresentation.fade_out(false, MapPresentation.LOADING_MUSIC_FADE)
 	# The overlay survives the router, so release it when the new scene appears.
 	var tree := get_tree()
 	tree.scene_changed.connect(overlay.queue_free, CONNECT_ONE_SHOT)

@@ -75,8 +75,7 @@ func load_slot(path: String) -> void:
 	browser.busy = true
 	map.deactivate_location()
 	var tree := get_tree()
-	var overlay := Loading.show_for(tree,load(map.definition.background))
-	await MapPresentation.fade_out(false,0.0)
+	var overlay := Loading.show_for(tree, null, true)
 	await RenderingServer.frame_post_draw
 	var result := tree.change_scene_to_file("res://scenes/maps/session_start.tscn")
 	if result!=OK:

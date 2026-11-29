@@ -1,0 +1,75 @@
+extends RefCounted
+## Real-time map orchestration; no battle or offline regeneration.
+const Achievements = preload("res://scripts/core/game_achievements.gd")
+const Metadata = preload("res://scripts/entry/save_metadata.gd")
+var last_error := ""
+var _clock_seconds := 0.0
+var _last_tick_usec := 0
+
+func claim(screen, tier_id: String) -> String:
+	return _apply(screen, tier_id, false)
+
+func advance_tier(screen, tier_id: String) -> String:
+	return _apply(screen, tier_id, true)
+
+func _apply(screen, tier_id: String, advance: bool) -> String:
+	var prepared := MapLoadoutStore.candidate(screen.loadout)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	var error := Achievements.advance_tier(next, tier_id) if advance else Achievements.claim(next, tier_id)
+	if error.is_empty(): error = MapLoadoutStore.save(next, screen.inventory_save_path)
+	if error.is_empty(): error = screen.loadout.restore(next.snapshot())
+	_report(error)
+	return error
+
+func tick(screen) -> void:
+	var now := Time.get_ticks_usec()
+	var elapsed := now-_last_tick_usec
+	var first := _last_tick_usec==0
+	_last_tick_usec=now
+	if not first: advance(screen,elapsed/1000000.0)
+
+func advance(screen, delta: float) -> void:
+	if screen.loadout==null or screen.player_status==null or not screen.startup_error.is_empty(): return
+	# Large frames (sleep, breakpoint, transition stalls) never become catch-up.
+	if not is_finite(delta) or delta<=0 or delta>0.5: return
+	_clock_seconds+=delta
+	var clock_due := _clock_seconds>=30.0
+	if clock_due: _clock_seconds=0.0
+	var elapsed := int(screen.loadout.achievements.recovery_usec)
+	var eligible: bool = screen.can_recover_achievements()
+	var bonus := Achievements.bonuses(screen.loadout.achievements)
+	var has_recovery: bool = bonus.hp_regen_bp+bonus.stamina_regen_bp+bonus.spirit_regen_bp>0
+	if eligible and has_recovery: elapsed+=roundi(delta*1000000)
+	if elapsed<1000000 and not clock_due:
+		screen.loadout.achievements.recovery_usec=elapsed
+		return
+	var prepared := MapLoadoutStore.candidate(screen.loadout)
+	if not prepared.error.is_empty(): _report(prepared.error); return
+	var next: MapLoadoutState=prepared.state
+	next.achievements.recovery_usec=elapsed%1000000
+	if elapsed>=1000000: Achievements.recover_second(next,screen.player_status.maxima)
+	Achievements.reconcile(next,Metadata.current_playtime_ms(screen.inventory_save_path))
+	if next.snapshot()==screen.loadout.snapshot(): return
+	var error := MapLoadoutStore.save(next,screen.inventory_save_path)
+	if error.is_empty(): error=screen.loadout.restore(next.snapshot())
+	# A failed second is not credited, nor replayed on the next frame.
+	if not error.is_empty(): screen.loadout.achievements.recovery_usec=elapsed%1000000
+	_report(error)
+
+func _report(error: String) -> void:
+	if not error.is_empty() and error!=last_error: push_warning(error)
+	last_error=error
+
+static func visible_overlay(node: Node, exempt: Array) -> bool:
+	if node in exempt: return false
+	if node is Window and node.visible: return true
+	if node is CanvasItem:
+		if not node.is_visible_in_tree(): return false
+		# All non-HUD visual surfaces in the map's overlay tree block recovery.
+		# New popups inherit this default, including descendants of plain Nodes.
+		return true
+	if node is CanvasLayer and not node.visible: return false
+	for child: Node in node.get_children():
+		if visible_overlay(child,exempt): return true
+	return false

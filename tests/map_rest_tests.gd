@@ -128,7 +128,7 @@ func verify_interaction(map: Node, event: Dictionary) -> void:
 	map._confirm_rest()
 	dialog.request_rest()
 	check(status.resources==expected and status.rest_days_spent==prior_days+1,"duplicate confirmation after close is ignored")
-	check(not map.event_state.completed.has(event.id) and map.content.get_node("Points/"+event.point_id.get_slice(".",4).to_upper()+"/Sign").visible,"rest sign persists")
+	check(not map.event_state.completed.has(event.id) and map.content.get_node("Points/"+event.point_id.get_slice(".point.",1).to_upper()+"/Sign").visible,"rest sign persists")
 	check(map._try_start_event(event.point_id,"click",true),"rest site reusable after recovery")
 	await settle()
 	await click(dialog.start_button)
@@ -152,7 +152,7 @@ func verify_battle_handoff(map: Node) -> void:
 	var days_before:=status.rest_days_spent
 	var receipt:=status.last_rest.duplicate(true)
 	var resources_before:=status.resources.duplicate()
-	map.travel.current_node_id="base.map.qingshihewan.point.n30"
+	map.travel.current_node_id="base.map.quyu.qingshihewan.point.n30"
 	map.travel.mode="idle"
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"next encounter opens")
 	map._confirm_encounter()

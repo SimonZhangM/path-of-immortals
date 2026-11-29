@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.yunlanfeng_view",
   "type": "location_view",
-  "point_id": "base.map.qinglanzong.point.n15",
+  "point_id": "base.map.quyu.qinglanzong.point.n15",
   "trigger": "arrival",
   "title": "青岚宗·云岚峰",
   "description": "宗门统领主峰，殿宇巍然，诸峰共仰。",

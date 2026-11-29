@@ -47,8 +47,8 @@ func _draw() -> void:
 	var remaining := manager.simulation.cooling_remaining_usec(id)
 	if remaining > 0:
 		CooldownRing.paint_text(self, InventoryView.rotation_ring_center(rect, item), str(ceili(remaining / 1_000_000.0)), 32)
-	elif item.cooldown_usec > 0:
-		var seconds := item.cooldown_usec / 1_000_000.0
+	elif item.cooldown_usec > 0 or item.category == "talisman" and TalismanRules.subtype(item) == "instant":
+		var seconds := 2.0 if item.category == "talisman" else item.cooldown_usec / 1_000_000.0
 		var progress := manager.simulation.activation_progress(id) if manager.simulation.state.item_runtime.has(id) else 0.0
 		var left := seconds if manager.simulation.state.phase == GameState.Phase.PREPARATION else seconds * (1.0 - progress)
 		var center := InventoryView.rotation_ring_center(rect, item)

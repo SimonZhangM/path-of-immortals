@@ -21,7 +21,7 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
-	var point := "base.map.qinglanzong.point.n18"
+	var point := "base.map.quyu.qinglanzong.point.n18"
 	var map := await boot("qinglanzong",point)
 	current_scene = map
 	if not map.startup_error.is_empty(): quit(1); return

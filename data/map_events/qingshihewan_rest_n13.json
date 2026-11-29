@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshihewan.rest_n13",
   "type": "rest",
-  "point_id": "base.map.qingshihewan.point.n13",
+  "point_id": "base.map.quyu.qingshihewan.point.n13",
   "trigger": "arrival",
   "rest_kind": "indoor",
   "title": "山道歇舍",

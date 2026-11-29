@@ -9,7 +9,7 @@
     "complete_on_target": true,
     "timeout_progress": 0,
     "training_site_id": "base.map_event.qingshizhen.cultivation",
-    "map_id": "base.map.baishacun",
-    "point_id": "base.map.baishacun.point.n05"
+    "map_id": "base.map.quyu.baishacun",
+    "point_id": "base.map.quyu.baishacun.point.n05"
   }
 }

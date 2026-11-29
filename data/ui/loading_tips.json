@@ -1,0 +1,120 @@
+{
+  "tips": [
+    {
+      "id": "base.loading_tip.character",
+      "text": "按{key}查看角色身份、境界与灵根。",
+      "action": "map_character",
+      "unbound_text": "角色面板可查看身份、境界与灵根。",
+      "feature": "character"
+    },
+    {
+      "id": "base.loading_tip.inventory",
+      "text": "按{key}打开储物袋，查看随身物品。",
+      "action": "map_inventory",
+      "unbound_text": "打开储物袋，可查看随身物品。",
+      "feature": "inventory"
+    },
+    {
+      "id": "base.loading_tip.tasks",
+      "text": "按{key}打开任务界面，查看当前目标。",
+      "action": "map_tasks",
+      "unbound_text": "打开任务界面，可查看当前目标。",
+      "feature": "tasks"
+    },
+    {
+      "id": "base.loading_tip.world_map",
+      "text": "按{key}打开世界地图，查看到访地点。",
+      "action": "map_world_map",
+      "unbound_text": "打开世界地图，可查看到访地点。",
+      "feature": "world_map"
+    },
+    {
+      "id": "base.loading_tip.techniques",
+      "text": "按{key}打开功法界面，查看已有功法。",
+      "action": "map_techniques",
+      "unbound_text": "打开功法界面，可查看已有功法。",
+      "feature": "techniques"
+    },
+    {
+      "id": "base.loading_tip.task_tracker",
+      "text": "按{key}显示或收起任务追踪。",
+      "action": "map_task_tracker",
+      "unbound_text": "点击追踪入口，可显示或收起追踪。",
+      "feature": "task_tracker"
+    },
+    {
+      "id": "base.loading_tip.pathfinding",
+      "text": "点击已显露节点，可自动寻路。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.map_drag",
+      "text": "拖动地图空白处，查看周围区域。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.map_zoom",
+      "text": "滚动鼠标滚轮，缩放地图。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.exploration",
+      "text": "到访新节点，会显露附近道路。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.node_interaction",
+      "text": "到达商铺后，再点节点可交互。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.item_tooltip",
+      "text": "鼠标停在物品上，可查看说明。",
+      "feature": "inventory"
+    },
+    {
+      "id": "base.loading_tip.letters",
+      "text": "右键储物袋中的信件，可阅读。",
+      "feature": "inventory"
+    },
+    {
+      "id": "base.loading_tip.dialogue_continue",
+      "text": "对话时按{key}，补全文字或继续。",
+      "action": "dialogue_continue",
+      "unbound_text": "对话时点继续，补全文字或翻页。",
+      "feature": "dialogue"
+    },
+    {
+      "id": "base.loading_tip.dialogue_settings",
+      "text": "系统设置可调整对话速度与自动播放。",
+      "feature": "dialogue"
+    },
+    {
+      "id": "base.loading_tip.battle_pause",
+      "text": "战斗中按{key}，暂停或继续。",
+      "action": "battle_pause",
+      "unbound_text": "战斗中点击暂停按钮，可暂停或继续。",
+      "feature": "battle"
+    },
+    {
+      "id": "base.loading_tip.battle_log",
+      "text": "暂停或战后，可查看战斗记录。",
+      "feature": "battle"
+    },
+    {
+      "id": "base.loading_tip.enhancement_materials",
+      "text": "辅材须同品阶、同类别、同强化阶段。",
+      "feature": "enhancement"
+    },
+    {
+      "id": "base.loading_tip.enhancement_selection",
+      "text": "强化时点击“自动选择辅材”。",
+      "feature": "enhancement"
+    },
+    {
+      "id": "base.loading_tip.achievement_claim",
+      "text": "古树成就达标，点击“可达成”领取。",
+      "feature": "achievements"
+    }
+  ]
+}

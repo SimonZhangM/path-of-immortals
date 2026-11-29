@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qinglanzong.chat_wenjianxi",
   "type": "conversation",
-  "point_id": "base.map.qinglanzong.point.n20",
+  "point_id": "base.map.quyu.qinglanzong.point.n20",
   "trigger": "click",
   "title": "外事堂",
   "description": "温见溪 · 外事堂堂主\n接洽山外来客，整理各地文书，宗门与外界的往来由此联络。",

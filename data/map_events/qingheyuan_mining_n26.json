@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingheyuan.mining_n26",
   "type": "gathering",
-  "point_id": "base.map.qingheyuan.point.n26",
+  "point_id": "base.map.quyu.qingheyuan.point.n26",
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-qingheyuan-tianlongshikuang.webp",

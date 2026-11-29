@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.baishacun.mother_home",
   "type": "conversation",
-  "point_id": "base.map.baishacun.point.n05",
+  "point_id": "base.map.quyu.baishacun.point.n05",
   "trigger": "click",
   "title": "海边的家",
   "description": "竹筛晾着鱼干，娘在家里等你。",

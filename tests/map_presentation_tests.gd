@@ -1,10 +1,10 @@
 extends SceneTree
 
 const RIVER := "res://scenes/maps/qingshihewan.tscn"
-const EAST := "base.map.qingshihewan.point.east_exit"
-const TOWN := "base.map.qingshizhen.point.n25"
-const ENCOUNTER := "base.map.qingshihewan.point.n30"
-const ENCOUNTER_APPROACH := "base.map.qingshihewan.point.n29"
+const EAST := "base.map.quyu.qingshihewan.point.east_exit"
+const TOWN := "base.map.quyu.qingshizhen.point.n25"
+const ENCOUNTER := "base.map.quyu.qingshihewan.point.n30"
+const ENCOUNTER_APPROACH := "base.map.quyu.qingshihewan.point.n29"
 const Slots = preload("res://scripts/entry/save_slot_policy.gd")
 const Session = preload("res://scripts/entry/game_save_session.gd")
 var checks := 0
@@ -134,7 +134,7 @@ func _run() -> void:
 	check(presentation._mask.get_shader_parameter("direction") == Vector2.RIGHT, "outgoing rightward shader")
 	await wait_seconds(0.9)
 	check(current_scene != map and presentation.transitioning, "scene changes after black, reveal still locked")
-	check(presentation.map_id == "base.map.qingshizhen" and presentation.playlist.size() == 2, "town activates own two-song playlist")
+	check(presentation.map_id == "base.map.quyu.qingshizhen" and presentation.playlist.size() == 2, "town activates own two-song playlist")
 	check(presentation._mask.get_shader_parameter("revealing"), "second half is reveal")
 	if not await wait_for(func(): return not presentation.transitioning, "town reveal finishes"):
 		quit(1); return
@@ -161,7 +161,7 @@ func _run() -> void:
 	if not await wait_for(func(): return not presentation.transitioning, "river reveal finishes"):
 		quit(1); return
 	map = current_scene
-	check(map.travel.current_node_id == EAST and presentation.map_id == "base.map.qingshihewan", "reverse journey returns river music and node")
+	check(map.travel.current_node_id == EAST and presentation.map_id == "base.map.quyu.qingshihewan", "reverse journey returns river music and node")
 	check(presentation._mask.get_shader_parameter("direction") == Vector2.LEFT, "river reveals from right")
 	await capture("river-return")
 	await wait_seconds(1.1)

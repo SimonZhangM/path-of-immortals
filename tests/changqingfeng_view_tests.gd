@@ -1,5 +1,5 @@
 extends "res://tests/qingheyuan_tests.gd"
-const POINT := "base.map.qinglanzong.point.n22"
+const POINT := "base.map.quyu.qinglanzong.point.n22"
 const EVENT := "base.map_event.qinglanzong.changqingfeng_view"
 
 func key(code: Key) -> void:

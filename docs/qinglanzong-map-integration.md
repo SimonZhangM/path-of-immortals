@@ -46,13 +46,13 @@ N32考核休息处已配置室外休息30%／1天及可选进食，成功休息�
 
 ## 总图底图改用WebP（2026-11-22）
 
-用户指定现用底图为`assets/map-qinglanzong.webp`，3339×2508，与原PNG尺寸相同。地图JSON、布局场景、布局生成源及主线四青岚宗地点图引用同步改用WebP；沿用无损导入与mipmap，27节点／29路线、坐标及事件保持。旧PNG与历史标注依据保留，下方首次接入PNG的记录为历史状态。隔离环境实际地图启动、背景路径／尺寸／mipmap、节点路线数量及1080p静态渲染6项通过，[画面](../artifacts/sect-background-webp-20261122/map-1920.png)。原WebP字节不变，未改真实存档，未跑鼠标／全量回归；重新进入青岚宗或重启游戏加载。
+用户指定现用底图为`assets/map-quyu-qinglanzong.webp`，3339×2508，与原PNG尺寸相同。地图JSON、布局场景、布局生成源及主线四青岚宗地点图引用同步改用WebP；沿用无损导入与mipmap，27节点／29路线、坐标及事件保持。旧PNG与历史标注依据保留，下方首次接入PNG的记录为历史状态。隔离环境实际地图启动、背景路径／尺寸／mipmap、节点路线数量及1080p静态渲染6项通过，[画面](../artifacts/sect-background-webp-20261122/map-1920.png)。原WebP字节不变，未改真实存档，未跑鼠标／全量回归；重新进入青岚宗或重启游戏加载。
 
 ## 灵栖峰至临瀑桥头新增路线（2026-11-22）
 
 按用户红线新增双向R31：**N10灵栖峰 ↔ N11临瀑桥头**，当前总图为**27节点／29条路线**。路线沿标注弯曲走向连接原节点，两端可直接通行，不必绕经N09灵栖峰岔口；原27节点、28条路线及R01途中剧情配置保持不变。下方较早记录的路线数量为历史状态。
 
-[用户红线原图](sources/qinglanzong-routes-20261122/user-lingqi-link.png) · [坐标匹配](sources/qinglanzong-routes-20261122/coordinate-match.json) · [现用路线源](sources/qinglanzong-route-plan-annotated-20261120.json)。沿用build_qinglanzong_layout.py生成布局；新稳定ID为base.map.qinglanzong.route.r31，不复用已撤销的R24／R26。未增加节点、路牌或新事件。
+[用户红线原图](sources/qinglanzong-routes-20261122/user-lingqi-link.png) · [坐标匹配](sources/qinglanzong-routes-20261122/coordinate-match.json) · [现用路线源](sources/qinglanzong-route-plan-annotated-20261120.json)。沿用build_qinglanzong_layout.py生成布局；新稳定ID为base.map.quyu.qinglanzong.route.r31，不复用已撤销的R24／R26。未增加节点、路牌或新事件。
 
 隔离APPDATA／LOCALAPPDATA与存档，运行`tests/run_t01.ps1 -Script res://tests/qinglanzong_lingqi_link_tests.gd -Render`，**15项、0失败**：实际地图启动、路线端点、运行图配置、新路短于旧绕路、双向最短路及行走到达。单次1080p静态渲染已目视走向与端点；源数据核对确认原节点／路线逐项不变，场景差异仅新增Curve_31／R31及资源数。[验证结果](../artifacts/sect-lingqi-link-20261122/validation.json) · [路线局部](../artifacts/sect-lingqi-link-20261122/lingqi-link-detail.png)。仅既有Windows根证书回退提示；未运行鼠标检查、旧综合套件、完整回归或2K渲染，未改真实存档及原素材，无提交推送。重新进入青岚宗或重启游戏加载。
 
@@ -157,7 +157,7 @@ MapTravelState按当前路段弧长精确推进到检查点再发事件，支持
 
 ## 运行接入
 
-- 稳定ID：base.map.qinglanzong，场景scenes/maps/qinglanzong.tscn，定义data/maps/qinglanzong.json。
+- 稳定ID：base.map.quyu.qinglanzong，场景scenes/maps/qinglanzong.tscn，定义data/maps/qinglanzong.json。
 - 采用用户原PNG，3339×2508，原字节不变；无损导入、mipmap开启。归档[现用底图](../output/imagegen/区域场景/区域地图/青岚宗/现用图/20261119/map-qinglanzong.png)及同目录SHA256。
 - 青岚山道N22青岚山门 ↔ 青岚宗N01入山石道。山道原叠翠峰出口、33点33线、15个事件及主线条件保留。没有新增未经确认的入宗身份门槛；本连接不等于完成考核／入籍剧情。
 - 16个节点、15条主路，从下方石道、古木庭院、临溪石桥至上方殿前庭院。仅按图中道路建立基础通行，非用户标注定稿；具体建筑互动点和支路待后续安排，无新增怪物、交易、采集、任务或NPC。

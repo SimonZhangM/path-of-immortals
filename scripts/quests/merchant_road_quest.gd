@@ -14,7 +14,7 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	var result:=initial()
 	result.merge(raw,true)
 	# The road scene moved to N12; retain dialogue progress from the old N17 site.
-	if result.active in ["ambush","rescued"] and result.location=={"map_id":"base.map.qingshihewan","point_id":"base.map.qingshihewan.point.n17"}:
+	if result.active in ["ambush","rescued"] and result.location=={"map_id":"base.map.quyu.qingshihewan","point_id":"base.map.quyu.qingshihewan.point.n17"}:
 		result.location=data.road.duplicate(true)
 	for key in ["accepted_at","updated_at","line"]: result[key]=int(result[key])
 	return result
@@ -26,7 +26,7 @@ static func accepted(state: MapLoadoutState) -> bool:
 	return not story(state).accepted_location.is_empty()
 
 static func valid(raw: Variant) -> bool:
-	if not raw is Dictionary or raw.get("accepted_location") not in ["","base.map.qingshizhen"]: return false
+	if not raw is Dictionary or raw.get("accepted_location") not in ["","base.map.quyu.qingshizhen"]: return false
 	for key in ["accepted_at","updated_at"]:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
 	if not WorldCalendar.integer_between(raw.get("line",0),0,1000): return false
@@ -54,6 +54,10 @@ static func configuration_error() -> String:
 	if not encounter_error.is_empty(): return encounter_error
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "商路惊魂对白与说话人不匹配。"
+		if scene.has("after_farewell_lines"):
+			if not scene.after_farewell_lines is Array or scene.after_farewell_lines.size()!=scene.lines.size(): return "商路惊魂辞别分支长度不一致。"
+			for text: Variant in scene.after_farewell_lines:
+				if not text is String or text.is_empty(): return "商路惊魂辞别分支对白无效。"
 		for i in scene.lines.size():
 			if scene.lines[i].is_empty() or not data.speakers.has(scene.line_speakers[i]): return "商路惊魂对白无效。"
 	return ""
@@ -77,8 +81,14 @@ static func battle_ready(state: MapLoadoutState) -> bool:
 static func shop_away(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).stage!="completed"
 
-static func event(scene: String) -> Dictionary:
+static func pharmacy_departed(state: MapLoadoutState) -> bool:
+	# The retired NPC topic remains a valid fact in older saves.
+	return "pharmacy" in QinglanDepartureQuest.story(state).done or "base.dialogue.yesongnian.story.departure" in state.narrative.npcs.get("base.npc.yesongnian",{}).get("done",[])
+
+static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 	var result:Dictionary=data.scenes[scene].duplicate(true)
+	if state!=null and result.has("after_farewell_lines") and pharmacy_departed(state):
+		result.lines = result.after_farewell_lines.duplicate()
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	return result
 
@@ -144,7 +154,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene:
 static func accept(state: MapLoadoutState) -> void:
 	if accepted(state): return
 	var saved: Dictionary=state.quests[ID]
-	saved.accepted_location="base.map.qingshizhen"
+	saved.accepted_location="base.map.quyu.qingshizhen"
 	saved.accepted_at=WorldCalendar.current_day(state.calendar)
 	saved.updated_at=saved.accepted_at
 
@@ -159,6 +169,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.objectives.resize(mini(4,stage_index+1))
 	result.people=data.people.duplicate(true)
 	result.rewards=data.rewards.duplicate(true)
-	result.location={"name":"青石镇·商铺" if stage_index>=3 else "青石河湾·翻车商道","image":"res://assets/map-qingshizhen.webp" if stage_index>=3 else "res://assets/gamemap-qingshihewan.webp"}
+	result.location={"name":"青石镇·商铺" if stage_index>=3 else "青石河湾·翻车商道","image":"res://assets/map-quyu-qingshizhen.webp" if stage_index>=3 else "res://assets/gamemap-qingshihewan.webp"}
 	result.has_locked_next=stage_index<3
 	return result

@@ -1,7 +1,7 @@
 {
   "id": "base.map_event.qingshizhen.blacksmith",
   "type": "shop",
-  "point_id": "base.map.qingshizhen.point.n23",
+  "point_id": "base.map.quyu.qingshizhen.point.n23",
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_blacksmith.json",
   "dialogue": "res://data/dialogues/hantieshan.json",

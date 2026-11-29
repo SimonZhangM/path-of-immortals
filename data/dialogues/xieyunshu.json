@@ -793,15 +793,15 @@
         },
         {
           "speaker": "npc",
-          "text": "{player.surname}师弟！😄"
+          "text": "那往后见了我，是不是该换个称呼了？😄"
         },
         {
           "speaker": "player",
-          "text": "……你这是叫我？"
+          "text": "……换什么？"
         },
         {
           "speaker": "npc",
-          "text": "不然呢？我比你先进宗门，你如今入门了，不该叫我一声师姐吗？"
+          "text": "师姐呀。我比你先进门，这声可没占你便宜。"
         },
         {
           "speaker": "player",
@@ -847,15 +847,15 @@
           "lines": [
             {
               "speaker": "npc",
-              "text": "{player.surname}师弟！😄"
+              "text": "那往后见了我，是不是该换个称呼了？😄"
             },
             {
               "speaker": "player",
-              "text": "……你这是叫我？"
+              "text": "……换什么？"
             },
             {
               "speaker": "npc",
-              "text": "不然呢？我比你先进宗门，你如今入门了，不该叫我一声师姐吗？"
+              "text": "师姐呀。我比你先进门，这声可没占你便宜。"
             },
             {
               "speaker": "player",
