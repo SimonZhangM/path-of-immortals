@@ -7,7 +7,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -47,7 +47,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -57,7 +57,7 @@
     },
     "base.npc.xuchanghai": {
       "name": "许长海",
-      "portrait": "res://assets/ui-portrait-xuchanghai.webp",
+      "portrait": "res://assets/ui-portrait-npc-xuchanghai.webp",
       "portrait_region": [
         0,
         0,
@@ -79,7 +79,7 @@
     },
     "base.npc.mother": {
       "name": "母亲",
-      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+      "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
       "portrait_region": [
         0,
         0,
@@ -90,7 +90,7 @@
     },
     "base.npc.yesongnian": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
       "portrait_region": [
         0,
         0,
@@ -101,7 +101,7 @@
     },
     "base.npc.suqinghe": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -112,7 +112,7 @@
     },
     "base.npc.xieyunshu": {
       "name": "谢云舒",
-      "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+      "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
       "portrait_region": [
         0,
         0,
@@ -123,7 +123,7 @@
     },
     "base.npc.shenyanzhou": {
       "name": "沈砚舟",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
       "portrait_region": [
         0,
         0,
@@ -134,7 +134,7 @@
     },
     "base.npc.qinglan_gate_guard": {
       "name": "守门弟子",
-      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shanmenzhishou.webp",
       "portrait_region": [
         0,
         0,
@@ -145,7 +145,7 @@
     },
     "base.npc.fangzhili": {
       "name": "沈知州",
-      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenzhizhou.webp",
       "portrait_region": [
         0,
         0,
@@ -156,7 +156,7 @@
     },
     "base.npc.shaodingshan": {
       "name": "邵定山",
-      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait": "res://assets/ui-portrait-npc-shaodingshan.webp",
       "portrait_region": [
         0,
         0,
@@ -167,7 +167,7 @@
     },
     "base.npc.luochengan": {
       "name": "罗承安",
-      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luochengan.webp",
       "portrait_region": [
         0,
         0,
@@ -178,7 +178,7 @@
     },
     "base.npc.qinglan_helpful_senior": {
       "name": "热心师兄",
-      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait": "res://assets/ui-portrait-npc-lurenshixiong.webp",
       "portrait_region": [
         0,
         0,
@@ -189,7 +189,7 @@
     },
     "base.npc.dushouan": {
       "name": "杜守安",
-      "portrait": "res://assets/ui-portrait-dushouan.webp",
+      "portrait": "res://assets/ui-portrait-npc-dushouan.webp",
       "portrait_region": [
         0,
         0,
@@ -200,7 +200,7 @@
     },
     "base.npc.dumingchuan": {
       "name": "杜明川",
-      "portrait": "res://assets/ui-portrait-dumingchuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-dumingchuan.webp",
       "portrait_region": [
         0,
         0,
@@ -211,7 +211,7 @@
     },
     "base.npc.luxingyuan": {
       "name": "陆行远",
-      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luxingyuan.webp",
       "portrait_region": [
         0,
         0,
@@ -222,7 +222,7 @@
     },
     "base.npc.yinluren": {
       "name": "引路人",
-      "portrait": "res://assets/ui-portrait-yinluren.webp",
+      "portrait": "res://assets/ui-portrait-npc-yinluren.webp",
       "portrait_region": [
         0,
         0,
@@ -233,7 +233,7 @@
     },
     "base.npc.guchengyue": {
       "name": "顾承岳",
-      "portrait": "res://assets/ui-portrait-guchengyue.webp",
+      "portrait": "res://assets/ui-portrait-npc-guchengyue.webp",
       "portrait_region": [
         0,
         0,
@@ -244,7 +244,7 @@
     },
     "base.npc.luxingyuan.unknown": {
       "name": "青年",
-      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luxingyuan.webp",
       "portrait_region": [
         0,
         0,
@@ -314,7 +314,7 @@
             "原想考过了再回去。可一直没过，越拖越不知道怎么跟家里说。",
             "杜伯不知道这些，还担心你是不是遇上了难处。",
             "（杜明川把掌心沾着的麻屑慢慢搓掉。）",
-            "你就照实说吧。说我没生病，也没欠人钱，还想再试试。是我自己一直没好意思写。"
+            "你就照实跟我爹说吧。我在这儿能养活自己，也还想再考。每回写到考核，我就换张纸，只说我有活儿干，吃得也好。总想着，下封再说。"
           ],
           "line_speakers": [
             "base.map_player.chen_yu",
@@ -481,7 +481,7 @@
       "people": [
         {
           "name": "杜守安",
-          "portrait": "res://assets/ui-portrait-dushouan.webp",
+          "portrait": "res://assets/ui-portrait-npc-dushouan.webp",
           "portrait_region": [
             0,
             0,
@@ -493,7 +493,7 @@
         },
         {
           "name": "杜明川",
-          "portrait": "res://assets/ui-portrait-dumingchuan.webp",
+          "portrait": "res://assets/ui-portrait-npc-dumingchuan.webp",
           "portrait_region": [
             0,
             0,
@@ -509,7 +509,7 @@
           "kind": "spirit_stones",
           "name": "灵石",
           "quantity": 6,
-          "icon": "res://assets/player-status-coin.webp"
+          "icon": "res://assets/UI-player-status-coin.webp"
         }
       ],
       "image": "res://assets/UI-task-mid-zhi-shanmenwaidebaofu.webp",
@@ -544,7 +544,7 @@
           "requires": [],
           "objective": "询问巷中的入宗交易",
           "lines": [
-            "离开集市摊棚，巷子里的说话声低了许多。主角经过巷口时，听见里面有人提到青岚宗，脚步一顿。",
+            "离开集市摊棚，巷子里的说话声低了许多。你经过巷口时，听见里面有人提到青岚宗，脚步一顿。",
             "名字已经替你递上去了。那边说，可以先见见你。你把钱备好，后头我来安排。",
             "这些都给你？",
             "我只拿跑腿的那份，剩下的得送上去。人家肯抽空见你，总不能白费心。",
@@ -660,7 +660,7 @@
           ],
           "objective": "与云舒回巷中问明，收下谢意",
           "lines": [
-            "回到巷子时，引路人正侧着身与青年交谈。看见主角身旁的云舒，他的话停了下来。",
+            "回到巷子时，引路人正侧着身与青年交谈。他抬头看见你身旁的云舒，话音一顿。",
             "这位是宗门驻点的谢云舒。我们来把刚才的事问清楚。",
             "你说名字已经递上去了。递给谁了？",
             "就是替人捎个话，没多大的事。",
@@ -669,7 +669,7 @@
             "这事本来没想惊动驻点。钱也还没送上去……",
             "我问的是谁。",
             "姑娘，别难为我。我就是个跑腿的，有些话不好替人说。",
-            "刚才不是说已经安排好了？",
+            "你刚才说，那边已经回过话了。如今人就在这儿，能不能给他一句准话？",
             "（引路人没有接话，伸手解开钱袋，将方才收下的灵石取了出来。）",
             "算了，这趟不办了。你的钱，一块不少。往后也别再来找我。",
             "可你刚才还说……",
@@ -681,10 +681,10 @@
             "（青年低头数了一遍，长长松了口气。）",
             "齐了。还好你们来了，我还真信他能替我把事办成……差点就让人骗了。",
             "钱先收好。入门的事，你可以到驻点来问。",
-            "嗯，我记住了。对了，我叫陆行远，还没问两位怎么称呼？",
-            "我叫{player.full_name}。她是谢云舒，在驻点当值。",
-            "（陆行远从收回的钱里另取出六块灵石，递给你。）",
-            "今天多亏你们。这两块收下，算我一点心意，请你们喝口茶。",
+            "谢姑娘，多谢了。还有你，替我跑了这一趟，我连你叫什么都没问。我叫陆行远。",
+            "我叫{player.full_name}。方才你还说钱都给他了，快收好吧。",
+            "（陆行远把钱袋系好，手里却留了六块灵石，朝你递过来。）",
+            "这些是我的一点心意。你们替我来回跑，总得让我请口茶吧？",
             "那就多谢了。",
             "我还是想上山问问。真不成，就去别处看看。我想学点本事，总得多找找。",
             "那祝你顺利。",
@@ -757,7 +757,7 @@
           ],
           "objective": "请云舒吃桂花酥（灵石×1）",
           "lines": [
-            "两人走出巷子，重新回到热闹的街上。主角正要往驻点方向走，云舒在旁边轻轻喊了一声。",
+            "两人走出巷子，重新回到热闹的街上。你正要往驻点走，云舒在身后喊住了你。",
             "哎，等一下。",
             "怎么了？",
             "（云舒朝旁边的点心摊看了一眼，又转回来望着你。）",
@@ -837,7 +837,7 @@
             "quantity": 1
           },
           "shortfall_lines": [
-            "两人走出巷子，重新回到热闹的街上。主角正要往驻点方向走，云舒在旁边轻轻喊了一声。",
+            "两人走出巷子，重新回到热闹的街上。你正要往驻点走，云舒在身后喊住了你。",
             "哎，等一下。",
             "怎么了？",
             "（云舒朝旁边的点心摊看了一眼，又转回来望着你。）",
@@ -923,7 +923,7 @@
       "people": [
         {
           "name": "谢云舒",
-          "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+          "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
           "portrait_region": [
             0,
             0,
@@ -935,7 +935,7 @@
         },
         {
           "name": "陆行远",
-          "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+          "portrait": "res://assets/ui-portrait-npc-luxingyuan.webp",
           "portrait_region": [
             0,
             0,
@@ -947,7 +947,7 @@
         },
         {
           "name": "引路人",
-          "portrait": "res://assets/ui-portrait-yinluren.webp",
+          "portrait": "res://assets/ui-portrait-npc-yinluren.webp",
           "portrait_region": [
             0,
             0,
@@ -963,7 +963,7 @@
           "kind": "spirit_stones",
           "name": "灵石",
           "quantity": 6,
-          "icon": "res://assets/player-status-coin.webp"
+          "icon": "res://assets/UI-player-status-coin.webp"
         }
       ],
       "image": "res://assets/UI-task-mid-zhi-jielaidexianming.webp",
@@ -1177,7 +1177,7 @@
       "people": [
         {
           "name": "许长海",
-          "portrait": "res://assets/ui-portrait-xuchanghai.webp",
+          "portrait": "res://assets/ui-portrait-npc-xuchanghai.webp",
           "portrait_region": [
             0,
             0,

@@ -111,7 +111,7 @@ func run() -> void:
 		key_i()
 		check(not game.adjustment_open, "I cannot open storage while battle runs")
 	game.pause_battle()
-	for path in ["bt-button","bt-zhihuan","bt-chetui","icon-battle","icon-wait","button-battle-fightlog"]:
+	for path in ["battle-bt-button","battle-bt-zhihuan","battle-bt-chetui","battle-icon-battle","battle-icon-wait","battle-button-fightlog"]:
 		check((load("res://assets/"+path+".webp") as Texture2D).get_image().has_mipmaps(), "actual mipmaps " + path)
 	check(CooldownRing.FONT_SIZE==10 and CooldownRing.countdown_text(4.4)=="4.4", "timer no s and one size larger")
 	var card: PartyMemberCard = ui.ally_panel.cards[0]

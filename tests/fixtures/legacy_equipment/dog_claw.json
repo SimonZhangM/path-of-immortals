@@ -11,7 +11,7 @@
     1,
     2
   ],
-  "icon": "res://assets/images/items/dog_claw.svg",
+  "icon": "res://assets/item-enemy-shanlang-shanlanglizhua.webp",
   "cooldown": 3,
   "stamina_cost": 3,
   "effects": [

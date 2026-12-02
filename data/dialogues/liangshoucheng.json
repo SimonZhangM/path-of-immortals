@@ -1,7 +1,7 @@
 {
   "id": "base.npc.liangshoucheng",
   "name": "梁守诚",
-  "portrait": "res://assets/ui-portrait-liangshoucheng.webp",
+  "portrait": "res://assets/ui-portrait-npc-liangshoucheng.webp",
   "portrait_region": [
     0,
     0,

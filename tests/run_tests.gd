@@ -29,7 +29,7 @@ func _initialize() -> void:
 func _fixture(count: int = 1, enemy_hp: int = 100, ally_hp: int = 100, stamina: int = 100) -> BattleSimulation:
 	var allies: Array = []
 	for index in count:
-		var raw := registry.get_character(GameManager.PARTY_IDS[index])
+		var raw := registry.get_character(LegacyCombatFixture.PARTY_IDS[index])
 		# Historical combat-mechanics fixtures retain their authored 4x4 capacity.
 		# Live GameManager and UI tests separately exercise the current 3x3 board.
 		raw["board_layout"] = "base.board.frost"
@@ -50,7 +50,7 @@ func _fixture(count: int = 1, enemy_hp: int = 100, ally_hp: int = 100, stamina: 
 func _test_retreat() -> void:
 	for speed in SimulationClock.SPEEDS:
 		var battle := _fixture()
-		_check(not battle.request_retreat(), "prebattle retreat rejected")
+		_check(not battle.request_retreat(), "combat retreat countdown only starts after battle begins")
 		battle.start()
 		battle.clock.set_speed(speed)
 		_check(battle.request_retreat() and not battle.request_retreat(), "retreat deadline cannot be reset by duplicate request")
@@ -122,7 +122,7 @@ func _test_content() -> void:
 	dog["max_spirit"] = -1
 	_check(not ContentRegistry.new().register_enemy(dog), "negative enemy resource rejected")
 	_check(registry.get_enemy(LegacyCombatFixture.ENEMY_ID)["max_spirit"] == 0, "definition reads isolated")
-	var hero := registry.get_character(GameManager.PARTY_IDS[0])
+	var hero := registry.get_character(GameManager.PLAYER_ID)
 	hero["max_stamina"] = 0
 	hero["max_spirit"] = 0
 	_check(ContentRegistry.new().register_character(hero), "zero stamina and spirit allowed")
@@ -132,20 +132,18 @@ func _test_content() -> void:
 func _test_cultivation() -> void:
 	var ids := ["mortal", "qi_refining", "foundation", "golden_core", "nascent_soul", "spirit_transformation"]
 	var names := ["凡人", "炼气", "筑基", "结丹", "元婴", "化神"]
-	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	for index in ids.size():
 		var id: String = "base.cultivation." + ids[index]
 		_check(hero.set_cultivation_rank(id), "registered cultivation can be assigned")
-		_check(hero.cultivation["name"] == names[index] and hero.cultivation["portrait_frame"] == "res://assets/pt0%d.webp" % index, "rank resolves correct name and frame")
+		_check(hero.cultivation["name"] == names[index] and int(hero.cultivation.order) == index, "rank resolves correct name and order")
 		_check(hero.hp == 50 and hero.stamina == 50 and hero.spirit == 50, "rank does not change approved prototype resources")
 	var before := hero.cultivation_rank_id
 	_check(not hero.set_cultivation_rank("missing.rank.id") and hero.cultivation_rank_id == before, "unknown rank rejected without changing state")
 	var raw := registry.get_cultivation("base.cultivation.mortal")
-	raw["portrait_window"] = [0.9, 0.1, 0.8, 0.8]
-	_check(not ContentRegistry.new().register_cultivation(raw), "frame window cannot exceed source bounds")
-	raw = registry.get_cultivation("base.cultivation.mortal")
-	raw["portrait_frame"] = "res://assets/missing-frame.webp"
-	_check(not ContentRegistry.new().register_cultivation(raw), "missing cultivation frame rejected")
+	_check(ContentRegistry.new().register_cultivation(raw), "rank can register independently of portrait art")
+	raw["order"] = -1
+	_check(not ContentRegistry.new().register_cultivation(raw), "negative rank order rejected")
 
 func _test_map_status() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
@@ -193,7 +191,7 @@ func _test_formation() -> void:
 	_test_companions()
 
 func _companions() -> Array:
-	return [CompanionState.new(registry.get_character(GameManager.PARTY_IDS[1]), registry), CompanionState.new(registry.get_character(GameManager.PARTY_IDS[2]), registry)]
+	return [CompanionState.new(registry.get_character(LegacyCombatFixture.PARTY_IDS[1]), registry), CompanionState.new(registry.get_character(LegacyCombatFixture.PARTY_IDS[2]), registry)]
 
 func _support_fixture() -> BattleSimulation:
 	var base := _fixture(1, 1000, 1000)
@@ -241,7 +239,7 @@ func _test_companions() -> void:
 		_check(same.size() == 4 and same[0]["kind"] == "item_activated" and same[1]["kind"] == "item_activated" and same[2]["key"] == BattleSimulation.trait_key(0, 0, 0), "same-time items then stable companion slots")
 	# Arbitrary active/passive combinations and two slots with the same definition.
 	for combo in [["flame", "rejuvenation"], ["ward", "vitality"], ["flame", "flame"], []]:
-		var raw := registry.get_character(GameManager.PARTY_IDS[1])
+		var raw := registry.get_character(LegacyCombatFixture.PARTY_IDS[1])
 		raw["traits"] = combo.map(func(id): return "base.trait." + id)
 		var base := _fixture(1, 1000)
 		var mixed := LegacyCombatFixture.battle(base.state.teams[0], base.state.teams[1], registry, [CompanionState.new(raw, registry)])
@@ -254,7 +252,7 @@ func _test_companions() -> void:
 	for roster in [[companions[0], companions[1], companions[0]], [companions[0], companions[0]]]:
 		var invalid := LegacyCombatFixture.battle(base.state.teams[0], base.state.teams[1], registry, roster)
 		_check(not invalid.start(), "oversize or duplicate support roster rejected")
-	var overflow := registry.get_character(GameManager.PARTY_IDS[1])
+	var overflow := registry.get_character(LegacyCombatFixture.PARTY_IDS[1])
 	overflow["id"] = "test.character.overflow"
 	overflow["traits"] = ["base.trait.ward", "base.trait.ward", "base.trait.ward"]
 	_check(not registry.register_character(overflow), "more than two trait slots rejected")
@@ -300,7 +298,7 @@ func _test_companions() -> void:
 	capped.start()
 	capped.advance(6)
 	_check(capped.state.teams[0][0].hp == 1020, "support heal respects passive-adjusted maximum")
-	var raw := registry.get_character(GameManager.PARTY_IDS[1])
+	var raw := registry.get_character(LegacyCombatFixture.PARTY_IDS[1])
 	raw["traits"] = ["base.trait.flame", "base.trait.rejuvenation"]
 	var ordered_base := _fixture(1, 1000, 1000)
 	var ordered := LegacyCombatFixture.battle(ordered_base.state.teams[0], ordered_base.state.teams[1], registry, [CompanionState.new(raw, registry)])
@@ -355,7 +353,7 @@ func _test_battle() -> void:
 	for member in battle.state.teams[0] + battle.state.teams[1]:
 		_check(member.stamina == 95, "each attacker pays five stamina")
 	var events := battle.drain_events().filter(func(e): return e["kind"] == "damage")
-	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PARTY_IDS[0] and events[1]["owner_id"] == LegacyCombatFixture.ENEMY_ID, "stable same-time ownership order")
+	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PLAYER_ID and events[1]["owner_id"] == LegacyCombatFixture.ENEMY_ID, "stable same-time ownership order")
 	battle.advance(100)
 	_check(battle.state.result == "victory" and battle.state.finished_at_usec == 30_000_000, "unassisted battle victory at thirty seconds")
 	_check(battle.state.activation_counts == [10, 9] and battle.state.teams[0][0].hp == 64, "dead dog cannot retaliate at lethal timestamp")
@@ -535,7 +533,7 @@ func _test_storage_and_medicine() -> void:
 	revive.start()
 	revive.advance(9)
 	_check(revive.state.activation_counts[0] > 0, "stamina restoration wakes exhausted weapon without premature draw")
-	var invalid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/items/huichun.json"))
+	var invalid: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://tests/fixtures/battle_samples/items/huichun.json"))
 	invalid["effects"][0]["resource"] = "mana"
 	_check(not ContentRegistry.new().register_item(invalid), "unsupported restoration resource rejected")
 

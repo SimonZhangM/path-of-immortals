@@ -26,7 +26,8 @@ func _run() -> void:
 	var detached := Settings.values_snapshot()
 	detached.bindings.map_inventory = KEY_X
 	check(Settings.value("bindings").map_inventory == KEY_I, "snapshot cannot mutate committed bindings")
-	check(service.defaults_for_page("game").size() == 7 and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 3 and service.defaults_for_page("audio").size() == 4 and service.defaults_for_page("other").is_empty(), "page defaults cover exact supported settings")
+	var cursor_defaults: Dictionary = service.defaults_for_page("other")
+	check(service.defaults_for_page("game").size() == 7 and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 3 and service.defaults_for_page("audio").size() == 4 and cursor_defaults == {"custom_cursor": true, "cursor_size": "normal"}, "page defaults cover exact supported settings")
 	check(InputMap.has_action("dialogue_continue") and InputMap.action_get_events("dialogue_continue").size() == 1, "dialogue action installed with one key")
 	var changed_count := [0]
 	service.settings_changed.connect(func(): changed_count[0] += 1)

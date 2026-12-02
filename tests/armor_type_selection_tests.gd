@@ -1,7 +1,7 @@
 extends SceneTree
 
 const Selection = preload("res://scripts/simulation/armor_type_selection.gd")
-var registry := ContentRegistry.new()
+var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 var checks := 0
 var failures := 0
 var serial := 0

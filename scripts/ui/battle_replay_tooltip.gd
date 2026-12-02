@@ -160,7 +160,7 @@ func _build_header(parent: VBoxContainer, item: ItemData, context: Dictionary) -
 	if quality > 0:
 		var badge := TextureRect.new()
 		badge.name = "QualityBadge"
-		badge.texture = BattleActionButton.trimmed_art("res://assets/levelbq-%d.webp" % quality)
+		badge.texture = BattleActionButton.trimmed_art("res://assets/item-level-levelbq%d.webp" % quality)
 		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		badge.custom_minimum_size = Vector2(40 * badge.texture.get_width() / badge.texture.get_height(), 40)

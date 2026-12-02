@@ -51,7 +51,7 @@ func run() -> void:
 		check(registry.get_item(card.entry.id).tags == [levels[n], "青岚宗"], "tooltip uses same tags")
 		if n == 5: target = card
 	for n in [4,5]:
-		var texture: Texture2D = load("res://assets/level-%d.webp" % n)
+		var texture: Texture2D = load("res://assets/item-level-level%d.webp" % n)
 		check(texture.get_image().has_mipmaps(), "updated background has mipmaps")
 	var data := model.drag_data("storage", target.entry.storage_id)
 	var original := model.snapshot()

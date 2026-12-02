@@ -6,7 +6,7 @@
   "profiles": {
     "base.board.qinglan_1": {
       "board_definition": "res://data/boards/qinglan_1.json",
-      "texture": "res://assets/zhenpan-qlz-1.webp",
+      "texture": "res://assets/item-zhenpan-character-qlz-1.webp",
       "source_size": [
         1254,
         1254
@@ -36,7 +36,7 @@
     },
     "base.board.qinglan_2": {
       "board_definition": "res://data/boards/qinglan_2.json",
-      "texture": "res://assets/zhenpan-qlz-2.webp",
+      "texture": "res://assets/item-zhenpan-character-qlz-2.webp",
       "source_size": [
         1254,
         1454
@@ -66,7 +66,7 @@
     },
     "base.board.qinglan_3": {
       "board_definition": "res://data/boards/qinglan_3.json",
-      "texture": "res://assets/zhenpan-qlz-3.webp",
+      "texture": "res://assets/item-zhenpan-character-qlz-3.webp",
       "source_size": [
         1254,
         1254
@@ -96,7 +96,7 @@
     },
     "base.board.qinglan_4": {
       "board_definition": "res://data/boards/qinglan_4.json",
-      "texture": "res://assets/zhenpan-qlz-4.webp",
+      "texture": "res://assets/item-zhenpan-character-qlz-4.webp",
       "source_size": [
         1254,
         1400
@@ -126,7 +126,7 @@
     },
     "base.board.qinglan_5": {
       "board_definition": "res://data/boards/qinglan_5.json",
-      "texture": "res://assets/zhenpan-qlz-5.webp",
+      "texture": "res://assets/item-zhenpan-character-qlz-5.webp",
       "source_size": [
         1254,
         1454

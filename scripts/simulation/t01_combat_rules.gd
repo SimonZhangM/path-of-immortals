@@ -517,7 +517,7 @@ func _activate(id: String, at: int) -> void:
 					restore_token = _serial
 					owner.temporary_effects[item.id] = {"until": maxi(int(owner.temporary_effects.get(item.id, {}).get("until", 0)), at + roundi(e.interval * e.ticks * 1_000_000)), "token": restore_token}
 				for tick in range(1, int(e.ticks) + 1):
-					sim.queue.schedule(at + roundi(tick * float(e.interval) * 1_000_000), "t01_restore", {"member": owner, "resource": e.resource, "value": e.value, "item_id": item.id, "token": restore_token, "source": source.merged({"periodic":true})}, -3)
+					sim.queue.schedule(at + roundi(tick * float(e.interval) * 1_000_000), "t01_restore", {"member": owner, "resource": e.resource, "value": e.value, "item_id": item.id, "token": restore_token, "final_hp_tick": e.resource == "hp" and tick == int(e.ticks), "source": source.merged({"periodic":true})}, -3)
 					sim._pending_restores += 1
 			"cleanse_toxin":
 				var removed := layers(owner, "毒蚀")

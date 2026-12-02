@@ -138,7 +138,7 @@ func _check_icon(dialog: MapCultivationDialog, index: int) -> void:
 	var visible_rect:=Rect2(rect.position+(bounds.position-atlas.region.position)*factor,bounds.size*factor)
 	var card: Rect2=dialog.mode_buttons[index].get_meta("source_rect")
 	var expected_height:=79.8 if index==1 else 84.0
-	var expected_y:=379.0
+	var expected_y:=369.0
 	if index==0: expected_y-=1.0
 	elif index==1: expected_y+=1.0
 	check(is_equal_approx(visible_rect.size.y,expected_height),"requested visible icon height "+str(index))

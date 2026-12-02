@@ -68,13 +68,15 @@ def matte(rgb,gender,cutoff=None):
     assert not result[660:,585:,3].any()
     return result,guard,int(unchanged.sum())
 
-def process(gender,level=1):
+def process(gender,level=1,out=None,action='idle',cutoff=None):
     level_part='' if level==1 else f'level{level}-'
-    out=ROOT/f'output/animations/doubao-{gender}-{level_part}idle-20261201-v01'
+    if out is None:
+        out=ROOT/f'output/animations/doubao-{gender}-{level_part}idle-20261201-v01'
     meta=json.loads((out/'processing.json').read_text(encoding='utf-8'))
     arrays,visible,records=[],[],[]
     playback_indices=[]
-    cutoff=.28 if level==2 or gender=='male' else .20
+    if cutoff is None:
+        cutoff=.28 if level==2 or gender=='male' else .20
     h,w=meta['height'],meta['width']
     thresholds=np.tile(np.array([[.30,.566667],[.70,.433333]])*255,((h+1)//2,(w+1)//2))[:h,:w]
     for i,item in enumerate(meta['original_frames']):
@@ -110,7 +112,7 @@ def process(gender,level=1):
     count=len(frames)
     ticks=[round(i*100/meta['fps']) for i in range(count+1)]
     durations=[10*(b-a) for a,b in zip(ticks,ticks[1:])]
-    target=out/f'{gender}-{level_part}idle-transparent.gif'
+    target=out/f'{gender}-{level_part}{action}-transparent.gif'
     with target.open('wb') as stream:
         for block in GifImagePlugin._get_global_header(frames[0],{'loop':0,'transparency':255,'background':255}):stream.write(block)
         for frame,duration in zip(frames,durations):

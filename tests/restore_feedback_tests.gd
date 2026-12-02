@@ -59,7 +59,7 @@ func run() -> void:
 	var flight = ui._restore_flights[0]
 	var origin: Vector2 = ui.get_global_transform_with_canvas().affine_inverse() * bag.recovery_origin(recovery)
 	check(flight.origin.is_equal_approx(origin), "origin is source board footprint center")
-	check(flight.texture.resource_path == "res://assets/player-status-stamina.webp" and flight.destination == card.stat_bars.stamina, "specified stamina artwork and resource bar")
+	check(flight.texture.resource_path == "res://assets/UI-player-status-stamina.webp" and flight.destination == card.stat_bars.stamina, "specified stamina artwork and resource bar")
 	sim.clock.speed_multiplier = 5
 	sim.clock.paused = true
 	ui._advance_restore_flights(0.75)
@@ -140,7 +140,7 @@ func run() -> void:
 	for fx in ui._restore_flights:
 		check(fx.origin.is_equal_approx(buff_origin), "resource tick starts at recipient buff icon")
 		var resource: String = "spirit" if fx.destination == card.stat_bars.spirit else "stamina"
-		check(fx.texture.resource_path == "res://assets/player-status-%s.webp" % resource, "specified buff recovery artwork")
+		check(fx.texture.resource_path == "res://assets/UI-player-status-%s.webp" % resource, "specified buff recovery artwork")
 	if DisplayServer.get_name() != "headless":
 		ui._advance_restore_flights(0.35)
 		await RenderingServer.frame_post_draw
@@ -166,7 +166,7 @@ func run() -> void:
 	ui.ally_panel.status_icons.refresh(owner)
 	game.presentation_events.emit(status_events)
 	check(ui._restore_flights.size() == 1 and ui._restore_flights[0].origin.is_equal_approx(buff_origin), "last layer still flies from recipient life icon")
-	check(ui._restore_flights[0].texture.resource_path == "res://assets/player-status-health.webp" and ui._restore_flights[0].destination == card.stat_bars.hp, "health icon lands in recipient health bar")
+	check(ui._restore_flights[0].texture.resource_path == "res://assets/UI-player-status-health.webp" and ui._restore_flights[0].destination == card.stat_bars.hp, "health icon lands in recipient health bar")
 	ui._clear_restore_flights()
 	game.presentation_events.emit(status_events)
 	game.restart()

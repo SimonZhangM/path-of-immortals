@@ -1,6 +1,6 @@
 extends SceneTree
 ## Static layout previews only. No input injection, claims or save reads/writes.
-const OUTPUT := "res://artifacts/gushu-current-tier-20261127/layout"
+const OUTPUT := "res://artifacts/gushu-card-layout"
 const Achievements = preload("res://scripts/core/game_achievements.gd")
 var issues: Array[String] = []
 var icon_series: Dictionary = {}
@@ -50,10 +50,12 @@ func render_previews() -> void:
 	var panel = load("res://scripts/map/map_achievement_panel.gd").new()
 	root.add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	panel.present(preview_data())
+	var data := preview_data()
+	panel.present(data)
 	for resolution in [Vector2i(1920,1080), Vector2i(2560,1440)]:
 		root.size = resolution
-		for category: String in ["training", "battle", "craft", "travel", "legend"]:
+		for tab: Dictionary in panel.layout.tabs:
+			var category: String = tab.id
 			panel.select_category(category)
 			await settle()
 			for card in panel.cards.values():
@@ -76,7 +78,7 @@ func render_previews() -> void:
 				await settle()
 				if panel.list_scroll.scroll_vertical == current: break
 				page += 1
-	if icon_series.size() != 16: issues.append("Expected 16 distinct series textures")
+	if icon_series.size() != data.entries.size(): issues.append("Expected a distinct texture for each visible series")
 	print("GUSHU STATIC PREVIEW: ", image_count, " images; ", icon_series.size(), " series icons; ", issues.size(), " layout issues")
 	for issue in issues: push_error(issue)
 	panel.free()

@@ -1,7 +1,7 @@
 {
   "id": "base.npc.luhuaizhen",
   "name": "陆怀真",
-  "portrait": "res://assets/ui-portrait-luhuaizhen.webp",
+  "portrait": "res://assets/ui-portrait-npc-luhuaizhen.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.luhuaizhen.welcome",
   "topics": [
@@ -822,19 +822,19 @@
         },
         {
           "speaker": "npc",
-          "text": "这是修炼中很值得留意的事。"
+          "text": "前头转得快，到了后头呢？"
         },
         {
           "speaker": "npc",
-          "text": "你既然开始用阵盘安排功法与器具，就不能只顾着看修为增长得快不快。"
+          "text": "你再想想，头一回觉出吃力，是在哪儿？"
         },
         {
           "speaker": "player",
-          "text": "我只顾着看转得快，没留意还能撑多久。"
+          "text": "最早那几下还顺，往后越转越吃力。"
         },
         {
           "speaker": "npc",
-          "text": "不错。"
+          "text": "嗯，咱们就从这儿看。"
         },
         {
           "speaker": "npc",

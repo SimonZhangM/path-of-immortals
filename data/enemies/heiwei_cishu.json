@@ -64,7 +64,6 @@
       "脆弱",
       "多样攻击"
     ],
-    "battle_background": "res://assets/battle-wumingjiuci-heiweicishu.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-wumingjiuci-heiweicishu.webp"
   }
 }

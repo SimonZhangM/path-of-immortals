@@ -1,7 +1,7 @@
 {
   "id": "base.npc.peizhaoheng",
   "name": "裴照衡",
-  "portrait": "res://assets/ui-portrait-peizhaoheng.webp",
+  "portrait": "res://assets/ui-portrait-npc-peizhaoheng.webp",
   "portrait_region": [
     0,
     0,

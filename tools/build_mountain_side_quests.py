@@ -22,7 +22,7 @@ speakers.update(read('data/dialogues/common_speakers.json'))
 speakers.update(read('data/quests/qinglan_departure.json')['speakers'])
 ids = {'主角':'base.map_player.chen_yu','旁白':'base.narrator','许长海':'base.npc.xuchanghai','谢云舒':'base.npc.xieyunshu'}
 for name, slug in [('杜守安','dushouan'),('杜明川','dumingchuan'),('陆行远','luxingyuan'),('引路人','yinluren'),('顾承岳','guchengyue')]:
-    path = f'assets/ui-portrait-{slug}.webp'
+    path = f'assets/ui-portrait-npc-{slug}.webp'
     w,h = Image.open(ROOT/path).size
     ids[name] = 'base.npc.'+slug
     speakers[ids[name]] = {'name':name,'portrait':'res://'+path,'portrait_region':[0,0,w,h], 'portrait_frame':'res://assets/UI-portrait-'+('xiuxianzhe' if name=='顾承岳' else 'putongren')+'.webp'}
@@ -80,7 +80,7 @@ for key,title,loc,req,goal,img in [('intro','第一段 巷口听见的话',alley
     s[key]=scene(section(parts[1],title).split('\n##### 灵石不足分支',1)[0],loc,req,goal,img)
 for key, old_point in [('intro',9),('confront',9),('snacks',13)]:
     s[key]['legacy_locations']=[location('qingshizhen',old_point)]
-transfer(s['confront'],'grant_coins','今天多亏你们')
+transfer(s['confront'],'grant_coins','这些是我的一点心意')
 s['confront']['transfer']['quantity']=6
 s['confront']['transfer']['allow_deferral']=False
 pay_index=next(i for i,t in enumerate(s['snacks']['lines']) if '在摊前付了钱' in t)

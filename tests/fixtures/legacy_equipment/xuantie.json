@@ -12,7 +12,7 @@
     2,
     2
   ],
-  "icon": "res://assets/images/items/iron_armor.svg",
+  "icon": "res://assets/item-armor-xp-tiejia.webp",
   "cooldown": 0,
   "stamina_cost": 0,
   "effects": [

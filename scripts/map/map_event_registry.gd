@@ -469,8 +469,7 @@ func _validate_encounter(raw: Dictionary) -> String:
 		if art[key] == "": continue
 		if not art[key] is String or not ResourceLoader.exists(art[key], "Texture2D"):
 			return "地图遭遇图片不存在：" + key
-	for key in ["battle_background", "enemy_summary"]:
-		if art.has(key): return "怪物展示请配置在敌人主档：" + key
+	if art.has("battle_background"): return "怪物展示请配置在敌人主档：battle_background"
 	return ""
 
 func _valid_rect(rect: Variant) -> bool:

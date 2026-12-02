@@ -213,19 +213,6 @@ func register_cultivation(raw: Dictionary) -> bool:
 		error = "invalid cultivation buff bonuses"
 	if error.is_empty() and not _nonnegative_integer(raw.get("order")):
 		error = "cultivation order must be a nonnegative integer"
-	var frame: Variant = raw.get("portrait_frame")
-	if error.is_empty() and (not frame is String or not FileAccess.file_exists(frame)):
-		error = "cultivation portrait frame must exist"
-	var window: Variant = raw.get("portrait_window")
-	if error.is_empty():
-		if not window is Array or window.size() != 4:
-			error = "portrait window requires normalized x, y, width, height"
-		else:
-			for value in window:
-				if not (value is int or value is float) or not is_finite(float(value)) or float(value) < 0 or float(value) > 1:
-					error = "portrait window values must be between zero and one"
-			if error.is_empty() and (window[2] <= 0 or window[3] <= 0 or window[0] + window[2] > 1 or window[1] + window[3] > 1):
-				error = "portrait window must fit within frame"
 	if not error.is_empty():
 		return _reject(raw, error)
 	_cultivation[raw["id"]] = raw.duplicate(true)

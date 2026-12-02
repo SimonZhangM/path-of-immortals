@@ -17,13 +17,14 @@ func find_tier(s, id: String) -> Dictionary:
 func expansion_model() -> void:
 	state=fresh()
 	var view := A.view(state)
-	check(view.entries.size()==16 and view.total==36,"16 visible series,36 published tiers")
-	check(view.entries.filter(func(r): return r.get("preview",false)).size()==2,"two long-term series visible")
+	check(view.entries.size()==20 and view.total==46,"20 visible series,46 published tiers")
+	check(view.entries.filter(func(r): return not r.tiers[0].available).size()==2,"two fully future series visible")
 	for id in ["mastery","bosses"]:
 		for n in range(1,4):
 			var t := find_tier(state,"base.achievement.%s.%d"%[id,n])
 			check(not t.is_empty() and not t.available and not t.ready,"future tier is visible but not eligible")
-	for id in ["alchemy","dungeons","volumes"]:
+	check(not find_tier(state,"base.achievement.pill_variety.3").available,"twentieth pill is a visible future tier")
+	for id in ["dungeons","volumes"]:
 		check(find_tier(state,"base.achievement."+id+".1").is_empty(),"other future series stays hidden")
 	var before := state.snapshot()
 	for id in ["mastery","bosses"]:

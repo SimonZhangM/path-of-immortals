@@ -2,7 +2,7 @@
   "id": "base.board.xiwenlingyuan",
   "name": "溪纹灵螈阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-xiwenlingyuan.webp",
+  "texture": "res://assets/item-zhenpan-enemy-xiwenlingyuan.webp",
   "source_size": [
     1448,
     1086

@@ -125,9 +125,9 @@
 
 | 参照 | 实际资源 | 文件尺寸 | 运行引用 |
 | --- | --- | --- | --- |
-| 沈砚舟 | [现用头像](../assets/ui-portrait-shenyanzhou.webp) | 411×411 | `data/quests/river_story.json`中沈砚舟，取完整方图 |
-| 佟婉棠（运行文稿作佟晚棠，同一人物） | [现用头像](../assets/ui-portrait-tongwantang.webp) | 339×339 | `data/map_events/qingshizhen_inn.json`的`conversation_portrait` |
-| 苏清禾 | [现用头像](../assets/UI-portrait-suqinghe.webp) | 354×354 | `data/quests/river_story.json`中苏清禾，取完整方图 |
+| 沈砚舟 | [现用头像](../assets/ui-portrait-npc-shenyanzhou.webp) | 411×411 | `data/quests/river_story.json`中沈砚舟，取完整方图 |
+| 佟婉棠（运行文稿作佟晚棠，同一人物） | [现用头像](../assets/ui-portrait-npc-tongwantang.webp) | 339×339 | `data/map_events/qingshizhen_inn.json`的`conversation_portrait` |
+| 苏清禾 | [现用头像](../assets/ui-portrait-npc-suqinghe.webp) | 354×354 | `data/quests/river_story.json`中苏清禾，取完整方图 |
 
 ### 画风观察
 
@@ -153,7 +153,15 @@
 
 三张文件虽然分别为411／339／354像素，但头部取景接近；文件像素尺寸、画内头部占比、游戏UI显示尺寸是三个独立项目。既有“原稿宽高40%交付”规则保持，本次未指定新的统一像素尺寸。弹窗左侧人物场景图的“人物高度约50%”规则不适用于portrait。
 
-## 头像文件命名（2026-11-23最新）
+## NPC与敌方头像命名（2026-12-02）
+
+NPC 头像使用 `ui-portrait-npc-{姓名拼音}.webp`，例如程素宁 `ui-portrait-npc-chengsuning.webp`、林婉清 `ui-portrait-npc-linwanqing.webp`。敌方头像使用 `ui-portrait-enemy-{名称拼音}.webp`，例如青壳河鼋 `ui-portrait-enemy-qingkeheyuan.webp`。新交付的 PNG 沿用相同的文件名主干。
+
+角色有多张现用头像时，在拼音后追加用途或形态。试炼木傀的战斗图使用 `ui-portrait-enemy-shilianmukui.webp`，剧情图使用 `ui-portrait-enemy-shilianmukui-juqing.webp`。阿璃两种形态分别使用 `ui-portrait-npc-ali.webp` 和 `ui-portrait-npc-ali-human.webp`。主角、旁白和边框沿用各自的命名规则。
+
+现有 29 张 NPC 头像与 16 张敌方头像已经迁移。游戏引用、导入配置和生成工具随文件名更新，原图字节、UID 与导入参数均已核对。[旧名、新名和 SHA 清单](sources/portrait-npc-enemy-renames-20261202.json)
+
+## 头像文件命名（2026-11-23历史）
 
 只有主角母亲林婉清保留`ui-portrait-mom-linwanqing`。其他人物统一为`ui-portrait-{姓名拼音}`，例如`ui-portrait-tangyinghe.webp`；PNG交付副本同样不加`mom`。此规则覆盖此前把mom误作为通用前缀的约定，原有正确命名（如沈砚舟、许长海）继续保留。
 
@@ -195,4 +203,4 @@
 
 逐张复核不同人物身份、画风、脸占画幅大小、姿态与背景，并与实际头像及认可例图比较。保持脸型辨识度，不能仅靠换衣服颜色区分人物。核验文件解码、方形尺寸、不透明背景和复制哈希；新稿需由用户审阅，不把用过模板直接等同于新成图已获认可。
 
-后续头像出图须一次完成正式命名及已要求的副本交付，沿用 `ui-portrait-{姓名拼音}.png`；参见[统一命名交付规则](story-art-style-guide.md#正式命名与一次交付2026-11-19)。
+后续头像出图须一次完成正式命名及已要求的副本交付。[统一命名交付规则](story-art-style-guide.md#正式命名与一次交付2026-11-19)

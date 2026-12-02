@@ -2,7 +2,7 @@
   "reference": "qingshizhen Points/N01/Sign: same frame, offset, scale and location idle profile; 210.102px longest icon dimension before parent transforms.",
   "icons": {
     "home": {
-      "asset": "assets/map-home.webp",
+      "asset": "assets/map-icon-zijia.webp",
       "region": [15, 31, 272, 242],
       "scale": 0.772,
       "frame": "round"
@@ -78,7 +78,7 @@
       "scale": 0.719527397
     },
     "warehouse": {
-      "asset": "assets/map-cangku.webp",
+      "asset": "assets/map-icon-cangku.webp",
       "region": [
         20,
         32,
@@ -88,7 +88,7 @@
       "scale": 0.789857143
     },
     "sect_shop": {
-      "asset": "assets/map-xianmenshangpu.webp",
+      "asset": "assets/map-icon-xianmenshangpu.webp",
       "region": [
         17,
         5,

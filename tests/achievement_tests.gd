@@ -25,10 +25,10 @@ func model_checks() -> void:
 		for tier: Dictionary in row.tiers:
 			count+=1
 			full.unlocked[tier.id]={"day":0,"legacy":false}
-	check(count==62 and A.catalog().entries.size()==19,"19 series/62 tiers")
+	check(count==69 and A.catalog().entries.size()==22,"22 series/69 tiers")
 	check(A.valid(full),"full ledger")
 	var bonuses := A.bonuses(full)
-	var expected := {"hp_flat":70,"stamina_flat":130,"spirit_flat":65,"resource_bp":900,"cultivation_bp":1000,"experience_bp":1000,"damage_bp":2000,"crit_bp":250,"evasion_bp":450,"alchemy_bp":1000,"hp_regen_bp":10,"stamina_regen_bp":10,"spirit_regen_bp":10}
+	var expected := {"hp_flat":90,"stamina_flat":130,"spirit_flat":85,"resource_bp":900,"cultivation_bp":1000,"experience_bp":1000,"damage_bp":2000,"crit_bp":300,"evasion_bp":450,"alchemy_bp":1000,"hp_regen_bp":10,"stamina_regen_bp":10,"spirit_regen_bp":10}
 	check(bonuses==expected,"all-future total bonuses")
 	check(is_equal_approx(A.alchemy_extra_chance(full,.1),.2),"alchemy 10%+10pp=20%")
 	check(A.maxima(state.growth,full).spirit==0,"mortal spirit stays zero")
@@ -104,7 +104,7 @@ func model_checks() -> void:
 	check(A.cultivation(state,100)==120,"lodging10% plus achievement10% additive")
 	check(A.record_alchemy(state,2,"batch1") and not A.record_alchemy(state,2,"batch1"),"future alchemy counts actual pills exactly once")
 	var view := A.view(state,true)
-	check(view.total==36 and view.effect_count==12,"only36 current tiers enter denominator")
+	check(view.total==46 and view.effect_count==12,"only46 current tiers enter denominator")
 	view.entries[0].title="changed"
 	check(A.catalog().entries[0].title!="changed","view detached from definitions")
 	state=fresh();state.achievements=full.duplicate(true)
@@ -117,6 +117,59 @@ func model_checks() -> void:
 	state.growth.realm=0;state.growth.resources.spirit=0
 	A.recover_second(state,{"hp":67,"stamina":53,"spirit":29})
 	check(state.growth.resources.spirit==0,"mortal regen remains0")
+
+func activity_checks() -> void:
+	var s := fresh()
+	var snapshot := s.snapshot()
+	snapshot.owned_units = {}
+	snapshot.placements = []
+	var pill := "base.map_item.hemostatic_pill"
+	snapshot.owned_units["alchemy.8.0"] = pill
+	snapshot.owned_units["alchemy.8.1"] = pill
+	snapshot.owned_units["shop.9.0"] = "base.map_item.sinew_pill"
+	snapshot.battle_rewards = {"old-ape":{"enemy_id":"base.enemy.yanbilingyuan_shouxue", "drops":[A.FRUIT_DROP]}}
+	snapshot.granted_rewards = snapshot.get("granted_rewards", {})
+	for receipt_id in ["0.travel_medicine","0.road_repairs","2.night_medicine"]:
+		snapshot.granted_rewards["base.map_reward.tudimiao."+receipt_id] = {"item_id":pill,"quantity":1}
+	for key in ["brewed_kinds","quick_ape","aid_months"]: snapshot.achievements.sets.erase(key)
+	check(s.restore(snapshot).is_empty(), "load pre-expansion activity ledger")
+	check(s.achievements.sets.brewed_kinds.keys()==[pill], "only self-brewed stock reinstates a distinct pill")
+	check(s.achievements.sets.aid_months.size()==2, "two unique old aid months")
+	check(A.claim(s,"base.achievement.swift_ape.1").is_empty(), "recorded unconsumed fruit qualifies either ape")
+	var aid = preload("res://scripts/map/tudimiao_mutual_aid.gd")
+	var row: Dictionary = aid.entries[0]
+	check(s.advance_days(3*30,"test.aid.month").is_empty(), "advance to distinct aid month")
+	var funding_error := s.add_reward({"id":"base.map_reward.activity_fixture","item_id":row.requirements[0].item_id,"quantity":4})
+	check(funding_error.is_empty(), "fund third aid month: "+funding_error)
+	var delivery: Dictionary = aid.deliver(s,"",0,0,aid.month(s))
+	check(delivery.error.is_empty(), "real delivery adds third month: "+str(delivery.error))
+	check(A.claim(s,"base.achievement.village_aid.1").is_empty(), "third aid month unlocks first tier")
+	var n := 0
+	for recipe: Dictionary in preload("res://scripts/map/map_alchemy.gd").recipes():
+		n += 1
+		A.record_alchemy(s, 3, "test.%d"%n, recipe.output_item_id)
+	check(s.achievements.sets.brewed_kinds.size()==19, "22 successful recipes give 19 distinct products")
+	for tier in [1,2]:
+		check(A.claim(s,"base.achievement.pill_variety.%d"%tier).is_empty(),"claim distinct pill tier")
+	check(not A.claim(s,"base.achievement.pill_variety.3").is_empty(), "twentieth product tier remains unavailable")
+	var bonuses := A.bonuses(s.achievements)
+	check(bonuses.spirit_flat==10 and bonuses.hp_flat==5 and bonuses.crit_bp==50, "claimed activity rewards stack")
+	var loaded := MapLoadoutStore.candidate(s)
+	check(loaded.error.is_empty() and loaded.state.achievements==s.achievements, "no replay or loss of migrated and new activity")
+	var panel := preload("res://scripts/map/map_achievement_panel.gd").new()
+	root.add_child(panel)
+	panel.present(A.view(s))
+	var series_by_tab := {"battle":"swift_ape","craft":"pill_variety","people":"village_aid"}
+	for tab: String in series_by_tab:
+		panel.select_category(tab)
+		check(panel.cards.has("base.achievement."+series_by_tab[tab]+".1"),"activity card in "+tab)
+	for tier in [1,2]:
+		check(A.advance_tier(s,"base.achievement.pill_variety.%d"%tier).is_empty(),"advance claimed distinct pill tier")
+	panel.present(A.view(s))
+	panel.select_category("craft")
+	var locked: Control = panel.cards["base.achievement.pill_variety.3"]
+	check(locked.has_node("FutureAvailability") and locked.ready_button.disabled,"twentieth product tier shown as future")
+	panel.queue_free()
 
 func battle_checks() -> void:
 	var p:=actor();var e:=actor();e.id="test.enemy";e.definition.id=e.id
@@ -163,6 +216,7 @@ func run() -> void:
 	state=fresh()
 	realm_reward_checks()
 	model_checks()
+	activity_checks()
 	battle_checks()
 	print("ACHIEVEMENTS: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

@@ -1,0 +1,14 @@
+{
+  "id": "base.character.role_2",
+  "name": "青璃",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "max_hp": 100,
+  "max_stamina": 100,
+  "max_spirit": 100,
+  "portrait": "res://assets/ui-portrait-npc-lurenshixiong.webp",
+  "board_layout": "base.board.roots",
+  "traits": [
+    "base.trait.rejuvenation",
+    "base.trait.ward"
+  ]
+}

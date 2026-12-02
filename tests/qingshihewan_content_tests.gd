@@ -39,7 +39,7 @@ func run() -> void:
 		check(enemy.maximum("hp")==expected[0] and enemy.maximum("stamina")==expected[1] and enemy.maximum("spirit")==0, key+" resources")
 		check(enemy.armor_type==expected[2] and enemy.maximum("armor")==expected[3] and enemy.armor==0,key+" armor starts empty, cap from organs")
 		check(enemy.inventory.grid_size==Vector2i(3,3) and enemy.inventory.occupied_cells()==expected[4],key+" board footprint")
-		check(definition.encounter_descriptions.size()==3 and definition.presentation.summary.size()==4,key+" three narratives and four summaries")
+		check(definition.encounter_descriptions.size()==3,key+" three encounter narratives")
 		var is_pig := key=="chisong_liaozhu"
 		check(registry.enemy_battle_error(definition.id).is_empty(),key+" real battle availability")
 		check(definition.progression_rewards.cultivation==(5 if is_pig else 3) and definition.progression_rewards.experience==(2 if is_pig else 1),key+" rewards")

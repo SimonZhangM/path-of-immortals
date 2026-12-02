@@ -97,14 +97,14 @@
       "kind": "spirit_stones",
       "name": "灵石",
       "quantity": 20,
-      "icon": "res://assets/player-status-coin.webp"
+      "icon": "res://assets/UI-player-status-coin.webp"
     }
   ],
   "people": [
     {
       "id": "base.npc.yesongnian",
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp"
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp"
     }
   ],
   "locations": {

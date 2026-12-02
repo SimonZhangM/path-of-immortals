@@ -5,7 +5,6 @@ extends Control
 signal accept_requested
 
 const DESIGN_SIZE := Vector2(540, 540)
-const FRAME_REGION := Rect2(25, 12, 894, 894)
 const CONTENT_WIDTH := 480.0
 const ACTION_SIZE := Vector2(CONTENT_WIDTH / 3.0, 57.6)
 const ACTION_BOTTOM_GAP := 64.2
@@ -40,12 +39,6 @@ func _init() -> void:
 	canvas.size = DESIGN_SIZE
 	add_child(canvas)
 	backing = TextureRect.new()
-	var atlas := AtlasTexture.new()
-	atlas.atlas = load("res://assets/UI-jiaohu-size1.webp")
-	# Align the higher-resolution frame with the original 540px layout.
-	# Its transparent padding differs from the old 910x700 source image.
-	atlas.region = FRAME_REGION
-	backing.texture = atlas
 	backing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backing.size = DESIGN_SIZE
 	backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -122,6 +115,7 @@ func _label(text: String, rect: Rect2, font_size: int, color: Color, parent: Con
 
 func present(record: Dictionary, _category_name: String, handover := false, dim_background := true, closing_accepts := false) -> void:
 	_clear_changes()
+	accept_button.set_meta(UiButtonAudio.SILENT_CLICK, false)
 	close_as_accept = closing_accepts
 	close_button.visible = close_as_accept
 	shade.visible = dim_background
@@ -147,9 +141,10 @@ func _clear_changes() -> void:
 		tile.queue_free()
 	change_cards.clear()
 
-func present_changes(changes: Array) -> void:
+func present_changes(changes: Array, silent_confirmation := false) -> void:
 	# A receipt for an already committed exchange. Confirmation never grants items.
 	_clear_changes()
+	accept_button.set_meta(UiButtonAudio.SILENT_CLICK, silent_confirmation)
 	if card != null:
 		canvas.remove_child(card)
 		card.queue_free()

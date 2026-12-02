@@ -5,13 +5,13 @@ signal cancelled
 signal gathering_requested(forecast: Dictionary)
 
 # Coordinates follow the existing artwork; trim only the outer transparent canvas.
-const CARD_RECTS := [Rect2(657,548,216,245), Rect2(918,548,211,245), Rect2(1175,548,214,245)]
-# The common backgrounds retain the original item and method-card bands.
+const CARD_TOP := 555.0
+const CARD_RECTS := [Rect2(657,CARD_TOP,216,245), Rect2(918,CARD_TOP,211,245), Rect2(1175,CARD_TOP,214,245)]
 const HERB_FRAME := Rect2(730,198,267,286)
 const HERB_IMAGE_BOTTOM := 413.0
 const HERB_NAME_BOTTOM := 449.0
 const FORECAST_FRAME := Rect2(1049,198,268,286)
-const METHOD_TIME_BOTTOM := 733.0
+const METHOD_TIME_BOTTOM := CARD_TOP + 185.0
 const INK := Color("fbf4bf")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
 const ILLUSTRATION_AREA := Rect2(78,84,538,744)
@@ -120,7 +120,7 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	method_note.add_theme_font_override("font", _kai_font)
 	method_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	method_note.clip_text = true
-	method_heading = _label("选择"+options.activity+"方式", Rect2(CARD_RECTS[1].get_center().x-108.5,497.5,217,37), 23, INK, true, true)
+	method_heading = _label("选择"+options.activity+"方式", Rect2(CARD_RECTS[1].get_center().x-108.5,CARD_TOP-50.5,217,37), 23, INK, true, true)
 	herb_slot = HerbSlot.new()
 	herb_slot.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_place(herb_slot, HERB_FRAME)
@@ -263,11 +263,11 @@ func _build_method(index: int) -> void:
 	_place(highlight, rect.grow(2))
 	highlight.hide()
 	selection_frames.append(highlight)
-	_label(method.name, Rect2(rect.position.x+8,600+options.method_name_offset_y,rect.size.x-16,39), 26, Color(method.color), true, true).name = "MethodName%d" % index
+	_label(method.name, Rect2(rect.position.x+8,rect.position.y+52+options.method_name_offset_y,rect.size.x-16,39), 26, Color(method.color), true, true).name = "MethodName%d" % index
 	var forecast := options.forecast(index)
-	var gain := _label("获得 %d～%d %s" % [forecast.total_min,forecast.total_max,options.unit], Rect2(rect.position.x+76,649,rect.size.x-85,38), 18)
+	var gain := _label("获得 %d～%d %s" % [forecast.total_min,forecast.total_max,options.unit], Rect2(rect.position.x+76,rect.position.y+101,rect.size.x-85,38), 19)
 	yield_labels.append(gain)
-	var time := _label("耗时 %d天" % forecast.days, Rect2(rect.position.x+76,694,rect.size.x-85,37), 18)
+	var time := _label("耗时 %d 天" % forecast.days, Rect2(rect.position.x+76,rect.position.y+146,rect.size.x-85,37), 19)
 	gain.add_theme_font_override("font", _kai_font)
 	time.add_theme_font_override("font", _kai_font)
 	var action: BaseButton

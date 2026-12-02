@@ -16,10 +16,10 @@ func _near(actual: float, expected: float, message: String) -> void:
 	_check(is_equal_approx(actual, expected), "%s: %s expected %s" % [message, actual, expected])
 
 func _fixture(slow_attack := true) -> Dictionary:
-	var registry := ContentRegistry.new()
+	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 	registry.load_base_content()
 	MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
-	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	hero.definition.max_hp = 95
 	dog.definition.max_hp = 95

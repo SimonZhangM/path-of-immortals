@@ -143,6 +143,8 @@ static func sync_flags(state: MapLoadoutState) -> void:
 	RiverBountyQuest.refresh_objectives(state)
 	HomecomingQuest.sync_practice_flags(state)
 	QinglanDepartureQuest.sync_membership_flags(state)
+	if MerchantRoadQuest.pharmacy_departed(state):
+		state.narrative.flags["base.story.qinglanchujie.pharmacy_done"] = true
 	state.narrative.flags["base.story.chaoshengguichu.guidance_standalone"] = true
 	if HomecomingQuest.ready_for_practice(state): state.narrative.flags[HomecomingQuest.GUIDED_FLAG] = true
 	if state.growth.has("breakthrough_attempt"):

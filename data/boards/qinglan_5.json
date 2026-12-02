@@ -1,7 +1,7 @@
 {
   "id": "base.board.qinglan_5",
   "name": "青岚 · 凌霄",
-  "texture": "res://assets/zhenpan-qlz-5.webp",
+  "texture": "res://assets/item-zhenpan-character-qlz-5.webp",
   "source_size": [
     1254,
     1454

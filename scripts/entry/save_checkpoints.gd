@@ -21,6 +21,13 @@ static func write(state: MapLoadoutState, source_path: String, kind: String, rea
 	if kind not in ["quick","auto"]: return "存档类别无效。"
 	sync_preferences()
 	if not bool(Settings.value("quick_save" if kind=="quick" else "auto_save",true)): return ""
+	return _write_snapshot(state, source_path, kind, reason)
+
+static func quick_save_now(state: MapLoadoutState, source_path: String) -> String:
+	if not Slots.is_working(source_path): return "当前没有可保存的游戏进度。"
+	return _write_snapshot(state, source_path, "quick", "manual_save")
+
+static func _write_snapshot(state: MapLoadoutState, source_path: String, kind: String, reason: String) -> String:
 	var target := Slots.quick_path() if kind=="quick" else Slots.auto_path
 	var snapshot := Metadata.stamp(state.snapshot(),source_path)
 	snapshot.save_info.save_kind = kind

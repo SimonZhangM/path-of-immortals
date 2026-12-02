@@ -30,17 +30,17 @@ func run() -> void:
 	var before: Dictionary = map.loadout.snapshot()
 	var headless := DisplayServer.get_name()=="headless"
 	check(dialog.conversing and talk.library!=null and talk.library.definition.id=="base.npc.luhuaizhen" and talk.dialogue_rows.get_child_count()>0,"default Lu Huaizhen conversation")
-	check(talk.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-liandanfang2.webp"),"conversation second background")
+	check(talk.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-liandanfang-chat.webp"),"conversation common background")
 	check(talk.canvas.get_node("ShopCraftTab").text=="炼丹","fourth conversation tab")
 	check(talk.continue_button.visible and talk.topic_buttons.values().all(func(b):return not b.visible),"welcome before three topics")
-	for name in ["liandanfang","liandanfang2"]:
-		var texture: Texture2D = load("res://assets/tanchuang-qingshizhen-"+name+".webp")
+	for name in ["liandanfang-jiaoyi","liandanfang-chat","liandanfang-liandan"]:
+		var texture: Texture2D = load("res://assets/tanchuang-tongyong-"+name+".webp")
 		check(texture.get_image().has_mipmaps(),"mipmaps "+name)
 	await capture("conversation")
 	if headless: await click(talk.canvas.get_node("ShopCraftTab"))
 	else: dialog.set_crafting()
 	check(dialog.crafting and not dialog.conversing and not talk.visible and dialog.canvas.visible,"conversation to crafting")
-	check(dialog.backing.texture.atlas.resource_path.ends_with("liandanfang2.webp"),"crafting second background")
+	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-liandanfang-liandan.webp"),"crafting common background")
 	check(dialog.crafting_panel.visible and dialog.crafting_panel.get_child_count()==0 and dialog.trade_controls.all(func(c):return not c.visible),"empty alchemy hides trade")
 	check(dialog.craft_tab.position.x==1227-dialog.FRAME.position.x,"fourth frame alignment")
 	check(not dialog.balance_row.get_global_rect().intersects(dialog.craft_tab.get_global_rect()),"wallet avoids fourth tab")
@@ -48,7 +48,7 @@ func run() -> void:
 	if headless: await click(dialog.buy_tab)
 	else: dialog.set_selling(false)
 	check(not dialog.crafting and not dialog.conversing and not dialog.selling,"crafting to purchase")
-	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-liandanfang.webp"),"buy restores first background")
+	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-liandanfang-jiaoyi.webp"),"buy restores trade background")
 	check(dialog._visible_products.size()==3 and dialog.filters.size()==2,"existing pills and filters preserved")
 	await capture("buy")
 	if headless:

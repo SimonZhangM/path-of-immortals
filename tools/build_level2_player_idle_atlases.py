@@ -24,7 +24,9 @@ def build():
         # walk/run entries explicitly until the corresponding new videos arrive.
         variants.setdefault(gender,copy.deepcopy(base))
         variants[gender]['idle']=idle
-        record['walk_run_inherited_from']='level1'
+        record['actions_inherited_from_level1']=[
+            action for action in ('walk','run') if variants[gender][action]==base[action]
+        ]
         records[gender]=record
     assert config['animations']==before['animations']
     assert config['animations_by_gender']==before['animations_by_gender']

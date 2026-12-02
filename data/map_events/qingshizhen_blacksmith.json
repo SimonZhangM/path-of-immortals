@@ -11,7 +11,7 @@
     "conversation_background": "res://assets/tanchuang-tongyong-tiejiangp-chat.webp",
     "crafting_background": "res://assets/tanchuang-tongyong-tiejiangp-qianghua.webp",
     "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
-    "conversation_portrait": "res://assets/ui-portrait-hantieshan.webp",
+    "conversation_portrait": "res://assets/ui-portrait-npc-hantieshan.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-tiejiangpu-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
   }

@@ -1,5 +1,31 @@
 # 炼丹正式接入｜2026-12-01
 
+## 丹炉配图与药材数量底色（2026-12-02）
+
+炼丹准备页在新版底图的（606，362）位置，原尺寸叠放一张582×416的透明炉图。两味丹方使用 `tanchuang-tongyong-liandanfang-liandan-2cailiao.webp`，只显示左右两个药位。三味丹方使用同系列的 `3cailiao.webp`，上方增加第三个药位。初入页面沿用三空位炉图，选方后随配方切换。
+
+药材名称下方显示「需求X／Y」，字号由22调至20。半透明黑底按实际文字宽度伸缩，居中贴着数量行。丹方标题旁的「药材数量：需求／持有」已移除。
+
+## 炼丹准备页的药材与整批耗时（2026-12-02）
+
+每味药先列本批所需的总量，再列储物袋实有量，持有数足量为绿色、不足为红色。以两味药各有30份为例，选择三炉止血丹时，止血草显示「需求6／30」，白穗花显示「需求3／30」。
+
+底部左格居中显示「炼制批次：」，右格居中显示「X炉 · 共Y日」，总日数随炉数和当前丹方的每炉耗时更新。准备页已移除原成功几率及标题下的每炉产量、失败计时说明。选方详情和结算页仍按各自用途展示丹方信息。
+
+## 三种旧丹药图片统一命名（2026-12-02）
+
+用户要求直接重命名原文件并同步引用。三药均为下品，沿现有回灵丹／金疮散／回元散的`item-danyao-xp-完整拼音.webp`格式：
+
+| 丹药 | 旧文件 | 当前文件 |
+| --- | --- | --- |
+| 强筋丸 | pill-qjw.webp | item-danyao-xp-qiangjinwan.webp |
+| 消毒散 | pill-xds.webp | item-danyao-xp-xiaodusan.webp |
+| 止血丹 | pill-zxd.webp | item-danyao-xp-zhixuedan.webp |
+
+assets原文件及对应.import直接重命名，UID、原图SHA、627²尺寸、透明通道及无损mipmap设置保持；物品目录与对应三丹方共6处运行路径同步，物品汇总的现用图副本、分类图集与素材清单一起更名。稳定ID、药效、配方、价格及真实档不变；历史审计快照／保护基线保留当时旧名，不作为运行引用。[更名映射、SHA与UID](sources/pill-asset-renames-20261202.json)。炼丹生成器从成品读取图标，不含旧路径硬编码。
+
+三张新路径纹理已成功导入，复用实际物品卡预览显示3药＋3方，静态渲染runner退出0，画面已目视；运行目录旧名引用为0，源图SHA／UID与仅改6处icon的范围核验通过。隔离APPDATA／LOCALAPPDATA位于`artifacts/pill-asset-renames-20261202`；预览脚本为同目录`preview.gd`，画面为`cards.png`。本次全局导入runner因另有缺失的`assets/tanchuang-caiyao.webp`报错而非零，三张丹药各自导入成功；不修改其他任务正在处理的采药素材。未跑鼠标、炼丹结算或战斗回归；重启读取新路径，无需重开档。
+
 用户已采用v02全部建议，并确认借炉资格、逐炉耗时和丹方原价。本文覆盖旧候选稿的待审状态；原[复审稿](alchemy-recipe-review-v02-20261201.md)保留作设计依据。
 
 ## 现行规则
@@ -73,4 +99,4 @@
 | 青岚山道N36「金纹石隙」 | 金纹蕨 | N12—R36—N36 | [qinglanshandao_gathering_n36.json](../data/map_events/qinglanshandao_gathering_n36.json) |
 | 叠翠峰N35「背阴苓坡」 | 厚土苓 | N13—R37—N35 | [diecuifeng_gathering_n35.json](../data/map_events/diecuifeng_gathering_n35.json) |
 
-两个新节点及双向路线均已接入。普通采药与实用工具规则共用，当前使用通用采药插图；后续弹窗绘图按上述事件替换，不需重做产出数据。
+两个新节点及双向路线均已接入，共用普通采药与实用工具规则。青岚山道 N36 使用[金纹石隙插图](../assets/tanchuang-caiyao-qinglanshandao-jinwenshixi.webp)，叠翠峰 N35 使用[背阴苓坡插图](../assets/tanchuang-caiyao-diecuifeng-beiyinlingpo.webp)。

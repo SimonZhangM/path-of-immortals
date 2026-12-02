@@ -135,8 +135,9 @@ func run() -> void:
 		check(is_zero_approx(ground-entry.frame_size[1]*.5+player.offset.y) and is_zero_approx(player.offset.x),"fixed foot pivot")
 		check(is_equal_approx(float(packed[gender].source_median_visible_height)*player.scale.y,106.4),"established visible height")
 		for action in ["walk","run"]:
-			var base: Dictionary=config.animations[action] if gender=="male" else config.animations_by_gender.female[action]
-			check(config.animations_by_level.level2[gender][action]==base and frames.get_animation_speed(action)==(45.0 if action=="walk" and gender=="male" else 35.0),"current walk/run rate")
+			var motion: Dictionary=config.animations_by_level.level2[gender][action]
+			var first: AtlasTexture=frames.get_frame_texture(action,0)
+			check(first.atlas.resource_path==motion.texture and frames.get_animation_speed(action)==(30.0 if action=="walk" and gender=="male" else 35.0),"current walk/run texture and rate")
 		await loop(player,gender)
 		map.loadout.changed.emit()
 		check(player.sprite_frames==frames and not player.is_playing(),"ordinary update preserves playback")

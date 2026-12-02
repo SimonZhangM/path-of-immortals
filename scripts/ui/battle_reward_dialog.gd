@@ -6,6 +6,7 @@ var review_button: TextureButton
 var scroll: ScrollContainer
 var grid: GridContainer
 var empty_label: Label
+var practice_label: Label
 var _busy := false
 
 func _init() -> void:
@@ -55,10 +56,12 @@ func _init() -> void:
 	grid.add_theme_constant_override("v_separation", 28)
 	center.add_child(grid)
 	empty_label = _label("本次未获得物品", Rect2(66, 210, 408, 90), 24, Color("f9f8c8"))
+	practice_label = _label("", Rect2(58, 355, 424, 38), 22, Color("f7dc95"))
+	practice_label.name = "PrimaryBookPractice"
 	error_label.position = Vector2(50, 388)
 	error_label.add_theme_font_size_override("font_size", 13)
 
-func present_loot(records: Array[Dictionary], _categories: Dictionary, error: String = "") -> void:
+func present_loot(records: Array[Dictionary], _categories: Dictionary, error: String = "", practice_caption: String = "") -> void:
 	grid.columns = clampi(records.size(), 1, 2)
 	for child in grid.get_children():
 		grid.remove_child(child)
@@ -70,6 +73,9 @@ func present_loot(records: Array[Dictionary], _categories: Dictionary, error: St
 	empty_label.visible = records.is_empty()
 	empty_label.text = "物品结算未完成" if not error.is_empty() else "本次未获得物品"
 	error_label.text = error
+	practice_label.text = practice_caption
+	practice_label.visible = error.is_empty() and not practice_caption.is_empty()
+	scroll.size.y = 198 if practice_label.visible else 244
 	scroll.scroll_vertical = 0
 	set_busy(false)
 	show()

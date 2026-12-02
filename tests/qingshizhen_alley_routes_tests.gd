@@ -46,7 +46,7 @@ func run() -> void:
 	check(map.exits_by_point.size() == 4 and not map.exits_by_point.has(PREFIX+"36"), "reserved exit not enabled")
 	check(not map._try_open_exit(PREFIX+"36") and not map._try_open_exit(PREFIX+"35"), "reserved and ordinary nodes do not transfer")
 	var icon: Sprite2D = map.content.get_node("Points/N36/Sign/LocationIcon")
-	check(icon.texture is AtlasTexture and icon.texture.atlas.resource_path == "res://assets/map-likai-zuo.webp", "reserved sign arrow points left")
+	check(icon.texture is AtlasTexture and icon.texture.atlas.resource_path == "res://assets/map-icon-likai-zuo.webp", "reserved sign arrow points left")
 	for pair: Array in [[7,35],[35,2],[35,36],[36,7],[13,34],[34,13]]:
 		place(pair[0])
 		check(map.travel.request_destination(PREFIX+"%02d"%pair[1]), "new route path found " + str(pair))

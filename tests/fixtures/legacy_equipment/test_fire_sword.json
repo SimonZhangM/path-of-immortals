@@ -12,7 +12,7 @@
     1,
     2
   ],
-  "icon": "res://assets/images/items/fire_sword.svg",
+  "icon": "res://assets/item-weapon-fp-chiwenjian.webp",
   "cooldown": 3.0,
   "stamina_cost": 5,
   "effects": [

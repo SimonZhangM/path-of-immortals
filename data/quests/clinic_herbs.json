@@ -16,7 +16,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -55,7 +55,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -65,7 +65,7 @@
     },
     "base.npc.suqinghe": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -187,17 +187,17 @@
       "kind": "spirit_stones",
       "name": "灵石",
       "quantity": 12,
-      "icon": "res://assets/player-status-coin.webp"
+      "icon": "res://assets/UI-player-status-coin.webp"
     }
   ],
   "people": [
     {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp"
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp"
     },
     {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp"
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp"
     }
   ],
   "locations": {

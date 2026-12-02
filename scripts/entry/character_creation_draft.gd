@@ -21,13 +21,11 @@ func _init(pool: Array) -> void:
 
 func set_manual_name(value: String) -> void:
 	full_name = value
-	# A single input cannot reliably distinguish compound surnames. Preserve the
-	# raw name; formal creation can request the split instead of guessing it.
-	surname = ""
-	given_name = ""
+	surname = value.left(1)
+	given_name = value.substr(1)
 
 func identity_complete() -> bool:
-	return not full_name.replace("　", "").strip_edges().is_empty() and gender in ["male", "female"]
+	return DialogueJournal.valid_new_full_name(full_name) and gender in ["male", "female"]
 
 func draw_name() -> String:
 	if _pool.is_empty(): return full_name

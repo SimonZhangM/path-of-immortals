@@ -99,7 +99,7 @@ func run() -> void:
 		check(not "恢复" in ItemTooltip.classification_tags(item), "armor has no recovery tag")
 		check(item.combat.equipment_note.contains("冷却完成，护甲回复+2。") if id.ends_with("t01_0011") else item.combat.equipment_note.contains("护甲回复+2，且额外恢复2点体力。"), "armor set wording uses 回复")
 		var styled := ItemTooltip._colored(item.combat.equipment_note, ItemTooltip.highlighted_keywords())
-		check(styled.count("player-status-armor.webp[/img]") == 2, "set note preserves two armor icons")
+		check(styled.count("UI-player-status-armor.webp[/img]") == 2, "set note preserves two armor icons")
 		var tip := ItemTooltip.new()
 		tip.configure(item)
 		tip.position = Vector2(50,170)

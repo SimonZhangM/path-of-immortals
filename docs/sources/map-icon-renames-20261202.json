@@ -1,0 +1,282 @@
+{
+  "files": [
+    {
+      "old": "assets/map-baoxiang.webp",
+      "new": "assets/map-icon-baoxiang.webp",
+      "sha256": "a06d280b6510c338074435d30b65b6b502f8a6d65b3f0ef4b96c1cce4521aa06",
+      "uid": "uid://dgl0kswtia54g",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-cangku.webp",
+      "new": "assets/map-icon-cangku.webp",
+      "sha256": "5eda438c652531e6f0ee56e59454719c248c3741b510ecf50205d4f0c200cb25",
+      "uid": "uid://0b4ol5vnmuqe",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-caoyaopu.webp",
+      "new": "assets/map-icon-caoyaopu.webp",
+      "sha256": "24e9fa30b13092b857177a1fadc4fae81c397c3d7fd34f5589bd97feb4656996",
+      "uid": "uid://d2mcklycm6id0",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-enemy-1.webp",
+      "new": "assets/map-icon-zaoyuzhan.webp",
+      "sha256": "c7ee8b374a058858acab7f97d98f4626b2edbe95e0c6b6acc4a499c10c9bb501",
+      "uid": "uid://ccrtbr20b2js6",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-gonggaolan.webp",
+      "new": "assets/map-icon-gonggaolan.webp",
+      "sha256": "8dc6bb33a65c4c68b2dffa3f49c183ce8d29e81c4e02110f7d7c31218fe35c2c",
+      "uid": "uid://ctnlchwnmi0rd",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-home.webp",
+      "new": "assets/map-icon-zijia.webp",
+      "sha256": "094d74b15e89495557e8c26a425cac4ad1d6f8f1c5bf7cb697b2a55815ed89fa",
+      "uid": "uid://hvllcy2t6llk",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-jiuguan.webp",
+      "new": "assets/map-icon-jiuguan.webp",
+      "sha256": "12b27e3cca7fbc284b9908db578dcf2c1e7defc91a28ef8df7659e7bd453d636",
+      "uid": "uid://g5bycufaxi03",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-juqing.webp",
+      "new": "assets/map-icon-juqing.webp",
+      "sha256": "1d721c4581d96e411ac217be1e3a9c10492b455a29f3042f367ca5c0011710ac",
+      "uid": "uid://n3ekhjte5qlt",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-juqingo.webp",
+      "new": "assets/map-icon-juqing-feizhuxian.webp",
+      "sha256": "f8cf2cf96d0a75240a3ad869bb7bf7e30ec2941668b29ae4f47d952be30a7c36",
+      "uid": "uid://nltt46xwt2ne",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-kuangshi.webp",
+      "new": "assets/map-icon-kuangshi.webp",
+      "sha256": "fff8ad6e8d35dc88ae1d1a1b3c05da227ee36cb35e78aede8d3ff74cfc966a6e",
+      "uid": "uid://cv6oum21xntcg",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-liandan.webp",
+      "new": "assets/map-icon-liandan.webp",
+      "sha256": "3572f8347ec5deb7c176d953a5f13632c83e7fee2c741d02dcfc6ca43be94f3c",
+      "uid": "uid://dl6r7l7wtqrd",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-likai-down.webp",
+      "new": "assets/map-icon-likai-xia.webp",
+      "sha256": "46d65c6e100934041c1763bceea5e588720ab6ec2dd669a721dfc05b519e7963",
+      "uid": "uid://7glldh14fqrp",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-likai-up.webp",
+      "new": "assets/map-icon-likai-shang.webp",
+      "sha256": "9858100f6da3f918c38f8d19a0f346b1633a4141ef8a9195e8bc9083a3a15af3",
+      "uid": "uid://bjr7kmi2de2dd",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-likai-you.webp",
+      "new": "assets/map-icon-likai-you.webp",
+      "sha256": "8ef8cc4b5a24eceb39bbe3f64a16c4666e26c2cfd644c6fa0dabbf2f8c879f0c",
+      "uid": "uid://hkqe6clecyqb",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-likai-zuo.webp",
+      "new": "assets/map-icon-likai-zuo.webp",
+      "sha256": "c74ab7d640421b3ed8f707149ca84f346def8875ae7e84c725e2d38358c5ea32",
+      "uid": "uid://myalrpm3j2dl",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-shangpu.webp",
+      "new": "assets/map-icon-shangpu.webp",
+      "sha256": "3b5d7f3acb800d24311d461c682424d6150ec3843e100d6ad930076e55b38427",
+      "uid": "uid://diuvbsavmc2cj",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-shuijing.webp",
+      "new": "assets/map-icon-shuijing.webp",
+      "sha256": "29a570642fda9286591f56c07895b350d6e498e883a619441d10f77d920e08c5",
+      "uid": "uid://dq3wqjp0vww62",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-tiejiangpu.webp",
+      "new": "assets/map-icon-tiejiangpu.webp",
+      "sha256": "ec9057412ccc814cfba61704d8315e83a3a8324eb8febd0f478df33209b6b2dc",
+      "uid": "uid://dy6g6iw6cunk8",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-tudici.webp",
+      "new": "assets/map-icon-tudici.webp",
+      "sha256": "afb341225eba1711316e469c63f013a2119ed1bd387479ff0d69367cae656a62",
+      "uid": "uid://jq7k5m3ae2yv",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xianmenshangpu.webp",
+      "new": "assets/map-icon-xianmenshangpu.webp",
+      "sha256": "a9a27d4852decf824bd468c5b2c3fe1b35325fcb5d7ca000c42cc2d91af69a19",
+      "uid": "uid://clh8qs4bevuq",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xiuliansuo.webp",
+      "new": "assets/map-icon-xiuliansuo.webp",
+      "sha256": "c7b9eb190d2aa1cc864e84f96467ce39a44838b8782b797409de44207b15ff73",
+      "uid": "uid://cb638hggbtws1",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xiux-shiwai.webp",
+      "new": "assets/map-icon-xiuxi-shiwai.webp",
+      "sha256": "4dff233086357deb73c6156195946043f7698b5be46a022ec78398e27f3bd315",
+      "uid": "uid://cngf40rsilkx1",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xiuxi-shinei.webp",
+      "new": "assets/map-icon-xiuxi-shinei.webp",
+      "sha256": "90d5bcc08c45a016ce1b3c2d17acbb72bb1023b183be5df3a499cb042b90e755",
+      "uid": "uid://bfleq84y23kq6",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xiuxi-water.webp",
+      "new": "assets/map-icon-xiuxi-shui.webp",
+      "sha256": "1abdb4f8575d0e38ba9d6c7b31d6ecaccadf578412a0ace62a3fe31fa5612944",
+      "uid": "uid://bri3gjanipr0w",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xuanshanglan.webp",
+      "new": "assets/map-icon-xuanshanglan.webp",
+      "sha256": "1b2735d6447cf2bb116ac900e55cc005ec7b8fca838c538f5765868e1602a54c",
+      "uid": "uid://bdk665so5rpks",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-xuyuanshu.webp",
+      "new": "assets/map-icon-xuyuanshu.webp",
+      "sha256": "2f1c6334b7c9b1298326e11493f51dfb0f33e81ba14b7965d59841b6c46c76f6",
+      "uid": "uid://baysv55s1i2hk",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-yiguan.webp",
+      "new": "assets/map-icon-yiguan.webp",
+      "sha256": "845129a288b76f504a0564f44827bfab080d52b167b13339aca61fc0e618e8a4",
+      "uid": "uid://g67w3i2k0jw4",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-yiji.webp",
+      "new": "assets/map-icon-yiji.webp",
+      "sha256": "38a4c1fd1895530bea35c1f34fcff804c269fab4098c00faea4189107f4fa16a",
+      "uid": "uid://b2usmdg2o8crn",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-yizhan.webp",
+      "new": "assets/map-icon-yizhan.webp",
+      "sha256": "008d259157c9e8811093ae3c1d963dbb665a56e164b97d84471ec15729f12ee5",
+      "uid": "uid://brcff2dxswg7w",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/map-zhiwu.webp",
+      "new": "assets/map-icon-zhiwu.webp",
+      "sha256": "fa6a71e23e79813fbbdfdb9ee8523515db908bb8642b1ac459f002eef8e6561b",
+      "uid": "uid://du7mm4qerkn2n",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    }
+  ],
+  "text_files": [
+    "assets/map-baoxiang.webp.import",
+    "assets/map-cangku.webp.import",
+    "assets/map-caoyaopu.webp.import",
+    "assets/map-enemy-1.webp.import",
+    "assets/map-gonggaolan.webp.import",
+    "assets/map-home.webp.import",
+    "assets/map-jiuguan.webp.import",
+    "assets/map-juqing.webp.import",
+    "assets/map-juqingo.webp.import",
+    "assets/map-kuangshi.webp.import",
+    "assets/map-liandan.webp.import",
+    "assets/map-likai-down.webp.import",
+    "assets/map-likai-up.webp.import",
+    "assets/map-likai-you.webp.import",
+    "assets/map-likai-zuo.webp.import",
+    "assets/map-shangpu.webp.import",
+    "assets/map-shuijing.webp.import",
+    "assets/map-tiejiangpu.webp.import",
+    "assets/map-tudici.webp.import",
+    "assets/map-xianmenshangpu.webp.import",
+    "assets/map-xiuliansuo.webp.import",
+    "assets/map-xiux-shiwai.webp.import",
+    "assets/map-xiuxi-shinei.webp.import",
+    "assets/map-xiuxi-water.webp.import",
+    "assets/map-xuanshanglan.webp.import",
+    "assets/map-xuyuanshu.webp.import",
+    "assets/map-yiguan.webp.import",
+    "assets/map-yiji.webp.import",
+    "assets/map-yizhan.webp.import",
+    "assets/map-zhiwu.webp.import",
+    "scripts/map/map_quest_signs.gd",
+    "scenes/maps/baishacun_layout.tscn",
+    "scenes/maps/diecuifeng_layout.tscn",
+    "scenes/maps/qingheyuan_layout.tscn",
+    "scenes/maps/qinglanshandao_layout.tscn",
+    "scenes/maps/qinglanzong_layout.tscn",
+    "scenes/maps/qingshihewan_layout.tscn",
+    "scenes/maps/qingshizhen_layout.tscn",
+    "scenes/maps/wumingjiuci_layout.tscn",
+    "scenes/maps/xiyuanyaopo_layout.tscn",
+    "tests/baishacun_tests.gd",
+    "tests/encounter_priority_tests.gd",
+    "tests/herbalist_sect_shop_tests.gd",
+    "tests/map_n36_herb_preview.gd",
+    "tests/map_node_content_swap_tests.gd",
+    "tests/qinglanzong_residence_node_tests.gd",
+    "tests/qingshizhen_alley_routes_tests.gd",
+    "tests/qingshizhen_map_smoke.gd",
+    "tests/town_layout_refresh_tests.gd",
+    "docs/sources/build_qingheyuan_layout.py",
+    "docs/sources/build_qinglanshandao_layout.py",
+    "docs/sources/build_qinglanzong_layout.py",
+    "docs/sources/qinglanzong-signs-20261120.json",
+    "docs/sources/assets-cleanup-exclusions-20261202.json"
+  ],
+  "date": "2026-12-02",
+  "rule": "map-icon-拼音用途.webp",
+  "validation": {
+    "renamed_icons": 30,
+    "map_layouts": 9,
+    "authored_sign_icons": 148,
+    "quest_variants": 2,
+    "source_bytes_uid_import_params_preserved": true,
+    "geometry_and_animation_unchanged": true,
+    "render": "artifacts/map-icon-renames-20261202/preview.png",
+    "real_saves_modified": false
+  }
+}

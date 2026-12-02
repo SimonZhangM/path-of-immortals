@@ -55,7 +55,7 @@ func run() -> void:
 		for tag in [map.gathering_dialog.herb_grade, map.gathering_dialog.herb_category]:
 			check((tag.get_meta("source_rect") as Rect2).get_center().y == 465.5, "item tags up 1 source pixel")
 		for index in 3:
-			check((map.gathering_dialog.canvas.get_node("MethodName%d" % index).get_meta("source_rect") as Rect2).position.y == 602, "method names down 2 source pixels")
+			check((map.gathering_dialog.canvas.get_node("MethodName%d" % index).get_meta("source_rect") as Rect2).position.y == 609, "method names aligned to updated card")
 			map.gathering_dialog.select_method(index)
 			var forecast := options.forecast(index)
 			check(forecast.base == index+1 and forecast.days == index+1 and forecast.total_max == index+2, "three yield/day tiers")

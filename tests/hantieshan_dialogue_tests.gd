@@ -29,7 +29,7 @@ func text_for(lib: NpcDialogueLibrary, n: Dictionary, key: String) -> String:
 
 func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(lib.segments.size()==18 and lib.definition.greetings.entries.size()==11,"merged eighteen segments and eleven greeting entries")
-	check(lib.definition.portrait.ends_with("ui-portrait-hantieshan.webp") and not lib.definition.has("portrait_region"),"dedicated portrait")
+	check(lib.definition.portrait.ends_with("ui-portrait-npc-hantieshan.webp") and not lib.definition.has("portrait_region"),"dedicated portrait")
 	# Any topic can be chosen first; teaching never requires another initial topic.
 	for topic in ["shop","equipment","chat"]:
 		var independent := fresh(lib)

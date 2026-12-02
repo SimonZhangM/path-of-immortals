@@ -1,7 +1,7 @@
 {
   "id": "base.npc.fangzhili",
   "name": "沈知州",
-  "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+  "portrait": "res://assets/ui-portrait-npc-shenzhizhou.webp",
   "portrait_region": [
     0,
     0,

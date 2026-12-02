@@ -29,14 +29,10 @@ func run() -> void:
 	check(EnemyPresentation.background_path(definition) == BACKGROUND, "enemy-specific background")
 	check(not FileAccess.file_exists("res://assets/test1.webp") and not FileAccess.file_exists("res://assets/test1.webp.import"), "temporary source and import removed")
 	check((load(BACKGROUND) as Texture2D).get_image().has_mipmaps(), "replacement keeps mipmaps")
-	for key in ["rank_label", "category_label", "description", "battle_background", "summary"]:
+	for key in ["rank_label", "category_label", "description", "battle_background"]:
 		var bad: Dictionary = definition.presentation.duplicate(true)
 		bad.erase(key)
 		check(not EnemyPresentation.validation_error(bad).is_empty(), "missing presentation field rejected: " + key)
-	for edit in [{"value": "96"}, {"stat": "unknown"}]:
-		var bad: Dictionary = definition.presentation.duplicate(true)
-		bad.summary[0].merge(edit, true)
-		check(not EnemyPresentation.validation_error(bad).is_empty(), "duplicate or unknown stat rejected")
 	var bad_art: Dictionary = definition.presentation.duplicate(true)
 	bad_art.battle_background = "res://assets/does-not-exist.webp"
 	check(not EnemyPresentation.validation_error(bad_art).is_empty(), "missing background rejected")
@@ -51,7 +47,7 @@ func run() -> void:
 	for field in ["enemy_rank", "enemy_category", "enemy_description"]:
 		check(not raw.has(field), "event has no duplicated " + field)
 	var misplaced := raw.duplicate(true)
-	misplaced.presentation.enemy_summary = []
+	misplaced.presentation.battle_background = BACKGROUND
 	check(not MapEventRegistry.new().configure([misplaced], [raw.point_id]).is_empty(), "misplaced enemy presentation rejected")
 	var state := MapEventState.new(events, {})
 	check(state.resolve_encounter(raw.id, "victory"), "first encounter defeated")
@@ -61,14 +57,9 @@ func run() -> void:
 	state.resolve_encounter(other.id, "victory")
 	check(state.respawn_encounter(raw.id) and not state.completed.has(raw.id) and state.completed.has(other.id), "respawn affects only selected instance")
 	var changed := definition.duplicate(true)
-	changed.max_hp = 117
 	changed.presentation.rank_label = "测试等级"
 	var enemy := PartyMemberState.new(changed, registry)
 	enemy.equip_definition_loadout()
-	var rows := EnemyPresentation.summary_rows(enemy)
-	check(rows[0].value == "117", "summary follows actual changed HP")
-	check(rows[2].value == enemy.armor_type, "summary follows actual armor type")
-	check(not changed.presentation.summary[0].has("value"), "summary rendering does not mutate definition")
 	var modal := MapEncounterDialog.new()
 	root.add_child(modal)
 	modal.size = Vector2(2560,1440)
@@ -94,6 +85,8 @@ func run() -> void:
 		var scene = load("res://scenes/main/main.tscn").instantiate()
 		var manager: GameManager = scene.get_node("GameManager")
 		manager.enemy_id = id
+		if index > 0:
+			manager.registry = LegacyCombatFixture.SampleRegistry.new()
 		manager.use_saved_loadout = false
 		manager.player_snapshot = player.battle_snapshot()
 		# Third scene supplies a second enemy's distinct background in memory only.

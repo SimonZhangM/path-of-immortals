@@ -4,9 +4,6 @@ extends RefCounted
 # Authored rarity order; independent of item enhancement level.
 const QUALITIES := ["下品", "凡品", "良品", "上品", "灵品", "玄品", "仙品"]
 const COLORS := [Color("a5a5a5"), Color("51b879"), Color("3296ed"), Color("b65cde"), Color("ed8b28"), Color("e33d3d"), Color("e9bd47")]
-# Background source numbering differs from rarity/badge order: 7 is red,
-# 6 is gold. Keep progression order independent of artwork filenames.
-const BACKGROUND_LEVELS := [1, 2, 3, 4, 5, 7, 6]
 const UNKNOWN_DESCRIPTION := "此物灵机深藏，你的修为尚不足以参透，暂不可使用。待境界提升后再行探究。"
 static var _mastery_backgrounds: Dictionary = {}
 
@@ -27,10 +24,10 @@ static func index(quality: String) -> int:
 	return maxi(0, QUALITIES.find(quality))
 
 static func background_path(quality: String) -> String:
-	return "res://assets/level-%d.webp" % BACKGROUND_LEVELS[index(quality)]
+	return "res://assets/item-level-level%d.webp" % (index(quality) + 1)
 
 static func small_background_path(record: Dictionary) -> String:
-	# Small square art follows the explicit 0..7 order, unlike the old tall cards.
+	# Small square art also has a grade-zero background for ungraded items.
 	# Physical technique books have no item quality, even when already studied.
 	var ungraded: bool = record.get("category","")=="book" or str(record.get("id","")).begins_with("base.currency.")
 	var grade := 0 if ungraded else level(str(record.get("quality","")))

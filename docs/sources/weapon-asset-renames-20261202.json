@@ -1,0 +1,35 @@
+[
+  {
+    "id": "base.map_item.short_iron_hammer",
+    "old_icon": "res://assets/weapon-dbtc.webp",
+    "icon": "res://assets/item-weapon-xp-duanbingtiechui.webp",
+    "sha256": "20e980062038c6a337d2435dc43ed745f6180171baf6480fdbc38506af1d7be1",
+    "uid": "uid://cs3f7wxeac0k0",
+    "size": [
+      443,
+      887
+    ]
+  },
+  {
+    "id": "base.map_item.hunting_bow",
+    "old_icon": "res://assets/weapon-lg.webp",
+    "icon": "res://assets/item-weapon-xp-liegong.webp",
+    "sha256": "888cc54357ea957f2efffe19aebf2b84c9be8ab67710139f32b931a5dc640005",
+    "uid": "uid://dtds68ncbw7uh",
+    "size": [
+      443,
+      887
+    ]
+  },
+  {
+    "id": "base.map_item.qingshi_short_sword",
+    "old_icon": "res://assets/weapon-qsdj.webp",
+    "icon": "res://assets/item-weapon-xp-qingshiduanjian.webp",
+    "sha256": "6da5bc8581d8cc89dc179627006d0f02d6ffc826dabc359829b1f17619adec6f",
+    "uid": "uid://dsqbotxwbm3l7",
+    "size": [
+      443,
+      887
+    ]
+  }
+]

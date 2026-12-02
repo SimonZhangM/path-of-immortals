@@ -16,7 +16,7 @@ def art_filename(row):
 def compile_item(row, stage, order):
     r = dict(id=PREFIX+row['code'], name=row['name'], category=row['category'], quality=row['quality'],
         quantity=1, acquired_at=400+order, enhancement_level=stage, grant_on_start=False,
-        icon='res://assets/'+art_filename(row)+'.webp', card_frame='res://assets/level-'+('2' if row['quality']=='凡品' else '1')+'.webp',
+        icon='res://assets/'+art_filename(row)+'.webp', card_frame='res://assets/item-level-level'+('2' if row['quality']=='凡品' else '1')+'.webp',
         footprint_columns=row['size'][0], footprint_rows=row['size'][1], element='base.element.'+row['element'],
         rule_version=1, effects=[], uses_per_unit=0, base_stamina_cost=row['stamina'][stage], spirit_cost=row['spirit'][stage],
         cooldown=row['cooldown'][stage], subcategory=row['slot'], required_use_realm_order=row['use_realm'],

@@ -14,8 +14,8 @@ func run() -> void:
 	var north: Node2D = map.content.get_node("Points/N08")
 	var south: Node2D = map.content.get_node("Points/N22")
 	assert(north.position == Vector2(1735, 117) and south.position == Vector2(1847, 833))
-	assert(north.get_node("Sign/EventIcon").texture.atlas.resource_path == "res://assets/map-baoxiang.webp")
-	assert(south.get_node("Sign/EventIcon").texture.atlas.resource_path == "res://assets/map-kuangshi.webp")
+	assert(north.get_node("Sign/EventIcon").texture.atlas.resource_path == "res://assets/map-icon-baoxiang.webp")
+	assert(south.get_node("Sign/EventIcon").texture.atlas.resource_path == "res://assets/map-icon-kuangshi.webp")
 	assert(north.get_node("Sign/EventIcon").scale.is_equal_approx(Vector2.ONE * 0.695492023))
 	assert(south.get_node("Sign/EventIcon").scale.is_equal_approx(Vector2.ONE * 0.628771324))
 	var event_id := "base.map_event.qingshihewan.chest_n22"

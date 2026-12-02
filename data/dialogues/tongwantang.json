@@ -2,7 +2,7 @@
   "id": "base.npc.tongwantang",
   "name": "佟晚棠",
   "age": 32,
-  "portrait": "res://assets/ui-portrait-tongwantang.webp",
+  "portrait": "res://assets/ui-portrait-npc-tongwantang.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.tongwantang.welcome",
   "topics": [

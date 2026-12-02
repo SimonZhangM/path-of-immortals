@@ -1,5 +1,33 @@
 # 地图顶部状态栏（2026-09-16）
 
+## 主角素材统一前缀（2026-12-02）
+
+当前assets目录中的name-bg及全部player-*图片已按用户要求统一命名，完整35图映射、原字节SHA、UID与导入参数校验值见[改名记录](sources/player-assets-prefix-renames-20261202.json)。
+
+| 用途 | 当前文件 |
+| --- | --- |
+| 战斗双方名称牌 | UI-player-name-bg.webp |
+| 男女六境头像 | UI-player-male1-1～6.webp、UI-player-female1-1～6.webp |
+| 六境头像框 | UI-player-level-1～6.webp |
+| 地图及相关界面八种状态图 | UI-player-status-{armor,coin,exp,health,level,sheild,spirit,stamina}.webp |
+| 男女凡人／炼气动作图 | [8张UI-player动作图及构建入口](map-player-design.md#动作素材统一前缀2026-12-02) |
+
+状态图保留原sheild拼写，本次仅统一前缀。此前三张UI-player-zhuangtai战斗资源图不重复加前缀。地图状态栏、储物袋动态属性图、任务奖励、剧情头像、战斗双方名称牌及相关测试均使用新资源路径；稳定游戏ID不变。
+
+35张源图按当前字节直接改名，包含用户已更新的名称牌原图；.import同步改名并更新源／缓存路径，UID、无损及mipmap等导入参数保持。隔离导入与地图／储物袋／战斗静态预览均通过，1080p三图已核对；真实存档未改，停止旧运行后重启生效。下方历史文件名由本节覆盖。
+
+## 战斗资源图标统一命名（2026-12-02）
+
+按用户要求，三张战斗资源栏图片改名，双方共用的PartyMemberCard与相关测试引用同步；原图字节、UID、无损导入及mipmap保持，不改数值或布局。
+
+| 资源 | 原文件 | 当前文件 |
+| --- | --- | --- |
+| 气血 | zhuangtai-qx.webp | UI-player-zhuangtai-qx.webp |
+| 体力 | zhuangtai-tl.webp | UI-player-zhuangtai-tl.webp |
+| 灵力 | zhuangtai-ll.webp | UI-player-zhuangtai-ll.webp |
+
+对应.import已同名迁移并刷新缓存，[源图SHA与UID记录](sources/player-status-icon-renames-20261202.json)。隔离目录导入与实际战斗静态渲染runner通过，双方六处图标均加载新路径且mipmap启用，1080p已目视；旧运行／测试路径零引用。未执行战斗结算或鼠标回归，真实档未改，重启生效。下方旧文件名保留作历史。
+
 ## 姓名、日期与境界的位置（2026-11-28）
 
 姓名与日期共用容器，各自在同一竖轴居中。境界独立左对齐，在1920设计宽下两字和三字姓名的起点均为x=394；四字姓名按实际文字宽度让位。境界右缘限制在x=484内，空间不足时略缩字号，以留出右侧金纹。
@@ -117,7 +145,7 @@ BattleStatusIcons读取共享词典的7种Buff与14种Debuff，按此顺序每�
 
 ## 战斗记录按钮恢复图片文字（2026-10-06最新）
 
-用户已将button-battle-fightlog恢复为自带文字的原图片，因此撤销独立字体标题及专用字号／位置设置，仅显示素材内文字。原182×54设计尺寸、布局位置与查看记录功能保持。
+用户已将battle-button-fightlog恢复为自带文字的原图片，因此撤销独立字体标题及专用字号／位置设置，仅显示素材内文字。原182×54设计尺寸、布局位置与查看记录功能保持。
 
 上一版为该标题新增的caption_font／caption_font_size／caption_center_x已移除，BattleActionButton恢复原有默认字体、25字号与位置计算。底图仍按透明可见范围裁切、保比例线性mipmap显示。只做必要图片导入及一次原生2K静态渲染，不做鼠标检查。
 
@@ -135,7 +163,7 @@ BattleStatusIcons读取共享词典的7种Buff与14种Debuff，按此顺序每�
 
 灵盾／护甲图标增加1设计px黑色轮廓，不改源素材；护甲相对上次左移1px，即图标槽内x由2.5改1.5，其余资源条和数字位置不动。轮廓及原图继续线性mipmap采样。
 
-核查后为bt-button、bt-zhihuan、bt-chetui、icon-battle、icon-wait五张图开启mipmap；button-battle-fightlog原已开启，保留。按钮控件继续使用线性mipmap过滤，不改图片颜色／比例或原文字固定起点。
+核查后为battle-bt-button、battle-bt-zhihuan、battle-bt-chetui、battle-icon-battle、battle-icon-wait五张图开启mipmap；battle-button-fightlog原已开启，保留。按钮控件继续使用线性mipmap过滤，不改图片颜色／比例或原文字固定起点。
 
 ## 战斗显示条件与双侧对齐（2026-10-05后续）
 
@@ -149,7 +177,7 @@ BattleStatusIcons读取共享词典的7种Buff与14种Debuff，按此顺序每�
 
 新增两行沿用上方32设计px行高、3px间隔和26px条高；“/”固定在条中点，左边界贴32px图标槽右沿，左右等宽，右端保留半圆，中心轴对齐上方状态条。资源栏固定起点及头像位置保持。气血zhuangtai-qx与灵力zhuangtai-ll原导入未开启mipmap，本次开启并显式使用对应过滤；体力及两张新增状态图标继续启用mipmap，不改源图。
 
-继续／暂停按钮按“战斗继续”及其图标的参考宽度固定文字起点，实际图标在固定槽内居中。战斗记录按钮换button-battle-fightlog原图，等比显示、启用mipmap，沿用原查看战斗记录动作。
+继续／暂停按钮按“战斗继续”及其图标的参考宽度固定文字起点，实际图标在固定槽内居中。战斗记录按钮换battle-button-fightlog原图，等比显示、启用mipmap，沿用原查看战斗记录动作。
 
 ## 战斗主角头像框与护甲展示（2026-10-05）
 

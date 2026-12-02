@@ -22,8 +22,8 @@ func run() -> void:
 	var n05 = map.find_child("N05",true,false)
 	check(n01.location_note=="宗门商铺" and n01.position==Vector2(1323,148),"sect at blue-box node without relocation")
 	check(n05.location_note=="修炼所" and n05.position==Vector2(1057,405),"training at red-box node without relocation")
-	check(n01.get_node("Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-xianmenshangpu.webp"),"sect sign moved with function")
-	check(n05.get_node("Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-xiuliansuo.webp"),"training sign moved with function")
+	check(n01.get_node("Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-icon-xianmenshangpu.webp"),"sect sign moved with function")
+	check(n05.get_node("Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-icon-xiuliansuo.webp"),"training sign moved with function")
 	check(not map.event_registry.events.values().any(func(e): return e.point_id==n05.point_id),"training retains reserved node without shop event")
 	var fixture: Dictionary = map.loadout.snapshot()
 	fixture.spirit_stones = 1000

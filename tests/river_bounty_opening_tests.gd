@@ -27,7 +27,7 @@ func run() -> void:
 	check(Bounty.story(state).active=="notice","street node opens mayor conversation")
 	map._advance_dialogue()
 	check(map.dialogue.speaker_name.text=="周秉和","mayor speaks at street entry")
-	check(map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-zhoubinghe.webp","mayor uses established portrait")
+	check(map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-zhoubinghe.webp","mayor uses established portrait")
 	await shot("mayor-street-opening")
 	finish_bounty()
 	check(Bounty.story(state).choice_pending and not Bounty.accepted(state),"offer waits for player choice")

@@ -9,13 +9,13 @@ const UI_SCALE := 4.0 / 3.0
 const WIDTH := 720.0
 const RESOURCES := {"hp": "气血", "stamina": "体力", "spirit": "灵力"}
 const RESOURCE_STYLES := {
-	"气血": {"color": "bf5d6d", "icon": "res://assets/player-status-health.webp"},
-	"体力": {"color": "a3db7a", "icon": "res://assets/player-status-stamina.webp"},
-	"灵力": {"color": "77adef", "icon": "res://assets/player-status-spirit.webp"},
+	"气血": {"color": "bf5d6d", "icon": "res://assets/UI-player-status-health.webp"},
+	"体力": {"color": "a3db7a", "icon": "res://assets/UI-player-status-stamina.webp"},
+	"灵力": {"color": "77adef", "icon": "res://assets/UI-player-status-spirit.webp"},
 }
 const DEFENSE_ICONS := {
-	"护甲": "res://assets/player-status-armor.webp",
-	"护盾": "res://assets/player-status-sheild.webp",
+	"护甲": "res://assets/UI-player-status-armor.webp",
+	"护盾": "res://assets/UI-player-status-sheild.webp",
 }
 const KEY_COLOR := "a3f3cd"
 const HARD_BREAK_GAP := 11
@@ -560,7 +560,7 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 	if identified and quality_level > 0:
 		var badge := TextureRect.new()
 		badge.name = "QualityBadge"
-		badge.texture = BattleActionButton.trimmed_art("res://assets/levelbq-%d.webp" % quality_level)
+		badge.texture = BattleActionButton.trimmed_art("res://assets/item-level-levelbq%d.webp" % quality_level)
 		badge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		badge.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -582,7 +582,7 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 	chips.add_theme_constant_override("v_separation", _px(5))
 	heading.add_child(chips)
 	var tags := classification_tags(item,_entry.get("vertical_book",false),_entry.get("enemy_armor_type",""))
-	if item.category == "book" and not item.combat.get("reading_only",false): tags.append(CultivationDescription.mastery_caption(int(_entry.get("book_level", 0))))
+	if item.category == "book" and not item.combat.get("reading_only",false): tags.append(_entry.get("mastery_caption", CultivationDescription.mastery_caption(int(_entry.get("book_level", 0)))))
 	if not identified:
 		tags = ["？"]
 	for tag: String in tags:

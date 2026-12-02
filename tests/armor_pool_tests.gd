@@ -17,11 +17,11 @@ func _check(ok: bool, message: String) -> void:
 		push_error("FAIL: " + message)
 
 func _fixture(support := false, weapon := true) -> Dictionary:
-	var registry := ContentRegistry.new()
+	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 	_check(registry.load_base_content(), "base content loads")
 	var created := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	_check(created.error.is_empty(), "all canonical items register")
-	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	dog.hp = 1000
 	hero.inventory.add_item("cloth", CLOTH, Vector2i(0, 0))
@@ -31,7 +31,7 @@ func _fixture(support := false, weapon := true) -> Dictionary:
 		hero.inventory.add_item("sword", SWORD, Vector2i(2, 0))
 	var companions: Array = []
 	if support:
-		var companion_data := registry.get_character(GameManager.PARTY_IDS[1])
+		var companion_data := registry.get_character(LegacyCombatFixture.PARTY_IDS[1])
 		companion_data.traits = ["base.trait.ward"]
 		companions.append(CompanionState.new(companion_data, registry))
 	var battle := BattleSimulation.new([hero], [dog], registry, companions)

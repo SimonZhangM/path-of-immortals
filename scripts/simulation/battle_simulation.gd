@@ -292,6 +292,7 @@ func start() -> bool:
 	for team: Array in state.teams:
 		for member: PartyMemberState in team:
 			member.combat_hp_loss=0.0
+			member.completed_hp_recoveries.clear()
 			member.combat_tracking=true
 	if t01 != null:
 		item_rules.start()
@@ -456,6 +457,8 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			_pending_restores -= 1
 			var p: Dictionary = event.payload
 			if p.member.temporary_effects.get(p.item_id, {}).get("token", -1) == p.token:
+				if p.get("final_hp_tick", false) and p.member.hp > 0:
+					p.member.completed_hp_recoveries[p.item_id] = true
 				t01.restore(p.member, p.resource, p.value, at_usec, -1.0, p.get("source", {}))
 		elif event.kind == "talisman_pulse":
 			talismans.pulse(event.payload,at_usec)

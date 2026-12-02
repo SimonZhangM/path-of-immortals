@@ -23,7 +23,7 @@ static func execute(state: MapLoadoutState, main_id: String, auxiliary_ids: Arra
 	if Model.is_batch(main):
 		return _execute_batch(state,main,auxiliary_ids,preview,quantity,save_path)
 	if quantity != 1: return "普通装备每次只能强化1件。"
-	if auxiliary_ids.size() != (2 if level == 0 else 1): return "辅材数量不符。"
+	if auxiliary_ids.size() != Model.required_auxiliaries(main): return "辅材数量不符。"
 	var eligible := Model.bag_units(state, true, service)
 	var consumed: Array = [main_id]
 	for id: Variant in auxiliary_ids:

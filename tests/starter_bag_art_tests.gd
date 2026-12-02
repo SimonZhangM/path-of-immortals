@@ -24,7 +24,7 @@ func run() -> void:
 	check(registry.load_base_content(), "content loads")
 	var board := registry.get_board("base.board.bag")
 	var texture: Texture2D = load(board.texture_path)
-	check(board.texture_path == "res://assets/zhenpan-chushibag.webp", "starter uses new art")
+	check(board.texture_path == "res://assets/item-zhenpan-character-chushibag.webp", "starter uses new art")
 	check(texture.get_size() == board.source_size, "source dimensions match")
 	check(texture.get_image().has_mipmaps(), "imported texture has mipmaps")
 	check(board.grid_size == Vector2i(3, 3), "nine cells preserved")
@@ -52,7 +52,7 @@ func run() -> void:
 	await settle()
 	var art := ui.loadout_board
 	var used := Rect2(MapItemArtwork.TextureMetrics.inspect(texture).visible_rect)
-	var old_texture: Texture2D = load("res://assets/zhenpan-bag.webp")
+	var old_texture: Texture2D = load("res://assets/item-zhenpan-enemy-bag.webp")
 	var old_used := Rect2(MapItemArtwork.TextureMetrics.inspect(old_texture).visible_rect)
 	var old_factor := minf(art.size.x / 1230.0, art.size.y / 1278.0)
 	var new_size := used.size * board.scale_for(art.size)

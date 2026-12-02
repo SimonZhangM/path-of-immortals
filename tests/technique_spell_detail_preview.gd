@@ -14,6 +14,8 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(), "isolated map starts")
 	if not map.startup_error.is_empty(): quit(1); return
+	# Stage the approved art example in this isolated scene, outside the live reader.
+	map.loadout.knowledge.learned[BOOK] = {"level":2, "branches":{}}
 	map.set_technique_open(true)
 	var screen: MapTechniqueScreen = map.technique_screen
 	screen.focus_book(BOOK)

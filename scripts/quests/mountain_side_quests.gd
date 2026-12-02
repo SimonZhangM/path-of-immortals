@@ -181,9 +181,12 @@ static func choosing(state: MapLoadoutState, id: String) -> bool:
 
 static func _variant(state: MapLoadoutState, id: String, key: String) -> String:
 	var variants: Dictionary = data.quests[id].scenes[key].get("variants",{})
-	if variants.has("returned") and "gate" in QinglanDepartureQuest.story(state).done: return "returned"
+	var done: Array = QinglanDepartureQuest.story(state).done
+	if variants.has("returned") and "gate" in done:
+		if variants.has("gate_visit") and "residence" not in done: return "gate_visit"
+		return "returned"
 	if id==YUNSHU and key=="invite":
-		if "outpost" in QinglanDepartureQuest.story(state).done: return "late"
+		if "outpost" in done: return "late"
 		if not state.narrative.flags.get(QinglanDepartureQuest.NAME_FLAG,false): return "unmet"
 	return ""
 

@@ -99,7 +99,7 @@ func run() -> void:
 	check(map.event_state.phase == "achievement_panel" and map.event_state.advance().is_empty(), "independent non-dialogue phase")
 	check(not map.can_recover_achievements(), "panel blocks natural recovery")
 	check(panel.tabs.size() == 6 and panel.selected_category == "training", "six categories default training")
-	check(panel.view.total == 36 and panel.view.completed == 0, "real published counts")
+	check(panel.view.total == 46 and panel.view.completed == 0, "real published counts")
 	check(panel.effects.get_child_count() == 0, "unclaimed bonuses stay hidden")
 	for effect in panel.effects.get_children():
 		check(effect.get_child(0).name.begins_with("EffectIcon_") and effect.get_child(0).get_node_or_null("BonusIcon") != null, "effect icon populated")
@@ -149,7 +149,7 @@ func run() -> void:
 	await settle()
 	await capture("craft-2560")
 	await click(panel.tabs.people)
-	check(panel.cards.is_empty(), "empty people category has no invented achievements")
+	check(panel.cards.has("base.achievement.village_aid.1"), "people category shows village aid")
 	await click(panel.leave_button)
 	check(not panel.visible and not map.event_state.is_active() and not map.travel.paused, "leave returns to map")
 	check(map._try_start_event(POINT,"click",true), "node can reopen")

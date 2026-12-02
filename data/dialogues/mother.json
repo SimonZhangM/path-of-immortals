@@ -1,7 +1,7 @@
 {
   "id": "base.npc.mother",
   "name": "母亲",
-  "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+  "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.mother.welcome",
   "clues": {},
@@ -388,6 +388,36 @@
         {
           "speaker": "npc",
           "text": "嗯，知道有事该自己担着了。"
+        }
+      ],
+      "variants": [
+        {
+          "id": "after_pharmacy",
+          "requires_flags": [
+            "base.story.qinglanchujie.pharmacy_done"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "叶伯信里夸你懂事。我倒想问问，那会儿天天早起去铺里，你真起得来？"
+            },
+            {
+              "speaker": "player",
+              "text": "起得来呀。隔壁一卸门板，想再睡也难。"
+            },
+            {
+              "speaker": "npc",
+              "text": "家里还有鸡叫呢，也没见你每回都起得来。"
+            },
+            {
+              "speaker": "player",
+              "text": "在家晚起，还有娘来叫。到了药铺，总不好让叶伯等我开门。"
+            },
+            {
+              "speaker": "npc",
+              "text": "嗯，知道有事该自己担着了。"
+            }
+          ]
         }
       ]
     },

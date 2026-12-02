@@ -1,0 +1,120 @@
+{
+  "date": "2026-12-02",
+  "verified_at": "2026-12-02T10:18:40+08:00",
+  "authorization": "用户延续清理任务指出title与title-zhenxing已无当前用途，并明确要求删除无源文件的残留.import。核对后只处理这两张旧标题及本轮实际存在的6份无源导入描述。",
+  "source_count": 2,
+  "paired_import_count": 2,
+  "orphan_import_count": 6,
+  "orphan_import_bytes_removed": 4977,
+  "total_bytes_removed": 138271,
+  "deleted": [
+    {
+      "path": "assets/title.webp",
+      "bytes": 90028,
+      "sha256": "5218f5b242180ff3b1993a127dc68f4afe10f84146dc4400ad7b100137940e07"
+    },
+    {
+      "path": "assets/title.webp.import",
+      "bytes": 928,
+      "sha256": "72a28a6c70347d3dbbe1ba92c559d51b1c3e605fc1ca5e0a7fe9cfd7358ceca6"
+    },
+    {
+      "path": "assets/title-zhenxing.webp",
+      "bytes": 41384,
+      "sha256": "b866c0055d999cbce4807c043200c08292cde35fffda458e3183385045d9ee30"
+    },
+    {
+      "path": "assets/title-zhenxing.webp.import",
+      "bytes": 954,
+      "sha256": "8f1a3cc3cd0b71008e7ca6003772ac81209fe9b46bf6199783a42c3871bd2dd8"
+    },
+    {
+      "path": "assets/game-start.mp3.import",
+      "bytes": 366,
+      "sha256": "c7731e5697251f3c45756eda8c6c34211eeaae745a78e3de2af70b5a8a2793ea"
+    },
+    {
+      "path": "assets/map-qinglanzong.png.import",
+      "bytes": 955,
+      "sha256": "8ccbe466f8ca491ebf63f68347ae6c41820b6e1d376172214ccafd816c182f98"
+    },
+    {
+      "path": "assets/tanchuang-caiyao.webp.import",
+      "bytes": 753,
+      "sha256": "d27b1369479b758f7e8a31fbcc904feda7019b83a054dfe37b3acd94109cd279"
+    },
+    {
+      "path": "assets/UI-jiaohu-size0.webp.import",
+      "bytes": 958,
+      "sha256": "09cf869420b752b02c16ddcb0dfb3850ad6d70c2daedf6bd229387ce0954f24a"
+    },
+    {
+      "path": "assets/UI-jiaohu-size1.webp.import",
+      "bytes": 957,
+      "sha256": "b8f9cd652d1543dd3024fe2b66f5e8c715feb11cb5f3027523b78c620214f3d7"
+    },
+    {
+      "path": "assets/ui-mianban-character-test.webp.import",
+      "bytes": 988,
+      "sha256": "3398e669d89a5a032c8ecc91ff6bbd16c6b2c2157e1dbcb0827fbdc857e681a4"
+    }
+  ],
+  "orphan_import_sources": [
+    {
+      "path": "assets/game-start.mp3.import",
+      "source": "assets/game-start.mp3",
+      "bytes": 366
+    },
+    {
+      "path": "assets/map-qinglanzong.png.import",
+      "source": "assets/map-qinglanzong.png",
+      "bytes": 955
+    },
+    {
+      "path": "assets/tanchuang-caiyao.webp.import",
+      "source": "assets/tanchuang-caiyao.webp",
+      "bytes": 753
+    },
+    {
+      "path": "assets/UI-jiaohu-size0.webp.import",
+      "source": "assets/UI-jiaohu-size0.webp",
+      "bytes": 958
+    },
+    {
+      "path": "assets/UI-jiaohu-size1.webp.import",
+      "source": "assets/UI-jiaohu-size1.webp",
+      "bytes": 957
+    },
+    {
+      "path": "assets/ui-mianban-character-test.webp.import",
+      "source": "assets/ui-mianban-character-test.webp",
+      "bytes": 988
+    }
+  ],
+  "reference_maintenance": [
+    "扫描器对任务详情只读取layout.frames[*].image，排除title等字段名误匹配；4张正式任务内框仍确认为运行引用。",
+    "title-zhenxing只被无调用的旧阵型卡片分支加载；移除该图标分支及旧测试图标断言，当前侧栏五按钮不变。",
+    "移除确认／奖励弹窗的旧size0／size1初始化加载；默认确认沿用现行medium方法，阵盘确认仍切tiny，奖励沿用现行small方法。"
+  ],
+  "verification": {
+    "deleted_paths_absent": 10,
+    "orphan_imports_remaining": 0,
+    "common_retained_files_sha256_unchanged": 4210,
+    "other_workspace_removals_not_in_batch": [],
+    "godot_checks": 28,
+    "godot_failures": 0,
+    "godot_runner_exit": 0,
+    "scope": "隔离APPDATA／LOCALAPPDATA；实际构造当前储物袋UI与三种现行框，验证五按钮／旧卡片未构建，载入当前旧祠布局和16个地点插图，解析受影响旧测试。未跑鼠标、渲染、完整回归或全局导入，未改真实档。",
+    "initial_attempt": "首次构造复现既有旧确认框缺图；旧祠背景断言起初仅识别TextureRect，已按实际Sprite2D修正。移除冗余旧加载并修正验证器后，最终28项0失败、runner退出0。",
+    "environment_note": "最终日志仅既有Windows证书库fallback提示。"
+  },
+  "current_shrine_resources": {
+    "map_config": "data/maps/wumingjiuci.json",
+    "layout_scene": "scenes/maps/wumingjiuci_layout.tscn",
+    "whole_map": "assets/map-quyu-wumingjiuci.webp",
+    "events": "16个地点使用独立插图；11个遭遇用battle-wumingjiuci-01-N03至11-N30系列，其他为宝箱、休息和采药专用图。",
+    "legacy_atlas_count": 16,
+    "legacy_atlas_action": "仅核对当前无调用及旧地图路径失效，尚未删除。"
+  },
+  "remaining_dependencies": "阵型创建窗旧固定底图、强化页旧灰槽取样图在其他清理中已缺失，当前源码仍引用；不属于本轮无源.import残留，未扩展更换目标图片。"
+}

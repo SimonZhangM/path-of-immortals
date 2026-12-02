@@ -406,7 +406,7 @@
       {
         "id": "base.breakthrough_assist.mother",
         "npc_id": "base.npc.mother",
-        "icon": "res://assets/ui-portrait-mom-linwanqing.webp",
+        "icon": "res://assets/ui-portrait-npc-linwanqing.webp",
         "category": "辅助人物",
         "name": "母亲",
         "description": "在旁指点吐纳与行气",

@@ -188,6 +188,17 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 		return "无法完成行囊保存，已保留上一份配置。"
 	return ""
 
+static func set_primary_book(state: MapLoadoutState, book_id: String, path: String) -> String:
+	var error := CultivationGrowth.book_error(state.growth, state.registry.library, state.knowledge, book_id)
+	if not error.is_empty() or state.knowledge.primary_book_id == book_id: return error
+	var prepared := candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	next.knowledge.primary_book_id = book_id
+	error = save(next, path)
+	if not error.is_empty(): return error
+	return state.restore(next.snapshot())
+
 static func claim_reward(state: MapLoadoutState, reward: Dictionary, path: String) -> String:
 	if state.has_reward(reward.get("id", "")) and not reward.get("test_replay_on_restart", false):
 		return ""

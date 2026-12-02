@@ -1,7 +1,7 @@
 {
   "id": "base.npc.hantieshan",
   "name": "韩铁山",
-  "portrait": "res://assets/ui-portrait-hantieshan.webp",
+  "portrait": "res://assets/ui-portrait-npc-hantieshan.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.hantieshan.welcome",
   "topics": [
@@ -309,7 +309,7 @@
         },
         {
           "speaker": "npc",
-          "text": "嗯。别只盯着能打出去多少伤害。"
+          "text": "兵器打得再狠，胳膊先挨一下，还握得住么？"
         },
         {
           "speaker": "npc",

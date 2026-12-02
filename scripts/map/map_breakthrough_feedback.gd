@@ -1,7 +1,7 @@
 extends Control
 ## Committed gains only. The shared battle flight never changes authoritative values.
 const Flight = preload("res://scripts/ui/restore_flight.gd")
-const CULTIVATION_ICON = preload("res://assets/player-status-level.webp")
+const CULTIVATION_ICON = preload("res://assets/UI-player-status-level.webp")
 var session: RefCounted
 var board: Control
 var progress: Control

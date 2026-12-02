@@ -13,7 +13,7 @@ func _event(scene: String) -> Dictionary:
 func _menu_event() -> Dictionary:
 	var event := RiverBountyQuest.event("notice")
 	event.id = MENU_ID
-	event.lines = ["街口贴着几份告示。你想先看哪一份？"]
+	event.lines = ["来了？河湾除患、镇外巡护，你想先说哪一桩？"]
 	event.line_speakers = ["base.npc.zhoubinghe"]
 	return event
 

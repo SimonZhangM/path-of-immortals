@@ -29,18 +29,25 @@ var growth: Dictionary = {}
 var achievements: Dictionary = {}
 var _growth_registry: ContentRegistry
 
+static func companion_roster_error(registry: ContentRegistry, leader_id: String, roster: Variant) -> String:
+	if not roster is Array or roster.size() > 2:
+		return "当前队友名单无效。"
+	var seen := [leader_id]
+	for id in roster:
+		if not id is String or id in seen or registry.get_character(id).is_empty():
+			return "当前队友不存在或重复。"
+		seen.append(id)
+	return ""
+
 func configure(registry: ContentRegistry, config: Dictionary) -> String:
 	var character := registry.get_character(config.get("character_id", ""))
 	if character.is_empty():
 		return "地图状态栏角色不存在。"
 	var roster: Variant = config.get("companion_ids", [])
-	if not roster is Array or roster.size() > 2:
-		return "当前队友名单无效。"
-	companion_ids.clear()
-	for id in roster:
-		if not id is String or id == character.id or id in companion_ids or registry.get_character(id).is_empty():
-			return "当前队友不存在或重复。"
-		companion_ids.append(id)
+	var roster_error := companion_roster_error(registry, character.id, roster)
+	if not roster_error.is_empty():
+		return roster_error
+	companion_ids.assign(roster)
 	_growth_registry = registry
 	character_definition = character.duplicate(true)
 	character_definition.portrait = config.get("portrait", character.portrait)

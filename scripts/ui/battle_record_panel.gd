@@ -329,7 +329,7 @@ func _portrait(actor: Dictionary) -> Control:
 	slot.custom_minimum_size = Vector2(30, 30)
 	slot.size_flags_vertical = SIZE_SHRINK_CENTER
 	slot.mouse_filter = MOUSE_FILTER_IGNORE
-	var frame := _image(slot, load("res://assets/mapdot3.webp"))
+	var frame := _image(slot, load("res://assets/map-dot3.webp"))
 	frame.size = Vector2(30, 30)
 	var gender: String = actor.get("gender", "male")
 	var key: String = gender + ":" + actor.rank if actor.player else actor.portrait

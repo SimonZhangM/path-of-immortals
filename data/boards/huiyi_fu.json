@@ -2,7 +2,7 @@
   "id": "base.board.huiyi_fu",
   "name": "灰翼蝠阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-huiyifu.webp",
+  "texture": "res://assets/item-zhenpan-enemy-huiyifu.webp",
   "source_size": [
     1254,
     1254

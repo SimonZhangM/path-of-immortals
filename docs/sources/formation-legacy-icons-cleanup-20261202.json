@@ -1,0 +1,69 @@
+{
+    "date":  "2026-12-02",
+    "purpose":  "Remove six retired formation textures; preserve legacy type keys and current artwork mappings",
+    "source_images":  6,
+    "import_files":  6,
+    "total_bytes":  631760,
+    "deleted":  [
+                    {
+                        "path":  "assets/zhen-zhandou.webp",
+                        "bytes":  71898,
+                        "sha256":  "65b88d1645bd361eacce783fca200b5999184adea6db322e82f2aeb7d5f2cc94"
+                    },
+                    {
+                        "path":  "assets/zhen-zhandou.webp.import",
+                        "bytes":  949,
+                        "sha256":  "7f78ab25fb9543a622b9ebb4b9e373e80cea634b4c5785e27b10cdfeca76a3cd"
+                    },
+                    {
+                        "path":  "assets/zhen-fangyu.webp",
+                        "bytes":  87262,
+                        "sha256":  "06ec54b58e6061a6b556d46d1db7dd962211d6f05da8ca61d4cad7165d2e9164"
+                    },
+                    {
+                        "path":  "assets/zhen-fangyu.webp.import",
+                        "bytes":  946,
+                        "sha256":  "a9333215f832fdb7e845240b1af68552400e42e3997d9218c05774edf72b9ccf"
+                    },
+                    {
+                        "path":  "assets/zhen-pingheng.webp",
+                        "bytes":  94980,
+                        "sha256":  "b2c9ba8bfa72dffe93950c16f2c28788dc6bf83346269f51f5b7bee3db29d937"
+                    },
+                    {
+                        "path":  "assets/zhen-pingheng.webp.import",
+                        "bytes":  952,
+                        "sha256":  "1a655d10a412693c2c6be83ac6e9142d94fe990088e025e21b8fb8129872fa37"
+                    },
+                    {
+                        "path":  "assets/zhen-xiulian.webp",
+                        "bytes":  56824,
+                        "sha256":  "cded6208ef9efc922f8b08fd78b3a554aeb4d1d3a32661a00854e5345c0230cd"
+                    },
+                    {
+                        "path":  "assets/zhen-xiulian.webp.import",
+                        "bytes":  949,
+                        "sha256":  "5dc7d699db2380036cf2f02603142ccaa75bc692f5cb467d957318b417925c9f"
+                    },
+                    {
+                        "path":  "assets/zhen-liandan.webp",
+                        "bytes":  66910,
+                        "sha256":  "98c4f77acee9309ba946e0a68ca01265b883ec1e508be7d74655d55b3a861ba8"
+                    },
+                    {
+                        "path":  "assets/zhen-liandan.webp.import",
+                        "bytes":  949,
+                        "sha256":  "047a0194b5791421cbfa7204400046a9e264371e464e5f6be443ef87c5cfc001"
+                    },
+                    {
+                        "path":  "assets/zhen-lianqi.webp",
+                        "bytes":  248196,
+                        "sha256":  "fe8c2bcf7f910a38aaa306c86cad37be8e26d5858e83c2082bd4b5e52ba0e56e"
+                    },
+                    {
+                        "path":  "assets/zhen-lianqi.webp.import",
+                        "bytes":  945,
+                        "sha256":  "45475fbec417014cf1b27489f4222474b08a87da7824480923348b6d8e160202"
+                    }
+                ]
+}

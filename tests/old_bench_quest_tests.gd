@@ -69,7 +69,7 @@ func run() -> void:
 	finish_bench()
 	check(Bench.accepted(state) and entry().objectives.size()==1,"acceptance reveals first target only")
 	check(Bench.story(state).visits==0,"old visit counter no longer advances")
-	check(entry().people[1].portrait=="res://assets/ui-portrait-zhoubinghe.webp","town head portrait on task card")
+	check(entry().people[1].portrait=="res://assets/ui-portrait-npc-zhoubinghe.webp","town head portrait on task card")
 	check(entry().image=="res://assets/UI-task-mid-zhi-shuxiajiudeng.webp" and entry().detail_image=="res://assets/UI-task-right-zhi-shuxiajiudeng.webp","both specified task images")
 	arrive(23)
 	check(Bench.story(state).active=="collect","smith arrival starts second stage")

@@ -71,7 +71,8 @@ func run() -> void:
 		check(view.dots.visible_count == str(sample[1]).length(), "one two three fixed-position dots then pause and repeat")
 	check(view.selected_tip == picked, "tip stays fixed within the same opening")
 	var all_tips := Tips.entries()
-	check(all_tips.size() == 20, "all twenty authored tips loaded")
+	var authored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Tips.PATH))
+	check(not all_tips.is_empty() and all_tips.size() == authored.tips.size(), "all authored tips loaded")
 	var text_font: Font = view.tip_label.get_theme_font("font")
 	var longest := ""
 	var longest_width := 0.0

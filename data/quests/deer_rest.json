@@ -17,7 +17,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -57,7 +57,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,

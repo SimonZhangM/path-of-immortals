@@ -1,5 +1,6 @@
 extends "res://tests/save_actions_tests.gd"
 const Rewards = preload("res://scripts/map/map_chest_rewards.gd")
+var ui_clicks := 0
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -106,19 +107,22 @@ func run() -> void:
 	await settle()
 	await click(map.chest_dialog.cards[0])
 	check(map.chest_dialog.selected_index==0,"mouse selects one item")
-	await capture("chest-stage2-1920x1080")
+	if DisplayServer.get_name()!="headless": await capture("chest-stage2-1920x1080")
 	var coins: int = map.loadout.spirit_stones
 	var amount := Rewards.spirit_stones(map.loadout,base_event)
+	root.get_node("UiButtonAudio").click_played.connect(func(): ui_clicks += 1)
 	await click(map.chest_dialog.accept_button)
+	check(map.chest_dialog.pick_sound.playing and ui_clicks==0,"collection plays only the pickup sound for the whole chest")
 	check(map.event_state.phase=="chest_reward" and map.reward_dialog.visible and not map.chest_dialog.visible,"collect opens small receipt")
 	check(map.reward_dialog.change_cards.size()==2 and map.reward_dialog.change_cards[1].entry.quantity==amount,"receipt shows selected item and exact cash")
 	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="确认" and not map.reward_dialog.close_button.visible and not map.reward_dialog.close_as_accept,"receipt has one confirm and no close/cancel")
 	check(map.loadout.spirit_stones==coins+amount,"cash already committed once")
-	await capture("chest-receipt-1920x1080")
+	if DisplayServer.get_name()!="headless": await capture("chest-receipt-1920x1080")
 	before = map.loadout.snapshot()
 	map._cancel_chest()
 	check(map.reward_dialog.visible and map.loadout.snapshot()==before,"cancel cannot skip confirmation or alter reward")
 	await click(map.reward_dialog.accept_button)
+	check(ui_clicks==0,"closing the chest receipt is silent")
 	check(not map.reward_dialog.visible and not map.event_state.is_active() and not map.travel.paused and map.loadout.spirit_stones==coins+amount,"confirmation closes to map without second payment")
 	map.deactivate_location(); map.free()
 	var result := {"checks":checks,"failures":failures}

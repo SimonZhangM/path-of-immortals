@@ -41,6 +41,6 @@
 - 支线剧情：`map-event-z{支线号}-{段号}.png`；同段多图沿用历史 `a/b` 后缀，如 `map-event-2-2a.webp`，本批为 `map-event-z8-3a.png`（海岸石矿旁N33）与 `map-event-z8-3b.png`（潮岸石隙旁N32）。
 - 主线剧情：`map-event-{主线号}-{段号}.png`。
 - 支线面板大图：`UI-task-right-zhi-{任务名拼音}.png`；小图：`UI-task-mid-zhi-{任务名拼音}.png`。历史已绑定的例外名称保持，不能机械重命名旧资产。
-- 人物头像使用 `ui-portrait-{姓名拼音}.png`；只有主角母亲保留 `ui-portrait-mom-linwanqing.png`（2026-11-23修正）。游戏WebP采用同样名称；其他用途先查对应现用命名。
+- NPC 头像使用 `ui-portrait-npc-{姓名拼音}.png`，敌方头像使用 `ui-portrait-enemy-{名称拼音}.png`。游戏 WebP 使用同名主干。[头像命名与变体](portrait-art-style-guide.md#npc与敌方头像命名2026-12-02)
 
 源图版本、中文任务名与审阅状态保存在目录和清单；若源图库已有中文命名校验，保留原档并提供正式命名副本。交付名与未来游戏资源名同主干，扩展名必须符合实际格式。保留原图；先复制再按已约定尺寸缩放副本；没有尺寸要求时不自行缩放。WebP转换／放assets沿用现有分工，接入须按用户指令。命名完成不代表画面获认可或已接入游戏。

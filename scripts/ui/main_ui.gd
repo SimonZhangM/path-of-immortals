@@ -31,6 +31,7 @@ var _battle_button: BattleActionButton
 var _battle_icon: Texture2D
 var _wait_icon: Texture2D
 var _retreat_button: Button
+var _preparation_exit_error: Label
 var _settings_button: Button
 var _pause_button: Button
 var _retreat_dialog: Control
@@ -250,16 +251,24 @@ func _build_ui() -> void:
 	footer_column.offset_right = 130
 	footer_column.add_theme_constant_override("separation", 8)
 	footer.add_child(footer_column)
-	_battle_icon = BattleActionButton.trimmed_art("res://assets/icon-battle.webp")
-	_wait_icon = BattleActionButton.trimmed_art("res://assets/icon-wait.webp")
-	_battle_button = _action_button(footer_column, "res://assets/bt-button.webp", Vector2(260, 68), _toggle_battle)
+	_battle_icon = BattleActionButton.trimmed_art("res://assets/battle-icon-battle.webp")
+	_wait_icon = BattleActionButton.trimmed_art("res://assets/battle-icon-wait.webp")
+	_battle_button = _action_button(footer_column, "res://assets/battle-bt-button.webp", Vector2(260, 68), _toggle_battle)
 	_battle_button.caption_reference = "战斗继续"
 	_battle_button.icon_reference = _battle_icon
 	var bottom_actions := HBoxContainer.new()
 	bottom_actions.add_theme_constant_override("separation", 8)
 	footer_column.add_child(bottom_actions)
-	_bag_button = _action_button(bottom_actions, "res://assets/bt-zhihuan.webp", Vector2(126, 44), func(): manager.set_adjustment(not manager.adjustment_open))
-	_retreat_button = _action_button(bottom_actions, "res://assets/bt-chetui.webp", Vector2(126, 44), manager.request_retreat)
+	_bag_button = _action_button(bottom_actions, "res://assets/battle-bt-zhihuan.webp", Vector2(126, 44), func(): manager.set_adjustment(not manager.adjustment_open))
+	_retreat_button = _action_button(bottom_actions, "res://assets/battle-bt-chetui.webp", Vector2(126, 44), _request_retreat)
+	_preparation_exit_error = _label(_battle_button, "", 16, GOLD)
+	_preparation_exit_error.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_preparation_exit_error.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_preparation_exit_error.offset_top = -6
+	_preparation_exit_error.offset_bottom = -6
+	_preparation_exit_error.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preparation_exit_error.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_preparation_exit_error.hide()
 	_bag_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_retreat_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	enemy_panel = TeamPanel.new()
@@ -279,7 +288,7 @@ func _build_ui() -> void:
 	var divider: Control = preload("res://scripts/ui/battle_footer_divider.gd").new()
 	divider.name = "BattleFooterDivider"
 	middle.add_child(divider)
-	var log_button := _action_button(middle, "res://assets/button-battle-fightlog.webp", Vector2(182, 54) * (44.0 / 54.0), _open_battle_record)
+	var log_button := _action_button(middle, "res://assets/battle-button-fightlog.webp", Vector2(182, 54) * (44.0 / 54.0), _open_battle_record)
 	# Match visible artwork height, since the two source images have different ratios.
 	var action_art: Vector2 = _bag_button.artwork.get_size()
 	var action_box: Vector2 = _bag_button.custom_minimum_size
@@ -476,18 +485,30 @@ func _build_retreat_dialog() -> void:
 	dialog.confirmed.connect(manager.request_battle_exit)
 	_retreat_dialog.hide()
 
+func _request_retreat() -> void:
+	if manager.simulation == null: return
+	if not manager.request_retreat() and manager.simulation.state.phase == GameState.Phase.PREPARATION:
+		_preparation_exit_error.text = manager.consumption_save_error
+		_preparation_exit_error.show()
+
 func _exit_battle() -> void:
 	if _exit_button.disabled:
 		return
 	_retreat_dialog.set_busy(true)
+	_preparation_exit_error.hide()
 	if victory_view != VictoryView.NONE: victory_rewards.set_busy(true)
-	# Flush same-frame play requests before stopping all polyphonic voices.
-	await get_tree().process_frame
-	await get_tree().create_timer(0.05).timeout
+	var preparing := manager.simulation.state.phase == GameState.Phase.PREPARATION
+	if not preparing:
+		# Flush same-frame result sounds before stopping all polyphonic voices.
+		await get_tree().process_frame
+		await get_tree().create_timer(0.05).timeout
 	if battle_exit_handler.is_valid():
 		var error: String = await battle_exit_handler.call()
 		if not error.is_empty():
-			if victory_view != VictoryView.NONE:
+			if preparing:
+				_preparation_exit_error.text = error
+				_preparation_exit_error.show()
+			elif victory_view != VictoryView.NONE:
 				_show_victory_rewards()
 				victory_rewards.error_label.text = error
 			else:
@@ -495,6 +516,7 @@ func _exit_battle() -> void:
 				_review_note.show()
 			_retreat_dialog.set_busy(false)
 		return
+	if preparing: get_parent().process_mode = Node.PROCESS_MODE_DISABLED
 	game_audio.stop_all()
 	# Let the audio mixer release active streams before closing the application.
 	await get_tree().create_timer(0.2).timeout
@@ -718,7 +740,7 @@ func _refresh() -> void:
 		_speed_buttons[speed].set_pressed_no_signal(not sim.clock.paused and is_equal_approx(speed, sim.clock.speed_multiplier))
 	_pause_button.disabled = not fighting
 	_pause_button.set_pressed_no_signal(fighting and sim.clock.paused)
-	_retreat_button.disabled = not fighting or state.retreat_at_usec >= 0
+	_retreat_button.disabled = _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
 	_countdown.update_remaining(state.retreat_at_usec - sim.presentation_time_usec() if state.retreat_at_usec >= 0 else 0)
 	_retreat_dialog.visible = not reviewing and state.is_finished() and state.result != "victory" and (state.result == "defeat" or battle_exit_handler.is_valid())
 	if _retreat_dialog.visible:
@@ -738,6 +760,7 @@ func _refresh() -> void:
 		_status.text += " · 剩余%d秒" % ceili(maxi(0, sim.time_limit_usec - sim.presentation_time_usec()) / 1_000_000.0)
 
 func _on_restart() -> void:
+	_preparation_exit_error.hide()
 	_set_replay(false)
 	_clear_restore_flights()
 	victory_view = VictoryView.NONE
@@ -800,7 +823,7 @@ func _show_victory_rewards() -> void:
 			record.quantity = counts[id]
 			records.append(record)
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
-	victory_rewards.present_loot(records, config.categories, manager.loot_error)
+	victory_rewards.present_loot(records, config.categories, manager.loot_error, manager.loot_practice_caption)
 	_refresh()
 
 func _review_victory() -> void:
@@ -836,6 +859,7 @@ func _art(path: String) -> TextureRect:
 	return view
 
 func _on_started() -> void:
+	_preparation_exit_error.hide()
 	_clear_restore_flights()
 	_refresh()
 

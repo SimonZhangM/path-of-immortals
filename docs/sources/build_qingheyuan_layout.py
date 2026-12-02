@@ -7,7 +7,7 @@ parser.add_argument('--output', type=Path, default=ROOT/'scenes/maps/qingheyuan_
 args = parser.parse_args()
 plan = json.loads((ROOT/'docs/sources/qingheyuan-route-plan-annotated-20261119.json').read_text(encoding='utf-8'))
 parts = ['[gd_scene load_steps=1 format=3]\n\n']
-resources = {'bg':('Texture2D','assets/map-quyu-qingheyuan.webp'),'dot':('Texture2D','assets/mapdot.webp'),'point':('Script','scripts/map/map_route_point.gd'),'route':('Script','scripts/map/map_route.gd'),'square':('Texture2D','assets/mapdot5.webp'),'exit':('Texture2D','assets/map-likai-zuo.webp'),'exit_right':('Texture2D','assets/map-likai-you.webp')}
+resources = {'bg':('Texture2D','assets/map-quyu-qingheyuan.webp'),'dot':('Texture2D','assets/map-dot.webp'),'point':('Script','scripts/map/map_route_point.gd'),'route':('Script','scripts/map/map_route.gd'),'square':('Texture2D','assets/map-dot5.webp'),'exit':('Texture2D','assets/map-icon-likai-zuo.webp'),'exit_right':('Texture2D','assets/map-icon-likai-you.webp')}
 resources.update({key:('Texture2D','assets/'+name+'.webp') for key,name in {'hex':'mapdot2','diamond':'mapdot1','plant':'map-zhiwu','ore':'map-kuangshi','chest':'map-baoxiang'}.items()})
 for key,(kind,path) in resources.items():
     parts.append(f'[ext_resource type="{kind}" path="res://{path}" id="{key}"]\n\n')

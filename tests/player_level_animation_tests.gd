@@ -152,7 +152,7 @@ func run() -> void:
 			var entry: Dictionary=entries[action]
 			var record: Dictionary=packed[gender][action]
 			var frames:=player.sprite_frames
-			check(entry.texture=="res://assets/player-%s-level1-%s-%d.webp"%[gender,action,COUNTS[gender][action]],"current named texture")
+			check(entry.texture=="res://assets/UI-player-%s-level1-%s-%d.webp"%[gender,action,COUNTS[gender][action]],"current named texture")
 			check(frames.get_frame_count(action)==COUNTS[gender][action],"full frame count")
 			check(frames.get_animation_speed(action)==fps_for(gender,action) and frames.get_animation_loop(action),"current rate and infinite loop")
 			var sheet: Texture2D=load(entry.texture)

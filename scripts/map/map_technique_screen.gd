@@ -7,6 +7,7 @@ signal book_selected(book_id: String)
 
 # Technique workspace, aligned to the existing inventory design canvas.
 const Inventory := preload("res://scripts/map/map_inventory_screen.gd")
+const TextureMetrics := preload("res://scripts/map/map_texture_metrics.gd")
 const LEFT_WIDTH := Inventory.BODY_HEIGHT / 3.0 - 50.0
 const RIGHT_WIDTH := Inventory.BODY_HEIGHT * 5.0 / 12.0
 const PROGRESS_TITLE_WIDTH := 240.0
@@ -21,6 +22,10 @@ var right_panel: PanelContainer
 var background_art: TextureRect
 var return_button: BattleActionButton
 var return_slot: Control
+var primary_button: TextureButton
+var primary_caption: Label
+var primary_hint: Label
+var save_path := ""
 var title_art: TextureRect
 var progress_title: TextureRect
 var progress_divider: ColorRect
@@ -68,17 +73,17 @@ func _init() -> void:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	left_panel.anchor_right = 0.0
 	right_panel.anchor_left = 1.0
-	_build_sidebar()
 	_build_progress_heading()
 	_build_spell_detail()
+	_build_sidebar()
 	resized.connect(_layout)
 	visibility_changed.connect(_reveal_selected_book)
 	visibility_changed.connect(_refresh_learning)
 	book_selected.connect(func(_id: String): _refresh_learning())
 
-func bind_learning(state: MapLoadoutState, _path: String) -> void:
+func bind_learning(state: MapLoadoutState, path: String) -> void:
 	learning_state=state
-	# Read-only detail/left-column labels observe the same authoritative state.
+	save_path = path
 	state.changed.connect(func():
 		if visible: _refresh_learning()
 	)
@@ -88,8 +93,28 @@ func _refresh_learning() -> void:
 	if learning_state==null or not visible: return
 	var knowledge:=learning_state.knowledge
 	for card in book_cards:
-		var badge:=card.find_child("Comprehension",true,false) as Label
-		if badge!=null: badge.text=CultivationDescription.mastery_caption(knowledge.level(card.book_id))
+		card.refresh_learning(knowledge)
+	var current := knowledge.primary_book_id == selected_book_id
+	var reason := CultivationGrowth.book_error(learning_state.growth, learning_state.registry.library, knowledge, selected_book_id)
+	_show_primary_button(current)
+	primary_button.disabled = current or not reason.is_empty()
+	primary_hint.text = reason
+
+func _show_primary_button(current: bool) -> void:
+	var texture: Texture2D = spell_detail.learning_button_texture(current)
+	if primary_button.texture_normal != texture:
+		primary_button.texture_normal = texture
+		primary_button.texture_disabled = texture
+		if is_node_ready(): _layout_primary_button()
+	primary_caption.text = "已设为主修" if current else "设为主修功法"
+	primary_caption.add_theme_color_override("font_color", Color.BLACK if current else Color.WHITE)
+	primary_button.accessibility_name = primary_caption.text
+
+func _set_primary_book() -> void:
+	if learning_state == null: return
+	var error := MapLoadoutStore.set_primary_book(learning_state, selected_book_id, save_path)
+	_refresh_learning()
+	if not error.is_empty(): primary_hint.text = error
 
 func _build_spell_detail() -> void:
 	var layer := Node2D.new()
@@ -188,16 +213,42 @@ func _layout_progress_heading() -> void:
 		progress_art.position = Vector2(middle_panel.size.x * 0.5, (divider_y + middle_panel.size.y) * 0.5) - progress_art.size * 0.5
 
 func _build_sidebar() -> void:
-	# Match the inventory's original 208px sidebar, including its 22px inset.
 	return_slot = Control.new()
 	return_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return_slot.size = Vector2(LEFT_WIDTH, Inventory.BODY_HEIGHT)
 	body.add_child(return_slot)
 	return_button = BattleActionButton.new()
 	return_button.name = "ReturnToMap"
-	return_button.configure("res://assets/button-return.webp", Vector2(0, 56))
+	return_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
 	return_slot.add_child(return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
+	primary_button = TextureButton.new()
+	primary_button.name = "SetPrimaryBook"
+	primary_button.ignore_texture_size = true
+	primary_button.stretch_mode = TextureButton.STRETCH_SCALE
+	primary_button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	primary_button.focus_mode = Control.FOCUS_NONE
+	primary_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	primary_button.disabled = true
+	primary_button.pressed.connect(_set_primary_book)
+	return_slot.add_child(primary_button)
+	primary_caption = Label.new()
+	primary_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	primary_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	primary_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	primary_caption.add_theme_font_override("font", spell_detail.labels.LearningButtonCaption.get_theme_font("font"))
+	primary_button.add_child(primary_caption)
+	primary_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_show_primary_button(false)
+	primary_hint = Label.new()
+	primary_hint.name = "PrimaryBookHint"
+	primary_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	primary_hint.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	primary_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	primary_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	primary_hint.add_theme_font_size_override("font_size", 15)
+	primary_hint.add_theme_color_override("font_color", Color("ebe0c4"))
+	return_slot.add_child(primary_hint)
 	title_art = TextureRect.new()
 	title_art.name = "TechniqueLibraryTitle"
 	title_art.texture = load("res://assets/UI-gongfa-left-gongfadianji.webp")
@@ -281,14 +332,13 @@ func _build_categories() -> void:
 	category_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(category_row)
 	var group := ButtonGroup.new()
-	var category_font := SystemFont.new()
-	category_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var category_font := preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 	var categories: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_categories.json"))
 	for category: Dictionary in categories:
 		var button := Button.new()
 		var color := Color(String(category.color))
 		var element_id := String(category.element_id)
-		var text_color := Color("ffe88c") if element_id == "base.element.metal" else color
+		var text_color := Color(String(category.get("text_color", category.color)))
 		button.name = "Category_" + element_id.get_slice(".", 2)
 		button.text = category.label
 		button.custom_minimum_size = Vector2(31, 31)
@@ -415,7 +465,8 @@ func _layout() -> void:
 	body.position = Vector2(Inventory.BODY_SIDE_MARGIN - extra_width * 0.5, 146)
 	body.size = Vector2(Inventory.BODY_WIDTH + extra_width, Inventory.BODY_HEIGHT)
 	return_slot.position = Vector2.ZERO
-	Inventory.layout_sidebar_return(return_button, return_slot.size)
+	Inventory.layout_sidebar_return_like_bag(return_button, return_slot.size)
+	_layout_primary_button()
 	title_art.position = Vector2((LEFT_WIDTH - title_art.size.x) * 0.5, 15)
 	# Fit the narrower sidebar while retaining balanced insets.
 	# Task sidebar first row: top margin22 + title62 + gap14 + inset4.
@@ -423,3 +474,21 @@ func _layout() -> void:
 	category_row.size = Vector2(241, 31)
 	book_list.position = Vector2(category_row.position.x, 148.0)
 	book_list.size = Vector2(241, 0)
+
+func _layout_primary_button() -> void:
+	var factor: float = 0.9 * spell_detail.canvas_scale_for(right_panel.size)
+	primary_button.size = spell_detail.button_art.size * factor
+	primary_caption.add_theme_font_size_override("font_size", roundi(spell_detail.labels.LearningButtonCaption.get_meta("source_font_size") * factor))
+	# The return control letterboxes its trimmed artwork. Measure the opaque frame inside it.
+	var atlas := return_button.artwork as AtlasTexture
+	var fit := minf(return_button.size.x / atlas.region.size.x, return_button.size.y / atlas.region.size.y)
+	var origin := return_button.position + (return_button.size - atlas.region.size * fit) * 0.5
+	var frame := TextureMetrics.solid_rect(atlas.atlas)
+	var return_top := origin.y + (frame.position.y - atlas.region.position.y) * fit
+	var return_bottom := origin.y + (frame.end.y - atlas.region.position.y) * fit
+	var gap := return_slot.size.y - Inventory.BOARD_PANEL_BORDER_WIDTH - return_bottom
+	var primary_atlas := primary_button.texture_normal as AtlasTexture
+	var bottom_ratio := (TextureMetrics.solid_rect(primary_atlas.atlas).end.y - primary_atlas.region.position.y) / primary_atlas.region.size.y
+	primary_button.position = Vector2((LEFT_WIDTH - primary_button.size.x) * 0.5, return_top - gap - primary_button.size.y * bottom_ratio)
+	primary_hint.size = Vector2(LEFT_WIDTH - 16, 48)
+	primary_hint.position = Vector2(8, primary_button.position.y - primary_hint.size.y - 3)

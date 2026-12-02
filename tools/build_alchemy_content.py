@@ -48,11 +48,12 @@ def main():
     for p in proposal['proposed_pills']:
         item = copy.deepcopy(template)
         short = p['id'].split('.')[-1]
+        grade = {'下品': 'xp', '凡品': 'fp', '良品': 'lp'}[p['quality']]
         item.update(id=new_ids[p['id']], name=p['name'], quality=p['quality'], cooldown=p['cooldown_seconds'],
                     grant_on_start=False, acquired_at=0, source_location='docs/alchemy-integration-20261201.md',
-                    icon=f'res://assets/item-danyao-{short}.webp',
-                    planned_icon=f'res://assets/item-danyao-{short}.webp', art_status='用户提供正式WebP，2026-12-01采用',
-                    card_frame='res://assets/level-3.webp' if p['quality']=='良品' else 'res://assets/level-2.webp')
+                    icon=f'res://assets/item-danyao-{grade}-{short}.webp',
+                    planned_icon=f'res://assets/item-danyao-{grade}-{short}.webp', art_status='用户提供正式WebP，2026-12-01采用',
+                    card_frame='res://assets/item-level-level3.webp' if p['quality']=='良品' else 'res://assets/item-level-level2.webp')
         item.pop('asset_id', None)
         def heal(resource, value): return dict(trigger='on_activate', effect='restore_instant',resource=resource,value=value)
         if short == 'jinsuidan':
@@ -72,7 +73,7 @@ def main():
     for p in proposal['proposed_materials']:
         herb = copy.deepcopy(next(x for x in herbs if x['name']=='白穗花'))
         short=p['id'].split('.')[-1]
-        herb.update(id=new_ids[p['id']],name=p['name'],quality='凡品',card_frame='res://assets/level-2.webp',
+        herb.update(id=new_ids[p['id']],name=p['name'],quality='凡品',card_frame='res://assets/item-level-level2.webp',
                     icon=f'res://assets/item-cailiao-{short}.webp',
                     planned_icon=f'res://assets/item-cailiao-{short}.webp',art_status='用户提供正式WebP，2026-12-01采用',
                     source_location='青岚山道N36·金纹石隙' if short=='jinwenjue' else '叠翠峰N35·背阴苓坡',

@@ -98,7 +98,6 @@
       "毒蚀",
       "吐丝迟滞"
     ],
-    "battle_background": "res://assets/battle-wumingjiuci-yanfuduzhu.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-wumingjiuci-yanfuduzhu.webp"
   }
 }

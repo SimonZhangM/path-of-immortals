@@ -25,7 +25,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -65,7 +65,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -75,7 +75,7 @@
     },
     "base.npc.xuchanghai": {
       "name": "许长海",
-      "portrait": "res://assets/ui-portrait-xuchanghai.webp",
+      "portrait": "res://assets/ui-portrait-npc-xuchanghai.webp",
       "portrait_region": [
         0,
         0,
@@ -244,13 +244,13 @@
       "kind": "spirit_stones",
       "name": "灵石",
       "quantity": 5,
-      "icon": "res://assets/player-status-coin.webp"
+      "icon": "res://assets/UI-player-status-coin.webp"
     }
   ],
   "people": [
     {
       "name": "许长海",
-      "portrait": "res://assets/ui-portrait-xuchanghai.webp"
+      "portrait": "res://assets/ui-portrait-npc-xuchanghai.webp"
     }
   ]
 }

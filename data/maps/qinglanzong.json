@@ -9,7 +9,7 @@
     "res://assets/bgm-qinglanzong-1.mp3"
   ],
   "background": "res://assets/map-quyu-qinglanzong.webp",
-  "marker": "res://assets/mapdot.webp",
+  "marker": "res://assets/map-dot.webp",
   "source_size": [
     3339,
     2508

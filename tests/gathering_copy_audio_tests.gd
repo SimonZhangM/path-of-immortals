@@ -117,7 +117,7 @@ func run() -> void:
 		for index in 3:
 			dialog.select_method(index)
 			await settle()
-			check((dialog.canvas.get_node("MethodName%d" % index).get_meta("source_rect") as Rect2).position.y == 602, "method title lowered like mining")
+			check((dialog.canvas.get_node("MethodName%d" % index).get_meta("source_rect") as Rect2).position.y == 609, "method title aligned to updated card")
 			if location.has("illustration"): check(dialog.method_note.get_line_count() == 2, "river herb note fixed to two lines")
 			check(dialog.method_note.text == location.notes[dialog.options.methods[index].id], "note follows selected method")
 			check(dialog.method_note.get_theme_font("font").get_font_name() == "KaiTi", "method note uses KaiTi")

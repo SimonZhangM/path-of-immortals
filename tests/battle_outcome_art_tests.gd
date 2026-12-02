@@ -104,10 +104,10 @@ func check_art(game: GameManager, ui: Control) -> void:
 	preview.queue_free()
 	for key in ["hide", "tusk", "hoof", "mane", "heart"]:
 		var record: Dictionary = game._durable_loadout.records["base.material.cslz_"+key]
-		check(record.quality == "下品" and record.card_frame == "res://assets/level-1.webp", "mortal drop defaults to lower quality " + key)
+		check(record.quality == "下品" and record.card_frame == "res://assets/item-level-level1.webp", "mortal drop defaults to lower quality " + key)
 		var card := MapInventoryItemCard.new()
 		card.configure(record,"兽材")
-		check(card.frame.resource_path == "res://assets/level-1.webp", "actual material card has grey background")
+		check(card.frame.resource_path == "res://assets/item-level-level1.webp", "actual material card has grey background")
 		card.free()
 	var raw := {"source_enemy_id": "base.enemy.chisong_liaozhu"}
 	check(MapItemQuality.material_record(raw,game.registry).quality == "下品", "default derived from enemy realm")

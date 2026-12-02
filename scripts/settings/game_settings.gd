@@ -14,13 +14,15 @@ const PAGE_KEYS := {
 	"other": ["custom_cursor", "cursor_size"]
 }
 const BINDING_CONTEXTS := [
-	["map_character", "map_inventory", "map_techniques", "map_world_map", "map_tasks", "map_breakthrough", "map_task_tracker"],
+	["map_character", "map_inventory", "map_techniques", "map_world_map", "map_tasks", "map_breakthrough", "map_task_tracker", "map_quick_save", "map_quick_load"],
 	["dialogue_continue"],
 	# The inventory shortcut is also handled before battle pause/speed input.
 	["map_inventory", "battle_pause", "speed_half", "speed_normal", "speed_double"]
 ]
 const ACTION_NAMES := {
 	"map_character": "打开角色",
+	"map_quick_save": "地图快速存档",
+	"map_quick_load": "读取快速存档",
 	"map_tasks": "打开任务", "map_breakthrough": "打开突破", "map_task_tracker": "开关任务追踪",
 	"map_inventory": "打开储物袋", "map_techniques": "打开功法", "map_world_map": "打开世界地图",
 	"dialogue_continue": "继续对话", "battle_pause": "战斗暂停／继续", "speed_half": "战斗0.5倍速",
@@ -85,6 +87,15 @@ func _ready() -> void:
 	_apply_bindings(_values.bindings)
 	Engine.max_fps = int(_values.fps_limit)
 	_apply_audio(_values)
+	# The project manager can create the main window before Windows activates it.
+	# This initial sample gates playtime only. A real focus-out pauses gameplay.
+	var focused_at_start := DisplayServer.get_name() == "headless" or get_window().has_focus()
+	preload("res://scripts/entry/save_metadata.gd").set_application_focus(focused_at_start)
+	set_process(not focused_at_start)
+
+func _process(_delta: float) -> void:
+	# Initial activation need not send an application focus-in notification.
+	if get_window().has_focus(): set_application_focus(true)
 
 func defaults_for_page(page: String) -> Dictionary:
 	_ensure_defaults()
@@ -218,7 +229,9 @@ func _notification(what: int) -> void:
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN: set_application_focus(true)
 
 func set_application_focus(focused: bool) -> void:
+	set_process(false)
 	_focused = focused
+	preload("res://scripts/entry/save_metadata.gd").set_application_focus(focused)
 	_update_focus_effects()
 
 func _update_focus_effects() -> void:

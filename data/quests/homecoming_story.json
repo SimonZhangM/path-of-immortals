@@ -12,7 +12,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -51,7 +51,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -61,7 +61,7 @@
     },
     "base.npc.yesongnian": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
       "portrait_region": [
         0,
         0,
@@ -72,7 +72,7 @@
     },
     "base.npc.mother": {
       "name": "母亲",
-      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+      "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
       "portrait_region": [
         0,
         0,
@@ -392,7 +392,7 @@
   "people": [
     {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp"
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp"
     }
   ],
   "locations": {
@@ -562,7 +562,7 @@
   },
   "mother_person": {
     "name": "林晚晴",
-    "portrait": "res://assets/ui-portrait-mom-linwanqing.webp"
+    "portrait": "res://assets/ui-portrait-npc-linwanqing.webp"
   },
   "completion_rewards": [
     {

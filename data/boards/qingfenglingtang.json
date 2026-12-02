@@ -2,7 +2,7 @@
   "id": "base.board.qingfenglingtang",
   "name": "青锋灵螳阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-qingfenglingtang.webp",
+  "texture": "res://assets/item-zhenpan-enemy-qingfenglingtang.webp",
   "source_size": [
     1448,
     1086

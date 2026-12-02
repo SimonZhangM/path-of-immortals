@@ -10,7 +10,7 @@
     "res://assets/bgm-qingshizhen-2.mp3"
   ],
   "background": "res://assets/map-quyu-qingshizhen.webp",
-  "marker": "res://assets/mapdot.webp",
+  "marker": "res://assets/map-dot.webp",
   "source_size": [
     3321,
     1862

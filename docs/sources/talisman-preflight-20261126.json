@@ -46,7 +46,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-chiyanfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -90,7 +90,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-liejiafu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -138,7 +138,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-zhixuefu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -181,7 +181,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-shumaifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -224,7 +224,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-sanlingfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -267,7 +267,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-ningshuangfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -311,7 +311,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-keleifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -354,7 +354,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-fuzhifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -397,7 +397,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-xujiafu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -444,7 +444,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-yundianfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -487,7 +487,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-fenmaifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -534,7 +534,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-jingtingfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -583,7 +583,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-guanjiafu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -634,7 +634,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-shiyuanfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -684,7 +684,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-qingefu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -734,7 +734,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-zhenweifu.webp",
       "art_state": "adopted",
       "existing_item": true,
@@ -777,7 +777,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-huxingfu.webp",
       "art_state": "adopted",
       "existing_item": true,
@@ -820,7 +820,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-bifengfu.webp",
       "art_state": "adopted",
       "existing_item": true,
@@ -861,7 +861,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-qingshenfu.webp",
       "art_state": "adopted",
       "existing_item": true,
@@ -904,7 +904,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-jielingfu.webp",
       "art_state": "adopted",
       "existing_item": true,
@@ -947,7 +947,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-zhaoyingfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -995,7 +995,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-2.webp",
+      "card_frame": "res://assets/item-level-level2.webp",
       "icon": "res://assets/item-talisman-fp-ranrenfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1046,7 +1046,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-ruiyifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1089,7 +1089,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-guyuanfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1138,7 +1138,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-xuzhangfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1186,7 +1186,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-huixifu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1230,7 +1230,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-yuzefu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1275,7 +1275,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-tianjinfu.webp",
       "art_state": "not_generated",
       "existing_item": false,
@@ -1323,7 +1323,7 @@
         "base.material_type.talisman_paper",
         "base.material_type.cinnabar_ink"
       ],
-      "card_frame": "res://assets/level-3.webp",
+      "card_frame": "res://assets/item-level-level3.webp",
       "icon": "res://assets/item-talisman-lp-jifengfu.webp",
       "art_state": "not_generated",
       "existing_item": false,

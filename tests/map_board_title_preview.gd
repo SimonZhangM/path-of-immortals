@@ -33,7 +33,7 @@ func run() -> void:
 	assert(gap.get_theme_constant("margin_top") == 6)
 	for key in ["armor", "shield"]:
 		var icon := ui.find_child("BuffIcon_" + key, true, false) as TextureRect
-		assert(icon.texture.resource_path == "res://assets/player-status-%s.webp" % ("armor" if key == "armor" else "sheild"))
+		assert(icon.texture.resource_path == "res://assets/UI-player-status-%s.webp" % ("armor" if key == "armor" else "sheild"))
 		assert(icon.texture.get_image().has_mipmaps())
 	assert(ui.find_child("AttributeLabel_shield", true, false).attribute_name == "灵盾")
 	assert(ui.find_child("AttributeBottomRule", true, false) != null)

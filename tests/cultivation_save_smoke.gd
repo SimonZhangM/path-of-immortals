@@ -28,6 +28,8 @@ func run() -> void:
 	check(map.cultivation_session.paused and map.cultivation_session.waiting_for_books,"book modes wait for selection before time advances")
 	check(map.loadout.storage_used_slots()==96,"training does not add a story gift to the isolated copy")
 	var book: String="base.cultivation_book.wood_04"
+	map.loadout.knowledge.admit(map.loadout.registry.library,book)
+	map.cultivation_session.refresh_records()
 	check(map.cultivation_session.select_books([book]) and map.cultivation_session.paused,"selection still waits for start")
 	check(not map.cultivation_session.select_books([book,"base.cultivation_book.fire_04"]),"town rejects excess books")
 	map.cultivation_session.set_paused(true,0)

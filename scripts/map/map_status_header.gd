@@ -12,8 +12,8 @@ static func map_title_axis_x(viewport_width: float) -> float:
 	return MAP_TITLE_CENTER_X * viewport_width / BASE_WIDTH + MAP_TITLE_OFFSET_X
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
 const RESOURCE_PATHS := ["res://assets/map-head.webp", "res://assets/map-head2.webp", "res://assets/map-head3.webp",
-	"res://assets/player-status-health.webp", "res://assets/player-status-stamina.webp", "res://assets/player-status-spirit.webp",
-	"res://assets/player-status-level.webp", "res://assets/player-status-coin.webp", "res://assets/player-status-exp.webp"]
+	"res://assets/UI-player-status-health.webp", "res://assets/UI-player-status-stamina.webp", "res://assets/UI-player-status-spirit.webp",
+	"res://assets/UI-player-status-level.webp", "res://assets/UI-player-status-coin.webp", "res://assets/UI-player-status-exp.webp"]
 
 static func startup_textures(title_image: String) -> Array:
 	var paths: Array = RESOURCE_PATHS.duplicate()
@@ -72,6 +72,25 @@ var fill: Polygon2D
 var outline: PackedVector2Array
 var settings_button: MapHeaderUtilityButton
 var tasks_button: MapHeaderUtilityButton
+var _save_notice: Label
+var _save_notice_tween: Tween
+
+func show_save_notice(message: String, is_error := false) -> void:
+	if _save_notice == null:
+		_save_notice = Label.new()
+		_save_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_save_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_save_notice.add_theme_constant_override("outline_size", 4)
+		add_child(_save_notice)
+		_save_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_save_notice.offset_top = 12
+		_save_notice.offset_bottom = 48
+	if _save_notice_tween != null: _save_notice_tween.kill()
+	_save_notice.text = message
+	_save_notice.modulate.a = 1.0
+	_save_notice_tween = create_tween()
+	_save_notice_tween.tween_interval(3.0 if is_error else 1.5)
+	_save_notice_tween.tween_property(_save_notice, "modulate:a", 0.0, 0.3)
 
 func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -> String:
 	state = status
@@ -203,7 +222,7 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	var keys := ["hp", "stamina", "spirit", "cultivation"]
 	var captions := ["气血", "体力", "灵力", "修为"]
 	var colors := [Color("af3549"), Color("8cd259"), Color("5598eb"), Color("cfad66")]
-	var icons := ["res://assets/player-status-health.webp", "res://assets/player-status-stamina.webp", "res://assets/player-status-spirit.webp", "res://assets/player-status-level.webp"]
+	var icons := ["res://assets/UI-player-status-health.webp", "res://assets/UI-player-status-stamina.webp", "res://assets/UI-player-status-spirit.webp", "res://assets/UI-player-status-level.webp"]
 	for i in keys.size():
 		var column := VBoxContainer.new()
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL if i == 3 else Control.SIZE_FILL
@@ -257,8 +276,8 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	experience.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	spirit_stones_value = _counter_number(spirit_stones, "灵石  ")
 	experience_value = _counter_number(experience, "历练  ")
-	_counter_icon("res://assets/player-status-coin.webp", Vector2(1735, counter_top))
-	_counter_icon("res://assets/player-status-exp.webp", Vector2(1735, counter_top + 32))
+	_counter_icon("res://assets/UI-player-status-coin.webp", Vector2(1735, counter_top))
+	_counter_icon("res://assets/UI-player-status-exp.webp", Vector2(1735, counter_top + 32))
 	settings_button = MapHeaderUtilityButton.new()
 	settings_button.name = "SettingsButton"
 	settings_button.position = Vector2(14, 48)
@@ -291,7 +310,7 @@ func refresh() -> void:
 	var rank_text := state.rank_name.get_slice("·", 0).strip_edges()
 	if state.cultivation_rank_id != "base.cultivation.mortal":
 		var layer := int(state.growth.get("layer", 1))
-		var phase := "初" if layer <= 3 else "中" if layer <= 6 else "后" if layer <= 9 else "成"
+		var phase: String = ["初", "中", "后", "成"][CultivationGrowth.phase_index(layer)]
 		rank_text = "%s·%s" % [rank_text.trim_suffix("期"), phase]
 	if hero_name.text != state.display_name or hero_rank.text != rank_text:
 		hero_name.text = state.display_name

@@ -39,7 +39,7 @@ func run() -> void:
 	check((dialog.title_icon.texture as AtlasTexture).atlas.get_size()==Vector2(376,376),"new transparent gate logo")
 	check(dialog.inner_frame.get_global_rect()==dialog.backing.get_global_rect() and dialog.inner_frame.z_index>dialog.illustration.z_index,"shared centered inner frame")
 	check(dialog.description_label.text.contains("程素宁"),"supervisor and location introduction")
-	check(dialog._presentation.conversation_portrait=="res://assets/ui-portrait-chengsuning.webp","portrait binding prepared")
+	check(dialog._presentation.conversation_portrait=="res://assets/ui-portrait-npc-chengsuning.webp","portrait binding prepared")
 	for i in 16:
 		if dialog.topic_buttons[0].is_visible_in_tree(): break
 		dialog.request_continue()

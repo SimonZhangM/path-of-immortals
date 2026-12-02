@@ -74,6 +74,7 @@ func run() -> void:
 	check(result.successes>0 and result.successes<20,"batch has independently successful and failed furnaces")
 	check(result.produced==result.successes*int(row.base_yield),"only successful furnaces yield")
 	check(count(working,row.output_item_id)==before+result.produced,"exact product credit")
+	check(working.achievements.sets.brewed_kinds.keys()==[row.output_item_id],"one distinct product across multiple successful furnaces")
 	check(count(working,row.id)==1,"recipe reusable")
 	check(working.spirit_stones==100000-int(row.stone_cost)*20,"failed attempts also pay furnace fee")
 	check(WorldCalendar.current_day(working.calendar)==day+20,"failed attempts also cost days")

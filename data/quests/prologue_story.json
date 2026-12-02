@@ -18,7 +18,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -57,7 +57,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -67,7 +67,7 @@
     },
     "base.npc.yesongnian": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
       "portrait_region": [
         0,
         0,
@@ -101,7 +101,7 @@
         "记着呢，我带了布，两样分开包。",
         "溪边石头滑，够不着的就别采，不差那几株。",
         "我就在岸边找，您放心。",
-        "行，去吧。药坡还有两处灵石矿，不用另买矿镐也能采，采过要等三十日再去。",
+        "对了，你若顺路想采点灵石，药坡上有两处矿，都用不着另买镐。采过的那处，隔三十日再去，省得白跑。",
         "（将干净的包药布放进药篓，背好后出了门。）"
       ],
       "line_speakers": [

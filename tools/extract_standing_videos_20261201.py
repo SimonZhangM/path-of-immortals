@@ -5,10 +5,11 @@ from PIL import Image,ImageDraw
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tmp/animation-deps'))
 import cv2
-def extract(gender,name,level=1):
+def extract(gender,name,level=1,out=None):
     src=Path('C:/Users/Administrator/Downloads')/name
     level_part='' if level==1 else f'level{level}-'
-    out=ROOT/f'output/animations/doubao-{gender}-{level_part}idle-20261201-v01'
+    if out is None:
+        out=ROOT/f'output/animations/doubao-{gender}-{level_part}idle-20261201-v01'
     out.mkdir(exist_ok=True)
     (out/'.gdignore').touch()
     for folder in ['original_frames','transparent_frames','review']:(out/folder).mkdir(exist_ok=True)

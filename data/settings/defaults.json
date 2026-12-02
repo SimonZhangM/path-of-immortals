@@ -22,6 +22,8 @@
     "map_inventory": 73,
     "map_techniques": 71,
     "map_world_map": 77,
+    "map_quick_save": 4194333,
+    "map_quick_load": 4194334,
     "dialogue_continue": 32,
     "battle_pause": 32,
     "speed_half": 4194332,

@@ -28,6 +28,8 @@ static func facts(state) -> Dictionary:
 		if state.registry.library.books.has(item_id): result.books[item_id]=1
 	for book_id: String in state.knowledge.learned:
 		if state.registry.library.books.has(book_id): result.books[book_id]=1
+	for book_id: String in state.knowledge.practice:
+		if state.knowledge.practice_value(book_id) > 0: result.books[book_id]=1
 	# Read accepted gameplay facts, never the task screen's presentation catalog.
 	for quest_id: String in state.quests:
 		var quest: Dictionary=state.quests[quest_id]

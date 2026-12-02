@@ -6,11 +6,21 @@ const ARMOR_ID := "base.armor.iron_armor"
 const CLAW_ID := "base.weapon.dog_claw"
 const CLAW_INSTANCE := "run.enemy.0.claw"
 const ENEMY_ID := "base.enemy.wild_dog"
+const PARTY_IDS := [GameManager.PLAYER_ID, "base.character.role_2", "base.character.role_3"]
 const STORAGE_IDS := ["base.weapon.qingfeng", "base.weapon.chixiao", "base.armor.xuantie", "base.armor.qinglin", "base.pill.huichun", "base.pill.yunling", "base.pill.yiqi"]
 
 # Retain the historical V0.10 regression baseline explicitly. Real scenes use
 # ContentRegistry and the default consumable-armor simulation, never this file.
-class LegacyRegistry extends ContentRegistry:
+class SampleRegistry extends ContentRegistry:
+	func load_base_content() -> bool:
+		if not super.load_base_content():
+			return false
+		_load_directory("res://tests/fixtures/battle_samples/items", "item")
+		_load_directory("res://tests/fixtures/battle_samples/enemies", "enemy")
+		_load_directory("res://tests/fixtures/battle_samples/characters", "character")
+		return errors.is_empty()
+
+class LegacyRegistry extends SampleRegistry:
 	func load_base_content() -> bool:
 		if not super.load_base_content():
 			return false
@@ -30,6 +40,11 @@ static func battle(allies: Array, enemies: Array, content: ContentRegistry, alli
 
 static func configure(game: GameManager) -> void:
 	game.registry = registry()
+	if game.player_snapshot.is_empty():
+		game.player_snapshot = {
+			"character": JSON.parse_string(FileAccess.get_file_as_string("res://data/characters/chen_yu.json")),
+			"companion_ids": PARTY_IDS.slice(1),
+		}
 	game.use_saved_loadout = false
 	game.legacy_fixed_defense = true
 	game.enemy_id = ENEMY_ID

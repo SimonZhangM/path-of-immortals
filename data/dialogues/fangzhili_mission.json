@@ -1,7 +1,7 @@
 {
   "id": "base.npc.fangzhili_mission",
   "name": "方知礼",
-  "portrait": "res://assets/ui-portrait-fangzhili.webp",
+  "portrait": "res://assets/ui-portrait-npc-fangzhili.webp",
   "portrait_region": [
     0,
     0,

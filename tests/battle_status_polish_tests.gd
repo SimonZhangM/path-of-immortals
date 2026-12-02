@@ -63,7 +63,7 @@ func run() -> void:
 	card.refresh(game.party[0])
 	await settle()
 	check(not card.armor_status.visible and card.stat_icons.hp.global_position == original, "no armor capacity hides only armor row")
-	for path in ["zhuangtai-qx","zhuangtai-tl","zhuangtai-ll","player-status-sheild","player-status-armor","button-battle-fightlog"]:
+	for path in ["UI-player-zhuangtai-qx","UI-player-zhuangtai-tl","UI-player-zhuangtai-ll","UI-player-status-sheild","UI-player-status-armor","battle-button-fightlog"]:
 		check((load("res://assets/"+path+".webp") as Texture2D).get_image().has_mipmaps(), "actual imported mipmaps: " + path)
 	for icon: TextureRect in card.stat_icons.values():
 		check(icon.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "resource icon uses mipmap sampler")
@@ -84,7 +84,7 @@ func run() -> void:
 		var bounds: Rect2 = MapItemArtwork.TextureMetrics.inspect(texture).visible_rect
 		check(center.x < bounds.get_center().x - 30 if number == 4 else center.is_equal_approx(bounds.get_center()), "mane keeps optical correction; heart uses visible geometric center %d"%number)
 	var log_button: BattleActionButton = ui.find_child("BattleLogButton",true,false)
-	check(log_button.artwork.atlas.resource_path == "res://assets/button-battle-fightlog.webp", "log button uses requested image")
+	check(log_button.artwork.atlas.resource_path == "res://assets/battle-button-fightlog.webp", "log button uses requested image")
 	log_button.pressed.emit()
 	check(ui._log_panel.visible, "replacement button retains log callback")
 	ui._log_panel.hide()

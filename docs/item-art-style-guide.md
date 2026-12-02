@@ -141,7 +141,7 @@
 | 参考 | 用途 |
 | --- | --- |
 | [铁刀](../assets/item-weapon-xp-tiedao.webp)／[匕首](../assets/item-weapon-xp-bishou.webp) | 1×1斜向紧凑构图、金属刃面及皮革握柄 |
-| [赤纹剑](../assets/item-weapon-fp-chiwenjian.webp)／[猎弓](../assets/weapon-lg.webp) | 1×2纵向器型、流苏和元素纹样的安排 |
+| [赤纹剑](../assets/item-weapon-fp-chiwenjian.webp)／[猎弓](../assets/item-weapon-xp-liegong.webp) | 1×2纵向器型、流苏和元素纹样的安排 |
 | [柴斧](../assets/item-weapon-xp-chaifu.webp) | 2×1横向头柄结构、木纹与金属质感 |
 | [长枪](../assets/item-weapon-xp-changqiang.webp)／[皮鞭](../assets/item-weapon-xp-pibian.webp) | 3×1横向延伸与自然弯曲 |
 | [粗布甲](../assets/armor-cby.webp)／[铁甲](../assets/item-armor-xp-tiejia.webp) | 1×2衣甲外形，布褶与甲片的不同材质 |

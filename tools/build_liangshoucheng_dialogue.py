@@ -48,7 +48,7 @@ def build():
             entry["requires_done"] = [PREFIX + "visitors.02"]
         greetings["ordinary"].append(sid)
         greetings["entries"][sid] = entry
-    portrait = ROOT / "assets/ui-portrait-liangshoucheng.webp"
+    portrait = ROOT / "assets/ui-portrait-npc-liangshoucheng.webp"
     with Image.open(portrait) as image:
         width, height = image.size
     definition = dict(id="base.npc.liangshoucheng", name="梁守诚",

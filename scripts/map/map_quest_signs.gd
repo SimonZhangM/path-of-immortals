@@ -47,7 +47,7 @@ func _make_sign(optional := false) -> Sprite2D:
 	sign.set_meta("optional",optional)
 	sign.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var frame := AtlasTexture.new()
-	frame.atlas = load("res://assets/mapdot4o.webp")
+	frame.atlas = load("res://assets/map-dot4.webp")
 	frame.region = Rect2(31,28,313,317)
 	sign.texture = frame
 	sign.position = Vector2(0,-223.928571)
@@ -55,7 +55,7 @@ func _make_sign(optional := false) -> Sprite2D:
 	var icon := Sprite2D.new()
 	icon.name = "StoryIcon"
 	var art := AtlasTexture.new()
-	art.atlas = load("res://assets/map-juqingo.webp" if optional else "res://assets/map-juqing.webp")
+	art.atlas = load("res://assets/map-icon-juqing-feizhuxian.webp" if optional else "res://assets/map-icon-juqing.webp")
 	art.region = Rect2(56,8,190,284) if optional else Rect2(62,8,182,284)
 	icon.texture = art
 	icon.scale = Vector2.ONE*0.715186134

@@ -1,0 +1,472 @@
+{
+  "date": "2026-12-02",
+  "counts": {
+    "npc": 29,
+    "enemy": 16
+  },
+  "files": [
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-biyetengling.webp",
+      "new": "ui-portrait-enemy-biyetengling.webp",
+      "sha256": "4d8c4562e29b90ce2519a0a81308a7ebf2aae77ff4e962faa9459260d7b20e45",
+      "uid": "uid://bqocvkhrvgfol",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-chisongliaozhu.webp",
+      "new": "ui-portrait-enemy-chisongliaozhu.webp",
+      "sha256": "da1932ab425d5022aceab05c423d58b2b8a5ac22dc8691ed266ed9989b8741ef",
+      "uid": "uid://omfde0fl5k66",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-heiweicishu.webp",
+      "new": "ui-portrait-enemy-heiweicishu.webp",
+      "sha256": "9f2dd83913c5abb8e15a2f6da1212cc98909c40a1ed1a643099c14b85a1a237b",
+      "uid": "uid://bpxgqmxwjc6nw",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-huiyifu.webp",
+      "new": "ui-portrait-enemy-huiyifu.webp",
+      "sha256": "eb38a361dae1106b0fe96c7e8d429db7d3fc5c88fd12daa7d3097813b8db90a6",
+      "uid": "uid://dcjj3ig183eoc",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-lanlinglingsun.webp",
+      "new": "ui-portrait-enemy-lanlinglingsun.webp",
+      "sha256": "beee06ac6e16fd0fcc51b283c7d844be9105a745a9085d5c17bf9b68d3f824e6",
+      "uid": "uid://bdcd4yj8pb71v",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-qingfenglingtang.webp",
+      "new": "ui-portrait-enemy-qingfenglingtang.webp",
+      "sha256": "4f7c1fc570d648416f03b006c016e56bd8f3b06d423ac978602d3ad8047aa5f7",
+      "uid": "uid://4x8ef4jmchrc",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-qingkeheyuan.webp",
+      "new": "ui-portrait-enemy-qingkeheyuan.webp",
+      "sha256": "907c97215f4e894dd9a3a0a8c6da85c962a1df8fbe0f3b2e59ffe46c929beeb0",
+      "uid": "uid://xwf040slllbt",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-qinglingyanzhi.webp",
+      "new": "ui-portrait-enemy-qinglingyanzhi.webp",
+      "sha256": "c16280c3c0fd45dab164a0f93883669f3ca4a7d5e241aae4c184231883e75440",
+      "uid": "uid://cy3edc0dthsh8",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-shanjihuilang.webp",
+      "new": "ui-portrait-enemy-shanjihuilang.webp",
+      "sha256": "5fdd88995b278bcf98ea6cab5b07225c681e357a42216dfb04379edb4429173d",
+      "uid": "uid://f3nka42qygxl",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-shilianmukui.webp",
+      "new": "ui-portrait-enemy-shilianmukui.webp",
+      "sha256": "f397c8af978dd3bcd7d702330f000352241e48b6ba3090b0f70be1b740ffe287",
+      "uid": "uid://bcq7qs7dkke7s",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-taibeishiling.webp",
+      "new": "ui-portrait-enemy-taibeishiling.webp",
+      "sha256": "ed6982f94a0570ce21c1c37abae888876d7a3a4c5eb2af2607f4770f297b9672",
+      "uid": "uid://b76tvl8jmxfkv",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-xiwenlingyuan.webp",
+      "new": "ui-portrait-enemy-xiwenlingyuan.webp",
+      "sha256": "e37a0de278059725ddfbae86bf57867fa262e43e5ccc6d194dc3583ddd63cd97",
+      "uid": "uid://0ttxwjmjwbp5",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-xuejuhuizhu.webp",
+      "new": "ui-portrait-enemy-xuejuhuizhu.webp",
+      "sha256": "ee2eb4cfe531ded9d47788811f2ca418037bdfe52a9404e59e1ac1c9bfdc48ca",
+      "uid": "uid://ckv2ckdco5q26",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-yanbilingyuan.webp",
+      "new": "ui-portrait-enemy-yanbilingyuan.webp",
+      "sha256": "41414d8f7bb5366e2bd11af7b454990954f7c34d9700cd5c621f7c06b957372e",
+      "uid": "uid://7vmgl8nlokf",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "portrait-enemy-yanfuduzhu.webp",
+      "new": "ui-portrait-enemy-yanfuduzhu.webp",
+      "sha256": "eeba7653c0bb02bb8e73e915586989e7527d66eaa859e6dca69e837f7576a6cd",
+      "uid": "uid://bmhj0upa870o2",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-ali-human.webp",
+      "new": "ui-portrait-npc-ali-human.webp",
+      "sha256": "61967c228bf19b5b71235933301e6d8cdf6261870a7d9c47d991c7c5adeaaab5",
+      "uid": "uid://cefublqjibf67",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-ali.webp",
+      "new": "ui-portrait-npc-ali.webp",
+      "sha256": "1e30de22e210f3ccf56087a4f2f7b4572f41689f1b4b0f27d59ee5cceb060505",
+      "uid": "uid://6t3gp5ls6pwb",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-chengsuning.webp",
+      "new": "ui-portrait-npc-chengsuning.webp",
+      "sha256": "dc55e0ed5c0bf2ab4562c407340e6086be5300503d6dffe999b4b3e82a2d1e4a",
+      "uid": "uid://dbsujdtj6rpu5",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-dumingchuan.webp",
+      "new": "ui-portrait-npc-dumingchuan.webp",
+      "sha256": "24ab7d3cedc04f70a0973f4f48b56db879bb4e7a74b38a914a82e1e174b2b3a1",
+      "uid": "uid://dw4t2u27tupol",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-dushouan.webp",
+      "new": "ui-portrait-npc-dushouan.webp",
+      "sha256": "a93b133d4e2241a52076b5585f7ce46f30c0d3a758ee96819b2498e4e6efb0d6",
+      "uid": "uid://cl40n7b4t6x6r",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-fangzhili.webp",
+      "new": "ui-portrait-npc-fangzhili.webp",
+      "sha256": "1e93ace17c3eb19ef03bd00a3c4367ba18134e568e12481decf4778792fba145",
+      "uid": "uid://bmbu3dmd5ccdc",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-guchengyue.webp",
+      "new": "ui-portrait-npc-guchengyue.webp",
+      "sha256": "741b8cc8dbddfd15336cc7a8136cab308e92ad8fb72982aba8d4e5f598a4e381",
+      "uid": "uid://d2t0edp0rw7dw",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-hantieshan.webp",
+      "new": "ui-portrait-npc-hantieshan.webp",
+      "sha256": "26db0058eb82315338970ae0d3ff5377ecfd2b6d387dc30c790e223275752543",
+      "uid": "uid://crj4iogynvanl",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-liangshoucheng.webp",
+      "new": "ui-portrait-npc-liangshoucheng.webp",
+      "sha256": "045262812b667e6517d55ec9a8c4d2c491892c491b0d9d16f9ddebbf603da460",
+      "uid": "uid://c2vqc3bgo1lub",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-luhuaizhen.webp",
+      "new": "ui-portrait-npc-luhuaizhen.webp",
+      "sha256": "ca2c0b3744af94b69e4d409ea2a99c03974476250148ddc40701224952126c8d",
+      "uid": "uid://qx4umnnptwmn",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-luochengan.webp",
+      "new": "ui-portrait-npc-luochengan.webp",
+      "sha256": "6a3ac500fceea23df15d422faaa19c79a87db58bee5037b99f81f4217e2dd640",
+      "uid": "uid://c6xys2bips7k0",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-lurenshixiong.webp",
+      "new": "ui-portrait-npc-lurenshixiong.webp",
+      "sha256": "52f4fda5b68d23de7eebaf032c35a367c72675f1bdb67c67653f02c56fbe5b80",
+      "uid": "uid://1171eug2n6ec",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-luxingyuan.webp",
+      "new": "ui-portrait-npc-luxingyuan.webp",
+      "sha256": "e7c87508b908f30eb76c193435bcdcef0ccb0d997a347afd14799dcdc093e1c5",
+      "uid": "uid://dyrvefqvp7g6m",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-mom-linwanqing.webp",
+      "new": "ui-portrait-npc-linwanqing.webp",
+      "sha256": "78ca0e4468a750e4e5ccdbcf8621f6e387b5d04a6f738498ab38d92a4602acf3",
+      "uid": "uid://7j47dipd411k",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-peizhaoheng.webp",
+      "new": "ui-portrait-npc-peizhaoheng.webp",
+      "sha256": "baf3798e11d2645e73221b88af6dcbaf7a09c1649df43b5b185397ed551f5fd6",
+      "uid": "uid://dfirhsy7kjr54",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-qianwanshun.webp",
+      "new": "ui-portrait-npc-qianwanshun.webp",
+      "sha256": "ef0c7a0aea091a559e3121121ff10aacafe5c11f945cb0012e4a718edb853315",
+      "uid": "uid://jbhi5ofgrl7v",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-shanmenzhishou.webp",
+      "new": "ui-portrait-npc-shanmenzhishou.webp",
+      "sha256": "6e7c23a705ab5e6bc147603e95bb01d82a6caaab7a27b3b1e9ca75300c157291",
+      "uid": "uid://cpxmy4o24ooe5",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-shaodingshan.webp",
+      "new": "ui-portrait-npc-shaodingshan.webp",
+      "sha256": "2e45c35f6455a14b4718e7275a357906c4aa06ab3e0baa294b3230c55c72ef3e",
+      "uid": "uid://erwedmpowfbw",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-shenyanzhou.webp",
+      "new": "ui-portrait-npc-shenyanzhou.webp",
+      "sha256": "978fd22bfcc53845a38f22673c6c2a2053af1554d87882e97e58a8f4f59daa4e",
+      "uid": "uid://u6uixrd0dnu",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-shenzhizhou.webp",
+      "new": "ui-portrait-npc-shenzhizhou.webp",
+      "sha256": "d4b27edf2c589ae2ebf9ccf15cf569b132090311ebd3a805e91eeb28197f668e",
+      "uid": "uid://dc4rksily6iev",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "enemy",
+      "old": "ui-portrait-shilianmukui.webp",
+      "new": "ui-portrait-enemy-shilianmukui-juqing.webp",
+      "sha256": "6ce21c5abf9360a4639c413b83acc6c5f1bc58f4ea7227a17f4a9b1d71d9c537",
+      "uid": "uid://cyk4q2ucba04h",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "UI-portrait-suqinghe.webp",
+      "new": "ui-portrait-npc-suqinghe.webp",
+      "sha256": "8b8c06de380c5e56abd72c473396ef1dcb354787d06ad21d79ee0d6ee4622cdb",
+      "uid": "uid://brxccnlfsdmyc",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-tangyinghe.webp",
+      "new": "ui-portrait-npc-tangyinghe.webp",
+      "sha256": "0e34c30f41511b54102412f11044d9853b76f209aac45cd36c9ffe8ccdc238be",
+      "uid": "uid://bxr8nel3djp3g",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-tongwantang.webp",
+      "new": "ui-portrait-npc-tongwantang.webp",
+      "sha256": "b6bcc5a2efdb4d128ad93bc09601fd163884bb3252dcca169d60b908a71b6c51",
+      "uid": "uid://c5scapjk87yae",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-wenjianxi.webp",
+      "new": "ui-portrait-npc-wenjianxi.webp",
+      "sha256": "a22cb9e41a30ef29f6fe3822caeb67561223233353fdc691d012b8a203951979",
+      "uid": "uid://cyivsjeawrbgp",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-xieyunshu.webp",
+      "new": "ui-portrait-npc-xieyunshu.webp",
+      "sha256": "584b666d37c911044e60b26cc19ec831cadd2ebe6d56af30cf77c90e4b47dfdd",
+      "uid": "uid://djip172co4tuy",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-xuchanghai.webp",
+      "new": "ui-portrait-npc-xuchanghai.webp",
+      "sha256": "b636065a19df83c2512eac6471c5d9300b18728ad6de460d00b06105979d5e94",
+      "uid": "uid://dqsewirhjkybs",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-yesongnian.webp",
+      "new": "ui-portrait-npc-yesongnian.webp",
+      "sha256": "e4f0521248be897b40c9791be23fc30fead396d26bdf7dc9c9f7c40423a89789",
+      "uid": "uid://b6u26ieiv7kva",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-yinluren.webp",
+      "new": "ui-portrait-npc-yinluren.webp",
+      "sha256": "980ea456483274dd9304aea730272aa26843f862d2e743282c5ebb8a9a881555",
+      "uid": "uid://geijg7s8am0e",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "category": "npc",
+      "old": "ui-portrait-zhoubinghe.webp",
+      "new": "ui-portrait-npc-zhoubinghe.webp",
+      "sha256": "1ca67e461f66988b7fd066f28ea0600d533b04a2c75b35ce1dca713a4f169710",
+      "uid": "uid://iu54kjgxvy4s",
+      "params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    }
+  ],
+  "updated_references": [
+    "data/dialogues/chengsuning.json",
+    "data/dialogues/fangzhili.json",
+    "data/dialogues/fangzhili_mission.json",
+    "data/dialogues/hantieshan.json",
+    "data/dialogues/liangshoucheng.json",
+    "data/dialogues/luhuaizhen.json",
+    "data/dialogues/mother.json",
+    "data/dialogues/peizhaoheng.json",
+    "data/dialogues/qianwanshun.json",
+    "data/dialogues/suqinghe.json",
+    "data/dialogues/tangyinghe.json",
+    "data/dialogues/tongwantang.json",
+    "data/dialogues/wenjianxi.json",
+    "data/dialogues/xieyunshu.json",
+    "data/dialogues/yesongnian.json",
+    "data/map_events/qinglanzong_chat_n02.json",
+    "data/map_events/qinglanzong_chat_n17.json",
+    "data/map_events/qinglanzong_chat_n18.json",
+    "data/map_events/qinglanzong_sect_shop.json",
+    "data/map_events/qingshizhen_blacksmith.json",
+    "data/map_events/qingshizhen_inn.json",
+    "data/map_events/qingshizhen_sect.json",
+    "data/quests/character_outings.json",
+    "data/quests/clinic_herbs.json",
+    "data/quests/fishing_net.json",
+    "data/quests/homecoming_story.json",
+    "data/quests/merchant_road.json",
+    "data/quests/monthly_patrol.json",
+    "data/quests/mountain_side_stories.json",
+    "data/quests/old_bench.json",
+    "data/quests/prologue.json",
+    "data/quests/prologue_story.json",
+    "data/quests/qinglan_departure.json",
+    "data/quests/river_bounty.json",
+    "data/quests/river_story.json",
+    "data/ui/breakthrough_layout.json",
+    "data/ui/enemy_art.json",
+    "docs/fangzhili-mission-dialogue-design.md",
+    "docs/medium-popup-non-portrait-illustration-sizes-20261127.md",
+    "docs/monster-art-gallery.html",
+    "docs/portrait-art-style-guide.md",
+    "docs/qianwanshun-dialogue-design.md",
+    "docs/qinglan-registration-integration.md",
+    "docs/qinglanzong-mission-chat-interface.md",
+    "docs/sources/assets-cleanup-exclusions-20261202.json",
+    "docs/序章任务/06_河湾旧祠接入记录.md",
+    "output/imagegen/人物与剧情图片/人物头像/三支线脸谱_20261119/画风统一重绘_20261119/compare.html",
+    "output/imagegen/人物与剧情图片/人物头像/白沙村/主角母亲/README.md",
+    "output/imagegen/人物与剧情图片/人物头像/白沙村/许长海/README.md",
+    "output/imagegen/人物与剧情图片/人物头像/青岚宗/唐映禾/README.md",
+    "output/imagegen/人物与剧情图片/人物头像/青岚宗/温见溪/README.md",
+    "output/imagegen/人物与剧情图片/人物头像/青岚宗/裴照衡/README.md",
+    "output/imagegen/人物与剧情图片/人物头像/青岚宗第二批_20261120/柳知微_容貌重设_v03/preview.html",
+    "output/imagegen/人物与剧情图片/人物头像/青石镇/周秉和/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石河湾/一起接人/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/医馆安置/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/医馆惜别/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/医馆托采/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/医馆请清禾/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/树下旧凳/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/药铺晨事/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/药铺辞别/README.md",
+    "output/imagegen/人物与剧情图片/剧情图片/青石镇/驻点问路与沈砚舟的信物/README.md",
+    "output/imagegen/弹窗插图/青岚宗/堂务/N02-外门总院/制作稿/20261123_v01/README.md",
+    "output/imagegen/弹窗插图/青岚宗/堂务/N02-外门总院/制作稿/20261123_v01/deliver.py",
+    "output/imagegen/弹窗插图/青岚宗/堂务/N17-货栈/制作稿/20261123_v01/prepare.py",
+    "output/imagegen/战斗用图/制作规范/现用图对照.html",
+    "scripts/map/map_shop_dialog.gd",
+    "scripts/quests/river_quest.gd",
+    "tests/blacksmith_four_tabs_tests.gd",
+    "tests/clinic_art_refresh_preview.gd",
+    "tests/fangzhili_mission_dialogue_tests.gd",
+    "tests/fixtures/battle_samples/characters/character_2.json",
+    "tests/fixtures/battle_samples/characters/character_3.json",
+    "tests/fixtures/battle_samples/enemies/wild_dog.json",
+    "tests/fixtures/dialogue_event_fixture.gd",
+    "tests/hantieshan_dialogue_tests.gd",
+    "tests/homecoming_family_tests.gd",
+    "tests/inn_tabs_tests.gd",
+    "tests/map_encounter_tests.gd",
+    "tests/map_illustrated_dialogue_smoke.gd",
+    "tests/old_bench_quest_tests.gd",
+    "tests/qinglan_gate_tests.gd",
+    "tests/qinglan_reunion_tests.gd",
+    "tests/qinglan_senior_portrait_tests.gd",
+    "tests/river_bounty_opening_tests.gd",
+    "tests/sect_three_tabs_tests.gd",
+    "tests/waimen_chat_interface_tests.gd",
+    "tests/yesongnian_dialogue_tests.gd",
+    "tools/build_chengsuning_dialogue.py",
+    "tools/build_fangzhili_mission_dialogue.py",
+    "tools/build_liangshoucheng_dialogue.py",
+    "tools/build_mountain_side_quests.py",
+    "tools/build_qinglan_hall_chats.py",
+    "tools/build_tangyinghe_dialogue.py"
+  ],
+  "verification": [
+    "source SHA-256, Godot UID and import parameters preserved",
+    "old runtime references absent",
+    "Godot import and 45 textures loaded",
+    "Cheng Suning dialogue, Qingke Heyuan battle card, two river encounter popups"
+  ]
+}

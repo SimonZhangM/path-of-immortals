@@ -42,7 +42,7 @@ func run() -> void:
 	road._on_node_arrived(GATE_POINT)
 	check(Departure.story(road.loadout).active=="gate" and not road.is_exit_open(),"arrival starts 4-6 before exit modal")
 	check(road.travel.paused and road.dialogue.speaker_name.text=="守门弟子","guard speaks and movement pauses")
-	check(road.dialogue.portrait.visible and road.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-shanmenzhishou.webp","guard uses the approved 502px portrait")
+	check(road.dialogue.portrait.visible and road.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-shanmenzhishou.webp","guard uses the approved 502px portrait")
 	check(Departure.story(road.loadout).done.has("mountain_gate") and not Departure.story(road.loadout).done.has("gate"),"arrival and permission are separate")
 	await capture("guard-dialogue")
 	road._advance_dialogue()

@@ -71,7 +71,7 @@ func run() -> void:
 		if mode=="direct": captured_state=snapshot
 		else: check(snapshot==captured_state,"both entry paths restore identical gameplay state")
 		if mode=="direct":
-			var unseen := "res://assets/item-weapon-xp-yindaoshi.webp"
+			var unseen := "res://assets/item-faqi-xp-daoyinshi.webp"
 			check(ResourceLoader.exists(unseen) and not ResourceLoader.has_cached(unseen),"unshown item artwork not eagerly loaded")
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(output+"ready.png")

@@ -13,7 +13,7 @@
     "title_icon": "res://assets/tanchuang-qinglanzong-renwutang-icon.webp",
     "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "title_center_y": 145.5,
-    "conversation_portrait": "res://assets/ui-portrait-fangzhili.webp"
+    "conversation_portrait": "res://assets/ui-portrait-npc-fangzhili.webp"
   },
   "dialogue": "res://data/dialogues/fangzhili_mission.json"
 }

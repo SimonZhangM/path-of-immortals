@@ -223,7 +223,7 @@ func run() -> void:
 	check(not shop.canvas.visible and talk.visible and not talk.treatment_tab.visible,"one visible modal canvas")
 	check(talk.title_label.text=="药材铺" and talk.description_label.text==shop.description_label.text,"trade title and introduction retained")
 	check(talk.conversation_tab.position.x<talk.canvas.get_node("ShopBuyTab").position.x and talk.canvas.get_node("ShopBuyTab").position.x<talk.canvas.get_node("ShopSellTab").position.x,"talk buy sell order")
-	check(talk.dialogue_rows.get_child(0) is DialogueBubble and talk.dialogue_rows.get_child(0).portrait.texture.resource_path.ends_with("ui-portrait-yesongnian.webp"),"clinic bubble uses elder portrait")
+	check(talk.dialogue_rows.get_child(0) is DialogueBubble and talk.dialogue_rows.get_child(0).portrait.texture.resource_path.ends_with("ui-portrait-npc-yesongnian.webp"),"clinic bubble uses elder portrait")
 	check(load(lib.definition.portrait).get_image().has_mipmaps() and talk.backing.texture.atlas.get_image().has_mipmaps(),"new assets have mipmaps")
 	if DisplayServer.get_name()=="headless":
 		model_checks(map,lib)

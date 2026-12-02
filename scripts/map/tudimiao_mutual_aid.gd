@@ -58,6 +58,7 @@ static func deliver(state: MapLoadoutState, path: String, index: int, choice: in
 	var reward: Dictionary = entry.rewards[choice]
 	error = next.add_reward({"id": receipt_id(entry, batch), "item_id": reward.item_id, "quantity": reward.quantity})
 	if not error.is_empty(): return {"error": error}
+	MapLoadoutState.Achievements.add_kind(next, "aid_months", str(batch))
 	error = MapLoadoutStore.save(next, path)
 	if not error.is_empty(): return {"error": error}
 	error = state.restore(next.snapshot())

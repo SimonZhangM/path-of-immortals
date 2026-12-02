@@ -36,9 +36,9 @@
   },
   "error_rect": [1710, 1300, 710, 80],
   "gain_rows": [
-    {"key": "hp", "label": "气血上限", "icon": "res://assets/player-status-health.webp"},
-    {"key": "stamina", "label": "体力上限", "icon": "res://assets/player-status-stamina.webp"},
-    {"key": "spirit", "label": "灵力上限", "icon": "res://assets/player-status-spirit.webp"},
-    {"key": "cultivation_efficiency_percent", "label": "修为效率", "icon": "res://assets/player-status-level.webp", "suffix": "%"}
+    {"key": "hp", "label": "气血上限", "icon": "res://assets/UI-player-status-health.webp"},
+    {"key": "stamina", "label": "体力上限", "icon": "res://assets/UI-player-status-stamina.webp"},
+    {"key": "spirit", "label": "灵力上限", "icon": "res://assets/UI-player-status-spirit.webp"},
+    {"key": "cultivation_efficiency_percent", "label": "修为效率", "icon": "res://assets/UI-player-status-level.webp", "suffix": "%"}
   ]
 }

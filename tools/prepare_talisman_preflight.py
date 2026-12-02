@@ -32,7 +32,7 @@ def main():
             activation_mode='automatic_event' if kind == 'passive' else 'manual_default',
             base_price=price, purchase_price=price*3//2, sell_price=price//2,
             element='base.element.'+element, material_tags=['base.material_type.talisman_paper','base.material_type.cinnabar_ink'],
-            card_frame='res://assets/level-'+('2' if grade == '凡品' else '3')+'.webp',
+            card_frame='res://assets/item-level-level'+('2' if grade == '凡品' else '3')+'.webp',
             icon=icon, art_state='adopted' if existing_item else 'not_generated',
             existing_item=existing_item, effect_text=effect, draft_effect=params,
             flavor_description=flavor, change_from_review=change,

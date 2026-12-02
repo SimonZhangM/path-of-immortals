@@ -1,7 +1,7 @@
 {
   "id": "base.npc.wenjianxi",
   "name": "温见溪",
-  "portrait": "res://assets/ui-portrait-wenjianxi.webp",
+  "portrait": "res://assets/ui-portrait-npc-wenjianxi.webp",
   "portrait_region": [
     0,
     0,

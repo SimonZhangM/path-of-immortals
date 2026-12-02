@@ -6,6 +6,7 @@ const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
 var map
 var menu: Control
 var settings: Control
+var help_manual: Control
 var _suspended_panels: Dictionary = {}
 var _map_title_was_visible := false
 var _player_was_playing := false
@@ -42,7 +43,7 @@ func open() -> void:
 	map._update_optional_view_visibility()
 
 func close() -> void:
-	if not is_open() or menu.busy or map.is_save_browser_open() or is_instance_valid(settings): return
+	if not is_open() or menu.busy or map.is_save_browser_open() or is_instance_valid(settings) or is_instance_valid(help_manual): return
 	menu.queue_free()
 	menu = null
 	for panel: Control in _suspended_panels:
@@ -62,7 +63,7 @@ func return_from_saves() -> void:
 	map._update_optional_view_visibility()
 
 func _act(action: String) -> void:
-	if not is_open() or menu.busy: return
+	if not is_open() or not menu.visible or menu.busy: return
 	match action:
 		"resume": close()
 		"saves":
@@ -76,7 +77,26 @@ func _act(action: String) -> void:
 			settings.z_index = menu.z_index+10
 			settings.closed.connect(_close_settings)
 			menu.hide()
+		"help":
+			help_manual = preload("res://scripts/map/map_help_manual.gd").new()
+			help_manual.initial_page = _help_page_for_context()
+			help_manual.z_index = menu.z_index+10
+			help_manual.closed.connect(_close_help)
+			menu.hide()
+			map.add_child(help_manual)
 		"main_menu", "quit": _leave(action)
+
+func _help_page_for_context() -> String:
+	if map.is_inventory_open() or map.is_technique_open(): return "bag"
+	if map.is_breakthrough_open(): return "cultivation"
+	if map.is_character_open() or map.is_story_dialogue_open(): return "basic"
+	return "map"
+
+func _close_help() -> void:
+	help_manual.hide()
+	help_manual.queue_free()
+	help_manual = null
+	menu.show()
 
 func _close_settings() -> void:
 	if not is_instance_valid(settings): return

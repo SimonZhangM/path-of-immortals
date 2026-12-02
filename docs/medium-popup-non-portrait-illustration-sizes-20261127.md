@@ -79,7 +79,7 @@
 
 ## 临时头像与未启用记录
 
-- 青石镇宗门商铺在谢云舒离店期间，代码临时使用[ui-portrait-guchengyue.webp](../assets/ui-portrait-guchengyue.webp)，实测502×502；该分支见scripts/map/map_shop_dialog.gd。它是临时替代左图，与上述49张独立场景图分列。
+- 青石镇宗门商铺在谢云舒离店期间，代码临时使用[ui-portrait-guchengyue.webp](../assets/ui-portrait-npc-guchengyue.webp)，实测502×502；该分支见scripts/map/map_shop_dialog.gd。它是临时替代左图，与上述49张独立场景图分列。
 - 青石镇修炼所配置enabled=false，其[tanchuang-qingshizhen-xiulian-xiuliansuo-1.webp](../assets/tanchuang-qingshizhen-xiulian-xiuliansuo-1.webp)为1003×1003，当前未启用，未计入49张。
 
 统计对象为独立左侧插图；中部恢复小图、宝箱本体小图、标题logo及完整面板底图分别是其他用途。已解码核对尺寸与引用，文件与SHA256快照保存在output/medium-popup-art-resize-20261127/non-portrait-size-audit.json。

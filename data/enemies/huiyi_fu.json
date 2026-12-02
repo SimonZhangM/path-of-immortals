@@ -71,7 +71,6 @@
       "快攻",
       "震鸣干扰"
     ],
-    "battle_background": "res://assets/battle-wumingjiuci-huiyifu.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-wumingjiuci-huiyifu.webp"
   }
 }

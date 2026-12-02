@@ -2,7 +2,7 @@
   "id": "base.board.qingshihewan_huiji_shanlang",
   "name": "灰脊山狼阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-shanjihuilang.webp",
+  "texture": "res://assets/item-zhenpan-enemy-shanjihuilang.webp",
   "source_size": [
     1254,
     1254

@@ -1,7 +1,6 @@
 extends RefCounted
 
-# All browsed ranks read the same book ledger. Explicit UI preview seeds never
-# modify that ledger and yield to any real progress already recorded for a book.
+# All browsed ranks read the same ledger. Only an unbound artwork preview uses sample progress.
 static var previews: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_progress_preview.json"))
 
 static func read(state: MapLoadoutState, book_id: String) -> Dictionary:
@@ -9,7 +8,7 @@ static func read(state: MapLoadoutState, book_id: String) -> Dictionary:
 	var achieved := state.knowledge.level(book_id) if state != null else 0
 	var practice := state.knowledge.practice_value(book_id) if state != null else 0.0
 	var preview: Dictionary = previews.get(book_id, {})
-	if not preview.is_empty() and (not preview.get("only_when_unstarted", true) or (achieved == 0 and practice == 0.0)):
+	if state == null and not preview.is_empty():
 		achieved = int(preview.completed_level)
 		practice = float(preview.practice)
 	var complete := achieved >= maximum

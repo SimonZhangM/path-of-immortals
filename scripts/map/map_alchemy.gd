@@ -103,7 +103,7 @@ static func execute(state: MapLoadoutState, id: String, batches: int, save_path:
 			successes += 1
 			amount = int(row.base_yield)
 			if rng.randf() < MapLoadoutState.Achievements.alchemy_extra_chance(candidate.achievements,0.0): amount += 1
-			MapLoadoutState.Achievements.record_alchemy(candidate,amount,"%d.%d" % [int(next.purchase_serial),index])
+			MapLoadoutState.Achievements.record_alchemy(candidate,amount,"%d.%d" % [int(next.purchase_serial),index],row.output_item_id)
 		produced += amount
 		yields.append(amount)
 	next = candidate.snapshot()

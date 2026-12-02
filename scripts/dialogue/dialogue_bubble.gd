@@ -108,7 +108,7 @@ func configure(speaker: String, lines: Array, library: NpcDialogueLibrary, statu
 		# Frame is added after the masked face; both share the full-file center.
 		rim = _image(load(frame_path),Rect2(center-PLAYER_FRAMES.SOURCE_CENTER*frame_scale,PLAYER_FRAMES.SOURCE_SIZE*frame_scale))
 	var name_texture := AtlasTexture.new()
-	name_texture.atlas = load("res://assets/name-bg.webp")
+	name_texture.atlas = load("res://assets/UI-player-name-bg.webp")
 	name_texture.region = Rect2(14,35,612,136)
 	var name_back := _image(name_texture,Rect2(portrait_x,110,104,24))
 	var label := Label.new()

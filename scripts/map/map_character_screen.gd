@@ -207,6 +207,10 @@ func refresh() -> void:
 	detail_values.identity.text = "青岚宗·外门弟子" if joined else "未入宗门"
 	detail_values.age.text = "%d岁" % _status.age
 	detail_values.lifespan.text = "%d年" % _status.lifespan
+	var primary := _loadout.knowledge.primary_book_id
+	technique_empty.text = layout_reference.text_layout.technique_empty_text if primary.is_empty() else "%s·%s" % [
+		_loadout.registry.library.books[primary].name,
+		CultivationDescription.mastery_caption(_loadout.knowledge.level(primary), true)]
 	rank_value.text = _status.rank_name.replace(" ·", "·").replace("· ", "·")
 	var descriptions: Dictionary = layout_reference.layer_descriptions.get(_status.cultivation_rank_id, {})
 	rank_description.text = descriptions.get(str(_status.growth.get("layer", 1)), "")

@@ -1,7 +1,7 @@
 {
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -11,7 +11,7 @@
     },
     "base.npc.xuchanghai": {
       "name": "许长海",
-      "portrait": "res://assets/ui-portrait-xuchanghai.webp",
+      "portrait": "res://assets/ui-portrait-npc-xuchanghai.webp",
       "portrait_region": [
         0,
         0,
@@ -33,7 +33,7 @@
     },
     "base.npc.mother": {
       "name": "母亲",
-      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+      "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
       "portrait_region": [
         0,
         0,
@@ -44,7 +44,7 @@
     },
     "base.npc.yesongnian": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
       "portrait_region": [
         0,
         0,
@@ -55,7 +55,7 @@
     },
     "base.npc.suqinghe": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -66,7 +66,7 @@
     },
     "base.npc.xieyunshu": {
       "name": "谢云舒",
-      "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+      "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
       "portrait_region": [
         0,
         0,
@@ -77,7 +77,7 @@
     },
     "base.npc.shenyanzhou": {
       "name": "沈砚舟",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
       "portrait_region": [
         0,
         0,
@@ -88,7 +88,7 @@
     },
     "base.npc.qinglan_gate_guard": {
       "name": "守门弟子",
-      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shanmenzhishou.webp",
       "portrait_region": [
         0,
         0,
@@ -99,7 +99,7 @@
     },
     "base.npc.fangzhili": {
       "name": "沈知州",
-      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenzhizhou.webp",
       "portrait_region": [
         0,
         0,
@@ -110,7 +110,7 @@
     },
     "base.npc.shaodingshan": {
       "name": "邵定山",
-      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait": "res://assets/ui-portrait-npc-shaodingshan.webp",
       "portrait_region": [
         0,
         0,
@@ -121,7 +121,7 @@
     },
     "base.npc.luochengan": {
       "name": "罗承安",
-      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luochengan.webp",
       "portrait_region": [
         0,
         0,
@@ -132,7 +132,7 @@
     },
     "base.npc.qinglan_helpful_senior": {
       "name": "热心师兄",
-      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait": "res://assets/ui-portrait-npc-lurenshixiong.webp",
       "portrait_region": [
         0,
         0,
@@ -143,7 +143,7 @@
     },
     "base.npc.dushouan": {
       "name": "杜守安",
-      "portrait": "res://assets/ui-portrait-dushouan.webp",
+      "portrait": "res://assets/ui-portrait-npc-dushouan.webp",
       "portrait_region": [
         0,
         0,
@@ -154,7 +154,7 @@
     },
     "base.npc.dumingchuan": {
       "name": "杜明川",
-      "portrait": "res://assets/ui-portrait-dumingchuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-dumingchuan.webp",
       "portrait_region": [
         0,
         0,
@@ -165,7 +165,7 @@
     },
     "base.npc.luxingyuan": {
       "name": "陆行远",
-      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luxingyuan.webp",
       "portrait_region": [
         0,
         0,
@@ -176,7 +176,7 @@
     },
     "base.npc.yinluren": {
       "name": "引路人",
-      "portrait": "res://assets/ui-portrait-yinluren.webp",
+      "portrait": "res://assets/ui-portrait-npc-yinluren.webp",
       "portrait_region": [
         0,
         0,
@@ -187,7 +187,7 @@
     },
     "base.npc.guchengyue": {
       "name": "顾承岳",
-      "portrait": "res://assets/ui-portrait-guchengyue.webp",
+      "portrait": "res://assets/ui-portrait-npc-guchengyue.webp",
       "portrait_region": [
         0,
         0,
@@ -198,7 +198,7 @@
     },
     "base.npc.luxingyuan.unknown": {
       "name": "青年",
-      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luxingyuan.webp",
       "portrait_region": [
         0,
         0,
@@ -230,10 +230,10 @@
             "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
             "好啊。医馆这边走得开？",
             "这会儿来看诊的人都看过了，约好取药的人要傍晚才来。我把药收好，门上留个回来的时辰，就能走。",
-            "（她把几包药依次放好，写下回来的时辰，将纸条挂到门边。走到门口时，又回头看了一眼案上的药箱。）",
+            "（她把几包药收好，在纸条上写了回来的时辰。搁下笔，又回头看了一眼案上的药箱。）",
             "药箱也带着？",
             "不带。又不是出诊。",
-            "（你将包袱暂放在医馆里，随她一起走到门外。）",
+            "（你替她扶住门，等她把纸条挂稳，两人才一道出了医馆。）",
             "走吧，先去古树那边。我想坐会儿。"
           ],
           "line_speakers": [
@@ -256,10 +256,10 @@
           "choice_accept": "好，陪你走走",
           "choice_defer": "晚些再来",
           "defer_lines": [
-            "我还有点事，晚些来找你。",
-            "好，你先忙。我把手边这些收好，得空再来叫我。",
-            "（她笑了笑，替你把肩上翻折的包袱带理好。）",
-            "去吧。真有不顺心的，也能跟我说，别只捡好事写。"
+            "我还得去办点事，晚些来找你，好不好？",
+            "好呀。那我先把这几包药收好。",
+            "（她把案上的药纸拢到手边，见你还站在门口，朝你笑了笑。）",
+            "你去忙吧。等哪会儿咱俩都得空，再一起走。"
           ],
           "defer_speakers": [
             "base.map_player.chen_yu",
@@ -270,16 +270,16 @@
           "variants": {
             "returned": {
               "lines": [
-                "（清禾应了一声，却没有立刻拿起药篮。她看了看窗外，又转过头来。）",
+                "（清禾正要提起药篮，见你进门，又把它放回案上。）",
                 "这次回来，还急着走吗？",
                 "怎么，还要去哪儿取药？",
                 "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
                 "好啊。医馆这边走得开？",
                 "这会儿来看诊的人都看过了，约好取药的人要傍晚才来。我把药收好，门上留个回来的时辰，就能走。",
-                "（她把几包药依次放好，写下回来的时辰，将纸条挂到门边。走到门口时，又回头看了一眼案上的药箱。）",
+                "（她把几包药收好，在纸条上写了回来的时辰。搁下笔，又回头看了一眼案上的药箱。）",
                 "药箱也带着？",
                 "不带。又不是出诊。",
-                "（你将包袱暂放在医馆里，随她一起走到门外。）",
+                "（你替她扶住门，等她把纸条挂稳，两人才一道出了医馆。）",
                 "走吧，先去古树那边。我想坐会儿。"
               ],
               "line_speakers": [
@@ -368,6 +368,54 @@
                 "还在慢慢熟悉。看见别人御剑，一下就飞过去，忍不住多看两眼。",
                 "这么说，你也想学？",
                 "嗯。会飞了，回来就方便了。",
+                "那你可得学稳当些。我可不敢坐你头一回飞的剑。",
+                "知道了。你呢，除了上山学医，还想去哪儿？",
+                "想去海边。你家那边，退潮以后，真能沿着沙滩走很远？",
+                "能啊。石头底下还有小螃蟹，一翻开，就往旁边跑。",
+                "我还没好好在海边待过。想去看看潮水，捡些贝壳。也不用做什么，坐着听一会儿都好。",
+                "等你得空，我带你去。",
+                "好。到时候我自己带个小篓子。",
+                "装药？",
+                "装贝壳呀。难得出来一趟，你还惦记着让我采药？🤭",
+                "习惯了。",
+                "（她笑着摇了摇头。你们在树下又坐了一阵，她才拍去衣摆上沾着的一片碎叶，站起身来。）",
+                "海边还去不成，先去河边吧。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe"
+              ]
+            },
+            "gate_visit": {
+              "lines": [
+                "（树荫落在石沿上，枝头的红绸被风吹得轻轻晃动。清禾找了个空处坐下，往旁边挪了挪。）",
+                "这里凉快，坐这儿。",
+                "平日见你，不是拿着药包，就是捧着诊簿。这样坐着，倒有些不习惯。",
+                "那多坐一会儿，不就习惯了？",
+                "（她把手轻轻搭在膝上，望了一会儿街上的行人，才又问起你。）",
+                "这一趟走到山门，有没有哪样本事，让你特别想学？",
+                "御剑。爬石阶的时候我就想，要是能飞，这条山路得近多少。",
+                "等你学会了，头一趟想飞去哪儿？",
+                "回镇上啊。往后想回来看看你们，也方便些。",
                 "那你可得学稳当些。我可不敢坐你头一回飞的剑。",
                 "知道了。你呢，除了上山学医，还想去哪儿？",
                 "想去海边。你家那边，退潮以后，真能沿着沙滩走很远？",
@@ -553,7 +601,7 @@
             "是啊。还没赢回来呢。",
             "还惦记着？那留到下回。",
             "说好了。",
-            "（你拿起放在馆里的包袱，准备告辞。她走过来，替你把翻折的肩带理平。）",
+            "（你准备告辞，清禾看见你袖口还沾着一小片水草，笑着替你摘了下来。）",
             "去吧。往后真有不顺心的，也能跟我说。写信别只捡好事写。",
             "嗯。你也记得给自己留些空，别总忙着。",
             "知道啦。",
@@ -584,7 +632,7 @@
       "people": [
         {
           "name": "苏清禾",
-          "portrait": "res://assets/UI-portrait-suqinghe.webp"
+          "portrait": "res://assets/ui-portrait-npc-suqinghe.webp"
         }
       ],
       "rewards": [],
@@ -764,13 +812,13 @@
                 "不忙。沈师兄那边传回消息，伤也在慢慢养了。",
                 "那就好。",
                 "顾师兄前阵子去看过他，说他精神好多了。",
-                "你呢，这几日还顺利吗？",
-                "还好，手头的事一件件来。",
-                "那就好。路过了，也不用总急着走。",
-                "嗯，我正好歇歇脚。",
+                "方才我还想出去一趟呢，偏有客人进来。",
+                "急着办什么？我能帮你跑一趟。",
+                "这个得我自己去。光听人讲，总觉得差了点。",
+                "正巧我有空。是哪儿？",
                 "（她笑了一下，合上手边的账册。交谈间，目光又朝街上的树冠移了过去。）",
-                "你在看什么？",
-                "镇里那棵古树。你平时常从那边过吗？",
+                "街上那棵古树？",
+                "对。你平时常从那边过吗？",
                 "常过。怎么了？",
                 "那边有一股很特别的灵力。这几日在这里当值，我总能感觉到。",
                 "隔这么远，也能感觉出来？",
@@ -982,7 +1030,7 @@
       "people": [
         {
           "name": "谢云舒",
-          "portrait": "res://assets/ui-portrait-xieyunshu.webp"
+          "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp"
         }
       ],
       "rewards": [],

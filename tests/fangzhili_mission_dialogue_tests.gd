@@ -51,7 +51,7 @@ func run() -> void:
 	n.identity = {"surname":"欧阳","given_name":"明月"}
 	var old_lib := NpcDialogueLibrary.new()
 	check(old_lib.load_file("res://data/dialogues/fangzhili.json").is_empty(), "legacy Shen library still loads")
-	check(old_lib.definition.name=="沈知州" and old_lib.definition.portrait=="res://assets/ui-portrait-shenzhizhou.webp", "Shen name and art unchanged")
+	check(old_lib.definition.name=="沈知州" and old_lib.definition.portrait=="res://assets/ui-portrait-npc-shenzhizhou.webp", "Shen name and art unchanged")
 	check(DialogueJournal.visit(n,old_lib,0).is_empty(), "existing Shen journal")
 	finish_model(n,old_lib)
 	var old_record: Dictionary = n.npcs["base.npc.fangzhili"].duplicate(true)

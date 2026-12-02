@@ -16,8 +16,8 @@ static func illustrated() -> Dictionary:
 	event.requires_completed = [arrival().id]
 	event.speaker_id = "base.npc.qinglan.outer_disciple"
 	event.speakers = {
-		"base.npc.qinglan.outer_disciple": {"portrait": "res://assets/ui-portrait-shenyanzhou.webp", "portrait_region": [0, 0, 502, 502]},
-		"base.map_player.chen_yu": {"portrait": "res://assets/player-male1-1.webp", "portrait_region": [0, 0, 502, 502]}
+		"base.npc.qinglan.outer_disciple": {"portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp", "portrait_region": [0, 0, 502, 502]},
+		"base.map_player.chen_yu": {"portrait": "res://assets/UI-player-male1-1.webp", "portrait_region": [0, 0, 502, 502]}
 	}
 	event.presentation.illustration = {"frame": "res://assets/map-event-picframe.webp", "frame_region": [101, 17, 1471, 907], "image": "res://assets/map-event-2-1.webp", "image_slot": [62, 91, 1349, 758]}
 	event.reward = {"id": "base.map_reward.test.dialogue", "item_id": "base.map_item.warm_jade", "quantity": 1, "after_line": 14}

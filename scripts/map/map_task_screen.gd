@@ -112,7 +112,7 @@ func _build_sidebar() -> void:
 	sidebar.category_changed.connect(func(id: String): category_changed.emit(id))
 	return_button = BattleActionButton.new()
 	return_button.name = "ReturnToMap"
-	return_button.configure("res://assets/button-return.webp", Vector2(0, 56))
+	return_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
 	layer.add_child(return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
 	left_panel.resized.connect(func(): Inventory.layout_sidebar_return_like_bag(return_button, left_panel.size))
@@ -192,16 +192,23 @@ func _remember_task(id: String) -> void:
 	_refresh_task_detail()
 
 func _restore_selection() -> void:
-	var id: String = _last_selection.get("id",task_list.selected_task_id)
+	var id: String = _last_selection.get("id","")
 	for entry: Dictionary in task_list.entries:
 		if entry.id!=id: continue
 		var category: String = _last_selection.get("category","all")
 		if category!="all" and category!=entry.category: category = entry.category
 		sidebar.select_category(category)
-		task_list.select_task(id)
-		return
-	# An unavailable/removed task must not leave a stale highlight or detail.
-	task_list.selected_task_id = ""
+		break
+	if not task_list.cards.has(id):
+		var visible_entries: Array = task_list.ordered_entries()
+		id = "" if visible_entries.is_empty() else visible_entries[0].id
+		if loadout != null:
+			for tracked: Dictionary in QuestTracking.ordered(loadout.quest_tracking, task_list.entries):
+				if task_list.cards.has(tracked.id):
+					id = tracked.id
+					break
+	# Opening the journal is a read-only preview. Only a player's selection is remembered.
+	task_list.select_task(id, false)
 	_refresh_task_detail()
 
 func _refresh_task_detail() -> void:

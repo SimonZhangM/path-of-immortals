@@ -2,21 +2,21 @@
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanzong.webp" id="bg"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot.webp" id="dot"]
+[ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
 [ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="point"]
 
 [ext_resource type="Script" path="res://scripts/map/map_route.gd" id="route"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot5.webp" id="square"]
+[ext_resource type="Texture2D" path="res://assets/map-dot5.webp" id="square"]
 
-[ext_resource type="Texture2D" path="res://assets/map-likai-zuo.webp" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-zuo.webp" id="exit"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot3.webp" id="rest_frame"]
+[ext_resource type="Texture2D" path="res://assets/map-dot3.webp" id="rest_frame"]
 
-[ext_resource type="Texture2D" path="res://assets/map-xiux-shiwai.webp" id="outdoor_rest"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-xiuxi-shiwai.webp" id="outdoor_rest"]
 
-[ext_resource type="Texture2D" path="res://assets/map-home.webp" id="home"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-zijia.webp" id="home"]
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-qinglanzong-ge-feng.webp" id="ge_feng"]
 
@@ -32,9 +32,9 @@
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-qinglanzong-guancesuo.webp" id="guancesuo"]
 
-[ext_resource type="Texture2D" path="res://assets/map-cangku.webp" id="warehouse"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-cangku.webp" id="warehouse"]
 
-[ext_resource type="Texture2D" path="res://assets/map-xianmenshangpu.webp" id="sect_shop"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-xianmenshangpu.webp" id="sect_shop"]
 
 [sub_resource type="AtlasTexture" id="Atlas_square"]
 atlas = ExtResource("square")

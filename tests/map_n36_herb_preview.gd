@@ -15,9 +15,9 @@ func run() -> void:
 	var reference: Sprite2D = layout.get_node("Points/N31/Sign/EventIcon")
 	assert(icon.texture == reference.texture)
 	assert(icon.scale.is_equal_approx(reference.scale))
-	assert(icon.texture.atlas.resource_path == "res://assets/map-zhiwu.webp")
+	assert(icon.texture.atlas.resource_path == "res://assets/map-icon-zhiwu.webp")
 	for name in ["N22", "N19"]:
-		assert(layout.get_node("Points/%s/Sign/EventIcon" % name).texture.atlas.resource_path == "res://assets/map-kuangshi.webp")
+		assert(layout.get_node("Points/%s/Sign/EventIcon" % name).texture.atlas.resource_path == "res://assets/map-icon-kuangshi.webp")
 	assert(layout.get_node("Points").get_child_count() == 38)
 	assert(layout.get_node("Routes").get_child_count() == 41)
 	layout.position = Vector2(400,360) - point.position

@@ -1,7 +1,7 @@
 {
   "id": "base.npc.qianwanshun",
   "name": "钱万顺",
-  "portrait": "res://assets/ui-portrait-qianwanshun.webp",
+  "portrait": "res://assets/ui-portrait-npc-qianwanshun.webp",
   "portrait_region": [
     0,
     0,
@@ -749,11 +749,11 @@
         },
         {
           "speaker": "npc",
-          "text": "有啊，至今想起来还心疼。"
+          "text": "少算车马钱那回。都过去这么久了，你一提，我还心疼。"
         },
         {
           "speaker": "npc",
-          "text": "以前有回赶着出货，少记了一笔运费。等回过神来，白忙活了半个月。"
+          "text": "那趟货卖得挺快，我还当自己赚了。回去一合账，半个月白忙。"
         },
         {
           "speaker": "player",

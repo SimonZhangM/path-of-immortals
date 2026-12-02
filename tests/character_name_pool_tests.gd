@@ -21,9 +21,9 @@ func run() -> void:
 		counts[entry.gender] += 1
 		lookup[full] = entry
 		ids[entry.id] = true
-	check(valid and pool.size() == 100, "100 distinct valid names and IDs")
-	check(counts.male == 50 and counts.female == 50, "50 per gender")
-	check(compounds.male == 8 and compounds.female == 8, "eight compound surnames per gender")
+	check(valid and pool.size() == 150, "150 distinct valid names and IDs")
+	check(counts.male == 75 and counts.female == 75, "75 per gender")
+	check(compounds.male == 12 and compounds.female == 12, "12 compound surnames per gender")
 	for old in ["张辰宇", "杨笑一", "林知秋", "沈云舟", "江望舒"]:
 		check(not lookup.has(old), "old placeholder removed")
 	for scope in ["", "male", "female"]:
@@ -33,7 +33,7 @@ func run() -> void:
 		for cycle in 3:
 			var seen := {}
 			var correct := true
-			for index in (100 if scope.is_empty() else 50):
+			for index in (pool.size() if scope.is_empty() else int(counts[scope])):
 				var full := draft.draw_name()
 				correct = correct and not seen.has(full) and full != previous
 				correct = correct and (scope.is_empty() or lookup[full].gender == scope)
@@ -45,7 +45,7 @@ func run() -> void:
 	var seen_male := {}
 	var seen_female := {}
 	var switched_ok := true
-	for index in 50:
+	for index in counts.male:
 		alternating.gender = "male"
 		var male := alternating.draw_name()
 		switched_ok = switched_ok and lookup[male].gender == "male" and not seen_male.has(male)

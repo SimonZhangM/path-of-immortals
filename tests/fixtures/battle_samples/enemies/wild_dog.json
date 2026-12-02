@@ -1,0 +1,10 @@
+{
+  "id": "base.enemy.wild_dog",
+  "name": "野狗",
+  "innate_armor_type": "无甲",
+  "max_hp": 50,
+  "max_stamina": 50,
+  "max_spirit": 0,
+  "portrait": "res://assets/ui-portrait-enemy-shanjihuilang.webp",
+  "board_layout": "base.board.bag"
+}

@@ -57,11 +57,11 @@
   "people": [
     {
       "name": "钱万顺",
-      "portrait": "res://assets/ui-portrait-qianwanshun.webp"
+      "portrait": "res://assets/ui-portrait-npc-qianwanshun.webp"
     },
     {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp"
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp"
     }
   ],
   "rewards": [
@@ -69,7 +69,7 @@
       "kind": "spirit_stones",
       "name": "灵石",
       "quantity": 50,
-      "icon": "res://assets/player-status-coin.webp"
+      "icon": "res://assets/UI-player-status-coin.webp"
     }
   ],
   "road": {
@@ -92,7 +92,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -131,7 +131,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -141,7 +141,7 @@
     },
     "base.npc.qianwanshun": {
       "name": "钱万顺",
-      "portrait": "res://assets/ui-portrait-qianwanshun.webp",
+      "portrait": "res://assets/ui-portrait-npc-qianwanshun.webp",
       "portrait_region": [
         0,
         0,

@@ -2,7 +2,7 @@ extends "res://tests/save_actions_tests.gd"
 
 const SWORD := "base.map_item.t01_0033"
 const UNIT := "test.half_second.sword"
-var registry := ContentRegistry.new()
+var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 
 class FailingSaveManager extends GameManager:
 	func persist_consumption() -> bool:

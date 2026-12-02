@@ -64,22 +64,33 @@ func delete_slot(path: String) -> void:
 
 func load_slot(path: String) -> void:
 	if not is_open() or browser.busy: return
-	if not Session.has_save(path):
+	browser.busy = true
+	var error := await _load_snapshot(path)
+	if not error.is_empty():
+		browser.busy = false
 		browser.refresh()
-		browser.show_error("该存档已不可读取，当前游戏保持。")
+		browser.show_error(error)
+
+func quick_load() -> void:
+	if not Session.Slots.is_working(map.inventory_save_path): return
+	var path := Session.Slots.quick_path()
+	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
+		map.status_header.show_save_notice("尚无快速存档", true)
 		return
+	var error := await _load_snapshot(path)
+	if not error.is_empty(): map.status_header.show_save_notice(error, true)
+
+func _load_snapshot(path: String) -> String:
+	if not Session.has_save(path):
+		return "该存档已不可读取，当前游戏保持。"
 	# Never overwrite the selected autosave with the state the player is leaving.
 	if path!=map.inventory_save_path:
 		var error: String = MapLoadoutStore.save(map.loadout,map.inventory_save_path)
-		if not error.is_empty():
-			browser.show_error(error)
-			return
+		if not error.is_empty(): return error
 	Metadata.stop()
 	if not Session.begin_resume(path):
 		Metadata.start(map.inventory_save_path)
-		browser.show_error("该存档已不可读取，当前游戏保持。")
-		return
-	browser.busy = true
+		return "该存档已不可读取，当前游戏保持。"
 	map.deactivate_location()
 	var tree := get_tree()
 	var overlay := Loading.show_for(tree, null, true)
@@ -90,5 +101,5 @@ func load_slot(path: String) -> void:
 		Session.clear_selection()
 		map.activate_location()
 		MapPresentation.enter_map(map.definition,0.0)
-		browser.busy = false
-		browser.show_error("读取页面打开失败，当前游戏保持。")
+		return "读取页面打开失败，当前游戏保持。"
+	return ""

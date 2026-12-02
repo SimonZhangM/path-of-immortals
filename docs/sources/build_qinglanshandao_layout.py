@@ -7,7 +7,7 @@ old = (ROOT / "scenes/maps/diecuifeng_layout.tscn").read_text(encoding="utf-8")
 ore_layout = (ROOT / "scenes/maps/xiyuanyaopo_layout.tscn").read_text(encoding="utf-8")
 header = old[:old.index('[sub_resource type="Curve2D"')]
 header = header.replace("map-quyu-diecuifeng.webp", "map-quyu-qinglanshandao.webp")
-insert = '[ext_resource type="Texture2D" path="res://assets/map-kuangshi.webp" id="ore"]\n\n'
+insert = '[ext_resource type="Texture2D" path="res://assets/map-icon-kuangshi.webp" id="ore"]\n\n'
 header = header.replace('[sub_resource type="AtlasTexture" id="Atlas_hex"]', insert + '[sub_resource type="AtlasTexture" id="Atlas_hex"]')
 header += '[sub_resource type="AtlasTexture" id="Atlas_ore"]\natlas = ExtResource("ore")\nregion = Rect2(19, 8, 258, 284)\n\n'
 def node_block(text, number):

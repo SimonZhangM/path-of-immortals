@@ -2,7 +2,7 @@
   "id": "base.board.qinglan_6",
   "name": "青岚 · 太虚",
   "display_scale": 1.1,
-  "texture": "res://assets/zhenpan-qlz-6.webp",
+  "texture": "res://assets/item-zhenpan-character-qlz-6.webp",
   "source_size": [
     1086,
     1448

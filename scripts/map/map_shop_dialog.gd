@@ -455,7 +455,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	if substitute:
 		event = event.duplicate(true)
 		event.presentation.erase("conversation_background")
-		event.presentation.illustration = "res://assets/ui-portrait-guchengyue.webp"
+		event.presentation.illustration = "res://assets/ui-portrait-npc-guchengyue.webp"
 	if is_instance_valid(conversation_view): conversation_view.free()
 	conversation_view = null
 	conversing = false
@@ -763,7 +763,7 @@ func _refresh_page(auto_select := true) -> void:
 		price_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		price_row.mouse_filter = MOUSE_FILTER_IGNORE
 		slot_contents[index].add_child(price_row)
-		_coin(price_row,"res://assets/player-status-coin.webp",Vector2(18,21))
+		_coin(price_row,"res://assets/UI-player-status-coin.webp",Vector2(18,21))
 		# Shelf prices remain the normal quote; apprentice savings appear in checkout.
 		var price := shop.pricing.sell_unit_price(row.item_id) if selling else shop.pricing.buy_unit_price(row.item_id)
 		if not selling and row.has("fixed_buy_price"): price = int(row.fixed_buy_price)

@@ -6,7 +6,7 @@
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
   "background": "res://assets/map-quyu-qingheshiwan.webp",
-  "marker": "res://assets/mapdot.webp",
+  "marker": "res://assets/map-dot.webp",
   "source_size": [
     2765,
     1580

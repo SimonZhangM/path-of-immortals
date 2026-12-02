@@ -14,7 +14,7 @@
 
 ## 对白线程接续
 
-当前事件已绑定 `res://data/dialogues/fangzhili_mission.json`，`presentation.conversation_portrait` 使用 `res://assets/ui-portrait-fangzhili.webp`；灰显占位已移除。具体正文与接入结果见[方知礼文稿](fangzhili-mission-dialogue-design.md#运行接入2026-11-24)。
+当前事件已绑定 `res://data/dialogues/fangzhili_mission.json`，`presentation.conversation_portrait` 使用 `res://assets/ui-portrait-npc-fangzhili.webp`；灰显占位已移除。具体正文与接入结果见[方知礼文稿](fangzhili-mission-dialogue-design.md#运行接入2026-11-24)。
 
 采用独立 `base.npc.fangzhili_mission` 身份，执事堂沈知州继续使用旧 `base.npc.fangzhili` 及旧文件；两者不覆盖。原方知礼v02头像以40%制作502²使用版，原稿保留。
 

@@ -1,7 +1,7 @@
 {
   "id": "base.npc.xieyunshu",
   "name": "谢云舒",
-  "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+  "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.xieyunshu.welcome",
   "topics": [

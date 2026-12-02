@@ -1,7 +1,7 @@
 {
   "id": "base.board.qinglan_1",
   "name": "青岚 · 晓岚",
-  "texture": "res://assets/zhenpan-qlz-1.webp",
+  "texture": "res://assets/item-zhenpan-character-qlz-1.webp",
   "source_size": [
     1254,
     1254

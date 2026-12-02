@@ -48,7 +48,7 @@ def build():
             entry["requires_done"] = [PREFIX + "chat.03"]
         greetings["ordinary"].append(sid)
         greetings["entries"][sid] = entry
-    portrait = ROOT / "assets/ui-portrait-fangzhili.webp"
+    portrait = ROOT / "assets/ui-portrait-npc-fangzhili.webp"
     with Image.open(portrait) as image:
         width, height = image.size
     definition = dict(id="base.npc.fangzhili_mission", name="方知礼",

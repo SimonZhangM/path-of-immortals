@@ -6,6 +6,7 @@ const DESIGN_SIZE := Vector2(1386, 1135)
 const ICON_RECTS := [Rect2(196, 548, 158, 154), Rect2(406, 548, 157, 154), Rect2(615, 548, 156, 154), Rect2(823, 548, 158, 154), Rect2(1034, 548, 157, 154)]
 const CANCEL_RECT := Rect2(255, 916, 414, 94)
 const SAVE_RECT := Rect2(714, 916, 414, 94)
+# These names identify saved formation types; their former image files are retired.
 const TYPE_ICONS := ["zhen-zhandou", "zhen-fangyu", "zhen-pingheng", "zhen-lianqi", "zhen-xiulian"]
 const TYPE_CAPTIONS := ["攻击爆发", "防御守护", "阴阳均衡", "炼丹炼器", "修行恢复"]
 

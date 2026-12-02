@@ -37,7 +37,7 @@ var material_name: Label
 var material_quantity: Label
 var stone_quantity: Label
 var status_label: Label
-var second_slot_shade: TextureRect
+var second_slot_shade: Panel
 var effect: Effect
 var animating := false
 var _consumption_tween: Tween
@@ -45,6 +45,7 @@ var _font := SystemFont.new()
 var batch_quantity: SpinBox
 var batch_label: Label
 var auxiliary_label: Label
+var auxiliary_hint: Label
 var rule_labels: Array[Label] = []
 var last_quantity := 1
 
@@ -54,6 +55,8 @@ func _init() -> void:
 	_font.font_names = PackedStringArray(["KaiTi", "楷体", "Microsoft YaHei"])
 	_label("主装备", Rect2(645, 320, 104, 29), 20, true)
 	auxiliary_label = _label("辅材", Rect2(849, 352, 103, 28), 20, true)
+	auxiliary_hint = _label("", Rect2(820, 382, 163, 18), 14, true)
+	auxiliary_hint.hide()
 	_label("强化结果", Rect2(1050, 320, 108, 29), 19, true)
 	stage_label = _label("首次强化", Rect2(1261, 319, 163, 36), 26)
 	_label("属性变化", Rect2(1238, 383, 174, 31), 23)
@@ -81,16 +84,14 @@ func _init() -> void:
 		var badge_size := 16.0 if slot_index in [1, 2] else 22.4
 		_place(badge, Rect2(backdrop_rect.position + Vector2(2, 2), Vector2.ONE * badge_size))
 		slot_badges.append(badge)
-	# Repaint this frame with a dimmed crop of the same source only when unused.
-	second_slot_shade = TextureRect.new()
-	var inactive_slot := AtlasTexture.new()
-	inactive_slot.atlas = load("res://assets/tanchuang-qingshizhen-tiejiangpu3.webp")
-	inactive_slot.region = Rect2(905, 398, 79, 105)
-	second_slot_shade.texture = inactive_slot
-	second_slot_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	second_slot_shade.modulate = Color(0.4, 0.4, 0.4)
+	# Tint the shop's own frame underneath the unused-slot caption.
+	second_slot_shade = Panel.new()
+	var inactive_style := StyleBoxFlat.new()
+	inactive_style.bg_color = Color(0.04, 0.04, 0.04, 0.65)
+	inactive_style.set_corner_radius_all(4)
+	second_slot_shade.add_theme_stylebox_override("panel", inactive_style)
 	second_slot_shade.mouse_filter = MOUSE_FILTER_IGNORE
-	_place(second_slot_shade, inactive_slot.region)
+	_place(second_slot_shade, Rect2(905, 398, 79, 105))
 	move_child(second_slot_shade, slot_bodies[2].get_index())
 	second_slot_shade.hide()
 	for index in 3:
@@ -133,8 +134,18 @@ func _init() -> void:
 		plus_glyph.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		plus.pressed.connect(func(): open_picker(index))
 		plus_buttons.append(plus)
-	automatic_button = _button("自动选择辅材", Rect2(848, 514, 130, 27), 17)
+	automatic_button = _button("自动选择辅材", Rect2(820, 514, 163, 27), 17)
 	automatic_button.name = "AutoSelectAuxiliaries"
+	automatic_button.add_theme_color_override("font_color", Color("fff0b5"))
+	automatic_button.add_theme_color_override("font_disabled_color", Color("a59b83"))
+	for mode in ["normal", "hover", "pressed", "disabled"]:
+		var tint := StyleBoxFlat.new()
+		tint.bg_color = Color(1.0, 0.75, 0.26, 0.0 if mode == "disabled" else 0.19 if mode == "hover" else 0.12)
+		tint.set_corner_radius_all(6)
+		# Leave room for the circular arrow printed on the shop artwork.
+		tint.content_margin_left = 24
+		tint.content_margin_right = 2
+		automatic_button.add_theme_stylebox_override(mode, tint)
 	automatic_button.pressed.connect(auto_select)
 	batch_label = _label("数量（最多20张）", Rect2(810,510,188,29), 18, true)
 	batch_quantity = SpinBox.new()
@@ -203,7 +214,8 @@ func _init() -> void:
 	_place(start_button, START_BUTTON_RECT)
 	start_label = _label("开始强化", START_BUTTON_RECT, 31, true)
 	start_label.add_theme_color_override("font_color", Color.WHITE)
-	start_button.mouse_entered.connect(func(): start_label.add_theme_color_override("font_color", Color.BLACK))
+	start_button.mouse_entered.connect(func():
+		if not start_button.disabled: start_label.add_theme_color_override("font_color", Color.BLACK))
 	start_button.mouse_exited.connect(func(): start_label.add_theme_color_override("font_color", Color.WHITE))
 	start_button.pressed.connect(_on_start)
 	status_label = _label("请先选择主装备", Rect2(1192, 792, 235, 27), 16, true)
@@ -236,15 +248,14 @@ func configure(loadout: MapLoadoutState, enhancement_service := "blacksmith") ->
 	close_picker()
 	refresh()
 
-func refresh() -> void:
+func refresh(fill_empty_auxiliaries := false) -> void:
 	if state == null: return
 	var available := Model.bag_units(state, false, service)
 	if not main_record.is_empty():
 		var found := available.filter(func(row): return row.unit_id == main_record.unit_id)
 		main_record = found[0] if not found.is_empty() else {}
-	var needed := maxi(0, 2-int(main_record.get("enhancement_level", 0)))
+	var needed := Model.required_auxiliaries(main_record)
 	var batch := Model.is_batch(main_record)
-	if batch: needed = 0
 	auxiliary_label.text = "无需辅装" if batch else "辅材"
 	batch_label.visible = batch
 	batch_quantity.visible = batch
@@ -258,13 +269,17 @@ func refresh() -> void:
 		main_record.batch_count = int(batch_quantity.value)
 	var rule_texts: Array = ["每批1～20张同名、同强化阶段", "材料和加工费按批扣除", "符箓数量保留，不消耗辅装"] if batch else ["辅料需同品阶、同类别、同强化阶段", "材料由玩家提供，灵石为手工费", "辅材与材料将在强化后消耗"]
 	for i in rule_labels.size(): rule_labels[i].text = rule_texts[i]
-	var eligible := Model.bag_units(state, true, service)
-	var used: Array = [main_record.get("unit_id", "")]
+	var remaining := Model.matching_auxiliaries(state, main_record, service)
+	var available_count := remaining.size()
 	for index in 2:
-		var record := auxiliaries[index]
-		var found := eligible.filter(func(row): return row.unit_id == record.get("unit_id", "") and row.unit_id not in used and Model.matches(main_record, row))
-		auxiliaries[index] = found[0] if index < needed and not found.is_empty() else {}
-		used.append(auxiliaries[index].get("unit_id", ""))
+		var selected_id: String = auxiliaries[index].get("unit_id", "")
+		var found := remaining.find_custom(func(row): return row.unit_id == selected_id)
+		auxiliaries[index] = remaining.pop_at(found) if index < needed and found >= 0 else {}
+	if fill_empty_auxiliaries:
+		for index in needed:
+			if auxiliaries[index].is_empty() and not remaining.is_empty():
+				auxiliaries[index] = remaining.pop_front()
+	var selected_count := available_count - remaining.size()
 	stage_label.text = "二次强化" if int(main_record.get("enhancement_level",0)) == 1 else "首次强化"
 	if main_record.is_empty() and not result_record.is_empty():
 		stage_label.text = "二次强化" if int(result_record.get("enhancement_level", 0)) == 2 else "首次强化"
@@ -281,7 +296,6 @@ func refresh() -> void:
 		refresh_buttons[index+1].visible = index < needed and not auxiliaries[index].is_empty()
 		refresh_buttons[index+1].disabled = main_record.is_empty()
 	_render_result()
-	automatic_button.disabled = main_record.is_empty() or needed == 0
 	var material_options := model.material_candidates(state, main_record)
 	if not material_options.any(func(row): return row.id == selected_material):
 		selected_material = ""
@@ -289,6 +303,14 @@ func refresh() -> void:
 			if option.owned_count >= option.material_count: selected_material = option.id; break
 		if selected_material.is_empty() and not material_options.is_empty(): selected_material = material_options[0].id
 	var preview: Dictionary = model.preview(main_record, selected_material)
+	auxiliary_hint.visible = preview.confirmed and needed > 0
+	auxiliary_hint.text = "辅材 %d/%d" % [selected_count, needed]
+	var missing := maxi(needed - available_count, 0)
+	if missing > 0:
+		auxiliary_hint.text += " · 还缺%d件" % missing
+	auxiliary_hint.add_theme_color_override("font_color", SHORT if missing > 0 else GOLD)
+	automatic_button.disabled = not auxiliary_hint.visible or selected_count >= needed or remaining.is_empty()
+	automatic_button.mouse_default_cursor_shape = CURSOR_ARROW if automatic_button.disabled else CURSOR_POINTING_HAND
 	var material_id: String = preview.material_id
 	var material: Dictionary = state.records.get(material_id, {})
 	remove_child(material_art)
@@ -301,10 +323,12 @@ func refresh() -> void:
 	_set_requirement(material_quantity, preview.material_count, Model.count_material(state, material_id) if not material_id.is_empty() else -1)
 	_set_requirement(stone_quantity, preview.fee, state.spirit_stones)
 	material_button.disabled = main_record.is_empty() or int(main_record.get("enhancement_level",0)) >= 2
-	start_button.disabled = not preview.confirmed
-	start_label.modulate.a = 1.0 if preview.confirmed else 0.5
+	start_button.disabled = not preview.confirmed or selected_count < needed
+	start_button.self_modulate = Color(0.62, 0.62, 0.62, 0.72) if start_button.disabled else Color.WHITE
+	start_label.modulate.a = 0.65 if start_button.disabled else 1.0
+	start_button.mouse_default_cursor_shape = CURSOR_ARROW if start_button.disabled else CURSOR_POINTING_HAND
 	start_label.text = ("强化%d张" % int(batch_quantity.value) if batch else "开始强化") if preview.confirmed or main_record.is_empty() else ("已完成强化" if int(main_record.get("enhancement_level",0)) == 2 else "暂不强化" if batch else "数值待定")
-	if start_button.disabled: start_label.add_theme_color_override("font_color", Color.WHITE)
+	start_label.add_theme_color_override("font_color", Color.BLACK if not start_button.disabled and start_button.is_hovered() else Color.WHITE)
 	if int(main_record.get("enhancement_level", 0)) == 2: stage_label.text = "已完成强化"
 	status_label.hide()
 	plus_buttons[0].disabled = false
@@ -324,11 +348,12 @@ func open_picker(slot: int) -> void:
 	if slot > 0 and Model.is_batch(main_record): return
 	if slot == 2 and int(main_record.get("enhancement_level", 0)) == 1: return
 	picker_slot = slot
-	var rows := Model.bag_units(state, slot > 0, service)
-	if slot == 0: rows = Model.grouped_candidates(rows)
-	if slot > 0:
+	var rows: Array[Dictionary]
+	if slot == 0:
+		rows = Model.grouped_candidates(Model.bag_units(state, false, service))
+	else:
 		var other: String = auxiliaries[1 if slot == 1 else 0].get("unit_id", "")
-		rows = rows.filter(func(record): return record.unit_id != main_record.unit_id and record.unit_id != other and Model.matches(main_record, record))
+		rows = Model.matching_auxiliaries(state, main_record, service).filter(func(row): return row.unit_id != other)
 	picker.present(rows, "选择主装备" if slot == 0 else "选择辅材", slot == 0)
 
 func _confirm_selection(record: Dictionary) -> void:
@@ -359,13 +384,8 @@ func _confirm_selection(record: Dictionary) -> void:
 	refresh()
 
 func auto_select() -> void:
-	if animating or main_record.is_empty() or Model.is_batch(main_record): return
-	var rows := Model.bag_units(state, true, service).filter(func(record): return record.unit_id != main_record.unit_id and Model.matches(main_record, record))
-	var needed := 1 if int(main_record.get("enhancement_level", 0)) == 1 else 2
-	auxiliaries = [{}, {}]
-	for index in mini(needed, rows.size()): auxiliaries[index] = rows[index]
-	refresh()
-	if rows.size() < needed: status_label.text = "符合条件的辅材不足"
+	if not animating and not automatic_button.disabled:
+		refresh(true)
 
 func close_picker() -> void:
 	if is_instance_valid(picker): picker.hide()

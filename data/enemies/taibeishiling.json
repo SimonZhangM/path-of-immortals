@@ -68,7 +68,6 @@
       "厚甲",
       "聚土修甲"
     ],
-    "battle_background": "res://assets/battle-diecuifeng-taibeishiling.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-diecuifeng-taibeishiling.webp"
   }
 }

@@ -10,15 +10,18 @@ func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	root.size = Vector2i(1920, 1080)
 	var map := await boot("qinglanshandao")
-	check(map.travel.node_positions.size() == 33, "33 nodes load")
-	check(map.content.get_node("Routes").get_child_count() == 33, "33 routes load")
-	check(map.event_registry.events.size() == 15, "existing events preserved")
+	check(map.travel.node_positions.size() == 36, "36 nodes load")
+	check(map.content.get_node("Routes").get_child_count() == 37, "37 routes load")
+	check(map.event_registry.events.size() == 18, "existing events preserved")
 	check((map.travel.node_positions[ROAD+".point.n25"] as Vector2).is_equal_approx(Vector2(2375,1100)), "dock point moved to blue mark")
 	check((map.travel.node_positions[ROAD+".point.n32"] as Vector2).is_equal_approx(Vector2(2430,1240)), "green tide observation point")
 	check((map.travel.node_positions[ROAD+".point.n33"] as Vector2).is_equal_approx(Vector2(2398,1532)), "black stone observation point")
-	for pair in [[32,25],[33,30]]:
+	for pair in [[32,25],[33,30],[31,32],[32,31]]:
+		var target := ROAD+".point.n%02d" % pair[1]
 		var edges: Array = map.travel.adjacency[ROAD+".point.n%02d" % pair[0]]
-		check(edges.size() == 1 and edges[0].to == ROAD+".point.n%02d" % pair[1], "branch attaches to intended existing node")
+		check(edges.filter(func(edge): return edge.to == target).size() == 1, "one direct edge %s" % str(pair))
+	check(map.travel.adjacency[ROAD+".point.n32"].size() == 2, "tide observation links dock and beach")
+	check(map.travel.adjacency[ROAD+".point.n33"].size() == 1, "stone observation remains a branch")
 	var seen := {ROAD+".point.n01":true}
 	var pending: Array = seen.keys()
 	while not pending.is_empty():
@@ -27,7 +30,7 @@ func run() -> void:
 			if not seen.has(edge.to):
 				seen[edge.to] = true
 				pending.append(edge.to)
-	check(seen.size() == 33, "all nodes reachable")
+	check(seen.size() == map.travel.node_positions.size(), "all nodes reachable")
 	for route: MapRoute in map.content.get_node("Routes").get_children():
 		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position) and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "curve endpoints " + route.name)
 	map.queue_free()

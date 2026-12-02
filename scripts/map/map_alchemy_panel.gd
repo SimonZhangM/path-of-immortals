@@ -14,6 +14,9 @@ const MATERIAL_EDGE := 86.0 * 0.95
 const CENTERS := [Vector2(686,532),Vector2(892,420),Vector2(1098,532)]
 const NAME_RECTS := [Rect2(618,581,135,27),Rect2(821,471,143,27),Rect2(1030,581,136,27)]
 const START_RECT := Rect2(1204,744,208,51)
+const FURNACE_RECT := Rect2(606,362,582,416)
+const TWO_MATERIAL_FURNACE := preload("res://assets/tanchuang-tongyong-liandanfang-liandan-2cailiao.webp")
+const THREE_MATERIAL_FURNACE := preload("res://assets/tanchuang-tongyong-liandanfang-liandan-3cailiao.webp")
 const Metrics = preload("res://scripts/map/map_texture_metrics.gd")
 
 var state: MapLoadoutState
@@ -26,8 +29,8 @@ var choose_button: Button
 var minus_button: Button
 var plus_button: Button
 var batch_label: Label
-var chance_label: Label
-var production_note: Label
+var batch_duration: Label
+var furnace: TextureRect
 var material_holders: Array[Control] = []
 var material_names: Array[Label] = []
 var material_counts: Array[HBoxContainer] = []
@@ -60,35 +63,49 @@ func _init() -> void:
 	name = "AlchemyContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_font.font_names = PackedStringArray(["KaiTi","楷体","Microsoft YaHei"])
+	furnace = TextureRect.new()
+	furnace.mouse_filter = MOUSE_FILTER_IGNORE
+	furnace.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	furnace.texture = THREE_MATERIAL_FURNACE
+	_place(furnace,FURNACE_RECT)
 	recipe_label = _label("",Rect2(695,308,474,44),32)
 	recipe_label.clip_text = true
 	choose_button = _button("选择丹方",Rect2(1228,315,158,45),24)
 	choose_button.name = "ChooseAlchemyRecipe"
 	choose_button.pressed.connect(func(): if not busy: recipe_selection_requested.emit())
-	production_note = _label("",Rect2(695,351,474,28),17)
+	var count_mask := StyleBoxFlat.new()
+	count_mask.bg_color = Color(0,0,0,0.72)
+	count_mask.set_corner_radius_all(5)
+	count_mask.shadow_color = Color(0,0,0,0.22)
+	count_mask.shadow_size = 2
 	for index in 3:
 		var holder := Control.new()
 		holder.mouse_filter = MOUSE_FILTER_IGNORE
 		_place(holder,Rect2(CENTERS[index]-Vector2.ONE*MATERIAL_EDGE*0.5,Vector2.ONE*MATERIAL_EDGE))
 		material_holders.append(holder)
 		material_names.append(_label("",NAME_RECTS[index],20,true))
-		var counts := HBoxContainer.new()
-		counts.alignment = BoxContainer.ALIGNMENT_CENTER
-		counts.mouse_filter = MOUSE_FILTER_IGNORE
-		counts.add_theme_constant_override("separation",0)
 		# The upper slot sits directly above the furnace lid; keep its numbers
 		# in the narrow gap below the nameplate, clear of the gold finial.
-		_place(counts,Rect2(NAME_RECTS[index].position+Vector2(-10,23 if index==1 else 29),NAME_RECTS[index].size+Vector2(20,2)))
-		counts.scale = Vector2.ONE*0.8
-		counts.pivot_offset = counts.size*0.5
-		counts.resized.connect(func(): counts.pivot_offset = counts.size*0.5)
-		for text in ["","/",""]:
-			var label := _make_label(text,22)
+		var count_area := CenterContainer.new()
+		count_area.mouse_filter = MOUSE_FILTER_IGNORE
+		count_area.grow_horizontal = GROW_DIRECTION_BOTH
+		_place(count_area,Rect2(NAME_RECTS[index].position+Vector2(-10,23 if index==1 else 29),NAME_RECTS[index].size+Vector2(20,2)))
+		count_area.pivot_offset = count_area.size*0.5
+		count_area.resized.connect(func(): count_area.pivot_offset = count_area.size*0.5)
+		count_area.scale = Vector2.ONE*0.8
+		var counts := HBoxContainer.new()
+		counts.mouse_filter = MOUSE_FILTER_IGNORE
+		counts.add_theme_constant_override("separation",0)
+		count_area.add_child(counts)
+		# The centered row hugs its text, so the dark backing follows the digit count.
+		counts.draw.connect(func(): counts.draw_style_box(count_mask,Rect2(Vector2.ZERO,counts.size).grow_individual(5,0,5,0)))
+		for text in ["","／",""]:
+			var label := _make_label(text,20)
 			label.add_theme_font_override("font",ItemTooltip.summary_body_font())
 			label.add_theme_color_override("font_color",Color.WHITE)
 			counts.add_child(label)
 		material_counts.append(counts)
-	_label("炼制批次：",Rect2(693,775,124,32),20)
+	_label("炼制批次：",Rect2(678,775,142,32),20,true)
 	minus_button = _button("",Rect2(820,779,30,27),20)
 	minus_button.name = "AlchemyBatchMinus"
 	plus_button = _button("",Rect2(935,779,30,27),20)
@@ -96,7 +113,7 @@ func _init() -> void:
 	minus_button.pressed.connect(func(): change_batches(-1))
 	plus_button.pressed.connect(func(): change_batches(1))
 	batch_label = _label("1",Rect2(851,775,82,32),23,true)
-	chance_label = _label("成功几率 —%",Rect2(976,775,169,32),19)
+	batch_duration = _label("",Rect2(966,775,142,32),19,true)
 	pill_holder = Control.new()
 	pill_holder.mouse_filter = MOUSE_FILTER_IGNORE
 	_place(pill_holder,Rect2(1201,393,PILL_EDGE,PILL_EDGE))
@@ -259,7 +276,7 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 	result_name.text = record.name
 	result_quantity.text = str(produced_quantity)
 	result_body.text = "炼制成功！\n共获得 %s ×%d。" % [record.name,produced_quantity] if produced_quantity>0 else "炼制失败！\n本次炼制未产出任何丹药。"
-	_fit_result_label(result_body,24)
+	_fit_label_width(result_body,24)
 	var quality_suffix := RegEx.new()
 	quality_suffix.compile("[（(][^（）()]*品[）)]$")
 	result_recipe.text = quality_suffix.sub(str(recipe.name).strip_edges(),"").strip_edges()
@@ -280,7 +297,7 @@ func return_to_preparation() -> void:
 	refresh()
 	presentation_changed.emit()
 
-func _fit_result_label(label: Label, maximum: int) -> void:
+func _fit_label_width(label: Label, maximum: int) -> void:
 	var font_size := maximum
 	while font_size>14:
 		var width := 0.0
@@ -302,6 +319,7 @@ func _rebuild_recipe() -> void:
 	effects.text = ""
 	effect_scroll.scroll_vertical = 0
 	recipe_label.text = recipe.get("name","")
+	furnace.texture = TWO_MATERIAL_FURNACE if recipe.get("materials",[]).size()==2 else THREE_MATERIAL_FURNACE
 	if not recipe.is_empty():
 		var positions: Array = [0,2] if recipe.materials.size()==2 else [0,1,2]
 		for index in recipe.materials.size():
@@ -343,12 +361,12 @@ func change_batches(delta: int) -> void:
 	refresh()
 
 func refresh() -> void:
-	production_note.text = "成功每炉%d份 · 每炉%d日（失败也计时）" % [recipe.base_yield,recipe.days] if recipe.has_all(["base_yield","days"]) else ""
 	batch_label.text = str(batches)
 	choose_button.disabled = busy
 	minus_button.disabled = busy or recipe.is_empty() or batches<=1
 	plus_button.disabled = busy or recipe.is_empty() or batches>=MapShop.MAX_QUANTITY
-	chance_label.text = "成功几率 %s%%" % (str(recipe.success_percent) if recipe.has("success_percent") else "—")
+	batch_duration.text = "%d炉 · 共%d日" % [batches, batches * int(recipe.days)] if recipe.has("days") else "—"
+	_fit_label_width(batch_duration,19)
 	unit_cost.text = str(int(recipe.stone_cost)) if recipe.has("stone_cost") else "—"
 	total_cost.text = str(int(recipe.stone_cost)*batches) if recipe.has("stone_cost") else "—"
 	for slot in 3:
@@ -357,10 +375,10 @@ func refresh() -> void:
 		var row_index := slot if recipe.materials.size()==3 else (0 if slot==0 else 1)
 		var required := int(recipe.materials[row_index].quantity)*batches
 		var owned := bag_count(material_ids[slot])
-		var label: Label = material_counts[slot].get_child(0)
-		label.text = str(owned)
-		label.add_theme_color_override("font_color",ENOUGH if owned>=required else SHORT)
-		material_counts[slot].get_child(2).text = str(required)
+		material_counts[slot].get_child(0).text = "需求%d" % required
+		var held_label: Label = material_counts[slot].get_child(2)
+		held_label.text = str(owned)
+		held_label.add_theme_color_override("font_color",ENOUGH if owned>=required else SHORT)
 	start_button.disabled = not can_craft()
 	if recipe.has("required_realm_order"):
 		start_button.tooltip_text = preload("res://scripts/map/map_alchemy.gd").unavailable_reason(state,recipe,batches)

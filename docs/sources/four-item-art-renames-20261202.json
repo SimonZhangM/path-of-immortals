@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-02",
+  "files": [
+    {
+      "old": "assets/armor-cby.webp",
+      "new": "assets/item-armor-xp-cubujia.webp",
+      "sha256": "2b8935ec27c34d3620adbde1496b786879b1310c118c9c6139513ac20c48452a",
+      "uid": "uid://bxefprl06dej7",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/armor-jtk.webp",
+      "new": "assets/item-armor-xp-jiutiekui.webp",
+      "sha256": "64ebcc0b5bb61a4e07ca05cdca1b41e52e2d98aec10352312944ba43ede56d81",
+      "uid": "uid://bv2ljwsyc5d77",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/armor-myd.webp",
+      "new": "assets/item-armor-xp-muyuandun.webp",
+      "sha256": "1a6a7500f552ef14ea17ab367a61d93f376a3277838ed8776e9a7f3f69a1954d",
+      "uid": "uid://cl8njvevulb37",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/artifact-wyp.webp",
+      "new": "assets/item-faqi-xp-wenyupei.webp",
+      "sha256": "20c829479489c5348804066f3fe7b817849a797ccc68c0563a8e57d1aa78e587",
+      "uid": "uid://buegpf6ds2y8t",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    }
+  ],
+  "reference_files": [
+    "data/maps/inventory_items.json",
+    "tools/prepare_expansion_art.py",
+    "output/imagegen/物品汇总/素材清单.json",
+    "output/imagegen/物品汇总/preview.html",
+    "output/imagegen/物品汇总/防具/README.md",
+    "output/imagegen/物品汇总/法器/README.md",
+    "output/imagegen/人物与剧情图片/素材清单.json",
+    "output/imagegen/人物与剧情图片/preview.html",
+    "output/imagegen/人物与剧情图片/任务物品/README.md"
+  ]
+}

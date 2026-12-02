@@ -5,7 +5,7 @@ func _initialize() -> void: run.call_deferred()
 func run() -> void:
 	root.size = Vector2i(2560, 1440)
 	for level in range(1, 8):
-		var path := "res://assets/levelbq-%d.webp" % level
+		var path := "res://assets/item-level-levelbq%d.webp" % level
 		var source := Image.load_from_file(ProjectSettings.globalize_path(path))
 		var partial := 0
 		var opaque := 0
@@ -45,7 +45,7 @@ func run() -> void:
 		stage.size = Vector2(2560, 1440)
 		root.add_child(stage)
 		for index in 2:
-			var source: Texture2D = load("res://assets/levelbq-%d.webp" % (index + 1))
+			var source: Texture2D = load("res://assets/item-level-levelbq%d.webp" % (index + 1))
 			var label := Label.new()
 			label.text = "下品：原图及相同小尺寸" if index == 0 else "凡品：原图及相同小尺寸"
 			label.position = Vector2(180 + index * 560, 45)

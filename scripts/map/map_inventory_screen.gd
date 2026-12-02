@@ -676,7 +676,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 	sidebar.resized.connect(_layout_sidebar_art)
 	var column := _column(sidebar, 18)
 	var image_button := BattleActionButton.new()
-	image_button.configure("res://assets/button-return.webp", Vector2(0, 56))
+	image_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
 	return_button = image_button
 	var return_slot := Control.new()
 	return_slot.custom_minimum_size.y = 56
@@ -760,7 +760,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 	var captions := ["气血", "体力", "灵力"]
 	var icons := ["health", "stamina", "spirit"]
 	for index in keys.size():
-		var source: Texture2D = load("res://assets/player-status-%s.webp" % icons[index])
+		var source: Texture2D = load("res://assets/UI-player-status-%s.webp" % icons[index])
 		var icon_texture: Texture2D = source
 		if keys[index] == "hp":
 			var health_region_size := source.get_size() / BOARD_HEALTH_ICON_SCALE
@@ -769,8 +769,8 @@ func _build_sidebar(board: BoardLayout) -> void:
 			health_atlas.region = Rect2((source.get_size() - health_region_size) * 0.5, health_region_size)
 			icon_texture = health_atlas
 		board_bonus_values[keys[index]] = _attribute_row(properties, keys[index], captions[index], icon_texture, RESOURCE_MEANINGS[keys[index]], "+%d" % board.resource_bonus(keys[index]), kai, true)
-	cultivation_bonus_value = _attribute_row(properties, "cultivation", "修为", load("res://assets/player-status-level.webp"), "修为收益的额外加成，住宿加成也适用于战斗胜利修为。", "+0%", kai, true)
-	experience_bonus_value = _attribute_row(properties, "experience", "历练", load("res://assets/player-status-exp.webp"), "历练收益的额外加成。", "+0%", kai, true)
+	cultivation_bonus_value = _attribute_row(properties, "cultivation", "修为", load("res://assets/UI-player-status-level.webp"), "修为收益的额外加成，住宿加成也适用于战斗胜利修为。", "+0%", kai, true)
+	experience_bonus_value = _attribute_row(properties, "experience", "历练", load("res://assets/UI-player-status-exp.webp"), "历练收益的额外加成。", "+0%", kai, true)
 	var buffs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_buffs.json"))
 	for buff: Dictionary in buffs:
 		if buff.id not in ["armor", "shield"]: continue
@@ -1231,6 +1231,11 @@ func _formation_card(parent: Node, caption: String, icon_path: String, add_card:
 	return card
 
 func _populate_formation_card(card: Button, caption: String, icon_path: String, add_card: bool = false) -> void:
+	# Saved formation icons are legacy type keys; resolve the current artwork.
+	for option: Dictionary in config.get("formation_icons", []):
+		if option.icon == icon_path:
+			icon_path = option.get("sidebar_icon", "")
+			break
 	for child in card.get_children():
 		child.free()
 	var content := VBoxContainer.new()
@@ -1248,17 +1253,8 @@ func _populate_formation_card(card: Button, caption: String, icon_path: String, 
 	icon_slot.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	icon_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(icon_slot)
-	if add_card:
-		var record_icon := TextureRect.new()
-		record_icon.name = "FormationRecordIcon"
-		record_icon.texture = load("res://assets/title-zhenxing.webp")
-		record_icon.custom_minimum_size = FORMATION_ICON_SIZE
-		record_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		record_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		record_icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		record_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon_slot.add_child(record_icon)
-	elif not icon_path.is_empty() and ResourceLoader.exists(icon_path, "Texture2D"):
+	# The former add-card artwork is retired; live creation uses the sidebar.
+	if not add_card and not icon_path.is_empty() and ResourceLoader.exists(icon_path, "Texture2D"):
 		var icon := TextureRect.new()
 		icon.name = "FormationIcon"
 		icon.texture = load(icon_path)

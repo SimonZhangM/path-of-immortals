@@ -9,6 +9,11 @@ static func create(details: Dictionary, registry: ContentRegistry) -> Dictionary
 		"given_name": details.get("given_name", ""),
 		"gender": details.get("gender")
 	}
+	if not DialogueJournal.valid_new_full_name(identity.full_name):
+		return _failure("姓名须为1至3个文字。")
+	if identity.surname == "" and identity.given_name == "":
+		identity.surname = identity.full_name.left(1)
+		identity.given_name = identity.full_name.substr(1)
 	if not DialogueJournal.valid_name(identity): return _failure("请填写有效的姓名并选择性别。")
 	if identity.gender not in ["male", "female"]: return _failure("请选择有效的角色性别。")
 	var selection: Variant = details.get("root_selection")

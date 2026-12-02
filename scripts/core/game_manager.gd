@@ -17,7 +17,7 @@ const Settings = preload("res://scripts/settings/game_settings.gd")
 const ENEMY_ID := "base.enemy.huiji_shanlang"
 const SWORD_INSTANCE := "run.item.001"
 const ARMOR_INSTANCE := "run.item.002"
-const PARTY_IDS := ["base.character.chen_yu", "base.character.role_2", "base.character.role_3"]
+const PLAYER_ID := "base.character.chen_yu"
 var initial_equipment: Array[Dictionary] = [] # Explicit, isolated preview/test setup only.
 var initial_storage_ids: Array[String] = []
 var initial_enemy_equipment: Array[Dictionary] = [] # Explicit legacy fixtures only.
@@ -53,6 +53,7 @@ var player_snapshot: Dictionary = {}
 var legacy_fixed_defense := false
 var loot_summary := ""
 var loot_item_ids: Array[String] = []
+var loot_practice_caption := ""
 var loot_error := ""
 @export var loadout_save_path := MapLoadoutStore.DEFAULT_PATH
 
@@ -64,9 +65,6 @@ func _ready() -> void:
 		startup_error = "缺少战斗所需的敌人配置。"
 	else:
 		startup_error = registry.enemy_battle_error(enemy_id)
-	for id in PARTY_IDS:
-		if registry.get_character(id).is_empty():
-			startup_error += "\n缺少角色配置：" + id
 	for entry: Dictionary in initial_equipment:
 		if registry.get_item(entry.item_id) == null:
 			startup_error += "\n缺少预览装备配置：" + str(entry.item_id)
@@ -85,14 +83,21 @@ func _ready() -> void:
 			set_process(false)
 			return
 		player_snapshot = current_player.battle_snapshot()
-	for index in 1:
-		var definition: Dictionary = player_snapshot.character if not player_snapshot.is_empty() else registry.get_character(PARTY_IDS[index])
-		var member := PartyMemberState.new(definition, registry)
-		if not use_saved_loadout:
-			for entry: Dictionary in initial_equipment:
-				member.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
-		party.append(member)
-	var roster: Array = player_snapshot.get("companion_ids", []) if not player_snapshot.is_empty() else PARTY_IDS.slice(1)
+	var definition: Dictionary = registry.get_character(PLAYER_ID) if player_snapshot.is_empty() else player_snapshot.get("character", {})
+	var roster: Variant = player_snapshot.get("companion_ids", [])
+	if registry.get_character(definition.get("id", "")).is_empty():
+		startup_error = "缺少出战主角配置。"
+	else:
+		startup_error = MapPlayerStatus.companion_roster_error(registry, definition.id, roster)
+	if not startup_error.is_empty():
+		DebugLogger.error(startup_error)
+		set_process(false)
+		return
+	var leader := PartyMemberState.new(definition, registry)
+	if not use_saved_loadout:
+		for entry: Dictionary in initial_equipment:
+			leader.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
+	party.append(leader)
 	for id in roster:
 		companions.append(CompanionState.new(registry.get_character(id), registry))
 	var enemy := PartyMemberState.new(registry.get_enemy(enemy_id), registry)
@@ -278,6 +283,7 @@ func restart() -> void:
 		member.inventory.locked = member in enemies
 	loot_summary = ""
 	loot_item_ids.clear()
+	loot_practice_caption = ""
 	loot_error = ""
 	adjustment_open = false
 	interaction_epoch += 1
@@ -518,9 +524,11 @@ func pause_battle() -> void:
 		toggle_pause()
 
 func request_retreat() -> bool:
-	if simulation == null: return false
 	if not _flush_pending_simulation(): return false
 	RuntimeTrace.event("battle.retreat", diagnostic_context())
+	if simulation.state.phase == GameState.Phase.PREPARATION:
+		battle_exit_requested.emit()
+		return true
 	return simulation.request_retreat()
 
 func request_battle_review() -> void:

@@ -9,7 +9,7 @@
     "res://assets/bgm-baishacun.mp3"
   ],
   "background": "res://assets/map-quyu-baishacun.webp",
-  "marker": "res://assets/mapdot.webp",
+  "marker": "res://assets/map-dot.webp",
   "source_size": [
     2780,
     1565

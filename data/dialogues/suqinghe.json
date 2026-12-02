@@ -2,7 +2,7 @@
   "id": "base.npc.suqinghe",
   "name": "苏清禾",
   "age": 18,
-  "portrait": "res://assets/UI-portrait-suqinghe.webp",
+  "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.suqinghe.welcome",
   "topics": [

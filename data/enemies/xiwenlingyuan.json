@@ -75,7 +75,6 @@
       "寒霜",
       "润脉回灵"
     ],
-    "battle_background": "res://assets/battle-diecuifeng-xiwenlingyuan.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-diecuifeng-xiwenlingyuan.webp"
   }
 }

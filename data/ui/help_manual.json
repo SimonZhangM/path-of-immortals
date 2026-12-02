@@ -1,0 +1,37 @@
+{
+  "pages": [
+    {
+      "id": "basic", "title": "基础操作", "texture": "res://assets/UI-game-help-01-basic.webp",
+      "keys": [["map_character","C","角色"],["map_inventory","I","储物袋"],["dialogue_continue","空格","继续对话"],["","Esc","地图菜单"]],
+      "rows": {"2": "文字出现时按{dialogue_continue}可补全本句，再按一次进入下一句。"},
+      "caption": "对白 · {dialogue_continue}补全或翻句"
+    },
+    {
+      "id": "map", "title": "地图与任务", "texture": "res://assets/UI-game-help-02-map.webp",
+      "keys": [["map_tasks","R","任务"],["map_task_tracker","F","显隐追踪栏"],["map_world_map","M","世界地图"]],
+      "rows": {"0": "按 {map_tasks} 查看任务。默认追踪主线，选中其他任务后可点「追踪任务」。"}
+    },
+    {"id": "gathering", "title": "采药与挖矿", "texture": "res://assets/UI-game-help-03-gathering.webp"},
+    {
+      "id": "bag", "title": "储物袋与阵盘", "texture": "res://assets/UI-game-help-04-bag.webp",
+      "keys": [["map_inventory","I","打开储物袋"],["map_techniques","G","功法"],["","Esc","返回"]]
+    },
+    {
+      "id": "battle", "title": "战斗操作", "texture": "res://assets/UI-game-help-05-battle.webp",
+      "keys": [["battle_pause","空格","开始／暂停"],["speed_half","F1","0.5 倍"],["speed_normal","F2","1 倍"],["speed_double","F3","2 倍"]],
+      "rows": {"0": "按 {battle_pause} 开始战斗。战斗中再按可暂停或继续。"}
+    },
+    {
+      "id": "cultivation", "title": "修炼与突破", "texture": "res://assets/UI-game-help-06-cultivation.webp",
+      "keys": [["map_breakthrough","T","突破面板"],["","空格","开始／暂停"],["","变更","暂停后调阵"]],
+      "rows": {"2": "按 {map_breakthrough} 打开面板，点「开始突破」。在 30 个游戏日内积满 200 点进度。"}
+    },
+    {"id": "alchemy", "title": "炼丹", "texture": "res://assets/UI-game-help-07-alchemy.webp"},
+    {"id": "enhancement", "title": "装备强化", "texture": "res://assets/UI-game-help-08-enhancement.webp"},
+    {
+      "id": "saves", "title": "存档与设置", "texture": "res://assets/UI-game-help-09-saves.webp",
+      "keys": [["map_quick_save","F2","地图快存"],["map_quick_load","F3","地图快读"],["","Esc","系统菜单"]],
+      "rows": {"0": "{map_quick_save} 把当前进度写入 01，覆盖上次快存。{map_quick_load} 直接读回 01。"}
+    }
+  ]
+}

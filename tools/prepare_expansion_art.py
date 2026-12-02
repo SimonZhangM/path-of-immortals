@@ -7,8 +7,8 @@ out=ROOT/'output/imagegen/物品汇总/装备扩充_20261116'
 out.mkdir(parents=True,exist_ok=True)
 refs={
  'sword':'item-weapon-fp-chiwenjian.webp','spear':'item-weapon-xp-changqiang.webp',
- 'axe':'item-weapon-xp-chaifu.webp','bow':'weapon-lg.webp',
- 'armor':'item-armor-xp-tiejia.webp','cloth':'armor-cby.webp',
+ 'axe':'item-weapon-xp-chaifu.webp','bow':'item-weapon-xp-liegong.webp',
+ 'armor':'item-armor-xp-tiejia.webp','cloth':'item-armor-xp-cubujia.webp',
  'guard':'item-armor-fp-shuiwenhubi.webp','jade':'item-faqi-xp-huichunyu.webp'}
 rows=[]
 for x in review['items']:

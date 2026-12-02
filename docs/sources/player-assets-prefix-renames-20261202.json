@@ -1,0 +1,286 @@
+{
+  "date": "2026-12-02",
+  "count": 35,
+  "files": [
+    {
+      "old": "assets/player-female-level1-idle-105.webp",
+      "new": "assets/UI-player-female-level1-idle-105.webp",
+      "bytes": 13073670,
+      "sha256": "db82b43f14ad0090df0c1f9f8f5747a15490e8cb141f02db623e1ca5759fc000",
+      "uid": "uid://3cicb5xkmmc5",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female-level1-run-20.webp",
+      "new": "assets/UI-player-female-level1-run-20.webp",
+      "bytes": 2398040,
+      "sha256": "3c23571766ab3e610a1f007cd7768dae5682be169af1c7417537957bc35e7830",
+      "uid": "uid://dnukcbwks6gtr",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female-level1-walk-46.webp",
+      "new": "assets/UI-player-female-level1-walk-46.webp",
+      "bytes": 7211900,
+      "sha256": "053605ecd7641425b1c55ca70a7b8d5c2eba9c9d581716bf7ceaa943fd2ed742",
+      "uid": "uid://dp0eh38nionjg",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female-level2-idle-67.webp",
+      "new": "assets/UI-player-female-level2-idle-67.webp",
+      "bytes": 10550772,
+      "sha256": "315b409b24130fd432ee278f924f902a45de1237e141c1858e12772ce7937621",
+      "uid": "uid://bnexs27tjfwcc",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-1.webp",
+      "new": "assets/UI-player-female1-1.webp",
+      "bytes": 108678,
+      "sha256": "54d39c0bfb7038f51fa7df6bc9fffc92ca529cc3bb5f7cfa698944817800c5aa",
+      "uid": "uid://f0rxse27l0c3",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-2.webp",
+      "new": "assets/UI-player-female1-2.webp",
+      "bytes": 102274,
+      "sha256": "bc92a57abffa1fbde4039e21445bf74b09b9916ce730c8c3da1aadf38c8c84fb",
+      "uid": "uid://gv00rumcmxfv",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-3.webp",
+      "new": "assets/UI-player-female1-3.webp",
+      "bytes": 112068,
+      "sha256": "fc80ba48a1ade3fe9f27f09f92f9322fda1621ab3478382e9150f473a4632aa1",
+      "uid": "uid://bbojj83pgiefa",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-4.webp",
+      "new": "assets/UI-player-female1-4.webp",
+      "bytes": 105454,
+      "sha256": "b110e7ff40f3e3be3f798712d5e6cdc14d31e57ef1154936d7c82bfdf6a21245",
+      "uid": "uid://vu5v5dubdeau",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-5.webp",
+      "new": "assets/UI-player-female1-5.webp",
+      "bytes": 113342,
+      "sha256": "c0d0468823f9bf349317aca85118c17ae5737cbe8feaa924d56a300d204f631f",
+      "uid": "uid://d1i6ep4msqhdg",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-female1-6.webp",
+      "new": "assets/UI-player-female1-6.webp",
+      "bytes": 124090,
+      "sha256": "7493a69a617b1c3b562ce13a698525e1f80c66e6447f5fc4fba89692424bdb61",
+      "uid": "uid://bs00n6n46hvco",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-1.webp",
+      "new": "assets/UI-player-level-1.webp",
+      "bytes": 60850,
+      "sha256": "48f8978ac68920111c8e0b950bff8274cd7167ce10663e207bc1c7e6eaaac040",
+      "uid": "uid://1wsqx6jnbj88",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-2.webp",
+      "new": "assets/UI-player-level-2.webp",
+      "bytes": 71362,
+      "sha256": "567b02b733e373da2470ceb2951679cbc8c6a1d93da885c9a0a5da4b599ea00e",
+      "uid": "uid://bxa7ijsvbta71",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-3.webp",
+      "new": "assets/UI-player-level-3.webp",
+      "bytes": 71228,
+      "sha256": "d36d2af326ec84f999aa21363a7ba071561c6431e9c679ab1ae322456dcdc473",
+      "uid": "uid://y34uttalehpg",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-4.webp",
+      "new": "assets/UI-player-level-4.webp",
+      "bytes": 87010,
+      "sha256": "20e27648cdefe12a63e319f4fba72cbfac2c1e348ebc7376d2ea496de1640bb8",
+      "uid": "uid://dp7bftlj70hjp",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-5.webp",
+      "new": "assets/UI-player-level-5.webp",
+      "bytes": 94874,
+      "sha256": "f03cd5a55259ed9d0bdff341e81dd3207ceb2efa38fdc19aba8a990c6a099f34",
+      "uid": "uid://cfftbctvjf8g",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-level-6.webp",
+      "new": "assets/UI-player-level-6.webp",
+      "bytes": 107162,
+      "sha256": "d783dbf9fd8da421cb4978276669b98c8f5dd7cec5340610e42d95dc12b4d188",
+      "uid": "uid://dbckhr0hiq67q",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male-level1-idle-75.webp",
+      "new": "assets/UI-player-male-level1-idle-75.webp",
+      "bytes": 9011894,
+      "sha256": "ca50c70b4fdf6a41fbb228eeadcd8f603a81b0185de9bed4349e52b6c92e4563",
+      "uid": "uid://b3nplxyth3sdi",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male-level1-run-22.webp",
+      "new": "assets/UI-player-male-level1-run-22.webp",
+      "bytes": 3736882,
+      "sha256": "2af6a1aca3d7cc06fe04327ef0e5d30ab1aeac92343be6fbf3de60f3fce5f212",
+      "uid": "uid://crkagrjw5dp6h",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male-level1-walk-38.webp",
+      "new": "assets/UI-player-male-level1-walk-38.webp",
+      "bytes": 5555092,
+      "sha256": "8c843a8d2d96b368ab8715e5213cc4a3a1333d9f19c72082db00ee67041675c2",
+      "uid": "uid://bdp7xt21d7n4g",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male-level2-idle-90.webp",
+      "new": "assets/UI-player-male-level2-idle-90.webp",
+      "bytes": 12394008,
+      "sha256": "5ebbbc983a0189f53b074fedc3ce18b778162843a7254b89c897e18c650e20a5",
+      "uid": "uid://coxakvwab0u34",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-1.webp",
+      "new": "assets/UI-player-male1-1.webp",
+      "bytes": 92428,
+      "sha256": "b70b0b7dd0a69a33099ce4167785048a129c63a7013cfe4ac4555c2bcff68897",
+      "uid": "uid://cu5pn0ec00nl",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-2.webp",
+      "new": "assets/UI-player-male1-2.webp",
+      "bytes": 98364,
+      "sha256": "913393b8c43498f0580879646e46f57b4a64f39e18e74c5abded1b7fbf8ac610",
+      "uid": "uid://cferspys0elwx",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-3.webp",
+      "new": "assets/UI-player-male1-3.webp",
+      "bytes": 93752,
+      "sha256": "db202615597298e5025cd29b0e3cab0b928748864d22c043913e6e2b7087c0c2",
+      "uid": "uid://1epplvuk2lh0",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-4.webp",
+      "new": "assets/UI-player-male1-4.webp",
+      "bytes": 95118,
+      "sha256": "5f6f2b6bd07b2482e95bf2edb05e60eb4292ae0aaf2eebde5ebbbd3e17eb6300",
+      "uid": "uid://droumj0wsj0up",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-5.webp",
+      "new": "assets/UI-player-male1-5.webp",
+      "bytes": 92914,
+      "sha256": "485b53055f39b9238f073e1be4b4d961aeb289a0f68ba6c329975d28ea4f29a8",
+      "uid": "uid://ux7cua47q0mg",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-male1-6.webp",
+      "new": "assets/UI-player-male1-6.webp",
+      "bytes": 93202,
+      "sha256": "aa7778c5204c546906c3b05102ec770bb99d463a8d5540ebe3aa3d89fbfe75ab",
+      "uid": "uid://rufx3tom7gvu",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-armor.webp",
+      "new": "assets/UI-player-status-armor.webp",
+      "bytes": 66144,
+      "sha256": "d14586a280b63b12114c23a0a884cb011677c310d9163103abdb38dc07ea599b",
+      "uid": "uid://dnme84gugljes",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-coin.webp",
+      "new": "assets/UI-player-status-coin.webp",
+      "bytes": 64614,
+      "sha256": "e29bc4b95c337cdde42c60e8aa1ebe9e6878646106b3e7ae21a1b3d7e6023d03",
+      "uid": "uid://bhb73cwp6cty5",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-exp.webp",
+      "new": "assets/UI-player-status-exp.webp",
+      "bytes": 63434,
+      "sha256": "2cc8c7b1911a8d6a83edbddc675186daaca5bd99ee73b4ace7c491631e0d7690",
+      "uid": "uid://byb6c3bwxap70",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-health.webp",
+      "new": "assets/UI-player-status-health.webp",
+      "bytes": 26102,
+      "sha256": "2110aa72850650cef291c268f504649c6bae88b84b6ff8222cbb3c891f2188bf",
+      "uid": "uid://ckddop8jek2pb",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-level.webp",
+      "new": "assets/UI-player-status-level.webp",
+      "bytes": 69058,
+      "sha256": "0bd6390a2065427b8b11e90976756bf00ea2fc7d8df8c3c01b852af692eb823a",
+      "uid": "uid://bjqgbknw58jbo",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-sheild.webp",
+      "new": "assets/UI-player-status-sheild.webp",
+      "bytes": 64828,
+      "sha256": "92e13ea303ce262beb2306a469df7eafadc3e282a6ffe5ff46f3ffda6115488a",
+      "uid": "uid://dsjyisnoj6w8l",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-spirit.webp",
+      "new": "assets/UI-player-status-spirit.webp",
+      "bytes": 109678,
+      "sha256": "2856f1e12c3e6421cc6c047b09ad05374b09c1828f6a7ece26e8c8d13f602ee2",
+      "uid": "uid://djmapneytplaa",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/player-status-stamina.webp",
+      "new": "assets/UI-player-status-stamina.webp",
+      "bytes": 88334,
+      "sha256": "a35ebb2d081eb9e17c3ed814b47df7377ac13f4350c1ad8482e7f6152761a521",
+      "uid": "uid://cl5yg8pfivcap",
+      "import_params_sha256": "583573e43f8935e531189d13a7474b7076e0488306f3d153950e1bb4f9f12482"
+    },
+    {
+      "old": "assets/name-bg.webp",
+      "new": "assets/UI-player-name-bg.webp",
+      "bytes": 8700,
+      "sha256": "512ba564a66a1fb135743a0a0cfa1e7d1c56edfa0934cbc86699644176c49a8c",
+      "uid": "uid://cf6ackohsbn4i",
+      "import_params_sha256": "d3e0f46c61bcf714a46cc010d1e9b7df598c9418f2916d8a837777ae7586e7e2"
+    }
+  ]
+}

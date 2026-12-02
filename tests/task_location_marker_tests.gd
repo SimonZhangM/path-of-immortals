@@ -63,7 +63,7 @@ func run() -> void:
 	var art: TextureRect = controller.markers.get_child(0).get_child(0)
 	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp","requested location artwork")
 	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.quyu.qingshizhen.point.n14"].overlay
-	check(sign.is_visible_in_tree() and sign.texture.atlas.resource_path=="res://assets/mapdot4o.webp","active task sign uses new frame")
+	check(sign.is_visible_in_tree() and sign.texture.atlas.resource_path=="res://assets/map-dot4.webp","active task sign uses new frame")
 	check(sign.texture.atlas.get_image().has_mipmaps(),"new frame has mipmaps")
 	check(sign.texture.region.encloses(Rect2(sign.texture.atlas.get_image().get_used_rect())),"frame crop preserves visible artwork")
 	check(sign.get_node("StoryIcon/SwaySymbol")!=null,"shared task icon sway retained")

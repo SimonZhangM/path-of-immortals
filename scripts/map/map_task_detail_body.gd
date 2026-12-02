@@ -192,12 +192,6 @@ func _objective(row: Dictionary) -> void:
 		_objective_content(line,row)
 
 func _objective_content(line: HBoxContainer, row: Dictionary) -> void:
-	if not str(row.get("illustration","")).is_empty():
-		var art := _image(line,row.illustration)
-		art.name = "ObjectiveItemArt"
-		art.custom_minimum_size = Vector2(64,64)
-		art.size_flags_vertical = SIZE_SHRINK_CENTER
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var caption: String = row.text
 	if row.get("inline_count",false): caption += "（%d/%d）" % [row.current,row.required]
 	var label := _label(caption,29,Color("d2dbdf"),_kai)

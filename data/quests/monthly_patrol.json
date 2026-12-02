@@ -14,7 +14,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -54,7 +54,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -64,7 +64,7 @@
     },
     "base.npc.zhoubinghe": {
       "name": "周秉和",
-      "portrait": "res://assets/ui-portrait-zhoubinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-zhoubinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -123,7 +123,7 @@
   "scenes": {
     "notice": {
       "lines": [
-        "镇外巡护：接下告示后，在青石河湾清理三处不同地点的兽患，返回此处领十二枚灵石。本月仅领一次，跨月后重新接取。"
+        "要接这个月的巡护？青石河湾有几段路闹山兽，你挑三处，各清一回。月底前回来找我，镇里给十二枚灵石。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"
@@ -131,7 +131,7 @@
     },
     "accepting": {
       "lines": [
-        "好。只记你接下告示后清理的路段，三处都走过，再回街口找我。路上多留神。"
+        "好，我给你记上。从现在起算，同一处只算一回。这单每人一月只领一回，换了月，就得来找我重新领了。路上当心。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"
@@ -147,7 +147,7 @@
     },
     "reminder": {
       "lines": [
-        "本月已清理{count}处，还差{remaining}处。去不同的路段看看，莫要勉强。"
+        "我看看，给你记了{count}处，还差{remaining}处。换段路看看，挑应付得来的。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"
@@ -155,7 +155,7 @@
     },
     "delivery": {
       "lines": [
-        "三处路段都已清理，多谢。这里是十二枚灵石，收好，回去歇歇。"
+        "三处都清过了？好，这个月的巡护我给你记齐了。十二枚灵石，你点点。辛苦了。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"

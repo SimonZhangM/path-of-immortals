@@ -56,29 +56,7 @@
     "traits": [
       "快攻"
     ],
-    "battle_background": "res://assets/battle-qingshihewan-shanjihuilang.webp",
-    "summary": [
-      {
-        "label": "气血",
-        "stat": "hp",
-        "icon": "res://assets/icon-enemy-health.webp"
-      },
-      {
-        "label": "攻击",
-        "value": "斩击、穿刺",
-        "icon": "res://assets/icon-enemy-attack.webp"
-      },
-      {
-        "label": "甲型",
-        "stat": "armor",
-        "icon": "res://assets/icon-enemy-defense.webp"
-      },
-      {
-        "label": "特点",
-        "value": "快攻",
-        "icon": "res://assets/icon-enemy-chara.webp"
-      }
-    ]
+    "battle_background": "res://assets/battle-qingshihewan-shanjihuilang.webp"
   },
   "battle_enabled": true,
   "encounter_descriptions": [

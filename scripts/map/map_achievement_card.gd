@@ -122,7 +122,7 @@ func setup(row: Dictionary, item: Dictionary, layout: Dictionary, background: Te
 	numbers.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	numbers.visible = not item.get("ready", false)
 	# Binary story/realm milestones have a condition, but no artificial counter bar.
-	var has_progress: bool = row.metric not in ["realm", "river", "prologue", "trial"]
+	var has_progress: bool = row.metric not in ["realm", "river", "prologue", "trial", "quick_ape"]
 	progress_bar = Progress.new()
 	progress_bar.name = "AchievementProgress"
 	ready_group.add_child(progress_bar)

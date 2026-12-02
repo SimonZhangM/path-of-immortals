@@ -9,7 +9,7 @@
     "res://assets/bgm-diecuifeng-qinglanshandao.mp3"
   ],
   "background": "res://assets/map-quyu-diecuifeng.webp",
-  "marker": "res://assets/mapdot.webp",
+  "marker": "res://assets/map-dot.webp",
   "source_size": [
     3040,
     1711

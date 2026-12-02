@@ -24,7 +24,7 @@
     "waste_on_insufficient": true,
     "activation_threshold": {
       "resource": "hp",
-      "numerator": 3,
+      "numerator": 1,
       "denominator": 5
     },
     "battle_use_limit": 1

@@ -28,9 +28,9 @@ func run() -> void:
 	check(talk!=null and shop.conversing and not shop.canvas.visible,"default conversation uses one visible canvas")
 	check(talk.library!=null and talk.library.definition.id=="base.npc.qianwanshun" and talk.dialogue_rows.get_child_count()>0 and talk.continue_button.visible,"authored merchant welcome loaded")
 	for button: Button in talk.topic_buttons.values(): check(not button.visible,"topics hidden during welcome")
-	check(talk.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-shangpu2.webp"),"conversation uses new second art")
-	check(shop.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-shangpu.webp"),"trade uses new first art")
-	for path in ["res://assets/tanchuang-qingshizhen-shangpu.webp.import","res://assets/tanchuang-qingshizhen-shangpu2.webp.import"]:
+	check(talk.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-shangpu-chat.webp"),"conversation uses current common art")
+	check(shop.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-shangpu-jiaoyi.webp"),"trade uses current common art")
+	for path in ["res://assets/tanchuang-tongyong-shangpu-jiaoyi.webp.import","res://assets/tanchuang-tongyong-shangpu-chat.webp.import"]:
 		var config := ConfigFile.new()
 		check(config.load(path)==OK and config.get_value("params","mipmaps/generate",false),"new art has mipmaps")
 	var before: Dictionary = map.loadout.snapshot()

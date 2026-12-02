@@ -779,6 +779,102 @@
         }
       ],
       "condition_template": "读完序章末两封信。"
+    },
+    {
+      "id": "base.achievement.swift_ape",
+      "title": "趁势破敌",
+      "category": "战斗",
+      "metric": "quick_ape",
+      "unit": "",
+      "tiers": [
+        {
+          "id": "base.achievement.swift_ape.1",
+          "target": 1,
+          "reward": {
+            "crit_bp": 50
+          },
+          "available": true,
+          "title": "趁势破敌"
+        }
+      ],
+      "condition_template": "山灵果回满三次前击败灵猿。"
+    },
+    {
+      "id": "base.achievement.pill_variety",
+      "title": "丹谱留香",
+      "category": "百业",
+      "metric": "brewed_kinds",
+      "unit": "种",
+      "preview": true,
+      "preview_hint": "第20种可炼丹药推出后开放第三档。",
+      "tiers": [
+        {
+          "id": "base.achievement.pill_variety.1",
+          "target": 5,
+          "reward": {
+            "spirit_flat": 5
+          },
+          "available": true,
+          "title": "丹谱留香·1阶"
+        },
+        {
+          "id": "base.achievement.pill_variety.2",
+          "target": 10,
+          "reward": {
+            "spirit_flat": 5
+          },
+          "available": true,
+          "title": "丹谱留香·2阶"
+        },
+        {
+          "id": "base.achievement.pill_variety.3",
+          "target": 20,
+          "reward": {
+            "spirit_flat": 10
+          },
+          "available": false,
+          "title": "丹谱留香·3阶",
+          "unavailable_reason": "第20种可炼丹药推出后开放。"
+        }
+      ],
+      "condition_template": "炼成{target}种不同丹药。"
+    },
+    {
+      "id": "base.achievement.village_aid",
+      "title": "乡里相照",
+      "category": "人物",
+      "metric": "aid_months",
+      "unit": "个月",
+      "tiers": [
+        {
+          "id": "base.achievement.village_aid.1",
+          "target": 3,
+          "reward": {
+            "hp_flat": 5
+          },
+          "available": true,
+          "title": "乡里相照·1阶"
+        },
+        {
+          "id": "base.achievement.village_aid.2",
+          "target": 6,
+          "reward": {
+            "hp_flat": 5
+          },
+          "available": true,
+          "title": "乡里相照·2阶"
+        },
+        {
+          "id": "base.achievement.village_aid.3",
+          "target": 12,
+          "reward": {
+            "hp_flat": 10
+          },
+          "available": true,
+          "title": "乡里相照·3阶"
+        }
+      ],
+      "condition_template": "在{target}个不同月份完成互济。"
     }
   ],
   "enemy_rules": {
@@ -841,11 +937,6 @@
       "counts": false,
       "can_attack": false,
       "species": "base.test.dummy"
-    },
-    "base.enemy.wild_dog": {
-      "counts": false,
-      "can_attack": false,
-      "species": "base.enemy.wild_dog"
     },
     "base.enemy.xiwenlingyuan": {
       "counts": true,

@@ -1,6 +1,6 @@
 extends SceneTree
 
-var registry := ContentRegistry.new()
+var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 var checks := 0
 var failures := 0
 const Model = preload("res://scripts/map/map_enhancement_model.gd")

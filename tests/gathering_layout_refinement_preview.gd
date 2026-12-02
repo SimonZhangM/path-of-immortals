@@ -27,19 +27,19 @@ func run() -> void:
 	assert(dialog.herb_grade.get_meta("source_rect").get_center().y == 465.5)
 	assert(dialog.herb_art.get_meta("source_rect").get_center().y == (198.0+413.0)*0.5)
 	assert(dialog.herb_art.get_meta("source_rect").get_center().x == dialog.HERB_FRAME.get_center().x)
-	assert(dialog.method_heading.get_meta("source_rect").get_center().y == 516.0)
+	assert(dialog.method_heading.get_meta("source_rect").get_center().y == 523.0)
 	assert(dialog.method_note.get_meta("source_rect").get_center().x == dialog.FORECAST_FRAME.get_center().x)
 	for row in 4:
 		assert(dialog.value_labels[row].get_meta("source_rect").get_center().y == 275.0+41.0*row)
 	for index in 3:
-		assert(dialog.action_buttons[index].get_meta("source_rect").get_center().y == (733.0+dialog.CARD_RECTS[index].end.y)*0.5)
+		assert(dialog.action_buttons[index].get_meta("source_rect").get_center().y == (740.0+dialog.CARD_RECTS[index].end.y)*0.5)
 	for value in dialog.value_labels:
 		assert(value.get_theme_font("normal_font").get_font_name() == "KaiTi")
 	var method_rows := 0
 	for control in dialog._geometry:
 		if not control is Label: continue
-		if control.text.begins_with("获得 ") or control.text.begins_with("耗时 "):
-			assert(control.get_meta("source_font_size") == 18)
+		if control.text.begins_with("获得 ") or control.text.begins_with("耗时"):
+			assert(control.get_meta("source_font_size") == 19)
 			assert(control.get_theme_font("font").get_font_name() == "KaiTi")
 			method_rows += 1
 		if control.text == "稍后再说":

@@ -85,7 +85,7 @@ func _run() -> void:
 	if not save_error.is_empty(): quit(1); return
 	var enemy := PartyMemberState.new(registry.get_enemy("base.enemy.chisong_liaozhu"), registry)
 	enemy.equip_definition_loadout()
-	var ally := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var ally := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	var sim := BattleSimulation.new([ally], [enemy], registry)
 	check(sim.start(), "boar simulation starts")
 	check(enemy.hp == 96 and enemy.stamina == 98, "actual resources equal displayed 96/98")

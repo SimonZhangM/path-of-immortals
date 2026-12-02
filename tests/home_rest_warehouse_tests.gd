@@ -45,7 +45,7 @@ func screenshot(path: String) -> void:
 func visual_contract(map: Node) -> void:
 	var dialog: MapRestDialog = map.rest_dialog
 	check(dialog.heading.text=="自己家" and dialog.description.text=="这是你在青石镇的家。虽简朴，却温暖安宁。\n这里可供你休息恢复，也可存放各类物品。","home copy")
-	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-shineizijia1.webp"),"home background")
+	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-xiuxi-indoor.webp"),"home background")
 	check(dialog.illustration.texture.resource_path.ends_with("tanchuang-qingshizhen-shineizijia2.webp"),"home illustration")
 	check(dialog.percentage.text=="100%" and dialog.days.text=="1","100 percent and one day")
 	check(dialog.warehouse_label.text=="进入仓储" and dialog.start_label.text=="开始休息","two action captions")

@@ -6,7 +6,18 @@ signal changed
 # deliberately owned by the future progression module, not by this ledger.
 var learned: Dictionary = {}
 var practice: Dictionary = {}
+var primary_book_id := ""
 var error := ""
+
+func is_admitted(book_id: String) -> bool:
+	return learned.get(book_id, {}).get("admitted", false) or level(book_id) > 0 or practice_value(book_id) > 0
+
+func admit(library: CultivationLibrary, book_id: String) -> bool:
+	if not acquire(library, book_id): return false
+	if not is_admitted(book_id):
+		learned[book_id].admitted = true
+		changed.emit()
+	return true
 
 func practice_value(book_id: String) -> float:
 	return float(practice.get(book_id, 0.0))
@@ -16,6 +27,7 @@ func practice_value(book_id: String) -> float:
 func add_site_practice(library: CultivationLibrary, book_id: String, amount: float, site: Dictionary) -> bool:
 	if not library.books.has(book_id): return _reject("未知功法：" + book_id)
 	if site.get("type") != "cultivation" or not str(site.get("id", "")).begins_with("base.map_event."): return _reject("只能在指定修炼场所累计修炼度")
+	if not is_admitted(book_id): return _reject("功法尚未入门")
 	if not is_finite(amount) or amount <= 0 or not is_finite(practice_value(book_id) + amount): return _reject("修炼度无效")
 	practice[book_id] = practice_value(book_id) + amount
 	error = ""
@@ -65,7 +77,7 @@ func choose(library: CultivationLibrary, book_id: String, stage: int, choice: St
 	return true
 
 func snapshot() -> Dictionary:
-	return {"version": 1, "learned": learned.duplicate(true), "practice": practice.duplicate()}
+	return {"version": 1, "learned": learned.duplicate(true), "practice": practice.duplicate(), "primary_book_id": primary_book_id}
 
 func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 	if data.get("version") != 1 or not data.get("learned") is Dictionary: return _reject("学习存档格式无效")
@@ -81,6 +93,8 @@ func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 		if not entry is Dictionary or not ContentRegistry._nonnegative_integer(entry.get("level")) or not entry.get("branches") is Dictionary: return _reject("学习存档条目无效")
 		if entry.level > library.books[id].max_level: return _reject("学习存档功法重数越界")
 		candidate.acquire(library, id)
+		if not entry.get("admitted", false) is bool: return _reject("功法入门记录无效")
+		if entry.get("admitted", false): candidate.learned[id].admitted = true
 		for stage in range(1, int(entry.level) + 1):
 			if not candidate.record_achievement(library, id, stage, realm): return _reject(candidate.error)
 		for stage: String in entry.branches:
@@ -91,6 +105,9 @@ func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 			# achieved stages and all working choices; loading itself writes no file.
 			if not library.branch_unavailable_reason(id, int(stage), choice).is_empty(): continue
 			if not candidate.choose(library, id, int(stage), choice): return _reject("学习分支存档无效")
+	var primary: Variant = data.get("primary_book_id", "")
+	if not primary is String or (not primary.is_empty() and not candidate.is_admitted(primary)): return _reject("主修功法记录无效")
+	primary_book_id = primary
 	learned = candidate.learned
 	practice = candidate.practice
 	changed.emit()

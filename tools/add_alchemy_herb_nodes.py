@@ -6,9 +6,9 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 
 def main():
-    for area,node,origin,route,xy,title,item,prose in [
-        ('qinglanshandao',36,12,36,(996,1038),'金纹石隙','jinwenjue','石壁脚下生着几丛青灰蕨叶，暗金叶脉在山光中隐现。'),
-        ('diecuifeng',35,13,37,(1395,423),'背阴苓坡','houtuling','背阴岩土间伏着灰黄菌核，粗朴表皮留有层叠土纹。'),
+    for area,node,origin,route,xy,title,item,prose,art in [
+        ('qinglanshandao',36,12,36,(996,1038),'金纹石隙','jinwenjue','石壁脚下生着几丛青灰蕨叶，暗金叶脉在山光中隐现。','jinwenshixi'),
+        ('diecuifeng',35,13,37,(1395,423),'背阴苓坡','houtuling','背阴岩土间伏着灰黄菌核，粗朴表皮留有层叠土纹。','beiyinlingpo'),
     ]:
         path=ROOT/f'scenes/maps/{area}_layout.tscn';s=path.read_text(encoding='utf-8')
         if f'[node name="N{node}" ' not in s:
@@ -53,7 +53,7 @@ texture = SubResource("Atlas_plant")
             path.write_text(s,encoding='utf-8')
         event=dict(id=f'base.map_event.{area}.gathering_n{node}',type='gathering',point_id=f'base.map.quyu.{area}.point.n{node}',
                    trigger='arrival',title=title,item_id=f'base.material.{item}',reward_prefix=f'base.map_reward.{area}.gathering_n{node}',
-                   presentation=dict(description=prose,illustration='res://assets/tanchuang-tongyong-caiyao.webp'))
+                   presentation=dict(description=prose,illustration=f'res://assets/tanchuang-caiyao-{area}-{art}.webp'))
         f=f'data/map_events/{area}_gathering_n{node}.json'
         (ROOT/f).write_text(json.dumps(event,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         p=ROOT/f'data/maps/{area}.json';d=json.loads(p.read_text(encoding='utf-8'))

@@ -1,6 +1,12 @@
 class_name DialogueJournal
 extends RefCounted
 
+const MAX_NEW_NAME_LENGTH := 3
+static var _name_letters := RegEx.create_from_string("\\A\\p{L}+\\z")
+
+static func valid_new_full_name(value: Variant) -> bool:
+	return value is String and value.length() >= 1 and value.length() <= MAX_NEW_NAME_LENGTH and _name_letters.search(value) != null
+
 # Pure serializable story state. No scene, inventory or wall-clock dependency.
 static func initial() -> Dictionary:
 	return {"version":1,"identity":{"surname":"张","given_name":"辰宇"},"flags":{},"story_revision":0,"clues":{},"npcs":{}}
@@ -10,9 +16,10 @@ static func valid_name(value: Variant) -> bool:
 	if value.has("gender") and value.gender not in ["male", "female"]: return false
 	if value.has("full_name"):
 		if not _valid_name_part(value.full_name, 24): return false
-		# Manual input is authoritative; a single field cannot reliably split a compound surname.
+		# Older saves may have only a full name, without an explicit split.
 		if value.surname.is_empty() and value.given_name.is_empty(): return true
 		if value.full_name != value.surname + value.given_name: return false
+		if value.given_name.is_empty() and value.surname.length() == 1: return true
 	for key in ["surname","given_name"]:
 		if not _valid_name_part(value[key], 12): return false
 	return true

@@ -1,7 +1,7 @@
 extends "res://tests/qingheyuan_tests.gd"
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
 const SENIOR := "base.npc.qinglan_helpful_senior"
-const ASSET := "res://assets/ui-portrait-lurenshixiong.webp"
+const ASSET := "res://assets/ui-portrait-npc-lurenshixiong.webp"
 
 func run() -> void:
 	create_timer(40).timeout.connect(func(): quit(2))

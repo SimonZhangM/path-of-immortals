@@ -12,8 +12,7 @@ const INFO_TEXT_WIDTH := 489.0
 const PORTRAIT_SIZE := 132.0 * 1.05
 const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 const LOOT_OFFSET_Y := -3.0
-const ACTION_OFFSET_Y := 3.0
-const CARD_RECTS := [Rect2(627,655,256,134), Rect2(895,655,257,134), Rect2(1165,655,255,134)]
+const CARD_RECTS := [Rect2(627,671,256,134), Rect2(895,671,257,134), Rect2(1165,671,255,134)]
 const INK := Color("fbf4bf")
 const ENEMY_FRAMES = preload("res://scripts/presentation/enemy_portrait_frames.gd")
 var options := MapEncounterOptions.new()
@@ -81,11 +80,6 @@ func _init() -> void:
 	atlas.region = FRAME
 	backing.texture = atlas
 	backing.stretch_mode = TextureRect.STRETCH_SCALE
-	# The card frames/icons are painted into the source; shift that strip too.
-	var backing_material := ShaderMaterial.new()
-	backing_material.shader = preload("res://scripts/map/encounter_action_offset.gdshader")
-	backing_material.set_shader_parameter("offset_y", ACTION_OFFSET_Y)
-	backing.material = backing_material
 	location_illustration = _image(ILLUSTRATION_AREA)
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
@@ -128,7 +122,7 @@ func _init() -> void:
 	retreat_button = action_buttons[0]
 	fight_button = action_buttons[1]
 	intimidate_button = action_buttons[2]
-	error_label = _label("", Rect2(624,794,796,27), 16, false, true)
+	error_label = _label("", Rect2(624,CARD_RECTS[0].end.y+2,796,27), 16, false, true)
 	error_label.add_theme_color_override("font_color", Color("ffb9a8"))
 	resized.connect(_layout)
 
@@ -178,7 +172,6 @@ func _tag() -> Label:
 func _build_action(index: int) -> void:
 	var action := options.actions[index]
 	var rect: Rect2 = CARD_RECTS[index]
-	rect.position.y += ACTION_OFFSET_Y
 	var card := Button.new()
 	card.name = "ActionCard%d" % index
 	card.focus_mode = FOCUS_NONE
@@ -204,7 +197,7 @@ func _build_action(index: int) -> void:
 	_place(highlight, rect.grow(2))
 	highlight.hide()
 	selection_frames.append(highlight)
-	_label(action.description, Rect2(rect.position.x+70,674+ACTION_OFFSET_Y,rect.size.x-80,34), 24, false, true)
+	_label(action.description, Rect2(rect.position.x+70,rect.position.y+19,rect.size.x-80,34), 24, false, true)
 	var button := TextureButton.new()
 	button.name = action.id.capitalize()
 	_idle_textures.append(load(action.button_idle))
@@ -218,11 +211,9 @@ func _build_action(index: int) -> void:
 	button.focus_mode = FOCUS_NONE
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	button.set_meta("cursor_hover", cursor_provider)
-	_place(button, Rect2(rect.get_center().x-85,715+ACTION_OFFSET_Y,170,66))
+	_place(button, Rect2(rect.get_center().x-85,rect.position.y+60,170,66))
 	button.pressed.connect(func(): activate_action(index))
 	action_buttons.append(button)
-	card.tooltip_text = action.get("unavailable_reason", "")
-	button.tooltip_text = card.tooltip_text
 	# Cover the entire unavailable card, including its baked-in frame and icon.
 	var mask := Panel.new()
 	mask.name = "DisabledMask%d" % index
@@ -273,7 +264,11 @@ func _show_loot(enemy: PartyMemberState) -> void:
 		var label := _label(items[index].display_name, Rect2(center_x-step*0.5,616+LOOT_OFFSET_Y,step,27), 20, false, true)
 		loot_names.append(label)
 
-func present(event: Dictionary, enemy: PartyMemberState) -> void:
+func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void:
+	for index in options.actions.size():
+		var reason: String = options.actions[index].get("unavailable_reason", "")
+		action_cards[index].tooltip_text = reason.format({"wins": victories})
+		action_buttons[index].tooltip_text = action_cards[index].tooltip_text
 	_pending_enemy = event.get("pending_enemy", false)
 	location_illustration.texture = null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
 	heading.text = event.title

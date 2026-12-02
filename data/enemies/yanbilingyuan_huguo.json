@@ -108,7 +108,6 @@
       "厚甲续航",
       "护境反击"
     ],
-    "battle_background": "res://assets/battle-diecuifeng-yanbilingyuan.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-diecuifeng-yanbilingyuan.webp"
   }
 }

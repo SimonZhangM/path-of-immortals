@@ -35,6 +35,7 @@ var technique_bar: CultivationProgressBar
 var technique_slot: Button
 var technique_slot_image: TextureRect
 var technique_slot_plus: Label
+var technique_slot_caption: Label
 var leave_button: Button
 var leave_caption: Label
 var board_button: Button
@@ -143,6 +144,8 @@ func _init() -> void:
 	technique_slot_plus.set_meta("center_visible_text",true)
 	technique_slot_plus.add_theme_color_override("font_color",Color("f4d47c"))
 	technique_slot_image=_image(Rect2(412,408.5,96,96))
+	technique_slot_caption = _label("选择功法", Rect2(390,516,140,30), 21, HORIZONTAL_ALIGNMENT_CENTER)
+	technique_slot_caption.add_theme_color_override("font_color", Color("f4d47c"))
 	technique_slot_image.hide()
 	technique_slot.pressed.connect(func(): technique_requested.emit())
 	board_button=_button(Rect2(833,697,197,98))
@@ -231,6 +234,7 @@ func present(value: MapCultivationSession) -> void:
 	technique_slot.set_meta("source_rect",Rect2(center-Vector2(56,56),Vector2(112,112)))
 	technique_slot_plus.set_meta("source_rect",Rect2(center-Vector2(56,56),Vector2(112,112)))
 	technique_slot_image.set_meta("source_rect",Rect2(center-Vector2(48,48),Vector2(96,96)))
+	technique_slot_caption.set_meta("source_rect", Rect2(center + Vector2(-90,60), Vector2(180,30)))
 	description.text=session.event.stage_two.description
 	location_label.text=session.event.title
 	mode_label.text=session.mode_name
@@ -259,8 +263,11 @@ func refresh() -> void:
 	pause_caption.text="开始修炼" if not session.started else ("继续修炼" if session.paused else "暂停修炼")
 	pause_note.text="开始本次修行" if not session.started else ("接续当前修行" if session.paused else "暂歇片刻")
 	pause_button.disabled=complete
-	technique_slot_plus.visible=technique.is_empty()
-	technique_slot_image.visible=not technique.is_empty()
+	technique_slot.visible = session.mode_id != "cultivation"
+	technique_slot_plus.visible=technique_slot.visible and technique.is_empty()
+	technique_slot_image.visible=technique_slot.visible and not technique.is_empty()
+	technique_slot_caption.visible = technique_slot.visible
+	technique_slot_caption.text = "选择功法" if technique.is_empty() else "调整本次修习"
 	if not technique.is_empty(): technique_slot_image.texture=load(technique.icon)
 	technique_caption.tooltip_text="点击书名切换查看本次并修的功法"
 

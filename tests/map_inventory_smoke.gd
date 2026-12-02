@@ -3,7 +3,7 @@ extends SceneTree
 var checks := 0
 var failures := 0
 var screen: Control
-const MIPMAPPED_TEST_ICON := "res://assets/weapon-qsdj.webp"
+const MIPMAPPED_TEST_ICON := "res://assets/item-weapon-xp-qingshiduanjian.webp"
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -97,7 +97,7 @@ func _run() -> void:
 	_check(screen.is_inventory_open() and panel.is_visible_in_tree(), "I opens map inventory through actual keyboard input")
 	_check(header.is_visible_in_tree() and header.z_index > panel.z_index and header.get_global_rect() == header_rect, "same Head stays visible at same position")
 	_check(not header.map_title.visible, "map location plaque hidden in inventory")
-	_check(panel.board_art.texture.resource_path == "res://assets/zhenpan-bag.webp", "map displays new bag board")
+	_check(panel.board_art.texture.resource_path == "res://assets/item-zhenpan-enemy-bag.webp", "map displays new bag board")
 	_check(panel.grid.get_child_count() == 10 and not panel.empty_state.visible, "six original items and four support items appear in storage")
 	var expected := {"青石短剑": ["斩击", 7, 3.5, 3], "猎弓": ["穿刺", 9, 4.5, 5], "短柄铁锤": ["钝击", 8, 4.0, 4]}
 	for card: MapInventoryItemCard in panel.grid.get_children():
@@ -118,7 +118,7 @@ func _run() -> void:
 		_check(card.entry.enhancement_level == 0, "authored weapons have zero enhancement level")
 		var values: Array = expected[base_name]
 		_check(card.entry.damage_type == values[0] and int(card.entry.base_damage) == values[1] and is_equal_approx(card.entry.cooldown, values[2]) and int(card.entry.base_stamina_cost) == values[3], "authored weapon values match user table")
-		_check(card.frame.resource_path == "res://assets/level-1.webp" and card.entry.quality == "下品", "each lower-quality weapon uses level-1 interior artwork")
+		_check(card.frame.resource_path == "res://assets/item-level-level1.webp" and card.entry.quality == "下品", "each lower-quality weapon uses item-level-level1 interior artwork")
 		_check(card.canvas.get_node_or_null("CategoryTags") == null, "weapon categories are reserved for the tooltip")
 		_check(card.footprint_cells.size() == 2 and card.footprint_cells[0].position.x == card.footprint_cells[1].position.x and card.footprint_cells[0].position.y < card.footprint_cells[1].position.y, "one column two rows shown vertically at top right")
 		var description := ItemTooltip.effect_text(panel.loadout.registry.get_item(card.entry.id))
@@ -202,7 +202,7 @@ func _run() -> void:
 	var hp_icon := hp_row.find_child("BoardBonusIcon_hp", true, false) as TextureRect
 	var hp_caption := hp_row.find_child("AttributeCaption", true, false) as Label
 	_check(hp_icon != null and hp_caption.text == "气血" and is_equal_approx(panel.board_bonus_values.hp.global_position.x, panel.board_bonus_values.spirit.global_position.x), "sidebar shows existing resource icons and labels with an aligned bonus column")
-	var bonus_icon_paths := ["res://assets/player-status-health.webp", "res://assets/player-status-stamina.webp", "res://assets/player-status-spirit.webp"]
+	var bonus_icon_paths := ["res://assets/UI-player-status-health.webp", "res://assets/UI-player-status-stamina.webp", "res://assets/UI-player-status-spirit.webp"]
 	var bonus_rows := (panel.sidebar.find_child("BoardResourceBonuses", true, false) as VBoxContainer).get_children()
 	var shared_icon_canvas: Vector2 = (load(bonus_icon_paths[0]) as Texture2D).get_size()
 	for index in bonus_icon_paths.size():
@@ -236,9 +236,8 @@ func _run() -> void:
 	_check(panel.find_child("FormationTitle", true, false) == null and panel.formation_cards.get_child_count() == 1, "formation panel removes the separate formation title and starts with one record action")
 	_check(is_equal_approx(add_card_rect.position.y - formation_panel_rect.position.y, formation_panel_rect.end.y - add_card_rect.end.y), "formation record card is vertically centered with equal top and bottom spacing")
 	_check(add_formation_name.text == "阵型记录" and add_formation_name.get_theme_font_size("font_size") == 15 and add_formation_name.get_theme_color("font_color") == Color("f9f8c8"), "formation record action uses the bag heading color and the smaller name size")
-	var record_icon := panel.custom_formation_card.find_child("FormationRecordIcon", true, false) as TextureRect
 	var record_mark := panel.custom_formation_card.find_child("FormationAddMark", true, false) as Label
-	_check(record_icon.texture.resource_path == "res://assets/title-zhenxing.webp" and record_icon.custom_minimum_size == panel.FORMATION_ICON_SIZE and record_icon.texture.get_image().has_mipmaps(), "formation record action uses the title-zhenxing icon in the fixed artwork slot")
+	# The retired add-card icon has no current UI contract; see formation_sidebar_actions_tests.gd.
 	_check(record_mark.text == "+" and record_mark.get_theme_font_size("font_size") == 22 and record_mark.get_theme_font("font") is FontVariation and (record_mark.get_theme_font("font") as FontVariation).variation_embolden > 0, "formation record action shows a bold plus above its second-line caption")
 	for formation_card: Button in panel.formation_cards.get_children():
 		_check(is_equal_approx(formation_card.size.x / formation_card.size.y, 2.0 / 3.0), "each formation card keeps a two-to-three aspect ratio")
@@ -264,7 +263,7 @@ func _run() -> void:
 	var dialog_actions := dialog_panel.find_child("FormationDialogActions", true, false) as Control
 	var choice_buttons := panel.formation_icon_buttons
 	_check(is_equal_approx(dialog_panel.size.x, panel.FORMATION_DIALOG_WIDTH) and choice_buttons[0].position.y == choice_buttons[2].position.y and choice_buttons[0].get_parent() == choice_buttons[2].get_parent() and choice_buttons[3].get_parent() == choice_buttons[5].get_parent() and choice_buttons[3].global_position.y > choice_buttons[0].global_position.y, "narrower formation dialog lays out two complete rows of three choices")
-	_check(panel.config.formation_icons.map(func(option): return option.name) == ["攻击", "防御", "平衡", "修炼", "炼丹", "炼器"] and choice_buttons[5].find_child("FormationChoiceIcon", true, false).texture.resource_path == "res://assets/zhen-lianqi.webp", "formation labels include the炼器 option with its authored icon")
+	_check(panel.config.formation_icons.map(func(option): return option.name) == ["攻击", "防御", "平衡", "修炼", "炼丹", "炼器"] and panel.config.formation_icons[5].sidebar_icon == "res://assets/UI-chuwudai-left-zhenxing-liandan.webp", "legacy炼器 type maps to current炼丹炼器 artwork")
 	_check(panel.formation_replace_layout.visible and panel.formation_replace_layout.button_pressed and panel.formation_replace_layout.text == "按当前阵盘的道具和格位保存" and not panel.formation_message.visible, "new formation uses a checked current-board layout option instead of the old note")
 	_check(dialog_actions.get_child(0) == panel.formation_create_button and dialog_actions.get_child(1) == panel.formation_cancel_button, "new and cancel buttons use the requested left-to-right order")
 	_check(is_equal_approx(dialog_panel.get_global_rect().end.y - dialog_actions.get_global_rect().end.y, 22.0 * panel.stage.scale.y), "formation dialog height follows its content without the oversized empty footer")
@@ -295,7 +294,7 @@ func _run() -> void:
 	await _settle()
 	var saved_card = panel.formation_cards.get_child(0)
 	var custom_icon := saved_card.find_child("FormationIcon", true, false) as TextureRect
-	_check(not panel.is_formation_dialog_open() and not panel.custom_formation_card.disabled and panel.formation_cards.get_child_count() == 2 and (saved_card.find_child("FormationName", true, false) as Label).text == "玄甲阵" and custom_icon.texture.resource_path == "res://assets/zhen-fangyu.webp" and screen.loadout.formations.size() == 1, "create saves a layout card and retains the add action")
+	_check(not panel.is_formation_dialog_open() and not panel.custom_formation_card.disabled and panel.formation_cards.get_child_count() == 2 and (saved_card.find_child("FormationName", true, false) as Label).text == "玄甲阵" and custom_icon.texture.resource_path == "res://assets/UI-chuwudai-left-zhenxing-fangyu.webp" and screen.loadout.formations.size() == 1, "create saves a layout card and retains the add action")
 	await _capture("formation_custom_created")
 	var saved_name := saved_card.find_child("FormationName", true, false) as Label
 	var saved_icon_position := custom_icon.global_position

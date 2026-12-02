@@ -22,7 +22,7 @@ func check(ok: bool, note: String) -> void:
 		push_error(note)
 
 func fixture(enemy_id := "base.enemy.shilianmukui") -> BattleSimulation:
-	var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	var enemy := PartyMemberState.new(registry.get_enemy(enemy_id), registry)
 	enemy.equip_definition_loadout()
 	return TimedHitSimulation.new([hero], [enemy], registry)

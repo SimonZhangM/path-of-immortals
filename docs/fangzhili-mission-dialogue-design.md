@@ -262,7 +262,7 @@
 - 不规定委托刷新频率、可同时接取数、计时起点、超时扣款／扣贡献、放弃惩罚、贡献清零或私人委托的统一贡献资格。遇到这些问题，只引导看具体约定，不能据此当作机制已实现。
 - 采药弟子、走失小兽等在本稿中为委托类型举例，不表示对应任务已经在列表里，不新增任务标记、奖励或地图事件。
 - 已接入并使用 `base.npc.fangzhili_mission`、`base.dialogue.fangzhili_mission.*` 与独立 `fangzhili_mission.json`。当前 `base.npc.fangzhili`、`base.dialogue.fangzhili.*`、`data/dialogues/fangzhili.json` 属于沈知州的兼容ID，必须保留。
-- 目标地点为青岚宗N18任务堂，沿用已采用的商铺式界面、插图与logo；原方知礼v02头像以原图40%转换为502²无损WebP `assets/ui-portrait-fangzhili.webp` 并开启mipmap，原图保持。制作原稿保存在[任务堂美术档案](../output/imagegen/弹窗插图/青岚宗/堂务/N18-任务堂/制作稿/20261124_v01/README.md)。现用场景素材保持用户字节。
+- 目标地点为青岚宗N18任务堂，沿用已采用的商铺式界面、插图与logo；原方知礼v02头像以原图40%转换为502²无损WebP `assets/ui-portrait-npc-fangzhili.webp` 并开启mipmap，原图保持。制作原稿保存在[任务堂美术档案](../output/imagegen/弹窗插图/青岚宗/堂务/N18-任务堂/制作稿/20261124_v01/README.md)。现用场景素材保持用户字节。
 - 接入沿用现有三话题、逐句存档与已读回看，不改变沈知州、主线、已有委托与奖励。委托列表及贡献兑换另行实施，不由聊天顺带开启。
 
 ## 初稿检查（历史）

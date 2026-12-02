@@ -57,7 +57,7 @@ func run() -> void:
 	map.inventory_save_path = actual_path
 	map._advance_dialogue()
 	check(Departure.story(map.loadout).active=="reunion" and map.event_state.is_active(),"retry persists and opens reunion")
-	check(map.dialogue.speaker_name.text=="沈砚舟" and map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-shenyanzhou.webp","existing Shen dialogue and portrait reused")
+	check(map.dialogue.speaker_name.text=="沈砚舟" and map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-shenyanzhou.webp","existing Shen dialogue and portrait reused")
 	await capture("reunion-blue-point")
 	for i in 4: map._advance_dialogue()
 	check(Departure.story(map.loadout).line==4,"each line advances persistently")

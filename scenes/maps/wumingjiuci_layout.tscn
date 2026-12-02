@@ -2,29 +2,29 @@
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-wumingjiuci.webp" id="bg"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot.webp" id="dot"]
+[ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
 [ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="point"]
 
 [ext_resource type="Script" path="res://scripts/map/map_route.gd" id="route"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot2.webp" id="hex"]
+[ext_resource type="Texture2D" path="res://assets/map-dot2.webp" id="hex"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot5.webp" id="square"]
+[ext_resource type="Texture2D" path="res://assets/map-dot5.webp" id="square"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot3.webp" id="circle"]
+[ext_resource type="Texture2D" path="res://assets/map-dot3.webp" id="circle"]
 
-[ext_resource type="Texture2D" path="res://assets/mapdot1.webp" id="diamond"]
+[ext_resource type="Texture2D" path="res://assets/map-dot1.webp" id="diamond"]
 
-[ext_resource type="Texture2D" path="res://assets/map-zhiwu.webp" id="plant"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-zhiwu.webp" id="plant"]
 
-[ext_resource type="Texture2D" path="res://assets/map-baoxiang.webp" id="chest"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-baoxiang.webp" id="chest"]
 
-[ext_resource type="Texture2D" path="res://assets/map-xiux-shiwai.webp" id="rest"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-xiuxi-shiwai.webp" id="rest"]
 
-[ext_resource type="Texture2D" path="res://assets/map-enemy-1.webp" id="enemy"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-zaoyuzhan.webp" id="enemy"]
 
-[ext_resource type="Texture2D" path="res://assets/map-likai-down.webp" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-xia.webp" id="exit"]
 
 [sub_resource type="AtlasTexture" id="Atlas_hex"]
 atlas = ExtResource("hex")

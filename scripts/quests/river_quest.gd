@@ -386,14 +386,14 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"clinic_arrival"):
 		_objective(result,"book","收下《引气诀》",state.has_reward(data.scenes.gift_book.reward.id),TOWN,32)
 	result.has_locked_next = not done(state,"pickup")
-	result.people = [{"name":"沈砚舟" if done(state,"injured") else "青岚宗弟子","portrait":"res://assets/ui-portrait-shenyanzhou.webp"}]
-	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/UI-portrait-suqinghe.webp"})
+	result.people = [{"name":"沈砚舟" if done(state,"injured") else "青岚宗弟子","portrait":"res://assets/ui-portrait-npc-shenyanzhou.webp"}]
+	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
 	result.rewards = []
 	if done(state,"clinic_arrival"):
 		result.rewards = [{"kind":"item","item_id":data.scenes.gift_book.reward.item_id,"name":"引气诀","quantity":1},
 			{"kind":"item","item_id":data.scenes.gift_board.reward.item_id,"name":"晓岚","quantity":1}]
 		if not done(state,"closing") or state.has_reward(data.scenes.closing.reward.id):
-			result.rewards.append({"kind":"spirit_stones","name":"灵石","quantity":int(data.scenes.closing.reward.quantity),"icon":"res://assets/player-status-coin.webp"})
+			result.rewards.append({"kind":"spirit_stones","name":"灵石","quantity":int(data.scenes.closing.reward.quantity),"icon":"res://assets/UI-player-status-coin.webp"})
 	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.webp" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
 		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.webp"}

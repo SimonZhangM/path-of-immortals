@@ -57,29 +57,7 @@
       "重甲",
       "护甲恢复"
     ],
-    "battle_background": "res://assets/battle-qingshihewan-qingkeheyuan.webp",
-    "summary": [
-      {
-        "label": "气血",
-        "stat": "hp",
-        "icon": "res://assets/icon-enemy-health.webp"
-      },
-      {
-        "label": "攻击",
-        "value": "穿刺、钝击",
-        "icon": "res://assets/icon-enemy-attack.webp"
-      },
-      {
-        "label": "甲型",
-        "stat": "armor",
-        "icon": "res://assets/icon-enemy-defense.webp"
-      },
-      {
-        "label": "特点",
-        "value": "重甲·护甲恢复",
-        "icon": "res://assets/icon-enemy-chara.webp"
-      }
-    ]
+    "battle_background": "res://assets/battle-qingshihewan-qingkeheyuan.webp"
   },
   "battle_enabled": true,
   "encounter_descriptions": [

@@ -93,7 +93,7 @@
             },
             {
               "name": "灵盾",
-              "icon": "res://assets/player-status-sheild.webp"
+              "icon": "res://assets/UI-player-status-sheild.webp"
             }
           ]
         },

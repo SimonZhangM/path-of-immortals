@@ -72,7 +72,7 @@ func run() -> void:
 	check(town.loadout.restore(raw).is_empty(), "restore accepted quest")
 	check(town._try_open_exit(TOWN + ".point.n30") and not town.exit_dialog.confirm_button.disabled, "reopen accepted exit")
 	var icon: Sprite2D = town.content.get_node("Points/N30/Sign/LocationIcon")
-	check(icon.texture.atlas.resource_path == "res://assets/map-likai-down.webp", "town uses down exit icon")
+	check(icon.texture.atlas.resource_path == "res://assets/map-icon-likai-xia.webp", "town uses down exit icon")
 	town.exit_dialog.confirm_button.pressed.emit()
 	while is_instance_valid(town): await process_frame
 	var village := find_map(VILLAGE)
@@ -100,7 +100,7 @@ func run() -> void:
 	check(view.catalog._points_by_map[VILLAGE].size() == 22, "village nodes join world exploration count")
 	check(view.catalog.region_progress("base.world_region.qinglanshanlu", {}).total == 144, "five maps contribute current valid nodes")
 	icon = village.content.get_node("Points/N01/Sign/LocationIcon")
-	check(icon.texture.atlas.resource_path == "res://assets/map-likai-zuo.webp", "village uses left exit icon")
+	check(icon.texture.atlas.resource_path == "res://assets/map-icon-likai-zuo.webp", "village uses left exit icon")
 	check((load("res://assets/map-quyu-baishacun.webp") as Texture2D).get_image().has_mipmaps(), "map background mipmaps")
 	check(not village.status_header.map_title.visible, "unprovided village title does not show another location")
 	for dimensions: Vector2i in [Vector2i(1920,1080), Vector2i(2560,1440)]:

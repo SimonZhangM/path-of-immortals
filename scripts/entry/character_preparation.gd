@@ -267,6 +267,7 @@ func _start_new_game(details: Dictionary) -> void:
 	var session = preload("res://scripts/entry/game_save_session.gd")
 	var cover := preload("res://scripts/entry/game_loading_overlay.gd").show_for(tree, null, true)
 	var beginner_tips: Array[String] = ["base.loading_tip.character", "base.loading_tip.inventory", "base.loading_tip.pathfinding", "base.loading_tip.map_drag", "base.loading_tip.map_zoom", "base.loading_tip.exploration", "base.loading_tip.node_interaction", "base.loading_tip.item_tooltip", "base.loading_tip.letters", "base.loading_tip.dialogue_continue", "base.loading_tip.dialogue_settings"]
+	beginner_tips.append_array(["base.loading_tip.quick_save", "base.loading_tip.quick_load", "base.loading_tip.foreground_time"])
 	cover.loading_view.choose_tip(beginner_tips)
 	await RenderingServer.frame_post_draw
 	if created_save_path.is_empty() or created_details != details or not session.has_save(created_save_path):

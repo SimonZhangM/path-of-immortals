@@ -155,6 +155,50 @@
       "id": "base.loading_tip.enhancement_cost",
       "text": "强化需另备辅材，报价仅含工费。",
       "feature": "enhancement"
+    },
+    {
+      "id": "base.loading_tip.quick_save",
+      "text": "探索时按{key}，保存到01快速档。",
+      "action": "map_quick_save",
+      "unbound_text": "在存档界面可将进度存入01快速档。",
+      "feature": "save"
+    },
+    {
+      "id": "base.loading_tip.quick_load",
+      "text": "探索时按{key}，读取01快速档。",
+      "action": "map_quick_load",
+      "unbound_text": "在读档界面可读取01快速档。",
+      "feature": "save"
+    },
+    {
+      "id": "base.loading_tip.foreground_time",
+      "text": "切到后台时，游玩时长暂停累计。",
+      "feature": "save"
+    },
+    {
+      "id": "base.loading_tip.current_quest_node",
+      "text": "脚下有红色叹号，点当前节点继续任务。",
+      "feature": "tasks"
+    },
+    {
+      "id": "base.loading_tip.travel_days",
+      "text": "前往另一区域，路上要花一天。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.chest_currency",
+      "text": "从宝箱中选好物品，灵石也会一并收下。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.rest_food",
+      "text": "在篝火旁歇脚时，可选用随身食物。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.battle_replay",
+      "text": "战后复盘时，悬停物品可查看本场贡献。",
+      "feature": "battle"
     }
   ]
 }

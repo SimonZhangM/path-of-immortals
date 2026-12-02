@@ -82,9 +82,9 @@
     }
   },
   "resource_icons": {
-    "cultivation": "res://assets/player-status-level.webp",
-    "spirit_stones": "res://assets/player-status-coin.webp",
-    "experience": "res://assets/player-status-exp.webp"
+    "cultivation": "res://assets/UI-player-status-level.webp",
+    "spirit_stones": "res://assets/UI-player-status-coin.webp",
+    "experience": "res://assets/UI-player-status-exp.webp"
   },
   "footer_buttons": {
     "width": 400,

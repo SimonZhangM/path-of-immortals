@@ -19,6 +19,7 @@ func run() -> void:
 	root.add_child(map)
 	await settle()
 	check(map.startup_error.is_empty(), "actual map starts")
+	map.loadout.map_shortcuts.technique_book_acquired = true
 	map.set_technique_open(true)
 	await settle()
 	var screen = map.technique_screen
@@ -41,7 +42,10 @@ func run() -> void:
 		var row: Rect2 = screen.category_row.get_global_rect()
 		check(absf(row.get_center().x-screen.left_panel.get_global_rect().get_center().x)<0.1, "category row follows narrower panel center")
 		for button: Button in screen.category_buttons:
-			check(button.size.is_equal_approx(Vector2(31,31)) and button.get_theme_font_size("font_size")==19 and button.get_theme_font("font").font_names[0]=="KaiTi", "category squares fit narrower panel with smaller Kaiti")
+			check(button.size.is_equal_approx(Vector2(31,31)) and button.get_theme_font_size("font_size")==19 and button.get_theme_font("font")==preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"), "category labels use 19px HarmonyOS Sans SC")
+			if button.get_meta("element_id") == "base.element.metal":
+				for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+					check(button.get_theme_color(state).is_equal_approx(Color("f7dc7d")), "metal label uses the specified gold in " + state)
 		var visible_cards: Array = screen.book_cards.filter(func(c): return c.visible)
 		check(visible_cards.size()==5, "five cards visible")
 		for card: Button in visible_cards:
@@ -76,7 +80,7 @@ func run() -> void:
 			for label: Label in labels:
 				check(card.get_global_rect().encloses(label.get_global_rect()), "name and tags contained")
 				check(label.get_theme_color("font_color")== (Color.WHITE if label==title else Color("c6dfc8")), "white title and pale green badge text")
-			check(title.get_theme_font("font").font_names[0]=="KaiTi", "book names retain Kaiti")
+			check(title.get_theme_font("font") == preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf") and title.get_theme_font_size("font_size") == 24, "sidebar book names use 24px HarmonyOS Sans SC")
 			check(card.get_theme_stylebox("normal") is StyleBoxFlat and card.get_theme_stylebox("normal").corner_radius_top_left==6, "unselected dark rounded frame")
 			check(card.get_theme_stylebox("pressed") is StyleBoxTexture and card.get_theme_stylebox("pressed").texture.atlas.get_image().has_mipmaps(), "selected uses imported artwork")
 			if DisplayServer.get_name() == "headless":
@@ -90,7 +94,10 @@ func run() -> void:
 			root.get_texture().get_image().get_region(Rect2i(screen.book_list.get_global_rect())).save_png("res://artifacts/technique-covers-%d.png" % element_index)
 		if DisplayServer.get_name() != "headless" and element_index in [0,2]:
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png("res://artifacts/technique-books-%d.png" % element_index)
+			var screenshot := root.get_texture().get_image()
+			screenshot.save_png("res://artifacts/technique-books-%d.png" % element_index)
+			if element_index == 0:
+				screenshot.get_region(Rect2i(screen.category_row.get_global_rect().grow(6))).save_png("res://artifacts/technique-category-tabs.png")
 	if DisplayServer.get_name() == "headless":
 		check(changes.size()==34, "only first selected card is unchanged; all other intentional selections publish once")
 		await click(screen.category_buttons[0])
@@ -108,5 +115,7 @@ func run() -> void:
 		await settle()
 		check(screen.selected_book_id=="base.cultivation_book.metal_05" and screen.book_cards.filter(func(c): return c.button_pressed).size()==1, "rebuilding catalogue retains one global selection")
 	check(map.loadout.snapshot()==before, "browsing leaves inventory and learning untouched")
+	map.free()
+	await settle()
 	print("TECHNIQUE CATEGORIES: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

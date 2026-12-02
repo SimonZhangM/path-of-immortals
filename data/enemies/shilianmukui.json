@@ -76,8 +76,7 @@
     "traits": [
       "被动受击"
     ],
-    "battle_background": "res://assets/battle-qinglanzong-shilianmukui.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-qinglanzong-shilianmukui.webp"
   },
   "battle_time_limit_seconds": 60
 }

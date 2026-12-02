@@ -17,7 +17,7 @@ const SECTION_HEADING_RECTS := [Rect2(1033,261,200,36),Rect2(1033,545,200,36)]
 const METRICS := preload("res://scripts/map/map_texture_metrics.gd")
 # Match the visible height of the original selected cultivation icon.
 const MODE_IMAGE_HEIGHT := 84.0
-const MODE_IMAGE_CENTER_Y := 379.0
+const MODE_CARD_TOP := 316.0
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
@@ -105,12 +105,13 @@ func _init() -> void:
 	mode_heading.set_meta("ink_center_offset",-1.0)
 	for index in 3:
 		var x: float=[872.0,1060.0,1244.0][index]
-		var button:=_choice(Rect2(x,326,149,181))
+		var origin := Vector2(x,MODE_CARD_TOP)
+		var button:=_choice(Rect2(origin,Vector2(149,181)))
 		button.pressed.connect(func(): select_mode(str(_event.modes[index].id)))
 		mode_buttons.append(button)
-		mode_images.append(_image(Rect2(x+24,334,101,90)))
-		mode_names.append(_label("",Rect2(x+1,425,147,29),23,HORIZONTAL_ALIGNMENT_CENTER))
-		mode_notes.append(_label("",Rect2(x+4,463,141,39),16,HORIZONTAL_ALIGNMENT_CENTER))
+		mode_images.append(_image(Rect2(origin+Vector2(24,8),Vector2(101,90))))
+		mode_names.append(_label("",Rect2(origin+Vector2(1,99),Vector2(147,29)),23,HORIZONTAL_ALIGNMENT_CENTER))
+		mode_notes.append(_label("",Rect2(origin+Vector2(4,137),Vector2(141,39)),16,HORIZONTAL_ALIGNMENT_CENTER))
 	duration_heading=_label("修炼时间",SECTION_HEADING_RECTS[1],26,HORIZONTAL_ALIGNMENT_CENTER)
 	duration_heading.add_theme_font_override("font",_harmony)
 	duration_heading.set_meta("center_visible_text",true)
@@ -131,7 +132,7 @@ func _init() -> void:
 	start_button.focus_mode=FOCUS_NONE
 	start_button.mouse_default_cursor_shape=CURSOR_POINTING_HAND
 	_place(start_button,Rect2(984,700,300,96))
-	start_label=_label("进入修炼状态",Rect2(984,700,300,96),30,HORIZONTAL_ALIGNMENT_CENTER)
+	start_label=_label("修炼准备",Rect2(984,700,300,96),30,HORIZONTAL_ALIGNMENT_CENTER)
 	start_label.add_theme_color_override("font_color",Color.WHITE)
 	start_button.mouse_entered.connect(func(): _start_hover(true))
 	start_button.mouse_exited.connect(func(): _start_hover(false))
@@ -237,7 +238,7 @@ func _set_mode_image(index: int, texture: Texture2D) -> void:
 	var visible_rect:=Rect2(metrics.visible_rect)
 	var art_scale:=MODE_IMAGE_HEIGHT/maxf(visible_rect.size.y,1.0)
 	var card_rect: Rect2=mode_buttons[index].get_meta("source_rect")
-	var center:=Vector2(card_rect.get_center().x,MODE_IMAGE_CENTER_Y)
+	var center:=Vector2(card_rect.get_center().x,card_rect.position.y+53.0)
 	var mode: Dictionary=_event.modes[index]
 	if mode.id=="technique": art_scale*=0.95
 	# Both colors share the latest optical anchor; selection must not move it.

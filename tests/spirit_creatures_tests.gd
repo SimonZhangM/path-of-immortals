@@ -4,10 +4,10 @@ var registry := ContentRegistry.new()
 var checks := 0
 var failures := 0
 const CASES := [
-	["biyetengling",72,21,14,9,6,20,10], ["xiwenlingyuan",80,20,12,8,5,22,12],
-	["taibeishiling",92,32,28,28,4,24,12], ["lanlinglingsun",68,12,30,6,5,26,14],
-	["qingfenglingtang",68,42,24,7,4,28,16], ["yanbilingyuan_huguo",104,55,36,46,9,50,28],
-	["yanbilingyuan_shouxue",120,63,40,53,9,60,34]
+	["biyetengling",72,21,14,1,6,20,10], ["xiwenlingyuan",80,20,12,0,5,22,12],
+	["taibeishiling",92,32,28,6,4,24,12], ["lanlinglingsun",68,12,30,0,5,26,14],
+	["qingfenglingtang",68,42,24,1,4,28,16], ["yanbilingyuan_huguo",104,55,36,7,9,50,28],
+	["yanbilingyuan_shouxue",120,63,40,8,9,60,34]
 ]
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:
@@ -105,6 +105,7 @@ func test_thresholds() -> void:
 	check(not sim.item_rules.available(id) and member.stamina==0,"reinsertion retains use limit without refill")
 	var stone := enemy("taibeishiling"); var s := duel(stone)
 	s.timeline.set_all(stone,false); var repair:=instance(stone,"jutu");s.timeline.set_mode(repair,true)
+	stone.armor = stone.maximum("armor")
 	s.advance(13);check(stone.spirit==28 and s.state.item_runtime[repair].activation_count==0,"full armor skips cost")
 	stone.armor=20;s._wake_items(s.state.time_usec)
 	check(stone.armor==26 and stone.spirit==26 and s.t01.layers(stone,"坚韧")==3,"damaged armor repairs and gains tenacity")
@@ -129,10 +130,20 @@ func test_buff_and_fruit(catalog: MapLoadoutState) -> void:
 	check(sim.t01.adjusted_damage(member,sim.state.teams[0][0],10,"法术型","base.element.earth",0,{},true)==11,"buff excludes spells")
 	sim.advance(8);check(sim.t01.adjusted_damage(member,sim.state.teams[0][0],10,"钝击","base.element.none",8000000,{},true)==10,"buff expires without retrigger")
 	var fruit:=instance(member,"shanlingguo");sim.timeline.set_mode(fruit,true)
-	member.hp=50;member.stamina=0;sim.advance(4)
-	check(member.inventory.get_instance(fruit).is_empty(),"fruit consumed once at first CD and HP<=60%")
+	member.hp=member.maximum("hp")*0.21;member.stamina=0;sim.advance(4)
+	check(not member.inventory.get_instance(fruit).is_empty(),"ready fruit waits above 20% HP")
+	member.hp=member.maximum("hp")/5.0
+	sim._wake_items(sim.state.time_usec)
+	check(member.inventory.get_instance(fruit).is_empty(),"ready fruit consumed at exactly 20%")
 	var hp:=member.hp;var stamina:=member.stamina
-	sim.advance(6)
+	sim.advance(5.99)
+	var achievement := MapLoadoutState.Achievements
+	achievement.record_ape_victory(catalog,member)
+	check(catalog.achievements.sets.quick_ape.size()==1,"winning before third fruit heal qualifies")
+	catalog.achievements.sets.quick_ape.clear()
+	sim.advance(0.01)
+	achievement.record_ape_victory(catalog,member)
+	check(catalog.achievements.sets.quick_ape.is_empty(),"winning after third fruit heal does not qualify")
 	check(member.hp==hp+18 and member.stamina==stamina+30,"fruit delivers both resources three times plus one skin tick")
 	var rolls: Array=[];rolls.resize(member.definition.loot.size());rolls.fill(0.0)
 	var reward:=BattleLoot.candidate(catalog,member.definition,"fruit.eaten",rolls,member.inventory.get_instances().map(func(e:Dictionary):return e.item_id))

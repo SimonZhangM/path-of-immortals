@@ -32,13 +32,15 @@ func run() -> void:
 	await settle()
 	map.set_process(false)
 	check(map.startup_error.is_empty(),"isolated map starts")
+	map.loadout.unlock_map_shortcut("base.map_shortcut.tasks")
+	map.loadout.mark_map_shortcut_read("map_tasks")
 	var before: Dictionary = map.loadout.snapshot()
 	await key(KEY_R)
 	check(map.is_task_open(),"R opens task shell")
 	check(map.status_header.visible and not map.status_header.map_title.visible and map.calendar_readout.visible,"shell keeps shared header/date and hides travel plaque")
 	check(not map.can_save_timed_checkpoint(),"task panel defers timed snapshot")
 	var screen: Control = map.task_screen
-	check(screen.find_child("ProgressDivider",true,false)==null and screen.task_list != null and screen.detail_header != null and not screen.detail_header.visible,"task list and detail header available; no unselected details or technique divider")
+	check(screen.find_child("ProgressDivider",true,false)==null and screen.detail_header.visible and screen.task_list.cards[screen.task_list.selected_task_id].button_pressed,"opening tasks shows current highlight and details")
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(2560,1080)]:
 		root.size = resolution
 		await settle()

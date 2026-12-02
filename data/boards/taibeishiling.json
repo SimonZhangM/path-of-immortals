@@ -2,7 +2,7 @@
   "id": "base.board.taibeishiling",
   "name": "苔背石灵阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-taibeishiling.webp",
+  "texture": "res://assets/item-zhenpan-enemy-taibeishiling.webp",
   "source_size": [
     1448,
     1086

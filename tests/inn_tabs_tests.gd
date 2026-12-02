@@ -39,7 +39,7 @@ func run() -> void:
 	check(dialog.library!=null and dialog.library.definition.id=="base.npc.tongwantang" and dialog.dialogue_rows.get_child_count()>0,"authored Tong conversation connected")
 	check(dialog.food_view.shop.products().size()==9 and dialog.lodging_content.get_child_count()>0,"nine food products and lodging connected")
 	check(not dialog.treatment_tab.visible and not dialog.treatment_content.visible,"no clinic controls exposed")
-	check(event.presentation.conversation_portrait=="res://assets/ui-portrait-tongwantang.webp","Tong portrait binding")
+	check(event.presentation.conversation_portrait=="res://assets/ui-portrait-npc-tongwantang.webp","Tong portrait binding")
 	check(dialog.illustration.texture.resource_path==event.presentation.illustration,"correct shared scene")
 	for key in ["background","food_background","lodging_background","illustration","conversation_portrait"]:
 		check(load(event.presentation[key]).get_image().has_mipmaps(),"mipmaps: "+key)

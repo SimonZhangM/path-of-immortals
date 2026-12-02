@@ -388,11 +388,18 @@ func apply_book_presentation(record: Dictionary) -> void:
 	var stage := knowledge.level(record.id)
 	var quality := MapItemQuality.book_background_quality(int(registry.library.books[record.id].max_level), stage)
 	record.book_level = stage
-	record.mastery_caption = CultivationDescription.mastery_caption(stage)
+	record.mastery_caption = CultivationDescription.mastery_caption(stage, knowledge.is_admitted(record.id))
 	record.card_frame = "" if quality.is_empty() else MapItemQuality.background_path(quality)
 	record.card_border_color = "777f8a" if quality.is_empty() else MapItemQuality.color(quality).to_html()
 	record.progress_current = knowledge.practice_value(record.id)
 	record.progress_target = CultivationGrowth.book_target(registry.library,knowledge,record.id)/100.0
+
+func sync_learned_spells(book_id := "", previous_level := 0) -> void:
+	var owned: Array = snapshot().owned_units.values()
+	for id in knowledge.learned_spells(registry.library):
+		var spell: Dictionary = registry.library.spells[id]
+		if not book_id.is_empty() and (spell.book_id != book_id or int(spell.learned_at_book_level) <= previous_level): continue
+		if id not in owned: storage.put(_unit("learned." + id, id))
 
 func storage_capacity_limit() -> int:
 	if new_game_version > 0: return bag_capacity
@@ -974,6 +981,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	is_test_save=saved_test
 	new_game_version = int(raw.get("new_game_version", 0))
 	achievements=Achievements.normalized(raw.get("achievements",{}))
+	Achievements.restore_activity_history(self, raw.get("achievements", {}).get("sets", {}), owned)
 	var saved_info: Dictionary = raw.get("save_info",{}) if raw.get("save_info",{}) is Dictionary else {}
 	var saved_playtime: Variant = saved_info.get("playtime_ms",0)
 	Achievements.reconcile(self,int(saved_playtime) if Achievements.integer(saved_playtime) else 0,not raw.has("achievements"))

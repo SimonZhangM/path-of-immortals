@@ -4,6 +4,8 @@ extends Button
 var book_id := ""
 var element_id := ""
 var preview_art: TextureRect
+var status: Label
+var primary_tag: Label
 
 func set_preview_texture(texture: Texture2D) -> void:
 	preview_art.texture = texture
@@ -72,10 +74,8 @@ func configure(book: Dictionary, color: Color, group: ButtonGroup, stage: int = 
 	title.name = "BookName"
 	title.text = book.name
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var book_font := SystemFont.new()
-	book_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	title.add_theme_font_override("font", book_font)
-	title.add_theme_font_size_override("font_size", 23)
+	title.add_theme_font_override("font", preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"))
+	title.add_theme_font_size_override("font_size", 24)
 	title.add_theme_color_override("font_color", Color.WHITE)
 	title.add_theme_color_override("font_shadow_color", Color.BLACK)
 	title.add_theme_constant_override("shadow_offset_x", 1)
@@ -83,7 +83,11 @@ func configure(book: Dictionary, color: Color, group: ButtonGroup, stage: int = 
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(title)
 	# Display the same achieved stage as the inventory mastery background.
-	var status := Label.new()
+	var badges := HBoxContainer.new()
+	badges.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badges.add_theme_constant_override("separation", 5)
+	content.add_child(badges)
+	status = Label.new()
 	status.name = "Comprehension"
 	status.text = CultivationDescription.mastery_caption(stage)
 	status.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -106,4 +110,18 @@ func configure(book: Dictionary, color: Color, group: ButtonGroup, stage: int = 
 	badge.shadow_size = 1
 	status.add_theme_stylebox_override("normal", badge)
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(status)
+	badges.add_child(status)
+	primary_tag = status.duplicate() as Label
+	primary_tag.name = "PrimaryTag"
+	primary_tag.text = "修炼中"
+	var gold := badge.duplicate() as StyleBoxFlat
+	gold.bg_color = Color("332b18ef")
+	gold.border_color = Color("b29757")
+	primary_tag.add_theme_stylebox_override("normal", gold)
+	primary_tag.add_theme_color_override("font_color", Color("f7dc95"))
+	badges.add_child(primary_tag)
+	primary_tag.hide()
+
+func refresh_learning(knowledge: CultivationKnowledge) -> void:
+	status.text = CultivationDescription.mastery_caption(knowledge.level(book_id), knowledge.is_admitted(book_id))
+	primary_tag.visible = knowledge.primary_book_id == book_id

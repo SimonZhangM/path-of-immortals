@@ -1,7 +1,7 @@
 {
   "id": "base.board.roots",
   "name": "古木阵盘",
-  "texture": "res://assets/zhenpan-qlz-2.webp",
+  "texture": "res://assets/item-zhenpan-character-qlz-2.webp",
   "source_size": [
     1254,
     1454

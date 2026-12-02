@@ -134,8 +134,8 @@ func _init() -> void:
 	_label("LearningHeading", "学习条件", Rect2(190, 912, 122, 39), 28, true, Color("e4ce8d"))
 	_label("Condition0", "", Rect2(152, 968, 326, 36), 23)
 	_label("Condition1", "消耗灵石", Rect2(152, 1005, 104, 36), 23)
-	currency_icon = _image("SpiritStone", "res://assets/player-status-coin.webp", Rect2(250, 1010, 18, 26))
-	currency_icon.texture = BattleActionButton.trimmed_art("res://assets/player-status-coin.webp")
+	currency_icon = _image("SpiritStone", "res://assets/UI-player-status-coin.webp", Rect2(250, 1010, 18, 26))
+	currency_icon.texture = BattleActionButton.trimmed_art("res://assets/UI-player-status-coin.webp")
 	currency_icon.stretch_mode = TextureRect.STRETCH_SCALE
 	_label("LearningCost", "", Rect2(288, 1005, 100, 36), 23)
 	_label("Condition2", "", Rect2(152, 1042, 326, 36), 21)
@@ -192,9 +192,12 @@ func _build_learning_button() -> void:
 
 func _update_button_art() -> void:
 	var hovered := _button_hovered and not learning_button.disabled
-	button_art.texture = _button_textures[1 if hovered else 0]
+	button_art.texture = learning_button_texture(hovered)
 	labels.LearningButtonCaption.add_theme_color_override("font_color", Color.BLACK if hovered else Color.WHITE)
 	labels.LearningButtonCaption.add_theme_color_override("font_shadow_color", Color.TRANSPARENT if hovered else Color("06111bd9"))
+
+func learning_button_texture(gold: bool) -> Texture2D:
+	return _button_textures[1 if gold else 0]
 
 func _animate_button(target: float) -> void:
 	if _button_tween: _button_tween.kill()
@@ -277,11 +280,16 @@ func show_selection(book_id: String, rank: int, learning: MapLoadoutState) -> vo
 			book_record = records[id]
 			if int(records[id].rank) == rank:
 				selected_spell_id = id
-	visible = not book_record.is_empty()
+	visible = not book_record.is_empty() or (learning != null and learning.registry.library.books.has(book_id))
 	if not visible: return
 	current_book_id = book_id
 	for child in detail_nodes: child.visible = not selected_spell_id.is_empty()
 	state = learning
+	if book_record.is_empty():
+		record = {}
+		_refresh_book_progress()
+		_layout()
+		return
 	record = book_record if selected_spell_id.is_empty() else records[selected_spell_id]
 	_set_spell_summary(record, not selected_spell_id.is_empty())
 	labels.Description.text = record.description
@@ -373,11 +381,14 @@ func _refresh_book_progress() -> int:
 	labels.ProgressValue2.text = "—" if book_progress.complete else "修炼度 %d" % int(target)
 	return achieved
 
+func canvas_scale_for(panel_size: Vector2) -> float:
+	return minf((panel_size.x - 8) / canvas.size.x, (panel_size.y - 8) / canvas.size.y)
+
 func _layout() -> void:
 	if not is_inside_tree() or canvas == null or size.x <= 0 or size.y <= 0: return
 	backdrop.position = Vector2(3, 3)
 	backdrop.size = size - Vector2(6, 6)
-	var factor := minf((size.x - 8) / canvas.size.x, (size.y - 8) / canvas.size.y)
+	var factor := canvas_scale_for(size)
 	canvas.scale = Vector2.ONE * factor
 	canvas.position = (size - canvas.size * factor) * 0.5
 	var transform := canvas.get_global_transform_with_canvas()

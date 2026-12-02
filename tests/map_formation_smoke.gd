@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SAVE := "res://artifacts/formation-persistence-test.json"
+# Persistent type key, not a texture dependency.
 const ICON := "res://assets/zhen-xiulian.webp"
 var checks := 0
 var failures := 0

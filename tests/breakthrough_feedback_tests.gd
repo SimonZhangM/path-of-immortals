@@ -34,7 +34,7 @@ func run() -> void:
 	for key in ["hp","stamina"]:
 		check(emitted.any(func(e): return e.kind=="restore" and e.get("resource","")==key and e.value>0),"real "+key+" recovery occurred")
 		check(feedback.flights.any(func(f): return f.destination==map.status_header.bars[key] and f.texture==Flight.RESOURCE_ICONS[key]),"correct top bar and icon for "+key)
-	check(feedback.flights.any(func(f): return f.destination==screen.progress_fill and f.texture.resource_path.ends_with("player-status-level.webp")),"cultivation targets breakthrough bar rather than header cultivation")
+	check(feedback.flights.any(func(f): return f.destination==screen.progress_fill and f.texture.resource_path.ends_with("UI-player-status-level.webp")),"cultivation targets breakthrough bar rather than header cultivation")
 	var gameplay := state.snapshot()
 	for resolution in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size=resolution

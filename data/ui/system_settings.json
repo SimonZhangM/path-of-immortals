@@ -18,6 +18,8 @@
     {"action":"map_breakthrough","label":"打开突破"},
     {"action":"map_task_tracker","label":"开关任务追踪"},
     {"action":"map_world_map","label":"打开世界地图"},
+    {"action":"map_quick_save","label":"地图快速存档"},
+    {"action":"map_quick_load","label":"读取快速存档"},
     {"action":"dialogue_continue","label":"继续对话"},
     {"action":"battle_pause","label":"战斗暂停／继续"},
     {"action":"speed_half","label":"战斗0.5倍速"},

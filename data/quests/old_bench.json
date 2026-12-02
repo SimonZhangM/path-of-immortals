@@ -23,7 +23,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -63,7 +63,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -73,7 +73,7 @@
     },
     "base.npc.zhoubinghe": {
       "name": "周秉和",
-      "portrait": "res://assets/ui-portrait-zhoubinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-zhoubinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -84,7 +84,7 @@
     },
     "base.npc.hantieshan": {
       "name": "韩铁山",
-      "portrait": "res://assets/ui-portrait-hantieshan.webp",
+      "portrait": "res://assets/ui-portrait-npc-hantieshan.webp",
       "portrait_region": [
         0,
         0,
@@ -301,17 +301,17 @@
       "kind": "spirit_stones",
       "name": "灵石",
       "quantity": 5,
-      "icon": "res://assets/player-status-coin.webp"
+      "icon": "res://assets/UI-player-status-coin.webp"
     }
   ],
   "people": [
     {
       "name": "韩铁山",
-      "portrait": "res://assets/ui-portrait-hantieshan.webp"
+      "portrait": "res://assets/ui-portrait-npc-hantieshan.webp"
     },
     {
       "name": "周秉和",
-      "portrait": "res://assets/ui-portrait-zhoubinghe.webp"
+      "portrait": "res://assets/ui-portrait-npc-zhoubinghe.webp"
     }
   ]
 }

@@ -34,7 +34,7 @@ func run() -> void:
 	check(points.get_node("N23").position.distance_to(Vector2(2168.96,1354.63))<0.01 and points.get_node("N27").position.distance_to(Vector2(3066.57,1618.94))<0.01,"forge and shrine match red circles")
 	check(points.get_node("N32").position.distance_to(Vector2(2090.9,650.24))<0.01 and points.get_node("N33").position.distance_to(Vector2(2275.48,821.12))<0.01,"new nodes match marked circles")
 	check(points.get_node("N19").location_note=="炼丹房" and points.get_node("N32").location_note=="医馆","service names relocated")
-	check(points.get_node("N19/Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-liandan.webp") and points.get_node("N32/Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-yiguan.webp"),"correct service sign icons")
+	check(points.get_node("N19/Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-icon-liandan.webp") and points.get_node("N32/Sign/LocationIcon").texture.atlas.resource_path.ends_with("map-icon-yiguan.webp"),"correct service sign icons")
 	check(map.event_registry.by_point.get(TOWN+".point.n32")=="base.map_event.qingshizhen.clinic" and map.event_registry.by_point.get(TOWN+".point.n19")=="base.map_event.qingshizhen.alchemy","actual event bindings relocated")
 	check(not points.has_node("N21") and points.has_node("N18/Sign"),"only removed board is gone")
 	check(not routes.has_node("R26_N18_N21") and not routes.has_node("R30_N21_N26"),"both removed-board branches gone")

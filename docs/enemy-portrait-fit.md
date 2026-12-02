@@ -1,5 +1,7 @@
 # 怪物头像本体与独立边框
 
+2026-12-02 起，敌方头像使用 `ui-portrait-enemy-{名称拼音}.webp`。试炼木傀剧情版追加 `-juqing`。[命名规范及旧图映射](portrait-art-style-guide.md#npc与敌方头像命名2026-12-02)
+
 2026-10-31旧祠四怪追加：用户指定截图中的岩腹毒蛛、灰翼蝠、穴居灰蛛、黑尾祠鼠四个无框形象，采用assets/portrait-enemy-{yanfuduzhu,huiyifu,xuejuhuizhu,heiweicishu}.webp，源图不改。enemy_art这四档已设portrait_includes_frame=false并绑定UI-monster-fanren-portraitframe.webp，与河湾四怪共用独立框及几何。四档静态套框与圆心检查通过，[预览](../output/imagegen/wuming-battle-redesign-20261031/portrait-frame-preview.png)。目前八个美术档案均为独立框，但旧祠四怪尚未注册为运行敌人；下文“另四档保持原状”仅为10月22日历史状态。本次渲染无脚本错误，环境有日志写入／根证书提示，未做玩法或鼠标测试。
 
 

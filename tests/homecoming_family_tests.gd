@@ -63,7 +63,7 @@ func run() -> void:
 	check(HomecomingQuest.story(state).active=="reunion","first return with letter begins sea home scene")
 	map._advance_dialogue()
 	map._advance_dialogue()
-	check(map.dialogue.portrait.visible and map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-mom-linwanqing.webp","mother story portrait bound")
+	check(map.dialogue.portrait.visible and map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-linwanqing.webp","mother story portrait bound")
 	check(map.dialogue.picture.visible and map.dialogue.picture.illustration.texture.resource_path=="res://assets/map-event-3-1.webp","reunion scene picture bound")
 	await shot("mother-reunion")
 	await switch_to("baishacun",5)
@@ -145,7 +145,7 @@ func run() -> void:
 	await create_timer(0.25).timeout
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(HomecomingQuest.ID)
-	check(map.task_screen.detail_body.people_slots.get_child(0).get_child(0).get_child(0).texture.resource_path=="res://assets/ui-portrait-mom-linwanqing.webp","task portrait uses mother asset")
+	check(map.task_screen.detail_body.people_slots.get_child(0).get_child(0).get_child(0).texture.resource_path=="res://assets/ui-portrait-npc-linwanqing.webp","task portrait uses mother asset")
 	await shot("family-task-after-talks")
 	map.set_task_open(false)
 	# Earlier saves keep fully read guidance and resume partial old chat in the scene.

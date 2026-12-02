@@ -22,7 +22,7 @@ func run() -> void:
 	check(registry.load_base_content(),"base content loads")
 	var created := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(created.error.is_empty(),"materials registered")
-	check(registry.get_enemy("base.enemy.wild_dog").innate_armor_type=="无甲" and registry.get_enemy("base.test.dummy").innate_armor_type=="无甲","approved test armor definitions explicit")
+	check(registry.get_enemy("base.test.dummy").innate_armor_type=="无甲","dummy armor definition explicit")
 	check(registry.get_item("base.weapon.dog_claw")==null,"retired generic claw absent")
 	for definition: Dictionary in registry._enemies.values():
 		if not definition.has("presentation"): continue
@@ -45,7 +45,7 @@ func run() -> void:
 	contaminated.tags=prior_tags
 	var manager := GameManager.new()
 	manager.registry=registry
-	manager.party.append(PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]),registry))
+	manager.party.append(PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID),registry))
 	var enemy := PartyMemberState.new(registry.get_enemy("base.enemy.xiwenlingyuan"),registry)
 	enemy.equip_definition_loadout()
 	manager.enemies.append(enemy)

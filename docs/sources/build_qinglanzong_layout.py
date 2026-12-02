@@ -5,10 +5,10 @@ ROOT = Path(__file__).resolve().parents[2]
 plan = json.loads((ROOT/'docs/sources/qinglanzong-route-plan-annotated-20261120.json').read_text(encoding='utf-8'))
 signs = json.loads((ROOT/'docs/sources/qinglanzong-signs-20261120.json').read_text(encoding='utf-8'))
 parts = ['[gd_scene load_steps=1 format=3]\n\n']
-resources = {'bg':('Texture2D','assets/map-quyu-qinglanzong.webp'), 'dot':('Texture2D','assets/mapdot.webp'), 'point':('Script','scripts/map/map_route_point.gd'), 'route':('Script','scripts/map/map_route.gd'), 'square':('Texture2D','assets/mapdot5.webp'), 'exit':('Texture2D','assets/map-likai-zuo.webp')}
+resources = {'bg':('Texture2D','assets/map-quyu-qinglanzong.webp'), 'dot':('Texture2D','assets/map-dot.webp'), 'point':('Script','scripts/map/map_route_point.gd'), 'route':('Script','scripts/map/map_route.gd'), 'square':('Texture2D','assets/map-dot5.webp'), 'exit':('Texture2D','assets/map-icon-likai-zuo.webp')}
 has_round_signs = bool(signs.get('rest_points')) or any(icon.get('frame') == 'round' for icon in signs['icons'].values())
 if has_round_signs:
-    resources.update({'rest_frame':('Texture2D','assets/mapdot3.webp'), 'outdoor_rest':('Texture2D','assets/map-xiux-shiwai.webp')})
+    resources.update({'rest_frame':('Texture2D','assets/map-dot3.webp'), 'outdoor_rest':('Texture2D','assets/map-icon-xiuxi-shiwai.webp')})
 for key, icon in signs['icons'].items():
     resources[key] = ('Texture2D', icon['asset'])
 for key,(kind,path) in resources.items():

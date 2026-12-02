@@ -66,6 +66,14 @@ static func count_material(state: MapLoadoutState, item_id: String) -> int:
 static func is_batch(record: Dictionary) -> bool:
 	return record.get("category") == "talisman"
 
+static func required_auxiliaries(main: Dictionary) -> int:
+	if is_batch(main): return 0
+	return clampi(2 - int(main.get("enhancement_level", 0)), 0, 2)
+
+static func matching_auxiliaries(state: MapLoadoutState, main: Dictionary, service: String) -> Array[Dictionary]:
+	if main.is_empty() or required_auxiliaries(main) == 0: return []
+	return bag_units(state, true, service).filter(func(row): return row.unit_id != main.unit_id and matches(main, row))
+
 static func batch_units(state: MapLoadoutState, record: Dictionary) -> Array[String]:
 	var result: Array[String] = []
 	for entry: Dictionary in state.storage.entries():

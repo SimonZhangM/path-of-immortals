@@ -160,6 +160,7 @@ func _run() -> void:
 	check(presentation.music.get_playback_position() >= offset, "map resumes rather than restarts")
 	# A nonempty real roster is also respected; it does not restore both old test allies.
 	var game := GameManager.new()
+	game.registry = LegacyCombatFixture.SampleRegistry.new()
 	game.use_saved_loadout = true
 	game.loadout_save_path = ""
 	game.player_snapshot = snapshot.duplicate(true)

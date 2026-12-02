@@ -134,13 +134,13 @@ func _refresh_rows() -> void:
 	for entry: Dictionary in ordered_entries(): _build_card(entry)
 	entries_changed.emit()
 
-func select_task(id: String) -> void:
-	if not cards.has(id): return
+func select_task(id: String, notify := true) -> void:
+	if not id.is_empty() and not cards.has(id): return
 	selected_task_id = id
 	for key: String in cards:
 		cards[key].set_pressed_no_signal(key == id)
 		_refresh_card_frame(cards[key])
-	task_selected.emit(id)
+	if notify: task_selected.emit(id)
 
 func _build_card(entry: Dictionary) -> void:
 	var button := Button.new()

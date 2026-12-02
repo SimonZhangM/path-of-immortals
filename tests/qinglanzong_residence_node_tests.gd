@@ -26,7 +26,7 @@ func run() -> void:
 	var link: MapRoute=routes.get_node("R35_N03_N33")
 	check(map.travel.node_positions.size()==31 and routes.get_child_count()==33,"one residence node and route added")
 	check(point.position==Vector2(710,1982) and point.location_note=="我的住所","residence at annotated doorway")
-	check(point.get_node("Sign/RestIcon").texture.atlas.resource_path=="res://assets/map-home.webp","reuse town home sign")
+	check(point.get_node("Sign/RestIcon").texture.atlas.resource_path=="res://assets/map-icon-zijia.webp","reuse town home sign")
 	check(map.sign_tooltip.location_name(point.get_node("Sign"))=="我的住所","existing tooltip reads personal residence name")
 	check(link.route_id==LINK and link.get_node(link.start_point).point_id==ENTRANCE and link.get_node(link.end_point).point_id==RESIDENCE,"new link connects dormitory entrance to residence")
 	check(QinglanDepartureQuest.data.locations.residence.point_id==ENTRANCE,"existing settlement story retains its arrival node")

@@ -84,7 +84,7 @@ func run() -> void:
 	check(not overlays.entries[wanted[0]].overlay.get_meta("optional"),"icon switches back to main when category changes")
 	overlays.show_at(wanted,wanted)
 	optional_icon(17)
-	check((load("res://assets/map-juqingo.webp") as Texture2D).get_image().has_mipmaps(),"golden icon mipmaps enabled")
+	check((load("res://assets/map-icon-juqing-feizhuxian.webp") as Texture2D).get_image().has_mipmaps(),"golden icon mipmaps enabled")
 	Meta.stop()
 	map.deactivate_location()
 	map.queue_free()

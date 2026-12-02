@@ -59,6 +59,8 @@ func run() -> void:
 	check(disk.placements.is_empty(), "legacy book removal saved once")
 	check(state._validate_formation_layout({"placements": legacy.placements}).layout.placements.is_empty(), "saved formations also remove books")
 	var site: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_cultivation_n32.json"))
+	check(not state.knowledge.add_site_practice(registry.library, id, 10, site), "physical book alone cannot train")
+	check(state.knowledge.admit(registry.library, id), "book admission at rank zero")
 	check(not state.knowledge.add_site_practice(registry.library, id, 10, {"type":"battle", "id":site.id}), "battle cannot award book practice")
 	check(state.knowledge.add_site_practice(registry.library, id, 10, site), "explicit site award interface")
 	check(state.knowledge.practice_value(id) == 10 and state.knowledge.level(id) == 0, "no invented automatic upgrade threshold")

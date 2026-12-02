@@ -128,8 +128,8 @@ func set_available_techniques(records: Array[Dictionary]) -> void:
 
 func choose_technique(id: String) -> bool:
 	if not techniques.any(func(record): return record.get("id","")==id): return false
+	if loadout != null and id not in selected_ids: return select_books([id])
 	selected_technique_id=id
-	if loadout != null and id not in selected_ids: select_books([id])
 	changed.emit()
 	return true
 
@@ -174,7 +174,9 @@ func bind(state: MapLoadoutState, status: MapPlayerStatus, path: String) -> bool
 	refresh_records()
 	_sync_board()
 	waiting_for_books=mode_id!="cultivation"
-	if waiting_for_books: paused=true
+	if waiting_for_books:
+		paused=true
+		if not state.knowledge.primary_book_id.is_empty(): select_books([state.knowledge.primary_book_id])
 	return simulation != null and error.is_empty()
 
 func refresh_records() -> void:
@@ -197,10 +199,10 @@ func select_books(ids: Array) -> bool:
 		pending_ids=unique
 		_selection_pending=true
 	else: selected_ids=unique
-	if not unique.is_empty(): selected_technique_id=unique[0]
-	if waiting_for_books and not unique.is_empty():
-		waiting_for_books=false
-		error=""
+	selected_technique_id = "" if unique.is_empty() else unique[0]
+	waiting_for_books = mode_id != "cultivation" and unique.is_empty()
+	if waiting_for_books: paused = true
+	error=""
 	changed.emit()
 	return true
 
@@ -311,9 +313,7 @@ func _advance_chunk(seconds: float) -> bool:
 			if not next.storage_records().any(func(record): return record.id==id): continue
 			var book_value := CultivationGrowth.cents(available/100.0*float(mode[1]))
 			books_gained[id]=int(books_gained.get(id,0))+CultivationGrowth.award_book(growth,next.registry.library,next.knowledge,id,book_value)
-	var owned: Dictionary=next.snapshot().owned_units
-	for id: String in next.knowledge.learned_spells(next.registry.library):
-		if id not in owned.values(): next.storage.put(next._unit("learned."+id,id))
+	next.sync_learned_spells()
 	# The shared calendar stores a fraction of a 60-second ordinary day.
 	# Scale only calendar time; item CD and status timers keep simulation seconds.
 	growth.day_usec=int(growth.day_usec)+roundi(seconds*1000000*60.0/calendar_day_seconds)

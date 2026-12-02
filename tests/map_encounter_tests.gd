@@ -102,8 +102,8 @@ func _run() -> void:
 	_check(modal.heading.text == raw.title and map.loadout.registry.get_enemy(ENEMY).encounter_descriptions.has(modal.description.text), "named location and enemy narrative pool")
 	_check(modal.enemy_name.text == "赤鬃獠猪" and modal.rank_label.text == "凡人级·首领" and modal.category_label.text == "野兽类", "enemy name rank and category")
 	_check(modal.enemy_description.text == map.loadout.registry.get_enemy(ENEMY).presentation.description, "enemy introduction from data")
-	_check(modal.portrait.texture.resource_path == "res://assets/portrait-enemy-chisongliaozhu.webp", "requested portrait")
-	for path in ["battle-tanchuang-full", "portrait-enemy-chisongliaozhu", "enemy-level", "icon-enemy-health", "icon-enemy-attack", "icon-enemy-defense", "icon-enemy-chara"]:
+	_check(modal.portrait.texture.resource_path == "res://assets/ui-portrait-enemy-chisongliaozhu.webp", "requested portrait")
+	for path in ["battle-tanchuang-full", "portrait-enemy-chisongliaozhu", "enemy-level"]:
 		_check((load("res://assets/" + path + ".webp") as Texture2D).get_image().has_mipmaps(), "mipmap enabled: " + path)
 	_check(is_equal_approx(modal.canvas.get_global_rect().size.x / map.exit_dialog.canvas.get_global_rect().size.x, 4.0 / 3.0 * 0.8), "encounter scales down20percent from prior size")
 	_check(Rect2(Vector2.ZERO, map.size).encloses(modal.canvas.get_global_rect()), "entire encounter frame fits native viewport")

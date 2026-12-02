@@ -65,7 +65,7 @@ func run() -> void:
 			check(is_equal_approx(player_bounds.position.y,enemy_bounds.position.y) and is_equal_approx(player_bounds.end.y,enemy_bounds.end.y), "battle visible frame endpoints aligned")
 			check(card.name_label.text == game.enemies[0].definition.name, "nameplate text unchanged")
 			check(not game.enemies[0].definition.portrait_includes_frame, "registry resolves borderless profile")
-			check(ally.portrait_frame.texture.resource_path.begins_with("res://assets/player-level-"), "player frame unchanged")
+			check(ally.portrait_frame.texture.resource_path.begins_with("res://assets/UI-player-level-"), "player frame unchanged")
 			if i == 0:
 				first_battle = card.portrait.get_global_rect()
 				first_frame = card.portrait_frame.get_global_rect()

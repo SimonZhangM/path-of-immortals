@@ -29,6 +29,7 @@ func run() -> void:
 		if books.size()==2: break
 		books.append(id)
 		state.storage.put(state._unit("test."+id,id))
+		state.knowledge.admit(state.registry.library,id)
 	for mode: String in ["cultivation","technique","balanced"]:
 		var waiting:=MapCultivationSession.new()
 		check(waiting.begin(map.event_registry.events[TRAINING_EVENT],mode,5,WorldCalendar.current_day(state.calendar)) and waiting.bind(state,map.player_status,""),"prepare "+mode)

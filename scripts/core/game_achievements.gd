@@ -2,7 +2,10 @@ extends RefCounted
 ## Character-scoped, data-driven achievement ledger. No UI or clock dependencies.
 const PATH := "res://data/achievements/catalog.json"
 const COUNTERS := ["kills", "flawless_kills", "herbs", "minerals", "training_usec", "playtime_ms", "alchemy_pills"]
-const SETS := ["enemy_kinds", "enhanced_kinds", "strong_enemies", "dungeons", "volumes"]
+const SETS := ["enemy_kinds", "enhanced_kinds", "strong_enemies", "dungeons", "volumes", "quick_ape", "brewed_kinds", "aid_months"]
+const ROCK_APE := "base.enemy.yanbilingyuan"
+const APE_FRUIT := "base.organ.yanbilingyuan_shanlingguo"
+const FRUIT_DROP := "base.material.yanbilingyuan_shanlingguo"
 const BONUSES := ["hp_flat", "stamina_flat", "spirit_flat", "resource_bp", "cultivation_bp", "experience_bp", "damage_bp", "crit_bp", "evasion_bp", "alchemy_bp", "hp_regen_bp", "stamina_regen_bp", "spirit_regen_bp"]
 const LIMIT := 9000000000000000
 static var _data: Dictionary = {}
@@ -12,6 +15,9 @@ static func catalog() -> Dictionary:
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
 		if parsed is Dictionary: _data = parsed
 	return _data
+
+static func enemy_species(enemy_id: String) -> String:
+	return catalog().enemy_rules.get(enemy_id, {}).get("species", enemy_id)
 
 static func integer(v: Variant, maximum := LIMIT) -> bool:
 	return (v is int or v is float) and is_finite(float(v)) and v >= 0 and v <= maximum and float(v) == floorf(float(v))
@@ -23,7 +29,7 @@ static func validation_error(data: Dictionary = {}) -> String:
 	for row: Variant in data.entries:
 		if not row is Dictionary or not row.get("id") is String or not row.id.begins_with("base.achievement.") or ids.has(row.id): return "成就ID无效或重复。"
 		ids[row.id] = true
-		if not row.get("title") is String or row.title.is_empty() or row.get("category") not in ["修行","功法","战斗","百业","游历","传奇"]: return "成就标题或分类无效。"
+		if not row.get("title") is String or row.title.is_empty() or row.get("category") not in ["修行","功法","战斗","百业","游历","人物","传奇"]: return "成就标题或分类无效。"
 		if not row.get("preview",false) is bool: return "成就预览标记无效。"
 		if row.get("preview",false) and (not row.get("preview_hint") is String or row.preview_hint.is_empty()): return "成就预览说明缺失。"
 		if row.get("metric") not in COUNTERS + SETS + ["realm","depth","mastery","trial","river","prologue"] or not row.get("tiers") is Array or row.tiers.is_empty(): return "成就统计条件无效。"
@@ -108,6 +114,22 @@ static func normalized(raw: Dictionary) -> Dictionary:
 		if not result.recovery_fraction.has(key): result.recovery_fraction[key] = 0
 	for receipt: Dictionary in result.unlocked.values(): receipt.day = int(receipt.day)
 	return result
+
+static func restore_activity_history(state, saved_sets: Dictionary, owned: Dictionary) -> void:
+	if not saved_sets.has("brewed_kinds"):
+		for unit_id: String in owned:
+			if unit_id.begins_with("alchemy.") and state.records[owned[unit_id]].category == "pill":
+				add_kind(state, "brewed_kinds", owned[unit_id])
+	if not saved_sets.has("aid_months"):
+		for id: String in state.granted_rewards:
+			if id.begins_with("base.map_reward.tudimiao.") and id.get_slice_count(".") == 5:
+				var month := id.get_slice(".", 3)
+				if month.is_valid_int(): add_kind(state, "aid_months", month)
+	if not saved_sets.has("quick_ape"):
+		for receipt: Dictionary in state.battle_rewards.values():
+			if FRUIT_DROP in receipt.drops and enemy_species(receipt.enemy_id) == ROCK_APE:
+				add_kind(state, "quick_ape", ROCK_APE)
+				break
 
 static func metric(state, row: Dictionary) -> int:
 	var ledger: Dictionary = state.achievements
@@ -221,9 +243,14 @@ static func cultivation(state, base_cents: int) -> int:
 static func alchemy_extra_chance(ledger: Dictionary, base: float) -> float:
 	return clampf(base + int(bonuses(ledger).alchemy_bp)/10000.0,0.0,1.0)
 
-static func record_alchemy(state, count: int, receipt: String) -> bool:
-	# Called by the future production transaction AFTER its single output roll.
-	return not receipt.is_empty() and add(state,"alchemy_pills",count,"alchemy:"+receipt)
+static func record_alchemy(state, count: int, receipt: String, product_id := "") -> bool:
+	if receipt.is_empty() or not add(state, "alchemy_pills", count, "alchemy:"+receipt): return false
+	add_kind(state, "brewed_kinds", product_id)
+	return true
+
+static func record_ape_victory(state, enemy: PartyMemberState) -> void:
+	if enemy_species(enemy.definition.id) == ROCK_APE and not enemy.completed_hp_recoveries.has(APE_FRUIT):
+		add_kind(state, "quick_ape", ROCK_APE)
 
 static func record_battle(state, receipt: String, enemies: Array, no_hp_loss: bool, elapsed_usec: int) -> bool:
 	if receipt.is_empty(): return false

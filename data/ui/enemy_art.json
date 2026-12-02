@@ -2,7 +2,7 @@
   {
     "id": "base.enemy.chisong_liaozhu",
     "name": "赤鬃獠猪",
-    "portrait": "res://assets/portrait-enemy-chisongliaozhu.webp",
+    "portrait": "res://assets/ui-portrait-enemy-chisongliaozhu.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.qingshihewan_chisong_liaozhu"
@@ -10,7 +10,7 @@
   {
     "id": "base.enemy.huiji_shanlang",
     "name": "灰脊山狼",
-    "portrait": "res://assets/portrait-enemy-shanjihuilang.webp",
+    "portrait": "res://assets/ui-portrait-enemy-shanjihuilang.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.qingshihewan_huiji_shanlang"
@@ -18,7 +18,7 @@
   {
     "id": "base.enemy.qingke_heyuan",
     "name": "青壳河鼋",
-    "portrait": "res://assets/portrait-enemy-qingkeheyuan.webp",
+    "portrait": "res://assets/ui-portrait-enemy-qingkeheyuan.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.qingshihewan_qingke_heyuan"
@@ -26,7 +26,7 @@
   {
     "id": "base.enemy.qingling_yanzhi",
     "name": "青翎岩雉",
-    "portrait": "res://assets/portrait-enemy-qinglingyanzhi.webp",
+    "portrait": "res://assets/ui-portrait-enemy-qinglingyanzhi.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.qingshihewan_qingling_yanzhi"
@@ -34,7 +34,7 @@
   {
     "id": "base.enemy.heiwei_cishu",
     "name": "黑尾祠鼠",
-    "portrait": "res://assets/portrait-enemy-heiweicishu.webp",
+    "portrait": "res://assets/ui-portrait-enemy-heiweicishu.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.heiwei_cishu"
@@ -42,7 +42,7 @@
   {
     "id": "base.enemy.huiyi_fu",
     "name": "灰翼蝠",
-    "portrait": "res://assets/portrait-enemy-huiyifu.webp",
+    "portrait": "res://assets/ui-portrait-enemy-huiyifu.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.huiyi_fu"
@@ -50,7 +50,7 @@
   {
     "id": "base.enemy.xueju_huizhu",
     "name": "穴居灰蛛",
-    "portrait": "res://assets/portrait-enemy-xuejuhuizhu.webp",
+    "portrait": "res://assets/ui-portrait-enemy-xuejuhuizhu.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.xueju_huizhu"
@@ -58,7 +58,7 @@
   {
     "id": "base.enemy.yanfu_duzhu",
     "name": "岩腹毒蛛",
-    "portrait": "res://assets/portrait-enemy-yanfuduzhu.webp",
+    "portrait": "res://assets/ui-portrait-enemy-yanfuduzhu.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.yanfu_duzhu"
@@ -66,7 +66,7 @@
   {
     "id": "base.enemy.biyetengling",
     "name": "碧叶藤灵",
-    "portrait": "res://assets/portrait-enemy-biyetengling.webp",
+    "portrait": "res://assets/ui-portrait-enemy-biyetengling.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.biyetengling"
@@ -74,7 +74,7 @@
   {
     "id": "base.enemy.xiwenlingyuan",
     "name": "溪纹灵螈",
-    "portrait": "res://assets/portrait-enemy-xiwenlingyuan.webp",
+    "portrait": "res://assets/ui-portrait-enemy-xiwenlingyuan.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.xiwenlingyuan"
@@ -82,7 +82,7 @@
   {
     "id": "base.enemy.taibeishiling",
     "name": "苔背石灵",
-    "portrait": "res://assets/portrait-enemy-taibeishiling.webp",
+    "portrait": "res://assets/ui-portrait-enemy-taibeishiling.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.taibeishiling"
@@ -90,7 +90,7 @@
   {
     "id": "base.enemy.lanlinglingsun",
     "name": "岚翎灵隼",
-    "portrait": "res://assets/portrait-enemy-lanlinglingsun.webp",
+    "portrait": "res://assets/ui-portrait-enemy-lanlinglingsun.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.lanlinglingsun"
@@ -98,7 +98,7 @@
   {
     "id": "base.enemy.qingfenglingtang",
     "name": "青锋灵螳",
-    "portrait": "res://assets/portrait-enemy-qingfenglingtang.webp",
+    "portrait": "res://assets/ui-portrait-enemy-qingfenglingtang.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.qingfenglingtang"
@@ -106,7 +106,7 @@
   {
     "id": "base.enemy.yanbilingyuan_huguo",
     "name": "岩臂灵猿·护果",
-    "portrait": "res://assets/portrait-enemy-yanbilingyuan.webp",
+    "portrait": "res://assets/ui-portrait-enemy-yanbilingyuan.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
     "board_layout": "base.board.yanbilingyuan"
@@ -114,7 +114,7 @@
   {
     "id": "base.enemy.yanbilingyuan_shouxue",
     "name": "岩臂灵猿·守穴",
-    "portrait": "res://assets/portrait-enemy-yanbilingyuan.webp",
+    "portrait": "res://assets/ui-portrait-enemy-yanbilingyuan.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
     "board_layout": "base.board.yanbilingyuan"
@@ -122,7 +122,7 @@
   {
     "id": "base.enemy.shilianmukui",
     "name": "试炼木傀",
-    "portrait": "res://assets/portrait-enemy-shilianmukui.webp",
+    "portrait": "res://assets/ui-portrait-enemy-shilianmukui.webp",
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
     "board_layout": "base.board.shilianmukui"

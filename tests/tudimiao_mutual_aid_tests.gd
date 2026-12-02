@@ -130,6 +130,7 @@ func run() -> void:
 	check(Aid.view(state, 2, -1).completed and count_item(state, third.requirements[0].item_id) == 0, "third request accepts exact four and grants talisman")
 	controller.dismiss_receipt()
 	var batch: int = controller.batch
+	check(state.achievements.sets.aid_months.size()==1,"three deliveries in one month count once")
 	check(state.advance_days(30, "test.aid.month").is_empty(), "advance calendar month")
 	check(not Aid.deliver(state, "", 2, 1, batch).error.is_empty(), "stale monthly request rejected")
 	controller.refresh()
@@ -138,6 +139,7 @@ func run() -> void:
 	controller.select_reward(1)
 	check(Aid.deliver(state, "", 0, 1, controller.batch).error.is_empty(), "new month can complete same entry again")
 	check(Aid.view(state, 0, -1).choice == 1, "new month records other reward")
+	check(state.achievements.sets.aid_months.size()==2,"next month counts as another month")
 	# Warehouse units must not be counted or consumed.
 	var isolated := MapLoadoutStore.candidate(state)
 	var raw: Dictionary = isolated.state.snapshot()

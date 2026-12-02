@@ -1,7 +1,7 @@
 {
   "id": "base.npc.yesongnian",
   "name": "叶松年",
-  "portrait": "res://assets/ui-portrait-yesongnian.webp",
+  "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.yesongnian.welcome",
   "clues": {
@@ -707,6 +707,68 @@
           "speaker": "player",
           "text": "好，我记着。"
         }
+      ],
+      "variants": [
+        {
+          "id": "after_pharmacy",
+          "requires_flags": [
+            "base.story.qinglanchujie.pharmacy_done"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "说起来，清禾那丫头最近又在医馆忙得忘了时辰。"
+            },
+            {
+              "speaker": "player",
+              "text": "她总是这样，劝别人休息，轮到自己就什么都顾不上。"
+            },
+            {
+              "speaker": "npc",
+              "text": "你倒是了解她。"
+            },
+            {
+              "speaker": "player",
+              "text": "从小认识，哪能不知道。"
+            },
+            {
+              "speaker": "npc",
+              "text": "也是。"
+            },
+            {
+              "speaker": "npc",
+              "text": "你们两个小时候，一个闲不住，一个总爱跟着操心，如今倒也没怎么变。"
+            },
+            {
+              "speaker": "player",
+              "text": "清禾姐都能独自看诊了。我跟您学的那点本事，到用时才知道有多要紧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "你替我分过药、记过账，哪样是白学的？"
+            },
+            {
+              "speaker": "player",
+              "text": "也是。真要用起来，才晓得您当初为什么盯得那么细。"
+            },
+            {
+              "speaker": "npc",
+              "text": "哪天做错了，我照样说你。可已经学会的本事，也别自己不当回事。🙂"
+            },
+            {
+              "speaker": "npc",
+              "text": "清禾有她要钻研的事，你也有你的。把手头的本事学扎实，不必急着赶谁。"
+            },
+            {
+              "speaker": "npc",
+              "text": "不过你若路过医馆，替我提醒她一句，忙归忙，饭总得按时吃。"
+            },
+            {
+              "speaker": "player",
+              "text": "好，我记着。"
+            }
+          ]
+        }
       ]
     },
     "base.dialogue.yesongnian.revisit.01": {
@@ -1056,6 +1118,9 @@
       "retire_flags": [
         "base.story.qinglan.joined",
         "base.story.qinglanchujie.accepted"
+      ],
+      "set_facts": [
+        "base.story.qinglanchujie.pharmacy_done"
       ]
     },
     "base.dialogue.yesongnian.story.return": {

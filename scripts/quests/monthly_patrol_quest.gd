@@ -189,7 +189,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.objectives = [{"id":"patrol","text":"战胜河湾三处不同的普通遭遇","show_count":true,"current":saved.victories.size(),"required":int(data.required_victories),"completed":ready(state) or saved.completed,"targets":targets},
 		{"id":"claim","text":"回客栈前街口领取巡护报酬","show_count":false,"completed":saved.completed,"targets":[board()]}]
 	if not ready(state) and not saved.completed: result.objectives.resize(1)
-	result.rewards = [{"kind":"spirit_stones","name":"灵石","quantity":int(data.monthly_reward),"icon":"res://assets/player-status-coin.webp"}]
+	result.rewards = [{"kind":"spirit_stones","name":"灵石","quantity":int(data.monthly_reward),"icon":"res://assets/UI-player-status-coin.webp"}]
 	result.people = [{"name":"周秉和","portrait":data.speakers["base.npc.zhoubinghe"].portrait}]
 	result.location = {"name":"青石河湾","image":"res://assets/gamemap-qingshihewan.webp"}
 	return result

@@ -2,7 +2,7 @@
   "id": "base.board.heiwei_cishu",
   "name": "黑尾祠鼠阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-heiweicishu.webp",
+  "texture": "res://assets/item-zhenpan-enemy-heiweicishu.webp",
   "source_size": [
     1254,
     1254

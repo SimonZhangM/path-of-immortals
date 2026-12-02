@@ -550,15 +550,15 @@ func is_save_browser_open() -> bool:
 
 func _open_save_browser() -> void:
 	var op := RuntimeTrace.begin("ui.save_browser", {"open": true})
-	_open_save_browser_impl()
+	_ensure_save_browser_controller().open()
 	RuntimeTrace.end(op, "", {"visible": is_save_browser_open()})
 
-func _open_save_browser_impl() -> void:
+func _ensure_save_browser_controller() -> Node:
 	if save_browser_controller==null:
 		save_browser_controller = preload("res://scripts/map/map_save_browser_controller.gd").new()
 		save_browser_controller.map = self
 		add_child(save_browser_controller)
-	save_browser_controller.open()
+	return save_browser_controller
 
 func is_world_map_open() -> bool:
 	return world_map != null and world_map.visible
@@ -1020,6 +1020,7 @@ func _sync_player_name() -> void:
 			push_error(error)
 
 func _input(event: InputEvent) -> void:
+	if is_system_menu_open() and is_instance_valid(system_menu_controller.help_manual): return
 	if not Engine.is_editor_hint() and is_inventory_open() and inventory_screen.is_item_document_open():
 		if event is InputEventKey:
 			if event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory")): inventory_screen.item_document.hide()
@@ -1262,6 +1263,17 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if Engine.is_editor_hint() or not event is InputEventKey or not event.pressed or event.echo:
+		return
+	var quick_save := event.is_action_pressed("map_quick_save", false, true)
+	if (quick_save or event.is_action_pressed("map_quick_load", false, true)) and can_save_timed_checkpoint():
+		var focus := get_viewport().gui_get_focus_owner()
+		if focus is LineEdit or focus is TextEdit: return
+		get_viewport().set_input_as_handled()
+		if quick_save:
+			var error := Checkpoints.quick_save_now(loadout, inventory_save_path)
+			status_header.show_save_notice("已保存至 01 快速档" if error.is_empty() else error, not error.is_empty())
+		else:
+			_ensure_save_browser_controller().quick_load()
 		return
 	if is_exit_open():
 		if event.keycode == KEY_ESCAPE:
@@ -1689,7 +1701,7 @@ func _present_event_progress(completed_id: String = "") -> void:
 		var enemy := PartyMemberState.new(loadout.registry.get_enemy(event.enemy_id), loadout.registry)
 		enemy.equip_definition_loadout()
 		_encounter_enemies[event.id] = enemy
-		encounter_dialog.present(event, enemy)
+		encounter_dialog.present(event, enemy, BattleLoot.intimidation_wins(loadout.battle_rewards, event.enemy_id))
 	elif event_state.phase == "reward":
 		dialogue.dismiss()
 		var reward: Dictionary = event_state.active_event().reward
@@ -2244,7 +2256,7 @@ func _accept_chest() -> void:
 	chest_dialog.hide()
 	chest_observation_dialog.hide()
 	event_state.phase = "chest_reward"
-	reward_dialog.present_changes(received)
+	reward_dialog.present_changes(received, true)
 	reward_dialog.close_as_accept = false
 	reward_dialog.close_button.hide()
 	for tile in reward_dialog.change_cards: tile.loadout = loadout

@@ -79,7 +79,6 @@
       "迅疾进攻",
       "体灵转换"
     ],
-    "battle_background": "res://assets/battle-qinglanshandao-lanlinglingsun.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-qinglanshandao-lanlinglingsun.webp"
   }
 }

@@ -293,7 +293,7 @@ func configure(record: Dictionary, category_name: String, square: bool = false) 
 		quality_badge = TextureRect.new()
 		quality_badge.name = "QualityBadge"
 		var badge_texture := AtlasTexture.new()
-		badge_texture.atlas = load("res://assets/levelbq-%d.webp" % quality_level)
+		badge_texture.atlas = load("res://assets/item-level-levelbq%d.webp" % quality_level)
 		# Each badge has its own transparent margins; never clip its decoration
 		# using another grade's (or an older source image's) fixed crop.
 		badge_texture.region = TextureMetrics.inspect(badge_texture.atlas).used_rect

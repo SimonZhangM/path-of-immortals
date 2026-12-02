@@ -19,15 +19,16 @@ func run() -> void:
 				records.append(record)
 	assert(records.size() == 6)
 	assert(records[5].name == "青岚 · 太虚" and records[5].quality == "玄品")
-	assert(records[5].card_frame == "res://assets/level-7.webp")
-	assert(MapItemQuality.background_path("玄品") == "res://assets/level-7.webp")
-	assert(MapItemQuality.background_path("仙品") == "res://assets/level-6.webp")
+	assert(records[5].card_frame == "res://assets/item-level-level6.webp")
+	assert(MapItemQuality.background_path("玄品") == "res://assets/item-level-level6.webp")
+	assert(MapItemQuality.background_path("仙品") == "res://assets/item-level-level7.webp")
 	assert(MapItemQuality.color("玄品") == Color("e33d3d"))
 	assert(MapItemQuality.color("仙品") == Color("e9bd47"))
 	assert(MapItemQuality.level("玄品") == 6 and MapItemQuality.level("仙品") == 7)
 	# Seventh grade is a display-only fixture, never granted to a player.
 	var fairy := records[5].duplicate(true)
 	fairy.quality = "仙品"
+	fairy.card_frame = "res://assets/item-level-level7.webp"
 	fairy.name = "仙品预览"
 	records.append(fairy)
 	for row in 2:
@@ -48,7 +49,7 @@ func run() -> void:
 			var badge := card.quality_badge
 			assert(badge != null)
 			var texture := badge.texture as AtlasTexture
-			assert(texture.atlas.resource_path == "res://assets/levelbq-%d.webp" % (index + 1))
+			assert(texture.atlas.resource_path == "res://assets/item-level-levelbq%d.webp" % (index + 1))
 			assert(texture.atlas.get_image().has_mipmaps())
 			assert(texture.region == Rect2(texture.atlas.get_image().get_used_rect()))
 			assert(badge.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)

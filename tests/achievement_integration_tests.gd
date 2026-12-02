@@ -5,6 +5,10 @@ var map
 
 func transaction_checks() -> void:
 	state=fresh()
+	var bag := state.snapshot()
+	bag.owned_units = {}
+	bag.placements = []
+	check(state.restore(bag).is_empty(),"prepare empty bag for gathering receipts")
 	var event := {"id":"base.map_event.achievement.herb","item_id":"base.material.zhixuecao","reward_prefix":"base.map_reward.achievement.herb"}
 	var options:=MapGatheringOptions.new()
 	check(options.load_options(MapGatheringOptions.path_for_record(state.records[event.item_id])).is_empty(),"gathering options")
@@ -95,7 +99,7 @@ func map_checks() -> void:
 	map.inventory_save_path=path
 	map.achievement_controller.advance(map,.1)
 	check(map.loadout.growth.resources.hp==before,"failed second not replayed")
-	check(map.get_achievement_view().total==36,"tree API current completion total excludes future previews")
+	check(map.get_achievement_view().total==46,"tree API current completion total excludes future previews")
 	# Fractional eligible time is persisted, never augmented by offline time.
 	map.loadout.achievements.recovery_usec=400000
 	check(MapLoadoutStore.save(map.loadout,path).is_empty(),"save partial second")

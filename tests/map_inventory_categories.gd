@@ -47,7 +47,7 @@ func _test_model(config: Dictionary) -> void:
 	for key: String in config.categories:
 		if key == "all":
 			continue
-		records.append({"id": "test.category." + key, "name": config.categories[key], "category": key, "quality": "下品", "acquired_at": records.size(), "quantity": 1, "favorite": key in ["weapon", "pill", "plant", "pill_recipe", "key", "misc"], "icon": "res://assets/weapon-qsdj.webp"})
+		records.append({"id": "test.category." + key, "name": config.categories[key], "category": key, "quality": "下品", "acquired_at": records.size(), "quantity": 1, "favorite": key in ["weapon", "pill", "plant", "pill_recipe", "key", "misc"], "icon": "res://assets/item-weapon-xp-qingshiduanjian.webp"})
 	_check(catalog.replace_entries(records).is_empty(), "all19 leaf categories accept future records")
 	_check(catalog.total_count() == 19 and catalog.visible_entries().size() == 19, "all includes every leaf")
 	for group: String in GROUPS:

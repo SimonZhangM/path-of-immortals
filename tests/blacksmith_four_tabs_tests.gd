@@ -29,14 +29,14 @@ func run() -> void:
 	var headless := DisplayServer.get_name()=="headless"
 	check(dialog.conversing and talk.library.definition.id=="base.npc.hantieshan" and talk.dialogue_rows.get_child_count()>0,"default Han conversation")
 	check(talk.continue_button.visible and talk.topic_buttons.values().all(func(b):return not b.visible),"welcome waits before topic cards")
-	check(talk.library.definition.portrait=="res://assets/ui-portrait-hantieshan.webp","Han dedicated portrait")
-	check(talk.backing.texture.atlas.resource_path.ends_with("tiejiangpu2.webp"),"conversation background")
+	check(talk.library.definition.portrait=="res://assets/ui-portrait-npc-hantieshan.webp","Han dedicated portrait")
+	check(talk.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-tiejiangp-chat.webp"),"conversation background")
 	check(talk.canvas.get_node("ShopCraftTab").text=="强化","fourth tab says enhancement")
 	await capture("conversation")
 	if headless: await click(talk.canvas.get_node("ShopBuyTab"))
 	else: dialog.set_selling(false)
 	check(not dialog.conversing and not dialog.selling and dialog.category=="weapon","purchase defaults to weapons")
-	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-qingshizhen-tiejiangpu.webp"),"purchase background")
+	check(dialog.backing.texture.atlas.resource_path.ends_with("tanchuang-tongyong-tiejiangp-jiaoyi.webp"),"purchase background")
 	check("|".join(dialog.filters.values().map(func(b):return b.text))=="武器|防具|材料|器方","approved purchase categories")
 	check(not dialog.balance_row.get_global_rect().intersects(dialog.craft_tab.get_global_rect()),"wallet avoids fourth tab")
 	await capture("buy")
@@ -60,11 +60,11 @@ func run() -> void:
 	var alchemy := "base.map_event.qingshizhen.alchemy"
 	dialog.present(map.event_registry.events[alchemy],map.shops[alchemy],map.loadout,map.player_status)
 	talk = dialog.conversation_view
-	check(talk.library.definition.portrait=="res://assets/ui-portrait-luhuaizhen.webp" and not talk.library.definition.has("portrait_region"),"Lu dedicated portrait without scene crop")
+	check(talk.library.definition.portrait=="res://assets/ui-portrait-npc-luhuaizhen.webp" and not talk.library.definition.has("portrait_region"),"Lu dedicated portrait without scene crop")
 	var bubble := DialogueBubble.new()
 	bubble.configure("npc",["你好，辰宇。"],talk.library,map.player_status,"张辰宇")
 	talk.dialogue_rows.add_child(bubble)
-	check(bubble.portrait.texture.resource_path.ends_with("ui-portrait-luhuaizhen.webp"),"actual bubble uses Lu image")
+	check(bubble.portrait.texture.resource_path.ends_with("ui-portrait-npc-luhuaizhen.webp"),"actual bubble uses Lu image")
 	await capture("lu-portrait")
 	for path in ["tanchuang-qingshizhen-tiejiangpu","tanchuang-qingshizhen-tiejiangpu2","ui-portrait-hantieshan","ui-portrait-luhuaizhen"]:
 		var texture: Texture2D = load("res://assets/"+path+".webp")

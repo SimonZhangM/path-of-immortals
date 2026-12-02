@@ -76,7 +76,7 @@ def build():
         greetings['entries'][sid] = {'lines': [{'speaker': 'npc', 'text': body}]}
         if index == 5:
             greetings['entries'][sid]['requires_done'] = [PREFIX + 'chat.02']
-    image_path = ROOT / 'assets/ui-portrait-tangyinghe.webp'
+    image_path = ROOT / 'assets/ui-portrait-npc-tangyinghe.webp'
     with Image.open(image_path) as portrait:
         width, height = portrait.size
     definition = {'id': 'base.npc.tangyinghe', 'name': '唐映禾',

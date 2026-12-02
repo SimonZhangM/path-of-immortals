@@ -7,7 +7,7 @@ PEARL = 'base.map_item.t01_0021'
 
 def apply_record(record):
     if record['id'] == PEARL:
-        record.update(quality='凡品', card_frame='res://assets/level-2.webp', required_use_realm_order=1)
+        record.update(quality='凡品', card_frame='res://assets/item-level-level2.webp', required_use_realm_order=1)
     elif record['id'] == 'base.map_item.t01_0083':
         record.update(equipment_rules={'op': 'missing', 'resource': 'hp'}, waste_on_insufficient=False)
     elif record['id'] == 'base.map_item.t01_0095':

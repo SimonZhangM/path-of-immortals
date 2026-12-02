@@ -1,7 +1,7 @@
 {
   "id": "base.npc.tangyinghe",
   "name": "唐映禾",
-  "portrait": "res://assets/ui-portrait-tangyinghe.webp",
+  "portrait": "res://assets/ui-portrait-npc-tangyinghe.webp",
   "portrait_region": [
     0,
     0,

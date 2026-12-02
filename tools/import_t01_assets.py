@@ -42,7 +42,7 @@ def export():
             r.update(id=game_id, asset_id=asset, name=r.get('display_name_override', d['名称']), category=category, quality=d['品级'],
                      quantity=r.get('quantity', 1), acquired_at=r.get('acquired_at', int(asset.rsplit('.', 1)[1]) + 100),
                      enhancement_level=r.get('enhancement_level', 0), icon=r.get('icon', ''),
-                     card_frame=r.get('card_frame', 'res://assets/level-1.webp' if d['品级'] == '下品' else 'res://assets/level-2.webp'),
+                     card_frame=r.get('card_frame', 'res://assets/item-level-level1.webp' if d['品级'] == '下品' else 'res://assets/item-level-level2.webp'),
                      footprint_columns=r.get('footprint_override', [d['宽_格'], d['高_格']])[0],
                      footprint_rows=r.get('footprint_override', [d['宽_格'], d['高_格']])[1],
                      element='base.element.' + ELEMENTS[d['元素']], rule_version=1,

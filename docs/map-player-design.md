@@ -1,5 +1,44 @@
 # 地图玩家移动与帧动画（2026-09-15）
 
+## 男主炼气期走路第二版（2026-12-02）
+
+新视频的 27 帧按源顺序接入 `UI-player-male-level2-walk-27.webp`，替换第一版 30 帧。男性炼气走路按 30 FPS 循环，每轮 0.90 秒，可见高度中位数为 106.4 地图像素。[新版素材及预览](../output/animations/doubao-male-level2-walk-20261202-v02/README.md)
+
+## 女主炼气期走路（2026-12-02）
+
+女主从凡人进入炼气期后，地图步行从 46 帧凡人图切换为 `UI-player-female-level2-walk-34.webp`。以 35 FPS 播放 34 帧，每轮约 0.971 秒，按 106.4 地图像素校准可见高度。女主炼气期的站立、走路与跑步现分别使用 67、34、20 帧的专属图。[源帧和预览](../output/animations/doubao-female-level2-walk-20261202-v01/README.md)
+
+## 女主炼气期跑步（2026-12-02）
+
+女性凡人和炼气期的跑步均为 20 帧。由凡人进入炼气时，地图角色将跑步图切换为 `UI-player-female-level2-run-20.webp`，以 35 FPS 循环，约 0.571 秒一轮，可见高度基准 106.4 地图像素。[炼气跑步原片、PNG 与预览](../output/animations/doubao-female-level2-run-20261202-v01/README.md)
+
+## 男主炼气期跑步（2026-12-02）
+
+进入炼气期后，男性地图角色在跨多个路段跑步时使用 `UI-player-male-level2-run-23.webp`。23 帧按 35 FPS 播放，一轮约 0.657 秒，可见高度中位数为 106.4 地图像素。至此男主炼气期站立、走路、跑步分别使用 90、30、23 帧的专属精灵图。[跑步素材和预览](../output/animations/doubao-male-level2-run-20261202-v01/README.md)
+
+## 男主炼气期走路（2026-12-02）
+
+男性进入炼气期后，走路使用 `UI-player-male-level2-walk-30.webp`。素材取自《男主2走路》的全部 30 帧，游戏按 45 FPS 播放，一轮约 0.667 秒。固定脚底锚点，按 106.4 地图像素校准可见高度。男性凡人走路使用 level1 的 38 帧。运行根据存档境界选择动作，更高境界缺少专属图时沿用最近的已配置素材。[原始帧、预览和打包参数](../output/animations/doubao-male-level2-walk-20261202-v01/README.md)
+
+## 动作素材统一前缀（2026-12-02）
+
+当前8张动作精灵表由player-*统一改为UI-player-*，data/maps/player.json及当前生成器tools/build_player_level_atlases.py同步；level2生成器与男女默认构建入口沿共用生成逻辑采用新名。[全部35张主角资源改名记录](sources/player-assets-prefix-renames-20261202.json)同时记录原图SHA与保留UID。
+
+| 角色 | 当前动作图（assets目录，.webp） |
+| --- | --- |
+| 男性 | UI-player-male-level1-idle-75、UI-player-male-level1-walk-38、UI-player-male-level1-run-22、UI-player-male-level2-idle-90 |
+| 女性 | UI-player-female-level1-idle-105、UI-player-female-level1-walk-46、UI-player-female-level1-run-20、UI-player-female-level2-idle-67 |
+
+仅改资源文件名及引用，原图字节、导入参数、帧数、FPS、人物大小、移动速度与境界回退保持；炼气走跑继续复用各自level1。历史制作目录、元数据及build_legacy_archive的旧批次命名保留，不能据历史名恢复已清理的通用图。未运行生成器或重建图片。
+
+隔离Godot预览已读取男女凡人／炼气共12种动作配置的新路径，地图画面已核对；静态生成器语法与路径替换核对通过。本次未重复进行循环计时或鼠标回归，真实存档未改，停止旧运行后重启生效。下方旧路径仅为历史记录。
+
+## 旧素材清理与重建入口（2026-12-02）
+
+按用户要求，assets中的6张旧通用男女主动画及3张更早期精灵表已删除，当前按性别／境界命名的level1／level2素材保持。下方旧文件名仅为历史，不再指向现存游戏资源。两个180帧采集人物表亦已删除，现行采集继续读取已接入的工具动画。[完整清理记录](assets-reference-audit-2026-12-02.md#已按用户指令清理2026-12-02)。
+
+`build_female_player_atlases.py`／`build_male_player_atlases.py`默认仍转入当前`build_player_level_atlases.py`。当前生成器从现行走路图取得导入配置，不再依赖旧站立表；原通用走跑图不存在时核对现用图与制作元数据SHA后复用，不自复制、不重建旧通用名，PNG源仍取制作归档。旧`build_legacy_archive`仅用于历史批次重放，需要当时的历史输入，本次未运行或重建旧资源。
+
 ## 女性走路调整为35FPS（2026-12-01最新）
 
 按用户要求，女性走路45→35FPS，46帧一轮约1.314秒；凡人animations_by_gender.female.walk与炼气animations_by_level.level2.female.walk同步。构建脚本和现行专项预期同步，避免重建回到45FPS。男性走路仍45FPS，男女跑步35FPS、站立30FPS；帧数、素材、人物大小与移动速度不变。此节覆盖下方历史记录中“女性走45”的状态。

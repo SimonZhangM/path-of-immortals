@@ -236,7 +236,7 @@ func _test_controls_and_retreat() -> void:
 	_check(ui._battle_button.caption == "战斗继续", "space updates central button presentation")
 	manager.restart()
 	await _layout()
-	_check(ui._retreat_button.disabled, "retreat unavailable before battle")
+	_check(not ui._retreat_button.disabled, "retreat available during preparation")
 	_check(ui._settings_button.disabled and ui._settings_button.global_position.x > ui._speed_buttons[2.0].get_global_rect().end.x, "future settings placeholder follows speed controls")
 	ui._speed_buttons[1.0].pressed.emit()
 	_check(manager.simulation.state.phase == GameState.Phase.BATTLE, "play icon starts battle")
@@ -295,13 +295,14 @@ func _test_cultivation_and_feedback() -> void:
 	await _layout()
 	for index in 3:
 		var card: PartyMemberCard = ui.ally_panel.cards[0] if index == 0 else ui.ally_panel.companion_cards[index - 1].portrait_card
-		_check(card.portrait_frame.texture.resource_path == ("res://assets/pt04.webp" if index == 0 else "res://assets/pt000.webp"), "main uses rank frame and companions use shared support frame")
-		_check(card._title.text.ends_with("（%s）" % ["元婴", "炼气", "筑基"][index]), "title shows authoritative cultivation name")
-		_check(card.name_label.text == ["张辰宇 · 元婴", "队友 · 青璃", "队友 · 玄川"][index], "portrait nameplate shows configured name and rank")
+		var member: RefCounted = manager.party[0] if index == 0 else manager.companions[index - 1]
+		_check(card.portrait_frame.texture.resource_path == PartyMemberCard.PLAYER_FRAMES.path_for(member.cultivation_rank_id), "portrait uses member's realm frame")
+		_check(card._title.text.ends_with("（%s）" % member.cultivation.name), "title shows authoritative cultivation name")
+		_check(card.name_label.text == (str(member.definition.name) if index == 0 else "队友 · %s" % member.definition.name), "portrait nameplate shows configured name")
 	var hero_card: PartyMemberCard = ui.ally_panel.cards[0]
 	_check(manager.party[0].set_cultivation_rank("base.cultivation.spirit_transformation"), "cultivation state can change without changing attributes")
 	await _layout()
-	_check(hero_card.portrait_frame.texture.resource_path == "res://assets/pt05.webp" and hero_card.name_label.text == "张辰宇 · 化神", "rank change refreshes both frame and nameplate")
+	_check(hero_card.portrait_frame.texture.resource_path == "res://assets/UI-player-level-6.webp" and hero_card._title.text.ends_with("（化神）"), "rank selects the spirit transformation frame and title")
 	manager.party[0].set_cultivation_rank("base.cultivation.qi_refining")
 	await _layout()
 	manager.move_item(0, GameManager.SWORD_INSTANCE, Vector2i.ZERO)
@@ -408,7 +409,7 @@ func _test_activation_feedback() -> void:
 	_check(bag._pulses.is_empty(), "consumed bottle ghost is removed after pulse")
 
 func _test_details_and_boards() -> void:
-	_check(ui.enemy_panel.bags[0].board_texture.resource_path == "res://assets/zhenpan-bag.webp", "dog uses new 3x3 bag board")
+	_check(ui.enemy_panel.bags[0].board_texture.resource_path == "res://assets/item-zhenpan-enemy-bag.webp", "dog uses new 3x3 bag board")
 	var cards: Array = ui.storage_panel.cards.values()
 	_check(ui.storage_panel._grid.columns == 5, "storage uses five columns")
 	_check(is_equal_approx(cards[0].global_position.y, cards[4].global_position.y) and cards[5].global_position.y > cards[0].global_position.y, "five cards actually fit the first row")
@@ -419,7 +420,7 @@ func _test_details_and_boards() -> void:
 		_check(ui.format_battle_time(example[0]) == example[1], "timer precision and minute rollover")
 	for index in 1:
 		var bag: InventoryView = ui.ally_panel.bags[index]
-		_check(bag.board_texture.resource_path == "res://assets/zhenpan-bag.webp", "correct skin bound by character")
+		_check(bag.board_texture.resource_path == "res://assets/item-zhenpan-enemy-bag.webp", "correct skin bound by character")
 		_check(bag.board_texture.get_size() == bag.board_layout.source_size, "mapping reference matches source image dimensions")
 		var key := bag._tooltip_key_at(bag.cell_center(Vector2i(1, 1)))
 		var tooltip := bag.build_item_tooltip(key) as ItemTooltip

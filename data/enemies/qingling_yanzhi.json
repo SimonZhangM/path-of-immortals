@@ -60,29 +60,7 @@
     "traits": [
       "攻守兼备"
     ],
-    "battle_background": "res://assets/battle-qingshihewan-qinglingyanzhi.webp",
-    "summary": [
-      {
-        "label": "气血",
-        "stat": "hp",
-        "icon": "res://assets/icon-enemy-health.webp"
-      },
-      {
-        "label": "攻击",
-        "value": "穿刺、斩击",
-        "icon": "res://assets/icon-enemy-attack.webp"
-      },
-      {
-        "label": "甲型",
-        "stat": "armor",
-        "icon": "res://assets/icon-enemy-defense.webp"
-      },
-      {
-        "label": "特点",
-        "value": "攻守兼备",
-        "icon": "res://assets/icon-enemy-chara.webp"
-      }
-    ]
+    "battle_background": "res://assets/battle-qingshihewan-qinglingyanzhi.webp"
   },
   "battle_enabled": true,
   "encounter_descriptions": [

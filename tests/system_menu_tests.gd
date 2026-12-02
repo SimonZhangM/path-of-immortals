@@ -83,7 +83,7 @@ func run() -> void:
 	await click(map.status_header.settings_button)
 	check(map.is_system_menu_open(),"gear opens menu")
 	menu = map.system_menu_controller.menu
-	check(not menu.buttons.settings.disabled and menu.buttons.help.disabled,"settings enabled and help remains unavailable")
+	check(not menu.buttons.settings.disabled and not menu.buttons.help.disabled,"settings and help enabled")
 	await click(menu.buttons.saves)
 	check(map.is_save_browser_open() and not menu.visible,"save button opens child without double shade")
 	check(controller.browser.menu_back==null and controller.browser.delete_button.text=="删除","child uses bottom delete and corner close")

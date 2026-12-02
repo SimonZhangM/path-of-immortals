@@ -33,39 +33,39 @@ func _run() -> void:
 	_check(not screen.status_header.map_title.visible, "river-bay title artwork is hidden in town")
 	var ids := {}
 	var location_icons := {
-		"N01": "res://assets/map-xianmenshangpu.webp",
-		"N02": "res://assets/map-likai-you.webp",
-		"N03": "res://assets/map-home.webp",
-		"N04": "res://assets/map-likai-you.webp",
-		"N05": "res://assets/map-xiuliansuo.webp",
-		"N11": "res://assets/map-xuyuanshu.webp",
-		"N13": "res://assets/map-jiuguan.webp",
-		"N14": "res://assets/map-caoyaopu.webp",
-		"N15": "res://assets/map-likai-zuo.webp",
-		"N16": "res://assets/map-shangpu.webp",
-		"N18": "res://assets/map-gonggaolan.webp",
-		"N19": "res://assets/map-liandan.webp",
-		"N32": "res://assets/map-yiguan.webp",
-		"N22": "res://assets/map-zhiwu.webp",
-		"N23": "res://assets/map-tiejiangpu.webp",
-		"N24": "res://assets/map-yizhan.webp",
-		"N25": "res://assets/map-likai-zuo.webp",
-		"N27": "res://assets/map-tudici.webp",
-		"N30": "res://assets/map-likai-zuo.webp",
+		"N01": "res://assets/map-icon-xianmenshangpu.webp",
+		"N02": "res://assets/map-icon-likai-you.webp",
+		"N03": "res://assets/map-icon-zijia.webp",
+		"N04": "res://assets/map-icon-likai-you.webp",
+		"N05": "res://assets/map-icon-xiuliansuo.webp",
+		"N11": "res://assets/map-icon-xuyuanshu.webp",
+		"N13": "res://assets/map-icon-jiuguan.webp",
+		"N14": "res://assets/map-icon-caoyaopu.webp",
+		"N15": "res://assets/map-icon-likai-zuo.webp",
+		"N16": "res://assets/map-icon-shangpu.webp",
+		"N18": "res://assets/map-icon-gonggaolan.webp",
+		"N19": "res://assets/map-icon-liandan.webp",
+		"N32": "res://assets/map-icon-yiguan.webp",
+		"N22": "res://assets/map-icon-zhiwu.webp",
+		"N23": "res://assets/map-icon-tiejiangpu.webp",
+		"N24": "res://assets/map-icon-yizhan.webp",
+		"N25": "res://assets/map-icon-likai-zuo.webp",
+		"N27": "res://assets/map-icon-tudici.webp",
+		"N30": "res://assets/map-icon-likai-zuo.webp",
 	}
 	for point: MapRoutePoint in points.get_children():
-		_check(point.texture.resource_path == "res://assets/mapdot.webp", "town markers reuse river-bay mapdot")
+		_check(point.texture.resource_path == "res://assets/map-dot.webp", "town markers reuse river-bay map-dot")
 		if location_icons.has(point.name):
 			var sign := point.get_node_or_null("Sign") as Sprite2D
 			_check(sign != null, "assigned town stop has a location signpost")
 			if sign != null:
-				var frame_path := "res://assets/mapdot5.webp"
+				var frame_path := "res://assets/map-dot5.webp"
 				var frame_scale := 0.95663265
 				if point.name in ["N11", "N22", "N27"]:
-					frame_path = "res://assets/mapdot2.webp"
+					frame_path = "res://assets/map-dot2.webp"
 					frame_scale = 0.81168831
 				elif point.name == "N03":
-					frame_path = "res://assets/mapdot3.webp"
+					frame_path = "res://assets/map-dot3.webp"
 					frame_scale = 0.861276987
 				_check(sign.texture is AtlasTexture and sign.texture.atlas.resource_path == frame_path, "town signpost uses its assigned frame")
 				var authored_position: Vector2 = screen.sign_motion.signs[point.point_id].position

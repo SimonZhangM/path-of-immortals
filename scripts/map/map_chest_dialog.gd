@@ -15,6 +15,7 @@ func _init() -> void:
 	super(true)
 	name="MapChestDialog"
 	accept_button=open_button
+	accept_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	review_button=later_button
 	_label("选择一件物品",Rect2(1030,294,205,39),24,true).set_meta("center_visible_text",true)
 	warning=RichTextLabel.new()

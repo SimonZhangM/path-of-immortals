@@ -99,6 +99,10 @@ static func migrate_breakthrough_attempt(growth: Dictionary) -> void:
 static func rank_id(growth: Dictionary) -> String:
 	return "base.cultivation." + str(rules().realms[int(growth.realm)].id)
 
+# Layers 1–3, 4–6, 7–9 and 10 are the four phases of a cultivated realm.
+static func phase_index(layer: int) -> int:
+	return floori((clampi(layer, 1, 10) - 1) / 3.0)
+
 # Explicit modifier boundary for future verified pill/effect contributions.
 # Values are fractions (0.20 adds twenty percentage points), not multipliers.
 static func breakthrough_chance(growth: Dictionary, bonus: float = 0.0) -> float:
@@ -161,6 +165,7 @@ static func book_target(library: CultivationLibrary, knowledge: CultivationKnowl
 
 static func book_error(growth: Dictionary, library: CultivationLibrary, knowledge: CultivationKnowledge, book_id: String) -> String:
 	if not library.books.has(book_id): return "未知功法"
+	if not knowledge.is_admitted(book_id): return "尚未入门，需前往青岚宗对应山峰领悟"
 	var book: Dictionary = library.books[book_id]
 	if str(book.element).trim_prefix("base.element.") not in growth.roots: return "缺少对应灵根"
 	var next := knowledge.level(book_id)+1

@@ -87,7 +87,7 @@ def compile_item(x,level):
     template=next((r for r in inventory if r['category']==category and r.get('subcategory')==x['form']),next(r for r in inventory if r['category']==category))
     ident='base.map_item.expansion_'+code
     r=dict(id=ident,name=x['name'],category=category,quality=x['quality'],quantity=1,acquired_at=300+int(x['review_no']),
-      enhancement_level=level,icon=original.get(ident,{}).get('icon',template['icon']),card_frame='res://assets/level-'+('2' if x['quality']=='凡品' else '3')+'.webp',
+      enhancement_level=level,icon=original.get(ident,{}).get('icon',template['icon']),card_frame='res://assets/item-level-level'+('2' if x['quality']=='凡品' else '3')+'.webp',
       footprint_columns=x['size'][0],footprint_rows=x['size'][1],element='base.element.'+elements.get(x['element'],'water'),
       rule_version=1,effects=[],base_stamina_cost=s['cost']['stamina'],spirit_cost=s['cost']['spirit'],hp_cost=s['cost']['hp'],cooldown=s['cooldown'],
       source_location='equipment-master-review-2026-11-15::'+x['review_no'],uses_per_unit=0,subcategory=x['form'],grant_on_start=False,

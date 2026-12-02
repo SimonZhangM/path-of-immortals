@@ -8,7 +8,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -47,7 +47,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -57,7 +57,7 @@
     },
     "base.npc.qinglan.outer_disciple": {
       "name": "青岚宗弟子",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
       "portrait_region": [
         0,
         0,
@@ -68,7 +68,7 @@
     },
     "base.npc.shenyanzhou": {
       "name": "沈砚舟",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
       "portrait_region": [
         0,
         0,
@@ -79,7 +79,7 @@
     },
     "base.npc.suqinghe": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -789,9 +789,9 @@
     },
     "return_jade_reply": {
       "lines": [
-        "能帮上忙就好。倒是你，为我来回奔波，辛苦了。",
-        "你安心歇着，我这就去请清禾姐。",
-        "好，路上当心。"
+        "好，我收着。方才听见林子里那么乱，我还在想，幸好这玉佩在你手里。",
+        "我躲过去了。水就放在你手边，我去请清禾姐。",
+        "嗯。我在这儿等你。"
       ],
       "line_speakers": [
         "base.npc.shenyanzhou",

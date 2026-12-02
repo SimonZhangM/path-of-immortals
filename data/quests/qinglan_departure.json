@@ -83,7 +83,7 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-male1-1.webp",
+    "portrait": "res://assets/UI-player-male1-1.webp",
     "portrait_region": [
       0,
       0,
@@ -123,7 +123,7 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-male1-1.webp",
+      "portrait": "res://assets/UI-player-male1-1.webp",
       "portrait_region": [
         0,
         0,
@@ -133,7 +133,7 @@
     },
     "base.npc.mother": {
       "name": "母亲",
-      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+      "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
       "portrait_region": [
         0,
         0,
@@ -144,7 +144,7 @@
     },
     "base.npc.yesongnian": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp",
       "portrait_region": [
         0,
         0,
@@ -155,7 +155,7 @@
     },
     "base.npc.suqinghe": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
       "portrait_region": [
         0,
         0,
@@ -166,7 +166,7 @@
     },
     "base.npc.xieyunshu": {
       "name": "谢云舒",
-      "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+      "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
       "portrait_region": [
         0,
         0,
@@ -177,7 +177,7 @@
     },
     "base.npc.shenyanzhou": {
       "name": "沈砚舟",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
       "portrait_region": [
         0,
         0,
@@ -188,7 +188,7 @@
     },
     "base.npc.qinglan_gate_guard": {
       "name": "守门弟子",
-      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shanmenzhishou.webp",
       "portrait_region": [
         0,
         0,
@@ -199,7 +199,7 @@
     },
     "base.npc.fangzhili": {
       "name": "沈知州",
-      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait": "res://assets/ui-portrait-npc-shenzhizhou.webp",
       "portrait_region": [
         0,
         0,
@@ -210,7 +210,7 @@
     },
     "base.npc.shaodingshan": {
       "name": "邵定山",
-      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait": "res://assets/ui-portrait-npc-shaodingshan.webp",
       "portrait_region": [
         0,
         0,
@@ -221,7 +221,7 @@
     },
     "base.npc.luochengan": {
       "name": "罗承安",
-      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait": "res://assets/ui-portrait-npc-luochengan.webp",
       "portrait_region": [
         0,
         0,
@@ -232,7 +232,7 @@
     },
     "base.npc.qinglan_helpful_senior": {
       "name": "热心师兄",
-      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait": "res://assets/ui-portrait-npc-lurenshixiong.webp",
       "portrait_region": [
         0,
         0,
@@ -265,7 +265,7 @@
         "这里有两百块灵石，你带着。到了山上，修炼、添置东西都用得上。",
         "两百块？娘，你自己留够了吗？",
         "留着呢。娘在家里花用不多，你刚出门，要用钱的地方还多。",
-        "那我收着，您也别太省。等我安顿下来，就给您写信。",
+        "那我收着。娘，你在家也别太省。等我安顿下来，就给你写信。",
         "嗯。该花的就花，别为了省几块灵石，让自己受委屈。",
         "（母亲又从柜中取出一只小布袋，放到你手里。）",
         "这个储物袋也带上。你如今会用灵力了，正好用得着。",
@@ -414,7 +414,7 @@
         "你还没交代呢。",
         "那现在交代。安顿好了，给我写封信。住哪儿、学些什么，都说说，也让我给外公报个平安。",
         "记下了，到了就写。",
-        "（清禾笑了笑，替你把肩上翻折的包袱带理好。）",
+        "（清禾把你送到医馆门口，扶着门，又叫住了你。）",
         "去吧。真有不顺心的，也能跟我说，别只捡好事写。"
       ],
       "line_speakers": [
@@ -456,7 +456,7 @@
       "step": "outpost",
       "lines": [
         "我叫谢云舒，是青岚宗的外门弟子，跟顾师兄来镇上当值。你是来找人，还是问入宗的事？",
-        "我叫{player.full_name}，在叶伯的药铺帮工。想问问入宗，也想找沈砚舟沈师兄。",
+        "两样都是。我叫{player.full_name}，跟镇上药铺的叶伯学过识药。我想去青岚宗求学，也想见见沈砚舟师兄。",
         "可以呀。你现在修行到哪一步了？",
         "现在是{player.cultivation}。沈师兄之前在医馆时，说想求学可以去找他。",
         "原来在河湾帮他的是你呀。多亏你替他找药，又请清禾姐去接人。谢谢你呀。",
@@ -650,7 +650,7 @@
     "road_signpost": {
       "step": "road_signpost",
       "lines": [
-        "（在岔口停下，认出路标上的青岚宗字样。你拢了拢包袱，沿着有路标的一侧继续向上。）",
+        "（你在岔口停下，认出路标上的青岚宗字样，摸了摸腰间的储物袋，沿石阶继续向上。）",
         "是这边。"
       ],
       "line_speakers": [
@@ -682,7 +682,7 @@
         "是副好根骨。往这一系深处学，值得好好下功夫。不过，先别忙着高兴，入门这一关还得你自己过。",
         "（收回手，低头看了看自己的掌心。）",
         "那往后挑功法，就得先看自己的灵根？",
-        "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
+        "你感应的是{实际属性列表}灵气。往后挑有灵根要求的功法，先看合不合这一系。",
         "那我就先专心练这一系？",
         "先挑一门眼下合用的，把它练熟。",
         "还得留意功法要求的境界。灵根合适，也不代表现在就能学。拿不准的，先问教习。",
@@ -923,7 +923,7 @@
         "{实际属性列表}四系，归在伪灵根一类。资质上有些可惜，不过你已引气，先看今日的考核。",
         "那……还能参加考核吗？",
         "当然。你都已经引气了，怎么不能考？灵根的名目归名目，台上能把本事使出来，才是今日要看的。",
-        "你能选四系功法，也有自己的长处。往后把心思用在合适的功法上，别一直惦记这两个字。",
+        "你有四系可选。日后挑到一门趁手的功法，好好练就是。册上这个名目，你别一直搁在心上。",
         "（收回手，低头看了看自己的掌心。）",
         "那往后挑功法，就得先看自己的灵根？",
         "对。灵根是你感应灵气、修习对应法门的根基。你有{实际属性列表}灵根，就能从这些属性的功法里挑；没有对应灵根，拿到书也练不了。",
@@ -998,7 +998,7 @@
         "先测灵根。手掌放上去，放松便好，不必强催灵力。",
         "（将手掌贴上测灵石。石面浮出浅浅的纹路，片刻后，灵根所对应的光纹逐一清晰起来。）",
         "（考核执事等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
-        "{实际属性列表}五系，也是伪灵根。资质上有些可惜，不过能引气走到这里，前面的功夫没有白下。",
+        "{实际属性列表}，五系俱全，按宗里的分法，归作伪灵根。资质上有些可惜，不过能引气走到这里，前面的功夫没有白下。",
         "是不大好？",
         "不必只盯着这个名目。今天能不能过关，还是看你怎样用手里的本事。",
         "你能学的属性多。先从里面挑一门真正合用的，练熟了，再看看还缺什么。五系都有，不等于你非得五系一起练。",
@@ -1312,9 +1312,9 @@
         "嗯。要用什么、不明白什么，先来问我。只是我这阵子还得养伤，跑远路的事可帮不了你。",
         "你安心养着。真有不明白的，我再来找你。",
         "好。今日跑了不少地方，先歇歇。缓过劲来，也可以在附近走走，熟悉一下。",
-        "往后在宗里，每日的修炼可别落下。刚入门的时候，进境慢些不打紧，先把根基打牢。",
-        "功法里有拿不准的地方，就来问我，或去请教执事。弄明白了再练，别自己硬试。",
-        "记住了。我会好好修炼的。",
+        "明儿练功，先把你在家练顺的那段吐纳接着练。山上新鲜事多，可别一翻开新书，就把老本事搁下了。",
+        "下回你来看我，把《引气诀》也带来。上回在医馆，我不是答应过，有看不懂的地方可以问我么？",
+        "那我可记住了。你也得好好养着，等我来问。",
         "那就好。我先回去了，你也早些休息。",
         "（将行李放进屋里，回头看时，他已带上门走了。你把《引气诀》放在桌边，将古镜仍用布包好。）"
       ],
@@ -1521,35 +1521,35 @@
   "people": {
     "mother": {
       "name": "母亲",
-      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp"
+      "portrait": "res://assets/ui-portrait-npc-linwanqing.webp"
     },
     "pharmacy": {
       "name": "叶松年",
-      "portrait": "res://assets/ui-portrait-yesongnian.webp"
+      "portrait": "res://assets/ui-portrait-npc-yesongnian.webp"
     },
     "clinic": {
       "name": "苏清禾",
-      "portrait": "res://assets/UI-portrait-suqinghe.webp"
+      "portrait": "res://assets/ui-portrait-npc-suqinghe.webp"
     },
     "outpost": {
       "name": "谢云舒",
-      "portrait": "res://assets/ui-portrait-xieyunshu.webp"
+      "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp"
     },
     "shen": {
       "name": "沈砚舟",
-      "portrait": "res://assets/ui-portrait-shenyanzhou.webp"
+      "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp"
     },
     "examiner": {
       "name": "邵定山",
-      "portrait": "res://assets/ui-portrait-shaodingshan.webp"
+      "portrait": "res://assets/ui-portrait-npc-shaodingshan.webp"
     },
     "puppet": {
       "name": "试炼木傀",
-      "portrait": "res://assets/ui-portrait-shilianmukui.webp"
+      "portrait": "res://assets/ui-portrait-enemy-shilianmukui-juqing.webp"
     },
     "registrar": {
       "name": "沈知州",
-      "portrait": "res://assets/ui-portrait-shenzhizhou.webp"
+      "portrait": "res://assets/ui-portrait-npc-shenzhizhou.webp"
     }
   },
   "objectives": [
@@ -1771,8 +1771,8 @@
     "excellent_seconds": 45,
     "excellent_line": "好！四十五秒之内便击破了木傀！初入修行就能有这样的表现，实在难得。阵盘配得好，出手也利落，这一场考得漂亮！去执事堂找沈知州办理入门登记吧。",
     "timeout_summary": "一分钟已到，考核尚未通过。请先到考核台后方的休息处休息一次，调整阵盘配置后再来挑战。",
-    "choice_line": "准备好了便上台。木傀有五百生命，没有攻击力，可以全力攻击；一分钟内击破才算通过。也可先休息、调整阵盘，再来试过。",
-    "replay_choice_line": "还想试试身手？木傀仍是五百生命，不会还手，限时一分钟。四十五秒内击破，可达成“从容应试”。准备好就上台吧。",
+    "choice_line": "开战就计时，一分钟。木傀不会还手，放开手打。阵盘还没理顺，就先在台边准备。\n【考核】木傀气血 500，限时 60 秒。",
+    "replay_choice_line": "还想再试一场？好。这回试试，能不能在四十五秒里把它打倒。\n【考核】木傀气血 500，限时 60 秒。45 秒内击破可达成「从容应试」。",
     "replay_victory_summary": "木傀挑战完成。成绩已记录，可回到台边再次挑战。",
     "replay_timeout_summary": "一分钟已到，本次挑战结束。可以休息、调整阵盘后再来，不影响已经通过的入门考核。"
   },

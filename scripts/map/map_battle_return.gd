@@ -83,6 +83,7 @@ func _award_victory() -> String:
 	# Victory loot may overflow the bag; map travel then disables running.
 	# Never block the result screen or discard earned drops because the bag is full.
 	error = state.restore(prepared.snapshot)
+	var book_practice := 0
 	var respawn_days := int(events.registry.events[event_id].get("respawn_days",0))
 	if error.is_empty() and respawn_days>0:
 		var deadline := WorldCalendar.current_day(state.calendar)+respawn_days
@@ -93,10 +94,17 @@ func _award_victory() -> String:
 		for key: String in player_status.resources: state.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		var rewards: Dictionary=enemy.get("progression_rewards",{})
 		var cultivation_reward := MapLoadoutState.Achievements.cultivation(state,CultivationGrowth.cents(float(rewards.get("cultivation",0))))
-		if CultivationGrowth.award(state.growth,cultivation_reward)<cultivation_reward: state.achievements.cultivation_remainder=0
+		var credited := CultivationGrowth.award(state.growth, cultivation_reward)
+		if credited < cultivation_reward: state.achievements.cultivation_remainder=0
+		if credited > 0 and not state.knowledge.primary_book_id.is_empty():
+			var primary := state.knowledge.primary_book_id
+			var previous_level := state.knowledge.level(primary)
+			book_practice = CultivationGrowth.award_book(state.growth, state.registry.library, state.knowledge, primary, credited)
+			if state.knowledge.level(primary) > previous_level: state.sync_learned_spells(primary, previous_level)
 		state.growth.experience=int(state.growth.get("experience",0))+MapLoadoutState.Achievements.experience(state,int(rewards.get("experience",0)))
 	if error.is_empty():
 		MapLoadoutState.Achievements.record_battle(state,_battle_id,manager.enemies.map(func(member): return member.definition),manager.party[0].combat_hp_loss==0,manager.simulation.state.finished_at_usec)
+		MapLoadoutState.Achievements.record_ape_victory(state, manager.enemies[0])
 		MerchantRoadQuest.record_victory(state,event_id)
 		preload("res://scripts/quests/monthly_patrol_quest.gd").record_victory(state,event_id)
 		DeerRestQuest.record_victory(state,event_id)
@@ -108,6 +116,10 @@ func _award_victory() -> String:
 		var gained: Array = entry.units.filter(func(unit: Dictionary): return not manager._durable_snapshot.owned_units.has(unit.id))
 		if not gained.is_empty(): manager.storage.put({"instance_id": gained[0].id, "item_id": entry.item_id, "units": gained})
 	manager._durable_snapshot = state.snapshot()
+	manager.loot_practice_caption = ""
+	if book_practice > 0:
+		var book_name: String = state.registry.library.books[state.knowledge.primary_book_id].name
+		manager.loot_practice_caption = "《%s》修炼度 +%s" % [book_name, CultivationGrowth.display(book_practice / 100.0)]
 	manager.loot_item_ids.assign(prepared.drops)
 	var names: PackedStringArray = []
 	for item_id: String in prepared.drops: names.append(manager.registry.get_item(item_id).display_name + " ×1")
@@ -120,10 +132,13 @@ func _award_victory() -> String:
 func return_to_map() -> String:
 	if _returning:
 		return ""
-	if manager.simulation == null or not manager.simulation.state.is_finished():
+	if manager.simulation == null:
 		return "战斗尚未结束。"
-	_record_result()
-	if not reward_error.is_empty(): return reward_error
+	var preparing := manager.simulation.state.phase == GameState.Phase.PREPARATION
+	if not preparing:
+		if not manager.simulation.state.is_finished(): return "战斗尚未结束。"
+		_record_result()
+		if not reward_error.is_empty(): return reward_error
 	if not manager.persist_consumption():
 		return "消耗记录保存失败，请重试。"
 	var landing_point := point_id
@@ -146,6 +161,8 @@ func return_to_map() -> String:
 		if not save_error.is_empty(): return save_error
 		manager._durable_snapshot=next.snapshot()
 		preload("res://scripts/entry/save_checkpoints.gd").after_action(next,save_path,"battle_return")
+	if preparing and events.active_id == event_id:
+		events.cancel_encounter()
 	if is_instance_valid(retained_map):
 		var restore_error: String = retained_map.resume_after_battle(manager._durable_snapshot)
 		if not restore_error.is_empty(): return restore_error

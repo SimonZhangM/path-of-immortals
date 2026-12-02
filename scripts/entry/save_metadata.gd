@@ -6,6 +6,9 @@ static var active_path := ""
 static var started_ms := 0
 static var base_ms := 0
 static var complete_history := false
+static var _focused := true
+static var _background_since_ms := 0
+static var _background_total_ms := 0
 
 static func start(path: String) -> void:
 	if path.is_empty() or path == "user://entry_flow_preview.json" or path == active_path: return
@@ -18,10 +21,23 @@ static func start(path: String) -> void:
 	base_ms = maxi(0,int(info.get("playtime_ms",0)))
 	complete_history = bool(info.get("playtime_complete",false))
 	started_ms = Time.get_ticks_msec()
+	_background_since_ms = started_ms
+	_background_total_ms = 0
+
+static func set_application_focus(focused: bool) -> void:
+	if focused == _focused: return
+	_focused = focused
+	if active_path.is_empty(): return
+	var now := Time.get_ticks_msec()
+	if focused:
+		_background_total_ms += now - _background_since_ms
+	else:
+		_background_since_ms = now
 
 static func current_playtime_ms(path: String) -> int:
 	if path.is_empty() or path != active_path: return -1
-	return base_ms + maxi(0,Time.get_ticks_msec()-started_ms)
+	var end_ms := Time.get_ticks_msec() if _focused else _background_since_ms
+	return base_ms + maxi(0, end_ms - started_ms - _background_total_ms)
 
 static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dictionary:
 	var result := raw.duplicate(true)
@@ -39,7 +55,7 @@ static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dicti
 	info.chapter_id = str(info.get("chapter_id","prologue"))
 	if Slots.is_working(path): info.save_kind = "session"
 	if path == active_path and not active_path.is_empty():
-		info.playtime_ms = base_ms+maxi(0,Time.get_ticks_msec()-started_ms)
+		info.playtime_ms = current_playtime_ms(path)
 		info.playtime_complete = complete_history
 	elif previous.is_empty():
 		info.playtime_ms = 0

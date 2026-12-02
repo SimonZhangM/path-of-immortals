@@ -82,7 +82,6 @@
       "护甲恢复",
       "粘丝迟滞"
     ],
-    "battle_background": "res://assets/battle-wumingjiuci-xuejuhuizhu.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-wumingjiuci-xuejuhuizhu.webp"
   }
 }

@@ -73,7 +73,7 @@ def build():
     greetings['once'] = [dict(entry=visit_id, requires_done=[PREFIX + 'chat.03'])]
     greetings['entries'][visit_id] = dict(lines=lines('闲聊04｜来看看你'), archive_topic='chat')
 
-    portrait = ROOT / 'assets/ui-portrait-chengsuning.webp'
+    portrait = ROOT / 'assets/ui-portrait-npc-chengsuning.webp'
     with Image.open(portrait) as image:
         width, height = image.size
     definition = dict(id='base.npc.chengsuning', name='程素宁',

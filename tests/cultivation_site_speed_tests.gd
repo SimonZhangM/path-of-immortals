@@ -28,6 +28,7 @@ func run() -> void:
 	state.storage.take_one("speed.guide")
 	var book_id: String = state.registry.library.books.keys()[0]
 	state.storage.put(state._unit("speed.book",book_id))
+	state.knowledge.admit(state.registry.library,book_id)
 	var initial := state.snapshot()
 	var resources: Dictionary = map.player_status.resources.duplicate(true)
 	var event: Dictionary = map.event_registry.events[EVENT]

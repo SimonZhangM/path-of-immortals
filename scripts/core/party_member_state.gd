@@ -11,6 +11,7 @@ var inventory: InventoryState
 var board: BoardLayout
 var combat_tracking := false
 var combat_hp_loss := 0.0
+var completed_hp_recoveries := {}
 var hp: float:
 	set(value):
 		if combat_tracking and value < hp: combat_hp_loss += hp-value

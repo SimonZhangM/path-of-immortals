@@ -1,10 +1,13 @@
 class_name MapGatheringOptions
 extends RefCounted
 
+const HERB_BACKGROUND := "res://assets/tanchuang-tongyong-caiyao.webp"
+const MINING_BACKGROUND := "res://assets/tanchuang-tongyong-wakuang.webp"
+
 var methods: Array[Dictionary] = []
 var locations: Dictionary = {}
 var profile_path := "res://data/ui/gathering_options.json"
-var background := "res://assets/tanchuang-caiji1.webp"
+var background := HERB_BACKGROUND
 var unit := "株"
 var activity := "采集"
 var text_buttons := false
@@ -34,7 +37,8 @@ func load_options(path := "res://data/ui/gathering_options.json") -> String:
 		if not (offset is int or offset is float) or not is_finite(float(offset)): return "采集文字偏移无效：" + key
 	if not native_buttons is bool: return "采集按钮类型无效。"
 	if not raw.get("gathering_animation", {}) is Dictionary: return "采集动画配置无效。"
-	var next_background: Variant = raw.get("background", "res://assets/tanchuang-caiji1.webp")
+	var default_background := MINING_BACKGROUND if raw.get("activity", "采集") == "采矿" or path.get_file() == "mining_options.json" else HERB_BACKGROUND
+	var next_background: Variant = raw.get("background", default_background)
 	if not next_background is String or not ResourceLoader.exists(next_background, "Texture2D"): return "采集底图缺失。"
 	var next_frame: Variant = raw.get("illustration_frame", "")
 	if not next_frame is String: return "采集场景边框路径无效。"

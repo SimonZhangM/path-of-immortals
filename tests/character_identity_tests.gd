@@ -29,7 +29,7 @@ func run() -> void:
 	await click(page.primary_button)
 	var form = page.identity_form
 	check(page.current_page == 3 and form.visible and page.button_label.text == "选择灵根", "third page shows the form and new action caption")
-	check(form.name_input.text.is_empty() and form.name_input.placeholder_text == "请输入姓名", "name starts with centered placeholder")
+	check(form.name_input.text.is_empty() and form.name_input.max_length == 3, "editable name starts empty with a three-character limit")
 	check(page.creation_draft.gender.is_empty(), "no gender silently selected")
 	await click(form.gender_buttons[0])
 	check(page.creation_draft.gender == "male" and form.gender_buttons[0].button_pressed and not form.gender_buttons[1].button_pressed, "male selection is exclusive")
@@ -96,7 +96,7 @@ func run() -> void:
 		var previous_name := ""
 		for block in 3:
 			var seen := {}
-			for index in 100:
+			for index in pool_state._pool.size():
 				var name: String = pool_state.draw_name()
 				check(not seen.has(name) and name != previous_name, "shuffle bag remains unique within and across rounds")
 				seen[name] = true

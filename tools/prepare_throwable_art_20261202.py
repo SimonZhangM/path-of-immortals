@@ -10,7 +10,7 @@ ARMOR = ROOT/'output/imagegen/物品汇总/低品级增补_20261118/原模板重
 SPECS = [
  ('bojiabiao','cool gray steel blade and a small warm ivory tooth insert, dark metal binding',
   'ONE compact armor-peeling throwing dart, diagonally oriented from lower left sharp point to upper right short butt. A broad asymmetrical leaf-shaped steel cutting head with three shallow backward-facing cutting notches along one side; a single broad raised central ridge, two large readable steel faces. A narrow ivory tooth wedge is inset near the base, gripped by a plain dark iron collar. Short integrated metal tail, no sword hilt or long handle, no tassel. Distinct, practical, complete silhouette.',
-  'item-anqi-liuyebiao.webp','approved throwing blades: steel planes and edge treatment, not the three-blade count or tassels'),
+  'item-anqi-fp-liuyebiao.webp','approved throwing blades: steel planes and edge treatment, not the three-blade count or tassels'),
  ('liaoyading','a warm ivory beast fang with a narrow dark iron collar and simple iron cap',
   'ONE slightly curved beast-fang throwing spike, diagonally from lower left pointed tip to upper right thick root. The long fang tapers continuously to a sharp natural point; its rounded base is held in a short dark iron sleeve with two broad bands. A small flat iron end cap, no handle and no feathers. One restrained groove and broad ivory-to-warm-gray shaded faces convey bone; avoid cracks covering the whole surface. Clearly a crafted fang spike rather than a dagger or loose tooth specimen.',
   'item-enemy-heiweicishu-yingmenchi.webp','approved tooth: bone color planes and natural taper, adapted into one iron-collared throwing spike'),
@@ -19,10 +19,10 @@ SPECS = [
   'item-weapon-xp-pibian.webp','approved whip: clear broad braided cord and flexible curve treatment, not the long handle or leather material'),
  ('zhuifengyubiao','silver-gray steel with muted teal accents and two pale gray-green feathers',
   'ONE streamlined feather throwing dart, diagonally from lower left blade point to upper right fletching. The steel head is a slim leaf-shaped cutting blade with a slightly swept profile and one restrained curved channel. At the short narrow butt are exactly two natural pale gray-green feathers, compact and swept backward, with a small plain dark binding. Feathers have a few broad vane groups, not microscopic barbs. Strong visual difference from a handled knife: short dart body, purposeful fletching, no long hilt, no large gems or flying wind ribbons.',
-  'item-anqi-liuyebiao.webp','approved throwing blades: broad steel shading, cool palette and crisp edges, not its grouped blades or cloth tassels'),
+  'item-anqi-fp-liuyebiao.webp','approved throwing blades: broad steel shading, cool palette and crisp edges, not its grouped blades or cloth tassels'),
  ('liekezhui','gray steel reinforced with dark green-gray hard shell plates',
   'ONE short armor-splitting throwing awl, diagonal from lower left sharp point to upper right broad rounded butt. A stout tapered steel cone has three broad spiraling ridges, clearly hand-forged with simple large faces, not a precision machine drill. The rear third is reinforced by three overlapping dark green-gray shell segments and one plain metal rim. Compact heavy profile, fully visible point and butt, no handle, no screw threads of tiny repeated pitch, no gemstones or chains.',
-  'item-anqi-liuyebiao.webp','approved steel blades: steel face highlights and hand-painted finish, adapted to a thick shell-reinforced awl'),
+  'item-anqi-fp-liuyebiao.webp','approved steel blades: steel face highlights and hand-painted finish, adapted to a thick shell-reinforced awl'),
  ('chizonghuoji','aged reddish copper, a restrained dark red mane tuft, one small dull jade seal',
   'ONE ancient copper fire-caltrop projectile. A compact rounded copper core with four thick triangular points extending in different directions, all fully visible and connected, readable as a single spiked object. Three-quarter view with broad warm-copper planes and narrow bright edges. A small reddish mane tuft is tucked into one seam, and one modest dull pale-jade plug seals the center. Red remains localized to the tuft and copper tint. No live flames, smoke, floating embers, ornate crown shape, modern fuse or cluster of multiple caltrops.',
   'item-armor-fp-chitongjia.webp','approved copper armor: copper palette, large painted planes and narrow highlights, not armor shape'),
@@ -34,7 +34,7 @@ SPECS = [
   'item-faqi-lp-shoumingtaou.webp','approved pottery artifact: warm clay planes and restrained surface treatment, not humanoid silhouette'),
  ('shimaizhen','dark steel with a restrained dusky green poison coating, small dark violet binding',
   'ONE slender straight meridian-corroding throwing needle, diagonally spanning lower left sharp tip to upper right thick short butt. A long dark-steel four-sided needle tapers cleanly; the last quarter near the tip bears a thin muted green coating that follows the steel rather than dripping. The thicker rear collar has two simple shallow carved curves and a short dark-violet wrap ending in two very short tied tails. Crisp single-needle profile, steel edge highlight, no handle, no multiple needles, no poison smoke, no green glow or floating liquid.',
-  'item-anqi-duzhen.webp','approved poison needles: dark steel, restrained purple accents and slender needle identity; use only one needle and omit its smoke and glow'),
+  'item-anqi-fp-duzhen.webp','approved poison needles: dark steel, restrained purple accents and slender needle identity; use only one needle and omit its smoke and glow'),
 ]
 
 def main():

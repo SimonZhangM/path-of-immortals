@@ -1,13 +1,14 @@
 class_name CultivationDescription
 extends RefCounted
 
-static func mastery_caption(stage: int) -> String:
-	return "未领悟" if stage <= 0 else "习得%d重" % stage
+static func mastery_caption(stage: int, admitted := false) -> String:
+	if stage > 0: return "习得%d重" % stage
+	return "已入门" if admitted else "未领悟"
 
 static func tooltip_context(knowledge: CultivationKnowledge, book_id: String, item: ItemData = null) -> Dictionary:
 	if item != null and item.category == "spell":
 		return {"effect_description":spell(CultivationLibrary.resolve_spell(item.combat, knowledge)), "spell_knowledge":knowledge}
-	return {"book_level": knowledge.level(book_id), "book_practice": knowledge.practice_value(book_id)}
+	return {"book_level": knowledge.level(book_id), "book_practice": knowledge.practice_value(book_id), "mastery_caption": mastery_caption(knowledge.level(book_id), knowledge.is_admitted(book_id))}
 
 static func number(value: float) -> String:
 	return EffectSystem.number_text(value)

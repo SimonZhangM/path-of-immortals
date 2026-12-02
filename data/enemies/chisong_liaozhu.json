@@ -80,29 +80,7 @@
       "高气血",
       "蓄势爆发"
     ],
-    "battle_background": "res://assets/battle-qingshihewan-chisongliaozhu.webp",
-    "summary": [
-      {
-        "label": "气血",
-        "stat": "hp",
-        "icon": "res://assets/icon-enemy-health.webp"
-      },
-      {
-        "label": "攻击",
-        "value": "穿刺、钝击",
-        "icon": "res://assets/icon-enemy-attack.webp"
-      },
-      {
-        "label": "甲型",
-        "stat": "armor",
-        "icon": "res://assets/icon-enemy-defense.webp"
-      },
-      {
-        "label": "特点",
-        "value": "高气血·蓄势爆发",
-        "icon": "res://assets/icon-enemy-chara.webp"
-      }
-    ]
+    "battle_background": "res://assets/battle-qingshihewan-chisongliaozhu.webp"
   },
   "encounter_descriptions": [
     "山脚小径夹在岩壁与疏林之间，路旁枯枝像是刚被重物反复踩过。前方灌木忽然向两侧倒伏，一头赤鬃野兽低头刨地，粗重鼻息越来越近。",

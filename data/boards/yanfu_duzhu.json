@@ -2,7 +2,7 @@
   "id": "base.board.yanfu_duzhu",
   "name": "岩腹毒蛛阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-yanfuduzhu.webp",
+  "texture": "res://assets/item-zhenpan-enemy-yanfuduzhu.webp",
   "source_size": [
     1254,
     1254

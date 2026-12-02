@@ -8,7 +8,7 @@ const PILL := "base.map_item.t01_0026"
 var checks := 0
 var failures: Array[String] = []
 var directory := "res://artifacts/framework-repair-20261110/run-%d/" % Time.get_ticks_usec()
-var registry := ContentRegistry.new()
+var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 
 func _initialize() -> void: run.call_deferred()
 
@@ -29,7 +29,7 @@ func test_rules() -> void:
 	check(registry.get_item("base.map_item.t01_0002") == null, "fresh base registry has no map inventory sentinel")
 	var paid := 0
 	for slug: String in ["biyetengling", "xiwenlingyuan", "taibeishiling", "lanlinglingsun", "qingfenglingtang", "yanbilingyuan_huguo", "yanbilingyuan_shouxue"]:
-		var hero := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+		var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 		var enemy := PartyMemberState.new(registry.get_enemy("base.enemy." + slug), registry)
 		enemy.equip_definition_loadout()
 		var sim := BattleSimulation.new([hero], [enemy], registry)
@@ -54,7 +54,7 @@ func test_rules() -> void:
 				sim._activate({"instance_id":entry.instance_id, "version":sim._versions[entry.instance_id]}, 0)
 				check(enemy.spirit == 0 and sim.state.item_runtime[entry.instance_id].activation_count == 1, "exact spirit fee paid once")
 	check(paid == 24, "all 24 current paid resource requirements covered")
-	var player := PartyMemberState.new(registry.get_character(GameManager.PARTY_IDS[0]), registry)
+	var player := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
 	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
 	var library := registry.library
 	registry.library = null

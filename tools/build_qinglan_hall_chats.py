@@ -45,8 +45,9 @@ def dump(path, value):
 def portraits(downloads=False):
     for name, slug, version in [('裴照衡','peizhaoheng','v02_20261123'),('温见溪','wenjianxi','v01_20261123')]:
         source = ART / name / version / f'ui-portrait-{slug}.png'
+        portrait_stem = f'ui-portrait-npc-{slug}'
         digest = hashlib.sha256(source.read_bytes()).hexdigest()
-        delivery = ART / name / '交付40%' / source.name
+        delivery = ART / name / '交付40%' / f'{portrait_stem}.png'
         delivery.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, delivery)
         with Image.open(delivery) as image:
@@ -56,25 +57,25 @@ def portraits(downloads=False):
             delivery_size = image.size
             assert image.convert('RGBA').getextrema()[3] == (255,255)
             image.save(delivery)
-            image.save(ROOT / 'assets' / (source.stem + '.webp'), lossless=True, method=6)
+            image.save(ROOT / 'assets' / f'{portrait_stem}.webp', lossless=True, method=6)
         assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
         if downloads:
-            target = Path.home() / 'Downloads' / source.name
+            target = Path.home() / 'Downloads' / delivery.name
             if target.exists():
-                backup = ART / name / '下载旧版备份' / source.name
+                backup = ART / name / '下载旧版备份' / delivery.name
                 backup.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(target, backup)
             shutil.copy2(source, target)
             with Image.open(target) as image:
                 image.resize(tuple(int(v*.4+.5) for v in image.size), Image.Resampling.LANCZOS).save(target)
             assert hashlib.sha256(target.read_bytes()).hexdigest() == hashlib.sha256(delivery.read_bytes()).hexdigest()
-        references = ['assets/ui-portrait-xieyunshu.webp','assets/ui-portrait-luhuaizhen.webp' if slug=='peizhaoheng' else 'assets/UI-portrait-suqinghe.webp','assets/ui-portrait-mom-linwanqing.webp','assets/map-quyu-qinglanzong.webp']
+        references = ['assets/ui-portrait-npc-xieyunshu.webp','assets/ui-portrait-npc-luhuaizhen.webp' if slug=='peizhaoheng' else 'assets/ui-portrait-npc-suqinghe.webp','assets/ui-portrait-npc-linwanqing.webp','assets/map-quyu-qinglanzong.webp']
         dump(ART/name/version/'manifest.json', dict(tool='built-in image_gen', character=name,
              source=str(source), sha256=digest, original_size=original_size, delivery_size=delivery_size,
              current_version=version, references_v01=references,
              references_v02=references[:3]+[str(ART/name/'v01_20261123'/source.name)] if slug=='peizhaoheng' else [],
              prompt_files=['../prompt-v01.txt','../prompt-v02.txt'] if slug=='peizhaoheng' else ['../prompt-v01.txt'],
-             downloads=str(Path.home()/'Downloads'/source.name) if downloads else 'pending'))
+             downloads=str(target) if downloads else 'pending'))
 
 
 def build():
@@ -96,7 +97,7 @@ def build():
             if tid=='chat' and spec.get('registered_chat_extra'):
                 segments[sid]['variants']=[dict(id='registered_brothers',requires_flags=['base.story.qinglan.joined'],lines=lines(rows+spec['registered_chat_extra']))]
             topics.append(dict(id=tid,label=label,fixed_label=True,initial=[sid],story=[],revisits=[]))
-        portrait=f'res://assets/ui-portrait-{spec.get("portrait_slug",slug)}.webp'
+        portrait=f'res://assets/ui-portrait-npc-{spec.get("portrait_slug",slug)}.webp'
         with Image.open(ROOT/portrait.removeprefix('res://')) as im: dims=im.size
         definition=dict(id=f'base.npc.{slug}',name=spec['name'],portrait=portrait,portrait_region=[0,0,*dims],
                         portrait_frame='res://assets/UI-portrait-putongren.webp',welcome=prefix+'welcome',topics=topics,clues={},segments=segments)
@@ -104,7 +105,7 @@ def build():
         ep=f'data/map_events/qinglanzong_chat_{spec["node"]}.json'
         event=dict(id=f'base.map_event.qinglanzong.chat_{slug}',type='conversation',point_id=f'base.map.quyu.qinglanzong.point.{spec["node"]}',
                    trigger='click',title=spec['hall'],description=f'{spec["name"]} · {spec["hall"]}执事',leave_label='告辞',dialogue=f'res://data/dialogues/{slug}.json',
-                   presentation=dict(background='res://assets/tanchuang-qingshizhen-zongmenpu2.webp',illustration=portrait,frame='',simple_chat=True))
+                   presentation=dict(background='res://assets/tanchuang-tongyong-zongmenshangpu-chat.webp',illustration=portrait,frame='',simple_chat=True))
         dump(ROOT/ep,event); paths.append('res://'+ep)
         document += [f'## {spec["hall"]}｜{spec["name"]}', '',f'节点：{spec["node"].upper()}。'+spec['bio'],'']
         for title,rows in [('初次招呼',spec['welcome'])]+[(label,rows) for _,label,rows in spec['topics']]:

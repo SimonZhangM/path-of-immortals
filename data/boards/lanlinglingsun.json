@@ -2,7 +2,7 @@
   "id": "base.board.lanlinglingsun",
   "name": "岚翎灵隼阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-lanlinglingsun.webp",
+  "texture": "res://assets/item-zhenpan-enemy-lanlinglingsun.webp",
   "source_size": [
     1448,
     1086

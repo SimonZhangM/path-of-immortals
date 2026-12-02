@@ -33,12 +33,14 @@ var _last_cultivation_id: String = "uninitialized"
 var _last_portrait_gender := ""
 var _frame_override: Dictionary = {}
 var _separate_enemy_frame := false
+var _is_companion := false
 var nameplate: TextureRect
 var name_label: Label
 var hit_effects: Array[HitFeedback] = []
 var portrait_vertical_offset := 0.0
 
 func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) -> void:
+	_is_companion = member is CompanionState
 	_frame_override = frame_override.duplicate(true)
 	_separate_enemy_frame = member.definition.has("portrait_frame") and not _frame_override.get("player_level_frame", false)
 	member_index = index
@@ -109,7 +111,7 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	details.add_child(title)
 	title.hide()
 	nameplate = TextureRect.new()
-	var plaque_source: Texture2D = load("res://assets/name-bg.webp")
+	var plaque_source: Texture2D = load("res://assets/UI-player-name-bg.webp")
 	var plaque_texture := AtlasTexture.new()
 	plaque_texture.atlas = plaque_source
 	plaque_texture.region = plaque_source.get_image().get_used_rect()
@@ -122,12 +124,12 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 16 if member is CompanionState else 19)
+	name_label.add_theme_font_size_override("font_size", 16 if _is_companion else 19)
 	name_label.add_theme_color_override("font_color", Color("f1dca6"))
 	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	nameplate.add_child(name_label)
 	_layout_nameplate.call_deferred()
-	if member is CompanionState:
+	if _is_companion:
 		details.hide()
 		custom_minimum_size = Vector2.ONE * (BASE_SIZE.y * 2.0 / 3.0)
 		_content.custom_minimum_size = Vector2(236, 236)
@@ -154,7 +156,7 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	details.add_child(defense_resources)
 	defense_resources.minimum_size_changed.connect(_layout_defense_rows)
 	var keys := ["hp", "stamina", "spirit"]
-	var icons := ["res://assets/zhuangtai-qx.webp", "res://assets/zhuangtai-tl.webp", "res://assets/zhuangtai-ll.webp"]
+	var icons := ["res://assets/UI-player-zhuangtai-qx.webp", "res://assets/UI-player-zhuangtai-tl.webp", "res://assets/UI-player-zhuangtai-ll.webp"]
 	var colors := [Color("af3549"), Color("8cd259"), Color("5598eb")]
 	for stat_index in keys.size():
 		var key: String = keys[stat_index]
@@ -194,10 +196,10 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 		stat_values[key] = value
 	barrier_status = DefenseResourceRow.new()
 	defense_resources.add_child(barrier_status)
-	barrier_status.configure("灵盾", "res://assets/player-status-sheild.webp", HitFeedback.SHIELD_COLOR)
+	barrier_status.configure("灵盾", "res://assets/UI-player-status-sheild.webp", HitFeedback.SHIELD_COLOR)
 	armor_status = DefenseResourceRow.new()
 	defense_resources.add_child(armor_status)
-	armor_status.configure("护甲", "res://assets/player-status-armor.webp", Color("c5ae78"))
+	armor_status.configure("护甲", "res://assets/UI-player-status-armor.webp", Color("c5ae78"))
 	_ignore_mouse(_content)
 	refresh(member)
 	_layout_defense_rows.call_deferred()
@@ -270,9 +272,9 @@ func align_portrait_frame_to(reference: PartyMemberCard) -> void:
 		portrait.global_position += delta
 
 func _resolved_frame_style(member: RefCounted) -> Dictionary:
-	if _frame_override.get("player_level_frame", false):
-		return PLAYER_FRAMES.style_for(member.cultivation_rank_id)
-	return member.cultivation if _frame_override.is_empty() else _frame_override
+	if _frame_override.is_empty():
+		return {} if member.cultivation.is_empty() else PLAYER_FRAMES.style_for(member.cultivation_rank_id)
+	return PLAYER_FRAMES.style_for(member.cultivation_rank_id) if _frame_override.get("player_level_frame", false) else _frame_override
 
 func _frame_texture(style: Dictionary) -> Texture2D:
 	var source: Texture2D = load(style.portrait_frame)
@@ -291,7 +293,9 @@ func _layout_nameplate() -> void:
 		nameplate.position = Vector2(portrait.position.x + portrait.size.x * 0.5, portrait.position.y + portrait.size.y - 7) * display_scale - Vector2(nameplate.size.x * 0.5, 0)
 		if _separate_enemy_frame:
 			nameplate.position.x = 118.0 * display_scale - nameplate.size.x * 0.5
-		if _frame_override.is_empty() or _frame_override.get("player_level_frame", false):
+		if _is_companion:
+			nameplate.position.y = (portrait.position.y + portrait.size.y) * display_scale - nameplate.size.y
+		elif _frame_override.is_empty() or _frame_override.get("player_level_frame", false):
 			nameplate.position.y = 200 + portrait_vertical_offset * display_scale
 
 func _draw() -> void:

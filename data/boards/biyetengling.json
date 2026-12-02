@@ -2,7 +2,7 @@
   "id": "base.board.biyetengling",
   "name": "碧叶藤灵阵盘",
   "resource_bonuses": {},
-  "texture": "res://assets/zhenpan-enemy-biyetengling.webp",
+  "texture": "res://assets/item-zhenpan-enemy-biyetengling.webp",
   "source_size": [
     1448,
     1086

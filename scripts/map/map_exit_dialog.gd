@@ -5,7 +5,6 @@ signal confirmed
 signal cancelled
 
 const DESIGN_SIZE := Vector2(540, 363)
-const FRAME_REGION := Rect2(25, 12, 894, 601)
 const INNER_LEFT := 30.0
 const INNER_WIDTH := 480.0
 const CONTENT_OFFSET_X := -3.0
@@ -38,12 +37,6 @@ func _init() -> void:
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	backing = TextureRect.new()
-	var atlas := AtlasTexture.new()
-	atlas.atlas = load("res://assets/UI-jiaohu-size0.webp")
-	# Keep the original display footprint while aligning the new 940px artwork.
-	# Only the upper frame is used; the source's lower canvas is not UI content.
-	atlas.region = FRAME_REGION
-	backing.texture = atlas
 	backing.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backing.size = DESIGN_SIZE
 	backing.mouse_filter = MOUSE_FILTER_IGNORE
@@ -56,6 +49,7 @@ func _init() -> void:
 	cancel_button.pressed.connect(func(): cancelled.emit())
 	error_label = _label("", Rect2(45, 205, 450, 30), 17, Color("ffb9a8"))
 	resized.connect(_layout)
+	use_map_exit_art()
 
 func use_map_exit_art() -> void:
 	# Scene exits retain their title and medium frame independently of board prompts.

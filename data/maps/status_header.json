@@ -5,7 +5,7 @@
   "lifespan": 80,
   "spirit_stones": 0,
   "experience": 0,
-  "portrait": "res://assets/player-male1-1.webp",
+  "portrait": "res://assets/UI-player-male1-1.webp",
   "portrait_region": [0, 0, 502, 502],
   "cultivation_progress": 0,
   "cultivation_required": 100

@@ -1,7 +1,7 @@
 {
   "id": "base.npc.chengsuning",
   "name": "程素宁",
-  "portrait": "res://assets/ui-portrait-chengsuning.webp",
+  "portrait": "res://assets/ui-portrait-npc-chengsuning.webp",
   "portrait_region": [
     0,
     0,

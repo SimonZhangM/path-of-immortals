@@ -92,7 +92,7 @@ func run() -> void:
 	check(state.storage_capacity_limit() == 40 and state.bag_capacity == 40, "formal bag starts at capacity 40")
 	check(snapshot.growth.roots == ["wood", "water"] and snapshot.growth.progress == 0 and snapshot.growth.experience == 0 and snapshot.spirit_stones == 0, "only selected roots; cultivation, experience and stones start at zero")
 	check(state.knowledge.learned.is_empty() and state.knowledge.practice.is_empty() and not state.is_test_save, "no learned skills or test-save flag")
-	check(snapshot.narrative.identity == {"full_name": "欧阳清", "surname": "", "given_name": "", "gender": "female"}, "handwritten compound name and female identity are preserved")
+	check(snapshot.narrative.identity == {"full_name": "欧阳清", "surname": "欧", "given_name": "阳清", "gender": "female"}, "manual name defaults to first character as surname")
 	check(snapshot.map_location == QuestStory.data.home and QuestStory.story(state).wake_pending, "formal character is prepared at home before morning monologue")
 	var candidate := MapLoadoutStore.candidate(state)
 	check(candidate.error.is_empty() and clean_inventory(candidate.state.snapshot()) and candidate.state.storage_capacity_limit() == 40, "snapshot restore never regrants test inventory or capacity")
@@ -165,7 +165,7 @@ func run() -> void:
 	if map == null or current_scene != map: finish(); return
 	check(map.startup_error.is_empty() and map.travel.current_node_id == QuestStory.data.home.point_id, "new character enters Qing Shi town home N03")
 	check(clean_inventory(map.loadout.snapshot()) and map.player_status.age == 15 and map.player_status.display_name == "欧阳清", "live map retains clean inventory, age 15 and handwritten identity")
-	check(map.player_status.gender == "female" and map.status_header.portrait.texture.atlas.resource_path == "res://assets/player-female1-1.webp", "female creation shows the female mortal portrait on the actual first map")
+	check(map.player_status.gender == "female" and map.status_header.portrait.texture.atlas.resource_path == "res://assets/UI-player-female1-1.webp", "female creation shows the female mortal portrait on the actual first map")
 	var initial_path := Session.resume_path(Slots.auto_path)
 	var initial := Files.read(initial_path)
 	check(initial_path not in old_paths and initial.get("save_info", {}).get("new_character_start", false) and initial.get("narrative", {}).get("identity", {}).get("gender") == "female", "continue selects the new initial manual snapshot instead of older checkpoints")
@@ -243,8 +243,8 @@ func verify_gender_portraits(map: Node, saved: Dictionary) -> void:
 	var header_center: Vector2 = map.status_header.portrait.get_rect().get_center()
 	var prefetched := MapStatusHeader.startup_textures("")
 	check(Portraits.all_portrait_paths().size() == 12, "both genders have all six portrait paths")
-	check(Portraits.portrait_for("unknown", "female").atlas.resource_path == "res://assets/player-female1-1.webp", "unknown rank retains female mortal fallback")
-	check(Portraits.portrait_for("base.cultivation.mortal").atlas.resource_path == "res://assets/player-male1-1.webp", "unbound legacy API retains male fallback")
+	check(Portraits.portrait_for("unknown", "female").atlas.resource_path == "res://assets/UI-player-female1-1.webp", "unknown rank retains female mortal fallback")
+	check(Portraits.portrait_for("base.cultivation.mortal").atlas.resource_path == "res://assets/UI-player-male1-1.webp", "unbound legacy API retains male fallback")
 	# Read the real creation snapshot back into a fresh state; identity is authoritative.
 	var restored := MapLoadoutStore.candidate(map.loadout)
 	check(restored.error.is_empty() and restored.state.restore(saved).is_empty(), "restore initial female snapshot into fresh state")
@@ -259,7 +259,7 @@ func verify_gender_portraits(map: Node, saved: Dictionary) -> void:
 			var narrative := original_identity.duplicate(true)
 			narrative.identity.gender = gender
 			status.apply_identity(narrative)
-			var path := "res://assets/player-%s1-%d.webp" % [gender, realm + 1]
+			var path := "res://assets/UI-player-%s1-%d.webp" % [gender, realm + 1]
 			var expected := Portraits.portrait_for(status.cultivation_rank_id, gender)
 			check(expected.atlas.resource_path == path and path in prefetched, "six-realm asset and startup preload: " + path)
 			check(expected.region == Rect2(0, 0, 502, 502) and expected.atlas.get_image().has_mipmaps(), "complete square with mipmaps: " + path)

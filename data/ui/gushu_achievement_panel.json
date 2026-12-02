@@ -35,9 +35,13 @@
     "base.achievement.trial": "res://assets/ui-achievement-trial.webp",
     "base.achievement.flawless": "res://assets/ui-achievement-flawless.webp",
     "base.achievement.vitality": "res://assets/ui-achievement-vitality.webp",
+    "base.achievement.swift_ape": "res://assets/ui-achievement-swift-ape.webp",
     "base.achievement.herbs": "res://assets/ui-achievement-herbs.webp",
     "base.achievement.minerals": "res://assets/ui-achievement-minerals.webp",
     "base.achievement.enhancement": "res://assets/ui-achievement-enhancement.webp",
+    "base.achievement.alchemy": "res://assets/ui-achievement-alchemy.webp",
+    "base.achievement.pill_variety": "res://assets/ui-achievement-pill-variety.webp",
+    "base.achievement.village_aid": "res://assets/ui-achievement-village-aid.webp",
     "base.achievement.playtime": "res://assets/ui-achievement-playtime.webp",
     "base.achievement.river": "res://assets/ui-achievement-river.webp",
     "base.achievement.prologue": "res://assets/ui-achievement-prologue.webp"

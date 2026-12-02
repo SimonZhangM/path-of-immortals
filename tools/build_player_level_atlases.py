@@ -13,7 +13,12 @@ TARGET=106.4
 def import_sidecar(texture):
     sidecar=texture.with_suffix('.webp.import')
     if sidecar.exists():return
-    source=ROOT/'assets/stand16-spritesheet-4x4.webp'
+    # Reuse a current animation's settings; retired artwork is not a build input.
+    config=json.loads((ROOT/'data/maps/player.json').read_text(encoding='utf-8'))
+    templates=[config['animations']['walk']['texture'],config['animations_by_gender']['female']['walk']['texture']]
+    source=next((ROOT/p.removeprefix('res://') for p in templates
+        if (ROOT/p.removeprefix('res://')).with_suffix('.webp.import').is_file()),None)
+    if source is None:raise FileNotFoundError('Missing current player texture import settings')
     text=source.with_suffix('.webp.import').read_text(encoding='utf-8')
     text=re.sub(r'^uid=.*\n','',text,flags=re.MULTILINE).replace(source.name,texture.name)
     resource='res://assets/'+texture.name
@@ -24,6 +29,9 @@ def build_idle(gender,level=1,output=None,foot_x=None):
     output=OUT if output is None else output
     level_part='' if level==1 else f'level{level}-'
     source=ROOT/f'output/animations/doubao-{gender}-{level_part}idle-20261201-v01'
+    return build_action_atlas(source,output,gender,level,'idle',30.0,foot_x)
+
+def build_action_atlas(source,output,gender,level,action,fps,foot_x=None):
     meta=json.loads((source/'processing.json').read_text(encoding='utf-8'))
     all_files=[source/'transparent_frames'/item['file'] for item in meta['transparent_frames']]
     assert all(sha(p)==item['sha256'] for p,item in zip(all_files,meta['transparent_frames']))
@@ -63,7 +71,7 @@ def build_idle(gender,level=1,output=None,foot_x=None):
     for i,im in enumerate(unique):
         x,y=i%columns*w,i//columns*h
         atlas.paste(im.crop(crop),(x,y));regions.append([x,y,w,h])
-    count=len(files);name=f'player-{gender}-level{level}-idle-{count}'
+    count=len(files);name=f'UI-player-{gender}-level{level}-{action}-{count}'
     png=output/(name+'.png');texture=ROOT/'assets'/(name+'.webp')
     atlas.save(png);atlas.save(texture,lossless=True,exact=True,method=6)
     decoded=Image.open(texture).convert('RGBA')
@@ -71,14 +79,14 @@ def build_idle(gender,level=1,output=None,foot_x=None):
     for im,index in zip(images,order):
         x,y,cw,ch=regions[index-1]
         assert ImageChops.difference(im.crop(crop),decoded.crop((x,y,x+cw,y+ch))).getbbox(alpha_only=False) is None
-    entry=dict(texture='res://assets/'+texture.name,frames=count,sheet_frames=len(unique),fps=30.0,
+    entry=dict(texture='res://assets/'+texture.name,frames=count,sheet_frames=len(unique),fps=fps,
         frame_size=[w,h],frame_regions=regions,frame_order=order,feet_offset=[0,h/2-(ground-top)],
         display_frame_height=h*TARGET/visible_height)
     import_sidecar(texture)
     record=dict(source_directory=str(source.relative_to(ROOT)).replace('\\','/'),source_frame_sha256=[sha(p) for p in files],
         source_median_visible_height=visible_height,target_visible_height_map_pixels=TARGET,
         source_foot_anchor=[foot_x,ground],crop_rect_xyxy=crop,action_scale=TARGET/visible_height,
-        frame_count=count,unique_frames=len(unique),fps=30.0,cycle_seconds=count/30,
+        frame_count=count,unique_frames=len(unique),fps=fps,cycle_seconds=count/fps,
         source_frame_count=len(all_files),playback_source_indices=playback,
         excluded_black_source_indices=meta.get('excluded_black_source_indices',[]),
         all_source_frame_sha256=[sha(p) for p in all_files],
@@ -106,12 +114,14 @@ def build():
             entry=group[action]
             entry['fps']=45.0 if action=='walk' and gender=='male' else 35.0
             source=ROOT/previous[action]['texture'].removeprefix('res://')
-            name=f'player-{gender}-level1-{action}-{entry["frames"]}'
+            if not source.is_file():source=ROOT/entry['texture'].removeprefix('res://')
+            assert sha(source)==old_meta[action]['webp_sha256'],'Approved motion texture changed; update its source metadata before rebuilding'
+            name=f'UI-player-{gender}-level1-{action}-{entry["frames"]}'
             target=ROOT/'assets'/(name+'.webp')
-            shutil.copyfile(source,target)
+            if source.resolve()!=target.resolve():shutil.copyfile(source,target)
             assert sha(source)==sha(target)
             # PNG atlases already exist: retain their exact bytes under current names.
-            old_png=old_meta_path.parent/(source.stem+'.png')
+            old_png=old_meta_path.parent/(Path(previous[action]['texture']).stem+'.png')
             png=OUT/(name+'.png');shutil.copyfile(old_png,png)
             assert sha(png)==sha(old_png)
             entry['texture']='res://assets/'+target.name

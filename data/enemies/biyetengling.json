@@ -90,7 +90,6 @@
       "生机恢复",
       "周期回灵"
     ],
-    "battle_background": "res://assets/battle-diecuifeng-biyetengling.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-diecuifeng-biyetengling.webp"
   }
 }

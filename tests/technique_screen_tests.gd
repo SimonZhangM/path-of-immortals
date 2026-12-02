@@ -24,6 +24,7 @@ func run() -> void:
 		await settle()
 		check(map.startup_error.is_empty(), "map startup: " + scene_path)
 		if not map.startup_error.is_empty(): quit(1); return
+		map.loadout.map_shortcuts.technique_book_acquired = true
 		var before: Dictionary = map.loadout.snapshot().duplicate(true)
 		await key(KEY_G)
 		check(map.is_technique_open(), "G opens technique screen")
@@ -126,6 +127,7 @@ func preview() -> void:
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(), "actual map starts")
+	map.loadout.map_shortcuts.technique_book_acquired = true
 	map.set_inventory_open(true)
 	await settle()
 	var calendar_rect: Rect2 = map.calendar_readout.get_global_rect()
@@ -164,6 +166,8 @@ func preview() -> void:
 		check(rim.material.get_shader_parameter("line_color") == Color("d9bb72"), "same gold color")
 	check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
 	check(screen.return_button.get_global_rect().size.is_equal_approx(old_return.size), "return button preserves shared inventory dimensions after bag button moves to bottom")
+	check(absf(screen.return_button.get_global_rect().position.y - old_return.position.y) < 0.1, "return button aligns vertically with the inventory footer")
+	check(absf(screen.return_button.get_global_rect().get_center().x - left.get_center().x) < 0.1, "return button stays centered in the technique sidebar")
 	check(screen.title_art.size.is_equal_approx(reference_size), "title matches inventory full canvas bounds")
 	check(absf(screen.title_art.get_global_rect().get_center().x-left.get_center().x)<0.01, "title centered in left column")
 	check(absf(screen.title_art.position.y-15.0)<0.01, "title shares fifteen pixel top inset")

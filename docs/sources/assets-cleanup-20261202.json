@@ -1,0 +1,303 @@
+{
+  "date": "2026-12-02",
+  "verified_at": "2026-12-02T09:52:03+08:00",
+  "authorization": "用户明确指定删除旧采集表2张、旧通用角色动画6张、更早期角色动画3张、突破参考4张、同字节组的非运行版本及均闲置图框2张。",
+  "groups": {
+    "旧采集人物精灵表": [
+      "herbalism-180-spritesheet-15x12.png",
+      "mining-180-spritesheet-15x12.png"
+    ],
+    "旧通用男女主动画": [
+      "player-female-idle-150.webp",
+      "player-female-run-20.webp",
+      "player-female-walk-46.webp",
+      "player-male-idle-151.webp",
+      "player-male-run-22.webp",
+      "player-male-walk-38.webp"
+    ],
+    "更早期角色动画": [
+      "run16-spritesheet-4x4.webp",
+      "stand16-spritesheet-4x4.webp",
+      "walk26-spritesheet-6x5.webp"
+    ],
+    "突破排版参考图": [
+      "tmp-UI-tupo-zonghebuzhi-jiedan.webp",
+      "tmp-UI-tupo-zonghebuzhi-lianqi.webp",
+      "tmp-UI-tupo-zonghebuzhi-yuanying.webp",
+      "tmp-UI-tupo-zonghebuzhi-zhuji.webp"
+    ],
+    "同字节旧任务图": [
+      "UI-task-mid-main-yiguanbeiyao.webp",
+      "UI-task-right-main-yiguanbeiyao.webp"
+    ],
+    "两张均闲置旧图框": [
+      "tanchuang-baoxiang-picframe.webp",
+      "tanchuang-huifu-picframe.webp"
+    ]
+  },
+  "source_count": 19,
+  "import_count": 19,
+  "source_bytes_removed": 63538156,
+  "total_bytes_removed": 63556928,
+  "deleted": [
+    {
+      "path": "assets/UI-task-mid-main-yiguanbeiyao.webp",
+      "bytes": 81040,
+      "sha256": "d065a83082765156bfdd3c17191b43766f545ebe909722060b29d6e032742f8a"
+    },
+    {
+      "path": "assets/UI-task-mid-main-yiguanbeiyao.webp.import",
+      "bytes": 1000,
+      "sha256": "40d95500c5030578c11c18c937b797f07816109767e74652b9da08916113edf8"
+    },
+    {
+      "path": "assets/UI-task-right-main-yiguanbeiyao.webp",
+      "bytes": 205642,
+      "sha256": "63bca994bb64e030c26e36ba4c0d647022eb33f527bff66a067f7cf31a3e36b9"
+    },
+    {
+      "path": "assets/UI-task-right-main-yiguanbeiyao.webp.import",
+      "bytes": 1006,
+      "sha256": "45f16f0801e023022dbeb56cf995f13b16d8be51ec3791858db1a3004e51b2a9"
+    },
+    {
+      "path": "assets/herbalism-180-spritesheet-15x12.png",
+      "bytes": 14487210,
+      "sha256": "bfabb4c89ab641324ba6164adb420b780dc998f789c731669b07096fdcc69718"
+    },
+    {
+      "path": "assets/herbalism-180-spritesheet-15x12.png.import",
+      "bytes": 1003,
+      "sha256": "c3664e9c920ff781660a25a9c7b57361fef562ec3d9fc0952e3ae0ac93dd4bd3"
+    },
+    {
+      "path": "assets/mining-180-spritesheet-15x12.png",
+      "bytes": 18294006,
+      "sha256": "e06da4c2a8d3cf29fd40f7e56348aa3c3046b8c5dc8f67f062b808c3f617dc78"
+    },
+    {
+      "path": "assets/mining-180-spritesheet-15x12.png.import",
+      "bytes": 994,
+      "sha256": "7552f33c9ffa0220954430fe23d73b637771b1594ef1d650133a29dc1582cd45"
+    },
+    {
+      "path": "assets/player-female-idle-150.webp",
+      "bytes": 5861960,
+      "sha256": "abc45fb14321a097d72541f97b8c9d64fc04b0b68fc91ff63e4816fd18e2ff51"
+    },
+    {
+      "path": "assets/player-female-idle-150.webp.import",
+      "bytes": 978,
+      "sha256": "0b817d1cec45d5f36ea53d81e60ffb6583fbe346aae1536b5de169431a9b72a8"
+    },
+    {
+      "path": "assets/player-female-run-20.webp",
+      "bytes": 2398040,
+      "sha256": "3c23571766ab3e610a1f007cd7768dae5682be169af1c7417537957bc35e7830"
+    },
+    {
+      "path": "assets/player-female-run-20.webp.import",
+      "bytes": 973,
+      "sha256": "88ac20fc61ce437c5d3847c32b6d01f540ba2778c147b651c9ed713e972dec07"
+    },
+    {
+      "path": "assets/player-female-walk-46.webp",
+      "bytes": 7211900,
+      "sha256": "053605ecd7641425b1c55ca70a7b8d5c2eba9c9d581716bf7ceaa943fd2ed742"
+    },
+    {
+      "path": "assets/player-female-walk-46.webp.import",
+      "bytes": 975,
+      "sha256": "bba1523bcfc50a19bdc15ef872b82593b2e93323c10fd9a3d3d4e2c3e9870ec3"
+    },
+    {
+      "path": "assets/player-male-idle-151.webp",
+      "bytes": 1211336,
+      "sha256": "f9a044cdb8bf41cba895a77e4257bcdfae95f422d1072ef53c44a62df5d08dec"
+    },
+    {
+      "path": "assets/player-male-idle-151.webp.import",
+      "bytes": 973,
+      "sha256": "bd256a1def50e29dc1fc82c7eb292d25809d2f0c8da89464ab15fcceb1c88f22"
+    },
+    {
+      "path": "assets/player-male-run-22.webp",
+      "bytes": 3736882,
+      "sha256": "2af6a1aca3d7cc06fe04327ef0e5d30ab1aeac92343be6fbf3de60f3fce5f212"
+    },
+    {
+      "path": "assets/player-male-run-22.webp.import",
+      "bytes": 967,
+      "sha256": "2c795510330e39cbe41fd209a46c753a3d754dc739a115fdb5bfb1ce8d758c88"
+    },
+    {
+      "path": "assets/player-male-walk-38.webp",
+      "bytes": 5555092,
+      "sha256": "8c843a8d2d96b368ab8715e5213cc4a3a1333d9f19c72082db00ee67041675c2"
+    },
+    {
+      "path": "assets/player-male-walk-38.webp.import",
+      "bytes": 969,
+      "sha256": "dc0afdafd089d0214cbaf94b04d593ea5768ef0b3b3cd5120102ab75f39f78df"
+    },
+    {
+      "path": "assets/run16-spritesheet-4x4.webp",
+      "bytes": 271860,
+      "sha256": "a5ce42b376974f00c917cb28a63eb9915970835753120f3f9ef7c54b96b54dd1"
+    },
+    {
+      "path": "assets/run16-spritesheet-4x4.webp.import",
+      "bytes": 976,
+      "sha256": "e8908652e1e383b83d84e6da215700a78c60c2ebdc1b3f2045519970aea32401"
+    },
+    {
+      "path": "assets/stand16-spritesheet-4x4.webp",
+      "bytes": 233578,
+      "sha256": "a5a7c9fd9a078fa9a4bb8d95761eb714355ce5c9cc3525e08d00c3864c5f027a"
+    },
+    {
+      "path": "assets/stand16-spritesheet-4x4.webp.import",
+      "bytes": 982,
+      "sha256": "a74c734a4306b97c62f30fdee538de9d727410f993a770c4b5dd0f108185ecf1"
+    },
+    {
+      "path": "assets/tanchuang-baoxiang-picframe.webp",
+      "bytes": 25078,
+      "sha256": "c1bcf05a15749b41a686374f14162094a12c782d9865eaa8c8a18577e9cc3adf"
+    },
+    {
+      "path": "assets/tanchuang-baoxiang-picframe.webp.import",
+      "bytes": 994,
+      "sha256": "10273f716e93e09172f5a8c6aa740c6d1fd33d106ec46d244d8c6d7db4d1be01"
+    },
+    {
+      "path": "assets/tanchuang-huifu-picframe.webp",
+      "bytes": 25078,
+      "sha256": "c1bcf05a15749b41a686374f14162094a12c782d9865eaa8c8a18577e9cc3adf"
+    },
+    {
+      "path": "assets/tanchuang-huifu-picframe.webp.import",
+      "bytes": 985,
+      "sha256": "c5756ad6026d8f183efc4e37103a565ecc06e3c8bdd5d8baff6380f3279c0e80"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-jiedan.webp",
+      "bytes": 878218,
+      "sha256": "0901a9e8c8599143f294b73662d66aeaeca12634ea0b11e8ab27210d2375036d"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-jiedan.webp.import",
+      "bytes": 1003,
+      "sha256": "7d7bda2d035a75a6d0605ae2f45aead52bfa23d72d7f4b15ff6115f3b041cc32"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-lianqi.webp",
+      "bytes": 875148,
+      "sha256": "ad421320c0a015a55aac39d9093afbff24bb1452a48d1ec8f65fa63071780ad4"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-lianqi.webp.import",
+      "bytes": 1004,
+      "sha256": "aed120a4160fb200a69516df8fca9ac3de1f0a631520486e327e661a1bd7a7ee"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-yuanying.webp",
+      "bytes": 874674,
+      "sha256": "c684337a1f4e837b4d3dd11d73abe8f9c0c5a754322a03c0fa05e165d0b5813d"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-yuanying.webp.import",
+      "bytes": 1010,
+      "sha256": "16931ba80f58d0731f4de6d4d831c7b58049fe9411556c21461c6185ee06b8e6"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-zhuji.webp",
+      "bytes": 880428,
+      "sha256": "fdcbba33ae5c0b562c6fae632f51e5c9b9b510708076562ee207ec7c2233bf44"
+    },
+    {
+      "path": "assets/tmp-UI-tupo-zonghebuzhi-zhuji.webp.import",
+      "bytes": 1001,
+      "sha256": "c3c1fa4f98319c109a155f4b48978ff29b40fe85bb561cf1761d2f9f57ab13bf"
+    },
+    {
+      "path": "assets/walk26-spritesheet-6x5.webp",
+      "bytes": 430986,
+      "sha256": "6f4d009d30716291bea1f851af5fbbfa20b280808e27aa702f5a22cbb328e124"
+    },
+    {
+      "path": "assets/walk26-spritesheet-6x5.webp.import",
+      "bytes": 979,
+      "sha256": "2c193fda7440e54d19444890dea06aa2ca6d23dc250167df9b277b4bf0daa0bc"
+    }
+  ],
+  "retained_runtime_duplicates": [
+    {
+      "path": "assets/UI-task-mid-zhi-yiguanbeiyao.webp",
+      "bytes": 81040,
+      "sha256": "d065a83082765156bfdd3c17191b43766f545ebe909722060b29d6e032742f8a"
+    },
+    {
+      "path": "assets/UI-task-right-zhi-yiguanbeiyao.webp",
+      "bytes": 205642,
+      "sha256": "63bca994bb64e030c26e36ba4c0d647022eb33f527bff66a067f7cf31a3e36b9"
+    },
+    {
+      "path": "assets/player-female-level1-run-20.webp",
+      "bytes": 2398040,
+      "sha256": "3c23571766ab3e610a1f007cd7768dae5682be169af1c7417537957bc35e7830"
+    },
+    {
+      "path": "assets/player-female-level1-walk-46.webp",
+      "bytes": 7211900,
+      "sha256": "053605ecd7641425b1c55ca70a7b8d5c2eba9c9d581716bf7ceaa943fd2ed742"
+    },
+    {
+      "path": "assets/player-male-level1-run-22.webp",
+      "bytes": 3736882,
+      "sha256": "2af6a1aca3d7cc06fe04327ef0e5d30ab1aeac92343be6fbf3de60f3fce5f212"
+    },
+    {
+      "path": "assets/player-male-level1-walk-38.webp",
+      "bytes": 5555092,
+      "sha256": "8c843a8d2d96b368ab8715e5213cc4a3a1333d9f19c72082db00ee67041675c2"
+    }
+  ],
+  "other_worktree_sources_already_missing_before_plan": [
+    "assets/UI-chuwudai-left-3buttons.webp",
+    "assets/UI-chuwudai-left-zhenxing.webp",
+    "assets/UI-game-choicebutton.webp"
+  ],
+  "validation": {
+    "checks": 26,
+    "failures": 0,
+    "deleted_sources": 19,
+    "deleted_imports": 19,
+    "source_bytes_removed": 63538156,
+    "total_bytes_removed": 63556928,
+    "retained_files_checked": 4295,
+    "remaining_sources_at_check": 2153,
+    "other_worktree_deletions_since_plan": [
+      "assets/map-dialogue.webp",
+      "assets/map-dialogue.webp.import",
+      "assets/npc-qlzdz-1.webp",
+      "assets/npc-qlzdz-1.webp.import"
+    ]
+  },
+  "tool_change": {
+    "path": "tools/build_player_level_atlases.py",
+    "purpose": "从现用配置取导入模板；旧通用走跑图移除后复用已核对原始SHA的现用图，避免自复制；PNG从原制作归档取用。"
+  },
+  "not_run": [
+    "Godot import/startup/render",
+    "mouse interactions",
+    "full regression",
+    "legacy batch replay"
+  ],
+  "unchanged_scope": [
+    "current runtime textures",
+    "player/gameplay configuration",
+    "save files",
+    "other unrequested unused assets"
+  ]
+}

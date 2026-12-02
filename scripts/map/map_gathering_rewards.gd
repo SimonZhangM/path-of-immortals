@@ -22,7 +22,7 @@ static func mark_introduced(state: MapLoadoutState, event_id: String) -> bool:
 static func record_for(records: Dictionary, id: String) -> Dictionary:
 	if id == SPIRIT_STONE_ID:
 		return {"id": id, "name": "灵石", "category": "mineral", "subcategory": "灵石",
-			"quality": "下品", "icon": "res://assets/player-status-coin.webp", "quantity": 1}
+			"quality": "下品", "icon": "res://assets/UI-player-status-coin.webp", "quantity": 1}
 	return records.get(id, {})
 
 # Pending rolls are saved before displaying loot; confirmation uses the existing

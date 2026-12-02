@@ -27,6 +27,7 @@ func _run() -> void:
 	root.size = Vector2i(2560, 1440)
 	var scene: Node = load("res://scenes/main/main.tscn").instantiate()
 	game = scene.get_node("GameManager")
+	game.registry = LegacyCombatFixture.SampleRegistry.new()
 	game.loadout_save_path = ""
 	root.add_child(scene)
 	game.set_process(false)

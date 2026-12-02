@@ -191,7 +191,7 @@ func simulate() -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	var registry := ContentRegistry.new()
+	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 	check(registry.load_base_content(), "base content")
 	var created := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(created.error.is_empty(), "catalog " + created.error)

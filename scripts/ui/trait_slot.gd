@@ -5,9 +5,6 @@ var manager: GameManager
 var trait_data: Dictionary = {}
 var runtime_key: String = ""
 var pulse: float = 0.0
-# Presentation-only slot reserved for a future skill icon.
-var icon_texture: Texture2D
-var circle_offset_y: float = 0.0
 
 func configure(game: GameManager, definition: Dictionary, key: String) -> void:
 	manager = game
@@ -46,19 +43,14 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var color := CooldownRing.tint(manager.registry, trait_data.get("element", "base.element.none"))
-	var center := Vector2(size.x / 2, size.y / 2 + circle_offset_y)
+	var center := size * 0.5
 	# A shallow shadow hugs each rim; no shared shaded panel between skills.
 	for layer in 5:
 		draw_circle(center + Vector2(0, 1.5), 44.0 - layer * 2.0, Color(0.04, 0.05, 0.06, 0.015 + layer * 0.022), true, -1, true)
 	draw_circle(center, 34, Color("080f13", 0.92))
 	draw_arc(center, 33, 0, TAU, 64, Color("b7985b"), 2, true)
 	draw_arc(center, 29, 0, TAU, 64, Color(color, 0.24), 1, true)
-	if icon_texture != null:
-		var icon_size := icon_texture.get_size() * (52.0 / maxf(icon_texture.get_width(), icon_texture.get_height()))
-		draw_texture_rect(icon_texture, Rect2(center - icon_size / 2, icon_size), false)
-	else:
-		# Keep authored name as a temporary readable icon placeholder; no invented skill art.
-		draw_string(get_theme_default_font(), center + Vector2(-34, 5), trait_data.get("name", "—"), HORIZONTAL_ALIGNMENT_CENTER, 68, 17, color)
+	draw_string(get_theme_default_font(), center + Vector2(-34, 5), trait_data.get("name", "—"), HORIZONTAL_ALIGNMENT_CENTER, 68, 17, color)
 	if not trait_data.is_empty() and trait_data["kind"] == "active":
 		var remaining := manager.simulation.trait_remaining_usec(runtime_key) / 1_000_000.0
 		var text := "%.1fs" % remaining

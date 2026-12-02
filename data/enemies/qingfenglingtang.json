@@ -64,7 +64,6 @@
       "双镰连击",
       "锋痕"
     ],
-    "battle_background": "res://assets/battle-qinglanshandao-qingfenglingtang.webp",
-    "summary": []
+    "battle_background": "res://assets/battle-qinglanshandao-qingfenglingtang.webp"
   }
 }

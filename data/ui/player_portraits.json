@@ -1,18 +1,18 @@
 {
   "male": {
-    "base.cultivation.mortal": "res://assets/player-male1-1.webp",
-    "base.cultivation.qi_refining": "res://assets/player-male1-2.webp",
-    "base.cultivation.foundation": "res://assets/player-male1-3.webp",
-    "base.cultivation.golden_core": "res://assets/player-male1-4.webp",
-    "base.cultivation.nascent_soul": "res://assets/player-male1-5.webp",
-    "base.cultivation.spirit_transformation": "res://assets/player-male1-6.webp"
+    "base.cultivation.mortal": "res://assets/UI-player-male1-1.webp",
+    "base.cultivation.qi_refining": "res://assets/UI-player-male1-2.webp",
+    "base.cultivation.foundation": "res://assets/UI-player-male1-3.webp",
+    "base.cultivation.golden_core": "res://assets/UI-player-male1-4.webp",
+    "base.cultivation.nascent_soul": "res://assets/UI-player-male1-5.webp",
+    "base.cultivation.spirit_transformation": "res://assets/UI-player-male1-6.webp"
   },
   "female": {
-    "base.cultivation.mortal": "res://assets/player-female1-1.webp",
-    "base.cultivation.qi_refining": "res://assets/player-female1-2.webp",
-    "base.cultivation.foundation": "res://assets/player-female1-3.webp",
-    "base.cultivation.golden_core": "res://assets/player-female1-4.webp",
-    "base.cultivation.nascent_soul": "res://assets/player-female1-5.webp",
-    "base.cultivation.spirit_transformation": "res://assets/player-female1-6.webp"
+    "base.cultivation.mortal": "res://assets/UI-player-female1-1.webp",
+    "base.cultivation.qi_refining": "res://assets/UI-player-female1-2.webp",
+    "base.cultivation.foundation": "res://assets/UI-player-female1-3.webp",
+    "base.cultivation.golden_core": "res://assets/UI-player-female1-4.webp",
+    "base.cultivation.nascent_soul": "res://assets/UI-player-female1-5.webp",
+    "base.cultivation.spirit_transformation": "res://assets/UI-player-female1-6.webp"
   }
 }
