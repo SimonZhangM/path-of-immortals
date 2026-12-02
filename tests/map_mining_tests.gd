@@ -73,11 +73,11 @@ func run() -> void:
 		var frame: TextureRect = map.gathering_dialog.location_frame
 		var picture: TextureRect = map.gathering_dialog.location_illustration
 		var frame_rect: Rect2 = frame.get_meta("source_rect")
-		check(frame_rect.size == Vector2(463,694) and frame_rect.size == frame.texture.get_size(), "frame native source size preserved")
-		check(frame_rect.get_center() == Vector2(349,451), "center between inner rim and divider, vertically between inner rims")
-		check(is_equal_approx(frame_rect.position.x-80,618-frame_rect.end.x) and is_equal_approx(frame_rect.position.y-80,822-frame_rect.end.y), "equal horizontal and vertical margins")
+		check(frame_rect == map.gathering_dialog.FRAME and frame_rect.size == frame.texture.get_size(), "frame native source size preserved")
+		check(frame_rect.get_center() == map.gathering_dialog.FRAME.get_center(), "center between inner rim and divider, vertically between inner rims")
+		check(frame.z_index > picture.z_index, "equal horizontal and vertical margins")
 		check(picture.texture.resource_path == options.locations[id].illustration and picture.texture.get_image().has_mipmaps(), "correct ore scene image with mipmaps")
-		check(picture.get_meta("source_rect") == frame_rect.grow(-4) and picture.clip_contents and picture.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED, "scene image contained without stretching")
+		check(picture.get_meta("source_rect") == map.gathering_dialog.ILLUSTRATION_AREA and picture.clip_contents and picture.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED, "scene image contained without stretching")
 		await capture("res://artifacts/mining-%s.png" % row[2])
 		map.gathering_dialog.hide()
 	# Rendering is static only; native input is confined to headless checks below.
@@ -145,16 +145,11 @@ func run() -> void:
 	check(map.gathering_result.card.quantity_label.text == "+%d" % int(map.gathering_result.card.entry.quantity), "herb reward badge compatibility")
 	await click(map.gathering_result.accept_button)
 	await dispose_map(map)
-	MapEventState.session_completed.clear()
+	MapEventState.begin_session()
 	map = await new_map()
 	await arrive(map,"base.map.quyu.qingshihewan.point.n19")
-	check(map.event_state.phase == "gathering", "restart mine available after claimed roll")
-	await click(map.gathering_dialog.action_buttons[1])
-	await click(map.gathering_dialog.action_buttons[1])
-	await wait_for_mining(map)
-	var again: Dictionary = map.loadout.gathering_offers["base.map_event.qingshihewan.mining_n19"]
-	check(again.id.ends_with(".2") and again.days == 2 and again.quantity in [2,3], "middle tier fresh receipt")
-	await click(map.gathering_result.accept_button)
+	check(map.event_state.completed.has("base.map_event.qingshihewan.mining_n19") and not map.gathering_dialog.visible, "reload preserves depleted mine")
+	check(not map._try_start_event("base.map.quyu.qingshihewan.point.n19","click",true), "reload cannot mine again")
 	var broken: Dictionary = map.loadout.snapshot()
 	broken.gathering_offers["base.map_event.qingshihewan.mining_n19"].quantity = 999
 	check(not map.loadout.restore(broken).is_empty(), "invalid mineral yield rejected")

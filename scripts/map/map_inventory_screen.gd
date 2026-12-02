@@ -1,6 +1,8 @@
 class_name MapInventoryScreen
 extends Control
 
+var pill_function_picker: OptionButton
+
 signal close_requested
 signal warehouse_transfer_requested(id: String, item_id: String, withdraw: bool)
 signal warehouse_bulk_transfer_requested(id: String, withdraw: bool)
@@ -824,6 +826,7 @@ func _layout_sidebar_formations() -> void:
 		return
 	layout_sidebar_return(return_button, sidebar.size)
 	if not warehouse_id.is_empty():
+		layout_sidebar_return_like_bag(return_button, sidebar.size)
 		return
 	var quick_art := sidebar.find_child("QuickFormationTitleArtwork", true, false) as TextureRect
 	var rule := sidebar.find_child("AttributeBottomRule", true, false) as TextureRect
@@ -944,6 +947,14 @@ static func layout_sidebar_return(button: Control, panel_size: Vector2) -> void:
 	# Bottom-aligned default used by sidebars without a footer divider.
 	button.size = Vector2(164 * 1.44, 56 * 1.2)
 	button.position = Vector2((panel_size.x - button.size.x) * 0.5, panel_size.y - button.size.y + button.size.y * 34.0 / 324.0)
+
+static func layout_sidebar_return_like_bag(button: Control, panel_size: Vector2) -> void:
+	layout_sidebar_return(button, panel_size)
+	# Match the bag's footer band without adding formation controls to other pages.
+	# Status panel padding + 9px separation + half of the 12px divider slot.
+	var return_gap := 23.0 * 196.0 / 1019.0 + 9.0 + 6.0
+	var divider_y := button.position.y + button.size.y * 42.0 / 324.0 - return_gap
+	button.position.y = (divider_y + panel_size.y - 1.0) * 0.5 - button.size.y * 166.0 / 324.0
 
 func _layout_panel_art(art: TextureRect, panel: Control, radius: float) -> void:
 	var material := art.material as ShaderMaterial
@@ -1656,6 +1667,13 @@ func _build_storage() -> void:
 	search_box.add_theme_stylebox_override("focus",search_style.duplicate())
 	sorting.add_child(search_box)
 	search_box.text_changed.connect(func(value: String): catalog.set_filter("search",value))
+	pill_function_picker = OptionButton.new()
+	pill_function_picker.name = "PillFunctionFilter"
+	pill_function_picker.add_item("全部功效")
+	for label: String in preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.values(): pill_function_picker.add_item(label)
+	_style_category_tab(pill_function_picker)
+	sorting.add_child(pill_function_picker)
+	pill_function_picker.item_selected.connect(func(index: int): catalog.set_filter("pill_function","" if index==0 else preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.keys()[index-1]))
 	quality_picker = OptionButton.new()
 	quality_picker.name = "QualityFilter"
 	quality_picker.custom_minimum_size = Vector2(80, 30)
@@ -1721,7 +1739,7 @@ func _refresh_storage_capacity() -> void:
 	if storage_capacity == null: return
 	var model := _storage_capacity_model()
 	if model != null:
-		storage_capacity.set_capacity(model.warehouse_records(warehouse_id).size(),model.warehouse_capacity_limit(warehouse_id)) if is_warehouse_pane else storage_capacity.set_capacity(model.storage_used_slots(), model.storage_capacity_limit())
+		storage_capacity.set_capacity(MapLoadoutState.warehouse_used_slots(model.warehouses.get(warehouse_id, {})),model.warehouse_capacity_limit(warehouse_id)) if is_warehouse_pane else storage_capacity.set_capacity(model.storage_used_slots(), model.storage_capacity_limit())
 	else:
 		var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/storage_capacity.json"))
 		var limit := int(rules.get("test_capacity_override", 0))
@@ -1729,6 +1747,9 @@ func _refresh_storage_capacity() -> void:
 
 func _refresh() -> void:
 	_refresh_storage_capacity()
+	if pill_function_picker != null:
+		pill_function_picker.visible = catalog.category in ["pill","pill_recipe","blueprint"] or catalog.collection=="blueprint"
+		pill_function_picker.select(0 if catalog.pill_function.is_empty() else preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.keys().find(catalog.pill_function)+1)
 	for key in _collections:
 		_collections[key].text = "%s %d" % [catalog.collection_names[key], catalog.collection_count(key)]
 		_collections[key].set_pressed_no_signal(catalog.collection == key)

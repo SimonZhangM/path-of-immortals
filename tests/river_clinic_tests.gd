@@ -119,6 +119,7 @@ func run() -> void:
 	await click(map.reward_dialog.accept_button)
 	check(RiverQuest.bag_count(state,JADE)==1 and RiverQuest.done(state,"return_jade"),"real confirm click removes exactly one jade")
 	check(RiverQuest.command(state,path,"accept").is_empty() and RiverQuest.bag_count(state,JADE)==1,"duplicate confirm cannot remove second jade")
+	finish_scene("return_jade_reply")
 	check(RiverQuest.arrival(state,RiverQuest.TOWN,RiverQuest.data.scenes.invite_doctor.point_id)=="invite_doctor","doctor invitation opens after river handover")
 	check(RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).rewards.is_empty(),"returning jade at river does not reveal clinic gift early")
 	await switch_to("qingshizhen",32)

@@ -9,7 +9,8 @@
       "base.gathering.quick": "挖取浅处根节，\n少翻松根旁土层。",
       "base.gathering.careful": "顺着根节松土，\n取出完整岩节根。",
       "base.gathering.deep": "沿岩隙逐处查找，\n寻找更深的药根。"
-    }
+    },
+    "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-songgenshixi.webp"
   },
   "reward_prefix": "base.map_reward.qinglanshandao.gathering_n35",
   "title": "松根石隙",

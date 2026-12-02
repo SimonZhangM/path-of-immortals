@@ -16,7 +16,7 @@ static func snapshot(member: PartyMemberState, simulation: BattleSimulation) -> 
 	for effect: Dictionary in member.temporary_effects.values():
 		if not TalismanRules.active(effect,now): continue
 		var charges := int(effect.get("charges",0))
-		result[effect.name] = {"until":effect.until,"badge":str(charges) if charges>0 else str(ceili((effect.until-now)/1000000.0)),"current":"剩余%d次"%charges if charges>0 else "生效中","sources":[member.id]}
+		result[effect.name] = {"until":effect.until,"badge":str(charges) if charges>0 else str(ceili((effect.until-now)/1000000.0)),"current":"剩余%d次"%charges if charges>0 else "生效中","sources":[member.id],"description":effect.get("effect_description",""),"enhancement_level":effect.get("enhancement_level",0)}
 	for word: String in ["免疫", "麻痹", "冻结"]:
 		var until: int = {"免疫": member.toxin_immune_until_usec, "麻痹": member.paralyzed_until, "冻结": member.frozen_until}[word]
 		if until > now:

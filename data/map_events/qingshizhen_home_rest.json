@@ -10,9 +10,11 @@
   "action_label": "开始休息",
   "recovery_percent": 100,
   "duration_days": 1,
+  "allow_food": true,
   "warehouse_id": "base.warehouse.qingshizhen.home",
   "presentation": {
-    "background": "res://assets/tanchuang-qingshizhen-shineizijia1.webp",
-    "illustration": "res://assets/tanchuang-qingshizhen-shineizijia2.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",
+    "illustration": "res://assets/tanchuang-qingshizhen-shineizijia2.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-shandaoxieshe-mid.webp"
   }
 }

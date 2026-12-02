@@ -71,7 +71,7 @@ func render_previews() -> void:
 			await settle()
 			var title: Label = panel.canvas.get_node("RequestTitle")
 			assert(title.get_theme_font_size("font_size") == 37 and is_equal_approx(title.get_theme_font("font").variation_embolden, 0.12))
-			assert(panel.entry_buttons[-1].position == Vector2(588, 301) and panel.entry_buttons[1].position == Vector2(688, 301))
+			assert(panel.entry_buttons[-1].position == Vector2(604, 283) and panel.entry_buttons[1].position == Vector2(686, 283))
 			assert(panel.entry_buttons[-1].text == "‹ 上条" and panel.entry_buttons[1].text == "下条 ›")
 			assert(panel.entry_buttons[1].get_rect().end.x < title.position.x, "Navigation must stay left of title")
 			assert(root.get_texture().get_image().save_png("%s/aid-%d-%d.png" % [OUTPUT, index + 1, resolution.x]) == OK)

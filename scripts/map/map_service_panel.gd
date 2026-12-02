@@ -118,8 +118,10 @@ func _build(event: Dictionary) -> void:
 	var frame := _image(FRAME, trim)
 	frame.name = "InnerFrame"
 	frame.z_index = 1
-	var logo := _image(_rect(layout.logo_rect), load(_presentation.title_icon))
-	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# Updated temple backgrounds already contain the gold temple emblem.
+	if not layout.get("baked_title_icon", false):
+		var logo := _image(_rect(layout.logo_rect), load(_presentation.title_icon))
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	var title := _label(event.title, _rect(layout.title_rect), 52)
 	title.name = "TitleLabel"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -255,7 +257,7 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 		arrow.pressed.connect(func(): entry_requested.emit(step))
 		_aid(arrow)
 		entry_buttons[step] = arrow
-	var request_title := _aid_text(entry.title, Rect2(799, 321, 600, 49), int(layout.request_title_font_size), true)
+	var request_title := _aid_text(entry.title, _rect(layout.request_title_rect), int(layout.request_title_font_size), true)
 	request_title.name = "RequestTitle"
 	request_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var title_font := SystemFont.new()
@@ -267,32 +269,35 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 	request_title.add_theme_font_override("font", bold_title)
 	entry_counter = _aid_text("（%d/%d）" % [index + 1, count], _rect(layout.entry_counter_rect), 24, true)
 	entry_counter.name = "EntryCounter"
-	_aid_icon(entry.requirements[0].record, Rect2(635, 372, 157, 157))
-	var note := _aid_text(entry.note, Rect2(799, 374, 601, 62), 26, true)
+	_aid_icon(entry.requirements[0].record, _rect(layout.request_item_rect))
+	var note := _aid_text(entry.note, _rect(layout.request_note_rect), 26, true)
+	note.name = "RequestNote"
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	note.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.add_theme_constant_override("line_spacing", 0)
 	# Label was created before wrapping; reset the width after its minimum shrinks.
-	note.size = Vector2(601, 62)
+	note.size = _rect(layout.request_note_rect).size
 	for i in entry.requirements.size():
 		var row: Dictionary = entry.requirements[i]
-		var y: float = 481.0 if entry.requirements.size() == 1 else 470.0 + i * 35.0
-		var row_height: float = 48.0 if entry.requirements.size() == 1 else 33.0
+		var row_rect := _rect(layout.single_requirement_rect if entry.requirements.size() == 1 else layout.multiple_requirement_rect)
+		row_rect.position.y += i * float(layout.requirement_row_step)
+		var y := row_rect.position.y
+		var row_height := row_rect.size.y
 		var row_back := Panel.new()
 		row_back.mouse_filter = MOUSE_FILTER_IGNORE
 		var row_style := StyleBoxFlat.new()
 		row_style.bg_color = Color(0.51, 0.55, 0.24, 0.14)
 		row_style.set_corner_radius_all(10)
 		row_back.add_theme_stylebox_override("panel", row_style)
-		_place(row_back, Rect2(793, y, 393, row_height))
+		_place(row_back, row_rect)
 		_aid(row_back)
 		_aid_icon(row.record, Rect2(797, y - 3, row_height + 8, row_height + 6))
 		var text := _aid_text("%s ×%d（已有：%d）" % [row.record.name, row.quantity, row.owned], Rect2(853, y, 289, row_height), 25 if entry.requirements.size() == 1 else 23, true)
 		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		text.add_theme_color_override("font_color", Color("283d23"))
 		requirement_labels.append(text)
-		var mark_size: float = 43.0 if entry.requirements.size() == 1 else 31.0
+		var mark_size: float = minf(row_height, 43.0)
 		var mark := _image(Rect2(1140, y + (row_height - mark_size) * 0.5, mark_size, mark_size), load("res://assets/tanchuang-qingshizhen-tudimiao-xianglihuji-%s.webp" % ("yes" if row.satisfied else "no")))
 		_aid(mark)
 		requirement_marks.append(mark)
@@ -328,7 +333,7 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 			if not effects.is_empty(): caption = {"hp":"恢复气血", "stamina":"恢复体力", "spirit":"恢复灵力"}.get(effects[0].get("resource", ""), "战斗中回复")
 		_aid_text(caption, _rect(slot.caption_rect), 21)
 	_aid_text(entry.thanks, Rect2(695, 759, 700, 44), 22)
-	aid_error = _aid_text("", Rect2(793, 536, 605, 25), 18, true)
+	aid_error = _aid_text("", _rect(layout.aid_error_rect), 18, true)
 	gift_heading.text = "本月已取走所选谢礼" if entry.completed else layout.gift_heading
 	set_delivery_state(entry.eligible, entry.completed)
 

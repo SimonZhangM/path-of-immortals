@@ -24,10 +24,11 @@
     "dialogue_unlock_flag": "base.story.suqinghe.treatment_used"
   },
   "presentation": {
-    "title_center_y": 134.5,
-    "background": "res://assets/tanchuang-qingshizhen-yiguan.webp",
-    "treatment_background": "res://assets/tanchuang-qingshizhen-yiguan-2.webp",
+    "title_center_y": 140.5,
+    "background": "res://assets/tanchuang-tongyong-yiguan-chat.webp",
+    "treatment_background": "res://assets/tanchuang-tongyong-yiguan.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-yiguan-boss.webp",
-    "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
+    "frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp"
   }
 }

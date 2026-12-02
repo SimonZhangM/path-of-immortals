@@ -27,7 +27,7 @@ func town_interactions(map: Node) -> void:
 		else: map._close_rest()
 		check(not map.event_state.is_active() and not map.travel.paused,"closing restores movement")
 	# A future town story can explicitly opt into arrival without a global blocker.
-	var story: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_bridge_dialogue.json"))
+	var story: Dictionary = preload("res://tests/fixtures/dialogue_event_fixture.gd").arrival()
 	story.id = "base.map_event.test.town_story"
 	story.point_id = "base.map.quyu.qingshizhen.point.n03"
 	var registry := MapEventRegistry.new()

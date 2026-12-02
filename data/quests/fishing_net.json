@@ -25,12 +25,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -65,12 +65,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.xuchanghai": {
@@ -91,7 +91,7 @@
         "image": "res://assets/map-event-z3-1.webp"
       },
       "lines": [
-        "（坐在船边整理绳索，听见脚步声，抬头看了看。）",
+        "（许伯坐在船边整理绳索，听见脚步声，抬头看了看。）",
         "回来啦？这回能在家住几天？",
         "能住几天。许伯，怎么就您在这儿忙？",
         "趁空把这些理顺。绳子搅成一团，到了船上再解可就麻烦了。",
@@ -99,21 +99,21 @@
         "我搭把手？",
         "你若得空，替我去岸边取张网吧。上回收的时候挂住一角，水又涨上来了，我没敢硬拽。",
         "在哪一边？",
-        "（指向沿沙滩就能走到的近岸礁石。）",
+        "（许伯指向沿沙滩就能走到的近岸礁石。）",
         "那块矮礁边，木浮子还露着。眼下潮退，走沙地就能过去。先看看怎么挂的，别上来就扯。",
         "好，我去看看。",
         "解不开就回来，别为张网下水。"
       ],
       "line_speakers": [
-        "base.npc.xuchanghai",
-        "base.npc.xuchanghai",
-        "base.map_player.chen_yu",
-        "base.npc.xuchanghai",
-        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.xuchanghai",
         "base.map_player.chen_yu",
         "base.npc.xuchanghai",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.xuchanghai",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
         "base.npc.xuchanghai",
         "base.map_player.chen_yu",
         "base.npc.xuchanghai"
@@ -148,10 +148,10 @@
       },
       "lines": [
         "许伯，网拿回来了，没割。",
-        "（接过网，在船边展开，捏住网角看了看。）",
+        "（许伯接过网，在船边展开，捏住网角看了看。）",
         "还以为得舍掉一截。你怎么解出来的？",
         "边绳绷得太紧。我先把结松开，绕过石角，再重新系好。",
-        "（翻看系好的绳结，笑了笑。）",
+        "（许伯翻看系好的绳结，笑了笑。）",
         "这打法，你爹以前常用。跟他学的吧？",
         "嗯。小时候嫌难，他让我拆了又打。",
         "他自己当年学的时候，也没少拆。倒没跟你说过？",
@@ -159,24 +159,24 @@
         "在你面前，总得像个熟手嘛。",
         "（忍不住笑了一下，又低头看了看那只绳结。）",
         "难怪我一打错，他就看出来了。",
-        "（将网收好，取出一点报酬递给你。）",
+        "（许伯将网收好，取出一点报酬递给你。）",
         "拿着，省得我另找人去取。回去陪你娘吧，这边我收拾就成。",
         "那我先回去了。您也别忙太晚。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.npc.xuchanghai",
-        "base.npc.xuchanghai",
-        "base.map_player.chen_yu",
-        "base.npc.xuchanghai",
-        "base.npc.xuchanghai",
-        "base.map_player.chen_yu",
-        "base.npc.xuchanghai",
         "base.map_player.chen_yu",
         "base.npc.xuchanghai",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.xuchanghai",
+        "base.map_player.chen_yu",
+        "base.npc.xuchanghai",
+        "base.map_player.chen_yu",
+        "base.npc.xuchanghai",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
         "base.npc.xuchanghai",
         "base.map_player.chen_yu"
       ]
@@ -243,7 +243,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 2,
+      "quantity": 5,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],

@@ -29,6 +29,8 @@ static func record(base: Dictionary, stage: int) -> Dictionary:
 		var parts := key.split(".")
 		if parts.size() == 3 and parts[0] == "effects":
 			result.effects[int(parts[1])][parts[2]] = authored[key]
+		elif parts.size() == 4 and parts[0] == "effects" and parts[2] == "statuses":
+			result.effects[int(parts[1])].statuses[parts[3]] = authored[key]
 		elif parts.size()==2 and parts[0]=="equipment_rules": result.equipment_rules[parts[1]]=authored[key]
 		else: result[key] = authored[key]
 	if result.has("quest_until_realm"):
@@ -52,18 +54,22 @@ static func item(base: ItemData, stage: int) -> ItemData:
 
 static func validation_error(records: Dictionary) -> String:
 	for id: String in config().get("recipes", {}):
-		if not records.has(id) or records[id].get("category") not in ["weapon", "armor", "artifact"]: return "强化配方引用未知装备：" + id
+		if not records.has(id) or records[id].get("category") not in ["weapon", "armor", "artifact", "talisman"]: return "强化配方引用未知装备：" + id
 		var definition := recipe(id)
+		var talisman: bool = records[id].get("category") == "talisman"
+		if talisman and (definition.get("mode") != "consumable_batch" or definition.get("max_batch_size") != 20): return "符箓批量强化配置无效：" + id
 		if definition.get("quality") != records[id].quality or not definition.get("stages") is Array or definition.stages.size() != 2: return "强化配方品阶或阶段无效：" + id
 		var material_ids := {}
 		for option: Dictionary in definition.get("material_options", []):
 			if not records.has(option.get("material_id")) or material_ids.has(option.material_id) or not ContentRegistry._positive_integer(option.get("count_each_stage")): return "强化材料配置无效：" + id
 			if records[option.material_id].category not in ["plant", "beast", "mineral"]: return "强化工艺材料类型无效：" + id
+			if talisman and (not ContentRegistry._nonnegative_integer(option.get("stage")) or option.stage > 1): return "符箓材料阶段无效：" + id
 			material_ids[option.material_id] = true
 		if material_ids.is_empty(): return "强化配方缺少材料：" + id
 		for index in 2:
 			var stage: Dictionary = definition.stages[index]
 			if not stage.get("confirmed") is bool or not ContentRegistry._nonnegative_integer(stage.get("fee")) or not stage.get("attributes") is Dictionary: return "强化费用或属性配置无效：" + id
+			if talisman and not definition.material_options.any(func(option): return option.stage == index and option.material_id == stage.get("material_id") and option.count_each_stage == stage.get("material_count")): return "符箓阶段材料不匹配：" + id
 			for key: String in stage.attributes:
 				var value: Variant = stage.attributes[key]
 				if value == null and not stage.confirmed: continue
@@ -72,13 +78,20 @@ static func validation_error(records: Dictionary) -> String:
 					continue
 				if not (value is int or value is float) or not is_finite(value) or value < 0: return "强化属性值无效：" + id
 				var parts := key.split(".")
-				if parts.size() == 3 and parts[0] == "effects":
-					if not parts[1].is_valid_int() or int(parts[1]) < 0 or int(parts[1]) >= records[id].effects.size() or parts[2] != "value": return "强化效果路径无效：" + id
+				if parts.size() in [3, 4] and parts[0] == "effects":
+					if not parts[1].is_valid_int() or int(parts[1]) < 0 or int(parts[1]) >= records[id].effects.size(): return "强化效果路径无效：" + id
+					var effect: Dictionary = records[id].effects[int(parts[1])]
+					if talisman:
+						if parts.size() == 4:
+							if parts[2] != "statuses" or not effect.get("statuses",{}).has(parts[3]) or not ContentRegistry._positive_integer(value): return "强化状态路径无效：" + id
+						elif parts[2] not in ["amount", "value", "ratio", "per_event_cap", "per_card_cap", "stamina", "spirit"] or not effect.has(parts[2]): return "未支持的符箓强化字段：" + key
+					elif parts.size() != 3 or parts[2] != "value": return "强化效果路径无效：" + id
 				elif parts.size()==2 and parts[0]=="equipment_rules":
 					if not records[id].get("equipment_rules",{}).has(parts[1]) or records[id].equipment_rules[parts[1]] is bool: return "强化能力路径无效："+id
 				elif key not in ["base_damage", "armor_capacity", "barrier_capacity", "armor_gain", "base_stamina_cost", "spirit_cost", "cooldown"]: return "未支持的强化属性：" + key
 			if not stage.confirmed: continue
 			var effective := record(records[id], index+1)
+			if talisman and (effective.get("cooldown",0) != 0 or effective.get("spirit_cost",0) != records[id].get("spirit_cost",0)): return "符箓强化不得改变冷却或灵耗：" + id
 			var capability_error := EquipmentMechanics.validation_error(effective)
 			if not capability_error.is_empty(): return capability_error
 			if float(records[id].get("cooldown", 0)) > 0 and float(effective.cooldown) <= 0: return "强化冷却必须大于零：" + id

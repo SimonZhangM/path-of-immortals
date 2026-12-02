@@ -9,7 +9,7 @@
   "max_spirit": 18,
   "innate_armor_type": "重甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 28,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {
@@ -63,7 +63,7 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "岩土灵物",
-    "description": "苔岩凝成的石灵，岩壳厚重，挥动石拳与岩棘攻击，聚土修补受损护甲。",
+    "description": "苔岩凝成的石灵，厚重岩壳上覆着斑驳青苔，迈步时碎石簌落。挥动石拳与岩棘攻击，聚土修补受损护甲。",
     "traits": [
       "厚甲",
       "聚土修甲"

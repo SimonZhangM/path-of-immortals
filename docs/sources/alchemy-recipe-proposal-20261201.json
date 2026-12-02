@@ -1,0 +1,575 @@
+{
+  "status": "design_proposal_only",
+  "date": "2026-12-01",
+  "assumptions": [
+    "失败全耗该炉材料和炉资、产量0，仅为方案计算假设，未获确认",
+    "未含丹方购置费、炼制耗时和技艺加成",
+    "额外出丹基础概率建议0%，不计入本轮成本",
+    "商铺折扣按一次购买一炉所需同种材料的整单向上取整；大量采购有微小差异"
+  ],
+  "source_files": [
+    "data/maps/inventory_items.json",
+    "data/maps/herbs.json",
+    "data/maps/enemy_materials.json",
+    "data/shops/item_base_prices.json",
+    "data/shops/qingshizhen_herbalist.json"
+  ],
+  "recipes": [
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.hemostatic_pill",
+      "name": "止血丹方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 2,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 90,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 2.7,
+      "current_output_base_price": 9,
+      "reference_output_buy_price": 14,
+      "current_output_sell_price": 4,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 5.93,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.19,
+      "foregone_sale_and_fee_per_expected_unit": 2.22
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.sinew_pill",
+      "name": "强筋丸方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 2,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 90,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 2.7,
+      "current_output_base_price": 8,
+      "reference_output_buy_price": 12,
+      "current_output_sell_price": 4,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 5.93,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.19,
+      "foregone_sale_and_fee_per_expected_unit": 2.22
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.detox_powder",
+      "name": "消毒散方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.kuaiye",
+          "name": "苦艾叶",
+          "quantity": 2,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 85,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 2.55,
+      "current_output_base_price": 10,
+      "reference_output_buy_price": 15,
+      "current_output_sell_price": 5,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 6.27,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.49,
+      "foregone_sale_and_fee_per_expected_unit": 2.35
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0025",
+      "name": "回灵丹方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.huilanye",
+          "name": "回岚叶",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1,
+          "base_price": 6
+        }
+      ],
+      "base_success_percent": 85,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 2.55,
+      "current_output_base_price": 10,
+      "reference_output_buy_price": 15,
+      "current_output_sell_price": 5,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 6.27,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.88,
+      "foregone_sale_and_fee_per_expected_unit": 2.35
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0026",
+      "name": "金疮散方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 85,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 2.55,
+      "current_output_base_price": 8,
+      "reference_output_buy_price": 12,
+      "current_output_sell_price": 4,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 5.1,
+      "apprentice_purchase_and_fee_per_expected_unit": 4.71,
+      "foregone_sale_and_fee_per_expected_unit": 1.96
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0027",
+      "name": "回元散方",
+      "quality": "下品",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 85,
+      "base_yield_on_success": 2,
+      "suggested_shop_stone_fee": 1,
+      "expected_yield_per_attempt": 1.7,
+      "current_output_base_price": 12,
+      "reference_output_buy_price": 18,
+      "current_output_sell_price": 6,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 9.41,
+      "apprentice_purchase_and_fee_per_expected_unit": 8.24,
+      "foregone_sale_and_fee_per_expected_unit": 3.53
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0101",
+      "name": "回春丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 2,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 2.4000000000000004,
+      "current_output_base_price": 10,
+      "reference_output_buy_price": 15,
+      "current_output_sell_price": 5,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 9.58,
+      "apprentice_purchase_and_fee_per_expected_unit": 9.17,
+      "foregone_sale_and_fee_per_expected_unit": 3.75
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0102",
+      "name": "益气丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 2.4000000000000004,
+      "current_output_base_price": 8,
+      "reference_output_buy_price": 12,
+      "current_output_sell_price": 4,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 7.08,
+      "apprentice_purchase_and_fee_per_expected_unit": 6.67,
+      "foregone_sale_and_fee_per_expected_unit": 2.92
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0103",
+      "name": "聚灵丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.huilanye",
+          "name": "回岚叶",
+          "quantity": 2,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1,
+          "base_price": 6
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 3,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 2.4000000000000004,
+      "current_output_base_price": 11,
+      "reference_output_buy_price": 17,
+      "current_output_sell_price": 5,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 10.83,
+      "apprentice_purchase_and_fee_per_expected_unit": 10.42,
+      "foregone_sale_and_fee_per_expected_unit": 4.17
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0104",
+      "name": "培元丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 75,
+      "base_yield_on_success": 2,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 1.5,
+      "current_output_base_price": 12,
+      "reference_output_buy_price": 18,
+      "current_output_sell_price": 6,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 11.33,
+      "apprentice_purchase_and_fee_per_expected_unit": 11.33,
+      "foregone_sale_and_fee_per_expected_unit": 4.67
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0105",
+      "name": "铁骨丸方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.yanbilingyuan_yanyuanbigu",
+          "name": "岩猿臂骨",
+          "quantity": 1,
+          "base_price": 10
+        },
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 75,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.0,
+      "current_output_base_price": 8,
+      "reference_output_buy_price": 12,
+      "current_output_sell_price": 4,
+      "all_materials_currently_sold": false,
+      "normal_purchase_and_fee_per_expected_unit": null,
+      "apprentice_purchase_and_fee_per_expected_unit": null,
+      "foregone_sale_and_fee_per_expected_unit": 3.33
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0106",
+      "name": "避火丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.ningluhua",
+          "name": "凝露花",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1,
+          "base_price": 6
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.2,
+      "current_output_base_price": 5,
+      "reference_output_buy_price": 8,
+      "current_output_sell_price": 2,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 6.25,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.94,
+      "foregone_sale_and_fee_per_expected_unit": 2.5
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0107",
+      "name": "辟寒丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.2,
+      "current_output_base_price": 5,
+      "reference_output_buy_price": 8,
+      "current_output_sell_price": 2,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 5.31,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.0,
+      "foregone_sale_and_fee_per_expected_unit": 2.19
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0108",
+      "name": "辟金丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.qingfenglingtang_qingtangjiake",
+          "name": "青螳甲壳",
+          "quantity": 1,
+          "base_price": 10
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 75,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.0,
+      "current_output_base_price": 5,
+      "reference_output_buy_price": 8,
+      "current_output_sell_price": 2,
+      "all_materials_currently_sold": false,
+      "normal_purchase_and_fee_per_expected_unit": null,
+      "apprentice_purchase_and_fee_per_expected_unit": null,
+      "foregone_sale_and_fee_per_expected_unit": 2.67
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0109",
+      "name": "御木丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.fuzhangguo",
+          "name": "伏瘴果",
+          "quantity": 1,
+          "base_price": 5
+        },
+        {
+          "item_id": "base.material.kuaiye",
+          "name": "苦艾叶",
+          "quantity": 1,
+          "base_price": 4
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 80,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.2,
+      "current_output_base_price": 5,
+      "reference_output_buy_price": 8,
+      "current_output_sell_price": 2,
+      "all_materials_currently_sold": true,
+      "normal_purchase_and_fee_per_expected_unit": 5.94,
+      "apprentice_purchase_and_fee_per_expected_unit": 5.62,
+      "foregone_sale_and_fee_per_expected_unit": 2.19
+    },
+    {
+      "status": "proposal_not_approved_not_implemented",
+      "output_item_id": "base.map_item.t01_0110",
+      "name": "镇土丹方",
+      "quality": "凡品",
+      "materials": [
+        {
+          "item_id": "base.material.taibeishiling_yanke",
+          "name": "岩壳",
+          "quantity": 1,
+          "base_price": 10
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1,
+          "base_price": 2
+        }
+      ],
+      "base_success_percent": 75,
+      "base_yield_on_success": 4,
+      "suggested_shop_stone_fee": 2,
+      "expected_yield_per_attempt": 3.0,
+      "current_output_base_price": 5,
+      "reference_output_buy_price": 8,
+      "current_output_sell_price": 2,
+      "all_materials_currently_sold": false,
+      "normal_purchase_and_fee_per_expected_unit": null,
+      "apprentice_purchase_and_fee_per_expected_unit": null,
+      "foregone_sale_and_fee_per_expected_unit": 2.67
+    }
+  ]
+}

@@ -26,13 +26,17 @@ func fixture(source: MapLoadoutState, count: int, exclude: Array = []) -> MapLoa
 	next.warehouses = {}
 	next.bag_capacity = 100
 	next.spirit_stones = 10000
+	# These command fixtures require both boards and a duplicate incoming weapon;
+	# do not rely on their accidental position in an ever-growing sorted catalog.
+	var required: Array = ["base.map_item.bag_board", "base.map_item.qinglan_board_1", "base.map_item.t01_0002"].filter(func(id: String): return id not in exclude)
 	var ids := state.records.keys()
 	ids.sort()
 	for id: String in ids:
-		if id in exclude: continue
+		if id in exclude or id in required: continue
 		if not MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item(id)): continue
 		next.owned_units["capacity."+id] = id
-		if next.owned_units.size() == count: break
+		if next.owned_units.size() == count - required.size(): break
+	for id: String in required: next.owned_units["capacity."+id] = id
 	check(state.restore(next).is_empty(), "isolated fixture hydration")
 	return state
 
@@ -47,6 +51,7 @@ func test_quest_capacity(source: MapLoadoutState) -> void:
 	var letter: String = quest_ids[0]
 	check(not Transfer.execute(state,HOME,letter,false,"").is_empty(),"key stack deposit blocked")
 	var legacy := state.snapshot()
+	if not legacy.has("warehouses"): legacy.warehouses = {}
 	legacy.warehouses[HOME] = {}
 	for unit_id: String in legacy.owned_units:
 		if legacy.owned_units[unit_id] == letter: legacy.warehouses[HOME][unit_id] = letter
@@ -94,7 +99,7 @@ func run() -> void:
 		print("QUEST CAPACITY: %d checks, %d failures; isolated state" % [checks,failures])
 		quit(1 if failures else 0)
 		return
-	check(source.storage_capacity_limit()==100, "configured capacity is 100")
+	check(source.storage_capacity_limit()==40, "configured default capacity is 40; remaining fixtures test expanded 100")
 	test_quest_capacity(source)
 	var state := fixture(source,100,[SWORD])
 	check(not state.storage_over_capacity(), "100 is not overcapacity")
@@ -230,7 +235,7 @@ func run() -> void:
 	for index in 8: await process_frame
 	var ui: MapInventoryScreen = map.inventory_screen
 	check(ui.storage_capacity.displayed_capacity()==Vector2i(100,100), "bag shows actual count and limit")
-	check(ui.warehouse_pane.storage_capacity.displayed_capacity()==Vector2i(loot_ids.size(),99), "warehouse shows actual count")
+	check(ui.warehouse_pane.storage_capacity.displayed_capacity()==Vector2i(loot_ids.size(),100), "warehouse shows actual count")
 	ui.catalog.set_filter("search","不存在的物品")
 	for index in 4: await process_frame
 	check(ui.storage_capacity.displayed_capacity()==Vector2i(100,100), "filter does not affect occupancy")

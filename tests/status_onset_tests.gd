@@ -101,7 +101,8 @@ func test_injury(early: bool) -> void:
 	else: sim.advance(0)
 	check(sim.t01.active_injury(e,sim.state.time_usec)==5,"injury activates without decay " + str(early))
 	check(sim.t01.restore(e,"hp",8,sim.state.time_usec)==3,"injury healing reduction at activation")
-	check(sim.t01.costs(e,registry.get_item("base.map_item.qingshi_short_sword"),sim.state.time_usec).x==8,"injury cost surcharge at activation")
+	var weapon: ItemData = registry.get_item("base.map_item.qingshi_short_sword")
+	check(sim.t01.costs(e,weapon,sim.state.time_usec).x==weapon.stamina_cost+5,"injury cost surcharge at activation")
 	sim.advance(0.999999)
 	check(sim.t01.layers(e,"重伤")==5,"injury retains full layers during first effective second")
 	sim.advance(0.000001)
@@ -143,7 +144,7 @@ func test_decay_and_expiry() -> void:
 		var sim := fixture()
 		var p: PartyMemberState = sim.state.teams[0][0]
 		var e: PartyMemberState = sim.state.teams[1][0]
-		var duration := 5 if status=="流血" else 10
+		var duration := 3 if status=="流血" else 10
 		sim.t01.apply_status(e,status,2,p,0)
 		sim.advance(duration)
 		check(e.hp==100-duration*2 and sim.t01.layers(e,status)==2,status+" correct total ticks, no per-tick decay")

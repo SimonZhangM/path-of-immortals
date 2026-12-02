@@ -8,12 +8,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -47,12 +47,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.qinglan.outer_disciple": {
@@ -107,7 +107,7 @@
       "lines": [
         "（走近才看清，小庙一侧的木门裂开了，檐角缺了几片瓦，墙边石砖也崩了一角。一名年轻人正靠在石边，衣袖破了，手按着渗血的包扎处。）",
         "先别往林子里走，附近还有山兽。",
-        "是你受伤了？这身衣服……你是青岚宗的？",
+        "伤得这么重……这身衣服，你是青岚宗的弟子？",
         "外门弟子，沈砚舟。你是镇上的人？",
         "我叫{player.full_name}，在青石镇药铺帮工。你先别动，我看看伤口。",
         "我伤了经脉，凡药恐怕……",
@@ -122,7 +122,7 @@
         "先顾伤吧。草坡有止血草，我再去找些青藤根回来。青藤常长在背阴潮湿的地方，附近的石壁下兴许有。",
         "你一个人去？",
         "我先沿附近的石壁找找，避着那些野兽。你眼下也动不了，我总不能把你留在这里。",
-        "（从怀中取出一枚温玉佩，递到你面前。）",
+        "（沈砚舟从怀中取出一枚温玉佩，递到你面前。）",
         "这个先借你。里面存着灵力，没修炼过也能用，遇上山兽能多些照应。",
         "给了我，你自己怎么办？",
         "它缓不了经脉的伤。我还能在这里调息，你找药时更用得上。",
@@ -146,7 +146,7 @@
         "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu",
-        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
@@ -586,6 +586,9 @@
       ]
     },
     "medicine": {
+      "female_lines": {
+        "4": "我没事，别担心。先让我看看你的伤。"
+      },
       "lines": [
         "（回到小庙旁，沈砚舟仍靠在石边。听见脚步，他抬头看向你手里的药包。）",
         "回来了。路上还顺利？",
@@ -594,7 +597,7 @@
         "没有。先看你的伤。",
         "（你按平时学过的办法处理止血草，替他重新包扎，又将备好的青藤根用于调养。过了一阵，伤口不再渗血，他的脸色也缓和了些。）",
         "血没有再往外渗了。你试着挪一点，疼就停。",
-        "（扶着石壁试着起身，刚挪了半步便停下来，缓缓坐回原处。）",
+        "（沈砚舟扶着石壁试着起身，刚挪了半步便停下来，缓缓坐回原处。）",
         "腿使不上力，胸口也还闷。我得再调息。",
         "那就别硬走。我回镇找清禾姐，她在医馆。得让她看过，再想办法接你回去。",
         "又要劳你往返。",
@@ -611,7 +614,7 @@
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
-        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
@@ -656,7 +659,7 @@
     },
     "invite_doctor": {
       "lines": [
-        "（见你匆匆进门，放下手里的药包，转身迎过来。）",
+        "（清禾见你匆匆进门，放下手里的药包，转身迎过来。）",
         "怎么这么急？出什么事了？",
         "河湾有个青岚宗弟子受伤了，叫沈砚舟。我给他处理了外伤，可他站不起来。",
         "人还清醒吗？血止住没有？",
@@ -664,22 +667,22 @@
         "好，别让他硬撑着走。你先把他在哪儿、哪条路好走告诉我，我收拾药箱。",
         "小庙旁的石壁下面。我回来走的那条路能通。",
         "那你带路。我叫两个人一起，带上担架，免得到时搬不动他。",
-        "（打开药箱，检查药包和净布，随后叫来两位帮工，请他们准备担架，并向留守的人交代医馆的事。）",
+        "（清禾打开药箱，检查药包和净布，随后叫来两位帮工，请他们准备担架，并向留守的人交代医馆的事。）",
         "我能帮你拿什么？",
         "这包净布给你。拿稳些呀，别和你那一篓草叶挤在一起。",
         "分开放着，我记得。",
         "嗯，走吧。"
       ],
       "line_speakers": [
-        "base.npc.suqinghe",
-        "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
@@ -700,7 +703,7 @@
         "沈公子，我是青石镇医馆的苏清禾。先别起身，我看看。",
         "有劳苏姑娘。我这经脉……",
         "经脉的伤，我还治不了。先处理外伤，看看能不能搬动，回镇以后再联系你宗里。",
-        "（仔细查看伤处和包扎，换好药，重新固定，才示意帮工将担架放到近处。）",
+        "（清禾仔细查看伤处和包扎，换好药，重新固定，才示意帮工将担架放到近处。）",
         "你先前处理得及时。现在搬动得慢些，别牵着伤口。",
         "我扶住这边？",
         "对，等我数到三，再一起抬。到了窄处就停一下，慢慢来。",
@@ -714,7 +717,7 @@
         "base.npc.suqinghe",
         "base.npc.shenyanzhou",
         "base.npc.suqinghe",
-        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
@@ -736,17 +739,17 @@
       "lines": [
         "（担架在医馆内放稳。你和帮工将沈砚舟扶上床，清禾随即俯身，检查一路上有没有牵动伤口。）",
         "还好，包扎没松。先躺着，别急着起来。",
-        "（替沈砚舟掖好被角，走到门边叫住一位帮工。）",
+        "（清禾替沈砚舟掖好被角，走到门边叫住一位帮工。）",
         "劳烦你去青岚宗山下驻点报个信。外门弟子沈砚舟在河湾受了伤，已经接到医馆，请他们派人来看看。",
-        "（又托留守的人将河湾伤人的情况报给周镇长，顺便给药铺捎句话，告诉叶伯人已经接回来了。）",
+        "（清禾又托留守的人将河湾伤人的情况报给周镇长，顺便给药铺捎句话，告诉叶伯人已经接回来了。）",
         "有劳苏姑娘了。还有{player.familiar_name}，来回跑了几趟，我都记着。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
-        "base.npc.suqinghe",
-        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.shenyanzhou"
       ],
       "map_id": "base.map.quyu.qingshizhen",
@@ -776,8 +779,29 @@
         "item_id": "base.map_item.warm_jade",
         "quantity": 1
       },
+      "next_scene": "return_jade_reply",
       "skip_after": [
         "invite_doctor"
+      ],
+      "illustration": {
+        "image": "res://assets/map-event-2-6.webp"
+      }
+    },
+    "return_jade_reply": {
+      "lines": [
+        "能帮上忙就好。倒是你，为我来回奔波，辛苦了。",
+        "你安心歇着，我这就去请清禾姐。",
+        "好，路上当心。"
+      ],
+      "line_speakers": [
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou"
+      ],
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n20",
+      "requires": [
+        "return_jade"
       ],
       "illustration": {
         "image": "res://assets/map-event-2-6.webp"
@@ -802,14 +826,14 @@
     },
     "gift_book": {
       "lines": [
-        "（从随身包裹中取出一本薄册，递到你手边。）",
+        "（沈砚舟从随身包裹中取出一本薄册，递到你手边。）",
         "这本《引气诀》是入门的吐纳法。你若有心，拿去看看。",
         "给我？我还没正经学过。",
         "先读，不急着练。有不明白的，等我缓过这阵再问。以后若想去宗里求学，我也能替你引见；该过的考察，还是得自己过。",
         "好，多谢。我先把书里的道理读明白。"
       ],
       "line_speakers": [
-        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
@@ -832,18 +856,18 @@
     },
     "closing": {
       "lines": [
-        "（看了一眼沈砚舟的脸色，轻轻按住他还想撑起的肩膀。）",
-        "先别聊了，躺好歇一歇。",
-        "（转向你，压低了声音。）",
+        "（沈砚舟从衣袋里取出几枚灵石，放到你手边。清禾扶着他重新躺好。）",
+        "这十二枚灵石也带上。你为我奔忙了这么久，路上添些吃食、药品，别只顾着照应我。",
+        "那我收下了。你安心养伤，等好些了我们再聊。",
         "这边有我照看。你也跑了好几趟，回去歇歇吧。",
         "嗯，有事让人叫我。",
         "好。回去慢些呀。",
         "（你收好薄册和阵盘走到门边。回头时，清禾已重新坐在床旁，轻声询问沈砚舟哪里还疼。）"
       ],
       "line_speakers": [
-        "base.npc.suqinghe",
-        "base.npc.suqinghe",
-        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
@@ -860,7 +884,13 @@
       },
       "requires_receipts": [
         "base.map_reward.quest.hewanfengxian.xiaolan"
-      ]
+      ],
+      "reward": {
+        "id": "base.map_reward.quest.hewanfengxian.travel_funds",
+        "item_id": "base.currency.spirit_stones",
+        "quantity": 12
+      },
+      "reward_after_line": 1
     },
     "doctor_away": {
       "lines": [
@@ -919,7 +949,7 @@
     },
     "gift_board": {
       "lines": [
-        "（又从包裹里取出一方小阵盘，放在薄册旁。）",
+        "（沈砚舟又从包裹里取出一方小阵盘，放在薄册旁。）",
         "还有这个，叫“晓岚”，是我们青岚宗的入门阵盘，也给你。",
         "这就是阵盘？我该怎么用？",
         "把合用的器具安放在盘上，阵纹便能将它们连起来。练习时耗去的体力、灵力，也能借阵盘积成修为。往后用功，会常用到它。",
@@ -929,7 +959,7 @@
         "那我就收下了。多谢你，书和阵盘我都会好好用。你先安心养伤。"
       ],
       "line_speakers": [
-        "base.npc.shenyanzhou",
+        "base.map_player.chen_yu",
         "base.npc.shenyanzhou",
         "base.map_player.chen_yu",
         "base.npc.shenyanzhou",

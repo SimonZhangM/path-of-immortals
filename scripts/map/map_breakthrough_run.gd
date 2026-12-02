@@ -13,6 +13,8 @@ var training: MapCultivationSession
 var phase := "ready"
 var error := ""
 var _pending := 0.0
+## A failed final write is retried verbatim, without replaying payments or timers.
+var _pending_result: MapLoadoutState
 
 func bind(state: MapLoadoutState, status: MapPlayerStatus, path: String) -> void:
 	loadout=state; player=status; save_path=path
@@ -96,7 +98,30 @@ func _make_training() -> bool:
 	training.award_cultivation=func(next: MapLoadoutState, amount: int, offset_usec: int) -> int:
 		var run = owner.get_ref()
 		return 0 if run==null else run._award(next,amount,offset_usec)
+	training.persist_step=func(next: MapLoadoutState) -> String:
+		var run = owner.get_ref()
+		return "突破会话已关闭。" if run==null else run._persist_step(next)
 	return true
+
+func _persist_step(next: MapLoadoutState) -> String:
+	# Ordinary half-second batches are memory-only. Publish results only once durable.
+	if next.growth.breakthrough_attempt.phase not in ["succeeded","failed"]: return ""
+	var reason := MapLoadoutStore.save(next,save_path)
+	if not reason.is_empty(): _pending_result=next
+	return reason
+
+func _retry_result() -> bool:
+	if _pending_result==null: return true
+	if not _commit(_pending_result): return false
+	_pending_result=null
+	phase=str(loadout.growth.breakthrough_attempt.phase)
+	_complete()
+	changed.emit()
+	return true
+
+func _complete() -> void:
+	_pending=0.0; training=null
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")
 
 func start() -> bool:
 	if phase!="ready": return false
@@ -118,7 +143,10 @@ func start() -> bool:
 
 func set_paused(value: bool) -> void:
 	if phase not in ["running","paused"]: return
-	if value and phase=="paused": return
+	if _pending_result!=null:
+		_retry_result()
+		return
+	if value and phase=="paused" and error.is_empty() and loadout.growth.breakthrough_attempt.phase=="paused": return
 	if value:
 		if phase=="running" and not _flush(): return
 		if phase not in ["running","paused"]: return
@@ -138,6 +166,7 @@ func set_paused(value: bool) -> void:
 	changed.emit()
 
 func reset() -> bool:
+	if not _retry_result(): return false
 	if phase=="running" and not _flush(): return false
 	if loadout.growth.has("breakthrough_attempt"):
 		var prepared := MapLoadoutStore.candidate(loadout)
@@ -168,14 +197,13 @@ func _step(seconds: float) -> bool:
 	seconds=minf(seconds,training.seconds_until_day_end())
 	if not training._advance_chunk(seconds):
 		var reason := training.error
-		_pending=0.0 # Only uncommitted work is discarded; committed time stays in the save.
+		_pending=0.0 # Keep committed memory progress; a failed final candidate is retryable.
 		training=null
 		return _fail("突破已暂停："+reason)
 	_pending=maxf(0.0,_pending-seconds)
 	phase=str(loadout.growth.breakthrough_attempt.phase)
 	if phase in ["failed","succeeded"]:
-		_pending=0.0; training=null
-		preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")
+		_complete()
 	changed.emit()
 	return true
 
@@ -235,6 +263,7 @@ func _commit(next: MapLoadoutState) -> bool:
 func _fail(message: String) -> bool:
 	error=message
 	if phase=="running": phase="paused"
+	if training!=null: training.paused=true
 	changed.emit()
 	return false
 

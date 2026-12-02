@@ -352,9 +352,9 @@ func _test_cultivation_and_feedback() -> void:
 	for first in enemy_card.hit_effects.size():
 		for second in range(first + 1, enemy_card.hit_effects.size()):
 			_check(not enemy_card.hit_effects[first].damage_label.get_global_rect().intersects(enemy_card.hit_effects[second].damage_label.get_global_rect()), "simultaneous damage labels do not overlap")
-	var start_position := hit.damage_label.position
+	var start_position := hit._numbers.position
 	hit._process(0.4)
-	_check(hit.damage_label.position.y > start_position.y and hit.damage_label.modulate.a < 1, "damage text descends while fading")
+	_check(hit._numbers.position.y > start_position.y and hit._numbers.modulate.a < 1, "damage text group descends while fading")
 	await _capture("v08_hit_fading")
 	_check(manager.simulation.state.time_usec == 3_000_000, "hit animation does not advance simulation")
 	hit._process(0.5)

@@ -7,6 +7,9 @@ const PICTURE_WIDTH_RATIO := 0.238
 const PICTURE_GAP_RATIO := 0.06
 const ART_BOTTOM_TIP := 116.0 / 131.0
 
+static func create_row(dialogue: MapDialogue) -> HBoxContainer:
+	return preload("res://scripts/map/map_story_choice_row.gd").new(dialogue)
+
 static func apply(button: Button) -> void:
 	button.custom_minimum_size = DEFAULT_SIZE
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER

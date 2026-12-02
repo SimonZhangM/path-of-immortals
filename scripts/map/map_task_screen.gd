@@ -115,7 +115,7 @@ func _build_sidebar() -> void:
 	return_button.configure("res://assets/button-return.webp", Vector2(0, 56))
 	layer.add_child(return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
-	left_panel.resized.connect(func(): Inventory.layout_sidebar_return(return_button, left_panel.size))
+	left_panel.resized.connect(func(): Inventory.layout_sidebar_return_like_bag(return_button, left_panel.size))
 
 func _build_column_background(panel: PanelContainer, texture_path: String) -> TextureRect:
 	var layer := Node2D.new()

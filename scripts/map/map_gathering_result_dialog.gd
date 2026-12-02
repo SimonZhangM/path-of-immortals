@@ -20,6 +20,6 @@ func present_herb(record: Dictionary, model: MapLoadoutState) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible: return
 	if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT) or (event is InputEventKey and event.keycode == KEY_ESCAPE):
-		if event.pressed:
+		if event.pressed and (event is InputEventKey or not preload("res://scripts/map/map_large_dialog.gd").frame_contains(self,event.position)):
 			cancelled.emit()
 		get_viewport().set_input_as_handled()

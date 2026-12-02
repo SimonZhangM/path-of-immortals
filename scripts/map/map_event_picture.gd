@@ -3,9 +3,10 @@ extends Control
 
 signal dismissed
 signal layout_changed
-const FADE_IN_SECONDS := 0.25
-const FADE_OUT_SECONDS := 0.18
-const CROSSFADE_SECONDS := 0.12
+signal opacity_changed(alpha: float)
+const FADE_IN_SECONDS := 0.5
+const FADE_OUT_SECONDS := 0.5
+const CROSSFADE_SECONDS := 0.5
 var fade_in_seconds := FADE_IN_SECONDS
 var fade_out_seconds := FADE_OUT_SECONDS
 var frame: TextureRect
@@ -66,9 +67,11 @@ func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: A
 	var revision := _revision
 	var entering := not visible
 	var was_fading_out := _fading_out
+	var frame_changed := not _same_texture(frame.texture,frame_texture)
 	_fading_out = false
-	_cancel_group_tween()
-	if not entering and not _same_texture(frame.texture,frame_texture):
+	# A same-frame image change must not restart an unfinished entrance curve.
+	if entering or was_fading_out or frame_changed: _cancel_group_tween()
+	if not entering and frame_changed:
 		# A changed frame ends one complete picture before introducing the next.
 		_fading_out = true
 		_fade_group(0,fade_out_seconds,func():
@@ -79,13 +82,13 @@ func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: A
 		return
 	_install(frame_texture,image_texture,slot,not entering)
 	if entering:
-		modulate.a = 0
+		_set_group_alpha(0)
 		show()
 		_fade_group(1,fade_in_seconds)
 	elif was_fading_out:
 		# Same-frame continuations cancel an outgoing fade without replaying it.
 		_fade_group(1,fade_in_seconds*(1-modulate.a))
-	elif modulate.a<1:
+	elif modulate.a<1 and _group_tween==null:
 		_fade_group(1,fade_in_seconds*(1-modulate.a))
 
 func dismiss() -> void:
@@ -116,11 +119,12 @@ func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, c
 			previous_illustration.show()
 			illustration.modulate.a = 0
 			_image_tween = create_tween().set_ignore_time_scale(true)
-			_image_tween.tween_property(illustration,"modulate:a",1.0,CROSSFADE_SECONDS)
+			_image_tween.tween_property(illustration,"modulate:a",1.0,CROSSFADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 			_image_tween.finished.connect(func():
 				_image_tween = null
 				previous_illustration.hide()
 				previous_illustration.texture = null)
+			play_after_preparation_frame(_image_tween)
 		else:
 			previous_illustration.hide()
 			previous_illustration.texture = null
@@ -129,14 +133,29 @@ func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, c
 
 func _fade_group(alpha: float, seconds: float, finished := Callable()) -> void:
 	if seconds<=0 or is_equal_approx(modulate.a,alpha):
-		modulate.a = alpha
+		_set_group_alpha(alpha)
 		if finished.is_valid(): finished.call()
 		return
 	_group_tween = create_tween().set_ignore_time_scale(true)
-	_group_tween.tween_property(self,"modulate:a",alpha,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_group_tween.tween_method(_set_group_alpha,modulate.a,alpha,seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_group_tween.finished.connect(func():
 		_group_tween = null
 		if finished.is_valid(): finished.call())
+	play_after_preparation_frame(_group_tween)
+
+func play_after_preparation_frame(tween: Tween) -> void:
+	# Loading artwork or saving a dialogue line can make the current frame long.
+	# Its delta reaches tweens next frame: present the initial opacity first,
+	# then start on a fresh frame instead of consuming the whole fade at once.
+	tween.pause()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if tween.is_valid() and is_zero_approx(tween.get_total_elapsed_time()):
+		tween.play()
+
+func _set_group_alpha(alpha: float) -> void:
+	modulate.a = alpha
+	opacity_changed.emit(alpha)
 
 func _cancel_group_tween() -> void:
 	if _group_tween!=null: _group_tween.kill()

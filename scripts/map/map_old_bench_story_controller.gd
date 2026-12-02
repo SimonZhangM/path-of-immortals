@@ -49,9 +49,6 @@ func present() -> void:
 	if saved.choice_pending:
 		_ensure_choice()
 		choice_dialog.present_confirmation("替周伯去铁匠铺取件？")
-		preload("res://scripts/map/map_task_choice_style.gd").apply_confirmation(choice_dialog)
-		choice_dialog.confirm_button.get_node("Caption").text = "去取件"
-		choice_dialog.cancel_button.get_node("Caption").text = "稍后再来"
 
 func _ensure_choice() -> void:
 	if choice_dialog!=null: return
@@ -115,9 +112,7 @@ func accept_reward() -> void:
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
-		if error.begins_with("储物袋容量不足") or error.begins_with("请将工具包"): _offer_receipt_deferral()
 		return
-	if is_instance_valid(defer_receipt_button): defer_receipt_button.hide()
 	map.reward_dialog.pick_sound.play()
 	map.reward_dialog.hide()
 	if OldBenchQuest.story(map.loadout).active.is_empty(): finish()

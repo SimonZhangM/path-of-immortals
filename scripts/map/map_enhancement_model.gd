@@ -5,6 +5,14 @@ extends RefCounted
 var recipes: Dictionary = {}
 var cooldown_reductions: Array = []
 var costs_by_quality: Dictionary = {}
+const BLACKSMITH_CATEGORIES := ["weapon", "armor", "throwable"]
+const SECT_CATEGORIES := ["artifact", "talisman"]
+
+static func categories_for(service: String) -> Array:
+	match service:
+		"blacksmith": return BLACKSMITH_CATEGORIES
+		"sect": return SECT_CATEGORIES
+	return []
 
 func _init() -> void:
 	var raw: Dictionary = EquipmentEnhancement.config()
@@ -21,18 +29,19 @@ static func group_key(record: Dictionary) -> String:
 		"weapon": return "weapon/" + str(record.get("damage_type", ""))
 		"armor": return "armor/" + str(record.get("armor_type", ""))
 		"artifact": return "artifact/" + str(record.get("artifact_role", ""))
+		"throwable": return "throwable/" + str(record.get("damage_type", ""))
 	return ""
 
 static func matches(main: Dictionary, auxiliary: Dictionary) -> bool:
 	var key := group_key(main)
 	return not key.is_empty() and not key.ends_with("/") and key == group_key(auxiliary) and main.get("quality") == auxiliary.get("quality") and int(main.get("enhancement_level", 0)) == int(auxiliary.get("enhancement_level", 0))
 
-static func bag_units(state: MapLoadoutState, auxiliary := false) -> Array[Dictionary]:
+static func bag_units(state: MapLoadoutState, auxiliary := false, service := "blacksmith") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if state == null or state.inventory.locked: return result
 	for entry: Dictionary in state.storage.entries():
 		var base: Dictionary = state.records.get(entry.item_id, {})
-		if base.get("category", "") not in ["weapon", "armor", "artifact"]: continue
+		if base.get("category", "") not in categories_for(service): continue
 		if base.get("category") == "key" or (auxiliary and base.get("key_item", false)): continue
 		if auxiliary and base.get("favorite", false): continue
 		for unit: Dictionary in entry.units:
@@ -53,6 +62,36 @@ static func count_material(state: MapLoadoutState, item_id: String) -> int:
 	for entry: Dictionary in state.storage.entries():
 		if entry.item_id == item_id: count += entry.units.size()
 	return count
+
+static func is_batch(record: Dictionary) -> bool:
+	return record.get("category") == "talisman"
+
+static func batch_units(state: MapLoadoutState, record: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for entry: Dictionary in state.storage.entries():
+		if entry.item_id != record.get("id"): continue
+		for unit: Dictionary in entry.units:
+			if int(unit.get("enhancement_level",0)) == int(record.get("enhancement_level",0)): result.append(unit.id)
+	result.sort()
+	var selected: String = record.get("unit_id", "")
+	if selected in result:
+		result.erase(selected)
+		result.push_front(selected)
+	return result
+
+static func grouped_candidates(rows: Array[Dictionary]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var groups := {}
+	for record: Dictionary in rows:
+		if not is_batch(record): result.append(record); continue
+		var key := str(record.id)+"/"+str(record.enhancement_level)
+		if groups.has(key): groups[key].batch_owned += 1
+		else:
+			var copy := record.duplicate(true)
+			copy.batch_owned = 1
+			groups[key] = copy
+			result.append(copy)
+	return result
 
 static func attributes(record: Dictionary) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
@@ -109,10 +148,11 @@ func preview(record: Dictionary, selected_material := "") -> Dictionary:
 	for attribute: Dictionary in recipe.get("display_attributes", []):
 		var before: Variant = current.get("attributes", {}).get(attribute.key, attribute.base)
 		var after: Variant = next.get("attributes", {}).get(attribute.key)
-		result.rows.append({"label":attribute.label, "before":number(before), "after":number(after) if after != null else ("已满阶" if level == 2 else "待定")})
+		var percent: bool = attribute.get("percent",false)
+		result.rows.append({"label":attribute.label, "before":number(float(before)*100 if percent and before != null else before, "%" if percent else ""), "after":number(float(after)*100 if percent and after != null else after, "%" if percent else "") if after != null else ("已满阶" if level == 2 else "待定")})
 	if float(record.get("cooldown", 0)) > 0:
 		result.rows.append({"label":"冷却", "before":number(cooldown_at(record, level), "秒"), "after":number(cooldown_at(record, level+1), "秒") if level < 2 else "已满阶"})
-	var options: Array = recipe.get("material_options", [])
+	var options: Array = recipe.get("material_options", []).filter(func(option): return not option.has("stage") or int(option.stage)==level)
 	if selected_material.is_empty() and not options.is_empty(): selected_material = options[0].material_id
 	for option: Dictionary in options:
 		if option.material_id == selected_material:
@@ -126,6 +166,7 @@ func preview(record: Dictionary, selected_material := "") -> Dictionary:
 func material_candidates(state: MapLoadoutState, record: Dictionary) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for option: Dictionary in recipes.get(record.get("id", ""), {}).get("material_options", []):
+		if option.has("stage") and int(option.stage) != int(record.get("enhancement_level",0)): continue
 		var material: Dictionary = state.records.get(option.material_id, {}).duplicate(true)
 		if material.is_empty(): continue
 		material.unit_id = option.material_id

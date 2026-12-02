@@ -32,6 +32,8 @@ static func configuration_error() -> String:
 	if data.get("quest_id")!=ID or not MapLoadoutState.valid_map_location(data.shop): return "潮声归处接取地点无效。"
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "潮声归处对白与说话人不匹配。"
+		var gender_error := DialogueJournal.female_lines_error(scene)
+		if not gender_error.is_empty(): return gender_error
 		if scene.has("pending_merchant_lines"):
 			if not scene.pending_merchant_lines is Array or scene.pending_merchant_lines.size()!=scene.lines.size(): return "潮声归处商路衔接对白长度不一致。"
 			for text: Variant in scene.pending_merchant_lines:
@@ -67,7 +69,7 @@ static func valid(raw: Variant) -> bool:
 	var scene: Dictionary = data.scenes[raw.active]
 	if raw.reward_pending and (not scene.has("reward") or raw.line!=scene.reward_after_line): return false
 	if raw.active=="guidance": return raw.location==data.home and raw.letter_received and raw.get("home_reunited",false) and not raw.get("guidance_completed",false)
-	if raw.active=="preparation": return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and not raw.reward_pending
+	if raw.active in ["preparation","preparation_ready"]: return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and not raw.reward_pending
 	if raw.active=="rejoice": return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and not raw.reward_pending
 	if raw.get("home_reunited",false): return false
 	if raw.active=="intro": return raw.location==data.shop and not raw.letter_received
@@ -80,7 +82,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	if not saved.active.is_empty(): return saved.active if saved.location==location else ""
 	if location==data.home and rejoice_available(state): return "rejoice"
 	if location==data.home and guidance_available(state): return "guidance"
-	if location==data.home and preparation_available(state): return "preparation"
+	if location==data.home and preparation_available(state): return preparation_scene(state)
 	if location==data.home and saved.letter_received and not saved.home_reunited: return "reunion"
 	if location==data.shop and available(state):
 		return "intro" if MerchantRoadQuest.accepted(state) else "merchant_intro"
@@ -113,6 +115,9 @@ static func cultivation_full(state: MapLoadoutState) -> bool:
 
 static func preparation_available(state: MapLoadoutState) -> bool:
 	return ready_for_practice(state) and story(state).active.is_empty() and int(state.growth.realm)==0 and not state.narrative.flags.get(PREPARATION_FLAG,false)
+
+static func preparation_scene(state: MapLoadoutState) -> String:
+	return "preparation_ready" if cultivation_full(state) else "preparation"
 
 static func sync_practice_flags(state: MapLoadoutState) -> void:
 	var learning := ready_for_practice(state) and int(state.growth.realm)==0
@@ -174,6 +179,11 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				next.quest_tracking.shown = true
 		"advance":
 			if saved.active.is_empty() or saved.reward_pending: return ""
+			# Older saves may already be reading the fixed five-line explanation.
+			# Keep its shared opening, then insert the ready ending before leaving.
+			if saved.active=="preparation" and saved.line>=2 and int(next.growth.realm)==0 and cultivation_full(next):
+				saved.active = "preparation_ready"
+				saved.line = 2
 			var entry: Dictionary = data.scenes[saved.active]
 			if entry.has("reward") and saved.line==entry.reward_after_line and not next.has_reward(entry.reward.id):
 				saved.reward_pending = true
@@ -200,7 +210,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				elif saved.active=="guidance":
 					saved.guidance_completed = true
 					next.narrative.flags[GUIDED_FLAG] = true
-				elif saved.active=="preparation":
+				elif saved.active in ["preparation","preparation_ready"]:
 					next.narrative.flags[PREPARATION_FLAG] = true
 				elif saved.active=="rejoice":
 					next.narrative.flags[COMPLETED_FLAG] = true
@@ -211,7 +221,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 					saved.active=following
 					saved.location=data.shop.duplicate(true)
 				elif finished_scene=="guidance" and preparation_available(next):
-					saved.active = "preparation"
+					saved.active = preparation_scene(next)
 					saved.location = data.home.duplicate(true)
 		"accept":
 			if not saved.reward_pending: return ""

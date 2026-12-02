@@ -55,7 +55,7 @@ func preview(map: Node) -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/chest-observation-"+suffix+".png")
 		dialog.hide()
-		var pool_id: String = {"n34":"equipment","n06":"consumables","n22":"artifacts","n14":"equipment","n27":"artifacts"}[suffix]
+		var pool_id: String = {"n34":"equipment","n06":"consumables","n22":"artifacts","n14":"armor","n27":"weapons"}[suffix]
 		var pool := MapChestRewards.pool_definition("base.chest_pool."+pool_id)
 		var slots := MapChestRewards.candidates(map.loadout,event,pool)
 		var records: Array[Dictionary] = []
@@ -240,7 +240,9 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png("res://artifacts/map-chest-xiapin.png")
 		await click(dialog.accept_button)
-		check(not dialog.visible and map.loadout.has_reward(event.reward_id),"confirm claims and closes")
+		check(not dialog.visible and map.loadout.has_reward(event.reward_id) and map.reward_dialog.visible,"collection opens receipt after saved award")
+		await click(map.reward_dialog.accept_button)
+		check(not map.reward_dialog.visible and not map.event_state.is_active(),"receipt confirmation closes chest")
 		check(map.loadout.granted_rewards[event.reward_id]=={"item_id":offer[1],"quantity":1},"only selected item, quantity one")
 		var cooldown: Dictionary=map.loadout.chest_cooldowns[event.reward_id]
 		check(cooldown.delay_days==40 and cooldown.remaining_days==40 and cooldown.ready_day==WorldCalendar.current_day(map.loadout.calendar)+40 and cooldown.cycle==1,"claim atomically starts configured 40-day wait")

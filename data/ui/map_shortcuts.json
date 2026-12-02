@@ -4,7 +4,7 @@
   "group_scale": 0.85,
   "bottom_center": 56,
   "toggle_diameter": 32,
-  "tooltip_delay": 3.0,
+  "tooltip_delay": 1.0,
   "red_dot": "res://assets/UI-map-icon-reddot.webp",
   "entries": [
     {"id":"base.map_shortcut.character","action":"map_character","title":"角色","description":"查看身份、境界与灵根","icon":"res://assets/UI-map-icon-character.webp","icon_offset":[0,-2],"backdrop":"res://assets/UI-map-icon-bag.webp","source":"character","unlock":"always"},

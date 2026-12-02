@@ -34,7 +34,7 @@ func dismiss(kind: String) -> void:
 		else:
 			var mouse := InputEventMouseButton.new()
 			mouse.button_index = MOUSE_BUTTON_RIGHT
-			mouse.position = map.gathering_result.accept_button.get_global_rect().get_center()
+			mouse.position = Vector2(4,4)
 			mouse.pressed = pressed
 			event = mouse
 		root.push_input(event,true)

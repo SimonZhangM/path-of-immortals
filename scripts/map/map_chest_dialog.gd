@@ -2,7 +2,7 @@ extends "res://scripts/map/map_chest_observation_dialog.gd"
 
 signal accept_requested
 const CARD_SCRIPT := preload("res://scripts/map/map_chest_choice_card.gd")
-const CARD_RECTS := [Rect2(854,350,562,156),Rect2(854,525,562,156)]
+const CARD_RECTS := [Rect2(854,341,562,156),Rect2(854,516,562,156)]
 var selected_index := -1
 var cards: Array[Control] = []
 var accept_button: TextureButton
@@ -16,7 +16,7 @@ func _init() -> void:
 	name="MapChestDialog"
 	accept_button=open_button
 	review_button=later_button
-	_label("选择一件物品",Rect2(1030,304,205,39),24,true)
+	_label("选择一件物品",Rect2(1030,294,205,39),24,true).set_meta("center_visible_text",true)
 	warning=RichTextLabel.new()
 	warning.bbcode_enabled=true
 	warning.text="选择并收取后，另一格的物品将[color=#ffda69]永久[/color]无法获得。"

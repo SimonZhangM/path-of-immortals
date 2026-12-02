@@ -81,7 +81,8 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 		for team: Array in state.teams:
 			t01.refresh_equipment(team[0])
 			if team[0].definition.get("initialize_equipped_full", false):
-				for resource in ["hp", "stamina", "spirit", "armor"]:
+				# Equipment-full initialization fills vital resources, never armor.
+				for resource in ["hp", "stamina", "spirit"]:
 					team[0].set(resource, team[0].maximum(resource))
 	_initialized = true
 
@@ -187,6 +188,7 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		if timeline != null:
 			timeline.timers[id] = saved.timer.duplicate(true)
 			t01.refresh_equipment(member)
+			equipment.grant_entry_armor(id)
 			timeline.sync(id, state.time_usec)
 		elif int(state.item_runtime[id].next_activation_usec) > 0:
 			queue.schedule(maxi(state.time_usec, state.item_runtime[id].next_activation_usec), "activate", {"instance_id": id, "version": _versions[id]})
@@ -206,6 +208,7 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		timeline.attach(id, inserted_during_battle)
 		equipment.register(id, state.time_usec, inserted_during_battle)
 		t01.refresh_equipment(member)
+		equipment.grant_entry_armor(id)
 		state.item_runtime[id].reactive_ready = state.time_usec + 9_000_000
 		if item.combat.get("first_ready", false):
 			state.item_runtime[id].ready_at_usec = frozen_until
@@ -281,6 +284,9 @@ func start() -> bool:
 			# Equipment grants capacity, not current armor. Only an explicit
 			# starting grant can bypass waiting for armor-restoration cooldowns.
 			team[0].armor = clampf(float(team[0].definition.get("initial_armor", 0)), 0.0, team[0].maximum("armor"))
+			# Enemy opening armor comes only from heavy-armor component grants.
+			# Ignore legacy fixed/full armor even in cached or imported definitions.
+			if team[0] in state.teams[1]: team[0].armor = 0
 			if team[0].definition.get("initialize_equipped_full", false):
 				for resource in ["hp", "stamina", "spirit"]: team[0].set(resource, team[0].maximum(resource))
 	for team: Array in state.teams:

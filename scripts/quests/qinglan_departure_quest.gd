@@ -15,7 +15,7 @@ const SETTLEMENT_SCENES := ["registration", "residence", "letters"]
 const COMPLETED_FLAG := "base.story.prologue.completed"
 const ROAD_SCENES := ["road_departure", "road_signpost", "road_approach"]
 const GARDEN_SCENES := ["garden_visit", "garden_landing", "garden_return"]
-const DIALOGUE_REVISION := 1
+const DIALOGUE_REVISION := 4
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/qinglan_departure.json"))
 
 static func initial() -> Dictionary:
@@ -32,6 +32,23 @@ static func available(state: MapLoadoutState) -> bool:
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID: return "青岚初阶配置无效。"
+	var access: Dictionary = data.get("map_access",{})
+	if access.get("map_id")!="base.map.quyu.qinglanzong" or access.get("starts_after")!="gate" or not access.get("stages") is Array or access.stages.size()!=3: return "青岚宗分阶段通路配置无效。"
+	for i in access.stages.size():
+		var stage: Dictionary = access.stages[i]
+		if stage.get("until")!=["trial_battle","registration","residence"][i]: return "青岚宗通路开放顺序无效。"
+		for key: String in ["points","routes","service_points"]:
+			if not stage.get(key) is Array: return "青岚宗通路列表无效。"
+			var seen := {}
+			for id: Variant in stage[key]:
+				if not id is String or not id.begins_with(access.map_id+(".route." if key=="routes" else ".point.")) or seen.has(id): return "青岚宗通路标识无效。"
+				seen[id] = true
+		for id: String in stage.service_points:
+			if id not in stage.points: return "青岚宗服务节点不在开放通路内。"
+	var upgrade: Dictionary = data.scenes.mother.get("storage_upgrade",{})
+	if not WorldCalendar.integer_between(upgrade.get("after_line"),0,data.scenes.mother.lines.size()-2) or not ContentRegistry._positive_integer(upgrade.get("capacity")): return "母亲储物袋升级配置无效。"
+	var notice: Dictionary = data.scenes.mother.get("notices",{}).get(str(int(upgrade.after_line)+1),{})
+	if notice.get("layout")!="tiny" or not notice.get("text") is String or notice.text.is_empty(): return "母亲储物袋提示缺失。"
 	if not MapLoadoutState.valid_map_location(data.get("trial_rest_location", {})): return "木傀考核休息地点无效。"
 	var rules: Variant = data.get("trial_rules")
 	if not rules is Dictionary or not WorldCalendar.integer_between(rules.get("excellent_seconds"), 1, 60): return "木傀考核优秀用时无效。"
@@ -49,11 +66,24 @@ static func configuration_error() -> String:
 	for scene: Dictionary in data.scenes.values():
 		if not data.locations.has(scene.step) and not data.get("pending_locations",{}).has(scene.step) and not data.get("route_triggers",{}).has(scene.step): return "青岚初阶对白缺少地点声明。"
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "青岚初阶对白与说话人不匹配。"
+		var gender_error := DialogueJournal.female_lines_error(scene)
+		if not gender_error.is_empty(): return gender_error
+		if scene.has("reward"):
+			var reward: Variant = scene.reward
+			if not reward is Dictionary or not str(reward.get("id", "")).begins_with("base.map_reward.") or reward.get("item_id")!=MapGatheringRewards.SPIRIT_STONE_ID or not WorldCalendar.integer_between(reward.get("quantity"),1,10000): return "青岚初阶赠礼配置无效。"
+			if not WorldCalendar.integer_between(scene.get("reward_after_line"),0,scene.lines.size()-2): return "青岚初阶赠礼时机无效。"
+		if scene.has("revision_3_line_map"):
+			if not scene.revision_3_line_map is Array or scene.revision_3_line_map.is_empty(): return "青岚初阶第三版对白映射无效。"
+			var previous := -1
+			for index: Variant in scene.revision_3_line_map:
+				if not WorldCalendar.integer_between(index,0,scene.lines.size()-1) or index<previous: return "青岚初阶第三版对白映射无效。"
+				previous = int(index)
 		if scene.has("legacy_line_map"):
 			if not scene.legacy_line_map is Array or scene.legacy_line_map.is_empty(): return "青岚初阶旧对白位置映射无效。"
 			var previous := -1
+			var target_count: int = scene.get("revision_3_line_map",scene.lines).size()
 			for index: Variant in scene.legacy_line_map:
-				if not WorldCalendar.integer_between(index,0,scene.lines.size()-1) or index<previous: return "青岚初阶旧对白位置映射无效。"
+				if not WorldCalendar.integer_between(index,0,target_count-1) or index<previous: return "青岚初阶旧对白位置映射无效。"
 				previous = int(index)
 		for i in scene.lines.size():
 			if scene.lines[i].is_empty() or not data.speakers.has(scene.line_speakers[i]): return "青岚初阶对白无效。"
@@ -70,6 +100,8 @@ static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary: return false
 	if not WorldCalendar.integer_between(raw.get("dialogue_revision",0),0,DIALOGUE_REVISION): return false
 	if not WorldCalendar.integer_between(raw.get("line"),0,1000): return false
+	if int(raw.get("dialogue_revision",0))<2 and raw.get("active","")=="mother" and int(raw.line)>17: return false
+	if int(raw.get("dialogue_revision",0))==2 and raw.get("active","")=="mother" and int(raw.line)>23: return false
 	# Save validation runs before normalization; validate the migrated position
 	# too, otherwise old tail-line saves would be rejected before they can load.
 	raw = _migrate_dialogue(raw)
@@ -77,7 +109,10 @@ static func valid(raw: Variant) -> bool:
 		if not raw.get(key) is String: return false
 	for key in ["accepted_at","updated_at"]:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
-	if not raw.get("location") is Dictionary or not raw.get("done") is Array or not raw.get("token_received") is bool or raw.get("reward_pending")!=false: return false
+	if not raw.get("location") is Dictionary or not raw.get("done") is Array or not raw.get("token_received") is bool or not raw.get("reward_pending") is bool: return false
+	if raw.reward_pending:
+		var pending_entry: Dictionary = data.scenes.get(raw.get("active",""),{})
+		if raw.get("accepted_location","").is_empty() or not pending_entry.has("reward") or raw.line!=pending_entry.reward_after_line: return false
 	var visited: Variant = raw.get("visited_peaks",[])
 	if not visited is Array: return false
 	var peak_ids: Array = data.exploration.peaks.map(func(peak: Dictionary): return peak.id)
@@ -132,13 +167,31 @@ static func valid(raw: Variant) -> bool:
 
 static func _migrate_dialogue(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
-	if int(result.get("dialogue_revision",0))<DIALOGUE_REVISION:
+	if int(result.get("dialogue_revision",0))<1:
 		var entry: Dictionary = data.scenes.get(result.get("active",""),{})
 		var mapping: Array = entry.get("legacy_line_map",[])
 		var index := int(result.get("line",0))
 		if index>=0 and index<mapping.size(): result.line = int(mapping[index])
-		result.dialogue_revision = DIALOGUE_REVISION
+	# An unfinished older farewell resumes with the new gift before leaving.
+	# Completed scenes stay completed and never receive a retroactive payment.
+	if int(result.get("dialogue_revision",0))<2 and result.get("active","")=="mother" and int(result.get("line",0)) in [15,16,17]:
+		result.line = 15
+	if int(result.get("dialogue_revision",0))<3 and result.get("active","")=="mother" and int(result.get("line",0)) in [21,22,23]:
+		result.line = 21
+	if int(result.get("dialogue_revision",0))<4:
+		var entry: Dictionary = data.scenes.get(result.get("active",""),{})
+		var mapping: Array = entry.get("revision_3_line_map",[])
+		var index := int(result.get("line",0))
+		if index>=0 and index<mapping.size(): result.line = int(mapping[index])
+	result.dialogue_revision = DIALOGUE_REVISION
 	return result
+
+static func storage_bag_capacity(quests: Dictionary) -> int:
+	var saved := normalized(quests.get(ID,initial()))
+	var upgrade: Dictionary = data.scenes.mother.storage_upgrade
+	if "mother" in saved.done or (saved.active=="mother" and int(saved.line)>int(upgrade.after_line)):
+		return int(upgrade.capacity)
+	return 0
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := _migrate_dialogue(raw)
@@ -159,6 +212,9 @@ static func farewells_done(saved: Dictionary) -> bool:
 	for step: String in ["mother","pharmacy","clinic","outpost"]:
 		if step not in saved.done: return false
 	return true
+
+static func friends_farewells_done(saved: Dictionary) -> bool:
+	return "pharmacy" in saved.done and "clinic" in saved.done
 
 static func is_gate(map_id: String, point_id: String) -> bool:
 	return map_id==data.locations.gate.map_id and point_id==data.locations.gate.point_id
@@ -197,7 +253,12 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	if "mother" not in saved.done: return ""
 	for step: String in ["pharmacy","clinic","outpost"]:
 		if location==data.locations[step] and step not in saved.done:
-			if step=="outpost": return "outpost_known" if state.narrative.flags.get(NAME_FLAG,false) else "outpost_new"
+			if step=="clinic": return "clinic_outing"
+			if step=="outpost":
+				if not friends_farewells_done(saved): return ""
+				if MountainSideQuests.xie_away(state): return ""
+				if state.narrative.flags.get("base.story.xieyunshu.rescue_discussed",false): return "outpost_after_outing"
+				return "outpost_known" if state.narrative.flags.get(NAME_FLAG,false) else "outpost_new"
 			return step
 	return ""
 
@@ -213,6 +274,57 @@ static func sync_membership_flags(state: MapLoadoutState) -> void:
 		DialogueConditions.apply_flags(state.narrative,[RESIDENCE_FLAG])
 	if "letters" in story(state).done:
 		DialogueConditions.apply_flags(state.narrative,[COMPLETED_FLAG,"base.story.qinglanchujie.letters_ready"])
+
+static func access_stage(state: MapLoadoutState, map_id: String) -> Dictionary:
+	var access: Dictionary = data.map_access
+	var done: Array = story(state).done
+	if map_id!=access.map_id or access.starts_after not in done: return {}
+	for stage: Dictionary in access.stages:
+		if stage.until not in done: return stage
+	return {}
+
+static func service_allowed(state: MapLoadoutState, point_id: String) -> bool:
+	if not point_id.begins_with(str(data.map_access.map_id)+".point."): return true
+	var stage := access_stage(state,data.map_access.map_id)
+	return stage.is_empty() or point_id in stage.service_points
+
+static func point_allowed(state: MapLoadoutState, map_id: String, point_id: String) -> bool:
+	var stage := access_stage(state,map_id)
+	return stage.is_empty() or point_id in stage.points
+
+static func access_gates(state: MapLoadoutState, map_id: String, graph: Dictionary, current_point: String) -> Dictionary:
+	var result := {"points":{},"routes":{}}
+	var stage := access_stage(state,map_id)
+	if stage.is_empty(): return result
+	var points: Array = stage.points.duplicate()
+	var routes: Array = stage.routes.duplicate()
+	# A pre-update save outside the corridor gets only a path back, without
+	# teleportation or access to the services on those temporary transit nodes.
+	if current_point not in points and graph.has(current_point):
+		var queue: Array[String] = [current_point]
+		var previous := {current_point:{}}
+		var found := ""
+		var index := 0
+		while index<queue.size() and found.is_empty():
+			var point: String = queue[index]
+			index += 1
+			for edge: Dictionary in graph[point]:
+				if previous.has(edge.to): continue
+				previous[edge.to] = edge
+				if edge.to in points:
+					found = edge.to
+					break
+				queue.append(edge.to)
+		while not found.is_empty() and found!=current_point:
+			var edge: Dictionary = previous[found]
+			if edge.id not in routes: routes.append(edge.id)
+			if edge.from not in points: points.append(edge.from)
+			found = edge.from
+	for point: String in graph:
+		if point not in points: result.points[point] = true
+		for edge: Dictionary in graph[point]:
+			if edge.id not in routes: result.routes[edge.id] = true
+	return result
 
 static func all_peaks_visited(state: MapLoadoutState) -> bool:
 	return "residence" in story(state).done and story(state).get("visited_peaks",[]).size()==data.exploration.peaks.size()
@@ -355,6 +467,12 @@ static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 			result.illustration.root_display.caption = "、".join(names)+"灵根"
 	return result
 
+static func reward_record(state: MapLoadoutState) -> Dictionary:
+	var reward: Dictionary = data.scenes[story(state).active].reward
+	var record := MapGatheringRewards.record_for(state.records,reward.item_id).duplicate(true)
+	record.quantity = reward.quantity
+	return record
+
 static func command(state: MapLoadoutState, path: String, action: String, scene := "", route_resume: Dictionary = {}) -> String:
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
@@ -382,12 +500,18 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			next.quest_tracking.ids = [ID]
 			next.quest_tracking.shown = true
 		"advance":
-			if saved.active.is_empty(): return ""
+			if saved.active.is_empty() or saved.reward_pending: return ""
 			var entry: Dictionary = data.scenes[saved.active]
 			DialogueConditions.apply_facts(next.narrative,entry.get("facts_after",{}).get(str(saved.line),[]))
-			if saved.line+1<entry.lines.size(): saved.line += 1
+			if entry.has("reward") and saved.line==entry.reward_after_line and not next.has_reward(entry.reward.id): saved.reward_pending = true
+			elif saved.line+1<entry.lines.size(): saved.line += 1
 			else:
 				if entry.step!="trial_retry": saved.done.append(entry.step)
+				if entry.step=="registration":
+					# Only the real transition records a date, on the transaction candidate.
+					# Loading an older completed chapter must not invent this history.
+					if not next.narrative.has("milestone_days"): next.narrative.milestone_days = {}
+					next.narrative.milestone_days[JOINED_FLAG] = WorldCalendar.current_day(next.calendar)
 				if entry.step=="gate": DialogueConditions.apply_flags(next.narrative,[GATE_FLAG])
 				if entry.step=="mother": DialogueConditions.apply_flags(next.narrative,["base.story.qinglan.departure_ready"])
 				if entry.step=="outpost":
@@ -398,8 +522,19 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.line = 0
 				saved.location = {}
 				saved.route_resume = {}
+		"accept":
+			if not saved.reward_pending: return ""
+			var reward: Dictionary = data.scenes[saved.active].reward
+			if not next.has_reward(reward.id) and next.spirit_stones>1000000000-int(reward.quantity): return "灵石已达持有上限，暂不能收下。"
+			var reward_error := next.add_reward(reward)
+			if not reward_error.is_empty(): return reward_error
+			# add_reward restores its candidate snapshot; reacquire the saved cursor.
+			saved = story(next)
+			saved.reward_pending = false
+			saved.line += 1
 		_: return "未知青岚初阶指令。"
 	story(next).updated_at = WorldCalendar.current_day(next.calendar)
+	next.bag_capacity = maxi(next.bag_capacity,storage_bag_capacity(next.quests))
 	sync_membership_flags(next)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
 	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, next.quests, next.narrative, next.calendar)
@@ -428,7 +563,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	elif "mountain_gate" in saved.done: result.stage_id = "gate"
 	elif farewells_done(saved): result.stage_id = "road"
 	elif saved.token_received: result.stage_id = "farewells_token"
-	elif "pharmacy" in saved.done and "clinic" in saved.done: result.stage_id = "outpost"
+	elif friends_farewells_done(saved): result.stage_id = "outpost"
 	else: result.stage_id = "farewells"
 	result.objectives = data.objectives.duplicate(true)
 	for row: Dictionary in result.objectives:
@@ -462,6 +597,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if row.id=="outpost" and saved.token_received:
 			row.illustration = data.token_icon
 	if "mother" not in saved.done: result.objectives.resize(1)
+	elif not friends_farewells_done(saved): result.objectives.resize(3)
 	elif not farewells_done(saved): result.objectives.resize(4)
 	elif "mountain_gate" not in saved.done: result.objectives.resize(5)
 	elif "gate" not in saved.done: result.objectives.resize(6)

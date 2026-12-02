@@ -3,7 +3,9 @@ extends Control
 signal closed
 signal slot_requested(path: String)
 signal action_requested(path: String)
+signal delete_requested(path: String)
 const Catalog = preload("res://scripts/entry/save_catalog.gd")
+const PreviewFiles = preload("res://scripts/entry/save_preview_files.gd")
 const CONFIG := "res://data/ui/save_browser.json"
 var catalog := Catalog.new()
 var in_game := false
@@ -23,11 +25,14 @@ var menu_back: Control
 var menu_back_button: Button
 var menu_back_label: Label
 var load_button: Button
-var cancel_button: Button
+var delete_button: Button
+var close_button: TextureButton
 var message: Label
 var busy := false
 var overwrite_dialog: MapExitDialog
 var _overwrite_path := ""
+var delete_dialog: MapExitDialog
+var _delete_path := ""
 var _config: Dictionary
 var _song := SystemFont.new()
 var _bold := FontVariation.new()
@@ -35,6 +40,8 @@ var _detail_font: Font = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.t
 var _images: Dictionary = {}
 
 func _ready() -> void:
+	var capture := get_node_or_null("/root/SavePreviewCapture")
+	if capture != null: capture.preview_ready.connect(_preview_ready)
 	name = "SaveBrowser"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -74,9 +81,8 @@ func _ready() -> void:
 		if index == 4: value.add_theme_font_size_override("font_size",23)
 		detail_values.append(value)
 	if in_game:
-		cancel_button = _button("取消",_rect(_config.game_button_cancel_rect))
-		cancel_button.pressed.connect(func():
-			if not busy: closed.emit())
+		delete_button = _button("删除",_rect(_config.game_button_delete_rect))
+		delete_button.pressed.connect(_request_delete)
 	back_button = _button("存储" if in_game else "删除",_rect(_config.game_button_store_rect if in_game else _config.button_back_rect))
 	back_button.pressed.connect(_request_action)
 	load_button = _button("读取",_rect(_config.game_button_load_rect if in_game else _config.button_load_rect))
@@ -85,9 +91,61 @@ func _ready() -> void:
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not in_game: _build_menu_back()
+	_build_close()
 	resized.connect(_layout)
 	_layout()
 	refresh()
+
+func _build_close() -> void:
+	close_button = TextureButton.new()
+	close_button.name = "CloseSaveBrowser"
+	close_button.texture_normal = _texture("res://assets/UI-battle-record-close.webp")
+	close_button.ignore_texture_size = true
+	close_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	close_button.position = _rect(_config.close_rect).position
+	close_button.size = _rect(_config.close_rect).size
+	close_button.focus_mode = Control.FOCUS_NONE
+	close_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(close_button.texture_normal.get_image(),0.1)
+	close_button.texture_click_mask = mask
+	canvas.add_child(close_button)
+	close_button.pressed.connect(_request_close)
+
+func _request_close() -> void:
+	if busy or not is_visible_in_tree(): return
+	if _confirmation_open(): return
+	closed.emit()
+
+func _request_delete() -> void:
+	if busy or selected_index < 0 or delete_button == null or delete_button.disabled: return
+	if _confirmation_open(): return
+	_present_delete_confirmation()
+
+func _confirmation_open() -> bool:
+	return is_instance_valid(overwrite_dialog) and overwrite_dialog.visible or is_instance_valid(delete_dialog) and delete_dialog.visible
+
+func _present_delete_confirmation() -> void:
+	if delete_dialog == null:
+		delete_dialog = MapExitDialog.new()
+		delete_dialog.name = "DeleteSaveConfirmation"
+		add_child(delete_dialog)
+		delete_dialog.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		delete_dialog.cancelled.connect(_cancel_delete)
+		delete_dialog.confirmed.connect(_confirm_delete)
+	_delete_path = entries[selected_index].path
+	delete_dialog.present_confirmation("确定删除存档吗？")
+
+func _cancel_delete() -> void:
+	_delete_path = ""
+	delete_dialog.hide()
+
+func _confirm_delete() -> void:
+	if busy or _delete_path.is_empty() or not delete_dialog.visible: return
+	var path := _delete_path
+	_cancel_delete()
+	if in_game: delete_requested.emit(path)
+	else: action_requested.emit(path)
 
 func _build_menu_back() -> void:
 	menu_back = Control.new()
@@ -104,8 +162,7 @@ func _build_menu_back() -> void:
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		menu_back_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 	menu_back.add_child(menu_back_button)
-	menu_back_button.pressed.connect(func():
-		if not busy: closed.emit())
+	menu_back_button.pressed.connect(_request_close)
 	_image(_texture(_config.menu_back_icon),_rect(_config.menu_back_icon_rect),menu_back)
 	menu_back_label = _label("返回游戏" if in_game else "返回主菜单",_rect(_config.menu_back_label_rect),int(_config.chapter_font_size),true,menu_back)
 	_image(_texture(_config.menu_back_line),_rect(_config.menu_back_line_rect),menu_back)
@@ -220,7 +277,25 @@ func refresh() -> void:
 	for index in entries.size():
 		if in_game and catalog.is_system(entries[index].path) and entries[index].path!=old_path: continue
 		if next<0 or entries[index].path == old_path: next = index
+	if in_game and old_path.is_empty():
+		var latest_time := -1
+		for index in entries.size():
+			if entries[index].get("empty_slot",false): next = index
+		for index in entries.size():
+			var record := entries[index]
+			if record.save_kind != "manual" or not record.readable or record.get("empty_slot",false): continue
+			var timestamp := int(record.get("saved_at_unix_ms",0))
+			if timestamp > latest_time:
+				next = index
+				latest_time = timestamp
 	select(next if not entries.is_empty() else -1)
+	if in_game and old_path.is_empty(): _reveal_selection()
+
+func _reveal_selection() -> void:
+	# Row sizes are assigned by the container on the next frame.
+	await get_tree().process_frame
+	if selected_index >= 0 and selected_index < row_buttons.size():
+		list.ensure_control_visible(row_buttons[selected_index])
 
 func _add_row(index: int) -> void:
 	var record := entries[index]
@@ -273,7 +348,7 @@ func _add_row(index: int) -> void:
 	button.pressed.connect(select.bind(index))
 
 func select(index: int) -> void:
-	if busy: return
+	if busy or _confirmation_open(): return
 	selected_index = index if index >= 0 and index < entries.size() else -1
 	for number in row_buttons.size(): row_buttons[number].get_node("Selection").visible = number == selected_index
 	load_button.disabled = selected_index < 0 or not entries[selected_index].readable
@@ -282,6 +357,9 @@ func select(index: int) -> void:
 	if selected_index>=0:
 		back_button.disabled = not catalog.can_store(entries[selected_index].path) if in_game else entries[selected_index].get("empty_system_slot",false)
 	back_button.modulate = Color(0.5,0.5,0.5,1.0) if back_button.disabled else Color.WHITE
+	if delete_button != null:
+		delete_button.disabled = selected_index < 0 or entries[selected_index].get("empty_slot",false) or entries[selected_index].get("empty_system_slot",false)
+		delete_button.modulate = Color(0.5,0.5,0.5,1.0) if delete_button.disabled else Color.WHITE
 	if selected_index < 0:
 		picture.texture = null
 		chapter_label.text = ""
@@ -289,7 +367,7 @@ func select(index: int) -> void:
 		for label in detail_values: label.text = "—"
 		return
 	var record := entries[selected_index]
-	picture.texture = _texture(record.picture)
+	picture.texture = _location_snapshot(record)
 	chapter_label.text = record.chapter
 	var title_width := _bold.get_string_size(chapter_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,int(_config.chapter_font_size)).x
 	chapter_label.size.x = ceilf(title_width)+1.0
@@ -305,6 +383,20 @@ func select(index: int) -> void:
 	if record.get("empty_slot",false) or record.get("empty_system_slot",false):
 		calendar_label.text = ""
 		for label in detail_values: label.text = "—"
+
+func _location_snapshot(record: Dictionary) -> Texture2D:
+	var path := PreviewFiles.find(str(record.path))
+	if path.is_empty(): return _texture(record.picture)
+	if not _images.has(path):
+		var image := Image.load_from_file(path)
+		if image == null or image.is_empty(): return _texture(record.picture)
+		image.generate_mipmaps()
+		_images[path] = ImageTexture.create_from_image(image)
+	return _images[path]
+
+func _preview_ready(path: String) -> void:
+	if selected_index < 0 or selected_index >= entries.size(): return
+	if entries[selected_index].path == path: picture.texture = _location_snapshot(entries[selected_index])
 
 func _add_empty_thumbnail(parent: Control, writable := true) -> void:
 	var rect := _rect(_config.row_picture_rect).grow(-6.0)
@@ -331,7 +423,10 @@ func _add_empty_thumbnail(parent: Control, writable := true) -> void:
 
 func _request_action() -> void:
 	if busy or selected_index<0 or back_button.disabled: return
-	if is_instance_valid(overwrite_dialog) and overwrite_dialog.visible: return
+	if _confirmation_open(): return
+	if not in_game:
+		_present_delete_confirmation()
+		return
 	var path: String=entries[selected_index].path
 	if in_game and FileAccess.file_exists(path):
 		if overwrite_dialog==null:
@@ -362,7 +457,7 @@ func show_error(text: String) -> void:
 
 func _request_slot() -> void:
 	if busy or selected_index < 0: return
-	if is_instance_valid(overwrite_dialog) and overwrite_dialog.visible: return
+	if _confirmation_open(): return
 	var record := catalog.describe(entries[selected_index].path,entries[selected_index].slot)
 	if not record.readable:
 		refresh()
@@ -382,7 +477,8 @@ func _layout() -> void:
 
 func _input(event: InputEvent) -> void:
 	if not is_visible_in_tree() or busy: return
+	if is_instance_valid(delete_dialog) and delete_dialog.handle_confirmation_input(event): return
 	if is_instance_valid(overwrite_dialog) and overwrite_dialog.handle_confirmation_input(event): return
-	if event.is_action_pressed("ui_cancel"):
+	if event.is_action_pressed("ui_cancel") and not event.is_echo():
 		get_viewport().set_input_as_handled()
-		closed.emit()
+		_request_close()

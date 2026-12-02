@@ -38,6 +38,7 @@
     "res://data/map_events/xiyuanyaopo_mining_n15.json",
     "res://data/map_events/xiyuanyaopo_chest_n05.json",
     "res://data/map_events/xiyuanyaopo_chest_n16.json",
-    "res://data/map_events/xiyuanyaopo_gathering_n20.json"
+    "res://data/map_events/xiyuanyaopo_gathering_n20.json",
+    "res://data/map_events/xiyuanyaopo_gathering_n21.json"
   ]
 }

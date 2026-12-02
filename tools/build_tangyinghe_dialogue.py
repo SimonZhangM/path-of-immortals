@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import re
+from copy import deepcopy
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -37,6 +38,21 @@ def build():
             segments[sid] = {'topic': topic, 'label': title.split('｜')[1], 'lines': lines(title)}
         topics.append({'id': topic, 'label': label, 'initial': ids, 'story': [], 'revisits': []})
     segments[PREFIX + 'life.01']['set_facts'] = [FACT + 'knows_arrival']
+    arrival = segments[PREFIX + 'life.01']
+    arrival['variants'] = []
+    for vid, minimum, maximum, player_text, npc_text in [
+        ('arrival_this_year', 0, 0, '我今年才来的。', '哦，那我入门比你早两年。'),
+        ('arrival_last_year', 1, 1, '我是去年入门的。', '哦，那我入门比你早两年。'),
+        ('arrival_earlier', 2, None, '我是在{player.enrollment_year}入门的。', '哦，那我入门比你早两年。'),
+        ('arrival_unknown', None, None, '我是在沈砚舟师兄引荐之后入门的。', '原来是沈师兄引荐的。论入门先后，你还得叫我一声师姐呢。'),
+    ]:
+        variant = {'id': vid, 'lines': deepcopy(arrival['lines'])}
+        variant['lines'][2]['text'], variant['lines'][3]['text'] = player_text, npc_text
+        if minimum is not None:
+            variant['requires_calendar_years_since'] = {'milestone': 'base.story.qinglan.joined', 'min': minimum}
+            if maximum is not None:
+                variant['requires_calendar_years_since']['max'] = maximum
+        arrival['variants'].append(variant)
     topics[2].update(revisit_interval_days=90, revisit_batch_size=2)
     prerequisites = {
         1: ['chat.02'], 2: ['life.02'], 3: ['chat.02'],

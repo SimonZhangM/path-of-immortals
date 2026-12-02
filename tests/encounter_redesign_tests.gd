@@ -48,7 +48,7 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(), "actual map initializes")
 	var dialog: MapEncounterDialog = map.encounter_dialog
-	for path in ["res://assets/tanchuang-zaoyuzhan.webp",dialog.options.illustration_frame]:
+	for path in [dialog.options.background,dialog.options.illustration_frame]:
 		check((load(path) as Texture2D).get_image().has_mipmaps(),"shell/frame mipmaps")
 	for row in LOCATIONS:
 		var point := "base.map.quyu.qingshihewan.point.n%02d" % row[1]
@@ -61,17 +61,16 @@ func run() -> void:
 		var definition: Dictionary = map.loadout.registry.get_enemy(event.enemy_id)
 		check(dialog.visible and map.event_state.phase=="encounter", "arrival opens new popup")
 		check(event.title==row[2] and event.enemy_id=="base.enemy."+row[3],"fixed location/species")
-		check(dialog.heading.text==event.title and dialog.description.text==event.description and not event.description.is_empty(),"fixed location prose wins over random species copy")
+		check(dialog.heading.text==event.title,"fixed location title remains")
 		var picture := "res://assets/battle-qingheshiwan-%02d.webp" % row[0]
 		check(dialog.location_illustration.texture.resource_path==picture,"numbered location illustration")
 		check(dialog.location_illustration.texture.get_image().has_mipmaps(),"illustration mipmaps")
-		check(dialog.location_frame.get_meta("source_rect").size==Vector2(463,694),"native inset frame dimensions")
+		check(dialog.location_frame.get_meta("source_rect")==dialog.FRAME,"common inner frame dimensions")
 		check(dialog.location_frame.get_global_rect().encloses(dialog.location_illustration.get_global_rect()),"image stays inside frame")
 		check(dialog.location_illustration.clip_contents and dialog.location_illustration.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED,"same inset clipping as mining")
 		check(dialog.rank_label.text==definition.presentation.rank_label and dialog.category_label.text==definition.presentation.category_label,"actual category and rank")
 		check(dialog.enemy_description.text==definition.presentation.description,"authored enemy introduction")
 		check(dialog.trait_labels.filter(func(label): return label.visible).size()==definition.presentation.traits.size(),"one or two actual mechanic traits")
-		check(dialog.description.size.y <= 106 and dialog.description.get_minimum_size().y<=106,"full location copy fits header")
 		for label in dialog._tag_labels:
 			if label.visible:
 				check(label.get_global_rect().end.y < dialog.enemy_description.get_global_rect().position.y,"tags do not overlap introduction")

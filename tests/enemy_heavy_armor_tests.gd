@@ -1,0 +1,175 @@
+extends "res://tests/lower_grade_armor_tests.gd"
+
+const ENEMIES := [
+	["qingke_heyuan","heyuan_shell",2,6.5],
+	["yanfu_duzhu","yanfu_shell",3,4.0],
+	["taibeishiling","taibeishiling_jutu",6,13.0],
+	["yanbilingyuan_huguo","yanbilingyuan_huyan",7,13.5],
+	["yanbilingyuan_shouxue","yanbilingyuan_huyan_shouxue",8,13.5]
+]
+
+func run() -> void:
+	check(registry.load_base_content(),"load enemy registry")
+	if not registry.errors.is_empty(): print(registry.errors); quit(1); return
+	var configured := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
+	check(configured.error.is_empty(),"load actual player catalog")
+	if not configured.error.is_empty(): quit(1); return
+	registry = configured.state.registry
+	for row in ENEMIES:
+		var definition := registry.get_enemy("base.enemy."+row[0])
+		check(not definition.is_empty(),"enemy "+row[0])
+		if definition.is_empty(): continue
+		var enemy := PartyMemberState.new(definition,registry)
+		enemy.equip_definition_loadout()
+		var player := actor()
+		var sim := BattleSimulation.new([player],[enemy],registry)
+		var expected: float = minf(row[2],enemy.maximum("armor"))
+		check(enemy.armor==0,"preparation never fills armor "+row[0])
+		check(sim.start(),"start "+row[0]+sim.configuration_error)
+		check(enemy.armor==expected,"only component grant at opening "+row[0])
+		var item := registry.get_item("base.organ."+row[1])
+		check(item.effects_for("on_activate")[0].value==row[2] and item.cooldown_usec==roundi(row[3]*1e6),"actual configuration "+row[0])
+		check(ItemTooltip.effect_text(item).contains("每场战斗仅提前提供一次"),"opening tooltip "+row[0])
+		var id := ""
+		for entry: Dictionary in enemy.inventory.get_instances():
+			if entry.item_id==item.id: id=entry.instance_id
+		enemy.armor=0
+		sim.equipment.grant_entry_armor(id)
+		check(enemy.armor==0,"cannot repeat entry grant "+row[0])
+		advance(sim,row[3]-.02)
+		check(enemy.armor==0,"periodic effect waits full cooldown "+row[0])
+		advance(sim,.03)
+		check(enemy.armor==row[2],"periodic armor after cooldown "+row[0])
+		var fresh := BattleSimulation.new([actor()],[enemy],registry)
+		check(fresh.start() and enemy.armor==expected,"next battle resets grant eligibility "+row[0])
+	for name: String in ["cslz_hide","yanzhi_feather","huizhu_shell"]:
+		check(EquipmentMechanics.config(registry.get_item("base.organ."+name)).is_empty(),"light armor unchanged "+name)
+	var fang := registry.get_item("base.organ.yanfu_fang")
+	check(fang.effects[0].value==7 and fang.cooldown_usec==3000000 and fang.stamina_cost==2,"fang 7 damage, original cooldown and cost")
+	check(ItemTooltip.effect_text(fang).contains("7点穿刺伤害"),"fang tooltip")
+	check(registry.get_item("base.organ.yanfu_shell").armor_capacity==5,"shell capacity remains five")
+	var owner := actor()
+	var target := actor("test.target")
+	target.definition.innate_armor_type="无甲"
+	check(owner.inventory.add_item("test.fang",fang.id,Vector2i.ZERO),"equip fang")
+	var sim := BattleSimulation.new([owner],[target],registry)
+	check(sim.start(),"fang simulation starts")
+	var before := target.hp
+	sim.t01.attack_item(owner,target,fang,fang.effects[0],0,sim.t01.item_source("test.fang"))
+	check(is_equal_approx(before-target.hp,7),"actual neutral piercing damage is seven")
+	all_enemy_startup()
+	legacy_definition_guards()
+	vine_armor_cycle()
+	mantis_armor_cycle()
+	await actual_scene()
+	print("ENEMY HEAVY ARMOR: %d checks, %d failures"%[checks,failures])
+	quit(1 if failures else 0)
+
+func all_enemy_startup() -> void:
+	for definition: Dictionary in registry._enemies.values():
+		# Legacy test_dummy / wild_dog prototypes are not playable enemy profiles.
+		if not definition.has("presentation") or not definition.get("battle_enabled",true): continue
+		var enemy := PartyMemberState.new(definition,registry)
+		enemy.equip_definition_loadout()
+		var sim := BattleSimulation.new([actor()],[enemy],registry)
+		check(enemy.armor==0,"all enemies preparation zero: "+enemy.id)
+		check(sim.start(),"all enemies start: "+enemy.id)
+		if enemy.armor_type in ["无甲","灵甲"]: check(enemy.armor==0,"nonphysical armor starts zero: "+enemy.id)
+		if enemy.armor_type=="轻甲":
+			var expected := 1 if enemy.id in ["base.enemy.chisong_liaozhu","base.enemy.qingling_yanzhi","base.enemy.xueju_huizhu","base.enemy.biyetengling","base.enemy.qingfenglingtang"] else 0
+			check(enemy.armor==expected,"light half grant: "+enemy.id)
+		if definition.get("initialize_equipped_full",false):
+			for key in ["hp","stamina","spirit"]:
+				check(enemy.get(key)==enemy.maximum(key),"vital resource remains full: "+enemy.id+key)
+		if enemy.id=="base.enemy.biyetengling": check(enemy.maximum("armor")==9,"vine retains capacity nine")
+
+func legacy_definition_guards() -> void:
+	for armor_type: String in ["无甲","轻甲","灵甲","重甲"]:
+		var definition := registry.get_enemy("base.enemy.yanfu_duzhu")
+		definition.innate_armor_type=armor_type
+		definition.initial_armor=5
+		definition.initialize_equipped_full=true
+		var enemy := PartyMemberState.new(definition,registry)
+		enemy.equip_definition_loadout()
+		var sim := BattleSimulation.new([actor()],[enemy],registry)
+		check(enemy.armor==0,"legacy full flag no preparation armor "+armor_type)
+		check(sim.start() and enemy.armor==(3 if armor_type=="重甲" else 2 if armor_type=="轻甲" else 0),"legacy fixed armor ignored, component gated "+armor_type)
+		enemy.armor=0
+		for entry: Dictionary in enemy.inventory.get_instances(): sim.equipment.grant_entry_armor(entry.instance_id)
+		check(enemy.armor==0,"midbattle nonheavy grant blocked / heavy not repeated "+armor_type)
+		advance(sim,4.01)
+		check(enemy.armor==3,"normal periodic restoration retained "+armor_type)
+
+func vine_armor_cycle() -> void:
+	var enemy := PartyMemberState.new(registry.get_enemy("base.enemy.biyetengling"),registry)
+	enemy.equip_definition_loadout()
+	var item := registry.get_item("base.organ.biyetengling_tengpi")
+	check(item.grid_size==Vector2i(1,2) and item.armor_capacity==9 and item.cooldown_usec==4000000,"vine footprint/capacity/CD")
+	check(item.stamina_cost==0 and item.spirit_cost==0 and EquipmentMechanics.config(item).is_empty(),"vine free periodic armor, automatic entry grant")
+	var text := ItemTooltip.effect_text(item)
+	check(text.contains("每次触发为自身提供2点护甲") and text.contains("冷却：4秒") and text.contains("一半（四舍五入取整数）"),"vine published tooltip")
+	var sim := BattleSimulation.new([actor()],[enemy],registry)
+	check(sim.start() and enemy.armor==1,"vine starts half grant")
+	advance(sim,3.99)
+	check(enemy.armor==1,"vine no periodic armor before four seconds")
+	advance(sim,.02)
+	check(enemy.armor==3,"vine first periodic armor at four seconds")
+	advance(sim,4.0)
+	check(enemy.armor==5,"vine second armor at eight seconds")
+	advance(sim,12.0)
+	check(enemy.armor==9,"vine armor caps at nine")
+	advance(sim,4.0)
+	check(enemy.armor==9,"vine full armor does not overflow")
+	enemy.armor=0
+	advance(sim,4.0)
+	check(enemy.armor==2,"vine continues next cycle without banked overflow")
+	var fresh := BattleSimulation.new([actor()],[enemy],registry)
+	check(fresh.start() and enemy.armor==1,"vine new fight renews half grant")
+
+func actual_scene() -> void:
+	await scene_case("yanfu_duzhu",3,5)
+	await scene_case("biyetengling",1,9)
+	await scene_case("qingfenglingtang",1,7)
+
+func mantis_armor_cycle() -> void:
+	var enemy := PartyMemberState.new(registry.get_enemy("base.enemy.qingfenglingtang"),registry)
+	enemy.equip_definition_loadout()
+	var item := registry.get_item("base.organ.qingfenglingtang_qingtangjiake")
+	check(item.grid_size==Vector2i(1,2) and item.armor_capacity==7 and item.cooldown_usec==5000000,"mantis footprint/capacity/CD")
+	check(item.stamina_cost==0 and item.spirit_cost==0,"mantis periodic armor costs nothing")
+	check(item.combat.resource_bonuses.stamina==6 and item.combat.resource_bonuses.spirit==6,"mantis resource bonuses retained")
+	var text := ItemTooltip.effect_text(item)
+	check(text.contains("每次触发为自身提供2点护甲") and text.contains("冷却：5秒") and text.contains("一半（四舍五入取整数）") and not text.contains("不提供护甲"),"mantis published tooltip")
+	var sim := BattleSimulation.new([actor()],[enemy],registry)
+	check(enemy.armor==0,"mantis no grant in preparation")
+	check(sim.start() and enemy.armor==1 and enemy.armor_type=="轻甲","mantis opening one armor")
+	advance(sim,4.99)
+	check(enemy.armor==1,"mantis waits full five seconds")
+	advance(sim,.02)
+	check(enemy.armor==3,"mantis first cycle restores two")
+	advance(sim,5)
+	check(enemy.armor==5,"mantis second cycle restores two")
+	advance(sim,5)
+	check(enemy.armor==7,"mantis third cycle caps at seven")
+	advance(sim,5)
+	check(enemy.armor==7,"mantis full armor no overflow")
+	enemy.armor=0
+	advance(sim,5)
+	check(enemy.armor==2,"mantis next cycle no stored overflow")
+	var fresh := BattleSimulation.new([actor()],[enemy],registry)
+	check(fresh.start() and enemy.armor==1,"mantis new battle renews half grant")
+
+func scene_case(enemy_name: String, armor: int, capacity: int) -> void:
+	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var manager = scene.get_node("GameManager")
+	manager.enemy_id="base.enemy."+enemy_name
+	manager.use_saved_loadout=false
+	root.add_child(scene)
+	manager.set_process(false)
+	check(manager.startup_error.is_empty(),"actual battle scene starts")
+	if manager.startup_error.is_empty():
+		check(manager.enemies[0].armor==0,"actual scene preparation zero "+enemy_name)
+		manager.start_battle()
+		check(manager.enemies[0].armor==armor and manager.enemies[0].maximum("armor")==capacity,"actual scene armor "+enemy_name)
+	scene.queue_free()
+	for i in 3: await process_frame

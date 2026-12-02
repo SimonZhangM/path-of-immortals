@@ -1,7 +1,7 @@
 {
-  "artwork": "res://assets/ui-mianban-character.webp",
+  "artwork": "res://assets/ui-mianban-character-male1-lianqi.webp",
   "artwork_by_rank": {
-    "base.cultivation.mortal": "res://assets/ui-mianban-character-fanren.webp"
+    "base.cultivation.mortal": "res://assets/ui-mianban-character-male1-fanren.webp"
   },
   "source_size": [
     2909,
@@ -195,7 +195,12 @@
       20
     ],
     "technique_empty_text": "暂无",
-    "technique_empty_rect": [285, 1170, 610, 65],
+    "technique_empty_rect": [
+      285,
+      1170,
+      610,
+      65
+    ],
     "description_font_size": 30,
     "description_rect": [
       275,
@@ -302,5 +307,13 @@
     "diameter": 44,
     "center_offset_y": 4,
     "sha256": "eea270300deeacf274403705f89f9e893c8e057a74df5668ec66f02a066518eb"
+  },
+  "artwork_by_gender": {
+    "female": {
+      "artwork": "res://assets/ui-mianban-character-female1-lianqi.webp",
+      "artwork_by_rank": {
+        "base.cultivation.mortal": "res://assets/ui-mianban-character-female1-fanren.webp"
+      }
+    }
   }
 }

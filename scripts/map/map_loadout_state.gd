@@ -11,6 +11,7 @@ signal formations_changed
 signal map_shortcuts_changed
 
 const MapShortcuts = preload("res://scripts/map/map_shortcut_state.gd")
+const BAG_CAPACITY_VERSION := 2
 var map_shortcuts: Dictionary = {}
 var is_test_save := false
 var new_game_version := 0 # Explicit formal creation; old developer saves keep their prior defaults.
@@ -24,6 +25,7 @@ func sync_map_shortcuts() -> void:
 
 func map_shortcut_available(action: String) -> bool:
 	if action=="map_breakthrough": return preload("res://scripts/map/map_breakthrough_access.gd").can_open(self)
+	if action=="map_techniques": return MapShortcuts.technique_book_acquired(self)
 	var entry := MapShortcuts.entry_for_action(action)
 	return entry.is_empty() or entry.id in map_shortcuts.get("unlocked",[])
 
@@ -77,6 +79,7 @@ var battle_rewards: Dictionary = {}
 var chest_offers: Dictionary = {}
 var chest_cooldowns: Dictionary = {}
 var gathering_offers: Dictionary = {}
+var gathering_introduced: Dictionary = {}
 var shop_stocks: Dictionary = {}
 var map_visited: Dictionary = {}
 var map_location: Dictionary = {}
@@ -182,7 +185,7 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 			continue
 		if not preload("res://scripts/map/map_buff_bonuses.gd").valid(record.get("buff_bonuses", {})):
 			return "物品常驻增益加成无效。"
-		if record.category not in ["weapon", "armor", "artifact", "pill", "throwable", "talisman", "plant", "beast", "mineral", "board", "food", "key", "misc"]:
+		if record.category not in ["weapon", "armor", "artifact", "pill", "throwable", "talisman", "plant", "beast", "mineral", "board", "food", "key", "misc", "pill_recipe"]:
 			return "此物品尚未接入行囊战斗：" + String(record.name)
 		var role_error := preload("res://scripts/data/artifact_role.gd").validation_error(record)
 		if not role_error.is_empty(): return role_error
@@ -417,7 +420,18 @@ func warehouse_records(id: String) -> Array:
 	return result
 
 func warehouse_capacity_limit(id: String) -> int:
-	return int(warehouse_rules.get(id, {}).get("test_capacity", 99))
+	return int(warehouse_rules.get(id, {}).get("capacity", 100))
+
+func warehouse_capacity_error(id: String, projected: Dictionary) -> String:
+	var before := warehouse_used_slots(warehouses.get(id, {}))
+	var after := warehouse_used_slots(projected)
+	var limit := warehouse_capacity_limit(id)
+	return "仓库容量不足（上限%d种），请先取出物品。" % limit if after > maxi(limit, before) else ""
+
+static func warehouse_used_slots(units: Dictionary) -> int:
+	var kinds := {}
+	for item_id: String in units.values(): kinds[item_id] = true
+	return kinds.size()
 
 func carried_owned() -> Dictionary:
 	var result := _owned.duplicate()
@@ -574,7 +588,7 @@ func placement_kind(data: Variant, cell: Vector2i) -> String:
 		if not inventory.swap_target(data.id, cell).is_empty(): return "swap"
 		return "place" if inventory.can_move(data.id, cell) else "invalid"
 	var item := registry.get_item(entry.item_id)
-	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc"]: return "invalid"
+	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"]: return "invalid"
 	if item.is_consumable():
 		var matching := inventory.matching_stack(item.id)
 		if entry.units.size() > 10:
@@ -667,6 +681,7 @@ func snapshot() -> Dictionary:
 		result.growth = growth.duplicate(true)
 		result.learning = knowledge.snapshot()
 	result.bag_capacity = bag_capacity
+	result.bag_capacity_version = BAG_CAPACITY_VERSION
 	result.spirit_stones = spirit_stones
 	result.purchase_serial = purchase_serial
 	if not shop_stocks.is_empty(): result.shop_stocks = shop_stocks.duplicate(true)
@@ -694,6 +709,7 @@ func snapshot() -> Dictionary:
 	if not chest_offers.is_empty(): result.chest_offers = chest_offers.duplicate(true)
 	if not chest_cooldowns.is_empty(): result.chest_cooldowns = chest_cooldowns.duplicate(true)
 	if not gathering_offers.is_empty(): result.gathering_offers = gathering_offers.duplicate(true)
+	if not gathering_introduced.is_empty(): result.gathering_introduced = gathering_introduced.duplicate()
 	if not map_visited.is_empty(): result.map_visited = map_visited.duplicate(true)
 	if not map_location.is_empty(): result.map_location = map_location.duplicate()
 	if not granted_rewards.is_empty():
@@ -779,6 +795,12 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not WorldCalendar.integer_between(saved_stones,0,1000000000) or not WorldCalendar.integer_between(saved_serial,0,1000000000): return "灵石或交易流水存档无效。"
 	var saved_capacity: Variant = raw.get("bag_capacity", storage_capacity_rules.starting_capacity)
 	if not ContentRegistry._positive_integer(saved_capacity): return "储物袋容量存档无效。"
+	if not WorldCalendar.integer_between(raw.get("bag_capacity_version", 0), 0, BAG_CAPACITY_VERSION): return "储物袋容量版本无效。"
+	# Replace the previous default once; explicit future upgrades to 100 survive reload.
+	if int(raw.get("bag_capacity_version", 0)) == 0 and int(saved_capacity) == 100:
+		saved_capacity = int(storage_capacity_rules.starting_capacity)
+	if int(raw.get("bag_capacity_version", 0)) < 2 and int(saved_capacity) == 50:
+		saved_capacity = int(storage_capacity_rules.starting_capacity)
 	var saved_calendar: Variant = raw.get("calendar",WorldCalendar.initial())
 	if not WorldCalendar.valid_record(saved_calendar): return "游戏日历存档无效。"
 	var saved_shop_stocks: Variant = raw.get("shop_stocks", {})
@@ -793,10 +815,14 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not valid_map_location(previous_location): return "地图来路存档无效。"
 	var saved_quests: Variant = raw.get("quests",QuestState.initial(WorldCalendar.current_day(saved_calendar),str(location.get("map_id",""))))
 	if not QuestState.valid(saved_quests): return "任务进度存档无效。"
+	# The completed lesson (or an older completed farewell) owns this upgrade.
+	# Hydration keeps all belongings, and never downgrades a larger explicit bag.
+	saved_capacity = maxi(int(saved_capacity), QinglanDepartureQuest.storage_bag_capacity(saved_quests))
 	var saved_tracking: Variant = raw.get("quest_tracking",QuestTracking.initial())
 	if not QuestTracking.valid(saved_tracking,true): return "任务追踪存档无效。"
 	var saved_narrative: Variant = raw.get("narrative",DialogueJournal.initial())
 	if not DialogueJournal.valid_record(saved_narrative): return "人物姓名或对话存档无效。"
+	if not DialogueJournal.valid_milestone_days(saved_narrative.get("milestone_days",{}),saved_calendar): return "剧情纪念日期无效。"
 	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(saved_narrative.get("chronicles", {}), saved_calendar): return "成长纪事的完成日期无效。"
 	var enemy_waiting: Variant = raw.get("encounter_cooldowns",{})
 	if not enemy_waiting is Dictionary: return "怪物重生日期无效。"
@@ -813,6 +839,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	chest_waiting = migrated.chests
 	var gathered: Variant = raw.get("gathering_offers", {})
 	if not MapGatheringRewards.validate_offers(gathered, records): return "采集结果存档无效。"
+	var introduced: Variant = raw.get("gathering_introduced", {})
+	if not MapGatheringRewards.validate_introductions(introduced): return "采集点提示记录无效。"
 	var explored: Variant = raw.get("map_visited", {})
 	if not MapExplorationState.valid_record(explored): return "地图探索存档无效。"
 	if not MapChestRewards.validate_offers(offers,records): return "宝箱选项存档无效。"
@@ -820,6 +848,9 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		return "战斗掉落凭证无效。"
 	if not grants is Dictionary:
 		return "剧情奖励存档格式无效。"
+	var gathering_migration := MapGatheringRewards.migrate_offers(gathered,grants,WorldCalendar.current_day(saved_calendar))
+	if not gathering_migration.error.is_empty(): return gathering_migration.error
+	gathered = gathering_migration.offers
 	var owned := _seed_owned.duplicate()
 	var receipts: Variant = raw.get("content_grants", {})
 	if not receipts is Dictionary:
@@ -895,6 +926,9 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		var effective_limit := test_limit if test_limit > 0 else mini(storage_capacity_limit(), int(saved_capacity))
 		var capacity_issue := capacity_error(storage, checked.storage, effective_limit, registry)
 		if not capacity_issue.is_empty(): return capacity_issue
+		for warehouse_id: String in raw.get("warehouses", {}):
+			capacity_issue = warehouse_capacity_error(warehouse_id, raw.warehouses[warehouse_id])
+			if not capacity_issue.is_empty(): return capacity_issue
 	if not raw.get("formations", []) is Array:
 		return "阵型存档格式无效。"
 	var restored_formations: Array[Dictionary] = []
@@ -920,7 +954,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	content_grants["starter.bag.v1"] = true
 	granted_rewards = grants.duplicate(true)
 	battle_rewards = battle_receipts.duplicate(true)
-	chest_offers = offers.duplicate(true)
+	chest_offers = MapChestRewards.normalized_offers(offers)
 	chest_cooldowns = chest_waiting.duplicate(true)
 	calendar = WorldCalendar.normalized(saved_calendar)
 	shop_stocks = saved_shop_stocks.duplicate(true)
@@ -957,6 +991,11 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		for key in ["cycle","ready_day","delay_days"]: cooldown[key]=int(cooldown[key])
 		cooldown.remaining_days = maxi(0,int(cooldown.ready_day)-WorldCalendar.current_day(calendar))
 	gathering_offers = gathered.duplicate(true)
+	gathering_introduced = introduced.duplicate()
+	# A pending harvest proves that this cycle was already opened, including in
+	# older saves that predate the introduction ledger.
+	for event_id: String in gathering_offers:
+		if not grants.has(gathering_offers[event_id].id): gathering_introduced[event_id] = true
 	for offer: Dictionary in gathering_offers.values():
 		offer.quantity = int(offer.quantity)
 		offer.days = int(offer.days)
@@ -970,8 +1009,10 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	quest_tracking = QuestTracking.normalized(quest_tracking,QuestTracking.entries(self))
 	_refresh_key_item_status()
 	checked.inventory._registry = registry
-	_apply_checked_layout(checked)
+	_apply_checked_layout(checked, false)
 	QuestState.sync_flags(self)
+	# Observers must see restored quest-derived access, not the saved flag cache.
+	changed.emit()
 	formations_changed.emit()
 	return ""
 
@@ -1052,11 +1093,11 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 			remaining.put(_unit(id, owned[id], levels))
 	return {"error": "", "inventory": restored, "storage": remaining, "layout": {"version": 1, "board_id": selected.id, "placements": placements}}
 
-func _apply_checked_layout(checked: Dictionary) -> void:
+func _apply_checked_layout(checked: Dictionary, notify_change := true) -> void:
 	inventory = checked.inventory
 	storage = checked.storage
 	revision += 1
-	changed.emit()
+	if notify_change: changed.emit()
 
 func _formation_details_error(formation_name: Variant, icon: Variant) -> String:
 	if not formation_name is String or formation_name.strip_edges().is_empty() or formation_name.length() > 12:

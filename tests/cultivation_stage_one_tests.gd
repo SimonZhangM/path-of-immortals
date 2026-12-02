@@ -28,7 +28,7 @@ func run() -> void:
 	var resources: Dictionary=map.player_status.resources.duplicate(true)
 	check(dialog.selected_mode=="cultivation" and dialog.selected_days==10,"reference defaults")
 	check(map.event_state.advance().is_empty() and not map.event_state.completed.has(EVENT_ID),"not treated as story completion")
-	check(dialog.description.horizontal_alignment==HORIZONTAL_ALIGNMENT_LEFT and dialog.description.get_meta("source_rect")==Rect2(850,200,562,70),"description below title rule and left aligned")
+	check(dialog.description.horizontal_alignment==HORIZONTAL_ALIGNMENT_LEFT and dialog.description.get_meta("source_rect")==Rect2(850,184,562,77),"description below title rule and left aligned")
 	for button: Button in dialog.mode_buttons+dialog.duration_buttons:
 		_check_border(button)
 	for label: Label in [dialog.mode_heading,dialog.duration_heading]:

@@ -74,7 +74,7 @@ func run() -> void:
 	await settle()
 	await click(panel.cards["base.achievement.realm.1"].ready_button)
 	await create_timer(0.65).timeout
-	check(map.loadout.is_test_save and map.loadout.achievements.unlocked.has("base.achievement.realm.1") and A.bonuses(map.loadout.achievements).resource_bp == 100, "test-save realm click persists reward while keeping test flag")
+	check(map.loadout.is_test_save and map.loadout.achievements.unlocked.has("base.achievement.realm.1") and A.bonuses(map.loadout.achievements).hp_flat == 10 and A.bonuses(map.loadout.achievements).stamina_flat == 10 and A.bonuses(map.loadout.achievements).spirit_flat == 10 and A.bonuses(map.loadout.achievements).resource_bp == 0, "test-save realm click persists reward while keeping test flag")
 	await click(card.ready_button)
 	check(map.loadout.achievements.unlocked.has(TRAINING+"1"), "ready click persists reward")
 	check(panel.cards.has(TRAINING+"1") and not panel.cards.has(TRAINING+"2"), "claim does not advance")

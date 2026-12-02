@@ -1940,7 +1940,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "cooldown": 0,
-            "description": "使用符箓后追加10火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗2灵力。",
+            "description": "使用符箓后追加10火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗2灵力。",
             "base_damage": 10,
             "base_stamina_cost": 0,
             "spirit_cost": 2,
@@ -1954,7 +1954,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "cooldown": 0,
-            "description": "使用符箓后追加13火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗3灵力。",
+            "description": "使用符箓后追加13火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗3灵力。",
             "base_damage": 13,
             "base_stamina_cost": 0,
             "spirit_cost": 3,

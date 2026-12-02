@@ -39,7 +39,7 @@ func run() -> void:
 		await settle()
 		var caption: Label = map.reward_dialog.accept_button.get_node("AcceptCaption")
 		check(caption.text == ("……" if coins == 0 else "确认"), "balance controls caption")
-		check(not is_instance_valid(map.mountain_side_controller.defer_button) or not map.mountain_side_controller.defer_button.visible, "no later option")
+		check(map.reward_dialog.canvas.get_children().filter(func(child): return child is BaseButton and child.visible).size()==1, "no later option")
 		check(not map.reward_dialog.close_button.visible and not map.reward_dialog.accept_button.disabled, "only enabled decision button")
 		if coins == 0:
 			await shot("zero-wallet-prompt")

@@ -158,7 +158,7 @@ func run() -> void:
 	state.spirit_stones = 10000
 	for id in [LOW_H,HIGH_H,LOW_M,HIGH_M]:
 		check(shop.products("grocery",state).any(func(row): return row.item_id==id), "tool stocked in groceries")
-		var price := 60 if id in [LOW_H,LOW_M] else 600
+		var price := 30 if id in [LOW_H,LOW_M] else 600
 		check(shop.buy_unit_price(id)==price, "tool fixed price")
 		var money := state.spirit_stones
 		var count_before := state.carried_owned().values().count(id)

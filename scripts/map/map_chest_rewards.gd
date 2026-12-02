@@ -9,11 +9,17 @@ static var _rules: Dictionary = {}
 static func load_rules() -> String:
 	if not _rules.is_empty(): return ""
 	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
-	if not raw is Dictionary or raw.get("version") != 2 or raw.get("allowed_qualities") != ["下品", "凡品"] or not raw.get("pools") is Array or raw.pools.is_empty():
+	if not raw is Dictionary or raw.get("version") != 2 or raw.get("allowed_qualities") != ["下品", "凡品", "良品"] or not raw.get("pools") is Array or raw.pools.is_empty():
 		return "宝箱池配置无效。"
+	if not raw.get("spirit_stone_ranges") is Dictionary: return "宝箱灵石范围未配置。"
+	for quality: String in raw.allowed_qualities:
+		var limits: Variant = raw.spirit_stone_ranges.get(quality)
+		if not limits is Array or limits.size()!=2: return "宝箱灵石范围无效。"
+		if not WorldCalendar.integer_between(limits[0],1,10000) or not WorldCalendar.integer_between(limits[1],int(limits[0]),10000): return "宝箱灵石范围无效。"
 	var ids := {}
+	var total_weight := 0
 	for pool: Variant in raw.pools:
-		if not pool is Dictionary or not pool.get("id") is String or not pool.id.begins_with("base.chest_pool.") or ids.has(pool.id) or not ContentRegistry._positive_integer(pool.get("weight")):
+		if not pool is Dictionary or not pool.get("id") is String or not pool.id.begins_with("base.chest_pool.") or ids.has(pool.id) or not ContentRegistry._nonnegative_integer(pool.get("weight")):
 			return "宝箱池标识或权重无效。"
 		if not pool.get("slots") is Array or pool.slots.size() != 2: return "宝箱池必须配置两栏。"
 		for slot: Variant in pool.slots:
@@ -21,6 +27,11 @@ static func load_rules() -> String:
 			for category: Variant in slot:
 				if category not in ["weapon", "armor", "pill", "throwable", "artifact"]: return "宝箱栏类别无效。"
 		ids[pool.id] = true
+		total_weight += int(pool.weight)
+	if total_weight <= 0: return "宝箱随机池总权重必须大于零。"
+	if not raw.get("minimum_realm_orders",{}) is Dictionary: return "宝箱物品境界限制无效。"
+	for id: Variant in raw.get("minimum_realm_orders",{}):
+		if not id is String or not id.begins_with("base.") or not ContentRegistry._nonnegative_integer(raw.minimum_realm_orders[id]): return "宝箱物品境界限制无效。"
 	if not raw.get("realm_quality_steps") is Array or raw.realm_quality_steps.is_empty(): return "宝箱境界品级配置无效。"
 	var previous_order := -1
 	for step: Variant in raw.realm_quality_steps:
@@ -60,17 +71,31 @@ static func candidates(state: MapLoadoutState, event: Dictionary, pool: Dictiona
 		var ids: Array[String] = []
 		for id: String in state.records:
 			var record: Dictionary = state.records[id]
-			if record.quality == quality and record.category in categories and state.ordinary_acquisition_allowed(id): ids.append(id)
+			if record.quality == quality and record.category in categories and item_allowed(state,id): ids.append(id)
 		ids.sort()
 		result.append(ids)
 	return result
+
+static func item_allowed(state: MapLoadoutState, id: String) -> bool:
+	if not load_rules().is_empty() or not state.ordinary_acquisition_allowed(id): return false
+	var minimum: int = int(_rules.get("minimum_realm_orders",{}).get(id,0))
+	if minimum==0: return true
+	return int(state.registry.get_cultivation(state.cultivation_rank_id).get("order",-1))>=minimum
+
+static func _pool_allowed(event: Dictionary, pool: Dictionary) -> bool:
+	# Zero-weight pools are explicit location choices, never random-pool candidates.
+	return pool.id==event.pool_id if event.has("pool_id") else int(pool.weight)>0
 
 static func configuration_error(state: MapLoadoutState, event: Dictionary) -> String:
 	var error := load_rules()
 	if not error.is_empty(): return error
 	if event.get("quality_mode", "fixed") not in ["fixed", "player_realm"]: return "宝箱品级模式无效。"
 	if reward_quality(state,event) not in _rules.allowed_qualities: return "宝箱品级超出当前开放范围。"
+	if event.has("pool_id") and (not event.pool_id is String or pool_definition(event.pool_id).is_empty()): return "宝箱指定奖池无效。"
+	for id: String in _rules.get("minimum_realm_orders",{}):
+		if not state.records.has(id): return "宝箱物品境界限制引用了未知物品："+id
 	for pool: Dictionary in _rules.pools:
+		if not _pool_allowed(event,pool): continue
 		var slots := candidates(state,event,pool)
 		if slots[0].is_empty() or slots[1].is_empty() or (slots[0].size()==1 and slots[1]==slots[0]):
 			return "宝箱池不足两件不同物品：" + pool.id
@@ -92,6 +117,19 @@ static func items(state: MapLoadoutState, event: Dictionary) -> Array:
 	var offer: Variant = state.chest_offers.get(event.reward_id, [])
 	return offer.duplicate() if offer is Array else offer.get("items", []).duplicate()
 
+static func spirit_stones(state: MapLoadoutState, event: Dictionary) -> int:
+	var offer: Variant = state.chest_offers.get(event.reward_id,{})
+	return int(offer.get("spirit_stones",0)) if offer is Dictionary else 0
+
+static func receipt_records(state: MapLoadoutState, event: Dictionary, index: int) -> Array:
+	var selected := items(state,event)
+	if index<0 or index>=selected.size(): return []
+	var item: Dictionary = state.records[selected[index]].duplicate(true)
+	item.quantity = 1
+	var coins := MapGatheringRewards.record_for(state.records,MapGatheringRewards.SPIRIT_STONE_ID).duplicate(true)
+	coins.quantity = spirit_stones(state,event)
+	return [item,coins]
+
 static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 	if not raw is Dictionary or not load_rules().is_empty(): return false
 	for id: Variant in raw:
@@ -103,7 +141,7 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 			# Old pairs remain readable; unclaimed ones migrate only on successful open.
 			selected = offer
 			groups = LEGACY_GROUPS
-		elif offer is Dictionary and offer.get("version") == 2 and offer.get("pool_id") is String:
+		elif offer is Dictionary and (offer.get("version")==2 or offer.get("version")==3) and offer.get("pool_id") is String:
 			var pool := pool_definition(offer.pool_id)
 			if pool.is_empty(): return false
 			groups = pool.slots
@@ -115,6 +153,10 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 			var record: Dictionary = records[selected[index]]
 			if record.category not in groups[index] or record.quality not in _rules.allowed_qualities: return false
 		if records[selected[0]].quality != records[selected[1]].quality: return false
+		if offer is Dictionary and offer.version==3:
+			if offer.get("quality")!=records[selected[0]].quality: return false
+			var limits: Array = _rules.spirit_stone_ranges[offer.quality]
+			if not WorldCalendar.integer_between(offer.get("spirit_stones"),int(limits[0]),int(limits[1])): return false
 	return true
 
 static func validate_cooldowns(raw: Variant, grants: Variant) -> bool:
@@ -129,9 +171,17 @@ static func validate_cooldowns(raw: Variant, grants: Variant) -> bool:
 		if record.has("cycle") and (not ContentRegistry._positive_integer(record.cycle) or (record.cycle>1 and not grants.has(id+".cycle.%d" % int(record.cycle)))): return false
 	return true
 
+static func normalized_offers(raw: Dictionary) -> Dictionary:
+	var result := raw.duplicate(true)
+	for offer: Variant in result.values():
+		if not offer is Dictionary: continue
+		offer.version = int(offer.version)
+		if offer.version==3: offer.spirit_stones = int(offer.spirit_stones)
+	return result
+
 static func _current_offer(state: MapLoadoutState, event: Dictionary) -> bool:
 	var offer: Variant = state.chest_offers.get(event.reward_id)
-	return offer is Dictionary and offer.get("version")==2 and validate_offers({event.reward_id:offer},state.records) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return state.ordinary_acquisition_allowed(id))
+	return offer is Dictionary and offer.get("version")==3 and validate_offers({event.reward_id:offer},state.records) and _pool_allowed(event,pool_definition(offer.pool_id)) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return item_allowed(state,id))
 
 static func _candidate(state: MapLoadoutState) -> Dictionary:
 	var candidate := MapLoadoutState.new()
@@ -151,22 +201,33 @@ static func ensure_offer(state: MapLoadoutState, event: Dictionary, path: String
 	if _current_offer(state,event): return ""
 	var total := 0
 	for pool: Dictionary in _rules.pools: total += int(pool.weight)
-	var pool := pool_for_roll(rng.randi_range(0,total-1))
+	var pool := pool_definition(event.pool_id) if event.has("pool_id") else pool_for_roll(rng.randi_range(0,total-1))
 	var previous: Variant = state.chest_offers.get(event.reward_id,{})
 	var retained: Array = []
-	if previous is Dictionary and previous.get("version")==2 and validate_offers({event.reward_id:previous},state.records):
+	if previous is Dictionary and (previous.get("version")==2 or previous.get("version")==3) and validate_offers({event.reward_id:previous},state.records) and _pool_allowed(event,pool_definition(previous.pool_id)):
 		pool = pool_definition(previous.pool_id)
 		retained = previous.items
 	var slots := candidates(state,event,pool)
 	var choices: Array[String] = []
-	for slot: Array in slots:
-		var available := slot.filter(func(id): return id not in choices)
-		var index := choices.size()
-		choices.append(retained[index] if retained.size()==2 and retained[index] in available else available[rng.randi_range(0,available.size()-1)])
+	choices.resize(2)
+	# Reserve valid old choices before filling gaps, so a replacement cannot steal
+	# the other slot's retained item when both slots use the same category.
+	for index in 2:
+		if retained.size()==2 and retained[index] in slots[index]: choices[index]=retained[index]
+	for index in 2:
+		if not choices[index].is_empty(): continue
+		var available: Array = slots[index].filter(func(id): return id not in choices)
+		if available.is_empty(): return "宝箱池不足两件不同物品："+pool.id
+		choices[index]=available[rng.randi_range(0,available.size()-1)]
 	var prepared := _candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
-	candidate.chest_offers[event.reward_id] = {"version":2,"pool_id":pool.id,"items":choices}
+	var quality := reward_quality(state,event)
+	var limits: Array = _rules.spirit_stone_ranges[quality]
+	var coins := rng.randi_range(int(limits[0]),int(limits[1]))
+	if previous is Dictionary and previous.get("version")==3 and previous.get("quality")==quality:
+		coins = int(previous.spirit_stones)
+	candidate.chest_offers[event.reward_id] = {"version":3,"pool_id":pool.id,"items":choices,"quality":quality,"spirit_stones":coins}
 	error = MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return error
 	return state.restore(candidate.snapshot())
@@ -180,6 +241,8 @@ static func claim(state: MapLoadoutState, event: Dictionary, index: int, path: S
 	var prepared := state.reward_candidate({"id":event.reward_id,"item_id":items(state,event)[index],"quantity":1})
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
+	var currency_error := candidate.add_reward({"id":event.reward_id+".spirit_stones","item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":spirit_stones(state,event)})
+	if not currency_error.is_empty(): return currency_error
 	var ready_day := WorldCalendar.current_day(candidate.calendar)+delay
 	if ready_day>WorldCalendar.MAX_DAY: return "宝箱日期超出历法范围。"
 	var base_id: String = event.get("source_reward_id",event.reward_id)

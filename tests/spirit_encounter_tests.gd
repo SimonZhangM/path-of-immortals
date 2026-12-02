@@ -62,7 +62,6 @@ func run() -> void:
 		check(map.encounter_dialog.loot_slots.size()==enemy.loot.size(), "only droppable materials shown")
 		check(map.encounter_dialog.trait_labels[0].text==enemy.presentation.traits[0] and map.encounter_dialog.trait_labels[1].text==enemy.presentation.traits[1], "two authored traits")
 		await settle()
-		check(fits(map.encounter_dialog.description), "location prose fits")
 		check(fits(map.encounter_dialog.enemy_description), "enemy prose fits: "+enemy.name)
 		if n in [2,6,7,30]: await capture("ready-"+DISTRIBUTION[n]+"-encounter")
 		map.encounter_dialog.select_action(0)

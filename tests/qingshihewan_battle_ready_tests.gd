@@ -53,7 +53,7 @@ func run() -> void:
 		check(map.encounter_dialog.visible and map.event_state.active_event().enemy_id==enemy_id,row[0]+" arrival opens correct enemy")
 		check(map.encounter_dialog.location_illustration.texture.resource_path==map.event_state.active_event().presentation.illustration,row[0]+" location illustration matches")
 		check(map.encounter_dialog.portrait.texture.resource_path==definition.portrait,row[0]+" portrait matches")
-		check(map.encounter_dialog.description.text==map.event_state.active_event().description,row[0]+" authored location prose")
+		check(map.encounter_dialog.heading.text==map.event_state.active_event().title,row[0]+" authored location title")
 		await capture("river-ready-"+row[0]+"-encounter")
 		# Exercise the actual dialog command and map-to-battle transition, without OS mouse input.
 		map.encounter_dialog.select_action(1)

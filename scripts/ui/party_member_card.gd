@@ -2,14 +2,18 @@ class_name PartyMemberCard
 extends Control
 
 signal clicked(index: int)
+signal portrait_layout_changed
 
 const BAR_WIDTH := 200.0
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
 const ENEMY_FRAMES = preload("res://scripts/presentation/enemy_portrait_frames.gd")
+const TEXTURE_METRICS = preload("res://scripts/map/map_texture_metrics.gd")
 const BASE_SIZE := Vector2(410, 236)
 const ENEMY_PORTRAIT_CANVAS_SIZE := 272.0
 const PLAYER_PORTRAIT_SCALE := 1.1
 const COMPACT_SCALE := 0.66
+const RESOURCE_OFFSET := Vector2(8, -6)
+const DEFEATED_TINT := Color(0.45, 0.45, 0.45)
 var member_index: int = -1
 var stat_bars: Dictionary = {}
 var stat_values: Dictionary = {}
@@ -26,6 +30,7 @@ var _portrait_window := Rect2(0, 0, 1, 1)
 var _content: HBoxContainer
 var _last_values: Array = []
 var _last_cultivation_id: String = "uninitialized"
+var _last_portrait_gender := ""
 var _frame_override: Dictionary = {}
 var _separate_enemy_frame := false
 var nameplate: TextureRect
@@ -48,7 +53,7 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	add_child(_content)
 	portrait = TextureRect.new()
 	portrait.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id) if _frame_override.get("player_level_frame", false) else load(member.definition["portrait"])
+	portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id, member.definition.get("gender", "male")) if _frame_override.get("player_level_frame", false) else load(member.definition["portrait"])
 	if not _frame_override.get("player_level_frame", false) and member.definition.has("portrait_region"):
 		var region: Array = member.definition.portrait_region
 		var cropped := AtlasTexture.new()
@@ -136,12 +141,16 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	resources.add_theme_constant_override("separation", 3)
 	details.add_child(resources)
 	resources.anchor_right = 1
-	resources.offset_top = 67
-	resources.offset_bottom = 67
+	resources.offset_left = RESOURCE_OFFSET.x
+	resources.offset_right = RESOURCE_OFFSET.x
+	resources.offset_top = 67 + RESOURCE_OFFSET.y
+	resources.offset_bottom = 67 + RESOURCE_OFFSET.y
 	defense_resources = VBoxContainer.new()
 	defense_resources.name = "DefenseResources"
 	defense_resources.add_theme_constant_override("separation",3)
 	defense_resources.anchor_right = 1
+	defense_resources.offset_left = RESOURCE_OFFSET.x
+	defense_resources.offset_right = RESOURCE_OFFSET.x
 	details.add_child(defense_resources)
 	defense_resources.minimum_size_changed.connect(_layout_defense_rows)
 	var keys := ["hp", "stamina", "spirit"]
@@ -185,7 +194,7 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 		stat_values[key] = value
 	barrier_status = DefenseResourceRow.new()
 	defense_resources.add_child(barrier_status)
-	barrier_status.configure("灵盾", "res://assets/player-status-sheild.webp", Color("aebbbd"))
+	barrier_status.configure("灵盾", "res://assets/player-status-sheild.webp", HitFeedback.SHIELD_COLOR)
 	armor_status = DefenseResourceRow.new()
 	defense_resources.add_child(armor_status)
 	armor_status.configure("护甲", "res://assets/player-status-armor.webp", Color("c5ae78"))
@@ -213,6 +222,7 @@ func _layout_portrait() -> void:
 		portrait_frame.position = portrait.position + portrait.size * 0.5 - PLAYER_FRAMES.SOURCE_CENTER * source_scale
 		portrait.material.set_shader_parameter("portrait_size", portrait.size)
 		_layout_nameplate()
+		portrait_layout_changed.emit()
 		return
 	var source := portrait_frame.texture.get_size()
 	var frame_size := source * minf(_portrait_slot.size.x / source.x, _portrait_slot.size.y / source.y)
@@ -224,6 +234,40 @@ func _layout_portrait() -> void:
 	portrait.size = _portrait_window.size * frame_size
 	portrait.material.set_shader_parameter("portrait_size", portrait.size)
 	_layout_nameplate()
+	portrait_layout_changed.emit()
+
+func visible_frame_rect(reference_texture: Texture2D = null) -> Rect2:
+	if portrait_frame == null or portrait_frame.texture == null:
+		return Rect2()
+	var texture := portrait_frame.texture if reference_texture == null else reference_texture
+	var source := texture.get_size()
+	var factor := minf(portrait_frame.size.x / source.x, portrait_frame.size.y / source.y)
+	var bounds := TEXTURE_METRICS.solid_rect(texture)
+	var origin := (portrait_frame.size - source * factor) * 0.5
+	return portrait_frame.get_global_transform() * Rect2(origin + bounds.position * factor, bounds.size * factor)
+
+func portrait_alignment_rect() -> Rect2:
+	# All player frames share one authored canvas. Keep the approved mortal
+	# frame baseline; higher-realm ornaments must not enlarge the enemy.
+	return visible_frame_rect(load(PLAYER_FRAMES.path_for("base.cultivation.mortal")))
+
+func align_portrait_frame_to(reference: PartyMemberCard) -> void:
+	# Transform only the enemy artwork. Its child frame follows; sibling bars
+	# and the independently positioned nameplate retain their existing layout.
+	if not _separate_enemy_frame:
+		return
+	var target := reference.portrait_alignment_rect()
+	var current := visible_frame_rect()
+	if target.size.y <= 0 or current.size.y <= 0:
+		return
+	var horizontal_center := portrait.get_global_rect().get_center().x
+	var ratio := target.size.y / current.size.y
+	if not is_equal_approx(ratio, 1.0):
+		portrait.scale *= ratio
+	current = visible_frame_rect()
+	var delta := Vector2(horizontal_center - portrait.get_global_rect().get_center().x, target.position.y - current.position.y)
+	if not delta.is_zero_approx():
+		portrait.global_position += delta
 
 func _resolved_frame_style(member: RefCounted) -> Dictionary:
 	if _frame_override.get("player_level_frame", false):
@@ -245,13 +289,15 @@ func _layout_nameplate() -> void:
 		var display_scale := _content.scale.x
 		nameplate.size = Vector2(210, 48) * display_scale
 		nameplate.position = Vector2(portrait.position.x + portrait.size.x * 0.5, portrait.position.y + portrait.size.y - 7) * display_scale - Vector2(nameplate.size.x * 0.5, 0)
+		if _separate_enemy_frame:
+			nameplate.position.x = 118.0 * display_scale - nameplate.size.x * 0.5
 		if _frame_override.is_empty() or _frame_override.get("player_level_frame", false):
 			nameplate.position.y = 200 + portrait_vertical_offset * display_scale
 
 func _draw() -> void:
 	if resources != null:
 		# Tight vertical padding with a fade only at the right end.
-		draw_texture_rect(preload("res://scripts/ui/resource_strip.tres"), Rect2(110, 64, _content.size.x - 102, 108), false)
+		draw_texture_rect(preload("res://scripts/ui/resource_strip.tres"), Rect2(Vector2(110, 64) + RESOURCE_OFFSET, Vector2(_content.size.x - 102, 108)), false)
 
 func set_primary(primary: bool) -> void:
 	var display_scale := 1.0 if primary else COMPACT_SCALE
@@ -268,10 +314,12 @@ func refresh(member: RefCounted) -> void:
 	name_label.text = "队友 · %s" % member.definition["name"] if member is CompanionState else str(member.definition["name"])
 	if member is not CompanionState and not member.cultivation.is_empty() and not member.definition.get("portrait_includes_frame", false) and not _separate_enemy_frame and not _frame_override.get("player_level_frame", false):
 		name_label.text += " · %s" % member.cultivation["name"]
+	var gender: String = member.definition.get("gender", "male")
+	if _frame_override.get("player_level_frame", false) and (member.cultivation_rank_id != _last_cultivation_id or gender != _last_portrait_gender):
+		portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id, gender)
+		_last_portrait_gender = gender
 	if member.cultivation_rank_id != _last_cultivation_id:
 		_last_cultivation_id = member.cultivation_rank_id
-		if _frame_override.get("player_level_frame", false):
-			portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id)
 		var cultivation: Dictionary = member.cultivation
 		_title.text = str(member.definition["name"])
 		if not cultivation.is_empty():
@@ -290,7 +338,7 @@ func refresh(member: RefCounted) -> void:
 	if values == _last_values:
 		return
 	_last_values = values
-	portrait.modulate = Color(0.45, 0.45, 0.45) if member.hp <= 0 else Color.WHITE
+	portrait.modulate = DEFEATED_TINT if member.hp <= 0 else Color.WHITE
 	var keys := ["hp", "stamina", "spirit"]
 	for index in keys.size():
 		var key: String = keys[index]
@@ -300,12 +348,17 @@ func refresh(member: RefCounted) -> void:
 		stat_bars[key].value = values[index]
 		stat_values[key].text = "%s / %d" % [EffectSystem.number_text(values[index]), maximum]
 
+func set_replay_defeated(defeated: bool) -> void:
+	var tint := DEFEATED_TINT if defeated else Color.WHITE
+	resources.modulate = tint
+	defense_resources.modulate = tint
+
 func fit_primary_width(width: float) -> void:
 	custom_minimum_size.x = width
 	_content.custom_minimum_size.x = width
 	_content.set_deferred("size", Vector2(width, BASE_SIZE.y))
 
-func show_hit(amount: float) -> void:
+func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true) -> void:
 	hit_effects = hit_effects.filter(func(effect): return is_instance_valid(effect) and not effect.is_queued_for_deletion())
 	var effect := HitFeedback.new()
 	# Keep damage text independent of portrait clipping and the death tint.
@@ -313,7 +366,7 @@ func show_hit(amount: float) -> void:
 	effect.position = get_global_transform().affine_inverse() * portrait.global_position
 	effect.scale = portrait.get_global_transform().get_scale() / get_global_transform().get_scale()
 	effect.size = portrait.size
-	effect.configure(amount, hit_effects.size())
+	effect.configure(amount, hit_effects.size(), armor_loss, shield_loss, with_slash)
 	hit_effects.append(effect)
 
 func _ignore_mouse(node: Node) -> void:

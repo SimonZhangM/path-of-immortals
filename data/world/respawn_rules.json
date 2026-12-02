@@ -2,6 +2,7 @@
   "version": 1,
   "encounter_days": 20,
   "chest_days": 40,
+  "gathering_days": 30,
   "legacy_encounter_days": {
     "base.map_event.qingshihewan.cliff_encounter": 15,
     "base.map_event.qingshihewan.encounter_n01": 15,

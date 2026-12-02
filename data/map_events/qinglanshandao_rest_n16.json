@@ -5,7 +5,8 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-qinglanshandao-songyincaoping.webp",
-    "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan-mid.webp"
   },
   "title": "松荫草坪",
   "rest_kind": "outdoor",

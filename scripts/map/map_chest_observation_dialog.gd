@@ -5,13 +5,16 @@ signal cancelled
 
 # Source-art geometry; render labels at their final pixel size, not a scaled viewport.
 const INK := Color("fbf4bf")
-const BACKGROUND := preload("res://assets/tanchuang-baoxiang1.webp")
-const RESULT_BACKGROUND := preload("res://assets/tanchuang-baoxiang2.webp")
-const PICTURE_FRAME := preload("res://assets/tanchuang-baoxiang-picframe.webp")
+const BACKGROUND := preload("res://assets/tanchuang-tongyong-baoxiang-1.webp")
+const RESULT_BACKGROUND := preload("res://assets/tanchuang-tongyong-baoxiang-2.webp")
+const INNER_FRAME := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
+const ILLUSTRATION_RECT := Rect2(78,84,738,744)
+const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 const OPEN_IDLE := preload("res://assets/tanchuang-baoxiang-dakai1.webp")
 const OPEN_HOVER := preload("res://assets/tanchuang-baoxiang-dakai2.webp")
 
 var canvas: Control
+var backing: TextureRect
 var heading: Label
 var location_description: Label
 var chest_name: Label
@@ -20,6 +23,7 @@ var location_illustration: TextureRect
 var location_frame: TextureRect
 var chest_image: TextureRect
 var later_button: Button
+var later_caption: Label
 var open_button: TextureButton
 var open_label: Label
 var error_label: Label
@@ -49,46 +53,54 @@ func _init(result_stage := false) -> void:
 	canvas = Control.new()
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
-	var backing := _image(FRAME)
+	backing = _image(FRAME)
 	var atlas := AtlasTexture.new()
 	atlas.atlas = RESULT_BACKGROUND if result_stage else BACKGROUND
 	atlas.region = FRAME
 	backing.texture = atlas
 	backing.stretch_mode = TextureRect.STRETCH_SCALE
-	# Center the unmodified 693x694 border in the left-hand artwork area.
-	var picture_rect := Rect2(Vector2(460, 451)-PICTURE_FRAME.get_size()*0.5, PICTURE_FRAME.get_size())
-	location_illustration = _image(picture_rect.grow(-4))
+	location_illustration = _image(ILLUSTRATION_RECT)
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
-	location_frame = _image(picture_rect)
-	location_frame.texture = PICTURE_FRAME
-	# Both stages share typography; align with each source's heading decoration.
-	var header_offset := -14 if result_stage else 0
-	heading = _label("", Rect2(936, 107+header_offset, 270, 81), 50)
+	var fade:=ShaderMaterial.new()
+	fade.shader=ILLUSTRATION_FADE
+	location_illustration.material=fade
+	location_frame = _image(FRAME)
+	location_frame.stretch_mode=TextureRect.STRETCH_SCALE
+	var inner_atlas:=AtlasTexture.new()
+	inner_atlas.atlas=INNER_FRAME
+	inner_atlas.region=FRAME
+	location_frame.texture=inner_atlas
+	location_frame.z_index=location_illustration.z_index+1
+	# Both common templates share the same heading icon and leave-button band.
+	heading = _label("", Rect2(936, 100, 270, 81), 50)
 	heading.add_theme_font_override("font", _title_font)
-	location_description = _label("", Rect2(850, 207, 562, 88) if result_stage else Rect2(850, 221, 562, 139), 26 if result_stage else 28)
+	heading.set_meta("center_visible_text",true)
+	location_description = _label("", Rect2(850,184,562,110) if result_stage else Rect2(850,184,562,193), 26 if result_stage else 28)
 	location_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	location_description.set_meta("center_visible_text",true)
 	if not result_stage:
-		var chest_rect := Rect2(867, 406, 197, 178)
+		var chest_rect := Rect2(867,396,197,178)
 		chest_image = _image(Rect2(chest_rect.get_center()-chest_rect.size*0.45, chest_rect.size*0.9))
-		chest_name = _label("", Rect2(1087, 394, 301, 53), 32)
+		chest_name = _label("", Rect2(1087,379,301,64), 32)
 		chest_name.add_theme_font_override("font", _title_font)
-		chest_description = _label("", Rect2(1087, 460, 301, 127), 22)
+		chest_name.set_meta("center_visible_text",true)
+		chest_description = _label("", Rect2(1087,445,301,147), 22)
 		chest_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_label("寻幽探秘，或有收获。", Rect2(1026, 629, 211, 42), 19, true)
+		chest_description.set_meta("center_visible_text",true)
+		_label("寻幽探秘，或有收获。", Rect2(1026,621,211,42), 19, true).set_meta("center_visible_text",true)
 	later_button = Button.new()
 	later_button.name = "Later"
 	later_button.focus_mode = FOCUS_NONE
 	later_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		later_button.add_theme_stylebox_override(state, StyleBoxEmpty.new())
-	_place(later_button, Rect2(1216, 122+header_offset, 204, 55))
+	_place(later_button, Rect2(1216,110,204,58))
 	later_button.pressed.connect(cancel)
-	# Same separate title-font labels and arrow as the gathering dialog.
-	_label("稍后再说", Rect2(1235, 128+header_offset, 167, 43), 27, true).add_theme_font_override("font", _title_font)
-	var later_chevron := _label(">", Rect2(1379, 128+header_offset, 18, 43), 27, true)
-	later_chevron.name = "LaterChevron"
-	later_chevron.add_theme_font_override("font", _title_font)
+	# The common artwork already includes the arrow.
+	later_caption=_label("稍后再说",Rect2(1216,110,178,58),27,true)
+	later_caption.add_theme_font_override("font",_title_font)
+	later_caption.set_meta("center_visible_text",true)
 	open_button = TextureButton.new()
 	open_button.name = "OpenChest"
 	open_button.texture_normal = OPEN_IDLE
@@ -182,6 +194,8 @@ func _layout() -> void:
 			control.add_theme_font_size_override("normal_font_size" if control is RichTextLabel else "font_size", maxi(1, roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position = ((rect.position-FRAME.position)*factor).round()
 		control.size = (rect.size*factor).round()
+		if control.get_meta("center_visible_text",false): center_visible_text(control)
+	location_illustration.material.set_shader_parameter("draw_width",location_illustration.size.x)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

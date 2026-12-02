@@ -25,6 +25,7 @@ CursorManager="*res://scripts/ui/cursor_manager.gd"
 UiButtonAudio="*res://scripts/ui/ui_button_audio.gd"
 MapPresentation="*res://scripts/map/map_presentation.gd"
 SavePlaytime="*res://scripts/entry/save_playtime.gd"
+SavePreviewCapture="*res://scripts/entry/save_preview_capture.gd"
 
 [display]
 

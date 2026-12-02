@@ -9,6 +9,7 @@ var _enemy_art: Dictionary = {}
 var _characters: Dictionary = {}
 var _boards: Dictionary = {}
 var _cultivation: Dictionary = {}
+var _base_prices: Dictionary = {}
 var errors: PackedStringArray = []
 var library: CultivationLibrary
 
@@ -23,6 +24,7 @@ func with_item_overrides(updates: Array[Dictionary]) -> ContentRegistry:
 	copy._characters = _characters
 	copy._boards = _boards
 	copy._cultivation = _cultivation
+	copy._base_prices = _base_prices
 	copy.library = library
 	copy.errors = errors.duplicate()
 	for raw: Dictionary in updates:
@@ -39,6 +41,16 @@ func load_base_content() -> bool:
 	_boards.clear()
 	_cultivation.clear()
 	errors.clear()
+	_base_prices.clear()
+	var prices: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/shops/item_base_prices.json"))
+	if not prices is Dictionary or not prices.get("prices") is Dictionary:
+		errors.append("Invalid item base price catalog")
+		return false
+	for id: String in prices.prices:
+		if not _positive_integer(prices.prices[id]):
+			errors.append("Invalid item base price: "+id)
+			return false
+		_base_prices[id] = int(prices.prices[id])
 	_load_directory("res://data/elements", "element")
 	_load_directory("res://data/traits", "trait")
 	_load_directory("res://data/items", "item")
@@ -73,6 +85,9 @@ func load_base_content() -> bool:
 			issue = enemy_battle_error(enemy.id)
 			if not issue.is_empty(): errors.append(enemy.id + ": " + issue)
 	return errors.is_empty()
+
+func item_base_price(id: String) -> int:
+	return int(_base_prices.get(id,0))
 
 func enemy_battle_error(id: String) -> String:
 	var enemy := get_enemy(id)
@@ -301,7 +316,7 @@ func register_item(raw: Dictionary) -> bool:
 		error = "only body armor can define armor type"
 	if error.is_empty() and not _nonnegative_integer(raw.get("uses_per_unit", 0)):
 		error = "uses_per_unit must be a nonnegative integer"
-	if error.is_empty() and raw.get("category", raw["type"]) not in ["weapon", "armor", "pill", "item", "talisman", "artifact", "throwable", "book", "spell", "plant", "beast", "mineral", "board", "food", "key", "misc"]:
+	if error.is_empty() and raw.get("category", raw["type"]) not in ["weapon", "armor", "pill", "item", "talisman", "artifact", "throwable", "book", "spell", "plant", "beast", "mineral", "board", "food", "key", "misc", "pill_recipe"]:
 		error = "unsupported category"
 	if error.is_empty() and not raw.get("quality", "凡品") is String:
 		error = "quality must be a string"

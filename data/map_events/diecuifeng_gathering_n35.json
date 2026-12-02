@@ -1,0 +1,13 @@
+{
+  "id": "base.map_event.diecuifeng.gathering_n35",
+  "type": "gathering",
+  "point_id": "base.map.quyu.diecuifeng.point.n35",
+  "trigger": "arrival",
+  "title": "背阴苓坡",
+  "item_id": "base.material.houtuling",
+  "reward_prefix": "base.map_reward.diecuifeng.gathering_n35",
+  "presentation": {
+    "description": "背阴岩土间伏着灰黄菌核，粗朴表皮留有层叠土纹。",
+    "illustration": "res://assets/tanchuang-tongyong-caiyao.webp"
+  }
+}

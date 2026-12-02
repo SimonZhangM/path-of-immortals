@@ -81,15 +81,16 @@ func run() -> void:
 	map.activate_location()
 	await process_frame
 	await process_frame
-	check(map.quest_story_controller.waiting_idle and map.event_state.phase=="quest_idle" and not map.dialogue.visible,"opening waits on real idle animation before showing text")
+	check(map.quest_story_controller.waiting_idle and map.event_state.phase=="quest_idle" and not map.dialogue.visible,"opening has a short visible idle beat before showing text")
 	check(map.travel.current_node_id==QuestStory.data.home.point_id,"opening at home n03")
 	map.set_task_open(true)
 	check(not map.is_task_open(),"idle opening prevents page shortcuts")
 	await create_timer(0.15).timeout
 	check(not map.dialogue.visible,"cannot skip idle with early frame")
-	await map.player.animation_looped
+	var opening_deadline := Time.get_ticks_msec()+3000
+	while not map.dialogue.visible and Time.get_ticks_msec()<opening_deadline: await process_frame
 	await settle()
-	check(not map.quest_story_controller.waiting_idle and map.dialogue.visible,"one full idle loop starts dialogue")
+	check(not map.quest_story_controller.waiting_idle and map.dialogue.visible,"short opening beat starts dialogue independently of the idle loop")
 	check(map.dialogue.text_label.get_parsed_text()==QuestStory.data.scenes.wake.lines[0],"exact authored parenthetical opening")
 	check(map.dialogue.portrait_rim.visible and map.dialogue.portrait_rim.texture.resource_path=="res://assets/UI-portrait-putongren.webp" and map.dialogue.speaker_name.text==DialogueJournal.full_name(state.narrative),"player identity and ordinary story frame used")
 	await shot("wake-1920x1080")

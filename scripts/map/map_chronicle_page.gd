@@ -64,7 +64,8 @@ func _init() -> void:
 	list_input = Control.new()
 	list_input.name = "ChronicleList"
 	list_input.mouse_filter = MOUSE_FILTER_STOP
-	_place(list_input, Rect2(602, 426, 272, 382))
+	var list_rect := _rect(layout.list_rect)
+	_place(list_input, list_rect)
 	list_input.gui_input.connect(_on_list_input)
 	for i in layout.row_rects.size():
 		var rect := _rect(layout.row_rects[i])
@@ -75,7 +76,7 @@ func _init() -> void:
 		for style in ["normal", "hover", "pressed", "hover_pressed", "focus"]:
 			button.add_theme_stylebox_override(style, StyleBoxEmpty.new())
 		list_input.add_child(button)
-		button.position = rect.position - Vector2(602, 426)
+		button.position = rect.position - list_rect.position
 		button.size = rect.size
 		button.pressed.connect(func(): select_entry(first_visible + i))
 		button.gui_input.connect(_on_list_input)

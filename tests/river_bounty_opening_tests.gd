@@ -1,0 +1,75 @@
+extends "res://tests/river_bounty_tests.gd"
+
+func run() -> void:
+	create_timer(55).timeout.connect(func(): quit(2))
+	directory = "res://artifacts/river-bounty-opening-20261129/run-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(directory)
+	Slots.auto_path = directory+"auto.json"
+	Session.index_path = directory+"session.json"
+	Session.clear_selection()
+	path = Slots.working_path()
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
+	root.get_node("GameSettings").set_application_focus(true)
+	AudioServer.set_bus_mute(0,true)
+	render = DisplayServer.get_name()!="headless"
+	root.content_scale_size = Vector2i.ZERO
+	root.size = Vector2i(1920,1080)
+	await switch_to("qingshizhen",17)
+	var fixture := town_fixture()
+	fixture.quests[MerchantRoadQuest.ID] = {"accepted_at":1,"updated_at":1,"accepted_location":RiverQuest.TOWN,"stage":"completed","active":"","line":0,"location":{},"reward_pending":false,"town_talk_done":true}
+	fixture.quests[Bounty.ID] = Bounty.initial()
+	for unit: String in fixture.owned_units.keys():
+		if fixture.owned_units[unit] in ["base.material.shanlang_fang","base.material.cslz_tusk"]: fixture.owned_units.erase(unit)
+	check(state.restore(fixture).is_empty() and Bounty.configuration_error().is_empty(),"unaccepted commission fixture and content valid")
+	check(MapLoadoutStore.save(state,path).is_empty(),"isolated fixture saves")
+	arrive(37)
+	check(Bounty.story(state).active=="notice","street node opens mayor conversation")
+	map._advance_dialogue()
+	check(map.dialogue.speaker_name.text=="周秉和","mayor speaks at street entry")
+	check(map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-zhoubinghe.webp","mayor uses established portrait")
+	await shot("mayor-street-opening")
+	finish_bounty()
+	check(Bounty.story(state).choice_pending and not Bounty.accepted(state),"offer waits for player choice")
+	map.river_bounty_controller.choose(false)
+	finish_bounty()
+	check(not Bounty.accepted(state) and not map.travel.paused,"declining remains available without accepting")
+	arrive(37)
+	finish_bounty()
+	var before := state.snapshot()
+	check(not Bounty.command(state,directory+"missing/fail.json","choose_yes").is_empty() and state.snapshot()==before,"failed acceptance preserves original state")
+	map.river_bounty_controller.choose(true)
+	check(Bounty.story(state).active=="accepting" and not Bounty.story(state).informed,"briefing occurs after agreement")
+	check(commission_entry().objectives[0].targets[0].point_id==Bounty.board().point_id,"briefing target stays with current street conversation")
+	check(commission_entry().location.name==Bounty.data.accepted_location,"briefing location label matches street")
+	map._advance_dialogue()
+	map._advance_dialogue()
+	await switch_to("qingshizhen",37)
+	check(Bounty.story(state).active=="accepting" and Bounty.story(state).line==2,"street briefing resumes exact saved line")
+	finish_bounty()
+	check(Bounty.story(state).informed and not map.travel.paused,"street conversation completes briefing and releases walking")
+	check(commission_entry().stage_id=="gathering" and commission_entry().objectives.size()==3,"new acceptance guides directly to materials")
+	check(Bounty.marker_points(state,RiverQuest.TOWN).is_empty(),"no redundant trip to tree for briefing")
+	check(Bounty.data.rewards[0].quantity==10 and Bounty.data.materials[0].quantity==2 and Bounty.data.materials[1].quantity==1,"reward and material requirements unchanged")
+	# Existing unfinished records can still finish the old tree briefing.
+	var old := state.snapshot()
+	old.quests[Bounty.ID].informed = false
+	old.quests[Bounty.ID].delivery_revealed = false
+	old.quests[Bounty.ID].merge({"active":"details","line":0,"location":Bounty.legacy_mayor()},true)
+	old.map_location = Bounty.legacy_mayor()
+	check(state.restore(old).is_empty(),"old accepted uninformed record loads")
+	arrive(11)
+	check(Bounty.story(state).active=="details","old accepted record retains tree briefing")
+	finish_bounty()
+	check(Bounty.story(state).informed,"legacy briefing completes normally")
+	# Three-line offers retain the old confirmation cursor without migration.
+	var pending := fixture.duplicate(true)
+	pending.quests[Bounty.ID].merge({"active":"notice","line":2,"choice_pending":true,"location":Bounty.legacy_board()},true)
+	check(state.restore(pending).is_empty(),"old board pending confirmation cursor remains valid")
+	check(Bounty.command(state,path,"choose_later").is_empty(),"old board confirmation remains actionable")
+	map.deactivate_location()
+	map.free()
+	state = null
+	await settle()
+	print("River bounty opening: %d checks, %d failures"%[checks,failures])
+	quit(1 if failures else 0)

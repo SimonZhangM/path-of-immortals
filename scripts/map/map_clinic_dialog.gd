@@ -17,7 +17,14 @@ const TOPIC_WIDTH := (TOPIC_ROW_RECT.size.x-TOPIC_SEPARATION*2.0)/3.0
 const TOPIC_ICON_RIGHT := [62.0,63.0,62.0]
 const HALL_BACKGROUND := "res://assets/tanchuang-qinglanzong-3tangtongyong.webp"
 const SECT_SHOP_BACKGROUND := "res://assets/tanchuang-tongyong-zongmenshangpu-chat.webp"
+const HERBALIST_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-yaocaipu-chat.webp"
+const BLACKSMITH_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-tiejiangp-chat.webp"
+const GENERAL_SHOP_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-shangpu-chat.webp"
+const ALCHEMY_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-liandanfang-chat.webp"
+const INN_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-kezhan-chat.webp"
 const MISSION_CHAT_BACKGROUND := "res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp"
+const CLINIC_TREATMENT_BACKGROUND := "res://assets/tanchuang-tongyong-yiguan.webp"
+const CLINIC_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-yiguan-chat.webp"
 const HALL_ILLUSTRATION := Rect2(78,84,536,744)
 var canvas: Control
 var backing: TextureRect
@@ -42,6 +49,8 @@ var continue_button: Button
 var topic_continue_hint: Label
 var dialogue_note: Label
 var topic_buttons: Dictionary = {}
+# UI-only selection; moving between cards does not mark dialogue as read.
+var _topic_cursor := 0
 var _loadout: MapLoadoutState
 var _status: MapPlayerStatus
 var _view: Dictionary = {}
@@ -159,14 +168,7 @@ func _init() -> void:
 		# Leave the frame's speech icon clear on the left.
 		button.add_theme_stylebox_override("normal",_topic_style(false))
 		button.add_theme_stylebox_override("hover",_topic_style(true))
-		button.pressed.connect(func():
-			if index>=_view.get("topics",[]).size(): return
-			var topic_id: String = _view.topics[index].id
-			if topic_id==_view.get("selected","") and _view.get("can_continue",false):
-				request_continue()
-			else:
-				dialogue_requested.emit("select",topic_id)
-		)
+		button.pressed.connect(_activate_topic.bind(index))
 		topic_buttons[index] = button
 	resized.connect(_layout)
 
@@ -228,6 +230,7 @@ func _style_tab(button: Button, selected: bool) -> void:
 	button.add_theme_stylebox_override("hover",style)
 
 func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlayerStatus = null) -> void:
+	_topic_cursor = 0
 	_continue_pointer_down = false
 	_greeting_id = ""
 	_topics_opened = false
@@ -254,20 +257,31 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	_presentation = event.presentation.duplicate(true)
 	var hall_layout: bool = _presentation.background==HALL_BACKGROUND
 	var sect_layout: bool = _presentation.background in [SECT_SHOP_BACKGROUND,MISSION_CHAT_BACKGROUND]
+	var common_shop_layout: bool = sect_layout or _presentation.background in [HERBALIST_CHAT_BACKGROUND,BLACKSMITH_CHAT_BACKGROUND,GENERAL_SHOP_CHAT_BACKGROUND,INN_CHAT_BACKGROUND,ALCHEMY_CHAT_BACKGROUND]
+	var clinic_layout: bool = _presentation.get("treatment_background","")==CLINIC_TREATMENT_BACKGROUND
+	var expanded_layout: bool = hall_layout or common_shop_layout or clinic_layout
 	title_icon.visible = hall_layout or (sect_layout and _presentation.has("title_icon"))
-	inner_frame.visible = hall_layout or sect_layout
+	inner_frame.visible = expanded_layout
 	if title_icon.visible:
 		var logo := AtlasTexture.new()
 		logo.atlas = load(_presentation.title_icon)
 		logo.region = METRICS.solid_rect(logo.atlas).grow(1).intersection(Rect2(Vector2.ZERO,logo.atlas.get_size()))
 		title_icon.texture = logo
-	if hall_layout or sect_layout:
+	if expanded_layout:
 		var inner := AtlasTexture.new()
 		inner.atlas = load(_presentation.inner_frame)
 		inner.region = FRAME
 		inner_frame.texture = inner
-	description_label.position = Vector2(624,204 if hall_layout else (197 if sect_layout else 181))-FRAME.position
-	leave_button.position.y = (121 if hall_layout or sect_layout else 107)-FRAME.position.y
+	description_label.position = Vector2(624,204 if hall_layout else (197 if common_shop_layout else 181))-FRAME.position
+	leave_button.position = Vector2(1218,121 if hall_layout or sect_layout else 107)-FRAME.position
+	leave_button.size = Vector2(171,57)
+	if _presentation.background in [SECT_SHOP_BACKGROUND,HERBALIST_CHAT_BACKGROUND,BLACKSMITH_CHAT_BACKGROUND,GENERAL_SHOP_CHAT_BACKGROUND,INN_CHAT_BACKGROUND,ALCHEMY_CHAT_BACKGROUND]:
+		# Common shop headers share this exit frame; hall/mission headers keep their own position.
+		leave_button.position.y = 111-FRAME.position.y
+	if clinic_layout:
+		leave_button.position = Vector2(1216,110)-FRAME.position
+		leave_button.size = Vector2(178,58)
+		description_label.position.y = 188-FRAME.position.y
 	# Match the shop exit's subtle text feedback; the authored background owns its frame.
 	leave_button.add_theme_color_override("font_hover_color",Color("fffbea") if hall_layout else Color("f8ecc8"))
 	leave_button.add_theme_color_override("font_hover_pressed_color",Color("e5c985") if hall_layout else Color("f8ecc8"))
@@ -287,7 +301,7 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 		library.definition.erase("portrait_region")
 	if is_instance_valid(illustration): illustration.free()
 	if is_instance_valid(picture_frame): picture_frame.free()
-	if hall_layout or sect_layout:
+	if expanded_layout:
 		illustration = _image(HALL_ILLUSTRATION,load(_presentation.illustration))
 		illustration.z_index = 0
 		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -318,7 +332,7 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 		font_size -= 1
 	description_label.add_theme_font_size_override("font_size",font_size)
 	# Resize after text changes so the previous multiline minimum cannot hold a legacy label open.
-	description_label.size.y = 72 if hall_layout else (32 if sect_layout else 40)
+	description_label.size.y = 72 if hall_layout else (32 if common_shop_layout else 40)
 	leave_button.text = event.leave_label
 	set_mode("conversation")
 	show()
@@ -330,6 +344,12 @@ func set_mode(value: String) -> void:
 	_continue_pointer_down = false
 	playback.suspend()
 	mode = value
+	if _presentation.get("treatment_background","")==CLINIC_TREATMENT_BACKGROUND:
+		# The new common chat header aligns with treatment; retain the older artwork's offset.
+		var common_chat: bool = _presentation.get("background","")==CLINIC_CHAT_BACKGROUND
+		var header_offset := 0.0 if mode=="treatment" or common_chat else -9.0
+		title_label.position.y = float(_presentation.get("title_center_y",133.0))+header_offset+1.0-title_label.size.y*0.5-FRAME.position.y
+		leave_button.position.y = (110.0 if mode=="treatment" else (111.0 if common_chat else 106.0))-FRAME.position.y
 	treatment_content.visible = mode=="treatment"
 	if mode=="treatment": treatment_content.refresh()
 	conversation_content.visible = mode=="conversation"
@@ -420,7 +440,7 @@ func refresh_dialogue(error := "") -> void:
 			font_size -= 1
 			left_margin = 8.0 if simple_chat else float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
 		button.add_theme_font_size_override("font_size",font_size)
-		button.add_theme_stylebox_override("normal",_topic_style(topic.id==_view.selected,left_margin))
+		button.add_theme_stylebox_override("normal",_topic_style(index==_topic_cursor,left_margin))
 		for state_name in ["hover","pressed","hover_pressed"]:
 			button.add_theme_stylebox_override(state_name,_topic_style(true,left_margin))
 		var badge := button.get_node_or_null("Unread") as Label
@@ -449,6 +469,32 @@ func refresh_dialogue(error := "") -> void:
 	if not journal_error.is_empty(): dialogue_note.text = journal_error
 	_render_version += 1
 	_scroll_to_latest.call_deferred(_render_version)
+
+func _available_topic_indices() -> Array[int]:
+	var indices: Array[int] = []
+	if library==null or mode!="conversation" or _waiting_to_open_topics(): return indices
+	for index: int in topic_buttons:
+		var button: Button = topic_buttons[index]
+		if index<_view.get("topics",[]).size() and button.is_visible_in_tree() and not button.disabled:
+			indices.append(index)
+	return indices
+
+func _select_topic_card(index: int) -> void:
+	_topic_cursor = index
+	for slot: int in topic_buttons:
+		var button: Button = topic_buttons[slot]
+		var style := button.get_theme_stylebox("normal")
+		button.add_theme_stylebox_override("normal",_topic_style(slot==index,style.content_margin_left))
+
+func _activate_topic(index: int) -> void:
+	if index not in _available_topic_indices(): return
+	_select_topic_card(index)
+	var topic_id: String = _view.topics[index].id
+	if topic_id==_view.get("selected","") and (_view.get("can_continue",false) or playback.is_revealing()):
+		request_continue()
+	else:
+		playback.suspend()
+		dialogue_requested.emit("select",topic_id)
 
 func _scroll_to_latest(version: int) -> void:
 	await get_tree().process_frame
@@ -512,8 +558,19 @@ func _notification(what: int) -> void:
 func handle_continue_input(event: InputEvent) -> bool:
 	if not is_visible_in_tree() or mode!="conversation": return false
 	if event is InputEventKey:
-		if event.pressed and not event.echo and event.is_action_pressed("dialogue_continue"):
-			request_continue()
+		var code: Key = event.keycode if event.keycode!=KEY_NONE else event.physical_keycode
+		var indices := _available_topic_indices()
+		if code in [KEY_LEFT,KEY_RIGHT] and not indices.is_empty():
+			if event.pressed and not event.echo:
+				var current := maxi(0,indices.find(_topic_cursor))
+				var step := -1 if code==KEY_LEFT else 1
+				_select_topic_card(indices[posmod(current+step,indices.size())])
+			return true
+		if code==KEY_SPACE or event.is_action("dialogue_continue"):
+			if event.pressed and not event.echo:
+				if not indices.is_empty():
+					_activate_topic(_topic_cursor if _topic_cursor in indices else indices[0])
+				else: request_continue()
 			return true
 		return false
 	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_LEFT: return false

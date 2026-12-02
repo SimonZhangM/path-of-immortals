@@ -8,5 +8,5 @@ func present_menu(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState)
 	menu_event.presentation.background = event.presentation.food_background
 	super.present(menu_event,catalog,loadout)
 	mouse_filter = MOUSE_FILTER_IGNORE
-	for control: CanvasItem in [get_child(0),backing,illustration,picture_frame,title_label,description_label,leave_button,buy_tab,sell_button,craft_tab,conversation_tab]:
+	for control: CanvasItem in [get_child(0),backing,inner_frame,illustration,picture_frame,title_label,description_label,leave_button,buy_tab,sell_button,craft_tab,conversation_tab]:
 		control.hide()

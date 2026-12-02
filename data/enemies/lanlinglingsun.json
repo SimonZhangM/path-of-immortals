@@ -9,7 +9,7 @@
   "max_spirit": 20,
   "innate_armor_type": "轻甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 6,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {
@@ -74,7 +74,7 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "飞禽灵兽",
-    "description": "灰白羽翼掠过山崖，啄袭迅疾，振翎积蓄轻灵；体力不足时以尾羽转换灵力。",
+    "description": "灰白羽翼掠过山崖，收翅俯冲时尖喙直指来敌。啄袭迅疾，振翎积蓄轻灵，体力不足时以尾羽转换灵力。",
     "traits": [
       "迅疾进攻",
       "体灵转换"

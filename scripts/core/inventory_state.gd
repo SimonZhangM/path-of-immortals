@@ -93,7 +93,7 @@ func matching_stack(item_id: String) -> String:
 func available_cells(item_id: String) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var item := _registry.get_item(item_id)
-	if item != null and item.category not in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc"] and item.key_equipment_allowed() and not locked:
+	if item != null and item.category not in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"] and item.key_equipment_allowed() and not locked:
 		for y in grid_size.y:
 			for x in grid_size.x:
 				if _fits(Vector2i(x, y), item.grid_size, ""):
@@ -122,7 +122,7 @@ func put(entry: Dictionary, cell: Vector2i) -> String:
 
 func equipment_allowed(item: ItemData, ignore_id: String = "") -> bool:
 	if not item.key_equipment_allowed(): return false
-	if item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc"]: return false
+	if item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"]: return false
 	if item.rule_version != 1:
 		return true
 	for entry: Dictionary in _instances.values():
@@ -131,7 +131,7 @@ func equipment_allowed(item: ItemData, ignore_id: String = "") -> bool:
 		var other := _registry.get_item(entry.item_id)
 		if (item.is_consumable() and item.category != "talisman" or item.category in ["spell", "book"]) and other.id == item.id:
 			return false
-		if item.category == "armor" and item.armor_slot in ["身甲", "头具"] and other.armor_slot == item.armor_slot:
+		if item.category == "armor" and item.armor_slot == "头具" and other.armor_slot == item.armor_slot:
 			return false
 	return true
 

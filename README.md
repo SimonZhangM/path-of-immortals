@@ -1,5 +1,68 @@
 # 苍澜界
 
+**序章报酬／巡护与宝箱灵石（2026-12-02）：**[采用规则](docs/prologue-economy-plan-20261202.md)。商路50、药铺短委托取消；主线一后街口N37可接每月三处巡护12。宝箱按内部品级附灵石，收取后small同时列物品与灵石，仅确认。停止旧运行后重启生效，已领取不追补。开发检查先隔离APPDATA／LOCALAPPDATA，再执行 `tests/run_t01.ps1 -Script res://tests/prologue_economy_tests.gd -Render` 与 `tests/run_t01.ps1 -Script res://tests/chest_currency_tests.gd -Render`；本次58＋128项、两runner通过。
+
+**韩铁山／钱万顺头像已更新（2026-12-02）：**两张近景WebP已刷新导入，剧情及商铺聊天沿原路径显示新图。[采用记录与新旧对照](output/imagegen/人物与剧情图片/人物头像/韩铁山钱万顺近景重绘_20261202_v01/README.md#用户webp正式采用2026-12-02)。40项静态显示检查通过、1080p／2K已核对，重启生效，无需重开存档。
+
+**男女主背景图已接（2026-12-02）：**人物面板按性别显示凡人／炼气背景，首次突破也使用对应角色图；男主三图已统一为`ui-mianban-character-male1-…`。[六图文件名及复现命令](docs/player-background-art-integration-20261202.md)。重启生效，无需重开角色。先隔离APPDATA／LOCALAPPDATA，再运行`tests/run_t01.ps1 -Script res://tests/player_background_art_preview.gd -Render`；本轮85项0失败，双分辨率已核对，真实档未改。
+
+**符箓强化与暗器接入（2026-12-02）：**[28符两次强化、9新暗器和14件原价](docs/consumable-integration-20261202.md)已接，重启生效；9张正式暗器图片已绑定，制作另行处理，未改真实档。先隔离`APPDATA`／`LOCALAPPDATA`至`artifacts/consumables-20261202`，再运行`tests/run_t01.ps1 -Script res://tests/consumable_integration_20261202_tests.gd`；两处宗门UI专项为`tests/talisman_enhancement_ui_tests.gd`加`-Render`，数量标签静态预览为`tools/preview_talisman_enhancement.gd`加`-Render`。新增392项、交互62项及静态6项0失败；UI退出释放告警仍使runner非零。
+
+**全部既有对白润色已接（2026-12-02）：**[青岚宗22组](docs/qinglanzong-dialogue-integration-20261202.md)与[其余34组、男女语气及旁白](docs/remaining-dialogue-integration-20261202.md)均已接。重启生效，无需重开角色，真实档未改。先按实施记录将`APPDATA`／`LOCALAPPDATA`隔离到项目`artifacts`，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/remaining_dialogue_polish_tests.gd`；本轮585项0失败。青岚宗上一轮1673项为独立历史验证。
+
+**正式炼丹已接（2026-12-01）：**青石镇炼丹房购买丹方后放在储物袋，进入炼丹→选择丹方→设定炉数→炼制；22方材料、成功率、基准产量、炉资、耗时及资格见[正式总表](docs/alchemy-integration-20261201.md)。新增3丹药／2药材、分类和一句话说明均已接；5张用户提供的627²透明WebP已正式绑定，三张对应丹方同步取图，无损mipmap导入和静态渲染通过。未赠物或改真实档，重启读取新内容。
+
+炼丹专项先将`APPDATA`和`LOCALAPPDATA`分别隔离到项目内`artifacts/alchemy-integration-20261201/appdata`、`localappdata`，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/alchemy_production_tests.gd`；战斗用`alchemy_pill_tests.gd`，实际流程／储物袋用`alchemy_live_tests.gd`／`alchemy_bag_preview.gd`并加`-Render`。本轮145／24／118／27共314项断言0失败，后两项仍有既有UI退出资源告警导致runner非零，详见总表验证边界。
+
+**男女主对白与女主语气（2026-12-01）：**重启后按角色存档性别选择“小子／这丫头”“师弟／师妹”及女主7组9处专用台词，男性保留原句；当前／历史及任务读档续播一致，[实施范围](docs/player-gender-dialogue-integration-20261201.md)。隔离APPDATA／LOCALAPPDATA至artifacts后运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/female_player_tone_tests.gd`，最新395项通过，真实档未改、无需重开档。
+
+**女性走路当前35FPS（2026-12-01）：**凡人／炼气同步，46帧一轮约1.314秒；男性走路45、男女跑步35、站立30FPS。[当前动画规则](docs/map-player-design.md#女性走路调整为35fps2026-12-01最新)。实际循环及画面已核验，重启生效；下方女性走45FPS为历史记录。
+
+**青岚宗分阶段开放（2026-12-01）：**考核通过后仅木傀至执事堂通路；登记完成增加住所及路线；安顿结束进入七峰探索时开放其余。[阶段、旧档与独立药园规则](docs/qinglan-registration-integration.md#主线分阶段开放节点与路线2026-12-01)。重启按现有进度生效；专项先隔离APPDATA／LOCALAPPDATA至artifacts目录，再运行 `tests/run_t01.ps1 -Script res://tests/qinglan_stage_access_tests.gd -Render`。本次360项通过、三阶段截图已核对，真实档未改。
+
+**炼气期站立（2026-12-01最新）：**男90帧／3秒、女67帧／约2.233秒，均30FPS，重启后按境界自动选择；凡人及走跑保持。[原始帧、透明GIF与精灵图](output/animations/player-level2-idle-adoption-20261201/README.md)。257张原始PNG全部保留，尾部100张黑帧不参与播放。验证先隔离APPDATA／LOCALAPPDATA至artifacts/player-level2-idle-20261201，再运行 `tests/run_t01.ps1 -Script res://tests/player_level2_idle_tests.gd -Render`；248项与双分辨率通过。下方level1记录仍适用于凡人阶段。
+
+**最新人物动画（2026-12-01）：**新男女站立视频已接，男75帧／2.5秒、女105帧／3.5秒，均30FPS；走45、跑35FPS保持。六套采用player-{male/female}-level1-{动作}-{帧数}，后续境界按配置选图并回退已有素材。[PNG帧、GIF、精灵图与规则](output/animations/player-level1-adoption-20261201/README.md)。重启生效；验证先隔离APPDATA／LOCALAPPDATA至artifacts/player-level1-20261201，再运行 tests/run_t01.ps1 -Script res://tests/player_level_animation_tests.gd -Render，487项及双分辨率通过。下方旧站立帧数和专项入口为历史。
+
+**宗门商铺强化（2026-11-30）：**青石镇／青岚宗新增第四页“强化”，共用铁匠铺布局、选材及成功特效，只接法器／符箓；现50法器两阶段可执行，符箓按确认仅可选择、未定配方禁用。新底图、左图与二级内框已接。[现行规则](docs/equipment-star-enhancement-design.md#宗门商铺强化服务2026-11-30已接入)。隔离APPDATA／LOCALAPPDATA后运行`tests/run_t01.ps1 -Script res://tests/sect_enhancement_tests.gd -Render`；宗门587项0失败，渲染退出有资源释放告警；铁匠范围专项`tests/blacksmith_enhancement_scope_tests.gd`42项且runner通过。真实档未改，停止旧游戏重启生效。
+
+**男女地图动画更新（2026-11-30）：**男性新站立／走路／跑步已接，女性站立改30FPS、5秒；六动作统一为原男性站立大小，白沙村此前放大10%保持。[规则与源帧](docs/map-player-design.md#男性新三动作与统一站立基准2026-11-30)。男女绿底站立MP4已放Downloads。先隔离APPDATA／LOCALAPPDATA至artifacts/male-map-animation-20261130，再运行 powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/male_map_animation_tests.gd -Render；350项及双分辨率对照通过。未改真实档，停止旧游戏后重启。
+
+**女性地图动效与白沙村大小（2026-11-30）：**重启后，女性存档自动采用新站立／走路／跑步精灵图；按男性对应动作可见高度校准，白沙村男女三动作均在此前大小上放大10%。[规则与源图](docs/map-player-design.md#女性三动作与男女大小统一2026-11-30)。隔离APPDATA／LOCALAPPDATA至artifacts/female-map-animation-20261130目录后，运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/female_map_animation_tests.gd -Render`；324项与1080p／2K画面通过，真实存档未改。
+
+**藤皮周期回甲（2026-11-30最新）：**用户已确认每4秒提供2护甲，上限9、开场0，首次等4秒；1×2、零消耗，仍为轻甲。159项专项通过，重启生效。覆盖下方“藤皮仅容量无恢复”的旧说明。
+
+**敌方开场护甲修正（2026-11-30）：**停止游戏重启，新战斗中藤灵为0/9，轻甲／灵甲不再由旧初始化补满；重甲按部件提前提供一次，保留周期回甲。敌方148项、玩家重甲427项通过，真实存档未改。藤皮当前只提供容量，没有恢复效果。
+
+**战斗护甲／灵盾飘字（2026-11-30）：**双方受击新增白色扣甲、灰蓝扣灵盾，与原气血红字分行显示，数值沿实际结算。[展示规则](docs/battle-hit-feedback.md)。先隔离APPDATA／LOCALAPPDATA，专项运行`tests/run_t01.ps1 -Script res://tests/battle_defense_hit_feedback_tests.gd -Render`；重启游戏生效。
+
+**中型弹窗右键与商品快捷购买（2026-11-30）：**中型弹窗仅框外右键关闭；购买页右键物品先核对灵石，再tiny确认购买1件。[交互规则](docs/map-interaction-design.md#中型弹窗右键边界与交易快捷购买2026-11-30最新)。重启生效；先隔离APPDATA／LOCALAPPDATA，再运行`tests/run_t01.ps1 -Script res://tests/shop_quick_purchase_tests.gd -Render`，本次67项通过。
+
+**采药／挖矿工具动效（2026-11-30）：**重启游戏后，两类采集在屏幕中央播放新的药铲／矿镐透明动画，替换原人物精灵动效。各档等待、耗时和收获保持；[现行规则](docs/map-interaction-design.md#采药与挖矿工具动效接入2026-11-30)。隔离APPDATA／LOCALAPPDATA后运行 `tests/run_t01.ps1 -Script res://tests/mining_animation_tests.gd` 和 `res://tests/herbalism_animation_tests.gd`；加 `-Render` 仅作静态画面检查。下方旧版节点人物动作说明已由此覆盖。
+
+
+**母亲赠袋与初始容量（2026-11-30）：**初始40种，主线四母亲教会储物袋用法后升至100，tiny提示确认后继续告别；旧已告别档重启读取同步升级。[规则](docs/map-inventory-design.md#初始行囊40与母亲赠袋1002026-11-30最新)。隔离APPDATA／LOCALAPPDATA后顺序运行`tests/run_t01.ps1 -Script res://tests/mother_storage_bag_tests.gd -Render`、`storage_defaults_sidebar_tests.gd`及`qinglan_mother_gift_tests.gd`（后两者同样用-Script完整res路径），本次129项通过。可选MOTHER_BAG_SAVE05_COPY仅指向项目内副本，不读写真实档。
+
+**区域转场耗时（2026-11-30）：**成功跨区域转场经过1个游戏日，往返各计；取消／失败不计，读档不重复计时。[规则](docs/map-interaction-design.md#区域地图转场经过一天2026-11-30)。隔离APPDATA／LOCALAPPDATA后运行 `tests/run_t01.ps1 -Script res://tests/map_transfer_day_tests.gd -Render`，本次68项通过；真实转场等待渲染帧，需保留-Render。
+
+**凡品调价与工具买卖检查（2026-11-30）：**先隔离APPDATA／LOCALAPPDATA，再执行 `./tests/run_t01.ps1 -Script res://tests/price_rebalance_20261130_tests.gd`，验证实际目录、163种原价／报价、工具买卖存档及关键保护；不读写真实存档。[当前规则](docs/map-interaction-design.md#凡品装备丹药工具及兽材价格调整2026-11-30)。
+
+**突破保存优化（2026-11-29）：**突破按战斗式关键节点保存，取消普通0.5模拟秒批次的磁盘写入；暂停／关闭／阵盘调整／正常退出及结果按边界保存，保存失败可重试。[规则与恢复范围](docs/breakthrough-panel-design.md#突破按关键节点保存2026-11-29最新)。重启游戏生效；先隔离APPDATA／LOCALAPPDATA，再顺序运行 `tests/run_t01.ps1 -Script res://tests/breakthrough_save_boundaries_tests.gd` 与 `tests/run_t01.ps1 -Script res://tests/breakthrough_half_second_tests.gd`，本次66＋35项通过。
+
+**敌方重甲增强（2026-11-29）：**岩腹螯牙7点穿刺，岩腹甲片每4秒提供3护甲、上限5，开场3/5；5种敌方重甲回甲部件已同步开场提供。重启生效，`tests/enemy_heavy_armor_tests.gd`58项通过。敌方已发布功能说明可用`python tools/build_functional_descriptions.py --enemy-only`更新，配合`--check`核对；保持其他装备文案。
+
+**采药／采矿30游戏日恢复（2026-11-29）：**草药、矿材及灵石矿成功领取后等待30游戏日，期限写入存档，到期恢复路牌和入口；待领数量保持。旧已采节点从新版首次加载时的游戏日开始计时。[通用规则](docs/map-interaction-design.md#采药与采矿30游戏日恢复2026-11-29)。先隔离APPDATA／LOCALAPPDATA，再执行 `tests/run_t01.ps1 -Script res://tests/gathering_respawn_tests.gd`，100项专项及实际地图启动通过。
+
+**多件身甲与主角甲型（2026-11-29）：**同名／异名身甲可同时上阵，主角按所有防具的品级等五项加权合计依次判型，完全并列按逐行扫描。[最终公式](docs/01_核心定案_七系功法与战斗规则.md#主角多件身甲与主甲型加权比较2026-11-29最新确认)。停止游戏后重新运行生效；专项先隔离APPDATA／LOCALAPPDATA，再分别执行 `tests/run_t01.ps1 -Script res://tests/armor_type_selection_tests.gd` 和 `tests/run_t01.ps1 -Script res://tests/armor_equipment_limits.gd`。
+
+**区域转场优化（2026-11-29）：**确定后立即离场，后台读取地图，黑场分阶段初始化并提示“加载中…”，失败恢复原地图；保持采集状态和原动画时长。停止后重新运行生效。[流程与验证](docs/game-entry-points.md#区域转场分阶段加载2026-11-29)。专项先隔离APPDATA／LOCALAPPDATA，再执行 `tests/run_t01.ps1 -Script res://tests/map_transfer_loading_tests.gd -Render`；62项通过。
+
+**清禾／云舒人物任务（2026-11-29）：**重启后，主线四医馆交谈后可接《半日清闲》，主线二收尾后在青石镇N01可接《古树寄愿》；两者均列「人物任务」。13张图、暂缓、迟接、代班与连续换图已接。[规则与验证](docs/character-outings-integration.md)。开发验证先隔离APPDATA／LOCALAPPDATA，再运行 `tests/run_t01.ps1 -Script res://tests/character_outings_tests.gd -Render`，不使用真实存档。
+
+**青石镇报酬与街区更新（2026-11-29）：**医馆备药交止血草3株得6灵石；商路20、仙名2（点心仍扣1）；河湾除患恢复，商路完成后从新街口N37接取，奖励10。酒馆移位，新增街口／鸡笼共2点，[街区布局](docs/map-route-design.md#青石镇客栈街口与鸡笼支路2026-11-29)。重启生效；隔离APPDATA／LOCALAPPDATA后可运行`tests/run_t01.ps1 -Script res://tests/qingshizhen_street_revision_tests.gd -Render`。
+
+**存档位置截图（2026-11-29）：**重启后新生成的手动／快速／自动存档，右侧预览显示当时角色附近的地图截图，尽量居中；旧档暂用原地区插图。任务指引图位于角色下层，返回主菜单采用渐隐→黑场→渐显。[规则、截图旁文件及验证限制](docs/game-entry-points.md#存档位置截图与返回菜单黑场2026-11-29)。
+
 **运行诊断日志（2026-11-28）：**重启后默认记录关键操作、错误、地图／界面现场、战斗种子和疑似主线程停更。卡住后保留用户目录`logs`：原生日志`godot.log`与`diagnostics`子目录一起查看。[位置、保留规则及排查方法](docs/runtime-diagnostics-options.md)。后台写盘，正常暂停仍保留心跳；未正常退出不等于已确认崩溃。详细诊断／转储尚未开启。
 
 **读档统一加载画面（2026-11-28）：**开始菜单／游戏内存档页“读取”和“继续修行”已使用同一套加载背景、状态、真实进度条和随机小贴士。重启生效；[界面与验证](docs/loading-screen-preview.md#读档统一加载与固定点号2026-11-28最新)。隔离APPDATA／LOCALAPPDATA后可运行`tests/run_t01.ps1 -Script res://tests/illustrated_resume_tests.gd -Render`，本轮48项通过。
@@ -12,7 +75,9 @@
 
 **Godot运行加载画面（2026-11-28）：**项目管理器点击“运行”或编辑器F5，使用UI-loadingbg-*共10张加载图，每次等概率随机选一张、当次固定，允许连续重复；山门远望最终可用版已接。显示真实进度、弧形光效、粒子和随机提示，完成后回到原存档地图。开始页UI-startbg-*共6张仍顺序轮换。重启生效。[随机规则与验证](docs/loading-screen-preview.md#山门远望定稿与随机加载2026-11-28最新) · [入口说明](docs/game-entry-points.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/loading_background_random_tests.gd -Render`。
 
-**正式创角已接通（2026-11-27）：**从开始菜单“开启新程”或[踏入仙途入口](测试踏入仙途.cmd)完成四页，第4页点击“踏入仙途”会创建新角色，经真实加载进度自动进入青石镇家中，播放晨起对白并展开主线一。普通行囊、青石短剑、粗布甲各1件且已装备；女性暂共用现有外观，真实性别保存。初始快照使用新的空手动槽；继续修行与Godot直接运行仍沿原续玩入口。原10秒动画预览仅在开发时显式设置`loading_preview_only=true`启用。[初始规则、存档边界与50项专项验证](docs/new-game-integration.md) · [加载图层与短提示](docs/loading-screen-preview.md)。
+**正式创角已接通（2026-11-30更新）：**从开始菜单“开启新程”或[踏入仙途入口](测试踏入仙途.cmd)完成四页，第4页点击“踏入仙途”会创建新角色，经真实加载进度自动进入青石镇家中，播放晨起对白并展开主线一。普通行囊、青石短剑、粗布甲各1件且已装备；选择女性后使用女性六境头像与站立／行走／跑步动效，均按存档性别选择。初始快照使用新的空手动槽；继续修行与Godot直接运行仍沿原续玩入口。原10秒动画预览仅在开发时显式设置`loading_preview_only=true`启用。[初始规则、存档边界与159项专项验证](docs/new-game-integration.md) · [加载图层与短提示](docs/loading-screen-preview.md)。
+
+**女性六境头像验证（2026-11-30）：**[映射、边框与接入范围](docs/player-portrait-fit.md#女性六境头像正式接入2026-11-30最新)。先将APPDATA／LOCALAPPDATA设为全新的隔离目录，再调用Godot `--path E:/games/path-of-immortals --verbose --rendering-method gl_compatibility --windowed --resolution 1920x1080 --script res://tests/new_game_start_tests.gd -- --new-game-test-isolated`。使用隐藏Start-Process及60秒超时，保留stdout／stderr并用`tests/godot_log_status.ps1`判定；不得指向真实用户目录。本轮159项通过，重新启动游戏生效，原图和真实存档未改。
 
 **测试档也可体验成就（2026-11-27最新）：**保留is_test_save标记，成就统计、领取与加成正常生效。当前炼气档重启后进入古树，可点击“引气入道”的可达成；未记录的过去次数不补造。“历程成就”替换传奇分类名称，进度与状态标签改为卡片右侧中部。最新模型89项＋UI52项通过，证据`artifacts/gushu-status-test-save-20261127/`；运行方法沿下方专项命令，先隔离用户目录。
 
@@ -164,7 +229,7 @@
 
 **采集工具与关键分类（2026-11-15）** 重启后青石商铺→购买→杂货可购买青柄药铲／乌铁矿镐（炼气起用，各60灵石）及护根灵铲／裂岩灵镐（结丹起用，各600灵石）。原产量分别×2／×6，自动选用随身最高可用档，关键物品免袋容量；原物品“任务”分类显示改为“关键”。独立图暂用工具包占位。[完整规则](docs/map-interaction-design.md#两档采集工具2026-11-15)。隔离APPDATA／LOCALAPPDATA后运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/gathering_tools_tests.gd`，加`-Render`只出静态画面，证据artifacts/gathering-tools-20261115。未改真实玩家档。
 
-**强化动画与结果（2026-11-15）** 重新运行后在韩铁山→强化单击“开始强化”，成功时播放1.55秒聚光、辅材淡出及金色扩散环。结果物品及属性变化在成功时揭示并保留本次成品，播放期间锁定重复操作。定向验证使用隔离APPDATA／LOCALAPPDATA运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/enhancement_effect_tests.gd`，加`-Render`核对1080p／2K；设置`ENHANCEMENT_RESULT_ONLY=1`定向检查本次揭示规则。[参数与实现](docs/equipment-star-enhancement-design.md#强化成功动画2026-11-15)。
+**强化预览与结果（2026-12-01更新）** 铁匠及宗门选定主装备即显示属性变化，无需先选辅材。成功时仍播放1.55秒效果，揭示真实成品并清空三个输入槽，结果保留；再次强化须重新选择。定向验证先隔离APPDATA／LOCALAPPDATA，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/enhancement_effect_tests.gd`；设置`ENHANCEMENT_RESULT_ONLY=1`及`ENHANCEMENT_TEST_SERVICE=blacksmith`或`sect`，加`-Render`检查两铺预览与清槽及1080p／2K。138项0失败，退出资源释放告警仍导致runner非零。[现行规则](docs/equipment-star-enhancement-design.md#主装备即时预览与成功清槽2026-12-01最新)。
 
 **储物袋鼠标手势（2026-11-15）** 物品悬浮及单击释放用交互箭头，按住左键即显示握手，拖拽全程保持握手。重新运行游戏生效。隔离APPDATA／LOCALAPPDATA并设置`$env:CURSOR_INVENTORY_ONLY='1'`，运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/cursor_integration_tests.gd`可复核本次44项定向检查。[完整规则](docs/five-state-cursor-integration.md#储物袋悬浮按住与全程拖拽2026-11-15)。
 
@@ -312,7 +377,7 @@
 
 采集结果重访修复（2026-11-02）：重启后，采药／采矿的获得框点击“收下”或右键／Esc关闭都会收取并记录本批结果，离开重返不再重复弹出。采集前仍可取消；保存失败或尚未确认就退出游戏的结果保留待领，重新采集才产生新的一批。[规则与验证](docs/map-interaction-design.md#草药采集与领取2026-10-08)，直接专项`tests/gathering_dismissal_tests.gd`。
 
-任务追踪（2026-11-02最新）：默认主线、暂只追踪1项；选择其他任务会替换，取消非主线回到最新主线，当前主线不能取消。F仍可隐藏面板，指引保持。处于追踪态即用UI-task-right-map-location标出下一步：同场景标当前目标，跨场景标下一出口，仅用户指定的例外关闭。交药阶段标药铺N14，采药阶段标尚未完成的草药位置；任务路牌底框换为mapdot4o。[规则与专项](docs/task-panel-design.md#区域地图任务追踪器2026-10-30)，直接检查`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/task_location_marker_tests.gd -Render`，隔离存档验证并输出1080p／2K画面，不运行鼠标输入。
+任务追踪（2026-11-02最新）：默认主线、暂只追踪1项；选择其他任务会替换，取消非主线回到最新主线，当前主线不能取消。F仍可隐藏面板，指引保持。处于追踪态即用UI-task-right-map-location标出下一步：同场景标当前可用目标，跨场景标下一出口；怪物、宝箱、草药和矿石节点非激活时隐藏定位标记，重新激活后恢复（2026-11-29），另保留用户指定的关闭例外。交药阶段标药铺N14，采药阶段标尚未完成的草药位置；任务路牌底框换为mapdot4o。[规则与专项](docs/task-panel-design.md#区域地图任务追踪器2026-10-30)，直接检查`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/task_location_marker_tests.gd -Render`，隔离存档验证并输出1080p／2K画面，不运行鼠标输入。
 
 世界地图地点发现（2026-11-01）：新开局只显示青石镇；其他地点在首次进入对应场景后显示，并随存档保留。未到访地点没有悬浮／点击资料或任务定位图标。历史到访记录继续有效，重启后生效。[规则与验证](docs/map-interaction-design.md#世界地点首次进入后显示2026-11-01)；直接专项为tests/world_map_discovery_tests.gd，用户参数`-- --visual-only`仅做两分辨率静态渲染。
 
@@ -373,7 +438,7 @@
 
 存档最新规则（2026-10-28）：01快速、02自动、03起手动，所有角色共用。交易成功／修炼结束／切图完成及战斗前更新快速档；每10分钟自动保存，到点在剧情、对话、战斗、交易或其他弹窗中则等回到自由移动后保存，系统／存档菜单暂停计时。两系统档可读、不可手动存储，原手动档内容保持。重启应用生效，首次触发快速保存才出现01；继续修行取两系统档最新快照。打造／炼丹已预留结算后接口，制作流程尚未开发。[现行实现及退出边界](docs/game-entry-points.md#快速与定时存档2026-10-28)覆盖下方历史编号／即时自动写入说明。隔离专项：`./tests/run_t01.ps1 -Script res://tests/checkpoint_policy_tests.gd -Render`、`./tests/run_t01.ps1 -Script res://tests/checkpoint_completion_tests.gd`；自动档实际读取用`auto_save_selection_tests.gd -Render`。旧单自动档套件的历史槽位假设不作为现行验收。
 
-游戏内系统菜单（2026-11-23 更新）：地图按Esc或点左上齿轮打开，储物袋、仓储、功法、任务、突破及世界地图打开时也可点击齿轮进入。关闭菜单后返回原面板，设置和存读档子页均可正常返回；期间暂停底层输入、地图移动和突破进度。2K按UI-game-systemmenu原图70%居中。返回游戏／系统设置／存读档／返回主菜单／退出游戏已接；操作说明仍未开放，返回主菜单／退出先保存内部会话进度。详见[入口、比例与专项验证](docs/game-entry-points.md#游戏内系统菜单2026-10-28)，覆盖下方旧齿轮直达存读档／占位说明。
+游戏内系统菜单（2026-11-30 更新）：地图按Esc或点左上齿轮打开，剧情对白／等待剧情选项时也可使用；储物袋、仓储、功法、任务、突破及世界地图打开时可点击齿轮进入。关闭菜单后返回原对白或面板，设置和存读档子页均可正常返回；期间暂停底层输入、对白逐字／自动播放／剧情图渐变、地图移动和突破进度。剧情选项前按Esc只打开菜单，不会误选拒绝。2K按UI-game-systemmenu原图70%居中。返回游戏／系统设置／存读档／返回主菜单／退出游戏已接；操作说明仍未开放，返回主菜单／退出先保存内部会话进度。详见[入口、比例与专项验证](docs/game-entry-points.md#游戏内系统菜单2026-10-28)，覆盖下方旧齿轮直达存读档／占位说明。剧情专项先隔离APPDATA／LOCALAPPDATA，再运行`powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/story_system_menu_tests.gd -Render`。
 
 存储／读取／删除（2026-10-27最新）：游戏地图左上齿轮打开“存储／读取”，01自动档可选择读取，选中时存储灰色禁用，手动档可覆盖，空白手动档位可新建。开始菜单存档页为“删除／读取”。两种页面均通过左上返回；确认弹窗后续接入，当前点击即执行。专项`./tests/run_t01.ps1 -Script res://tests/save_actions_tests.gd -Render`只操作隔离副本。此更新覆盖下方旧“尚无手动新建／覆盖／删除入口”说明。
 
@@ -745,7 +810,7 @@ Godot 4.7.2 / GDScript / Mobile Renderer。F5恢复存档中的最后地图与�
 
 Godot打开project.godot，打开战斗场景后F6运行。默认按显示器原生分辨率全屏，根逻辑画布及2K屏输出均为2560×1440；战斗保留1920×1080设计布局等比适配，文字随显示尺寸重新绘制，窗口最小1280×720。双方各一个主角和一个居中3×3布袋阵盘（zhenpan-bag.webp）。正式入口主角与队友读取当前玩家快照；目前companion_ids为空，不生成测试队友，头像＋状态条在屏幕左半边居中。旧两名配角只保留在回归测试模式；不再有前后排。
 
-正式主角姓名、等级、头像及当前气血／体力／灵力读取地图玩家数据，目前为张辰宇、元婴（pt04）、player-1-1.webp。队友按实际名单生成；旧测试模式的青璃炼气／玄川筑基、pt-a-1头像不混入正式入口。主角头像边框改用地图同款player-level-1，裁切／头像框比例一致；敌框保留。双方状态栏隐藏甲型文字、保留护甲数值，实际甲型计算及并列规则不改。头像下沿加入name-bg.webp姓名牌，略压住圆框，显示“张辰宇 · 元婴”“队友 · 青璃”“队友 · 玄川”；辰宇等级改变时同步更新姓名牌和边框。野狗使用同样底板显示名称。六档等级由data/cultivation配置：凡人、炼气、筑基、结丹、元婴、化神对应pt00至pt05。每个人物保存独立等级，暂未加入升级流程或属性加成。阵盘物品不显示常驻名称，悬停可查看详情，数量与CD反馈保留。
+正式主角姓名、等级、头像及当前气血／体力／灵力读取地图玩家数据，目前为张辰宇、元婴（pt04）、player-male1-1.webp。队友按实际名单生成；旧测试模式的青璃炼气／玄川筑基、pt-a-1头像不混入正式入口。主角头像边框改用地图同款player-level-1，裁切／头像框比例一致；敌框保留。双方状态栏隐藏甲型文字、保留护甲数值，实际甲型计算及并列规则不改。头像下沿加入name-bg.webp姓名牌，略压住圆框，显示“张辰宇 · 元婴”“队友 · 青璃”“队友 · 玄川”；辰宇等级改变时同步更新姓名牌和边框。野狗使用同样底板显示名称。六档等级由data/cultivation配置：凡人、炼气、筑基、结丹、元婴、化神对应pt00至pt05。每个人物保存独立等级，暂未加入升级流程或属性加成。阵盘物品不显示常驻名称，悬停可查看详情，数量与CD反馈保留。
 
 2026-10-06最新：对阵战前216×216，中心固定为屏幕中心上移20px；开战后3秒内逐渐放大至1.6倍并完全淡出，独立于模拟倍速，暂停／继续不重播。玩家阵盘显示边长569.92（+4%），敌方548；背景采用中心淡、四周及角落较深的宽范围渐变蒙版，保留阵盘局部阴影和侧边轻降饱和，覆盖旧整体统一压暗10%方案。两侧题字和中间战斗状态移到连续金色分割线上方。战斗记录同比缩小至与置换图形等高，上方增加渐隐金线与小菱形。旧240×240及开战后缩至85%／保留40%Alpha的方案已由此覆盖。
 
@@ -853,6 +918,8 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 
 本次T01直接相关检查（Godot默认路径同本机）：
 
+炼丹房独立页面（2026-12-01）：先将APPDATA／LOCALAPPDATA指向隔离目录，再运行`./tests/run_t01.ps1 -Script res://tests/alchemy_page_tests.gd`；加`-Render`仅核对1080p／2K布局并出图。正式丹方与炼制事务仍待接，测试样例不写运行数据；[规则与接口](docs/map-interaction-design.md#炼丹房独立炼丹页面2026-12-01)。退出资源释放告警与断言结果分开记录。
+
 ```powershell
 ./tests/run_t01.ps1 -Import
 ./tests/run_t01.ps1
@@ -897,7 +964,7 @@ powershell -ExecutionPolicy Bypass -File .\tests\run.ps1 -Render
 
 战斗状态悬浮说明（2026-10-06）：所有21种图标可悬停查看基础效果、实际层数、施加角色和容量来源；测试预览图标无状态时明确注明未生效。直接检查：./tests/run_t01.ps1 -Script res://tests/battle_status_tooltip_tests.gd；加-Render确认说明框画面。
 
-开战护甲直接检查（2026-10-06）：./tests/run_t01.ps1 -Script res://tests/armor_start_tests.gd；覆盖36种护具开战零值、铁甲9秒恢复5、套装上限、明确初始值及实际场景0/10显示。规则见核心01第1.31。
+护具冷却及上阵护甲检查（2026-11-30最新）：先隔离APPDATA／LOCALAPPDATA，再分别运行 `./tests/run_t01.ps1 -Script res://tests/armor_rebalance_tests.gd`（凡品／良品各强化阶段、事件间隔、藏锋普通命中、抱关盾及轻甲取整）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_tests.gd`（下品8件×3阶段、实物去重／联动）、`./tests/run_t01.ps1 -Script res://tests/enemy_heavy_armor_tests.gd`（正式敌人及实际启动）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_entry_tests.gd`（真实GameManager重甲／轻甲装卸）。本轮共2355项通过；后续只按改动范围选直接相关专项。旧armor_start_tests入口转接下品专项；规则见[双方现行表](docs/armor-effects-current-20261130.md)与核心01顶部。
 
 地图／战斗资源衔接直接检查：./tests/run_t01.ps1 -Script res://tests/map_battle_resource_tests.gd；覆盖双向资源、各种战果、真实致命攻击后的战败画面与地图1点气血、跨地图、小数及地图栏读数，不操作鼠标、不使用正式存档。
 

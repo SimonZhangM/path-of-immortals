@@ -24,6 +24,8 @@ func batch() -> void:
 	var enabled := 0
 	var deferred := 0
 	for id: String in EquipmentEnhancement.config().recipes:
+		# Consumable batches have separate no-auxiliary transaction coverage.
+		if EquipmentEnhancement.recipe(id).get("mode")=="consumable_batch": continue
 		if OS.get_environment("EXPANSION_ONLY")=="1" and not id.begins_with("base.map_item.expansion_"): continue
 		if OS.get_environment("ADDITIONS_ONLY")=="1" and not id.begins_with("base.map_item.addition_") and id not in ["base.map_item.t01_0021","base.map_item.t01_0083","base.map_item.t01_0095"]: continue
 		var recipe := EquipmentEnhancement.recipe(id)
@@ -37,6 +39,12 @@ func batch() -> void:
 			check(state.snapshot() == before, "deferred recipe never consumes " + id)
 			continue
 		enabled += 1
+		if baseline.records[id].get("category", "") == "artifact":
+			var state := fixture(id)
+			var before := state.snapshot()
+			check(not Transaction.execute(state,"enhance.test.0",["enhance.test.1","enhance.test.2"],recipe.material_options[0].material_id,0,"").is_empty(), "artifact service unavailable " + id)
+			check(state.snapshot() == before, "artifact refusal is atomic " + id)
+			continue
 		for level in [0, 1]:
 			var state := fixture(id, level)
 			var auxiliaries := ["enhance.test.1", "enhance.test.2"] if level == 0 else ["enhance.test.1"]
@@ -106,7 +114,7 @@ func invalid_and_lifecycle() -> void:
 	state = fixture("base.map_item.training_guide_stone")
 	state.records = state.records.duplicate(true)
 	state.records["base.map_item.training_guide_stone"].key_item = true
-	check(Model.bag_units(state).any(func(r):return r.unit_id=="enhance.test.0") and not Model.bag_units(state,true).any(func(r):return r.id=="base.map_item.training_guide_stone"), "quest guide can be main but never sacrificed")
+	check(not Model.bag_units(state).any(func(r):return r.unit_id=="enhance.test.0") and not Model.bag_units(state,true).any(func(r):return r.id=="base.map_item.training_guide_stone"), "artifact guide excluded from blacksmith main and auxiliary choices")
 	state = fixture(DAGGER)
 	state.spirit_stones = 0
 	before = state.snapshot()

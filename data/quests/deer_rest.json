@@ -17,12 +17,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -57,12 +57,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     }
   },

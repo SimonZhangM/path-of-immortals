@@ -3,18 +3,36 @@ extends AnimatedSprite2D
 
 var _action_scales: Dictionary = {}
 var _action_offsets: Dictionary = {}
+var _definition: Dictionary = {}
+var presentation_gender := "male"
+var presentation_level := 1
+var _requested_level := 1
 
-func configure(definition: Dictionary) -> String:
+static func _available_level(definition: Dictionary, gender: String, requested: int) -> int:
+	# Use the closest supplied lower realm until the next realm's art exists.
+	var levels: Dictionary = definition.get("animations_by_level", {})
+	for level in range(clampi(requested, 1, 6), 1, -1):
+		if levels.get("level%d" % level, {}).has(gender): return level
+	return 1
+
+func configure(definition: Dictionary, gender: String = "male", level: int = 1) -> String:
 	var initial_facing: String = definition.get("initial_facing", "right")
 	if initial_facing not in ["left", "right"]:
 		return "地图角色初始朝向无效：" + initial_facing
+	var selected_gender := "female" if gender == "female" else "male"
+	var selected_level := _available_level(definition, selected_gender, level)
+	var animations: Dictionary = definition.get("animations_by_gender", {}).get(selected_gender, definition.animations)
+	if selected_level > 1:
+		animations = definition.animations_by_level["level%d" % selected_level][selected_gender]
+	if not animations.has_all(["idle", "walk", "run"]):
+		return "地图角色动作配置不完整：" + selected_gender
 	var frames := SpriteFrames.new()
 	frames.remove_animation("default")
 	var base_frame_size := Vector2(definition.frame_size[0], definition.frame_size[1])
 	_action_scales.clear()
 	_action_offsets.clear()
 	for action in ["idle", "walk", "run"]:
-		var entry: Dictionary = definition.animations[action]
+		var entry: Dictionary = animations[action]
 		var dimensions: Array = entry.get("frame_size", definition.frame_size)
 		var frame_size := Vector2(dimensions[0], dimensions[1])
 		var texture := load(entry.texture) as Texture2D
@@ -47,6 +65,13 @@ func configure(definition: Dictionary) -> String:
 				return "地图角色播放帧序号无效：" + action
 			if float(source_frame) != floorf(float(source_frame)) or source_frame < 1 or source_frame > sheet_frames:
 				return "地图角色播放帧序号越界：" + action
+		# Optional relative durations preserve authored short frames.
+		var durations: Variant = entry.get("frame_durations", [])
+		if not durations is Array or (not durations.is_empty() and durations.size() != int(entry.frames)):
+			return "地图角色逐帧时长数量无效：" + action
+		for duration in durations:
+			if not (duration is int or duration is float) or not is_finite(float(duration)) or float(duration) <= 0.0:
+				return "地图角色逐帧时长无效：" + action
 		if regions.is_empty() and auto_slice and texture != null:
 			frame_size = Vector2(texture.get_width() / float(sheet_frames), texture.get_height())
 		if frame_size.x <= 0 or frame_size.y <= 0 or texture == null or (regions.is_empty() and not auto_slice and texture.get_size() != Vector2(frame_size.x * sheet_frames, frame_size.y)):
@@ -59,8 +84,8 @@ func configure(definition: Dictionary) -> String:
 		frames.add_animation(action)
 		frames.set_animation_speed(action, entry.fps)
 		frames.set_animation_loop(action, true)
-		for source_frame in frame_order:
-			var index := int(source_frame) - 1
+		for playback_index in frame_order.size():
+			var index := int(frame_order[playback_index]) - 1
 			var frame := AtlasTexture.new()
 			frame.atlas = texture
 			frame.region = Rect2(Vector2(index * frame_size.x, 0), frame_size)
@@ -72,7 +97,11 @@ func configure(definition: Dictionary) -> String:
 				var left := roundf(index * texture.get_width() / float(sheet_frames))
 				var right := roundf((index + 1) * texture.get_width() / float(sheet_frames))
 				frame.region = Rect2(left, 0, right - left, texture.get_height())
-			frames.add_frame(action, frame)
+			frames.add_frame(action, frame, 1.0 if durations.is_empty() else float(durations[playback_index]))
+	_definition = definition.duplicate(true)
+	presentation_gender = selected_gender
+	presentation_level = selected_level
+	_requested_level = clampi(level, 1, 6)
 	sprite_frames = frames
 	if not animation_changed.is_connected(_apply_animation_layout):
 		animation_changed.connect(_apply_animation_layout)
@@ -80,6 +109,32 @@ func configure(definition: Dictionary) -> String:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	flip_h = initial_facing == "left"
 	play("idle")
+	_apply_animation_layout()
+	return ""
+
+func apply_gender(gender: String) -> String:
+	return apply_appearance(gender, _requested_level)
+
+func apply_appearance(gender: String, level: int = 1) -> String:
+	var selected_gender := "female" if gender == "female" else "male"
+	if _definition.is_empty(): return ""
+	var selected_level := _available_level(_definition, selected_gender, level)
+	if selected_gender == presentation_gender and selected_level == presentation_level:
+		_requested_level = clampi(level, 1, 6)
+		return ""
+	# Identity is restored after map construction. Keep the current location,
+	# facing and action when selecting the corresponding presentation assets.
+	var previous_action := animation
+	var previous_facing := flip_h
+	var was_playing := is_playing()
+	var phase := (float(frame) + frame_progress) / sprite_frames.get_frame_count(previous_action)
+	var error := configure(_definition, selected_gender, level)
+	if not error.is_empty(): return error
+	flip_h = previous_facing
+	play(previous_action)
+	var next_frame := phase * sprite_frames.get_frame_count(previous_action)
+	set_frame_and_progress(int(next_frame), fmod(next_frame, 1.0))
+	if not was_playing: pause()
 	_apply_animation_layout()
 	return ""
 

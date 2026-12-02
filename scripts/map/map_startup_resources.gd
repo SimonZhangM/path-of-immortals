@@ -12,6 +12,13 @@ func prepare(tree: SceneTree, definition: Dictionary) -> void:
 	for file: String in definition.get("event_files", []):
 		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 		if raw is Dictionary and raw.get("type") == "dialogue": _collect_textures(raw, paths)
+	# The local side-story controller prepares its dialogue illustrations too.
+	# Prefetch these dynamic dependencies rather than synchronously decoding the
+	# town's full set while constructing controllers after a return trip.
+	for id: String in MountainSideQuests.IDS:
+		for key: String in MountainSideQuests.data.quests[id].scenes:
+			if MountainSideQuests.data.quests[id].scenes[key].location.map_id == definition.id:
+				_collect_textures(MountainSideQuests.event(id,key),paths)
 	var pending: Array[String] = []
 	var request_budget := Time.get_ticks_usec()
 	for path: String in paths:

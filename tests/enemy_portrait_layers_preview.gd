@@ -60,7 +60,9 @@ func run() -> void:
 			var ally: PartyMemberCard = ui.ally_panel.cards[0]
 			check_layers(card.portrait,card.portrait_frame,ENEMIES[i]+" battle")
 			check(card.portrait.size == Vector2(272,272), "battle original portrait size preserved")
-			check(card.portrait.position.is_equal_approx(Vector2(-18,-18+card.portrait_vertical_offset)), "battle original position preserved")
+			var player_bounds := ally.portrait_alignment_rect()
+			var enemy_bounds := card.visible_frame_rect()
+			check(is_equal_approx(player_bounds.position.y,enemy_bounds.position.y) and is_equal_approx(player_bounds.end.y,enemy_bounds.end.y), "battle visible frame endpoints aligned")
 			check(card.name_label.text == game.enemies[0].definition.name, "nameplate text unchanged")
 			check(not game.enemies[0].definition.portrait_includes_frame, "registry resolves borderless profile")
 			check(ally.portrait_frame.texture.resource_path.begins_with("res://assets/player-level-"), "player frame unchanged")
@@ -90,7 +92,7 @@ func run() -> void:
 			await settle()
 			check_layers(modal.portrait,modal.portrait_frame,ENEMIES[i]+" encounter")
 			var factor: float = minf(viewport_size.x/2560.0,viewport_size.y/1440.0)*MapEncounterDialog.DISPLAY_SCALE
-			check(modal.portrait.size == (Vector2.ONE*183*factor).round(), "encounter original portrait size preserved")
+			check(modal.portrait.size == (Vector2.ONE*132*1.05*factor).round(), "encounter portrait enlarged five percent")
 			if i == 0:
 				first_modal = modal.portrait.get_global_rect()
 				first_modal_frame = modal.portrait_frame.get_global_rect()

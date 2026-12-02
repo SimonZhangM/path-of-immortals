@@ -7,7 +7,13 @@ signal cultivation_requested(mode_id: String, duration_days: int)
 const INK := Color("fbf4bf")
 const BLUE := Color("92c4d9")
 const GOLD := Color("ffda69")
-const PICTURE_FRAME := preload("res://assets/tanchuang-huifu-picframe.webp")
+const COMMON_BACKGROUND := "res://assets/tanchuang-tongyong-xiulian-1.webp"
+const COMMON_PROGRESS_BACKGROUND := "res://assets/tanchuang-tongyong-xiulian-2.webp"
+const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
+const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
+const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
+const DESCRIPTION_BAND := Vector2(184,261)
+const SECTION_HEADING_RECTS := [Rect2(1033,261,200,36),Rect2(1033,545,200,36)]
 const METRICS := preload("res://scripts/map/map_texture_metrics.gd")
 # Match the visible height of the original selected cultivation icon.
 const MODE_IMAGE_HEIGHT := 84.0
@@ -15,11 +21,13 @@ const MODE_IMAGE_CENTER_Y := 379.0
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
+var inner_frame: TextureRect
 var heading: Label
 var description: Label
 var mode_heading: Label
 var duration_heading: Label
 var leave_button: Button
+var leave_caption: Label
 var start_button: TextureButton
 var start_label: Label
 var notice: Label
@@ -56,15 +64,25 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
-	var picture_rect:=Rect2(Vector2(460,451)-PICTURE_FRAME.get_size()*0.5,PICTURE_FRAME.get_size())
-	illustration=_image(picture_rect.grow(-4))
+	illustration=_image(COMMON_ILLUSTRATION)
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
-	_image(picture_rect).texture=PICTURE_FRAME
-	heading=_label("",Rect2(936,107,270,81),50)
+	var fade:=ShaderMaterial.new()
+	fade.shader=ILLUSTRATION_FADE
+	illustration.material=fade
+	inner_frame=_image(FRAME)
+	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
+	var inner_atlas:=AtlasTexture.new()
+	inner_atlas.atlas=COMMON_FRAME_ART
+	inner_atlas.region=FRAME
+	inner_frame.texture=inner_atlas
+	inner_frame.z_index=illustration.z_index+1
+	heading=_label("",Rect2(936,100,270,81),50)
 	heading.add_theme_font_override("font",_hei)
-	description=_label("",Rect2(850,200,562,70),21,HORIZONTAL_ALIGNMENT_LEFT)
+	heading.set_meta("center_visible_text",true)
+	description=_label("",Rect2(850,DESCRIPTION_BAND.x,562,DESCRIPTION_BAND.y-DESCRIPTION_BAND.x),21,HORIZONTAL_ALIGNMENT_LEFT)
 	description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	description.set_meta("center_visible_text",true)
 	leave_button=Button.new()
 	leave_button.focus_mode=FOCUS_NONE
 	leave_button.mouse_default_cursor_shape=CURSOR_POINTING_HAND
@@ -76,10 +94,15 @@ func _init() -> void:
 		leave_button.add_theme_stylebox_override(state,style)
 	for color in ["font_color","font_hover_color","font_pressed_color"]:
 		leave_button.add_theme_color_override(color,INK)
-	_place(leave_button,Rect2(1216,122,204,55))
+	_place(leave_button,Rect2(1216,110,204,58))
+	leave_caption=_label("",Rect2(1216,110,178,58),27,HORIZONTAL_ALIGNMENT_CENTER)
+	leave_caption.add_theme_font_override("font",_hei)
+	leave_caption.set_meta("center_visible_text",true)
 	leave_button.pressed.connect(func(): cancelled.emit())
-	mode_heading=_label("修炼方式",Rect2(1033,276,200,37),26,HORIZONTAL_ALIGNMENT_CENTER)
+	mode_heading=_label("修炼方式",SECTION_HEADING_RECTS[0],26,HORIZONTAL_ALIGNMENT_CENTER)
 	mode_heading.add_theme_font_override("font",_harmony)
+	mode_heading.set_meta("center_visible_text",true)
+	mode_heading.set_meta("ink_center_offset",-1.0)
 	for index in 3:
 		var x: float=[872.0,1060.0,1244.0][index]
 		var button:=_choice(Rect2(x,326,149,181))
@@ -88,8 +111,10 @@ func _init() -> void:
 		mode_images.append(_image(Rect2(x+24,334,101,90)))
 		mode_names.append(_label("",Rect2(x+1,425,147,29),23,HORIZONTAL_ALIGNMENT_CENTER))
 		mode_notes.append(_label("",Rect2(x+4,463,141,39),16,HORIZONTAL_ALIGNMENT_CENTER))
-	duration_heading=_label("修炼时间",Rect2(1033,546,200,37),26,HORIZONTAL_ALIGNMENT_CENTER)
+	duration_heading=_label("修炼时间",SECTION_HEADING_RECTS[1],26,HORIZONTAL_ALIGNMENT_CENTER)
 	duration_heading.add_theme_font_override("font",_harmony)
+	duration_heading.set_meta("center_visible_text",true)
+	duration_heading.set_meta("ink_center_offset",-1.0)
 	for index in 3:
 		var button:=_choice(Rect2([872,1060,1244][index],597,149,43))
 		button.add_theme_font_override("font",_kai)
@@ -165,13 +190,13 @@ func _style(button: Button, active: bool) -> void:
 func present(event: Dictionary) -> void:
 	_event=event.duplicate(true)
 	var atlas:=AtlasTexture.new()
-	atlas.atlas=load(event.presentation.background)
+	atlas.atlas=load(COMMON_BACKGROUND)
 	atlas.region=FRAME
 	backing.texture=atlas
 	illustration.texture=load(event.presentation.illustration)
 	heading.text=event.title
 	description.text=event.description
-	leave_button.text=event.leave_label
+	leave_caption.text=event.leave_label
 	selected_mode=event.default_mode
 	selected_days=int(event.default_days)
 	notice.text=""
@@ -248,6 +273,8 @@ func _layout() -> void:
 		# independently would move their visible centers when the color changes.
 		control.position=target_position if control.get_meta("subpixel_art",false) else target_position.round()
 		control.size=target_size if control.get_meta("subpixel_art",false) else target_size.round()
+		if control.get_meta("center_visible_text",false): center_visible_text(control)
+	illustration.material.set_shader_parameter("draw_width",illustration.size.x)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

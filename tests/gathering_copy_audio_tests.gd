@@ -83,7 +83,7 @@ func run() -> void:
 	scene.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	await settle()
 	var dialog: MapGatheringDialog = scene.dialog
-	check(dialog.options.background == "res://assets/tanchuang-caiyao.webp" and (load(dialog.options.background) as Texture2D).get_image().has_mipmaps(), "new herbal popup with mipmaps")
+	check(dialog.options.background == "res://assets/tanchuang-tongyong-caiyao.webp" and (load(dialog.options.background) as Texture2D).get_image().has_mipmaps(), "new herbal popup with mipmaps")
 	check(dialog.location_frame.texture.get_image().has_mipmaps(), "shared inset border mipmaps")
 	for item_id: String in dialog.options.locations:
 		var location: Dictionary = dialog.options.locations[item_id]
@@ -96,14 +96,14 @@ func run() -> void:
 			check(dialog.location_illustration.visible and dialog.location_frame.visible and dialog.location_illustration.texture.resource_path == location.illustration, "matching herb illustration")
 			check(dialog.location_illustration.texture.get_image().has_mipmaps(), "herb scene mipmaps")
 			var frame_rect: Rect2 = dialog.location_frame.get_meta("source_rect")
-			check(frame_rect.size == Vector2(463,694) and frame_rect.get_center() == Vector2(349,451), "native frame size and mining alignment")
-			check(dialog.location_illustration.get_meta("source_rect") == frame_rect.grow(-4) and dialog.location_illustration.clip_contents, "illustration contained inside border")
+			check(frame_rect == dialog.FRAME, "native frame size and mining alignment")
+			check(dialog.location_illustration.get_meta("source_rect") == dialog.ILLUSTRATION_AREA and dialog.location_illustration.clip_contents, "illustration contained inside border")
 		else:
-			check(not dialog.location_illustration.visible and not dialog.location_frame.visible and dialog.location_illustration.texture == null, "unreleased herb has no stale scene image")
+			check(not dialog.location_illustration.visible and dialog.location_frame.visible and dialog.location_illustration.texture == null, "unreleased herb has no stale scene image")
 		check(dialog.heading.get_meta("source_rect").position.x-689 == 26, "title-logo gap halved")
 		check(dialog.location_description.get_global_rect().position.x > dialog.heading.get_global_rect().end.x, "description is to right of title")
 		var factor := dialog._frame_scale()
-		var divider_y := dialog.canvas.global_position.y+(179-dialog.FRAME.position.y)*factor
+		var divider_y := dialog.canvas.global_position.y+(184-dialog.FRAME.position.y)*factor
 		check(dialog.location_description.get_global_rect().end.y < divider_y, "wrapped description stays above divider")
 		check(dialog.location_description.get_global_rect().end.x < dialog.later_button.get_global_rect().position.x, "description avoids later button")
 		check(dialog.herb_name.get_meta("source_font_size") == 26 and dialog.herb_grade.get_meta("source_font_size") == 14, "herb text reduced one size")

@@ -105,8 +105,9 @@ func run() -> void:
 	var rejected: Array[Dictionary]=[]
 	broken.presentation_events.connect(func(events): rejected.append_array(events))
 	check(broken.start(),"start failure fixture")
-	broken.advance(5); rejected.clear()
-	broken.training.save_path=directory+"missing/save.json"
+	broken.advance(5)
+	prepare_result_write_failure(broken)
+	rejected.clear()
 	gameplay=state.snapshot(); broken.advance(1)
 	check(rejected.is_empty() and state.snapshot()==gameplay and broken.phase=="paused","failed commit creates no icons or gains")
 	map.queue_free(); await settle()

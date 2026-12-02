@@ -96,7 +96,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 5,
+      "quantity": 20,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],

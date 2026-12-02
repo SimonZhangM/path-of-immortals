@@ -16,7 +16,7 @@
     "location_description": "田地尽头的花树投下浓荫，竹篱旁的小径隐入草丛。",
     "chest_name": "旧木箱",
     "description": "花树下留着一只旧木箱，半掩在草叶与树影之间。",
-    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+    "result_description": "你打开木箱，箱内两格各藏着一件物品，底角散放着几枚灵石。物品可择一收下。"
   },
   "quality_mode": "player_realm"
 }

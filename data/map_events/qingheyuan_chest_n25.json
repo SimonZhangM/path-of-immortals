@@ -16,7 +16,7 @@
     "location_description": "菜圃外的小路绕过石丛，野花沿着田地与树林的边缘盛开。",
     "chest_name": "旧木箱",
     "description": "石丛旁藏着一只旧木箱，木板边缘已沾上泥土。",
-    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+    "result_description": "箱盖打开，两件物品和一些灵石映入眼帘。可挑选一件物品。"
   },
   "quality_mode": "player_realm"
 }

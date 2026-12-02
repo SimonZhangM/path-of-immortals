@@ -135,13 +135,13 @@ func run() -> void:
 		previous_y=button.position.y
 	check(rail.buttons[WORLD].get_global_rect().get_center().is_equal_approx(Vector2(63.48,1024)),"lowest map circle aligns with plaque axis")
 	check(rail.toggle_button.size.x==rail.buttons[BAG].size.x*0.5,"toggle radius is half icon radius")
-	check(rail.hover_timer.wait_time==3.0,"tooltip delay exactly three seconds")
+	check(rail.hover_timer.wait_time==1.0,"tooltip delay exactly one second")
 	if not visual_only:
 		move(rail.buttons[BOOKS].get_global_rect().get_center())
-		await create_timer(2.6).timeout
-		check(not rail.tooltip.visible,"no tooltip before three seconds")
+		await create_timer(0.7).timeout
+		check(not rail.tooltip.visible,"no tooltip before one second")
 		await create_timer(0.5).timeout
-		check(rail.tooltip.visible and rail.tooltip.title_label.text=="功法","correct tooltip after three seconds")
+		check(rail.tooltip.visible and rail.tooltip.title_label.text=="功法","correct tooltip after one second")
 		check(rail.tooltip.shortcut_label.text==preload("res://scripts/settings/settings_input.gd").action_label("map_techniques"),"tooltip reads actual configured shortcut")
 		move(Vector2(500,500))
 		await settle()
@@ -149,7 +149,7 @@ func run() -> void:
 		move(rail.buttons[TASKS].get_global_rect().get_center())
 		await create_timer(0.3).timeout
 		move(Vector2(500,500))
-		await create_timer(3.0).timeout
+		await create_timer(1.1).timeout
 		check(not rail.tooltip.visible,"canceled hover never appears at stale entry")
 		click(rail.toggle_button)
 		await create_timer(0.3).timeout

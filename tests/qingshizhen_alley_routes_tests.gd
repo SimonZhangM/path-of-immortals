@@ -27,8 +27,8 @@ func run() -> void:
 	render = DisplayServer.get_name() != "headless"
 	await switch_to("qingshizhen",7)
 	map.set_process(false)
-	check(map.travel.node_positions.size() == 34, "34 visible map nodes after additions and exit relocation")
-	check(map.content.get_node("Routes").get_child_count() == 45, "45 routes")
+	check(map.travel.node_positions.size() == 37, "37 visible map nodes after additions and exit relocation")
+	check(map.content.get_node("Routes").get_child_count() == 51, "51 routes")
 	check(map.travel.node_positions[PREFIX+"02"].is_equal_approx(Vector2(1702,135)), "formal exit sits at mountain gate")
 	check(not Vector2(1697.044016,202.221984) in map.travel.node_positions.values(), "old exit position removed")
 	for route: MapRoute in map.content.get_node("Routes").get_children():
@@ -42,7 +42,7 @@ func run() -> void:
 			if not seen.has(edge.to):
 				seen[edge.to] = true
 				pending.append(edge.to)
-	check(seen.size() == 34, "all branches connected")
+	check(seen.size() == 37, "all branches connected")
 	check(map.exits_by_point.size() == 4 and not map.exits_by_point.has(PREFIX+"36"), "reserved exit not enabled")
 	check(not map._try_open_exit(PREFIX+"36") and not map._try_open_exit(PREFIX+"35"), "reserved and ordinary nodes do not transfer")
 	var icon: Sprite2D = map.content.get_node("Points/N36/Sign/LocationIcon")

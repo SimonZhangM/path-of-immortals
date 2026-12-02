@@ -12,7 +12,8 @@
   "duration_days": 1,
   "allow_food": true,
   "presentation": {
-    "background": "res://assets/tanchuang-huifu-shandaoxieshe1.webp",
-    "illustration": "res://assets/tanchuang-huifu-shandaoxieshe2.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",
+    "illustration": "res://assets/tanchuang-huifu-shandaoxieshe2.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-shandaoxieshe-mid.webp"
   }
 }

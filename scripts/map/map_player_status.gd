@@ -5,6 +5,7 @@ signal changed
 
 var character_id := ""
 var display_name := ""
+var gender := "male"
 var rank_name := ""
 var cultivation_rank_id := ""
 var age := 15
@@ -61,6 +62,7 @@ func configure(registry: ContentRegistry, config: Dictionary) -> String:
 		return "地图修为测试进度超出范围。"
 	character_id = character.id
 	display_name = character.name
+	gender = "male"
 	rank_name = rank.name
 	cultivation_rank_id = rank.id
 	if not stage.is_empty():
@@ -82,6 +84,15 @@ func configure(registry: ContentRegistry, config: Dictionary) -> String:
 	cultivation_required = int(config.cultivation_required)
 	changed.emit()
 	return ""
+
+func apply_identity(narrative: Dictionary) -> void:
+	var full_name := DialogueJournal.full_name(narrative)
+	# Old saves without gender retain their original male appearance.
+	var next_gender := "female" if narrative.get("identity", {}).get("gender", "male") == "female" else "male"
+	if display_name == full_name and gender == next_gender: return
+	display_name = full_name
+	gender = next_gender
+	changed.emit()
 
 func apply_board(board: BoardLayout) -> void:
 	if character_definition.get("board_layout", "") == board.id: return
@@ -165,6 +176,7 @@ func cultivation_gain(base_value: float) -> float:
 func battle_snapshot() -> Dictionary:
 	var current := character_definition.duplicate(true)
 	current.name = display_name
+	current.gender = gender
 	current.cultivation_rank = cultivation_rank_id
 	current.food_modifiers = food_modifiers.duplicate()
 	return {"character": current, "resources": resources.duplicate(), "companion_ids": companion_ids.duplicate(),"growth":growth.duplicate(true)}

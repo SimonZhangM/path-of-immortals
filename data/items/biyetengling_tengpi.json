@@ -12,7 +12,7 @@
     2
   ],
   "icon": "res://assets/item-enemy-biyetengling-tengpi.webp",
-  "cooldown": 0,
+  "cooldown": 4,
   "stamina_cost": 0,
   "spirit_cost": 0,
   "rule_version": 1,
@@ -23,7 +23,13 @@
     "art_outline_px": 1,
     "waste_on_insufficient": true
   },
-  "effects": [],
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 2
+    }
+  ],
   "material_tags": [
     "base.material_type.rattan"
   ]

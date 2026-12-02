@@ -75,7 +75,7 @@ func exercise(map: Node) -> void:
 	var right := InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT
 	right.pressed = true
-	right.position = dialog.craft_tab.get_global_rect().get_center()
+	right.position = Vector2(4,4)
 	root.push_input(right,true)
 	await settle()
 	check(not dialog.visible and not map.event_state.is_active() and not map.travel.paused,"right click exits craft page")

@@ -37,6 +37,11 @@ func configure(status: String, actor: PartyMemberState, game: GameManager) -> vo
 	title.add_theme_color_override("font_color",Color(ItemTooltip.status_keyword_colors()[special.get("color_from", word)]))
 	title.add_theme_font_override("font",ItemTooltip._term_font)
 	var effect: String = special.get("description", ItemTooltip.status_keyword_meanings().get(word, ""))
+	for active: Dictionary in member.temporary_effects.values():
+		if active.get("name","") == word and not str(active.get("effect_description","")).is_empty():
+			effect = active.effect_description
+			if int(active.get("enhancement_level",0)) > 0: effect += "\n强化阶段：%d。" % int(active.enhancement_level)
+			break
 	if word == "毒蚀": effect = "首次1秒后开始，每秒按当前层数直接扣气血，绕过盾甲，每次减少1层。"
 	if word == "雷蕴": effect += "\n雷盾：按60%吸收伤害，每层破裂向敌方施加1秒麻痹；优先于灵盾。"
 	_label(column,effect,23)

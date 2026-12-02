@@ -128,17 +128,12 @@ func run() -> void:
 	check(map.loadout.snapshot().owned_units.size() == pre_total+gained, "no unrelated ownership change")
 	map.queue_free()
 	await settle()
-	MapEventState.session_completed.clear() # New process test respawn, inventory remains saved.
+	MapEventState.begin_session() # Reload reconstructs exhaustion from the saved receipt.
 	map = await new_map()
 	await arrive(map,"base.map.quyu.qingshihewan.point.n04")
-	check(map.gathering_dialog.visible and map.event_state.phase == "gathering", "restart restores point after claimed result")
-	await click(map.gathering_dialog.action_buttons[0])
-	await click(map.gathering_dialog.action_buttons[0])
-	var again: Dictionary = map.loadout.gathering_offers["base.map_event.qingshihewan.gathering_n04"]
-	check(again.id.ends_with(".2"), "respawn uses fresh receipt")
-	await wait_for_gathering(map)
-	await click(map.gathering_result.accept_button)
-	check(map.loadout.snapshot().owned_units.values().count("base.material.zhixuecao") > int(again.quantity), "respawn adds to existing herb stack")
+	check(map.event_state.completed.has("base.map_event.qingshihewan.gathering_n04") and not map.gathering_dialog.visible, "reload preserves harvested point")
+	check(not map._try_start_event("base.map.quyu.qingshihewan.point.n04","click",true), "reload cannot harvest again")
+	check(map.loadout.snapshot().owned_units.size()==pre_total+gained,"reload does not duplicate herbs")
 	var broken: Dictionary = map.loadout.snapshot()
 	broken.gathering_offers["base.map_event.qingshihewan.gathering_n04"].quantity = 999
 	check(not map.loadout.restore(broken).is_empty(), "reject invalid saved yield")

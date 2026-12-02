@@ -12,7 +12,9 @@
           "id": "base.achievement.realm.1",
           "target": 1,
           "reward": {
-            "resource_bp": 100
+            "hp_flat": 10,
+            "stamina_flat": 10,
+            "spirit_flat": 10
           },
           "available": true,
           "title": "引气入道",
@@ -439,7 +441,7 @@
           "id": "base.achievement.herbs.1",
           "target": 100,
           "reward": {
-            "stamina_flat": 5
+            "spirit_flat": 5
           },
           "available": true,
           "title": "采撷有成·1阶"
@@ -485,7 +487,7 @@
           "id": "base.achievement.minerals.1",
           "target": 100,
           "reward": {
-            "hp_flat": 5
+            "stamina_flat": 5
           },
           "available": true,
           "title": "掘石成藏·1阶"
@@ -571,9 +573,8 @@
           "reward": {
             "alchemy_bp": 100
           },
-          "available": false,
-          "title": "丹火日熟·1阶",
-          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+          "available": true,
+          "title": "丹火日熟·1阶"
         },
         {
           "id": "base.achievement.alchemy.2",
@@ -581,9 +582,8 @@
           "reward": {
             "alchemy_bp": 200
           },
-          "available": false,
-          "title": "丹火日熟·2阶",
-          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+          "available": true,
+          "title": "丹火日熟·2阶"
         },
         {
           "id": "base.achievement.alchemy.3",
@@ -591,9 +591,8 @@
           "reward": {
             "alchemy_bp": 300
           },
-          "available": false,
-          "title": "丹火日熟·3阶",
-          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+          "available": true,
+          "title": "丹火日熟·3阶"
         },
         {
           "id": "base.achievement.alchemy.4",
@@ -601,9 +600,8 @@
           "reward": {
             "alchemy_bp": 400
           },
-          "available": false,
-          "title": "丹火日熟·4阶",
-          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+          "available": true,
+          "title": "丹火日熟·4阶"
         }
       ],
       "condition_template": "炼成{target}颗丹药。"

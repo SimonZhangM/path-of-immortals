@@ -33,7 +33,7 @@ func run() -> void:
 	await click(screen.start_button)
 	var picture: MapEventPicture=screen.completion_illustration
 	check(picture!=null and picture.visible and not screen.result_view.visible,"completed-button click shows illustration before result page")
-	check(picture.illustration.texture.resource_path=="res://assets/UI-player-pojing1.webp","requested illustration is displayed")
+	check(picture.illustration.texture.resource_path=="res://assets/ui-mianban-character-male1-fanren-tupo.webp","requested illustration is displayed")
 	check(is_equal_approx(picture.fade_in_seconds,1) and is_equal_approx(picture.fade_out_seconds,1),"illustration has one-second entry and exit")
 	key(KEY_SPACE)
 	check(picture.requested_visible,"entry ignores early advance")
@@ -100,7 +100,7 @@ func run() -> void:
 	var mouse_picture=preload("res://scripts/map/map_breakthrough_illustration.gd").new()
 	root.add_child(mouse_picture)
 	mouse_picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_picture.present(load("res://assets/UI-player-pojing1.webp"))
+	mouse_picture.present(load("res://assets/ui-mianban-character-male1-fanren-tupo.webp"))
 	step_fade(mouse_picture,1.001)
 	var mouse := InputEventMouseButton.new()
 	mouse.button_index=MOUSE_BUTTON_LEFT

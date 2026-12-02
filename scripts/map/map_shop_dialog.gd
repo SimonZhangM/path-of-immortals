@@ -6,12 +6,15 @@ signal purchase_requested(item_id: String, quantity: int)
 signal sale_requested(item_id: String, quantity: int)
 signal dialogue_requested(action: String, topic: String)
 signal benefit_tooltip_shown
+signal alchemy_recipe_selection_requested
 
 const GOLD := Color("f3d58c")
 const DISCOUNT_INK := Color("86e79a")
 const SimpleTooltip := preload("res://scripts/ui/simple_tooltip.gd")
 const METRICS = preload("res://scripts/map/map_texture_metrics.gd")
 const EnhancementPanel = preload("res://scripts/map/map_enhancement_panel.gd")
+const AlchemyPanel = preload("res://scripts/map/map_alchemy_panel.gd")
+const AlchemyRecipePicker = preload("res://scripts/map/map_alchemy_recipe_picker.gd")
 # Source-canvas slots retain the original eight positions. Future products reuse these
 # positions by page, never add a ninth slot or individual item-specific geometry.
 const SLOT_SIZE := Vector2(118,166)
@@ -21,6 +24,10 @@ const TRADE_BUTTON_RECT := Rect2(1206,722,200,58)
 # Native 1536x901 sect-shop template. Keep this second-frame footprint when
 # replacing the backing; a future transparent trim must draw above the portrait.
 const SECT_BACKGROUND := "res://assets/tanchuang-tongyong-zongmenshangpu-business.webp"
+const HERBALIST_BACKGROUND := "res://assets/tanchuang-tongyong-yaocaipu-jiaoyi.webp"
+const BLACKSMITH_BACKGROUND := "res://assets/tanchuang-tongyong-tiejiangp-jiaoyi.webp"
+const GENERAL_SHOP_BACKGROUND := "res://assets/tanchuang-tongyong-shangpu-jiaoyi.webp"
+const ALCHEMY_BACKGROUND := "res://assets/tanchuang-tongyong-liandanfang-jiaoyi.webp"
 const SECT_INNER_FRAME := Rect2(76,82,1381,748)
 const SECT_ILLUSTRATION := Rect2(78,84,536,744)
 const SECT_DESCRIPTION := Rect2(624,197,792,32)
@@ -36,6 +43,10 @@ var sell_button: Button
 var buy_tab: Button
 var craft_tab: Button
 var crafting_panel: EnhancementPanel
+var alchemy_panel: AlchemyPanel
+var alchemy_picker: AlchemyRecipePicker
+var pill_function_filter: OptionButton
+var pill_function := ""
 var trade_controls: Array[CanvasItem] = []
 var filters: Dictionary = {}
 var slots: Array[Button] = []
@@ -78,6 +89,9 @@ var _visible_products: Array = []
 var _kai := SystemFont.new()
 var _song := SystemFont.new()
 var _hei := SystemFont.new()
+var purchase_confirmation: MapExitDialog
+var trade_audio := GameAudio.new()
+var _quick_purchase: Dictionary = {}
 
 func _init() -> void:
 	name = "MapShopDialog"
@@ -86,6 +100,15 @@ func _init() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
 	hide()
+	purchase_confirmation = MapExitDialog.new()
+	purchase_confirmation.name = "QuickPurchaseConfirmation"
+	purchase_confirmation.z_index = 60
+	purchase_confirmation.confirmed.connect(_confirm_quick_purchase)
+	purchase_confirmation.cancelled.connect(_cancel_quick_purchase)
+	visibility_changed.connect(func():
+		if not is_visible_in_tree(): _cancel_quick_purchase()
+		if not is_visible_in_tree() and is_instance_valid(alchemy_picker): alchemy_picker.hide()
+	)
 	_kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
 	_song.font_names = PackedStringArray(["SimSun","宋体","Noto Serif CJK SC","serif"])
 	_hei.font_names = PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
@@ -94,6 +117,10 @@ func _init() -> void:
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(shade)
 	shade.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(trade_audio)
+	trade_audio.configure_effects()
+	add_child(purchase_confirmation)
+	purchase_confirmation.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	canvas = Control.new()
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
@@ -223,6 +250,25 @@ func _init() -> void:
 	crafting_panel = EnhancementPanel.new()
 	_place(crafting_panel,FRAME)
 	crafting_panel.hide()
+	alchemy_panel = AlchemyPanel.new()
+	_place(alchemy_panel,FRAME)
+	alchemy_panel.hide()
+	alchemy_picker = AlchemyRecipePicker.new()
+	add_child(alchemy_picker)
+	alchemy_picker.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	alchemy_panel.recipe_selection_requested.connect(func():
+		alchemy_recipe_selection_requested.emit()
+		alchemy_picker.set_recipes(preload("res://scripts/map/map_alchemy.gd").owned_recipes(state))
+		alchemy_picker.present(str(alchemy_panel.recipe.get("id","")))
+	)
+	alchemy_picker.recipe_confirmed.connect(func(recipe: Dictionary):
+		var error := alchemy_panel.set_recipe(recipe)
+		alchemy_picker.error_label.text = error
+		if error.is_empty(): alchemy_picker.hide()
+	)
+	alchemy_panel.presentation_changed.connect(func():
+		if not _presentation.is_empty(): _refresh_trade_art()
+	)
 	resized.connect(_layout)
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -403,6 +449,7 @@ func _show_price(label: Label, value: String, original := -1) -> void:
 	label.add_theme_color_override("font_color",DISCOUNT_INK if original>=0 else Color("f8ecc8"))
 
 func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, status: MapPlayerStatus = null) -> void:
+	_cancel_quick_purchase()
 	# Yunshu is meeting the player in town; Gu keeps trade available at the counter.
 	var substitute: bool = event.id=="base.map_event.qingshizhen.sect" and MountainSideQuests.xie_away(loadout)
 	if substitute:
@@ -416,13 +463,18 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	get_child(0).show()
 	# A conversation page can be authored before its NPC dialogue is supplied.
 	var has_conversation: bool = event.presentation.has("conversation_background")
-	var four_tabs: bool = has_conversation and catalog.definition.get("crafting_tab",false)
+	var sect_layout: bool = event.presentation.background==SECT_BACKGROUND
+	var common_layout: bool = event.presentation.background in [SECT_BACKGROUND,HERBALIST_BACKGROUND,BLACKSMITH_BACKGROUND,GENERAL_SHOP_BACKGROUND,ALCHEMY_BACKGROUND]
+	var four_tabs: bool = (has_conversation or sect_layout) and catalog.definition.get("crafting_tab",false)
+	var has_talk_slot := has_conversation or four_tabs
 	_presentation = event.presentation.duplicate(true)
-	conversation_tab.visible = has_conversation
-	buy_tab.position = Vector2(828 if has_conversation else 624,233)-FRAME.position
-	buy_tab.size.x = 185 if has_conversation else 192
-	sell_button.position = Vector2(1025 if has_conversation else 828,233)-FRAME.position
-	sell_button.size.x = 191 if has_conversation else 185
+	conversation_tab.visible = has_talk_slot
+	conversation_tab.disabled = not has_conversation
+	conversation_tab.modulate.a = 1.0 if has_conversation else 0.5
+	buy_tab.position = Vector2(828 if has_talk_slot else 624,233)-FRAME.position
+	buy_tab.size.x = 185 if has_talk_slot else 192
+	sell_button.position = Vector2(1025 if has_talk_slot else 828,233)-FRAME.position
+	sell_button.size.x = 191 if has_talk_slot else 185
 	craft_tab.position = Vector2(1227 if four_tabs else 1025,233)-FRAME.position
 	craft_tab.size.x = 192 if four_tabs else 191
 	# Four mode frames occupy the full row; keep the wallet above the fourth frame.
@@ -431,7 +483,23 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	if state!=null and state.changed.is_connected(_on_inventory_changed): state.changed.disconnect(_on_inventory_changed)
 	shop = catalog
 	state = loadout
-	crafting_panel.configure(loadout)
+	crafting_panel.configure(loadout,catalog.definition.get("enhancement_service","blacksmith"))
+	alchemy_panel.configure(loadout)
+	alchemy_panel.execution_available = catalog.definition.profile=="base.shop_profile.alchemy"
+	alchemy_picker.configure(loadout)
+	pill_function = ""
+	if is_instance_valid(pill_function_filter): pill_function_filter.queue_free()
+	pill_function_filter = OptionButton.new()
+	pill_function_filter.name = "PillFunctionFilter"
+	pill_function_filter.add_item("全部功效")
+	for label: String in preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.values(): pill_function_filter.add_item(label)
+	pill_function_filter.add_theme_font_override("font",_kai)
+	pill_function_filter.add_theme_font_size_override("font_size",21)
+	_place(pill_function_filter,Rect2(935,318,210,38))
+	pill_function_filter.item_selected.connect(func(index: int):
+		pill_function = "" if index==0 else preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.keys()[index-1]
+		page=0
+		_refresh_page())
 	shop.pricing.changed.connect(_refresh_page)
 	state.changed.connect(_on_inventory_changed)
 	var atlas := AtlasTexture.new()
@@ -443,32 +511,31 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	var frame_texture := _trimmed(event.presentation.frame)
 	var rect := Rect2(Vector2(349,451)-frame_texture.get_size()*0.5,frame_texture.get_size())
 	var portrait: Texture2D = null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
-	var sect_layout: bool=event.presentation.background==SECT_BACKGROUND
-	inner_frame.visible = sect_layout
-	if sect_layout:
+	inner_frame.visible = common_layout
+	if common_layout:
 		var inner := AtlasTexture.new()
 		inner.atlas = load(event.presentation.inner_frame)
 		inner.region = FRAME
 		inner_frame.texture = inner
-	illustration = _image(canvas,SECT_ILLUSTRATION if sect_layout else rect.grow(-5),portrait)
+	illustration = _image(canvas,SECT_ILLUSTRATION if common_layout else rect.grow(-5),portrait)
 	illustration.z_index = 0
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents = true
-	if sect_layout:
+	if common_layout:
 		var fade:=ShaderMaterial.new()
 		fade.shader=preload("res://scripts/map/map_rest_illustration.gdshader")
 		fade.set_shader_parameter("draw_width",SECT_ILLUSTRATION.size.x)
 		illustration.material=fade
 	picture_frame = _image(canvas,rect,frame_texture)
-	picture_frame.visible=not sect_layout
+	picture_frame.visible=not common_layout
 	title_label.text = shop.definition.title
 	# Logo is baked into the original artwork. Move only the title; compensate
 	# the blackface font's visible glyph center by one source pixel.
-	title_label.position.y = (145.5 if sect_layout else float(event.presentation.get("title_center_y",133.0)))+1.0-title_label.size.y*0.5-FRAME.position.y
-	var description_rect:=SECT_DESCRIPTION if sect_layout else Rect2(624,181,792,40)
+	title_label.position.y = float(event.presentation.get("title_center_y",133.0))+1.0-title_label.size.y*0.5-FRAME.position.y
+	var description_rect:=SECT_DESCRIPTION if common_layout else Rect2(624,181,792,40)
 	description_label.position=description_rect.position-FRAME.position
 	description_label.size=description_rect.size
-	leave_button.position.y=(121.0 if sect_layout else 107.0)-FRAME.position.y
+	leave_button.position.y=(111.0 if common_layout else 107.0)-FRAME.position.y
 	description_label.text = shop.definition.description
 	if substitute: description_label.text = "云舒暂时外出，顾承岳在此照看铺子。"
 	leave_button.text = shop.definition.get("leave_label","离开商铺")
@@ -573,6 +640,9 @@ func set_crafting() -> void:
 
 func _refresh_trade_art() -> void:
 	var background_path: String = _presentation.get("crafting_background",_presentation.background) if crafting else _presentation.background
+	if crafting and shop!=null and shop.definition.profile=="base.shop_profile.alchemy" and not alchemy_panel.result.is_empty():
+		var key := "crafting_success_background" if alchemy_panel.result.quantity>0 else "crafting_failure_background"
+		background_path = _presentation.get(key,background_path)
 	var background := AtlasTexture.new()
 	background.atlas = load(background_path)
 	background.region = FRAME
@@ -602,7 +672,10 @@ func _on_inventory_changed() -> void:
 
 func _products() -> Array:
 	if crafting: return []
-	return shop.sale_items(state,category) if selling else shop.products(category,state)
+	var rows: Array = shop.sale_items(state,category) if selling else shop.products(category,state)
+	if shop.definition.profile=="base.shop_profile.alchemy" and not pill_function.is_empty():
+		rows = rows.filter(func(row): return state.records[row.item_id].get("pill_function","")==pill_function)
+	return rows
 
 func _unit_price(item_id: String) -> int:
 	return shop.pricing.sell_unit_price(item_id) if selling else shop.buy_unit_price(item_id)
@@ -619,6 +692,8 @@ func _available_quantity() -> int:
 func set_category(value: String) -> void:
 	if busy or crafting or not filters.has(value): return
 	category = value
+	pill_function = ""
+	if is_instance_valid(pill_function_filter): pill_function_filter.select(0)
 	page = 0
 	_refresh_page()
 
@@ -633,14 +708,18 @@ func _clear(parent: Node) -> void:
 		child.queue_free()
 
 func _refresh_page(auto_select := true) -> void:
-	crafting_panel.visible = crafting
+	var alchemy: bool = shop!=null and shop.definition.profile=="base.shop_profile.alchemy"
+	if is_instance_valid(pill_function_filter): pill_function_filter.visible = alchemy and not crafting and not conversing
+	crafting_panel.visible = crafting and not alchemy
+	alchemy_panel.visible = crafting and alchemy
 	for control: CanvasItem in trade_controls: control.visible = not crafting
 	for filter: Button in filters.values(): filter.visible = not crafting
 	if crafting:
 		_visible_products = []
 		selected_id = ""
 		_clear(details)
-		crafting_panel.refresh()
+		if alchemy: alchemy_panel.refresh()
+		else: crafting_panel.refresh()
 		refresh_checkout()
 		return
 	var products := _products()
@@ -807,6 +886,8 @@ func refresh_checkout() -> void:
 
 func set_busy(value: bool) -> void:
 	busy = value
+	alchemy_panel.busy = value
+	alchemy_panel.refresh()
 	leave_button.disabled = value
 	buy_tab.disabled = value
 	sell_button.disabled = value
@@ -828,4 +909,64 @@ func _gui_input(_event: InputEvent) -> void:
 	accept_event()
 
 func handle_modal_input(event: InputEvent) -> bool:
-	return crafting and crafting_panel.handle_modal_input(event)
+	if alchemy_picker.visible: return alchemy_picker.handle_modal_input(event)
+	if purchase_confirmation.visible:
+		return purchase_confirmation.handle_confirmation_input(event)
+	if crafting and crafting_panel.visible and crafting_panel.handle_modal_input(event):
+		get_viewport().set_input_as_handled()
+		return true
+	return false
+
+func handle_quick_purchase_input(event: InputEvent) -> bool:
+	if not is_visible_in_tree() or busy or selling or crafting or conversing: return false
+	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_RIGHT: return false
+	for index in _visible_products.size():
+		var slot := slots[index]
+		var point: Vector2 = slot.get_global_transform_with_canvas().affine_inverse()*event.position
+		if slot.is_visible_in_tree() and Rect2(Vector2.ZERO,slot.size).has_point(point):
+			if event.pressed: _request_quick_purchase(index)
+			get_viewport().set_input_as_handled()
+			return true
+	return false
+
+func _quick_purchase_error(item_id: String) -> String:
+	if shop==null or state==null: return "当前不能购买。"
+	var quote := shop.buy_quote(item_id,1)
+	if quote.is_empty(): return "此物品尚未定价。"
+	if state.spirit_stones<int(quote.total): return "灵石不足，还差%d灵石。"%(int(quote.total)-state.spirit_stones)
+	if shop.available_quantity(state,item_id)<1: return "本期库存不足或已售罄。"
+	if not state.ordinary_acquisition_allowed(item_id) or state.inventory.locked: return "当前不能购买。"
+	return ""
+
+func warn_purchase(text: String) -> void:
+	message.text = text
+	trade_audio.play("invalid")
+
+func _request_quick_purchase(index: int) -> void:
+	if purchase_confirmation.visible: return
+	select_slot(index)
+	var error := _quick_purchase_error(selected_id)
+	if not error.is_empty():
+		warn_purchase(error)
+		return
+	_quick_purchase = {"item_id":selected_id,"total":shop.buy_quote(selected_id,1).total}
+	move_child(purchase_confirmation,-1)
+	purchase_confirmation.message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	purchase_confirmation.present_confirmation("购买%s ×1？"%state.records[selected_id].name,"需花费 %d 灵石。"%int(_quick_purchase.total))
+
+func _cancel_quick_purchase() -> void:
+	_quick_purchase.clear()
+	if is_instance_valid(purchase_confirmation): purchase_confirmation.hide()
+
+func _confirm_quick_purchase() -> void:
+	if not is_visible_in_tree() or not purchase_confirmation.visible or _quick_purchase.is_empty() or busy: return
+	var pending := _quick_purchase.duplicate()
+	_cancel_quick_purchase()
+	if selling or crafting or conversing: return
+	var error := _quick_purchase_error(pending.item_id)
+	if error.is_empty() and int(shop.buy_quote(pending.item_id,1).total)!=int(pending.total): error = "价格已变化，请重新选择。"
+	if not error.is_empty():
+		warn_purchase(error)
+		return
+	# Clear the request before dispatch: repeated confirmation cannot buy twice.
+	purchase_requested.emit(pending.item_id,1)

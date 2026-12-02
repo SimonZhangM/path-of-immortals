@@ -12,7 +12,7 @@ func _ready() -> void:
 	map.add_child(tracker)
 	markers = Node2D.new()
 	markers.name = "QuestTargetMarkers"
-	markers.z_index = 15
+	markers.z_index = map.player.z_index - 1
 	map.content.add_child(markers)
 	tracker.hide_requested.connect(func(): set_shown(false))
 	tracker.list_requested.connect(func():
@@ -21,6 +21,7 @@ func _ready() -> void:
 		if available(): locate(entry))
 	map.status_header.tasks_button.pressed.connect(toggle_shown)
 	map.loadout.changed.connect(refresh)
+	map.event_state.encounter_changed.connect(func(_event_id: String): refresh())
 	map.resized.connect(_layout)
 	map.get_node("/root/GameSettings").settings_changed.connect(_hint)
 	_hint()
@@ -73,14 +74,17 @@ func refresh() -> void:
 	_layout.call_deferred()
 
 func _available_markers(entry: Dictionary) -> Array:
-	var targets: Array = navigation.markers_for(entry,map.definition.id)
+	var events: Dictionary = map.event_state.registry.events if map.event_state!=null else {}
+	var targets: Array = navigation.markers_for(entry,map.definition.id,events)
 	if map.event_state==null: return targets
-	# A partial harvest can leave the material objective unfinished while this
-	# node is exhausted. Read the same availability used by node interaction.
+	# Resource targets follow event availability, not sprite visibility: a
+	# fading sign or a quest overlay must not keep an exhausted target marked.
+	# Authored story destinations and transit guidance are independent of the
+	# ordinary service/event at that point and retain their existing behavior.
 	return targets.filter(func(target: Dictionary):
 		var event_id: String = map.event_state.registry.by_point.get(target.point_id,"")
 		var event: Dictionary = map.event_state.registry.events.get(event_id,{})
-		return event.get("type","")!="gathering" or not map.event_state.completed.has(event_id))
+		return event.get("type","") not in ["encounter","gathering","chest"] or map.event_state.target_available(target.point_id))
 
 func _layout() -> void:
 	var factor: float = minf(map.size.x/1920.0,map.size.y/1080.0)
@@ -133,7 +137,8 @@ func locate_selected(id: String) -> void:
 		if entry.id==id: locate(entry)
 
 func locate(entry: Dictionary) -> void:
-	var targets := QuestTracking.targets(entry)
+	var events: Dictionary = map.event_state.registry.events if map.event_state!=null else {}
+	var targets: Array = navigation.targets_for(entry,map.definition.id,events)
 	if targets.is_empty(): return
 	var local := []
 	for target: Dictionary in _available_markers(entry):

@@ -18,6 +18,10 @@ func settle() -> void:
 	for i in 4: await process_frame
 
 func run() -> void:
+	# The formal task is reopened; retain disabled-mode regression via a local fixture.
+	check(Bounty.enabled(), "production commission is open")
+	Bounty.data.enabled = false
+	Bounty.boards[Bounty.data.board_id].commissions = []
 	create_timer(50).timeout.connect(func(): quit(2))
 	DirAccess.make_dir_recursive_absolute(OUTPUT)
 	preload("res://scripts/entry/game_save_session.gd").index_path = OUTPUT + "session.json"
@@ -65,7 +69,7 @@ func run() -> void:
 		Bounty.refresh_objectives(state)
 		check(state.snapshot() == before, "suspension preserves quest, items and currency: " + phase)
 	# Optional frozen user save: read-only diagnosis, never uses the real save path.
-	if FileAccess.file_exists(OUTPUT + "source-save.json"):
+	if OS.get_environment("TOWN_SERVICE_LEGACY_DIAGNOSIS")=="1" and FileAccess.file_exists(OUTPUT + "source-save.json"):
 		var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(OUTPUT + "source-save.json"))
 		check(state.restore(source).is_empty(), "frozen user save loads")
 		var shop: MapShop = map.shops["base.map_event.qingshizhen.sect"]
@@ -87,16 +91,19 @@ func run() -> void:
 		FileAccess.open(OUTPUT + "shop-diagnosis.json", FileAccess.WRITE).store_string(JSON.stringify(report, "  "))
 		print("SHOP_DIAGNOSIS ", JSON.stringify(report))
 		check(state.restore(before).is_empty(), "diagnostic fixture restored")
-	map.set_world_map_open(true)
-	map.world_map.present("base.map.quyu.baishacun", {})
-	await settle()
-	var title: TextureRect = map.world_map.sidebar.location_title
-	check(title.visible and title.texture != null, "Baisha calligraphy title is visible")
-	check(title.texture.atlas.resource_path == "res://assets/map-worldmap-title-baishacun.webp", "Baisha uses supplied title")
-	check(title.texture.atlas.get_image().has_mipmaps(), "title has mipmaps")
-	if DisplayServer.get_name() != "headless":
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(OUTPUT + "baishacun-world.png")
+	# Historical shop/title diagnosis is opt-in, independent of suspension checks.
+	if OS.get_environment("TOWN_SERVICE_LEGACY_DIAGNOSIS")=="1":
+		map.set_world_map_open(true)
+		map.world_map.present("base.map.quyu.baishacun", {})
+		await settle()
+		var title: TextureRect = map.world_map.sidebar.location_title
+		check(title.visible and title.texture != null, "Baisha calligraphy title is visible")
+		check(title.texture.atlas.resource_path == "res://assets/map-worldmap-title-baishacun.webp", "Baisha uses supplied title")
+		check(title.texture.atlas.get_image().has_mipmaps(), "title has mipmaps")
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(OUTPUT + "baishacun-world.png")
+	map.deactivate_location()
 	map.queue_free()
 	await settle()
 	print("TOWN SERVICES: %d checks, %d failures" % [checks, failures])

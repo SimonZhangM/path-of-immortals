@@ -110,10 +110,10 @@ func run() -> void:
 		check(browser.menu_back==null and browser.menu_back_button==null and browser.menu_back_label==null,"game save page has no upper-left navigation artwork or controls")
 		check(map.status_header.visible and map.status_header.map_title.is_visible_in_tree(),"save page retains header and location title")
 		var previous_end := 0.0
-		for button: Button in [browser.cancel_button,browser.back_button,browser.load_button]:
+		for button: Button in [browser.delete_button,browser.back_button,browser.load_button]:
 			check(button.size.y==50 and button.position.x>previous_end and button.get_theme_stylebox("normal").texture.resource_path.ends_with("UI-start-button3.webp"),"three buttons keep height, order, and button3 normal texture")
 			previous_end = button.position.x+button.size.x
-		check(browser.cancel_button.text=="取消" and browser.back_button.text=="存储" and browser.load_button.text=="读取","cancel/store/load order")
+		check(browser.delete_button.text=="删除" and browser.back_button.text=="存储" and browser.load_button.text=="读取","delete/store/load order")
 		await click(browser.row_buttons[0])
 		check(browser.entries[0].slot==1 and browser.entries[0].chapter=="尚无快速存档" and not browser.back_button.disabled and browser.load_button.disabled,"missing quick slot can store but cannot load")
 		check(not FileAccess.file_exists(Slots.quick_path()),"viewing 01 does not manufacture a quick save")
@@ -122,8 +122,8 @@ func run() -> void:
 		await click(map.status_header.settings_button)
 		check(header_presses[0]==0 and controller.is_open(),"modal shield blocks clicks on visible header controls")
 		await shaded(baseline,points,"saves-%d" % resolution.x)
-		await click(browser.cancel_button)
-		check(not controller.is_open() and menu.visible and map.is_system_menu_open(),"cancel returns to system menu")
+		await click(browser.close_button)
+		check(not controller.is_open() and menu.visible and map.is_system_menu_open(),"close returns to system menu")
 		var location: Vector2 = map.travel.map_position
 		map._process(5)
 		check(map.travel.map_position==location,"cancel to parent retains gameplay pause")
@@ -144,7 +144,7 @@ func run() -> void:
 	check(browser.entries[0].slot==1 and browser.entries[0].readable and not browser.entries[0].get("empty_system_slot",false),"first quick checkpoint replaces 01 placeholder")
 	await click(browser.row_buttons[0])
 	check(not browser.back_button.disabled and not browser.load_button.disabled,"generated quick slot can load and be manually overwritten")
-	await click(browser.cancel_button)
+	await click(browser.close_button)
 	map.system_menu_controller.close()
 	map.queue_free()
 	await settle()
@@ -152,7 +152,7 @@ func run() -> void:
 	main_browser.catalog = catalog
 	root.add_child(main_browser)
 	await settle()
-	check(main_browser.menu_back!=null and main_browser.menu_back_label.text=="返回主菜单" and main_browser.cancel_button==null,"start menu retains upper-left return and two-button layout")
+	check(main_browser.menu_back!=null and main_browser.menu_back_label.text=="返回主菜单" and main_browser.delete_button==null,"start menu retains upper-left return and two-button layout")
 	check(main_browser.back_button.text=="删除" and main_browser.back_button.size==Vector2(194,50) and main_browser.back_button.get_theme_stylebox("normal").texture.resource_path.ends_with("UI-start-button1.webp"),"start-menu buttons keep original role, size, and artwork")
 	main_browser.queue_free()
 	await settle()

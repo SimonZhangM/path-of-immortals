@@ -115,6 +115,46 @@
       "id": "base.loading_tip.achievement_claim",
       "text": "古树成就达标，点击“可达成”领取。",
       "feature": "achievements"
+    },
+    {
+      "id": "base.loading_tip.sell_reserve",
+      "text": "卖材料前，先留足任务所需数量。",
+      "feature": "inventory"
+    },
+    {
+      "id": "base.loading_tip.home_recovery",
+      "text": "家中休息一日，可免费恢复。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.mining_income",
+      "text": "药坡灵石矿无需另买矿镐。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.mining_refresh",
+      "text": "采过的矿点，三十日后恢复。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.alchemy_cost",
+      "text": "炼丹耗料收费，失败也有损失。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.recipe_reuse",
+      "text": "丹方可重复使用，借炉另收炉资。",
+      "feature": "inventory"
+    },
+    {
+      "id": "base.loading_tip.inn_value",
+      "text": "客房费用含修炼增益。",
+      "feature": "map"
+    },
+    {
+      "id": "base.loading_tip.enhancement_cost",
+      "text": "强化需另备辅材，报价仅含工费。",
+      "feature": "enhancement"
     }
   ]
 }

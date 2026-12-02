@@ -77,7 +77,7 @@ func run() -> void:
 				var last: Array = page.layout.row_rects[count - 1]
 				check(is_equal_approx(points[0].y + 32.0, float(last[1] + last[3]) + 3.0), "tail follows the actual last row")
 				if count == 5:
-					check(is_equal_approx(points[2].y + 32.0 + page.layout.ellipsis_radius, 808.0), "fifth-row last dot aligns with paper bottom")
+					check(is_equal_approx(points[2].y + 32.0 + page.layout.ellipsis_radius, 801.0), "fifth-row last dot aligns with updated paper bottom")
 			capture("chronicles-%d-%d" % [count, resolution.x])
 	panel.set_chronicle_entries(catalog)
 	await settle()

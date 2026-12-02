@@ -1,5 +1,5 @@
 extends Control
-signal enhancement_requested(main_id: String, auxiliary_ids: Array, material_id: String, expected_level: int)
+signal enhancement_requested(main_id: String, auxiliary_ids: Array, material_id: String, expected_level: int, quantity: int)
 ## UI overlay aligned to the user's unmodified 1536x901 blacksmith artwork.
 const Model = preload("res://scripts/map/map_enhancement_model.gd")
 const Picker = preload("res://scripts/map/map_enhancement_picker.gd")
@@ -12,6 +12,7 @@ const ENOUGH := Color("86e79a")
 const SHORT := Color("ef8e85")
 var model := Model.new()
 var state: MapLoadoutState
+var service := "blacksmith"
 var main_record: Dictionary = {}
 var result_record: Dictionary = {}
 var result_rows: Array = []
@@ -41,13 +42,18 @@ var effect: Effect
 var animating := false
 var _consumption_tween: Tween
 var _font := SystemFont.new()
+var batch_quantity: SpinBox
+var batch_label: Label
+var auxiliary_label: Label
+var rule_labels: Array[Label] = []
+var last_quantity := 1
 
 func _init() -> void:
 	name = "EnhancementContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	_font.font_names = PackedStringArray(["KaiTi", "楷体", "Microsoft YaHei"])
 	_label("主装备", Rect2(645, 320, 104, 29), 20, true)
-	_label("辅材", Rect2(849, 352, 103, 28), 20, true)
+	auxiliary_label = _label("辅材", Rect2(849, 352, 103, 28), 20, true)
 	_label("强化结果", Rect2(1050, 320, 108, 29), 19, true)
 	stage_label = _label("首次强化", Rect2(1261, 319, 163, 36), 26)
 	_label("属性变化", Rect2(1238, 383, 174, 31), 23)
@@ -130,6 +136,21 @@ func _init() -> void:
 	automatic_button = _button("自动选择辅材", Rect2(848, 514, 130, 27), 17)
 	automatic_button.name = "AutoSelectAuxiliaries"
 	automatic_button.pressed.connect(auto_select)
+	batch_label = _label("数量（最多20张）", Rect2(810,510,188,29), 18, true)
+	batch_quantity = SpinBox.new()
+	batch_quantity.name = "TalismanBatchQuantity"
+	batch_quantity.min_value = 1
+	batch_quantity.max_value = 20
+	batch_quantity.step = 1
+	batch_quantity.value = 1
+	batch_quantity.suffix = "张"
+	batch_quantity.get_line_edit().add_theme_font_override("font",_font)
+	batch_quantity.get_line_edit().add_theme_font_size_override("font_size",20)
+	_place(batch_quantity,Rect2(823,541,160,35))
+	batch_quantity.value_changed.connect(func(_value):
+		if not animating: refresh())
+	batch_label.hide()
+	batch_quantity.hide()
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_place(scroll, Rect2(1202, 428, 215, 178))
@@ -170,6 +191,7 @@ func _init() -> void:
 		var label := _make_label(text, 18)
 		label.size_flags_horizontal = SIZE_EXPAND_FILL
 		row.add_child(label)
+		rule_labels.append(label)
 	start_button = TextureButton.new()
 	start_button.name = "StartEnhancement"
 	start_button.texture_normal = _trimmed("res://assets/tanchuang-baoxiang-dakai1.webp")
@@ -201,9 +223,11 @@ func _init() -> void:
 			close_picker()
 			effect.cancel())
 
-func configure(loadout: MapLoadoutState) -> void:
+func configure(loadout: MapLoadoutState, enhancement_service := "blacksmith") -> void:
 	effect.cancel()
 	state = loadout
+	service = enhancement_service
+	picker.set_categories(Model.categories_for(service))
 	main_record = {}
 	result_record = {}
 	result_rows = []
@@ -214,22 +238,36 @@ func configure(loadout: MapLoadoutState) -> void:
 
 func refresh() -> void:
 	if state == null: return
-	var available := Model.bag_units(state)
+	var available := Model.bag_units(state, false, service)
 	if not main_record.is_empty():
 		var found := available.filter(func(row): return row.unit_id == main_record.unit_id)
 		main_record = found[0] if not found.is_empty() else {}
-	if not result_record.is_empty() and (result_record.get("unit_id") != main_record.get("unit_id") or result_record.get("enhancement_level") != main_record.get("enhancement_level")):
-		result_record = {}
-		result_rows = []
 	var needed := maxi(0, 2-int(main_record.get("enhancement_level", 0)))
-	var eligible := Model.bag_units(state, true)
+	var batch := Model.is_batch(main_record)
+	if batch: needed = 0
+	auxiliary_label.text = "无需辅装" if batch else "辅材"
+	batch_label.visible = batch
+	batch_quantity.visible = batch
+	automatic_button.visible = not batch
+	if batch:
+		batch_quantity.set_block_signals(true)
+		batch_quantity.max_value = maxi(1,mini(20,Model.batch_units(state,main_record).size()))
+		batch_quantity.set_value_no_signal(clampi(int(batch_quantity.value),1,int(batch_quantity.max_value)))
+		batch_quantity.set_block_signals(false)
+		batch_label.text = "数量（随身%d张）" % Model.batch_units(state,main_record).size()
+		main_record.batch_count = int(batch_quantity.value)
+	var rule_texts: Array = ["每批1～20张同名、同强化阶段", "材料和加工费按批扣除", "符箓数量保留，不消耗辅装"] if batch else ["辅料需同品阶、同类别、同强化阶段", "材料由玩家提供，灵石为手工费", "辅材与材料将在强化后消耗"]
+	for i in rule_labels.size(): rule_labels[i].text = rule_texts[i]
+	var eligible := Model.bag_units(state, true, service)
 	var used: Array = [main_record.get("unit_id", "")]
 	for index in 2:
 		var record := auxiliaries[index]
 		var found := eligible.filter(func(row): return row.unit_id == record.get("unit_id", "") and row.unit_id not in used and Model.matches(main_record, row))
 		auxiliaries[index] = found[0] if index < needed and not found.is_empty() else {}
 		used.append(auxiliaries[index].get("unit_id", ""))
-	stage_label.text = "二次强化" if needed == 1 else "首次强化"
+	stage_label.text = "二次强化" if int(main_record.get("enhancement_level",0)) == 1 else "首次强化"
+	if main_record.is_empty() and not result_record.is_empty():
+		stage_label.text = "二次强化" if int(result_record.get("enhancement_level", 0)) == 2 else "首次强化"
 	second_slot_shade.visible = needed == 1
 	_render_slot(slot_bodies[0], main_record, false, false)
 	plus_buttons[0].visible = main_record.is_empty()
@@ -262,10 +300,10 @@ func refresh() -> void:
 	material_name.text = material.get("name", "材料待确认" if not main_record.is_empty() else "材料")
 	_set_requirement(material_quantity, preview.material_count, Model.count_material(state, material_id) if not material_id.is_empty() else -1)
 	_set_requirement(stone_quantity, preview.fee, state.spirit_stones)
-	material_button.disabled = main_record.is_empty() or needed == 0
+	material_button.disabled = main_record.is_empty() or int(main_record.get("enhancement_level",0)) >= 2
 	start_button.disabled = not preview.confirmed
 	start_label.modulate.a = 1.0 if preview.confirmed else 0.5
-	start_label.text = "开始强化" if preview.confirmed or main_record.is_empty() else ("已完成强化" if needed == 0 else "数值待定")
+	start_label.text = ("强化%d张" % int(batch_quantity.value) if batch else "开始强化") if preview.confirmed or main_record.is_empty() else ("已完成强化" if int(main_record.get("enhancement_level",0)) == 2 else "暂不强化" if batch else "数值待定")
 	if start_button.disabled: start_label.add_theme_color_override("font_color", Color.WHITE)
 	if int(main_record.get("enhancement_level", 0)) == 2: stage_label.text = "已完成强化"
 	status_label.hide()
@@ -273,6 +311,7 @@ func refresh() -> void:
 	refresh_buttons[0].disabled = false
 	slot_buttons[0].disabled = false
 	if animating: _lock_animation_controls()
+	else: batch_quantity.editable = true
 
 func open_material_picker() -> void:
 	if animating or state == null or main_record.is_empty(): return
@@ -282,9 +321,11 @@ func open_material_picker() -> void:
 func open_picker(slot: int) -> void:
 	if animating or state == null or slot < 0 or slot > 2: return
 	if slot > 0 and (main_record.is_empty() or int(main_record.get("enhancement_level", 0)) >= 2): return
+	if slot > 0 and Model.is_batch(main_record): return
 	if slot == 2 and int(main_record.get("enhancement_level", 0)) == 1: return
 	picker_slot = slot
-	var rows := Model.bag_units(state, slot > 0)
+	var rows := Model.bag_units(state, slot > 0, service)
+	if slot == 0: rows = Model.grouped_candidates(rows)
 	if slot > 0:
 		var other: String = auxiliaries[1 if slot == 1 else 0].get("unit_id", "")
 		rows = rows.filter(func(record): return record.unit_id != main_record.unit_id and record.unit_id != other and Model.matches(main_record, record))
@@ -298,7 +339,7 @@ func _confirm_selection(record: Dictionary) -> void:
 		refresh()
 		return
 	# Revalidate against live inventory after a picker has been open.
-	var rows := Model.bag_units(state, picker_slot > 0)
+	var rows := Model.bag_units(state, picker_slot > 0, service)
 	var valid := rows.filter(func(row): return row.unit_id == record.unit_id)
 	if valid.is_empty(): close_picker(); refresh(); return
 	if picker_slot == 0:
@@ -307,6 +348,9 @@ func _confirm_selection(record: Dictionary) -> void:
 		result_rows = []
 		selected_material = ""
 		auxiliaries = [{}, {}]
+		var available_count := mini(20,Model.batch_units(state,main_record).size()) if Model.is_batch(main_record) else 1
+		batch_quantity.max_value = maxi(1,available_count)
+		batch_quantity.set_value_no_signal(maxi(1,available_count))
 	elif picker_slot > 0:
 		var other: String = auxiliaries[1 if picker_slot == 1 else 0].get("unit_id", "")
 		if record.unit_id == main_record.get("unit_id") or record.unit_id == other or not Model.matches(main_record, valid[0]): return
@@ -315,8 +359,8 @@ func _confirm_selection(record: Dictionary) -> void:
 	refresh()
 
 func auto_select() -> void:
-	if animating or main_record.is_empty(): return
-	var rows := Model.bag_units(state, true).filter(func(record): return record.unit_id != main_record.unit_id and Model.matches(main_record, record))
+	if animating or main_record.is_empty() or Model.is_batch(main_record): return
+	var rows := Model.bag_units(state, true, service).filter(func(record): return record.unit_id != main_record.unit_id and Model.matches(main_record, record))
 	var needed := 1 if int(main_record.get("enhancement_level", 0)) == 1 else 2
 	auxiliaries = [{}, {}]
 	for index in mini(needed, rows.size()): auxiliaries[index] = rows[index]
@@ -329,7 +373,12 @@ func close_picker() -> void:
 
 func handle_modal_input(event: InputEvent) -> bool:
 	if not is_visible_in_tree() or not picker.visible: return false
-	if (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE) or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		var panel: Control = picker.get_node("PickerPanel")
+		var point: Vector2 = panel.get_global_transform_with_canvas().affine_inverse()*event.position
+		if event.pressed and not Rect2(Vector2.ZERO,panel.size).has_point(point): close_picker()
+		return true
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		close_picker()
 		return true
 	return false
@@ -341,7 +390,8 @@ func _on_start() -> void:
 	var ids: Array = []
 	for record: Dictionary in auxiliaries:
 		if not record.is_empty(): ids.append(record.unit_id)
-	enhancement_requested.emit(main_record.unit_id, ids, selected_material, int(main_record.enhancement_level))
+	last_quantity = int(batch_quantity.value) if Model.is_batch(main_record) else 1
+	enhancement_requested.emit(main_record.unit_id, ids, selected_material, int(main_record.enhancement_level), last_quantity)
 
 func show_result(error: String) -> void:
 	if error.is_empty() and not main_record.is_empty() and is_visible_in_tree():
@@ -352,9 +402,9 @@ func show_result(error: String) -> void:
 		close_picker()
 		_lock_animation_controls()
 		var sources: Array[Rect2] = [slot_backgrounds[0].get_rect()]
-		_consumption_tween = create_tween().set_parallel(true)
 		for index in 2:
 			if auxiliaries[index].is_empty(): continue
+			if not is_instance_valid(_consumption_tween): _consumption_tween = create_tween().set_parallel(true)
 			sources.append(slot_backgrounds[index + 1].get_rect())
 			for item: CanvasItem in [slot_bodies[index + 1], slot_backgrounds[index + 1], slot_badges[index + 1]]:
 				_consumption_tween.tween_property(item, "modulate:a", 0.0, 0.4).set_delay(0.18)
@@ -365,11 +415,12 @@ func show_result(error: String) -> void:
 		if effect.exiting: return
 		if result_record.is_empty(): _reveal_enhanced_item()
 	refresh()
-	status_label.text = "强化成功" if error.is_empty() else error
+	status_label.text = ("强化成功：%d张" % last_quantity if Model.is_batch(result_record) else "强化成功") if error.is_empty() else error
 	status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status_label.show()
 
 func _lock_animation_controls() -> void:
+	batch_quantity.editable = false
 	for button: Button in plus_buttons + refresh_buttons + slot_buttons:
 		button.disabled = true
 	for button: BaseButton in [automatic_button, material_button, start_button]:
@@ -385,20 +436,27 @@ func _reset_slot_opacity() -> void:
 
 func _reveal_enhanced_item() -> void:
 	_reset_slot_opacity()
+	# Read the committed product before clearing the three input selections.
+	# The result is presentation state; it must never auto-select the next main item.
+	var completed := Model.bag_units(state, false, service).filter(func(row): return row.unit_id == main_record.get("unit_id", ""))
+	if not completed.is_empty(): result_record = completed[0].duplicate(true)
+	if Model.is_batch(result_record): result_record.batch_count = last_quantity
+	main_record = {}
+	auxiliaries = [{}, {}]
+	selected_material = ""
 	refresh()
-	result_record = main_record.duplicate(true)
-	_render_result()
 	status_label.text = "强化成功"
 	status_label.show()
 
 func _render_result() -> void:
 	_render_slot(slot_bodies[3], result_record, false, true)
 	_clear(attribute_rows)
-	if result_record.is_empty():
-		attribute_rows.add_child(_make_label("强化后显示属性变化", 17))
+	var rows: Array = result_rows if animating or not result_record.is_empty() else model.preview(main_record, selected_material).rows
+	if rows.is_empty():
+		attribute_rows.add_child(_make_label("选择主装备后显示属性变化" if main_record.is_empty() else "强化数值待定", 17))
 		return
 	_add_attribute_row("属性", "原值", "强化后", true)
-	for row: Dictionary in result_rows: _add_attribute_row(row.label, row.before, row.after)
+	for row: Dictionary in rows: _add_attribute_row(row.label, row.before, row.after)
 
 func _render_slot(body: VBoxContainer, record: Dictionary, small: bool, result: bool, unused := false) -> void:
 	_clear(body)
@@ -439,7 +497,10 @@ func _render_slot(body: VBoxContainer, record: Dictionary, small: bool, result: 
 		art.anchor_right = 0.9
 		art.anchor_bottom = 0.9
 	body.add_child(_make_label(record.name, 14 if small else 20, true))
-	body.add_child(_make_label(Model.stage_name(int(record.enhancement_level)), 12 if small else 17, true))
+	var caption := Model.stage_name(int(record.enhancement_level))
+	if record.has("batch_count"):
+		caption = ("未强化" if int(record.enhancement_level)==0 else "强化%d" % int(record.enhancement_level))+" · %d张" % record.batch_count
+	body.add_child(_make_label(caption,12 if small else 14 if record.has("batch_count") else 17,true))
 
 func _set_requirement(label: Label, required: Variant, owned: int) -> void:
 	label.text = "需求%s / %s" % ["—" if required == null else str(int(required)), "—" if owned < 0 else str(owned)]

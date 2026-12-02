@@ -1,0 +1,224 @@
+extends "res://tests/river_quest_tests.gd"
+const Q = preload("res://scripts/quests/mountain_side_quests.gd")
+const D = preload("res://scripts/quests/qinglan_departure_quest.gd")
+
+func entry(id: String) -> Dictionary:
+	for row: Dictionary in QuestTracking.entries(state):
+		if row.id==id: return row
+	return {}
+
+func until_choice(id: String) -> void:
+	var limit := 0
+	while not Q.choosing(state,id) and not Q.story(state,id).active.is_empty() and limit<80:
+		map._advance_dialogue()
+		limit += 1
+	check(Q.choosing(state,id),"invitation stops for player choice "+id)
+
+func finish_outing_scene(id: String, key: String) -> void:
+	var limit := 0
+	while Q.story(state,id).active==key and limit<80:
+		map._advance_dialogue()
+		limit += 1
+	check(limit<80,"scene terminates "+key)
+
+func image_is(id: String, image: String) -> void:
+	check(Q.current_event(state,id).illustration.image=="res://assets/"+image+".webp","correct art "+image)
+	check(map.dialogue.picture.illustration.texture.resource_path=="res://assets/"+image+".webp","rendered art "+image)
+
+func finish_deferral() -> void:
+	while map.mountain_side_controller.deferral_line>=0: map._advance_dialogue()
+
+func run() -> void:
+	create_timer(55).timeout.connect(func(): quit(2))
+	directory = "res://artifacts/character-outings-20261129/run-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(directory)
+	Slots.auto_path = directory+"auto.json"
+	Session.index_path = directory+"session.json"
+	Session.clear_selection()
+	path = Slots.working_path()
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"dialogue_speed":"instant","dialogue_auto":false})
+	root.get_node("GameSettings").set_application_focus(true)
+	AudioServer.set_bus_mute(0,true)
+	root.content_scale_size = Vector2i.ZERO
+	root.size = Vector2i(1920,1080)
+	render = DisplayServer.get_name()!="headless"
+	await switch_to("qingshizhen",2)
+	check(map.startup_error.is_empty(),"real town starts")
+	if not map.startup_error.is_empty(): quit(1); return
+	check(Q.configuration_error().is_empty() and D.configuration_error().is_empty(),"content configs valid")
+	check(not Q.available(state,Q.YUNSHU) and not Q.available(state,Q.QINGHE),"both prerequisites respected")
+	var legacy := state.snapshot()
+	for id: String in Q.CHARACTERS: legacy.quests.erase(id)
+	check(state.restore(legacy).is_empty(),"old save loads missing character quests")
+	for id: String in Q.CHARACTERS: check(Q.story(state,id)==Q.initial(),"no invented outing progress")
+	var fixture := state.snapshot()
+	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
+	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
+	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
+	check(state.restore(fixture).is_empty(),"main two completed fixture")
+	var coins := state.spirit_stones
+	var calendar := state.calendar.duplicate(true)
+	arrive(1)
+	check(Q.story(state,Q.YUNSHU).active=="invite" and Q.story(state,Q.YUNSHU).variant=="unmet","first acquaintance invitation")
+	image_is(Q.YUNSHU,"map-event-z10-1")
+	until_choice(Q.YUNSHU)
+	check(state.narrative.flags.get(D.NAME_FLAG,false) and state.narrative.flags.get("base.story.xieyunshu.rescue_discussed",false),"names and rescue knowledge saved after spoken lines")
+	check(entry(Q.YUNSHU).category=="character" and entry(Q.YUNSHU).people.size()==1,"character category and only Yunshu listed")
+	var before := state.snapshot()
+	check(not Q.command(state,directory+"missing/fail.json",Q.YUNSHU,"agree").is_empty() and state.snapshot()==before,"failed acceptance does not leave counter or advance")
+	await shot("yunshu-invitation-choice")
+	await click(map.mountain_side_controller.choices.get_child(1))
+	check(Q.story(state,Q.YUNSHU).deferred and not Q.xie_away(state),"later choice saves and keeps counter staffed")
+	finish_deferral()
+	check(not map.event_state.is_active() and not map.travel.paused,"deferral releases map")
+	check(Q.interaction(state,map.definition.id,map.travel.current_node_id).is_empty(),"deferred invitation does not auto-repeat")
+	check(MapLoadoutStore.save(state,path).is_empty(),"save deferred cursor")
+	var loaded := MapLoadoutStore.candidate(state)
+	check(loaded.error.is_empty() and Q.story(loaded.state,Q.YUNSHU).deferred,"deferred cursor roundtrip")
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"click resumes invitation")
+	await settle()
+	await click(map.mountain_side_controller.choices.get_child(0))
+	check(Q.outing_away(state,Q.YUNSHU),"mouse accepts Yunshu invitation")
+	check(Q.xie_away(state),"confirm begins temporary absence")
+	finish_outing_scene(Q.YUNSHU,"invite")
+	check(QuestTracking.targets(entry(Q.YUNSHU))[0].point_id.ends_with("n11"),"Yunshu target is ancient tree")
+	check(Q.story(state,Q.YUNSHU).active.is_empty() and state.map_location.point_id.ends_with("n01"),"no automatic walking")
+	check(not Q.scene_ready(state,Q.NAME,"help"),"second Yunshu outing cannot start during tree trip")
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"counter remains available")
+	check(map.event_state.phase=="shop" and not map.shop_dialog.conversation_tab.visible,"Gu covers trade and Yunshu chat is hidden")
+	map._close_shop()
+	arrive(11)
+	image_is(Q.YUNSHU,"map-event-z10-2")
+	await shot("yunshu-tree")
+	finish_outing_scene(Q.YUNSHU,"tree")
+	check(Q.story(state,Q.YUNSHU).active=="wish","tree continues directly into wishing without reentry")
+	image_is(Q.YUNSHU,"map-event-z10-3")
+	check(Q.current_event(state,Q.YUNSHU).lines[0].contains("小木匣"),"wish art starts with paper preparation")
+	map._advance_dialogue()
+	var resumed := MapLoadoutStore.candidate(state)
+	check(resumed.error.is_empty() and Q.story(resumed.state,Q.YUNSHU).line==1,"mid-scene save restores exact cursor")
+	await shot("yunshu-wish")
+	finish_outing_scene(Q.YUNSHU,"wish")
+	arrive(1)
+	image_is(Q.YUNSHU,"map-event-z10-4")
+	await shot("yunshu-return")
+	finish_outing_scene(Q.YUNSHU,"return")
+	check(Q.completed(state,Q.YUNSHU) and not Q.xie_away(state),"Yunshu returns to counter")
+	check(not Q.scene_ready(state,Q.YUNSHU,"invite"),"completed invitation never repeats")
+	# Main four remains independent. Preserve old scene IDs for in-progress saves.
+	fixture = state.snapshot()
+	fixture.quests[HomecomingQuest.ID].accepted_location = HomecomingQuest.data.shop.map_id
+	fixture.quests[HomecomingQuest.ID].letter_received = true
+	fixture.quests[HomecomingQuest.ID].home_reunited = true
+	fixture.quests[HomecomingQuest.ID].guidance_completed = true
+	fixture.narrative.flags[HomecomingQuest.FIRST_QI_FLAG] = true
+	fixture.narrative.flags[HomecomingQuest.PREPARATION_FLAG] = true
+	fixture.narrative.flags[HomecomingQuest.COMPLETED_FLAG] = true
+	fixture.quests[D.ID].accepted_location = D.data.accepted_location
+	fixture.quests[D.ID].done = ["mother","pharmacy","clinic"]
+	check(state.restore(fixture).is_empty(),"main four farewell fixture")
+	check(D.arrival(state,map.definition.id,"base.map.quyu.qingshizhen.point.n01")=="outpost_after_outing","main four acknowledges prior rescue conversation")
+	check(not D.event("outpost_after_outing").lines.has("原来在河湾帮他的是你呀。多亏你替他找药，又请清禾姐去接人。谢谢你呀。"),"no repeated first recognition")
+	fixture.quests[D.ID].done.erase("clinic") # Legacy early token save remains resumable.
+	fixture.quests[D.ID].done.append("outpost")
+	fixture.quests[D.ID].token_received = true
+	check(state.restore(fixture).is_empty(),"token before clinic fixture")
+	arrive(32)
+	check(D.story(state).active=="clinic_outing","new clinic version used")
+	while not D.story(state).active.is_empty(): map._advance_dialogue()
+	check(Q.story(state,Q.QINGHE).active=="invite" and "clinic" in D.story(state).done,"clinic completes before invitation chains")
+	image_is(Q.QINGHE,"map-event-z9-1")
+	until_choice(Q.QINGHE)
+	await shot("qinghe-invitation-choice")
+	await click(map.mountain_side_controller.choices.get_child(1))
+	finish_deferral()
+	check(D.farewells_done(D.story(state)) and not Q.outing_away(state,Q.QINGHE),"declining never blocks mountain road")
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"Qinghe invitation can resume")
+	await settle()
+	await click(map.mountain_side_controller.choices.get_child(0))
+	check(Q.outing_away(state,Q.QINGHE),"mouse accepts Qinghe invitation")
+	if not Q.outing_away(state,Q.QINGHE): map.deactivate_location(); map.free(); quit(1); return
+	finish_outing_scene(Q.QINGHE,"invite")
+	check(Q.outing_away(state,Q.QINGHE) and not HerbQuest.clinic_available(state),"clinic errands paused while away")
+	var lib := NpcDialogueLibrary.new()
+	check(lib.load_file("res://data/dialogues/suqinghe.json").is_empty(),"clinic chat library")
+	check(not NpcDialogueActions.command(state,lib,"visit",path).is_empty(),"no duplicate Qinghe chatting in clinic")
+	check(map._try_start_event(map.travel.current_node_id,"click",true) and map.mountain_side_controller.clinic_notice,"early clinic visit shows away note instead of treatment")
+	map._advance_dialogue()
+	arrive(11)
+	image_is(Q.QINGHE,"map-event-z9-2")
+	await shot("qinghe-tree")
+	finish_outing_scene(Q.QINGHE,"tree")
+	check(QuestTracking.targets(entry(Q.QINGHE))[0].point_id.ends_with("n39"),"Qinghe target is clinic-side riverbank")
+	arrive(39)
+	image_is(Q.QINGHE,"map-event-z9-3a")
+	await shot("qinghe-water")
+	finish_outing_scene(Q.QINGHE,"river")
+	check(Q.story(state,Q.QINGHE).active=="skipping","water continues directly to skipping")
+	image_is(Q.QINGHE,"map-event-z9-3b")
+	check(Q.current_event(state,Q.QINGHE).lines[0].contains("拾起一片扁石子"),"skipping art starts with picking up stone")
+	await shot("qinghe-skipping")
+	finish_outing_scene(Q.QINGHE,"skipping")
+	check(QuestTracking.targets(entry(Q.QINGHE))[0].point_id.ends_with("n32"),"Qinghe return target is clinic")
+	arrive(32)
+	image_is(Q.QINGHE,"map-event-z9-4")
+	await shot("qinghe-return")
+	before = state.snapshot()
+	check(not Q.command(state,directory+"missing/fail.json",Q.QINGHE,"advance").is_empty() and state.snapshot()==before,"failed dialogue save preserves cursor and absence")
+	finish_outing_scene(Q.QINGHE,"return")
+	check(Q.completed(state,Q.QINGHE) and not Q.outing_away(state,Q.QINGHE),"Qinghe restored after complete return")
+	check(state.spirit_stones==coins and state.calendar==calendar,"no invented currency reward or half-day cost")
+	for id: String in Q.CHARACTERS:
+		check(entry(id).category=="character" and entry(id).stage_id=="completed" and entry(id).rewards.is_empty(),"completed character task with narrative-only reward")
+	map.set_task_open(true)
+	await settle()
+	await click(map.task_screen.sidebar.buttons.character)
+	check(map.task_screen.task_list.ordered_entries().size()==2 and map.task_screen.task_list.category_id=="character","character sidebar filters both tasks")
+	map.task_screen.task_list.select_task(Q.QINGHE)
+	await shot("character-panel-qinghe")
+	map.task_screen.task_list.select_task(Q.YUNSHU)
+	await shot("character-panel-yunshu")
+	map.set_task_open(false)
+	# Delayed acceptance and reverse exclusion. These never touch real user saves.
+	fixture = state.snapshot()
+	fixture.quests[Q.QINGHE] = Q.initial()
+	fixture.quests[Q.YUNSHU] = Q.initial()
+	fixture.quests[D.ID].done.append_array(["mountain_gate","gate"])
+	check(state.restore(fixture).is_empty(),"delayed acceptance after mountain arrival")
+	state.set_map_location(map.definition.id,"base.map.quyu.qingshizhen.point.n32")
+	check(Q.command(state,path,Q.QINGHE,"begin","invite").is_empty() and Q.story(state,Q.QINGHE).variant=="returned","return visit opening variant frozen")
+	var frozen := MapLoadoutStore.candidate(state)
+	check(frozen.error.is_empty() and Q.story(frozen.state,Q.QINGHE).variant=="returned","frozen variant roundtrip")
+	check(Q.current_event(state,Q.QINGHE).lines[1]=="这次回来，还急着走吗？","late return uses correct opening")
+	check(state.restore(fixture).is_empty(),"reset isolated branch")
+	state.set_map_location(map.definition.id,"base.map.quyu.qingshizhen.point.n01")
+	check(Q.command(state,path,Q.YUNSHU,"begin","invite").is_empty() and Q.story(state,Q.YUNSHU).variant=="late","late Yunshu does not introduce herself again")
+	var blocked := fixture.duplicate(true)
+	blocked.quests[Q.NAME].accepted_location = Q.data.quests[Q.NAME].accepted_location
+	blocked.quests[Q.NAME].done = ["intro","help"]
+	check(state.restore(blocked).is_empty() and not Q.scene_ready(state,Q.YUNSHU,"invite"),"borrowed-name companion blocks tree invitation")
+	var old_main := fixture.duplicate(true)
+	old_main.quests[D.ID].done = ["mother","pharmacy","outpost"]
+	old_main.quests[D.ID].active = "clinic"
+	old_main.quests[D.ID].line = D.data.scenes.clinic.lines.size()-1
+	old_main.quests[D.ID].location = D.data.locations.clinic.duplicate(true)
+	check(state.restore(old_main).is_empty() and D.story(state).active=="clinic" and D.story(state).line==D.data.scenes.clinic.lines.size()-1,"old clinic tail remains readable without migration loss")
+	var postponed := fixture.duplicate(true)
+	postponed.quests[D.ID].done = ["mother","pharmacy","clinic"]
+	postponed.quests[D.ID].token_received = false
+	postponed.quests[Q.YUNSHU].accepted_location = Q.data.quests[Q.YUNSHU].accepted_location
+	postponed.quests[Q.YUNSHU].active = "invite"
+	postponed.quests[Q.YUNSHU].line = Q.data.quests[Q.YUNSHU].scenes.invite.choice_line
+	postponed.quests[Q.YUNSHU].location = Q.data.quests[Q.YUNSHU].scenes.invite.location.duplicate(true)
+	postponed.quests[Q.YUNSHU].deferred = true
+	check(state.restore(postponed).is_empty(),"deferred Yunshu and unfinished main outpost fixture")
+	arrive(1)
+	check(D.story(state).active=="outpost_after_outing" and Q.story(state,Q.YUNSHU).deferred,"deferred invitation never steals main four outpost conversation")
+	check(not D.event("outpost_after_outing").lines[3].contains("???"),"main four continuation remains valid Chinese text")
+	var result := {"checks":checks,"failures":failures,"directory":directory,"render":render}
+	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
+	print("CHARACTER_OUTINGS "+JSON.stringify(result))
+	map.deactivate_location(); map.free()
+	quit(1 if failures else 0)

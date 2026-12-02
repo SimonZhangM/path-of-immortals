@@ -1,0 +1,110 @@
+[
+  {
+    "id": "base.map_item.throwable_bojiabiao",
+    "name": "剥甲镖",
+    "icon": "res://assets/item-anqi-fp-bojiabiao.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "be4bf930f73c49380368b0f6cacbb6d0281085b2878c8d87e2cd06823420d9ca",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_liaoyading",
+    "name": "獠牙钉",
+    "icon": "res://assets/item-anqi-fp-liaoyading.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "e77f46ba5e7fbfaef5989a0c9b75a2c0e9e841b9632f1cd58ed7716473154b34",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_fuzusuochui",
+    "name": "缚足索锤",
+    "icon": "res://assets/item-anqi-fp-fuzusuochui.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "7872473a0b0d705276532e50876ebfd30219ffdad2982d8a13b3f400e511943a",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_zhuifengyubiao",
+    "name": "追风羽镖",
+    "icon": "res://assets/item-anqi-lp-zhuifengyubiao.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "53673acb6a6f45b739ff7206e9b3ba7b4ff278009d4b0f0cd9028d4127e23e85",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_liekezhui",
+    "name": "裂壳锥",
+    "icon": "res://assets/item-anqi-lp-liekezhui.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "56e7f0eefcc59e926789678fc72ea97816af7c7ef37d43312abee1afd5ebe639",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_chizonghuoji",
+    "name": "赤鬃火蒺",
+    "icon": "res://assets/item-anqi-lp-chizonghuoji.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "7a1d07d563267384ac9e31a0886ad1b404d9544a5eda6d0c592a7d1470b38b2f",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_shuangxizhu",
+    "name": "霜息珠",
+    "icon": "res://assets/item-anqi-lp-shuangxizhu.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "82eba6db68d191050f2c0c91d07254e951c48c1720d593ba8f4d124810dadbae",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_zhenmingdan",
+    "name": "震鸣弹",
+    "icon": "res://assets/item-anqi-lp-zhenmingdan.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "6a37342f3adbf01cfb74fcc4e088e0cc39f147df7f0068380bacf380f41ff1e0",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  },
+  {
+    "id": "base.map_item.throwable_shimaizhen",
+    "name": "蚀脉针",
+    "icon": "res://assets/item-anqi-lp-shimaizhen.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "eb1f165dd510671c920a45bb34abaf294fc37a071aef17c7b38b52990dc54fef",
+    "source": "用户已放入assets并明确授权接入",
+    "import_settings": "lossless + mipmaps"
+  }
+]

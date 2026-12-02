@@ -19,7 +19,7 @@ static func startup_textures(title_image: String) -> Array:
 	var paths: Array = RESOURCE_PATHS.duplicate()
 	paths.append(title_image if not title_image.is_empty() else DEFAULT_TITLE_IMAGE)
 	paths.append_array(PLAYER_FRAMES.paths.values())
-	paths.append_array(PLAYER_FRAMES.portrait_paths.values())
+	paths.append_array(PLAYER_FRAMES.all_portrait_paths())
 	return paths
 
 const LEFT_REGION := Rect2(7, 45, 887, 231)
@@ -47,6 +47,7 @@ var hero_rank: Label
 var portrait_frame: TextureRect
 var portrait: TextureRect
 var _frame_rank_id := ""
+var _portrait_gender := ""
 var _portrait_group: Control
 var _portrait_group_origin := Vector2.ZERO
 var calendar_readout: MapCalendarReadout
@@ -123,7 +124,7 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	right_art = _image("res://assets/map-head2.webp", RIGHT_REGION)
 	# Draw the continuous rule above both ornaments so head2 cannot cover its end.
 	content.add_child(connection)
-	var face := PLAYER_FRAMES.portrait_for(state.cultivation_rank_id)
+	var face := PLAYER_FRAMES.portrait_for(state.cultivation_rank_id, state.gender)
 	portrait = _image(face.atlas.resource_path, face.region)
 	portrait.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	var portrait_group := Control.new()
@@ -148,6 +149,7 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	var rim := _image(PLAYER_FRAMES.path_for(state.cultivation_rank_id), Rect2(Vector2.ZERO, PLAYER_FRAMES.SOURCE_SIZE))
 	portrait_frame = rim
 	_frame_rank_id = state.cultivation_rank_id
+	_portrait_gender = state.gender
 	rim.name = "PortraitFrame"
 	rim.reparent(portrait_group, false)
 	rim.size = PLAYER_FRAMES.SOURCE_SIZE * frame_scale
@@ -276,9 +278,11 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	return ""
 
 func refresh() -> void:
+	if _frame_rank_id != state.cultivation_rank_id or _portrait_gender != state.gender:
+		_portrait_gender = state.gender
+		portrait.texture = PLAYER_FRAMES.portrait_for(state.cultivation_rank_id, state.gender)
 	if _frame_rank_id != state.cultivation_rank_id:
 		_frame_rank_id = state.cultivation_rank_id
-		portrait.texture = PLAYER_FRAMES.portrait_for(_frame_rank_id)
 		var atlas := AtlasTexture.new()
 		atlas.atlas = load(PLAYER_FRAMES.path_for(_frame_rank_id))
 		atlas.region = Rect2(Vector2.ZERO, PLAYER_FRAMES.SOURCE_SIZE)

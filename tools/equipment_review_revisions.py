@@ -12,8 +12,21 @@ def apply_record(record):
         record.update(equipment_rules={'op': 'missing', 'resource': 'hp'}, waste_on_insufficient=False)
     elif record['id'] == 'base.map_item.t01_0095':
         record.update(requires_missing_armor=True, waste_on_insufficient=False)
+    elif record['id'] == 'base.map_item.warm_jade':
+        record['effects'][0]['value'] = 4
+        record['effects'][1]['value'] = 5
 
 def apply_recipe(ident, recipe):
+    # Confirmed warm jade recovery progression, 2026-12-01.
+    if ident == 'base.map_item.warm_jade':
+        for attribute in recipe['display_attributes']:
+            if attribute['key'] == 'effects.0.value': attribute['base'] = 4
+            elif attribute['key'] == 'effects.1.value': attribute['base'] = 5
+        for level, stage in enumerate(recipe['stages'], 1):
+            stage['attributes'].update({'effects.0.value': 4 + level, 'effects.1.value': 5 + level})
+    # Confirmed lower-grade cloth greaves progression, 2026-11-29.
+    if ident == 'base.map_item.t01_0015':
+        recipe['stages'][1]['attributes'].update({'armor_gain': 2, 'effects.0.value': 2})
     if ident != PEARL:
         return
     recipe['quality'] = '凡品'

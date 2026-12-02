@@ -22,13 +22,13 @@ func run() -> void:
 	assert(map.dialogue.player_status == map.player_status)
 	assert(map.status_header.state == map.player_status)
 	var event: Dictionary = map.event_registry.events["base.map_event.qingshihewan.wounded_disciple"]
-	for rank: String in PLAYER_FRAMES.portrait_paths:
+	for rank: String in PLAYER_FRAMES.portrait_paths.male:
 		map.player_status.cultivation_rank_id = rank
 		map.player_status.changed.emit()
 		map.dialogue.present(event, "这是……法器？", "base.map_player.chen_yu")
 		var expected: Texture2D = map.status_header.portrait.texture
 		assert(map.dialogue.portrait.texture == expected)
-		assert(expected.atlas.resource_path == PLAYER_FRAMES.portrait_paths[rank])
+		assert(expected.atlas.resource_path == PLAYER_FRAMES.portrait_paths.male[rank])
 		var bubble = BUBBLE.new()
 		bubble.configure("player", ["头像一致性检查"], NpcDialogueLibrary.new(), map.player_status, map.player_status.display_name)
 		assert(bubble.portrait.texture == expected)

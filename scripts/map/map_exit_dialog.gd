@@ -140,7 +140,7 @@ func handle_confirmation_input(event: InputEvent) -> bool:
 		if not _notice_only and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"): cancelled.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
-		if not _notice_only and event.pressed: cancelled.emit()
+		if not _notice_only and event.pressed and (_compact_content!=null or not preload("res://scripts/map/map_large_dialog.gd").frame_contains(self,event.position)): cancelled.emit()
 		get_viewport().set_input_as_handled()
 	return true
 

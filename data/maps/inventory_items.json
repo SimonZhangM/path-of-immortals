@@ -509,7 +509,7 @@
     ],
     "base_stamina_cost": 1,
     "spirit_cost": 0,
-    "cooldown": 4.5,
+    "cooldown": 5.0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A18",
     "uses_per_unit": 0,
     "subcategory": "佩刀",
@@ -1593,7 +1593,7 @@
     "art_outline_px": 1,
     "footprint_columns": 1,
     "footprint_rows": 2,
-    "cooldown": 6,
+    "cooldown": 4,
     "armor_gain": 2,
     "armor_capacity": 4,
     "asset_id": "t01.asset.0010",
@@ -1646,7 +1646,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A7",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -1675,7 +1675,7 @@
     "art_outline_px": 1,
     "footprint_columns": 1,
     "footprint_rows": 1,
-    "cooldown": 7.5,
+    "cooldown": 3.5,
     "armor_gain": 1,
     "armor_capacity": 1,
     "asset_id": "t01.asset.0012",
@@ -1712,7 +1712,7 @@
     "art_outline_px": 1,
     "footprint_columns": 1,
     "footprint_rows": 1,
-    "cooldown": 7.5,
+    "cooldown": 3.5,
     "armor_gain": 2,
     "armor_capacity": 1,
     "asset_id": "t01.asset.0013",
@@ -1763,7 +1763,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7.5,
+    "cooldown": 3.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A10",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -1801,7 +1801,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 3.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A11",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -1839,7 +1839,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7.5,
+    "cooldown": 3.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A12",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -1877,7 +1877,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A13",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -1915,7 +1915,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 6,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A14",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -1966,7 +1966,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A15",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -2004,7 +2004,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8.5,
+    "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A16",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -2052,7 +2052,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8.5,
+    "cooldown": 7,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A17",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -2105,7 +2105,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 9,
+    "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A18",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -2155,7 +2155,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A19",
     "uses_per_unit": 0,
     "subcategory": "头具",
@@ -2201,7 +2201,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7.5,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A20",
     "uses_per_unit": 0,
     "subcategory": "头具",
@@ -2246,7 +2246,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A21",
     "uses_per_unit": 0,
     "subcategory": "头具",
@@ -2293,7 +2293,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 8.5,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A22",
     "uses_per_unit": 0,
     "subcategory": "头具",
@@ -2343,7 +2343,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A23",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -2389,7 +2389,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7.5,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A24",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -2437,7 +2437,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8.5,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A25",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -2484,7 +2484,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A26",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -2532,7 +2532,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A27",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -2579,7 +2579,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A28",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -2625,7 +2625,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8.5,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A29",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -2671,7 +2671,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 10.5,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A30",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -2759,7 +2759,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A32",
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
@@ -2799,7 +2799,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A33",
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
@@ -2846,7 +2846,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 7.5,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A34",
     "uses_per_unit": 0,
     "subcategory": "盾",
@@ -2893,7 +2893,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A35",
     "uses_per_unit": 0,
     "subcategory": "盾",
@@ -2938,7 +2938,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8.5,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A36",
     "uses_per_unit": 0,
     "subcategory": "盾",
@@ -3015,7 +3015,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8,
+    "cooldown": 3,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A38",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
@@ -3060,7 +3060,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A39",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -3109,7 +3109,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 10,
+    "cooldown": 5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A40",
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
@@ -3149,7 +3149,7 @@
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A41",
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
@@ -3192,7 +3192,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "hp",
-        "value": 3,
+        "value": 4,
         "cap_numerator": 2,
         "cap_denominator": 3
       },
@@ -3200,7 +3200,7 @@
         "trigger": "on_activate",
         "effect": "restore_capped",
         "resource": "stamina",
-        "value": 4,
+        "value": 5,
         "cap_numerator": 2,
         "cap_denominator": 3
       }
@@ -4108,7 +4108,8 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::05_丹药!A6",
     "subcategory": "丹药",
-    "first_ready": true
+    "first_ready": true,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.sinew_pill",
@@ -4143,7 +4144,8 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::05_丹药!A7",
     "subcategory": "丹药",
-    "first_ready": true
+    "first_ready": true,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.detox_powder",
@@ -4175,7 +4177,8 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::05_丹药!A8",
     "subcategory": "丹药",
-    "first_ready": true
+    "first_ready": true,
+    "pill_function": "cleanse"
   },
   {
     "id": "base.map_item.t01_0025",
@@ -4210,7 +4213,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0026",
@@ -4243,7 +4247,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0027",
@@ -4282,7 +4287,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0101",
@@ -4317,7 +4323,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0102",
@@ -4352,7 +4359,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0103",
@@ -4387,7 +4395,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0104",
@@ -4426,7 +4435,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "recovery"
   },
   {
     "id": "base.map_item.t01_0105",
@@ -4461,7 +4471,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0106",
@@ -4495,7 +4506,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0107",
@@ -4529,7 +4541,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0108",
@@ -4563,7 +4576,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0109",
@@ -4597,7 +4611,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0110",
@@ -4631,7 +4646,8 @@
     "uses_per_unit": 1,
     "subcategory": "丹药",
     "first_ready": true,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "pill_function": "support"
   },
   {
     "id": "base.map_item.t01_0111",
@@ -4666,7 +4682,10 @@
     "damage_type": "穿刺",
     "base_damage": 18,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0112",
@@ -4701,7 +4720,10 @@
     "damage_type": "斩击",
     "base_damage": 26,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.steel"
+    ]
   },
   {
     "id": "base.map_item.t01_0113",
@@ -4736,7 +4758,10 @@
     "damage_type": "钝击",
     "base_damage": 32,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron"
+    ]
   },
   {
     "id": "base.map_item.t01_0114",
@@ -4779,7 +4804,11 @@
     "damage_type": "穿刺",
     "base_damage": 12,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.poison"
+    ]
   },
   {
     "id": "base.map_item.t01_0115",
@@ -4814,7 +4843,11 @@
     "damage_type": "法术型",
     "base_damage": 30,
     "hit_chance": 0.9,
-    "art_outline_px": 1
+    "art_outline_px": 1,
+    "material_tags": [
+      "base.material_type.sand",
+      "base.material_type.powder"
+    ]
   },
   {
     "id": "base.map_item.training_guide_stone",
@@ -4988,7 +5021,8 @@
       "activity": "herb",
       "tier": 1,
       "bonus_percent": 100,
-      "required_realm_order": 1
+      "required_realm_order": 1,
+      "sellable": true
     },
     "description": "初级采药辅助器具，炼气起可用，筑基沿用。随身携带时采药效率+100%，相同天数的实际产量为原来的2倍。默认选用随身最高档且境界可用的采药工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。",
     "flavor_description": "青木为柄，薄铁为铲，入土轻巧，不伤细根。"
@@ -5048,7 +5082,8 @@
       "activity": "mineral",
       "tier": 1,
       "bonus_percent": 100,
-      "required_realm_order": 1
+      "required_realm_order": 1,
+      "sellable": true
     },
     "description": "初级采矿辅助器具，炼气起可用，筑基沿用。随身携带时普通矿材开采效率+100%，相同天数的实际产量为原来的2倍；对灵石矿无加成。默认选用随身最高档且境界可用的采矿工具，多件不叠加。关键物品，不占储物袋数量，不消耗、不上阵、不强化。",
     "flavor_description": "乌铁镐头沉实，循岩缝敲落，一击一块见真材。"
@@ -5543,7 +5578,7 @@
     "base_stamina_cost": 0,
     "spirit_cost": 0,
     "hp_cost": 0,
-    "cooldown": 8,
+    "cooldown": 7,
     "source_location": "equipment-master-review-2026-11-15::10",
     "uses_per_unit": 0,
     "subcategory": "身甲",
@@ -5589,7 +5624,7 @@
     "base_stamina_cost": 2,
     "spirit_cost": 0,
     "hp_cost": 0,
-    "cooldown": 8,
+    "cooldown": 5,
     "source_location": "equipment-master-review-2026-11-15::11",
     "uses_per_unit": 0,
     "subcategory": "盾",
@@ -5665,7 +5700,7 @@
       "event": "pill",
       "action": "armor",
       "power": 3,
-      "icd": 6,
+      "icd": 3,
       "consume_full": true
     }
   },
@@ -5985,13 +6020,13 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 2
+        "value": 3
       }
     ],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
     "hp_cost": 0,
-    "cooldown": 12,
+    "cooldown": 5,
     "source_location": "equipment-master-review-2026-11-15::19",
     "uses_per_unit": 0,
     "subcategory": "盾",
@@ -6011,10 +6046,10 @@
     "waste_on_insufficient": true,
     "armor_capacity": 8,
     "armor_type": "重甲",
-    "armor_gain": 2,
+    "armor_gain": 3,
     "equipment_rules": {
       "op": "opening_armor",
-      "power": 5
+      "power": 16
     }
   },
   {
@@ -6599,10 +6634,10 @@
     "armor_gain": 0,
     "equipment_rules": {
       "op": "listener",
-      "event": "weapon_critical",
+      "event": "weapon_hit",
       "action": "armor",
       "power": 6,
-      "icd": 6
+      "icd": 7
     }
   },
   {
@@ -6650,7 +6685,7 @@
       "event": "spell",
       "action": "barrier",
       "power": 3,
-      "icd": 6
+      "icd": 4
     }
   },
   {
@@ -6677,7 +6712,7 @@
     "base_stamina_cost": 0,
     "spirit_cost": 0,
     "hp_cost": 0,
-    "cooldown": 8,
+    "cooldown": 3,
     "source_location": "equipment-master-review-2026-11-15::33",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
@@ -6749,7 +6784,7 @@
       "action": "barrier",
       "power": 4,
       "ratio": 0.5,
-      "icd": 4
+      "icd": 5
     }
   },
   {
@@ -6885,7 +6920,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "符灰落尽，盏底尚红，烧过的纸也未必就此冷透。",
-    "description": "使用符箓后追加8火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗2灵力。",
+    "description": "使用符箓后追加8火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗2灵力。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 8,
@@ -7595,7 +7630,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9,
+    "cooldown": 7,
     "subcategory": "身甲",
     "required_use_realm_order": 0,
     "material_tags": [
@@ -7652,7 +7687,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8,
+    "cooldown": 5,
     "subcategory": "护具·臂",
     "required_use_realm_order": 0,
     "material_tags": [
@@ -7693,7 +7728,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 7.5,
+    "cooldown": 4,
     "subcategory": "护具·臂",
     "required_use_realm_order": 1,
     "material_tags": [
@@ -7740,7 +7775,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 1,
-    "cooldown": 9,
+    "cooldown": 4,
     "subcategory": "护具·腿",
     "required_use_realm_order": 1,
     "material_tags": [
@@ -7796,7 +7831,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 8,
+    "cooldown": 5,
     "subcategory": "护具·臂",
     "required_use_realm_order": 0,
     "material_tags": [
@@ -7837,7 +7872,7 @@
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 9.5,
+    "cooldown": 5,
     "subcategory": "护具·腿",
     "required_use_realm_order": 0,
     "material_tags": [
@@ -7955,7 +7990,7 @@
     "planned_icon": "res://assets/item-talisman-lp-zhenweifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "60秒内直接攻击伤害提高20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，直接攻击伤害提高20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "朱纹一振，锋芒随之而起。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhenweifu"
   },
@@ -8002,7 +8037,7 @@
     "planned_icon": "res://assets/item-talisman-lp-huxingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "60秒内受到的直接攻击伤害减少20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，受到的直接攻击伤害减少20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "行路艰险，一纸朱符护住周身。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_huxingfu"
   },
@@ -8095,7 +8130,7 @@
     "planned_icon": "res://assets/item-talisman-lp-qingshenfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "60秒内战斗发动的体力消耗减少25%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，战斗发动的体力消耗减少25%。不提高移动速度。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "气力循符而行，长战亦能少添几分疲乏。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_qingshenfu"
   },
@@ -8142,7 +8177,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jielingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "60秒内战斗发动的灵力消耗减少25%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，战斗发动的灵力消耗减少25%。自身启动费用不享受本次减免。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "符纹收束灵流，使一缕灵息用得更久。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jielingfu"
   },
@@ -8190,7 +8225,7 @@
     "planned_icon": "res://assets/item-talisman-fp-chiyanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方造成30点火属性伤害。\n消耗：每次触发消耗1张符箓、5点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "攻击：对敌方造成30点火属性法术型伤害。\n消耗：每次触发消耗1张符箓、5点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "朱砂聚作一簇火意，指尖轻催，便有赤焰离纸而出。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_chiyanfu",
     "hit_chance": 0.95,
@@ -8239,7 +8274,7 @@
     "planned_icon": "res://assets/item-talisman-fp-liejiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "敌方无特殊盾和普通灵盾且有护甲时，削减12点当前护甲，最低至0。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "防护削减：敌方无特殊盾和普通灵盾且有护甲时，削减12点当前护甲，最低至0。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "符纹细如裂隙，专寻甲片衔接之处落下。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_liejiafu"
   },
@@ -8286,7 +8321,7 @@
     "planned_icon": "res://assets/item-talisman-fp-zhixuefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "清除自身最多5层流血。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "净化：清除自身最多5层流血。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "一抹朱痕封住血势，为伤者留下一息调养的余地。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhixuefu"
   },
@@ -8333,7 +8368,7 @@
     "planned_icon": "res://assets/item-talisman-fp-shumaifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "清除自身最多5层枯脉。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "净化：清除自身最多5层枯脉。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "水纹绕过纸上细脉，缓缓解开灵息流转中的涩结。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_shumaifu"
   },
@@ -8380,7 +8415,7 @@
     "planned_icon": "res://assets/item-talisman-fp-sanlingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方施加3层驱散，依现有规则拆除增益。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "减益：对敌方施加3层驱散。依现有驱散规则拆除增益。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "一缕清风穿过符窍，吹散附着周身的浮动灵光。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_sanlingfu"
   },
@@ -8428,7 +8463,7 @@
     "planned_icon": "res://assets/item-talisman-fp-ningshuangfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方施加5层寒霜，本符不直接冻结。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "减益：对敌方施加5层寒霜。本符不直接冻结。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "纸面凉意若有若无，只待水行之力将散霜凝实。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ningshuangfu"
   },
@@ -8475,7 +8510,7 @@
     "planned_icon": "res://assets/item-talisman-fp-keleifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方施加5层雷印，本符不直接造成雷伤或引雷。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "减益：对敌方施加5层雷印。本符不直接造成雷伤或引雷。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "细小雷纹先刻其形，待真正的雷声到来时应和。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_keleifu"
   },
@@ -8522,7 +8557,7 @@
     "planned_icon": "res://assets/item-talisman-fp-fuzhifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方施加8层缠绕；缠绕本身不定身。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "减益：对敌方施加8层缠绕。缠绕本身不定身。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "青枝沿符脚舒展，缠住的并非脚步，而是易受火雷侵袭的气机。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_fuzhifu"
   },
@@ -8568,7 +8603,7 @@
     "planned_icon": "res://assets/item-talisman-fp-xujiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "为自身提供10点护甲，最多至当前护甲上限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "防护：为自身提供10点护甲，最多至当前护甲上限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "厚实符线如旧甲补缀，让尚未崩散的防护重新接续。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_xujiafu"
   },
@@ -8615,7 +8650,7 @@
     "planned_icon": "res://assets/item-talisman-fp-yundianfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "为自身施加5层雷蕴，达到现有门槛后才产生雷盾。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "增益：对自身施加5层雷蕴。达到现有门槛后才产生雷盾。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "雷意收在曲折朱纹之内，积满时才肯化作护身电光。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_yundianfu"
   },
@@ -8666,7 +8701,7 @@
     "planned_icon": "res://assets/item-talisman-lp-fenmaifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "造成45点火属性伤害；命中且未被完整抵挡后施加3层灼烧。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "攻击：对敌方造成45点火属性法术型伤害。\n减益：命中且未被完整抵挡后施加3层灼烧。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "焰纹落下仍留余烬，循着敌手气机缓缓灼燃。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_fenmaifu",
     "hit_chance": 0.95,
@@ -8716,7 +8751,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jingtingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方造成60点雷属性伤害。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "攻击：对敌方造成60点雷属性法术型伤害。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "符纸无声裂开，蓄于其间的一道惊雷才骤然响起。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jingtingfu",
     "hit_chance": 0.95,
@@ -8768,7 +8803,7 @@
     "planned_icon": "res://assets/item-talisman-lp-guanjiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "造成45点无属性穿刺伤害；若本次实际扣除了护甲，再削减8点当前护甲。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "攻击：对敌方造成45点无属性穿刺伤害。\n特性：若本次实际扣除了护甲，再削减8点当前护甲。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "一道尖锐符锋穿入甲隙，余势沿裂口继续撕开防护。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_guanjiafu",
     "hit_chance": 0.95,
@@ -8819,7 +8854,7 @@
     "planned_icon": "res://assets/item-talisman-lp-shiyuanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "对敌方施加4层枯脉、2层重伤。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "减益：对敌方施加4层枯脉、2层重伤。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "晦暗符线侵入经络，使调息与发力都平添一分滞涩。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_shiyuanfu"
   },
@@ -8868,7 +8903,7 @@
     "planned_icon": "res://assets/item-talisman-lp-qingefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "分别清除自身最多3层毒蚀、3层流血、3层枯脉。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无上阵冷却。\n使用间隔：炼气期所有即用型符箓共用2秒。\n使用：战斗中双击阵盘上的符箓。",
+    "description": "净化：清除自身最多3层毒蚀、最多3层流血、最多3层枯脉。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
     "flavor_description": "三道清纹各循一脉，将缠身的杂厄逐一拂去。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_qingefu"
   },
@@ -8915,7 +8950,7 @@
     "planned_icon": "res://assets/item-talisman-fp-zhaoyingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "30秒内自主武器命中提高10个百分点。\n消耗：每次触发消耗1张符箓、1点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，自主武器命中提高10个百分点。\n消耗：每次触发消耗1张符箓、1点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "淡淡风纹拨开眼前虚影，使出手时多一分看得真切。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhaoyingfu"
   },
@@ -8965,7 +9000,7 @@
     "planned_icon": "res://assets/item-talisman-fp-ranrenfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "30秒内每3秒获得5层附炎，使用时立即获得，共10次。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，每3秒获得5层附炎，使用时立即获得，共10次。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "朱纹如缓燃灯芯，一缕缕火意接续而出，供攻势不断取用。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ranrenfu"
   },
@@ -9012,7 +9047,7 @@
     "planned_icon": "res://assets/item-talisman-lp-ruiyifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "30秒内，可普通暴击的自主武器攻击暴击率提高40个百分点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，可普通暴击的自主武器攻击暴击率提高40个百分点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "锋意聚于一线，稍纵即逝的空隙也能化成重创的机会。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ruiyifu"
   },
@@ -9060,7 +9095,7 @@
     "planned_icon": "res://assets/item-talisman-lp-guyuanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "30秒内，装备每次提供护甲时，原提供量提高50%，每次额外最多6点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，装备每次提供护甲时，原提供量提高50%，每次额外最多6点；不增加护甲上限，不放大续甲符。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "符线层层垒起，令原本不断修补的甲势更为厚实。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_guyuanfu"
   },
@@ -9107,7 +9142,7 @@
     "planned_icon": "res://assets/item-talisman-lp-xuzhangfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，消耗1张并提供12点普通灵盾。\n消耗：每次触发消耗1张符箓。\n类型：被动型；炼气起可用，无上阵冷却。\n触发：条件满足时自动消耗1张，产生一次效果。",
+    "description": "防护：普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，提供12点普通灵盾，受当前容量限制。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
     "flavor_description": "一重灵障将散，符中余波便随缺口合拢。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_xuzhangfu"
   },
@@ -9155,7 +9190,7 @@
     "planned_icon": "res://assets/item-talisman-lp-huixifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多6点。\n消耗：每次触发消耗1张符箓。\n类型：被动型；炼气起可用，无上阵冷却。\n触发：条件满足时自动消耗1张，产生一次效果。",
+    "description": "回复：自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多6点；多叠总返还不得超过本轮实付体力。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
     "flavor_description": "落空的力道沿符纹回收，不让徒劳的一击尽数耗散。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_huixifu"
   },
@@ -9204,7 +9239,7 @@
     "planned_icon": "res://assets/item-talisman-lp-yuzefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "获得自身物品的实际直接气血治疗后，回复3体力、3灵力，分别最多至各自上限的2/3。\n消耗：每次触发消耗1张符箓。\n类型：被动型；炼气起可用，无上阵冷却。\n触发：条件满足时自动消耗1张，产生一次效果。",
+    "description": "回复：获得自身物品的实际直接气血治疗后，回复3点体力、3点灵力，分别最多至各自上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
     "flavor_description": "疗伤余下的一缕温润灵息，经符纹梳理后归入气力之中。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_yuzefu"
   },
@@ -9251,7 +9286,7 @@
     "planned_icon": "res://assets/item-talisman-lp-tianjinfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "自主武器命中发动前已存在灼烧的敌人时，追加2层灼烧。\n消耗：每次触发消耗1张符箓。\n类型：被动型；炼气起可用，无上阵冷却。\n触发：条件满足时自动消耗1张，产生一次效果。",
+    "description": "减益：自主武器命中发动前已有灼烧的敌人时，追加2层灼烧。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
     "flavor_description": "残烬尚未熄灭，符火便借交锋之势再添一缕。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_tianjinfu"
   },
@@ -9299,7 +9334,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jifengfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "自主武器直接攻击实际伤及气血后，回复4体力，最多至体力上限的2/3。\n消耗：每次触发消耗1张符箓。\n类型：被动型；炼气起可用，无上阵冷却。\n触发：条件满足时自动消耗1张，产生一次效果。",
+    "description": "回复：自主武器直接攻击实际伤及气血后，回复4点体力，最多至体力上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
     "flavor_description": "锋芒破开防护的一刻，散逸战意被符纹收回掌中。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jifengfu"
   },
@@ -9331,5 +9366,577 @@
     "description": "用途：土地庙敬香祈愿。\n数量：每个为1支香。",
     "flavor_description": "细香一缕，寄托凡尘心愿。青烟袅袅升起，愿土地神照拂行路之人。",
     "source_location": "docs/tudimiao-prayer-design.md"
+  },
+  {
+    "id": "base.map_item.jinsuidan",
+    "name": "金髓丹",
+    "flavor_description": "果香藏在温金色的药丸里，厚实药力于入腹时散开。",
+    "category": "pill",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-danyao-jinsuidan.webp",
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "resource": "hp",
+        "value": 24
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "resource": "stamina",
+        "value": 30
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 14,
+    "source_location": "docs/alchemy-integration-20261201.md",
+    "uses_per_unit": 1,
+    "subcategory": "丹药",
+    "first_ready": true,
+    "art_outline_px": 1,
+    "grant_on_start": false,
+    "planned_icon": "res://assets/item-danyao-jinsuidan.webp",
+    "art_status": "用户提供正式WebP，2026-12-01采用",
+    "default_manual": true,
+    "pill_function": "recovery"
+  },
+  {
+    "id": "base.map_item.ningxidan",
+    "name": "凝息丹",
+    "flavor_description": "澄青丹丸收敛着一缕灵息，待灵力亏耗时化开。",
+    "category": "pill",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-danyao-ningxidan.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "resource": "spirit",
+        "value": 12
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 12,
+    "source_location": "docs/alchemy-integration-20261201.md",
+    "uses_per_unit": 1,
+    "subcategory": "丹药",
+    "first_ready": true,
+    "art_outline_px": 1,
+    "grant_on_start": false,
+    "planned_icon": "res://assets/item-danyao-ningxidan.webp",
+    "art_status": "用户提供正式WebP，2026-12-01采用",
+    "activation_threshold": {
+      "resource": "spirit",
+      "numerator": 2,
+      "denominator": 3
+    },
+    "pill_function": "recovery"
+  },
+  {
+    "id": "base.map_item.qingshangdan",
+    "name": "清伤丹",
+    "flavor_description": "药气清而微苦，先舒沉疴，再温养受损的躯体。",
+    "category": "pill",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-danyao-qingshangdan.webp",
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "cleanse_status",
+        "status": "重伤",
+        "value": 4
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "restore_instant",
+        "resource": "hp",
+        "value": 6
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 18,
+    "source_location": "docs/alchemy-integration-20261201.md",
+    "uses_per_unit": 1,
+    "subcategory": "丹药",
+    "first_ready": true,
+    "art_outline_px": 1,
+    "grant_on_start": false,
+    "planned_icon": "res://assets/item-danyao-qingshangdan.webp",
+    "art_status": "用户提供正式WebP，2026-12-01采用",
+    "requires_status": "重伤",
+    "pill_function": "cleanse"
+  },
+  {
+    "id": "base.map_item.throwable_bojiabiao",
+    "name": "剥甲镖",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 700,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-fp-bojiabiao.webp",
+    "planned_icon": "res://assets/item-anqi-fp-bojiabiao.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.none",
+    "base_damage": 18,
+    "damage_type": "斩击",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 8,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.steel",
+      "base.material_type.tooth"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 18,
+        "damage_type": "斩击"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "破甲",
+        "value": 2,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "刃口磨成数道薄棱，专寻甲片衔接处削落。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_liaoyading",
+    "name": "獠牙钉",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 701,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-fp-liaoyading.webp",
+    "planned_icon": "res://assets/item-anqi-fp-liaoyading.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.none",
+    "base_damage": 16,
+    "damage_type": "穿刺",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 7,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.bone",
+      "base.material_type.iron"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 16,
+        "damage_type": "穿刺"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "流血",
+        "value": 2,
+        "gate": "hp_damage"
+      }
+    ],
+    "flavor_description": "兽牙裹着窄铁箍，尖端微弯，拔出时常会带开伤口。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_fuzusuochui",
+    "name": "缚足索锤",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 702,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-fp-fuzusuochui.webp",
+    "planned_icon": "res://assets/item-anqi-fp-fuzusuochui.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.none",
+    "base_damage": 10,
+    "damage_type": "钝击",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 0,
+    "material_tags": [
+      "base.material_type.iron",
+      "base.material_type.spider_silk"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 10,
+        "damage_type": "钝击"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "缠绕",
+        "value": 4,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "短索两端缀着铁坠，蛛丝藏在绳股间，抛出便向周遭缠去。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_zhuifengyubiao",
+    "name": "追风羽镖",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 703,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-zhuifengyubiao.webp",
+    "planned_icon": "res://assets/item-anqi-lp-zhuifengyubiao.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.wind",
+    "base_damage": 36,
+    "damage_type": "斩击",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 7,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.steel",
+      "base.material_type.feather"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 36,
+        "damage_type": "斩击"
+      }
+    ],
+    "flavor_description": "镖尾嵌着掠风飞羽，敌人步势一乱，刃光便趁隙追近。",
+    "source_location": "docs/consumable-integration-20261202.md",
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "target_status",
+      "status": "失衡",
+      "ratio": 0.25
+    }
+  },
+  {
+    "id": "base.map_item.throwable_liekezhui",
+    "name": "裂壳锥",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 704,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-liekezhui.webp",
+    "planned_icon": "res://assets/item-anqi-lp-liekezhui.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.metal",
+    "base_damage": 38,
+    "damage_type": "穿刺",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.steel",
+      "base.material_type.shell"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 38,
+        "damage_type": "穿刺"
+      }
+    ],
+    "flavor_description": "硬壳碎片与精铁合成螺棱，破开甲面后还会沿裂处向里楔入。",
+    "source_location": "docs/consumable-integration-20261202.md",
+    "equipment_rules": {
+      "op": "hit_reduce_armor",
+      "power": 6
+    }
+  },
+  {
+    "id": "base.map_item.throwable_chizonghuoji",
+    "name": "赤鬃火蒺",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 705,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-chizonghuoji.webp",
+    "planned_icon": "res://assets/item-anqi-lp-chizonghuoji.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.fire",
+    "base_damage": 36,
+    "damage_type": "法术型",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.copper",
+      "base.material_type.fur",
+      "base.material_type.jade"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 36,
+        "damage_type": "法术型"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "灼烧",
+        "value": 3,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "铜蒺中卷着赤鬃与温玉粉，撞碎时散出一团黏人的火星。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_shuangxizhu",
+    "name": "霜息珠",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 706,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-shuangxizhu.webp",
+    "planned_icon": "res://assets/item-anqi-lp-shuangxizhu.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.water",
+    "base_damage": 24,
+    "damage_type": "法术型",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 8,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.jade",
+      "base.material_type.animal_tissue"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 24,
+        "damage_type": "法术型"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "寒霜",
+        "value": 4,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "淡玉薄壳裹住一口寒息，摇动无声，裂开才透出沁骨凉意。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_zhenmingdan",
+    "name": "震鸣弹",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 707,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-zhenmingdan.webp",
+    "planned_icon": "res://assets/item-anqi-lp-zhenmingdan.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.wind",
+    "base_damage": 20,
+    "damage_type": "法术型",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 9,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.pottery",
+      "base.material_type.membrane",
+      "base.material_type.sand"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 20,
+        "damage_type": "法术型"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "失衡",
+        "value": 3,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "陶壳内藏着绷紧的震鸣囊，落处一声短啸，足下节奏便乱了半拍。",
+    "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.throwable_shimaizhen",
+    "name": "蚀脉针",
+    "category": "throwable",
+    "subcategory": "暗器",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 708,
+    "grant_on_start": false,
+    "icon": "res://assets/item-anqi-lp-shimaizhen.webp",
+    "planned_icon": "res://assets/item-anqi-lp-shimaizhen.webp",
+    "art_status": "用户提供正式WebP，2026-12-02授权采用",
+    "art_outline_px": 1,
+    "card_frame": "res://assets/level-3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "rule_version": 1,
+    "element": "base.element.none",
+    "base_damage": 24,
+    "damage_type": "穿刺",
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 10,
+    "hit_chance": 0.9,
+    "uses_per_unit": 1,
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.steel",
+      "base.material_type.poison"
+    ],
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "damage",
+        "value": 24,
+        "damage_type": "穿刺"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "枯脉",
+        "value": 2,
+        "gate": "hit"
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "target": "enemy",
+        "status": "重伤",
+        "value": 2,
+        "gate": "hit"
+      }
+    ],
+    "flavor_description": "针身浸过稠暗毒液，创口细小，阴寒药性却久久滞在经脉间。",
+    "source_location": "docs/consumable-integration-20261202.md"
   }
 ]

@@ -1,12 +1,12 @@
 {
   "quest_id": "quest.prologue.hewanchuhuan",
-  "enabled": false,
+  "enabled": true,
   "board_id": "base.notice_board.qingshizhen",
   "mayor": {
     "map_id": "base.map.quyu.qingshizhen",
-    "point_id": "base.map.quyu.qingshizhen.point.n11"
+    "point_id": "base.map.quyu.qingshizhen.point.n37"
   },
-  "accepted_location": "青石镇·公告板",
+  "accepted_location": "青石镇·客栈前街口",
   "materials": [
     {
       "item_id": "base.material.shanlang_fang",
@@ -25,12 +25,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -65,12 +65,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.zhoubinghe": {
@@ -88,27 +88,37 @@
   "scenes": {
     "notice": {
       "lines": [
-        "（公告板上多了一张清理河湾兽患的告示，落款是镇长周秉和。）",
-        "（近来河湾山兽伤人，行路采药者须多加留意。现悬赏清理路旁山狼与野猪，有意者请到古树下找镇长问明路段及所需凭证，办妥后凭物领取酬劳。切勿孤身深入山林。）",
-        "镇里也在管这件事了。"
+        "（周镇长站在街口，正叮嘱过路的乡亲留意河湾一带的山兽。见你走近，他朝你招了招手。）",
+        "听钱掌柜说，这回是你帮他脱了险。河湾那条路，近来实在不太平。",
+        "镇里想请人清理常有人走的那几段路，免得采药、运货的人再受伤。你可愿意帮这个忙？"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu",
-        "base.map_player.chen_yu"
+        "base.npc.zhoubinghe",
+        "base.npc.zhoubinghe"
       ]
     },
     "accepting": {
       "lines": [
-        "先到古树下找周镇长问问，别白跑一趟。"
+        "可以。周镇长，具体要留意哪些山兽？",
+        "路旁的山狼和野猪。别为了追兽往深山里跑，先顾住大家常走的路。",
+        "做完以后，拿什么回来交验？",
+        "山狼尖牙两份、赤鬃獠牙一份。备齐后回这街口找我，酬劳十八枚灵石。",
+        "好，我记下了。",
+        "量力而行。遇上应付不了的，先回来，别为这份委托伤了自己。"
       ],
       "line_speakers": [
-        "base.map_player.chen_yu"
+        "base.map_player.chen_yu",
+        "base.npc.zhoubinghe",
+        "base.map_player.chen_yu",
+        "base.npc.zhoubinghe",
+        "base.map_player.chen_yu",
+        "base.npc.zhoubinghe"
       ]
     },
     "decline": {
       "lines": [
-        "先记下，等有空再来。"
+        "我眼下还有些事，等腾出手再来帮忙。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu"
@@ -124,19 +134,19 @@
     },
     "details": {
       "lines": [
-        "周镇长，我看了公告板上的悬赏，想问问河湾那边的事。",
-        "（将手边的记录合上，示意你走近。）",
+        "周镇长，清理河湾山兽的事，我想再问清楚些。",
+        "（周镇长合上手边的记录，转过身来听你说话。）",
         "医馆已经让人报过信了。听说那位受伤弟子，是你和清禾接回来的？",
         "嗯。山兽有些往路边跑，采药、运货的人都容易碰上。",
         "正是担心这个。先顾住常有人经过的路段，别为了追兽跑进深山。",
         "做完以后，拿什么回来交验？",
-        "山狼尖牙两份、赤鬃獠牙一份。带回来交给我，酬劳八枚灵石。",
+        "山狼尖牙两份、赤鬃獠牙一份。带回来交给我，酬劳十八枚灵石。",
         "好，我记下了。",
         "量力而行。遇上应付不了的，先回来，别为一份悬赏伤了自己。"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.npc.zhoubinghe",
+        "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
         "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
@@ -149,21 +159,21 @@
     "delivery": {
       "lines": [
         "周镇长，悬赏要的东西带来了。",
-        "（将分装好的山狼尖牙与赤鬃獠牙放到桌上。）",
-        "（逐一验看，核对数量，再将交来的材料收好。）",
+        "（你将分装好的山狼尖牙与赤鬃獠牙递给周镇长。）",
+        "（周伯逐一验看，核对数量，再将交来的材料收好。）",
         "齐了。这是说好的酬劳，收着吧。",
         "希望路上能太平些。",
         "能少些危险，就是好事。镇里也会继续留意路况，不能让采药、赶路的人全靠运气。",
-        "（将酬劳交给你，在记录上记下一笔。）"
+        "（周伯将酬劳交给你，在记录上记下一笔。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
-        "base.npc.zhoubinghe",
+        "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
         "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
-        "base.npc.zhoubinghe"
+        "base.map_player.chen_yu"
       ]
     }
   },
@@ -171,7 +181,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 8,
+      "quantity": 18,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],
@@ -184,13 +194,13 @@
   "objectives": [
     {
       "id": "details",
-      "text": "到古树下找周秉和，了解悬赏详情",
+      "text": "向周秉和问明委托详情",
       "show_count": false,
       "completed": false,
       "targets": [
         {
           "map_id": "base.map.quyu.qingshizhen",
-          "point_id": "base.map.quyu.qingshizhen.point.n11",
+          "point_id": "base.map.quyu.qingshizhen.point.n37",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]
@@ -239,7 +249,7 @@
       "targets": [
         {
           "map_id": "base.map.quyu.qingshizhen",
-          "point_id": "base.map.quyu.qingshizhen.point.n11",
+          "point_id": "base.map.quyu.qingshizhen.point.n37",
           "world_location_id": "base.world_location.qingshizhen"
         }
       ]

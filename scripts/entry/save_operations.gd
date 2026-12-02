@@ -61,4 +61,5 @@ static func delete_slot(catalog: RefCounted, path: String) -> String:
 		if DirAccess.remove_absolute(entry.removed)!=OK:
 			push_warning("存档已从列表移除，待清理文件："+entry.removed)
 	# Retain registered slot identities as empty reservations, without renumbering others.
+	preload("res://scripts/entry/save_preview_files.gd").prune(path)
 	return ""

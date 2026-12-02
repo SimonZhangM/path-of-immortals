@@ -1,0 +1,106 @@
+[
+  {
+    "path": "assets/UI-task-mid-zhi-banriqingxian.webp",
+    "size": [
+      460,
+      307
+    ],
+    "sha256": "668e75f66a65c80ccb0617fb9d1f6d9a4b49aac6199a6af1e6a296f2a41135af"
+  },
+  {
+    "path": "assets/UI-task-mid-zhi-gushujiyuan.webp",
+    "size": [
+      460,
+      307
+    ],
+    "sha256": "0006047be4493aecfdc12d49eeea7db6946d6b0321f33a90a2aaf0c00fc0919e"
+  },
+  {
+    "path": "assets/UI-task-right-zhi-banriqingxian.webp",
+    "size": [
+      1303,
+      434
+    ],
+    "sha256": "0f75ecfdef7297505bb54e5d0e6d2e961150e7a3c55d4f9a6a0193e5bd486759"
+  },
+  {
+    "path": "assets/UI-task-right-zhi-gushujiyuan.webp",
+    "size": [
+      1303,
+      434
+    ],
+    "sha256": "54ca7bcb00b0425d0a80f646d6bcd54653490689accf36566f6c04cd8dfcf927"
+  },
+  {
+    "path": "assets/map-event-z10-1.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "57df54df783fa9d6b6a3698de6f52c85502e5ba8b90b3b4aa2cf85f966c8c0a9"
+  },
+  {
+    "path": "assets/map-event-z10-2.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "c0eb9115dbc5a8fb404a2deda8902418b6c52d84ccfe3153425715c95d022775"
+  },
+  {
+    "path": "assets/map-event-z10-3.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "ea3e9dc73157d6de7fa3a567f71ab5fc3ff343850bd930d931213afcacb6de98"
+  },
+  {
+    "path": "assets/map-event-z10-4.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "165c90ca6366b6c521e564bbe2db5efd3e59a57fe301eee00c113f87fdae78a0"
+  },
+  {
+    "path": "assets/map-event-z9-1.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "1962a603ea46b7beafe5eb4f256e657e338c8cd4d9fb1240bf7e8642ecd695bc"
+  },
+  {
+    "path": "assets/map-event-z9-2.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "58ac276c33a493450be1e41b178eb328e2182c8958b404782065a6ee320c2ca0"
+  },
+  {
+    "path": "assets/map-event-z9-3a.webp",
+    "size": [
+      1672,
+      940
+    ],
+    "sha256": "6ff6e97a62bea2050a3dcdeb33355d02c88e0db6890bc7b1fdffcc746fd44afd"
+  },
+  {
+    "path": "assets/map-event-z9-3b.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "3c1eaa79cde7f10476f57a12f505dacc449f3c2c6e2c611ec847276667d21929"
+  },
+  {
+    "path": "assets/map-event-z9-4.webp",
+    "size": [
+      1672,
+      941
+    ],
+    "sha256": "2eec4809abbdb4ffe5f2f546214f6294da1f40605d517f3d666a8915545dec5b"
+  }
+]

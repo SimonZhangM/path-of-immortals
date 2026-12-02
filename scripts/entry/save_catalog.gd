@@ -119,6 +119,7 @@ func describe(path: String, slot: int) -> Dictionary:
 			row.duration_note = "仅统计接入时长记录之后的游玩；此前时长未记录。"
 		else: row.duration_note = "实际进入角色后的累计在线时长，不计离线、开始菜单及加载等待。"
 	var timestamp := int(info.get("saved_at_unix",FileAccess.get_modified_time(source)))
+	row.saved_at_unix_ms = int(info.get("saved_at_unix_ms",timestamp*1000))
 	var bias := int(info.get("timezone_bias",Time.get_time_zone_from_system().bias))
 	row.saved_at = timestamp_text(timestamp,bias)
 	return row

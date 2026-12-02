@@ -79,7 +79,9 @@ static func battle_ready(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).stage=="battle"
 
 static func shop_away(state: MapLoadoutState) -> bool:
-	return accepted(state) and story(state).stage!="completed"
+	# Qian has already left by the time Qinghe finishes the rescue at the river.
+	# The player should see the closed shop on returning, before accepting his quest.
+	return story(state).stage!="completed" and (RiverQuest.done(state,"pickup") or accepted(state))
 
 static func pharmacy_departed(state: MapLoadoutState) -> bool:
 	# The retired NPC topic remains a valid fact in older saves.

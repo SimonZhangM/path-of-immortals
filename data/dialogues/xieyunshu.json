@@ -200,11 +200,12 @@
         },
         {
           "speaker": "player",
-          "text": "你倒分得挺清楚。"
+          "text": "还以为你要拿它们考我，哪件更好呢。",
+          "text_female": "我还等着你告诉我，哪件更好呢。"
         },
         {
           "speaker": "npc",
-          "text": "当然。眼力好，可不能连自己看见的和自己猜的都混在一起。"
+          "text": "这可不能乱夸。你真买回去，发现只多了一道花纹，还不得回来找我？🙂"
         }
       ]
     },
@@ -1011,7 +1012,7 @@
         },
         {
           "speaker": "npc",
-          "text": "当然是真的。"
+          "text": "当然想呀。"
         },
         {
           "speaker": "npc",
@@ -1233,7 +1234,7 @@
         },
         {
           "speaker": "player",
-          "text": "听水声有什么特别的？"
+          "text": "和你家那边的海浪声不一样吧？"
         },
         {
           "speaker": "npc",
@@ -1275,7 +1276,8 @@
         },
         {
           "speaker": "player",
-          "text": "你知道原物长什么样，我又不知道。这里是绳穿过去的孔？"
+          "text": "你知道原物长什么样，我又不知道。这里是绳穿过去的孔？",
+          "text_female": "我没见过原物，一时没认出来。这里是绳穿过去的孔？"
         },
         {
           "speaker": "npc",
@@ -1888,7 +1890,7 @@
           },
           {
             "speaker": "npc",
-            "text": "{player.surname}师弟，欢迎入宗！😄"
+            "text": "{player.surname}{player.junior_title}，欢迎入宗！😄"
           }
         ],
         "archive_topic": "chat",

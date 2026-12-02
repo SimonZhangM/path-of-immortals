@@ -119,7 +119,7 @@ func scenario() -> void:
 	check(not RiverQuest.training_notice_pending(state) and map.content.get_node("Points/N32/Sign").visible,"confirmation restores river sign without moving node")
 	var objective: Dictionary=HomecomingQuest.data.objectives.practice[0]
 	check(objective.text=="积累修为至100%，具备突破条件" and objective.targets[0].point_id==river_event.point_id,"practice objective points to available river site")
-	check(HomecomingQuest.data.objectives.practice[1].text=="在母亲家尝试突破，达到炼气一层","objective omits keyboard instruction")
+	check(HomecomingQuest.data.objectives.practice[1].text=="在母亲家尝试突破（打开【突破】面板），达到炼气一层","objective names the breakthrough panel")
 	for line: String in HomecomingQuest.data.scenes.preparation.lines:
 		check("100%" not in line and "按T" not in line and "气血和体力" not in line,"mother dialogue stays in character")
 	print("RIVER TRAINING: %d checks, %d failures; %s"%[checks,failures,directory])

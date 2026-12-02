@@ -90,6 +90,9 @@ func _start_with_loading_impl(require_save := true) -> void:
 	destination.staged_startup = true
 	destination.defer_optional_views = true
 	destination.process_mode = Node.PROCESS_MODE_DISABLED
+	# Explicit resume/new-game is a new timeline, unlike map transfers or battle returns.
+	# Reset before _setup_events can hide signs using the previous run's depletion.
+	MapEventState.begin_session()
 	var progress_listener := func(value: float): overlay.set_progress(lerpf(0.32, 0.98, clampf(value, 0.0, 1.0)))
 	destination.startup_progress.connect(progress_listener)
 	get_tree().root.add_child(destination)

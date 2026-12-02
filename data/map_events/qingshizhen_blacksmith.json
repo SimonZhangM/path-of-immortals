@@ -6,10 +6,11 @@
   "catalog": "res://data/shops/qingshizhen_blacksmith.json",
   "dialogue": "res://data/dialogues/hantieshan.json",
   "presentation": {
-    "title_center_y": 133.0,
-    "background": "res://assets/tanchuang-qingshizhen-tiejiangpu.webp",
-    "conversation_background": "res://assets/tanchuang-qingshizhen-tiejiangpu2.webp",
-    "crafting_background": "res://assets/tanchuang-qingshizhen-tiejiangpu3.webp",
+    "title_center_y": 139.5,
+    "background": "res://assets/tanchuang-tongyong-tiejiangp-jiaoyi.webp",
+    "conversation_background": "res://assets/tanchuang-tongyong-tiejiangp-chat.webp",
+    "crafting_background": "res://assets/tanchuang-tongyong-tiejiangp-qianghua.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "conversation_portrait": "res://assets/ui-portrait-hantieshan.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-tiejiangpu-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"

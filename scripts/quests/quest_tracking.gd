@@ -3,6 +3,7 @@ extends RefCounted
 ## One active tracked task; an unfinished main quest is the default fallback.
 const LIMIT := 1
 const LEGACY_LIMIT := 3
+const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 static var presentation: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/task_list.json"))
 static var sidebar: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/task_sidebar.json"))
 
@@ -28,12 +29,13 @@ static func entries(state: MapLoadoutState) -> Array:
 		elif entry.id==QinglanDepartureQuest.ID and QinglanDepartureQuest.accepted(state): result.append(QinglanDepartureQuest.display_entry(state,entry))
 		elif entry.id==DeerRestQuest.ID and DeerRestQuest.accepted(state): result.append(DeerRestQuest.display_entry(state,entry))
 		elif entry.id==RiverBountyQuest.ID and RiverBountyQuest.accepted(state) and (RiverBountyQuest.enabled() or RiverBountyQuest.story(state).completed): result.append(RiverBountyQuest.display_entry(state,entry))
+		elif entry.id==Patrol.ID and Patrol.accepted(state): result.append(Patrol.display_entry(state,entry))
 		elif entry.id==OldBenchQuest.ID and OldBenchQuest.accepted(state): result.append(OldBenchQuest.display_entry(state,entry))
 		elif entry.id==FishingNetQuest.ID and FishingNetQuest.accepted(state): result.append(FishingNetQuest.display_entry(state,entry))
 		elif entry.id==MerchantRoadQuest.ID and MerchantRoadQuest.accepted(state): result.append(MerchantRoadQuest.display_entry(state,entry))
 		elif entry.id in MountainSideQuests.IDS and MountainSideQuests.accepted(state,entry.id): result.append(MountainSideQuests.display_entry(state,entry))
 		elif entry.id==MountainSideQuests.JOURNAL and MountainSideQuests.completed(state,MountainSideQuests.MARKS): result.append(MountainSideQuests.display_entry(state,entry))
-		elif entry.id not in [QuestState.ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID]+MountainSideQuests.IDS+[MountainSideQuests.JOURNAL]: result.append(entry.duplicate(true))
+		elif entry.id not in [QuestState.ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID,Patrol.ID]+MountainSideQuests.IDS+[MountainSideQuests.JOURNAL]: result.append(entry.duplicate(true))
 	return result
 
 static func category_index(id: String) -> int:

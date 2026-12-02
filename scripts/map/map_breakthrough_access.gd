@@ -15,7 +15,10 @@ static func eligibility_error(state) -> String:
 
 static func can_open(state) -> bool:
 	if state==null: return false
-	if state.is_test_save: return true
-	# Retain access to an existing attempt/result for resume, adjustment or confirmation.
+	# Rank/settlement flags take priority over a retained successful result receipt.
+	# The already-open result screen can still be confirmed through its existing flow.
+	if int(state.growth.get("realm",0))>int(rule.realm) or state.narrative.flags.get("base.story.chaoshengguichu.qi_confirmed",false): return false
+	# Only unfinished characters may resume an attempt or review its result.
 	if state.growth.get("breakthrough_attempt",{}).get("phase","") in ["running","paused","succeeded","failed"]: return true
+	if state.is_test_save: return true
 	return eligibility_error(state).is_empty()

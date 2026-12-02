@@ -1,0 +1,76 @@
+extends SceneTree
+
+const Document = preload("res://scripts/map/map_story_document.gd")
+const OUTPUT := "res://artifacts/story-letter-reveal-20261201/"
+var checks := 0
+var failures := 0
+var confirmations := 0
+
+func _initialize() -> void:
+	run.call_deferred()
+
+func check(ok: bool, message: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(message)
+
+func shot(label: String) -> void:
+	if DisplayServer.get_name()=="headless": return
+	await process_frame
+	await RenderingServer.frame_post_draw
+	check(root.get_texture().get_image().save_png(OUTPUT+label+".png")==OK,"capture "+label)
+
+func run() -> void:
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
+	var doc := Document.new()
+	root.add_child(doc)
+	doc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	doc.continued.connect(func(): confirmations += 1)
+	var pages: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/qinglan_departure.json")).scenes.letters.documents
+	for key: String in ["2","4"]:
+		var page: Dictionary = pages[key]
+		doc.present(page,true)
+		var tween: Tween = doc._reveal_tween
+		tween.pause()
+		check(doc.panel.modulate.a==0 and doc.title.visible_characters==0 and doc.body.visible_characters==0,"blank transparent letter starts "+key)
+		doc.action.pressed.emit()
+		check(confirmations==0 and not doc.can_continue(),"early confirmation blocked")
+		tween.custom_step(0.25)
+		check(is_equal_approx(doc.panel.modulate.a,0.5) and doc.title.visible_characters==0,"paper fades before text")
+		await shot(key+"-paper")
+		doc.present(page,true)
+		check(doc._reveal_tween==tween and is_equal_approx(doc.panel.modulate.a,0.5),"same-page refresh preserves animation")
+		tween.custom_step(0.251)
+		tween.custom_step(0.12)
+		check(doc.title.visible_characters>0 and doc.title.visible_characters<doc.title.text.length() and doc.body.visible_characters==0,"title writes before body")
+		tween.custom_step(doc.title.text.length()/Document.LETTER_CHARACTERS_PER_SECOND-0.12+0.001)
+		tween.custom_step(0.8)
+		check(doc.body.visible_characters>0 and doc.body.visible_characters<doc.body.get_total_character_count() and doc.action.modulate.a==0,"body writes with button hidden")
+		await shot(key+"-writing")
+		tween.custom_step(doc.body.get_total_character_count()/Document.LETTER_CHARACTERS_PER_SECOND-0.8+0.001)
+		tween.custom_step(0.25)
+		check(doc.body.visible_characters==doc.body.get_total_character_count() and doc.action.modulate.a>0 and doc.action.modulate.a<1 and not doc.can_continue(),"button fades only after all text")
+		doc.action.pressed.emit()
+		check(confirmations==0,"button fade cannot skip letter")
+		tween.custom_step(0.3)
+		check(doc.can_continue() and doc.action.modulate.a==1 and doc.title.visible_characters==-1 and doc.body.visible_characters==-1,"full letter ready")
+		await shot(key+"-complete")
+		doc.hide()
+	# Immediate item reading and the small prologue ending retain their behavior.
+	doc.present(pages["2"])
+	check(doc.can_continue() and doc._reveal_tween==null and doc.body.visible_characters==-1,"non-story reading stays immediate")
+	doc.present(pages["8"],true)
+	check(doc.can_continue() and doc.action.text=="结束" and doc._reveal_tween==null,"small ending does not animate")
+	doc.present(pages["4"],true)
+	var canceled: Tween = doc._reveal_tween
+	doc.hide()
+	check(not canceled.is_valid() and doc._reveal_tween==null,"hide cancels obsolete animation")
+	doc.present(pages["2"],true)
+	doc._reveal_tween.custom_step(60)
+	doc.action.pressed.emit()
+	check(confirmations==1,"ready button confirms once")
+	doc.queue_free()
+	await process_frame
+	print("STORY_LETTER_REVEAL: %d checks; %d failures"%[checks,failures])
+	quit(1 if failures else 0)

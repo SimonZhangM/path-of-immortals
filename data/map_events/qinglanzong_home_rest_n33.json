@@ -12,7 +12,7 @@
   "duration_days": 1,
   "warehouse_id": "base.warehouse.qinglanzong.home",
   "presentation": {
-    "background": "res://assets/tanchuang-qingshizhen-shineizijia1.webp",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",
     "illustration": "res://assets/tanchuang-huifu-qinglanzong-wodezhusuo.webp",
     "rest_icon": "res://assets/tanchuang-huifu-qinglanzong-wodezhusuo-small.webp"
   }

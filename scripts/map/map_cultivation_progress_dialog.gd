@@ -7,15 +7,15 @@ signal board_requested
 signal technique_requested
 
 const INK := MapCultivationDialog.INK
-const PICTURE_FRAME := MapCultivationDialog.PICTURE_FRAME
-# Source-image anchors: heading divider and cultivation-info outer frame top.
+# Source-image anchors: heading divider and cultivation-info title capsule top.
 # Re-measure these two edges when the stage-two background is replaced.
-const STATUS_DESCRIPTION_BAND := Vector2(194,273)
-const STATUS_DESCRIPTION_OFFSET_Y := -5.0
+const STATUS_DESCRIPTION_BAND := Vector2(184,250)
+const SECTION_HEADING_RECTS := [Rect2(1033,250,200,36),Rect2(1033,418,200,36)]
 const INFO_FRAME_RECTS := [Rect2(863,306,175,61),Rect2(1047,306,175,61),Rect2(1231,306,176,61)]
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
+var inner_frame: TextureRect
 var heading: Label
 var description: Label
 var location_label: Label
@@ -36,6 +36,7 @@ var technique_slot: Button
 var technique_slot_image: TextureRect
 var technique_slot_plus: Label
 var leave_button: Button
+var leave_caption: Label
 var board_button: Button
 var pause_button: Button
 var end_button: Button
@@ -77,21 +78,35 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
-	var picture_rect:=Rect2(Vector2(460,451)-PICTURE_FRAME.get_size()*0.5,PICTURE_FRAME.get_size())
-	illustration=_image(picture_rect.grow(-4))
+	illustration=_image(MapCultivationDialog.COMMON_ILLUSTRATION)
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
-	_image(picture_rect).texture=PICTURE_FRAME
-	heading=_label("修炼中",Rect2(936,107,270,81),50)
+	var fade:=ShaderMaterial.new()
+	fade.shader=MapCultivationDialog.ILLUSTRATION_FADE
+	illustration.material=fade
+	inner_frame=_image(FRAME)
+	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
+	var inner_atlas:=AtlasTexture.new()
+	inner_atlas.atlas=MapCultivationDialog.COMMON_FRAME_ART
+	inner_atlas.region=FRAME
+	inner_frame.texture=inner_atlas
+	inner_frame.z_index=illustration.z_index+1
+	heading=_label("修炼中",Rect2(936,100,270,81),50)
 	heading.add_theme_font_override("font",_hei)
-	description=_label("",Rect2(850,STATUS_DESCRIPTION_BAND.x+STATUS_DESCRIPTION_OFFSET_Y,562,STATUS_DESCRIPTION_BAND.y-STATUS_DESCRIPTION_BAND.x),21)
-	leave_button=_button(Rect2(1216,122,204,55))
-	var leave_caption:=_label("结束修炼",Rect2(1216,122,178,55),27,HORIZONTAL_ALIGNMENT_CENTER)
+	heading.set_meta("center_visible_text",true)
+	description=_label("",Rect2(850,STATUS_DESCRIPTION_BAND.x,562,STATUS_DESCRIPTION_BAND.y-STATUS_DESCRIPTION_BAND.x),21)
+	description.set_meta("center_visible_text",true)
+	description.set_meta("ink_center_offset",1.0)
+	leave_button=_button(Rect2(1216,110,204,58))
+	leave_caption=_label("结束修炼",Rect2(1216,110,178,58),27,HORIZONTAL_ALIGNMENT_CENTER)
 	leave_caption.add_theme_font_override("font",_hei)
+	leave_caption.set_meta("center_visible_text",true)
 	leave_button.pressed.connect(func(): ended.emit())
-	for spec in [{"name":"修炼信息","y":255},{"name":"修炼进度","y":419}]:
-		var label:=_label(spec.name,Rect2(1033,spec.y,200,37),26,HORIZONTAL_ALIGNMENT_CENTER)
+	for index in 2:
+		var label:=_label(["修炼信息","修炼进度"][index],SECTION_HEADING_RECTS[index],26,HORIZONTAL_ALIGNMENT_CENTER)
 		label.add_theme_font_override("font",_harmony)
+		label.set_meta("center_visible_text",true)
+		label.set_meta("ink_center_offset",-1.0)
 	# The refreshed artwork omits the three inner outlines. Preserve their old
 	# local geometry, translated down with the enclosing frame by 13 source px.
 	for rect: Rect2 in INFO_FRAME_RECTS:
@@ -125,6 +140,7 @@ func _init() -> void:
 	_style_button(technique_slot,true)
 	_place(technique_slot,Rect2(404,400.5,112,112))
 	technique_slot_plus=_label("+",Rect2(404,395.5,112,112),76,HORIZONTAL_ALIGNMENT_CENTER)
+	technique_slot_plus.set_meta("center_visible_text",true)
 	technique_slot_plus.add_theme_color_override("font_color",Color("f4d47c"))
 	technique_slot_image=_image(Rect2(412,408.5,96,96))
 	technique_slot_image.hide()
@@ -205,10 +221,16 @@ func present(value: MapCultivationSession) -> void:
 	session=value
 	session.changed.connect(refresh)
 	var atlas:=AtlasTexture.new()
-	atlas.atlas=load(session.event.stage_two.background)
+	atlas.atlas=load(MapCultivationDialog.COMMON_PROGRESS_BACKGROUND)
 	atlas.region=FRAME
 	backing.texture=atlas
 	illustration.texture=load(session.event.stage_two.illustration)
+	# Scene art can place the Taiji disc away from the illustration's midpoint.
+	var slot_center: Array=session.event.stage_two.get("technique_slot_center",[460,456.5])
+	var center:=Vector2(slot_center[0],slot_center[1])
+	technique_slot.set_meta("source_rect",Rect2(center-Vector2(56,56),Vector2(112,112)))
+	technique_slot_plus.set_meta("source_rect",Rect2(center-Vector2(56,56),Vector2(112,112)))
+	technique_slot_image.set_meta("source_rect",Rect2(center-Vector2(48,48),Vector2(96,96)))
 	description.text=session.event.stage_two.description
 	location_label.text=session.event.title
 	mode_label.text=session.mode_name
@@ -258,6 +280,8 @@ func _layout() -> void:
 			control.add_theme_font_size_override("font_size",maxi(1,roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position=((rect.position-FRAME.position)*factor).round()
 		control.size=(rect.size*factor).round()
+		if control.get_meta("center_visible_text",false): center_visible_text(control)
+	illustration.material.set_shader_parameter("draw_width",illustration.size.x)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

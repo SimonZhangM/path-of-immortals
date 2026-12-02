@@ -2,6 +2,8 @@ class_name NpcDialogueActions
 extends RefCounted
 
 static func command(state: MapLoadoutState, library: NpcDialogueLibrary, action: String, path: String, topic := "", context: Dictionary = {}) -> String:
+	if library.definition.id=="base.npc.suqinghe" and MountainSideQuests.outing_away(state,MountainSideQuests.QINGHE): return "清禾正在与你出游，回到医馆后再聊。"
+	if library.definition.id=="base.npc.xieyunshu" and MountainSideQuests.xie_away(state): return "云舒暂时离柜，顾师兄正在代班。"
 	if library.definition.id=="base.npc.suqinghe" and RiverQuest.doctor_away(state): return "清禾正在出诊，暂时不在医馆。"
 	if library.definition.id==HomecomingQuest.MOTHER and state.map_location!=HomecomingQuest.data.home: return "请回家再和娘说话。"
 	var prepared := MapLoadoutStore.candidate(state)

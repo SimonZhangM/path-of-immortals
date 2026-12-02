@@ -362,6 +362,8 @@ func _confirm_board_change() -> void:
 		board_change_dialog.error_label.text = manager.board_change_error(_pending_board_change.storage_id)
 
 func _bind_background_focus() -> void:
+	if not ally_panel.cards.is_empty():
+		ally_panel.cards[0].portrait_layout_changed.connect(_align_portrait_frames.call_deferred)
 	for panel in [ally_panel, enemy_panel]:
 		if not panel.bags.is_empty():
 			panel.bags[0].item_rect_changed.connect(_align_battle_boards.call_deferred)
@@ -371,6 +373,8 @@ func _bind_background_focus() -> void:
 	_update_background_focus.call_deferred()
 
 func _align_battle_boards() -> void:
+	_align_nameplates()
+	_align_portrait_frames()
 	if ally_panel.bags.is_empty() or enemy_panel.bags.is_empty(): return
 	var player_board: InventoryView = ally_panel.bags[0]
 	var enemy_board: InventoryView = enemy_panel.bags[0]
@@ -531,10 +535,7 @@ func _set_replay(enabled:bool)->void:
 	_battle_emblem.offset_bottom=center_y+emblem_size.y*.5
 	_battle_emblem.pivot_offset=emblem_size*.5
 	_battle_emblem.queue_redraw()
-	if enabled:
-		_align_replay_emblem.call_deferred()
-	elif enemy_panel != null and not enemy_panel.cards.is_empty():
-		enemy_panel.cards[0].position.y = TeamPanel.ACTOR_Y_OFFSET
+	_align_replay_emblem.call_deferred()
 	replay_filter="all"
 	_replay_controls.select_filter("all")
 	for panel in [ally_panel,enemy_panel]:
@@ -546,17 +547,28 @@ func _set_replay(enabled:bool)->void:
 			board.queue_redraw()
 
 func _align_replay_emblem() -> void:
+	_align_nameplates()
+	_align_portrait_frames()
 	if not replay_active or ally_panel.cards.is_empty() or enemy_panel.cards.is_empty():
 		return
 	var ally_portrait := ally_panel.cards[0].portrait
-	var enemy_card := enemy_panel.cards[0]
 	var ally_center := ally_portrait.get_global_rect().get_center()
-	var enemy_center := enemy_card.portrait.get_global_rect().get_center()
-	# The player's enlarged frame previously raised its circle slightly.
-	# Align the enemy group to that circle only while viewing the replay.
-	enemy_card.position.y += (ally_center.y - enemy_center.y) / enemy_card.get_global_transform().get_scale().y
 	var local_center := get_global_transform().affine_inverse() * ally_center
 	_battle_emblem.position.y = local_center.y - _battle_emblem.size.y * 0.5
+
+func _align_portrait_frames() -> void:
+	if ally_panel == null or enemy_panel == null or ally_panel.cards.is_empty() or enemy_panel.cards.is_empty():
+		return
+	enemy_panel.cards[0].align_portrait_frame_to(ally_panel.cards[0])
+
+func _align_nameplates() -> void:
+	if ally_panel == null or enemy_panel == null or ally_panel.cards.is_empty() or enemy_panel.cards.is_empty():
+		return
+	var player_plate: TextureRect = ally_panel.cards[0].nameplate
+	var enemy_plate: TextureRect = enemy_panel.cards[0].nameplate
+	var delta := player_plate.get_global_rect().end.y - enemy_plate.get_global_rect().end.y
+	if not is_zero_approx(delta):
+		enemy_plate.position.y += delta / enemy_plate.get_global_transform().get_scale().y
 
 func _replay_item_info_center() -> Vector2:
 	var emblem := _battle_emblem.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, _battle_emblem.size)
@@ -629,7 +641,11 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if victory_view in [VictoryView.BANNER, VictoryView.REWARDS]:
-		if event is InputEventKey: get_viewport().set_input_as_handled()
+		if event is InputEventKey:
+			if victory_view == VictoryView.REWARDS and victory_rewards.is_visible_in_tree() and not victory_rewards.accept_button.disabled:
+				if event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
+					victory_rewards.accept_requested.emit()
+			get_viewport().set_input_as_handled()
 		return
 	if board_change_dialog != null and board_change_dialog.visible:
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -683,6 +699,9 @@ func _refresh() -> void:
 	_bag_button.disabled = not manager.can_adjust()
 	var reviewing := replay_active
 	for panel in [ally_panel, enemy_panel]:
+		var lost := state.result == "victory" if panel.enemy_side else state.result in ["defeat", "retreat"]
+		for card: PartyMemberCard in panel.cards:
+			card.set_replay_defeated(reviewing and lost)
 		for board: InventoryView in panel.bags:
 			board.show_cooldown_badges = not reviewing
 			board.replay_mode = reviewing
@@ -825,6 +844,15 @@ func _on_events(events: Array[Dictionary]) -> void:
 	_log_panel.refresh_records()
 	var sounded := {}
 	for event in events:
+		if event["kind"] == "status_damage" and event.get("status", "") == "流血":
+			# Status damage already contains actual HP loss. Do not replay an impact or sound.
+			if float(event.get("value", 0)) <= 0: continue
+			for panel in [ally_panel, enemy_panel]:
+				for index in panel.members.size():
+					if panel.members[index].id == event.get("target_id", ""):
+						panel.cards[index].show_hit(float(event.value), 0.0, 0.0, false)
+						break
+			continue
 		if event["kind"] == "restore":
 			if float(event.get("value", 0)) <= 0: continue
 			if not is_visible_in_tree() or victory_view != VictoryView.NONE or manager.adjustment_open: continue
@@ -839,7 +867,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 		var target_panel := enemy_panel if event["side"] == 0 else ally_panel
 		for index in target_panel.members.size():
 			if target_panel.members[index].id == event["target_id"]:
-				target_panel.cards[index].show_hit(event["value"])
+				target_panel.cards[index].show_hit(event["value"], float(event.get("armor_absorbed", 0.0)), float(event.get("shield_absorbed", 0.0)))
 				var sound_key := "%s:%s:%s:%s" % [event.get("at_usec", 0), event.get("owner_id", ""), event.get("instance_id", event.get("item_id", "")), event["target_id"]]
 				if not sounded.has(sound_key):
 					sounded[sound_key] = true

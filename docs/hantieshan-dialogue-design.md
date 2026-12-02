@@ -1,5 +1,7 @@
 # 韩铁山对话合并与接入（2026-10-14）
 
+**2026-12-02对白润色已接入：**用户批准的34组对照中涉及本人物的改句已采用，纯动作旁白按主角观察视角显示；既有男女称谓与此前女主台词保留。本页旧稿与原始附件仅作来源，最新运行句位、男女版本及验证见[本轮实施记录](remaining-dialogue-integration-20261202.md)和[改前／改后对照](remaining-dialogue-review-20261202.md)。
+
 用户本轮明确接入铁匠铺主人韩铁山。合并顺序为[第一附件](sources/hantieshan-part1-2026-10-14.txt) → [聊天补齐的初始话题与背景修订](sources/hantieshan-supplement-2026-10-14.txt) → [第二附件最终修订](sources/hantieshan-part2-2026-10-14.txt)，重叠处以第二附件为准。前两份附件原字节归档；补充来源为本次用户聊天，整理换行保存。先前“由助手补齐”的选择已由用户提供的完整正文取代，没有继续另写初始话题。
 
 运行正文在[hantieshan.json](../data/dialogues/hantieshan.json)，N23事件[qingshizhen_blacksmith.json](../data/map_events/qingshizhen_blacksmith.json)绑定独立base.npc.hantieshan。使用既有ui-portrait-hantieshan头像及交谈／购买／出售／打造四页。欢迎末句后显示“点击开启话题”，再次点击才出现三个入口。复用界面和日志代码，各人物保存自己的进度、条件、欢迎轮换与历史；新增人物不共用另一个人的阅读记录。

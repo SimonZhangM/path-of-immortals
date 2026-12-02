@@ -2,6 +2,7 @@ class_name HerbQuest
 extends RefCounted
 ## Clinic errand facts and atomic delivery, independent of the river rescue.
 const ID := "quest.prologue.yiguanbeiyao"
+const ACCEPTED_FLAG := "base.story.yiguanbeiyao.accepted"
 const PREFIX := "base.map_event.quest.yiguanbeiyao."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/clinic_herbs.json"))
 
@@ -21,8 +22,16 @@ static func accepted(state: MapLoadoutState) -> bool:
 static func quantity(state: MapLoadoutState) -> int:
 	return state.carried_owned().values().count(data.item_id)
 
+static func required_quantity() -> int:
+	return int(data.objectives[0].required)
+
+static func ready(state: MapLoadoutState) -> bool:
+	return quantity(state)>=required_quantity()
+
 static func refresh_objectives(state: MapLoadoutState) -> void:
-	if accepted(state) and quantity(state)>0:
+	# Derive access from quest facts, including older saves without this flag.
+	state.narrative.flags[ACCEPTED_FLAG] = accepted(state)
+	if accepted(state) and ready(state):
 		story(state).delivery_revealed = true
 
 static func configuration_error() -> String:
@@ -65,20 +74,21 @@ static func valid(raw: Variant) -> bool:
 	return not raw.reward_pending or (raw.active=="delivery" and raw.line==data.scenes.delivery.lines.size()-1)
 
 static func clinic_available(state: MapLoadoutState) -> bool:
-	return accepted(state) and not story(state).completed and not RiverQuest.doctor_away(state)
+	return accepted(state) and not story(state).completed and not RiverQuest.doctor_away(state) and not MountainSideQuests.outing_away(state,MountainSideQuests.QINGHE)
 
 static func delivery_error(state: MapLoadoutState) -> String:
-	if quantity(state)>0 and state.spirit_stones>1000000000-int(data.rewards[0].quantity):
+	if ready(state) and state.spirit_stones>1000000000-int(data.rewards[0].quantity):
 		return "灵石已达持有上限，请先处理后再交药。"
 	return ""
 
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
+	if MountainSideQuests.outing_away(state,MountainSideQuests.QINGHE): return ""
 	var saved := story(state)
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
 	if {"map_id":map_id,"point_id":point_id}!=data.clinic:
 		return ""
-	if clinic_available(state) and quantity(state)>0 and delivery_error(state).is_empty() and RiverQuest.arrival(state,map_id,point_id).is_empty():
+	if clinic_available(state) and ready(state) and delivery_error(state).is_empty() and RiverQuest.arrival(state,map_id,point_id).is_empty():
 		return "delivery"
 	if state.quests[QuestState.ID].counts.deliver==0 or accepted(state):
 		return ""
@@ -141,7 +151,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			else:
 				if not clinic_available(next) or not RiverQuest.arrival(next,data.clinic.map_id,data.clinic.point_id).is_empty():
 					return "请先处理医馆当前的事情。"
-				if (scene=="delivery")!=(quantity(next)>0):
+				if (scene=="delivery")!=ready(next):
 					return "药材数量已变化，请重新查看。"
 				if scene=="delivery" and not delivery_error(next).is_empty():
 					return delivery_error(next)
@@ -165,18 +175,18 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		"accept":
 			if not saved.reward_pending:
 				return ""
-			var unit_id := ""
-			for entry: Dictionary in next.storage.entries():
-				if entry.item_id==data.item_id and not entry.units.is_empty():
-					unit_id = str(entry.units[0].id)
-					break
-			if unit_id.is_empty():
-				return "行囊中需要止血草1株，请备齐后继续交付。"
+			if not ready(next):
+				return "行囊中需要止血草%d株，请备齐后继续交付。" % required_quantity()
 			var payment := int(data.rewards[0].quantity)
 			if next.spirit_stones>1000000000-payment:
 				return "灵石已达持有上限，暂不能结算。"
 			var snapshot := next.snapshot()
-			snapshot.owned_units.erase(unit_id)
+			var remaining := required_quantity()
+			var carried := next.carried_owned()
+			for unit_id: String in carried:
+				if carried[unit_id]==data.item_id and remaining>0:
+					snapshot.owned_units.erase(unit_id)
+					remaining -= 1
 			snapshot.spirit_stones += payment
 			snapshot.quests[ID].completed = true
 			snapshot.quests[ID].delivery_revealed = true
@@ -198,13 +208,15 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> Dictionary:
 	var result := presentation.duplicate(true)
 	var saved := story(state)
-	var ready := quantity(state)>0
+	var can_deliver := ready(state)
 	result.merge(saved,true)
-	result.stage_id = "completed" if saved.completed else ("returning" if ready else "gathering")
+	result.stage_id = "completed" if saved.completed else ("returning" if can_deliver else "gathering")
 	result.objectives = data.objectives.duplicate(true)
-	result.objectives[0].current = 1 if saved.completed else mini(quantity(state),1)
-	result.objectives[0].completed = saved.completed or ready
-	if saved.delivery_revealed or ready or saved.completed:
+	result.objectives[0].current = required_quantity() if saved.completed else mini(quantity(state),required_quantity())
+	result.objectives[0].completed = saved.completed or can_deliver
+	# These are sequential goals. A historic reveal must not expose delivery
+	# while the currently carried herbs are insufficient again.
+	if can_deliver or saved.completed:
 		result.objectives[1].completed = saved.completed
 	else:
 		result.objectives.resize(1)

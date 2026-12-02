@@ -5,11 +5,12 @@
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_herbalist.json",
   "presentation": {
-    "title_center_y": 133.5,
-    "background": "res://assets/tanchuang-jiaoyi-qingshizhen-yaocaipu.webp",
+    "title_center_y": 139.5,
+    "background": "res://assets/tanchuang-tongyong-yaocaipu-jiaoyi.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-yaocaipu-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp",
-    "conversation_background": "res://assets/tanchuang-jiaoyi-qingshizhen-yaocaipu-2.webp"
+    "conversation_background": "res://assets/tanchuang-tongyong-yaocaipu-chat.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp"
   },
   "dialogue": "res://data/dialogues/yesongnian.json"
 }

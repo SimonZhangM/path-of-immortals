@@ -64,6 +64,14 @@
     {
       "item_id": "base.material.fuzhangguo",
       "category": "herb"
+    },
+    {
+      "item_id": "base.material.jinwenjue",
+      "category": "herb"
+    },
+    {
+      "item_id": "base.material.houtuling",
+      "category": "herb"
     }
   ]
 }

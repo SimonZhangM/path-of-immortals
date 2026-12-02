@@ -50,9 +50,8 @@ func run() -> void:
 		root.size = dimensions
 		story._layout()
 		await settle()
-		var enemy_rect := enemy.portrait.get_global_rect()
-		var enemy_frame_rect := enemy.portrait_frame.get_global_rect()
-		var enemy_visible_diameter: float = enemy_rect.size.x * 2.0 * ENEMY_FRAMES.geometry.portrait_radius / ENEMY_FRAMES.geometry.portrait_canvas_size
+		var display_scale := player.portrait.get_global_transform().get_scale().x
+		var enemy_visible_diameter: float = PartyMemberCard.ENEMY_PORTRAIT_CANVAS_SIZE * display_scale * 2.0 * ENEMY_FRAMES.geometry.portrait_radius / ENEMY_FRAMES.geometry.portrait_canvas_size
 		for rank in ["mortal","qi_refining","foundation","golden_core","nascent_soul","spirit_transformation"]:
 			game.party[0].set_cultivation_rank("base.cultivation." + rank)
 			player.refresh(game.party[0])
@@ -60,7 +59,8 @@ func run() -> void:
 			var player_rect := player.portrait.get_global_rect()
 			check(is_equal_approx(player_rect.size.x,enemy_visible_diameter*1.1),rank+" portrait circle enlarged ten percent")
 			var base_scale: float = enemy_visible_diameter / PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE
-			var old_bottom: float = enemy_rect.get_center().y + (PLAYER_FRAMES.SOURCE_SIZE.y-PLAYER_FRAMES.SOURCE_CENTER.y)*base_scale
+			var original_center := player._portrait_slot.get_global_transform() * (player._portrait_slot.size * 0.5 + Vector2(0,player.portrait_vertical_offset))
+			var old_bottom: float = original_center.y + (PLAYER_FRAMES.SOURCE_SIZE.y-PLAYER_FRAMES.SOURCE_CENTER.y)*base_scale
 			check(is_equal_approx(player.portrait_frame.get_global_rect().end.y,old_bottom),rank+" original frame bottom stays fixed")
 			check(is_equal_approx(player_rect.get_center().x,player._portrait_slot.get_global_rect().get_center().x),rank+" horizontal center retained")
 			check(is_equal_approx(player.nameplate.get_global_rect().get_center().y,enemy.nameplate.get_global_rect().get_center().y),rank+" nameplates aligned")
@@ -68,7 +68,9 @@ func run() -> void:
 			var source_scale: float = player.portrait.size.x / PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE
 			check(player.portrait_frame.size.is_equal_approx(PLAYER_FRAMES.SOURCE_SIZE*source_scale),rank+" frame scales with portrait")
 			check((player.portrait_frame.position+PLAYER_FRAMES.SOURCE_CENTER*source_scale).is_equal_approx(player.portrait.get_rect().get_center()),rank+" frame circle centered")
-			check(enemy.portrait.get_global_rect().is_equal_approx(enemy_rect) and enemy.portrait_frame.get_global_rect().is_equal_approx(enemy_frame_rect),rank+" enemy geometry unchanged")
+			var player_bounds := player.portrait_alignment_rect()
+			var enemy_bounds := enemy.visible_frame_rect()
+			check(is_equal_approx(player_bounds.position.y,enemy_bounds.position.y) and is_equal_approx(player_bounds.end.y,enemy_bounds.end.y),rank+" enemy frame visible endpoints aligned")
 			if rank=="golden_core" and DisplayServer.get_name()!="headless":
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("res://artifacts/battle-portraits-enlarged-golden-%d.png" % dimensions.x)

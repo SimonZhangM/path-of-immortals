@@ -32,9 +32,11 @@
     ]
   },
   "presentation": {
-    "background": "res://assets/tanchuang-qingshizhen-kezhan1.webp",
-    "food_background": "res://assets/tanchuang-qingshizhen-kezhan2.webp",
-    "lodging_background": "res://assets/tanchuang-qingshizhen-kezhan3.webp",
+    "title_center_y": 139.5,
+    "background": "res://assets/tanchuang-tongyong-kezhan-chat.webp",
+    "food_background": "res://assets/tanchuang-tongyong-kezhan-jiaoyi.webp",
+    "lodging_background": "res://assets/tanchuang-tongyong-kezhan-sleep.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-kezhan-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp",
     "conversation_portrait": "res://assets/ui-portrait-tongwantang.webp"

@@ -17,6 +17,8 @@ var _fade: Tween
 var _layer: CanvasLayer
 var _cover: ColorRect
 var _mask: ShaderMaterial
+var _loading_label: Label
+var _loading_tween: Tween
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -37,6 +39,21 @@ func _ready() -> void:
 	_cover.material = _mask
 	_layer.add_child(_cover)
 	_cover.hide()
+	_loading_label = Label.new()
+	_loading_label.name = "MapTransferLoading"
+	_loading_label.text = "加载中…"
+	_loading_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loading_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_loading_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_loading_label.add_theme_font_size_override("font_size", 24)
+	_loading_label.add_theme_color_override("font_color", Color("e6dfc3"))
+	_layer.add_child(_loading_label)
+	_loading_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_loading_label.offset_left = -180
+	_loading_label.offset_right = 180
+	_loading_label.offset_top = -100
+	_loading_label.offset_bottom = -50
+	_loading_label.hide()
 
 func _input(_event: InputEvent) -> void:
 	if transitioning:
@@ -170,21 +187,31 @@ func _wipe(direction_value: Vector2, revealing: bool, seconds: float, gain: floa
 			break
 		await get_tree().process_frame
 
-func change_map(source: Control, destination: Control, outgoing: Vector2, incoming: Vector2) -> void:
+func cover_map(outgoing: Vector2) -> void:
 	transitioning = true
 	_cover.material = _mask
 	_cover.modulate.a = 1.0
-	var source_mode := source.process_mode
-	var destination_mode := destination.process_mode
-	source.process_mode = Node.PROCESS_MODE_DISABLED
-	destination.process_mode = Node.PROCESS_MODE_DISABLED
 	_cover.show()
 	_cancel_fade()
 	music_state = "leaving"
 	await _wipe(outgoing, false, WIPE_OUT, 0.0)
 	music.stop()
 	music_state = "stopped"
-	# Commit only under a fully opaque screen. Destination was validated in advance.
+	_loading_label.modulate.a = 0.55
+	_loading_label.show()
+	_loading_tween = create_tween().set_loops().set_ignore_time_scale(true)
+	_loading_tween.tween_property(_loading_label,"modulate:a",1.0,0.6)
+	_loading_tween.tween_property(_loading_label,"modulate:a",0.55,0.6)
+	# Present black/loading feedback before synchronous scene-tree work begins.
+	await RenderingServer.frame_post_draw
+
+func _hide_map_loading() -> void:
+	if _loading_tween != null and _loading_tween.is_valid(): _loading_tween.kill()
+	_loading_label.hide()
+
+func reveal_map(source: Control, destination: Control, incoming: Vector2) -> void:
+	_hide_map_loading()
+	# Preparation and the arrival checkpoint succeeded under the opaque cover.
 	source.hide()
 	destination.show()
 	get_tree().current_scene = destination
@@ -196,8 +223,14 @@ func change_map(source: Control, destination: Control, outgoing: Vector2, incomi
 	await _wipe(incoming, true, WIPE_IN, MUSIC_VOLUME)
 	music_state = "playing" if not playlist.is_empty() else "stopped"
 	_cover.hide()
-	destination.process_mode = destination_mode
-	source.process_mode = source_mode
+	transitioning = false
+
+func cancel_map(source: Control, incoming: Vector2) -> void:
+	_hide_map_loading()
+	enter_map(source.definition,0.0)
+	music.music_gain = 0.0
+	await _wipe(incoming,true,WIPE_IN,MUSIC_VOLUME)
+	_cover.hide()
 	transitioning = false
 
 func change_battle_scene(source: Node, destination: Node, source_view: CanvasItem, destination_view: CanvasItem, entering_battle: bool, battle_audio: GameAudio) -> void:

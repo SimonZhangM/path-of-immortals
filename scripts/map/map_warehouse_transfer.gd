@@ -77,6 +77,11 @@ static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 		for unit_id: String in units: additions.append(state._unit(unit_id,units[unit_id]))
 		var capacity_issue := state.storage_capacity_error(MapLoadoutState.projected_storage(state.storage,additions))
 		if not capacity_issue.is_empty(): return capacity_issue
+	else:
+		var projected: Dictionary = state.warehouses.get(id, {}).duplicate()
+		projected.merge(units, true)
+		var capacity_issue := state.warehouse_capacity_error(id, projected)
+		if not capacity_issue.is_empty(): return capacity_issue
 	return ""
 
 static func undo(state: MapLoadoutState, receipt: Dictionary, path: String) -> String:
@@ -108,10 +113,10 @@ static func preview(state: MapLoadoutState, id: String, item_id: String, withdra
 	var available := 0
 	for record: Dictionary in source:
 		if record.id == item_id and int(record.enhancement_level) == level: available += int(record.quantity)
-	var used := state.storage_used_slots() if withdraw else destination.size()
+	var used := state.storage_used_slots() if withdraw else MapLoadoutState.warehouse_used_slots(state.warehouses.get(id, {}))
 	var extra := 0 if item_id.is_empty() or destination.any(func(record: Dictionary): return record.id == item_id) else 1
 	if withdraw and not MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item(item_id)): extra = 0
 	var capacity := state.storage_capacity_limit() if withdraw else state.warehouse_capacity_limit(id)
 	var blocked: bool = not withdraw and (state.is_key_item(item_id) or state.records.get(item_id,{}).get("board_layout","") == state.board.id)
-	if withdraw and used+extra > maxi(used,capacity): blocked = true
+	if used+extra > maxi(used,capacity): blocked = true
 	return {"available":available,"used":used,"projected":used+extra,"capacity":capacity,"sufficient":used+extra <= capacity,"blocked":blocked}

@@ -98,6 +98,7 @@ func _award_victory() -> String:
 	if error.is_empty():
 		MapLoadoutState.Achievements.record_battle(state,_battle_id,manager.enemies.map(func(member): return member.definition),manager.party[0].combat_hp_loss==0,manager.simulation.state.finished_at_usec)
 		MerchantRoadQuest.record_victory(state,event_id)
+		preload("res://scripts/quests/monthly_patrol_quest.gd").record_victory(state,event_id)
 		DeerRestQuest.record_victory(state,event_id)
 		QinglanDepartureQuest.record_victory(state,event_id,manager.simulation.state.finished_at_usec)
 		error = MapLoadoutStore.save(state, save_path)

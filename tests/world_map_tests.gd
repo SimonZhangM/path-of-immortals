@@ -162,7 +162,7 @@ func sidebar_checks() -> void:
 	var progress: Dictionary = view.catalog.region_progress(region,fixture)
 	check(progress.total==144 and progress.visited==4,"unique valid nodes only: five developed maps")
 	check(view.catalog._points_by_map["base.map.quyu.qingshihewan"].size()==41,"river includes east exit")
-	check(view.catalog._points_by_map["base.map.quyu.qingshizhen"].size()==34,"all surviving town nodes in denominator")
+	check(view.catalog._points_by_map["base.map.quyu.qingshizhen"].size()==36,"all surviving town nodes in denominator")
 	check(view.catalog._points_by_map["base.map.quyu.xiyuanyaopo"].size()==19,"all slope nodes in denominator")
 	check(view.catalog.region_progress(region,{}).visited==0,"empty ledger does not imply revealed nodes are visited")
 	var complete: Dictionary = {}

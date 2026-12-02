@@ -1,0 +1,72 @@
+extends "res://tests/map_transfer_loading_tests.gd"
+
+func run() -> void:
+	create_timer(50).timeout.connect(func(): quit(2))
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false})
+	root.get_node("GameSettings").set_application_focus(true)
+	AudioServer.set_bus_mute(0,true)
+	var directory := "res://artifacts/map-transfer-day-20261130/run-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(directory)
+	Session.index_path=directory+"index.json"
+	Session.Slots.auto_path=directory+"auto.json"
+	Session.clear_selection()
+	save_path=Session.Slots.working_path()
+	MapEventState.begin_session()
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(),"load registry")
+	var prepared := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
+	check(prepared.error.is_empty(),"create state")
+	check(MapLoadoutStore.load_into(prepared.state,"").is_empty(),"initialize growth")
+	var raw: Dictionary=prepared.state.snapshot()
+	raw.map_location={"map_id":TOWN,"point_id":TOWN+".point.n04"}
+	raw.quests[MAIN].counts={"talk":1,"visit":1,"kuaiye":0,"xilutai":0,"deliver":0}
+	raw.quests[MAIN].story=QuestStory.initial()
+	raw.quests[MAIN].story.done=["wake","morning","slope","see_kuaiye","see_xilutai"]
+	raw.growth.day_usec=123456
+	check(Session.Files.write(save_path,raw)==OK,"save isolated fixture")
+	map=load("res://scenes/maps/qingshizhen.tscn").instantiate()
+	map.inventory_save_path=save_path
+	map.staged_startup=true; map.defer_optional_views=true; map.defer_map_music=true
+	root.add_child(map)
+	await map.initialize_staged()
+	current_scene=map
+	check(map.startup_error.is_empty(),"actual source map starts")
+	await settle()
+	place(TOWN+".point.n04")
+	var initial_day := WorldCalendar.current_day(map.loadout.calendar)
+	var resources: Dictionary=map.player_status.resources.duplicate()
+	check(map._try_open_exit(map.travel.current_node_id),"open cancellation")
+	map._cancel_exit()
+	check(WorldCalendar.current_day(map.loadout.calendar)==initial_day,"cancel does not advance date")
+	await transfer(TOWN+".point.n04",SLOPE,"town-to-slope")
+	await transfer(SLOPE+".point.n01",TOWN,"slope-to-town")
+	check(WorldCalendar.current_day(map.loadout.calendar)==initial_day+2,"round trip totals two days")
+	check(map.player_status.resources==resources,"travel does not grant rest recovery")
+	place(TOWN+".point.n04")
+	check(map._try_open_exit(map.travel.current_node_id),"open bad destination")
+	map._active_exit.target_point=SLOPE+".point.missing"
+	var before: Dictionary=map.loadout.snapshot()
+	var hash_before := FileAccess.get_sha256(save_path)
+	await map._complete_exit()
+	check(current_scene==map and map.visible and map.can_process(),"bad destination returns to source")
+	check(map.loadout.snapshot()==before and FileAccess.get_sha256(save_path)==hash_before,"bad destination costs no day or save change")
+	map._cancel_exit()
+	var quick := Session.Slots.quick_path()
+	check(DirAccess.rename_absolute(quick,quick+".fixture")==OK,"back up isolated checkpoint")
+	check(DirAccess.make_dir_absolute(quick)==OK,"block isolated checkpoint")
+	check(map._try_open_exit(map.travel.current_node_id),"open failing save transfer")
+	await map._complete_exit()
+	check(current_scene==map and map.can_process() and map.exit_dialog.visible,"save failure stays on source")
+	check(map.loadout.snapshot()==before and FileAccess.get_sha256(save_path)==hash_before,"save failure does not charge travel day")
+	check(DirAccess.remove_absolute(quick)==OK and DirAccess.rename_absolute(quick+".fixture",quick)==OK,"restore test checkpoint")
+	map._cancel_exit()
+	await transfer(TOWN+".point.n04",SLOPE,"retry-after-failure")
+	check(WorldCalendar.current_day(map.loadout.calendar)==initial_day+3,"successful retry charges only once")
+	var restored := MapLoadoutStore.candidate(map.loadout)
+	check(restored.error.is_empty() and MapLoadoutStore.load_into(restored.state,save_path).is_empty(),"reload arrived save")
+	check(WorldCalendar.current_day(restored.state.calendar)==initial_day+3,"reload does not charge another day")
+	print("MAP TRANSFER DAY: %d checks, %d failures"%[checks,failures])
+	map.deactivate_location(); map.queue_free()
+	await settle()
+	quit(1 if failures else 0)

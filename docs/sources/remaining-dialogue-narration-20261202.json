@@ -1,0 +1,1464 @@
+{
+  "date": "2026-12-02",
+  "status": "approved_implemented",
+  "scope": "Standalone action paragraphs assigned to NPC speakers; includes compatibility and variant copies. No automatic rewrite.",
+  "entries": [
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.visit.02",
+        "lines",
+        2,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（韩铁山下意识伸手，辰宇已经将衣带拢好。他便把手收了回去。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        3,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（听你说起旧祠，她忽然望向放在一旁的药篓，神情认真了些。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        8,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（起身关好门，将案上的鱼线和针收到一旁，这才接过古镜。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        15,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（翻过镜背，沿残缺的边缘仔细看了一圈，又把镜面转向窗边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        20,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（将镜子轻轻放回布上，沉默了一会儿。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        6,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（望了一眼墙边挂着的旧蓑衣，唇边带了点笑。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        14,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（手停在膝上，过了一会儿才开口。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        7,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（翻过几页，将书放到你面前，指了指其中一行。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        13,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        0,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（看见你抬手时露出的线头，伸手轻轻拉住袖口。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        9,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（缝好最后几针，剪去线头，将外衣抖开递给你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.dinner",
+        "lines",
+        8,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（笑着把盘子往你面前挪了些。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror_use",
+        "lines",
+        2,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（接过镜子换了几个角度，镜面始终只有寻常倒影。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        5,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（笑了笑，将你翻起的一点领边压平。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        8,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（手在衣领上停了一下，随后慢慢放开。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.chat.return_complete",
+        "lines",
+        10,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（提起茶壶，往你杯里添了些茶。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.morning",
+        "lines",
+        0,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.returning",
+        "lines",
+        1,
+        "text"
+      ],
+      "speaker": "npc",
+      "before": "（放下手里的活，过来翻看采回的草药。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（正将案上的药分装进纸包，听见你进门，抬起头来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        5
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（将药包放进柜中，回到案边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（正站在案边整理药包，见你进来，腾出一块空处。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（摊开包药布，翻看草叶，确认无损后收进药篮。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        7
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（取出药钱，递到你手边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        11
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（将止血草分好，收进药柜。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（坐在船边整理绳索，听见脚步声，抬头看了看。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        8
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（指向沿沙滩就能走到的近岸礁石。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（接过网，在船边展开，捏住网角看了看。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（翻看系好的绳结，笑了笑。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        12
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（将网收好，取出一点报酬递给你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（从柜台内取出一封折好的信，放到你面前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（手里的绳结一顿。她抬头看清是你，脸上顿时有了笑意，忙放下鱼，擦着手迎到门边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（拉住你的手，仔细看了看，又笑着拍拍你的胳膊。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        9
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（拆开信，读到一半，抬眼看了看你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        7
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（翻过几页，将书放到你面前，指了指其中一行。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        13
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        17
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（从木匣里取出一块小石头，轻轻放到你手里。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（在你身旁坐下，握住你的手腕，仔细察看了一遍行气的情形。片刻后，她的眉眼舒展开来，露出了笑意。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "lines",
+        12
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（替你理了理衣领，低头看见摊开的书，又轻轻笑了。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（放下手里的药秤，看向刚进门的你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "lines",
+        6
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（将包好的药往旁边挪了挪，像是想起了什么。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.qianwanshun",
+      "before": "（扶着石头走下来，脚步还有些发虚。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "lines",
+        6
+      ],
+      "speaker": "base.npc.qianwanshun",
+      "before": "（回头看向货车，伸手想捡近处的包袱，腿一软，又扶住了石头。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "shop_return",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.qianwanshun",
+      "before": "（扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "meet",
+        "lines",
+        10
+      ],
+      "speaker": "base.npc.dumingchuan",
+      "before": "（把掌心沾着的麻屑慢慢搓掉。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "parcel",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.dushouan",
+      "before": "（沉默片刻，点了点头。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.dumingchuan",
+      "before": "（打开布包。那双布鞋底上针脚细密，夹衣叠在底下，一小包干粮压着衣角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "lines",
+        6
+      ],
+      "speaker": "base.npc.dumingchuan",
+      "before": "（低着头，将鞋放回包里，又把松开的包角折好。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "intro",
+        "lines",
+        8
+      ],
+      "speaker": "base.npc.yinluren",
+      "before": "（收好灵石，转头看了看巷口。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "help",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（停下手里的事，抬头看过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        5
+      ],
+      "speaker": "base.npc.yinluren",
+      "before": "（往巷口看了一眼，把声音压得更低。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        10
+      ],
+      "speaker": "base.npc.yinluren",
+      "before": "（没有接话，伸手解开钱袋，将方才收下的灵石取了出来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        18
+      ],
+      "speaker": "base.npc.luxingyuan.unknown",
+      "before": "（低头数了一遍，长长松了口气。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        23
+      ],
+      "speaker": "base.npc.luxingyuan",
+      "before": "（从收回的钱里另取出两块灵石，递给主角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        32
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（回头看了一眼已经空下来的巷子。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（朝旁边的点心摊看了一眼，又转回来望着主角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        12
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        16
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（拆开纸包，挑了一块完整的递过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        20
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（自己也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        3
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（朝旁边的点心摊看了一眼，又转回来望着主角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        12
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        25
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（拆开纸包，挑了一块完整的递过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        29
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（自己也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（把记录转了半圈，又按主角记下的朝向摆正。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "unmet_lines",
+        3
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（把记录转了半圈，又按主角记下的朝向摆正。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（将三份记录并排，先看刻痕，再看各自的路形。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "lines",
+        5
+      ],
+      "speaker": "base.npc.xuchanghai",
+      "before": "（拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "collect",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.hantieshan",
+      "before": "（从工作台旁取来一包铁件，又将要用的工具一并装好。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.zhoubinghe",
+      "before": "（接过铁件，在凳脚间比了比位置。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "lines",
+        7
+      ],
+      "speaker": "base.npc.zhoubinghe",
+      "before": "（掸掉凳面上的木屑，在另一头坐下，长凳没有再晃。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.hantieshan",
+      "before": "（收好工具，笑着点了点头。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "morning",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（放下手里的活，过来翻看采回的草药。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "mother",
+        "lines",
+        11
+      ],
+      "speaker": "base.npc.mother",
+      "before": "（替你系紧包袱，又用衣物垫好装镜子的布包。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（放下药秤，认真看了看你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "lines",
+        13
+      ],
+      "speaker": "base.npc.yesongnian",
+      "before": "（将柜台上的药纸拢齐，声音放缓了些。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        18
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（低头将诊簿边角理平，又抬眼看向你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        27
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（笑了笑，替你把肩上翻折的包袱带理好。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        11
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        20
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        10
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        19
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "gate",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.qinglan_gate_guard",
+      "before": "（核对牌上的记号与姓名，转身向门内传话。片刻后，才将信牌还给你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.shenyanzhou",
+      "before": "（目光在你身上停了停，神情有些惊喜。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（落笔的手停了一下，又俯身看了看石面，神色明显认真起来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（辨清两道光纹，在册上记下属性，点了点头。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（逐一看过三道光纹，将结果记在名字旁边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        7
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（笑了一下。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（数到第四道光纹时稍停了停，语气里带了些惋惜。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "lines",
+        1
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.shaodingshan",
+      "before": "（将石面显出的属性逐一记下。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        3
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        18
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（低头将诊簿边角理平，又抬眼看向你。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        10
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        19
+      ],
+      "speaker": "base.npc.xieyunshu",
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.zhoubinghe",
+      "before": "（逐一验看，核对数量，再将交来的材料收好。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        6
+      ],
+      "speaker": "base.npc.zhoubinghe",
+      "before": "（将酬劳交给你，在记录上记下一笔。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "injured",
+        "lines",
+        17
+      ],
+      "speaker": "base.npc.shenyanzhou",
+      "before": "（从怀中取出一枚温玉佩，递到你面前。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "medicine",
+        "lines",
+        7
+      ],
+      "speaker": "base.npc.shenyanzhou",
+      "before": "（扶着石壁试着起身，刚挪了半步便停下来，缓缓坐回原处。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（见你匆匆进门，放下手里的药包，转身迎过来。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "lines",
+        8
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（打开药箱，检查药包和净布，随后叫来两位帮工，请他们准备担架，并向留守的人交代医馆的事。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "pickup",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（仔细查看伤处和包扎，换好药，重新固定，才示意帮工将担架放到近处。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（替沈砚舟掖好被角，走到门边叫住一位帮工。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "lines",
+        4
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（又托留守的人将河湾伤人的情况报给周镇长，顺便给药铺捎句话，告诉叶伯人已经接回来了。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_book",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.shenyanzhou",
+      "before": "（从随身包裹中取出一本薄册，递到你手边。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（看了一眼沈砚舟的脸色，轻轻按住他还想撑起的肩膀。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "lines",
+        2
+      ],
+      "speaker": "base.npc.suqinghe",
+      "before": "（转向你，压低了声音。）",
+      "status": "approved_implemented"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_board",
+        "lines",
+        0
+      ],
+      "speaker": "base.npc.shenyanzhou",
+      "before": "（又从包裹里取出一方小阵盘，放在薄册旁。）",
+      "status": "approved_implemented"
+    }
+  ],
+  "implementation": "docs/remaining-dialogue-integration-20261202.md"
+}

@@ -9,7 +9,8 @@
       "base.gathering.quick": "摘取近旁花穗，\n避开未开的花苞。",
       "base.gathering.careful": "拨开灰绿细叶，\n挑取完整花穗。",
       "base.gathering.deep": "沿石阶草坡寻觅，\n寻找更多白穗花。"
-    }
+    },
+    "illustration": "res://assets/tanchuang-caiyao-diecuifeng-shijiehuajing.webp"
   },
   "reward_prefix": "base.map_reward.diecuifeng.gathering_n34",
   "title": "石阶花径",

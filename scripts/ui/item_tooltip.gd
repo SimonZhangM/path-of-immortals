@@ -207,7 +207,10 @@ static func classification_caption(value: String) -> String:
 static func classification_tags(item: ItemData, vertical_book := false, owner_armor_type := "") -> Array:
 	if item.category == "book" and not item.combat.get("description", "").is_empty():
 		return item.tags.map(func(tag): return classification_caption(str(tag)))
-	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"关键物品","misc":"杂物"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
+	var tags := [{"book":"功法书","spell":"法术","plant":"草木","beast":"兽材","mineral":"矿石","board":"阵盘","food":"食物","key":"关键物品","misc":"杂物","pill_recipe":"丹方"}.get(item.category,StoragePanel.CATEGORIES.get(item.category,item.category))]
+	if item.category in ["pill","pill_recipe"]:
+		var function: String = preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.get(item.combat.get("pill_function",""),"")
+		if not function.is_empty(): tags.append(function)
 	if item.category == "spell": tags = item.tags.duplicate()
 	if item.category == "board": tags = []
 	if item.category == "item" and "器官" in item.tags: tags[0] = "器官"
@@ -232,13 +235,16 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 	if item.category in ["plant", "beast", "mineral", "exotic", "material"]:
 		tags = tags.filter(func(tag): return tag not in ["无甲", "轻甲", "重甲", "灵甲"] and not EffectSystem.ARMOR_MULTIPLIERS.has(tag))
 	var footprint := Vector2i(1,2) if vertical_book else item.grid_size
-	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key", "misc"]:
+	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key", "misc", "pill_recipe"]:
 		tags.append("占格 %d×%d" % [footprint.x, footprint.y])
 	var enhancement := int(item.combat.get("enhancement_level", 0))
 	if enhancement in [1, 2]: tags.append("强化一次" if enhancement == 1 else "强化二次")
 	return tags.map(func(tag): return classification_caption(str(tag)))
 
 static func effect_text(item: ItemData) -> String:
+	if item.category == "pill_recipe": return item.combat.get("description","")
+	if item.category in ["pill", "throwable"] and item.rule_version == 1:
+		return preload("res://scripts/ui/consumable_description.gd").describe(item)
 	if _functional_descriptions.is_empty():
 		_functional_descriptions = JSON.parse_string(FileAccess.get_file_as_string(FUNCTIONAL_DESCRIPTIONS_PATH)).get("items", {})
 	var versions: Dictionary = _functional_descriptions.get(item.id, {})
@@ -321,6 +327,8 @@ static func effect_text(item: ItemData) -> String:
 				active.append(("使用后消耗一瓶。\n" if item.rule_version == 0 else "") + "持续：每%s秒恢复%d点%s，共%d次，总计%d点。" % [String.num(float(effect.interval), 2), effect.value, RESOURCES[effect.resource], effect.ticks, effect.value * effect.ticks])
 			"cleanse_toxin":
 				active.append(("使用后消耗一瓶，" if item.rule_version == 0 else "") + "清除当前毒蚀，%s秒内免除毒蚀效果。" % String.num(float(effect.duration), 2))
+			"cleanse_status":
+				active.append("清除自身最多%d层%s。" % [effect.value,effect.status])
 			"restore_over_time":
 				active.append("使用药瓶，在%d秒内恢复%d点%s；每瓶可使用%d次，用完后消耗。" % [effect.duration, effect.value, RESOURCES[effect.resource], item.uses_per_unit])
 			"defense":
@@ -334,7 +342,9 @@ static func effect_text(item: ItemData) -> String:
 		lines.insert(0, "%s不高于上限的%d/%d时启动；启动后每%s秒恢复，超过阈值停用，不耗体。" % [RESOURCES[threshold.resource], threshold.numerator, threshold.denominator, EffectSystem.number_text(item.cooldown_usec / 1000000.0)])
 	if item.combat.has("activation_threshold"):
 		var threshold: Dictionary = item.combat.activation_threshold
-		lines.append("冷却完成后，%s不高于上限%d%%才发动；否则保持就绪。" % [RESOURCES[threshold.resource], roundi(100.0*threshold.numerator/threshold.denominator)])
+		lines.append("冷却完成后，%s不高于%s上限的%d/%d才发动；否则保持就绪。" % [RESOURCES[threshold.resource],RESOURCES[threshold.resource],threshold.numerator,threshold.denominator])
+	if item.combat.has("requires_status"): lines.append("自身有%s时才可使用。" % item.combat.requires_status)
+	if item.combat.get("default_manual",false): lines.append("默认手动使用，可主动开启自动。")
 	if item.combat.has("battle_use_limit"): lines.append("每场最多发动%d次。" % item.combat.battle_use_limit)
 	if item.combat.get("requires_missing_armor", false): lines.append("护甲未满时才发动并扣费。")
 	if not String(item.combat.get("equipment_note", "")).is_empty():

@@ -2,6 +2,9 @@
   "id": "base.shop.qinglanzong.sect",
   "profile": "base.shop_profile.sect",
   "title": "宗门商铺",
+  "crafting_tab": true,
+  "crafting_label": "强化",
+  "enhancement_service": "sect",
   "description": "修士专用器具与修炼资源。",
   "products": [
     {

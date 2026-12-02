@@ -8,17 +8,14 @@ signal cancelled
 # Same authored canvas and native-pixel typography as chest observation.
 const INK := Color("fbf4bf")
 const GOLD := Color("ffda69")
-const PICTURE_FRAME := preload("res://assets/tanchuang-huifu-picframe.webp")
 const START_IDLE := preload("res://assets/tanchuang-huifu-kaishi1.webp")
 const START_HOVER := preload("res://assets/tanchuang-huifu-kaishi2.webp")
 const WAREHOUSE_IDLE := preload("res://assets/tanchuang-huifu-cangku1.webp")
 const WAREHOUSE_HOVER := preload("res://assets/tanchuang-huifu-cangku2.webp")
 # Native 1536x901 common recovery artwork. The transparent trim uses the same
 # canvas/crop as the backing, preserving center alignment and authored margins.
-const COMMON_BACKGROUND := "res://assets/tanchuang-tongyong-huifu.webp"
-const HOME_BACKGROUND := "res://assets/tanchuang-qingshizhen-shineizijia1.webp"
-const HOME_REST_ICON_COVER := Rect2(866,401,202,202)
-const HOME_REST_ICON_RECT := Rect2(875,410,184,184)
+const INDOOR_BACKGROUND := "res://assets/tanchuang-tongyong-xiuxi-indoor.webp"
+const OUTDOOR_BACKGROUND := "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp"
 const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
 const COMMON_INNER_FRAME := Rect2(76,82,1381,748)
 const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
@@ -27,11 +24,9 @@ const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdsh
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
-var empty_rest_icon: TextureRect
 var empty_title_icon: TextureRect
 var title_icon: TextureRect
 var rest_icon: TextureRect
-var picture_frame: TextureRect
 var inner_frame: TextureRect
 var heading: Label
 var description: Label
@@ -46,7 +41,8 @@ var start_label: Label
 var warehouse_button: TextureButton
 var warehouse_label: Label
 var later_button: Button
-var later_arrow: Label
+var later_caption: Label
+var warehouse_hint: Label
 var error_label: Label
 var food_button: Button
 var food_icon: TextureRect
@@ -88,19 +84,17 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
-	# Optional blank region for locations whose small illustration is not supplied yet.
-	empty_rest_icon=_image(Rect2(866,375,202,198))
-	empty_rest_icon.hide()
-	empty_title_icon=_image(Rect2(838,104,91,82))
+	# Only bespoke title logos need to cover the generic logo baked into the art.
+	empty_title_icon=_image(Rect2(838,100,91,78))
 	empty_title_icon.hide()
-	title_icon=_image(Rect2(850,116,66,64))
-	rest_icon=_image(Rect2(875,382,184,184))
-	var picture_rect:=Rect2(Vector2(460,451)-PICTURE_FRAME.get_size()*0.5,PICTURE_FRAME.get_size())
-	illustration=_image(picture_rect.grow(-4))
+	title_icon=_image(Rect2(850,108,66,64))
+	rest_icon=_image(Rect2(875,371,184,184))
+	illustration=_image(COMMON_ILLUSTRATION)
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
-	picture_frame=_image(picture_rect)
-	picture_frame.texture=PICTURE_FRAME
+	var fade:=ShaderMaterial.new()
+	fade.shader=ILLUSTRATION_FADE
+	illustration.material=fade
 	inner_frame=_image(FRAME)
 	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
 	var inner_atlas:=AtlasTexture.new()
@@ -108,36 +102,46 @@ func _init() -> void:
 	inner_atlas.region=FRAME
 	inner_frame.texture=inner_atlas
 	inner_frame.z_index=illustration.z_index+1
-	inner_frame.hide()
-	heading=_label("",Rect2(936,107,270,81),50)
+	heading=_label("",Rect2(936,100,270,81),50)
 	heading.add_theme_font_override("font",_hei)
-	description=_label("",Rect2(850,221,562,119),26)
+	heading.set_meta("center_visible_text",true)
+	description=_label("",Rect2(850,184,562,123),26)
 	description.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
+	description.set_meta("center_visible_text",true)
 	later_button=Button.new()
 	later_button.focus_mode=FOCUS_NONE
 	later_button.mouse_default_cursor_shape=CURSOR_POINTING_HAND
 	for state in ["normal","hover","pressed","disabled","focus"]:
 		later_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	_place(later_button,Rect2(1216,122,204,55))
+	_place(later_button,Rect2(1216,110,204,58))
 	later_button.pressed.connect(cancel)
-	_label("稍后再说",Rect2(1235,128,167,43),27,true).add_theme_font_override("font",_hei)
-	later_arrow=_label(">",Rect2(1379,128,18,43),27,true)
-	later_arrow.add_theme_font_override("font",_hei)
-	location_kind=_label("",Rect2(1026,339,211,42),24,true)
+	later_caption=_label("稍后再说",Rect2(1216,110,178,58),27,true)
+	later_caption.add_theme_font_override("font",_hei)
+	later_caption.set_meta("center_visible_text",true)
+	location_kind=_label("",Rect2(1026,307,211,36),24,true)
 	location_kind.add_theme_font_override("font",_hei)
-	_label("状态恢复",Rect2(1141,414,250,54),34).add_theme_font_override("font",_hei)
-	_label("所有状态均恢复上限的",Rect2(1081,477,215,43),20)
-	percentage=_label("",Rect2(1287,464,104,60),38)
+	location_kind.set_meta("center_visible_text",true)
+	var status_heading:=_label("状态恢复",Rect2(1141,378,250,54),34)
+	status_heading.add_theme_font_override("font",_hei)
+	status_heading.set_meta("center_visible_text",true)
+	var recovery_caption:=_label("所有状态均恢复上限的",Rect2(1081,438,215,43),20)
+	recovery_caption.set_meta("center_visible_text",true)
+	percentage=_label("",Rect2(1287,430,104,60),38)
+	percentage.set_meta("center_visible_text",true)
 	percentage.add_theme_font_override("font",_bold_kai)
 	percentage.add_theme_color_override("font_color",GOLD)
-	duration_caption=_label("耗时",Rect2(1119,533,54,27),15,true)
-	days=_label("",Rect2(1121,554,31,33),23,true)
+	duration_caption=_label("耗时",Rect2(1121,493,54,25),15,true)
+	duration_caption.set_meta("center_visible_text",true)
+	days=_label("",Rect2(1121,516,31,33),23,true)
+	days.set_meta("center_visible_text",true)
 	days.add_theme_color_override("font_color",GOLD)
-	_label("天",Rect2(1142,555,25,32),20,true)
-	note=_label("",Rect2(1251,532,129,57),16)
+	var day_unit:=_label("天",Rect2(1142,516,25,33),20,true)
+	day_unit.set_meta("center_visible_text",true)
+	note=_label("",Rect2(1251,492,129,57),16)
 	note.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
-	warning=_label("状态不满可以休息，但恢复不会超过各上限值。",Rect2(984,622,440,36),18)
-	var button_rect:=Rect2(944,684,376,127)
+	note.set_meta("center_visible_text",true)
+	warning=_label("状态不满也可以休息，\n但恢复不会超过各上限值。",Rect2(902,687,236,74),18)
+	var button_rect:=Rect2(1142,699,270,91)
 	start_button=TextureButton.new()
 	start_button.texture_normal=START_IDLE
 	start_button.texture_hover=START_HOVER
@@ -172,19 +176,21 @@ func _init() -> void:
 	warehouse_button.pressed.connect(func():
 		if visible and warehouse_button.visible and not _busy: warehouse_requested.emit()
 	)
+	warehouse_hint=_label("住所仓储　可存放各类物品",Rect2(875,593,513,80),24,true)
+	warehouse_hint.set_meta("center_visible_text",true)
 	error_label=_label("",Rect2(850,815,562,23),16,true)
 	error_label.add_theme_color_override("font_color",Color("ffb9a8"))
 	food_button=Button.new()
 	food_button.focus_mode=FOCUS_NONE
 	food_button.mouse_default_cursor_shape=CURSOR_POINTING_HAND
 	for state in ["normal","hover","pressed","focus"]: food_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
-	_place(food_button,Rect2(852,600,558,78))
-	food_icon=_image(Rect2(879,605,68,68))
-	food_plus=_label("+",Rect2(866,602,74,72),52,true)
-	food_caption=_label("",Rect2(955,604,440,36),22)
-	food_effects=_label("",Rect2(955,638,440,32),20)
+	_place(food_button,Rect2(852,594,558,78))
+	food_icon=_image(Rect2(879,599,68,68))
+	food_plus=_label("+",Rect2(866,596,74,72),52,true)
+	food_caption=_label("",Rect2(955,598,440,36),22)
+	food_effects=_label("",Rect2(955,632,440,32),20)
 	food_effects.add_theme_color_override("font_color",GOLD)
-	food_arrow=_label(">",Rect2(1370,614,24,45),30,true)
+	food_arrow=_label(">",Rect2(1370,608,24,45),30,true)
 	food_choice=MapFoodChoiceDialog.new()
 	add_child(food_choice)
 	food_choice.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -235,59 +241,25 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	food_choice.close()
 	for control in _geometry: control.set_meta("source_rect",control.get_meta("default_source_rect"))
 	var has_food: bool = event.get("allow_food",false)
-	later_arrow.visible=not has_food # New artwork already contains its own arrow.
 	for control: CanvasItem in [food_button,food_icon,food_plus,food_caption,food_effects,food_arrow]: control.visible=has_food
-	if has_food:
-		# The new recovery container moves up; the lower band is now the meal slot.
-		for control in _geometry:
-			var rect: Rect2=control.get_meta("source_rect")
-			if rect.position.x>=1080 and rect.position.y>=414 and rect.position.y<=555:
-				rect.position.y-=30
-				control.set_meta("source_rect",rect)
-		location_kind.set_meta("source_rect",Rect2(1026,317,211,42))
-		# Same optical center between the header rule and section title on both pages.
-		description.set_meta("source_rect",Rect2(850,199,562,123))
-		var duration_rect: Rect2=duration_caption.get_meta("source_rect")
-		duration_rect.position.y+=3
-		duration_caption.set_meta("source_rect",duration_rect)
-		warning.set_meta("source_rect",Rect2(902,687,236,74))
-		_refresh_food()
+	if has_food: _refresh_food()
 	warning.text="状态不满也可以休息，\n但恢复不会超过各上限值。" if has_food else "状态不满可以休息，但恢复不会超过各上限值。"
+	if not has_food: warning.set_meta("source_rect",Rect2(902,682,490,42))
 	var atlas:=AtlasTexture.new()
-	atlas.atlas=load(event.presentation.background)
+	atlas.atlas=load(INDOOR_BACKGROUND if event.rest_kind=="indoor" else OUTDOOR_BACKGROUND)
 	atlas.region=FRAME
 	backing.texture=atlas
-	var common_background: bool=event.presentation.background==COMMON_BACKGROUND
-	picture_frame.visible=not common_background
-	inner_frame.visible=common_background
-	illustration.material=null
-	if common_background:
-		illustration.set_meta("source_rect",COMMON_ILLUSTRATION)
-		var fade:=ShaderMaterial.new()
-		fade.shader=ILLUSTRATION_FADE
-		illustration.material=fade
 	var title_path: String=event.presentation.get("title_icon","")
 	var rest_path: String=event.presentation.get("rest_icon","")
-	empty_title_icon.visible=not common_background and (event.presentation.get("hide_title_icon",false) or not title_path.is_empty())
+	empty_title_icon.visible=event.presentation.get("hide_title_icon",false) or not title_path.is_empty()
 	if empty_title_icon.visible:
 		var blank_title:=AtlasTexture.new()
 		blank_title.atlas=atlas.atlas
-		blank_title.region=Rect2(390,100,91,82)
+		blank_title.region=Rect2(390,100,91,78)
 		empty_title_icon.texture=blank_title
 	_set_optional_icon(title_icon,title_path)
 	_set_optional_icon(rest_icon,rest_path)
-	empty_rest_icon.visible=not common_background and (event.presentation.get("hide_rest_icon",false) or not rest_path.is_empty())
-	if empty_rest_icon.visible:
-		var blank:=AtlasTexture.new()
-		blank.atlas=atlas.atlas
-		blank.region=Rect2(390,100,202,198)
-		if event.presentation.background==HOME_BACKGROUND:
-			# This legacy template bakes a taller bed/ring below the generic slot.
-			# Cover its entire interior footprint while preserving the gold rim.
-			empty_rest_icon.set_meta("source_rect",HOME_REST_ICON_COVER)
-			blank.region=Rect2(390,100,202,202)
-			rest_icon.set_meta("source_rect",HOME_REST_ICON_RECT)
-		empty_rest_icon.texture=blank
+	# Both common templates leave this slot empty; never copy a baked legacy icon.
 	illustration.texture=null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
 	heading.text=event.title
 	description.text=event.description
@@ -299,11 +271,19 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	var has_warehouse:=not String(event.get("warehouse_id","")).is_empty()
 	warehouse_button.visible=has_warehouse
 	warehouse_label.visible=has_warehouse
-	var start_rect:=Rect2(1142,700,270,91) if has_warehouse else Rect2(944,684,376,127)
-	if has_food: start_rect=Rect2(1142,699,270,91)
+	warehouse_hint.visible=has_warehouse and not has_food
+	var start_rect:=Rect2(1142,699,270,91)
+	if has_warehouse:
+		warning.text="状态不满可以休息，但恢复不会超过各上限值。"
+		warning.set_meta("source_rect",Rect2(902,682,490,36))
+		# The new template keeps its lower card; describe the existing storage service.
+		start_rect=Rect2(1142,722,270,80)
+		var warehouse_rect:=Rect2(850,722,270,80)
+		warehouse_button.set_meta("source_rect",warehouse_rect)
+		warehouse_label.set_meta("source_rect",warehouse_rect)
 	start_button.set_meta("source_rect",start_rect)
 	start_label.set_meta("source_rect",start_rect)
-	error_label.set_meta("source_rect",Rect2(850,792,562,23) if has_warehouse else Rect2(850,815,562,23))
+	error_label.set_meta("source_rect",Rect2(850,802,562,23))
 	error_label.text="" if needs_recovery else "当前状态已满，休息仍会度过%d天。" % int(event.duration_days)
 	set_busy(false)
 	show()
@@ -326,7 +306,7 @@ func _refresh_food() -> void:
 	food_arrow.visible=not selected.is_empty()
 	food_caption.text="如有，可选择本次进食菜品" if selected.is_empty() else "本次进食：%s ×1" % selected.name
 	food_effects.text="可获得额外恢复效果，及特定辅助加成" if selected.is_empty() else MapFood.meal_summary(selected)
-	food_effects.set_meta("source_rect",Rect2(955 if selected.is_empty() else 960,638,440 if selected.is_empty() else 400,32))
+	food_effects.set_meta("source_rect",Rect2(955 if selected.is_empty() else 960,632,440 if selected.is_empty() else 400,32))
 	# Keep the full recovery and auxiliary bonus on the second line, clear of the arrow.
 	var available: float=440.0 if selected.is_empty() else 400.0
 	var text_width:=_kai.get_string_size(food_effects.text,HORIZONTAL_ALIGNMENT_LEFT,-1,20).x
@@ -371,6 +351,7 @@ func _layout() -> void:
 			control.add_theme_font_size_override("font_size",maxi(1,roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position=((rect.position-FRAME.position)*factor).round()
 		control.size=(rect.size*factor).round()
+		if control.get_meta("center_visible_text",false): center_visible_text(control)
 	if illustration.material is ShaderMaterial:
 		illustration.material.set_shader_parameter("draw_width",illustration.size.x)
 	if warning.text.contains("\n"):

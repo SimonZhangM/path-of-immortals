@@ -27,6 +27,7 @@ static func _valid_name_part(value: Variant, limit: int) -> bool:
 static func valid_record(raw: Variant) -> bool:
 	if not raw is Dictionary or raw.get("version")!=1 or not valid_name(raw.get("identity")): return false
 	if not WorldCalendar.integer_between(raw.get("story_revision"),0,1000000000): return false
+	if not valid_milestone_days(raw.get("milestone_days",{})): return false
 	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(raw.get("chronicles", {})): return false
 	for key in ["flags","clues","npcs"]:
 		if not raw.get(key) is Dictionary: return false
@@ -69,10 +70,19 @@ static func valid_record(raw: Variant) -> bool:
 static func full_name(narrative: Dictionary) -> String:
 	return str(narrative.identity.get("full_name", narrative.identity.surname+narrative.identity.given_name))
 
+static func valid_milestone_days(value: Variant, calendar: Dictionary = {}) -> bool:
+	if not value is Dictionary: return false
+	var first: int = int(calendar.start_day) if not calendar.is_empty() else 0
+	var last: int = WorldCalendar.current_day(calendar) if not calendar.is_empty() else WorldCalendar.MAX_DAY
+	for id: Variant in value:
+		if not id is String or not id.begins_with("base.story.") or not WorldCalendar.integer_between(value[id],first,last): return false
+	return true
+
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
 	result.version = int(result.version)
 	result.story_revision = int(result.story_revision)
+	for id: String in result.get("milestone_days",{}): result.milestone_days[id] = int(result.milestone_days[id])
 	for receipt: Dictionary in result.get("chronicles", {}).values():
 		receipt.age = int(receipt.age)
 		receipt.completed_day = int(receipt.completed_day)
@@ -86,14 +96,39 @@ static func normalized(raw: Dictionary) -> Dictionary:
 			for key in ["unlocked","last_day","story_revision"]: visit[key] = int(visit[key])
 	return result
 
-static func render_text(text: String, narrative: Dictionary) -> String:
+static func render_text(text: String, narrative: Dictionary, female_text := "") -> String:
 	var given: String = narrative.identity.given_name
 	var surname: String = narrative.identity.surname
 	if given.is_empty(): given = full_name(narrative)
 	if surname.is_empty(): surname = full_name(narrative)
 	var familiar := "阿"+given if given.length()==1 else given
+	# Resolve only authored player references before the whole line reaches the UI.
+	# Legacy identities without gender keep their original male wording and progress.
+	var female: bool = narrative.identity.get("gender", "male") == "female"
+	if female and not female_text.is_empty(): text = female_text
+	text = text.replace("{player.young_address}", "这丫头" if female else "小子")
+	text = text.replace("{player.junior_title}", "师妹" if female else "师弟")
+	if "{player.enrollment_year}" in text:
+		var day: int = int(narrative.get("milestone_days",{}).get("base.story.qinglan.joined",-1))
+		text = text.replace("{player.enrollment_year}",WorldCalendar.year_text(day) if day>=0 else "")
 	# Legacy authored literals are normalized too; player labels never use this path.
 	return text.replace("张辰宇","{player.full_name}").replace("辰宇","{player.familiar_name}").replace("{player.full_name}",full_name(narrative)).replace("{player.surname}",surname).replace("{player.given_name}",given).replace("{player.familiar_name}",familiar)
+
+static func render_event_line(event: Dictionary, index: int, narrative: Dictionary) -> String:
+	return render_text(event.lines[index],narrative,event.get("female_lines",{}).get(str(index),""))
+
+static func female_text_error(text: Variant) -> String:
+	if not text is String or text.strip_edges().is_empty() or text.length()>1000: return "女性角色对白无效。"
+	return ""
+
+static func female_lines_error(scene: Dictionary) -> String:
+	var alternatives: Variant = scene.get("female_lines",{})
+	if not alternatives is Dictionary: return "女性角色对白索引表无效。"
+	for key: Variant in alternatives:
+		if not key is String or not key.is_valid_int() or str(int(key))!=key or int(key)<0 or int(key)>=scene.lines.size(): return "女性角色对白索引越界。"
+		var error := female_text_error(alternatives[key])
+		if not error.is_empty(): return error
+	return ""
 
 static func _eligible(narrative: Dictionary, segment: Dictionary, explored: Dictionary, npc_id: String) -> bool:
 	if not DialogueConditions.eligible(narrative,segment,npc_id): return false
@@ -182,7 +217,7 @@ static func _reveal(narrative: Dictionary, library: NpcDialogueLibrary, id: Stri
 	if id in npc.done: return
 	if not npc.seen.has(id):
 		for variant: Dictionary in library.segments[id].get("variants",[]):
-			if DialogueConditions.eligible(narrative,variant,library.definition.id):
+			if DialogueConditions.eligible(narrative,variant,library.definition.id,day):
 				if not npc.has("variants"): npc.variants = {}
 				npc.variants[id] = variant.id
 				break
@@ -217,7 +252,7 @@ static func view(narrative: Dictionary, library: NpcDialogueLibrary, explored: D
 		for i in int(npc.seen[id]):
 			var line: Dictionary = lines[i]
 			var saved_address: String = npc.get("addresses",{}).get(id,[])[i] if npc.get("addresses",{}).has(id) else ""
-			result.rows.append({"speaker":line.speaker,"text":render_text(line.text.replace("{npc.address}",saved_address),narrative),"segment_id":id})
+			result.rows.append({"speaker":line.speaker,"text":render_text(line.text.replace("{npc.address}",saved_address),narrative,line.get("text_female","").replace("{npc.address}",saved_address)),"segment_id":id})
 	var cursor: String = npc.cursor.get(npc.selected,"")
 	result.can_continue = not cursor.is_empty() and cursor not in npc.done and not retired(narrative,library.segments[cursor])
 	if welcome_finished(narrative,library):

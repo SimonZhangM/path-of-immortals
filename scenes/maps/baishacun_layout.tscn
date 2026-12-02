@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-baishacun.webp" id="bg"]
 
@@ -168,9 +168,9 @@ point_count = 4
 [sub_resource type="Curve2D" id="Curve_20"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0.0000, 0.0000, 8.8232, 2.4884, 1953.3301, 598.5820, -18.5514, -0.0000, 18.5514, 0.0000, 2006.2695, 613.5126, -21.9450, -0.4524, 21.9450, 0.4524, 2064.6387, 598.5820, -23.3024, -3.1671, 23.3024, 3.1671, 2137.9395, 616.2272, -20.1351, -0.2262, 20.1351, 0.2262, 2204.4531, 617.5846, -9.0495, -0.0000, 0.0000, 0.0000, 2258.7500, 617.5846)
+"points": PackedVector2Array(0.0000, 0.0000, 6.7783, 1.0697, 1953.3301, 598.5820, -13.4450, -0.2363, 13.4450, 0.2363, 1994.0000, 605.0000, -12.5000, 2.5000, 12.5000, -2.5000, 2034.0000, 600.0000, -9.5500, 2.8400, 9.5500, -2.8400, 2069.0000, 590.0000, -3.7167, 1.1733, 0.0000, 0.0000, 2091.3000, 582.9600)
 }
-point_count = 6
+point_count = 5
 
 [sub_resource type="Curve2D" id="Curve_21"]
 bake_interval = 4.0
@@ -199,6 +199,20 @@ _data = {
 "points": PackedVector2Array(0, 0, 14, 18, 2098.5742, 342.0468, -18, -14, 18, 14, 2156, 393, -23, -13, 23, 13, 2240, 451, -18, -10, 0, 0, 2320, 495)
 }
 point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_25"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 1.9500, 4.1733, 2091.3000, 582.9600, -7.1167, -6.0067, 7.1167, 6.0067, 2103.0000, 608.0000, -14.8333, -1.8333, 14.8333, 1.8333, 2134.0000, 619.0000, -20.7917, 0.2359, 20.7917, -0.2359, 2192.0000, 619.0000, -11.1250, 0.2359, 0.0000, 0.0000, 2258.7500, 617.5846)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_26"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.7833, -2.4933, 2091.3000, 582.9600, -17.7833, 6.3267, 17.7833, -6.3267, 2144.0000, 568.0000, -17.0000, 8.0000, 17.0000, -8.0000, 2198.0000, 545.0000, -14.5000, 7.1667, 14.5000, -7.1667, 2246.0000, 520.0000, -12.3333, 4.1667, 12.3333, -4.1667, 2285.0000, 502.0000, -5.8333, 1.1667, 0.0000, 0.0000, 2320.0000, 495.0000)
+}
+point_count = 6
 
 [node name="BaishacunLayout" type="Node2D"]
 texture_filter = 4
@@ -343,12 +357,12 @@ route_id = "base.map.quyu.baishacun.route.r19"
 start_point = NodePath("../../Points/N18")
 end_point = NodePath("../../Points/N19")
 
-[node name="R20_N15_N16" type="Path2D" parent="Routes"]
+[node name="R20_N15_N22" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_20")
 script = ExtResource("route")
 route_id = "base.map.quyu.baishacun.route.r20"
 start_point = NodePath("../../Points/N15")
-end_point = NodePath("../../Points/N16")
+end_point = NodePath("../../Points/N22")
 
 [node name="R21_N15_N13" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_21")
@@ -376,6 +390,20 @@ curve = SubResource("Curve_24")
 script = ExtResource("route")
 route_id = "base.map.quyu.baishacun.route.r24"
 start_point = NodePath("../../Points/N18")
+end_point = NodePath("../../Points/N21")
+
+[node name="R25_N22_N16" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_25")
+script = ExtResource("route")
+route_id = "base.map.quyu.baishacun.route.r25"
+start_point = NodePath("../../Points/N22")
+end_point = NodePath("../../Points/N16")
+
+[node name="R26_N22_N21" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_26")
+script = ExtResource("route")
+route_id = "base.map.quyu.baishacun.route.r26"
+start_point = NodePath("../../Points/N22")
 end_point = NodePath("../../Points/N21")
 
 [node name="Points" type="Node2D" parent="."]
@@ -574,3 +602,11 @@ texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.baishacun.point.n21"
 location_note = "近岸取网礁滩"
+
+[node name="N22" type="Sprite2D" parent="Points"]
+position = Vector2(2091.3, 582.96)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.baishacun.point.n22"
+location_note = "栈口岔路"

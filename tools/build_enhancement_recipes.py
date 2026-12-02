@@ -71,6 +71,8 @@ for ident, recipe in recipes.items():
     base_cd = float(current_items[ident].get('cooldown', 0))
     for level, stage in enumerate(recipe['stages'], 1):
         attrs = stage['attributes']
+        if current_items[ident].get('equipment_rules', {}).get('op') == 'entry_armor':
+            attrs['equipment_rules.power'] = attrs.get('armor_gain', current_items[ident]['armor_gain'])
         old_cd = attrs.get('cooldown', base_cd)
         new_cd = round(base_cd - config['cooldown_reductions_by_level'][level], 6) if base_cd else 0
         assert not base_cd or new_cd > 0, f'Cooldown rule requires an explicit decision for {ident}'
@@ -80,6 +82,10 @@ for ident, recipe in recipes.items():
                 continue
             attrs[key] = re.sub(r'冷却([：:]?)[0-9]+(?:\.[0-9]+)?秒', lambda m: f'冷却{m[1]}{new_cd:g}秒', attrs[key])
             attrs[key] = attrs[key].replace(f'每{old_cd:g}秒', f'每{new_cd:g}秒')
+# Consumable batches have an independent approved compiler and never inherit
+# equipment auxiliary counts or cooldown reductions from this builder.
+for ident, authored in json.loads(path.read_text(encoding='utf-8'))['recipes'].items():
+    if authored.get('mode') == 'consumable_batch': recipes[ident] = authored
 config['recipes'] = recipes
 output = json.dumps(config, ensure_ascii=False, indent=2) + '\n'
 if '--check' in sys.argv:

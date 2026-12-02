@@ -11,6 +11,7 @@ float rounded_box(vec2 p, vec2 bounds, float radius) {
 }
 
 void fragment() {
+	vec4 modulation = COLOR;
 	vec2 p = UV * bar_size;
 	float outer = rounded_box(p, bar_size, bar_size.y * 0.5);
 	// Dark metal rim, inset track and a soft glossy upper surface.
@@ -27,5 +28,5 @@ void fragment() {
 	vec3 fill_color = tint.rgb * shade + vec3(gloss);
 	float fill_alpha = (1.0 - smoothstep(-0.6, 0.6, filled)) * step(0.001, width);
 	color = mix(color, mix(track, fill_color, fill_alpha), inner_alpha);
-	COLOR = vec4(color, 1.0 - smoothstep(-0.8, 0.4, outer));
+	COLOR = vec4(color, 1.0 - smoothstep(-0.8, 0.4, outer)) * modulation;
 }

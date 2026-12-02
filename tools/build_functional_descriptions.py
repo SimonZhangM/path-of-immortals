@@ -43,6 +43,15 @@ def build():
         return {'version': 1, 'items': existing}
     enemy_ids = {entry['item_id'] for path in (ROOT / 'data/enemies').glob('*.json')
                  for entry in read(path).get('loadout', [])}
+    if '--enemy-only' in sys.argv:
+        # Refresh published enemy wording without adding draft/unpublished parts
+        # or rebuilding unrelated player equipment and enhancement descriptions.
+        existing = read(TARGET)['items']
+        for path in (ROOT / 'data/items').glob('*.json'):
+            raw = read(path)
+            if raw['id'] in enemy_ids and raw['id'] in existing:
+                existing[raw['id']] = {'0': '\n'.join(proposed(norm(raw))[0])}
+        return {'version': 1, 'items': existing}
     for path in (ROOT / 'data/items').glob('*.json'):
         raw = read(path)
         if raw['id'] in enemy_ids:

@@ -1,0 +1,3921 @@
+{
+  "date": "2026-12-02",
+  "status": "approved_implemented",
+  "edits": [
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "我想学。光看这书，好些地方心里都没底。",
+      "after": "嗯，娘，你教教我吧。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        9,
+        "text_female"
+      ],
+      "before": null,
+      "after": "嗯。有你陪着，我心里也踏实些。",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        9
+      ],
+      "before": "我想学。光看这书，好些地方心里都没底。",
+      "after": "嗯，娘，你教教我吧。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "female_lines",
+        "9"
+      ],
+      "before": null,
+      "after": "嗯。有你陪着，我心里也踏实些。",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "lines",
+        19
+      ],
+      "before": "饭还温着呢。起来慢些，娘去给你盛。😊",
+      "after": "饭还温着呢，正好吃。娘去给你盛。😊",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.visit.02",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "那也是跟你学的。谁让你总叫人操心。",
+      "after": "还不是被你磨出来的。谁让你总叫人操心。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.visit.05",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "那你当初怎么还想学医？",
+      "after": "你当初是怎么想着学医的？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.visit.05",
+        "lines",
+        2,
+        "text_female"
+      ],
+      "before": null,
+      "after": "清禾姐，你是从什么时候开始想学医的？",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.medical.lu_followup",
+        "lines",
+        4,
+        "text"
+      ],
+      "before": "连拿不准的也记？",
+      "after": "拿不准的，也留着以后对照？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.medical.lu_followup",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "当然要记。若只留下顺利的地方，往后再看，还以为每次都那么顺当呢。",
+      "after": "嗯。若只留下顺利的地方，往后再看，还以为每次都那么顺当呢。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.medical.lu_followup",
+        "lines",
+        7,
+        "text"
+      ],
+      "before": "他懂得那么多，也会向你问这些？",
+      "after": "他还会特意过来和你一起看？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/suqinghe.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.suqinghe.medical.lu_followup",
+        "lines",
+        12,
+        "text"
+      ],
+      "before": "原来清禾姐也有忘记饭点的时候。",
+      "after": "这回可不能只说我忘了吃饭了。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.02",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "原来您也会舍不得旧东西。",
+      "after": "这可是铺里的老伙计了。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.02",
+        "lines",
+        5,
+        "text_female"
+      ],
+      "before": null,
+      "after": "难怪舍不得，它陪您这么多年了。",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.04",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "这有什么特别的？",
+      "after": "看见大家都忙完回家了，心里就踏实？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.04",
+        "lines",
+        6,
+        "text"
+      ],
+      "before": "等你以后走过的地方多了，就明白了。",
+      "after": "是啊。白日里各忙各的，到了这时候，街上有饭香，有人隔着门喊孩子回家。听着就安心。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.05",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "真的？您怎么从来没怎么说过？",
+      "after": "以前怎么没听您说过？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.05",
+        "lines",
+        6,
+        "text"
+      ],
+      "before": "您还吃过亏？",
+      "after": "这么说，您那时也没少走弯路？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.revisit.05",
+        "lines",
+        7,
+        "text"
+      ],
+      "before": "你以为呢？",
+      "after": "可不是。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/xieyunshu.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.xieyunshu.chat.02",
+        "lines",
+        1,
+        "text"
+      ],
+      "before": "当然是真的。",
+      "after": "当然想呀。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/xieyunshu.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.xieyunshu.visit.03",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "听水声有什么特别的？",
+      "after": "和你家那边的海浪声不一样吧？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/xieyunshu.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.xieyunshu.shop.02",
+        "lines",
+        10,
+        "text"
+      ],
+      "before": "你倒分得挺清楚。",
+      "after": "还以为你要拿它们考我，哪件更好呢。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/xieyunshu.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.xieyunshu.shop.02",
+        "lines",
+        10,
+        "text_female"
+      ],
+      "before": null,
+      "after": "我还等着你告诉我，哪件更好呢。",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/dialogues/xieyunshu.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.xieyunshu.shop.02",
+        "lines",
+        11,
+        "text"
+      ],
+      "before": "当然。眼力好，可不能连自己看见的和自己猜的都混在一起。",
+      "after": "这可不能乱夸。你真买回去，发现只多了一道花纹，还不得回来找我？🙂",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.equipment.01",
+        "lines",
+        0,
+        "text"
+      ],
+      "before": "韩师傅，行囊里多放几件兵器，进山是不是更稳妥？",
+      "after": "韩师傅，阵盘上多放几件兵器，进山是不是更稳妥？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.equipment.02",
+        "lines",
+        4,
+        "text"
+      ],
+      "before": "我回头也得仔细检查一下自己的行囊。",
+      "after": "我回头再看看阵盘，兵器和防具得一起配。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "夏天也这么烧？",
+      "after": "夏天守着这炉子，更难熬吧？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "不烧炉子，打什么铁？",
+      "after": "夏天就更热了，一天下来，衣裳能拧出水。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        10,
+        "text"
+      ],
+      "before": "那倒也是。",
+      "after": "那可不能一直守着。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        11,
+        "text"
+      ],
+      "before": "不过夏天也得歇口气。烧铁可以，不能把自己也给烧糊了。",
+      "after": "所以也得歇口气。烧铁可以，不能把自己也给烧糊了。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        12,
+        "text"
+      ],
+      "before": "哈哈，韩师傅，您也会开玩笑。",
+      "after": "我还当您真不怕热呢。😄",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.chat.01",
+        "lines",
+        12,
+        "text_female"
+      ],
+      "before": null,
+      "after": "听您这么说，我就放心了，还怕您忙起来不肯歇呢。",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.visit.04",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "提手松了。盖子又沉，盛着热汤的时候脱了手，可不是闹着玩的。",
+      "after": "提手松了。锅里盛着热汤，揭盖时脱了手，可不是闹着玩的。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.tianhe.01",
+        "lines",
+        1,
+        "text"
+      ],
+      "before": "哟，你消息倒挺灵通。",
+      "after": "哟，这也叫你听出来了。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.chat.01",
+        "lines",
+        6,
+        "text"
+      ],
+      "before": "听着这么吉利，原来也免不了有不顺的时候。",
+      "after": "看来这名字，也没替您少操心。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.visit.01",
+        "lines",
+        1,
+        "text"
+      ],
+      "before": "您也会算错账？",
+      "after": "哪一笔账，让您记到现在？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.visit.01",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "怎么不会？",
+      "after": "有啊，至今想起来还心疼。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.visit.06",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "对了，你方才想问什么？光听我说了，倒把正事岔过去了。",
+      "after": "光顾着说我了。你这阵子在忙什么，也跟我说说？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.alchemy.02",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "这么说，贵的不一定有用？",
+      "after": "得看方子需要什么，不能只看价钱。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.alchemy.02",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "要看用在何处。",
+      "after": "正是。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.cultivation.review",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "那就先看功法的入门要求。灵根是否合适，需要什么根基，这些比名字听着厉不厉害更要紧。",
+      "after": "那就看你眼下缺什么。想练的功法能帮上什么，消耗又能不能支撑，放在一起想。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.cultivation.03",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "还要看消耗？",
+      "after": "我只顾着看转得快，没留意还能撑多久。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.chat.01",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "原来炼丹房也做买卖。",
+      "after": "那这炉火一开，也得算着用料和开销。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.chat.01",
+        "lines",
+        4,
+        "text"
+      ],
+      "before": "若只顾着炼丹，不管药材从何处来、日常开销从何处出，这炉火也烧不了多久。",
+      "after": "是啊。炼一炉要用多少药、花多少灵石，心里总得有数。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.chat.01",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "我还以为修仙的人都不怎么在意钱财。",
+      "after": "修士要花灵石的地方，看来也不少。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.chat.01",
+        "lines",
+        7,
+        "text"
+      ],
+      "before": "更何况，你若想炼一炉丹，先得有药材吧？",
+      "after": "有些稀罕材料，一时还不一定买得着。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.03",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "您炼出来的丹药，还需要听她怎么说？",
+      "after": "她的记录，也能帮您琢磨丹方？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.03",
+        "lines",
+        2,
+        "text_female"
+      ],
+      "before": null,
+      "after": "原来她记的那些医案，也能帮上您的忙？",
+      "kind": "approved_female"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.03",
+        "lines",
+        4,
+        "text"
+      ],
+      "before": "我还以为都是她向您请教。",
+      "after": "这么说，丹药出炉了，也还得接着留心。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.03",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "我也会问她。不能因为丹药是自己炼的，就把后面的事都当成理所当然。",
+      "after": "嗯，我也会问她。药用下去究竟怎样，不能只凭自己估摸。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.05",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "连您也想不出来？",
+      "after": "是因为要看拿它做什么？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.05",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "不是想不出来，而是不同的人，缺的东西也不一样。",
+      "after": "也得看是谁在找。每个人缺的东西不一样。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/luhuaizhen.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.luhuaizhen.visit.05",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "找到过一些，也错过过一些。",
+      "after": "找到过一些，也错过了一些。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.inn.01",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "这些您自己不也看得见？",
+      "after": "客人头一回来，看见的还和您不一样？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.inn.01",
+        "lines",
+        7,
+        "text"
+      ],
+      "before": "怪不得您有时还亲自上楼瞧。",
+      "after": "怪不得客房收拾完了，您还会上楼再看一遍。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.inn.02",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "一个是有地方休养，一个是替人诊治。",
+      "after": "歇养归歇养，真有病症，还是得去医馆。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.inn.02",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "对。我把住的地方安排好，医馆的事交给大夫，各做各擅长的。",
+      "after": "是呀。我这儿能让你住得舒坦，诊治的事还得听大夫的。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.visit.04",
+        "lines",
+        12,
+        "text"
+      ],
+      "before": "过日子嘛，各有各的脾气，能一起把事做好，比什么都强。",
+      "after": "他问我味道，我就照实说。他琢磨了半天，我总不能只回一句“都好”。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.visit.07",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "您连这种小事都记着？",
+      "after": "忙的时候，有人让开这么一下，能省不少事吧？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/tongwantang.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.tongwantang.visit.07",
+        "lines",
+        6,
+        "text"
+      ],
+      "before": "忙的时候，有人肯顺手搭一点方便，自己会知道。",
+      "after": "是啊。端着一盆热汤，最怕转身时撞着人。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        10
+      ],
+      "before": "谢谢叶伯。我把篓子收好就来。",
+      "after": "好，我把篓子收好就来。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "injured",
+        "lines",
+        2
+      ],
+      "before": "是你受伤了？这身衣服……你是青岚宗的？",
+      "after": "伤得这么重……这身衣服，你是青岚宗的弟子？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        13
+      ],
+      "before": "拿着它就能入宗了？",
+      "after": "拿着牌子见过沈师兄，接下来怎么安排？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        12
+      ],
+      "before": "拿着它就能入宗了？",
+      "after": "拿着牌子见过沈师兄，接下来怎么安排？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        12
+      ],
+      "before": "拿着它就能入宗了？",
+      "after": "拿着牌子见过沈师兄，接下来怎么安排？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        14
+      ],
+      "before": "能去找他，可不是免考。先验明身份，再到考核台试一场。过了，才登记入门。",
+      "after": "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        13
+      ],
+      "before": "能去找他，可不是免考。先验明身份，再到考核台试一场。过了，才登记入门。",
+      "after": "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        13
+      ],
+      "before": "能去找他，可不是免考。先验明身份，再到考核台试一场。过了，才登记入门。",
+      "after": "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        9
+      ],
+      "before": "好，药钱我收好了。",
+      "after": "好，那我收下了。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        10
+      ],
+      "before": "嗯，交给我吧。你有事就先去忙。",
+      "after": "这下药备够了。你有事就先去忙吧。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "lines",
+        6
+      ],
+      "before": "你以后要走的地方多，这本拿着。见到一处，记一处。认不出的先留着，别急着给它编个意思。",
+      "after": "你以后要走的地方多，这本拿着。见到一处，记一处。认不出的先留着，往后再慢慢打听。",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/quests/character_outings.json",
+      "pointer": [
+        "quests",
+        "quest.character.banriqingxian",
+        "scenes",
+        "tree",
+        "variants",
+        "returned",
+        "lines",
+        5
+      ],
+      "before": "山上这几日，还习惯吗？",
+      "after": "在山上住着，还习惯吗？",
+      "kind": "approved_copy"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.visit.02",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "（韩铁山下意识伸手，辰宇已经将衣带拢好。他便把手收了回去。）",
+      "after": "（韩师傅下意识伸手，见你已经将衣带拢好，便把手收了回去。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/hantieshan.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.hantieshan.visit.02",
+        "lines",
+        2,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        3,
+        "text"
+      ],
+      "before": "（听你说起旧祠，她忽然望向放在一旁的药篓，神情认真了些。）",
+      "after": "（听你说起旧祠，娘忽然望向放在一旁的药篓，神情认真了些。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        3,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "（起身关好门，将案上的鱼线和针收到一旁，这才接过古镜。）",
+      "after": "（娘起身关好门，将案上的鱼线和针收到一旁，这才接过古镜。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        8,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        15,
+        "text"
+      ],
+      "before": "（翻过镜背，沿残缺的边缘仔细看了一圈，又把镜面转向窗边。）",
+      "after": "（娘翻过镜背，沿残缺的边缘仔细看了一圈，又把镜面转向窗边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        15,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        20,
+        "text"
+      ],
+      "before": "（将镜子轻轻放回布上，沉默了一会儿。）",
+      "after": "（娘将镜子轻轻放回布上，沉默了一会儿。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror",
+        "lines",
+        20,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        6,
+        "text"
+      ],
+      "before": "（望了一眼墙边挂着的旧蓑衣，唇边带了点笑。）",
+      "after": "（娘望了一眼墙边挂着的旧蓑衣，唇边带了点笑。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        6,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        14,
+        "text"
+      ],
+      "before": "（手停在膝上，过了一会儿才开口。）",
+      "after": "（娘的手停在膝上，过了一会儿才开口。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.past",
+        "lines",
+        14,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        7,
+        "text"
+      ],
+      "before": "（翻过几页，将书放到你面前，指了指其中一行。）",
+      "after": "（娘翻过几页，将书放到你面前，指了指其中一行。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        7,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        13,
+        "text"
+      ],
+      "before": "（将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "after": "（娘将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.cultivation",
+        "lines",
+        13,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        0,
+        "text"
+      ],
+      "before": "（看见你抬手时露出的线头，伸手轻轻拉住袖口。）",
+      "after": "（娘看见你抬手时露出的线头，伸手轻轻拉住袖口。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        0,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        9,
+        "text"
+      ],
+      "before": "（缝好最后几针，剪去线头，将外衣抖开递给你。）",
+      "after": "（娘缝好最后几针，剪去线头，将外衣抖开递给你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.sewing",
+        "lines",
+        9,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.dinner",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "（笑着把盘子往你面前挪了些。）",
+      "after": "（娘笑着把盘子往你面前挪了些。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.dinner",
+        "lines",
+        8,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror_use",
+        "lines",
+        2,
+        "text"
+      ],
+      "before": "（接过镜子换了几个角度，镜面始终只有寻常倒影。）",
+      "after": "（娘接过镜子换了几个角度，镜面始终只有寻常倒影。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.mirror_use",
+        "lines",
+        2,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        5,
+        "text"
+      ],
+      "before": "（笑了笑，将你翻起的一点领边压平。）",
+      "after": "（娘笑了笑，将你翻起的一点领边压平。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        5,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        8,
+        "text"
+      ],
+      "before": "（手在衣领上停了一下，随后慢慢放开。）",
+      "after": "（娘的手在衣领上停了一下，随后慢慢放开。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/mother.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.mother.north",
+        "lines",
+        8,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.chat.return_complete",
+        "lines",
+        10,
+        "text"
+      ],
+      "before": "（提起茶壶，往你杯里添了些茶。）",
+      "after": "（钱掌柜提起茶壶，往你杯里添了些茶。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/qianwanshun.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.qianwanshun.chat.return_complete",
+        "lines",
+        10,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.morning",
+        "lines",
+        0,
+        "text"
+      ],
+      "before": "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "after": "（叶伯正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.morning",
+        "lines",
+        0,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.returning",
+        "lines",
+        1,
+        "text"
+      ],
+      "before": "（放下手里的活，过来翻看采回的草药。）",
+      "after": "（叶伯放下手里的活，过来翻看采回的草药。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/dialogues/yesongnian.json",
+      "pointer": [
+        "segments",
+        "base.dialogue.yesongnian.quest.returning",
+        "lines",
+        1,
+        "speaker"
+      ],
+      "before": "npc",
+      "after": "player",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "before": "（正将案上的药分装进纸包，听见你进门，抬起头来。）",
+      "after": "（清禾正将案上的药分装进纸包，听见你进门，抬起头来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        5
+      ],
+      "before": "（将药包放进柜中，回到案边。）",
+      "after": "（清禾将药包放进柜中，回到案边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "line_speakers",
+        5
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        0
+      ],
+      "before": "（正站在案边整理药包，见你进来，腾出一块空处。）",
+      "after": "（清禾正站在案边整理药包，见你进来，腾出一块空处。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        4
+      ],
+      "before": "（摊开包药布，翻看草叶，确认无损后收进药篮。）",
+      "after": "（清禾摊开包药布，翻看草叶，确认无损后收进药篮。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        7
+      ],
+      "before": "（取出药钱，递到你手边。）",
+      "after": "（清禾取出药钱，递到你手边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        7
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        11
+      ],
+      "before": "（将止血草分好，收进药柜。）",
+      "after": "（清禾将止血草分好，收进药柜。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/clinic_herbs.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        11
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "before": "（坐在船边整理绳索，听见脚步声，抬头看了看。）",
+      "after": "（许伯坐在船边整理绳索，听见脚步声，抬头看了看。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        8
+      ],
+      "before": "（指向沿沙滩就能走到的近岸礁石。）",
+      "after": "（许伯指向沿沙滩就能走到的近岸礁石。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "line_speakers",
+        8
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "before": "（接过网，在船边展开，捏住网角看了看。）",
+      "after": "（许伯接过网，在船边展开，捏住网角看了看。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        4
+      ],
+      "before": "（翻看系好的绳结，笑了笑。）",
+      "after": "（许伯翻看系好的绳结，笑了笑。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        12
+      ],
+      "before": "（将网收好，取出一点报酬递给你。）",
+      "after": "（许伯将网收好，取出一点报酬递给你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/fishing_net.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "line_speakers",
+        12
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "lines",
+        0
+      ],
+      "before": "（从柜台内取出一封折好的信，放到你面前。）",
+      "after": "（叶伯从柜台内取出一封折好的信，放到你面前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        2
+      ],
+      "before": "（手里的绳结一顿。她抬头看清是你，脸上顿时有了笑意，忙放下鱼，擦着手迎到门边。）",
+      "after": "（娘手里的绳结一顿。她抬头看清是你，脸上顿时有了笑意，忙放下鱼，擦着手迎到门边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        4
+      ],
+      "before": "（拉住你的手，仔细看了看，又笑着拍拍你的胳膊。）",
+      "after": "（娘拉住你的手，仔细看了看，又笑着拍拍你的胳膊。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        9
+      ],
+      "before": "（拆开信，读到一半，抬眼看了看你。）",
+      "after": "（娘拆开信，读到一半，抬眼看了看你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "line_speakers",
+        9
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        7
+      ],
+      "before": "（翻过几页，将书放到你面前，指了指其中一行。）",
+      "after": "（娘翻过几页，将书放到你面前，指了指其中一行。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "line_speakers",
+        7
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        13
+      ],
+      "before": "（将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "after": "（娘将窗边的席子铺平，又搬开旁边的竹筐，留出一处安静的位置。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "line_speakers",
+        13
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "lines",
+        17
+      ],
+      "before": "（从木匣里取出一块小石头，轻轻放到你手里。）",
+      "after": "（娘从木匣里取出一块小石头，轻轻放到你手里。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "guidance",
+        "line_speakers",
+        17
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "lines",
+        2
+      ],
+      "before": "（在你身旁坐下，握住你的手腕，仔细察看了一遍行气的情形。片刻后，她的眉眼舒展开来，露出了笑意。）",
+      "after": "（娘在你身旁坐下，握住你的手腕，仔细察看了一遍行气的情形。片刻后，她的眉眼舒展开来，露出了笑意。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "lines",
+        12
+      ],
+      "before": "（替你理了理衣领，低头看见摊开的书，又轻轻笑了。）",
+      "after": "（娘替你理了理衣领，低头看见摊开的书，又轻轻笑了。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "rejoice",
+        "line_speakers",
+        12
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "lines",
+        0
+      ],
+      "before": "（放下手里的药秤，看向刚进门的你。）",
+      "after": "（叶伯放下手里的药秤，看向刚进门的你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "lines",
+        6
+      ],
+      "before": "（将包好的药往旁边挪了挪，像是想起了什么。）",
+      "after": "（叶伯将包好的药往旁边挪了挪，像是想起了什么。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "merchant_intro",
+        "line_speakers",
+        6
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "lines",
+        0
+      ],
+      "before": "（扶着石头走下来，脚步还有些发虚。）",
+      "after": "（钱掌柜扶着石头走下来，脚步还有些发虚。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.qianwanshun",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "lines",
+        6
+      ],
+      "before": "（回头看向货车，伸手想捡近处的包袱，腿一软，又扶住了石头。）",
+      "after": "（钱掌柜回头看向货车，伸手想捡近处的包袱，腿一软，又扶住了石头。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "rescued",
+        "line_speakers",
+        6
+      ],
+      "before": "base.npc.qianwanshun",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "shop_return",
+        "lines",
+        0
+      ],
+      "before": "（扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+      "after": "（钱掌柜扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "shop_return",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.qianwanshun",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "meet",
+        "lines",
+        10
+      ],
+      "before": "（把掌心沾着的麻屑慢慢搓掉。）",
+      "after": "（杜明川把掌心沾着的麻屑慢慢搓掉。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "meet",
+        "line_speakers",
+        10
+      ],
+      "before": "base.npc.dumingchuan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "parcel",
+        "lines",
+        3
+      ],
+      "before": "（沉默片刻，点了点头。）",
+      "after": "（杜伯沉默片刻，点了点头。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "parcel",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.dushouan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "lines",
+        1
+      ],
+      "before": "（打开布包。那双布鞋底上针脚细密，夹衣叠在底下，一小包干粮压着衣角。）",
+      "after": "（杜明川打开布包。那双布鞋底上针脚细密，夹衣叠在底下，一小包干粮压着衣角。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.dumingchuan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "lines",
+        6
+      ],
+      "before": "（低着头，将鞋放回包里，又把松开的包角折好。）",
+      "after": "（杜明川低着头，将鞋放回包里，又把松开的包角折好。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.shanmenwaidebaofu",
+        "scenes",
+        "deliver",
+        "line_speakers",
+        6
+      ],
+      "before": "base.npc.dumingchuan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "intro",
+        "lines",
+        8
+      ],
+      "before": "（收好灵石，转头看了看巷口。）",
+      "after": "（引路人收好灵石，转头看了看巷口。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "intro",
+        "line_speakers",
+        8
+      ],
+      "before": "base.npc.yinluren",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "help",
+        "lines",
+        4
+      ],
+      "before": "（停下手里的事，抬头看过来。）",
+      "after": "（云舒停下手里的事，抬头看过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "help",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        5
+      ],
+      "before": "（往巷口看了一眼，把声音压得更低。）",
+      "after": "（引路人往巷口看了一眼，把声音压得更低。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "line_speakers",
+        5
+      ],
+      "before": "base.npc.yinluren",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        10
+      ],
+      "before": "（没有接话，伸手解开钱袋，将方才收下的灵石取了出来。）",
+      "after": "（引路人没有接话，伸手解开钱袋，将方才收下的灵石取了出来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "line_speakers",
+        10
+      ],
+      "before": "base.npc.yinluren",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        18
+      ],
+      "before": "（低头数了一遍，长长松了口气。）",
+      "after": "（青年低头数了一遍，长长松了口气。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "line_speakers",
+        18
+      ],
+      "before": "base.npc.luxingyuan.unknown",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        23
+      ],
+      "before": "（从收回的钱里另取出两块灵石，递给主角。）",
+      "after": "（陆行远从收回的钱里另取出两块灵石，递给你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "line_speakers",
+        23
+      ],
+      "before": "base.npc.luxingyuan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "lines",
+        32
+      ],
+      "before": "（回头看了一眼已经空下来的巷子。）",
+      "after": "（云舒回头看了一眼已经空下来的巷子。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "confront",
+        "line_speakers",
+        32
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        3
+      ],
+      "before": "（朝旁边的点心摊看了一眼，又转回来望着主角。）",
+      "after": "（云舒朝旁边的点心摊看了一眼，又转回来望着你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        12
+      ],
+      "before": "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
+      "after": "（云舒忍着笑，先往摊子走了两步，又回头招呼你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "line_speakers",
+        12
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        16
+      ],
+      "before": "（拆开纸包，挑了一块完整的递过来。）",
+      "after": "（云舒拆开纸包，挑了一块完整的递过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "line_speakers",
+        16
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "lines",
+        20
+      ],
+      "before": "（自己也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "after": "（云舒也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "line_speakers",
+        20
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        3
+      ],
+      "before": "（朝旁边的点心摊看了一眼，又转回来望着主角。）",
+      "after": "（云舒朝旁边的点心摊看了一眼，又转回来望着你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_speakers",
+        3
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        12
+      ],
+      "before": "（忍着笑，已经先往摊子走了两步，又回头招呼主角。）",
+      "after": "（云舒忍着笑，先往摊子走了两步，又回头招呼你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_speakers",
+        12
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        25
+      ],
+      "before": "（拆开纸包，挑了一块完整的递过来。）",
+      "after": "（云舒拆开纸包，挑了一块完整的递过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_speakers",
+        25
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_lines",
+        29
+      ],
+      "before": "（自己也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "after": "（云舒也拈起一块咬了一口，眉眼慢慢弯起来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.jielaidexianming",
+        "scenes",
+        "snacks",
+        "shortfall_speakers",
+        29
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "lines",
+        1
+      ],
+      "before": "（把记录转了半圈，又按主角记下的朝向摆正。）",
+      "after": "（许伯把记录转了半圈，又按你记下的朝向摆正。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "unmet_lines",
+        3
+      ],
+      "before": "（把记录转了半圈，又按主角记下的朝向摆正。）",
+      "after": "（许伯把记录转了半圈，又按你记下的朝向摆正。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "explain",
+        "unmet_speakers",
+        3
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "lines",
+        1
+      ],
+      "before": "（将三份记录并排，先看刻痕，再看各自的路形。）",
+      "after": "（许伯将三份记录并排，先看刻痕，再看各自的路形。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "lines",
+        5
+      ],
+      "before": "（拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+      "after": "（许伯拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/mountain_side_stories.json",
+      "pointer": [
+        "quests",
+        "quest.prologue.chaohenjiuji",
+        "scenes",
+        "compile",
+        "line_speakers",
+        5
+      ],
+      "before": "base.npc.xuchanghai",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "collect",
+        "lines",
+        2
+      ],
+      "before": "（从工作台旁取来一包铁件，又将要用的工具一并装好。）",
+      "after": "（韩师傅从工作台旁取来一包铁件，又将要用的工具一并装好。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "collect",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.hantieshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "lines",
+        1
+      ],
+      "before": "（接过铁件，在凳脚间比了比位置。）",
+      "after": "（周伯接过铁件，在凳脚间比了比位置。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.zhoubinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "lines",
+        7
+      ],
+      "before": "（掸掉凳面上的木屑，在另一头坐下，长凳没有再晃。）",
+      "after": "（周伯掸掉凳面上的木屑，在另一头坐下，长凳没有再晃。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "repair",
+        "line_speakers",
+        7
+      ],
+      "before": "base.npc.zhoubinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "before": "（收好工具，笑着点了点头。）",
+      "after": "（韩师傅收好工具，笑着点了点头。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/old_bench.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.hantieshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "morning",
+        "lines",
+        0
+      ],
+      "before": "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "after": "（叶伯正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "morning",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "lines",
+        1
+      ],
+      "before": "（放下手里的活，过来翻看采回的草药。）",
+      "after": "（叶伯放下手里的活，过来翻看采回的草药。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/prologue_story.json",
+      "pointer": [
+        "scenes",
+        "returning",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "mother",
+        "lines",
+        11
+      ],
+      "before": "（替你系紧包袱，又用衣物垫好装镜子的布包。）",
+      "after": "（娘替你系紧包袱，又用衣物垫好装镜子的布包。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "mother",
+        "line_speakers",
+        11
+      ],
+      "before": "base.npc.mother",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "lines",
+        4
+      ],
+      "before": "（放下药秤，认真看了看你。）",
+      "after": "（叶伯放下药秤，认真看了看你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "lines",
+        13
+      ],
+      "before": "（将柜台上的药纸拢齐，声音放缓了些。）",
+      "after": "（叶伯将柜台上的药纸拢齐，声音放缓了些。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "pharmacy",
+        "line_speakers",
+        13
+      ],
+      "before": "base.npc.yesongnian",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        0
+      ],
+      "before": "（收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "after": "（清禾收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        3
+      ],
+      "before": "（正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "after": "（清禾正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        18
+      ],
+      "before": "（低头将诊簿边角理平，又抬眼看向你。）",
+      "after": "（清禾低头将诊簿边角理平，又抬眼看向你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "line_speakers",
+        18
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "lines",
+        27
+      ],
+      "before": "（笑了笑，替你把肩上翻折的包袱带理好。）",
+      "after": "（清禾笑了笑，替你把肩上翻折的包袱带理好。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic",
+        "line_speakers",
+        27
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        11
+      ],
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "after": "（云舒从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "line_speakers",
+        11
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "lines",
+        20
+      ],
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "after": "（云舒将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_new",
+        "line_speakers",
+        20
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        10
+      ],
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "after": "（云舒从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "line_speakers",
+        10
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "lines",
+        19
+      ],
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "after": "（云舒将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_known",
+        "line_speakers",
+        19
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "gate",
+        "lines",
+        3
+      ],
+      "before": "（核对牌上的记号与姓名，转身向门内传话。片刻后，才将信牌还给你。）",
+      "after": "（值守弟子核对牌上的记号与姓名，转身向门内传话。片刻后，才将信牌还给你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "gate",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.qinglan_gate_guard",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "lines",
+        3
+      ],
+      "before": "（目光在你身上停了停，神情有些惊喜。）",
+      "after": "（沈砚舟的目光在你身上停了停，神情有些惊喜。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "reunion",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.shenyanzhou",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "lines",
+        4
+      ],
+      "before": "（落笔的手停了一下，又俯身看了看石面，神色明显认真起来。）",
+      "after": "（考核执事落笔的手停了一下。他又俯身看了看石面，神色明显认真起来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_1",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "lines",
+        4
+      ],
+      "before": "（辨清两道光纹，在册上记下属性，点了点头。）",
+      "after": "（考核执事辨清两道光纹，在册上记下属性，点了点头。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_2",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        4
+      ],
+      "before": "（逐一看过三道光纹，将结果记在名字旁边。）",
+      "after": "（考核执事逐一看过三道光纹，将结果记在名字旁边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "lines",
+        7
+      ],
+      "before": "（笑了一下。）",
+      "after": "（考核执事笑了一下。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_3",
+        "line_speakers",
+        7
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "lines",
+        4
+      ],
+      "before": "（数到第四道光纹时稍停了停，语气里带了些惋惜。）",
+      "after": "（考核执事数到第四道光纹时稍停了停，语气里带了些惋惜。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_4",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "lines",
+        4
+      ],
+      "before": "（等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
+      "after": "（考核执事等到第五道光纹也稳定下来，轻轻叹了口气，将五种属性一一记下。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_5",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "lines",
+        1
+      ],
+      "before": "（核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "after": "（考核执事核对来历与当前修为，将名字记在候试册上，又示意你走到一旁的石台前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "line_speakers",
+        1
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "lines",
+        4
+      ],
+      "before": "（将石面显出的属性逐一记下。）",
+      "after": "（考核执事将石面显出的属性逐一记下。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "root_test_other",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.shaodingshan",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        0
+      ],
+      "before": "（收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "after": "（清禾收好案上的诊簿，见你还站在门边，朝你招了招手。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        3
+      ],
+      "before": "（正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "after": "（清禾正要提起药篮，听见这话，手又慢慢收了回来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "line_speakers",
+        3
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "lines",
+        18
+      ],
+      "before": "（低头将诊簿边角理平，又抬眼看向你。）",
+      "after": "（清禾低头将诊簿边角理平，又抬眼看向你。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "clinic_outing",
+        "line_speakers",
+        18
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        10
+      ],
+      "before": "（从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "after": "（云舒从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "line_speakers",
+        10
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "lines",
+        19
+      ],
+      "before": "（将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "after": "（云舒将一张日常用的山路图摊开，指向通往山门的路线。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/qinglan_departure.json",
+      "pointer": [
+        "scenes",
+        "outpost_after_outing",
+        "line_speakers",
+        19
+      ],
+      "before": "base.npc.xieyunshu",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        2
+      ],
+      "before": "（逐一验看，核对数量，再将交来的材料收好。）",
+      "after": "（周伯逐一验看，核对数量，再将交来的材料收好。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.zhoubinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "lines",
+        6
+      ],
+      "before": "（将酬劳交给你，在记录上记下一笔。）",
+      "after": "（周伯将酬劳交给你，在记录上记下一笔。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_bounty.json",
+      "pointer": [
+        "scenes",
+        "delivery",
+        "line_speakers",
+        6
+      ],
+      "before": "base.npc.zhoubinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "injured",
+        "lines",
+        17
+      ],
+      "before": "（从怀中取出一枚温玉佩，递到你面前。）",
+      "after": "（沈砚舟从怀中取出一枚温玉佩，递到你面前。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "injured",
+        "line_speakers",
+        17
+      ],
+      "before": "base.npc.shenyanzhou",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "medicine",
+        "lines",
+        7
+      ],
+      "before": "（扶着石壁试着起身，刚挪了半步便停下来，缓缓坐回原处。）",
+      "after": "（沈砚舟扶着石壁试着起身，刚挪了半步便停下来，缓缓坐回原处。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "medicine",
+        "line_speakers",
+        7
+      ],
+      "before": "base.npc.shenyanzhou",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "lines",
+        0
+      ],
+      "before": "（见你匆匆进门，放下手里的药包，转身迎过来。）",
+      "after": "（清禾见你匆匆进门，放下手里的药包，转身迎过来。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "lines",
+        8
+      ],
+      "before": "（打开药箱，检查药包和净布，随后叫来两位帮工，请他们准备担架，并向留守的人交代医馆的事。）",
+      "after": "（清禾打开药箱，检查药包和净布，随后叫来两位帮工，请他们准备担架，并向留守的人交代医馆的事。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "invite_doctor",
+        "line_speakers",
+        8
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "pickup",
+        "lines",
+        4
+      ],
+      "before": "（仔细查看伤处和包扎，换好药，重新固定，才示意帮工将担架放到近处。）",
+      "after": "（清禾仔细查看伤处和包扎，换好药，重新固定，才示意帮工将担架放到近处。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "pickup",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "lines",
+        2
+      ],
+      "before": "（替沈砚舟掖好被角，走到门边叫住一位帮工。）",
+      "after": "（清禾替沈砚舟掖好被角，走到门边叫住一位帮工。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "lines",
+        4
+      ],
+      "before": "（又托留守的人将河湾伤人的情况报给周镇长，顺便给药铺捎句话，告诉叶伯人已经接回来了。）",
+      "after": "（清禾又托留守的人将河湾伤人的情况报给周镇长，顺便给药铺捎句话，告诉叶伯人已经接回来了。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "clinic_arrival",
+        "line_speakers",
+        4
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_book",
+        "lines",
+        0
+      ],
+      "before": "（从随身包裹中取出一本薄册，递到你手边。）",
+      "after": "（沈砚舟从随身包裹中取出一本薄册，递到你手边。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_book",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.shenyanzhou",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "lines",
+        0
+      ],
+      "before": "（看了一眼沈砚舟的脸色，轻轻按住他还想撑起的肩膀。）",
+      "after": "（清禾看了一眼沈砚舟的脸色，轻轻按住他还想撑起的肩膀。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "lines",
+        2
+      ],
+      "before": "（转向你，压低了声音。）",
+      "after": "（清禾转向你，压低了声音。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "closing",
+        "line_speakers",
+        2
+      ],
+      "before": "base.npc.suqinghe",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_board",
+        "lines",
+        0
+      ],
+      "before": "（又从包裹里取出一方小阵盘，放在薄册旁。）",
+      "after": "（沈砚舟又从包裹里取出一方小阵盘，放在薄册旁。）",
+      "kind": "narration_text"
+    },
+    {
+      "file": "data/quests/river_story.json",
+      "pointer": [
+        "scenes",
+        "gift_board",
+        "line_speakers",
+        0
+      ],
+      "before": "base.npc.shenyanzhou",
+      "after": "base.map_player.chen_yu",
+      "kind": "narration_speaker"
+    },
+    {
+      "file": "data/quests/homecoming_story.json",
+      "pointer": [
+        "scenes",
+        "intro",
+        "pending_merchant_lines",
+        0
+      ],
+      "before": "（从柜台内取出一封折好的信，放到你面前。）",
+      "after": "（叶伯从柜台内取出一封折好的信，放到你面前。）",
+      "kind": "inherited_narration_text"
+    },
+    {
+      "file": "data/quests/merchant_road.json",
+      "pointer": [
+        "scenes",
+        "shop_return",
+        "after_farewell_lines",
+        0
+      ],
+      "before": "（扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+      "after": "（钱掌柜扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+      "kind": "inherited_narration_text"
+    }
+  ],
+  "source_before_sha256": {
+    "data/dialogues/mother.json": "0ce2f83ffccc9b091b5330f9a21fbea8fb0b06d4ae95633356e17a8c63a41584",
+    "data/quests/homecoming_story.json": "7e982d59ba35dfb2a546c91a89af74e8bb2b001637ed84c768bbb5c4283a2b85",
+    "data/dialogues/suqinghe.json": "805118b33bc2bfdda774f26effbdd6c99db343e51c67594bb502408d51782831",
+    "data/dialogues/yesongnian.json": "73e0b4e66c5b70e46fa24b897992b1d9720048d3927f029094b4fc1c87dc0f05",
+    "data/dialogues/xieyunshu.json": "9627690c1d4dfa8b323482be2f8a4d574a869be99bcb19291a89c804d7e09fcb",
+    "data/dialogues/hantieshan.json": "cc164b7b021bb3182caafa3139b103c2f52ad43d4c365d2766c574bfeac3a4bc",
+    "data/dialogues/qianwanshun.json": "cd2ffae3841b036b425128b5ac01ab4982ba6fd2650f664850def1c884fc39ed",
+    "data/dialogues/luhuaizhen.json": "8e979b326a0f602caeca4f7663ce1b0a1cc8bc832dd329afa35b2fbe2adc90f5",
+    "data/dialogues/tongwantang.json": "747b009f0101d5301804138ed03ad0945b357fcb8ac3970f357c2598255a0e32",
+    "data/quests/prologue_story.json": "8d6cc8d7da96dfc776c7a4a32df459c9c83024811ad957954015adb1a4f73d75",
+    "data/quests/river_story.json": "fb635eb7e27eaf7645a989046a54500391789271eea430cb7889b414cddab4df",
+    "data/quests/qinglan_departure.json": "bd9e30c01087e5d4e721d7260fa734ff12e442a6d776dcfaf60f01e9ed170aa7",
+    "data/quests/clinic_herbs.json": "1d8a0aba35fd57a4e47fbdbf84a1fd26c81658168e21860c28c83debf04f3446",
+    "data/quests/mountain_side_stories.json": "54d512c26f4dd34fbd6e1e83100dea8c836e6cc24e728d4c5e40c7079ca35cf5",
+    "data/quests/character_outings.json": "b95cd1fcd3100aa2b17ba67dfde1b5521ff1c4fecd49a1d26c1b814df07e526f",
+    "data/quests/fishing_net.json": "74fb0a97da443e1652097d0d8baa5a090b493220031a3513084f340755834fe3",
+    "data/quests/merchant_road.json": "cc91c11d45aea3f97e14bc36781fc17113a4f4909d03a90a7ac4ba10632d5f56",
+    "data/quests/old_bench.json": "e682766fcc03c05bf5e0124dad848ac15723b93eb1366d6b70f45fa9dab24933",
+    "data/quests/river_bounty.json": "33d10c5491ee7aba1522a7cf3b7c01c03ec4cb26a3ecbc8ef4e57412c96741eb"
+  },
+  "source_after_sha256": {
+    "data/dialogues/mother.json": "f0f7a8e88969ad0284a36822b6626a00d33d524ebcd42c8e8941349283176840",
+    "data/quests/homecoming_story.json": "1b852146f8fb06879cf262d94639c81cc0ff796e9bbb0354aaa4f480b7238298",
+    "data/dialogues/suqinghe.json": "11d90fa2cf2d46d3a8e487c2445d45d6fc410bbe884a89fd093d8eafc745f5ef",
+    "data/dialogues/yesongnian.json": "313cf7d9f598c2a0febdc44d07c1c91f86478571a38783924a999b7aa7598cab",
+    "data/dialogues/xieyunshu.json": "1dcfc1b5e3c874d22af1248cd360651eb529025fa65616ccc96a9c0fc027af84",
+    "data/dialogues/hantieshan.json": "0ed36a2ab9934237e72ce08f684627de36d1cc171b65340bfb09d7390ac6c5ec",
+    "data/dialogues/qianwanshun.json": "49b144429b38844efca16473158f3a3e4cd4a898284685c661b5e59577693812",
+    "data/dialogues/luhuaizhen.json": "989b5a4b0dd4f7ea6f72e8ee3f7141f008ba9f19bd6292b28cabcc0ea7f92ae7",
+    "data/dialogues/tongwantang.json": "2e06792966fd5ae49ceed7e93e8ce24bb0f8927025853c4ff161c67fc00cce23",
+    "data/quests/prologue_story.json": "414dcab0353e17f44de5c052bdb146fd0d79f3d9b6c35ec71aa7f39d1f9ca978",
+    "data/quests/river_story.json": "f37c7ffd439238aeff2001cb147e0945fb395a61cf0173a36cd1ebd0d539d326",
+    "data/quests/qinglan_departure.json": "5f90ac3b472548ddc4330e2e1315808e84273101d7bc9b7d830dd6c4c45c60b6",
+    "data/quests/clinic_herbs.json": "25c32ecbd7f57695ac3c7f89ffc168af5bf2fc6c9c97ef698ef560a9ee4b9237",
+    "data/quests/mountain_side_stories.json": "9a7f094597bbd780e2bc2f3692eb4e3da5a7f2defc2f077b5a2e53566c1bc23f",
+    "data/quests/character_outings.json": "43ffc2e8cf1466455d9c7520823810c7dcb7cca489ed8eb6b6f99a9196513dc1",
+    "data/quests/fishing_net.json": "aa3a89051427f83dff6cc7095a530657717e38450d97183f7f931dbed98ff2e1",
+    "data/quests/merchant_road.json": "d48b4ab37c3776a21b0cdf36cef95d4d744fb0b394d4359da6b6db7812cf2ba2",
+    "data/quests/old_bench.json": "610231d01724ca1f12bf9303487c4fd3ea8d54947a65b0f8381a20e3af82b317",
+    "data/quests/river_bounty.json": "3470b7442f770d863fdd2ae8ef8d6bff0064fd1b6d7477d45661e0900ecb99f2"
+  },
+  "implementation": "docs/remaining-dialogue-integration-20261202.md",
+  "validation": {
+    "script": "tests/remaining_dialogue_polish_tests.gd",
+    "checks": 585,
+    "failures": 0,
+    "runner_exit_code": 0,
+    "runtime_files_exactly_matched": 19,
+    "generator_dialogue_arrays_matched": 66,
+    "real_saves_modified": false
+  }
+}

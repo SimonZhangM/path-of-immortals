@@ -5,7 +5,8 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-wumingjiuci-taijiehuotang.webp",
-    "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-shiwaixiuxi-mid.webp"
   },
   "rest_kind": "outdoor",
   "title": "苔阶火塘",

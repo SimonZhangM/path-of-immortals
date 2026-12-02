@@ -12,7 +12,7 @@
     2
   ],
   "icon": "res://assets/item-enemy-qingfenglingtang-qingtangjiake.webp",
-  "cooldown": 0,
+  "cooldown": 5,
   "stamina_cost": 0,
   "spirit_cost": 0,
   "rule_version": 1,
@@ -27,7 +27,13 @@
       "spirit": 6
     }
   },
-  "effects": [],
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 2
+    }
+  ],
   "material_tags": [
     "base.material_type.shell"
   ]

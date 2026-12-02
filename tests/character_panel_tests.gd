@@ -45,7 +45,7 @@ func run() -> void:
 	map._process(10)
 	check(map.travel.map_position==position,"map movement paused")
 	var page: Control = map.character_screen
-	check(page.background_art.texture.resource_path=="res://assets/ui-mianban-character.webp","requested complete artwork used")
+	check(page.background_art.texture.resource_path=="res://assets/ui-mianban-character-male1-lianqi.webp","requested complete artwork used")
 	for resolution: Vector2i in [Vector2i(1920,1080),Vector2i(2560,1440)]:
 		root.size = resolution
 		await settle()

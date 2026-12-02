@@ -6,8 +6,7 @@
   "products": [
     {
       "item_id": "base.map_item.qingbing_yaochan",
-      "category": "grocery",
-      "fixed_buy_price": 60
+      "category": "grocery"
     },
     {
       "item_id": "base.map_item.hugen_lingchan",
@@ -17,8 +16,7 @@
     },
     {
       "item_id": "base.map_item.wutie_kuanggao",
-      "category": "grocery",
-      "fixed_buy_price": 60
+      "category": "grocery"
     },
     {
       "item_id": "base.map_item.lieyan_linggao",

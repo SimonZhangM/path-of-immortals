@@ -4,7 +4,7 @@
   "point_id": "base.map.quyu.diecuifeng.point.n31",
   "trigger": "arrival",
   "presentation": {
-    "illustration": "res://assets/tanchuang-caiyao-diecuifeng-dongbeiyaopo.webp",
+    "illustration": "res://assets/tanchuang-caiyao-diecuifeng-songyinzhipo.webp",
     "description": "山径旁树荫斑驳，青绿厚芝藏在岩脚湿土与落叶之间。",
     "notes": {
       "base.gathering.quick": "采下近处厚芝，\n保留幼小菌株。",

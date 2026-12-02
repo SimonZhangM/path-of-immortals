@@ -3,6 +3,8 @@ extends Control
 signal continued
 const FONT = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 const TITLE_EMBOLDEN := 0.7
+const FADE_SECONDS := 0.5
+const LETTER_CHARACTERS_PER_SECOND := 25.0
 var panel: PanelContainer
 var title: Label
 var body: Control
@@ -11,6 +13,9 @@ var error_label: Label
 var _letter_controls: Array = []
 var _small_center: CenterContainer
 var _small_panel: PanelContainer
+var _reveal_tween: Tween
+var _revealing := false
+var _presented_document: Dictionary = {}
 
 func _init() -> void:
 	name = "StoryDocument"
@@ -65,7 +70,7 @@ func _init() -> void:
 		button_style.content_margin_right *= 0.8
 		button_style.content_margin_bottom *= 0.8
 	action.focus_mode = FOCUS_NONE
-	action.pressed.connect(func(): continued.emit())
+	action.pressed.connect(_continue_if_ready)
 	content.add_child(action)
 	_letter_controls = [panel,title,body,action,error_label]
 	_small_center = CenterContainer.new()
@@ -77,9 +82,15 @@ func _init() -> void:
 	_small_center.add_child(_small_panel)
 	_small_center.hide()
 	resized.connect(_layout)
+	visibility_changed.connect(func():
+		if not visible: _stop_reveal())
 	hide()
 
-func present(document: Dictionary) -> void:
+func present(document: Dictionary, animate_letter := false) -> void:
+	# Refreshes on the same story page must not restart its presentation.
+	if animate_letter and visible and _presented_document==document: return
+	_stop_reveal()
+	_presented_document = document.duplicate(true)
 	var small: bool = document.get("layout","")=="small"
 	_letter_controls[0].visible = not small
 	_small_center.visible = small
@@ -92,11 +103,53 @@ func present(document: Dictionary) -> void:
 	body.text = document.body
 	if body is RichTextLabel: body.scroll_to_line(0)
 	action.text = document.get("button","继续")
+	panel.modulate.a = 1.0
+	title.visible_characters = -1
+	if body is RichTextLabel: body.visible_characters = -1
+	action.modulate.a = 1.0
+	action.disabled = false
 	error_label.hide()
+	if animate_letter and not small:
+		_revealing = true
+		panel.modulate.a = 0.0
+		title.visible_characters = 0
+		body.visible_characters = 0
+		action.modulate.a = 0.0
+		action.disabled = true
 	show()
 	_layout()
 	# Text wrapping and the centered container publish their minima after layout.
 	_layout.call_deferred()
+	if _revealing: _start_reveal()
+
+func can_continue() -> bool:
+	return is_visible_in_tree() and can_process() and not _revealing and not action.disabled
+
+func _continue_if_ready() -> void:
+	if can_continue(): continued.emit()
+
+func _stop_reveal() -> void:
+	if _reveal_tween!=null:
+		_reveal_tween.kill()
+		_reveal_tween = null
+	_revealing = false
+
+func _start_reveal() -> void:
+	# Bound to this control so system-menu suspension also freezes the reveal.
+	_reveal_tween = create_tween().set_ignore_time_scale(true)
+	_reveal_tween.tween_property(panel,"modulate:a",1.0,FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var title_count := title.text.length()
+	var body_count: int = body.get_total_character_count()
+	_reveal_tween.tween_method(func(value: float): title.visible_characters = int(value),0.0,float(title_count),maxf(title_count/LETTER_CHARACTERS_PER_SECOND,0.01))
+	_reveal_tween.tween_method(func(value: float): body.visible_characters = int(value),0.0,float(body_count),maxf(body_count/LETTER_CHARACTERS_PER_SECOND,0.01))
+	_reveal_tween.tween_callback(func(): action.disabled = false)
+	_reveal_tween.tween_property(action,"modulate:a",1.0,FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_reveal_tween.tween_callback(func():
+		title.visible_characters = -1
+		body.visible_characters = -1
+		action.disabled = false
+		_revealing = false
+		_reveal_tween = null)
 
 func show_error(message: String) -> void:
 	error_label.text = message

@@ -21,6 +21,13 @@ func equip_guide() -> void:
 	check(state.inventory.add_item("test.first_qi.guide",GUIDE,Vector2i.ZERO),"equip real guide stone")
 	state.storage.take_one("test.first_qi.guide")
 
+func prepare_result_write_failure(run: RefCounted) -> void:
+	# Only result batches persist now. Stop immediately before the next guide payment.
+	var remaining: float=run.cooldown_snapshot()["test.first_qi.guide"].remaining/1000000.0
+	run.advance(maxf(0.0,ceilf(remaining/0.5)*0.5-0.5))
+	state.growth.breakthrough_attempt.progress=run.target()-1
+	run.save_path=directory+"missing/result.json"
+
 func seed_attempt(progress_cents: int, elapsed: int, guide := false) -> RefCounted:
 	restore_fixture()
 	if guide: equip_guide()
@@ -204,7 +211,7 @@ func run() -> void:
 	var broken := seed_attempt(19950,0,true)
 	broken.set_paused(false)
 	broken.advance(2)
-	broken.training.save_path=directory+"missing/working.json"
+	prepare_result_write_failure(broken)
 	before=state.snapshot()
 	broken.advance(1)
 	check(not broken.error.is_empty() and broken.phase=="paused","write failure pauses visibly")
@@ -213,7 +220,7 @@ func run() -> void:
 	broken.set_paused(false)
 	broken.advance(3)
 	check(broken.phase=="succeeded","retry after write failure uses committed state and can succeed")
-	check(broken.elapsed_usec()==5000000,"early success stops well before the 30-day limit, preserving committed time")
+	check(broken.elapsed_usec()==int(before.growth.breakthrough_attempt.elapsed_usec)+500000,"retry persists the same result without replaying time or costs")
 	# Storage hydration rejects forged attempt data and durable load remains paused.
 	var saved := MapLoadoutStore.candidate(state)
 	check(saved.error.is_empty() and MapLoadoutStore.load_into(saved.state,path).is_empty(),"attempt and outcome reload from isolated file")

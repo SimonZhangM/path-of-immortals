@@ -1,0 +1,13 @@
+{
+  "id": "base.map_event.qinglanshandao.gathering_n36",
+  "type": "gathering",
+  "point_id": "base.map.quyu.qinglanshandao.point.n36",
+  "trigger": "arrival",
+  "title": "金纹石隙",
+  "item_id": "base.material.jinwenjue",
+  "reward_prefix": "base.map_reward.qinglanshandao.gathering_n36",
+  "presentation": {
+    "description": "石壁脚下生着几丛青灰蕨叶，暗金叶脉在山光中隐现。",
+    "illustration": "res://assets/tanchuang-tongyong-caiyao.webp"
+  }
+}

@@ -20,7 +20,7 @@ func run() -> void:
 	var state:=MapPlayerStatus.new();assert(state.configure(game.registry,config).is_empty())
 	var header:=MapStatusHeader.new();header.size=Vector2(2560,1440)
 	root.add_child(header);assert(header.configure(state,config).is_empty());header.map_title.hide()
-	var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_bridge_dialogue.json"))
+	var event: Dictionary = preload("res://tests/fixtures/dialogue_event_fixture.gd").arrival()
 	var events := MapEventRegistry.new()
 	events.events[event.id] = event
 	var dialogue := MapDialogue.new()

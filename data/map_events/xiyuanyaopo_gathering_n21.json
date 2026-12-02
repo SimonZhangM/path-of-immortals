@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.xiyuanyaopo.gathering_n21",
+  "type": "gathering",
+  "point_id": "base.map.quyu.xiyuanyaopo.point.n21",
+  "trigger": "arrival",
+  "requires_story_flags": ["base.story.yiguanbeiyao.accepted"],
+  "title": "岩荫草丛",
+  "item_id": "base.material.zhixuecao",
+  "reward_prefix": "base.map_reward.xiyuanyaopo.gathering_n21",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-xiyuanyaopo-yanyincaocong.webp",
+    "description": "山径绕过灰白岩石，树荫下散生着几簇止血草，带红的叶尖从矮草间探出。",
+    "notes": {
+      "base.gathering.quick": "采下路旁的止血草，\n避开幼嫩新株。",
+      "base.gathering.careful": "拨开树根旁的矮草，\n挑选叶片完整的植株。",
+      "base.gathering.deep": "沿岩脚与树荫搜寻，\n采集更深处的止血草。"
+    }
+  }
+}

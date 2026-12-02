@@ -2,12 +2,12 @@ extends SceneTree
 
 var checks := 0
 var failures := 0
-const EVENT_PATH := "res://data/map_events/qingshihewan_bridge_dialogue.json"
+const FIXTURE = preload("res://tests/fixtures/dialogue_event_fixture.gd")
 const POINT := "base.map.quyu.qingshihewan.point.n37"
 
 func _initialize() -> void:
 	var registry := MapEventRegistry.new()
-	_check(registry.load_files([EVENT_PATH], [POINT]).is_empty(), "load bridge dialogue content")
+	_check(registry.configure([FIXTURE.arrival()], [POINT]).is_empty(), "load synthetic arrival dialogue")
 	var event: Dictionary = registry.events.values()[0]
 	var record: Dictionary = {}
 	var state := MapEventState.new(registry, record)
@@ -65,7 +65,7 @@ func _initialize() -> void:
 func _check_illustrated_event() -> void:
 	var registry := MapEventRegistry.new()
 	var second_point := "base.map.quyu.qingshihewan.point.n20"
-	_check(registry.load_files([EVENT_PATH, "res://data/map_events/qingshihewan_wounded_disciple.json"], [POINT, second_point]).is_empty(), "load prerequisite and illustrated dialogue")
+	_check(registry.configure([FIXTURE.arrival(), FIXTURE.illustrated()], [POINT, second_point]).is_empty(), "load prerequisite and illustrated dialogue")
 	var record: Dictionary = {}
 	var state := MapEventState.new(registry, record)
 	_check(not state.try_start(second_point, second_point, true, "arrival"), "prerequisite blocks N20 before N37")
@@ -77,7 +77,7 @@ func _check_illustrated_event() -> void:
 	_check(state.phase == "illustration" and state.line_index == 0 and state.current_line().is_empty() and state.current_speaker_id().is_empty(), "illustration stage has no dialogue yet")
 	_check(not state.try_start(second_point, second_point, true, "arrival"), "cannot restart illustration stage")
 	state.advance()
-	_check(state.phase == "dialogue" and state.line_index == 0 and state.current_line() == "等等，先别过来，附近还有山兽。", "first advance enters first paragraph without skipping")
+	_check(state.phase == "dialogue" and state.line_index == 0 and state.current_line() == "Dialogue test 0.", "first advance enters first paragraph without skipping")
 	var event := state.active_event()
 	_check(event.lines.size() == 20, "all twenty paragraphs retained")
 	for i in 20:

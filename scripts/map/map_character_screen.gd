@@ -198,7 +198,8 @@ func bind_state(status: MapPlayerStatus, loadout: MapLoadoutState) -> void:
 
 func refresh() -> void:
 	if _status == null or _loadout == null: return
-	var artwork: String = layout_reference.get("artwork_by_rank", {}).get(_status.cultivation_rank_id, layout_reference.artwork)
+	var artwork_profile: Dictionary = layout_reference.get("artwork_by_gender", {}).get(_status.gender, layout_reference)
+	var artwork: String = artwork_profile.get("artwork_by_rank", {}).get(_status.cultivation_rank_id, artwork_profile.artwork)
 	if background_art.texture.resource_path != artwork:
 		background_art.texture = load(artwork)
 		_layout()

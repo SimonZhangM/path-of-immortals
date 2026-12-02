@@ -1,5 +1,9 @@
 # 青岚宗考核休息处与宗门商铺
 
+## 休息模板最新规则（2026-11-29）
+
+N32考核休息处现随室外模板使用tanchuang-tongyong-xiuxi-outdoor；独立茶盏logo与黄色圆环小图继续采用。N33住所使用室内模板，独立床榻小图保留。所有休息点均为扩大左图＋二级内框，旧“仅通用恢复模板显示内框”限制被覆盖。[坐标、缺图清单及本轮验证](map-interaction-design.md#休息室内外通用底图与缺失小图2026-11-29)。
+
 ## 宗门商铺双底图与独立内框（2026-11-23最新）
 
 青岚宗与青石镇宗门商铺共用用户新底图：交谈用`tanchuang-tongyong-zongmenshangpu-chat.webp`，购买／出售用`tanchuang-tongyong-zongmenshangpu-business.webp`。两模式均沿用交易人物位置`Rect2(78,84,536,744)`、比例覆盖及最右10%渐隐；独立`tanchuang-tongyong-2jibiankuang.webp`采用与底图相同FRAME裁取及中心，z=1高于插图z=0。标题中心145.5、说明y=197、离开按钮y=121，旧第三层人物框保持隐藏；原人物资源、对白与买卖机制不变。

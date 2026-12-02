@@ -7,6 +7,8 @@ const POINTER_CENTER := Vector2(1, 49) * ART_SCALE
 var title_label: Label
 var body_label: Label
 var shortcut_label: Label
+var content: Control
+var rows: VBoxContainer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -27,11 +29,16 @@ func _ready() -> void:
 	margin.add_theme_constant_override("margin_top", 12)
 	margin.add_theme_constant_override("margin_bottom", 12)
 	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var rows := VBoxContainer.new()
+	content = Control.new()
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	margin.add_child(content)
+	rows = VBoxContainer.new()
 	rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	rows.alignment = BoxContainer.ALIGNMENT_CENTER
 	rows.add_theme_constant_override("separation", 4)
-	margin.add_child(rows)
+	content.add_child(rows)
+	content.resized.connect(_layout_content)
+	rows.sort_children.connect(_center_content_ink)
 	var title_row := HBoxContainer.new()
 	title_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_row.add_theme_constant_override("separation", 10)
@@ -40,7 +47,10 @@ func _ready() -> void:
 	var serif := SystemFont.new()
 	serif.font_names = PackedStringArray(["SimSun", "宋体"])
 	serif.font_weight = 700
-	title_label.add_theme_font_override("font", serif)
+	var bold := FontVariation.new()
+	bold.base_font = serif
+	bold.variation_embolden = 0.8
+	title_label.add_theme_font_override("font", bold)
 	title_label.add_theme_font_size_override("font_size", 18)
 	title_label.add_theme_color_override("font_color", Color("f3dca1"))
 	title_row.add_child(title_label)
@@ -73,3 +83,27 @@ func present(entry: Dictionary) -> void:
 	shortcut_label.text = SettingsInput.action_label(entry.action)
 	shortcut_label.visible = bool(Settings.value("shortcut_hints", true)) and not shortcut_label.text.is_empty()
 	show()
+	_layout_content.call_deferred()
+
+func _layout_content() -> void:
+	if rows == null: return
+	rows.size = Vector2(content.size.x, rows.get_combined_minimum_size().y)
+	rows.position = Vector2.ZERO
+	rows.queue_sort()
+
+func _center_content_ink() -> void:
+	if title_label.text.is_empty(): return
+	var top := INF
+	var bottom := -INF
+	for label in [title_label, body_label]:
+		var font: Font = label.get_theme_font("font")
+		var font_size: int = label.get_theme_font_size("font_size")
+		var ink := CooldownRing.ink_vertical_bounds(font, label.text, font_size)
+		var baseline: float = label.position.y + font.get_ascent(font_size)
+		if label == title_label: baseline += label.get_parent().position.y
+		top = minf(top, baseline + ink.x)
+		bottom = maxf(bottom, baseline + ink.y + (label.get_line_count() - 1) * font.get_height(font_size))
+	# The painted frame spans source y=8..96; its center differs from the canvas.
+	# Glyph atlas bounds include faint raster padding; 1.5 design pixels aligns
+	# the visible strokes at both 1080p and 2K while retaining the same frame.
+	rows.position.y = 52.0 * ART_SCALE + 1.5 - content.position.y - (top + bottom) * 0.5

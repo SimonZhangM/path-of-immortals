@@ -69,6 +69,7 @@ static func configuration_error(raw: Variant, segments: Dictionary, clues: Dicti
 		if not entry.get("lines") is Array or entry.lines.is_empty(): return "欢迎台词缺失。"
 		for line: Variant in entry.lines:
 			if not line is Dictionary or line.get("speaker") not in ["npc","player"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "欢迎台词无效。"
+			if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色欢迎台词无效。"
 	return ""
 
 static func journal_error(record: Dictionary, config: Dictionary) -> String:
@@ -222,14 +223,14 @@ static func apply_view(result: Dictionary, narrative: Dictionary, library: NpcDi
 		var content: Dictionary = library.definition.greetings.entries[entry.entry]
 		if content.get("archive_topic","")==result.selected:
 			for line: Dictionary in content.lines.slice(0,int(greeting.get("once_seen",{}).get(entry.entry,0))):
-				history.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative),"segment_id":entry.entry})
+				history.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative,line.get("text_female","")),"segment_id":entry.entry})
 	history.append_array(result.rows)
 	result.rows = history
 	if not greeting.get("active","").is_empty():
 		result.selected = "greeting"
 		result.rows = []
 		for line: Dictionary in library.definition.greetings.entries[greeting.active].lines.slice(0,int(greeting.seen)):
-			result.rows.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative),"segment_id":greeting.active})
+			result.rows.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative,line.get("text_female","")),"segment_id":greeting.active})
 		result.can_continue = reading(npc,library)
 	if greeting.get("pending_treatment",false) and library.definition.welcome in npc.done: result.can_continue = true
 	if not followup(narrative,library).is_empty(): result.can_continue = true

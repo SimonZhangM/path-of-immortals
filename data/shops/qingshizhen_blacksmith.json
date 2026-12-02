@@ -5,6 +5,7 @@
   "leave_label": "离开铁匠铺",
   "crafting_tab": true,
   "crafting_label": "强化",
+  "enhancement_service": "blacksmith",
   "description": "以装备强化为主，材料交易为辅。",
   "monthly_stock": {
     "categories": [

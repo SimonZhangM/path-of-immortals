@@ -51,7 +51,7 @@ func _init() -> void:
 	gain_label = _label("",Rect2(1160,408,160,52),38,_kai)
 	gain_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	gain_label.add_theme_color_override("font_color",RECOVERY)
-	_label("诊治费用",Rect2(703,653,160,34),24,_hei)
+	_label("诊治费用",Rect2(703,663,160,34),24,_hei)
 	care_badge = PanelContainer.new()
 	care_badge.name = "FamiliarCare"
 	care_badge.mouse_filter = MOUSE_FILTER_STOP
@@ -64,25 +64,25 @@ func _init() -> void:
 	badge_style.content_margin_right = 8
 	care_badge.add_theme_stylebox_override("panel",badge_style)
 	SimpleTooltip.apply(care_badge)
-	_place(care_badge,Rect2(891,656,110,29))
+	_place(care_badge,Rect2(891,666,110,29))
 	care_label = _label("",Rect2(),19,_kai)
 	care_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	care_label.add_theme_color_override("font_color",RECOVERY)
 	care_label.reparent(care_badge)
-	_label("问诊费",Rect2(703,692,100,26),21,_kai)
-	consultation_label = _value(Rect2(801,692,80,26))
+	_label("问诊费",Rect2(703,703,100,26),21,_kai)
+	consultation_label = _value(Rect2(801,703,80,26))
 	consultation_label.add_theme_font_size_override("normal_font_size",21)
 	consultation_label.add_theme_color_override("default_color",Color("92958c"))
-	consultation_due = _label("",Rect2(909,692,91,26),21,_hei)
+	consultation_due = _label("",Rect2(909,703,91,26),21,_hei)
 	consultation_due.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label("药材及耗材",Rect2(703,719,210,26),21,_kai)
-	supplies_label = _label("",Rect2(914,719,86,26),23,_kai)
+	_label("药材及耗材",Rect2(703,730,210,26),21,_kai)
+	supplies_label = _label("",Rect2(914,730,86,26),23,_kai)
 	supplies_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_label("实际支付",Rect2(703,750,150,30),24,_hei)
-	var coin := _image("res://assets/tanchuang-jiaoyi-coin.webp",Rect2(932.1,752.45,19.8,26.1))
+	_label("实际支付",Rect2(703,760,150,30),24,_hei)
+	var coin := _image("res://assets/tanchuang-jiaoyi-coin.webp",Rect2(932.1,762.45,19.8,26.1))
 	coin.name = "TreatmentFeeCoin"
 	coin.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fee_label = _label("",Rect2(959,750,41,30),26,_kai)
+	fee_label = _label("",Rect2(959,760,41,30),26,_kai)
 	fee_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	payment_notes = VBoxContainer.new()
 	payment_notes.mouse_filter = MOUSE_FILTER_IGNORE

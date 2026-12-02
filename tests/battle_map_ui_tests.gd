@@ -71,7 +71,7 @@ func _run() -> void:
 	check(manager.party[0].hp == 41 and manager.party[0].stamina == 37, "current resources preserved, no fake companion bonuses")
 	check(manager.companions.is_empty() and ui.ally_panel.companion_cards.is_empty(), "no dummy companion state or UI")
 	var portrait: AtlasTexture = ui.ally_panel.cards[0].portrait.texture
-	check(portrait.atlas.resource_path == "res://assets/player-1-1.webp" and portrait.region == Rect2(22,18,448,448), "battle portrait uses actual map crop")
+	check(portrait == preload("res://scripts/presentation/player_portrait_frames.gd").portrait_for(manager.party[0].cultivation_rank_id), "battle portrait uses actual map crop")
 	check(absf(ui.ally_panel.cards[0].get_global_rect().get_center().x - ui.ally_panel.bags[0].get_global_rect().get_center().x) < 2.0, "solo actor status centered over board")
 	await shot("solo")
 	manager.pause_battle()

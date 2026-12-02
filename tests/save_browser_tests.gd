@@ -167,7 +167,7 @@ func run() -> void:
 		await settle()
 		check(browser.row_buttons.size()==1,"single slot hides unused rows")
 		check(browser.load_button.get_global_rect().end.y<root.size.y,"buttons fit viewport")
-		check(browser.back_button.position==Vector2(1119,812) and browser.load_button.position==Vector2(1351,812),"button source anchors retained")
+		check(browser.back_button.position==Vector2(1119,818) and browser.load_button.position==Vector2(1351,818),"menu buttons share the lowered source baseline")
 		await capture("one-%d" % resolution.x)
 	key(KEY_ESCAPE)
 	await settle()

@@ -1,5 +1,8 @@
 {
-  "first_qi_illustration": "res://assets/UI-player-pojing1.webp",
+  "first_qi_illustration": "res://assets/ui-mianban-character-male1-fanren-tupo.webp",
+  "first_qi_illustration_by_gender": {
+    "female": "res://assets/ui-mianban-character-female1-fanren-tupo.webp"
+  },
   "design_size": [2560, 1440],
   "success": {
     "texture": "res://assets/UI-tupo-chonggong.webp",

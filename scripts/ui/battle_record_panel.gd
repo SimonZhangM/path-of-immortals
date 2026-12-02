@@ -331,11 +331,12 @@ func _portrait(actor: Dictionary) -> Control:
 	slot.mouse_filter = MOUSE_FILTER_IGNORE
 	var frame := _image(slot, load("res://assets/mapdot3.webp"))
 	frame.size = Vector2(30, 30)
-	var key: String = actor.rank if actor.player else actor.portrait
+	var gender: String = actor.get("gender", "male")
+	var key: String = gender + ":" + actor.rank if actor.player else actor.portrait
 	if not _portraits.has(key):
 		var portrait := AtlasTexture.new()
 		if actor.player:
-			portrait.atlas = PLAYER_PORTRAITS.portrait_for(actor.rank).atlas
+			portrait.atlas = PLAYER_PORTRAITS.portrait_for(actor.rank, gender).atlas
 			portrait.region = FACE_CROP
 		else:
 			portrait.atlas = load(actor.portrait)

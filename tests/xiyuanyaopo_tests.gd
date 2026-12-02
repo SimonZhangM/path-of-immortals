@@ -58,8 +58,8 @@ func run() -> void:
 	MapEventState.session_completed.clear()
 	var map := await new_map()
 	if not map.startup_error.is_empty(): quit(1); return
-	check(map.travel.node_positions.size()==19 and map.content.get_node("Routes").get_child_count()==18, "19 nodes and 18 routes")
-	check(map.event_registry.events.size()==9, "seven gathering and two chest events")
+	check(map.travel.node_positions.size()==21 and map.content.get_node("Routes").get_child_count()==20, "21 nodes and 20 routes")
+	check(map.event_registry.events.size()==11, "nine gathering and two chest events")
 	check(map.travel.current_node_id==MAP+".point.n01", "southwest spawn")
 	check(map.exits_by_point[MAP+".point.n01"].target_point=="base.map.quyu.qingshizhen.point.n04", "exit targets town northeast")
 	var seen := {MAP+".point.n01":true}
@@ -68,7 +68,7 @@ func run() -> void:
 		var id: String = pending.pop_back()
 		for edge: Dictionary in map.travel.adjacency[id]:
 			if not seen.has(edge.to): seen[edge.to]=true; pending.append(edge.to)
-	check(seen.size()==19, "every node reachable from exit")
+	check(seen.size()==21, "every node reachable from exit")
 	for route: MapRoute in map.content.get_node("Routes").get_children():
 		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position), "curve start " + route.name)
 		check(route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "curve end " + route.name)
@@ -157,7 +157,8 @@ func exercise_rewards(map: Node) -> void:
 			check(not MapGatheringRewards.prepare(map.loadout,event,method,DIR+"missing/save.json",rng).is_empty() and map.loadout.snapshot()==before,"failed roll atomic")
 			check(MapGatheringRewards.prepare(map.loadout,event,method,save_path,rng).is_empty(),"prepare result")
 			var offer := MapGatheringRewards.pending(map.loadout,event)
-			check(offer.quantity>=index+1 and offer.quantity<=index+2 and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"three yield/day tiers")
+			var multiplier := 2 if event.item_id==MapGatheringRewards.SPIRIT_STONE_ID else 1
+			check(offer.quantity>=(index+1)*multiplier and offer.quantity<=(index+2)*multiplier and int(offer.quantity)%multiplier==0 and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"three yield/day tiers; spirit-stone nodes doubled")
 			check(MapGatheringRewards.prepare(map.loadout,event,method,save_path,rng).is_empty() and MapGatheringRewards.pending(map.loadout,event)==offer and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"pending no reroll or double days")
 			var registry := ContentRegistry.new()
 			check(registry.load_base_content(), "fresh registry for reload")

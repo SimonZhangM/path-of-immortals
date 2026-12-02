@@ -1,0 +1,175 @@
+extends "res://tests/map_shop_tests.gd"
+## Actual map/controller/button flow using isolated fixtures and authored recipes.
+const Alchemy = preload("res://scripts/map/map_alchemy.gd")
+const OUT := "res://artifacts/alchemy-flow-20261202/"
+var rounds: Array = []
+
+func grant(state: MapLoadoutState, id: String, amount: int) -> void:
+	check(state.add_reward({"id":"base.map_reward.flow."+id,"item_id":id,"quantity":amount}).is_empty(),"fixture grant "+id)
+
+func capture(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	root.get_texture().get_image().save_png(OUT+label+".png")
+
+func select_recipe(dialog: MapShopDialog, id: String) -> void:
+	await click(dialog.alchemy_panel.choose_button)
+	var picker = dialog.alchemy_picker
+	check(picker.visible,"choose button opens picker")
+	var index := -1
+	for i in picker.filtered.size():
+		if picker.filtered[i].id==id: index=i; break
+	check(index>=0,"owned recipe available "+id)
+	if index<0: return
+	while picker.page<index/6: await click(picker.next_button)
+	while picker.page>index/6: await click(picker.previous_button)
+	await click(picker.cards[index%6])
+	check(picker.selected_id==id,"card click selects "+id)
+	if rounds.is_empty(): await capture("recipe-picker")
+	await click(picker.confirm_button)
+	check(not picker.visible and dialog.alchemy_panel.recipe.id==id,"confirm returns selected recipe")
+
+func set_batches(panel: Control, amount: int) -> void:
+	while panel.batches<amount: await click(panel.plus_button)
+	while panel.batches>amount: await click(panel.minus_button)
+	check(panel.batches==amount,"batch buttons reach "+str(amount))
+
+func fixture_serial(row: Dictionary, day: int, batches: int, outcome: String, first_serial: int) -> int:
+	# Select only a fixture's seed; retain authored chance and production algorithm.
+	for serial in range(first_serial,first_serial+1000):
+		var rng := RandomNumberGenerator.new()
+		rng.seed=hash("alchemy:%s:%d:%d"%[row.id,serial+1,day])
+		var successes := 0
+		for i in batches:
+			if rng.randf()<float(row.success_percent)/100.0:
+				successes+=1
+				rng.randf()
+		if (outcome=="failure" and successes==0) or (outcome=="success" and successes==batches) or (outcome=="mixed" and successes>0 and successes<batches): return serial
+	return -1
+
+func run_round(map: Node, spec: Array) -> void:
+	var state: MapLoadoutState=map.loadout
+	var dialog: MapShopDialog=map.shop_dialog
+	var panel=dialog.alchemy_panel
+	var row:=Alchemy.recipe(spec[0])
+	var amount: int=spec[1]
+	await select_recipe(dialog,row.id)
+	await set_batches(panel,amount)
+	check(panel.can_craft() and not panel.start_button.disabled,"funded round can craft")
+	check(panel.material_ids[0]==row.materials[0].item_id,"first material left")
+	check(panel.material_ids[2]==row.materials[-1].item_id,"last material right")
+	check(panel.material_ids[1]==("" if row.materials.size()==2 else row.materials[1].item_id),"middle material slot")
+	check(panel.total_cost.text==str(int(row.stone_cost)*amount),"total furnace cost preview")
+	state.purchase_serial=fixture_serial(row,WorldCalendar.current_day(state.calendar),amount,spec[2],state.purchase_serial+100)
+	check(state.purchase_serial>=100,"fixture can cover "+str(spec[2]))
+	var before:=state.snapshot()
+	var product_before:=count(state,row.output_item_id)
+	var material_before: Dictionary={}
+	for part: Dictionary in row.materials: material_before[part.item_id]=count(state,part.item_id)
+	if rounds.is_empty() or row.materials.size()==3: await capture("preparation" if rounds.is_empty() else "preparation-three-materials-1440")
+	await click(panel.start_button)
+	check(not panel.result.is_empty(),"start click publishes result")
+	if panel.result.is_empty(): return
+	var produced: int=panel.result.quantity
+	check(produced==0 if spec[2]=="failure" else produced>0,"expected outcome "+str(spec[2]))
+	if spec[2]=="mixed": check(produced<int(row.base_yield)*amount,"batch includes failed furnaces")
+	check(panel.result.completed==amount and panel.result.requested==amount,"result keeps full batch count")
+	check(state.spirit_stones==before.spirit_stones-int(row.stone_cost)*amount,"exact wallet debit")
+	check(WorldCalendar.current_day(state.calendar)==WorldCalendar.current_day(before.calendar)+int(row.days)*amount,"exact game days")
+	for part: Dictionary in row.materials: check(count(state,part.item_id)==material_before[part.item_id]-int(part.quantity)*amount,"exact material debit "+part.item_id)
+	check(count(state,row.output_item_id)==product_before+produced,"result equals bag product credit")
+	check(count(state,row.id)==1,"recipe remains reusable")
+	check(state.purchase_serial==int(before.purchase_serial)+1,"single production commit")
+	check(panel.result_body.text.contains("未产出任何丹药") if produced==0 else panel.result_body.text.contains("×%d"%produced),"result text agrees with inventory")
+	check(not panel.start_button.visible and panel.again_button.visible,"result swaps form controls")
+	var loaded: MapLoadoutState=MapLoadoutStore.candidate(state).state
+	check(MapLoadoutStore.load_into(loaded,map.inventory_save_path).is_empty(),"saved craft reloads")
+	for key in ["owned_units","spirit_stones","purchase_serial","calendar","achievements"]: check(loaded.snapshot()[key]==state.snapshot()[key],"reload preserves "+key)
+	if rounds.is_empty() or produced==0: await capture("failure" if produced==0 else "success")
+	rounds.append({"recipe":row.name,"batches":amount,"outcome":spec[2],"produced":produced,"stones":int(row.stone_cost)*amount,"days":int(row.days)*amount})
+	print("FLOW ROUND: "+JSON.stringify(rounds[-1]))
+	var after:=state.snapshot()
+	await click(panel.again_button)
+	check(panel.result.is_empty() and panel.recipe.id==row.id and panel.batches==amount,"again preserves recipe/batches")
+	check(state.snapshot()==after,"again causes no additional deduction")
+	if rounds.size()==1: await capture("again-preparation")
+
+func run() -> void:
+	create_timer(55).timeout.connect(func(): quit(2))
+	DirAccess.make_dir_recursive_absolute(OUT)
+	AudioServer.set_bus_mute(0,true)
+	root.size=Vector2i(1920,1080)
+	var map: Node=load("res://scenes/maps/qingshizhen.tscn").instantiate()
+	map.inventory_save_path=""
+	map.defer_map_music=true
+	root.add_child(map)
+	await settle()
+	check(map.startup_error.is_empty(),"actual town startup: "+map.startup_error)
+	if not map.startup_error.is_empty(): quit(1); return
+	var state: MapLoadoutState=map.loadout
+	var empty:=state.snapshot()
+	empty.owned_units={}; empty.placements=[]; empty.unit_enhancements={}
+	empty.bag_capacity=100;empty.bag_capacity_version=MapLoadoutState.BAG_CAPACITY_VERSION
+	check(state.restore(empty).is_empty(),"isolated empty bag")
+	state.spirit_stones=10000
+	state.cultivation_rank_id="base.cultivation.qi_refining"
+	state.growth=CultivationGrowth.initial(1)
+	var event_id:="base.map_event.qingshizhen.alchemy"
+	map.event_state.phase="shop";map.event_state.active_id=event_id
+	map.inventory_save_path=OUT+"working.json"
+	var dialog: MapShopDialog=map.shop_dialog
+	dialog.present(map.event_registry.events[event_id],map.shops[event_id],state)
+	await settle()
+	await click(dialog.craft_tab)
+	await click(dialog.alchemy_panel.choose_button)
+	check(dialog.alchemy_picker.visible and dialog.alchemy_picker.filtered.is_empty() and dialog.alchemy_picker.confirm_button.disabled,"empty bag cannot choose a recipe")
+	await click(dialog.alchemy_picker.cancel_button)
+	check(not dialog.alchemy_picker.visible and dialog.crafting,"cancel returns to alchemy")
+	# Purchase through the authoritative shop transaction into this isolated bag.
+	for row: Dictionary in Alchemy.recipes(): check(map.shops[event_id].purchase(state,row.id,1,map.inventory_save_path).is_empty(),"fixture buys "+row.name)
+	var materials: Dictionary={}
+	for row: Dictionary in Alchemy.recipes():
+		for part: Dictionary in row.materials: materials[part.item_id]=true
+	for id: String in materials: grant(state,id,30)
+	var specs := [
+		["base.pill_recipe.hemostatic_pill",1,"success"],
+		["base.pill_recipe.hemostatic_pill",1,"failure"],
+		["base.pill_recipe.hemostatic_pill",5,"mixed"],
+		["base.pill_recipe.jinsuidan",2,"success"],
+		["base.pill_recipe.hemostatic_pill",2,"success"],
+	]
+	for spec: Array in specs:
+		if rounds.size()==3:
+			root.size=Vector2i(2560,1440)
+			await settle()
+		await run_round(map,spec)
+	check(rounds.size()==5,"five complete UI production rounds")
+	var panel=dialog.alchemy_panel
+	await set_batches(panel,1)
+	var money:=state.spirit_stones
+	state.spirit_stones=0;panel.refresh()
+	var blocked:=state.snapshot()
+	check(panel.start_button.disabled,"insufficient money disables start")
+	await click(panel.start_button)
+	check(state.snapshot()==blocked and panel.result.is_empty(),"insufficient money click has no side effects")
+	await capture("insufficient-money")
+	state.spirit_stones=money
+	panel.batches=999;panel.refresh()
+	blocked=state.snapshot()
+	check(panel.start_button.disabled,"insufficient materials disables start")
+	await click(panel.start_button)
+	check(state.snapshot()==blocked and panel.result.is_empty(),"insufficient materials click has no side effects")
+	await capture("insufficient-materials")
+	panel.batches=1;panel.refresh()
+	await click(panel.choose_button)
+	await click(dialog.alchemy_picker.filters[3])
+	check(dialog.alchemy_picker.filtered.size()==2,"category filter selects two cleansing recipes")
+	check(dialog.alchemy_picker.card_frames[0].visible and not dialog.alchemy_picker.card_frames[2].visible,"empty recipe slots hide frames")
+	await capture("filtered-picker-1440")
+	await click(dialog.alchemy_picker.cards[1])
+	await click(dialog.alchemy_picker.confirm_button)
+	check(panel.recipe.category=="净化解厄","filtered selection confirms correctly")
+	var file:=FileAccess.open(OUT+"rounds.json",FileAccess.WRITE)
+	file.store_string(JSON.stringify({"rounds":rounds,"checks":checks,"failures":failures},"\t"));file.close()
+	map.deactivate_location();map.queue_free();await settle()
+	print("ALCHEMY FLOW: %d checks, %d failures, %d complete rounds"%[checks,failures,rounds.size()])
+	quit.call_deferred(1 if failures else 0)

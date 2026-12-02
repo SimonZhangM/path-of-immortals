@@ -37,7 +37,8 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	check(map.quest_story_controller.waiting_idle,"idle starts after loading cover is gone")
-	await map.player.animation_looped
+	var opening_deadline := Time.get_ticks_msec()+3000
+	while not map.dialogue.visible and Time.get_ticks_msec()<opening_deadline: await process_frame
 	await settle()
 	check(QuestStory.story(map.loadout).active=="wake" and map.dialogue.visible,"actual saved character reaches opening dialogue")
 	check(map.player_status.display_name==DialogueJournal.full_name(Files.read(source).narrative),"saved player identity is displayed")

@@ -1,12 +1,14 @@
 class_name EquipmentMechanics
 extends RefCounted
 ## Data-authored equipment capabilities. No item IDs, scene nodes or wall clock.
-const OPS := ["passive", "split_attack", "missing", "attack_bonus", "restore_bonus", "listener", "conditional", "cleanse", "hit_restore", "hit_weakness", "opening_armor", "miss_next_cd", "delayed_attack", "target_accuracy", "training_support"]
+const OPS := ["passive", "split_attack", "missing", "attack_bonus", "restore_bonus", "listener", "conditional", "cleanse", "hit_restore", "hit_weakness", "hit_reduce_armor", "opening_armor", "entry_armor", "miss_next_cd", "delayed_attack", "target_accuracy", "training_support"]
 var _simulation: WeakRef
 var sim: BattleSimulation:
 	get: return _simulation.get_ref()
 var shared: Dictionary = {}
 var flights: Dictionary = {}
+# Physical units retain their one-time grant through detach and instance renaming.
+var entry_armor_units: Dictionary = {}
 var serial := 0
 var dispatching := false
 
@@ -23,7 +25,7 @@ static func validation_error(raw: Dictionary) -> String:
 	for key in ["power", "secondary", "ratio", "threshold", "icd", "count", "limit", "delay", "seconds", "minimum", "chance", "duration", "cap", "accuracy", "evasion", "spirit_capacity", "barrier_capacity", "spell_reduction", "unarmored_reduction"]:
 		if q.has(key) and (not (q[key] is float or q[key] is int) or not is_finite(float(q[key])) or q[key]<0): return "装备能力数值无效："+key
 	if q.has("direction") and q.direction not in ["up","down","left","right"]: return "装备方向无效"
-	if q.get("op")=="listener" and (q.get("event") not in ["attacked","pill","spell","weapon_critical","heal","talisman","barrier_broken","weapon_cost","practice"] or q.get("action") not in ["armor","barrier","stamina","counter","derived_attack"]): return "装备事件或效果无效"
+	if q.get("op")=="listener" and (q.get("event") not in ["attacked","pill","spell","weapon_critical","weapon_hit","heal","talisman","barrier_broken","weapon_cost","practice"] or q.get("action") not in ["armor","barrier","stamina","counter","derived_attack"]): return "装备事件或效果无效"
 	if q.get("op")=="training_support" and (q.get("target_category") not in ["weapon","spell"] or not raw.get("training_only",false)): return "训练辅助目标无效"
 	if not raw.get("training_only",false) is bool or not ContentRegistry._nonnegative_integer(raw.get("required_use_realm_order",0)): return "装备场景或境界无效"
 	if not ContentRegistry._nonnegative_integer(raw.get("hp_cost",0)): return "气血费用无效"
@@ -36,8 +38,8 @@ static func validation_error(raw: Dictionary) -> String:
 		"split_attack":["power","secondary"], "missing":["resource"],
 		"attack_bonus":["condition","ratio"], "restore_bonus":["condition"],
 		"listener":["event","action","power"], "conditional":["resource","threshold"],
-		"cleanse":["status"], "hit_restore":["power"], "hit_weakness":["chance","duration"],
-		"opening_armor":["power"], "miss_next_cd":["seconds"], "delayed_attack":["delay"],
+		"cleanse":["status"], "hit_restore":["power"], "hit_weakness":["chance","duration"], "hit_reduce_armor":["power"],
+		"opening_armor":["power"], "entry_armor":["power"], "miss_next_cd":["seconds"], "delayed_attack":["delay"],
 		"target_accuracy":["direction","power"], "training_support":["direction","target_category","power","secondary","threshold"]}
 	for key: String in required.get(q.get("op",""),[]):
 		if not q.has(key): return "装备能力缺少字段："+key
@@ -129,13 +131,57 @@ func start() -> void:
 	for side in 2:
 		var owner: PartyMemberState = sim.state.teams[side][0]
 		var best := {}
+		var initial_listeners := {}
 		for entry: Dictionary in ordered(owner):
 			var id: String = entry.instance_id
+			if not sim._definitions.has(id): continue
 			var q := config(sim._definitions[id])
-			if q.get("op")=="opening_armor":
+			if q.get("op")=="listener" and q.get("icd",0)>0:
+				var group := group_key(id)
+				if not initial_listeners.has(group) or q.power>initial_listeners[group].power or (q.power==initial_listeners[group].power and q.icd<initial_listeners[group].icd):
+					initial_listeners[group]=q
+			grant_entry_armor(id)
+			if q.get("op")=="opening_armor" and allows_entry_armor(owner):
 				var key: String = sim._definitions[id].id
 				if not best.has(key) or q.power>best[key].power: best[key]={"id":id,"power":q.power}
 		for v: Dictionary in best.values(): sim.t01.restore(owner,"armor",v.power,0,-1,sim.t01.item_source(v.id))
+		# Enhancement may shorten an event interval. Initial readiness must not
+		# depend on which same-name piece happened to be attached first.
+		for group: String in initial_listeners:
+			shared[group].next=roundi(float(initial_listeners[group].icd)*1e6)
+
+func allows_entry_armor(owner: PartyMemberState) -> bool:
+	return owner not in sim.state.teams[1] or owner.armor_type in ["轻甲", "重甲"]
+
+func entry_armor_ratio(id: String) -> float:
+	var item: ItemData = sim._definitions[id]
+	if item.cooldown_usec <= 0 or config(item).get("op") in ["listener", "opening_armor"]: return 0.0
+	var owner: PartyMemberState = sim._owners[id]
+	# Equipment uses its own armor class, including mixed player loadouts.
+	# Enemy body components inherit the creature's authored armor class.
+	var armor_type := item.armor_type if item.category == "armor" else (owner.armor_type if owner in sim.state.teams[1] else "")
+	return 0.5 if armor_type == "轻甲" else 1.0 if armor_type == "重甲" else 0.0
+
+func grant_entry_armor(id: String) -> void:
+	if sim.state.phase != GameState.Phase.BATTLE or not sim._definitions.has(id): return
+	var item: ItemData = sim._definitions[id]
+	var owner: PartyMemberState = sim._owners[id]
+	if owner.hp <= 0 or not owner.can_use_item(item): return
+	var ratio := entry_armor_ratio(id)
+	if ratio <= 0: return
+	var base_value := 0.0
+	for effect: Dictionary in item.effects_for("on_activate"):
+		if effect.get("effect") == "restore_armor": base_value += float(effect.get("value", 0))
+	if base_value <= 0: return
+	var entry := owner.inventory.get_instance(id)
+	if entry.is_empty() or entry.units.is_empty(): return
+	var unit_id: String = entry.units[0].id
+	if entry_armor_units.has(unit_id): return
+	# Even a capped grant is spent; it cannot be banked by re-equipping.
+	entry_armor_units[unit_id] = true
+	var value := sim.t01.armor_restore_value(id, base_value, sim.state.time_usec)
+	if ratio < 1.0: value = roundf(value * ratio)
+	sim.t01.restore(owner, "armor", value, sim.state.time_usec, -1, sim.t01.item_source(id))
 
 func can_activate(id: String, at: int) -> bool:
 	var owner: PartyMemberState = sim._owners[id]
@@ -251,7 +297,13 @@ func after_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		if q.get("op")=="miss_next_cd" and not result.hit: sim.state.item_runtime[id].next_cd_extra=-roundi(q.seconds*1e6)
 		if result.hit and q.get("op")=="hit_restore": sim.t01.restore(owner,"hp",q.power,at,-1,source)
 		if result.hit and q.get("op")=="hit_weakness" and sim.t01.roll()<q.chance: sim.timeline.apply_control(target,"weakness","all",roundi(q.duration*1e6),owner.id,at)
-		if result.hit and critical and item.category=="weapon": dispatch(owner,"weapon_critical",at,{})
+		if result.get("armor_loss",0) > 0 and target.hp > 0 and q.get("op") == "hit_reduce_armor":
+			var reduced := minf(q.power,target.armor)
+			target.armor = sim.t01.q(target.armor-reduced)
+			if reduced > 0: sim.t01.emit("armor_reduced",at,source.merged({"target_id":target.id,"target_name":target.definition.name,"value":reduced}))
+		if result.hit and item.category=="weapon":
+			dispatch(owner,"weapon_hit",at,{})
+			if critical: dispatch(owner,"weapon_critical",at,{})
 	if result.hit and source.get("kind")=="active" and target.hp>0:
 		if barrier_before>0 and target.barrier<=0: dispatch(target,"barrier_broken",at,{})
 		dispatch(target,"attacked",at,{"enemy":owner})

@@ -4,7 +4,7 @@
   "point_id": "base.map.quyu.qinglanshandao.point.n24",
   "trigger": "arrival",
   "presentation": {
-    "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghaiaipo.webp",
+    "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghailanpo.webp",
     "description": "海风掠过崖边草坡，银青叶片微微卷曲，映着天光。",
     "notes": {
       "base.gathering.quick": "摘取近处叶片，\n留住嫩芽。",

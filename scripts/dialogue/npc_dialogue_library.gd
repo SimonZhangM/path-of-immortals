@@ -58,9 +58,11 @@ func configure(raw: Variant) -> String:
 			if not condition_error.is_empty(): return condition_error
 			for line: Variant in variant.lines:
 				if not line is Dictionary or line.get("speaker") not in ["player","npc"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "对话分支台词无效。"
+				if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色分支台词无效。"
 		if segment.get("topic")!=references[id] or not segment.get("label") is String or segment.label.is_empty() or not segment.get("lines") is Array or segment.lines.is_empty(): return "对话段落配置无效。"
 		for line: Variant in segment.lines:
 			if not line is Dictionary or line.get("speaker") not in ["player","npc"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "对话台词无效。"
+			if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色台词无效。"
 		for group in ["requires_flags","clues"]:
 			if not segment.get(group,[]) is Array: return "对话条件或线索无效。"
 			for value: Variant in segment.get(group,[]):

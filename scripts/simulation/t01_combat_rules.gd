@@ -144,6 +144,13 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 		return applied
 	if member.hp <= 0 or amount <= 0:
 		return false
+	# An application at the expiry boundary starts a fresh pool, even when
+	# invoked before the queued expiry event at that same timestamp.
+	if status == "流血" and member.combat_statuses.has(status):
+		var expiry: int = member.combat_statuses[status].get("expires", 0)
+		if expiry > 0 and at >= expiry:
+			emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name, "status": status})
+			consume(member, status, layers(member, status))
 	var previous_layers := layers(member, status)
 	var previous_expiry: int = member.combat_statuses.get(status, {}).get("expires", 0)
 	var status_event := record_source(source, feedback_source)
@@ -193,8 +200,10 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 		pool.feedback_source = sim.record_trace.capture(record_source(source, feedback_source))
 		if status=="流血" and not fresh and sim.cultivation.spec(source,"metal",1,"血沸"): direct_hp(member,remaining,source,at,status,sim.cultivation.status_strength(source,status)-1.0)
 		if status=="灼烧" and not fresh and sim.cultivation.spec(source,"fire",1,"复燃"): pool.revival_until=at+5_000_000
-		if status in ["流血", "灼烧"]:
-			pool.expires = (pool.start if fresh else at) + (5_000_000 if status == "流血" else 10_000_000)
+		if status == "流血":
+			pool.expires = at + 4_000_000
+		elif status == "灼烧":
+			pool.expires = (pool.start if fresh else at) + 10_000_000
 		elif status == "破甲":
 			pool.next = at + 10_000_000
 		elif status == "驱散":
@@ -377,6 +386,8 @@ func can_activate(member: PartyMemberState, item: ItemData, at: int) -> bool:
 		return false
 	for e: Dictionary in item.effects_for("on_activate"):
 		match e.effect:
+			"cleanse_status":
+				if layers(member,e.status)>0: return true
 			"restore_ticks", "restore_instant":
 				if member.get(e.resource) < member.maximum(e.resource):
 					return true
@@ -490,10 +501,14 @@ func _activate(id: String, at: int) -> void:
 					apply_status(owner if e.target == "self" else target, e.status, e.value, owner, at, false, -1, source)
 			"restore_capped":
 				restore(owner, e.resource, e.value, at, floorf(float(owner.maximum(e.resource)) * e.cap_numerator / e.cap_denominator), source)
+			"cleanse_status":
+				var removed := mini(layers(owner,e.status),int(e.value))
+				consume(owner,e.status,removed)
+				if removed>0: emit("status_removed",at,{"target_id":owner.id,"target_name":owner.definition.name,"status":e.status,"value":removed,"removal":"净化"})
 			"restore_instant": restore(owner, e.resource, sim.equipment.restore_value(id,e.value,at), at, -1.0, source)
 			"restore_armor":
 				var bonus := link_bonus(owner)
-				restore(owner, "armor", sim.equipment.restore_value(id,e.value,at) + bonus.recovery.get(id, 0), at, -1.0, source)
+				restore(owner, "armor", armor_restore_value(id, e.value, at), at, -1.0, source)
 				var stamina_bonus: int = bonus.stamina_recovery.get(id, 0)
 				if stamina_bonus > 0: restore(owner, "stamina", stamina_bonus, at, -1.0, source)
 			"restore_ticks":
@@ -1059,6 +1074,11 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 	var needs_choice: bool = member == sim.state.teams[0][0] and member.armor_candidates.size() > 1 and body not in member.armor_candidates
 	member.armor_choice_required = needs_choice and member.armor_choice not in member.armor_candidates
 	if needs_choice and not member.armor_choice_required: selected = member.armor_choice
+	if member == sim.state.teams[0][0]:
+		var weighted := preload("res://scripts/simulation/armor_type_selection.gd").select(ordered,sim._registry,excluded_id)
+		selected = weighted if not weighted.is_empty() else String(member.definition.get("innate_armor_type", "无甲"))
+		member.armor_candidates.assign([selected])
+		member.armor_choice_required = false
 	member.armor_type_sources.t01 = selected
 	member.defense_element = "base.element.none"
 	largest = 0
@@ -1074,6 +1094,9 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 		var maximum := float(member.maximum(resource))
 		if resource=="spirit" and not excluded_id.is_empty(): maximum-=EquipmentMechanics.passive(member,"spirit_capacity")-EquipmentMechanics.passive(member,"spirit_capacity",excluded_id)
 		member.set(resource, minf(member.get(resource), maximum))
+
+func armor_restore_value(id: String, value: float, at: int) -> float:
+	return sim.equipment.restore_value(id, value, at) + link_bonus(sim._owners[id]).recovery.get(id, 0)
 
 func link_bonus(member: PartyMemberState, excluded_id: String = "") -> Dictionary:
 	return inventory_link_bonus(member.inventory, sim._registry, excluded_id)

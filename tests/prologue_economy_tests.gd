@@ -1,0 +1,189 @@
+extends "res://tests/river_quest_tests.gd"
+const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
+const Bounty = preload("res://scripts/quests/river_bounty_quest.gd")
+
+func complete_main_one(raw: Dictionary) -> void:
+	for goal: Dictionary in QuestState.definition.objectives: raw.quests[QuestState.ID].counts[goal.id] = int(goal.required)
+	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
+
+func finish_patrol() -> void:
+	for i in 10:
+		var saved := Patrol.story(state)
+		if saved.active.is_empty() or saved.choice_pending or saved.reward_pending: return
+		check(Patrol.command(state,path,"advance").is_empty(),"patrol dialogue advances")
+	check(false,"patrol dialogue terminates")
+
+func patrol_entry() -> Dictionary:
+	for row: Dictionary in QuestTracking.entries(state):
+		if row.id==Patrol.ID: return row
+	return {}
+
+func run() -> void:
+	create_timer(55).timeout.connect(func(): quit(2))
+	directory = "res://artifacts/prologue-economy-20261202/check-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(directory)
+	Slots.auto_path = directory+"auto.json"
+	Session.index_path = directory+"session.json"
+	Session.clear_selection()
+	path = directory+"working.json"
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"dialogue_speed":"instant","dialogue_auto":false})
+	root.get_node("GameSettings").set_application_focus(true)
+	AudioServer.set_bus_mute(0,true)
+	root.content_scale_size = Vector2i.ZERO
+	root.size = Vector2i(1920,1080)
+	render = DisplayServer.get_name()!="headless"
+	await switch_to("qingshizhen",17)
+	if not map.startup_error.is_empty(): quit(1); return
+	var fresh := state.snapshot()
+	var legacy := fresh.duplicate(true)
+	legacy.quests.erase(Patrol.ID)
+	check(state.restore(legacy).is_empty() and Patrol.story(state)==Patrol.initial(),"old saves get empty patrol only")
+	check(Patrol.configuration_error().is_empty(),"patrol configuration valid")
+	check(not Patrol.available(state) and patrol_entry().is_empty(),"no offer or task before first main quest")
+	Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
+	check(Patrol.story(state).victories.is_empty(),"unaccepted victories do not count")
+	var fixture := fresh.duplicate(true)
+	complete_main_one(fixture)
+	fixture.quests[QuestState.ID].counts.deliver = 0
+	fixture.spirit_stones = 1000000000-19
+	for goal: Dictionary in QuestState.definition.objectives:
+		if goal.has("item_id"):
+			for i in 3: fixture.owned_units["test.economy."+goal.id+str(i)] = goal.item_id
+	check(state.restore(fixture).is_empty(),"main-one delivery fixture")
+	var before := state.snapshot()
+	check(not QuestState.settle_delivery(state).is_empty() and state.snapshot()==before,"twenty-stone reward checks wallet cap before consuming herbs")
+	state.spirit_stones = 0
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20 and state.quests[QuestState.ID].counts.deliver==1,"main-one delivers twenty")
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20,"main-one cannot pay twice")
+	check(Patrol.available(state),"first main quest unlocks patrol")
+	state.set_map_location(Patrol.board().map_id,Patrol.board().point_id)
+	check(Patrol.command(state,path,"begin","notice").is_empty(),"notice begins at board")
+	finish_patrol()
+	check(Patrol.command(state,path,"choose_later").is_empty(),"decline patrol")
+	finish_patrol()
+	check(not Patrol.accepted(state) and Patrol.available(state),"decline preserves offer")
+	check(Patrol.command(state,path,"begin","notice").is_empty(),"reopen offer")
+	finish_patrol()
+	check(Patrol.command(state,path,"choose_yes").is_empty(),"accept patrol")
+	finish_patrol()
+	check(Patrol.accepted(state) and patrol_entry().objectives[0].current==0,"accepted task shows progress")
+	var accepted := state.snapshot()
+	Patrol.record_victory(state,MerchantRoadQuest.data.battle.id)
+	Patrol.record_victory(state,QinglanDepartureQuest.data.battle.id)
+	check(Patrol.story(state).victories.is_empty(),"story and training encounters excluded")
+	Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
+	Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
+	check(Patrol.story(state).victories.size()==1,"same location counts once")
+	Patrol.record_victory(state,Patrol.data.eligible_events[1].event_id)
+	Patrol.record_victory(state,Patrol.data.eligible_events[2].event_id)
+	check(Patrol.ready(state) and patrol_entry().objectives[1].targets[0]==Patrol.board(),"three distinct wins point back to board")
+	check(MapLoadoutStore.save(state,path).is_empty(),"save patrol progress")
+	var reloaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	check(MapLoadoutStore.load_into(reloaded,path).is_empty() and Patrol.ready(reloaded),"saved patrol progress reloads")
+	check(Patrol.command(state,path,"begin","delivery").is_empty(),"return to claim")
+	finish_patrol()
+	before = state.snapshot()
+	check(not Patrol.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==before,"failed save does not issue patrol payment")
+	var coins := state.spirit_stones
+	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12,"patrol pays twelve")
+	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12 and not Patrol.available(state),"patrol cannot pay twice this month")
+	check(state.advance_days(30,"base.test.economy.month").is_empty(),"advance calendar")
+	check(state.restore(state.snapshot()).is_empty() and Patrol.available(state) and not Patrol.accepted(state),"next month offers a fresh unaccepted patrol")
+	check(state.restore(accepted).is_empty(),"restore unclaimed patrol fixture")
+	Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
+	check(state.advance_days(30,"base.test.economy.month").is_empty() and state.restore(state.snapshot()).is_empty() and Patrol.story(state).victories.is_empty(),"partial previous-month progress expires")
+	# Shared board must preserve both offers and route actual mouse input.
+	fixture = accepted.duplicate(true)
+	fixture.quests[Patrol.ID] = Patrol.initial()
+	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
+	var merchant: Dictionary = fixture.quests[MerchantRoadQuest.ID]
+	merchant.merge({"accepted_location":RiverQuest.TOWN,"stage":"escorting","town_talk_done":true,"active":"shop_return","line":MerchantRoadQuest.data.scenes.shop_return.lines.size()-1,"location":MerchantRoadQuest.data.shop.duplicate(true),"reward_pending":true},true)
+	check(state.restore(fixture).is_empty(),"merchant reward fixture")
+	coins = state.spirit_stones
+	check(MerchantRoadQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins+50,"merchant pays fifty through real settlement")
+	var board_fixture := state.snapshot()
+	arrive(37)
+	check(map.river_bounty_controller.notice_choices.visible,"both board offers open selection")
+	await settle()
+	await shot("notice-choice")
+	await click(map.river_bounty_controller.notice_choices.get_child(0))
+	check(Bounty.story(state).active=="notice","first button selects original bounty")
+	for i in 15:
+		if Bounty.story(state).choice_pending: break
+		map._advance_dialogue()
+	await settle()
+	await click(map.river_bounty_controller.choice_dialog.cancel_button)
+	for i in 15:
+		if Bounty.story(state).active.is_empty(): break
+		map._advance_dialogue()
+	check(not map.travel.paused and not Bounty.accepted(state),"declining original bounty releases map: "+str(Bounty.story(state))+" event="+map.event_state.active_id)
+	map._try_start_event(Patrol.board().point_id,"click",true)
+	await settle()
+	await click(map.river_bounty_controller.notice_choices.get_child(1))
+	map._advance_dialogue()
+	check(map.river_bounty_controller.choice_dialog.visible,"patrol button opens acceptance")
+	await settle()
+	await click(map.river_bounty_controller.choice_dialog.confirm_button)
+	map._advance_dialogue()
+	check(Patrol.accepted(state) and not map.travel.paused,"patrol accepts via real interface: "+str(Patrol.story(state))+" event="+map.event_state.active_id)
+	# Main-two new currency uses the common reward card; completed old saves stay completed.
+	fixture = board_fixture.duplicate(true)
+	fixture.quests[MerchantRoadQuest.ID] = MerchantRoadQuest.initial()
+	fixture.quests[RiverQuest.ID].done.erase("closing")
+	fixture.quests[RiverQuest.ID].merge({"active":"closing","line":1,"location":{"map_id":RiverQuest.TOWN,"point_id":RiverQuest.TOWN+".point.n32"}},true)
+	check(state.restore(fixture).is_empty(),"main-two closing fixture")
+	check(RiverQuest.command(state,path,"advance").is_empty() and RiverQuest.story(state).reward_pending,"closing pauses for twelve-stone gift")
+	map.river_story_controller.present()
+	check(map.reward_dialog.visible and map.reward_dialog.card.entry.quantity==12,"closing uses currency reward view")
+	await shot("river-thanks")
+	before = state.snapshot()
+	check(not RiverQuest.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==before,"failed gift save preserves wallet")
+	coins = state.spirit_stones
+	await click(map.reward_dialog.accept_button)
+	check(state.spirit_stones==coins+12 and not RiverQuest.story(state).reward_pending,"closing gift settles once")
+	check(RiverQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12,"gift repeated confirmation harmless")
+	for i in 10:
+		if RiverQuest.story(state).active.is_empty(): break
+		map._advance_dialogue()
+	check(RiverQuest.done(state,"closing"),"main-two continues and completes after receipt")
+	check(state.restore(board_fixture).is_empty(),"old completed closing restores without new receipt")
+	coins = state.spirit_stones
+	check(RiverQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins and RiverQuest.arrival(state,RiverQuest.TOWN,RiverQuest.TOWN+".point.n32").is_empty(),"completed old save does not reopen or receive new cash")
+	# Actual battle settlement is the only integration that supplies patrol victories.
+	check(state.restore(accepted).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"prepare accepted battle save")
+	map.deactivate_location(); map.free(); map = null
+	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var manager: GameManager = scene.get_node("GameManager")
+	manager.loadout_save_path = path
+	var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_cliff_encounter.json"))
+	manager.enemy_id = event.enemy_id
+	root.add_child(scene)
+	manager.set_process(false)
+	check(manager.startup_error.is_empty(),"actual battle fixture starts")
+	var flow = load("res://scripts/map/map_battle_return.gd").new()
+	flow.manager = manager
+	var registry := MapEventRegistry.new()
+	check(registry.configure([event],[event.point_id]).is_empty(),"ordinary encounter configured")
+	flow.events = MapEventState.new(registry,{})
+	flow.event_id = event.id
+	flow.save_path = path
+	flow._loot_rolls = [.99,.99,.99,.99,.99]
+	for outcome in ["defeat","retreat"]:
+		manager.simulation._finish(outcome,0)
+		flow._recorded = false
+		flow._record_result()
+		check(manager._durable_snapshot.quests[Patrol.ID].victories.is_empty(),outcome+" does not count patrol")
+	manager.simulation._finish("victory",0)
+	before = manager._durable_snapshot.duplicate(true)
+	flow.save_path = directory+"missing/fail.json"
+	check(not flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID]==before.quests[Patrol.ID],"battle save failure cannot publish patrol win")
+	flow.save_path = path
+	check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"saved ordinary victory records one patrol location")
+	check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"battle receipt retry does not duplicate patrol progress")
+	flow.free(); scene.free()
+	var result := {"checks":checks,"failures":failures,"directory":directory}
+	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
+	print("PROLOGUE_ECONOMY "+JSON.stringify(result))
+	quit(1 if failures else 0)

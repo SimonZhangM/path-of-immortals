@@ -4,6 +4,7 @@
   "point_id": "base.map.quyu.xiyuanyaopo.point.n05",
   "trigger": "arrival",
   "quality": "下品",
+  "pool_id": "base.chest_pool.weapons",
   "reward_id": "base.map_reward.xiyuanyaopo.chest_n05",
   "presentation": {
     "illustration": "res://assets/tanchuang-xxyp-baoxiang-xiyashuxi1.webp",
@@ -15,7 +16,7 @@
     "location_description": "老树倚着岩壁生长，粗壮的树根探入石缝。枝叶遮住了山径旁的一角，几块碎石之间，隐约露出一截陈旧的匣边。",
     "chest_name": "石隙旧匣",
     "description": "落叶与碎石堆在树根下，将岩壁间的空隙掩去了大半。拨开枝叶，移去松动的石块，也许能取出藏在深处的旧匣。",
-    "result_description": "打开机关，两格中各露出一件物品，可以选择一件收下。"
+    "result_description": "你打开机关，两格中各露出一件武器，匣角还藏着一些灵石。武器可任选一件。"
   },
   "respawn_days": 40
 }

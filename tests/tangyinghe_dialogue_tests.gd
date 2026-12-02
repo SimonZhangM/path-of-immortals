@@ -18,6 +18,7 @@ func read_topic(n: Dictionary, lib: NpcDialogueLibrary, topic: String, day := 0)
 func model_checks(lib: NpcDialogueLibrary) -> void:
 	check(lib.segments.size()==13 and lib.topics.size()==3,"welcome plus six initial and six revisit segments")
 	var n := DialogueJournal.initial()
+	n.milestone_days = {QinglanDepartureQuest.JOINED_FLAG:0}
 	n.identity={"surname":"欧阳","given_name":"岚"}
 	check(DialogueJournal.visit(n,lib,0).is_empty(),"new independent journal")
 	check(not n.flags.get(F+"name_known",false),"name is not known before introduction")

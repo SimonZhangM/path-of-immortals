@@ -9,7 +9,7 @@
   "max_spirit": 18,
   "innate_armor_type": "轻甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 7,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {
@@ -59,7 +59,7 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "虫豸灵兽",
-    "description": "青色甲壳下收着锋利镰肢，以连续斩击、穿叶突刺与金锋交替压制对手。",
+    "description": "青色甲壳隐在叶影间，锋利镰肢折叠于身前，边缘泛着金光。以连续斩击、穿叶突刺与金锋交替压制对手。",
     "traits": [
       "双镰连击",
       "锋痕"

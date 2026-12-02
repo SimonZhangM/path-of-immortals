@@ -31,6 +31,7 @@ func open() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	browser.closed.connect(close)
 	browser.action_requested.connect(store)
+	browser.delete_requested.connect(delete_slot)
 	browser.slot_requested.connect(load_slot)
 	ItemTooltipHost.for_control(map).dismiss()
 	map._end_drag()
@@ -52,6 +53,12 @@ func close() -> void:
 func store(path: String) -> void:
 	if not is_open() or browser.busy: return
 	var error: String = Operations.store_manual(browser.catalog,map.loadout,map.inventory_save_path,path)
+	browser.refresh()
+	if not error.is_empty(): browser.show_error(error)
+
+func delete_slot(path: String) -> void:
+	if not is_open() or browser.busy: return
+	var error: String = Operations.delete_slot(browser.catalog,path)
 	browser.refresh()
 	if not error.is_empty(): browser.show_error(error)
 

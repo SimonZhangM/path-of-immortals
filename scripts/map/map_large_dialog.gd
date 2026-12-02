@@ -16,3 +16,22 @@ func _frame_scale() -> float:
 
 func _layout() -> void:
 	pass
+
+static func frame_contains(dialog: Control, viewport_point: Vector2) -> bool:
+	# The full-screen shade is not part of the popup. Respect nested/scaled canvases.
+	var frame: Control = dialog.get("backing")
+	if not is_instance_valid(frame): frame = dialog.get("canvas")
+	if not is_instance_valid(frame): return false
+	var local := frame.get_global_transform_with_canvas().affine_inverse()*viewport_point
+	return Rect2(Vector2.ZERO,frame.size).has_point(local)
+
+func contains_frame_point(viewport_point: Vector2) -> bool:
+	return frame_contains(self,viewport_point)
+
+static func center_visible_text(label: Label) -> void:
+	# Center visible glyphs rather than unequal font ascent/descent whitespace.
+	var font:=label.get_theme_font("font")
+	var font_size:=label.get_theme_font_size("font_size")
+	var ink:=CooldownRing.ink_vertical_bounds(font,label.text,font_size)
+	# Residual raster padding is calibrated in display pixels at 1080p and 2K.
+	label.position.y+=roundf(font.get_height(font_size)*0.5-font.get_ascent(font_size)-(ink.x+ink.y)*0.5)+float(label.get_meta("ink_center_offset",0.0))

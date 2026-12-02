@@ -39,7 +39,7 @@ func run() -> void:
 	# The player already visited the shop to accept this delivery task.
 	map._visit_exploration("base.map.quyu.qingshizhen.point.n14")
 	var controller = map.quest_tracker_controller
-	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n04","travel points toward slope exit")
+	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).get_meta("point_id")=="base.map.quyu.qingshizhen.point.n04","travel points toward slope exit")
 	await capture_location("slope-exit","base.map.quyu.qingshizhen.point.n04")
 	var raw: Dictionary = map.loadout.snapshot()
 	raw.quests[MAIN].counts.visit = 1
@@ -51,12 +51,15 @@ func run() -> void:
 	entry = QuestTracking.entries(map.loadout)[0]
 	check(controller.navigation.markers_for(entry,"base.map.quyu.xiyuanyaopo").size()==2,"completed herb targets removed")
 	raw.quests[MAIN].counts.xilutai = 3
+	# Keep the delivery fixture independent of the normal starting bag limit.
+	raw.bag_capacity = 1000
 	check(map.loadout.restore(raw).is_empty(),"restore delivery stage")
 	for herb: String in ["kuaiye","xilutai"]:
-		check(map.loadout.add_reward({"id":"base.map_reward.test.marker."+herb,"item_id":"base.material."+herb,"quantity":3}).is_empty(),"supply delivery herb")
+		var error: String = map.loadout.add_reward({"id":"base.map_reward.test.marker."+herb,"item_id":"base.material."+herb,"quantity":3})
+		check(error.is_empty(),"supply delivery herb: "+error)
 	controller.refresh()
 	map.quest_story_controller.refresh_signs()
-	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n14","delivery marker appears at herbalist N14")
+	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).get_meta("point_id")=="base.map.quyu.qingshizhen.point.n14","delivery marker appears at herbalist N14")
 	var art: TextureRect = controller.markers.get_child(0).get_child(0)
 	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp","requested location artwork")
 	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.quyu.qingshizhen.point.n14"].overlay
@@ -69,11 +72,14 @@ func run() -> void:
 	raw.quest_tracking.shown = false
 	check(map.loadout.restore(raw).is_empty(),"restore hidden tracker")
 	check(not controller.tracker.visible and controller.markers.get_child_count()==1,"hidden panel keeps tracked location")
-	var saved: Dictionary = map.loadout.snapshot()
 	check(MapLoadoutStore.save(map.loadout,save_path).is_empty(),"save isolated delivery state")
+	var saved: Dictionary = map.loadout.snapshot()
 	travel_stage()
 	check(map.loadout.restore(JSON.parse_string(FileAccess.get_file_as_string(save_path))).is_empty(),"reload delivery state")
-	check(controller.markers.get_child(0).name=="base_map_qingshizhen_point_n14" and map.loadout.snapshot()==saved,"reload keeps delivery marker and state")
+	check(controller.markers.get_child(0).get_meta("point_id")=="base.map.quyu.qingshizhen.point.n14","reload keeps delivery marker")
+	# This tracking check compares task/inventory state, not unrelated shortcut discovery.
+	for key: String in ["quests","quest_tracking","owned_units","granted_rewards"]:
+		check(map.loadout.snapshot().get(key)==saved.get(key),"reload keeps saved "+key)
 	raw = map.loadout.snapshot()
 	for key: String in raw.quests[MAIN].counts: raw.quests[MAIN].counts[key] = 1
 	raw.quests[MAIN].story.done = ["wake","morning","slope","returning"]

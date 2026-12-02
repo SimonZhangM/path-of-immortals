@@ -175,6 +175,21 @@
       "name": "朱砂符墨",
       "family": "矿物",
       "armor_type": ""
+    },
+    "base.material_type.poison": {
+      "name": "毒液",
+      "family": "配制材料",
+      "armor_type": ""
+    },
+    "base.material_type.sand": {
+      "name": "矿砂",
+      "family": "配制材料",
+      "armor_type": ""
+    },
+    "base.material_type.powder": {
+      "name": "药粉",
+      "family": "配制材料",
+      "armor_type": ""
     }
   }
 }

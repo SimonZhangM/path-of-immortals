@@ -1,5 +1,6 @@
 extends RefCounted
 ## Small atomic JSON boundary shared by game saves and the slot index.
+const SnapshotObserver = preload("res://scripts/entry/save_snapshot_observer.gd")
 
 static func read(path: String) -> Dictionary:
 	var op := RuntimeTrace.begin("save.read", {"file": path.get_file()})
@@ -18,6 +19,7 @@ static func write(path: String, value: Dictionary) -> Error:
 	var op := RuntimeTrace.begin("save.write", {"file": path.get_file()})
 	var result := _write_impl(path, value)
 	RuntimeTrace.end(op, "" if result == OK else error_string(result))
+	if result == OK and value.has("board_id"): SnapshotObserver.notify(path, value)
 	return result
 
 static func _write_impl(path: String, value: Dictionary) -> Error:

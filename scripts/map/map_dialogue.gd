@@ -27,7 +27,7 @@ var _textures: Dictionary = {}
 var _pressed := false
 var _press_position := Vector2.ZERO
 var _dragged := false
-var _dismiss_tween: Tween
+var _follow_picture_opacity := false
 
 func _init() -> void:
 	name = "MapDialogue"
@@ -40,6 +40,8 @@ func _init() -> void:
 	picture.window.add_child(root_display)
 	picture.window.resized.connect(root_display.update_layout)
 	picture.layout_changed.connect(_layout)
+	picture.opacity_changed.connect(func(alpha: float):
+		if _follow_picture_opacity: _set_body_alpha(alpha))
 	picture.dismissed.connect(func():
 		root_display.dismiss()
 		if _phase.is_empty(): hide())
@@ -147,10 +149,7 @@ func prepare(registry: MapEventRegistry) -> String:
 	return ""
 
 func present(event: Dictionary, line: String, speaker_id: String = "", phase: String = "dialogue", line_index: int = 0) -> void:
-	if _dismiss_tween!=null:
-		_dismiss_tween.kill()
-		_dismiss_tween = null
-	for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]: view.modulate.a = 1
+	var body_was_present := not _phase.is_empty() and visible and background.visible
 	_phase = phase
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var art := Illustration.art_for(event)
@@ -165,7 +164,7 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	portrait.texture = _textures[event.id].speakers.get(speaker_id, _textures[event.id].portrait)
 	var resolved_speaker: String = event.speaker_id if speaker_id.is_empty() else speaker_id
 	if player_status != null and resolved_speaker == "base.map_player.chen_yu":
-		portrait.texture = PLAYER_FRAMES.portrait_for(player_status.cultivation_rank_id)
+		portrait.texture = PLAYER_FRAMES.portrait_for(player_status.cultivation_rank_id, player_status.gender)
 		speaker_name.text = player_status.display_name
 		if _art.get("speaker_rims",false):
 			portrait_rim.texture = STORY_PORTRAIT_FRAME
@@ -188,6 +187,11 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	var show_picture: bool = not art.is_empty() and (page>=0 if art.has("pages") else line_index>=int(art.get("start_line",0)))
 	if art.has("end_line"):
 		show_picture = show_picture and line_index<=int(art.end_line)
+	# Only a joint entrance follows the picture. An authored later illustration
+	# must never make an already visible dialogue box disappear and fade in again.
+	if not body_was_present: _follow_picture_opacity = show_dialogue and show_picture
+	elif not show_picture or not show_dialogue: _follow_picture_opacity = false
+	_set_body_alpha(picture.modulate.a if _follow_picture_opacity else 1.0)
 	if show_picture:
 		picture.configure(_textures[event.id].illustration_frame, _textures[event.id].illustration_images[maxi(0,page)], art.image_slot)
 		root_display.present(art.get("root_display",{}),line_index,picture.illustration.texture.get_size())
@@ -201,15 +205,16 @@ func dismiss() -> void:
 	_phase = ""
 	playback.suspend()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	if _dismiss_tween!=null: _dismiss_tween.kill()
-	if _art.get("dismiss_together",false) and picture.requested_visible:
-		_dismiss_tween = create_tween().set_parallel(true).set_ignore_time_scale(true)
-		for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]:
-			_dismiss_tween.tween_property(view,"modulate:a",0.0,MapEventPicture.FADE_OUT_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_follow_picture_opacity = picture.visible
+	if _follow_picture_opacity:
+		_set_body_alpha(picture.modulate.a)
 	else:
 		for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]: view.hide()
 	picture.dismiss()
 	if not picture.visible: hide()
+
+func _set_body_alpha(alpha: float) -> void:
+	for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]: view.modulate.a = alpha
 
 func set_line_text(line: String, animate := true) -> void:
 	preload("res://scripts/dialogue/map_dialogue_text.gd").apply(text_label,line)

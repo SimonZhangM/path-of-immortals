@@ -1,0 +1,165 @@
+{
+  "quest_id": "quest.prologue.zhenwaixunhu",
+  "board_id": "base.notice_board.qingshizhen",
+  "title": "镇外巡护",
+  "required_victories": 3,
+  "monthly_reward": 12,
+  "map_id": "base.map.quyu.qingshihewan",
+  "accepted_location": "青石镇·客栈前街口",
+  "presentation": {
+    "background": "res://assets/map-event-chatframe.webp",
+    "background_region": [
+      27,
+      126,
+      2113,
+      437
+    ],
+    "portrait": "res://assets/player-male1-1.webp",
+    "portrait_region": [
+      0,
+      0,
+      502,
+      502
+    ],
+    "portrait_slot": [
+      68,
+      20,
+      374,
+      397
+    ],
+    "portrait_max_size": 374,
+    "portrait_fills_slot": true,
+    "name_rect": [
+      474,
+      54,
+      330,
+      80
+    ],
+    "next_image": "res://assets/map-event-chatframe-next.webp",
+    "next_rect": [
+      1970,
+      207,
+      52,
+      70
+    ],
+    "offset_y": 20,
+    "text_rect": [
+      512,
+      145,
+      1410,
+      205
+    ],
+    "speaker_rims": true,
+    "dismiss_together": true
+  },
+  "speakers": {
+    "base.map_player.chen_yu": {
+      "portrait": "res://assets/player-male1-1.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ]
+    },
+    "base.npc.zhoubinghe": {
+      "name": "周秉和",
+      "portrait": "res://assets/ui-portrait-zhoubinghe.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  },
+  "eligible_events": [
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n17",
+      "point_id": "base.map.quyu.qingshihewan.point.n12"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.cliff_encounter",
+      "point_id": "base.map.quyu.qingshihewan.point.n30"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n07",
+      "point_id": "base.map.quyu.qingshihewan.point.n07"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n10",
+      "point_id": "base.map.quyu.qingshihewan.point.n10"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n24",
+      "point_id": "base.map.quyu.qingshihewan.point.n24"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n12",
+      "point_id": "base.map.quyu.qingshihewan.point.n27"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n28",
+      "point_id": "base.map.quyu.qingshihewan.point.n28"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n33",
+      "point_id": "base.map.quyu.qingshihewan.point.n33"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n01",
+      "point_id": "base.map.quyu.qingshihewan.point.n01"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n21",
+      "point_id": "base.map.quyu.qingshihewan.point.n21"
+    },
+    {
+      "event_id": "base.map_event.qingshihewan.encounter_n26",
+      "point_id": "base.map.quyu.qingshihewan.point.n26"
+    }
+  ],
+  "scenes": {
+    "notice": {
+      "lines": [
+        "镇外巡护：接下告示后，在青石河湾清理三处不同地点的兽患，返回此处领十二枚灵石。本月仅领一次，跨月后重新接取。"
+      ],
+      "line_speakers": [
+        "base.npc.zhoubinghe"
+      ]
+    },
+    "accepting": {
+      "lines": [
+        "好。只记你接下告示后清理的路段，三处都走过，再回街口找我。路上多留神。"
+      ],
+      "line_speakers": [
+        "base.npc.zhoubinghe"
+      ]
+    },
+    "decline": {
+      "lines": [
+        "不急，准备妥当再来。"
+      ],
+      "line_speakers": [
+        "base.npc.zhoubinghe"
+      ]
+    },
+    "reminder": {
+      "lines": [
+        "本月已清理{count}处，还差{remaining}处。去不同的路段看看，莫要勉强。"
+      ],
+      "line_speakers": [
+        "base.npc.zhoubinghe"
+      ]
+    },
+    "delivery": {
+      "lines": [
+        "三处路段都已清理，多谢。这里是十二枚灵石，收好，回去歇歇。"
+      ],
+      "line_speakers": [
+        "base.npc.zhoubinghe"
+      ]
+    }
+  }
+}

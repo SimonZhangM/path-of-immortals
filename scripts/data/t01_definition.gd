@@ -60,7 +60,9 @@ static func runtime_error(raw: Dictionary) -> String:
 		var operations: Array = {"instant":TalismanRules.INSTANT,"sustained":TalismanRules.SUSTAINED,"passive":TalismanRules.PASSIVE}.get(kind,[])
 		if raw.effects[0].op not in operations or raw.cooldown != 0 or combat.get("insertion_cooldown",-1) != 0: return "符箓类型或零冷却配置无效"
 		if raw.stamina_cost != 0 or (raw.spirit_cost != 0 if kind == "passive" else raw.spirit_cost <= 0): return "符箓费用无效"
-	for flag in ["first_ready", "barrier_full_stop", "requires_missing_armor", "physical_attack"]:
+	if combat.has("requires_status") and (not combat.requires_status is String or status_element(combat.requires_status).is_empty() or is_buff(combat.requires_status)):
+		return "invalid required negative status"
+	for flag in ["first_ready", "barrier_full_stop", "requires_missing_armor", "physical_attack", "default_manual"]:
 		if not combat.get(flag, false) is bool:
 			return "T01 flag must be boolean: " + flag
 	if not combat.get("waste_on_insufficient", false) is bool:
@@ -116,7 +118,7 @@ static func runtime_error(raw: Dictionary) -> String:
 		var buff: Variant = combat.low_hp_physical_buff
 		if not buff is Dictionary or not ContentRegistry._positive_integer(buff.get("numerator")) or not ContentRegistry._positive_integer(buff.get("denominator")) or buff.numerator > buff.denominator or not ContentRegistry._positive_number(buff.get("duration")) or not ContentRegistry._positive_number(buff.get("bonus")) or buff.bonus > 1: return "invalid low-HP physical buff"
 	for effect: Dictionary in raw.effects:
-		if effect.get("effect") not in ["damage", "apply_status", "restore_capped", "restore_ticks", "restore_instant", "restore_armor", "cleanse_toxin", "barrier", "resistance", "cast_spell", "prime_item_attack", "delay_cooldown", "talisman_action"]:
+		if effect.get("effect") not in ["damage", "apply_status", "restore_capped", "restore_ticks", "restore_instant", "restore_armor", "cleanse_toxin", "cleanse_status", "barrier", "resistance", "cast_spell", "prime_item_attack", "delay_cooldown", "talisman_action"]:
 			return "T01 effect is not implemented: " + str(effect.get("effect"))
 		if effect.get("effect") == "damage":
 			var chance: Variant = combat.get("hit_chance")
@@ -130,6 +132,8 @@ static func valid_effect(e: Dictionary) -> bool:
 	if e.get("trigger") == "on_attacked" and (e.get("effect") != "apply_status" or not ContentRegistry._positive_number(e.get("cooldown"))):
 		return false
 	match e.get("effect"):
+		"cleanse_status":
+			return e.get("trigger") == "on_activate" and not status_element(e.get("status", "")).is_empty() and not is_buff(e.status) and ContentRegistry._positive_integer(e.get("value"))
 		"talisman_action": return TalismanRules.valid_effect(e)
 		"delay_cooldown":
 			return e.get("trigger") == "on_activate" and e.get("target") == "enemy" and e.get("item_scope") in ["attack_items", "all_items"] and e.get("selection") in ["earliest_ready_one", "all"] and ContentRegistry._positive_number(e.get("seconds")) and e.seconds <= 86400

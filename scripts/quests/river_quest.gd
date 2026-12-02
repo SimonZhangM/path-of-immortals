@@ -43,6 +43,8 @@ static func configuration_error() -> String:
 		var sequence_error := Illustration.sequence_error(entry.get("illustration",{}),entry.lines.size())
 		if not sequence_error.is_empty(): return sequence_error
 		if entry.lines.is_empty() or entry.lines.size()!=entry.line_speakers.size(): return "河湾对白与说话人不匹配："+id
+		var gender_error := DialogueJournal.female_lines_error(entry)
+		if not gender_error.is_empty(): return gender_error
 		if not MapLoadoutState.valid_map_location({"map_id":entry.map_id,"point_id":entry.point_id}): return "河湾剧情地点无效。"
 		for i in entry.lines.size():
 			if entry.lines[i].is_empty() or not data.speakers.has(entry.line_speakers[i]): return "河湾对白内容无效。"
@@ -390,6 +392,8 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"clinic_arrival"):
 		result.rewards = [{"kind":"item","item_id":data.scenes.gift_book.reward.item_id,"name":"引气诀","quantity":1},
 			{"kind":"item","item_id":data.scenes.gift_board.reward.item_id,"name":"晓岚","quantity":1}]
+		if not done(state,"closing") or state.has_reward(data.scenes.closing.reward.id):
+			result.rewards.append({"kind":"spirit_stones","name":"灵石","quantity":int(data.scenes.closing.reward.quantity),"icon":"res://assets/player-status-coin.webp"})
 	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.webp" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
 		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.webp"}

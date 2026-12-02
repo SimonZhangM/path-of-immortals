@@ -16,12 +16,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -55,12 +55,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.suqinghe": {
@@ -78,26 +78,26 @@
   "scenes": {
     "intro": {
       "lines": [
-        "（正将案上的药分装进纸包，听见你进门，抬起头来。）",
+        "（清禾正将案上的药分装进纸包，听见你进门，抬起头来。）",
         "清禾姐，叶伯说你找我。",
         "你来啦。山脚那趟还顺利吧？🙂",
         "顺利，两样药都采齐了。溪边石头滑，我就照叶伯说的，只取了岸边的。",
         "嗯，这样就好。先坐会儿，我把这几包药收好。",
-        "（将药包放进柜中，回到案边。）",
-        "我想请你帮医馆补一份止血草。前些日子用去不少，你得空时去青石河湾采些，好不好？",
-        "行。林间草坡那片我熟，背阴处就有。",
-        "嗯，就去那片。挑些叶子完整的，采到了直接送来医馆。眼下还够用，不用急着赶过去。",
+        "（清禾将药包放进柜中，回到案边。）",
+        "我想请你帮医馆补三株止血草。青石河湾和溪源药坡都能采到，你得空时帮我带些回来，好不好？",
+        "行。河湾的林间草坡我熟，药坡上要去哪里找？",
+        "药坡山径旁有片岩荫草丛，树荫下就有。你去哪边顺路，就在哪边采，挑叶子完整的带回来。眼下还够用，不用急着赶。",
         "好。我带块干净的布，采好了给你包回来。",
         "好呀，那就拜托你啦。路上要是不好走，就先回来，别为了几株药勉强。🙂",
         "知道了，清禾姐。"
       ],
       "line_speakers": [
-        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
-        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
@@ -111,32 +111,32 @@
     },
     "delivery": {
       "lines": [
-        "（正站在案边整理药包，见你进来，腾出一块空处。）",
+        "（清禾正站在案边整理药包，见你进来，腾出一块空处。）",
         "（将带来的止血草放到案上。）",
-        "清禾姐，止血草带来了。",
+        "清禾姐，三株止血草都带来了。",
         "带回来啦？我看看。🙂",
-        "（摊开包药布，翻看草叶，确认无损后收进药篮。）",
+        "（清禾摊开包药布，翻看草叶，确认无损后收进药篮。）",
         "叶子都还完整，这些正合用。辛苦你啦。",
         "没敢往篓底塞，怕压坏了。",
-        "（取出药钱，递到你手边。）",
+        "（清禾取出药钱，递到你手边。）",
         "这是药钱，收好呀。🙂",
-        "好，药钱我收好了。",
-        "嗯，交给我吧。你有事就先去忙。",
-        "（将止血草分好，收进药柜。）"
+        "好，那我收下了。",
+        "这下药备够了。你有事就先去忙吧。",
+        "（清禾将止血草分好，收进药柜。）"
       ],
       "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
         "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
-        "base.npc.suqinghe",
-        "base.npc.suqinghe",
         "base.map_player.chen_yu",
         "base.npc.suqinghe",
-        "base.npc.suqinghe",
-        "base.map_player.chen_yu",
-        "base.npc.suqinghe",
-        "base.npc.suqinghe"
+        "base.map_player.chen_yu"
       ]
     },
     "missing": {
@@ -152,13 +152,19 @@
     {
       "id": "herb",
       "text": "备齐止血草",
+      "gathering_item_id": "base.material.zhixuecao",
       "show_count": true,
-      "required": 1,
+      "required": 3,
       "targets": [
         {
           "map_id": "base.map.quyu.qingshihewan",
           "point_id": "base.map.quyu.qingshihewan.point.n04",
           "world_location_id": "base.world_location.qingshihewan"
+        },
+        {
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n21",
+          "world_location_id": "base.world_location.xiyuanyaopo"
         }
       ]
     },
@@ -180,7 +186,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 3,
+      "quantity": 12,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],
@@ -196,7 +202,7 @@
   ],
   "locations": {
     "gathering": {
-      "name": "青石河湾·林间草坡",
+      "name": "青石河湾·林间草坡／溪源药坡·岩荫草丛",
       "image": "res://assets/gamemap-qingshihewan.webp"
     },
     "returning": {

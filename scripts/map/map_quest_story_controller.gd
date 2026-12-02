@@ -1,11 +1,12 @@
 extends Node
 ## Reuses the map dialogue/reward views and modal gate; no second dialogue UI.
+## Preserve the original short opening beat regardless of avatar loop length.
+const WAKE_INTRO_SECONDS := 1.3
 var map: Control
 var model: GDScript = preload("res://scripts/quests/quest_story.gd")
 var waiting_idle := false
 var retry_begin := ""
 var signs: RefCounted
-var defer_receipt_button: Button
 
 func _event(scene: String) -> Dictionary:
 	if model in [HomecomingQuest,MerchantRoadQuest]:
@@ -66,7 +67,14 @@ func _process(_delta: float) -> void:
 		map.player.stop()
 		map.player.play("idle")
 		map.player.set_frame_and_progress(0,0.0)
-		map.player.animation_looped.connect(_idle_finished,CONNECT_ONE_SHOT)
+		var intro_timer := Timer.new()
+		intro_timer.one_shot = true
+		intro_timer.wait_time = WAKE_INTRO_SECONDS
+		intro_timer.ignore_time_scale = true
+		add_child(intro_timer)
+		intro_timer.timeout.connect(_idle_finished)
+		intro_timer.timeout.connect(intro_timer.queue_free)
+		intro_timer.start()
 	else:
 		try_arrival(map.travel.current_node_id)
 
@@ -102,7 +110,7 @@ func begin(scene: String) -> void:
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event: Dictionary = _event(scene)
-		map.dialogue.present(event,event.lines[0]+"\n"+error,event.line_speakers[0])
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
 		return
 	present()
 
@@ -114,7 +122,7 @@ func advance() -> void:
 	var previous: String = model.story(map.loadout).active
 	var error: String = model.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
-		map.dialogue.set_line_text(str(_event(previous).lines[model.story(map.loadout).line])+"\n"+error,false)
+		map.dialogue.set_line_text(DialogueJournal.render_event_line(_event(previous),int(model.story(map.loadout).line),map.loadout.narrative)+"\n"+error,false)
 		return
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()
@@ -130,7 +138,7 @@ func present() -> void:
 		var record: Dictionary = model.reward_record(map.loadout)
 		if model in [HomecomingQuest,FishingNetQuest]:
 			var event: Dictionary = _event(saved.active)
-			map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
+			map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			var handover: bool = model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout)
 			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 			map.reward_dialog.card.loadout = map.loadout
@@ -140,7 +148,7 @@ func present() -> void:
 			map.reward_dialog.present(record,"灵石")
 	else:
 		var event: Dictionary = _event(saved.active)
-		map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
 
 func accept_reward() -> void:
 	if not model.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
@@ -149,8 +157,6 @@ func accept_reward() -> void:
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
-		if model==FishingNetQuest and model.story(map.loadout).active=="retrieve" and error.begins_with("储物袋容量不足"):
-			_offer_receipt_deferral()
 		return
 	map.reward_dialog.pick_sound.play()
 	map.reward_dialog.hide()
@@ -158,7 +164,6 @@ func accept_reward() -> void:
 	else: present()
 
 func finish() -> void:
-	if is_instance_valid(defer_receipt_button): defer_receipt_button.hide()
 	map.dialogue.dismiss()
 	map.event_state.active_id = ""
 	map.event_state.phase = ""
@@ -169,20 +174,6 @@ func finish() -> void:
 	refresh_signs()
 	# Arrival may contain the area intro followed by its first herb observation.
 	if model==QuestStory: try_arrival(map.travel.current_node_id)
-
-func _offer_receipt_deferral() -> void:
-	# Keep the persisted receipt at the reef while letting the player make bag space.
-	if defer_receipt_button==null:
-		defer_receipt_button = Button.new()
-		defer_receipt_button.text = "先整理行囊"
-		defer_receipt_button.position = Vector2(170,465)
-		defer_receipt_button.size = Vector2(200,40)
-		defer_receipt_button.add_theme_font_size_override("font_size",22)
-		map.reward_dialog.canvas.add_child(defer_receipt_button)
-		defer_receipt_button.pressed.connect(func():
-			map.reward_dialog.hide()
-			finish())
-	defer_receipt_button.show()
 
 func after_gathering() -> void:
 	var pending: Array = QuestStory.story(map.loadout).pending

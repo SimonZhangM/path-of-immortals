@@ -10,7 +10,7 @@ func _ready() -> void:
 	if not map.startup_error.is_empty(): return
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
 	signs.configure(map.content.get_node("Points"),map.sign_motion)
-	choices = HBoxContainer.new()
+	choices = ChoiceStyle.create_row(map.dialogue)
 	choices.z_index = 45
 	choices.add_theme_constant_override("separation",20)
 	choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -64,7 +64,6 @@ func accept_reward() -> void:
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
-		if error.begins_with("储物袋容量不足"): _offer_receipt_deferral()
 		return
 	map.reward_dialog.pick_sound.play()
 	map.reward_dialog.hide()

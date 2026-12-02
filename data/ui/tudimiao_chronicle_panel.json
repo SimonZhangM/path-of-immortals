@@ -8,48 +8,49 @@
   "header_subtitle": "记下修行足迹与故乡点滴，见证一路成长。",
   "header_title_rect": [
     870,
-    306,
+    298,
     310,
     49
   ],
   "header_subtitle_rect": [
     650,
-    363,
+    350,
     747,
     34
   ],
   "row_rects": [
     [
-      634,
-      426,
-      235,
+      627,
+      419,
+      233,
       62
     ],
     [
-      634,
-      501,
-      235,
-      63
-    ],
-    [
-      634,
-      577,
-      235,
+      627,
+      494,
+      233,
       62
     ],
     [
-      634,
-      653,
-      235,
+      627,
+      570,
+      233,
       62
     ],
     [
-      634,
-      729,
-      235,
+      627,
+      646,
+      233,
+      62
+    ],
+    [
+      627,
+      722,
+      233,
       62
     ]
   ],
+  "list_rect": [595, 419, 272, 382],
   "row_icon_rect": [0, -5, 72, 72],
   "row_text_rect": [
     72,
@@ -59,7 +60,7 @@
   ],
   "row_font_size": 23,
   "phase_font_size": 16,
-  "timeline_x": 619,
+  "timeline_x": 612,
   "timeline_radius": 5,
   "timeline_tail_dash": 5,
   "timeline_tail_gap": 4,
@@ -68,66 +69,66 @@
   "ellipsis_step": 6,
   "ellipsis_first_offset": 3,
   "detail_border_rect": [
-    877,
-    425,
+    870,
+    418,
     558,
     383
   ],
   "detail_title_rect": [
-    1048,
-    444,
+    1041,
+    436,
     352,
     45
   ],
   "detail_phase_rect": [
-    1065,
-    491,
+    1058,
+    483,
     172,
     23
   ],
   "detail_art_rect": [
-    881,
-    438,
+    874,
+    430,
     180,
     180
   ],
   "detail_summary_rect": [
-    1048,
-    529,
+    1041,
+    521,
     370,
     84
   ],
   "gains_heading_rect": [
-    903,
-    614,
+    896,
+    606,
     111,
     26
   ],
   "gains_rect": [
-    916,
-    647,
+    909,
+    639,
     483,
     39
   ],
-  "gain_group_rects": [[916, 638.5, 241.5, 56], [1157.5, 638.5, 241.5, 56]],
-  "gains_separator_rect": [1147.5, 647, 20, 39],
+  "gain_group_rects": [[909, 630.5, 241.5, 56], [1150.5, 630.5, 241.5, 56]],
+  "gains_separator_rect": [1140.5, 639, 20, 39],
   "gain_icon_size": 56,
   "gain_icon_gap": 8,
   "memo_heading_rect": [
-    903,
-    703,
+    896,
+    695,
     111,
     26
   ],
   "memo_rect": [
-    905,
-    739,
+    898,
+    731,
     501,
     58
   ],
   "empty_rect": [
-    916,
-    543,
+    909,
+    535,
     483,
     52
   ],

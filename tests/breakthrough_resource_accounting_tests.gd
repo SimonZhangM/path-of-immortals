@@ -82,10 +82,10 @@ func run() -> void:
 	var failed := new_run()
 	check(failed.start(),"start failed-save fixture")
 	failed.advance(2)
-	failed.training.save_path=directory+"missing/save.json"
+	prepare_result_write_failure(failed)
 	var before := state.snapshot()
 	failed.advance(1)
-	check(failed.phase=="paused" and state.snapshot()==before and failed.progress()==0,"failed save rolls back actual resource income")
+	check(failed.phase=="paused" and state.snapshot()==before,"failed result save rolls back actual resource income")
 	restore_fixture(); equip_guide()
 	var ordinary := MapCultivationSession.new()
 	state.growth.progress=0

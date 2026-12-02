@@ -12,6 +12,7 @@ var book_elements: Dictionary = {}
 var collection := "all"
 var category := "all"
 var quality := ""
+var pill_function := ""
 var enhancement_filter := -1
 var search_text := ""
 var newest_first := true
@@ -29,6 +30,8 @@ func subcategories() -> Array:
 	if collection == "cultivation": return ["book", "spell"] + book_elements.keys()
 	if collection == "equipment": return category_groups.get(collection, []).duplicate() + ["recovery"]
 	if collection == "all":
+		if category == "blueprint" or category in category_groups.get("blueprint", []):
+			return ["blueprint"] + category_groups.get("blueprint", []).duplicate()
 		var children: Array = []
 		for group: Array in category_groups.values():
 			children.append_array(group)
@@ -36,7 +39,7 @@ func subcategories() -> Array:
 		children.append("material")
 		children.append("blueprint")
 		return children
-	if collection == "blueprint": return ["blueprint"]
+	if collection == "blueprint": return category_groups.get(collection, []).duplicate()
 	if collection == "material": return ["material"]
 	return category_groups.get(collection, []).duplicate()
 
@@ -180,10 +183,15 @@ func set_filter(key: String, value: String) -> void:
 				return
 			collection = value
 			category = "all"
+			pill_function = ""
 		"category":
 			if value != "all" and value not in subcategories():
 				return
 			category = value
+			pill_function = ""
+		"pill_function":
+			if not value.is_empty() and not preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.has(value): return
+			pill_function = value
 		"quality":
 			if not value.is_empty() and value not in qualities():
 				return
@@ -209,6 +217,7 @@ func set_level_descending(value: bool) -> void:
 	changed.emit()
 
 func reset_filters() -> void:
+	pill_function = ""
 	collection = "all"
 	category = "all"
 	quality = ""
@@ -258,6 +267,7 @@ func collection_count(key: String) -> int:
 func visible_entries() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for entry in _entries:
+		if not pill_function.is_empty() and entry.get("pill_function", "") != pill_function: continue
 		if not _in_collection(entry, collection):
 			continue
 		if not _matches_category(entry):

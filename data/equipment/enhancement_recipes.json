@@ -765,7 +765,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "base_damage": 7,
-            "cooldown": 4.0,
+            "cooldown": 4.5,
             "effects.0.value": 7,
             "base_stamina_cost": 2,
             "spirit_cost": 0
@@ -777,7 +777,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "base_damage": 10,
-            "cooldown": 3.5,
+            "cooldown": 4.0,
             "effects.0.value": 10,
             "base_stamina_cost": 2,
             "spirit_cost": 0
@@ -2163,7 +2163,7 @@
           "attributes": {
             "armor_capacity": 5,
             "armor_gain": 3,
-            "cooldown": 5.5,
+            "cooldown": 3.5,
             "effects.0.value": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2176,7 +2176,7 @@
           "attributes": {
             "armor_capacity": 6,
             "armor_gain": 3,
-            "cooldown": 5.0,
+            "cooldown": 3.0,
             "effects.0.value": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2223,7 +2223,7 @@
           "attributes": {
             "armor_capacity": 7,
             "armor_gain": 4,
-            "cooldown": 8.5,
+            "cooldown": 5.5,
             "effects.0.value": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2236,7 +2236,7 @@
           "attributes": {
             "armor_capacity": 10,
             "armor_gain": 5,
-            "cooldown": 8.0,
+            "cooldown": 5.0,
             "effects.0.value": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2283,7 +2283,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 1,
-            "cooldown": 7.0,
+            "cooldown": 3.0,
             "effects.0.value": 1,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2296,7 +2296,7 @@
           "attributes": {
             "armor_capacity": 3,
             "armor_gain": 2,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2343,7 +2343,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 3,
-            "cooldown": 7.0,
+            "cooldown": 3.0,
             "effects.0.value": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2356,7 +2356,7 @@
           "attributes": {
             "armor_capacity": 3,
             "armor_gain": 3,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "effects.0.value": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2413,7 +2413,7 @@
           "attributes": {
             "armor_capacity": 1,
             "armor_gain": 1,
-            "cooldown": 7.0,
+            "cooldown": 3.0,
             "effects.0.value": 1,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2426,7 +2426,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 2,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2483,7 +2483,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 1,
-            "cooldown": 8.5,
+            "cooldown": 3.0,
             "effects.0.value": 1,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2495,9 +2495,9 @@
           "attributes_confirmed": true,
           "attributes": {
             "armor_capacity": 3,
-            "armor_gain": 1,
-            "cooldown": 8.0,
-            "effects.0.value": 1,
+            "armor_gain": 2,
+            "cooldown": 2.5,
+            "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -2543,7 +2543,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 2,
-            "cooldown": 7.0,
+            "cooldown": 3.0,
             "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2556,7 +2556,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 2,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2603,7 +2603,7 @@
           "attributes": {
             "armor_capacity": 2,
             "armor_gain": 2,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "effects.0.value": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2616,7 +2616,7 @@
           "attributes": {
             "armor_capacity": 3,
             "armor_gain": 3,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "effects.0.value": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2663,7 +2663,7 @@
           "attributes": {
             "armor_capacity": 10,
             "effects.0.value": 5,
-            "cooldown": 5.5,
+            "cooldown": 4.5,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2676,7 +2676,7 @@
           "attributes": {
             "armor_capacity": 13,
             "effects.0.value": 6,
-            "cooldown": 5.0,
+            "cooldown": 4.0,
             "armor_gain": 6,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2723,7 +2723,7 @@
           "attributes": {
             "armor_capacity": 9,
             "effects.0.value": 4,
-            "cooldown": 6.5,
+            "cooldown": 4.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2736,7 +2736,7 @@
           "attributes": {
             "armor_capacity": 13,
             "effects.0.value": 5,
-            "cooldown": 6.0,
+            "cooldown": 4.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2783,7 +2783,7 @@
           "attributes": {
             "armor_capacity": 16,
             "effects.0.value": 6,
-            "cooldown": 8.0,
+            "cooldown": 6.5,
             "armor_gain": 6,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2796,7 +2796,7 @@
           "attributes": {
             "armor_capacity": 25,
             "effects.0.value": 9,
-            "cooldown": 7.5,
+            "cooldown": 6.0,
             "armor_gain": 9,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2843,7 +2843,7 @@
           "attributes": {
             "armor_capacity": 15,
             "effects.0.value": 6,
-            "cooldown": 8.0,
+            "cooldown": 6.5,
             "armor_gain": 6,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2856,7 +2856,7 @@
           "attributes": {
             "armor_capacity": 25,
             "effects.0.value": 9,
-            "cooldown": 7.5,
+            "cooldown": 6.0,
             "armor_gain": 9,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2903,7 +2903,7 @@
           "attributes": {
             "barrier_capacity": 9,
             "effects.0.value": 4,
-            "cooldown": 8.5,
+            "cooldown": 5.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -2916,7 +2916,7 @@
           "attributes": {
             "barrier_capacity": 12,
             "effects.0.value": 5,
-            "cooldown": 8.0,
+            "cooldown": 5.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -2963,7 +2963,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -2976,7 +2976,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 6.0,
+            "cooldown": 2.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3023,7 +3023,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 3,
-            "cooldown": 7.0,
+            "cooldown": 4.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3036,7 +3036,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 6.5,
+            "cooldown": 4.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3083,7 +3083,7 @@
           "attributes": {
             "barrier_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3096,7 +3096,7 @@
           "attributes": {
             "barrier_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3143,7 +3143,7 @@
           "attributes": {
             "barrier_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 8.0,
+            "cooldown": 3.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3156,7 +3156,7 @@
           "attributes": {
             "barrier_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 7.5,
+            "cooldown": 3.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3203,7 +3203,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 6.5,
+            "cooldown": 2.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3216,7 +3216,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 6.0,
+            "cooldown": 2.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3263,7 +3263,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 3,
-            "cooldown": 7.0,
+            "cooldown": 4.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3276,7 +3276,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 6.5,
+            "cooldown": 4.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3323,7 +3323,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 8.0,
+            "cooldown": 2.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3336,7 +3336,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 7.5,
+            "cooldown": 2.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3383,7 +3383,7 @@
           "attributes": {
             "barrier_capacity": 3,
             "effects.0.value": 3,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3396,7 +3396,7 @@
           "attributes": {
             "barrier_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -3443,7 +3443,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 8.5,
+            "cooldown": 2.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3456,7 +3456,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 8.0,
+            "cooldown": 2.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3503,7 +3503,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 4,
-            "cooldown": 8.5,
+            "cooldown": 4.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3516,7 +3516,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 5,
-            "cooldown": 8.0,
+            "cooldown": 4.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3563,7 +3563,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 3,
-            "cooldown": 8.0,
+            "cooldown": 2.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3576,7 +3576,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 7.5,
+            "cooldown": 2.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3623,7 +3623,7 @@
           "attributes": {
             "armor_capacity": 4,
             "effects.0.value": 3,
-            "cooldown": 10.0,
+            "cooldown": 4.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3636,7 +3636,7 @@
           "attributes": {
             "armor_capacity": 6,
             "effects.0.value": 4,
-            "cooldown": 9.5,
+            "cooldown": 4.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3734,7 +3734,7 @@
           "attributes": {
             "armor_capacity": 4,
             "effects.0.value": 3,
-            "cooldown": 8.5,
+            "cooldown": 4.5,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3747,7 +3747,7 @@
           "attributes": {
             "armor_capacity": 6,
             "effects.0.value": 4,
-            "cooldown": 8.0,
+            "cooldown": 4.0,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3788,7 +3788,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "barrier_capacity": 3,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -3799,7 +3799,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "barrier_capacity": 5,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -3845,7 +3845,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 7.0,
+            "cooldown": 2.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3858,7 +3858,7 @@
           "attributes": {
             "armor_capacity": 9,
             "effects.0.value": 5,
-            "cooldown": 6.5,
+            "cooldown": 2.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3905,7 +3905,7 @@
           "attributes": {
             "armor_capacity": 6,
             "effects.0.value": 4,
-            "cooldown": 8.5,
+            "cooldown": 4.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3918,7 +3918,7 @@
           "attributes": {
             "armor_capacity": 9,
             "effects.0.value": 5,
-            "cooldown": 8.0,
+            "cooldown": 4.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3965,7 +3965,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 4,
-            "cooldown": 8.0,
+            "cooldown": 2.5,
             "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -3978,7 +3978,7 @@
           "attributes": {
             "armor_capacity": 9,
             "effects.0.value": 5,
-            "cooldown": 7.5,
+            "cooldown": 2.0,
             "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4076,7 +4076,7 @@
           "attributes": {
             "armor_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 7.5,
+            "cooldown": 2.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4089,7 +4089,7 @@
           "attributes": {
             "armor_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 7.0,
+            "cooldown": 2.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4136,7 +4136,7 @@
           "attributes": {
             "barrier_capacity": 3,
             "effects.0.value": 2,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -4149,7 +4149,7 @@
           "attributes": {
             "barrier_capacity": 5,
             "effects.0.value": 3,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 1
@@ -4196,7 +4196,7 @@
           "attributes": {
             "armor_capacity": 4,
             "effects.0.value": 2,
-            "cooldown": 9.5,
+            "cooldown": 4.5,
             "armor_gain": 2,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4209,7 +4209,7 @@
           "attributes": {
             "armor_capacity": 6,
             "effects.0.value": 3,
-            "cooldown": 9.0,
+            "cooldown": 4.0,
             "armor_gain": 3,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4250,7 +4250,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "barrier_capacity": 3,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -4261,7 +4261,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "barrier_capacity": 5,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -4302,12 +4302,12 @@
         {
           "key": "effects.0.value",
           "label": "恢复气血",
-          "base": 3
+          "base": 4
         },
         {
           "key": "effects.1.value",
           "label": "恢复体力",
-          "base": 4
+          "base": 5
         }
       ],
       "stages": [
@@ -4315,8 +4315,8 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "effects.0.value": 3,
-            "effects.1.value": 4,
+            "effects.0.value": 5,
+            "effects.1.value": 6,
             "cooldown": 5.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -4327,8 +4327,8 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "effects.0.value": 4,
-            "effects.1.value": 5,
+            "effects.0.value": 6,
+            "effects.1.value": 7,
             "cooldown": 5.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
@@ -6157,7 +6157,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.5,
+            "cooldown": 6.5,
             "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+30。\n每次恢复10护甲。\n冷却7.5秒。",
             "armor_capacity": 30,
             "armor_gain": 10,
@@ -6173,7 +6173,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.0,
+            "cooldown": 6.0,
             "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+38。\n每次恢复12护甲。\n冷却7秒。",
             "armor_capacity": 38,
             "armor_gain": 12,
@@ -6226,7 +6226,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.5,
+            "cooldown": 4.5,
             "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成13无属性钝击伤害。反击后重开冷却。\n护甲上限+10。\n冷却7.5秒。\n每次触发消耗3体力。",
             "base_damage": 13,
             "armor_capacity": 10,
@@ -6241,7 +6241,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.0,
+            "cooldown": 4.0,
             "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成17无属性钝击伤害。反击后重开冷却。\n护甲上限+13。\n冷却7秒。\n每次触发消耗4体力。",
             "base_damage": 17,
             "armor_capacity": 13,
@@ -6286,7 +6286,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 0,
             "equipment_rules.power": 4,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 2.5
           },
           "fee": 8
         },
@@ -6301,7 +6301,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 0,
             "equipment_rules.power": 5,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 2.0
           },
           "fee": 16
         }
@@ -6648,14 +6648,14 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 11.5,
+            "cooldown": 4.5,
             "description": "战前上阵时获得6护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+10。\n每次恢复3护甲。\n冷却11.5秒。",
             "armor_capacity": 10,
-            "armor_gain": 3,
+            "armor_gain": 4,
             "base_stamina_cost": 0,
             "spirit_cost": 0,
-            "effects.0.value": 3,
-            "equipment_rules.power": 6
+            "effects.0.value": 4,
+            "equipment_rules.power": 18
           },
           "fee": 4
         },
@@ -6663,14 +6663,14 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 11.0,
+            "cooldown": 4.0,
             "description": "战前上阵时获得8护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+13。\n每次恢复4护甲。\n冷却11秒。",
             "armor_capacity": 13,
-            "armor_gain": 4,
+            "armor_gain": 5,
             "base_stamina_cost": 0,
             "spirit_cost": 0,
-            "effects.0.value": 4,
-            "equipment_rules.power": 8
+            "effects.0.value": 5,
+            "equipment_rules.power": 21
           },
           "fee": 8
         }
@@ -7287,7 +7287,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 0,
             "equipment_rules.power": 8,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 6.5
           },
           "fee": 8
         },
@@ -7302,7 +7302,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 0,
             "equipment_rules.power": 10,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 6.0
           },
           "fee": 16
         }
@@ -7341,7 +7341,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 1,
             "equipment_rules.power": 4,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 3.5
           },
           "fee": 8
         },
@@ -7357,7 +7357,7 @@
             "base_stamina_cost": 0,
             "spirit_cost": 1,
             "equipment_rules.power": 5,
-            "equipment_rules.icd": 6
+            "equipment_rules.icd": 3.0
           },
           "fee": 16
         }
@@ -7388,7 +7388,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.5,
+            "cooldown": 2.5,
             "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+5。\n每次恢复3护甲。\n冷却7.5秒。",
             "armor_capacity": 5,
             "armor_gain": 3,
@@ -7403,7 +7403,7 @@
           "confirmed": true,
           "attributes_confirmed": true,
           "attributes": {
-            "cooldown": 7.0,
+            "cooldown": 2.0,
             "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+7。\n每次恢复4护甲。\n冷却7秒。",
             "armor_capacity": 7,
             "armor_gain": 4,
@@ -7449,7 +7449,7 @@
             "spirit_cost": 1,
             "equipment_rules.power": 5,
             "equipment_rules.ratio": 0.5,
-            "equipment_rules.icd": 4
+            "equipment_rules.icd": 4.5
           },
           "fee": 8
         },
@@ -7465,7 +7465,7 @@
             "spirit_cost": 1,
             "equipment_rules.power": 6,
             "equipment_rules.ratio": 0.5,
-            "equipment_rules.icd": 4
+            "equipment_rules.icd": 4.0
           },
           "fee": 16
         }
@@ -7613,7 +7613,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "cooldown": 0,
-            "description": "使用符箓后追加10火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗2灵力。",
+            "description": "使用符箓后追加10火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗2灵力。",
             "base_damage": 10,
             "base_stamina_cost": 0,
             "spirit_cost": 2,
@@ -7627,7 +7627,7 @@
           "attributes_confirmed": true,
           "attributes": {
             "cooldown": 0,
-            "description": "使用符箓后追加13火属性法术伤害，不暴击；同名共用6秒冷却。随符箓内容开放后出售。\n每次触发消耗3灵力。",
+            "description": "使用符箓后追加13火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗3灵力。",
             "base_damage": 13,
             "base_stamina_cost": 0,
             "spirit_cost": 3,
@@ -8383,7 +8383,7 @@
             "armor_capacity": 11,
             "effects.0.value": 4,
             "armor_gain": 4,
-            "cooldown": 8.5,
+            "cooldown": 6.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8396,7 +8396,7 @@
             "armor_capacity": 15,
             "effects.0.value": 5,
             "armor_gain": 5,
-            "cooldown": 8.0,
+            "cooldown": 6.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8448,7 +8448,7 @@
             "armor_capacity": 3,
             "effects.0.value": 3,
             "armor_gain": 3,
-            "cooldown": 7.5,
+            "cooldown": 4.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8461,7 +8461,7 @@
             "armor_capacity": 5,
             "effects.0.value": 4,
             "armor_gain": 4,
-            "cooldown": 7.0,
+            "cooldown": 4.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8522,7 +8522,7 @@
           "attributes": {
             "barrier_capacity": 4,
             "effects.0.value": 3,
-            "cooldown": 7.0,
+            "cooldown": 3.5,
             "base_stamina_cost": 0,
             "spirit_cost": 1
           },
@@ -8534,7 +8534,7 @@
           "attributes": {
             "barrier_capacity": 6,
             "effects.0.value": 4,
-            "cooldown": 6.5,
+            "cooldown": 3.0,
             "base_stamina_cost": 0,
             "spirit_cost": 1
           },
@@ -8595,7 +8595,7 @@
           "attributes": {
             "barrier_capacity": 4,
             "effects.0.value": 4,
-            "cooldown": 8.5,
+            "cooldown": 3.5,
             "base_stamina_cost": 0,
             "spirit_cost": 1
           },
@@ -8607,7 +8607,7 @@
           "attributes": {
             "barrier_capacity": 6,
             "effects.0.value": 5,
-            "cooldown": 8.0,
+            "cooldown": 3.0,
             "base_stamina_cost": 0,
             "spirit_cost": 1
           },
@@ -8659,7 +8659,7 @@
             "armor_capacity": 3,
             "effects.0.value": 3,
             "armor_gain": 3,
-            "cooldown": 7.5,
+            "cooldown": 4.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8672,7 +8672,7 @@
             "armor_capacity": 5,
             "effects.0.value": 4,
             "armor_gain": 4,
-            "cooldown": 7.0,
+            "cooldown": 4.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8724,7 +8724,7 @@
             "armor_capacity": 4,
             "effects.0.value": 3,
             "armor_gain": 3,
-            "cooldown": 9.0,
+            "cooldown": 4.5,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8737,7 +8737,7 @@
             "armor_capacity": 6,
             "effects.0.value": 4,
             "armor_gain": 4,
-            "cooldown": 8.5,
+            "cooldown": 4.0,
             "base_stamina_cost": 0,
             "spirit_cost": 0
           },
@@ -8813,6 +8813,1418 @@
             "spirit_cost": 0
           },
           "fee": 4
+        }
+      ]
+    },
+    "base.map_item.talisman_zhenweifu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.2,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.24,
+            "description": "增益：60秒内，直接攻击伤害提高24%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.28,
+            "description": "增益：60秒内，直接攻击伤害提高28%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_huxingfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.2,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.24,
+            "description": "增益：60秒内，受到的直接攻击伤害减少24%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.28,
+            "description": "增益：60秒内，受到的直接攻击伤害减少28%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_qingshenfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.25,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.3,
+            "description": "增益：60秒内，战斗发动的体力消耗减少30%。不提高移动速度。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.35,
+            "description": "增益：60秒内，战斗发动的体力消耗减少35%。不提高移动速度。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_jielingfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.25,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.3,
+            "description": "增益：60秒内，战斗发动的灵力消耗减少30%。自身启动费用不享受本次减免。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.35,
+            "description": "增益：60秒内，战斗发动的灵力消耗减少35%。自身启动费用不享受本次减免。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_chiyanfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 30,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 36,
+            "description": "攻击：对敌方造成36点火属性法术型伤害。\n消耗：每次触发消耗1张符箓、5点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 42,
+            "description": "攻击：对敌方造成42点火属性法术型伤害。\n消耗：每次触发消耗1张符箓、5点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_liejiafu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 12,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 15,
+            "description": "防护削减：敌方无特殊盾和普通灵盾且有护甲时，削减15点当前护甲，最低至0。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 18,
+            "description": "防护削减：敌方无特殊盾和普通灵盾且有护甲时，削减18点当前护甲，最低至0。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_zhixuefu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.statuses.流血",
+          "label": "流血层数",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.流血": 6,
+            "description": "净化：清除自身最多6层流血。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.流血": 7,
+            "description": "净化：清除自身最多7层流血。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_shumaifu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.statuses.枯脉",
+          "label": "枯脉层数",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.枯脉": 6,
+            "description": "净化：清除自身最多6层枯脉。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.枯脉": 7,
+            "description": "净化：清除自身最多7层枯脉。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_sanlingfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 3,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 4,
+            "description": "减益：对敌方施加4层驱散。依现有驱散规则拆除增益。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 5,
+            "description": "减益：对敌方施加5层驱散。依现有驱散规则拆除增益。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_ningshuangfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 6,
+            "description": "减益：对敌方施加6层寒霜。本符不直接冻结。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 7,
+            "description": "减益：对敌方施加7层寒霜。本符不直接冻结。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_keleifu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 6,
+            "description": "减益：对敌方施加6层雷印。本符不直接造成雷伤或引雷。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 7,
+            "description": "减益：对敌方施加7层雷印。本符不直接造成雷伤或引雷。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_fuzhifu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 8,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 10,
+            "description": "减益：对敌方施加10层缠绕。缠绕本身不定身。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 12,
+            "description": "减益：对敌方施加12层缠绕。缠绕本身不定身。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_xujiafu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 10,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 12,
+            "description": "防护：为自身提供12点护甲，最多至当前护甲上限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 15,
+            "description": "防护：为自身提供15点护甲，最多至当前护甲上限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_yundianfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 6,
+            "description": "增益：对自身施加6层雷蕴。达到现有门槛后才产生雷盾。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 7,
+            "description": "增益：对自身施加7层雷蕴。达到现有门槛后才产生雷盾。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_fenmaifu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 45,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 54,
+            "description": "攻击：对敌方造成54点火属性法术型伤害。\n减益：命中且未被完整抵挡后施加3层灼烧。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 63,
+            "description": "攻击：对敌方造成63点火属性法术型伤害。\n减益：命中且未被完整抵挡后施加3层灼烧。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_jingtingfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 60,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 72,
+            "description": "攻击：对敌方造成72点雷属性法术型伤害。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 84,
+            "description": "攻击：对敌方造成84点雷属性法术型伤害。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_guanjiafu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 45,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 54,
+            "description": "攻击：对敌方造成54点无属性穿刺伤害。\n特性：若本次实际扣除了护甲，再削减8点当前护甲。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 63,
+            "description": "攻击：对敌方造成63点无属性穿刺伤害。\n特性：若本次实际扣除了护甲，再削减8点当前护甲。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_shiyuanfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.statuses.枯脉",
+          "label": "枯脉层数",
+          "base": 4,
+          "percent": false
+        },
+        {
+          "key": "effects.0.statuses.重伤",
+          "label": "重伤层数",
+          "base": 2,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.枯脉": 5,
+            "effects.0.statuses.重伤": 2,
+            "description": "减益：对敌方施加5层枯脉、2层重伤。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.枯脉": 6,
+            "effects.0.statuses.重伤": 3,
+            "description": "减益：对敌方施加6层枯脉、3层重伤。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_qingefu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.statuses.毒蚀",
+          "label": "毒蚀层数",
+          "base": 3,
+          "percent": false
+        },
+        {
+          "key": "effects.0.statuses.流血",
+          "label": "流血层数",
+          "base": 3,
+          "percent": false
+        },
+        {
+          "key": "effects.0.statuses.枯脉",
+          "label": "枯脉层数",
+          "base": 3,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.毒蚀": 4,
+            "effects.0.statuses.流血": 4,
+            "effects.0.statuses.枯脉": 4,
+            "description": "净化：清除自身最多4层毒蚀、最多4层流血、最多4层枯脉。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.statuses.毒蚀": 5,
+            "effects.0.statuses.流血": 5,
+            "effects.0.statuses.枯脉": 5,
+            "description": "净化：清除自身最多5层毒蚀、最多5层流血、最多5层枯脉。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_zhaoyingfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.1,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.13,
+            "description": "增益：30秒内，自主武器命中提高13个百分点。\n消耗：每次触发消耗1张符箓、1点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.16,
+            "description": "增益：30秒内，自主武器命中提高16个百分点。\n消耗：每次触发消耗1张符箓、1点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_ranrenfu": {
+      "quality": "凡品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 5,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 6,
+            "description": "增益：30秒内，每3秒获得6层附炎，使用时立即获得，共10次。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 7,
+            "description": "增益：30秒内，每3秒获得7层附炎，使用时立即获得，共10次。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_ruiyifu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.value",
+          "label": "效果比例",
+          "base": 0.4,
+          "percent": true
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.45,
+            "description": "增益：30秒内，可普通暴击的自主武器攻击暴击率提高45个百分点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.value": 0.5,
+            "description": "增益：30秒内，可普通暴击的自主武器攻击暴击率提高50个百分点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_guyuanfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.ratio",
+          "label": "产甲加成",
+          "base": 0.5,
+          "percent": true
+        },
+        {
+          "key": "effects.0.per_event_cap",
+          "label": "单次上限",
+          "base": 6,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.ratio": 0.6,
+            "effects.0.per_event_cap": 7,
+            "description": "增益：30秒内，装备每次提供护甲时，原提供量提高60%，每次额外最多7点；不增加护甲上限，不放大续甲符。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.ratio": 0.7,
+            "effects.0.per_event_cap": 8,
+            "description": "增益：30秒内，装备每次提供护甲时，原提供量提高70%，每次额外最多8点；不增加护甲上限，不放大续甲符。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_xuzhangfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 12,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 15,
+            "description": "防护：普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，提供15点普通灵盾，受当前容量限制。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 18,
+            "description": "防护：普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，提供18点普通灵盾，受当前容量限制。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_huixifu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.per_card_cap",
+          "label": "退款上限",
+          "base": 6,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.per_card_cap": 8,
+            "description": "回复：自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多8点；多叠总返还不得超过本轮实付体力。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.per_card_cap": 10,
+            "description": "回复：自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多10点；多叠总返还不得超过本轮实付体力。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_yuzefu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.stamina",
+          "label": "回复体力",
+          "base": 3,
+          "percent": false
+        },
+        {
+          "key": "effects.0.spirit",
+          "label": "回复灵力",
+          "base": 3,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.stamina": 4,
+            "effects.0.spirit": 4,
+            "description": "回复：获得自身物品的实际直接气血治疗后，回复4点体力、4点灵力，分别最多至各自上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.stamina": 5,
+            "effects.0.spirit": 5,
+            "description": "回复：获得自身物品的实际直接气血治疗后，回复5点体力、5点灵力，分别最多至各自上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_tianjinfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 2,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 3,
+            "description": "减益：自主武器命中发动前已有灼烧的敌人时，追加3层灼烧。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 4,
+            "description": "减益：自主武器命中发动前已有灼烧的敌人时，追加4层灼烧。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_jifengfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.amount",
+          "label": "效果量",
+          "base": 4,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 5,
+            "description": "回复：自主武器直接攻击实际伤及气血后，回复5点体力，最多至体力上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.amount": 6,
+            "description": "回复：自主武器直接攻击实际伤及气血后，回复6点体力，最多至体力上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
         }
       ]
     }

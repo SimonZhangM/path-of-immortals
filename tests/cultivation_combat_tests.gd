@@ -466,16 +466,16 @@ func test_attribution_and_weights() -> void:
 	p.inventory.add_item("earlier_shield",shield.id,Vector2i.ZERO)
 	p.inventory.add_item("later_body",body.id,Vector2i(0,1))
 	sim.t01.refresh_equipment(p)
-	check(p.armor_type=="轻甲","equal weights armor resolves to body even later in scan")
+	check(p.armor_type=="重甲","all weighted scores tied: earlier shield wins row scan")
 	check(p.defense_element=="base.element.none","equal element weights independently scan NONE first")
 	p.inventory.take("later_body")
 	var other := ItemData.new({"id":"test.armor.other","name":"测试轻盾","type":"armor","category":"armor","tags":[],"effects":[],"size":[2,1],"cooldown":0,"armor_type":"轻甲","armor_slot":"盾"})
 	registry._items[other.id]=other
 	p.inventory.add_item("other",other.id,Vector2i(2,0))
 	sim.t01.refresh_equipment(p)
-	check(p.armor_choice_required and sim.t01.configuration_issue().contains("甲型"),"exceptional tie without body needs explicit player selection")
+	check(not p.armor_choice_required and p.armor_type=="重甲","complete tie resolves automatically by row scan")
 	p.armor_choice="轻甲"; sim.t01.refresh_equipment(p)
-	check(not p.armor_choice_required and p.armor_type=="轻甲","exceptional tie command accepts only highest candidates")
+	check(not p.armor_choice_required and p.armor_type=="重甲","legacy manual choice does not override weighted selection")
 	for lethal: bool in [true,false]:
 		var mixed := battle()
 		p=mixed.state.teams[0][0]; e=mixed.state.teams[1][0]

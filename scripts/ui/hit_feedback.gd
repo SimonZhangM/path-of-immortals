@@ -2,43 +2,65 @@ class_name HitFeedback
 extends Control
 
 const HP_COLOR := Color("af3549")
+const ARMOR_COLOR := Color.WHITE
+const SHIELD_COLOR := Color("aebbbd")
 const DURATION := 0.8
 const SLASH_DURATION := 0.22
 var elapsed: float = 0.0
 var damage_label: Label
+var damage_labels: Dictionary = {}
+var _numbers: VBoxContainer
 var _start: Vector2
+var show_slash := true
 
-func configure(amount: float, slot: int = 0) -> void:
+func configure(amount: float, slot: int = 0, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true) -> void:
+	show_slash = with_slash
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 10
-	damage_label = Label.new()
-	damage_label.text = "-%s" % EffectSystem.number_text(amount)
-	damage_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	damage_label.add_theme_font_size_override("font_size", 32)
-	damage_label.add_theme_color_override("font_color", HP_COLOR)
-	damage_label.add_theme_color_override("font_outline_color", Color("21151b"))
-	damage_label.add_theme_constant_override("outline_size", 5)
-	damage_label.add_theme_color_override("font_shadow_color", Color("000000", 0.8))
-	damage_label.add_theme_constant_override("shadow_offset_y", 2)
-	add_child(damage_label)
-	damage_label.size = damage_label.get_combined_minimum_size()
+	_numbers = VBoxContainer.new()
+	_numbers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_numbers.add_theme_constant_override("separation", 2)
+	add_child(_numbers)
+	# One impact animation per settled hit; show only the pools actually depleted.
+	if shield_loss > 0: _add_number("shield", shield_loss, SHIELD_COLOR)
+	if armor_loss > 0: _add_number("armor", armor_loss, ARMOR_COLOR)
+	if amount > 0 or damage_labels.is_empty():
+		damage_label = _add_number("hp", amount, HP_COLOR)
+	_numbers.size = _numbers.get_combined_minimum_size()
 	var column: int = [0, -1, 1][slot % 3]
-	var spacing := maxf(72, damage_label.size.x + 12)
-	_start = size * Vector2(0.5, 0.44) - damage_label.size * 0.5 + Vector2(column * spacing, -(slot / 3) * (damage_label.size.y + 8))
-	damage_label.position = _start
+	var spacing := maxf(96, _numbers.size.x + 12)
+	# Reserve a full three-line height for concurrent mixed/single-pool hits.
+	var row_height := maxf(152, _numbers.size.y + 8)
+	_start = size * Vector2(0.5, 0.44) - _numbers.size * 0.5 + Vector2(column * spacing, -(slot / 3) * row_height)
+	_numbers.position = _start
 	queue_redraw()
+
+func _add_number(resource: String, amount: float, color: Color) -> Label:
+	var label := Label.new()
+	label.text = "-%s" % EffectSystem.number_text(amount)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 32)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color("21151b"))
+	label.add_theme_constant_override("outline_size", 5)
+	label.add_theme_color_override("font_shadow_color", Color("000000", 0.8))
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	_numbers.add_child(label)
+	damage_labels[resource] = label
+	return label
 
 func _process(delta: float) -> void:
 	elapsed += delta
 	var progress := clampf(elapsed / DURATION, 0, 1)
-	damage_label.position = _start + Vector2(0, 45 * progress)
-	damage_label.modulate.a = 1.0 - progress
+	_numbers.position = _start + Vector2(0, 45 * progress)
+	_numbers.modulate.a = 1.0 - progress
 	queue_redraw()
 	if elapsed >= DURATION:
 		queue_free()
 
 func _draw() -> void:
-	if elapsed >= SLASH_DURATION:
+	if not show_slash or elapsed >= SLASH_DURATION:
 		return
 	var fade := 1.0 - elapsed / SLASH_DURATION
 	var center := size * 0.5

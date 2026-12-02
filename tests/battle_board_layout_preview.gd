@@ -52,7 +52,7 @@ func run() -> void:
 		var visible_rect := Rect2(bag.board_layout.source_to_view(used.position,bag.size),used.size*bag.board_layout.scale_for(bag.size))
 		print(id, " view=",bag.size," visible=",bag.get_global_transform()*visible_rect," actor=",ui.ally_panel.cards[0].get_global_rect())
 		var global_art := bag.get_global_transform() * visible_rect
-		var scale_factor: float = {"base.board.qinglan_1":0.8, "base.board.qinglan_2":0.8, "base.board.qinglan_3":0.9, "base.board.qinglan_6":1.045}.get(id, 1.0)
+		var scale_factor: float = {"base.board.bag":0.9, "base.board.qinglan_1":0.8, "base.board.qinglan_2":0.8, "base.board.qinglan_3":0.9, "base.board.qinglan_6":1.045}.get(id, 1.0)
 		var baseline := minf(650.0 / used.size.x, 630.0 / used.size.y)
 		check(global_art.size.is_equal_approx(used.size * baseline * scale_factor * (4.0 / 3.0)), "board-specific visual scale")
 		check(global_art.position.y >= 520 and global_art.end.y <= 1440, "visible boards remain inside screen")

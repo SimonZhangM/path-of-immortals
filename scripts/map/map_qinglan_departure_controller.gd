@@ -9,6 +9,7 @@ var fight_button: Button
 var _trial_starting := false
 var _choice_fade: Tween
 var document: Control
+var storage_notice: Control
 
 func _ready() -> void:
 	super._ready()
@@ -16,7 +17,7 @@ func _ready() -> void:
 	map.travel.route_checkpoint_reached.connect(_route_checkpoint_reached)
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
 	signs.configure(map.content.get_node("Points"),map.sign_motion)
-	choices = HBoxContainer.new()
+	choices = ChoiceStyle.create_row(map.dialogue)
 	choices.z_index = 45
 	choices.add_theme_constant_override("separation",20)
 	choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -63,7 +64,7 @@ func begin(scene: String) -> void:
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event := QinglanDepartureQuest.event(scene,map.loadout)
-		map.dialogue.present(event,event.lines[0]+"\n"+error,event.line_speakers[0])
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
 		return
 	present()
 
@@ -81,6 +82,7 @@ func _process(delta: float) -> void:
 
 func try_arrival(point_id: String, clicked := false) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
+	if QinglanDepartureQuest.story(map.loadout).active.is_empty() and not QinglanDepartureQuest.point_allowed(map.loadout,map.definition.id,point_id): return false
 	if clicked and point_id==QinglanDepartureQuest.data.battle.point_id and QinglanDepartureQuest.can_start_trial(map.loadout):
 		show_trial_choice()
 		return true
@@ -120,10 +122,31 @@ func record_peak_entry(event: Dictionary) -> void:
 func present() -> void:
 	var saved := QinglanDepartureQuest.story(map.loadout)
 	if saved.active.is_empty(): return
-	occupy(saved.active)
+	occupy(saved.active,"reward" if saved.reward_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
 	map._saved_loadout_revision = map.loadout.revision
 	var event := QinglanDepartureQuest.event(saved.active,map.loadout)
+	if saved.reward_pending:
+		map._ensure_event_views()
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
+		map.reward_dialog.present(QinglanDepartureQuest.reward_record(map.loadout),"灵石",false,false,false)
+		map.reward_dialog.card.loadout = map.loadout
+		return
+	var notice: Dictionary = event.get("notices",{}).get(str(saved.line),{})
+	if not notice.is_empty():
+		map.event_state.phase = "dialogue_paused"
+		var preceding := maxi(0,int(saved.line)-1)
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,preceding,map.loadout.narrative),event.line_speakers[preceding],"dialogue_paused",preceding)
+		if storage_notice==null:
+			storage_notice = load("res://scripts/map/map_exit_dialog.gd").new()
+			storage_notice.name = "MotherStorageBagNotice"
+			storage_notice.z_index = 100
+			map.add_child(storage_notice)
+			storage_notice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			storage_notice.confirmed.connect(advance)
+		storage_notice.present_notice(notice.text)
+		return
+	if storage_notice!=null: storage_notice.hide()
 	var page: Dictionary = event.get("documents",{}).get(str(saved.line),{})
 	if not page.is_empty():
 		map.event_state.phase = "dialogue_paused"
@@ -133,27 +156,29 @@ func present() -> void:
 			map.add_child(document)
 			document.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			document.continued.connect(advance)
-		document.present(page)
+		document.present(page,true)
 		return
 	if document!=null: document.hide()
-	map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
+	map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
 
 func finish() -> void:
 	if _trial_starting: return
 	if document!=null: document.hide()
+	if storage_notice!=null: storage_notice.hide()
 	if choices!=null: choices.hide()
 	arrival_pending = false
 	route_pending.clear()
 	route_restored = false
 	set_process(false)
 	super.finish()
+	if map.mountain_side_controller!=null and map.travel.current_node_id==QinglanDepartureQuest.data.locations.clinic.point_id and "clinic" in QinglanDepartureQuest.story(map.loadout).done:
+		map.mountain_side_controller.try_arrival(map.travel.current_node_id)
 	if QinglanDepartureQuest.is_gate(map.definition.id,map.travel.current_node_id) and "gate" in QinglanDepartureQuest.story(map.loadout).done:
 		map._try_open_exit(map.travel.current_node_id)
 
 func show_trial_choice() -> void:
 	_trial_starting = false
 	if _choice_fade!=null: _choice_fade.kill()
-	choices.modulate.a = 1
 	for button: Button in choices.get_children(): button.disabled = false
 	occupy("trial_intro","dialogue_paused")
 	var event := QinglanDepartureQuest.event("trial_intro",map.loadout)
@@ -166,7 +191,17 @@ func show_trial_choice() -> void:
 	_layout_choices.call_deferred()
 
 func advance() -> void:
+	if storage_notice!=null and storage_notice.visible:
+		var error := QinglanDepartureQuest.command(map.loadout,map.inventory_save_path,"advance")
+		if not error.is_empty():
+			storage_notice.error_label.text = error
+			return
+		storage_notice.hide()
+		if QinglanDepartureQuest.story(map.loadout).active.is_empty(): finish()
+		else: present()
+		return
 	if document!=null and document.visible:
+		if not document.can_continue(): return
 		var error := QinglanDepartureQuest.command(map.loadout,map.inventory_save_path,"advance")
 		if not error.is_empty():
 			document.show_error(error)
@@ -191,6 +226,7 @@ func advance() -> void:
 func start_trial() -> void:
 	if _trial_starting or not choices.visible or fight_button.disabled or not QinglanDepartureQuest.can_start_trial(map.loadout): return
 	_trial_starting = true
+	choices.stop_entrance()
 	for button: Button in choices.get_children(): button.disabled = true
 	map.dialogue.dismiss()
 	map._ensure_event_views()
@@ -205,12 +241,19 @@ func start_trial() -> void:
 		choices.hide()
 		_trial_starting = false
 		map._start_encounter_battle.call_deferred(true))
+	map.dialogue.picture.play_after_preparation_frame(_choice_fade)
 
 func battle_error(message: String) -> void:
 	show_trial_choice()
 	map.dialogue.set_line_text(message,false)
 
 func handle_choice_input(event: InputEvent) -> bool:
+	if storage_notice!=null and storage_notice.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
+			advance()
+			map.get_viewport().set_input_as_handled()
+			return true
+		return storage_notice.handle_confirmation_input(event)
 	if document!=null and document.visible:
 		if event is InputEventKey:
 			if event.pressed and not event.echo and event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]: advance()

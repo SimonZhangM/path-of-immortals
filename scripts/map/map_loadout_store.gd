@@ -24,6 +24,15 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 		return {"state": null, "error": error}
 	var state := MapLoadoutState.new()
 	var definitions := catalog.visible_entries()
+	var pill_records := {}
+	for record: Dictionary in definitions: pill_records[record.id] = record
+	error = catalog.load_entries("res://data/maps/pill_recipes.json")
+	if not error.is_empty(): return {"state":null,"error":error}
+	for record: Dictionary in catalog.visible_entries():
+		var output: Dictionary = pill_records.get(record.get("recipe_output_item_id",""),{})
+		record.pill_function = output.get("pill_function","")
+		record.icon = output.get("icon",record.icon)
+		definitions.append(record)
 	var materials: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/enemy_materials.json"))
 	if not materials is Array: return {"state": null, "error": "兽材目录必须为数组。"}
 	var resolved: Array[Dictionary] = []
@@ -57,6 +66,7 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	definitions.append_array(catalog.visible_entries())
 	error = state.configure(registry, board, definitions)
 	if error.is_empty(): error = EquipmentEnhancement.validation_error(state.records)
+	if error.is_empty(): error = preload("res://scripts/map/map_alchemy.gd").validation_error(state.records)
 	if error.is_empty(): error = MapLoadoutState.Achievements.registry_error(registry)
 	if error.is_empty():
 		for enemy: Dictionary in registry._enemies.values():
@@ -115,10 +125,11 @@ static func _load_inventory(state: MapLoadoutState, path: String, legacy_growth:
 	var error := state.restore(parser.data, false, legacy_growth)
 	if not error.is_empty(): return error
 	var removed_book := false
+	var migrated_gathering: bool = parser.data.get("gathering_offers", {}) != state.gathering_offers
 	for placement: Dictionary in parser.data.get("placements", []):
 		var item := state.registry.get_item(str(placement.get("item_id", "")))
 		if item != null and item.category == "book": removed_book = true
-	if not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != state.formations or path != target_path or not parser.data.has("calendar") or not parser.data.has("bag_capacity") or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != state.content_grants:
+	if migrated_gathering or not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != state.formations or path != target_path or not parser.data.has("calendar") or parser.data.get("bag_capacity",0)!=state.bag_capacity or parser.data.get("bag_capacity_version",0)!=MapLoadoutState.BAG_CAPACITY_VERSION or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != state.content_grants:
 		if not SaveSlots.is_snapshot(target_path): error = save(state, target_path)
 	return error
 

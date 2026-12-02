@@ -300,5 +300,5 @@ func _layout() -> void:
 	canvas.position = ((size - FRAME.size * canvas.scale) * 0.5).round()
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT: cancelled.emit()
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not contains_frame_point(event.position): cancelled.emit()
 	accept_event()

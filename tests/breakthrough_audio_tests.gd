@@ -111,8 +111,8 @@ func run() -> void:
 	broken.presentation_events.connect(func(events): emitted.append_array(events))
 	check(broken.start(),"prepare isolated failed-save scenario")
 	broken.advance(5)
+	prepare_result_write_failure(broken)
 	emitted.clear()
-	broken.training.save_path=directory+"missing/save.json"
 	snapshot=state.snapshot()
 	broken.advance(1)
 	check(broken.phase=="paused" and not broken.error.is_empty(),"failed save pauses run")

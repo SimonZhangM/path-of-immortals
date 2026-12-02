@@ -64,7 +64,7 @@ func _run() -> void:
 		await _settle()
 		_check(dialogue.text_label.get_parsed_text() == event.lines[i] and screen.event_state.line_index == i, "paragraph text %d" % (i+1))
 		var portrait_texture := dialogue.portrait.texture as AtlasTexture
-		var expected_path := "res://assets/npc-qlzdz-1.webp" if i % 2 == 0 else "res://assets/player-1-1.webp"
+		var expected_path := "res://assets/ui-portrait-shenyanzhou.webp" if i % 2 == 0 else preload("res://scripts/presentation/player_portrait_frames.gd").portrait_for(screen.player_status.cultivation_rank_id).atlas.resource_path
 		_check(portrait_texture.atlas.resource_path == expected_path, "matching speaker portrait %d" % (i+1))
 		if i < 2:
 			_check(_portrait_covers_aperture(portrait_texture), "speaker has opaque coverage to the circular rim")

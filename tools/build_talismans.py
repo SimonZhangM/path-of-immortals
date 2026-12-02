@@ -19,6 +19,7 @@ def main():
         description=spec['description_draft']
         if spec['talisman_type'] != 'passive': description+='\n使用：战斗中双击阵盘上的符箓。'
         if spec['talisman_type']=='sustained': description+='\n特性：同名不叠加，不提前刷新；战斗结束清除。'
+        description=spec.get('runtime_description',description)
         record=dict(id=ident,name=spec['name'],category='talisman',subcategory={'instant':'即用型符箓','sustained':'持续型符箓','passive':'被动型符箓'}[spec['talisman_type']],quality=spec['quality'],quantity=1,acquired_at=500+i,grant_on_start=False,icon=icon,card_frame=spec['card_frame'],footprint_columns=1,footprint_rows=1,element=spec['element'],rule_version=1,effects=[action],uses_per_unit=1,base_stamina_cost=0,spirit_cost=spec['spirit_cost'],cooldown=0,insertion_cooldown=0,first_ready=True,reject_external_cd=True,required_use_realm_order=1,talisman_family=ident,talisman_type=spec['talisman_type'],material_tags=spec['material_tags'],art_status=art,planned_icon=spec['icon'],art_outline_px=1,authored_description=True,description=description,flavor_description=spec['flavor_description'],source_location='docs/talisman-preflight-20261126.md::'+ident)
         if action['op'].startswith('damage'): record.update(hit_chance=.95,physical_attack=False)
         existing[ident]=record; prices['prices'][ident]=spec['base_price']

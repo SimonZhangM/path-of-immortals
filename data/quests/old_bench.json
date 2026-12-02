@@ -23,12 +23,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -63,12 +63,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.zhoubinghe": {
@@ -159,7 +159,7 @@
       "lines": [
         "韩师傅，周伯托您做的加固铁件，好了吗？",
         "树下那张凳子用的？好了，正搁着呢。",
-        "（从工作台旁取来一包铁件，又将要用的工具一并装好。）",
+        "（韩师傅从工作台旁取来一包铁件，又将要用的工具一并装好。）",
         "凳脚晃得厉害，周伯说加个撑就能用。",
         "嗯，木头还好，扔了可惜。这副按尺寸做的，装上就稳了。",
         "（接过铁件和工具，分开收好。）",
@@ -169,7 +169,7 @@
       "line_speakers": [
         "base.map_player.chen_yu",
         "base.npc.hantieshan",
-        "base.npc.hantieshan",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.hantieshan",
         "base.map_player.chen_yu",
@@ -191,25 +191,25 @@
     "repair": {
       "lines": [
         "周伯，东西取来了。",
-        "（接过铁件，在凳脚间比了比位置。）",
+        "（周伯接过铁件，在凳脚间比了比位置。）",
         "正合适。来，你扶住这头，我把它装上。",
         "（扶稳长凳，看他把铁件紧固在凳腿之间。装好后，你轻轻按了按凳面，又坐下试了试。）",
         "这下稳了。",
         "那就好。歇脚的人总算不用先挑哪头能坐了。",
         "您也坐一会儿？",
-        "（掸掉凳面上的木屑，在另一头坐下，长凳没有再晃。）",
+        "（周伯掸掉凳面上的木屑，在另一头坐下，长凳没有再晃。）",
         "嗯，坐着踏实。你把工具收好，替我跟韩师傅说一声，铁件正好。",
         "（将工具逐件收回包里，确认没有落下。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.npc.zhoubinghe",
-        "base.npc.zhoubinghe",
-        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
         "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
         "base.npc.zhoubinghe",
         "base.map_player.chen_yu"
       ],
@@ -228,7 +228,7 @@
     "returning": {
       "lines": [
         "韩师傅，工具还您。凳子修好了，周伯说铁件正合适。",
-        "（收好工具，笑着点了点头。）",
+        "（韩师傅收好工具，笑着点了点头。）",
         "稳当了就成。那地方天天有人坐，早该拾掇了。",
         "方才试过了，两头都不晃。",
         "这点报酬拿着，替我省了一趟路。",
@@ -236,7 +236,7 @@
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.npc.hantieshan",
+        "base.map_player.chen_yu",
         "base.npc.hantieshan",
         "base.map_player.chen_yu",
         "base.npc.hantieshan",
@@ -300,7 +300,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 2,
+      "quantity": 5,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],

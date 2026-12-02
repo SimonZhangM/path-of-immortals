@@ -54,7 +54,7 @@ func run() -> void:
 			check(dialog.location_illustration.texture.resource_path==path,"display "+node+str(stage))
 			check(dialog.location_illustration.texture.get_image().has_mipmaps(),"mipmaps")
 			check(dialog.location_illustration.clip_contents and dialog.location_illustration.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED,"aspect and clipping")
-			check(dialog.location_illustration.get_meta("source_rect")==dialog.location_frame.get_meta("source_rect").grow(-4),"frame inset")
+			check(dialog.location_illustration.get_meta("source_rect")==Rect2(78,84,738,744) and dialog.location_frame.get_meta("source_rect")==dialog.FRAME and dialog.location_frame.z_index>dialog.location_illustration.z_index,"enlarged scene beneath centered inner frame")
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(DIR+node+"-"+str(stage)+".png")
 			dialog.hide()

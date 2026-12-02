@@ -360,5 +360,65 @@
       "base.material_type.herb"
     ],
     "material_shape": "fruit"
+  },
+  {
+    "id": "base.material.jinwenjue",
+    "name": "金纹蕨",
+    "description": "青灰蕨叶间生着暗金叶脉，是炼制辟金丹的主药。",
+    "flavor_description": "石壁蕨叶不争春色，只在叶脉间暗藏一线金纹。",
+    "source_location": "青岚山道N36·金纹石隙",
+    "category": "plant",
+    "subcategory": "药材",
+    "quality": "凡品",
+    "quantity": 1,
+    "grant_on_start": false,
+    "acquired_at": 0,
+    "icon": "res://assets/item-cailiao-jinwenjue.webp",
+    "planned_icon": "res://assets/item-cailiao-jinwenjue.webp",
+    "art_status": "用户提供正式WebP，2026-12-01采用",
+    "card_frame": "res://assets/level-2.webp",
+    "art_outline_px": 1,
+    "footprint_rows": 1,
+    "footprint_columns": 1,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "material_tags": [
+      "base.material_type.herb"
+    ],
+    "material_shape": "leaf"
+  },
+  {
+    "id": "base.material.houtuling",
+    "name": "厚土苓",
+    "description": "灰黄菌核伏生于岩土阴处，土纹粗朴，是炼制镇土丹的主药。",
+    "flavor_description": "藏于山阴的朴实菌核，带着雨后岩土的气息。",
+    "source_location": "叠翠峰N35·背阴苓坡",
+    "category": "plant",
+    "subcategory": "药材",
+    "quality": "凡品",
+    "quantity": 1,
+    "grant_on_start": false,
+    "acquired_at": 0,
+    "icon": "res://assets/item-cailiao-houtuling.webp",
+    "planned_icon": "res://assets/item-cailiao-houtuling.webp",
+    "art_status": "用户提供正式WebP，2026-12-01采用",
+    "card_frame": "res://assets/level-2.webp",
+    "art_outline_px": 1,
+    "footprint_rows": 1,
+    "footprint_columns": 1,
+    "cooldown": 0,
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "element": "base.element.none",
+    "rule_version": 1,
+    "effects": [],
+    "material_tags": [
+      "base.material_type.herb"
+    ],
+    "material_shape": "fungus"
   }
 ]

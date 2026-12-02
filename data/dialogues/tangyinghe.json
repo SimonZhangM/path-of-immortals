@@ -217,6 +217,218 @@
       ],
       "set_facts": [
         "base.story.tangyinghe.knows_arrival"
+      ],
+      "variants": [
+        {
+          "id": "arrival_this_year",
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "你在青岚宗待了多久？"
+            },
+            {
+              "speaker": "npc",
+              "text": "你呢，什么时候入的门？"
+            },
+            {
+              "speaker": "player",
+              "text": "我今年才来的。"
+            },
+            {
+              "speaker": "npc",
+              "text": "哦，那我入门比你早两年。"
+            },
+            {
+              "speaker": "npc",
+              "text": "刚来的时候可没有现在这么利索。收拾屋子、洗衣裳，做什么都慢，忙半天还做不好。"
+            },
+            {
+              "speaker": "player",
+              "text": "以前没做过？"
+            },
+            {
+              "speaker": "npc",
+              "text": "没做过。家里是修行世家，我从小被照顾惯了。衣裳有人备好，饭也有人端来。"
+            },
+            {
+              "speaker": "npc",
+              "text": "有时候东西找不着，叫一声就有人替我找。来了这里还想这样，叫完才想起，没人替我收着。"
+            },
+            {
+              "speaker": "player",
+              "text": "后来呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "后来就自己找呀。找着找着，也知道该把东西放哪儿了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那阵子可不好受。看别人几下就弄好了，我还在跟一床被子较劲，心里也着急。"
+            }
+          ],
+          "requires_calendar_years_since": {
+            "milestone": "base.story.qinglan.joined",
+            "min": 0,
+            "max": 0
+          }
+        },
+        {
+          "id": "arrival_last_year",
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "你在青岚宗待了多久？"
+            },
+            {
+              "speaker": "npc",
+              "text": "你呢，什么时候入的门？"
+            },
+            {
+              "speaker": "player",
+              "text": "我是去年入门的。"
+            },
+            {
+              "speaker": "npc",
+              "text": "哦，那我入门比你早两年。"
+            },
+            {
+              "speaker": "npc",
+              "text": "刚来的时候可没有现在这么利索。收拾屋子、洗衣裳，做什么都慢，忙半天还做不好。"
+            },
+            {
+              "speaker": "player",
+              "text": "以前没做过？"
+            },
+            {
+              "speaker": "npc",
+              "text": "没做过。家里是修行世家，我从小被照顾惯了。衣裳有人备好，饭也有人端来。"
+            },
+            {
+              "speaker": "npc",
+              "text": "有时候东西找不着，叫一声就有人替我找。来了这里还想这样，叫完才想起，没人替我收着。"
+            },
+            {
+              "speaker": "player",
+              "text": "后来呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "后来就自己找呀。找着找着，也知道该把东西放哪儿了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那阵子可不好受。看别人几下就弄好了，我还在跟一床被子较劲，心里也着急。"
+            }
+          ],
+          "requires_calendar_years_since": {
+            "milestone": "base.story.qinglan.joined",
+            "min": 1,
+            "max": 1
+          }
+        },
+        {
+          "id": "arrival_earlier",
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "你在青岚宗待了多久？"
+            },
+            {
+              "speaker": "npc",
+              "text": "你呢，什么时候入的门？"
+            },
+            {
+              "speaker": "player",
+              "text": "我是在{player.enrollment_year}入门的。"
+            },
+            {
+              "speaker": "npc",
+              "text": "哦，那我入门比你早两年。"
+            },
+            {
+              "speaker": "npc",
+              "text": "刚来的时候可没有现在这么利索。收拾屋子、洗衣裳，做什么都慢，忙半天还做不好。"
+            },
+            {
+              "speaker": "player",
+              "text": "以前没做过？"
+            },
+            {
+              "speaker": "npc",
+              "text": "没做过。家里是修行世家，我从小被照顾惯了。衣裳有人备好，饭也有人端来。"
+            },
+            {
+              "speaker": "npc",
+              "text": "有时候东西找不着，叫一声就有人替我找。来了这里还想这样，叫完才想起，没人替我收着。"
+            },
+            {
+              "speaker": "player",
+              "text": "后来呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "后来就自己找呀。找着找着，也知道该把东西放哪儿了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那阵子可不好受。看别人几下就弄好了，我还在跟一床被子较劲，心里也着急。"
+            }
+          ],
+          "requires_calendar_years_since": {
+            "milestone": "base.story.qinglan.joined",
+            "min": 2
+          }
+        },
+        {
+          "id": "arrival_unknown",
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "你在青岚宗待了多久？"
+            },
+            {
+              "speaker": "npc",
+              "text": "你呢，什么时候入的门？"
+            },
+            {
+              "speaker": "player",
+              "text": "我是在沈砚舟师兄引荐之后入门的。"
+            },
+            {
+              "speaker": "npc",
+              "text": "原来是沈师兄引荐的。论入门先后，你还得叫我一声师姐呢。"
+            },
+            {
+              "speaker": "npc",
+              "text": "刚来的时候可没有现在这么利索。收拾屋子、洗衣裳，做什么都慢，忙半天还做不好。"
+            },
+            {
+              "speaker": "player",
+              "text": "以前没做过？"
+            },
+            {
+              "speaker": "npc",
+              "text": "没做过。家里是修行世家，我从小被照顾惯了。衣裳有人备好，饭也有人端来。"
+            },
+            {
+              "speaker": "npc",
+              "text": "有时候东西找不着，叫一声就有人替我找。来了这里还想这样，叫完才想起，没人替我收着。"
+            },
+            {
+              "speaker": "player",
+              "text": "后来呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "后来就自己找呀。找着找着，也知道该把东西放哪儿了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那阵子可不好受。看别人几下就弄好了，我还在跟一床被子较劲，心里也着急。"
+            }
+          ]
+        }
       ]
     },
     "base.dialogue.tangyinghe.life.02": {
@@ -341,11 +553,11 @@
         },
         {
           "speaker": "player",
-          "text": "你倒没被难住。"
+          "text": "要画得像，还得弄懂它们的习性……这可真不容易。"
         },
         {
           "speaker": "npc",
-          "text": "也会发愁的。光一只爪子，换个角度我就画不明白了，更别说写习性。"
+          "text": "是啊。光一只爪子，换个角度我就画不明白了，更别说写习性。"
         },
         {
           "speaker": "npc",
@@ -420,7 +632,7 @@
         },
         {
           "speaker": "player",
-          "text": "这个你也学会了？"
+          "text": "针线也是来了宗里才学的？"
         },
         {
           "speaker": "npc",
@@ -432,11 +644,11 @@
         },
         {
           "speaker": "player",
-          "text": "那是比以前能干多了。"
+          "text": "这下倒不用等人来替你收了。"
         },
         {
           "speaker": "npc",
-          "text": "嗯，这个我认。"
+          "text": "可不是。补好了就能穿，省事多了。"
         }
       ],
       "requires_done": [
@@ -553,19 +765,19 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "要是真有机会去灵栖峰学，你愿意从头做起？"
+          "text": "你说想去灵栖峰学，是想认真学育兽？"
         },
         {
           "speaker": "npc",
-          "text": "愿意。只是还不知道，人家肯不肯教我。"
+          "text": "嗯。光是画画还不够，我还想知道它们平时怎么过日子。就是不知道有没有人肯教我。"
         },
         {
           "speaker": "player",
-          "text": "也许得先做些杂事。"
+          "text": "得从照料它们学起吧？"
         },
         {
           "speaker": "npc",
-          "text": "那就做。总得先知道它们住的地方怎么收拾，吃什么、怕什么。"
+          "text": "我也是这么想的。先学着收拾住处、备吃食，跟在旁边多看看。"
         },
         {
           "speaker": "npc",

@@ -28,7 +28,7 @@ func model_checks() -> void:
 	check(count==62 and A.catalog().entries.size()==19,"19 series/62 tiers")
 	check(A.valid(full),"full ledger")
 	var bonuses := A.bonuses(full)
-	var expected := {"hp_flat":65,"stamina_flat":120,"spirit_flat":50,"resource_bp":1000,"cultivation_bp":1000,"experience_bp":1000,"damage_bp":2000,"crit_bp":250,"evasion_bp":450,"alchemy_bp":1000,"hp_regen_bp":10,"stamina_regen_bp":10,"spirit_regen_bp":10}
+	var expected := {"hp_flat":70,"stamina_flat":130,"spirit_flat":65,"resource_bp":900,"cultivation_bp":1000,"experience_bp":1000,"damage_bp":2000,"crit_bp":250,"evasion_bp":450,"alchemy_bp":1000,"hp_regen_bp":10,"stamina_regen_bp":10,"spirit_regen_bp":10}
 	check(bonuses==expected,"all-future total bonuses")
 	check(is_equal_approx(A.alchemy_extra_chance(full,.1),.2),"alchemy 10%+10pp=20%")
 	check(A.maxima(state.growth,full).spirit==0,"mortal spirit stays zero")
@@ -36,7 +36,7 @@ func model_checks() -> void:
 	var bare := CultivationGrowth.maxima(qi)
 	var maximum := A.maxima(qi,full)
 	for key in ["hp","stamina","spirit"]:
-		check(maximum[key]==roundi(bare[key]*1.1+expected[key+"_flat"]),"bare-base bonus "+key)
+		check(maximum[key]==roundi(bare[key]*1.09+expected[key+"_flat"]),"bare-base bonus "+key)
 	var broken := full.duplicate(true);broken.counters.kills=-1
 	check(not A.valid(broken),"reject negative counter")
 	broken=full.duplicate(true);broken.counters.kills=1.5
@@ -161,7 +161,44 @@ func run() -> void:
 	MapLoadoutStore.GameSaveSession.clear_selection()
 	check(registry.load_base_content(),"registry")
 	state=fresh()
+	realm_reward_checks()
 	model_checks()
 	battle_checks()
 	print("ACHIEVEMENTS: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)
+
+func realm_reward_checks() -> void:
+	var card = preload("res://scripts/map/map_achievement_card.gd")
+	var reward: Dictionary=A.catalog().entries[0].tiers[0].reward
+	check(reward.size()==3 and reward.get("hp_flat")==10 and reward.get("stamina_flat")==10 and reward.get("spirit_flat")==10,"first qi reward is three fixed tens")
+	check(card.reward_text(reward)=="三项上限+10","compact card reward copy")
+	check(card.reward_text({"resource_bp":100})=="三项上限+1%","later percentage rewards unchanged")
+	check(card.reward_text({"hp_flat":15})=="气血上限+15","single-resource reward unchanged")
+	var qi := fresh()
+	qi.growth=CultivationGrowth.initial(1)
+	var resources: Dictionary=qi.growth.resources.duplicate(true)
+	var bare := A.maxima(qi.growth,qi.achievements)
+	check(A.claim(qi,"base.achievement.realm.1").is_empty(),"claim new first qi reward")
+	for key in ["hp","stamina","spirit"]:
+		check(A.maxima(qi.growth,qi.achievements)[key]==bare[key]+10,"fixed maximum increase: "+key)
+	check(A.bonuses(qi.achievements).resource_bp==0 and qi.growth.resources==resources,"no old percent or free resource refill")
+	check(not A.claim(qi,"base.achievement.realm.1").is_empty(),"cannot claim reward twice")
+	check(MapLoadoutStore.save(qi,OUT+"realm-fixed.json").is_empty(),"save claimed ledger")
+	check(MapLoadoutStore.load_into(qi,OUT+"realm-fixed.json").is_empty(),"reload existing claimed ledger")
+	for key in ["hp","stamina","spirit"]:
+		check(A.maxima(qi.growth,qi.achievements)[key]==bare[key]+10,"existing claimed ID uses updated reward once: "+key)
+	var gathering := fresh()
+	gathering.growth=CultivationGrowth.initial(1)
+	gathering.achievements.counters.herbs=100
+	gathering.achievements.counters.minerals=100
+	check(A.claim(gathering,"base.achievement.herbs.1").is_empty(),"claim first herb reward")
+	check(A.bonuses(gathering.achievements).spirit_flat==5 and A.bonuses(gathering.achievements).stamina_flat==0,"herbs grant spirit instead of stamina")
+	check(A.claim(gathering,"base.achievement.minerals.1").is_empty(),"claim first mineral reward")
+	var bonus := A.bonuses(gathering.achievements)
+	check(bonus.hp_flat==0 and bonus.stamina_flat==5 and bonus.spirit_flat==5,"minerals grant stamina instead of health")
+	for row: Dictionary in A.catalog().entries:
+		if row.id=="base.achievement.herbs": check(card.reward_text(row.tiers[0].reward)=="灵力上限+5","herb card reward copy")
+		if row.id=="base.achievement.minerals": check(card.reward_text(row.tiers[0].reward)=="体力上限+5","mineral card reward copy")
+	check(MapLoadoutStore.save(gathering,OUT+"gathering-fixed.json").is_empty(),"save gathering claims")
+	check(MapLoadoutStore.load_into(gathering,OUT+"gathering-fixed.json").is_empty(),"reload gathering claims")
+	check(A.bonuses(gathering.achievements)==bonus,"claimed gathering IDs retain updated bonuses on reload")

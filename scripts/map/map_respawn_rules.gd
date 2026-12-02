@@ -3,6 +3,13 @@ extends RefCounted
 
 const VERSION := 1
 const PATH := "res://data/world/respawn_rules.json"
+static var _gathering_days := -1
+
+static func gathering_days() -> int:
+	if _gathering_days < 0:
+		var rules: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		_gathering_days = int(rules.get("gathering_days",0)) if rules is Dictionary else 0
+	return _gathering_days
 
 # Inputs have already passed save validation. Upgrade waiting deadlines once;
 # do not close an already available node, or guess an unrecorded death date.

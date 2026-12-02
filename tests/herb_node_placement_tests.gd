@@ -6,7 +6,7 @@ func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
 	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/herb-nodes-20261128/placements.json"))
-	var totals := {"diecuifeng":[34,36], "qinglanshandao":[35,35], "xiyuanyaopo":[20,19], "qingheyuan":[30,30], "qingshizhen":[34,45]}
+	var totals := {"diecuifeng":[34,36], "qinglanshandao":[35,35], "xiyuanyaopo":[20,19], "qingheyuan":[30,30], "qingshizhen":[36,47]}
 	for area: String in totals:
 		MapEventState.session_completed.clear()
 		var map: Node = load("res://scenes/maps/"+area+".tscn").instantiate()

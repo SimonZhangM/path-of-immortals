@@ -43,15 +43,15 @@ func run() -> void:
 	for peak: Dictionary in peaks:
 		check(map.event_registry.events[peak.event_id].point_id==peak.point_id,"configured real peak "+peak.id)
 	fixture(map,PRIOR+["registration"])
-	open_peak(map,peaks[0])
-	check(Departure.story(map.loadout).visited_peaks==[peaks[0].id],"pre-settlement view is remembered")
-	map._close_location_view()
+	place(map,peaks[0].point_id)
+	check(not map._try_start_event(peaks[0].point_id,"arrival",true),"peaks remain locked until settlement")
+	check(Departure.story(map.loadout).visited_peaks.is_empty(),"locked peak grants no visit")
 	place(map,HOUSE)
 	check(map.qinglan_departure_controller.try_arrival(HOUSE),"settlement opens at own home")
 	finish_story(map)
 	check(Departure.story(map.loadout).active.is_empty(),"4-10 never auto-chains into 4-11")
 	check(Departure.display_entry(map.loadout,{}).stage_id=="settled","exploration stage starts")
-	check(QuestTracking.targets(Departure.display_entry(map.loadout,{})).size()==6,"settlement retains earlier visit and targets only six remaining peaks")
+	check(QuestTracking.targets(Departure.display_entry(map.loadout,{})).size()==7,"settlement opens all seven unvisited peak targets")
 	fixture(map,PRIOR+["registration","residence"])
 	check(not map.qinglan_departure_controller.try_arrival(HOUSE),"early return home does not start 4-11")
 	check(map._try_start_event(HOUSE,"click",true) and map.event_state.phase=="rest","home rest service remains available")
@@ -101,10 +101,22 @@ func run() -> void:
 	for i in 2: map._advance_dialogue()
 	var controller = map.qinglan_departure_controller
 	check(controller.document.visible and controller.document.title.text=="给母亲的信","mother letter is a document")
+	var letter_line: int = Departure.story(map.loadout).line
+	controller.advance()
+	check(Departure.story(map.loadout).line==letter_line,"cannot advance while letter is revealing")
+	map._open_system_menu()
+	check(map.is_system_menu_open() and not controller.document.can_process(),"system menu suspends letter")
+	var paper_alpha: float = controller.document.panel.modulate.a
+	await create_timer(0.15).timeout
+	check(is_equal_approx(controller.document.panel.modulate.a,paper_alpha),"letter reveal freezes under menu")
+	map.system_menu_controller.close()
+	check(controller.document.can_process(),"letter resumes after menu")
+	controller.document._reveal_tween.custom_step(60.0)
 	await capture("02-mother-letter")
 	map = await reload_map(map)
 	controller = map.qinglan_departure_controller
 	check(Departure.story(map.loadout).line==2 and controller.document.visible,"reading page resumes after reload")
+	controller.document._reveal_tween.custom_step(60.0)
 	var previous: Dictionary = map.loadout.snapshot()
 	map.inventory_save_path = output+"/blocked/child.json"
 	controller.document.action.pressed.emit()
@@ -115,6 +127,7 @@ func run() -> void:
 	check(Departure.display_entry(map.loadout,{}).objectives[-1].current==1,"first letter persists one of two")
 	map._advance_dialogue()
 	check(controller.document.title.text=="给苏清禾的信" and not controller.document.body.text.contains("其他地方还没来得及看"),"Qinghe letter reflects seven-peak visit")
+	controller.document._reveal_tween.custom_step(60.0)
 	await capture("03-qinghe-letter")
 	controller.document.action.pressed.emit()
 	map._advance_dialogue()

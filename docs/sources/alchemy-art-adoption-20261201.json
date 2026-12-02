@@ -1,0 +1,73 @@
+[
+  {
+    "id": "base.map_item.jinsuidan",
+    "name": "金髓丹",
+    "icon": "res://assets/item-danyao-jinsuidan.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "cc666e7dd22a148dd323ec79a35107850532e34994b6de84bb8867b462bd86ed",
+    "source": "用户已放入assets并明确授权接入",
+    "import": "lossless + mipmaps",
+    "recipe_icons": [
+      "base.pill_recipe.jinsuidan"
+    ]
+  },
+  {
+    "id": "base.map_item.ningxidan",
+    "name": "凝息丹",
+    "icon": "res://assets/item-danyao-ningxidan.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "3277cf363beb0afcfa1828be54b291b535241fc88e91f855aa70df1dc6562230",
+    "source": "用户已放入assets并明确授权接入",
+    "import": "lossless + mipmaps",
+    "recipe_icons": [
+      "base.pill_recipe.ningxidan"
+    ]
+  },
+  {
+    "id": "base.map_item.qingshangdan",
+    "name": "清伤丹",
+    "icon": "res://assets/item-danyao-qingshangdan.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "e7739daa43c8d9aea440828aa93290fee2c1dd13d113c04a136a073187a4d30f",
+    "source": "用户已放入assets并明确授权接入",
+    "import": "lossless + mipmaps",
+    "recipe_icons": [
+      "base.pill_recipe.qingshangdan"
+    ]
+  },
+  {
+    "id": "base.material.jinwenjue",
+    "name": "金纹蕨",
+    "icon": "res://assets/item-cailiao-jinwenjue.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "de98ae47da8c4be907689f9ab96e5e650faaffc8762e7806758fb1e44af0152d",
+    "source": "用户已放入assets并明确授权接入",
+    "import": "lossless + mipmaps",
+    "recipe_icons": []
+  },
+  {
+    "id": "base.material.houtuling",
+    "name": "厚土苓",
+    "icon": "res://assets/item-cailiao-houtuling.webp",
+    "size": [
+      627,
+      627
+    ],
+    "sha256": "52b743f7097107139080ed6caaa6f9e0baab32f617136e25ba1580f5b94e32c3",
+    "source": "用户已放入assets并明确授权接入",
+    "import": "lossless + mipmaps",
+    "recipe_icons": []
+  }
+]

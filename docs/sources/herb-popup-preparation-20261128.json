@@ -1,5 +1,5 @@
 {
-  "status": "copy_applied_eight_images_delivered_waiting_user_webp",
+  "status": "copy_and_eight_popup_images_adopted_in_game",
   "date": "2026-11-28",
   "ratio": "2:3",
   "download_scale": 0.7,
@@ -41,7 +41,7 @@
       },
       "scene_brief": "石阶接弯曲土路，灰岩台地、松树与粉花灌丛；白穗花在路边自然丛生。乳白花穗及灰绿细叶清晰，石阶退居中景。",
       "avoid": "不添加溪流、瀑布、海岸、宗门建筑。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "石阶花径",
       "output_dir": "output/imagegen/弹窗插图/叠翠峰/采药/N34-石阶花径/制作稿/20261128_v01",
       "generation_references": [
@@ -56,7 +56,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ca3d3202-6ba7-4fef-b58d-df8afee99acf.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ca3d3202-6ba7-4fef-b58d-df8afee99acf.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-diecuifeng-shijiehuajing.webp",
+      "adopted_asset_sha256": "8a13a775b4b426db7330a2110463bff59430d914cb0226954eae41e62ec56736",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "diecuifeng",
@@ -91,7 +94,7 @@
       },
       "scene_brief": "保留旧图山径、右侧岩坡树根、左侧林谷和远处粉花，改成树荫下小片青绿厚菌盖。成熟芝盖浅玉色边缘与短柄参照物品图；自然小簇，不画巨型菌林。",
       "avoid": "移除旧苦艾叶丛，不带入水体、海岸、夸张灵光。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "松荫芝坡",
       "output_dir": "output/imagegen/弹窗插图/叠翠峰/采药/N31-松荫芝坡/制作稿/20261128_v01",
       "generation_references": [
@@ -107,7 +110,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-245ad521-88a4-4451-9af9-c567a4498f25.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-245ad521-88a4-4451-9af9-c567a4498f25.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-diecuifeng-songyinzhipo.webp",
+      "adopted_asset_sha256": "e578cbcf8536a0b99f08703ebaa4a4e7784821552caebb1860221ad23cdb6e83",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "qinglanshandao",
@@ -142,7 +148,7 @@
       },
       "scene_brief": "瀑布上游侧的林荫石台、流水与湿岩；乳白扇形芝盖、短粗菌柄在前景阴湿裂隙自然生长，瀑水只作中远景环境。",
       "avoid": "不画海岸、室内、旧祠；不把节点搬到瀑底深潭。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "瀑畔芝隙",
       "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N34-瀑畔芝隙/制作稿/20261128_v01",
       "generation_references": [
@@ -157,7 +163,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-61bd0f38-020b-4115-9650-99a76d22f39e.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-61bd0f38-020b-4115-9650-99a76d22f39e.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-qinglanshandao-pupanzhixi.webp",
+      "adopted_asset_sha256": "1073e5686add0c03f27920d7c7e74819560f4117b2c3e1faaaf8ba4fed206758",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "qinglanshandao",
@@ -192,7 +201,7 @@
       },
       "scene_brief": "保留旧图高处护栏山道、临海岩崖、松树和远海。银青狭长自然内卷叶为前景主角，风向一致，植物保持真实灌草尺度。",
       "avoid": "删除旧艾草的裂叶形态；不添加瀑布，不用荧光蓝叶片替代银青叶。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "望海岚坡",
       "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N24-望海岚坡/制作稿/20261128_v01",
       "generation_references": [
@@ -208,7 +217,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-477ccba5-bf1f-4439-a0c2-31e40eb82c51.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-477ccba5-bf1f-4439-a0c2-31e40eb82c51.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-qinglanshandao-wanghailanpo.webp",
+      "adopted_asset_sha256": "af822e52c4df2abb88833743ba642a38cb355f1cc27877f61dd275f2c8956296",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "qinglanshandao",
@@ -243,7 +255,7 @@
       },
       "scene_brief": "N16休息点向右延伸支路的尽头，位于树根旁小片草地、粉白花丛与灰岩脚附近；这是上层台地，不是下方N19洞口。岩节根在树根旁薄土中局部露出黄褐节段，避免把大树主根当药根。",
       "avoid": "不画成洞内、洞口前、海边或溪边；不把镜头移到N19，不画悬浮根段或把整株药根倒插土中。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "松根石隙",
       "output_dir": "output/imagegen/弹窗插图/青岚山道/采药/N35-松根石隙/制作稿/20261128_v01",
       "generation_references": [
@@ -258,7 +270,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-23939e48-5fc5-41c4-b732-51c1de1975b7.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-23939e48-5fc5-41c4-b732-51c1de1975b7.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-qinglanshandao-songgenshixi.webp",
+      "adopted_asset_sha256": "dcd5f358d0c09e39e94492e42c9a1ee9f57308bef6b92106c4a43484e80ba878",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "qingheyuan",
@@ -293,7 +308,7 @@
       },
       "scene_brief": "保留旧图大树荫、碎石、竹篱与青绿金黄农田；止血草换为淡蓝杯状花及凝露，附近仍为普通草丛。保持干地田畔环境。",
       "avoid": "不得引入溪流、桥、湖、瀑布；移除红缘止血草，不把露珠画成光球。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "田畔草丛",
       "output_dir": "output/imagegen/弹窗插图/青禾原/采药/N17-田畔草丛/制作稿/20261128_v01",
       "generation_references": [
@@ -309,7 +324,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-9d42b0aa-ab74-4ee3-8a3c-546e8b175fc8.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-9d42b0aa-ab74-4ee3-8a3c-546e8b175fc8.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-qingheyuan-tianpancaocong.webp",
+      "adopted_asset_sha256": "d2ee2ba67d9fbbfa0eeeb905ea2371a8361662414436a7b760904d2ac890e34b",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "xiyuanyaopo",
@@ -344,7 +362,7 @@
       },
       "scene_brief": "N17至N18土路中段，枯树桩旁、岩壁下灌丛前；暗紫伏瘴果在路边厚叶灌丛内。附近地图原有红果灌木只是环境参照，本图采集主体按伏瘴果正式物品图画为暗紫果实。溪流位于更远的N18一侧，不作为前景主场景。",
       "avoid": "不把节点画在溪水中或贴水采集；不以原地图红果代替伏瘴果，不突出邻近蓝晶矿石。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "溪畔紫果丛",
       "output_dir": "output/imagegen/弹窗插图/西源药坡/采药/N20-溪畔紫果丛/制作稿/20261128_v01",
       "generation_references": [
@@ -359,7 +377,10 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-d1b155e1-ee4b-44f8-a854-01fdddf5e243.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-d1b155e1-ee4b-44f8-a854-01fdddf5e243.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-xiyuanyaopo-xipanziguocong.webp",
+      "adopted_asset_sha256": "1171418fc5058d3886c183065adf403c0a23c5204f20114f4312156903f13d44",
+      "adopted_date": "2026-11-29"
     },
     {
       "area": "qingshizhen",
@@ -394,7 +415,7 @@
       },
       "scene_brief": "镇边竹篱围合的整齐药畦，田间土径、邻近灰瓦白墙屋舍、木架为远景；绿叶与红褐根颈落在前景，少量须根于松土边缘自然显露。",
       "avoid": "不画荒山寻参、悬崖或完整参根倒插地面；不新增人物、主人或收费规则。",
-      "status": "copy_applied_image_delivered_waiting_user_webp",
+      "status": "adopted_in_game",
       "adopted_title": "篱畔参圃",
       "output_dir": "output/imagegen/弹窗插图/青石镇/采药/N22-篱畔参圃/制作稿/20261128_v01",
       "generation_references": [
@@ -409,8 +430,12 @@
         717,
         1075
       ],
-      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ba904900-b556-4b37-a8f5-899452a8e5df.png"
+      "source_generated_path": "C:\\Users\\Administrator\\.codex\\generated_images\\01a19255-954c-7823-b6fd-29f46e1c1ba7\\exec-ba904900-b556-4b37-a8f5-899452a8e5df.png",
+      "adopted_illustration": "res://assets/tanchuang-caiyao-qingshizhen-lipanshenpu.webp",
+      "adopted_asset_sha256": "0b4d26b77d7ab7864062489003fdfc6618a86e83a1ca9e5b51047dc2ed31c0a3",
+      "adopted_date": "2026-11-29"
     }
   ],
-  "scope_clarification": "用户重发的是已交另一线程实施的历史标注。地图节点已完成，本线程仅处理8处地点插图及弹窗文案；5张新增图不代表5个新增地图节点。"
+  "scope_clarification": "用户重发的是已交另一线程实施的历史标注。地图节点已完成，本线程仅处理8处地点插图及弹窗文案；5张新增图不代表5个新增地图节点。",
+  "adoption_date": "2026-11-29"
 }

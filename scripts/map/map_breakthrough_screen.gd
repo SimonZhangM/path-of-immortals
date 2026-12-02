@@ -453,7 +453,9 @@ func show_completion_illustration() -> void:
 		completion_illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		completion_illustration.exit_started.connect(func(): present_result(session.phase,session.runtime.result_snapshot()))
 		completion_illustration.dismissed.connect(func(): completion_illustration_seen=true)
-	completion_illustration.present(load(str(result_view.config.first_qi_illustration)))
+	var gender := "female" if loadout != null and loadout.narrative.get("identity", {}).get("gender", "male") == "female" else "male"
+	var artwork: String = result_view.config.get("first_qi_illustration_by_gender", {}).get(gender, result_view.config.first_qi_illustration)
+	completion_illustration.present(load(artwork))
 
 func handle_completion_illustration_input(event: InputEvent) -> bool:
 	return completion_illustration!=null and completion_illustration.handle_input(event)

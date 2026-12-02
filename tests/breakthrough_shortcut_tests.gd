@@ -132,6 +132,9 @@ func run() -> void:
 	check(not Access.can_open(state),"confirming/clearing attempt restores normal gate")
 	check(state.restore(original).is_empty(),"restore high-realm ineligible baseline")
 	state.is_test_save=true
+	check(not Access.can_open(state),"completed/high-realm test save no longer exposes first breakthrough")
+	state.growth=CultivationGrowth.initial(0)
+	state.narrative.flags.erase(Run.FIRST_QI_FLAG)
 	state.changed.emit()
 	map.travel.paused=false
 	map._sync_shortcut_visibility()
@@ -168,7 +171,8 @@ func run() -> void:
 	if FileAccess.file_exists(current_path):
 		var current: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(current_path))
 		check(state.restore(current).is_empty() and state.is_test_save,"actual current save copy recognizes its historical test grants")
-		check(Access.can_open(state),"current player can still open breakthrough")
+		var completed: bool=int(state.growth.realm)>0 or state.narrative.flags.get(Run.FIRST_QI_FLAG,false)
+		check(Access.can_open(state)==not completed,"current player access follows completion status before retained attempts")
 		check(MapLoadoutStore.save(state,output+"/roundtrip.json").is_empty(),"migrated flag saves")
 		var copy:=MapLoadoutStore.candidate(state)
 		check(copy.error.is_empty() and copy.state.is_test_save,"test identity survives candidate/save transitions")
@@ -184,6 +188,8 @@ func run() -> void:
 
 func capture(map: Control,state: MapLoadoutState) -> void:
 	state.is_test_save=true
+	state.growth=CultivationGrowth.initial(0)
+	state.narrative.flags.erase(Run.FIRST_QI_FLAG)
 	state.set_map_shortcuts_collapsed(false)
 	state.changed.emit()
 	map.travel.paused=false

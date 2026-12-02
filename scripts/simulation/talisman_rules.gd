@@ -103,6 +103,8 @@ func status_room(target: PartyMemberState, owner: PartyMemberState, status: Stri
 func activate(member: PartyMemberState, item: ItemData, effect: Dictionary, at: int, source: Dictionary) -> void:
 	if subtype(item) == "sustained":
 		var record := effect.duplicate(true)
+		record.effect_description = item.combat.get("description","").split("\n消耗：")[0]
+		record.enhancement_level = int(item.combat.get("enhancement_level",0))
 		record.merge({"talisman":true, "name":item.display_name, "family":item.id, "kind":effect.get("kind",effect.op), "until":at+roundi(float(effect.get("duration",0))*1e6) if effect.has("duration") else 0, "replay_sources":BattleAttribution.sources(source)},true)
 		serial += 1
 		record.token = serial

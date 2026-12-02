@@ -454,7 +454,7 @@ func _draw() -> void:
 	var artwork := artwork_rect()
 	var factor := artwork.size.x / DESIGN_WIDTH
 	for cell in footprint_cells:
-		var rect := Rect2(artwork.position + cell.position * factor, cell.size * factor)
+		var rect := Rect2(artwork.position + cell.position * factor + Vector2(3, -3), cell.size * factor)
 		draw_rect(rect, Color("becde0"))
 		draw_rect(rect, Color("45576b"), false, 1.0, true)
 

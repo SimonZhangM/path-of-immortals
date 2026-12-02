@@ -1,0 +1,837 @@
+{
+  "status": "v02_review_proposal_only_not_approved_not_implemented",
+  "date": "2026-12-01",
+  "supersedes_proposal": "alchemy-recipe-proposal-20261201.json",
+  "review_changes": "13原方不变；3常规方改草药；旧3兽材方改85%/6高产异方；新增3药（清伤可后批）、2药材；共19成品/22丹方",
+  "assumptions": [
+    "失败全耗及炉资仍为候选",
+    "拟新增药材按基价4、买6卖2、每月50且不自动纳入旧学徒折扣",
+    "未含丹方取得费、时间、技艺或设施成本；额外出丹概率＋10个百分点，成功后触发时额外＋1份，仅作压力情景",
+    "金髓丹90%/2份/原价20为根代理综合稀有来源后建议"
+  ],
+  "classifications": {
+    "recovery": {
+      "label": "回复调养",
+      "names": [
+        "止血丹",
+        "强筋丸",
+        "回灵丹",
+        "金疮散",
+        "回元散",
+        "回春丹",
+        "益气丹",
+        "聚灵丹",
+        "培元丹",
+        "金髓丹",
+        "凝息丹"
+      ]
+    },
+    "support": {
+      "label": "增益辅助",
+      "names": [
+        "铁骨丸",
+        "避火丹",
+        "辟寒丹",
+        "辟金丹",
+        "御木丹",
+        "镇土丹"
+      ]
+    },
+    "cleanse": {
+      "label": "净化解厄",
+      "names": [
+        "消毒散",
+        "清伤丹"
+      ]
+    },
+    "cultivation": {
+      "label": "修炼进境",
+      "names": []
+    },
+    "special": {
+      "label": "特殊用途",
+      "names": []
+    }
+  },
+  "proposed_materials": [
+    {
+      "id": "proposed.material.jinwenjue",
+      "name": "金纹蕨",
+      "quality": "凡品",
+      "base_price": 4,
+      "role": "金属性防护主药",
+      "suggested_region": "青岚山道石壁，节点待定"
+    },
+    {
+      "id": "proposed.material.houtuling",
+      "name": "厚土苓",
+      "quality": "凡品",
+      "base_price": 4,
+      "role": "土属性防护主药",
+      "suggested_region": "叠翠峰岩土阴坡，节点待定"
+    }
+  ],
+  "proposed_pills": [
+    {
+      "id": "proposed.pill.jinsuidan",
+      "name": "金髓丹",
+      "quality": "良品",
+      "function": "recovery",
+      "effect": "立即回复24点气血、30点体力",
+      "cooldown_seconds": 14,
+      "base_price": 20,
+      "use_condition": "任一对应资源有缺口；建议默认手动",
+      "implementation": "复用即时回复效果；新增定义/丹方/图片；手动默认需核对初始化"
+    },
+    {
+      "id": "proposed.pill.ningxidan",
+      "name": "凝息丹",
+      "quality": "凡品",
+      "function": "recovery",
+      "effect": "立即回复12点灵力",
+      "cooldown_seconds": 12,
+      "base_price": 10,
+      "use_condition": "灵力不高于灵力上限2/3时可用（手动自动均受此门槛，回复仍可到真实上限）",
+      "implementation": "复用即时回复和activation_threshold门槛"
+    },
+    {
+      "id": "proposed.pill.qingshangdan",
+      "name": "清伤丹",
+      "quality": "凡品",
+      "function": "cleanse",
+      "effect": "先清除最多4层重伤，再立即回复6点气血；无免疫",
+      "cooldown_seconds": 18,
+      "base_price": 10,
+      "use_condition": "身上有重伤才可服；回复仍受残余重伤及其他修正",
+      "implementation": "需要通用清层效果及校验/可用条件，不是纯数据修改",
+      "priority": "可第二批"
+    }
+  ],
+  "recipes": [
+    {
+      "name": "止血丹方",
+      "output_name": "止血丹",
+      "output_item_id": "base.map_item.hemostatic_pill",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 90,
+      "base_yield": 3,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.7,
+      "base_price": 9,
+      "avg_normal_cost": 5.93,
+      "avg_discount_cost": 5.19,
+      "avg_foregone_sale_cost": 2.22,
+      "resale_profit_at_base_success_extra10_bulk_discount": -2.44,
+      "resale_profit_at_success100_extra10_bulk_discount": -1.2
+    },
+    {
+      "name": "强筋丸方",
+      "output_name": "强筋丸",
+      "output_item_id": "base.map_item.sinew_pill",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 90,
+      "base_yield": 3,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.7,
+      "base_price": 8,
+      "avg_normal_cost": 5.93,
+      "avg_discount_cost": 5.19,
+      "avg_foregone_sale_cost": 2.22,
+      "resale_profit_at_base_success_extra10_bulk_discount": -2.44,
+      "resale_profit_at_success100_extra10_bulk_discount": -1.2
+    },
+    {
+      "name": "消毒散方",
+      "output_name": "消毒散",
+      "output_item_id": "base.map_item.detox_powder",
+      "variant": "常规方",
+      "function": "cleanse",
+      "materials": [
+        {
+          "item_id": "base.material.kuaiye",
+          "name": "苦艾叶",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 3,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.55,
+      "base_price": 10,
+      "avg_normal_cost": 6.27,
+      "avg_discount_cost": 5.49,
+      "avg_foregone_sale_cost": 2.35,
+      "resale_profit_at_base_success_extra10_bulk_discount": -0.43,
+      "resale_profit_at_success100_extra10_bulk_discount": 1.9
+    },
+    {
+      "name": "回灵丹方",
+      "output_name": "回灵丹",
+      "output_item_id": "base.map_item.t01_0025",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.huilanye",
+          "name": "回岚叶",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 3,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.55,
+      "base_price": 10,
+      "avg_normal_cost": 6.27,
+      "avg_discount_cost": 5.88,
+      "avg_foregone_sale_cost": 2.35,
+      "resale_profit_at_base_success_extra10_bulk_discount": -1.03,
+      "resale_profit_at_success100_extra10_bulk_discount": 1.3
+    },
+    {
+      "name": "金疮散方",
+      "output_name": "金疮散",
+      "output_item_id": "base.map_item.t01_0026",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 3,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.55,
+      "base_price": 8,
+      "avg_normal_cost": 5.1,
+      "avg_discount_cost": 4.71,
+      "avg_foregone_sale_cost": 1.96,
+      "resale_profit_at_base_success_extra10_bulk_discount": -1.26,
+      "resale_profit_at_success100_extra10_bulk_discount": 0.6
+    },
+    {
+      "name": "回元散方",
+      "output_name": "回元散",
+      "output_item_id": "base.map_item.t01_0027",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 2,
+      "stone_fee": 1,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 1.7,
+      "base_price": 12,
+      "avg_normal_cost": 9.41,
+      "avg_discount_cost": 8.24,
+      "avg_foregone_sale_cost": 3.53,
+      "resale_profit_at_base_success_extra10_bulk_discount": -2.89,
+      "resale_profit_at_success100_extra10_bulk_discount": -1.0
+    },
+    {
+      "name": "回春丹方",
+      "output_name": "回春丹",
+      "output_item_id": "base.map_item.t01_0101",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.zhixuecao",
+          "name": "止血草",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 10,
+      "avg_normal_cost": 9.58,
+      "avg_discount_cost": 9.17,
+      "avg_foregone_sale_cost": 3.75,
+      "resale_profit_at_base_success_extra10_bulk_discount": -9.4,
+      "resale_profit_at_success100_extra10_bulk_discount": -6.3
+    },
+    {
+      "name": "益气丹方",
+      "output_name": "益气丹",
+      "output_item_id": "base.map_item.t01_0102",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 8,
+      "avg_normal_cost": 7.08,
+      "avg_discount_cost": 6.67,
+      "avg_foregone_sale_cost": 2.92,
+      "resale_profit_at_base_success_extra10_bulk_discount": -5.88,
+      "resale_profit_at_success100_extra10_bulk_discount": -3.4
+    },
+    {
+      "name": "聚灵丹方",
+      "output_name": "聚灵丹",
+      "output_item_id": "base.map_item.t01_0103",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.huilanye",
+          "name": "回岚叶",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 11,
+      "avg_normal_cost": 10.83,
+      "avg_discount_cost": 10.42,
+      "avg_foregone_sale_cost": 4.17,
+      "resale_profit_at_base_success_extra10_bulk_discount": -11.8,
+      "resale_profit_at_success100_extra10_bulk_discount": -8.7
+    },
+    {
+      "name": "培元丹方",
+      "output_name": "培元丹",
+      "output_item_id": "base.map_item.t01_0104",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 75,
+      "base_yield": 2,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 1.5,
+      "base_price": 12,
+      "avg_normal_cost": 11.33,
+      "avg_discount_cost": 11.33,
+      "avg_foregone_sale_cost": 4.67,
+      "resale_profit_at_base_success_extra10_bulk_discount": -7.55,
+      "resale_profit_at_success100_extra10_bulk_discount": -4.4
+    },
+    {
+      "name": "铁骨丸方",
+      "output_name": "铁骨丸",
+      "output_item_id": "base.map_item.t01_0105",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 2
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 8,
+      "avg_normal_cost": 5.83,
+      "avg_discount_cost": 5.83,
+      "avg_foregone_sale_cost": 2.5,
+      "resale_profit_at_base_success_extra10_bulk_discount": -4.08,
+      "resale_profit_at_success100_extra10_bulk_discount": -1.6
+    },
+    {
+      "name": "避火丹方",
+      "output_name": "避火丹",
+      "output_item_id": "base.map_item.t01_0106",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.ningluhua",
+          "name": "凝露花",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 4,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 3.2,
+      "base_price": 5,
+      "avg_normal_cost": 6.25,
+      "avg_discount_cost": 5.94,
+      "avg_foregone_sale_cost": 2.5,
+      "resale_profit_at_base_success_extra10_bulk_discount": -11.64,
+      "resale_profit_at_success100_extra10_bulk_discount": -10.0
+    },
+    {
+      "name": "辟寒丹方",
+      "output_name": "辟寒丹",
+      "output_item_id": "base.map_item.t01_0107",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.qingtenggen",
+          "name": "青藤根",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 4,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 3.2,
+      "base_price": 5,
+      "avg_normal_cost": 5.31,
+      "avg_discount_cost": 5.0,
+      "avg_foregone_sale_cost": 2.19,
+      "resale_profit_at_base_success_extra10_bulk_discount": -9.24,
+      "resale_profit_at_success100_extra10_bulk_discount": -7.6
+    },
+    {
+      "name": "辟金丹方",
+      "output_name": "辟金丹",
+      "output_item_id": "base.map_item.t01_0108",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "proposed.material.jinwenjue",
+          "name": "金纹蕨",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 4,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 3.2,
+      "base_price": 5,
+      "avg_normal_cost": 5.31,
+      "avg_discount_cost": 5.31,
+      "avg_foregone_sale_cost": 2.19,
+      "resale_profit_at_base_success_extra10_bulk_discount": -10.44,
+      "resale_profit_at_success100_extra10_bulk_discount": -8.8
+    },
+    {
+      "name": "御木丹方",
+      "output_name": "御木丹",
+      "output_item_id": "base.map_item.t01_0109",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.fuzhangguo",
+          "name": "伏瘴果",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.kuaiye",
+          "name": "苦艾叶",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 4,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 3.2,
+      "base_price": 5,
+      "avg_normal_cost": 5.94,
+      "avg_discount_cost": 5.62,
+      "avg_foregone_sale_cost": 2.19,
+      "resale_profit_at_base_success_extra10_bulk_discount": -11.24,
+      "resale_profit_at_success100_extra10_bulk_discount": -9.6
+    },
+    {
+      "name": "镇土丹方",
+      "output_name": "镇土丹",
+      "output_item_id": "base.map_item.t01_0110",
+      "variant": "常规方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "proposed.material.houtuling",
+          "name": "厚土苓",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.shiruzhi",
+          "name": "石乳芝",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 4,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 3.2,
+      "base_price": 5,
+      "avg_normal_cost": 5.31,
+      "avg_discount_cost": 5.31,
+      "avg_foregone_sale_cost": 2.19,
+      "resale_profit_at_base_success_extra10_bulk_discount": -10.44,
+      "resale_profit_at_success100_extra10_bulk_discount": -8.8
+    },
+    {
+      "name": "铁骨丸·猿骨方",
+      "output_name": "铁骨丸",
+      "output_item_id": "base.map_item.t01_0105",
+      "variant": "猿骨方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.yanbilingyuan_yanyuanbigu",
+          "name": "岩猿臂骨",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 6,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": false,
+      "expected_units": 5.1,
+      "base_price": 8,
+      "avg_normal_cost": null,
+      "avg_discount_cost": null,
+      "avg_foregone_sale_cost": 1.96,
+      "resale_profit_at_base_success_extra10_bulk_discount": null,
+      "resale_profit_at_success100_extra10_bulk_discount": null
+    },
+    {
+      "name": "辟金丹·螳甲方",
+      "output_name": "辟金丹",
+      "output_item_id": "base.map_item.t01_0108",
+      "variant": "螳甲方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.qingfenglingtang_qingtangjiake",
+          "name": "青螳甲壳",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 6,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": false,
+      "expected_units": 5.1,
+      "base_price": 5,
+      "avg_normal_cost": null,
+      "avg_discount_cost": null,
+      "avg_foregone_sale_cost": 1.57,
+      "resale_profit_at_base_success_extra10_bulk_discount": null,
+      "resale_profit_at_success100_extra10_bulk_discount": null
+    },
+    {
+      "name": "镇土丹·岩壳方",
+      "output_name": "镇土丹",
+      "output_item_id": "base.map_item.t01_0110",
+      "variant": "岩壳方",
+      "function": "support",
+      "materials": [
+        {
+          "item_id": "base.material.taibeishiling_yanke",
+          "name": "岩壳",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 85,
+      "base_yield": 6,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": false,
+      "expected_units": 5.1,
+      "base_price": 5,
+      "avg_normal_cost": null,
+      "avg_discount_cost": null,
+      "avg_foregone_sale_cost": 1.57,
+      "resale_profit_at_base_success_extra10_bulk_discount": null,
+      "resale_profit_at_success100_extra10_bulk_discount": null
+    },
+    {
+      "name": "金髓丹方",
+      "output_name": "金髓丹",
+      "output_item_id": "proposed.pill.jinsuidan",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.jinsuiguo",
+          "name": "金髓果",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.chixushen",
+          "name": "赤须参",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 90,
+      "base_yield": 2,
+      "stone_fee": 3,
+      "all_materials_buyable_if_proposal_adopted": false,
+      "expected_units": 1.8,
+      "base_price": 20,
+      "avg_normal_cost": null,
+      "avg_discount_cost": null,
+      "avg_foregone_sale_cost": 6.67,
+      "resale_profit_at_base_success_extra10_bulk_discount": null,
+      "resale_profit_at_success100_extra10_bulk_discount": null
+    },
+    {
+      "name": "凝息丹方",
+      "output_name": "凝息丹",
+      "output_item_id": "proposed.pill.ningxidan",
+      "variant": "常规方",
+      "function": "recovery",
+      "materials": [
+        {
+          "item_id": "base.material.huilanye",
+          "name": "回岚叶",
+          "quantity": 2
+        },
+        {
+          "item_id": "base.material.xilutai",
+          "name": "溪露苔",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 10,
+      "avg_normal_cost": 9.58,
+      "avg_discount_cost": 9.17,
+      "avg_foregone_sale_cost": 3.75,
+      "resale_profit_at_base_success_extra10_bulk_discount": -8.8,
+      "resale_profit_at_success100_extra10_bulk_discount": -5.7
+    },
+    {
+      "name": "清伤丹方",
+      "output_name": "清伤丹",
+      "output_item_id": "proposed.pill.qingshangdan",
+      "variant": "常规方",
+      "function": "cleanse",
+      "materials": [
+        {
+          "item_id": "base.material.qingsuizhi",
+          "name": "青髓芝",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.baisuihua",
+          "name": "白穗花",
+          "quantity": 1
+        },
+        {
+          "item_id": "base.material.yanjiegen",
+          "name": "岩节根",
+          "quantity": 1
+        }
+      ],
+      "success_percent": 80,
+      "base_yield": 3,
+      "stone_fee": 2,
+      "all_materials_buyable_if_proposal_adopted": true,
+      "expected_units": 2.4000000000000004,
+      "base_price": 10,
+      "avg_normal_cost": 5.83,
+      "avg_discount_cost": 5.83,
+      "avg_foregone_sale_cost": 2.5,
+      "resale_profit_at_base_success_extra10_bulk_discount": -1.6,
+      "resale_profit_at_success100_extra10_bulk_discount": 1.5
+    }
+  ]
+}

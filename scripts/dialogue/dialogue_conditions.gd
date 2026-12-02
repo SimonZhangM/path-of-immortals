@@ -2,6 +2,11 @@ class_name DialogueConditions
 extends RefCounted
 
 static func error(config: Dictionary) -> String:
+	if config.has("requires_calendar_years_since"):
+		var years: Variant = config.requires_calendar_years_since
+		if not years is Dictionary or not years.get("milestone") is String or not years.milestone.begins_with("base.story."): return "对白纪年条件无效。"
+		if not WorldCalendar.integer_between(years.get("min"),0,WorldCalendar.MAX_DAY) or not WorldCalendar.integer_between(years.get("max",WorldCalendar.MAX_DAY),0,WorldCalendar.MAX_DAY): return "对白纪年范围无效。"
+		if years.min>years.get("max",WorldCalendar.MAX_DAY): return "对白纪年范围无效。"
 	# Alternative sources of the same knowledge; other conditions still all apply.
 	if config.has("any_of"):
 		if not config.any_of is Array or config.any_of.is_empty(): return "可选对话条件无效。"
@@ -22,8 +27,14 @@ static func error(config: Dictionary) -> String:
 		if not entry is Dictionary or not entry.get("npc_id") is String or not entry.npc_id.begins_with("base.npc.") or not entry.get("segment_id") is String or not entry.segment_id.begins_with("base.dialogue."): return "人物对话条件引用无效。"
 	return ""
 
-static func eligible(narrative: Dictionary, config: Dictionary, npc_id := "") -> bool:
-	if config.has("any_of") and not config.any_of.any(func(branch): return eligible(narrative,branch,npc_id)): return false
+static func eligible(narrative: Dictionary, config: Dictionary, npc_id := "", day := -1) -> bool:
+	if config.has("requires_calendar_years_since"):
+		var rule: Dictionary = config.requires_calendar_years_since
+		var recorded: Variant = narrative.get("milestone_days",{}).get(rule.milestone)
+		if not WorldCalendar.integer_between(recorded,0,day): return false
+		var years: int = day/WorldCalendar.DAYS_PER_YEAR-int(recorded)/WorldCalendar.DAYS_PER_YEAR
+		if years<int(rule.min) or years>int(rule.get("max",WorldCalendar.MAX_DAY)): return false
+	if config.has("any_of") and not config.any_of.any(func(branch): return eligible(narrative,branch,npc_id,day)): return false
 	for flag: String in config.get("requires_flags",[]):
 		if not narrative.flags.get(flag,false): return false
 	for flag: String in config.get("excludes_flags",[]):

@@ -9,7 +9,7 @@
   "max_spirit": 12,
   "innate_armor_type": "灵甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 8,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {
@@ -70,7 +70,7 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "水栖灵兽",
-    "description": "栖于湿岩浅溪，以尾扫近敌，寒涧吐息凝霜，涧息与水息囊支撑持久战。",
+    "description": "栖于湿岩浅溪，身上溪纹随水光明灭，长尾贴着石面游动。以尾扫近敌，寒涧吐息凝霜，涧息与水息囊支撑持久战。",
     "traits": [
       "寒霜",
       "润脉回灵"

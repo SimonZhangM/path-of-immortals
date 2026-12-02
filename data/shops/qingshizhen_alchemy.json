@@ -7,8 +7,127 @@
   "crafting_tab": true,
   "crafting_label": "炼丹",
   "products": [
-    {"item_id":"base.map_item.hemostatic_pill","category":"pill"},
-    {"item_id":"base.map_item.t01_0101","category":"pill"},
-    {"item_id":"base.map_item.t01_0025","category":"pill"}
+    {
+      "item_id": "base.map_item.hemostatic_pill",
+      "category": "pill"
+    },
+    {
+      "item_id": "base.map_item.t01_0101",
+      "category": "pill"
+    },
+    {
+      "item_id": "base.map_item.t01_0025",
+      "category": "pill"
+    },
+    {
+      "item_id": "base.pill_recipe.hemostatic_pill",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.sinew_pill",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.detox_powder",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0025",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0026",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0027",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.mortal"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0101",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0102",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0103",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0104",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0105",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0106",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0107",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0108",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0109",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0110",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0105_alternate",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0108_alternate",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.t01_0110_alternate",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.jinsuidan",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.ningxidan",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.pill_recipe.qingshangdan",
+      "category": "pill_recipe",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    }
   ]
 }

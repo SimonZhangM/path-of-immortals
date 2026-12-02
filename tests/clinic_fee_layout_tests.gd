@@ -77,7 +77,7 @@ func run() -> void:
 				check(child.get_theme_font("font").font_names[0]=="KaiTi","both cost names use KaiTi")
 	check(view.care_label.get_theme_font_size("font_size")==19 and view.consultation_label.get_theme_font_size("normal_font_size")==21 and view.consultation_due.get_theme_font_size("font_size")==21 and view.supplies_label.get_theme_font_size("font_size")==23 and view.fee_label.get_theme_font_size("font_size")==26,"remaining fee text all one point smaller")
 	var coin: TextureRect = view.get_node("TreatmentFeeCoin")
-	check(coin.size.is_equal_approx(Vector2(22,29)*0.9) and (coin.get_rect().get_center()+view.ORIGIN).is_equal_approx(Vector2(942,765.5)),"coin ten percent smaller about same center")
+	check(coin.size.is_equal_approx(Vector2(22,29)*0.9) and (coin.get_rect().get_center()+view.ORIGIN).is_equal_approx(Vector2(942,775.5)),"coin ten percent smaller about same center")
 	check(view.confirm_button.size.is_equal_approx(Vector2(300,92)*0.95) and (view.confirm_button.get_rect().get_center()+view.ORIGIN).is_equal_approx(Vector2(1230,761)),"button five percent smaller about same center")
 	check(view.confirm_label.get_rect().is_equal_approx(view.confirm_button.get_rect()) and view.confirm_label.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER and view.confirm_label.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"button caption stays centered")
 	check(is_equal_approx(view.motto.get_rect().get_center().x,view.confirm_button.get_rect().get_center().x) and view.motto.horizontal_alignment==HORIZONTAL_ALIGNMENT_CENTER,"motto aligned with button center")

@@ -34,7 +34,7 @@ func run() -> void:
 		panel.show_aid(entry, index, 3)
 		await settle()
 		check(panel.entry_counter.text == "（%d/3）" % (index + 1), "current entry counter")
-		check(panel.entry_buttons[-1].position == Vector2(588, 301) and panel.entry_buttons[1].position == Vector2(688, 301), "navigation at marked positions left of title")
+		check(panel.entry_buttons[-1].position == Vector2(604, 283) and panel.entry_buttons[1].position == Vector2(686, 283), "navigation follows updated paper left of title")
 		for i in 2:
 			var card: TextureRect = panel.reward_backgrounds[i]
 			check(card.texture.resource_path.ends_with("-weixuanzhong.webp"), "all rewards preserve the normal frame texture")
@@ -45,7 +45,7 @@ func run() -> void:
 			check(panel.reward_buttons[i].get_theme_stylebox("normal") is StyleBoxEmpty and panel.reward_buttons[i].get_theme_stylebox("hover") is StyleBoxEmpty, "no extra selected or hover decoration")
 		for control: Control in panel.aid_controls:
 			if control is TextureRect and control.size == Vector2(157, 157):
-				check(control.position + Vector2(32, 32) == Vector2(635, 372), "main request image moved into requested lower area")
+				check(control.position + Vector2(32, 32) == Vector2(635, 360), "main request image fits updated paper")
 			if control is Label and control.text == entry.title:
 				check("HarmonyOS Sans SC" in control.get_theme_font("font").base_font.font_names, "request title uses Huawei font")
 				check(control.get_theme_font_size("font_size") == 37 and is_equal_approx(control.get_theme_font("font").variation_embolden, 0.12), "request title smaller and visibly bold")
@@ -77,7 +77,7 @@ func run() -> void:
 	for control in [page.previous_caption, page.next_caption]:
 		check("HarmonyOS Sans SC" in control.get_theme_font("font").font_names, "prayer header uses Huawei font")
 	check(page.previous_button.tooltip_text.is_empty() and page.next_button.tooltip_text.is_empty(), "prayer simple tooltips removed")
-	check(page.image_slots.incense_image.position + Vector2(32, 32) == Vector2(655, 455), "incense image up five pixels")
+	check(page.image_slots.incense_image.position + Vector2(32, 32) == Vector2(655, 443), "incense image follows updated offering frame")
 	check(page.duration_value.position.x + 32 == 1256, "duration left ten pixels")
 	await settle()
 	var minus_center: Vector2 = page.minus_button.position + page.minus_button.size * page.minus_button.scale * 0.5

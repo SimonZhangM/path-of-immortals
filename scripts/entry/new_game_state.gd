@@ -82,6 +82,7 @@ static func create(details: Dictionary, registry: ContentRegistry) -> Dictionary
 		"growth": growth,
 		"learning": CultivationKnowledge.new().snapshot(),
 		"bag_capacity": int(config.bag_capacity),
+		"bag_capacity_version": MapLoadoutState.BAG_CAPACITY_VERSION,
 		"spirit_stones": int(config.spirit_stones),
 		"purchase_serial": 0,
 		"calendar": calendar,

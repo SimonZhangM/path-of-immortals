@@ -103,3 +103,7 @@ static func date_text(record: Dictionary, full := false) -> String:
 	var prefix: String=rules().world_name+"·"
 	if full: prefix+="第"+chinese_number(parts.cycle)+"纪·"
 	return prefix+str(rules().year_names[parts.year_index])+"年·"+month_day(parts.month,parts.day)
+
+static func year_text(day: int) -> String:
+	var year: int = day / DAYS_PER_YEAR
+	return "第"+chinese_number(year/YEARS_PER_CYCLE+1)+"纪·"+str(rules().year_names[year%YEARS_PER_CYCLE])+"年"

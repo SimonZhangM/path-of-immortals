@@ -21,7 +21,7 @@
     "kind": "debuff",
     "icon": "res://assets/debuff-jin-2.webp",
     "color": "ffe98c",
-    "description": "首次1秒后开始，每秒按当前层数直接扣气血，绕过盾甲；生效起持续5秒，追加刷新到期但保留下一跳。"
+    "description": "施加后持续4秒，第1秒起每秒按当前层数直接扣气血，绕过盾甲；到期前叠加刷新持续4秒，保留原扣血节奏；到期同刻不续叠，重新施加需等待1秒。"
   },
   {
     "id": "vitality",
@@ -150,7 +150,9 @@
     "icon": "res://assets/buff-lei.webp",
     "color": "d0a0ff",
     "description": "本身无效果，每累积10层生成1层雷盾。",
-    "related_keywords": ["雷盾"]
+    "related_keywords": [
+      "雷盾"
+    ]
   },
   {
     "id": "thunder_mark",

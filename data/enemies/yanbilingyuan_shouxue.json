@@ -9,7 +9,7 @@
   "max_spirit": 40,
   "innate_armor_type": "重甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 53,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {

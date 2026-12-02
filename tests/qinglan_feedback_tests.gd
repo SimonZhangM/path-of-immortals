@@ -73,7 +73,7 @@ func run() -> void:
 	root.size = Vector2i(1920,1080)
 	while not Departure.story(map.loadout).active.is_empty(): map._advance_dialogue()
 	map.qinglan_departure_controller.try_arrival(SECT+".point.n31",true)
-	await create_timer(0.3).timeout
+	await create_timer(MapEventPicture.FADE_IN_SECONDS+0.1).timeout
 	var controller = map.qinglan_departure_controller
 	var initial_position: Vector2 = controller.choices.position
 	# A failed entry must restore both buttons and full opacity.
@@ -87,7 +87,7 @@ func run() -> void:
 	check(controller.choices.modulate.a>0 and controller.choices.modulate.a<1,"buttons fade progressively")
 	check(absf(controller.choices.modulate.a-map.dialogue.picture.modulate.a)<0.05,"buttons and picture fade together")
 	check(controller.choices.position.is_equal_approx(initial_position),"buttons stay in place while fading")
-	await create_timer(0.25).timeout
+	await create_timer(MapEventPicture.FADE_OUT_SECONDS+MapEventPicture.FADE_IN_SECONDS+0.15).timeout
 	check(current_scene==map and controller.choices.visible and not controller.fight_button.disabled and is_equal_approx(controller.choices.modulate.a,1.0),"entry failure restores choice")
 	map.inventory_save_path = real_path
 	click(controller.fight_button)

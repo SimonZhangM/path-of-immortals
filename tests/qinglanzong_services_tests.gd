@@ -81,7 +81,7 @@ func run() -> void:
 	# Other rest sites retain their baked-in icons after blank-slot presentation.
 	var river: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_rest_n05.json"))
 	rest.present(river,false,map.loadout)
-	check(not rest.empty_title_icon.visible and not rest.empty_rest_icon.visible and rest.illustration.texture!=null,"ordinary rest artwork resets correctly")
+	check(not rest.empty_title_icon.visible and rest.inner_frame.visible and rest.illustration.texture!=null,"ordinary rest artwork resets correctly")
 	rest.hide()
 	place(map,SHOP_POINT)
 	check(map._try_start_event(SHOP_POINT,"click",true),"sect shop opens common trading dialog")

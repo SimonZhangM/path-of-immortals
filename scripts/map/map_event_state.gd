@@ -2,12 +2,19 @@ class_name MapEventState
 extends RefCounted
 
 signal encounter_changed(event_id: String)
+signal gathering_started(event_id: String)
 
 # Keys are globally unique map event instance IDs, never enemy species IDs.
 # Two nodes using the same enemy definition therefore die/respawn independently.
-# Run-scoped stable IDs survive map reinstantiation, but never write to disk.
+# Session-scoped IDs survive map travel, but must not cross a save/new-game load.
 static var session_completed: Dictionary = {}
 static var session_encounters: Dictionary = {}
+
+static func begin_session() -> void:
+	# Replace rather than clear: a departing scene may still hold the old records.
+	# Claimed harvests, rewards and cooldowns are rebuilt from the loaded state.
+	session_completed = {}
+	session_encounters = {}
 
 var registry: MapEventRegistry
 var completed: Dictionary
@@ -22,6 +29,7 @@ var enemy_available: Callable
 var event_unlocked: Callable
 var chest_resolver: Callable
 var encounter_followup_resolver: Callable
+var gathering_introduced: Callable
 var _active_snapshot: Dictionary = {}
 var _location_parent: Dictionary = {}
 var narrative_rng := RandomNumberGenerator.new()
@@ -48,7 +56,20 @@ func _available(event: Dictionary) -> bool:
 func is_active() -> bool:
 	return not active_id.is_empty()
 
-func try_start(point_id: String, current_point_id: String, stationary: bool, trigger: String = "click", first_visit := false) -> bool:
+func target_available(point_id: String) -> bool:
+	# Read-only availability for resource/encounter tracking, independent of
+	# whether another dialog is open or the player is standing on this node.
+	var event_id: String = registry.by_point.get(point_id, "")
+	if event_id.is_empty(): return true
+	var event := resolved_event(event_id)
+	if completed.has(event_id) and not event.has("harvest_source_event_id"): return false
+	if not _available(event): return false
+	if event.get("type") == "chest" and reward_claimed.is_valid() and reward_claimed.call(event.reward_id): return false
+	for prerequisite in registry.events[event_id].get("requires_completed", []):
+		if not completed.has(prerequisite): return false
+	return true
+
+func try_start(point_id: String, current_point_id: String, stationary: bool, trigger: String = "click", first_visit := false, story_trigger := false) -> bool:
 	if is_active() or not stationary or point_id != current_point_id:
 		return false
 	var event_id: String = registry.by_point.get(point_id, "")
@@ -67,6 +88,10 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 	for prerequisite in registry.events[event_id].get("requires_completed", []):
 		if not completed.has(prerequisite):
 			return false
+	# Gathering is introduced once per harvest cycle, independently of discovery
+	# and completion. Authored story continuations may explicitly reopen it.
+	if event.type == "gathering" and trigger == "arrival" and not story_trigger and gathering_introduced.is_valid() and gathering_introduced.call(event_id):
+		return false
 	active_id = event_id
 	_active_snapshot = event
 	# Authored location copy is stable; random species copy is only a fallback.
@@ -80,6 +105,7 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 	if event.has("harvest_source_event_id"): phase = "reward"
 	if event.type == "chest" and event.has("observation"):
 		phase = "chest_observation"
+	if event.type == "gathering": gathering_started.emit(event_id)
 	return true
 
 func active_event() -> Dictionary:

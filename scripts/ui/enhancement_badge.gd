@@ -15,5 +15,5 @@ static func add_to(parent: Control, level: int, edge := 20.0) -> void:
 	parent.add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(badge)
-	badge.position = Vector2(2, 2)
+	badge.position = Vector2(1, 3)
 	badge.size = Vector2.ONE * edge

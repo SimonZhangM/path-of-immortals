@@ -9,7 +9,7 @@
   "max_spirit": 14,
   "innate_armor_type": "轻甲",
   "innate_armor_capacity": 0,
-  "initial_armor": 9,
+  "initial_armor": 0,
   "initialize_equipped_full": true,
   "battle_enabled": true,
   "progression_rewards": {
@@ -85,7 +85,7 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "草木灵物",
-    "description": "藤根化形，借飞叶攻敌、抽芽养息，苞中露水能不断补充灵力。",
+    "description": "盘曲藤根聚成身躯，碧叶间凝着露珠。它借飞叶攻敌、抽芽养息，苞中露水能不断补充灵力。",
     "traits": [
       "生机恢复",
       "周期回灵"

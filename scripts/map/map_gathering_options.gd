@@ -14,6 +14,7 @@ var item_name_offset_y := 0.0
 var item_tags_offset_y := 0.0
 var method_name_offset_y := 0.0
 var gathering_animation: Dictionary = {}
+var event_yield_multipliers: Dictionary = {}
 
 static func path_for_record(record: Dictionary) -> String:
 	return "res://data/ui/mining_options.json" if record.get("category") == "mineral" else "res://data/ui/gathering_options.json"
@@ -23,6 +24,10 @@ func load_options(path := "res://data/ui/gathering_options.json") -> String:
 	if not raw is Dictionary or not raw.get("methods") is Array or raw.methods.size() != 3:
 		return "采集方式配置必须包含三种方式。"
 	var native_buttons: Variant = raw.get("text_buttons", false)
+	var yield_multipliers: Variant = raw.get("event_yield_multipliers", {})
+	if not yield_multipliers is Dictionary: return "采集节点产量倍率配置无效。"
+	for event_id: Variant in yield_multipliers:
+		if not event_id is String or not event_id.begins_with("base.map_event.") or not ContentRegistry._positive_integer(yield_multipliers[event_id]): return "采集节点产量倍率无效。"
 	if not ContentRegistry._positive_integer(raw.get("location_font_size", 25)): return "地点描述字号无效。"
 	for key in ["item_name_offset_y", "item_tags_offset_y", "method_name_offset_y"]:
 		var offset: Variant = raw.get(key, 0)
@@ -78,11 +83,17 @@ func load_options(path := "res://data/ui/gathering_options.json") -> String:
 	item_tags_offset_y = float(raw.get("item_tags_offset_y", 0))
 	method_name_offset_y = float(raw.get("method_name_offset_y", 0))
 	gathering_animation = raw.get("gathering_animation", {}).duplicate(true)
+	event_yield_multipliers = yield_multipliers.duplicate(true)
 	return ""
 
-func forecast(index: int) -> Dictionary:
+func forecast(index: int, event_id := "") -> Dictionary:
 	if index < 0 or index >= methods.size(): return {}
 	var method := methods[index]
-	return {"method_id": method.id, "name": method.name, "base": int(method.base),
+	var result := {"method_id": method.id, "name": method.name, "base": int(method.base),
 		"extra_min": int(method.extra_min), "extra_max": int(method.extra_max),
 		"total_min": int(method.base + method.extra_min), "total_max": int(method.base + method.extra_max), "days": int(method.days)}
+	var multiplier := int(event_yield_multipliers.get(event_id, 1))
+	result.yield_multiplier = multiplier
+	for key in ["base", "extra_min", "extra_max", "total_min", "total_max"]:
+		result[key] *= multiplier
+	return result

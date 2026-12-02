@@ -21,6 +21,10 @@ func configure(raw: Variant, state: MapLoadoutState, trade_rules: Variant = null
 	for key in ["title","description"]:
 		if not raw.get(key) is String or raw[key].is_empty(): return "商铺文案缺失。"
 	if not raw.get("crafting_tab",false) is bool: return "生产页签开关无效。"
+	if raw.has("enhancement_service"):
+		var service: Variant = raw.enhancement_service
+		if service not in ["blacksmith", "sect"] or not raw.get("crafting_tab",false): return "强化服务配置无效。"
+		if raw.get("profile", "") != "base.shop_profile."+str(service): return "强化服务与商铺类型不符。"
 	if raw.has("crafting_label") and (not raw.crafting_label is String or raw.crafting_label.strip_edges().is_empty()): return "生产页签名称无效。"
 	if raw.has("leave_label") and (not raw.leave_label is String or raw.leave_label.strip_edges().is_empty()): return "商铺离开按钮文案无效。"
 	if trade_rules == null: trade_rules = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH))
@@ -189,8 +193,9 @@ func product(item_id: String) -> Dictionary:
 func _sale_allowed(state: MapLoadoutState, item_id: String) -> bool:
 	var record: Dictionary = state.records.get(item_id,{})
 	if category_for(record).is_empty(): return false
-	if record.get("favorite",false) or record.get("key_item",false): return false
-	if record.get("category","") in ["key","quest"]: return false
+	if record.get("favorite",false): return false
+	var tool_sale: bool = record.get("gathering_tool", {}).get("sellable", false)
+	if not tool_sale and (record.get("key_item",false) or record.get("category","") in ["key","quest"]): return false
 	return record.get("board_layout","")!=state.board.id
 
 func sale_items(state: MapLoadoutState, category := "all") -> Array:

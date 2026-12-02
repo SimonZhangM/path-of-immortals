@@ -84,7 +84,7 @@ func configure(speaker: String, lines: Array, library: NpcDialogueLibrary, statu
 	text_label.size = Vector2(TEXT_WIDTH,bubble.size.y)
 	var face: Texture2D
 	if is_player:
-		face = PLAYER_FRAMES.portrait_for(status.cultivation_rank_id)
+		face = PLAYER_FRAMES.portrait_for(status.cultivation_rank_id, status.gender)
 	else:
 		face = null if library.definition.portrait.is_empty() else load(library.definition.portrait)
 		if library.definition.has("portrait_region"):

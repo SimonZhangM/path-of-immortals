@@ -1,6 +1,6 @@
 class_name RiverBountyQuest
 extends RefCounted
-## One-time commission; notice-board entry and inventory delivery are separate facts.
+## One-time commission; the mayor briefs new acceptances at the street entrance.
 const ID := "quest.prologue.hewanchuhuan"
 const PREFIX := "base.map_event.quest.hewanchuhuan."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/river_bounty.json"))
@@ -17,6 +17,12 @@ static func story(state: MapLoadoutState) -> Dictionary:
 
 static func board() -> Dictionary:
 	return boards[data.board_id].location
+
+static func legacy_board() -> Dictionary:
+	return {"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n18"}
+
+static func legacy_mayor() -> Dictionary:
+	return {"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n11"}
 
 static func accepted(state: MapLoadoutState) -> bool:
 	return not story(state).accepted_location.is_empty()
@@ -49,7 +55,7 @@ static func configuration_error() -> String:
 
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary or not raw.get("active") is String or not raw.get("location") is Dictionary: return false
-	if raw.get("accepted_location") not in ["",data.accepted_location]: return false
+	if raw.get("accepted_location") not in ["",data.accepted_location,"青石镇·公告板"]: return false
 	for key in ["line","accepted_at","updated_at"]:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
 	for key in ["choice_pending","reward_pending","informed","delivery_revealed","completed"]:
@@ -59,7 +65,10 @@ static func valid(raw: Variant) -> bool:
 	if raw.active.is_empty(): return raw.line==0 and raw.location.is_empty() and not raw.reward_pending and not raw.choice_pending
 	if raw.completed or not data.scenes.has(raw.active): return false
 	if raw.line>=data.scenes[raw.active].lines.size(): return false
-	if raw.location!=(board() if raw.active in ["notice","accepting","decline"] else data.mayor): return false
+	# Preserve an already-open notice at its original location; new notices use board().
+	if raw.active in ["notice","accepting","decline"]:
+		if raw.location not in [board(),legacy_board()]: return false
+	elif raw.location not in [data.mayor,legacy_mayor()]: return false
 	if raw.choice_pending and (raw.active!="notice" or raw.line!=data.scenes.notice.lines.size()-1): return false
 	if raw.reward_pending and (raw.active!="delivery" or raw.line!=data.scenes.delivery.lines.size()-1): return false
 	if raw.choice_pending and raw.reward_pending: return false
@@ -94,8 +103,11 @@ static func interaction(state: MapLoadoutState, map_id: String, point_id: String
 
 static func marker_points(state: MapLoadoutState, map_id: String) -> Array[String]:
 	var points: Array[String] = []
-	for location: Dictionary in [board(),data.mayor]:
-		if location.map_id==map_id and not arrival(state,map_id,location.point_id).is_empty(): points.append(location.point_id)
+	var locations: Array = [board(),data.mayor]
+	if not story(state).active.is_empty() and story(state).location not in locations:
+		locations.append(story(state).location)
+	for location: Dictionary in locations:
+		if location.map_id==map_id and location.point_id not in points and not arrival(state,map_id,location.point_id).is_empty(): points.append(location.point_id)
 	return points
 
 static func event(scene: String) -> Dictionary:
@@ -142,11 +154,12 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			elif saved.active=="notice": saved.choice_pending = true
 			elif saved.active=="delivery": saved.reward_pending = true
 			else:
-				if saved.active=="details": saved.informed = true
+				if saved.active in ["accepting","details"]: saved.informed = true
 				_finish(saved)
 		"accept":
 			if not saved.reward_pending: return ""
-			if next.map_location!=data.mayor or not saved.informed: return "请到古树下找周秉和交付。"
+			# An already-open legacy handover may finish where it was saved.
+			if next.map_location!=saved.location or saved.location not in [data.mayor,legacy_mayor()] or not saved.informed: return "请回客栈前街口找周秉和交付。"
 			if not ready(next): return "行囊中需备齐山狼尖牙2份、赤鬃獠牙1份，请备齐后再交付。"
 			var payment := int(data.rewards[0].quantity)
 			if next.spirit_stones>1000000000-payment: return "灵石已达持有上限，暂不能结算。"
@@ -183,6 +196,13 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.stage_id = "completed" if saved.completed else ("details" if not saved.informed else ("returning" if ready(state) else "gathering"))
 	result.objectives = data.objectives.duplicate(true)
 	result.objectives[0].completed = saved.informed
+	# Keep an already-open legacy conversation at its saved location.
+	if saved.active in ["accepting","details"]:
+		result.objectives[0].targets[0].map_id = saved.location.map_id
+		result.objectives[0].targets[0].point_id = saved.location.point_id
+	if saved.active=="delivery":
+		result.objectives[3].targets[0].map_id = saved.location.map_id
+		result.objectives[3].targets[0].point_id = saved.location.point_id
 	for i in data.materials.size():
 		var requirement: Dictionary = data.materials[i]
 		result.objectives[i+1].current = int(requirement.quantity) if saved.completed else mini(quantity(state,requirement.item_id),int(requirement.quantity))
@@ -193,5 +213,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = result.objectives.size()<4
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石河湾" if result.stage_id=="gathering" else "青石镇·古树","image":"res://assets/gamemap-qingshihewan.webp" if result.stage_id=="gathering" else "res://assets/map-quyu-qingshizhen.webp"}
+	result.location = {"name":"青石河湾" if result.stage_id=="gathering" else data.accepted_location,"image":"res://assets/gamemap-qingshihewan.webp" if result.stage_id=="gathering" else "res://assets/map-quyu-qingshizhen.webp"}
+	if not saved.active.is_empty() and saved.location==legacy_mayor(): result.location.name = "青石镇·古树"
 	return result

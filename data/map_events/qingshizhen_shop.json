@@ -5,9 +5,10 @@
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_shop.json",
   "presentation": {
-    "title_center_y": 135.5,
-    "background": "res://assets/tanchuang-qingshizhen-shangpu.webp",
-    "conversation_background": "res://assets/tanchuang-qingshizhen-shangpu2.webp",
+    "title_center_y": 139.5,
+    "background": "res://assets/tanchuang-tongyong-shangpu-jiaoyi.webp",
+    "conversation_background": "res://assets/tanchuang-tongyong-shangpu-chat.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-shangpu-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
   },

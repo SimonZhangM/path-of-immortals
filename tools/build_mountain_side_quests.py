@@ -50,24 +50,28 @@ def transfer(s,kind,needle=None,amount=1):
     s['transfer']={'line':index,'kind':kind,'quantity':amount}
 
 q6='quest.prologue.shanmenwaidebaofu';q7='quest.prologue.jielaidexianming';q8='quest.prologue.chaohenjiuji'
-town=location('qingshizhen',10);dock=location('qinglanshandao',25);alley=location('qingshizhen',34);outpost=location('qingshizhen',1);snack=location('qingshizhen',9);xu=location('baishacun',14)
+town=location('qingshizhen',8);dock=location('qinglanshandao',25);alley=location('qingshizhen',34);outpost=location('qingshizhen',1);snack=location('qingshizhen',9);xu=location('baishacun',14)
 quests={}
 for qid,title,summary,accepted,gate,slug in [
- (q6,'山门外的包袱','替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。','青石镇·水井边','mountain','shanmenwaidebaofu'),
+ (q6,'山门外的包袱','替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。','青石镇·北街路旁','mountain','shanmenwaidebaofu'),
  (q7,'借来的仙名','问不清巷中引荐的来由，找云舒一同去看看。','青石镇·集市巷口','token','jielaidexianming'),
  (q8,'潮痕旧记','记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。','青岚山道·东海栈桥','none','chaohenjiuji')]:
     quests[qid]={'title':title,'summary':summary,'accepted_location':accepted,'gate':gate,'scenes':{},'people':[], 'rewards':[],'image':f'res://assets/UI-task-mid-zhi-{slug}.webp','detail_image':f'res://assets/UI-task-right-zhi-{slug}.webp'}
 
+quests[q6]['legacy_accepted_locations']=['青石镇·水井边']
 s=quests[q6]['scenes']
-for key,title,loc,req,goal,img in [('intro','第一段 镇里托问',town,[],'向杜守安问明托付',None),('meet','第二段 码头上的年轻人',dock,['intro'],'到码头寻找杜明川','6-2'),('parcel','第三段 父亲准备的包袱',town,['meet'],'将近况告诉杜伯，收下包袱','6-3'),('deliver','第四段 把叮嘱带到',dock,['parcel'],'把包袱和叮嘱交给杜明川','6-4')]:
+for key,title,loc,req,goal,img in [('intro','第一段 镇里托问',location('qingshizhen',8),[],'向杜守安问明托付',None),('meet','第二段 码头上的年轻人',dock,['intro'],'到码头寻找杜明川','6-2'),('parcel','第三段 父亲准备的包袱',town,['meet'],'将近况告诉杜伯，收下包袱','6-3'),('deliver','第四段 把叮嘱带到',dock,['parcel'],'把包袱和叮嘱交给杜明川','6-4')]:
     s[key]=scene(section(parts[0],title),loc,req,goal,img)
+for father_key in ['intro','parcel']:
+    s[father_key]['legacy_locations']=[location('qingshizhen',10)]
 transfer(s['parcel'],'grant_item');transfer(s['deliver'],'take_item',s['deliver']['lines'][0])
 s['after']={'location':town,'requires':['deliver'],'optional':True,'objective':'', 'lines':['东西带到了。明川说，交代好码头的活就尽快回来。','知道回来就好。'], 'line_speakers':[ids['主角'],ids['杜守安']]}
+s['after']['legacy_locations']=[location('qingshizhen',10)]
 quests[q6]['final']='deliver'
 quests[q6]['item_id']='base.map_item.family_parcel'
 quests[q6]['item_reward']={'id':'base.map_reward.shanmenwaidebaofu.parcel','item_id':'base.map_item.family_parcel','quantity':1}
-quests[q6]['completion_reward']={'id':'base.map_reward.shanmenwaidebaofu.thanks','item_id':'base.currency.spirit_stones','quantity':2}
-quests[q6]['rewards']=copy.deepcopy(base['rewards']);quests[q6]['rewards'][0]['quantity']=2
+quests[q6]['completion_reward']={'id':'base.map_reward.shanmenwaidebaofu.thanks','item_id':'base.currency.spirit_stones','quantity':6}
+quests[q6]['rewards']=copy.deepcopy(base['rewards']);quests[q6]['rewards'][0]['quantity']=6
 # Existing completed saves can collect the newly authored thanks without repeating delivery.
 s['reward_claim']={'location':dock,'requires':['deliver'],'completion_receipt':True,'objective':'向杜明川收下谢礼','lines':s['deliver']['lines'][-2:],'line_speakers':s['deliver']['line_speakers'][-2:],'illustration':copy.deepcopy(s['deliver']['illustration'])}
 
@@ -77,16 +81,20 @@ for key,title,loc,req,goal,img in [('intro','第一段 巷口听见的话',alley
 for key, old_point in [('intro',9),('confront',9),('snacks',13)]:
     s[key]['legacy_locations']=[location('qingshizhen',old_point)]
 transfer(s['confront'],'grant_coins','今天多亏你们')
+s['confront']['transfer']['quantity']=6
+s['confront']['transfer']['allow_deferral']=False
 pay_index=next(i for i,t in enumerate(s['snacks']['lines']) if '在摊前付了钱' in t)
 s['snacks']['transfer']={'line':pay_index-1,'kind':'spend_coins','quantity':1}
 shortfall=lines(section(parts[1],'第四段 这顿你请').split('##### 灵石不足分支',1)[1].split('**支付衔接',1)[0])
 s['snacks']['shortfall_lines']=s['snacks']['lines'][:pay_index]+[t for _,t in shortfall]+s['snacks']['lines'][pay_index+1:]
 s['snacks']['shortfall_speakers']=s['snacks']['line_speakers'][:pay_index]+[speaker for speaker,_ in shortfall]+s['snacks']['line_speakers'][pay_index+1:]
 s['snacks']['shortfall_lines']=[t.replace('不是给你买的吗？','还分给我呀？').replace('又没说不给你吃。拿着，小心掉渣。','一包呢，我一个人哪吃得完。拿着，小心掉渣。') for t in s['snacks']['shortfall_lines']]
+for lines_key,start_key in [('lines','start_line'),('shortfall_lines','shortfall_start_line')]:
+    s['snacks']['illustration'][start_key]=next(i for i,t in enumerate(s['snacks'][lines_key]) if '拆开纸包，挑了一块完整的递过来' in t)
 quests[q7]['final']='snacks'
-quests[q7]['rewards']=[{'item_id':'base.currency.spirit_stone','name':'灵石','quantity':1,'icon':'res://assets/item-lingshi.webp'}]
+quests[q7]['rewards']=[{'item_id':'base.currency.spirit_stone','name':'灵石','quantity':6,'icon':'res://assets/item-lingshi.webp'}]
 # Use the existing currency reward record (icon/id) rather than creating a currency.
-quests[q7]['rewards']=copy.deepcopy(base['rewards']);quests[q7]['rewards'][0]['quantity']=1
+quests[q7]['rewards']=copy.deepcopy(base['rewards']);quests[q7]['rewards'][0]['quantity']=6
 
 s=quests[q8]['scenes']
 for key,title,loc,req,goal,img in [('intro','第一段 栈桥旁的旧痕',location('qinglanshandao',26),[],'记录栈桥旁的旧刻痕',None),('explain','第二段 许伯说起旧航路',xu,['intro'],'请许长海辨认旧刻痕','8-2'),('compile','第四段 第一页与后来许多页',xu,['mine','shore'],'与许伯核对三处记录','8-4')]:
@@ -119,7 +127,7 @@ entries=read('data/ui/task_list.json')
 long_id='quest.exploration.shanhailiuhen'
 entries['display_entries']=[x for x in entries['display_entries'] if x['id'] not in [*quests,long_id]]
 for qid,q in quests.items():
-    entries['display_entries'].append({'id':qid,'category':'side','title':q['title'],'summary':q['summary'],'image':q['image'],'detail_image':q['detail_image'],'stage_id':'active','introductions':{'active':q['summary'],'completed':{'shanmenwaidebaofu':'包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。','jielaidexianming':'行远收回钱款，留下了一块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。','chaohenjiuji':'登岸、避潮、归泊三处记录已整理成册，今后的山海留痕从这里继续。'}[qid.split('.')[-1]]},'accepted_at':None,'updated_at':None,'accepted_location':''})
+    entries['display_entries'].append({'id':qid,'category':'side','title':q['title'],'summary':q['summary'],'image':q['image'],'detail_image':q['detail_image'],'stage_id':'active','introductions':{'active':q['summary'],'completed':{'shanmenwaidebaofu':'包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。','jielaidexianming':'行远收回钱款，留下了六块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。','chaohenjiuji':'登岸、避潮、归泊三处记录已整理成册，今后的山海留痕从这里继续。'}[qid.split('.')[-1]]},'accepted_at':None,'updated_at':None,'accepted_location':''})
 entries['display_entries'].append({'id':long_id,'category':'side','title':'山海留痕','summary':'走遍苍澜界，记下各地刻痕的含义与它们指向的道路。','image':quests[q8]['image'],'detail_image':quests[q8]['detail_image'],'stage_id':'ongoing','introductions':{'ongoing':''},'accepted_at':None,'updated_at':None,'accepted_location':''})
 write('data/ui/task_list.json',entries)
 items=read('data/maps/inventory_items.json')

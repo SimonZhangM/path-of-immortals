@@ -4,6 +4,7 @@
   "point_id": "base.map.quyu.qingshihewan.point.n17",
   "trigger": "arrival",
   "quality": "下品",
+  "pool_id": "base.chest_pool.weapons",
   "reward_id": "base.map_reward.qingshihewan.chest_n27",
   "presentation": {
     "illustration": "res://assets/tanchuang-baoxiang-nanpolinyuan1.webp",
@@ -15,7 +16,7 @@
     "location_description": "河岸两片树林之间留着一条窄道，临水礁石旁草叶轻晃。树根探入碎石与落叶，一只木匣藏在背阴处。",
     "chest_name": "林根秘匣",
     "description": "一只深褐色木匣倚在树根旁，匣面缠着几缕细藤，隐约可见古朴的机关纹路，双格锁扣尚未损坏。",
-    "result_description": "你解开缠绕的细藤，开启匣盖上的机关。两处锁格依次弹开，露出本次可供挑选的物品。"
+    "result_description": "你解开细藤，拨动机关。两格各露出一件武器，旁边还有一些灵石。武器可任选一件。"
   },
   "respawn_days": 40
 }

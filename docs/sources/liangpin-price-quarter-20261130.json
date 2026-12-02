@@ -1,0 +1,231 @@
+{
+  "date": "2026-11-30",
+  "status": "confirmed",
+  "rule": "良品武器、防具、法器原价除以4，四舍五入；其他不变",
+  "changes": [
+    {
+      "id": "base.map_item.expansion_zhuofengjian",
+      "name": "灼锋剑",
+      "category": "weapon",
+      "old": 320,
+      "new": 80
+    },
+    {
+      "id": "base.map_item.expansion_sandieqiang",
+      "name": "三叠枪",
+      "category": "weapon",
+      "old": 400,
+      "new": 100
+    },
+    {
+      "id": "base.map_item.expansion_yizhengong",
+      "name": "倚阵弓",
+      "category": "weapon",
+      "old": 328,
+      "new": 82
+    },
+    {
+      "id": "base.map_item.expansion_panxijia",
+      "name": "磐息甲",
+      "category": "armor",
+      "old": 384,
+      "new": 96
+    },
+    {
+      "id": "base.map_item.expansion_huijidun",
+      "name": "回棘盾",
+      "category": "armor",
+      "old": 248,
+      "new": 62
+    },
+    {
+      "id": "base.map_item.expansion_yaoluohuwan",
+      "name": "药络护腕",
+      "category": "armor",
+      "old": 176,
+      "new": 44
+    },
+    {
+      "id": "base.map_item.expansion_jiexipei",
+      "name": "节息佩",
+      "category": "artifact",
+      "old": 300,
+      "new": 75
+    },
+    {
+      "id": "base.map_item.expansion_chengxinling",
+      "name": "澄心铃",
+      "category": "artifact",
+      "old": 256,
+      "new": 64
+    },
+    {
+      "id": "base.map_item.expansion_chengluping",
+      "name": "承露瓶",
+      "category": "artifact",
+      "old": 320,
+      "new": 80
+    },
+    {
+      "id": "base.map_item.expansion_liangyifenren",
+      "name": "两仪分刃",
+      "category": "weapon",
+      "old": 352,
+      "new": 88
+    },
+    {
+      "id": "base.map_item.expansion_taxiqiang",
+      "name": "踏隙枪",
+      "category": "weapon",
+      "old": 368,
+      "new": 92
+    },
+    {
+      "id": "base.map_item.expansion_huixiangong",
+      "name": "回弦弓",
+      "category": "weapon",
+      "old": 312,
+      "new": 78
+    },
+    {
+      "id": "base.map_item.expansion_chenfengfu",
+      "name": "沉锋斧",
+      "category": "weapon",
+      "old": 344,
+      "new": 86
+    },
+    {
+      "id": "base.map_item.expansion_mingguchui",
+      "name": "鸣鼓锤",
+      "category": "weapon",
+      "old": 356,
+      "new": 89
+    },
+    {
+      "id": "base.map_item.expansion_cangfenglinyi",
+      "name": "藏锋鳞衣",
+      "category": "armor",
+      "old": 376,
+      "new": 94
+    },
+    {
+      "id": "base.map_item.expansion_tingyuxiu",
+      "name": "听雨袖",
+      "category": "armor",
+      "old": 224,
+      "new": 56
+    },
+    {
+      "id": "base.map_item.expansion_shouyuxue",
+      "name": "守隅靴",
+      "category": "armor",
+      "old": 208,
+      "new": 52
+    },
+    {
+      "id": "base.map_item.expansion_huichaoruanjia",
+      "name": "回潮软甲",
+      "category": "armor",
+      "old": 360,
+      "new": 90
+    },
+    {
+      "id": "base.map_item.expansion_chenshahuyao",
+      "name": "沉砂护腰",
+      "category": "armor",
+      "old": 232,
+      "new": 58
+    },
+    {
+      "id": "base.map_item.expansion_zhaoxizhenxia",
+      "name": "照隙针匣",
+      "category": "artifact",
+      "old": 320,
+      "new": 80
+    },
+    {
+      "id": "base.map_item.expansion_luojinzhan",
+      "name": "落烬盏",
+      "category": "artifact",
+      "old": 288,
+      "new": 72
+    },
+    {
+      "id": "base.map_item.expansion_futingbo",
+      "name": "伏霆钵",
+      "category": "artifact",
+      "old": 384,
+      "new": 96
+    },
+    {
+      "id": "base.map_item.expansion_xukexia",
+      "name": "续壳匣",
+      "category": "artifact",
+      "old": 304,
+      "new": 76
+    },
+    {
+      "id": "base.map_item.expansion_yinbiqi",
+      "name": "引壁旗",
+      "category": "artifact",
+      "old": 304,
+      "new": 76
+    },
+    {
+      "id": "base.map_item.expansion_shoumingtaou",
+      "name": "守命陶偶",
+      "category": "artifact",
+      "old": 264,
+      "new": 66
+    },
+    {
+      "id": "base.map_item.expansion_yunxipan",
+      "name": "匀息盘",
+      "category": "artifact",
+      "old": 264,
+      "new": 66
+    },
+    {
+      "id": "base.map_item.expansion_chenglikou",
+      "name": "承力扣",
+      "category": "artifact",
+      "old": 240,
+      "new": 60
+    },
+    {
+      "id": "base.map_item.expansion_shumaishu",
+      "name": "疏脉梳",
+      "category": "artifact",
+      "old": 224,
+      "new": 56
+    },
+    {
+      "id": "base.map_item.expansion_dingweiyan",
+      "name": "定位砚",
+      "category": "artifact",
+      "old": 256,
+      "new": 64
+    },
+    {
+      "id": "base.map_item.expansion_hexigui",
+      "name": "合息圭",
+      "category": "artifact",
+      "old": 320,
+      "new": 80
+    },
+    {
+      "id": "base.map_item.expansion_xingxiling",
+      "name": "醒息铃",
+      "category": "artifact",
+      "old": 256,
+      "new": 64
+    },
+    {
+      "id": "base.map_item.expansion_liuzhenzhan",
+      "name": "留真盏",
+      "category": "artifact",
+      "old": 280,
+      "new": 70
+    }
+  ]
+}

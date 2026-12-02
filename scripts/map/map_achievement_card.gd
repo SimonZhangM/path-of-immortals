@@ -217,7 +217,11 @@ static func number(value: float) -> String:
 static func reward_text(reward: Dictionary) -> String:
 	var names := {"hp_flat":"气血上限", "stamina_flat":"体力上限", "spirit_flat":"灵力上限", "resource_bp":"三项上限", "cultivation_bp":"修为获取", "experience_bp":"历练获取", "damage_bp":"所有攻击伤害", "crit_bp":"武器暴击率", "evasion_bp":"闪避率", "alchemy_bp":"额外出丹概率", "hp_regen_bp":"地图气血恢复", "stamina_regen_bp":"地图体力恢复", "spirit_regen_bp":"地图灵力恢复"}
 	var parts := PackedStringArray()
+	var flat_keys := ["hp_flat", "stamina_flat", "spirit_flat"]
+	var combined: bool = float(reward.get("hp_flat",0))>0 and reward.get("hp_flat")==reward.get("stamina_flat") and reward.get("hp_flat")==reward.get("spirit_flat")
+	if combined: parts.append("三项上限+"+number(float(reward.hp_flat)))
 	for key: String in reward:
+		if combined and key in flat_keys: continue
 		var value := float(reward[key]) / (100.0 if key.ends_with("_bp") else 1.0)
 		parts.append(str(names[key]) + "+" + number(value) + ("%/秒" if key.ends_with("regen_bp") else "%" if key.ends_with("_bp") else ""))
 	return "；".join(parts)

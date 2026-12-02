@@ -71,8 +71,8 @@
       "category": "main",
       "title": "青岚初阶",
       "summary": "辞别家人与故友，沿山路叩开青岚宗门，走上自己的修行路。",
-      "image": "res://assets/UI-task-mid-main-qinglanchujie.png",
-      "detail_image": "res://assets/UI-task-right-main-qinglanchujie.png",
+      "image": "res://assets/UI-task-mid-main-qinglanchujie.webp",
+      "detail_image": "res://assets/UI-task-right-main-qinglanchujie.webp",
       "stage_id": "mother",
       "introductions": {
         "mother": "引气入体后，你想起沈砚舟在医馆说过的话。去青岚宗求学的念头渐渐清晰，先和娘说说这个打算。",
@@ -106,7 +106,7 @@
       "detail_image": "res://assets/UI-task-right-zhi-yiguanbeiyao.webp",
       "stage_id": "gathering",
       "introductions": {
-        "gathering": "清禾在医馆托你补些止血草，青石河湾的林间草坡上就能找到。眼下还够用，不必赶路；采到合适的草药后，带回医馆交给她。",
+        "gathering": "清禾托你补些止血草，青石河湾的林间草坡、溪源药坡的岩荫草丛都能找到。选顺路的地方采齐三株，再带回医馆交给她。",
         "returning": "止血草已经备好，带回青石镇医馆，交给清禾吧。",
         "completed": "止血草已交给清禾，医馆添好了备用草药，药钱也已收妥。"
       },
@@ -191,14 +191,14 @@
       "category": "commission",
       "title": "河湾除患",
       "summary": "清一段河湾兽患，护一程往来平安。",
-      "image": "res://assets/UI-task-mid-commission-hewanchuhuan.png",
-      "detail_image": "res://assets/UI-task-right-commission-hewanchuhuan.png",
+      "image": "res://assets/UI-task-mid-commission-hewanchuhuan.webp",
+      "detail_image": "res://assets/UI-task-right-commission-hewanchuhuan.webp",
       "stage_id": "details",
       "introductions": {
-        "details": "镇里贴出了清理河湾兽患的悬赏。先到古树下找周镇长问清情况，知道该去哪些路段、带回什么凭证，再作打算。",
-        "gathering": "周镇长希望先清理常有人经过的河湾路段，以山狼尖牙和赤鬃獠牙作交验凭证。备齐后直接交给他，不必再回公告板。",
-        "returning": "所需尖牙与獠牙已经备齐，回镇交给周秉和，领取这份悬赏的酬劳。",
-        "completed": "凭证已经交给周秉和，八枚灵石的报酬也已收好。镇里会继续留意河湾的路况。"
+        "details": "周镇长请你协助清理河湾兽患。先听他说明需要清理的路段和交验凭证，再动身。",
+        "gathering": "周镇长希望先清理常有人经过的河湾路段，以山狼尖牙和赤鬃獠牙作交验凭证。备齐后回到客栈前街口，交给周镇长。",
+        "returning": "所需尖牙与獠牙已经备齐，回到客栈前街口找周秉和交付，领取这份悬赏的酬劳。",
+        "completed": "凭证已经交给周秉和，十八枚灵石的报酬也已收好。镇里会继续留意河湾的路况。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -230,7 +230,7 @@
       "stage_id": "active",
       "introductions": {
         "active": "问不清巷中引荐的来由，找云舒一同去看看。",
-        "completed": "行远收回钱款，留下了一块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。"
+        "completed": "行远收回钱款，留下了六块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -262,6 +262,55 @@
       "stage_id": "ongoing",
       "introductions": {
         "ongoing": ""
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "category": "character",
+      "title": "半日清闲",
+      "summary": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+      "image": "res://assets/UI-task-mid-zhi-banriqingxian.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-banriqingxian.webp",
+      "id": "quest.character.banriqingxian",
+      "stage_id": "active",
+      "introductions": {
+        "active": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+        "completed": "古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "category": "character",
+      "title": "古树寄愿",
+      "summary": "陪云舒寻一寻古树间的灵力，也在树下留一份心愿。",
+      "image": "res://assets/UI-task-mid-zhi-gushujiyuan.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-gushujiyuan.webp",
+      "id": "quest.character.gushujiyuan",
+      "stage_id": "active",
+      "introductions": {
+        "active": "陪云舒寻一寻古树间的灵力，也在树下留一份心愿。",
+        "completed": "古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.prologue.zhenwaixunhu",
+      "category": "commission",
+      "title": "镇外巡护",
+      "summary": "巡查河湾三处兽患，按月领取巡护报酬。",
+      "image": "res://assets/UI-task-mid-commission-hewanchuhuan.webp",
+      "detail_image": "res://assets/UI-task-right-commission-hewanchuhuan.webp",
+      "stage_id": "patrolling",
+      "introductions": {
+        "patrolling": "接取后，在青石河湾战胜三处不同的普通遭遇。返回客栈前街口领取十二灵石。本月仅可完成一次；跨月后重新接取。",
+        "returning": "本月三处巡护已经完成，回到青石镇客栈前街口领取十二灵石。",
+        "completed": "本月巡护报酬已领取。下月可再到客栈前街口查看新告示。"
       },
       "accepted_at": null,
       "updated_at": null,

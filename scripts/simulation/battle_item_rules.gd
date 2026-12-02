@@ -33,6 +33,7 @@ func available(id: String) -> bool:
 	return limit == 0 or record.uses < limit
 
 static func conditions_met(member: PartyMemberState, item: ItemData) -> bool:
+	if item.combat.has("requires_status") and T01CombatRules.layers(member,item.combat.requires_status) <= 0: return false
 	var condition: Dictionary = item.combat.get("activation_threshold", {})
 	if not condition.is_empty() and member.get(condition.resource) * condition.denominator > member.maximum(condition.resource) * condition.numerator: return false
 	return not item.combat.get("requires_missing_armor", false) or member.armor < member.maximum("armor")

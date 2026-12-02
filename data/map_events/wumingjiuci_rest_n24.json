@@ -5,7 +5,8 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-wumingjiuci-shimenjingtai.webp",
-    "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-wumingjiuci-shimenjingtai-mid.webp"
   },
   "rest_kind": "outdoor",
   "title": "石门静台",

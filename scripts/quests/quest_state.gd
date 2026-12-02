@@ -3,6 +3,7 @@ extends RefCounted
 ## Quest facts belong to the loadout transaction; widgets never advance them.
 const ID := "quest.prologue.yaoxiangruchang"
 const FLAG := "base.story.quest.yaoxiangruchang."
+const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 static var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/prologue.json"))
 
 static func initial(day: int, location := "") -> Dictionary:
@@ -10,12 +11,16 @@ static func initial(day: int, location := "") -> Dictionary:
 	for target: Dictionary in definition.objectives: counts[target.id] = 0
 	var quest := {"counts":counts,"accepted_at":day,"updated_at":day,"accepted_location":location}
 	quest.story = QuestStory.migrated(quest)
-	return {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial(),MountainSideQuests.PARCEL:MountainSideQuests.initial(),MountainSideQuests.NAME:MountainSideQuests.initial(),MountainSideQuests.MARKS:MountainSideQuests.initial()}
+	var result := {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial()}
+	for id: String in MountainSideQuests.IDS: result[id] = MountainSideQuests.initial()
+	result[Patrol.ID] = Patrol.initial()
+	return result
 
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary or not raw.get(ID) is Dictionary: return false
 	for id: String in raw:
-		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID]+MountainSideQuests.IDS: return false
+		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID,Patrol.ID]+MountainSideQuests.IDS: return false
+	if raw.has(Patrol.ID) and not Patrol.valid(raw[Patrol.ID]): return false
 	for id: String in MountainSideQuests.IDS:
 		if raw.has(id) and not MountainSideQuests.valid(id,raw[id]): return false
 	if raw.has(DeerRestQuest.ID) and not DeerRestQuest.valid(raw[DeerRestQuest.ID]): return false
@@ -49,6 +54,7 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
+	result[Patrol.ID] = Patrol.normalized(result.get(Patrol.ID,Patrol.initial()))
 	for id: String in MountainSideQuests.IDS:
 		result[id] = MountainSideQuests.normalized(result.get(id,MountainSideQuests.initial()), id)
 	for key in ["accepted_at","updated_at"]: result[ID][key] = int(result[ID][key])
@@ -130,6 +136,7 @@ static func delivery_units(state: MapLoadoutState) -> Array[String]:
 	return result
 
 static func sync_flags(state: MapLoadoutState) -> void:
+	Patrol.sync_month(state)
 	state.narrative.flags.erase(DeerRestQuest.LEGACY_REST_FLAG)
 	state.narrative.flags[DeerRestQuest.DRIVEN_FLAG] = DeerRestQuest.story(state).stage in ["cleared","completed"]
 	HerbQuest.refresh_objectives(state)
@@ -169,7 +176,7 @@ static func settle_delivery(state: MapLoadoutState) -> String:
 	if stage(state.quests)!="returning": return "请先完成本次采药。"
 	var units := delivery_units(state)
 	if units.is_empty(): return "储物袋中需要苦艾叶、溪露苔各3株，请备齐后继续交药。"
-	if state.spirit_stones>999999995: return "灵石已达持有上限，暂不能结算。"
+	if state.spirit_stones>1000000000-int(definition.rewards[0].quantity): return "灵石已达持有上限，暂不能结算。"
 	# Removal, completion and currency are committed in the caller's single save.
 	var next := state.snapshot()
 	for unit_id: String in units: next.owned_units.erase(unit_id)

@@ -5,7 +5,8 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan.webp",
-    "background": "res://assets/tanchuang-huifu-linjiangouhuo1.webp"
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan-mid.webp"
   },
   "title": "清潭草岸",
   "rest_kind": "outdoor",

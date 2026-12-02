@@ -6,7 +6,7 @@ signal gathering_requested(forecast: Dictionary)
 
 # Coordinates follow the existing artwork; trim only the outer transparent canvas.
 const CARD_RECTS := [Rect2(657,548,216,245), Rect2(918,548,211,245), Rect2(1175,548,214,245)]
-# Source-art bands calibrated to the 2026-10-09 background update.
+# The common backgrounds retain the original item and method-card bands.
 const HERB_FRAME := Rect2(730,198,267,286)
 const HERB_IMAGE_BOTTOM := 413.0
 const HERB_NAME_BOTTOM := 449.0
@@ -14,8 +14,8 @@ const FORECAST_FRAME := Rect2(1049,198,268,286)
 const METHOD_TIME_BOTTOM := 733.0
 const INK := Color("fbf4bf")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
-# Source-art inner rim x80 / y80..822 and heading divider's left end x618.
-const ILLUSTRATION_AREA := Rect2(80, 80, 538, 742)
+const ILLUSTRATION_AREA := Rect2(78,84,538,744)
+const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 var options := MapGatheringOptions.new()
 var selected_index := -1
 var canvas: Control
@@ -26,6 +26,7 @@ var location_illustration: TextureRect
 var location_frame: TextureRect
 var _location: Dictionary = {}
 var later_button: Button
+var later_caption: Label
 var method_cards: Array[Button] = []
 var action_buttons: Array[BaseButton] = []
 var value_labels: Array[RichTextLabel] = []
@@ -46,6 +47,7 @@ var _selected_textures: Array[Texture2D] = []
 var _busy := false
 var _gathering_model: MapLoadoutState
 var _gathering_record: Dictionary = {}
+var _gathering_event_id := ""
 var yield_labels: Array[Label] = []
 
 class HerbSlot extends Control:
@@ -96,14 +98,15 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build_location_illustration()
 	# Logo's visible right edge is source x689: halve the former 52px gap to 26px.
-	heading = _label("药村西坡", Rect2(715,91,208,86), 52, INK, false, true)
-	location_description = _label("", Rect2(947,91,257,86), options.location_font_size)
+	heading = _label("药村西坡", Rect2(715,100,218,81), 44, INK, false, true)
+	heading.clip_text = true
+	location_description = _label("", Rect2(947,100,257,81), options.location_font_size)
 	location_description.add_theme_font_override("font", _kai_font)
 	location_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	later_button = _hit_button("Later", Rect2(1216,108,204,55))
+	location_description.clip_text = true
+	later_button = _hit_button("Later", Rect2(1216,110,204,58))
 	later_button.pressed.connect(cancel)
-	_label("稍后再说", Rect2(1235,114,167,43), 27, INK, true, true)
-	_label(">", Rect2(1379,114,18,43), 27, INK, true, true).name = "LaterChevron"
+	later_caption = _label("稍后再说", Rect2(1216,110,178,58), 27, INK, true, true)
 	_label("预计收获", Rect2(FORECAST_FRAME.get_center().x-42,213,84,36), 20, INK, true, true)
 	var names := ["基础收获", "随机额外", options.activity+"方式", "实用工具"]
 	for row in 4:
@@ -116,6 +119,7 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	method_note = _label("", Rect2(FORECAST_FRAME.get_center().x-118,422,236,56), 18, INK, true)
 	method_note.add_theme_font_override("font", _kai_font)
 	method_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	method_note.clip_text = true
 	method_heading = _label("选择"+options.activity+"方式", Rect2(CARD_RECTS[1].get_center().x-108.5,497.5,217,37), 23, INK, true, true)
 	herb_slot = HerbSlot.new()
 	herb_slot.mouse_default_cursor_shape = CURSOR_POINTING_HAND
@@ -139,24 +143,30 @@ func _place(control: Control, rect: Rect2) -> void:
 func _build_location_illustration() -> void:
 	if options.illustration_frame.is_empty(): return
 	var frame_texture := load(options.illustration_frame) as Texture2D
-	# Preserve the border's native 463x694 source size; only follow popup scaling.
-	var frame_rect := Rect2(ILLUSTRATION_AREA.get_center()-frame_texture.get_size()*0.5, frame_texture.get_size())
 	location_illustration = TextureRect.new()
 	location_illustration.name = "LocationIllustration"
 	location_illustration.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
 	location_illustration.mouse_filter = MOUSE_FILTER_IGNORE
-	_place(location_illustration, frame_rect.grow(-4))
+	_place(location_illustration, ILLUSTRATION_AREA)
+	var fade := ShaderMaterial.new()
+	fade.shader = ILLUSTRATION_FADE
+	location_illustration.material = fade
 	location_frame = TextureRect.new()
 	location_frame.name = "LocationIllustrationFrame"
-	location_frame.texture = frame_texture
+	var atlas := AtlasTexture.new()
+	atlas.atlas = frame_texture
+	atlas.region = FRAME
+	location_frame.texture = atlas
 	location_frame.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	location_frame.stretch_mode = TextureRect.STRETCH_SCALE
 	location_frame.mouse_filter = MOUSE_FILTER_IGNORE
-	# Overlay the transparent original border; no extra tint or image editing.
-	_place(location_frame, frame_rect)
+	location_frame.z_index = location_illustration.z_index+1
+	_place(location_frame, FRAME)
 
-func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Dictionary = {}) -> void:
+func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Dictionary = {}, event_id := "") -> void:
+	_gathering_event_id = event_id
 	_gathering_model = model
 	_gathering_record = record.duplicate(true)
 	_location = options.locations.get(record.id, {}).duplicate(true)
@@ -165,7 +175,7 @@ func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Diction
 		var picture_path: String = _location.get("illustration", "")
 		location_illustration.texture = null if picture_path.is_empty() else load(picture_path)
 		location_illustration.visible = not picture_path.is_empty()
-		location_frame.visible = location_illustration.visible
+		location_frame.show()
 	location_description.text = _location.get("description", "")
 	_refresh_selection()
 	herb_slot.model = model if model.records.has(record.id) else null
@@ -327,7 +337,7 @@ func activate_method(index: int) -> void:
 	gathering_requested.emit(_forecast(index))
 
 func _forecast(index: int) -> Dictionary:
-	return Tools.forecast(options, index, _gathering_model, _gathering_record)
+	return Tools.forecast(options, index, _gathering_model, _gathering_record, _gathering_event_id)
 
 func _refresh_selection() -> void:
 	var tool := Tools.best(_gathering_model, _gathering_record)
@@ -353,6 +363,7 @@ func _refresh_selection() -> void:
 		method_note.text = ""
 		return
 	method_note.text = _location.get("notes", {}).get(forecast.method_id, "")
+	_fit_prose(method_note,18,14,_frame_scale())
 	var values := ["%d[color=#ffffff]%s[/color]" % [forecast.base,options.unit], "%d～%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit], forecast.name, tool_name]
 	if forecast.multiplier > 1:
 		values[1] = "%d或%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit]
@@ -372,7 +383,7 @@ func cancel() -> void:
 func _input(event: InputEvent) -> void:
 	if not visible: return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed: cancel()
+		if event.pressed and not contains_frame_point(event.position): cancel()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		cancel()
@@ -395,6 +406,28 @@ func _layout() -> void:
 			control.position.y = roundf((rect.get_center().y-FRAME.position.y)*factor-control.size.y*0.5)
 		if control == herb_art:
 			herb_art.center_visible_at((rect.get_center() - FRAME.position) * factor)
+	if location_illustration != null:
+		location_illustration.material.set_shader_parameter("draw_width",location_illustration.size.x)
+	var title_size := maxi(1,roundi(44*factor))
+	while title_size > maxi(1,roundi(26*factor)) and _title_font.get_string_size(heading.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x > heading.size.x:
+		title_size -= 1
+	heading.add_theme_font_size_override("font_size",title_size)
+	center_visible_text(heading)
+	center_visible_text(later_caption)
+	_fit_prose(location_description,options.location_font_size,16,factor)
+	_fit_prose(method_note,18,14,factor)
+
+func _fit_prose(label: Label, maximum: int, minimum: int, factor: float) -> void:
+	var font_size := maxi(1,roundi(maximum*factor))
+	while font_size > maxi(1,roundi(minimum*factor)):
+		var paragraph := TextParagraph.new()
+		paragraph.width = label.size.x
+		paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+		paragraph.add_string(label.text,_kai_font,font_size)
+		var height := paragraph.get_size().y + maxi(0,paragraph.get_line_count()-1)*label.get_theme_constant("line_spacing")
+		if height <= label.size.y: break
+		font_size -= 1
+	label.add_theme_font_size_override("font_size",font_size)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

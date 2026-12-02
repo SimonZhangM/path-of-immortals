@@ -24,7 +24,7 @@ func full_cd(id: String) -> int:
 func attach(id: String, inserted: bool) -> void:
 	var item: ItemData = sim._definitions[id]
 	timers[id] = {"reactive": 9_000_000.0, "entry": float(sim.insertion_cooldown_usec if inserted and item.category != "talisman" else 0), "cd": float(0 if item.combat.get("first_ready", false) else full_cd(id)), "at": sim.state.time_usec, "speed": 1.0, "token": 0, "auto": true, "enabled": true, "request": false, "selection": "", "speed_modifiers": {}}
-	if item.category == "talisman": timers[id].auto = false
+	if item.category == "talisman" or item.combat.get("default_manual",false): timers[id].auto = false
 	if item.combat.has("resource_threshold"):
 		timers[id].threshold_active = false
 		timers[id].speed = 0.0

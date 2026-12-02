@@ -167,7 +167,8 @@ func render_visual(scene:Node,ui:Control)->void:
 			var emblem_center: Vector2 = ui._battle_emblem.get_global_rect().get_center()
 			var ally_center: Vector2 = ui.ally_panel.cards[0].portrait.get_global_rect().get_center()
 			var enemy_center: Vector2 = ui.enemy_panel.cards[0].portrait.get_global_rect().get_center()
-			check(absf(emblem_center.y-ally_center.y)<0.1 and absf(emblem_center.y-enemy_center.y)<0.1,"replay image and both portrait centers share one horizontal line")
+			check(absf(emblem_center.y-ally_center.y)<0.1,"replay image follows the player portrait center")
+			check(is_equal_approx(ui.enemy_panel.cards[0].position.y,TeamPanel.ACTOR_Y_OFFSET),"replay preserves the enemy card's battle position")
 			print("REPLAY_PORTRAIT_CENTERS: ",resolution," emblem=",emblem_center.y," ally=",ally_center.y," enemy=",enemy_center.y)
 			var middle_x:=root.get_visible_rect().size.x*0.5
 			var emblem_x:float=(ui._battle_emblem.get_global_transform_with_canvas()*(ui._battle_emblem.size*0.5)).x

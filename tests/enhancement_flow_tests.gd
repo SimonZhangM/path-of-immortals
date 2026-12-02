@@ -134,14 +134,17 @@ func run() -> void:
 	check(count(state,ORE)==17,"selected material exact consumption")
 	if panel.animating: await panel.effect.finished
 	await settle()
-	check(panel.stage_label.text=="二次强化" and panel.slot_badges[0].visible,"stage updates after success presentation")
+	check(panel.main_record.is_empty() and panel.result_record.get("enhancement_level")==1 and not panel.slot_badges[0].visible,"success clears main and retains achieved result")
+	await click(panel.plus_buttons[0])
+	await choose(panel,"ui.enhance.0")
+	panel.selected_material = ORE
 	await click(panel.automatic_button)
 	await capture("second-preview-1920")
 	await click(panel.start_button)
 	check(state.unit_enhancements.get("ui.enhance.0")==2 and state.spirit_stones==159,"real button commits second upgrade")
 	if panel.animating: await panel.effect.finished
 	await settle()
-	check(panel.start_button.disabled and panel.stage_label.text=="已完成强化","max-stage button disabled")
+	check(panel.start_button.disabled and panel.main_record.is_empty() and panel.result_record.get("enhancement_level")==2,"completed inputs cleared and execution disabled")
 	check(panel.slot_badges[3].visible and not panel.refresh_buttons[1].visible,"completed result retains star and disables auxiliary slots")
 	await capture("completed-1920")
 	dialog.set_selling(true)

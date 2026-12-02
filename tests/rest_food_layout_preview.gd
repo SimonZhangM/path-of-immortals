@@ -22,9 +22,9 @@ func run() -> void:
 		check(dialog.warning.get_global_rect().end.x<=dialog.start_button.get_global_rect().position.x,"warning left / button right without overlap "+suffix)
 		check(dialog.start_button.get_meta("source_rect")==Rect2(1142,699,270,91),"shared camp and shelter button position "+suffix)
 		check(dialog.start_label.get_global_rect()==dialog.start_button.get_global_rect(),"button text follows button "+suffix)
-		check(dialog.description.get_meta("source_rect")==Rect2(850,199,562,123) and dialog.description.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"description centered between rule and section title "+suffix)
-		check(dialog.duration_caption.get_meta("source_rect").position.y==503,"duration caption down three on both pages "+suffix)
-		check(dialog.food_button.visible and not dialog.later_arrow.visible,"meal slot and artwork arrow "+suffix)
+		check(dialog.description.get_meta("source_rect")==Rect2(850,184,562,123) and dialog.description.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"description centered between rule and section title "+suffix)
+		check(dialog.duration_caption.get_meta("source_rect").position.y==493,"duration caption aligned with common card "+suffix)
+		check(dialog.food_button.visible and dialog.later_caption.get_meta("source_rect").size.x==178,"meal slot and space for baked arrow "+suffix)
 		check(int(event.recovery_percent)==(30 if suffix=="n05" else 50) and event.duration_days==1,"original rest balance "+suffix)
 		if DisplayServer.get_name()!="headless":
 			await RenderingServer.frame_post_draw
@@ -33,7 +33,7 @@ func run() -> void:
 	var home: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshizhen_home_rest.json"))
 	dialog.present(home,true,map.loadout)
 	await settle()
-	check(not dialog.food_button.visible and dialog.warehouse_button.visible,"home keeps warehouse layout")
+	check(dialog.food_button.visible and dialog.warehouse_button.visible and not dialog.warehouse_hint.visible,"home supports meal selection alongside warehouse")
 	if DisplayServer.get_name()=="headless":
 		var state: MapLoadoutState=map.loadout
 		var shop:=MapShop.new()

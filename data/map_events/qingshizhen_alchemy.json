@@ -5,10 +5,13 @@
   "trigger": "click",
   "catalog": "res://data/shops/qingshizhen_alchemy.json",
   "presentation": {
-    "title_center_y": 133.0,
-    "background": "res://assets/tanchuang-qingshizhen-liandanfang.webp",
-    "conversation_background": "res://assets/tanchuang-qingshizhen-liandanfang2.webp",
-    "crafting_background": "res://assets/tanchuang-qingshizhen-liandanfang2.webp",
+    "title_center_y": 139.5,
+    "background": "res://assets/tanchuang-tongyong-liandanfang-jiaoyi.webp",
+    "conversation_background": "res://assets/tanchuang-tongyong-liandanfang-chat.webp",
+    "crafting_background": "res://assets/tanchuang-tongyong-liandanfang-liandan.webp",
+    "crafting_success_background": "res://assets/tanchuang-tongyong-liandanfang-liandan-ok.webp",
+    "crafting_failure_background": "res://assets/tanchuang-tongyong-liandanfang-liandan-no.webp",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-liandanfang-boss.webp",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
   },

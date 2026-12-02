@@ -16,6 +16,9 @@ func commission_entry() -> Dictionary:
 
 func town_fixture() -> Dictionary:
 	var fixture := state.snapshot()
+	# Keep this original-bounty suite isolated; the shared chooser is covered by prologue_economy_tests.
+	var patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
+	fixture.granted_rewards[patrol.RECEIPT+str(patrol.month(state))] = {"item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":12}
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
@@ -23,10 +26,7 @@ func town_fixture() -> Dictionary:
 	return fixture
 
 func run() -> void:
-	# Exercise the retained legacy implementation in this process only.
-	# Production suspension is covered by town_commission_suspension_tests.gd.
-	Bounty.data.enabled = true
-	Bounty.boards[Bounty.data.board_id].commissions = [Bounty.ID]
+	check(Bounty.enabled(),"production commission reopened")
 	create_timer(55).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/river-bounty-20261107/run-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
@@ -41,7 +41,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
-	await switch_to("qingshizhen",18)
+	await switch_to("qingshizhen",37)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Bounty.configuration_error().is_empty(),"commission data valid")
 	var fixture := town_fixture()
@@ -49,9 +49,9 @@ func run() -> void:
 	fixture.quests[Bench.ID].visits = 2
 	check(state.restore(fixture).is_empty(),"legacy save loads without commission")
 	check(not Bounty.available(state) and not Bench.available(state),"main two completion and two tree visits no longer unlock either task")
-	arrive(18); arrive(11)
+	arrive(37); arrive(11)
 	check(not map.event_state.is_active() and Bench.story(state).active.is_empty() and Bounty.story(state).active.is_empty(),"locked arrivals do not open story")
-	arrive(18)
+	arrive(37)
 	fixture = state.snapshot()
 	fixture.quests[Bench.ID].visits = 0
 	var merchant: Dictionary = fixture.quests[MerchantRoadQuest.ID]
@@ -66,6 +66,20 @@ func run() -> void:
 	check(not Bounty.available(state) and not Bench.available(state),"rescue and return alone do not unlock before side two ends")
 	check(MerchantRoadQuest.command(state,path,"accept").is_empty(),"finish side two through actual reward transaction")
 	check(Bounty.available(state) and Bench.available(state) and Bench.story(state).visits==0,"both offers unlock with zero tree visits")
+	check(Bounty.arrival(state,"base.map.quyu.qingshizhen",Bounty.legacy_board().point_id).is_empty(),"old board starts no new commission")
+	var old_notice := state.snapshot()
+	old_notice.quests[Bounty.ID].merge({"active":"notice","line":0,"location":Bounty.legacy_board()},true)
+	old_notice.map_location = Bounty.legacy_board()
+	var legacy_state: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	check(legacy_state.restore(old_notice).is_empty(),"legacy board dialogue loads without losing progress")
+	check(Bounty.arrival(legacy_state,Bounty.legacy_board().map_id,Bounty.legacy_board().point_id)=="notice","legacy board dialogue resumes at original location")
+	check(Bounty.marker_points(legacy_state,"base.map.quyu.qingshizhen")==[Bounty.legacy_board().point_id],"legacy active notice keeps its marker")
+	check(Bounty.command(legacy_state,directory+"legacy-board.json","advance").is_empty() and Bounty.story(legacy_state).line==1,"legacy notice can continue and save")
+	old_notice = state.snapshot()
+	old_notice.quests[Bounty.ID].merge({"accepted_location":"青石镇·公告板","informed":true,"completed":true},true)
+	check(legacy_state.restore(old_notice).is_empty(),"old completed commission stays valid")
+	var completed_before := legacy_state.snapshot()
+	check(Bounty.command(legacy_state,directory+"legacy-complete.json","accept").is_empty() and legacy_state.snapshot()==completed_before,"old completion cannot receive raised reward again")
 	check(Bounty.marker_points(state,"base.map.quyu.qingshizhen")==[Bounty.board().point_id],"commission begins at announcement board only")
 	check(Bench.data.tree.point_id in Bench.marker_points(state,"base.map.quyu.qingshizhen"),"bench offer independently visible")
 	var board_sign: Sprite2D = map.river_bounty_controller.signs.entries[Bounty.board().point_id].overlay
@@ -75,7 +89,7 @@ func run() -> void:
 	check(commission_entry().is_empty(),"offer does not accept task automatically")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save unlocked state")
 	await switch_to("qingshizhen",17)
-	arrive(18)
+	arrive(37)
 	check(Bounty.story(state).active=="notice" and map.travel.paused and not map.dialogue.picture.requested_visible,"arrival opens direct announcement dialogue without invented picture")
 	await create_timer(0.4).timeout
 	await shot("01-notice")
@@ -90,7 +104,12 @@ func run() -> void:
 	finish_bounty()
 	await click(map.river_bounty_controller.choice_dialog.confirm_button)
 	finish_bounty()
-	check(Bounty.accepted(state) and not Bounty.story(state).informed and commission_entry().category=="commission","acceptance creates commission category entry")
+	check(Bounty.accepted(state) and Bounty.story(state).informed and commission_entry().category=="commission","street acceptance also completes mayor briefing")
+	# Keep exercising the tree briefing for saves accepted before the street rewrite.
+	var pending_briefing := state.snapshot()
+	pending_briefing.quests[Bounty.ID].informed = false
+	pending_briefing.quests[Bounty.ID].delivery_revealed = false
+	check(state.restore(pending_briefing).is_empty(),"legacy accepted but uninformed save remains valid")
 	check(Bounty.marker_points(state,"base.map.quyu.qingshizhen")==[Bounty.data.mayor.point_id],"accepted task guides to actual mayor away from board")
 	var blank := state.snapshot()
 	for id: String in blank.owned_units.keys():
@@ -99,11 +118,11 @@ func run() -> void:
 	check(state.add_reward({"id":"base.map_reward.test.bounty.wolf","item_id":"base.material.shanlang_fang","quantity":3}).is_empty(),"existing wolf materials allowed")
 	check(state.add_reward({"id":"base.map_reward.test.bounty.boar","item_id":"base.material.cslz_tusk","quantity":2}).is_empty(),"existing boar materials allowed")
 	check(not Bounty.story(state).completed and commission_entry().objectives.size()==1,"existing materials cannot bypass briefing")
-	arrive(11)
+	arrive(37)
 	check(Bounty.story(state).active=="details" and Bench.story(state).active.is_empty(),"mayor briefing has priority while bench remains available")
 	map._advance_dialogue()
 	check(MapLoadoutStore.save(state,path).is_empty(),"save briefing cursor")
-	await switch_to("qingshizhen",11)
+	await switch_to("qingshizhen",37)
 	check(Bounty.story(state).active=="details" and Bounty.story(state).line==1,"briefing resumes exact line")
 	finish_bounty()
 	check(Bounty.story(state).informed and commission_entry().objectives.size()==4,"briefing reveals ready inventory and delivery")
@@ -112,7 +131,7 @@ func run() -> void:
 	await create_timer(0.4).timeout
 	await shot("02-task")
 	map.set_task_open(false)
-	arrive(10); arrive(11)
+	arrive(10); arrive(37)
 	check(Bounty.story(state).active=="delivery","return to mayor starts delivery")
 	finish_bounty()
 	check(Bounty.story(state).reward_pending and map.reward_dialog.visible and map.dialogue.visible and not map.reward_dialog.shade.visible,"confirmation stays above dialogue")
@@ -128,8 +147,8 @@ func run() -> void:
 	var empty_before := state.snapshot()
 	check(not Bounty.command(state,path,"accept").is_empty() and state.snapshot()==empty_before,"missing materials fail without partial deduction")
 	check(commission_entry().objectives[2].current==0 and not commission_entry().objectives[3].completed,"counts follow live inventory")
-	map.river_bounty_controller.defer_receipt_button.pressed.emit()
-	check(not map.travel.paused and Bounty.story(state).active.is_empty(),"failed delivery can defer and collect materials")
+	check(map.reward_dialog.canvas.get_children().filter(func(child): return child is BaseButton and child.visible).size()==1,"delivery has no secondary deferral action")
+	check(map.travel.paused and Bounty.story(state).reward_pending,"failed delivery remains pending without partial changes")
 	# A legacy accepted bench keeps its progress even before the new prerequisite.
 	var legacy := state.snapshot()
 	legacy.quests[Bench.ID].accepted_location = Bench.data.accepted_location
@@ -139,7 +158,7 @@ func run() -> void:
 	map.river_bounty_controller.present()
 	var coins := state.spirit_stones
 	await click(map.reward_dialog.accept_button)
-	check(Bounty.story(state).completed and state.spirit_stones==coins+8,"confirmed delivery grants eight stones once")
+	check(Bounty.story(state).completed and state.spirit_stones==coins+18,"confirmed delivery grants eighteen stones once")
 	check(Bounty.quantity(state,"base.material.shanlang_fang")==1 and Bounty.quantity(state,"base.material.cslz_tusk")==1,"exactly two fangs and one tusk consumed, extra stock retained")
 	var settled := state.snapshot()
 	check(Bounty.command(state,path,"accept").is_empty() and state.snapshot()==settled,"repeat confirmation cannot repay")

@@ -9,7 +9,8 @@
       "base.gathering.quick": "摘取外侧熟果，\n避开青涩小果。",
       "base.gathering.careful": "拨开厚叶细采，\n挑取完整紫果。",
       "base.gathering.deep": "绕过灌丛查看，\n寻找隐蔽熟果。"
-    }
+    },
+    "illustration": "res://assets/tanchuang-caiyao-xiyuanyaopo-xipanziguocong.webp"
   },
   "reward_prefix": "base.map_reward.xiyuanyaopo.gathering_n20",
   "title": "溪畔紫果丛",

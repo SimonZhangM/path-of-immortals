@@ -8,7 +8,7 @@
   "spirit_stones": 0,
   "experience": 0,
   "cultivation_progress": 0,
-  "bag_capacity": 100,
+  "bag_capacity": 40,
   "board_id": "base.board.bag",
   "items": [
     {

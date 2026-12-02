@@ -1,4 +1,4 @@
 {
-  "base.warehouse.qingshizhen.home": {"name": "自己家仓库", "test_capacity": 99},
-  "base.warehouse.qinglanzong.home": {"name": "青岚宗住所仓库", "test_capacity": 99}
+  "base.warehouse.qingshizhen.home": {"name": "自己家仓库", "capacity": 100},
+  "base.warehouse.qinglanzong.home": {"name": "青岚宗住所仓库", "capacity": 100}
 }

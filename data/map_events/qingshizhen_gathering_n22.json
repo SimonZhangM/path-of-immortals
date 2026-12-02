@@ -9,7 +9,8 @@
       "base.gathering.quick": "挖取畦边参根，\n避开细小幼株。",
       "base.gathering.careful": "沿根颈缓缓松土，\n保留细长赤须。",
       "base.gathering.deep": "逐垄查看参株，\n寻找更多成熟参。"
-    }
+    },
+    "illustration": "res://assets/tanchuang-caiyao-qingshizhen-lipanshenpu.webp"
   },
   "reward_prefix": "base.map_reward.qingshizhen.gathering_n22",
   "title": "篱畔参圃",

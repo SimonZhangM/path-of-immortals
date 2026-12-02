@@ -233,11 +233,22 @@ func _set_menu_visible(shown: bool) -> void:
 
 func _close_saves() -> void:
 	if _navigating: return
+	if not is_instance_valid(save_browser):
+		_set_menu_visible(true)
+		return
+	_navigating = true
+	save_browser.busy = true
+	var transition := preload("res://scripts/entry/menu_black_transition.gd").new()
+	transition.name = "MenuBlackTransition"
+	get_tree().root.add_child(transition)
+	await transition.cover()
 	if is_instance_valid(save_browser):
 		save_browser.queue_free()
 	save_browser = null
 	_set_menu_visible(true)
 	music = EntryMusic.ensure_for(get_tree())
+	await transition.reveal()
+	_navigating = false
 
 func _load_slot(path: String) -> void:
 	if _navigating: return
@@ -275,7 +286,7 @@ func _load_game(path: String) -> void:
 	if not SaveSession.begin_resume(path):
 		loading.queue_free()
 		_navigating = false
-		_close_saves()
+		await _close_saves()
 		continue_button.hide()
 		error_label.text = "暂无可继续的存档。"
 		error_label.show()
@@ -284,7 +295,7 @@ func _load_game(path: String) -> void:
 	if result != OK:
 		loading.queue_free()
 		_navigating = false
-		_close_saves()
+		await _close_saves()
 		SaveSession.clear_selection()
 		error_label.text = "页面打开失败，请检查场景文件。"
 		error_label.show()

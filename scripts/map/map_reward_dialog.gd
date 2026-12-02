@@ -1,5 +1,6 @@
 class_name MapRewardDialog
 extends Control
+## Story receipts use the main confirmation only; do not append deferral links below it.
 
 signal accept_requested
 

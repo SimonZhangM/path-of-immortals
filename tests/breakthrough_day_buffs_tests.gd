@@ -82,9 +82,9 @@ func run() -> void:
 	timeout.set_paused(false); timeout.advance(2)
 	check(timeout.phase=="failed" and timeout.progress()==0 and timeout.elapsed_usec()==300000000,"timeout clears attempt at 300 seconds")
 	var failed := seed_new(19950,0,true)
-	failed.set_paused(false); failed.advance(5)
+	failed.set_paused(false)
+	prepare_result_write_failure(failed)
 	before=state.snapshot()
-	failed.training.save_path=directory+"missing/fail.json"
 	failed.advance(1)
 	check(failed.phase=="paused" and state.snapshot()==before,"failure cannot spend or promote")
 	# Old ongoing saves preserve elapsed days and earned points, without forged rates.

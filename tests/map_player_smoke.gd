@@ -15,6 +15,9 @@ func _run() -> void:
 	for frame in 4:
 		await process_frame
 	screen.set_process(false)
+	screen.loadout.growth.realm = 0
+	screen.loadout.growth.layer = 1
+	screen.loadout.changed.emit()
 	# Test movement/camera independently of arrival-triggered story modals.
 	screen.event_state.completed = {}
 	for event_id in screen.event_registry.events:
@@ -40,17 +43,20 @@ func _run() -> void:
 	_check(travel.mode == "idle", "cancelled press does not move player")
 	for action in ["idle", "walk", "run"]:
 		var frames := player.sprite_frames
-		_check(frames.get_frame_count(action) == {"idle": 16, "walk": 26, "run": 16}[action], "playback frame count: " + action)
-		_check(is_equal_approx(frames.get_animation_speed(action), {"idle": 12.0, "walk": 26.0, "run": 16.0 / 0.75}[action]), "authored animation pace: " + action)
-		var cell := Vector2(360, 360)
+		var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
+		var entry: Dictionary = definition.animations[action]
+		_check(frames.get_frame_count(action) == {"idle": 75, "walk": 38, "run": 22}[action], "playback frame count: " + action)
+		_check(is_equal_approx(frames.get_animation_speed(action), {"idle": 30.0, "walk": 45.0, "run": 35.0}[action]), "authored animation pace: " + action)
+		var cell := Vector2(entry.frame_size[0], entry.frame_size[1])
 		for i in frames.get_frame_count(action):
 			var texture := frames.get_frame_texture(action, i) as AtlasTexture
-			var columns := 6 if action == "walk" else 4
-			var expected := Rect2(Vector2((i % columns) * 360, (i / columns) * 360), cell)
+			var region: Array = entry.frame_regions[int(entry.frame_order[i])-1]
+			var expected := Rect2(region[0], region[1], region[2], region[3])
 			_check(texture.region == expected, "exact source cell in authored playback order")
 		player.play(action)
-		_check(is_equal_approx(cell.y * player.scale.y, 144.0), "animation padding compensated to retain actor size")
-		var feet_y: float = {"idle": 316.0, "walk": 314.0, "run": 315.0}[action]
+		_check(is_equal_approx(cell.y * player.scale.y, float(entry.display_frame_height)), "animation padding compensated to retain actor size")
+		var packed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level1-adoption-20261201/adoption.json")).male
+		var feet_y: float = float(packed[action].source_foot_anchor[1])-float(packed[action].crop_rect_xyxy[1])
 		_check(is_zero_approx((feet_y - cell.y * 0.5 + player.offset.y) * player.scale.y), "feet remain anchored across sheet resolutions")
 		var changes := [0]
 		var count_change := func() -> void: changes[0] += 1

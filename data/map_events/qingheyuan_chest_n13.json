@@ -16,7 +16,7 @@
     "location_description": "林木沿着岩坡生长，盘根与低矮灌木之间留着一块隐蔽空地。",
     "chest_name": "旧木箱",
     "description": "树根与岩石之间藏着一只旧木箱，箱盖上落着枯叶。",
-    "result_description": "你打开木箱，可以从中选择一件物品收下。"
+    "result_description": "你掀起箱盖，两件物品旁还留着一些灵石。物品可任选一件。"
   },
   "quality_mode": "player_realm"
 }

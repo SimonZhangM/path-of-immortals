@@ -3,6 +3,8 @@ extends Control
 signal confirmed(record: Dictionary)
 signal dismissed
 
+const Model = preload("res://scripts/map/map_enhancement_model.gd")
+
 var candidates: Array[Dictionary] = []
 var selected: Dictionary = {}
 var category := "all"
@@ -46,24 +48,7 @@ func _init() -> void:
 	layout.add_child(title_label)
 	tabs = HBoxContainer.new()
 	layout.add_child(tabs)
-	for pair in [["全部", "all"], ["武器", "weapon"], ["防具", "armor"], ["法器", "artifact"]]:
-		var filter := _button(pair[0])
-		filter.toggle_mode = true
-		filter.set_meta("category", pair[1])
-		filter.alignment = HORIZONTAL_ALIGNMENT_CENTER
-		filter.custom_minimum_size = Vector2(132, 38)
-		var button_art := StyleBoxTexture.new()
-		button_art.texture = load("res://assets/UI-start-button1.webp")
-		for key in ["normal", "disabled"]:
-			filter.add_theme_stylebox_override(key, button_art)
-		var active_art := StyleBoxTexture.new()
-		active_art.texture = load("res://assets/UI-start-button2.webp")
-		for key in ["hover", "pressed", "hover_pressed"]:
-			filter.add_theme_stylebox_override(key, active_art)
-			filter.add_theme_color_override("font_" + key + "_color", Color.BLACK)
-		filter.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-		filter.pressed.connect(func(): category = pair[1]; _rebuild())
-		tabs.add_child(filter)
+	set_categories(Model.BLACKSMITH_CATEGORIES)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -89,6 +74,28 @@ func _init() -> void:
 		if not selected.is_empty(): confirmed.emit(selected.duplicate(true)))
 	footer.add_child(confirm_button)
 	hide()
+
+func set_categories(categories: Array) -> void:
+	for child in tabs.get_children(): child.free()
+	var names := {"all":"全部", "weapon":"武器", "armor":"防具", "throwable":"暗器", "artifact":"法器", "talisman":"符箓"}
+	for key: String in ["all"]+categories:
+		var filter := _button(names.get(key,key))
+		filter.toggle_mode = true
+		filter.set_meta("category", key)
+		filter.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		filter.custom_minimum_size = Vector2(132, 38)
+		var button_art := StyleBoxTexture.new()
+		button_art.texture = load("res://assets/UI-start-button1.webp")
+		for state_name in ["normal", "disabled"]:
+			filter.add_theme_stylebox_override(state_name, button_art)
+		var active_art := StyleBoxTexture.new()
+		active_art.texture = load("res://assets/UI-start-button2.webp")
+		for state_name in ["hover", "pressed", "hover_pressed"]:
+			filter.add_theme_stylebox_override(state_name, active_art)
+			filter.add_theme_color_override("font_" + state_name + "_color", Color.BLACK)
+		filter.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+		filter.pressed.connect(func(): category = key; _rebuild())
+		tabs.add_child(filter)
 
 func present(rows: Array[Dictionary], title: String, allow_categories: bool) -> void:
 	candidates = rows.duplicate(true)
@@ -121,6 +128,7 @@ func _rebuild() -> void:
 		var item_name := _label(record.name, 20)
 		content.add_child(item_name)
 		var caption := "需求%d / %d" % [record.material_count, record.owned_count] if record.has("material_count") else preload("res://scripts/map/map_enhancement_model.gd").stage_name(int(record.get("enhancement_level", 0)))
+		if record.has("batch_owned"): caption += " · %d张" % record.batch_owned
 		var detail := _label(caption, 17)
 		if record.has("material_count"): detail.add_theme_color_override("font_color", Color("86e79a") if record.owned_count >= record.material_count else Color("ef8e85"))
 		content.add_child(detail)

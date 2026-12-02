@@ -116,6 +116,8 @@ func _ready() -> void:
 			if startup_error.is_empty():
 				_durable_loadout = loadout
 				_durable_snapshot = loadout.snapshot()
+				# Standalone battle entry also restores the saved portrait identity.
+				party[0].definition.gender = loadout.narrative.identity.get("gender", party[0].definition.get("gender", "male"))
 				party[0].inventory = loadout.inventory
 				party[0].knowledge = loadout.knowledge
 				party[0].test_spell_access = loadout.content_grants.get(MapLoadoutState.TEST_SPELL_GRANT, false)

@@ -20,7 +20,7 @@ func _ready() -> void:
 	map.startup_error = map.dialogue.prepare(registry)
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
 	signs.configure(map.content.get_node("Points"), map.sign_motion)
-	choices = HBoxContainer.new()
+	choices = ChoiceStyle.create_row(map.dialogue)
 	choices.name = "RiverStoryChoices"
 	choices.z_index = 45
 	choices.add_theme_constant_override("separation",20)
@@ -35,6 +35,9 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var gates := RiverQuest.gates(map.loadout,map.definition.id)
+	var sect_gates := QinglanDepartureQuest.access_gates(map.loadout,map.definition.id,map.travel.adjacency,map.travel.current_node_id)
+	gates.routes.merge(sect_gates.routes,true)
+	gates.points.merge(sect_gates.points,true)
 	if QinglanDepartureQuest.garden_route_closed(map.loadout,map.definition.id):
 		gates.routes[QinglanDepartureQuest.data.garden_route_id] = true
 	# Merge gates before publishing them so independent quest adapters cannot overwrite each other.
@@ -121,7 +124,7 @@ func begin(scene: String) -> void:
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event := RiverQuest.event(scene)
-		map.dialogue.present(event,event.lines[0]+"\n"+error,event.line_speakers[0])
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
 		return
 	present()
 
@@ -161,17 +164,17 @@ func present() -> void:
 		if event.has("handover"):
 			map.dialogue.dismiss()
 		else:
-			map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
+			map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			map.dialogue.playback.finish_reveal()
 			map.dialogue.next_marker.hide()
 		var transfer: Dictionary = event.get("handover",event.get("reward",{}))
-		var record: Dictionary = map.loadout.records[transfer.item_id].duplicate(true)
+		var record: Dictionary = MapGatheringRewards.record_for(map.loadout.records,transfer.item_id).duplicate(true)
 		record.quantity = transfer.quantity
 		map.reward_dialog.present(record,record.name,event.has("handover"),event.has("handover"))
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 	else:
-		map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"illustration" if RiverQuest.picture_page(saved)>=0 else "dialogue",int(saved.line))
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"illustration" if RiverQuest.picture_page(saved)>=0 else "dialogue",int(saved.line))
 		if event.has("choices"):
 			_show_choices(event.choices,choose)
 			map.dialogue.next_marker.hide()
@@ -255,7 +258,7 @@ func finish(previous: String) -> void:
 	if try_arrival(map.travel.current_node_id): return
 	if map.travel.hidden_points.has(map.travel.current_node_id): return
 	# A story on an encounter node must not consume the ordinary encounter.
-	if map.event_state.try_start(map.travel.current_node_id,map.travel.current_node_id,true,"arrival"):
+	if map.event_state.try_start(map.travel.current_node_id,map.travel.current_node_id,true,"arrival",false,true):
 		map.travel.paused = true
 		map._present_event_progress()
 

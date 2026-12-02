@@ -68,7 +68,7 @@
     {
       "kind": "spirit_stones",
       "name": "灵石",
-      "quantity": 10,
+      "quantity": 50,
       "icon": "res://assets/player-status-coin.webp"
     }
   ],
@@ -92,12 +92,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -131,12 +131,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.qianwanshun": {
@@ -175,13 +175,13 @@
     "rescued": {
       "label": "先顾人",
       "lines": [
-        "（扶着石头走下来，脚步还有些发虚。）",
+        "（钱掌柜扶着石头走下来，脚步还有些发虚。）",
         "腿还在抖……方才它撞过来，我连往哪儿跑都忘了。",
         "您伤着哪儿没有？",
         "没伤着要紧地方，就是吓得不轻。你怎么到这儿来了？",
         "叶伯说您准备从这条路运货回来。我刚在河湾救过人，放心不下，就来看看。",
         "你还特地跑一趟……这份情我记着。",
-        "（回头看向货车，伸手想捡近处的包袱，腿一软，又扶住了石头。）",
+        "（钱掌柜回头看向货车，伸手想捡近处的包袱，腿一软，又扶住了石头。）",
         "轻的带上就行，车留在这儿。先回镇。",
         "对，货丢了还能再挣，不能把命也搭进去。",
         "还能走吗？我扶您一把。",
@@ -189,13 +189,13 @@
         "（替他捡起脚边的小包，确认他能站稳，才一同往镇子的方向走。）"
       ],
       "line_speakers": [
-        "base.npc.qianwanshun",
-        "base.npc.qianwanshun",
         "base.map_player.chen_yu",
         "base.npc.qianwanshun",
         "base.map_player.chen_yu",
         "base.npc.qianwanshun",
+        "base.map_player.chen_yu",
         "base.npc.qianwanshun",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.qianwanshun",
         "base.map_player.chen_yu",
@@ -222,7 +222,7 @@
     "shop_return": {
       "label": "护送归铺",
       "lines": [
-        "（扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+        "（钱掌柜扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
         "对了，还没问过，你叫什么名字？",
         "我叫{player.full_name}，在叶伯的药铺帮工。",
         "原来是叶掌柜铺里的。好，我记住了。",
@@ -231,7 +231,7 @@
         "是啊，能回来就好。你也歇歇，今天多亏了你。"
       ],
       "line_speakers": [
-        "base.npc.qianwanshun",
+        "base.map_player.chen_yu",
         "base.npc.qianwanshun",
         "base.map_player.chen_yu",
         "base.npc.qianwanshun",
@@ -243,7 +243,7 @@
         "image": "res://assets/map-event-z2-3.webp"
       },
       "after_farewell_lines": [
-        "（扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
+        "（钱掌柜扶着柜台坐下，缓了缓气，才从钱袋里取出谢礼。）",
         "对了，还没问过，你叫什么名字？",
         "我叫{player.full_name}，先前在叶伯的药铺学过识药。",
         "原来跟叶掌柜学过本事。好，我记住了。",

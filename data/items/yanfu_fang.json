@@ -26,7 +26,7 @@
   "effects": [
     {
       "effect": "damage",
-      "value": 5,
+      "value": 7,
       "damage_type": "穿刺",
       "trigger": "on_activate"
     }

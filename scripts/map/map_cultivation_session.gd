@@ -37,6 +37,9 @@ var _completion_saved := false
 ## Mutates only the candidate; an error rejects the entire step.
 var before_step_save: Callable
 var award_cultivation: Callable
+## Optional persistence policy; ordinary cultivation still saves every step.
+## The owner may commit intermediate steps to memory and persist only boundaries.
+var persist_step: Callable
 ## Ordinary cultivation shares a daily allowance; breakthrough training does not.
 var enforce_daily_cap := true
 ## Breakthrough converts exact paid stamina + spirit one-for-one, without site/bonus factors.
@@ -321,10 +324,11 @@ func _advance_chunk(seconds: float) -> bool:
 	if error.is_empty() and not direct_resource_cultivation and is_equal_approx(calendar_day_seconds,60.0):
 		MapLoadoutState.Achievements.add(next,"training_usec",simulation.state.time_usec-simulation_started_usec)
 	if error.is_empty() and before_step_save.is_valid(): error=before_step_save.call(next,seconds)
-	if error.is_empty(): error=MapLoadoutStore.save(next,save_path)
+	if error.is_empty():
+		error=persist_step.call(next) if persist_step.is_valid() else MapLoadoutStore.save(next,save_path)
 	if not error.is_empty():
 		paused=true
-		simulation=null # discard uncommitted simulation work; resume from durable resources
+		simulation=null # discard uncommitted simulation work; retain the last committed state
 		return false
 	error=loadout.restore(next.snapshot())
 	if not error.is_empty(): paused=true; simulation=null; return false

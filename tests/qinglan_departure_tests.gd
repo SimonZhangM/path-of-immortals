@@ -4,7 +4,8 @@ const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
 func finish_departure() -> void:
 	var count := 0
 	while not Departure.story(state).active.is_empty() and count<40:
-		map._advance_dialogue()
+		if Departure.story(state).reward_pending: map._accept_reward()
+		else: map._advance_dialogue()
 		count += 1
 	check(count<40,"chapter scene ends")
 
@@ -79,7 +80,7 @@ func run() -> void:
 	check(Departure.story(state).active=="mother" and Departure.story(state).line==1,"started chapter resumes exact line")
 	finish_departure()
 	check(not map.travel.paused and Departure.story(state).done==["mother"],"first stage ends freely")
-	check(task_entry().objectives.size()==4 and QuestTracking.targets(task_entry()).size()==3,"three town conversations available together")
+	check(task_entry().objectives.size()==3 and QuestTracking.targets(task_entry()).size()==2,"two farewells available together before Xie")
 	var after_mother := state.snapshot()
 	# Independent branch proves leaving and returning triggers the same opening.
 	check(state.restore(completed_three).is_empty(),"restore isolated unaccepted state")
@@ -89,8 +90,18 @@ func run() -> void:
 	check(state.restore(after_mother).is_empty(),"restore first-stage completion")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save town departure")
 	await switch_to("qingshizhen",2)
+	check(Departure.arrival(state,Departure.data.locations.outpost.map_id,Departure.data.locations.outpost.point_id).is_empty(),"outpost waits for both farewells")
+	arrive(32)
+	check(Departure.story(state).active=="clinic_outing","clinic farewell can precede pharmacy")
+	await shot("03-clinic")
+	finish_departure()
+	check(not MountainSideQuests.available(state,MountainSideQuests.QINGHE),"outing waits for all three conversations")
+	arrive(14)
+	check(Departure.story(state).active=="pharmacy","pharmacy farewell follows independently")
+	await shot("02-pharmacy")
+	finish_departure()
 	arrive(1)
-	check(Departure.story(state).active=="outpost_new","outpost may precede both farewells; strangers exchange names")
+	check(Departure.story(state).active=="outpost_new","outpost follows both farewells; strangers exchange names")
 	await shot("04-outpost")
 	map._advance_dialogue(); map._advance_dialogue()
 	check(state.narrative.flags.get(Departure.NAME_FLAG,false),"name fact established after self introduction")
@@ -107,15 +118,6 @@ func run() -> void:
 	check(not Departure.command(state,directory+"missing/fail.json","advance").is_empty() and state.snapshot()==before,"failed final save does not grant token or complete stage")
 	map._advance_dialogue()
 	check(Departure.story(state).token_received and Departure.story(state).done.has("outpost"),"token receipt recorded once at fourth-stage ending")
-	check(task_entry().stage_id=="farewells_token" and QuestTracking.targets(task_entry()).size()==2,"early outpost still points to missing farewells")
-	arrive(32)
-	check(Departure.story(state).active=="clinic","clinic farewell can precede pharmacy")
-	await shot("03-clinic")
-	finish_departure()
-	arrive(14)
-	check(Departure.story(state).active=="pharmacy","pharmacy farewell follows independently")
-	await shot("02-pharmacy")
-	finish_departure()
 	check(task_entry().stage_id=="road" and Departure.story(state).done.size()==4,"all four done but full main quest remains active")
 	check(task_entry().objectives.back().id=="mountain_gate" and not task_entry().objectives.back().completed and QuestTracking.targets(task_entry()).size()==1 and QuestTracking.targets(task_entry())[0].point_id==Departure.data.locations.gate.point_id,"mountain objective targets the existing gate")
 	check(not state.narrative.flags.get("base.story.qinglan.joined",false),"conversation does not grant admission")
@@ -131,6 +133,7 @@ func run() -> void:
 		check(DialogueJournal.retired(state.narrative,library.segments[pair[1]]),"old farewell retired: "+pair[0])
 	var known := after_mother.duplicate(true)
 	known.narrative.flags[Departure.NAME_FLAG] = true
+	known.quests[Departure.ID].done = ["mother","pharmacy","clinic"]
 	check(state.restore(known).is_empty(),"known acquaintance fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save known branch")
 	await switch_to("qingshizhen",2)

@@ -5,6 +5,7 @@ static func valid_definition(record: Dictionary) -> bool:
 	if not record.has("gathering_tool"): return true
 	var spec: Variant = record.gathering_tool
 	if record.get("category") != "key" or not spec is Dictionary: return false
+	if not spec.get("sellable", false) is bool: return false
 	if spec.get("activity") not in ["herb", "mineral"]: return false
 	var tier: Variant = spec.get("tier")
 	if not (tier is int or tier is float) or (tier != 1 and tier != 2): return false
@@ -29,13 +30,13 @@ static func best(state: RefCounted, material: Dictionary) -> Dictionary:
 		selected = {"id":record.id, "name":record.name, "tier":int(spec.tier), "bonus_percent":int(spec.bonus_percent)}
 	return selected
 
-static func forecast(options: RefCounted, index: int, state: RefCounted, material: Dictionary) -> Dictionary:
-	var result: Dictionary = options.forecast(index)
+static func forecast(options: RefCounted, index: int, state: RefCounted, material: Dictionary, event_id := "") -> Dictionary:
+	var result: Dictionary = options.forecast(index, event_id)
 	if result.is_empty(): return result
 	var tool := best(state, material)
 	var multiplier: int = 1 + int(tool.get("bonus_percent", 0)) / 100
 	result.tool = tool
-	result.multiplier = multiplier
+	result.multiplier = multiplier * int(result.get("yield_multiplier", 1))
 	for key in ["base", "extra_min", "extra_max", "total_min", "total_max"]:
 		result[key] = int(result[key]) * multiplier
 	return result

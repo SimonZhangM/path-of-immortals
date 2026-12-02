@@ -16,6 +16,19 @@ func run() -> void:
 	var save_path := "res://artifacts/equipment-completion-20261118/enhancement-save.json"
 	for row: Dictionary in proposal.items:
 		var id: String = row.id
+		if baseline.records[id].get("category", "") == "artifact":
+			var state := fixture(id)
+			var before := state.snapshot()
+			check(not Transaction.execute(state,"enhance.test.0",["enhance.test.1","enhance.test.2"],EquipmentEnhancement.recipe(id).material_options[0].material_id,0,"").is_empty(), "artifact service unavailable " + id)
+			check(state.snapshot() == before, "artifact refusal is atomic " + id)
+			for stage in [1, 2]:
+				var effective := EquipmentEnhancement.record(state.records[id],stage)
+				for attribute: Dictionary in row.attributes:
+					var value: Variant = effective
+					for part: String in str(attribute.key).split("."):
+						value = value[int(part)] if value is Array else value[part]
+					check(value == attribute.values[stage], "retained artifact authored value: " + id)
+			continue
 		for level in [0,1]:
 			var state := fixture(id,level)
 			var recipe := EquipmentEnhancement.recipe(id)

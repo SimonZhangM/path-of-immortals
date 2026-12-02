@@ -104,12 +104,13 @@ func run() -> void:
 	check(not CultivationGrowth.valid(invalid),"reject future sample timestamps")
 	var broken := seed_attempt(19950,0,true)
 	broken.set_paused(false); broken.advance(2)
-	broken.training.save_path=directory+"missing/window.json"
+	prepare_result_write_failure(broken)
 	var before_failure := state.snapshot()
 	broken.advance(1)
 	check(state.snapshot()==before_failure and broken.recent_gain()==0,"failed payment write rolls back statistics with resources and progression")
+	broken.save_path=path
 	broken.set_paused(false); broken.advance(6)
-	check(broken.phase=="succeeded" and broken.recent_gain()==50,"target-clamped last payment records only actual credited growth")
+	check(broken.phase=="succeeded" and broken.recent_gain()==1,"target-clamped last payment records only actual credited growth")
 	# The third callback argument does not affect ordinary training without a hook.
 	restore_fixture(); equip_guide()
 	var ordinary := MapCultivationSession.new()

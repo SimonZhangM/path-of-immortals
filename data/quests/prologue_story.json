@@ -18,12 +18,12 @@
       2113,
       437
     ],
-    "portrait": "res://assets/player-1-1.webp",
+    "portrait": "res://assets/player-male1-1.webp",
     "portrait_region": [
-      22,
-      18,
-      448,
-      448
+      0,
+      0,
+      502,
+      502
     ],
     "portrait_slot": [
       68,
@@ -57,12 +57,12 @@
   },
   "speakers": {
     "base.map_player.chen_yu": {
-      "portrait": "res://assets/player-1-1.webp",
+      "portrait": "res://assets/player-male1-1.webp",
       "portrait_region": [
-        22,
-        18,
-        448,
-        448
+        0,
+        0,
+        502,
+        502
       ]
     },
     "base.npc.yesongnian": {
@@ -93,7 +93,7 @@
     },
     "morning": {
       "lines": [
-        "（正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
+        "（叶伯正从药柜里取药，将碎叶拢进柜台上的纸包。听见你进门，抬头看了一眼。）",
         "叶伯，我来了。今天有什么要我帮忙的？",
         "来得正好。铺里的苦艾叶快用完了，替我去山脚采三株回来。",
         "还是瀑布旁那片吧？前些日子看着长得挺好。",
@@ -101,11 +101,11 @@
         "记着呢，我带了布，两样分开包。",
         "溪边石头滑，够不着的就别采，不差那几株。",
         "我就在岸边找，您放心。",
-        "行，去吧。",
+        "行，去吧。药坡还有两处灵石矿，不用另买矿镐也能采，采过要等三十日再去。",
         "（将干净的包药布放进药篓，背好后出了门。）"
       ],
       "line_speakers": [
-        "base.npc.yesongnian",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.yesongnian",
         "base.map_player.chen_yu",
@@ -123,7 +123,7 @@
     "returning": {
       "lines": [
         "（将药篓放到柜台旁，掀开包药的布。）",
-        "（放下手里的活，过来翻看采回的草药。）",
+        "（叶伯放下手里的活，过来翻看采回的草药。）",
         "叶伯，药采回来了。溪露苔只取了岸边的，您看看够不够。",
         "够了。这些挑得不错，没混进枯叶。",
         "苦艾叶没沾水，溪露苔另包着呢。",
@@ -131,15 +131,15 @@
         "谢谢叶伯。我先把苦艾叶摊开，免得一直闷在篓里。",
         "旁边那只竹筛空着，用那个吧。",
         "（将苦艾叶摊进竹筛，再把包好的溪露苔放到一旁。）",
-        "这是这趟采药的工钱，收着吧。",
-        "谢谢叶伯。我把篓子收好就来。",
+        "这是这趟采药的二十枚灵石，药钱和工钱都在里头，收着吧。",
+        "好，我把篓子收好就来。",
         "嗯。对了，清禾先前来取药时还问起你，说有点事找你。她在医馆，得空过去一趟吧。",
         "好，叶伯。我把这边收拾妥当就去。",
         "（将空篓放回门边，把用过的包药布叠好。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
-        "base.npc.yesongnian",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.yesongnian",
         "base.map_player.chen_yu",

@@ -71,7 +71,7 @@ func run() -> void:
 				var input := InputEventMouseButton.new()
 				input.button_index = MOUSE_BUTTON_RIGHT
 				input.pressed = true
-				input.position = dialog.canvas.get_global_rect().get_center()
+				input.position = Vector2(4,4)
 				root.push_input(input,true)
 			else:
 				var input := InputEventKey.new()

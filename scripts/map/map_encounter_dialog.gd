@@ -5,7 +5,12 @@ signal fight_requested
 signal retreat_requested
 signal intimidate_requested
 
-const ILLUSTRATION_AREA := Rect2(80, 80, 538, 742)
+const ILLUSTRATION_AREA := Rect2(78,84,538,744)
+const INFO_CONTENT := Rect2(689,240,660,202)
+const INFO_TEXT_X := 860.0
+const INFO_TEXT_WIDTH := 489.0
+const PORTRAIT_SIZE := 132.0 * 1.05
+const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 const LOOT_OFFSET_Y := -3.0
 const ACTION_OFFSET_Y := 3.0
 const CARD_RECTS := [Rect2(627,655,256,134), Rect2(895,655,257,134), Rect2(1165,655,255,134)]
@@ -17,7 +22,8 @@ var backing: TextureRect
 var location_illustration: TextureRect
 var location_frame: TextureRect
 var heading: Label
-var description: Label
+var later_button: Button
+var later_caption: Label
 var portrait: TextureRect
 var portrait_frame: TextureRect
 var enemy_name: Label
@@ -80,26 +86,43 @@ func _init() -> void:
 	backing_material.shader = preload("res://scripts/map/encounter_action_offset.gdshader")
 	backing_material.set_shader_parameter("offset_y", ACTION_OFFSET_Y)
 	backing.material = backing_material
-	var frame_texture := load(options.illustration_frame) as Texture2D
-	var frame_rect := Rect2(ILLUSTRATION_AREA.get_center()-frame_texture.get_size()*0.5, frame_texture.get_size())
-	location_illustration = _image(frame_rect.grow(-4))
+	location_illustration = _image(ILLUSTRATION_AREA)
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
-	location_frame = _image(frame_rect)
-	location_frame.texture = frame_texture
-	heading = _label("", Rect2(715,91,208,86), 52, true)
-	description = _label("", Rect2(947,88,470,88), 22)
-	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	portrait = _image(Rect2(697,251,183,183))
+	var fade := ShaderMaterial.new()
+	fade.shader = ILLUSTRATION_FADE
+	location_illustration.material = fade
+	location_frame = _image(FRAME)
+	location_frame.stretch_mode = TextureRect.STRETCH_SCALE
+	var inner_atlas := AtlasTexture.new()
+	inner_atlas.atlas = load(options.illustration_frame)
+	inner_atlas.region = FRAME
+	location_frame.texture = inner_atlas
+	location_frame.z_index = location_illustration.z_index+1
+	heading = _label("", Rect2(715,100,475,81), 50, true)
+	later_button = Button.new()
+	later_button.name = "Later"
+	later_button.focus_mode = FOCUS_NONE
+	later_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	for state in ["normal","hover","pressed","focus","disabled"]:
+		later_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	_place(later_button,Rect2(1216,110,204,58))
+	later_button.pressed.connect(func():
+		if visible and not _busy: retreat_requested.emit()
+	)
+	later_caption = _label("稍后再说",Rect2(1216,110,178,58),27,true,true)
+	# Keep the old horizontal portrait center; its overlay follows the same 5% growth.
+	portrait = _image(Rect2(Vector2(768,INFO_CONTENT.get_center().y)-Vector2.ONE*PORTRAIT_SIZE*0.5,Vector2.ONE*PORTRAIT_SIZE))
 	portrait_frame = ENEMY_FRAMES.create_overlay(portrait)
-	enemy_name = _label("", Rect2(910,244,441,48), 36, true)
+	enemy_name = _label("", Rect2(860,299,489,38), 32, true)
 	rank_label = _tag()
 	category_label = _tag()
 	for index in 2: trait_labels.append(_tag())
 	armor_label = _tag()
 	for index in 4: attack_labels.append(_tag())
-	enemy_description = _label("", Rect2(910,354,432,94), 25)
+	enemy_description = _label("", Rect2(860,386,489,65), 22)
 	enemy_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	enemy_description.clip_text = true
 	loot_heading = _label("可能掉落", Rect2(931,480,187,42), 27, true, true)
 	for index in 3: _build_action(index)
 	retreat_button = action_buttons[0]
@@ -135,7 +158,7 @@ func _label(text: String, rect: Rect2, font_size: int, title := false, centered 
 	return label
 
 func _tag() -> Label:
-	var label := _label("", Rect2(), 18, false, true)
+	var label := _label("", Rect2(), 16, false, true)
 	# Same typography, fill and rounded rim as herb/card tags.
 	label.remove_theme_font_override("font")
 	label.add_theme_color_override("font_color", Color("c5d0d6"))
@@ -254,7 +277,6 @@ func present(event: Dictionary, enemy: PartyMemberState) -> void:
 	_pending_enemy = event.get("pending_enemy", false)
 	location_illustration.texture = null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
 	heading.text = event.title
-	description.text = event.description
 	portrait.visible = not _pending_enemy
 	loot_heading.visible = not _pending_enemy
 	if _pending_enemy:
@@ -327,6 +349,7 @@ func _refresh_selection() -> void:
 
 func set_busy(value: bool) -> void:
 	_busy = value
+	later_button.disabled = value
 	for index in action_buttons.size():
 		var available := _action_enabled(index)
 		action_cards[index].disabled = value or not available
@@ -340,7 +363,7 @@ func set_busy(value: bool) -> void:
 func _layout() -> void:
 	if canvas == null: return
 	var factor := _frame_scale()
-	var tag_font_size := maxi(1,roundi(18*factor))
+	var tag_font_size := maxi(1,roundi(16*factor))
 	if _tag_layout_font_size != tag_font_size:
 		_tag_layout_font_size = tag_font_size
 		# Label minimum sizes invalidate after a font-size change on resize.
@@ -354,36 +377,59 @@ func _layout() -> void:
 			control.add_theme_font_size_override("font_size", maxi(1,roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position = ((rect.position-FRAME.position)*factor).round()
 		control.size = (rect.size*factor).round()
-	# Variable-width pills are measured using their actual font, not character count.
-	var cursor := Vector2(910,300)
-	var tag_bottom := 300.0
+	location_illustration.material.set_shader_parameter("draw_width",location_illustration.size.x)
+	center_visible_text(heading)
+	center_visible_text(later_caption)
+	_layout_information(factor)
+
+func _layout_information(factor: float) -> void:
+	# Measure the three blocks before distributing the remaining space into four
+	# equal gutters. Wrapped tags/prose remain inside the painted information rim.
+	var text_width := roundf(INFO_TEXT_WIDTH*factor)
+	var cursor := Vector2.ZERO
+	var tag_height := 0.0
+	var tag_positions: Dictionary = {}
 	for label in _tag_labels:
 		label.visible = not label.text.is_empty()
 		if not label.visible: continue
 		label.size = label.get_combined_minimum_size()
-		var width := label.size.x / maxf(factor,0.01)
-		if cursor.x + width > 1352:
-			cursor = Vector2(910,tag_bottom+5)
-		label.position = ((cursor-FRAME.position)*factor).round()
-		tag_bottom = maxf(tag_bottom,cursor.y+label.size.y/maxf(factor,0.01))
-		cursor.x += width+10
-	# Allow the added combat classifications to wrap above the description.
-	var description_y := maxf(354.0,tag_bottom+8.0)
-	var description_rect := Rect2(910,description_y,432,maxf(0,448-description_y))
-	enemy_description.set_meta("source_rect",description_rect)
-	enemy_description.position = ((description_rect.position-FRAME.position)*factor).round()
-	# Keep the complete authored prose inside the portrait frame after wrapping.
-	var prose_size := roundi(25*factor)
-	while prose_size > maxi(1,roundi(18*factor)):
-		var paragraph := TextParagraph.new()
-		paragraph.width = description_rect.size.x*factor
-		paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		paragraph.add_string(enemy_description.text,_kai_font,prose_size)
-		var height := paragraph.get_size().y + maxi(0,paragraph.get_line_count()-1)*enemy_description.get_theme_constant("line_spacing")
-		if height <= description_rect.size.y*factor: break
+		if cursor.x > 0 and cursor.x+label.size.x > text_width:
+			cursor = Vector2(0,tag_height+roundf(4*factor))
+		tag_positions[label] = cursor
+		tag_height = maxf(tag_height,cursor.y+label.size.y)
+		cursor.x += label.size.x+roundf(7*factor)
+	var name_height := maxf(roundf(38*factor),enemy_name.get_combined_minimum_size().y)
+	var available_height := roundf(INFO_CONTENT.size.y*factor)
+	enemy_description.size = Vector2(text_width,maxf(0,available_height-name_height-tag_height-32*factor))
+	_fit_prose(enemy_description,22,16,factor)
+	var prose_height := 0.0 if enemy_description.text.is_empty() else ceilf(_prose_height(enemy_description,enemy_description.get_theme_font_size("font_size")))
+	var block_count := 1+int(tag_height>0)+int(prose_height>0)
+	var gap := maxf(0,(available_height-name_height-tag_height-prose_height)/(block_count+1))
+	var origin := (Vector2(INFO_TEXT_X,INFO_CONTENT.position.y)-FRAME.position)*factor
+	var y := gap
+	enemy_name.position = (origin+Vector2(0,y)).round()
+	enemy_name.size = Vector2(text_width,name_height)
+	y += name_height+gap
+	if tag_height > 0:
+		for label: Label in tag_positions:
+			label.position = (origin+Vector2(0,y)+tag_positions[label]).round()
+		y += tag_height+gap
+	enemy_description.position = (origin+Vector2(0,y)).round()
+	enemy_description.size = Vector2(text_width,prose_height)
+
+func _prose_height(label: Label, font_size: int) -> float:
+	var paragraph := TextParagraph.new()
+	paragraph.width = label.size.x
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.add_string(label.text,label.get_theme_font("font"),font_size)
+	return paragraph.get_size().y + maxi(0,paragraph.get_line_count()-1)*label.get_theme_constant("line_spacing")
+
+func _fit_prose(label: Label, maximum: int, minimum: int, factor: float) -> void:
+	var prose_size := maxi(1,roundi(maximum*factor))
+	while prose_size > maxi(1,roundi(minimum*factor)):
+		if _prose_height(label,prose_size) <= label.size.y: break
 		prose_size -= 1
-	enemy_description.add_theme_font_size_override("font_size",prose_size)
-	enemy_description.size = (description_rect.size*factor).round()
+	label.add_theme_font_size_override("font_size",prose_size)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

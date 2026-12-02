@@ -19,8 +19,13 @@ SNAP = ROOT / 'artifacts/equipment-description-review-20261118/runtime-snapshot.
 RES = {'hp': '气血', 'stamina': '体力', 'spirit': '灵力', 'armor': '护甲', 'barrier': '灵盾'}
 ELEMENT = {'none': '无', 'metal': '金', 'wood': '木', 'water': '水', 'fire': '火', 'earth': '土', 'wind': '风', 'thunder': '雷'}
 CAT = {'weapon': '武器', 'armor': '防具', 'artifact': '法器', 'item': '敌方组件'}
+ENEMY_ARMOR_TYPES = {}
+for _path in (ROOT / 'data/enemies').glob('*.json'):
+    _enemy = json.loads(_path.read_text(encoding='utf-8-sig'))
+    for _entry in _enemy.get('loadout', []):
+        ENEMY_ARMOR_TYPES.setdefault(_entry['item_id'], set()).add(_enemy.get('innate_armor_type', '无甲'))
 BUFFS = {'反锋', '生机', '润脉', '附炎', '坚韧', '轻灵', '雷蕴'}
-ORDER = ['攻击', '防护', '上限', '消耗', '恢复', '增益', '减益', '净化', '特性', '冷却']
+ORDER = ['攻击', '防护', '上阵防护', '上限', '消耗', '恢复', '增益', '减益', '净化', '特性', '冷却']
 
 
 def read(path):
@@ -74,6 +79,12 @@ def proposed(c):
     active = [e for e in effects if e.get('trigger') == 'on_activate']
     reactive = any(e.get('trigger') == 'on_attacked' for e in effects)
     periodic_defense = any(e['effect'] in ('restore_armor', 'barrier') for e in active)
+    periodic_armor = cd > 0 and op not in ('listener', 'opening_armor') and any(e['effect'] == 'restore_armor' and e.get('value',0)>0 for e in active)
+    if periodic_armor:
+        armor_types = {c.get('armor_type')} if cat == 'armor' else ENEMY_ARMOR_TYPES.get(c['id'],set())
+        if armor_types & {'轻甲','重甲'}:
+            amount = '一半（四舍五入取整数）' if armor_types == {'轻甲'} else '完整数值' if armor_types == {'重甲'} else '轻甲取一半并四舍五入、重甲取完整数值'
+            add('上阵防护', f'开战或本场首次上阵，按当时周期提供量的{amount}提供护甲（含联动及条件加成）；每件每战一次，不扣费或触发附加状态')
     training = c.get('training', False) or c.get('training_only', False)
     if c.get('drop_only'):
         add('特性', '仅作掉落材料；战斗上阵时没有主动或被动效果')
@@ -109,6 +120,8 @@ def proposed(c):
         v = n(e.get('value', 0))
         if effect == 'damage':
             dtype = e.get('damage_type', '伤害类型未配置')
+            if op != 'split_attack' and cat in ('weapon','artifact'):
+                dtype = ELEMENT[c.get('element','base.element.none').split('.')[-1]] + '属性' + dtype
             if op == 'split_attack':
                 add('攻击', f"对敌方依次造成{n(q['power'])}点水属性{dtype}伤害和{n(q['secondary'])}点火属性{dtype}伤害；共用1次命中和暴击判定")
             elif c.get('multi_hit'):
@@ -224,6 +237,7 @@ def proposed(c):
             'attacked': '受到敌方主动攻击命中且双方仍存活时',
             'pill': '实际使用丹药后',
             'weapon_critical': '自身自主武器攻击命中并暴击后',
+            'weapon_hit': '自身自主武器攻击命中后（无需暴击）',
             'spell': '自身自主施放功法法术后',
             'heal': '自身实际获得直接气血治疗后',
             'talisman': '自身使用符箓后',
@@ -255,8 +269,6 @@ def proposed(c):
                 add('特性', f'{RES[action]}已满时仍消耗本次机会并重新计时' if q.get('consume_full') else f'{RES[action]}已满或费用不足时，不扣费、不占用触发机会；下次符合条件的事件才重试')
             else:
                 add('特性', '恢复目标已满时仍消耗本次机会并重新计时' if q.get('consume_full') else '没有可恢复缺口或费用不足时，不扣费、不占用触发机会；下次符合条件的事件才重试')
-        if event == 'talisman':
-            add('特性', '数据已保留；目前没有可使用的符箓，待符箓内容开放后出售')
         notes.append('同名事件器具按现行同名共享规则选择收益最高且可支付的1件；不是每件同时叠加触发。')
     elif op == 'conditional':
         add('特性', f"冷却完成且自身{RES[q['resource']]}低于上限的{pct(q['threshold'])}时才触发；条件未满足时保持就绪")
@@ -272,6 +284,8 @@ def proposed(c):
         add('特性', '追击、反击和被其他效果调用的攻击不附送此恢复')
     elif op == 'hit_weakness':
         add('减益', f"命中后，有{pct(q['chance'])}概率使敌方虚弱{n(q['duration'])}秒，伤害降低20%；不叠加")
+    elif op == 'entry_armor':
+        add('防护', '开战或战内首次上阵时，立即按当时冷却结束的护甲提供量结算一次，包含已生效的联动加成；此后正常按冷却结算。同一件物品每场战斗仅提前提供一次')
     elif op == 'opening_armor':
         add('恢复', f"战前已上阵时，开战为自身恢复{n(q['power'])}点护甲；同件开场效果只取最高值，战内换入不补发")
         add('特性', '此后每件独立周期提供护甲，满甲不储存溢出量')
@@ -316,7 +330,7 @@ def proposed(c):
         notes.append('当前本件未配置满池停用；满足其余条件时，即使恢复量因上限落为0，也照常触发、按配置扣费并重开冷却。')
     if op in ('missing', 'restore_bonus') and any(e['effect'] in ('restore_instant', 'barrier') for e in active):
         notes.append('当前无恢复缺口时不触发、不扣费，' + ('重开完整冷却。' if c.get('waste_on_insufficient') else '保持就绪。'))
-    if op in ('restore_bonus', 'opening_armor') and any(e['effect'] == 'restore_armor' for e in active):
+    if op in ('restore_bonus', 'opening_armor', 'entry_armor') and any(e['effect'] == 'restore_armor' for e in active):
         notes.append('护甲已满时仍正常周期触发，恢复溢出作废；不储存补发。')
     if training and not c.get('training') and any(e['effect'] == 'restore_capped' for e in active):
         notes.append('全部目标资源均已达恢复上限时，本轮不触发并重开完整冷却；只要其中一项有缺口就可触发。')

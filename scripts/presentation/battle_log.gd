@@ -25,7 +25,7 @@ func bind(teams: Array, companions: Array = []) -> void:
 	actors.clear()
 	for side in teams.size():
 		for member: PartyMemberState in teams[side]:
-			actors[member.id] = {"id": member.id, "name": member.definition.name, "side": side, "portrait": member.definition.get("portrait", ""), "rank": member.cultivation_rank_id, "player": side == 0, "portrait_region": member.definition.get("portrait_region", [])}
+			actors[member.id] = {"id": member.id, "name": member.definition.name, "side": side, "portrait": member.definition.get("portrait", ""), "rank": member.cultivation_rank_id, "gender": member.definition.get("gender", "male"), "player": side == 0, "portrait_region": member.definition.get("portrait_region", [])}
 		if companions.size() <= side: continue
 		for member: CompanionState in companions[side]:
 			actors[member.id] = {"id": member.id, "name": member.definition.name, "side": side, "portrait": member.definition.get("portrait", ""), "rank": "", "player": false, "portrait_region": member.definition.get("portrait_region", [])}

@@ -9,6 +9,7 @@ var settings: Control
 var _suspended_panels: Dictionary = {}
 var _map_title_was_visible := false
 var _player_was_playing := false
+var _dialogue_focus: Control
 
 func is_open() -> bool:
 	return is_instance_valid(menu)
@@ -18,7 +19,12 @@ func open() -> void:
 	if map.is_save_browser_open() or map.is_exit_open(): return
 	var panels: Array = [map.character_screen,map.inventory_screen,map.technique_screen,map.task_screen,map.breakthrough_screen,map.world_map]
 	var fullscreen_open := panels.any(func(panel): return is_instance_valid(panel) and panel.visible)
-	if map.event_state!=null and map.event_state.is_active() and not fullscreen_open: return
+	var dialogue_open: bool = map.is_story_dialogue_open()
+	if map.event_state!=null and map.event_state.is_active() and not fullscreen_open and not dialogue_open: return
+	_dialogue_focus = map.get_viewport().gui_get_focus_owner() if dialogue_open else null
+	if dialogue_open: panels.append(map.dialogue)
+	if dialogue_open and map.qinglan_departure_controller!=null:
+		panels.append(map.qinglan_departure_controller.document)
 	_map_title_was_visible = map.status_header.map_title.visible
 	_player_was_playing = map.player.is_playing()
 	for panel: Control in panels:
@@ -45,6 +51,8 @@ func close() -> void:
 	if _player_was_playing: map.player.play()
 	map.status_header.map_title.visible = _map_title_was_visible
 	map._update_optional_view_visibility()
+	if is_instance_valid(_dialogue_focus) and _dialogue_focus.is_visible_in_tree(): _dialogue_focus.grab_focus()
+	_dialogue_focus = null
 
 func return_from_saves() -> void:
 	if not is_open(): return
@@ -92,6 +100,10 @@ func _leave(action: String) -> void:
 		# Keep the complete frame until the window closes, including the shortcut rail.
 		get_tree().quit()
 		return
+	var transition := preload("res://scripts/entry/menu_black_transition.gd").new()
+	transition.name = "MenuBlackTransition"
+	get_tree().root.add_child(transition)
+	await transition.cover()
 	await MapPresentation.fade_out(false,0.2)
 	# The busy modal already pauses gameplay and blocks input during the music fade.
 	# Deactivate only when removing the scene, so no UI layer disappears early.
@@ -102,3 +114,7 @@ func _leave(action: String) -> void:
 		MapPresentation.enter_map(map.definition,0.2)
 		menu.busy = false
 		menu.message.text = "主菜单打开失败，请重试。"
+		await transition.reveal()
+	else:
+		# The controller is removed with its map; the root-owned transition finishes itself.
+		transition.reveal_after_scene()

@@ -1,0 +1,994 @@
+{
+  "speakers": {
+    "base.map_player.chen_yu": {
+      "portrait": "res://assets/player-male1-1.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ]
+    },
+    "base.npc.xuchanghai": {
+      "name": "许长海",
+      "portrait": "res://assets/ui-portrait-xuchanghai.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.narrator": {
+      "name": "旁白",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.mother": {
+      "name": "母亲",
+      "portrait": "res://assets/ui-portrait-mom-linwanqing.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.yesongnian": {
+      "name": "叶松年",
+      "portrait": "res://assets/ui-portrait-yesongnian.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.suqinghe": {
+      "name": "苏清禾",
+      "portrait": "res://assets/UI-portrait-suqinghe.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.xieyunshu": {
+      "name": "谢云舒",
+      "portrait": "res://assets/ui-portrait-xieyunshu.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.shenyanzhou": {
+      "name": "沈砚舟",
+      "portrait": "res://assets/ui-portrait-shenyanzhou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qinglan_gate_guard": {
+      "name": "守门弟子",
+      "portrait": "res://assets/ui-portrait-shanmenzhishou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.fangzhili": {
+      "name": "沈知州",
+      "portrait": "res://assets/ui-portrait-shenzhizhou.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.shaodingshan": {
+      "name": "邵定山",
+      "portrait": "res://assets/ui-portrait-shaodingshan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luochengan": {
+      "name": "罗承安",
+      "portrait": "res://assets/ui-portrait-luochengan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qinglan_helpful_senior": {
+      "name": "热心师兄",
+      "portrait": "res://assets/ui-portrait-lurenshixiong.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.dushouan": {
+      "name": "杜守安",
+      "portrait": "res://assets/ui-portrait-dushouan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.dumingchuan": {
+      "name": "杜明川",
+      "portrait": "res://assets/ui-portrait-dumingchuan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luxingyuan": {
+      "name": "陆行远",
+      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.yinluren": {
+      "name": "引路人",
+      "portrait": "res://assets/ui-portrait-yinluren.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.guchengyue": {
+      "name": "顾承岳",
+      "portrait": "res://assets/ui-portrait-guchengyue.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luxingyuan.unknown": {
+      "name": "青年",
+      "portrait": "res://assets/ui-portrait-luxingyuan.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  },
+  "quests": {
+    "quest.character.banriqingxian": {
+      "category": "character",
+      "title": "半日清闲",
+      "summary": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+      "accepted_location": "青石镇·医馆",
+      "gate": "town_farewells",
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n32"
+          },
+          "requires": [],
+          "objective": "与清禾约好出游",
+          "lines": [
+            "（你回到医馆，清禾刚收好案上的药包。见你进来，她放下手里的药篮，朝你笑了笑。）",
+            "你今日还急着走吗？",
+            "怎么，还要去哪儿取药？",
+            "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
+            "好啊。医馆这边走得开？",
+            "这会儿来看诊的人都看过了，约好取药的人要傍晚才来。我把药收好，门上留个回来的时辰，就能走。",
+            "（她把几包药依次放好，写下回来的时辰，将纸条挂到门边。走到门口时，又回头看了一眼案上的药箱。）",
+            "药箱也带着？",
+            "不带。又不是出诊。",
+            "（你将包袱暂放在医馆里，随她一起走到门外。）",
+            "走吧，先去古树那边。我想坐会儿。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z9-1.webp"
+          },
+          "choice_line": 3,
+          "choice_accept": "好，陪你走走",
+          "choice_defer": "晚些再来",
+          "defer_lines": [
+            "我还有点事，晚些来找你。",
+            "好，你先忙。我把手边这些收好，得空再来叫我。",
+            "（她笑了笑，替你把肩上翻折的包袱带理好。）",
+            "去吧。真有不顺心的，也能跟我说，别只捡好事写。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "variants": {
+            "returned": {
+              "lines": [
+                "（清禾应了一声，却没有立刻拿起药篮。她看了看窗外，又转过头来。）",
+                "这次回来，还急着走吗？",
+                "怎么，还要去哪儿取药？",
+                "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
+                "好啊。医馆这边走得开？",
+                "这会儿来看诊的人都看过了，约好取药的人要傍晚才来。我把药收好，门上留个回来的时辰，就能走。",
+                "（她把几包药依次放好，写下回来的时辰，将纸条挂到门边。走到门口时，又回头看了一眼案上的药箱。）",
+                "药箱也带着？",
+                "不带。又不是出诊。",
+                "（你将包袱暂放在医馆里，随她一起走到门外。）",
+                "走吧，先去古树那边。我想坐会儿。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe"
+              ]
+            }
+          }
+        },
+        "tree": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n11"
+          },
+          "requires": [
+            "invite"
+          ],
+          "objective": "陪清禾到古树下坐坐",
+          "lines": [
+            "（树荫落在石沿上，枝头的红绸被风吹得轻轻晃动。清禾找了个空处坐下，往旁边挪了挪。）",
+            "这里凉快，坐这儿。",
+            "平日见你，不是拿着药包，就是捧着诊簿。这样坐着，倒有些不习惯。",
+            "那多坐一会儿，不就习惯了？",
+            "（她把手轻轻搭在膝上，望了一会儿街上的行人，才又问起你。）",
+            "真到了山上，你最想学什么？",
+            "御剑吧。看别人一下就飞过去，总忍不住多看两眼。",
+            "我还以为你会说一门很厉害的功法呢。",
+            "那个也想学。不过会飞了，回来就方便了。",
+            "那你可得学稳当些。我可不敢坐你头一回飞的剑。",
+            "知道了。你呢，除了上山学医，还想去哪儿？",
+            "想去海边。你家那边，退潮以后，真能沿着沙滩走很远？",
+            "能啊。石头底下还有小螃蟹，一翻开，就往旁边跑。",
+            "我还没好好在海边待过。想去看看潮水，捡些贝壳。也不用做什么，坐着听一会儿都好。",
+            "等你得空，我带你去。",
+            "好。到时候我自己带个小篓子。",
+            "装药？",
+            "装贝壳呀。难得出来一趟，你还惦记着让我采药？🤭",
+            "习惯了。",
+            "（她笑着摇了摇头。你们在树下又坐了一阵，她才拍去衣摆上沾着的一片碎叶，站起身来。）",
+            "海边还去不成，先去河边吧。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z9-2.webp"
+          },
+          "variants": {
+            "returned": {
+              "lines": [
+                "（树荫落在石沿上，枝头的红绸被风吹得轻轻晃动。清禾找了个空处坐下，往旁边挪了挪。）",
+                "这里凉快，坐这儿。",
+                "平日见你，不是拿着药包，就是捧着诊簿。这样坐着，倒有些不习惯。",
+                "那多坐一会儿，不就习惯了？",
+                "（她把手轻轻搭在膝上，望了一会儿街上的行人，才又问起你。）",
+                "在山上住着，还习惯吗？",
+                "还在慢慢熟悉。看见别人御剑，一下就飞过去，忍不住多看两眼。",
+                "这么说，你也想学？",
+                "嗯。会飞了，回来就方便了。",
+                "那你可得学稳当些。我可不敢坐你头一回飞的剑。",
+                "知道了。你呢，除了上山学医，还想去哪儿？",
+                "想去海边。你家那边，退潮以后，真能沿着沙滩走很远？",
+                "能啊。石头底下还有小螃蟹，一翻开，就往旁边跑。",
+                "我还没好好在海边待过。想去看看潮水，捡些贝壳。也不用做什么，坐着听一会儿都好。",
+                "等你得空，我带你去。",
+                "好。到时候我自己带个小篓子。",
+                "装药？",
+                "装贝壳呀。难得出来一趟，你还惦记着让我采药？🤭",
+                "习惯了。",
+                "（她笑着摇了摇头。你们在树下又坐了一阵，她才拍去衣摆上沾着的一片碎叶，站起身来。）",
+                "海边还去不成，先去河边吧。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe"
+              ]
+            }
+          }
+        },
+        "river": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n39"
+          },
+          "requires": [
+            "tree"
+          ],
+          "objective": "与清禾去医馆旁的河边",
+          "lines": [
+            "（沿着临水的石阶往下，河水绕过岸边的石头，从脚下缓缓流过。清禾俯身看了看水底，先把衣摆拢了起来。）",
+            "要下去？",
+            "就站一小会儿。这边还能看见小鱼呢。",
+            "（她脱下鞋袜，放到上面干燥的石阶上。脚尖刚碰到水，便轻轻缩了一下。）",
+            "嘶……好凉。",
+            "方才是谁先要下去的？",
+            "我又没说它不凉。",
+            "（你也脱下鞋袜，正要往石阶边放，她伸手指了指更高的那一级。）",
+            "放上面些。这回可别又让水冲走了。",
+            "药篓替你捞回来了，你倒一直记着我那只鞋。",
+            "谁叫你那时冻得直打哆嗦，还非说一点都不冷。",
+            "都过去多久了……",
+            "我记性好呀。🙂",
+            "（你刚踏进浅水，她用脚轻轻拨来一点水，落在你的脚背上。见你抬头，她已经笑了起来。）",
+            "清禾姐，是你先来的啊。",
+            "谁叫你方才笑我。",
+            "（你俯身掬起一点水，轻轻泼了回去。她笑着抬袖挡了挡，往石阶旁让了半步。）",
+            "好了好了，袖子要湿了。",
+            "这就不玩了？",
+            "换个玩法。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z9-3a.webp"
+          },
+          "continues_to": "skipping",
+          "legacy_locations": [
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n06"
+            }
+          ]
+        },
+        "skipping": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n39"
+          },
+          "requires": [
+            "river"
+          ],
+          "objective": "和清禾打水漂，歇脚后回馆",
+          "lines": [
+            "（她从浅水里拾起一片扁石子，翻过来看了看，递到你手里。）",
+            "比打水漂，敢不敢？",
+            "这个我可拿手。如今都开始修行了，总该比从前强些吧。",
+            "那就一人三块，看谁跳得多。",
+            "（你挑好石子，侧身掷了出去。石片在靠岸的水面上连跳四下，才没入水里。）",
+            "四下。该你了。",
+            "（清禾蹲低了一点，手腕轻轻一送。石片擦着水面跃出去，四下之后，又接连点了两下。）",
+            "六下。",
+            "……再来。",
+            "（又比了两回，你挑出的三块石子都用完了，算下来，还是她跳得多。清禾站在旁边，眉梢微微扬起。）",
+            "怎么，修行了，打水漂就一定比我厉害呀？🤭",
+            "你什么时候练的？",
+            "以前采完药，沿河走回来，就随手扔两块。你又不是回回都在。",
+            "那我再挑一块。",
+            "说好一人三块的，这可是第四块了。🙂",
+            "这块看着好，不扔可惜。",
+            "好好好，扔吧。我给你数着。",
+            "（石子落下，水纹一圈圈散开。你们又在岸边玩了一阵，才坐回干燥的石阶，等脚上的水干了，穿好鞋袜。）",
+            "本来只是出来走走，还真玩了这么久。",
+            "嗯。好久没这样了。",
+            "（她没有马上起身。两人并肩坐着，看一片落叶转过石头，顺着水流慢慢漂远。）",
+            "差不多了，慢慢往回走吧。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z9-3b.webp"
+          },
+          "legacy_locations": [
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n06"
+            }
+          ]
+        },
+        "return": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n32"
+          },
+          "requires": [
+            "skipping"
+          ],
+          "objective": "陪清禾回医馆",
+          "lines": [
+            "（回到医馆时，衣摆上的水痕已经干了。清禾取下门边的纸条，打开门，将案上的药箱重新理好。）",
+            "这半日过得倒快。",
+            "是啊。还没赢回来呢。",
+            "还惦记着？那留到下回。",
+            "说好了。",
+            "（你拿起放在馆里的包袱，准备告辞。她走过来，替你把翻折的肩带理平。）",
+            "去吧。往后真有不顺心的，也能跟我说。写信别只捡好事写。",
+            "嗯。你也记得给自己留些空，别总忙着。",
+            "知道啦。",
+            "下回有空，再陪我出来走走。",
+            "好。",
+            "（她笑着应了一声，才转身去开窗。街上的风吹进医馆，纸条被她压在了诊簿下面。）"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z9-4.webp"
+          }
+        }
+      },
+      "final": "return",
+      "people": [
+        {
+          "name": "苏清禾",
+          "portrait": "res://assets/UI-portrait-suqinghe.webp"
+        }
+      ],
+      "rewards": [],
+      "image": "res://assets/UI-task-mid-zhi-banriqingxian.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-banriqingxian.webp",
+      "returned_summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
+      "completed_text": "古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。"
+    },
+    "quest.character.gushujiyuan": {
+      "category": "character",
+      "title": "古树寄愿",
+      "summary": "陪云舒寻一寻古树间的灵力，也在树下留一份心愿。",
+      "accepted_location": "青石镇·宗门驻点",
+      "gate": "river_closing",
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n01"
+          },
+          "requires": [],
+          "objective": "与云舒约好出游",
+          "lines": [
+            "（你走到柜台前，云舒抬起头，朝你招了招手。）",
+            "你来得正好，我正想问你件事。",
+            "什么事？",
+            "沈师兄在河湾受伤，是你替他找药，又请清禾姐去接人的吧？",
+            "嗯。消息已经传到这里了？",
+            "医馆派人来报过信，顾师兄也去看过他。回来听他一说，我才知道是你帮的忙。",
+            "谢谢你呀。我们同门出了事，你来回跑了好几趟。",
+            "碰上了，总得帮一把。能把人接回来，多亏清禾姐。",
+            "可找药、请人的路，是你跑的呀。这声谢，你就收着吧。",
+            "好，那我收下。",
+            "（她笑了一下，合上手边的账册。交谈间，目光又朝街上的树冠移了过去。）",
+            "你在看什么？",
+            "镇里那棵古树。你平时常从那边过吗？",
+            "常过。怎么了？",
+            "那边有一股很特别的灵力。这几日在这里当值，我总能感觉到。",
+            "隔这么远，也能感觉出来？",
+            "嗯。我对灵力的感应一向比旁人敏锐些，很微弱的动静，也能察觉到。",
+            "那棵树就不太一样。灵力很淡，可一直都在。先前路过没顾得上细看，我还挺想弄明白的。",
+            "那我带你过去看看？就在镇里，走过去不远。",
+            "现在？",
+            "你若走得开的话。",
+            "等我问问顾师兄。",
+            "（她回身朝铺里招呼了一声，又把账册翻到刚记完的那一页。）",
+            "顾师兄，我想去古树那边看看。你替我看一会儿柜台，好不好？",
+            "账记好了？",
+            "记好了，今天的都在这一页。",
+            "（顾承岳看了眼账册，走到柜台后接了过去。）",
+            "好，去吧。别跑出镇。",
+            "就去树下，过会儿便回来。",
+            "有劳顾师兄。",
+            "走吧，你带路。🙂"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z10-1.webp"
+          },
+          "choice_line": 19,
+          "choice_accept": "现在就去看看",
+          "choice_defer": "晚些再来",
+          "defer_lines": [
+            "我还有点事，晚些来找你。",
+            "好呀，等你忙完再来叫我。我先看着柜台。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "variants": {
+            "unmet": {
+              "lines": [
+                "你是在叶掌柜铺里帮忙的吧？",
+                "是。我叫{player.full_name}。",
+                "原来就是你呀。我叫谢云舒，跟顾师兄在这里当值。",
+                "沈师兄在河湾受伤，是你替他找药，又请清禾姐去接人的吧？",
+                "嗯。消息已经传到这里了？",
+                "医馆派人来报过信，顾师兄也去看过他。回来听他一说，我才知道是你帮的忙。",
+                "谢谢你呀。我们同门出了事，你来回跑了好几趟。",
+                "碰上了，总得帮一把。能把人接回来，多亏清禾姐。",
+                "可找药、请人的路，是你跑的呀。这声谢，你就收着吧。",
+                "好，那我收下。",
+                "（她笑了一下，合上手边的账册。交谈间，目光又朝街上的树冠移了过去。）",
+                "你在看什么？",
+                "镇里那棵古树。你平时常从那边过吗？",
+                "常过。怎么了？",
+                "那边有一股很特别的灵力。这几日在这里当值，我总能感觉到。",
+                "隔这么远，也能感觉出来？",
+                "嗯。我对灵力的感应一向比旁人敏锐些，很微弱的动静，也能察觉到。",
+                "那棵树就不太一样。灵力很淡，可一直都在。先前路过没顾得上细看，我还挺想弄明白的。",
+                "那我带你过去看看？就在镇里，走过去不远。",
+                "现在？",
+                "你若走得开的话。",
+                "等我问问顾师兄。",
+                "（她回身朝铺里招呼了一声，又把账册翻到刚记完的那一页。）",
+                "顾师兄，我想去古树那边看看。你替我看一会儿柜台，好不好？",
+                "账记好了？",
+                "记好了，今天的都在这一页。",
+                "（顾承岳看了眼账册，走到柜台后接了过去。）",
+                "好，去吧。别跑出镇。",
+                "就去树下，过会儿便回来。",
+                "有劳顾师兄。",
+                "走吧，你带路。🙂"
+              ],
+              "line_speakers": [
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.guchengyue",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.guchengyue",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu"
+              ]
+            },
+            "late": {
+              "lines": [
+                "（你走到柜台前，云舒抬起头，朝你招了招手。）",
+                "上回只顾着说入宗的事，还没好好跟你聊聊。",
+                "这会儿不忙？",
+                "不忙。沈师兄那边传回消息，伤也在慢慢养了。",
+                "那就好。",
+                "顾师兄前阵子去看过他，说他精神好多了。",
+                "你呢，这几日还顺利吗？",
+                "还好，手头的事一件件来。",
+                "那就好。路过了，也不用总急着走。",
+                "嗯，我正好歇歇脚。",
+                "（她笑了一下，合上手边的账册。交谈间，目光又朝街上的树冠移了过去。）",
+                "你在看什么？",
+                "镇里那棵古树。你平时常从那边过吗？",
+                "常过。怎么了？",
+                "那边有一股很特别的灵力。这几日在这里当值，我总能感觉到。",
+                "隔这么远，也能感觉出来？",
+                "嗯。我对灵力的感应一向比旁人敏锐些，很微弱的动静，也能察觉到。",
+                "那棵树就不太一样。灵力很淡，可一直都在。先前路过没顾得上细看，我还挺想弄明白的。",
+                "那我带你过去看看？就在镇里，走过去不远。",
+                "现在？",
+                "你若走得开的话。",
+                "等我问问顾师兄。",
+                "（她回身朝铺里招呼了一声，又把账册翻到刚记完的那一页。）",
+                "顾师兄，我想去古树那边看看。你替我看一会儿柜台，好不好？",
+                "账记好了？",
+                "记好了，今天的都在这一页。",
+                "（顾承岳看了眼账册，走到柜台后接了过去。）",
+                "好，去吧。别跑出镇。",
+                "就去树下，过会儿便回来。",
+                "有劳顾师兄。",
+                "走吧，你带路。🙂"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu",
+                "base.npc.guchengyue",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.guchengyue",
+                "base.npc.xieyunshu",
+                "base.map_player.chen_yu",
+                "base.npc.xieyunshu"
+              ]
+            }
+          },
+          "facts_after": {
+            "2": [
+              "base.story.xieyunshu.name_known",
+              "base.story.qinglanchujie.xie_introduced"
+            ],
+            "9": [
+              "base.story.xieyunshu.rescue_discussed"
+            ]
+          }
+        },
+        "tree": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n11"
+          },
+          "requires": [
+            "invite"
+          ],
+          "objective": "带云舒去古树下看看",
+          "lines": [
+            "（走到树下，枝间的红绳与祈愿符随风轻摆。云舒仰头看了一会儿，绕到树干旁，将指尖轻轻搭在树皮上。）",
+            "这回感觉清楚了？",
+            "嗯。比在驻点时清楚得多。",
+            "像是从树里慢慢透出来的，一直都在。",
+            "这树真有灵？",
+            "还说不好。我只知道这里有灵力，是什么缘故，现在也猜不出。",
+            "我在镇里这么久，倒从没察觉。小时候只知道，大家会来这里许愿。",
+            "树上这些，都是祈愿符？",
+            "嗯。有人求家里平安，有人盼出门顺利。写好了，找根枝子挂上去。",
+            "（一张符笺被风翻了过来，又轻轻落回红绳旁。云舒看着它，忽然转头望向你。）",
+            "那我也要挂一个。😄",
+            "不再琢磨那股灵力了？",
+            "慢慢琢磨呀，先许个愿又不耽误。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z10-2.webp"
+          },
+          "continues_to": "wish"
+        },
+        "wish": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n11"
+          },
+          "requires": [
+            "tree"
+          ],
+          "objective": "陪云舒挂好祈愿符",
+          "lines": [
+            "（树旁的小木匣里放着裁好的红纸和细绳，旁边搁着笔墨。你指给她看，她便取了一张，铺在平整的石沿上，俯身写了起来。）",
+            "（写到一半，她停笔想了想，又在下面添了两行。随后将纸折好，穿上红绳。）",
+            "你看，这根枝子怎么样？",
+            "这根结实，伸手也够得着。",
+            "（她扶住细枝，认真打好绳结，又轻轻拉了一下。确认不会松脱，才退开半步。）",
+            "（云舒合起双手，闭上眼睛。方才说笑时微扬的眉梢放松下来，神情很认真。风从枝叶间穿过，刚挂好的祈愿符轻轻晃着。）",
+            "（你没有出声，陪她站了一会儿。等她睁开眼睛，才望向那张折好的红纸。）",
+            "许了什么？",
+            "先不告诉你。",
+            "这么神秘？",
+            "等哪一桩成了，再告诉你。",
+            "还不止一桩？",
+            "……许都许了，多添两个怎么啦？🤭",
+            "行，我等着听好消息。",
+            "你不许一个？",
+            "我还没想好。",
+            "那慢慢想，下回来再挂也行。",
+            "（她又抬头看了一眼自己系好的红绳，才沿着树荫走回你身边。）",
+            "走吧，该回去接顾师兄的班了。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z10-3.webp"
+          }
+        },
+        "return": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n01"
+          },
+          "requires": [
+            "wish"
+          ],
+          "objective": "陪云舒回到驻点",
+          "lines": [
+            "回来了？看出什么来了？",
+            "还没弄明白。不过，愿倒是许好了。",
+            "（顾承岳笑了一声，将账册推回她面前，指了指新添的一笔。）",
+            "这一笔是刚才的，你接着记。",
+            "好。辛苦师兄啦，剩下的我来。",
+            "（她看过新添的记录，重新在柜台后坐下。见你准备告辞，又抬起头来。）",
+            "今天多谢你带路。以后在镇里碰见什么稀奇的，也跟我说说。",
+            "好，我记着。",
+            "还有，路过的时候，也可以来找我说说话。不一定要买东西。",
+            "那不会耽误你当值？",
+            "有客人来了，你等我一会儿不就好了？",
+            "行。",
+            "那就这么说定了。🙂"
+          ],
+          "line_speakers": [
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z10-4.webp"
+          }
+        }
+      },
+      "final": "return",
+      "people": [
+        {
+          "name": "谢云舒",
+          "portrait": "res://assets/ui-portrait-xieyunshu.webp"
+        }
+      ],
+      "rewards": [],
+      "image": "res://assets/UI-task-mid-zhi-gushujiyuan.webp",
+      "detail_image": "res://assets/UI-task-right-zhi-gushujiyuan.webp",
+      "completed_text": "古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。"
+    }
+  }
+}
