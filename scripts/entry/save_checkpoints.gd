@@ -9,11 +9,13 @@ static var pending_quick: Dictionary = {}
 static var pending_source := ""
 static var retry_seconds := 0.0
 
-static func sync_preferences() -> void:
-	if bool(Settings.value("quick_save",true)): return
+static func cancel_pending_quick() -> void:
 	pending_quick.clear()
 	pending_source = ""
 	retry_seconds = 0.0
+
+static func sync_preferences() -> void:
+	if not bool(Settings.value("quick_save",true)): cancel_pending_quick()
 
 static func write(state: MapLoadoutState, source_path: String, kind: String, reason: String) -> String:
 	# Empty/standalone fixture paths must never touch the user's shared snapshots.
@@ -27,6 +29,20 @@ static func quick_save_now(state: MapLoadoutState, source_path: String) -> Strin
 	if not Slots.is_working(source_path): return "当前没有可保存的游戏进度。"
 	return _write_snapshot(state, source_path, "quick", "manual_save")
 
+static func commit_arrival(state: MapLoadoutState, path: String) -> String:
+	if not Slots.is_working(path) or not bool(Settings.value("quick_save", true)):
+		return MapLoadoutStore.save(state, path)
+	var working := Metadata.stamp(MapLoadoutStore.snapshot_for_save(state, path), path)
+	var quick := working.duplicate(true)
+	quick.save_info.save_kind = "quick"
+	quick.save_info.checkpoint_reason = "map_arrival"
+	var target := Slots.quick_path()
+	var error := Files.write_arrival_pair(path, working, target, quick)
+	if error != OK: return "转场保存失败：" + error_string(error)
+	state.achievements = working.achievements
+	_snapshot_committed(target, "quick")
+	return ""
+
 static func _write_snapshot(state: MapLoadoutState, source_path: String, kind: String, reason: String) -> String:
 	var target := Slots.quick_path() if kind=="quick" else Slots.auto_path
 	var snapshot := Metadata.stamp(state.snapshot(),source_path)
@@ -34,10 +50,13 @@ static func _write_snapshot(state: MapLoadoutState, source_path: String, kind: S
 	snapshot.save_info.checkpoint_reason = reason
 	var error := Files.write(target,snapshot)
 	if error!=OK: return "存档保存失败，原记录保留："+error_string(error)
-	if kind=="quick": pending_quick.clear()
+	_snapshot_committed(target, kind)
+	return ""
+
+static func _snapshot_committed(target: String, kind: String) -> void:
+	if kind=="quick": cancel_pending_quick()
 	# Continue also discovers the latest snapshot if the optional index write fails.
 	if Session.remember(target)!=OK: push_warning("存档已保存，续玩索引暂未更新。")
-	return ""
 
 static func after_action(state: MapLoadoutState, source_path: String, reason: String) -> void:
 	# Call only AFTER a successful transaction. A checkpoint failure must not
@@ -55,11 +74,11 @@ static func retry_pending(seconds: float, source_path: String, safe: bool) -> vo
 	sync_preferences()
 	if pending_quick.is_empty(): return
 	if source_path!=pending_source:
-		pending_quick.clear()
+		cancel_pending_quick()
 		return
 	retry_seconds = maxf(0.0,retry_seconds-seconds)
 	if not safe or retry_seconds>0.0: return
 	retry_seconds = 5.0
 	if Files.write(Slots.quick_path(),pending_quick)==OK:
-		pending_quick.clear()
+		cancel_pending_quick()
 		Session.remember(Slots.quick_path())

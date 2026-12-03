@@ -168,6 +168,7 @@ func run() -> void:
 	check(map.player_status.gender == "female" and map.status_header.portrait.texture.atlas.resource_path == "res://assets/UI-player-female1-1.webp", "female creation shows the female mortal portrait on the actual first map")
 	var initial_path := Session.resume_path(Slots.auto_path)
 	var initial := Files.read(initial_path)
+	check(map.calendar_readout.caption.text.ends_with("正月初一") and map.loadout.calendar.elapsed_days == 0 and WorldCalendar.normalized(initial.calendar) == map.loadout.calendar, "formal first map and initial save start on day one")
 	check(initial_path not in old_paths and initial.get("save_info", {}).get("new_character_start", false) and initial.get("narrative", {}).get("identity", {}).get("gender") == "female", "continue selects the new initial manual snapshot instead of older checkpoints")
 	check(initial.get("new_game_version") == 1 and clean_inventory(initial), "initial manual snapshot persists formal creation marker and clean inventory")
 	var initial_hash := FileAccess.get_sha256(initial_path)

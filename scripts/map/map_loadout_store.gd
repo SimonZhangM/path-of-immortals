@@ -144,16 +144,19 @@ static func candidate(state: MapLoadoutState) -> Dictionary:
 	copy.knowledge.restore(state.knowledge.snapshot(), state.registry.library, int(state.registry.get_cultivation(state.cultivation_rank_id).order))
 	return {"state":copy,"error":copy.restore(state.snapshot())}
 
-static func save(state: MapLoadoutState, path: String, metadata_source := "") -> String:
+static func snapshot_for_save(state: MapLoadoutState, path: String) -> Dictionary:
 	var before := state.achievements
 	# Do not mutate a ledger still referenced by player/UI models before commit.
 	state.achievements = before.duplicate(true)
 	MapLoadoutState.Achievements.reconcile(state,SaveMetadata.current_playtime_ms(path))
-	var after := state.achievements.duplicate(true)
 	var snapshot := state.snapshot()
 	state.achievements = before
+	return snapshot
+
+static func save(state: MapLoadoutState, path: String, metadata_source := "") -> String:
+	var snapshot := snapshot_for_save(state, path)
 	var error := _write(snapshot,path,metadata_source)
-	if error.is_empty(): state.achievements = after
+	if error.is_empty(): state.achievements = snapshot.achievements
 	return error
 
 static func _write(snapshot: Dictionary, path: String, metadata_source: String) -> String:

@@ -65,7 +65,7 @@ func run() -> void:
 	var rest: MapRestDialog=map.rest_dialog
 	rest.present(event,true,map.loadout)
 	check(rest.percentage.text=="100%" and rest.days.text=="1","full recovery and existing duration")
-	check(rest.backing.texture.atlas.resource_path==MapRestDialog.OUTDOOR_BACKGROUND,"common outdoor background")
+	check(rest.backing.texture.atlas.resource_path=="res://assets/tanchuang-tongyong-xiuxi-outdoor.webp","common outdoor background")
 	check(rest.illustration.texture.resource_path==event.presentation.illustration,"approved main art")
 	check(rest.title_icon.texture.atlas.resource_path==event.presentation.title_icon and rest.rest_icon.texture.atlas.resource_path==event.presentation.rest_icon,"approved title and middle art")
 	check(rest.inner_frame.visible and rest.empty_title_icon.visible,"common inner frame and bespoke title logo cover")

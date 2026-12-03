@@ -46,16 +46,7 @@ static func execute(state: MapLoadoutState, main_id: String, auxiliary_ids: Arra
 		next.unit_enhancements.erase(id)
 	next.unit_enhancements[main_id] = level + 1
 	next.spirit_stones -= int(preview.fee)
-	var prepared := MapLoadoutStore.candidate(state)
-	if not prepared.error.is_empty(): return prepared.error
-	var candidate: MapLoadoutState = prepared.state
-	var error := candidate.restore(next, true)
-	if error.is_empty() and level+1==2: MapLoadoutState.Achievements.add_kind(candidate,"enhanced_kinds",main.id)
-	if error.is_empty(): error = MapLoadoutStore.save(candidate, save_path)
-	if not error.is_empty(): return error
-	error = state.restore(candidate.snapshot())
-	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state, save_path, "equipment_enhance")
-	return error
+	return _commit(state, next, main, save_path, "equipment_enhance")
 
 static func _execute_batch(state: MapLoadoutState, main: Dictionary, auxiliaries: Array, preview: Dictionary, quantity: int, save_path: String) -> String:
 	if not auxiliaries.is_empty(): return "符箓强化不使用辅装，也不消耗其他符箓。"
@@ -75,12 +66,18 @@ static func _execute_batch(state: MapLoadoutState, main: Dictionary, auxiliaries
 		next.unit_enhancements.erase(id)
 	for id: String in units.slice(0,quantity): next.unit_enhancements[id] = int(main.enhancement_level)+1
 	next.spirit_stones -= int(preview.fee)
+	return _commit(state, next, main, save_path, "talisman_enhance")
+
+static func _commit(state: MapLoadoutState, next: Dictionary, main: Dictionary, save_path: String, reason: String) -> String:
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
-	var error := candidate.restore(next,true)
-	if error.is_empty(): error = MapLoadoutStore.save(candidate,save_path)
+	var error := candidate.restore(next, true)
+	if not error.is_empty(): return error
+	if int(main.enhancement_level) == 1:
+		MapLoadoutState.Achievements.add_kind(candidate, "enhanced_kinds", main.id)
+	error = MapLoadoutStore.save(candidate, save_path)
 	if not error.is_empty(): return error
 	error = state.restore(candidate.snapshot())
-	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state,save_path,"talisman_enhance")
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state, save_path, reason)
 	return error

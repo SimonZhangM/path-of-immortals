@@ -8,7 +8,11 @@
     "res://assets/UI-startbg-xueyuchengchi.webp",
     "res://assets/UI-startbg-rongyanweijing.webp",
     "res://assets/UI-startbg-yunhaiyiji.webp",
-    "res://assets/UI-startbg-yunhaixiangong.webp"
+    "res://assets/UI-startbg-yunhaixiangong.webp",
+    "res://assets/UI-startbg-hechuanwangji.webp",
+    "res://assets/UI-startbg-tianheshangyu.webp",
+    "res://assets/UI-startbg-baishacunyueye.webp",
+    "res://assets/UI-startbg-diecuifengyunwu.webp"
   ],
   "shade": {"opacity": 0.82, "fade_start": 0.10, "fade_end": 0.70},
   "logo": "res://assets/UI-game-canglanjie.webp",

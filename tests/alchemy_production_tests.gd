@@ -14,7 +14,37 @@ func funded(state: MapLoadoutState, row: Dictionary, batches: int) -> MapLoadout
 	for part: Dictionary in row.materials: grant(copy,part.item_id,int(part.quantity)*batches)
 	return copy
 
+func check_overfull_bag(empty: MapLoadoutState, row: Dictionary) -> void:
+	var stocked := funded(empty, row, 1)
+	var base := stocked.snapshot()
+	var fillers := 0
+	for record: Dictionary in empty.records.values():
+		if record.category not in ["pill_recipe","plant","beast","mineral","pill"] or record.id == row.output_item_id or record.id in base.owned_units.values(): continue
+		base.owned_units["filler."+record.id] = record.id
+		fillers += 1
+		if fillers == 40: break
+	for remaining_kinds in 3:
+		var raw := base.duplicate(true)
+		for i in remaining_kinds:
+			raw.owned_units["spare.%d" % i] = row.materials[i].item_id
+		check(stocked.restore(raw).is_empty() and stocked.storage_used_slots()==43 and stocked.storage_capacity_limit()==40, "43 kinds before firing")
+		var before := stocked.snapshot()
+		var result := Alchemy.execute(stocked, row.id, 1, OUT+"overfull.json")
+		if remaining_kinds == 2:
+			check(not result.error.is_empty() and stocked.snapshot()==before, "net increase while overfull rejected atomically")
+		else:
+			check(result.error.is_empty() and result.get("produced",0)==3, "net decrease or equal count permits successful furnace "+str(remaining_kinds))
+			check(stocked.storage_used_slots()==42+remaining_kinds, "final bag uses projected slots")
+			check(stocked.spirit_stones==int(before.spirit_stones)-int(row.stone_cost), "furnace charged once")
+			if result.error.is_empty():
+				var loaded: MapLoadoutState = MapLoadoutStore.candidate(empty).state
+				var load_error := MapLoadoutStore.load_into(loaded, OUT+"overfull.json")
+				check(load_error.is_empty(), "overfull bag reloads: "+load_error)
+				# JSON decodes numbers as floats, including the shortcut record version.
+				check(JSON.parse_string(JSON.stringify(loaded.snapshot()))==JSON.parse_string(JSON.stringify(stocked.snapshot())), "overfull result and ledger reload together")
+
 func run() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(),"registry loads")
 	var made := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
@@ -40,6 +70,7 @@ func run() -> void:
 		check(not registry.get_item(row.id).is_consumable() and not state.inventory.add_item("recipe.test",row.id,Vector2i.ZERO),"recipe cannot equip "+row.name)
 		check(record.flavor_description==row.description,"recipe prose "+row.name)
 	var row: Dictionary = Alchemy.recipes()[0]
+	check_overfull_bag(state, row)
 	var crowded := funded(state,row,40)
 	var crowded_snapshot := crowded.snapshot()
 	for record: Dictionary in state.records.values():

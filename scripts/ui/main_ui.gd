@@ -24,6 +24,7 @@ var _backdrop: Control
 var _battle_emblem: BattleActionButton
 var _duel_emblem_art: Texture2D
 var _replay_emblem_art: Texture2D
+const DUEL_EMBLEM_SIZE := Vector2(216, 216)
 const REPLAY_EMBLEM_SCALE := 0.6*0.95
 var _status: Label
 var _bag_button: Button
@@ -222,7 +223,7 @@ func _build_ui() -> void:
 	middle.custom_minimum_size.x = 182
 	middle.add_theme_constant_override("separation", 8)
 	arena.add_child(middle)
-	var duel := _action_button(self, "res://assets/battle-start.webp", Vector2(216, 216), _start_from_emblem)
+	var duel := _action_button(self, "res://assets/battle-start.webp", DUEL_EMBLEM_SIZE, _start_from_emblem)
 	duel.dim_when_disabled = false
 	_battle_emblem = duel
 	_duel_emblem_art = duel.artwork
@@ -232,11 +233,7 @@ func _build_ui() -> void:
 	duel.anchor_right = 0.5
 	duel.anchor_top = 0.5
 	duel.anchor_bottom = 0.5
-	duel.offset_left = -108
-	duel.offset_right = 108
-	duel.offset_top = -128
-	duel.offset_bottom = 88
-	duel.pivot_offset = Vector2.ONE * 108
+	_layout_emblem(DUEL_EMBLEM_SIZE)
 	var stretch := Control.new()
 	stretch.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stretch.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -259,8 +256,11 @@ func _build_ui() -> void:
 	var bottom_actions := HBoxContainer.new()
 	bottom_actions.add_theme_constant_override("separation", 8)
 	footer_column.add_child(bottom_actions)
-	_bag_button = _action_button(bottom_actions, "res://assets/battle-bt-zhihuan.webp", Vector2(126, 44), func(): manager.set_adjustment(not manager.adjustment_open))
-	_retreat_button = _action_button(bottom_actions, "res://assets/battle-bt-chetui.webp", Vector2(126, 44), _request_retreat)
+	# Preserve the original button frames; the 887×443 canvases contain stray near-transparent pixels.
+	_bag_button = _action_button(bottom_actions, "res://assets/battle-bt-zhihuan.webp", Vector2(126, 44),
+		func(): manager.set_adjustment(not manager.adjustment_open), Rect2i(152, 121, 583, 198))
+	_retreat_button = _action_button(bottom_actions, "res://assets/battle-bt-chetui.webp", Vector2(126, 44),
+		_request_retreat, Rect2i(153, 122, 581, 199))
 	_preparation_exit_error = _label(_battle_button, "", 16, GOLD)
 	_preparation_exit_error.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	_preparation_exit_error.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -404,9 +404,9 @@ func _update_background_focus() -> void:
 		regions.append(Rect2(relative * Vector2.ZERO, bag.size))
 	_backdrop.set_board_regions(regions[0], regions[1])
 
-func _action_button(parent: Node, path: String, minimum: Vector2, action: Callable) -> BattleActionButton:
+func _action_button(parent: Node, path: String, minimum: Vector2, action: Callable, region: Rect2i = Rect2i()) -> BattleActionButton:
 	var button := BattleActionButton.new()
-	button.configure(path, minimum)
+	button.configure(path, minimum, region)
 	parent.add_child(button)
 	button.pressed.connect(func():
 		if button.disabled:
@@ -543,19 +543,22 @@ func _build_replay_controls() -> void:
 				board.queue_redraw())
 	_replay_controls.hide()
 
+func _layout_emblem(display_size: Vector2) -> void:
+	var half_size := display_size * 0.5
+	var center_y := -20.0
+	_battle_emblem.custom_minimum_size = display_size
+	_battle_emblem.offset_left = -half_size.x
+	_battle_emblem.offset_right = half_size.x
+	_battle_emblem.offset_top = center_y - half_size.y
+	_battle_emblem.offset_bottom = center_y + half_size.y
+	_battle_emblem.pivot_offset = half_size
+
 func _set_replay(enabled:bool)->void:
 	if replay_active==enabled:return
 	ItemTooltipHost.for_control(self).dismiss(false)
 	replay_active=enabled
 	_battle_emblem.artwork=_replay_emblem_art if enabled else _duel_emblem_art
-	var emblem_size := _replay_emblem_art.get_size()*REPLAY_EMBLEM_SCALE if enabled else Vector2(216,216)
-	var center_y := -20.0
-	_battle_emblem.custom_minimum_size=emblem_size
-	_battle_emblem.offset_left=-emblem_size.x*.5
-	_battle_emblem.offset_right=emblem_size.x*.5
-	_battle_emblem.offset_top=center_y-emblem_size.y*.5
-	_battle_emblem.offset_bottom=center_y+emblem_size.y*.5
-	_battle_emblem.pivot_offset=emblem_size*.5
+	_layout_emblem(_replay_emblem_art.get_size() * REPLAY_EMBLEM_SCALE if enabled else DUEL_EMBLEM_SIZE)
 	_battle_emblem.queue_redraw()
 	_align_replay_emblem.call_deferred()
 	replay_filter="all"

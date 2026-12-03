@@ -38,11 +38,6 @@ const FORMATION_HEIGHT := 174.0
 const FORMATION_CARD_SIZE := Vector2(92, 138)
 const FORMATION_ICON_SIZE := Vector2(78, 78)
 const FORMATION_DIALOG_WIDTH := 460.0
-const FORMATION_BACKGROUND_REGION := Rect2(40, 99, 2052, 515)
-const FORMATION_BACKGROUND_CONTENT_SCALE := 1.01
-const FORMATION_BACKGROUND_HORIZONTAL_SCALE := 714.0 / 718.0
-const FORMATION_BACKGROUND_LEFT_EXTENSION := 1.0
-const FORMATION_BACKGROUND_WIDTH_SCALE := 1.15
 const STORAGE_BACKGROUND_REGION := Rect2(33, 32, 1192, 1196)
 const STORAGE_BACKGROUND_SCALE := 1.0404 * 1.15
 const STORAGE_BACKGROUND_X_SHIFT := 2.0
@@ -1136,40 +1131,6 @@ func _build_formations(parent: Node) -> void:
 	formation_style.set_border_width_all(0)
 	formation_panel.add_theme_stylebox_override("panel", formation_style)
 	_add_panel_border(formation_panel, BOARD_PANEL_RADIUS)
-	var background_source: Texture2D = load("res://assets/inv-bg-1.webp")
-	var background_texture := AtlasTexture.new()
-	background_texture.atlas = background_source
-	# Start from the painted frame without its faint outer shadow, then enlarge
-	# that picture1% about its center while the panel bounds remain unchanged.
-	var formation_region_size := FORMATION_BACKGROUND_REGION.size / FORMATION_BACKGROUND_CONTENT_SCALE
-	formation_region_size.x /= FORMATION_BACKGROUND_HORIZONTAL_SCALE
-	background_texture.region = Rect2(
-		FORMATION_BACKGROUND_REGION.get_center() - formation_region_size * 0.5,
-		formation_region_size
-	)
-	var background_layer := Node2D.new()
-	background_layer.name = "FormationBackgroundLayer"
-	formation_panel.add_child(background_layer)
-	var background := TextureRect.new()
-	background.name = "FormationPanelBackground"
-	background.texture = background_texture
-	background.self_modulate.a = 1.0
-	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	background.stretch_mode = TextureRect.STRETCH_SCALE
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var background_mask := ShaderMaterial.new()
-	background_mask.shader = preload("res://scripts/map/map_inventory_panel_art.gdshader")
-	background.material = background_mask
-	background_layer.add_child(background)
-	formation_panel.resized.connect(func():
-		background.position = Vector2(-FORMATION_BACKGROUND_LEFT_EXTENSION, 0)
-		background.size = formation_panel.size + Vector2(FORMATION_BACKGROUND_LEFT_EXTENSION, 0)
-		var extra_width := background.size.x * (FORMATION_BACKGROUND_WIDTH_SCALE - 1.0)
-		background.position.x -= extra_width * 0.5
-		background.size.x += extra_width
-		_layout_panel_art(background, formation_panel, BOARD_PANEL_RADIUS)
-	)
 	formation_scroll = ScrollContainer.new()
 	formation_scroll.name = "FormationScroll"
 	formation_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL

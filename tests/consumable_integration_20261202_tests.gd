@@ -43,6 +43,7 @@ func test_batches() -> void:
 	check(Model.count_material(loadout,"base.material.culingyu")==2 and loadout.spirit_stones==98,"one jade and two stones per batch")
 	check(Model.batch_units(loadout,{"id":TAL+"chiyanfu","enhancement_level":0}).size()==5,"five unselected papers remain base")
 	check(Model.batch_units(loadout,{"id":TAL+"chiyanfu","enhancement_level":1}).size()==25,"same-stage stacks merge")
+	check(loadout.achievements.sets.enhanced_kinds.is_empty(),"first stage grants no enhancement achievement")
 	var persisted: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(OUT+"batch-save.json"))
 	var prepared:=MapLoadoutStore.candidate(loadout)
 	check(prepared.error.is_empty() and prepared.state.restore(persisted).is_empty(),"saved mixed stages reload")
@@ -57,6 +58,28 @@ func test_batches() -> void:
 	var rows:=Model.grouped_candidates(Model.bag_units(loadout,false,"sect"))
 	check(rows.size()==3,"picker has three stage groups rather than 30 cards")
 	check(not EquipmentEnhancement.available(TAL+"bifengfu",1),"avoid talisman explicitly not enhanced")
+
+func test_batch_achievement() -> void:
+	batch_fixture()
+	var raw := loadout.snapshot()
+	raw.achievements = MapLoadoutState.Achievements.initial()
+	for i in 21: raw.unit_enhancements["paper.%02d" % i] = 1
+	raw.owned_units["second.kind"] = TAL+"zhixuefu"
+	raw.unit_enhancements["second.kind"] = 1
+	check(loadout.restore(raw).is_empty(), "two eligible talisman kinds")
+	var path := OUT+"batch-achievement.json"
+	var jade := "base.material.lingyu"
+	var before := loadout.snapshot()
+	check(not Transaction.execute(loadout,"paper.00",[],jade,1,OUT+"missing/failed.json","sect",20).is_empty(), "stage two write failure reported")
+	check(loadout.snapshot()==before, "stage two write failure publishes neither costs nor credit")
+	check(Transaction.execute(loadout,"paper.00",[],jade,1,path,"sect",20).is_empty(), "twenty papers reach stage two")
+	var expected := {TAL+"chiyanfu":true}
+	check(loadout.achievements.sets.enhanced_kinds==expected, "twenty stage two papers count as one kind")
+	check(Transaction.execute(loadout,"paper.20",[],jade,1,path,"sect",1).is_empty(), "one more paper reaches stage two")
+	check(loadout.achievements.sets.enhanced_kinds==expected, "repeated stage two batch counts once")
+	check(Transaction.execute(loadout,"second.kind",[],jade,1,path,"sect",1).is_empty(), "second talisman kind reaches stage two")
+	expected[TAL+"zhixuefu"] = true
+	check(MapLoadoutStore.load_into(loadout,path).is_empty() and loadout.achievements.sets.enhanced_kinds==expected, "both kinds persist after reload")
 
 func test_enhanced_effects() -> void:
 	var count:=0
@@ -206,6 +229,6 @@ func run() -> void:
 	check(loaded.error.is_empty(),"loadout registry "+loaded.error)
 	if not loaded.error.is_empty():quit(1);return
 	loadout=loaded.state;registry=loadout.registry
-	test_batches();test_enhanced_effects();test_enhanced_persistence();test_throwables()
+	test_batches();test_batch_achievement();test_enhanced_effects();test_enhanced_persistence();test_throwables()
 	print("CONSUMABLE INTEGRATION: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

@@ -89,8 +89,6 @@ static func execute(state: MapLoadoutState, id: String, batches: int, save_path:
 				next.owned_units.erase(unit.id)
 				next.unit_enhancements.erase(unit.id)
 				remaining -= 1
-	error = candidate.restore(next)
-	if not error.is_empty(): return {"error":error}
 	var rng := RandomNumberGenerator.new()
 	# Stable retry after capacity/write failure; a successful commit advances serial.
 	rng.seed = hash("alchemy:%s:%d:%d" % [id,int(next.purchase_serial),WorldCalendar.current_day(state.calendar)])
@@ -103,16 +101,19 @@ static func execute(state: MapLoadoutState, id: String, batches: int, save_path:
 			successes += 1
 			amount = int(row.base_yield)
 			if rng.randf() < MapLoadoutState.Achievements.alchemy_extra_chance(candidate.achievements,0.0): amount += 1
-			MapLoadoutState.Achievements.record_alchemy(candidate,amount,"%d.%d" % [int(next.purchase_serial),index],row.output_item_id)
 		produced += amount
 		yields.append(amount)
-	next = candidate.snapshot()
 	for index in produced:
 		var unit_id := "alchemy.%d.%d" % [int(next.purchase_serial),index]
 		if next.owned_units.has(unit_id): return {"error":"生产流水冲突。"}
 		next.owned_units[unit_id] = row.output_item_id
+	# Compare the finished inventory to the bag at the start of the order.
 	error = candidate.restore(next,true)
-	if error.is_empty(): error = candidate.advance_days(int(row.days)*batches,"alchemy:"+id)
+	if not error.is_empty(): return {"error":error}
+	for index in yields.size():
+		if yields[index] > 0:
+			MapLoadoutState.Achievements.record_alchemy(candidate, yields[index], "%d.%d" % [int(next.purchase_serial),index], row.output_item_id)
+	error = candidate.advance_days(int(row.days)*batches,"alchemy:"+id)
 	if error.is_empty(): error = MapLoadoutStore.save(candidate,save_path)
 	if not error.is_empty(): return {"error":error}
 	error = state.restore(candidate.snapshot())

@@ -84,20 +84,10 @@ func _run() -> void:
 	var collection_tabs := panel.storage_panel.find_child("CollectionTabs", true, false) as HBoxContainer
 	var category_filters := panel.storage_panel.find_child("CategoryFilters", true, false) as HFlowContainer
 	_check(collection_tabs.get_child_count() == panel._collections.size() and collection_tabs.get_theme_constant("separation") == 8 and category_filters.get_child_count() == panel._categories.size() and category_filters.get_theme_constant("h_separation") == 5, "collection and category rows restore their compact pre-justified layout")
-	var formation_background := panel.formation_panel.get_node("FormationBackgroundLayer/FormationPanelBackground") as TextureRect
-	var formation_texture := formation_background.texture as AtlasTexture
-	var formation_style := panel.formation_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	var expected_formation_region_size: Vector2 = panel.FORMATION_BACKGROUND_REGION.size / panel.FORMATION_BACKGROUND_CONTENT_SCALE
-	expected_formation_region_size.x /= panel.FORMATION_BACKGROUND_HORIZONTAL_SCALE
-	var expected_formation_region := Rect2(panel.FORMATION_BACKGROUND_REGION.get_center() - expected_formation_region_size * 0.5, expected_formation_region_size)
-	_check(formation_texture.atlas.resource_path == "res://assets/inv-bg-1.webp" and formation_texture.region.is_equal_approx(expected_formation_region), "formation panel enlarges the authored inv-bg-1 painted region1% about its center")
-	_check(formation_background.position == Vector2(-1, 0) and formation_background.size == panel.formation_panel.size + Vector2(1, 0) and is_equal_approx(formation_background.self_modulate.a, 0.5) and formation_background.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "formation background extends only its left edge1px at fifty-percent opacity")
-	_check(is_equal_approx(panel.FORMATION_BACKGROUND_HORIZONTAL_SCALE, 714.0 / 718.0), "formation artwork compresses horizontally by2px per side while retaining its full height")
-	_check(panel.formation_panel.find_child("FormationPanelBorder", true, false) == null and formation_style.border_width_left == 0, "formation panel removes its procedural gold border")
-	_check(formation_style.corner_radius_top_left == int(panel.BOARD_PANEL_RADIUS), "formation panel radius matches the board panel radius")
+	_check(panel.sidebar_formations != null and panel.formation_panel == null, "current formation controls use the sidebar")
 	var board_background := panel.board_panel.get_node("BoardBackdropLayer/BoardPanelBackground") as TextureRect
 	var board_style := panel.board_panel.get_theme_stylebox("panel") as StyleBoxFlat
-	_check(sidebar_style.bg_color.a == 0.0 and board_style.bg_color.a == 0.0 and formation_style.bg_color.a == 0.0 and storage_style.bg_color.a == 0.0, "all four main panels remove their opaque dark backing fills")
+	_check(sidebar_style.bg_color.a == 0.0 and board_style.bg_color.a == 0.0 and storage_style.bg_color.a == 0.0, "the three main panels have transparent backing fills")
 	_check(is_equal_approx(panel.BOARD_PANEL_RADIUS, 13.0) and board_style.corner_radius_top_left == 13, "board panel uses the requested13px rounded corners")
 	_check(is_equal_approx(panel.BOARD_BACKGROUND_CONTENT_SCALE, 0.970299) and is_equal_approx(board_background.self_modulate.a, 0.5), "board background restores its previous content scale and fifty-percent opacity")
 	_check(board_background.position == Vector2(-7, 0) and board_background.size == panel.board_panel.size + Vector2(11, 5), "board background restores its previous geometry")

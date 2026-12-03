@@ -80,7 +80,10 @@ func run() -> void:
 	MapEventState.begin_session()
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(),"content loads")
-	var created := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
+	# The route includes claiming a new herb. Start with the formal character's
+	# inventory so the fixture has room for that reward under normal capacity rules.
+	var details := {"full_name": "何青", "gender": "female", "root_selection": {"elements": ["wood", "water"]}}
+	var created := preload("res://scripts/entry/new_game_state.gd").create(details, registry)
 	check(created.error.is_empty(),"fixture configured")
 	var raw: Dictionary = created.state.snapshot()
 	raw.map_location = {"map_id":TOWN,"point_id":TOWN+".point.n04"}
@@ -112,7 +115,7 @@ func run() -> void:
 	check(MapGatheringRewards.prepare(map.loadout,event,"base.gathering.quick",save_path,rng).is_empty(),"prepare partial herb harvest")
 	map._show_gathering_result()
 	map._accept_gathering()
-	check(map.event_state.completed.has(event.id),"actual harvest exhausts point")
+	check(map.event_state.completed.has(event.id),"actual harvest exhausts point: " + map.gathering_result.error_label.text)
 	var count := int(map.loadout.quests[MAIN].counts.kuaiye)
 	check(count>0 and count<3,"partial objective keeps other source")
 	await transfer(SLOPE+".point.n01",TOWN,"slope-to-town")

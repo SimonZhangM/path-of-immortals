@@ -62,9 +62,9 @@ func run() -> void:
 		check(dialog.visible and map.event_state.phase=="encounter", "arrival opens new popup")
 		check(event.title==row[2] and event.enemy_id=="base.enemy."+row[3],"fixed location/species")
 		check(dialog.heading.text==event.title,"fixed location title remains")
-		var picture := "res://assets/battle-qingheshiwan-%02d.webp" % row[0]
+		var picture := "res://assets/battle-qingshihewan-%02d.webp" % row[0]
 		if event.id == MerchantRoadQuest.data.ordinary_encounter_id:
-			picture = "res://assets/battle-qingheshiwan-10-normal.webp"
+			picture = "res://assets/battle-qingshihewan-10-normal.webp"
 		check(dialog.location_illustration.texture.resource_path==picture,"numbered location illustration")
 		check(dialog.location_illustration.texture.get_image().has_mipmaps(),"illustration mipmaps")
 		check(dialog.location_frame.get_meta("source_rect")==dialog.FRAME,"common inner frame dimensions")

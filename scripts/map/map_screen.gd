@@ -61,6 +61,7 @@ var exits_by_point: Dictionary = {}
 var _active_exit: Dictionary = {}
 var arrival_point_id := ""
 var arrival_facing := ""
+var transfer_snapshot: Dictionary = {}
 var defer_map_music := false
 var defer_location_save := false
 var staged_startup := false
@@ -153,6 +154,7 @@ func initialize_staged() -> void:
 	RuntimeTrace.end(op, startup_error)
 
 func _initialize_staged_impl() -> void:
+	var transferring := not transfer_snapshot.is_empty()
 	startup_progress.emit(0.0)
 	_startup_registry = ContentRegistry.new()
 	var registry_started := Time.get_ticks_usec()
@@ -185,13 +187,14 @@ func _initialize_staged_impl() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 	if startup_error.is_empty(): startup_error = MapPresentation.validate_music(definition)
-	if startup_error.is_empty(): _adopt_autosave()
+	if startup_error.is_empty() and not transferring: _adopt_autosave()
 	if not startup_error.is_empty(): return
 	startup_progress.emit(0.96)
 	if not defer_location_save: activate_location()
 	if not defer_map_music: MapPresentation.enter_map(definition)
-	var remember_error := MapLoadoutStore.GameSaveSession.remember(inventory_save_path)
-	if remember_error != OK: push_warning("无法记录最后使用的存档：%s" % error_string(remember_error))
+	if not transferring:
+		var remember_error := MapLoadoutStore.GameSaveSession.remember(inventory_save_path)
+		if remember_error != OK: push_warning("无法记录最后使用的存档：%s" % error_string(remember_error))
 	startup_progress.emit(1.0)
 
 func _adopt_autosave() -> void:
@@ -236,6 +239,14 @@ func activate_location() -> void:
 func deactivate_location() -> void:
 	_location_active = false
 	_sync_shortcut_visibility()
+
+func commit_arrival() -> String:
+	var error := Checkpoints.commit_arrival(loadout, inventory_save_path)
+	if error.is_empty():
+		_saved_loadout_revision = loadout.revision
+		MapEventState.session_completed = event_state.completed
+		MapEventState.session_encounters = event_state.encounters
+	return error
 
 func _save_location() -> void:
 	location_save_error = _save_loadout()
@@ -288,7 +299,6 @@ func _refresh_travel_capacity() -> void:
 
 func _setup_inventory(registry: ContentRegistry) -> void:
 	var phase_started := Time.get_ticks_usec()
-	inventory_save_path = MapLoadoutStore.session_path(inventory_save_path)
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
 	_inventory_ui_config = config
 	var character := registry.get_character(player_status.character_id)
@@ -300,7 +310,12 @@ func _setup_inventory(registry: ContentRegistry) -> void:
 		push_error(startup_error)
 		return
 	loadout = created.state
-	startup_error = MapLoadoutStore.load_into(loadout, inventory_save_path, player_status.growth)
+	if transfer_snapshot.is_empty():
+		inventory_save_path = MapLoadoutStore.session_path(inventory_save_path)
+		startup_error = MapLoadoutStore.load_into(loadout, inventory_save_path, player_status.growth)
+	else:
+		startup_error = loadout.restore(transfer_snapshot)
+		transfer_snapshot = {}
 	if not startup_error.is_empty():
 		loadout = null
 		push_error(startup_error)
@@ -1352,7 +1367,12 @@ func _setup_events() -> void:
 		dialogue.free()
 		dialogue = null
 		return
-	event_state = MapEventState.new(event_registry)
+	if transfer_snapshot.is_empty():
+		event_state = MapEventState.new(event_registry)
+	else:
+		# Refreshing destination cooldowns during preparation must not change
+		# the source's session records if the arrival commit later fails.
+		event_state = MapEventState.new(event_registry, MapEventState.session_completed.duplicate(true), MapEventState.session_encounters.duplicate(true))
 	event_state.encounter_changed.connect(_on_encounter_changed)
 	add_child(dialogue)
 	dialogue.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

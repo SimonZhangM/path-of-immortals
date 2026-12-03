@@ -72,7 +72,7 @@ func load_base_content() -> bool:
 	for board in _boards.values():
 		if not board.required_cultivation.is_empty() and not _cultivation.has(board.required_cultivation):
 			errors.append("Unknown board cultivation: " + board.id)
-		if (not board.pending_art or not board.texture_path.is_empty()) and not FileAccess.file_exists(board.texture_path):
+		if (not board.pending_art or not board.texture_path.is_empty()) and not _board_texture_exists(board.texture_path):
 			errors.append("Missing board texture: " + board.texture_path)
 	for item: ItemData in _items.values():
 		for effect: Dictionary in item.effects:
@@ -85,6 +85,17 @@ func load_base_content() -> bool:
 			issue = enemy_battle_error(enemy.id)
 			if not issue.is_empty(): errors.append(enemy.id + ": " + issue)
 	return errors.is_empty()
+
+static func _board_texture_exists(path: String) -> bool:
+	if path.is_empty() or not ResourceLoader.exists(path, "Texture2D"): return false
+	# Imported assets expose their class without decoding every board on map entry.
+	var remap := ConfigFile.new()
+	if FileAccess.file_exists(path + ".import") and remap.load(path + ".import") == OK:
+		if not ClassDB.is_parent_class(str(remap.get_value("remap", "type", "")), "Texture2D"): return false
+		if remap.has_section_key("remap", "path"):
+			return FileAccess.file_exists(remap.get_value("remap", "path"))
+	# Let the engine select the feature-specific variant, or read native resources.
+	return ResourceLoader.load(path, "Texture2D") is Texture2D
 
 func item_base_price(id: String) -> int:
 	return int(_base_prices.get(id,0))

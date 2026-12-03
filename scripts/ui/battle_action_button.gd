@@ -19,16 +19,16 @@ var feedback_remaining: float = 0.0
 var press_depth: float = 0.0
 var _held: bool = false
 
-static func trimmed_art(path: String) -> Texture2D:
+static func trimmed_art(path: String, region: Rect2i = Rect2i()) -> Texture2D:
 	var source: Texture2D = load(path)
 	var trimmed := AtlasTexture.new()
 	trimmed.atlas = source
-	trimmed.region = source.get_image().get_used_rect()
+	trimmed.region = region if region.has_area() else source.get_image().get_used_rect()
 	return trimmed
 
-func configure(path: String, minimum: Vector2) -> void:
+func configure(path: String, minimum: Vector2, region: Rect2i = Rect2i()) -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	artwork = trimmed_art(path)
+	artwork = trimmed_art(path, region)
 	custom_minimum_size = minimum
 	focus_mode = Control.FOCUS_NONE
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND

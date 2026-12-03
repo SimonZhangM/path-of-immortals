@@ -1,5 +1,9 @@
 # 突破面板｜设计与接入状态
 
+## 标定参考图清理（2026-12-03）
+
+凡人、炼气、筑基、结丹、元婴五张标定图及各自的导入文件已移出游戏资源。阵盘配置的 `reference_artwork` 仅保留制图时的文件名供溯源，标定哈希、坐标和尺寸仍在。突破页加载 `UI-tupo-zonghebuzhi.webp` 作为综合底图，实际阵盘按装备贴图绘制。[阵盘档案](../data/ui/breakthrough_boards.json)
+
 ## 首次突破插图按角色性别显示（2026-12-02）
 
 女主凡人→炼气成功演出改用`ui-mianban-character-female1-fanren-tupo.webp`；男主原`UI-player-pojing1.webp`更名为`ui-mianban-character-male1-fanren-tupo.webp`。显示前从当前角色身份读取性别，缺省旧档沿男性。原1秒淡入／淡出、结果确认和结算流程保持。[六图清单、选择规则与85项静态验证](player-background-art-integration-20261202.md)。下方旧路径仅为历史，不再用于运行配置。

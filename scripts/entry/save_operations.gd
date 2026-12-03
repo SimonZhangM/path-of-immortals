@@ -2,6 +2,7 @@ extends RefCounted
 ## Explicit player commands only. Automatic gameplay saving stays read-only for manual slots.
 const Files = preload("res://scripts/entry/save_file.gd")
 const Metadata = preload("res://scripts/entry/save_metadata.gd")
+const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 
 static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_path: String, path: String, new_character_start := false) -> String:
 	if not catalog.can_store(path):
@@ -32,10 +33,7 @@ static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_pat
 	if quick:
 		# A successful explicit save supersedes any older queued quick snapshot.
 		if MapLoadoutStore.SaveSlots.is_quick(path):
-			var checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
-			checkpoints.pending_quick.clear()
-			checkpoints.pending_source = ""
-			checkpoints.retry_seconds = 0.0
+			Checkpoints.cancel_pending_quick()
 		if preload("res://scripts/entry/game_save_session.gd").remember(path)!=OK:
 			push_warning("存档已保存，续玩索引暂未更新。")
 	return ""
@@ -57,6 +55,9 @@ static func delete_slot(catalog: RefCounted, path: String) -> String:
 			return "无法删除存档，原文件保留："+error_string(result)
 		staged.append({"original":original,"removed":removed})
 	if staged.is_empty(): return "该存档已不存在。"
+	# All slot files are now staged. An older retry must not recreate the slot.
+	if MapLoadoutStore.SaveSlots.is_quick(path):
+		Checkpoints.cancel_pending_quick()
 	for entry in staged:
 		if DirAccess.remove_absolute(entry.removed)!=OK:
 			push_warning("存档已从列表移除，待清理文件："+entry.removed)

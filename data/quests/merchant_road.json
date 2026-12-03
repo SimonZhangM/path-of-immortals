@@ -265,7 +265,7 @@
     "enemy_id": "base.enemy.chisong_liaozhu",
     "battle_scene": "res://scenes/main/main.tscn",
     "presentation": {
-      "illustration": "res://assets/battle-qingheshiwan-10.webp"
+      "illustration": "res://assets/battle-qingshihewan-10.webp"
     },
     "enabled": true
   }

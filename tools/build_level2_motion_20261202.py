@@ -8,16 +8,16 @@ from extract_standing_videos_20261201 import extract
 from process_standing_videos_20261201 import process
 
 VIDEO_INPUTS = {
-    ('male', 'walk'): ('男主2走路.mp4', .28, 'v02'),
-    ('male', 'run'): ('男主2跑.mp4', .17, 'v01'),
-    ('female', 'walk'): ('女主2走路.mp4', .20, 'v01'),
-    ('female', 'run'): ('女主2跑步.mp4', .36, 'v01'),
+    ('male', 'walk'): ('男主2走路.mp4', .28, '20261202-v02'),
+    ('male', 'run'): ('男主2跑步.mp4', .35, '20261203-v02'),
+    ('female', 'walk'): ('女主2走路.mp4', .20, '20261202-v01'),
+    ('female', 'run'): ('女主2跑步.mp4', .36, '20261202-v01'),
 }
 
 
 def build(action='walk', from_video=False, gender='male'):
     filename, cutoff, revision = VIDEO_INPUTS[gender, action]
-    source = ROOT / f'output/animations/doubao-{gender}-level2-{action}-20261202-{revision}'
+    source = ROOT / f'output/animations/doubao-{gender}-level2-{action}-{revision}'
     if from_video:
         extract(gender, filename, 2, source)
         process(gender, 2, source, action, cutoff=cutoff)

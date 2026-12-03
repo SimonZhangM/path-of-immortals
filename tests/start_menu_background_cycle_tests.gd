@@ -27,8 +27,10 @@ func run() -> void:
 		check(initial.save(Cycle.state_path) == OK, "create isolated sequence")
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
 	var count: int = config.backgrounds.size()
-	var first := 3 if second_process else 0
-	for index in range(first, first + 3):
+	var split := ceili(count * 0.5)
+	var first := split if second_process else 0
+	var end := count + 1 if second_process else split
+	for index in range(first, end):
 		var page = load("res://scenes/entry/start_menu.tscn").instantiate()
 		page.continue_fallback_path = ""
 		root.add_child(page)

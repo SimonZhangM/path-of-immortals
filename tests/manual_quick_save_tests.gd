@@ -64,8 +64,22 @@ func run() -> void:
 	check(not Ops.store_manual(catalog,state,Slots.working_path(),Slots.quick_path()).is_empty(),"failed write reports error")
 	check(not Checkpoints.pending_quick.is_empty() and FileAccess.get_sha256(Slots.quick_path())==quick_hash,"failed write preserves retry and snapshot")
 	check(FileAccess.get_sha256(manual)==manual_hash and state.snapshot()==before,"unrelated manual and live state preserved")
+	root.get_node("GameSettings").apply_values({"quick_save":true})
+	Checkpoints.after_action(state, Slots.working_path(), "trade_sell")
 	DirAccess.remove_absolute(Slots.quick_path()+".tmp")
-	Checkpoints.pending_quick.clear()
+	var queued := Checkpoints.pending_quick.duplicate(true)
+	check(queued.get("save_info", {}).get("checkpoint_reason") == "trade_sell", "failed event save queues its snapshot")
+	check(Ops.delete_slot(catalog, manual).is_empty() and Checkpoints.pending_quick == queued, "deleting another slot preserves quick retry")
+	var valid_index: String = catalog.index_path
+	catalog.index_path = directory + "invalid-index.json"
+	Files.write(catalog.index_path, {"version":0})
+	check(not Ops.delete_slot(catalog, Slots.quick_path()).is_empty() and Checkpoints.pending_quick == queued, "failed quick deletion preserves retry")
+	catalog.index_path = valid_index
+	check(Ops.delete_slot(catalog, Slots.quick_path()).is_empty(), "delete quick slot with retry queued")
+	Checkpoints.retry_pending(5.0, Slots.working_path(), true)
+	check(not Session.has_save(Slots.quick_path()) and Checkpoints.pending_quick.is_empty(), "retry cannot recreate deleted quick slot")
+	Checkpoints.after_action(state, Slots.working_path(), "trade_buy")
+	check(Files.read(Slots.quick_path()).get("save_info", {}).get("checkpoint_reason") == "trade_buy", "new event can create the next quick save")
 	browser.queue_free(); await settle()
 	await create_timer(1.0).timeout
 	print("MANUAL_QUICK: %d checks; %d failures; %s" % [checks,failures,directory])

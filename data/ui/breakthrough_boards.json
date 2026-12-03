@@ -24,7 +24,7 @@
       "embedded_in_composition": false,
       "note": "2026-11-10??????????????????????????????ID???????????????",
       "reference_composition_sha256": "f2261e2fd072c15f7d66005fdb469f3507b4058d219e166ab94caf404d33d531",
-      "reference_artwork": "res://assets/UI-tupo-zonghebuzhi-fanren.webp",
+      "reference_artwork": "UI-tupo-zonghebuzhi-fanren.webp",
       "calibration_method": "opaque_source_pixel_registration_to_user_reference",
       "calibration_mean_absolute_error": 1.7816,
       "source_scale": 0.5036,
@@ -52,7 +52,7 @@
         685.4495
       ],
       "embedded_in_composition": false,
-      "reference_artwork": "res://assets/UI-tupo-zonghebuzhi-lianqi.webp",
+      "reference_artwork": "UI-tupo-zonghebuzhi-lianqi.webp",
       "reference_composition_sha256": "af611a28cd1b21747a491e7672c298f75a34ec3bb4f10e563a8feca1b4f76ca5",
       "calibration_method": "opaque_source_pixel_registration_to_user_reference",
       "calibration_mean_absolute_error": 2.6265,
@@ -82,7 +82,7 @@
         680.8835
       ],
       "embedded_in_composition": false,
-      "reference_artwork": "res://assets/UI-tupo-zonghebuzhi-zhuji.webp",
+      "reference_artwork": "UI-tupo-zonghebuzhi-zhuji.webp",
       "reference_composition_sha256": "ca26bf23549eef9c986433818b79cd727a68ad7eac1d5026418b17f4bbde3e34",
       "calibration_method": "opaque_source_pixel_registration_to_user_reference",
       "calibration_mean_absolute_error": 3.9096,
@@ -112,7 +112,7 @@
         673.49
       ],
       "embedded_in_composition": false,
-      "reference_artwork": "res://assets/UI-tupo-zonghebuzhi-jiedan.webp",
+      "reference_artwork": "UI-tupo-zonghebuzhi-jiedan.webp",
       "reference_composition_sha256": "6e5c7189997113b53265e53c40f04cac5f420d6f923c71e5ae1cc18a80fde4a2",
       "calibration_method": "opaque_source_pixel_registration_to_user_reference",
       "calibration_mean_absolute_error": 4.0356,
@@ -142,7 +142,7 @@
         651.2095
       ],
       "embedded_in_composition": false,
-      "reference_artwork": "res://assets/UI-tupo-zonghebuzhi-yuanying.webp",
+      "reference_artwork": "UI-tupo-zonghebuzhi-yuanying.webp",
       "reference_composition_sha256": "8b31570ac5a31c00ae9da556e7ec519da7fe4af106ffed42871080f36cb63beb",
       "calibration_method": "opaque_source_pixel_registration_to_user_reference",
       "calibration_mean_absolute_error": 3.0888,

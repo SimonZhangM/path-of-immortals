@@ -41,21 +41,27 @@ func advance(screen, delta: float) -> void:
 	var bonus := Achievements.bonuses(screen.loadout.achievements)
 	var has_recovery: bool = bonus.hp_regen_bp+bonus.stamina_regen_bp+bonus.spirit_regen_bp>0
 	if eligible and has_recovery: elapsed+=roundi(delta*1000000)
-	if elapsed<1000000 and not clock_due:
-		screen.loadout.achievements.recovery_usec=elapsed
-		return
+	# Keep the partial second for the next normal save. A failed tick is spent.
+	screen.loadout.achievements.recovery_usec = elapsed % 1000000
+	if elapsed < 1000000 and not clock_due: return
+	var recover := elapsed >= 1000000 and _needs_recovery(screen.loadout, screen.player_status.maxima, bonus)
+	var playtime_due: bool = clock_due and Metadata.current_playtime_ms(screen.inventory_save_path) > int(screen.loadout.achievements.counters.playtime_ms)
+	if not recover and not playtime_due: return
 	var prepared := MapLoadoutStore.candidate(screen.loadout)
 	if not prepared.error.is_empty(): _report(prepared.error); return
 	var next: MapLoadoutState=prepared.state
-	next.achievements.recovery_usec=elapsed%1000000
-	if elapsed>=1000000: Achievements.recover_second(next,screen.player_status.maxima)
-	Achievements.reconcile(next,Metadata.current_playtime_ms(screen.inventory_save_path))
-	if next.snapshot()==screen.loadout.snapshot(): return
+	if recover: Achievements.recover_second(next,screen.player_status.maxima)
+	# The store reconciles playtime with the same candidate before writing.
 	var error := MapLoadoutStore.save(next,screen.inventory_save_path)
 	if error.is_empty(): error=screen.loadout.restore(next.snapshot())
-	# A failed second is not credited, nor replayed on the next frame.
-	if not error.is_empty(): screen.loadout.achievements.recovery_usec=elapsed%1000000
 	_report(error)
+
+func _needs_recovery(state: MapLoadoutState, maxima: Dictionary, bonus: Dictionary) -> bool:
+	for key: String in CultivationGrowth.RESOURCE_KEYS:
+		if int(bonus[key+"_regen_bp"]) == 0: continue
+		if int(state.growth.resources.get(key,0)) < int(maxima[key])*100 or int(state.achievements.recovery_fraction[key]) != 0:
+			return true
+	return false
 
 func _report(error: String) -> void:
 	if not error.is_empty() and error!=last_error: push_warning(error)

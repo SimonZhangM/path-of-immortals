@@ -2,6 +2,8 @@ extends SceneTree
 
 const Catalog = preload("res://scripts/entry/save_catalog.gd")
 const Files = preload("res://scripts/entry/save_file.gd")
+const Slots = preload("res://scripts/entry/save_slot_policy.gd")
+const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 var directory := "res://artifacts/save-browser-delete-close/run-%d/" % Time.get_ticks_usec()
 var checks := 0
 var failures := 0
@@ -44,13 +46,16 @@ func run() -> void:
 	catalog.index_path = directory+"slots.json"
 	catalog.legacy_path = directory+"auto.json"
 	catalog.manual_directory = directory
+	Slots.auto_path = catalog.legacy_path
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"quick_save":true})
 	var raw := {"version":1,"board_id":"base.board.bag","placements":[],"map_location":{"map_id":"base.map.quyu.qingshihewan","point_id":"N15"},"save_info":{"saved_at_unix":1795953600,"saved_at_unix_ms":1795953600000,"save_kind":"manual"}}
 	for i in 6:
 		var path := directory+"manual_%d.json"%i
 		check(Files.write(path,raw)==OK and catalog.register(path)==OK,"create isolated save")
 		if i == 0: check(Files.write(path,raw)==OK,"create backup")
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
-	map.inventory_save_path = directory+"live.json"
+	map.inventory_save_path = Slots.working_path()
 	map.defer_map_music = true
 	map.defer_optional_views = true
 	root.add_child(map)
@@ -127,6 +132,18 @@ func run() -> void:
 	check(browser.delete_button.disabled,"empty manual slot cannot delete")
 	browser.select(0)
 	check(browser.delete_button.disabled,"empty quick slot cannot delete")
+	check(Checkpoints.quick_save_now(map.loadout, map.inventory_save_path).is_empty(),"create visible quick slot")
+	check(DirAccess.make_dir_absolute(Slots.quick_path()+".tmp")==OK,"block next quick write")
+	Checkpoints.after_action(map.loadout, map.inventory_save_path, "trade_sell")
+	DirAccess.remove_absolute(Slots.quick_path()+".tmp")
+	browser.refresh()
+	browser.select(0)
+	await click(browser.delete_button)
+	check(browser.delete_dialog.visible and not Checkpoints.pending_quick.is_empty(),"01 confirmation opens with an event save pending")
+	await click(browser.delete_dialog.confirm_button)
+	Checkpoints.retry_pending(5.0, map.inventory_save_path, true)
+	browser.refresh()
+	check(browser.entries[0].get("empty_system_slot",false) and not FileAccess.file_exists(Slots.quick_path()),"confirmed quick deletion survives retry in the browser")
 	await escape(true)
 	check(controller.is_open(),"held Escape ignored")
 	await click(browser.close_button)

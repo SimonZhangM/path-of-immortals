@@ -27,12 +27,12 @@ func _process(delta: float) -> void:
 		elapsed = 0.0
 		schedule = Schedule.new()
 		session_started = -1
-		Checkpoints.pending_quick.clear()
+		Checkpoints.cancel_pending_quick()
 		return
 	if session_started!=Metadata.started_ms:
 		schedule = Schedule.new()
 		session_started = Metadata.started_ms
-		Checkpoints.pending_quick.clear()
+		Checkpoints.cancel_pending_quick()
 	_sync_preferences()
 	var scene := get_tree().current_scene
 	var paused := get_tree().paused

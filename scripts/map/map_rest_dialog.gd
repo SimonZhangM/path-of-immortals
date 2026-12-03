@@ -14,8 +14,6 @@ const WAREHOUSE_IDLE := preload("res://assets/tanchuang-huifu-cangku1.webp")
 const WAREHOUSE_HOVER := preload("res://assets/tanchuang-huifu-cangku2.webp")
 # Native 1536x901 common recovery artwork. The transparent trim uses the same
 # canvas/crop as the backing, preserving center alignment and authored margins.
-const INDOOR_BACKGROUND := "res://assets/tanchuang-tongyong-xiuxi-indoor.webp"
-const OUTDOOR_BACKGROUND := "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp"
 const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
 const COMMON_INNER_FRAME := Rect2(76,82,1381,748)
 const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
@@ -246,7 +244,7 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	warning.text="状态不满也可以休息，\n但恢复不会超过各上限值。" if has_food else "状态不满可以休息，但恢复不会超过各上限值。"
 	if not has_food: warning.set_meta("source_rect",Rect2(902,682,490,42))
 	var atlas:=AtlasTexture.new()
-	atlas.atlas=load(INDOOR_BACKGROUND if event.rest_kind=="indoor" else OUTDOOR_BACKGROUND)
+	atlas.atlas = load(event.presentation.background)
 	atlas.region=FRAME
 	backing.texture=atlas
 	var title_path: String=event.presentation.get("title_icon","")

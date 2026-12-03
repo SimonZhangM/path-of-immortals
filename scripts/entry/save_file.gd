@@ -22,13 +22,17 @@ static func write(path: String, value: Dictionary) -> Error:
 	if result == OK and value.has("board_id"): SnapshotObserver.notify(path, value)
 	return result
 
-static func _write_impl(path: String, value: Dictionary) -> Error:
+static func _stage(path: String, value: Dictionary) -> Error:
 	var file := FileAccess.open(path+".tmp", FileAccess.WRITE)
 	if file == null: return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(value,"\t"))
+	var stored := file.store_string(JSON.stringify(value,"\t"))
 	file.flush()
 	var error := file.get_error()
 	file.close()
+	return ERR_FILE_CANT_WRITE if not stored and error == OK else error
+
+static func _write_impl(path: String, value: Dictionary) -> Error:
+	var error := _stage(path, value)
 	if error != OK: return error
 	var target := ProjectSettings.globalize_path(path)
 	if FileAccess.file_exists(path):
@@ -40,4 +44,43 @@ static func _write_impl(path: String, value: Dictionary) -> Error:
 	error = DirAccess.rename_absolute(target+".tmp",target)
 	if error != OK and FileAccess.file_exists(path+".bak"):
 		DirAccess.rename_absolute(target+".bak",target)
+	return error
+
+## Both arrival files are prepared before either is published. Keep the old
+## primaries and backups recoverable through every fallible rename.
+static func write_arrival_pair(working_path: String, working: Dictionary, quick_path: String, quick: Dictionary) -> Error:
+	var records := {working_path: working, quick_path: quick}
+	var moves: Array[PackedStringArray] = []
+	var cleanup: Array[String] = []
+	var error := OK
+	for path: String in records:
+		error = _stage(path, records[path])
+		var target := ProjectSettings.globalize_path(path)
+		if FileAccess.file_exists(target + ".tmp"): cleanup.append(target + ".tmp")
+		if error != OK: break
+		if FileAccess.file_exists(target):
+			var backup := target + ".bak"
+			if FileAccess.file_exists(backup):
+				var previous := backup + ".arrival-" + str(Time.get_ticks_usec())
+				moves.append(PackedStringArray([backup, previous]))
+				cleanup.append(previous)
+			moves.append(PackedStringArray([target, backup]))
+		moves.append(PackedStringArray([target + ".tmp", target]))
+	var completed := 0
+	if error == OK:
+		for move in moves:
+			error = DirAccess.rename_absolute(move[0], move[1])
+			if error != OK: break
+			completed += 1
+	if error != OK:
+		for index in range(completed - 1, -1, -1):
+			var move := moves[index]
+			var rollback := DirAccess.rename_absolute(move[1], move[0])
+			if rollback != OK:
+				push_error("无法还原转场存档，已保留恢复文件：" + move[1])
+				return rollback
+	for path in cleanup:
+		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
+			push_warning("转场临时文件尚未清理：" + path)
+	if error == OK: SnapshotObserver.notify(quick_path, quick)
 	return error

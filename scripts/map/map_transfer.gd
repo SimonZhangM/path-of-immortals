@@ -1,6 +1,5 @@
 extends RefCounted
 ## Ordinary travel keeps session event records; only the resume router resets them.
-const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const TRAVEL_DAYS := 1
 
 static func run(source: Control, exit: Dictionary) -> String:
@@ -40,6 +39,7 @@ static func run(source: Control, exit: Dictionary) -> String:
 			destination.defer_map_music = true
 			destination.defer_location_save = true
 			destination.inventory_save_path = source.inventory_save_path
+			destination.transfer_snapshot = source.loadout.snapshot()
 			destination.arrival_point_id = exit.target_point
 			destination.arrival_facing = exit.get("target_facing", "")
 			destination.hide()
@@ -63,7 +63,7 @@ static func run(source: Control, exit: Dictionary) -> String:
 		if destination.definition.id != source.definition.id:
 			error = destination.loadout.advance_days(TRAVEL_DAYS,"base.map_action.transfer")
 		if error.is_empty():
-			error = Checkpoints.write(destination.loadout,source.inventory_save_path,"quick","map_arrival")
+			error = destination.commit_arrival()
 	RuntimeTrace.end(operation,error,{"preparation_ms":(Time.get_ticks_usec()-started)/1000.0,
 		"stages":destination.startup_timings if is_instance_valid(destination) else {}})
 	if not error.is_empty():

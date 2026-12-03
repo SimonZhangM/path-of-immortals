@@ -81,7 +81,7 @@
 
 **九种药材已接入（2026-11-28）：**前8种可在青石镇药材铺购买；金髓果每轮战胜叠翠峰N30护果灵猿后，点击树下领取1枚，沿20天刷新。9张配图已交付Downloads根目录627²透明PNG，待用户WebP后绑定。[数据与边界](docs/herb-expansion-review-20261128.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行`tests/run_t01.ps1 -Script res://tests/herb_expansion_tests.gd -Render`；本轮99项通过。
 
-**Godot运行加载画面（2026-11-28）：**项目管理器点击“运行”或编辑器F5，使用UI-loadingbg-*共10张加载图，每次等概率随机选一张、当次固定，允许连续重复；山门远望最终可用版已接。显示真实进度、弧形光效、粒子和随机提示，完成后回到原存档地图。开始页UI-startbg-*共6张仍顺序轮换。重启生效。[随机规则与验证](docs/loading-screen-preview.md#山门远望定稿与随机加载2026-11-28最新) · [入口说明](docs/game-entry-points.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/loading_background_random_tests.gd -Render`。
+**Godot运行加载画面（2026-11-28）：**项目管理器点击“运行”或编辑器F5，使用UI-loadingbg-*共10张加载图，每次等概率随机选一张、当次固定，允许连续重复；山门远望最终可用版已接。显示真实进度、弧形光效、粒子和随机提示，完成后回到原存档地图。开始页UI-startbg-*已于2026-12-03扩充为10张，每次进入按顺序取下一张。重启生效。[随机规则与验证](docs/loading-screen-preview.md#山门远望定稿与随机加载2026-11-28最新) · [入口说明](docs/game-entry-points.md)。专项先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tests/loading_background_random_tests.gd -Render`。
 
 **正式创角已接通（2026-11-30更新）：**从开始菜单“开启新程”或[踏入仙途入口](测试踏入仙途.cmd)完成四页，第4页点击“踏入仙途”会创建新角色，经真实加载进度自动进入青石镇家中，播放晨起对白并展开主线一。普通行囊、青石短剑、粗布甲各1件且已装备；选择女性后使用女性六境头像与站立／行走／跑步动效，均按存档性别选择。初始快照使用新的空手动槽；继续修行与Godot直接运行仍沿原续玩入口。原10秒动画预览仅在开发时显式设置`loading_preview_only=true`启用。[初始规则、存档边界与159项专项验证](docs/new-game-integration.md) · [加载图层与短提示](docs/loading-screen-preview.md)。
 

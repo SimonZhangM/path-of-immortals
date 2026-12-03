@@ -75,6 +75,7 @@ func map_flow(scene: String, point: String, label: String, resolution: Vector2i)
 	if panel.effect.running:await panel.effect.finished
 	await settle()
 	check(panel.main_record.is_empty() and panel.result_record.get("batch_count")==7 and panel.result_record.get("enhancement_level")==1,"result keeps seven papers and clears input")
+	check(map.loadout.achievements.sets.enhanced_kinds.is_empty(),"first stage earns no enhancement achievement")
 	check(count(map.loadout,TAL+"chiyanfu")==30 and map.loadout.spirit_stones==998,"paper quantity retained and exact batch fee")
 	check(Model.batch_units(map.loadout,{"id":TAL+"chiyanfu","enhancement_level":0}).size()==18,"unselected base papers untouched")
 	await capture(label+"-batch-result")
@@ -96,10 +97,12 @@ func map_flow(scene: String, point: String, label: String, resolution: Vector2i)
 	check(panel.result_record.get("enhancement_level")==1 and count(map.loadout,ART)==1,"ordinary artifact enhancement still commits")
 	var restored: MapLoadoutState=MapLoadoutStore.candidate(map.loadout).state
 	check(MapLoadoutStore.load_into(restored,map.inventory_save_path).is_empty() and restored.unit_enhancements==map.loadout.unit_enhancements,"map transaction persistence matches UI")
+	check(restored.achievements.sets.enhanced_kinds.keys()==[TAL+"chiyanfu"],"reloaded ledger credits one kind for the twelve second-stage papers")
 	map._close_shop();map.queue_free();await settle()
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	root.get_node("GameSettings").apply_values({"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_mode=Window.CONTENT_SCALE_MODE_DISABLED;root.content_scale_size=Vector2i.ZERO
 	await map_flow("res://scenes/maps/qingshizhen.tscn","base.map.quyu.qingshizhen.point.n01","qingshi",Vector2i(1920,1080))

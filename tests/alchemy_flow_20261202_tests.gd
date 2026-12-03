@@ -95,6 +95,7 @@ func run_round(map: Node, spec: Array) -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
+	root.get_node("GameSettings").apply_values({"background_pause":false})
 	DirAccess.make_dir_recursive_absolute(OUT)
 	AudioServer.set_bus_mute(0,true)
 	root.size=Vector2i(1920,1080)
@@ -168,6 +169,25 @@ func run() -> void:
 	await click(dialog.alchemy_picker.cards[1])
 	await click(dialog.alchemy_picker.confirm_button)
 	check(panel.recipe.category=="净化解厄","filtered selection confirms correctly")
+	# End with an overfull bag. The last units of each ingredient make room for a new product.
+	var row := Alchemy.recipe(panel.recipe.id)
+	var overfull := state.snapshot()
+	var needed := {}
+	for part: Dictionary in row.materials: needed[part.item_id] = int(part.quantity)
+	for unit_id: String in overfull.owned_units.keys():
+		var item_id: String = overfull.owned_units[unit_id]
+		if item_id == row.output_item_id:
+			overfull.owned_units.erase(unit_id)
+		elif needed.has(item_id):
+			if needed[item_id] == 0: overfull.owned_units.erase(unit_id)
+			else: needed[item_id] -= 1
+	check(state.restore(overfull).is_empty(),"prepare exact ingredients for one furnace")
+	var starting_slots := state.storage_used_slots()
+	overfull = state.snapshot()
+	overfull.bag_capacity = starting_slots - 2
+	check(state.restore(overfull).is_empty() and state.storage_used_slots()>state.storage_capacity_limit(),"loaded bag starts above capacity")
+	await run_round(map,[row.id,1,"success"])
+	check(rounds.size()==6 and state.storage_used_slots()==starting_slots-row.materials.size()+1,"overfull UI order finishes with fewer kinds")
 	var file:=FileAccess.open(OUT+"rounds.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify({"rounds":rounds,"checks":checks,"failures":failures},"\t"));file.close()
 	map.deactivate_location();map.queue_free();await settle()

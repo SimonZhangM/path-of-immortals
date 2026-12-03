@@ -1,5 +1,9 @@
 # 地图玩家移动与帧动画（2026-09-15）
 
+## 男主炼气期跑步第二版（2026-12-03）
+
+男性炼气期跑步改用 `UI-player-male-level2-run-20.webp`。新视频的 20 帧按原序以 35 FPS 循环，每轮约 0.571 秒，人物可见高度中位数为 106.4 地图像素。第一版 23 帧已归档。[新版素材和预览](../output/animations/doubao-male-level2-run-20261203-v02/README.md)
+
 ## 男主炼气期走路第二版（2026-12-02）
 
 新视频的 27 帧按源顺序接入 `UI-player-male-level2-walk-27.webp`，替换第一版 30 帧。男性炼气走路按 30 FPS 循环，每轮 0.90 秒，可见高度中位数为 106.4 地图像素。[新版素材及预览](../output/animations/doubao-male-level2-walk-20261202-v02/README.md)

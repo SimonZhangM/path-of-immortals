@@ -84,7 +84,7 @@ assets原文件及对应.import直接重命名，UID、原图SHA、627²尺寸�
 
 2026-12-02追加实际UI五轮验证：[完整报告及画面](alchemy-flow-validation-20261202.md)。5轮11炉，210项流程＋145项边界断言全部通过，涵盖成功／失败／混合批次、两／三材料、再次炼制及存档；两分辨率UI已目视。边界runner返回0，实际地图流程仍因299资源退出释放告警非零；真实档未改，生产规则未改。
 
-正式内容在[data/alchemy/recipes.json](../data/alchemy/recipes.json)，实体丹方在[data/maps/pill_recipes.json](../data/maps/pill_recipes.json)。生产事务[map_alchemy.gd](../scripts/map/map_alchemy.gd)从正式目录读取配方，只扣储物袋材料，先在候选状态结算材料／费用／成丹／成就／时间，容量校验和存档写入成功后发布；失败不修改真实状态。随机源按生产流水／配方／游戏日确定，同一状态因容量或写入失败重试不重抽结果。
+借炉只扣随身储物袋中的材料。一次委托将所有炉次的材料消耗、灵石、成丹、成就和用时合并结算，保存成功后才发布。容量比较取开炉前与全部产出入袋后的物品种类数。原库存已超额时，种类净减或持平可完成，净增则整笔拒绝。随机源按生产流水、丹方和游戏日确定，容量校验或写入失败后重试沿用原判定。[丹方目录](../data/alchemy/recipes.json) · [实体丹方](../data/maps/pill_recipes.json) · [生产事务](../scripts/map/map_alchemy.gd) · [超容量专项](../tests/alchemy_production_tests.gd)
 
 炼丹房页面沿已完成的界面与选方弹窗，正式选方只列随身持有的丹方，确认后回填，结果页读取权威结算。已有UI排版与素材保留。无真实存档修改、无自动赠送、无提交推送。
 

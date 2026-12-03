@@ -4,6 +4,10 @@ extends RefCounted
 var events: Dictionary = {}
 var by_point: Dictionary = {}
 static var encounter_catalog: Dictionary = {}
+const REST_BACKGROUNDS := {
+	"indoor": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",
+	"outdoor": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+}
 
 static func _validate_service_panel(raw: Dictionary) -> String:
 	if not raw.get("title") is String or raw.title.strip_edges().is_empty(): return "服务面板标题缺失。"
@@ -240,7 +244,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			continue
 		if raw.type == "rest":
 			if not raw.get("allow_food",false) is bool: return "休息进食开关无效。"
-			if raw.get("rest_kind") not in ["indoor","outdoor"]: return "休息地点类型无效。"
+			if not REST_BACKGROUNDS.has(raw.get("rest_kind")): return "休息地点类型无效。"
 			for key in ["title","description","note","action_label"]:
 				if not raw.get(key) is String or raw[key].strip_edges().is_empty(): return "休息文案缺失："+key
 			if not ContentRegistry._positive_integer(raw.get("recovery_percent")) or raw.recovery_percent>100: return "休息恢复比例无效。"
@@ -255,7 +259,9 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			for key in ["background","illustration"]:
 				if key == "illustration" and raw.presentation.get(key) == "": continue
 				if not raw.presentation.get(key) is String or not ResourceLoader.exists(raw.presentation[key],"Texture2D"): return "休息图片不存在："+key
-			loaded[raw.id]=raw.duplicate(true)
+			var rest_event: Dictionary = raw.duplicate(true)
+			rest_event.presentation.background = REST_BACKGROUNDS[raw.rest_kind]
+			loaded[raw.id] = rest_event
 			point_index[raw.point_id]=raw.id
 			continue
 		if raw.type == "gathering":
