@@ -2,7 +2,9 @@
   "id": "base.organ.shilianmukui_xiongfumushen",
   "name": "胸腹木身",
   "type": "item",
-  "category": "item",
+  "category": "armor",
+  "armor_slot": "身甲",
+  "armor_type": "轻甲",
   "quality": "凡品",
   "tags": [
     "部件"

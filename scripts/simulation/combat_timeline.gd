@@ -89,12 +89,17 @@ func sync(id: String, at: int) -> void:
 	if t.entry <= 0 and not blocked(id, at): rt.entered = true
 	var remaining := float(t.entry) + float(t.cd)
 	rt.ready_at_usec = at + ceili(remaining / t.speed) if t.speed > 0 else at + ceili(remaining)
+	_update_spell_deadline(id)
 	rt.frozen_until_usec = at + ceili(t.entry / t.speed) if t.speed > 0 else at + ceili(t.entry)
 	if t.speed > 0 and remaining > 0:
 		var next_work := float(t.entry) if t.entry > 0 else float(t.cd)
 		var due := at + maxi(1, ceili(next_work / t.speed))
 		rt.next_activation_usec = rt.ready_at_usec
 		sim.queue.schedule(due, "timeline", {"id": id, "token": t.token}, -1)
+
+func _update_spell_deadline(id: String) -> void:
+	if sim._registry.library.spell_timelines.has(sim._definitions[id].id):
+		sim.set_spell_deadline(id, sim.state.item_runtime[id].get("ready_at_usec", 0) if timers[id].auto else -1)
 
 func wake(at: int) -> void:
 	if sim.state.phase != GameState.Phase.BATTLE or sim.clock.paused: return
@@ -176,6 +181,7 @@ func set_mode(id: String, automatic: bool) -> bool:
 	if not timers.has(id) or sim._definitions[id].combat.get("prepared", false): return false
 	if sim._definitions[id].category == "talisman" and TalismanRules.subtype(sim._definitions[id]) == "passive": return false
 	timers[id].auto = automatic
+	_update_spell_deadline(id)
 	timers[id].request = false
 	if sim.state.phase == GameState.Phase.BATTLE: wake(sim.state.time_usec)
 	return true
@@ -184,6 +190,7 @@ func set_all(member: PartyMemberState, automatic: bool) -> void:
 	for id: String in timers:
 		if sim._owners[id]==member and not sim._definitions[id].combat.get("prepared",false) and TalismanRules.subtype(sim._definitions[id]) != "passive":
 			timers[id].auto=automatic
+			_update_spell_deadline(id)
 			timers[id].request=false
 	if sim.state.phase==GameState.Phase.BATTLE: wake(sim.state.time_usec)
 

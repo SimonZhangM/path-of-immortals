@@ -19,6 +19,7 @@ func make_manager(cooldown: float, fail_save := false) -> GameManager:
 	enemy_data.max_hp=100000; enemy_data.max_stamina=10000; enemy_data.max_spirit=10000
 	var enemy := PartyMemberState.new(enemy_data,registry)
 	var game: GameManager = FailingSaveManager.new() if fail_save else GameManager.new()
+	game.battle_seed_override = 7
 	game.registry=registry; game.party=[player]; game.enemies=[enemy]
 	game.restart()
 	game.simulation.t01.rng.seed=7

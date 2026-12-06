@@ -7,9 +7,9 @@
   "pool_id": "base.chest_pool.armor",
   "reward_id": "base.map_reward.qingshihewan.chest_n14",
   "presentation": {
-    "illustration": "res://assets/tanchuang-baoxiang-qiaodongshitan1.webp",
-    "chest_image": "res://assets/tanchuang-baoxiang-qiaodongshitan0.webp",
-    "result_illustration": "res://assets/tanchuang-baoxiang-qiaodongshitan2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-qingshihewan-qiaodongshitan1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingshihewan-qiaodongshitan0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingshihewan-qiaodongshitan2.webp"
   },
   "observation": {
     "location_name": "桥东石滩",

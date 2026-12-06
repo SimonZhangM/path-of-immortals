@@ -8,6 +8,7 @@ const INSERTION_COOLDOWN_USEC := 3_000_000
 var insertion_cooldown_usec: int = INSERTION_COOLDOWN_USEC
 var settlement_interval_usec: int = 0
 var time_limit_usec: int = 0
+var _free_practice := false
 var clock := SimulationClock.new()
 var queue := EventQueue.new()
 var state: GameState
@@ -21,6 +22,8 @@ var replay := preload("res://scripts/simulation/battle_replay_stats.gd").new()
 var replay_enabled := true
 var record_trace := preload("res://scripts/simulation/battle_record_trace.gd").new()
 var _pending_restores: int = 0
+var _spell_deadlines: Dictionary = {}
+var _next_spell_deadline := -1
 var _unit_entry_until: Dictionary = {}
 var _paused_returns: Dictionary = {}
 var _scheduled_toxins: Dictionary = {}
@@ -255,6 +258,7 @@ func _entry_deadline(id: String) -> int:
 	return deadline
 
 func detach(id: String) -> void:
+	set_spell_deadline(id, -1)
 	if _owners.has(id):
 		_owners[id].defense_sources.erase(id)
 		_owners[id].remove_armor_source(id)
@@ -337,6 +341,9 @@ func _can_activate(id: String) -> bool:
 func request_retreat() -> bool:
 	if state.phase != GameState.Phase.BATTLE or state.retreat_at_usec >= 0:
 		return false
+	if state.teams[1][0].definition.get("immediate_retreat", false):
+		_finish("retreat", state.time_usec)
+		return true
 	state.retreat_at_usec = state.time_usec + 3_000_000
 	# Resolve all combat events at the deadline first, so a normal result wins.
 	queue.schedule(state.retreat_at_usec, "retreat", {}, 9)
@@ -410,6 +417,12 @@ func activation_progress(id: String) -> float:
 	var now := maxi(presentation_time_usec(), _owners[id].frozen_until) if t01 != null else presentation_time_usec()
 	return clampf(1.0 - float(next - now) / item.cooldown_usec, 0.0, 1.0) if next > 0 else 1.0
 
+func set_spell_deadline(key: Variant, due: int) -> void:
+	if _spell_deadlines.get(key, -1) == due: return
+	if due < 0: _spell_deadlines.erase(key)
+	else: _spell_deadlines[key] = due
+	_next_spell_deadline = -1 if _spell_deadlines.is_empty() else int(_spell_deadlines.values().min())
+
 func advance(real_delta: float, flush_pending := false) -> void:
 	if state.phase != GameState.Phase.BATTLE or clock.paused:
 		return
@@ -423,10 +436,13 @@ func advance(real_delta: float, flush_pending := false) -> void:
 	_check_result(state.time_usec)
 	if state.is_finished():
 		return
-	var target_usec := clock.advance(real_delta)
+	var clock_usec := clock.advance(real_delta)
+	var target_usec := clock_usec
 	if settlement_interval_usec > 0 and not flush_pending:
 		target_usec = maxi(state.time_usec, target_usec - target_usec % settlement_interval_usec)
-	while queue.has_due(target_usec) and not state.is_finished():
+	# Between regular batches, settle in queue order through a spell deadline.
+	# Check again after every event: one cast can schedule an arrival in the same advance.
+	while not state.is_finished() and (queue.has_due(target_usec) or (_next_spell_deadline >= 0 and _next_spell_deadline <= clock_usec and queue.has_due(clock_usec))):
 		var event := queue.pop_next()
 		var at_usec: int = event["due_usec"]
 		state.time_usec = at_usec
@@ -468,6 +484,8 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			item_rules.periodic_tick(event.payload.key, at_usec)
 		elif event.kind == "item_followup":
 			item_rules.followup(event.payload, at_usec)
+		elif event.kind == "spell_arrival":
+			cultivation.arrive(event.payload, at_usec)
 		elif event.kind == "equipment_flight":
 			equipment.flight_event(event.payload,at_usec)
 		else:
@@ -475,7 +493,7 @@ func advance(real_delta: float, flush_pending := false) -> void:
 		_wake_items(at_usec)
 		_sync_toxins()
 		_check_result(at_usec)
-	state.time_usec = state.finished_at_usec if state.is_finished() else target_usec
+	state.time_usec = state.finished_at_usec if state.is_finished() else maxi(state.time_usec, target_usec)
 
 func _record_resource_payment(_owner: PartyMemberState, _id: String, _cost: Vector2, _at: int) -> void:
 	# Training may account for exact committed costs before effects restore resources.
@@ -680,6 +698,10 @@ func _counterattack(defender: PartyMemberState, attacker: PartyMemberState, side
 				if attacker.hp == 0:
 					_pending_events.append({"kind": "fallen", "at_usec": at_usec, "target_name": attacker.definition["name"], "target_id": attacker.id})
 
+func configure_free_practice() -> void:
+	_free_practice = true
+	time_limit_usec = 0
+
 func _check_result(at_usec: int) -> void:
 	if not state.has_survivor(0):
 		_finish("defeat", at_usec)
@@ -688,7 +710,7 @@ func _check_result(at_usec: int) -> void:
 	else:
 		# Timed assessments remain available for paused loadout adjustments,
 		# even if the current loadout cannot attack. The deadline ends the trial.
-		if time_limit_usec > 0: return
+		if time_limit_usec > 0 or _free_practice: return
 		if t01 != null:
 			for team: Array in state.teams:
 				var member: PartyMemberState = team[0]
@@ -697,7 +719,7 @@ func _check_result(at_usec: int) -> void:
 						return
 				if T01CombatRules.layers(member, "润脉") > 0:
 					return
-		if _pending_restores > 0:
+		if _pending_restores > 0 or (cultivation != null and cultivation.pending_impacts > 0):
 			return
 		if equipment != null and not equipment.flights.is_empty(): return
 		if item_rules != null and item_rules.has_future_recovery(): return
@@ -733,6 +755,9 @@ func _finish(result: String, at_usec: int) -> void:
 	clock.time_usec = at_usec
 	state.revision += 1
 	queue.clear()
+	_spell_deadlines.clear()
+	_next_spell_deadline = -1
+	if cultivation != null: cultivation.pending_impacts = 0
 	_scheduled_toxins.clear()
 	_pending_restores = 0
 	if equipment != null: equipment.flights.clear()

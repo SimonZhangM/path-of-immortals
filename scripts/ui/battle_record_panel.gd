@@ -147,10 +147,18 @@ func configure(game: GameManager, records: BattleLog) -> void:
 	_layout()
 	hide()
 
-func present() -> void:
+func present(show_latest := false) -> void:
 	show()
 	select_filter("all")
 	close_button.grab_focus()
+	if show_latest:
+		_scroll_to_latest.call_deferred()
+
+func _scroll_to_latest() -> void:
+	# Let the scroll container update its range from the measured row heights.
+	await get_tree().process_frame
+	if is_visible_in_tree() and active_filter == "all":
+		scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
 
 func select_filter(id: String) -> void:
 	active_filter = id

@@ -105,7 +105,8 @@ func _build(event: Dictionary) -> void:
 	atlas.atlas = background
 	atlas.region = FRAME
 	_background_view = _image(FRAME, atlas)
-	var scene := _image(_rect(layout.illustration_rect), load(_presentation.illustration))
+	var scene_art := load(_presentation.illustration) as Texture2D
+	var scene := _image(framed_illustration_rect(scene_art), scene_art)
 	scene.name = "Illustration"
 	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	var fade := ShaderMaterial.new()

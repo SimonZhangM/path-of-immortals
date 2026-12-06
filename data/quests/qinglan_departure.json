@@ -1754,11 +1754,12 @@
   },
   "battle": {
     "id": "base.map_event.quest.qinglanchujie.battle",
+    "requires_story_flags": ["base.story.prologue.completed"],
     "type": "encounter",
     "point_id": "base.map.quyu.qinglanzong.point.n31",
     "trigger": "click",
     "presentation": {
-      "illustration": ""
+      "illustration": "res://assets/battle-qinglanzong-01-n31-v2.png"
     },
     "title": "木傀考核",
     "description": "试炼木傀生命500，无攻击力，可以全力攻击。须在1分钟内击破；未通过则先休息、调整阵盘后再战。45秒内击破可获考核执事赞赏。",
@@ -1768,6 +1769,9 @@
     "direct_story_battle": true
   },
   "trial_rules": {
+    "training_title": "木傀练功",
+    "training_background": "res://assets/tanchuang-liangong.png",
+    "training_reward": 20,
     "excellent_seconds": 45,
     "excellent_line": "好！四十五秒之内便击破了木傀！初入修行就能有这样的表现，实在难得。阵盘配得好，出手也利落，这一场考得漂亮！去执事堂找沈知州办理入门登记吧。",
     "timeout_summary": "一分钟已到，考核尚未通过。请先到考核台后方的休息处休息一次，调整阵盘配置后再来挑战。",

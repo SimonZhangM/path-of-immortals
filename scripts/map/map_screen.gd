@@ -216,6 +216,10 @@ func _restore_saved_location() -> void:
 	# Quest corridors were initially built from the map's default entry point.
 	# Recompute after restoring the actual node, before revealing exploration.
 	if river_story_controller!=null: river_story_controller.refresh()
+	# A save on the training terrace restores the node without emitting node_arrived.
+	# Queue its introduction for the normal unobstructed map frame, only on save load.
+	if QinglanDepartureQuest.training_ready(loadout) and not loadout.narrative.flags.get(QinglanDepartureQuest.TRAINING_SEEN,false):
+		qinglan_departure_controller.arrival_pending = true
 
 func activate_location() -> void:
 	if not startup_error.is_empty() or loadout == null or travel == null: return
@@ -2295,6 +2299,8 @@ func _cancel_chest() -> void:
 	_clear_hover()
 
 func _encounter_retreat_point() -> String:
+	if event_state.active_id==QinglanDepartureQuest.data.battle.id:
+		return travel.current_node_id
 	var candidates: Array = travel.adjacency.get(travel.current_node_id,[]).filter(
 		func(edge: Dictionary): return travel.edge_allowed(edge))
 	# The last traversed edge is authoritative during this visit. A save may
@@ -2326,7 +2332,7 @@ func _retreat_encounter() -> void:
 	if event_state.phase != "encounter" or encounter_dialog.retreat_button.disabled:
 		return
 	var retreat_point := _encounter_retreat_point()
-	if not retreat_point.is_empty():
+	if not retreat_point.is_empty() and retreat_point!=travel.current_node_id:
 		var prepared := MapLoadoutStore.candidate(loadout)
 		if not prepared.error.is_empty():
 			_encounter_error(prepared.error)
@@ -2357,7 +2363,7 @@ func _confirm_encounter() -> void:
 	_start_encounter_battle.call_deferred()
 
 func _encounter_error(message: String) -> void:
-	if qinglan_departure_controller!=null and event_state.active_id==QinglanDepartureQuest.data.battle.id:
+	if qinglan_departure_controller!=null and event_state.active_id==QinglanDepartureQuest.data.battle.id and not encounter_dialog.visible:
 		qinglan_departure_controller.battle_error(message)
 		return
 	if deer_rest_controller!=null and event_state.active_id==DeerRestQuest.data.battle.id:
@@ -2406,10 +2412,11 @@ func _start_encounter_battle(direct_story := false) -> void:
 	return_flow.player_status = player_status
 	return_flow.events = event_state
 	return_flow.event_id = event.id
+	return_flow.training = event.id == QinglanDepartureQuest.data.battle.id and QinglanDepartureQuest.training_ready(loadout)
+	manager.free_practice = return_flow.training
 	return_flow.map_scene_path = scene_file_path
 	return_flow.point_id = event.point_id
 	return_flow.retreat_point_id = _encounter_retreat_point()
-	if event.id==QinglanDepartureQuest.data.battle.id: return_flow.retreat_point_id = event.point_id
 	return_flow.facing = "left" if player.flip_h else "right"
 	return_flow.save_path = inventory_save_path
 	battle.add_child(return_flow)

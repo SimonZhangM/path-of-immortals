@@ -10,7 +10,6 @@ const GOLD := Color("ffda69")
 const COMMON_BACKGROUND := "res://assets/tanchuang-tongyong-xiulian-1.webp"
 const COMMON_PROGRESS_BACKGROUND := "res://assets/tanchuang-tongyong-xiulian-2.webp"
 const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
-const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
 const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 const DESCRIPTION_BAND := Vector2(184,261)
 const SECTION_HEADING_RECTS := [Rect2(1033,261,200,36),Rect2(1033,545,200,36)]
@@ -64,7 +63,7 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
-	illustration=_image(COMMON_ILLUSTRATION)
+	illustration=_image(Rect2())
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
 	var fade:=ShaderMaterial.new()
@@ -194,7 +193,7 @@ func present(event: Dictionary) -> void:
 	atlas.atlas=load(COMMON_BACKGROUND)
 	atlas.region=FRAME
 	backing.texture=atlas
-	illustration.texture=load(event.presentation.illustration)
+	bind_framed_illustration(illustration, load(event.presentation.illustration))
 	heading.text=event.title
 	description.text=event.description
 	leave_caption.text=event.leave_label

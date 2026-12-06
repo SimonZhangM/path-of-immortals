@@ -6,9 +6,9 @@
   "quality": "下品",
   "reward_id": "base.map_reward.xiyuanyaopo.chest_n16",
   "presentation": {
-    "illustration": "res://assets/tanchuang-xxyp-baoxiang-huayinshiping1.webp",
-    "chest_image": "res://assets/tanchuang-xxyp-baoxiang-huayinshiping0.webp",
-    "result_illustration": "res://assets/tanchuang-xxyp-baoxiang-huayinshiping2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-xiyuanyaopo-huayinshiping1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-xiyuanyaopo-huayinshiping0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-xiyuanyaopo-huayinshiping2.webp"
   },
   "observation": {
     "location_name": "花荫石坪",

@@ -3,6 +3,7 @@ extends Node
 
 signal sound_played(kind: String)
 
+const DEFAULT_SPELL_HIT := "magic"
 const STREAMS := {
 	"click": preload("res://assets/click.ogg"),
 	"pick": preload("res://assets/gameplay-bag-pick.ogg"),
@@ -12,7 +13,7 @@ const STREAMS := {
 	"pierce": preload("res://assets/sfx-chuanci.wav"),
 	"throwable": preload("res://assets/sfx-anqi.wav"),
 	"blunt": preload("res://assets/sfx-dunji.ogg"),
-	"magic": preload("res://assets/sfx-magic.ogg"),
+	DEFAULT_SPELL_HIT: preload("res://assets/sfx-magic.ogg"),
 	"restore": preload("res://assets/sfx-restore.ogg")
 }
 var players: Dictionary = {}
@@ -87,7 +88,7 @@ func play(kind: String) -> void:
 static func impact_kind(event: Dictionary, registry: ContentRegistry) -> String:
 	var item := registry.get_item(event.get("item_id", ""))
 	if item != null and item.category == "throwable": return "throwable"
-	if item != null and item.category == "spell": return "magic"
+	if item != null and item.category == "spell": return DEFAULT_SPELL_HIT
 	var damage_type: String = event.get("damage_type", "")
 	# Attached elemental packets may precede the physical packet of the same hit.
 	if item != null and item.category == "weapon":
@@ -95,7 +96,7 @@ static func impact_kind(event: Dictionary, registry: ContentRegistry) -> String:
 			if effect.effect == "damage":
 				damage_type = effect.get("damage_type", damage_type)
 				break
-	return {"穿刺": "pierce", "钝击": "blunt", "法术型": "magic"}.get(damage_type, "hit")
+	return {"穿刺": "pierce", "钝击": "blunt", "法术型": DEFAULT_SPELL_HIT}.get(damage_type, "hit")
 
 func stop_all() -> void:
 	if is_instance_valid(music):

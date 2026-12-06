@@ -29,7 +29,6 @@ const BLACKSMITH_BACKGROUND := "res://assets/tanchuang-tongyong-tiejiangp-jiaoyi
 const GENERAL_SHOP_BACKGROUND := "res://assets/tanchuang-tongyong-shangpu-jiaoyi.webp"
 const ALCHEMY_BACKGROUND := "res://assets/tanchuang-tongyong-liandanfang-jiaoyi.webp"
 const SECT_INNER_FRAME := Rect2(76,82,1381,748)
-const SECT_ILLUSTRATION := Rect2(78,84,536,744)
 const SECT_DESCRIPTION := Rect2(624,197,792,32)
 var canvas: Control
 var backing: TextureRect
@@ -455,7 +454,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	if substitute:
 		event = event.duplicate(true)
 		event.presentation.erase("conversation_background")
-		event.presentation.illustration = "res://assets/ui-portrait-npc-guchengyue.webp"
+		event.presentation.illustration = event.presentation.substitute_illustration
 	if is_instance_valid(conversation_view): conversation_view.free()
 	conversation_view = null
 	conversing = false
@@ -517,15 +516,16 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 		inner.atlas = load(event.presentation.inner_frame)
 		inner.region = FRAME
 		inner_frame.texture = inner
-	illustration = _image(canvas,SECT_ILLUSTRATION if common_layout else rect.grow(-5),portrait)
+	illustration = _image(canvas,framed_illustration_rect(portrait) if common_layout else rect.grow(-5),portrait)
 	illustration.z_index = 0
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents = true
 	if common_layout:
 		var fade:=ShaderMaterial.new()
 		fade.shader=preload("res://scripts/map/map_rest_illustration.gdshader")
-		fade.set_shader_parameter("draw_width",SECT_ILLUSTRATION.size.x)
+		fade.set_shader_parameter("draw_width",illustration.size.x)
 		illustration.material=fade
+		canvas.move_child(illustration,backing.get_index()+1)
 	picture_frame = _image(canvas,rect,frame_texture)
 	picture_frame.visible=not common_layout
 	title_label.text = shop.definition.title

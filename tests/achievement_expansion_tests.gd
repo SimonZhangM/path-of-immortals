@@ -82,41 +82,85 @@ func click(button: Control) -> void:
 		root.push_input(input,true)
 		await settle()
 
-func replay_battle(seconds: float, win: bool, fail_save := false) -> void:
+func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage := -1) -> void:
 	var controller = map.qinglan_departure_controller
-	check(controller.try_arrival(D.data.battle.point_id,true),"deliberate click opens repeat trial")
+	check(map._try_start_event(D.data.battle.point_id,"click",true),"deliberate node click opens repeat trial")
 	await settle()
-	check(controller.fight_button.text=="再次挑战" and controller.choices.visible,"replay label and choice shown")
 	var story_before: Dictionary=D.story(map.loadout).duplicate(true)
 	var tracking_before: Dictionary=map.loadout.quest_tracking.duplicate(true)
 	var old_best: int=map.loadout.achievements.trial_best_usec
-	await click(controller.fight_button)
+	var old_progress: int=map.loadout.growth.progress
+	var expected_gain := 0
+	if "letters" in story_before.done:
+		if win: expected_gain = 20
+		elif retreat_damage >= 0: expected_gain = 2 * floori(retreat_damage / 50.0)
+		var dialog: MapEncounterDialog=map.encounter_dialog
+		check(dialog.visible and dialog.heading.text=="木傀练功" and dialog.rank_label.text=="炼气级","training dialog opens after prologue")
+		if not dialog.visible: return
+		check(dialog.action_descriptions[0].text=="以后再来" and dialog.enemy_description.text.contains("不限时"),"free practice copy")
+		check(dialog.backing.texture.atlas.resource_path==D.data.trial_rules.training_background and dialog.training_summary.visible,"dedicated training background and rewards")
+		check(dialog.retreat_button.visible and dialog.fight_button.visible and not dialog.intimidate_button.visible and not dialog.action_cards[2].visible and not dialog.disabled_masks[2].visible,"only bypass and fight appear")
+		check(dialog.location_illustration.texture.resource_path=="res://assets/battle-qinglanzong-01-n31-v2.png","approved portrait illustration")
+		check(dialog.armor_label.text=="轻甲" and dialog.attack_labels.all(func(label): return label.text.is_empty()),"wooden body supplies light armor type and no attacks")
+		if win and DisplayServer.get_name()!="headless":
+			await RenderingServer.frame_post_draw
+			check(root.get_texture().get_image().save_png(EXP_OUT+"n31-encounter.png")==OK,"capture integrated encounter")
+		await click(dialog.action_cards[1])
+		await click(dialog.fight_button)
+	else:
+		check(controller.fight_button.text=="再次挑战" and controller.choices.visible,"original choice before the end of the prologue")
+		await click(controller.fight_button)
 	await create_timer(2.8).timeout
 	var battle := current_scene
 	check(battle!=map and battle.has_node("MapBattleReturn"),"repeat button launches actual battle")
 	if battle==map: return
 	var game: GameManager=battle.get_node("GameManager")
+	var ui=battle.get_node("MainUI")
+	check(ui.get_node("BattleBackground").texture.resource_path=="res://assets/battle-qinglanzong-shilianmukui-v2.png","approved landscape loaded normally")
+	check(ui.game_audio._battle_track.resource_path=="res://assets/battle-qinglanzong.mp3" and ui.game_audio.music.playing and ui.game_audio.music.stream.loop,"sect music plays and loops")
 	game.set_process(false)
 	game.start_battle()
+	if win and "letters" in story_before.done and DisplayServer.get_name()!="headless":
+		await RenderingServer.frame_post_draw
+		check(root.get_texture().get_image().save_png(EXP_OUT+"n31-battle.png")==OK,"capture integrated battle")
 	game.simulation.timeline.set_all(game.party[0],false)
 	check(game.enemies[0].hp==500 and game.enemies[0].definition.battle_time_limit_seconds==60,"repeat uses original standard dummy")
 	game.simulation.advance(seconds)
+	if "letters" in story_before.done:
+		check(game.simulation.time_limit_usec==0 and not game.simulation.state.is_finished(),"free practice stays active without a deadline")
+	else:
+		check(game.simulation.time_limit_usec==60000000,"admission rematch retains its deadline")
 	if win:
 		game.simulation.t01.damage(game.party[0],game.enemies[0],500,"钝击","none",game.simulation.state.time_usec,{"label":"验收攻击"},false,{})
 		game.simulation.advance(.1)
+	elif retreat_damage >= 0:
+		if retreat_damage > 0:
+			game.simulation.t01.damage(game.party[0],game.enemies[0],retreat_damage,"钝击","none",game.simulation.state.time_usec,{"label":"验收攻击"},false,{})
+		check(game.request_retreat(),"active training accepts retreat")
+		check(game.simulation.state.finish_reason=="retreat","training retreat settles on the same command")
 	var flow = battle.get_node("MapBattleReturn")
 	if fail_save:
 		flow.save_path=EXP_OUT+"missing/save.json"
 		flow._record_result()
-		check(not flow.reward_error.is_empty() and game._durable_snapshot.achievements.trial_best_usec==old_best,"failed victory save preserves previous best")
+		check(not flow.reward_error.is_empty() and game._durable_snapshot.achievements.trial_best_usec==old_best and game._durable_snapshot.growth.progress==old_progress,"failed award save preserves durable state")
 		flow.save_path=map.inventory_save_path
 	flow._record_result()
 	check(flow.reward_error.is_empty(),"replay settles successfully")
-	check(game.simulation.state.result==("victory" if win else "defeat"),"actual replay result")
-	check(game.loot_summary.contains("挑战") and not game.loot_summary.contains("与执事交谈"),"repeat result avoids replaying admission instructions")
+	var expected_reason := "retreat" if retreat_damage >= 0 else ("victory" if win else "timeout")
+	check(game.simulation.state.finish_reason==expected_reason,"actual replay finish reason")
+	check(not game.loot_summary.contains("与执事交谈"),"repeat result avoids replaying admission instructions")
+	if "letters" in story_before.done:
+		ui._refresh()
+		check(ui._retreat_dialog.visible and ui._result_heading.text==("战斗结束" if win else "战斗终止"),"free practice uses the shared result dialog")
+		check(ui._loot_label.visible and ui._loot_label.text.contains("本次练功获得修为 %d 点。"%expected_gain),"free practice dialog displays credited cultivation")
+	flow._record_result()
+	check(game._durable_snapshot.growth.progress==old_progress+expected_gain*100,"reward is applied exactly once")
 	await flow.return_to_map()
 	await settle()
 	check(current_scene==map and not map.event_state.is_active(),"returns to same map without auto-opening story or trial")
+	check(map.travel.current_node_id==D.data.battle.point_id and map.loadout.growth.progress==old_progress+expected_gain*100,"training settles on terrace with expected cultivation")
+	if "letters" in story_before.done:
+		check(map.content.get_node("Points/N31/Sign").visible and not map.loadout.encounter_cooldowns.has(D.data.battle.id),"persistent dummy sign without cooldown")
 	check(D.story(map.loadout)==story_before and map.loadout.quest_tracking==tracking_before,"replay leaves main quest and tracking unchanged")
 	check(D.trial_replay_ready(map.loadout) and not D.needs_trial_rest(map.loadout),"repeat remains available after victory or timeout")
 	check(map.loadout.achievements.counters.kills==0 and map.loadout.achievements.counters.flawless_kills==0,"replays do not farm kill rewards")
@@ -150,7 +194,8 @@ func run() -> void:
 	MapLoadoutStore.GameSaveSession.clear_selection()
 	root.get_node("SavePlaytime").set_process(false)
 	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
-	AudioServer.set_bus_mute(0,true)
+	AudioServer.set_bus_mute(0,false)
+	AudioServer.set_bus_volume_db(0,-60)
 	root.size=Vector2i(1920,1080)
 	expansion_model()
 	state=trial_fixture()
@@ -166,15 +211,53 @@ func run() -> void:
 	check(map.startup_error.is_empty(),"sect map boot: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1);return
 	map.activate_location()
+	check(not map.content.get_node("Points/N31/Sign").visible,"training sign locked before prologue completion")
 	check(D.trial_replay_ready(map.loadout) and not D.battle_ready(map.loadout),"repeat is separate from initial story trial")
 	check(not map.qinglan_departure_controller.try_arrival(D.data.battle.point_id),"passing the node does not auto-open repeat")
 	await replay_battle(50,true)
 	check(not find_tier(map.loadout,TRIAL).ready,"slow victory gives no trial achievement")
+	var saved_story:=D.story(map.loadout)
+	saved_story.done.append_array(["registration","residence","letters"])
+	saved_story.visited_peaks.assign(D.data.exploration.peaks.map(func(peak): return peak.id))
+	D.sync_membership_flags(map.loadout)
+	map.loadout.set_map_location(D.data.map_access.map_id,D.data.locations.root_test.point_id)
+	map.loadout.quest_tracking=QuestTracking.normalized(map.loadout.quest_tracking,QuestTracking.entries(map.loadout))
+	check(MapLoadoutStore.save(map.loadout,path).is_empty(),"persist the completed-prologue fixture before entering the battle")
+	map.deactivate_location()
+	map.queue_free()
+	await settle()
+	map=load("res://scenes/maps/qinglanzong.tscn").instantiate()
+	map.inventory_save_path=path
+	map.defer_map_music=true
+	root.add_child(map)
+	current_scene=map
+	await settle()
+	var beyond: String=D.data.map_access.map_id+".point.n03"
+	check(map.travel.request_destination(beyond),"choose a destination beyond N31")
+	map.travel.advance(30)
+	await settle()
+	check(map.travel.current_node_id==D.data.battle.point_id and map.event_state.phase=="encounter" and map.encounter_dialog.visible,"first intermediate N31 opens training and stops the route")
+	if map.event_state.phase=="encounter": await click(map.encounter_dialog.retreat_button)
+	check(not map.event_state.is_active() and map.travel.current_node_id==D.data.battle.point_id,"bypass stays on the terrace")
+	check(map.travel.request_destination(beyond),"can leave the terrace after bypass")
+	map.travel.advance(30)
+	check(map.travel.request_destination(D.data.locations.root_test.point_id),"return past N31")
+	map.travel.advance(30)
+	check(map.travel.current_node_id==D.data.locations.root_test.point_id and not map.event_state.is_active(),"later intermediate arrival does not interrupt travel")
+	check(map.travel.request_destination(D.data.battle.point_id),"choose the training point as destination")
+	map.travel.advance(30)
+	await settle()
+	check(not map.encounter_dialog.visible and map.travel.current_node_id==D.data.battle.point_id,"later destination arrival stays quiet")
+	for sample in [[500,0],[451,0],[450,2],[420,2],[175,12],[50,18]]:
+		check(D.training_reward("retreat",sample[0],500)==sample[1],"retreat tiers at %s HP"%sample[0])
 	await replay_battle(40,true,true)
 	check(find_tier(map.loadout,TRIAL).ready and A.bonuses(map.loadout.achievements).crit_bp==0,"faster victory is saved as ready without auto-bonus")
 	check(map.achievement_controller.claim(map,TRIAL).is_empty(),"claim repeat achievement through real saved controller")
 	check(A.bonuses(map.loadout.achievements).crit_bp==50,"real claim grants0.5pp")
-	await replay_battle(60,false)
+	await replay_battle(120,true)
+	await replay_battle(90,false,true,80)
+	await replay_battle(61,false,false,0)
+	check("letters" in D.story(map.loadout).done,"extended practice and retreat preserve the completed prologue")
 	check(MapLoadoutStore.load_into(state,path).is_empty() and state.achievements.trial_best_usec==map.loadout.achievements.trial_best_usec and A.bonuses(state.achievements).crit_bp==50,"reload preserves best and one reward")
 	await preview_panels()
 	map.deactivate_location()

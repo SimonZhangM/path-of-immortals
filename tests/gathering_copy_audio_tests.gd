@@ -97,7 +97,7 @@ func run() -> void:
 			check(dialog.location_illustration.texture.get_image().has_mipmaps(), "herb scene mipmaps")
 			var frame_rect: Rect2 = dialog.location_frame.get_meta("source_rect")
 			check(frame_rect == dialog.FRAME, "native frame size and mining alignment")
-			check(dialog.location_illustration.get_meta("source_rect") == dialog.ILLUSTRATION_AREA and dialog.location_illustration.clip_contents, "illustration contained inside border")
+			check(dialog.location_illustration.get_meta("source_rect") == Rect2(76,82,747 * dialog.location_illustration.texture.get_size().aspect(),747) and dialog.location_illustration.clip_contents, "illustration contained inside border")
 		else:
 			check(not dialog.location_illustration.visible and dialog.location_frame.visible and dialog.location_illustration.texture == null, "unreleased herb has no stale scene image")
 		check(dialog.heading.get_meta("source_rect").position.x-689 == 26, "title-logo gap halved")

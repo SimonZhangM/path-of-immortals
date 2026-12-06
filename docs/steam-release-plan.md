@@ -4,6 +4,31 @@
 
 ## 第一份交付物：Windows 内部试玩包
 
+### 本地打包目录与复打方式（2026-12-03）
+
+下次 Windows 试玩包采用青金云纹第二版图标。工程的[窗口图标 PNG](../assets/UI-game-icon-canglanjie.png)和[EXE 图标 ICO](../assets/UI-game-icon-canglanjie.ico)已就位，打包脚本沿用现有路径。
+
+**下次打包待办（已确认）**　中文名「苍澜界」，英文名 **Canglan Realm**。下次给测试者的文件夹命名为 `苍澜界`，内含 `CanglanRealm.exe` 和 `CanglanRealm.pck`，窗口标题及 Windows 文件属性同步采用正式名称。玩家数据直接放在 `%APPDATA%\苍澜界\`。下次构建时用上一版试玩存档的副本验证续玩，再交付新版。以下路径说明对应已交付的首包。
+
+在 Godot 中保存修改后，双击工程根目录的[打包Windows试玩版.cmd](../打包Windows试玩版.cmd)。窗口完成时会显示本次成品的 EXE 路径。脚本复制当前 `assets/`、`data/`、`scenes/`、`scripts/` 到临时工程，导入后生成 Windows x64 Release。每次生成独立的成品目录，旧版本可留作对比。也可在工程根目录运行以下命令。
+
+```powershell
+python tools/packaging/build_windows.py E:\games\Godot_v4.7.2-stable_win64.exe
+```
+
+| 目录 | 用途 |
+| --- | --- |
+| [tools/packaging](../tools/packaging) | 打包脚本、Godot 导出预设、引擎许可和第三方声明。 |
+| `builds/windows-local/player/<构建时间>/` | 本地试玩成品。保留整个目录，双击 `CangLanJie.exe`，让同名 PCK 与 EXE 放在一起。 |
+| `builds/windows-local/tools/` | 本机工具缓存。首包使用官方 SHA-512 校验的 4.7.2 模板；脚本也支持 Godot 默认目录内已安装的匹配模板。 |
+| `builds/windows-local/logs/`、`verification/` | 导入、导出和启动验证记录。 |
+
+试玩版从开始菜单启动，存档位于 `%APPDATA%\Godot\app_userdata\Path of Immortals Local Playtest`。Godot 编辑器沿用原来的开发入口和存档目录。
+
+首个本地构建 [20261203-142552-536890](../builds/windows-local/player/20261203-142552-536890) 包含 109,268,480 字节的 EXE、1,861,260,200 字节的 PCK 和 Godot 声明。本机独立启动 EXE 后进入标题，使用 D3D12 Mobile。对同一 PCK 在隔离存档目录验证了新建角色、初次进入青石镇 N03、战斗场景结算和新进程续玩；包内清点到 448 份运行 JSON。仍待第二台 Windows 电脑实玩、核对实际字体与音视频效果，对外分发前补齐下面的素材许可资料。
+
+### 首包规划基线（2026-12-02）
+
 | 工作 | 当前依据 | 首次试包的验收方式 |
 | --- | --- | --- |
 | 玩家入口 | 工程以 `session_start.tscn` 直进地图，已有独立开始菜单；开发者日常使用两种入口。[工程配置](../project.godot) · [启动说明](game-entry-points.md) | 建议发行包从标题画面启动。在空用户目录选择「开启新程」，完成创角后进入序章；第二次启动能从同一标题画面继续。开发直进地图仍有独立用途。 |
@@ -64,7 +89,7 @@
 | 项目 | 已找到的依据 | 分发前需补的资料 |
 | --- | --- | --- |
 | Godot | 使用官方引擎。引擎和随模板编入的第三方组件有现成的版权及许可资料。 | 按实际模板版本整理 Godot 和相关第三方声明，放在发行包或游戏内可访问的位置。[Godot 官方许可说明](https://godotengine.org/license/) |
-| 内置字体 | `assets/fonts/HarmonyOS_Sans_SC_Regular.ttf` 的字体元数据标为 1.0、Huawei Device Co., Ltd. 版权所有。 | 找到与这份字体对应的官方许可，确认游戏嵌入、随包分发及附带声明条件；仅调用玩家系统字体的情形另计。[华为字体资源入口](https://developer.huawei.com/consumer/cn/doc/design-guides/font-0000001828772001/) |
+| 内置字体 | 首包 PCK 内的 HarmonyOS Sans SC Regular 字体数据、工程 TTF 和下载目录 `HarmonyOS-Sans.zip` 内同名字体的 SHA-256 完全相同。该 ZIP 内的 `HarmonyOS Sans/HarmonyOS_Sans_SC/LICENSE.txt` 是对应协议。 | 对外发放前，将含版权声明的协议原文随包放入 `licenses/HarmonyOS-Sans-LICENSE.txt`，在游戏内醒目注明采用 HarmonyOS Sans。协议允许未修改字体随游戏免版税嵌入和分发。首包当前仅附两份 Godot 声明。[HarmonyOS Sans 字体协议 §2](https://github.com/openharmony/utils_system_resources/blob/master/LICENSE_Fonts) |
 | 音频 | `assets/` 中有 13 个 MP3、8 个 OGG 和 2 个 WAV。项目有接入记录，另有生成提示词记录。 | 按来源分组记下自制、生成工具、委托或下载，以及能对应到文件的原稿、生成记录、订单或下载页。提示词本身不能证明一首已采用曲目的来源。 |
 | 图片 | 项目保留部分生成过程与采用记录，集中在 `output/imagegen/` 及各专题记录。 | 按实际入包的素材批次回查来源；另外标出外来素材与来源不明项。原始证据留在工程内，按各项许可要求整理玩家随包可读的声明。 |
 

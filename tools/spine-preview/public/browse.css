@@ -23,6 +23,11 @@
 #reset-scope{min-height:24px;font-size:11px;padding:2px 8px}
 .results-line{padding-top:7px}
 .card-location{font-size:10px;flex:none;height:19px;line-height:15px;padding:0 12px;color:#778172;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.original-image{flex:none;white-space:nowrap;padding:3px 7px;border:1px solid var(--line);border-radius:6px;background:#22262e;color:var(--text);text-decoration:none}
+.card-top .original-image{font-size:11px;min-height:23px}
+.spell-title .card-top{height:auto;min-height:35px}
+.spell-title .card-top h2{white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+.original-image:hover,.original-image:focus-visible{border-color:#82946d;background:#30362d}
 #empty{padding-top:10vh}
 @media(min-width:1700px){#sidebar{width:265px}.workspace{gap:24px}.folder-choice{font-size:13px;min-height:33px}}
 @media(max-width:1150px){#sidebar{width:210px}.workspace{gap:12px}.results-line span:last-child{display:none}}

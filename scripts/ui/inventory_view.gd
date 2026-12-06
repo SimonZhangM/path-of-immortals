@@ -42,6 +42,9 @@ var _native_drag_active: bool = false
 var _textures: Dictionary = {}
 var _artworks: Dictionary = {}
 var _board_art: TextureRect
+var _frost_layer: TextureRect
+var _frost_recipient: PartyMemberState
+var _frost_started_usec: int
 var _last_time_usec: int = -1
 var board_layout := BoardLayout.plain()
 var board_texture: Texture2D
@@ -95,6 +98,44 @@ func visible_art_rect() -> Rect2:
 	if board_texture == null: return Rect2(Vector2.ZERO, size)
 	var used := Rect2(MapItemArtwork.TextureMetrics.inspect(board_texture).visible_rect)
 	return Rect2(board_layout.source_to_view(used.position, size), used.size * board_layout.scale_for(size))
+
+func show_spell_frost(member: PartyMemberState, sheet: String, at: int) -> void:
+	if _frost_layer == null:
+		_frost_layer = TextureRect.new()
+		_frost_layer.name = "SpellBoardFrost"
+		_frost_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_frost_layer.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_frost_layer.show_behind_parent = true
+		var frost_material := ShaderMaterial.new()
+		frost_material.shader = preload("res://scripts/ui/spell_board_frost.gdshader")
+		_frost_layer.material = frost_material
+		add_child(_frost_layer)
+	if _frost_recipient != member:
+		_frost_started_usec = at
+	_frost_recipient = member
+	(_frost_layer.material as ShaderMaterial).set_shader_parameter("frost_sheet", load("res://" + sheet))
+	_refresh_frost(member)
+
+func _refresh_frost(member: PartyMemberState) -> void:
+	var now := manager.simulation.presentation_time_usec()
+	if member != _frost_recipient or member.frozen_until <= now or manager.simulation.state.phase != GameState.Phase.BATTLE:
+		_frost_layer.hide()
+		_frost_recipient = null
+		return
+	var rect := board_layout.art_rect(size)
+	if not rect.has_area(): return
+	var mat := _frost_layer.material as ShaderMaterial
+	if _frost_layer.texture != board_texture or _frost_layer.get_rect() != rect:
+		var visible_rect := visible_art_rect()
+		var uv := (visible_rect.position - rect.position) / rect.size
+		var extent := visible_rect.size / rect.size
+		_frost_layer.texture = board_texture
+		_frost_layer.position = rect.position
+		_frost_layer.size = rect.size
+		mat.set_shader_parameter("visible_uv", Vector4(uv.x, uv.y, extent.x, extent.y))
+		mat.set_shader_parameter("rim_width_uv", Vector2.ONE * 3.2 / rect.size)
+	mat.set_shader_parameter("frost_frame", clampi(floori((now - _frost_started_usec) * 30.0 / 1_000_000), 0, 3))
+	_frost_layer.show()
 
 func _has_point(point: Vector2) -> bool:
 	# Fitting tall source images may extend transparent canvas over the status
@@ -167,6 +208,10 @@ func _refresh_artworks() -> void:
 			remove_child(_artworks[id])
 			_artworks[id].queue_free()
 			_artworks.erase(id)
+	if _frost_recipient != null:
+		if _frost_layer.get_index() != get_child_count() - 1:
+			move_child(_frost_layer, -1)
+		_refresh_frost(member)
 
 func _on_presentation_events(events: Array[Dictionary]) -> void:
 	var owner: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]

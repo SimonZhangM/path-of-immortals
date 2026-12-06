@@ -108,7 +108,7 @@ func map_flow(scene_path: String, point: String, label: String, resolution: Vect
 	check(dialog.conversing and dialog.conversation_view.canvas.has_node("ShopCraftTab"),label+" fourth tab on conversation page")
 	var talk: MapClinicDialog = dialog.conversation_view
 	check(talk.inner_frame.visible and talk.inner_frame.z_index>talk.illustration.z_index,label+" conversation frame over expanded image")
-	check(talk.illustration.get_meta("source_rect")==talk.HALL_ILLUSTRATION if talk.illustration.has_meta("source_rect") else talk.illustration.size==Vector2(536,744),label+" expanded conversation image")
+	check(talk.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * talk.illustration.texture.get_size().aspect(),747)),label+" expanded conversation image")
 	await capture(label+"-chat")
 	await click(talk.canvas.get_node("ShopBuyTab"))
 	check(not dialog.conversing and not dialog.crafting and not dialog.selling,label+" buying tab")
@@ -124,7 +124,7 @@ func map_flow(scene_path: String, point: String, label: String, resolution: Vect
 	check(dialog.crafting and panel.visible and panel.service=="sect",label+" fourth tab opens sect enhancement")
 	check(dialog.backing.texture.atlas.resource_path.ends_with("zongmenshangpu-qianghua.webp"),label+" dedicated enhancement background")
 	check(dialog.inner_frame.visible and dialog.inner_frame.z_index>dialog.illustration.z_index,label+" inner frame overlays illustration")
-	check(dialog.illustration.size==Vector2(536,744) and dialog.illustration.position==Vector2(46,52),label+" illustration aligns to second rim")
+	check(dialog.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * dialog.illustration.texture.get_size().aspect(),747)),label+" illustration aligns to second rim")
 	check(panel.picker.tabs.get_child_count()==3 and panel.picker.tabs.get_child(1).text=="法器" and panel.picker.tabs.get_child(2).text=="符箓",label+" service-specific filters")
 	await click(panel.plus_buttons[0])
 	await click(panel.picker.tabs.get_child(2))

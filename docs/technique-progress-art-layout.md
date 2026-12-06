@@ -1,5 +1,13 @@
 # 功法中栏图文与技能树定位基准（2026-10-17）
 
+## 风系和水系十本标签采用无损 WebP（2026-12-06）
+
+风系和水系的 `01` 至 `05` 各沿用对应 `UI-wind-*-label.webp` 和 `UI-water-*-label.webp`。十张标签取用户指定功法目录内的同名 PNG，保留原尺寸 1086×362 和完整 RGBA。已逐本核对 Godot 导入缓存、mipmap 与 2K 显示。[实机截图](../artifacts/wind-water-label-webp-20261206/preview.png)
+
+## 木系和火系十本标签采用无损 WebP（2026-12-05）
+
+木系 `wood_01` 至 `wood_05` 与火系 `fire_01` 至 `fire_05` 的中栏概览标签均使用同名 `UI-wood-*-label.webp` 和 `UI-fire-*-label.webp`。十张 WebP 以 `C:/Users/Administrator/Pictures/物品原图/功法` 内的 PNG 为源，保留 1086×362 画布和完整 RGBA 像素。Godot 使用无损导入及 mipmap，按现行规则取可见范围并等比摆放。[实机截图](../artifacts/wood-fire-label-webp-20261205/preview.png)
+
 ## 风系八重底图更新（2026-10-21）
 
 重新导入用户更新的`UI-wind-middown-8.webp`，源尺寸仍1605×567、裁切仍[14,79,1576,456]；青冥破空诀／听风无影诀共用此新图，既有图标、数字与文字坐标保持。当前SHA-256为`aab82414eb0338fbce63b1f5b3c110df722e90536e9e8197fea6783ae1fe6f46`，两书baseline同步。七系八重右栏现已全部接齐，见[法术右栏](technique-spell-detail-layout.md)与[强化右栏](technique-enhancement-detail-layout.md)。

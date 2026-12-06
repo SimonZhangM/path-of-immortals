@@ -6,9 +6,9 @@
   "quality": "下品",
   "reward_id": "base.map_reward.qingshihewan.chest_n34",
   "presentation": {
-    "illustration": "res://assets/tanchuang-baoxiang-xipushitai1.webp",
-    "chest_image": "res://assets/tanchuang-baoxiang-xipushitai0.webp",
-    "result_illustration": "res://assets/tanchuang-baoxiang-xipushitai2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-qingshihewan-xipushitai1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingshihewan-xipushitai0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingshihewan-xipushitai2.webp"
   },
   "observation": {
     "location_name": "西瀑石台",

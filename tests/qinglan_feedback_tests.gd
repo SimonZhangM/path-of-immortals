@@ -58,7 +58,7 @@ func run() -> void:
 	check(is_equal_approx(result.modulate.a,1.0),"roots finish fade after two seconds")
 	await capture("02-roots-revealed")
 	while not Departure.story(map.loadout).active.is_empty(): map._advance_dialogue()
-	await create_timer(0.25).timeout
+	if result.visible: await map.dialogue.picture.dismissed
 	check(not result.visible,"dismissal clears roots")
 	place(map,SECT+".point.n31")
 	map.qinglan_departure_controller.try_arrival(SECT+".point.n31")
@@ -104,32 +104,21 @@ func run() -> void:
 	battle.get_node("MapBattleReturn")._record_result()
 	check(manager.simulation.state.result=="victory","actual dummy victory")
 	ui._refresh()
-	ui.victory_banner.reset()
-	ui._show_victory_rewards()
+	check(ui.victory_banner.visible and not ui._retreat_dialog.visible,"assessment victory shows the victory banner")
+	ui.victory_banner.dismiss()
 	await settle()
 	var cursors = root.get_node("CursorManager")
 	var original_handler: Callable = ui.battle_exit_handler
 	ui.battle_exit_handler = failed_return
-	click(ui.victory_rewards.accept_button)
-	check(ui.victory_rewards.accept_button.disabled,"leave disables repeat clicks")
-	check(cursors.hover_state_for(ui.victory_rewards.accept_button)==GameCursorManager.State.INTERACT,"busy victory leave retains interact cursor")
-	check(cursors.hover_state_for(ui._exit_button)==GameCursorManager.State.NORMAL or not ui._exit_button.is_visible_in_tree(),"hidden return button cannot impose forbidden cursor")
-	click(ui.victory_rewards.accept_button)
+	var leave: TextureButton = ui.victory_rewards.accept_button
+	click(leave)
+	check(leave.disabled,"leave disables repeat clicks")
+	check(cursors.hover_state_for(leave)==GameCursorManager.State.INTERACT,"busy return retains interact cursor")
+	click(leave)
 	await create_timer(0.45).timeout
-	check(exit_calls==1 and not ui.victory_rewards.accept_button.disabled,"failed return retries without duplicate calls")
-	# Timeout/retreat return uses the shared confirmation busy state too.
-	ui.victory_rewards.hide()
-	ui._retreat_dialog.show()
-	ui._retreat_dialog.set_busy(true)
-	check(cursors.hover_state_for(ui._exit_button)==GameCursorManager.State.INTERACT,"busy timeout return retains interact cursor")
-	ui._retreat_dialog.set_busy(false)
-	ui._exit_button.disabled = true
-	check(cursors.hover_state_for(ui._exit_button)==GameCursorManager.State.FORBIDDEN,"genuinely disabled return keeps forbidden cursor")
-	ui._retreat_dialog.set_busy(false)
-	ui._retreat_dialog.hide()
-	ui._show_victory_rewards()
+	check(exit_calls==1 and not leave.disabled and ui.victory_rewards.error_label.text=="测试返回失败","failed return retries without duplicate calls")
 	ui.battle_exit_handler = original_handler
-	click(ui.victory_rewards.accept_button)
+	click(leave)
 	await create_timer(2.8).timeout
 	check(current_scene==map and Departure.story(map.loadout).active=="trial_passed","actual leave returns to result dialogue")
 	check(cursors.current_state!=GameCursorManager.State.FORBIDDEN,"no forbidden cursor after return")

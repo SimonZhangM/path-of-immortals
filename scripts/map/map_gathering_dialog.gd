@@ -14,7 +14,6 @@ const FORECAST_FRAME := Rect2(1049,198,268,286)
 const METHOD_TIME_BOTTOM := CARD_TOP + 185.0
 const INK := Color("fbf4bf")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
-const ILLUSTRATION_AREA := Rect2(78,84,538,744)
 const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 var options := MapGatheringOptions.new()
 var selected_index := -1
@@ -149,7 +148,7 @@ func _build_location_illustration() -> void:
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
 	location_illustration.mouse_filter = MOUSE_FILTER_IGNORE
-	_place(location_illustration, ILLUSTRATION_AREA)
+	_place(location_illustration, Rect2())
 	var fade := ShaderMaterial.new()
 	fade.shader = ILLUSTRATION_FADE
 	location_illustration.material = fade
@@ -173,7 +172,7 @@ func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Diction
 	_location.merge(presentation, true)
 	if location_illustration != null:
 		var picture_path: String = _location.get("illustration", "")
-		location_illustration.texture = null if picture_path.is_empty() else load(picture_path)
+		bind_framed_illustration(location_illustration, null if picture_path.is_empty() else load(picture_path))
 		location_illustration.visible = not picture_path.is_empty()
 		location_frame.show()
 	location_description.text = _location.get("description", "")

@@ -60,9 +60,10 @@ func _init() -> void:
 	illustration.mouse_filter = MOUSE_FILTER_IGNORE
 	var fade := ShaderMaterial.new()
 	fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
-	fade.set_shader_parameter("draw_width", float(layout.illustration_rect[2]))
+	var art_rect := framed_illustration_rect(illustration.texture)
+	fade.set_shader_parameter("draw_width", art_rect.size.x)
 	illustration.material = fade
-	_place(illustration, _rect(layout.illustration_rect))
+	_place(illustration, art_rect)
 	var inner_frame := TextureRect.new()
 	inner_frame.name = "AncientTreeInnerFrame"
 	var frame_atlas := AtlasTexture.new()

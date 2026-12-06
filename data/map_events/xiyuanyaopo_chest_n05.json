@@ -7,9 +7,9 @@
   "pool_id": "base.chest_pool.weapons",
   "reward_id": "base.map_reward.xiyuanyaopo.chest_n05",
   "presentation": {
-    "illustration": "res://assets/tanchuang-xxyp-baoxiang-xiyashuxi1.webp",
-    "chest_image": "res://assets/tanchuang-xxyp-baoxiang-xiyashuxi0.webp",
-    "result_illustration": "res://assets/tanchuang-xxyp-baoxiang-xiyashuxi2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-xiyuanyaopo-xiyashuxi1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-xiyuanyaopo-xiyashuxi0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-xiyuanyaopo-xiyashuxi2.webp"
   },
   "observation": {
     "location_name": "西崖树隙",

@@ -90,6 +90,9 @@ func equip_definition_loadout() -> void:
 		var item := _registry.item_for_entry(entry)
 		armor_capacity_sources[instance_id] = item.armor_capacity
 		index += 1
+	var equipped_type := preload("res://scripts/simulation/armor_type_selection.gd").select(inventory.get_instances(), _registry)
+	if not equipped_type.is_empty():
+		armor_type_sources["loadout"] = equipped_type
 
 # Presentation eligibility reads equipped definitions, not capacity granted by rank.
 func has_defense_item(resource: String) -> bool:

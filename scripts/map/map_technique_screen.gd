@@ -107,7 +107,6 @@ func _show_primary_button(current: bool) -> void:
 		primary_button.texture_disabled = texture
 		if is_node_ready(): _layout_primary_button()
 	primary_caption.text = "已设为主修" if current else "设为主修功法"
-	primary_caption.add_theme_color_override("font_color", Color.BLACK if current else Color.WHITE)
 	primary_button.accessibility_name = primary_caption.text
 
 func _set_primary_book() -> void:
@@ -237,6 +236,7 @@ func _build_sidebar() -> void:
 	primary_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	primary_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	primary_caption.add_theme_font_override("font", spell_detail.labels.LearningButtonCaption.get_theme_font("font"))
+	primary_caption.add_theme_color_override("font_color", Color.WHITE)
 	primary_button.add_child(primary_caption)
 	primary_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_show_primary_button(false)

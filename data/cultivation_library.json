@@ -1529,7 +1529,7 @@
           "cd_pct": -0.25
         },
         "聚锋": {
-          "damage_pct": 0.3
+          "defense_damage": 12
         }
       }
     },

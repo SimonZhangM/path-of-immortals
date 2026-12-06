@@ -79,7 +79,7 @@ func _init() -> void:
 	add_child(canvas)
 	backing=_image(FRAME)
 	backing.stretch_mode=TextureRect.STRETCH_SCALE
-	illustration=_image(MapCultivationDialog.COMMON_ILLUSTRATION)
+	illustration=_image(Rect2())
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
 	var fade:=ShaderMaterial.new()
@@ -227,7 +227,7 @@ func present(value: MapCultivationSession) -> void:
 	atlas.atlas=load(MapCultivationDialog.COMMON_PROGRESS_BACKGROUND)
 	atlas.region=FRAME
 	backing.texture=atlas
-	illustration.texture=load(session.event.stage_two.illustration)
+	bind_framed_illustration(illustration, load(session.event.stage_two.illustration))
 	# Scene art can place the Taiji disc away from the illustration's midpoint.
 	var slot_center: Array=session.event.stage_two.get("technique_slot_center",[460,456.5])
 	var center:=Vector2(slot_center[0],slot_center[1])

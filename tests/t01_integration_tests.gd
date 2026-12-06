@@ -109,6 +109,8 @@ func test_rules() -> void:
 	var a: PartyMemberState = sim.state.teams[0][0]
 	var b: PartyMemberState = sim.state.teams[1][0]
 	var rules := sim.t01
+	# Neutral blunt matchup isolates rounding, shield allocation and resonance.
+	b.armor_type_sources = {"test":"轻甲"}
 	check(rules.q(0.15) == 0.2 and rules.q(0.25) == 0.3, "half up decimal ledger")
 	b.barrier = 10
 	var hit := rules.damage(a,b,0.15,"钝击","base.element.none",0,{"kind":"test"},false,{"special":false})
@@ -242,7 +244,7 @@ func test_attack_boundaries() -> void:
 	r.apply_status(a, "附炎", 10, a, 0)
 	r.forced_rolls.assign([0.0, 0.5])
 	r.attack_item(a,b,weapon,hit,0,{"kind":"active"})
-	check(b.barrier == 41 and b.armor == 79, "30% whole30 allowance9, flame10 absorbs9, physical20 intact")
+	check(is_equal_approx(b.barrier,40.4) and is_equal_approx(b.armor,77.6), "30% of 32 absorbs 9.6, leaving 22.4 for armor")
 	check(r.layers(a, "附炎") == 0, "flame consumed at launch")
 	b.combat_statuses.clear()
 	r.apply_status(b, "轻灵", 5, b, 0)
@@ -279,6 +281,7 @@ func test_attack_boundaries() -> void:
 	var thunder := make_battle("base.map_item.qingshi_short_sword")
 	var target: PartyMemberState = thunder.state.teams[1][0]
 	var source: PartyMemberState = thunder.state.teams[0][0]
+	target.armor_type_sources = {"test":"轻甲"}
 	target.thunder_shields.assign([1.0,1.0,1.0])
 	thunder.t01.apply_status(target,"雷蕴",10,target,0)
 	target.barrier = 50

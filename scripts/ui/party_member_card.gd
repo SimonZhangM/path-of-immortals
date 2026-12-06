@@ -12,7 +12,7 @@ const BASE_SIZE := Vector2(410, 236)
 const ENEMY_PORTRAIT_CANVAS_SIZE := 272.0
 const PLAYER_PORTRAIT_SCALE := 1.1
 const COMPACT_SCALE := 0.66
-const RESOURCE_OFFSET := Vector2(8, -6)
+const RESOURCE_OFFSET := Vector2(10.25, -3.75)
 const DEFEATED_TINT := Color(0.45, 0.45, 0.45)
 var member_index: int = -1
 var stat_bars: Dictionary = {}
@@ -121,7 +121,6 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	nameplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(nameplate)
 	name_label = Label.new()
-	name_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_label.add_theme_font_size_override("font_size", 16 if _is_companion else 19)
@@ -293,10 +292,32 @@ func _layout_nameplate() -> void:
 		nameplate.position = Vector2(portrait.position.x + portrait.size.x * 0.5, portrait.position.y + portrait.size.y - 7) * display_scale - Vector2(nameplate.size.x * 0.5, 0)
 		if _separate_enemy_frame:
 			nameplate.position.x = 118.0 * display_scale - nameplate.size.x * 0.5
+		elif _frame_override.get("player_level_frame", false):
+			nameplate.position.x += 2.25 * display_scale # 3 px at native 2560×1440.
 		if _is_companion:
 			nameplate.position.y = (portrait.position.y + portrait.size.y) * display_scale - nameplate.size.y
 		elif _frame_override.is_empty() or _frame_override.get("player_level_frame", false):
 			nameplate.position.y = 200 + portrait_vertical_offset * display_scale
+		_center_name_on_plaque()
+
+func _nameplate_art_rect() -> Rect2:
+	var plaque := nameplate.texture as AtlasTexture
+	var solid := TEXTURE_METRICS.solid_rect(plaque.atlas)
+	var factor := minf(nameplate.size.x / plaque.region.size.x, nameplate.size.y / plaque.region.size.y)
+	return Rect2(nameplate.size * 0.5 + (solid.position - plaque.region.get_center()) * factor, solid.size * factor)
+
+func nameplate_top_center() -> Vector2:
+	var art := _nameplate_art_rect()
+	return nameplate.get_global_transform_with_canvas() * Vector2(art.get_center().x, art.position.y)
+
+func _center_name_on_plaque() -> void:
+	var art := _nameplate_art_rect()
+	var font := name_label.get_theme_font("font")
+	var font_size := name_label.get_theme_font_size("font_size")
+	var ink := CooldownRing.ink_vertical_bounds(font, name_label.text, font_size)
+	var baseline_offset := font.get_height(font_size) * 0.5 - font.get_ascent(font_size)
+	name_label.size = art.size
+	name_label.position = art.position + Vector2(0, baseline_offset - (ink.x + ink.y) * 0.5)
 
 func _draw() -> void:
 	if resources != null:
@@ -315,9 +336,12 @@ func set_primary(primary: bool) -> void:
 	_title.add_theme_color_override("font_color", Color("f4d48e") if primary else Color("ece4cd"))
 
 func refresh(member: RefCounted) -> void:
-	name_label.text = "队友 · %s" % member.definition["name"] if member is CompanionState else str(member.definition["name"])
+	var caption := "队友 · %s" % member.definition["name"] if member is CompanionState else str(member.definition["name"])
 	if member is not CompanionState and not member.cultivation.is_empty() and not member.definition.get("portrait_includes_frame", false) and not _separate_enemy_frame and not _frame_override.get("player_level_frame", false):
-		name_label.text += " · %s" % member.cultivation["name"]
+		caption += " · %s" % member.cultivation["name"]
+	if caption != name_label.text:
+		name_label.text = caption
+		_center_name_on_plaque()
 	var gender: String = member.definition.get("gender", "male")
 	if _frame_override.get("player_level_frame", false) and (member.cultivation_rank_id != _last_cultivation_id or gender != _last_portrait_gender):
 		portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id, gender)
@@ -363,15 +387,23 @@ func fit_primary_width(width: float) -> void:
 	_content.set_deferred("size", Vector2(width, BASE_SIZE.y))
 
 func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true) -> void:
+	var effect := _add_hit_feedback()
+	effect.configure(amount, hit_effects.size() - 1, armor_loss, shield_loss, with_slash)
+
+func show_miss() -> void:
+	var effect := _add_hit_feedback()
+	effect.configure_miss(hit_effects.size() - 1)
+
+func _add_hit_feedback() -> HitFeedback:
 	hit_effects = hit_effects.filter(func(effect): return is_instance_valid(effect) and not effect.is_queued_for_deletion())
 	var effect := HitFeedback.new()
-	# Keep damage text independent of portrait clipping and the death tint.
+	# Keep feedback independent of portrait clipping and the death tint.
 	add_child(effect)
 	effect.position = get_global_transform().affine_inverse() * portrait.global_position
 	effect.scale = portrait.get_global_transform().get_scale() / get_global_transform().get_scale()
 	effect.size = portrait.size
-	effect.configure(amount, hit_effects.size(), armor_loss, shield_loss, with_slash)
 	hit_effects.append(effect)
+	return effect
 
 func _ignore_mouse(node: Node) -> void:
 	if node is Control:

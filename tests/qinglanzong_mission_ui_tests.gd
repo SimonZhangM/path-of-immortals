@@ -37,7 +37,7 @@ func run() -> void:
 	check(dialog.conversation_tab.visible and not dialog.treatment_tab.visible and not dialog.herb_quest_button.visible,"only conversation tab")
 	check(dialog.backing.texture.atlas.resource_path=="res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp","new background used")
 	check(dialog.illustration.texture.resource_path=="res://assets/tanchuang-qinglanzong-renwutang-boss.webp","new character scene used")
-	check(dialog.illustration.position==Vector2(46,52) and dialog.illustration.size==Vector2(536,744),"shop illustration slot")
+	check(dialog.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * dialog.illustration.texture.get_size().aspect(),747)),"shop illustration slot")
 	check(dialog.illustration.material!=null and dialog.illustration.material.get_shader_parameter("draw_width")==536.0,"right-edge fade applied")
 	check(dialog.inner_frame.visible and dialog.inner_frame.get_global_rect()==dialog.backing.get_global_rect(),"inner frame aligned to background")
 	check(dialog.inner_frame.z_index>dialog.illustration.z_index and dialog.canvas.get_children().find(dialog.backing)<dialog.canvas.get_children().find(dialog.illustration),"background then illustration then inner frame")

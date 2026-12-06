@@ -40,13 +40,13 @@ func run() -> void:
 		for stage in [1,2]:
 			var dialog: Control=observation if stage==1 else result
 			var key: String="illustration" if stage==1 else "result_illustration"
-			var path: String="res://assets/tanchuang-xxyp-baoxiang-"+mapping[node]+str(stage)+".webp"
+			var path: String="res://assets/tanchuang-baoxiang-xiyuanyaopo-"+mapping[node]+str(stage)+".webp"
 			check(event.presentation[key]==path,"mapping "+node+str(stage))
 			if stage==1: observation.present(event)
 			else: result.present_choices(event,records,{"weapon":"武器","armor":"防具"},model)
 			for i in 3: await process_frame
 			if stage==1:
-				var icon_path: String="res://assets/tanchuang-xxyp-baoxiang-"+mapping[node]+"0.webp"
+				var icon_path: String="res://assets/tanchuang-baoxiang-xiyuanyaopo-"+mapping[node]+"0.webp"
 				check(event.presentation.chest_image==icon_path and observation.chest_image.texture.resource_path==icon_path,"matching separate chest")
 				check(observation.chest_image.texture.get_image().has_mipmaps(),"chest icon mipmaps")
 				check(observation.chest_image.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_CENTERED,"chest keeps aspect centered")
@@ -54,7 +54,7 @@ func run() -> void:
 			check(dialog.location_illustration.texture.resource_path==path,"display "+node+str(stage))
 			check(dialog.location_illustration.texture.get_image().has_mipmaps(),"mipmaps")
 			check(dialog.location_illustration.clip_contents and dialog.location_illustration.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED,"aspect and clipping")
-			check(dialog.location_illustration.get_meta("source_rect")==Rect2(78,84,738,744) and dialog.location_frame.get_meta("source_rect")==dialog.FRAME and dialog.location_frame.z_index>dialog.location_illustration.z_index,"enlarged scene beneath centered inner frame")
+			check(dialog.location_illustration.get_meta("source_rect")==Rect2(76,82,747,747) and dialog.location_frame.get_meta("source_rect")==dialog.FRAME and dialog.location_frame.z_index>dialog.location_illustration.z_index,"enlarged scene beneath centered inner frame")
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(DIR+node+"-"+str(stage)+".png")
 			dialog.hide()

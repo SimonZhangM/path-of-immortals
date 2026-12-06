@@ -70,13 +70,14 @@
     }
   ],
   "presentation": {
-    "rank_label": "考核器具",
+    "rank_label": "炼气级",
     "category_label": "木傀",
-    "description": "立在考核台上的木制傀儡，生命500，只承受攻击，不会还击。须在1分钟内击破，可全力攻击。",
+    "description": "木傀立在石坪正中，胸前的木纹已被打磨得发亮。它不会还击或防御，可用来试招。气血500。",
     "traits": [
       "被动受击"
     ],
-    "battle_background": "res://assets/battle-qinglanzong-shilianmukui.webp"
+    "battle_background": "res://assets/battle-qinglanzong-shilianmukui-v2.png"
   },
-  "battle_time_limit_seconds": 60
+  "battle_time_limit_seconds": 60,
+  "immediate_retreat": true
 }

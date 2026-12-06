@@ -62,7 +62,7 @@ func run() -> void:
 	check(card.tier.display_progress == 60 and card.level_icons.size() == 1, "first tier retains cumulative total")
 	var art: TextureRect = panel.canvas.get_node("AncientTreeIllustration")
 	check(art.texture.resource_path.ends_with("gushu-chatu.webp") and art.texture.get_image().has_mipmaps(), "new illustration imported with mipmaps")
-	check(art.get_rect() == Rect2(46,52,536,744), "illustration within inner frame")
+	check(art.get_rect().is_equal_approx(Rect2(44,50,747 * art.texture.get_size().aspect(),747)), "illustration within inner frame")
 	for resolution in [Vector2i(1920,1080),Vector2i(2560,1440)]:
 		root.size = resolution
 		await settle()

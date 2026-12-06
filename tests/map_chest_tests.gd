@@ -43,11 +43,21 @@ func arrive(map: Node, point: String) -> void:
 
 func preview(map: Node) -> void:
 	# Render only: no virtual mouse or reward writes in the visual pass.
-	for suffix in ["n34", "n06", "n22", "n14", "n27"]:
+	var places := {
+		"n34": "xipushitai",
+		"n06": "hexinluanjiao",
+		"n22": "beianlinjie",
+		"n14": "qiaodongshitan",
+		"n27": "linshuishuanglin",
+	}
+	for suffix in places:
+		var art_prefix := "res://assets/tanchuang-baoxiang-qingshihewan-" + str(places[suffix])
 		var event: Dictionary = map.event_registry.events["base.map_event.qingshihewan.chest_"+suffix]
 		var dialog = map.chest_observation_dialog
 		dialog.present(event)
 		await settle()
+		check(dialog.chest_image.texture != null and dialog.chest_image.texture.resource_path == art_prefix + "0.webp", "chest texture: " + suffix)
+		check(dialog.location_illustration.texture != null and dialog.location_illustration.texture.resource_path == art_prefix + "1.webp", "closed scene texture: " + suffix)
 		for label: Label in [dialog.location_description, dialog.chest_description]:
 			check(label.get_visible_line_count()==label.get_line_count(), "all copy visible: "+suffix)
 			var source: Rect2 = label.get_meta("source_rect")
@@ -67,6 +77,7 @@ func preview(map: Node) -> void:
 		result.present_choices(event,records,map.inventory_catalog.category_names,map.loadout)
 		result.select_choice(0 if suffix!="n27" else 1)
 		await settle()
+		check(result.location_illustration.texture != null and result.location_illustration.texture.resource_path == art_prefix + "2.webp", "open scene texture: " + suffix)
 		check(result.location_description.get_visible_line_count()==result.location_description.get_line_count(),"result copy fits: "+suffix)
 		for card in result.cards:
 			check(not card.description.text.is_empty() and card.description.text==card.entry.flavor_description and card.description.get_line_count()<=2 and card.description.position.y+card.description.size.y<=card.size.y,"catalog narrative fits the two-line description band")

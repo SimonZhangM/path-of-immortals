@@ -54,6 +54,46 @@ func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: flo
 			check(effect.damage_labels[key].text == "-" + EffectSystem.number_text(values[key]), "actual decimal amount: " + key)
 	return effect
 
+func check_misses(game: GameManager, ui: Control) -> void:
+	var sounds: Array[String] = []
+	ui.game_audio.sound_played.connect(func(kind: String): sounds.append(kind))
+	var weapon := game.registry.get_item("base.map_item.t01_0005")
+	for side in 2:
+		var owner: PartyMemberState = game.party[0] if side == 0 else game.enemies[0]
+		var target: PartyMemberState = game.enemies[0] if side == 0 else game.party[0]
+		var source_card: PartyMemberCard = ui.ally_panel.cards[0] if side == 0 else ui.enemy_panel.cards[0]
+		var target_card: PartyMemberCard = ui.enemy_panel.cards[0] if side == 0 else ui.ally_panel.cards[0]
+		var source_effects := source_card.hit_effects.size()
+		var target_effects := target_card.hit_effects.size()
+		game.simulation.t01.forced_rolls = [1.0]
+		var result := game.simulation.t01.attack_item(owner, target, weapon, weapon.effects_for("on_activate")[0], 0, {"kind": "active"})
+		check(not result.hit, "attack resolves as a miss")
+		var events := game.simulation.drain_events()
+		game.presentation_events.emit(events)
+		check(source_card.hit_effects.size() == source_effects, "no popup on the attacker")
+		check(target_card.hit_effects.size() == target_effects + 1, "exactly one popup on the target")
+		if target_card.hit_effects.size() <= target_effects:
+			continue
+		var effect: HitFeedback = target_card.hit_effects.back()
+		var label := effect._numbers.get_child(0) as Label
+		check(effect._numbers.get_child_count() == 1 and label.text == "miss", "only lowercase miss is shown")
+		check(label.get_theme_color("font_color") == Color.WHITE, "miss text is white")
+		check(not effect.show_slash and effect.damage_labels.is_empty(), "no slash or damage value for a miss")
+	check(sounds.is_empty(), "misses do not play impact audio")
+	await settle()
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(OUT + "/miss-2560.png")
+	for panel in [ui.ally_panel, ui.enemy_panel]:
+		if panel.cards[0].hit_effects.is_empty():
+			continue
+		var effect: HitFeedback = panel.cards[0].hit_effects.back()
+		var origin := effect._numbers.position
+		effect._process(0.4)
+		check(effect._numbers.position.y > origin.y and effect._numbers.modulate.a < 1, "miss drifts and fades like damage")
+		effect._process(0.5)
+		check(effect.is_queued_for_deletion(), "miss popup is removed after the usual lifetime")
+
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
@@ -105,6 +145,8 @@ func run() -> void:
 	zero.configure(0)
 	check(zero.damage_labels.size() == 1 and zero.damage_label.text == "-0", "all-zero hit retains existing feedback")
 	zero.queue_free()
+	clear_hits(ui)
+	await check_misses(game, ui)
 	scene.queue_free()
 	await settle()
 	print("DEFENSE HIT FEEDBACK: %d checks, %d failures" % [checks, failures])

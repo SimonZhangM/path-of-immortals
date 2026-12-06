@@ -5,7 +5,6 @@ signal fight_requested
 signal retreat_requested
 signal intimidate_requested
 
-const ILLUSTRATION_AREA := Rect2(78,84,538,744)
 const INFO_CONTENT := Rect2(689,240,660,202)
 const INFO_TEXT_X := 860.0
 const INFO_TEXT_WIDTH := 489.0
@@ -36,6 +35,9 @@ var attack_labels: Array[Label] = []
 var loot_slots: Array[MapEncounterItemSlot] = []
 var loot_names: Array[Label] = []
 var action_cards: Array[Button] = []
+var action_descriptions: Array[Label] = []
+var training_summary: Label
+var _training := false
 var action_buttons: Array[TextureButton] = []
 var selection_frames: Array[Panel] = []
 var disabled_masks: Array[Panel] = []
@@ -80,7 +82,7 @@ func _init() -> void:
 	atlas.region = FRAME
 	backing.texture = atlas
 	backing.stretch_mode = TextureRect.STRETCH_SCALE
-	location_illustration = _image(ILLUSTRATION_AREA)
+	location_illustration = _image(Rect2())
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
 	var fade := ShaderMaterial.new()
@@ -118,6 +120,7 @@ func _init() -> void:
 	enemy_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_description.clip_text = true
 	loot_heading = _label("可能掉落", Rect2(931,480,187,42), 27, true, true)
+	training_summary = _label("",Rect2(640,536,766,85),24,false,true)
 	for index in 3: _build_action(index)
 	retreat_button = action_buttons[0]
 	fight_button = action_buttons[1]
@@ -170,6 +173,7 @@ func _tag() -> Label:
 	return label
 
 func _build_action(index: int) -> void:
+	var first := _geometry.size()
 	var action := options.actions[index]
 	var rect: Rect2 = CARD_RECTS[index]
 	var card := Button.new()
@@ -197,7 +201,7 @@ func _build_action(index: int) -> void:
 	_place(highlight, rect.grow(2))
 	highlight.hide()
 	selection_frames.append(highlight)
-	_label(action.description, Rect2(rect.position.x+70,rect.position.y+19,rect.size.x-80,34), 24, false, true)
+	action_descriptions.append(_label(action.description, Rect2(rect.position.x+70,rect.position.y+19,rect.size.x-80,34), 24, false, true))
 	var button := TextureButton.new()
 	button.name = action.id.capitalize()
 	_idle_textures.append(load(action.button_idle))
@@ -225,9 +229,10 @@ func _build_action(index: int) -> void:
 	_place(mask, rect.grow(2))
 	disabled_masks.append(mask)
 	mask.visible = not _action_enabled(index)
+	for i in range(first,_geometry.size()): _geometry[i].set_meta("action_index",index)
 
 func _action_enabled(index: int) -> bool:
-	return options.actions[index].get("enabled", true) and (not _pending_enemy or options.actions[index].id == "retreat")
+	return not (_training and index==2) and options.actions[index].get("enabled", true) and (not _pending_enemy or options.actions[index].id == "retreat")
 
 func _show_loot(enemy: PartyMemberState) -> void:
 	for control in loot_slots + loot_names:
@@ -265,12 +270,23 @@ func _show_loot(enemy: PartyMemberState) -> void:
 		loot_names.append(label)
 
 func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void:
+	_training = event.presentation.has("training_background")
+	var atlas := backing.texture as AtlasTexture
+	atlas.atlas = load(event.presentation.get("training_background",options.background))
+	loot_heading.text = "练功收益" if _training else "可能掉落"
+	training_summary.visible = _training
+	if _training:
+		var full := int(QinglanDepartureQuest.data.trial_rules.training_reward)
+		training_summary.text = "击败木傀可得 %d 点修为。\n中途撤退时，每打掉满 10%% 气血可得 %d 点修为。"%[full,floori(full/10.0)]
+	action_descriptions[0].text = "以后再来" if _training else options.actions[0].description
+	action_descriptions[1].text = "与木傀切磋" if _training else options.actions[1].description
+	for control: Control in [action_cards[2],action_buttons[2],action_descriptions[2]]: control.visible = not _training
 	for index in options.actions.size():
 		var reason: String = options.actions[index].get("unavailable_reason", "")
 		action_cards[index].tooltip_text = reason.format({"wins": victories})
 		action_buttons[index].tooltip_text = action_cards[index].tooltip_text
 	_pending_enemy = event.get("pending_enemy", false)
-	location_illustration.texture = null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
+	bind_framed_illustration(location_illustration, null if event.presentation.illustration.is_empty() else load(event.presentation.illustration))
 	heading.text = event.title
 	portrait.visible = not _pending_enemy
 	loot_heading.visible = not _pending_enemy
@@ -298,6 +314,7 @@ func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void
 	rank_label.text = art.get("rank_label", "")
 	category_label.text = art.get("category_label", "")
 	enemy_description.text = art.get("description", "")
+	if _training: enemy_description.text += "自由练功不限时。"
 	var traits: Array = art.get("traits", [])
 	for index in trait_labels.size():
 		trait_labels[index].text = traits[index] if index < traits.size() else ""
@@ -323,7 +340,7 @@ func select_action(index: int) -> void:
 func activate_action(index: int) -> void:
 	if _busy or not visible or index < 0 or index >= action_buttons.size(): return
 	if not _action_enabled(index): return
-	if selected_index != index:
+	if selected_index != index and not _training:
 		select_action(index)
 		return
 	# MapScreen owns busy/lifecycle state; failed saves restore the controls there.
@@ -351,7 +368,7 @@ func set_busy(value: bool) -> void:
 		action_buttons[index].disabled = value or not available
 		action_cards[index].mouse_default_cursor_shape = CURSOR_POINTING_HAND if available else CURSOR_ARROW
 		action_buttons[index].mouse_default_cursor_shape = action_cards[index].mouse_default_cursor_shape
-		disabled_masks[index].visible = not available
+		disabled_masks[index].visible = not available and not (_training and index==2)
 		if not available and selected_index == index: selected_index = -1
 	_refresh_selection()
 
@@ -368,6 +385,7 @@ func _layout() -> void:
 	# Native pixel sizes avoid scaling an already-rasterized text surface.
 	for control in _geometry:
 		var rect: Rect2 = control.get_meta("source_rect")
+		if _training and control.has_meta("action_index"): rect.position.x += 138
 		if control.has_meta("source_font_size"):
 			control.add_theme_font_size_override("font_size", maxi(1,roundi(float(control.get_meta("source_font_size"))*factor)))
 		control.position = ((rect.position-FRAME.position)*factor).round()

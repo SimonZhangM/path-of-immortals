@@ -7,9 +7,9 @@
   "pool_id": "base.chest_pool.weapons",
   "reward_id": "base.map_reward.qingshihewan.chest_n27",
   "presentation": {
-    "illustration": "res://assets/tanchuang-baoxiang-nanpolinyuan1.webp",
-    "chest_image": "res://assets/tanchuang-baoxiang-nanpolinyuan0.webp",
-    "result_illustration": "res://assets/tanchuang-baoxiang-nanpolinyuan2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-qingshihewan-linshuishuanglin1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingshihewan-linshuishuanglin0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingshihewan-linshuishuanglin2.webp"
   },
   "observation": {
     "location_name": "临水双林",

@@ -8,7 +8,6 @@ const INK := Color("fbf4bf")
 const BACKGROUND := preload("res://assets/tanchuang-tongyong-baoxiang-1.webp")
 const RESULT_BACKGROUND := preload("res://assets/tanchuang-tongyong-baoxiang-2.webp")
 const INNER_FRAME := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
-const ILLUSTRATION_RECT := Rect2(78,84,738,744)
 const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 const OPEN_IDLE := preload("res://assets/tanchuang-baoxiang-dakai1.webp")
 const OPEN_HOVER := preload("res://assets/tanchuang-baoxiang-dakai2.webp")
@@ -59,7 +58,7 @@ func _init(result_stage := false) -> void:
 	atlas.region = FRAME
 	backing.texture = atlas
 	backing.stretch_mode = TextureRect.STRETCH_SCALE
-	location_illustration = _image(ILLUSTRATION_RECT)
+	location_illustration = _image(Rect2())
 	location_illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	location_illustration.clip_contents = true
 	var fade:=ShaderMaterial.new()
@@ -158,7 +157,7 @@ func present(event: Dictionary) -> void:
 	chest_description.text = copy.description
 	var location_path: String = event.presentation.get("illustration", "")
 	var chest_path: String = event.presentation.get("chest_image", "")
-	location_illustration.texture = null if location_path.is_empty() else load(location_path)
+	bind_framed_illustration(location_illustration, null if location_path.is_empty() else load(location_path))
 	chest_image.texture = null if chest_path.is_empty() else load(chest_path)
 	error_label.text = ""
 	set_busy(false)

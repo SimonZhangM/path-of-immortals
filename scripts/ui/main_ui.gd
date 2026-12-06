@@ -4,11 +4,15 @@ const INK := Color("ece4cd")
 const MUTED := Color("b2bdb6")
 const JADE := Color("91c6b0")
 const GOLD := Color("dfc28a")
+const TRAINING_DUMMY_ID := "base.enemy.shilianmukui"
 const LAYOUT_SIZE := Vector2(1920, 1080)
 const PLAYBACK_SIDE := 48.0 * 0.7071067811865476
 const PLAYBACK_GAP := 8
 const FixedSeparatorValue := preload("res://scripts/ui/fixed_separator_value.gd")
 const RestoreFlight := preload("res://scripts/ui/restore_flight.gd")
+const SpellSequence := preload("res://scripts/ui/spell_sequence_sprite.gd")
+const SPELL_EFFECT_Z := 4 # Status icons and equipment badges are at 1–3; damage numbers are at 10.
+var _spell_sequences: Array[SpellSequence] = []
 const SettingsInput = preload("res://scripts/settings/settings_input.gd")
 var _restore_flights: Array = []
 @export var preview_all_status_icons := false
@@ -251,6 +255,7 @@ func _build_ui() -> void:
 	_battle_icon = BattleActionButton.trimmed_art("res://assets/battle-icon-battle.webp")
 	_wait_icon = BattleActionButton.trimmed_art("res://assets/battle-icon-wait.webp")
 	_battle_button = _action_button(footer_column, "res://assets/battle-bt-button.webp", Vector2(260, 68), _toggle_battle)
+	_battle_button.artwork_scale = 1.1
 	_battle_button.caption_reference = "战斗继续"
 	_battle_button.icon_reference = _battle_icon
 	var bottom_actions := HBoxContainer.new()
@@ -606,9 +611,14 @@ func _open_battle_record() -> void:
 	if not state.is_finished() and (state.phase != GameState.Phase.BATTLE or not manager.simulation.clock.paused): return
 	if victory_view in [VictoryView.BANNER, VictoryView.REWARDS]: return
 	move_child(_log_panel, get_child_count() - 1)
-	_log_panel.present()
+	_log_panel.present(not state.is_finished())
 
 func _process(_delta: float) -> void:
+	for sprite in _spell_sequences.duplicate():
+		if not sprite.advance(manager.simulation, _delta):
+			sprite.hide()
+			sprite.queue_free()
+			_spell_sequences.erase(sprite)
 	_refresh()
 	_advance_restore_flights(_delta)
 
@@ -627,6 +637,61 @@ func _clear_restore_flights() -> void:
 		flight.hide()
 		flight.queue_free()
 	_restore_flights.clear()
+
+func _clear_spell_sequences() -> void:
+	for sprite in _spell_sequences:
+		sprite.hide()
+		sprite.queue_free()
+	_spell_sequences.clear()
+
+func _show_spell_sequence(event: Dictionary, phase: String) -> void:
+	var track: Dictionary = manager.registry.library.spell_timelines[event.item_id]
+	var anchor: Array = track.get("targetPortraitAnchor", [0.5, 0.5])
+	var source := ally_panel if int(event.side) == 0 else enemy_panel
+	var recipient := enemy_panel if int(event.side) == 0 else ally_panel
+	var recipient_id: String
+	if track.get("subject") == "caster":
+		recipient = source
+		recipient_id = event.owner_id
+	else:
+		recipient_id = event.target_id
+	var local := get_global_transform_with_canvas().affine_inverse()
+	for i in recipient.members.size():
+		if recipient.members[i].id != recipient_id: continue
+		var portrait := recipient.cards[i].portrait
+		var target := local * (portrait.get_global_transform_with_canvas() * (portrait.size * Vector2(anchor[0], anchor[1])))
+		if track.get("targetAnchor") == "nameplate_top_center":
+			target = local * recipient.cards[i].nameplate_top_center()
+		var origin := target
+		# A wind-up painted on the recipient shares the impact's portrait anchor.
+		if phase == "projectile" and track.get("subject") != "enemy":
+			var owner_index := source.members.find(manager.simulation.state.teams[int(event.side)][0])
+			if owner_index < 0: return
+			var board: InventoryView = source.bags[owner_index]
+			if track.has("originAboveTop"):
+				origin = local * (board.get_global_transform_with_canvas() * board.grid_rect().get_center())
+				origin.y = (local * get_viewport_rect().position).y - float(track.originAboveTop)
+			else:
+				var cell := board.recovery_origin(event)
+				if not cell.is_finite(): return
+				origin = local * cell
+		if phase == "impact" and track.has("boardFrost") and recipient.members[i].frozen_until > event.at_usec:
+			recipient.bags[i].show_spell_frost(recipient.members[i], track.boardFrost.sheet, event.at_usec)
+		var sprite := SpellSequence.new()
+		sprite.z_index = SPELL_EFFECT_Z
+		sprite.action_id = event.record_action_id
+		sprite.configure(track, phase, origin, target, event.at_usec)
+		if track.has("referencePortraitWidth"):
+			var portrait_to_ui := local * portrait.get_global_transform_with_canvas()
+			sprite.scale *= portrait_to_ui.x.length() * portrait.size.x / float(track.referencePortraitWidth)
+		if phase == "impact" and track.sequences.impact.get("inheritFlightAngle", false):
+			for flight in _spell_sequences:
+				if not flight.impact and flight.action_id == sprite.action_id:
+					sprite.rotation = flight.arrival_rotation()
+					break
+		add_child(sprite)
+		_spell_sequences.append(sprite)
+		return
 
 func _show_restore(event: Dictionary) -> void:
 	var resource: String = event.get("resource", "")
@@ -698,6 +763,14 @@ func _layout_time_suffix() -> void:
 	if not is_instance_valid(_time_seconds): return
 	var font := _time.get_theme_font("font", "Label")
 	var font_size := _time.get_theme_font_size("font_size")
+	# In MM:SS.hh, align the gap between the two seconds digits to the frame center.
+	if _time.text.contains(":"):
+		var seconds_ones := _time.text.get_slice(".", 0).right(1)
+		var ones_width := font.get_string_size(seconds_ones, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var dot_width := font.get_string_size(".", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		_time.separator_offset = ones_width + dot_width * 0.5
+	else:
+		_time.separator_offset = 0.0
 	var gap := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 	var small_font := _time_seconds.get_theme_font("font")
 	var baseline := (_time.size.y - font.get_height(font_size)) * .5 + font.get_ascent(font_size)
@@ -715,7 +788,9 @@ func _refresh() -> void:
 	_battle_emblem.disabled = not preparing
 	_battle_emblem.mouse_filter = Control.MOUSE_FILTER_STOP if preparing else Control.MOUSE_FILTER_IGNORE
 	_battle_emblem.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if preparing else Control.CURSOR_ARROW
-	if state.is_finished() and state.result == "victory":
+	var finishing_impact := state.is_finished() and _spell_sequences.any(func(sprite): return sprite.impact)
+	var victory_rewards_result := state.result == "victory" and not manager.free_practice
+	if state.is_finished() and victory_rewards_result and not finishing_impact:
 		# Recover a BANNER state left by an interrupted debug hot reload too.
 		if victory_view == VictoryView.NONE or (victory_view == VictoryView.BANNER and not victory_banner.visible and victory_banner.timer.is_stopped()):
 			_begin_victory()
@@ -745,24 +820,32 @@ func _refresh() -> void:
 	_pause_button.set_pressed_no_signal(fighting and sim.clock.paused)
 	_retreat_button.disabled = _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
 	_countdown.update_remaining(state.retreat_at_usec - sim.presentation_time_usec() if state.retreat_at_usec >= 0 else 0)
-	_retreat_dialog.visible = not reviewing and state.is_finished() and state.result != "victory" and (state.result == "defeat" or battle_exit_handler.is_valid())
+	_retreat_dialog.visible = not finishing_impact and not reviewing and state.is_finished() and not victory_rewards_result and (manager.free_practice or state.result == "defeat" or battle_exit_handler.is_valid())
 	if _retreat_dialog.visible:
-		_result_heading.text = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局", "retreat": "战斗失败"}.get(state.result, "战斗结束")
-		if state.finish_reason == "timeout": _result_heading.text = "考核超时"
-		_loot_label.text = manager.loot_summary
-		_loot_label.visible = not manager.loot_summary.is_empty()
+		var summary := manager.loot_summary
+		if manager.free_practice and state.result == "victory" and not manager.loot_practice_caption.is_empty():
+			summary = (summary + "\n" + manager.loot_practice_caption).strip_edges()
+		_loot_label.text = summary
+		_loot_label.visible = not summary.is_empty()
 	if preparing:
 		_status.text = "战前准备"
 	elif state.is_finished():
-		_status.text = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局 · 无法继续攻击", "retreat": "战斗失败"}[state.result]
+		var heading: String = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局", "retreat": "战斗失败"}[state.result]
+		if state.finish_reason == "timeout":
+			heading = "考核失败" if manager.enemy_id == TRAINING_DUMMY_ID else "考核超时"
+		elif manager.free_practice and state.finish_reason == "retreat":
+			heading = "战斗终止"
+		elif manager.free_practice and state.result == "victory":
+			heading = "战斗结束"
+		_result_heading.text = heading
+		_status.text = "平局 · 无法继续攻击" if state.result == "draw" else heading
 	else:
 		_status.text = "战斗已暂停" if sim.clock.paused else "战斗进行中"
-	if state.finish_reason == "timeout":
-		_status.text = "考核超时"
-	elif sim.time_limit_usec > 0 and not state.is_finished():
+	if sim.time_limit_usec > 0 and not state.is_finished():
 		_status.text += " · 剩余%d秒" % ceili(maxi(0, sim.time_limit_usec - sim.presentation_time_usec()) / 1_000_000.0)
 
 func _on_restart() -> void:
+	_clear_spell_sequences()
 	_preparation_exit_error.hide()
 	_set_replay(false)
 	_clear_restore_flights()
@@ -831,7 +914,7 @@ func _show_victory_rewards() -> void:
 
 func _review_victory() -> void:
 	if manager.simulation == null or not manager.simulation.state.is_finished(): return
-	if manager.simulation.state.result != "victory":
+	if manager.simulation.state.result != "victory" or _retreat_dialog.visible:
 		_set_replay(true)
 		_refresh()
 		return
@@ -862,6 +945,7 @@ func _art(path: String) -> TextureRect:
 	return view
 
 func _on_started() -> void:
+	_clear_spell_sequences()
 	_preparation_exit_error.hide()
 	_clear_restore_flights()
 	_refresh()
@@ -870,15 +954,35 @@ func _on_events(events: Array[Dictionary]) -> void:
 	_battle_log.consume(events, manager.registry, false)
 	_log_panel.refresh_records()
 	var sounded := {}
+	# A spell's damage packets arrive before its single visual/audio impact event.
+	var impact_targets := {}
 	for event in events:
-		if event["kind"] == "status_damage" and event.get("status", "") == "流血":
-			# Status damage already contains actual HP loss. Do not replay an impact or sound.
-			if float(event.get("value", 0)) <= 0: continue
+		if event.kind == "spell_impact":
+			impact_targets[event.record_action_id] = event.target_id
+	for event in events:
+		if event.kind == "item_activated":
+			var track: Dictionary = manager.registry.library.spell_timelines.get(event.get("item_id", ""), {})
+			if track.get("subject") == "caster":
+				_show_spell_sequence(event, "impact")
+			continue
+		if event.kind == "spell_launch" or event.kind == "spell_impact":
+			_show_spell_sequence(event, "projectile" if event.kind == "spell_launch" else "impact")
+			if event.kind == "spell_impact": game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
+			continue
+		var missed: bool = event.kind == "miss"
+		var bleed_loss: bool = event.kind == "status_damage" and event.get("status", "") == "流血" and float(event.get("value", 0)) > 0
+		if missed or bleed_loss:
+			var target_id: String = event.get("target_id", "")
 			for panel in [ally_panel, enemy_panel]:
 				for index in panel.members.size():
-					if panel.members[index].id == event.get("target_id", ""):
-						panel.cards[index].show_hit(float(event.value), 0.0, 0.0, false)
-						break
+					if panel.members[index].id != target_id:
+						continue
+					var card: PartyMemberCard = panel.cards[index]
+					if missed:
+						card.show_miss()
+					else:
+						card.show_hit(float(event.value), 0.0, 0.0, false)
+					break
 			continue
 		if event["kind"] == "restore":
 			if float(event.get("value", 0)) <= 0: continue
@@ -894,7 +998,12 @@ func _on_events(events: Array[Dictionary]) -> void:
 		var target_panel := enemy_panel if event["side"] == 0 else ally_panel
 		for index in target_panel.members.size():
 			if target_panel.members[index].id == event["target_id"]:
-				target_panel.cards[index].show_hit(event["value"], float(event.get("armor_absorbed", 0.0)), float(event.get("shield_absorbed", 0.0)))
+				var action_id: int = event.get("record_parent_id", -1) if event.get("record_mode") == "derived" else event.get("record_action_id", -1)
+				var spell_hit: bool = impact_targets.get(action_id) == event.target_id
+				var burn_tick: bool = event.get("record_mode") == "dot" and event.get("label") == "灼烧"
+				var use_generic_hit := not spell_hit and not burn_tick
+				target_panel.cards[index].show_hit(event["value"], float(event.get("armor_absorbed", 0.0)), float(event.get("shield_absorbed", 0.0)), use_generic_hit)
+				if not use_generic_hit: break
 				var sound_key := "%s:%s:%s:%s" % [event.get("at_usec", 0), event.get("owner_id", ""), event.get("instance_id", event.get("item_id", "")), event["target_id"]]
 				if not sounded.has(sound_key):
 					sounded[sound_key] = true

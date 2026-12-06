@@ -51,7 +51,7 @@ func run() -> void:
 		check(map.event_state.phase=="clinic" and dialog.visible,"shared dialogue view opens "+slug)
 		check(dialog.library.definition.id=="base.npc."+slug,"independent NPC library "+slug)
 		check(not dialog.treatment_tab.visible and not dialog.conversation_tab.visible and not dialog.herb_quest_button.visible,"chat only; no unrelated service tabs")
-		check(dialog.illustration.texture.get_size()==Vector2(1024,1536) and dialog.illustration.size==Vector2(536,744),"authored hall interior in shared frame")
+		check(dialog.illustration.texture.resource_path==map.event_state.active_event().presentation.illustration and dialog.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * dialog.illustration.texture.get_size().aspect(),747)),"authored hall interior in shared frame")
 		if slug!="fangzhili": check(load(dialog.library.definition.portrait).get_image().has_mipmaps(),"new portrait has mipmaps")
 		check(dialog.library.segments.size()==4 and dialog.library.topics.size()==3,"welcome and three short topics")
 		for segment: Dictionary in dialog.library.segments.values():

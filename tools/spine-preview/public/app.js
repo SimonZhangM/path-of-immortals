@@ -1,5 +1,6 @@
 import { createEffect } from './runtime.js';
 import { Renderer } from './renderer.js';
+import { createSequenceEffect, sequencePhases } from './sequence-effect.js';
 
 const $ = id => document.getElementById(id);
 const PAGE_SIZE = 9;
@@ -16,7 +17,7 @@ function restore() {
   try {
     const saved = JSON.parse(localStorage.getItem(savedKey) || '{}');
     $('search').value = saved.query || '';
-    if (['', '2.1', '3.6', '3.8'].includes(saved.version)) $('version').value = saved.version;
+    if (['', '2.1', '3.6', '3.8', '序列帧'].includes(saved.version)) $('version').value = saved.version;
     if (typeof saved.libraryId === 'string') libraryId = saved.libraryId;
     if (typeof saved.folder === 'string') folder = saved.folder;
     if (['dark', 'light', 'black', 'checker'].includes(saved.background)) $('background').value = saved.background;
@@ -28,7 +29,19 @@ function restore() {
   $('zoom-value').value = `${Math.round(zoom * 100)}%`;
 }
 async function fetchOk(url, signal) { const response = await fetch(url, { signal }); if (!response.ok) throw new Error(`文件读取失败 (${response.status})：${decodeURIComponent(url)}`); return response; }
-async function copyPath(item) { try { await navigator.clipboard.writeText(item.path); toast('已复制素材完整路径'); } catch { toast(`路径：${item.path}`); } }
+async function copyPath(view) {
+  const paths = view.sourcePaths.join('\r\n');
+  try { await navigator.clipboard.writeText(paths); toast(`已复制 ${view.sourcePaths.length} 个素材路径`); }
+  catch { toast(paths); }
+}
+async function openOriginal(view) {
+  if (!view.originalPage) return;
+  try {
+    const response = await fetch('/api/open-image?' + new URLSearchParams({ page: view.originalPage }), { method: 'POST' });
+    if (!response.ok) throw new Error((await response.json()).error);
+    toast('已请求系统打开原图');
+  } catch (error) { toast(error.message); }
+}
 function release(view) { renderer.release(view.images); for (const image of view.images.values()) image.close?.(); view.images.clear(); view.effect = null; }
 function fillAnimations(select, item, value) {
   select.replaceChildren();
@@ -36,9 +49,43 @@ function fillAnimations(select, item, value) {
   if (value !== undefined) select.value = value;
   select.disabled = !item.animations.length;
 }
+function animationPages(item, animation) {
+  if (item.error) return [];
+  const pages = new Set();
+  if (item.format === 'sequence') {
+    for (const phase of sequencePhases(animation, item.sequences)) {
+      const seq = item.sequences[phase];
+      for (let frame = 0; frame < seq.frameCount; frame++) pages.add(seq.frames[frame] || seq.sheet);
+    }
+  } else {
+    for (const page of item.pages) pages.add(page);
+  }
+  return [...pages];
+}
+function syncOriginalImage(view) {
+  const { item } = view;
+  const pages = animationPages(item, view.select.value);
+  view.originalPage = pages.length === 1 && /\.(png|webp)$/i.test(pages[0]) ? pages[0] : null;
+  view.card.querySelector('.original-image').hidden = !view.originalPage;
+  if (item.format === 'sequence') {
+    const root = catalog.libraries.find(lib => lib.id === item.libraryId).root;
+    const separator = root.includes('\\') ? '\\' : '/';
+    view.sourcePaths = pages.map(page => root + separator + page.slice(item.libraryId.length + 1).replaceAll('/', separator));
+  } else {
+    view.sourcePaths = item.path ? [item.path] : [];
+  }
+  view.card.querySelector('.copy').disabled = !view.sourcePaths.length;
+  const paths = view.sourcePaths.join('\n');
+  view.card.querySelector('.card-location').title = paths;
+  if (detailView === view) {
+    $('detail-original').hidden = !view.originalPage;
+    $('detail-path').textContent = view.sourcePaths.length > 1 ? `${view.sourcePaths.length} 张原图` : paths;
+    $('detail-path').title = paths;
+  }
+}
 function changeAnimation(view, value) {
   if (!view.effect) return;
-  try { view.effect.reset(value); view.effect.fit(); view.select.value = value; } catch (error) { failView(view, error); }
+  try { view.effect.reset(value); view.effect.fit(); view.select.value = value; syncOriginalImage(view); } catch (error) { failView(view, error); }
 }
 function failView(view, error) {
   view.message.className = 'card-error'; view.message.textContent = `无法预览：${error.message || error}`; view.message.hidden = false;
@@ -47,16 +94,22 @@ function failView(view, error) {
 }
 function card(item, index) {
   const element = document.createElement('article'); element.className = 'card'; element.dataset.state = 'loading'; element.dataset.id = item.id;
-  element.innerHTML = '<div class="card-top"><span class="ordinal"></span><h2></h2><button class="expand" aria-label="放大查看" title="放大查看">⛶</button></div><p class="card-location"></p><div class="preview" role="button" tabindex="0" aria-label="放大查看特效"><div class="loading">加载中</div></div><div class="card-bottom"><span class="version-tag"></span><select aria-label="选择动画"></select><button class="copy" title="复制素材文件完整路径">复制路径</button></div>';
+  element.innerHTML = '<div class="card-top"><span class="ordinal"></span><h2></h2><button class="original-image" title="用系统默认看图程序打开" hidden>打开原图</button><button class="expand" aria-label="放大查看" title="放大查看">⛶</button></div><p class="card-location"></p><div class="preview" role="button" tabindex="0" aria-label="放大查看特效"><div class="loading">加载中</div></div><div class="card-bottom"><span class="version-tag"></span><select aria-label="选择动画"></select><button class="copy" title="复制素材文件完整路径">复制路径</button></div>';
   element.querySelector('.ordinal').textContent = String(index + 1).padStart(3, '0');
-  element.querySelector('h2').textContent = item.name; element.querySelector('h2').title = item.folder + '\n' + item.name;
+  const heading = element.querySelector('h2');
+  const title = item.displayName ?? item.name;
+  heading.textContent = title;
+  heading.title = item.folder + '\n' + title;
+  element.classList.toggle('spell-title', title !== item.name);
   element.querySelector('.card-location').textContent = `${item.libraryName} / ${item.folder || '根目录'}`;
   element.querySelector('.card-location').title = item.path;
   element.querySelector('.version-tag').textContent = item.version;
   const view = { item, card: element, preview: element.querySelector('.preview'), message: element.querySelector('.loading'), select: element.querySelector('select'), expand: element.querySelector('.expand'), images: new Map(), effect: null };
   fillAnimations(view.select, item);
+  syncOriginalImage(view);
   view.select.addEventListener('change', () => changeAnimation(view, view.select.value));
-  element.querySelector('.copy').addEventListener('click', () => copyPath(item));
+  element.querySelector('.copy').addEventListener('click', () => copyPath(view));
+  element.querySelector('.original-image').addEventListener('click', () => openOriginal(view));
   view.expand.addEventListener('click', () => openDetail(view));
   view.preview.addEventListener('click', () => openDetail(view));
   view.preview.addEventListener('keydown', event => { if (['Enter', ' '].includes(event.key)) { event.preventDefault(); openDetail(view); } });
@@ -64,13 +117,19 @@ function card(item, index) {
 }
 async function loadView(view, signal, token) {
   try {
+    if (view.item.missing) {
+      view.message.className = 'card-error'; view.message.textContent = view.item.error;
+      view.card.dataset.state = 'missing'; view.expand.disabled = true;
+      return;
+    }
     if (view.item.error) throw new Error(view.item.error);
-    const [json, atlasText] = await Promise.all([
+    const sequence = view.item.format === 'sequence';
+    const [json, atlasText] = sequence ? [null, null] : await Promise.all([
       fetchOk(assetUrl(view.item.id), signal).then(async r => view.item.format === 'skel' ? new Uint8Array(await r.arrayBuffer()) : r.json()),
       fetchOk(assetUrl(view.item.atlas), signal).then(r => r.text()),
     ]);
     // Each atlas block starts with its image page; images remain in memory for this page only.
-    const pageNames = atlasText.trim().split(/\r?\n\s*\r?\n/).map(block => block.trim().split(/\r?\n/)[0].trim());
+    const pageNames = sequence ? view.item.pages : atlasText.trim().split(/\r?\n\s*\r?\n/).map(block => block.trim().split(/\r?\n/)[0].trim());
     for (let i = 0; i < pageNames.length; i++) {
       const blob = await (await fetchOk(assetUrl(view.item.pages[i]), signal)).blob();
       const image = await createImageBitmap(blob, { premultiplyAlpha: 'none' });
@@ -78,11 +137,12 @@ async function loadView(view, signal, token) {
       view.images.set(pageNames[i], image);
     }
     if (token !== generation) return;
-    view.effect = createEffect(json, atlasText, view.images, view.item.version);
+    view.effect = sequence ? createSequenceEffect(view.item, view.images) : createEffect(json, atlasText, view.images, view.item.version);
     for (const image of view.images.values()) renderer.texture(image);
     view.message.hidden = true; view.card.dataset.state = 'ready';
     view.preview.setAttribute('aria-label', `放大查看 ${view.item.name}`);
     view.select.value = view.effect.animation;
+    syncOriginalImage(view);
   } catch (error) { if (!signal.aborted && token === generation) { release(view); failView(view, error); } }
 }
 function updatePager() {
@@ -112,7 +172,7 @@ function renderPage(next = page) {
 }
 function filter(reset = true) {
   const words = $('search').value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean), version = $('version').value;
-  filtered = catalog.items.filter(item => (!libraryId || item.libraryId === libraryId) && (!folder || item.folder === folder || item.folder.startsWith(folder + '/')) && (!version || item.version.startsWith(version)) && words.every(word => `${item.name} ${item.folder} ${item.libraryName}`.toLocaleLowerCase().includes(word)));
+  filtered = catalog.items.filter(item => (!libraryId || item.libraryId === libraryId) && (!folder || item.folder === folder || item.folder.startsWith(folder + '/')) && (!version || item.version.startsWith(version)) && words.every(word => `${item.displayName ?? ''} ${item.name} ${item.folder} ${item.libraryName} ${item.id} ${item.spells?.map(spell => spell.numericId + ' ' + spell.name).join(' ') || ''}`.toLocaleLowerCase().includes(word)));
   const library = catalog.libraries.find(library => library.id === libraryId);
   $('scope').textContent = `${library?.name || '全部素材库'} / ${folder || '全部文件夹'}`;
   $('reset-scope').hidden = !folder;
@@ -174,6 +234,10 @@ async function refresh(rescan = false) {
   $('refresh').disabled = true; $('refresh').textContent = '扫描中…';
   try {
     catalog = await (await fetchOk('/api/catalog' + (rescan ? '?refresh=1' : ''))).json();
+    const linkedLibrary = !rescan && new URLSearchParams(location.search).get('library');
+    if (linkedLibrary && catalog.libraries.some(lib => lib.id === linkedLibrary)) {
+      libraryId = linkedLibrary; folder = ''; page = 1; $('search').value = ''; $('version').value = '';
+    }
     if (libraryId === null) { libraryId = catalog.libraries.at(-1)?.id || ''; page = 1; $('search').value = ''; $('version').value = ''; }
     if (libraryId && !catalog.libraries.some(library => library.id === libraryId)) { libraryId = ''; folder = ''; }
     if (folder && !catalog.items.some(item => item.libraryId === libraryId && (item.folder === folder || item.folder.startsWith(folder + '/')))) folder = '';
@@ -187,8 +251,9 @@ async function refresh(rescan = false) {
 function openDetail(view) {
   if (!view.effect) return;
   previousFocus = document.activeElement; detailView = view;
-  $('detail-title').textContent = view.item.name; $('detail-path').textContent = view.item.path;
+  $('detail-title').textContent = view.item.displayName ?? view.item.name;
   fillAnimations($('detail-animation'), view.item, view.effect.animation);
+  syncOriginalImage(view);
   $('detail-play').textContent = $('play').textContent;
   $('detail-speed').value = speed; $('detail-zoom').value = zoom;
   $('detail').hidden = false; document.body.classList.add('detail-open'); $('close-detail').focus();
@@ -215,14 +280,15 @@ $('jump').addEventListener('submit', event => { event.preventDefault(); renderPa
 $('close-detail').addEventListener('click', closeDetail);
 $('detail').addEventListener('click', event => { if (event.target === $('detail')) closeDetail(); });
 $('detail-animation').addEventListener('change', () => changeAnimation(detailView, $('detail-animation').value));
-$('detail-replay').addEventListener('click', replay); $('detail-copy').addEventListener('click', () => copyPath(detailView.item));
+$('detail-replay').addEventListener('click', replay); $('detail-copy').addEventListener('click', () => copyPath(detailView));
+$('detail-original').addEventListener('click', () => openOriginal(detailView));
 $('detail-play').addEventListener('click', togglePlay);
 $('detail-speed').addEventListener('change', () => { speed = Number($('detail-speed').value); $('speed').value = speed; save(); });
 $('detail-zoom').addEventListener('input', () => { zoom = Number($('detail-zoom').value); $('zoom').value = zoom; $('zoom-value').value = `${Math.round(zoom * 100)}%`; save(); });
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') closeDetail();
   if (detailView && event.key === 'Tab') {
-    const focusable = [...$('detail').querySelectorAll('button,select,input')].filter(element => !element.disabled);
+    const focusable = [...$('detail').querySelectorAll('button,select,input,a[href]')].filter(element => !element.disabled && !element.hidden);
     const first = focusable[0], last = focusable.at(-1);
     if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }

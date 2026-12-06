@@ -2,6 +2,11 @@ class_name BattleActionButton
 extends Button
 
 var artwork: Texture2D
+var artwork_scale := 1.0:
+	set(value):
+		if artwork_scale != value:
+			artwork_scale = value
+			queue_redraw()
 var caption_reference := ""
 var icon_reference: Texture2D
 var dim_when_disabled := true
@@ -74,7 +79,7 @@ func _draw() -> void:
 	var tint := Color.WHITE
 	if disabled and dim_when_disabled:
 		tint = Color(0.52, 0.52, 0.52, 0.8)
-	var art_size := artwork.get_size() * minf(size.x / artwork.get_width(), size.y / artwork.get_height())
+	var art_size := artwork.get_size() * minf(size.x / artwork.get_width(), size.y / artwork.get_height()) * artwork_scale
 	draw_texture_rect(artwork, Rect2((size - art_size) * 0.5, art_size), false, tint)
 	if caption.is_empty():
 		return

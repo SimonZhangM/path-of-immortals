@@ -2,7 +2,6 @@
   "background": "res://assets/tanchuang-qingshizhen-gushu.webp",
   "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
   "illustration": "res://assets/tanchuang-qingshizhen-gushu-chatu.webp",
-  "illustration_rect": [78, 84, 536, 744],
   "count_font_size": 20,
   "gift_icon": "res://assets/tanchuang-qingshizhen-gushu-liwu.webp",
   "level_icon": "res://assets/tanchuang-qingshizhen-gushu-level.webp",

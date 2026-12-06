@@ -25,7 +25,7 @@ const INN_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-kezhan-chat.webp"
 const MISSION_CHAT_BACKGROUND := "res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp"
 const CLINIC_TREATMENT_BACKGROUND := "res://assets/tanchuang-tongyong-yiguan.webp"
 const CLINIC_CHAT_BACKGROUND := "res://assets/tanchuang-tongyong-yiguan-chat.webp"
-const HALL_ILLUSTRATION := Rect2(78,84,536,744)
+const MOTHER_HOME_BACKGROUND := "res://assets/tanchuang-baishacun-jia.png"
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
@@ -259,7 +259,7 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	var sect_layout: bool = _presentation.background in [SECT_SHOP_BACKGROUND,MISSION_CHAT_BACKGROUND]
 	var common_shop_layout: bool = sect_layout or _presentation.background in [HERBALIST_CHAT_BACKGROUND,BLACKSMITH_CHAT_BACKGROUND,GENERAL_SHOP_CHAT_BACKGROUND,INN_CHAT_BACKGROUND,ALCHEMY_CHAT_BACKGROUND]
 	var clinic_layout: bool = _presentation.get("treatment_background","")==CLINIC_TREATMENT_BACKGROUND
-	var expanded_layout: bool = hall_layout or common_shop_layout or clinic_layout
+	var expanded_layout := _presentation.has("inner_frame")
 	title_icon.visible = hall_layout or (sect_layout and _presentation.has("title_icon"))
 	inner_frame.visible = expanded_layout
 	if title_icon.visible:
@@ -275,8 +275,8 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	description_label.position = Vector2(624,204 if hall_layout else (197 if common_shop_layout else 181))-FRAME.position
 	leave_button.position = Vector2(1218,121 if hall_layout or sect_layout else 107)-FRAME.position
 	leave_button.size = Vector2(171,57)
-	if _presentation.background in [SECT_SHOP_BACKGROUND,HERBALIST_CHAT_BACKGROUND,BLACKSMITH_CHAT_BACKGROUND,GENERAL_SHOP_CHAT_BACKGROUND,INN_CHAT_BACKGROUND,ALCHEMY_CHAT_BACKGROUND]:
-		# Common shop headers share this exit frame; hall/mission headers keep their own position.
+	if _presentation.background in [SECT_SHOP_BACKGROUND,HERBALIST_CHAT_BACKGROUND,BLACKSMITH_CHAT_BACKGROUND,GENERAL_SHOP_CHAT_BACKGROUND,INN_CHAT_BACKGROUND,ALCHEMY_CHAT_BACKGROUND,MOTHER_HOME_BACKGROUND]:
+		# These headers share the same painted exit frame.
 		leave_button.position.y = 111-FRAME.position.y
 	if clinic_layout:
 		leave_button.position = Vector2(1216,110)-FRAME.position
@@ -302,13 +302,14 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	if is_instance_valid(illustration): illustration.free()
 	if is_instance_valid(picture_frame): picture_frame.free()
 	if expanded_layout:
-		illustration = _image(HALL_ILLUSTRATION,load(_presentation.illustration))
+		var scene_art := load(_presentation.illustration) as Texture2D
+		illustration = _image(framed_illustration_rect(scene_art),scene_art)
 		illustration.z_index = 0
 		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		illustration.clip_contents = true
 		var fade := ShaderMaterial.new()
 		fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
-		fade.set_shader_parameter("draw_width",HALL_ILLUSTRATION.size.x)
+		fade.set_shader_parameter("draw_width",illustration.size.x)
 		illustration.material = fade
 	elif not _presentation.frame.is_empty():
 		var frame_texture := AtlasTexture.new()

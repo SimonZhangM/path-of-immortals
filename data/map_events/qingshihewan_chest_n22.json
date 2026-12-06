@@ -6,9 +6,9 @@
   "quality": "下品",
   "reward_id": "base.map_reward.qingshihewan.chest_n22",
   "presentation": {
-    "illustration": "res://assets/tanchuang-baoxiang-beianlinjie1.webp",
-    "chest_image": "res://assets/tanchuang-baoxiang-beianlinjie0.webp",
-    "result_illustration": "res://assets/tanchuang-baoxiang-beianlinjie2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-qingshihewan-beianlinjie1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingshihewan-beianlinjie0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingshihewan-beianlinjie2.webp"
   },
   "observation": {
     "location_name": "北岸林阶",

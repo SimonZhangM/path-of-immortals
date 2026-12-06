@@ -51,6 +51,7 @@ var player_snapshot: Dictionary = {}
 @export var preview_spell_id := "base.spell.metal_01"
 @export var preview_branch := ""
 var legacy_fixed_defense := false
+var free_practice := false
 var loot_summary := ""
 var loot_item_ids: Array[String] = []
 var loot_practice_caption := ""
@@ -292,6 +293,7 @@ func restart() -> void:
 	_diagnostic_finished = false
 	RuntimeTrace.event("battle.prepared", {"enemy": enemy_id, "seed": battle_seed, "board": party[0].board.id})
 	simulation = BattleSimulation.new(party, enemies, registry, companions, enemy_companions, legacy_fixed_defense, battle_seed)
+	if free_practice: simulation.configure_free_practice()
 	simulation.settlement_interval_usec = BATTLE_SETTLEMENT_USEC
 	# A new encounter takes the preference once; in-battle commands stay local.
 	simulation.clock.set_speed(float(Settings.value("battle_speed", 1.0)))

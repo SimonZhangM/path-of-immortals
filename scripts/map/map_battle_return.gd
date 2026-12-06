@@ -10,6 +10,7 @@ var _resources_recorded := false
 var _progression_recorded := false
 var events: MapEventState
 var event_id := ""
+var training := false
 var map_scene_path := ""
 var point_id := ""
 var retreat_point_id := ""
@@ -51,12 +52,48 @@ func _record_result() -> void:
 					player_status.cultivation_bonus_percent = manager._durable_loadout.cultivation_bonus_percent()
 					player_status.award_progression(manager.enemies[0].definition.get("progression_rewards", {}))
 				_progression_recorded = true
-		_recorded = events.resolve_encounter(event_id, manager.simulation.state.result)
-		if event_id==QinglanDepartureQuest.data.battle.id and manager.simulation.state.finish_reason=="timeout":
-			manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_timeout_summary if _trial_replay() else QinglanDepartureQuest.data.trial_rules.timeout_summary
+		if training and not _progression_recorded and manager.simulation.state.finish_reason=="retreat":
+			reward_error = _award_training_retreat()
+			manager.loot_error = reward_error
+			if not reward_error.is_empty():
+				manager.loot_summary = reward_error + " 点击离开重试。"
+				return
+			_progression_recorded = true
+		if event_id==QinglanDepartureQuest.data.battle.id:
+			# The quest records the result. The training dummy stays at the node after every bout.
+			_recorded = events.active_id==event_id and events.cancel_encounter()
+			if manager.simulation.state.finish_reason=="timeout":
+				manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_timeout_summary if _trial_replay() else QinglanDepartureQuest.data.trial_rules.timeout_summary
+		else:
+			_recorded = events.resolve_encounter(event_id, manager.simulation.state.result)
 
 func _trial_replay() -> bool:
 	return manager._durable_loadout!=null and "trial_passed" in QinglanDepartureQuest.story(manager._durable_loadout).done
+
+func _training_reward_summary(credited_cents: int) -> String:
+	var amount := ("%.2f" % (credited_cents / 100.0)).rstrip("0").trim_suffix(".")
+	return "本次练功获得修为 %s 点。" % amount
+
+func _award_training_retreat() -> String:
+	var dummy := manager.enemies[0]
+	var points := QinglanDepartureQuest.training_reward("retreat",dummy.hp,dummy.maximum("hp"))
+	if points==0:
+		manager.loot_summary = _training_reward_summary(0)
+		return ""
+	if not manager.persist_consumption(): return "消耗记录保存失败。"
+	var prepared := MapLoadoutStore.candidate(manager._durable_loadout)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	var error := next.restore(manager._durable_snapshot)
+	if not error.is_empty(): return error
+	for key: String in player_status.resources: next.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
+	var credited := CultivationGrowth.award(next.growth,CultivationGrowth.cents(points))
+	error = MapLoadoutStore.save(next,save_path)
+	if not error.is_empty(): return error
+	manager._durable_snapshot = next.snapshot()
+	player_status.apply_growth(next.growth)
+	manager.loot_summary = _training_reward_summary(credited)
+	return ""
 
 func _award_victory() -> String:
 	if manager.simulation == null or manager.simulation.state.result != "victory": return "仅战斗胜利后可结算掉落。"
@@ -84,6 +121,7 @@ func _award_victory() -> String:
 	# Never block the result screen or discard earned drops because the bag is full.
 	error = state.restore(prepared.snapshot)
 	var book_practice := 0
+	var training_credited := 0
 	var respawn_days := int(events.registry.events[event_id].get("respawn_days",0))
 	if error.is_empty() and respawn_days>0:
 		var deadline := WorldCalendar.current_day(state.calendar)+respawn_days
@@ -93,9 +131,10 @@ func _award_victory() -> String:
 	if error.is_empty() and not state.growth.is_empty() and player_status!=null:
 		for key: String in player_status.resources: state.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		var rewards: Dictionary=enemy.get("progression_rewards",{})
-		var cultivation_reward := MapLoadoutState.Achievements.cultivation(state,CultivationGrowth.cents(float(rewards.get("cultivation",0))))
+		var cultivation_reward := CultivationGrowth.cents(QinglanDepartureQuest.training_reward("victory",0,1)) if training else MapLoadoutState.Achievements.cultivation(state,CultivationGrowth.cents(float(rewards.get("cultivation",0))))
 		var credited := CultivationGrowth.award(state.growth, cultivation_reward)
-		if credited < cultivation_reward: state.achievements.cultivation_remainder=0
+		if training: training_credited = credited
+		elif credited < cultivation_reward: state.achievements.cultivation_remainder=0
 		if credited > 0 and not state.knowledge.primary_book_id.is_empty():
 			var primary := state.knowledge.primary_book_id
 			var previous_level := state.knowledge.level(primary)
@@ -124,7 +163,9 @@ func _award_victory() -> String:
 	var names: PackedStringArray = []
 	for item_id: String in prepared.drops: names.append(manager.registry.get_item(item_id).display_name + " ×1")
 	manager.loot_summary = "获得材料：\n" + "\n".join(names) if not names.is_empty() else "本次未掉落材料。"
-	if event_id==QinglanDepartureQuest.data.battle.id:
+	if training:
+		manager.loot_summary = _training_reward_summary(training_credited)
+	elif event_id==QinglanDepartureQuest.data.battle.id:
 		manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_victory_summary if _trial_replay() else "木傀考核通过。返回台边，与执事交谈。"
 	if state.storage_blocks_running(): manager.loot_summary += "\n储物袋已超容量，地图上暂时只能行走。"
 	return ""

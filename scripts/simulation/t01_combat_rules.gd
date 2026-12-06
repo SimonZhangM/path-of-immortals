@@ -716,14 +716,25 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	var total := 0.0
 	for part: Dictionary in components: total += part.value
 	var round_context := {"special": not target.thunder_shields.is_empty() or not target.sword_screen.is_empty(), "entangle_used": {}, "defer_recharge": true, "broken": 0, "shield_total": 0.0}
-	round_context.allowance = q(total * art.absorption(target))
+	var absorption := art.absorption(target)
+	round_context.allowance = q(total * absorption)
+	var defense_damage := float(p.get("defense_damage", 0))
+	if defense_damage > 0:
+		# Its own absorption quota keeps the original hit and its attachments unchanged.
+		# Allocate all shields together so that shield-break reactions still resolve once.
+		var defense_source := source.merged({"defense_only": true, "label": item.display_name + "·盾甲追加"}, true)
+		components.append({"value": defense_damage, "type": attack.damage_type, "element": item.element,
+			"shield_allowance": q(defense_damage * absorption), "source": defense_source})
 	var hp_before := target.hp
 	var armor_before := target.armor
 	allocate_attack_shields(owner,target,components,round_context,at)
 	var effective := 0.0
 	var post_shield := 0.0
 	for part: Dictionary in components:
-		if owner.hp <= 0 or target.hp <= 0: break
+		if owner.hp <= 0: break
+		if part.source.get("defense_only", false):
+			if part.shield_loss <= 0 and (target.hp <= 0 or target.armor <= 0): continue
+		elif target.hp <= 0: continue
 		round_context.allocated_shield = part.shield_loss
 		var result := damage(owner, target, part.value, part.type, part.element, at, part.source, true, round_context)
 		effective += result.get("effective", 0)
@@ -777,6 +788,8 @@ func allocate_attack_shields(owner: PartyMemberState, target: PartyMemberState, 
 	var barrier_before := target.barrier
 	var total := 0.0
 	for part: Dictionary in parts:
+		if part.has("shield_allowance"):
+			allowance = part.shield_allowance
 		var available := q(minf(part.value,allowance))
 		var absorbed := 0.0
 		if context.special and not target.sword_screen.is_empty():
@@ -897,7 +910,8 @@ func damage(owner: PartyMemberState, target: PartyMemberState, base: float, atta
 	return result
 
 func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, attack_type: String, element_id: String, at: int, source: Dictionary, active: bool, round_context: Dictionary, critical := 1.0) -> Dictionary:
-	if target.hp <= 0:
+	var defense_only := bool(source.get("defense_only", false))
+	if target.hp <= 0 and not (defense_only and round_context.get("allocated_shield", 0) > 0):
 		return {}
 	# Whole active attacks are checked once in _attack_item, before their components.
 	if not active and TalismanRules.direct(source) and sim.talismans.block(target,at):
@@ -907,7 +921,7 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 	var hp_before := target.hp
 	var element := element_id.trim_prefix("base.element.")
 	var owner_alive := owner.hp>0
-	var adjusted := adjusted_damage(owner, target, base, attack_type, element_id, at, source, active, critical)
+	var adjusted := base if defense_only else adjusted_damage(owner, target, base, attack_type, element_id, at, source, active, critical)
 	if active and element in ["fire", "thunder"] and layers(target, "缠绕") > 0 and not round_context.get("entangle_used", {}).has(element):
 		var binder := sim.cultivation.status_source(target,"缠绕")
 		var ordinal := sim.cultivation.count(binder,"entangle")
@@ -963,9 +977,9 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 			emit("armor_only",at,{"value":extra,"target_name":target.definition.name,"label":"裂冰"})
 		remaining=q(remaining*(1+float(p.get("armor_bonus",0))))
 	var bypass := q(remaining * minf(1, layers(target, "破甲") * (.01+sim.cultivation.bonus(owner,"fire",2,"初熔",.005)+sim.cultivation.bonus(owner,"fire",4,"深熔",.005)))) if active and element == "fire" else 0.0
-	var armor_loss := q(minf(target.armor, remaining - bypass))
+	var armor_loss := q(minf(target.armor, remaining - bypass)) if target.hp > 0 else 0.0
 	target.armor = q(target.armor - armor_loss)
-	var health_part := remaining-armor_loss
+	var health_part := 0.0 if defense_only else remaining-armor_loss
 	if source.get("label")=="灼烧" and sim.cultivation.spec(owner,"fire",5,"灼骨"): health_part*=1.5
 	var hp_loss := q(minf(target.hp, health_part))
 	target.hp = q(target.hp - hp_loss)
@@ -991,9 +1005,9 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 		on_attacked(target, at)
 	if not round_context.get("defer_recharge", false) and target.hp > 0:
 		convert_thunder(target, at)
-	if target.hp == 0:
+	if hp_before > 0 and target.hp == 0:
 		emit("fallen", at, {"target_id": target.id, "target_name": target.definition.name})
-	return {"effective": q(shield_loss + armor_loss + hp_loss), "adjusted": adjusted, "hp_loss": hp_loss, "post_shield": post_shield, "armor_loss":armor_loss}
+	return {"effective": q(shield_loss + armor_loss + hp_loss), "adjusted": adjusted, "hp_loss": hp_loss, "post_shield": armor_loss if defense_only else post_shield, "armor_loss":armor_loss}
 
 func direct_hp(member: PartyMemberState, amount: float, source: PartyMemberState, at: int, label: String, damage_bonus := 0.0) -> void:
 	var separate: bool = sim.record_trace.current().get("record_mode", "") != "dot"

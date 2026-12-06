@@ -1,0 +1,225 @@
+[
+  {
+    "id": "base.spell.fire_01",
+    "name": "赤焰刃",
+    "folder": "火系/赤阳真火诀",
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 28,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-fire-chiyanren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 256, "launchAnchor": [130, 128], "anchor": [204, 128], "sourceExtent": 190, "displayExtent": 96 },
+      "impact": { "sheet": "assets/battle-vfx-fire-chiyanren-impact.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 20, "cellSize": 256, "anchor": [92, 159], "sourceExtent": 177, "displayExtent": 96 }
+    }
+  },
+  {
+    "id": "base.spell.fire_02",
+    "name": "炎龙枪",
+    "folder": "火系/赤阳真火诀",
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 333.333,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-fire-yanlongqiang-projectile.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 30, "frameWidth": 384, "frameHeight": 192, "launchAnchor": [190, 96], "anchor": [360, 96], "sourceExtent": 341, "displayExtent": 192 },
+      "impact": { "sheet": "assets/battle-vfx-fire-yanlongqiang-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 25, "cellSize": 256, "anchor": [128, 128], "sourceExtent": 221, "displayExtent": 144 }
+    }
+  },
+  {
+    "id": "base.spell.fire_03",
+    "name": "烈阳印",
+    "folder": "火系/赤阳真火诀",
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 24,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-fire-lieyangyin-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 256, "alignToPath": false, "launchAnchor": [128, 128], "anchor": [128, 128], "sourceExtent": 136, "displayExtent": 102 },
+      "impact": { "sheet": "assets/battle-vfx-fire-lieyangyin-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 256, "anchor": [128, 128], "sourceExtent": 224, "displayExtent": 168 }
+    }
+  },
+  {
+    "id": "base.spell.fire_04",
+    "name": "赤阳天火",
+    "folder": "火系/赤阳真火诀",
+    "originAboveTop": 75,
+    "targetPortraitAnchor": [0.5, 0.73333],
+    "previewDisplacement": [957.966, 405.781],
+    "arcHeight": 22.5,
+    "impactMs": 533.333,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-fire-chiyangtianhuo-projectile.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 30, "frameWidth": 416, "frameHeight": 240, "followArc": true, "launchAnchor": [388, 138], "anchor": [388, 138], "sourceExtent": 366, "displayExtent": 247.5 },
+      "impact": { "sheet": "assets/battle-vfx-fire-chiyangtianhuo-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 512, "frameHeight": 320, "anchor": [256, 256], "sourceExtent": 450, "displayExtent": 337.5 }
+    }
+  },
+  {
+    "id": "base.spell.fire_05",
+    "name": "引焰诀",
+    "folder": "火系/离火燎原诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewFrameExtent": 180,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-fire-yinyanjue-cast.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 20, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 268, "displayExtent": 198 }
+    }
+  },
+  {
+    "id": "base.spell.fire_06",
+    "name": "熔甲炎",
+    "folder": "火系/离火燎原诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-fire-rongjiayan-impact.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 20, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 223, "displayExtent": 166 }
+    }
+  },
+  {
+    "id": "base.spell.fire_07",
+    "name": "燎原火",
+    "folder": "火系/离火燎原诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.8],
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-fire-liaoyuanhuo-impact.png", "columns": 5, "rows": 4, "frameCount": 20, "fps": 20, "frameWidth": 384, "frameHeight": 224, "anchor": [192, 192], "sourceExtent": 339, "displayExtent": 221 }
+    }
+  },
+  {
+    "id": "base.spell.fire_08",
+    "name": "离火真炎",
+    "folder": "火系/离火燎原诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.777173913],
+    "previewDisplacement": [0, 0],
+    "previewBounds": { "x": 0, "y": 128.4375, "width": 192, "height": 328.125 },
+    "arcHeight": 0,
+    "impactMs": 416.667,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-fire-lihuozhenyan-descent.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 24, "frameWidth": 288, "frameHeight": 512, "launchAnchor": [144, 456], "anchor": [144, 456], "alignToPath": false, "sourceExtent": 224, "displayExtent": 210 },
+      "impact": { "sheet": "assets/battle-vfx-fire-lihuozhenyan-impact.png", "columns": 5, "rows": 4, "frameCount": 20, "fps": 24, "frameWidth": 288, "frameHeight": 320, "anchor": [144, 251], "sourceExtent": 256, "displayExtent": 240 }
+    }
+  },
+  {
+    "id": "base.spell.water_01",
+    "name": "寒月刃",
+    "folder": "水系/寒月凝冰诀",
+    "targetPortraitAnchor": [0.5543464, 0.4592402],
+    "previewDisplacement": [1113.991, -344.515],
+    "arcHeight": 28,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-hanyueren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 256, "launchAnchor": [128, 128], "anchor": [219, 106], "sourceExtent": 196, "displayExtent": 96 },
+      "impact": { "sheet": "assets/battle-vfx-water-hanyueren-impact.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 30, "frameWidth": 448, "frameHeight": 384, "anchor": [239, 176], "inheritFlightAngle": true, "sourceExtent": 196, "displayExtent": 96 }
+    }
+  },
+  {
+    "id": "base.spell.water_02",
+    "name": "玄冰枪",
+    "folder": "水系/寒月凝冰诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 333.333,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-xuanbingqiang-projectile.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 30, "frameWidth": 384, "frameHeight": 192, "launchAnchor": [190, 96], "anchor": [360, 96], "sourceExtent": 341, "displayExtent": 192 },
+      "impact": { "sheet": "assets/battle-vfx-water-xuanbingqiang-impact.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 24, "frameWidth": 672, "frameHeight": 256, "anchor": [360, 120], "inheritFlightAngle": true, "sourceExtent": 341, "displayExtent": 160 }
+    }
+  },
+  {
+    "id": "base.spell.water_03",
+    "name": "沧澜寒潮",
+    "folder": "水系/寒月凝冰诀",
+    "targetPortraitAnchor": [0.5, 0.666666667],
+    "previewDisplacement": [1098.991, -287.264],
+    "arcHeight": 0,
+    "impactMs": 500,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-canglanhanchao-projectile.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "frameWidth": 448, "frameHeight": 288, "alignToPath": false, "launchAnchor": [205, 228], "anchor": [278, 197], "sourceExtent": 400, "displayExtent": 255.2 },
+      "impact": { "sheet": "assets/battle-vfx-water-canglanhanchao-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 24, "frameWidth": 640, "frameHeight": 320, "anchor": [320, 194], "sourceExtent": 400, "displayExtent": 255.2 }
+    }
+  },
+  {
+    "id": "base.spell.water_04",
+    "name": "寒月天河",
+    "folder": "水系/寒月凝冰诀",
+    "subject": "enemy",
+    "targetAnchor": "nameplate_top_center",
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-hanyuetianhe-descent.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 448, "frameHeight": 512, "alignToPath": false, "launchAnchor": [256, 466], "anchor": [256, 466], "sourceExtent": 345, "displayExtent": 276 },
+      "impact": { "sheet": "assets/battle-vfx-water-hanyuetianhe-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 448, "frameHeight": 512, "anchor": [256, 466], "sourceExtent": 345, "displayExtent": 276 }
+    }
+  },
+  {
+    "id": "base.spell.water_05",
+    "name": "燃灵指",
+    "folder": "水系/沧澜燃灵诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 333.3333333333333,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-ranlingzhi-projectile.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 24, "frameWidth": 256, "frameHeight": 128, "launchAnchor": [233, 64], "anchor": [233, 64], "sourceExtent": 206, "displayExtent": 250 },
+      "impact": { "sheet": "assets/battle-vfx-water-ranlingzhi-impact.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 21, "cellSize": 192, "anchor": [96, 96], "inheritFlightAngle": true, "sourceExtent": 151, "displayExtent": 172.5 }
+    }
+  },
+  {
+    "id": "base.spell.water_06",
+    "name": "断脉印",
+    "folder": "水系/沧澜燃灵诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-water-duanmaiyin-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 18, "cellSize": 256, "anchor": [119, 166], "sourceExtent": 195, "displayExtent": 138 }
+    }
+  },
+  {
+    "id": "base.spell.water_07",
+    "name": "寒潮锁阵",
+    "folder": "水系/沧澜燃灵诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.666666667],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 200,
+    "boardFrost": { "sheet": "assets/battle-vfx-water-hanchaosuozhen-frost.png" },
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-hanchaosuozhen-windup.png", "columns": 3, "rows": 2, "frameCount": 6, "fps": 30, "frameWidth": 352, "frameHeight": 256, "alignToPath": false, "launchAnchor": [176, 178], "anchor": [176, 178], "sourceExtent": 296, "displayExtent": 331.2 },
+      "impact": { "sheet": "assets/battle-vfx-water-hanchaosuozhen-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 352, "frameHeight": 256, "anchor": [176, 178], "sourceExtent": 296, "displayExtent": 331.2 }
+    }
+  },
+  {
+    "id": "base.spell.water_08",
+    "name": "归墟断流",
+    "folder": "水系/沧澜燃灵诀",
+    "subject": "enemy",
+    "targetAnchor": "nameplate_top_center",
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 666.6666666666666,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-water-guixuduanliu-windup.png", "columns": 5, "rows": 4, "frameCount": 20, "fps": 30, "frameWidth": 384, "frameHeight": 352, "alignToPath": false, "launchAnchor": [192, 323], "anchor": [192, 323], "sourceExtent": 300, "displayExtent": 358.8 },
+      "impact": { "sheet": "assets/battle-vfx-water-guixuduanliu-impact.png", "columns": 5, "rows": 5, "frameCount": 25, "fps": 30, "frameWidth": 384, "frameHeight": 352, "anchor": [192, 323], "sourceExtent": 300, "displayExtent": 358.8 }
+    }
+  },
+  {
+    "id": "base.spell.wood_01",
+    "name": "青木刺",
+    "folder": "木系/万木生杀诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-qingmuci-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "windupFrames": 4, "launchAnchor": [214, 113], "anchor": [380, 106], "sourceExtent": 350, "displayExtent": 100 },
+      "impact": { "sheet": "assets/battle-vfx-wood-qingmuci-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "anchor": [380, 106], "inheritFlightAngle": true, "sourceExtent": 350, "displayExtent": 100 }
+    }
+  }
+]

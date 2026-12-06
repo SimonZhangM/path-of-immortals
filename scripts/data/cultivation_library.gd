@@ -6,6 +6,7 @@ var books: Dictionary = {}
 var book_items: Dictionary = {}
 var spells: Dictionary = {}
 var spell_items: Dictionary = {}
+var spell_timelines: Dictionary = {}
 var spell_presentations: Dictionary = {}
 var error := ""
 
@@ -56,6 +57,16 @@ func load_catalog(registry: ContentRegistry) -> bool:
 		record.combat.presentation = presentation.duplicate(true)
 		if not registry.register_item(record): return false
 		spell_items[spell.id] = registry.get_item(spell.id)
+	var timelines: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/spell_timelines.json"))
+	if not timelines is Array:
+		error = "Invalid spell timelines"
+		return false
+	for row in timelines:
+		if not _valid_timeline(row):
+			error = "Invalid spell timeline: " + str(row)
+			return false
+		row.impact_usec = roundi(row.impactMs * 1000.0)
+		spell_timelines[row.id] = row
 	# Reading volumes have a physical identity, but no invented cultivation rules.
 	var reading: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/reading_books.json"))
 	if not reading is Dictionary or reading.get("version")!=1 or not reading.get("items") is Array:
@@ -67,6 +78,54 @@ func load_catalog(registry: ContentRegistry) -> bool:
 			return false
 		if not registry.register_item(record): return false
 		book_items[record.id] = registry.get_item(record.id)
+	return true
+
+func _valid_timeline(row: Variant) -> bool:
+	if not row is Dictionary or not spells.has(row.get("id")) or spell_timelines.has(row.id): return false
+	if not row.get("sequences") is Dictionary: return false
+	var phases := ["impact"]
+	if row.get("impactMs") == 0:
+		if row.get("subject") not in ["caster", "enemy"]: return false
+		var opcode := "status" if row.subject == "caster" else "attack"
+		if spells[row.id].opcode != opcode or row.sequences.size() != 1: return false
+	else:
+		if row.has("subject") and row.subject != "enemy": return false
+		if spells[row.id].opcode != "attack" or not ContentRegistry._positive_number(row.get("impactMs")): return false
+		if row.impactMs < 0.001 or row.impactMs > 1_000_000_000: return false
+		if typeof(row.get("arcHeight")) not in [TYPE_INT, TYPE_FLOAT]: return false
+		if row.get("subject") == "enemy" and (row.arcHeight != 0 or row.has("originAboveTop")): return false
+		if row.has("originAboveTop") and not ContentRegistry._positive_number(row.originAboveTop): return false
+		phases.append("projectile")
+	if row.has("targetAnchor") and (row.targetAnchor != "nameplate_top_center" or row.has("targetPortraitAnchor")): return false
+	if row.has("referencePortraitWidth") and not ContentRegistry._positive_number(row.referencePortraitWidth): return false
+	if row.has("targetPortraitAnchor"):
+		if not row.targetPortraitAnchor is Array or row.targetPortraitAnchor.size() != 2: return false
+		for coord in row.targetPortraitAnchor:
+			if typeof(coord) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(coord) or coord < 0 or coord > 1: return false
+	for phase in phases:
+		var seq: Variant = row.sequences.get(phase)
+		if not seq is Dictionary: return false
+		if seq.has("inheritFlightAngle") and (phase != "impact" or typeof(seq.inheritFlightAngle) != TYPE_BOOL or not row.sequences.has("projectile")): return false
+		if seq.has("alignToPath") and (phase != "projectile" or typeof(seq.alignToPath) != TYPE_BOOL): return false
+		if seq.has("followArc") and (phase != "projectile" or typeof(seq.followArc) != TYPE_BOOL or (seq.followArc and not seq.get("alignToPath", true))): return false
+		var dimensions := [seq.get("frameWidth", seq.get("cellSize")), seq.get("frameHeight", seq.get("cellSize"))]
+		for dimension in dimensions:
+			if not ContentRegistry._positive_integer(dimension): return false
+		if not ContentRegistry._positive_number(seq.get("displayExtent")): return false
+		for key in ["frameCount", "fps", "rows", "columns", "sourceExtent"]:
+			if not ContentRegistry._positive_integer(seq.get(key)): return false
+		if seq.frameCount > seq.columns * seq.rows: return false
+		if seq.has("windupFrames") and (phase != "projectile" or not ContentRegistry._nonnegative_integer(seq.windupFrames) or seq.windupFrames >= seq.frameCount): return false
+		for key in (["launchAnchor", "anchor"] if phase == "projectile" else ["anchor"]):
+			if not seq.get(key) is Array or seq[key].size() != 2: return false
+			for axis in 2:
+				var coordinate: Variant = seq[key][axis]
+				if typeof(coordinate) not in [TYPE_INT, TYPE_FLOAT] or coordinate < 0 or coordinate > dimensions[axis]: return false
+		if not ResourceLoader.exists("res://" + str(seq.get("sheet", "")), "Texture2D"): return false
+	if row.has("boardFrost"):
+		var frost: Variant = row.boardFrost
+		if not frost is Dictionary or row.get("subject") != "enemy": return false
+		if not ResourceLoader.exists("res://" + str(frost.get("sheet", "")), "Texture2D"): return false
 	return true
 
 static func _valid_presentation(book: Dictionary, presentation: Variant, icon: Variant) -> bool:
@@ -140,11 +199,11 @@ func branch_unavailable_reason(book_id: String, stage: int, choice: String) -> S
 static func validate_spell(raw: Dictionary, branch := false) -> bool:
 	# A learned branch changes effects, never the spell's fixed board footprint.
 	if branch and (raw.has("size") or raw.has("cells")): return false
-	var allowed := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct book_id branches burst_armor_only burst_pct burst_ratio burst_status cd_pct cells chain_bonus cooldown core_references cost_pct counter counter_bonus damage damage_layers damage_pct deferred delay_cd dispel_bonus drain_return drain_spirit element extra_chain followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus icon id injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale name opcode other_ratio paralysis_extension pierce_bonus poison_entangle prepared race_bonus ratio reduction refresh_fire return_edge return_resources root shield source spirit_cost statuses strike_bonus surcharge tenacity weapon_pct wither_resource".split(" ")
+	var allowed := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct book_id branches burst_armor_only burst_pct burst_ratio burst_status cd_pct cells chain_bonus cooldown core_references cost_pct counter counter_bonus damage damage_layers damage_pct defense_damage deferred delay_cd dispel_bonus drain_return drain_spirit element extra_chain followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus icon id injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale name opcode other_ratio paralysis_extension pierce_bonus poison_entangle prepared race_bonus ratio reduction refresh_fire return_edge return_resources root shield source spirit_cost statuses strike_bonus surcharge tenacity weapon_pct wither_resource".split(" ")
 	for key: String in raw:
 		if key not in allowed and key != "size": return false
 		if raw[key] is float and not is_finite(raw[key]): return false
-	var numeric := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct burst_pct burst_ratio cd_pct cells chain_bonus cooldown cost_pct counter counter_bonus damage damage_pct delay_cd dispel_bonus drain_return drain_spirit followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale other_ratio paralysis_extension pierce_bonus poison_entangle race_bonus ratio reduction root shield spirit_cost strike_bonus surcharge tenacity weapon_pct".split(" ")
+	var numeric := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct burst_pct burst_ratio cd_pct cells chain_bonus cooldown cost_pct counter counter_bonus damage damage_pct defense_damage delay_cd dispel_bonus drain_return drain_spirit followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale other_ratio paralysis_extension pierce_bonus poison_entangle race_bonus ratio reduction root shield spirit_cost strike_bonus surcharge tenacity weapon_pct".split(" ")
 	for key: String in numeric:
 		if raw.has(key) and (not (raw[key] is float or raw[key] is int) or not is_finite(float(raw[key]))): return false
 		if raw.has(key) and key not in ["cd_pct","cost_pct","damage_pct","heal_pct"] and raw[key] < 0: return false

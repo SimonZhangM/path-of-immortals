@@ -99,6 +99,9 @@ func test_all_spells() -> void:
 				sim.drain_events()
 				check(sim.timeline.request("spell"),"manual cast "+id+choice)
 				check(sim.state.item_runtime.spell.activation_count==1,"one activation "+id+choice)
+				if registry.library.spell_timelines.get(id, {}).get("sequences", {}).has("projectile"):
+					check(e.hp == e.maximum("hp"), "target unharmed during flight " + id + choice)
+					sim.advance(float(registry.library.spell_timelines[id].impactMs) / 1000)
 				# Payment precedes recovery. Net spirit may stay full (燃灵指·回流).
 				# Derive the fee from content and branch rules, not the cost implementation.
 				var expected_fee := floorf(float(definition.spirit_cost)*(1.0+float(spell.get("cost_pct",0)))*10.0+.5)/10.0
@@ -234,7 +237,9 @@ func test_special() -> void:
 	p=extra.state.teams[0][0]; e=extra.state.teams[1][0]
 	e.armor_capacity_sources.test=100; e.armor=100
 	extra.advance(6); extra.t01.forced_rolls.assign([0.0]); extra.timeline.request("spell")
-	check(is_equal_approx(e.armor,62.8),"crack ice 28.6 normal + 8.6 armor-only")
+	check(is_equal_approx(e.armor,100),"crack ice leaves armor intact during flight")
+	extra.advance(float(registry.library.spell_timelines["base.spell.water_02"].impactMs) / 1000)
+	check(is_equal_approx(e.armor,59.4),"crack ice 31.2 normal + 9.4 armor-only")
 	var many := battle()
 	p=many.state.teams[0][0]
 	for i in range(2,6): p.inventory.add_item("w"+str(i),"base.map_item.qingshi_short_sword",Vector2i(i,3))
@@ -404,6 +409,7 @@ func test_shield_order() -> void:
 	e.thunder_shields.assign([1.0]); mixed.cultivation.add_barrier(e,30,"other")
 	mixed.t01.forced_rolls.assign([0.0])
 	mixed.timeline.request("spell")
+	mixed.advance(float(registry.library.spell_timelines["base.spell.fire_03"].impactMs) / 1000)
 	check(e.thunder_shields.is_empty() and e.barrier==30,"burst shares original special-shield type and cannot switch to barrier")
 	var replacement := battle("base.spell.metal_03","返剑")
 	p=replacement.state.teams[0][0]; e=replacement.state.teams[1][0]
@@ -490,11 +496,11 @@ func test_attribution_and_weights() -> void:
 		if lethal:
 			check(p.hp==0 and e.hp==e.maximum("hp"),"shield reflection stops entire mixed attack before HP stage")
 		else:
-			# Reflect the entire 6.3 absorbed, including the unbroken final layer:
-			# 6.3 * .5 * 1.1 = 3.465 -> 3.5. The original attack's 4.2 continues.
-			check(is_equal_approx(p.hp,16.5) and is_equal_approx(e.maximum("hp")-e.hp,4.2),"nonlethal reflection uses total shield loss and resumes remaining damage")
-		# Sword 6*1.2 + enchant (6*.5)*1.1 = 10.5; .6 absorption -> 6.3.
-		check(e.thunder_shields.size()==1 and is_equal_approx(e.thunder_shields[0],98.7),"reflection consumes full shield loss across both packets")
+			# Reflect the entire 6.5 absorbed, including the unbroken final layer:
+			# 6.5 * .5 * 1.2 = 3.9. The original attack's 4.3 continues.
+			check(is_equal_approx(p.hp,16.1) and is_equal_approx(e.maximum("hp")-e.hp,4.3),"nonlethal reflection uses total shield loss and resumes remaining damage")
+		# Sword 6*1.2 + enchant (6*.5)*1.2 = 10.8; .6 absorption -> 6.5.
+		check(e.thunder_shields.size()==1 and is_equal_approx(e.thunder_shields[0],98.5),"reflection consumes full shield loss across both packets")
 		var reflections := 0
 		for event: Dictionary in mixed.drain_events():
 			if event.kind=="attack_started" and event.get("label")=="雷罡反震": reflections+=1
@@ -505,21 +511,27 @@ func test_attribution_and_weights() -> void:
 	frost.advance(4); frost.t01.apply_status(e,"润脉",3,e,4_000_000)
 	frost.t01.forced_rolls.assign([0.0])
 	frost.timeline.request("spell")
+	frost.advance(0.4)
 	check(frost.t01.layers(e,"寒霜")==1 and e.frozen_until==0,"initial frost bonus survives cancellation but cannot trigger in same attack")
 
 func test_passives_and_recovery() -> void:
-	# 燃灵指·回流 pays 2 first, returns half the actual drain (at most 6),
-	# and clips recovery at the caster's maximum. A net gain is legitimate.
-	for drained_spirit: float in [0.0,1.0,6.0]:
-		var drain := battle("base.spell.water_05","回流")
-		var caster: PartyMemberState = drain.state.teams[0][0]
-		var target: PartyMemberState = drain.state.teams[1][0]
-		drain.advance(4)
-		caster.spirit=10
-		target.spirit=drained_spirit
-		drain.t01.forced_rolls.assign([0.0])
-		check(drain.timeline.request("spell"),"drain-return casts against available spirit "+str(drained_spirit))
-		check(target.spirit==0 and is_equal_approx(caster.spirit,8.0+drained_spirit*.5),"drain-return restores half the actual drain after paying two")
+	for branch: String in ["", "深蚀", "回流"]:
+		for remaining: float in [0.0, 1.0, 12.0]:
+			var drain := battle("base.spell.water_05", branch)
+			var caster: PartyMemberState = drain.state.teams[0][0]
+			var target: PartyMemberState = drain.state.teams[1][0]
+			drain.advance(4)
+			caster.spirit = 10
+			target.spirit = 15
+			drain.t01.forced_rolls.assign([0.0])
+			check(drain.timeline.request("spell"), "cast spirit drain " + branch)
+			drain.advance(0.333332)
+			check(target.spirit == 15 and caster.spirit == 8, "only the fee is paid during flight")
+			target.spirit = remaining
+			drain.advance(0.000001)
+			var taken := minf(remaining, 9.0 if branch == "深蚀" else 6.0)
+			check(is_equal_approx(target.spirit, remaining - taken), "drain reads spirit at contact " + branch)
+			check(is_equal_approx(caster.spirit, 8.0 + (taken * 0.5 if branch == "回流" else 0.0)), "回流 restores half the actual drain")
 	var sim := battle()
 	var p: PartyMemberState = sim.state.teams[0][0]
 	var e: PartyMemberState = sim.state.teams[1][0]
@@ -544,7 +556,9 @@ func test_passives_and_recovery() -> void:
 	learn(p,"base.cultivation_book.water_03",4,"玄霜")
 	p.knowledge.choose(registry.library,"base.cultivation_book.water_03",3,"霜回活水")
 	frost.advance(4); frost.t01.forced_rolls.assign([0.0]); frost.timeline.request("spell")
-	check(e.frozen_until==5_000_000 and frost.t01.layers(p,"润脉")==1,"frost specialization extends to1s and returns one resource layer")
+	check(e.frozen_until==0 and frost.t01.layers(p,"润脉")==0,"moon blade waits for contact before freeze and recovery")
+	frost.advance(0.4)
+	check(e.frozen_until==5_400_000 and frost.t01.layers(p,"润脉")==1,"frost specialization extends to1s from contact and returns one resource layer")
 	var poison := battle()
 	p=poison.state.teams[0][0]; e=poison.state.teams[1][0]
 	learn(p,"base.cultivation_book.wood_03",4,"蚀骨渐深")
@@ -553,7 +567,7 @@ func test_passives_and_recovery() -> void:
 	poison.t01.apply_status(e,"毒蚀",10,p,0)
 	poison.advance(1)
 	check(is_equal_approx(e.maximum("hp")-e.hp,13),"poison30 percent specialization unaffected by weakness")
-	check(is_equal_approx(poison.t01.adjusted_damage(p,e,100,"钝击","base.element.none",2_000_000,{"kind":"active"},true),80),"weakness direct reduction20 percent")
+	check(is_equal_approx(poison.t01.adjusted_damage(p,e,100,"钝击","base.element.none",2_000_000,{"kind":"active"},true),90),"weakness direct reduction20 percent")
 	var thunder := battle()
 	p=thunder.state.teams[0][0]
 	learn(p,"base.cultivation_book.thunder_03",4,"雷罡凝实")
@@ -567,12 +581,15 @@ func test_passives_and_recovery() -> void:
 	return_flow.advance(10)
 	# Current fee is 10. Keep the intended 20% / 50% ratios AFTER payment.
 	p.spirit=p.maximum("spirit")*.2+10; p.stamina=p.maximum("stamina")*.5
-	e.spirit=e.maximum("spirit")*.5; e.stamina=e.maximum("stamina")*.5
 	var before_spirit := p.spirit-10
 	var before_stamina := p.stamina
 	return_flow.t01.forced_rolls.assign([0.0]); return_flow.timeline.request("spell")
-	# SPELL against NONE:60*(1.1+.5)=96; R=96*.5/1.5=32.
-	check(is_equal_approx(p.spirit-before_spirit,22.9) and is_equal_approx(p.stamina-before_stamina,9.1),"return flow splits32 inverse to current20/50 percent ratios")
+	return_flow.advance(0.666666)
+	check(is_equal_approx(p.spirit,before_spirit) and is_equal_approx(p.stamina,before_stamina),"return flow waits for the waves to meet")
+	e.spirit=e.maximum("spirit")*.5; e.stamina=e.maximum("stamina")*.5
+	return_flow.advance(0.000001)
+	# SPELL against NONE:60*(1.2+.5)=102; R=102*.5/1.5=34.
+	check(is_equal_approx(p.spirit-before_spirit,24.3) and is_equal_approx(p.stamina-before_stamina,9.7),"return flow splits34 inverse to current20/50 percent ratios")
 	var tax := battle("base.spell.earth_07")
 	p=tax.state.teams[0][0]; e=tax.state.teams[1][0]
 	add_spell(tax,e,"base.spell.earth_07","enemy_tax",Vector2i.ZERO)

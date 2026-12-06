@@ -77,7 +77,7 @@ func run() -> void:
 		check(frame_rect.get_center() == map.gathering_dialog.FRAME.get_center(), "center between inner rim and divider, vertically between inner rims")
 		check(frame.z_index > picture.z_index, "equal horizontal and vertical margins")
 		check(picture.texture.resource_path == options.locations[id].illustration and picture.texture.get_image().has_mipmaps(), "correct ore scene image with mipmaps")
-		check(picture.get_meta("source_rect") == map.gathering_dialog.ILLUSTRATION_AREA and picture.clip_contents and picture.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED, "scene image contained without stretching")
+		check(picture.get_meta("source_rect") == Rect2(76,82,747 * picture.texture.get_size().aspect(),747) and picture.clip_contents and picture.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED, "scene image contained without stretching")
 		await capture("res://artifacts/mining-%s.png" % row[2])
 		map.gathering_dialog.hide()
 	# Rendering is static only; native input is confined to headless checks below.

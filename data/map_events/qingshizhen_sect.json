@@ -13,6 +13,7 @@
     "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
     "conversation_portrait": "res://assets/ui-portrait-npc-xieyunshu.webp",
     "illustration": "res://assets/tanchuang-qingshizhen-zongmenshangpu-boss.webp",
+    "substitute_illustration": "res://assets/tanchuang-jiaoyi-qingshizhen-zongmenshangpu-boss2.png",
     "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
   }
 }

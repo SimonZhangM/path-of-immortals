@@ -6,9 +6,9 @@
   "quality": "下品",
   "reward_id": "base.map_reward.qingshihewan.chest_n06",
   "presentation": {
-    "illustration": "res://assets/tanchuang-baoxiang-hexinluanjiao1.webp",
-    "chest_image": "res://assets/tanchuang-baoxiang-hexinluanjiao0.webp",
-    "result_illustration": "res://assets/tanchuang-baoxiang-hexinluanjiao2.webp"
+    "illustration": "res://assets/tanchuang-baoxiang-qingshihewan-hexinluanjiao1.webp",
+    "chest_image": "res://assets/tanchuang-baoxiang-qingshihewan-hexinluanjiao0.webp",
+    "result_illustration": "res://assets/tanchuang-baoxiang-qingshihewan-hexinluanjiao2.webp"
   },
   "observation": {
     "location_name": "河心乱礁",

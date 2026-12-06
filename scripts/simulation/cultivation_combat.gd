@@ -9,6 +9,7 @@ var rules: T01CombatRules:
 	get: return sim.t01
 var counters: Dictionary = {}
 var pending_delays: Dictionary = {}
+var pending_impacts := 0
 
 func _init(battle: BattleSimulation) -> void:
 	_simulation = weakref(battle)
@@ -136,7 +137,16 @@ func _cast(id: String, at: int) -> void:
 	var src := activation_source(id, at)
 	var target := source_for(owner)
 	match p.opcode:
-		"attack": spell_attack(owner, target, item, p, src, at)
+		"attack":
+			var track: Dictionary = sim._registry.library.spell_timelines.get(item.id, {})
+			if track.get("impact_usec", 0) == 0:
+				spell_attack(owner, target, item, p, src, at)
+			else:
+				var due := at + int(track.impact_usec)
+				pending_impacts += 1
+				sim.set_spell_deadline(src.record_action_id, due)
+				sim.queue.schedule(due, "spell_arrival", {"owner": owner, "target": target, "item": item, "source": src})
+				rules.emit("spell_launch", at, {"target_id": target.id, "entry": src.entry})
 		"status": statuses(owner, target, p, {"hit": true}, at, src)
 		"heal":
 			rules.restore(owner, "hp", p.heal * (1 + float(p.get("heal_pct", 0)) + healing_bonus(owner, "wood")), at, -1.0, src)
@@ -192,10 +202,24 @@ func _cast(id: String, at: int) -> void:
 	sim.equipment.completed(id,at,Vector2(src.stamina_cost,src.spirit_cost))
 	sim.timeline.restart(id, at)
 
+func arrive(payload: Dictionary, at: int) -> void:
+	pending_impacts -= 1
+	var src: Dictionary = payload.source
+	sim.set_spell_deadline(src.record_action_id, -1)
+	if payload.owner.hp <= 0 or payload.target.hp <= 0: return
+	# Log status spent at impact on the same row as the attack result.
+	src.record_at = at
+	sim.record_trace.resume(src)
+	spell_attack(payload.owner, payload.target, payload.item, src.spell, src, at)
+	sim.record_trace.end()
+
 func spell_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, p: Dictionary, src: Dictionary, at: int) -> Dictionary:
 	src.spell = p
 	var result := rules.attack_item(owner, target, item, {"value": p.damage, "damage_type": "法术型"}, at, src)
-	if result.hit: statuses(owner, target, p, result, at, src)
+	if result.hit:
+		statuses(owner, target, p, result, at, src)
+		if sim._registry.library.spell_timelines.has(item.id):
+			rules.emit("spell_impact", at, {"target_id": target.id})
 	return result
 
 func statuses(owner: PartyMemberState, target: PartyMemberState, p: Dictionary, result: Dictionary, at: int, feedback: Dictionary = {}) -> void:

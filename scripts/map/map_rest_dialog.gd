@@ -16,7 +16,6 @@ const WAREHOUSE_HOVER := preload("res://assets/tanchuang-huifu-cangku2.webp")
 # canvas/crop as the backing, preserving center alignment and authored margins.
 const COMMON_FRAME_ART := preload("res://assets/tanchuang-tongyong-2jibiankuang.webp")
 const COMMON_INNER_FRAME := Rect2(76,82,1381,748)
-const COMMON_ILLUSTRATION := Rect2(78,84,738,744)
 const ILLUSTRATION_FADE := preload("res://scripts/map/map_rest_illustration.gdshader")
 
 var canvas: Control
@@ -87,7 +86,7 @@ func _init() -> void:
 	empty_title_icon.hide()
 	title_icon=_image(Rect2(850,108,66,64))
 	rest_icon=_image(Rect2(875,371,184,184))
-	illustration=_image(COMMON_ILLUSTRATION)
+	illustration=_image(Rect2())
 	illustration.stretch_mode=TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents=true
 	var fade:=ShaderMaterial.new()
@@ -258,7 +257,7 @@ func present(event: Dictionary, needs_recovery: bool, state: MapLoadoutState = n
 	_set_optional_icon(title_icon,title_path)
 	_set_optional_icon(rest_icon,rest_path)
 	# Both common templates leave this slot empty; never copy a baked legacy icon.
-	illustration.texture=null if event.presentation.illustration.is_empty() else load(event.presentation.illustration)
+	bind_framed_illustration(illustration, null if event.presentation.illustration.is_empty() else load(event.presentation.illustration))
 	heading.text=event.title
 	description.text=event.description
 	note.text=event.note

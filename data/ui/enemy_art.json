@@ -124,7 +124,7 @@
     "name": "试炼木傀",
     "portrait": "res://assets/ui-portrait-enemy-shilianmukui.webp",
     "portrait_includes_frame": false,
-    "portrait_frame": "res://assets/UI-monster-fanren-portraitframe.webp",
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.shilianmukui"
   }
 ]

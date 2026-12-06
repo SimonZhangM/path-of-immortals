@@ -83,9 +83,20 @@ func _process(delta: float) -> void:
 func try_arrival(point_id: String, clicked := false) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
 	if QinglanDepartureQuest.story(map.loadout).active.is_empty() and not QinglanDepartureQuest.point_allowed(map.loadout,map.definition.id,point_id): return false
-	if clicked and point_id==QinglanDepartureQuest.data.battle.point_id and QinglanDepartureQuest.can_start_trial(map.loadout):
-		show_trial_choice()
-		return true
+	if point_id==QinglanDepartureQuest.data.battle.point_id:
+		if QinglanDepartureQuest.training_ready(map.loadout) and (clicked or not map.loadout.narrative.flags.get(QinglanDepartureQuest.TRAINING_SEEN,false)):
+			arrival_pending = false
+			map.travel.stop_at_current_node()
+			var error := QinglanDepartureQuest.introduce_training(map.loadout,map.inventory_save_path)
+			_prepare_trial_encounter()
+			map.event_state._active_snapshot.title = QinglanDepartureQuest.data.trial_rules.training_title
+			map.event_state._active_snapshot.presentation.training_background = QinglanDepartureQuest.data.trial_rules.training_background
+			map._present_event_progress()
+			map.encounter_dialog.error_label.text = error
+			return true
+		if clicked and QinglanDepartureQuest.can_start_trial(map.loadout):
+			show_trial_choice()
+			return true
 	var saved := QinglanDepartureQuest.story(map.loadout)
 	if saved.active=="reunion" and not saved.get("route_resume",{}).is_empty():
 		if saved.location.map_id!=map.definition.id: return false
@@ -229,11 +240,7 @@ func start_trial() -> void:
 	choices.stop_entrance()
 	for button: Button in choices.get_children(): button.disabled = true
 	map.dialogue.dismiss()
-	map._ensure_event_views()
-	map.event_state.active_id = QinglanDepartureQuest.data.battle.id
-	map.event_state._active_snapshot = QinglanDepartureQuest.data.battle.duplicate(true)
-	map.event_state.phase = "encounter"
-	map.travel.paused = true
+	_prepare_trial_encounter()
 	# Keep both controls with the picture through its complete outgoing fade.
 	_choice_fade = create_tween().set_ignore_time_scale(true)
 	_choice_fade.tween_property(choices,"modulate:a",0.0,map.dialogue.picture.fade_out_seconds).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
@@ -242,6 +249,13 @@ func start_trial() -> void:
 		_trial_starting = false
 		map._start_encounter_battle.call_deferred(true))
 	map.dialogue.picture.play_after_preparation_frame(_choice_fade)
+
+func _prepare_trial_encounter() -> void:
+	map._ensure_event_views()
+	map.event_state.active_id = QinglanDepartureQuest.data.battle.id
+	map.event_state._active_snapshot = QinglanDepartureQuest.data.battle.duplicate(true)
+	map.event_state.phase = "encounter"
+	map.travel.paused = true
 
 func battle_error(message: String) -> void:
 	show_trial_choice()

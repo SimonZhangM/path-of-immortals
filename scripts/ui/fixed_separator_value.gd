@@ -2,6 +2,7 @@ extends Control
 ## Keep the separator at a fixed visual axis, independent of number lengths.
 var separator := "/"
 var left_inset := 0.0
+var separator_offset := 0.0
 var gap := 5.0
 var text := "":
 	set(value):
@@ -15,7 +16,7 @@ func _ready() -> void:
 	resized.connect(queue_redraw)
 
 func separator_center() -> float:
-	return (size.x + left_inset) * .5
+	return (size.x + left_inset) * .5 + separator_offset
 
 func text_right() -> float:
 	var font := get_theme_font("font", "Label")

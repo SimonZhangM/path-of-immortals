@@ -59,11 +59,12 @@ export class Renderer {
     gl.scissor(Math.round(rect.left * dpr), Math.round((innerHeight - rect.bottom) * dpr), Math.round(rect.width * dpr), Math.round(rect.height * dpr));
     const bounds = effect.bounds;
     const scale = Math.min(rect.width / bounds.width, rect.height / bounds.height) * 0.82 * zoom;
+    const centerY = bounds.sceneTop == null ? bounds.y : bounds.sceneTop - rect.height / (2 * scale);
     effect.geometry(({ vertices, indices, uvs, color, image, blend }) => {
       const buffer = new Float32Array(vertices.length * 2);
       for (let i = 0; i < vertices.length; i += 2) {
         buffer[i * 2] = (vertices[i] - bounds.x) * scale * 2 / rect.width;
-        buffer[i * 2 + 1] = (vertices[i + 1] - bounds.y) * scale * 2 / rect.height;
+        buffer[i * 2 + 1] = (vertices[i + 1] - centerY) * scale * 2 / rect.height;
         buffer[i * 2 + 2] = uvs[i]; buffer[i * 2 + 3] = uvs[i + 1];
       }
       gl.bindTexture(gl.TEXTURE_2D, this.texture(image));

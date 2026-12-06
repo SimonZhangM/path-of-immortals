@@ -90,11 +90,21 @@ func run() -> void:
 			check("trial_battle" not in Quest.story(model).done and Quest.story(model).active == "trial_retry", "late damage cannot pass trial")
 	sim = fixture("base.enemy.chisong_liaozhu")
 	check(sim.time_limit_usec == 0, "ordinary encounters have no added limit")
-	sim = fixture()
 	sim.start()
-	check(sim.request_retreat(), "retreat still available")
-	sim.advance(3.0)
-	check(sim.state.finish_reason == "retreat", "retreat retains existing result")
+	check(sim.request_retreat() and not sim.state.is_finished() and sim.state.retreat_at_usec == 3_000_000, "ordinary encounter keeps retreat delay")
+	for practice in [false, true]:
+		sim = fixture()
+		if practice: sim.configure_free_practice()
+		sim.start()
+		sim.advance(1.0)
+		sim.state.teams[1][0].hp = 420
+		sim.queue.schedule(1_000_001, "trait", {"key":"test.deadline_hit"})
+		check(sim.request_retreat() and sim.state.finish_reason == "retreat", "dummy retreat finishes on request")
+		check(sim.state.finished_at_usec == 1_000_000 and sim.state.retreat_at_usec == -1, "no retreat countdown")
+		sim.advance(3.0)
+		check(sim.state.teams[1][0].hp == 420 and not sim.request_retreat(), "pending hit and repeated retreat cannot alter result")
+		if practice:
+			check(Quest.training_reward(sim.state.finish_reason, sim.state.teams[1][0].hp, 500) == 2, "reward uses HP at retreat")
 	var model := quest_state()
 	for attempt in 2:
 		Quest.record_timeout(model, Quest.data.battle.id)

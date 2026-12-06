@@ -8,8 +8,10 @@
   "leave_label": "出门走走",
   "dialogue": "res://data/dialogues/mother.json",
   "presentation": {
-    "background": "res://assets/tanchuang-baishacun-jia.webp",
+    "background": "res://assets/tanchuang-baishacun-jia.png",
+    "title_center_y": 137.5,
     "illustration": "res://assets/tanchuang-baishacun-home-boss.webp",
-    "frame": "res://assets/tanchuang-tongyong-chuangjingbiankuang.webp"
+    "frame": "",
+    "inner_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp"
   }
 }

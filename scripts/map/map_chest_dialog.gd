@@ -48,7 +48,7 @@ func present_choices(event: Dictionary, records: Array[Dictionary], categories: 
 	heading.text=copy.get("location_name","宝箱")
 	location_description.text=copy.get("result_description","")
 	var illustration: String=event.get("presentation",{}).get("result_illustration","")
-	location_illustration.texture=load(illustration) if not illustration.is_empty() else null
+	bind_framed_illustration(location_illustration, load(illustration) if not illustration.is_empty() else null)
 	error_label.text=error
 	for index in mini(2,records.size()):
 		var card: Control=CARD_SCRIPT.new()

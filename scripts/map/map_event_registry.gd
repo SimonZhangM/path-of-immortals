@@ -22,7 +22,7 @@ static func _validate_service_panel(raw: Dictionary) -> String:
 		if not ContentRegistry._positive_integer(value): return "服务面板布局尺寸无效。"
 	if Vector2(layout.source_size[0], layout.source_size[1]) != Vector2(1536, 901): return "服务面板布局尺寸无效。"
 	if (load(p.background) as Texture2D).get_size() != Vector2(1536, 901): return "服务面板底图尺寸无效。"
-	for key in ["frame", "inner_frame_rect", "illustration_rect", "title_rect", "logo_rect", "leave_rect", "content_rect", "request_rect", "gift_heading_rect", "footer_rect"]:
+	for key in ["frame", "inner_frame_rect", "title_rect", "logo_rect", "leave_rect", "content_rect", "request_rect", "gift_heading_rect", "footer_rect"]:
 		if not _location_rect_valid(layout.get(key), Vector2(1536, 901)): return "服务面板区域无效：" + key
 	for key in ["leave_label", "gift_heading"]:
 		if not layout.get(key) is String or layout[key].strip_edges().is_empty(): return "服务面板文案缺失。"
@@ -183,6 +183,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 				for label: Variant in placeholders:
 					if not label is String or label.strip_edges().is_empty() or label.length()>6: return "预留话题名称无效。"
 			if raw.presentation.has("conversation_portrait") and (not raw.presentation.conversation_portrait is String or not ResourceLoader.exists(raw.presentation.conversation_portrait,"Texture2D")): return "交谈头像无效。"
+			if raw.presentation.has("inner_frame") and (not raw.presentation.inner_frame is String or not ResourceLoader.exists(raw.presentation.inner_frame,"Texture2D")): return "交谈二级内边框不存在。"
 			if raw.presentation.get("background","") in ["res://assets/tanchuang-qinglanzong-3tangtongyong.webp","res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp"]:
 				for key in ["title_icon","inner_frame"]:
 					if not raw.presentation.get(key) is String or not ResourceLoader.exists(raw.presentation[key],"Texture2D"): return "堂务交谈素材不存在："+key
@@ -217,6 +218,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			continue
 		if raw.type == "shop":
 			if not raw.presentation is Dictionary: return "商铺展示配置无效。"
+			if raw.id=="base.map_event.qingshizhen.sect" and (not raw.presentation.get("substitute_illustration") is String or not ResourceLoader.exists(raw.presentation.substitute_illustration,"Texture2D")): return "青石镇宗门商铺代班插图无效。"
 			if raw.presentation.has("conversation_background") and (not raw.presentation.conversation_background is String or not ResourceLoader.exists(raw.presentation.conversation_background,"Texture2D")): return "商铺交谈底图无效。"
 			if raw.presentation.has("crafting_background") and (not raw.presentation.crafting_background is String or not ResourceLoader.exists(raw.presentation.crafting_background,"Texture2D")): return "商铺生产分页底图无效。"
 			for key in ["crafting_success_background","crafting_failure_background"]:

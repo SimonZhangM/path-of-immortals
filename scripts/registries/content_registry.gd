@@ -353,6 +353,8 @@ func register_enemy(raw: Dictionary) -> bool:
 	var error := _validate_identity(raw)
 	if error.is_empty() and not raw.get("battle_enabled", true) is bool:
 		error = "battle_enabled must be boolean"
+	if error.is_empty() and not raw.get("immediate_retreat", false) is bool:
+		error = "immediate_retreat must be boolean"
 	if error.is_empty() and raw.has("battle_time_limit_seconds") and (not _positive_integer(raw.battle_time_limit_seconds) or raw.battle_time_limit_seconds > 86400):
 		error = "battle_time_limit_seconds must be an integer from 1 to 86400"
 	if error.is_empty() and raw.has("presentation"):

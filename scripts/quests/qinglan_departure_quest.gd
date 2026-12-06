@@ -13,6 +13,7 @@ const IDENTITY_FLAG := "base.story.qinglanchujie.identity_received"
 const RESIDENCE_FLAG := "base.story.qinglanchujie.residence_settled"
 const SETTLEMENT_SCENES := ["registration", "residence", "letters"]
 const COMPLETED_FLAG := "base.story.prologue.completed"
+const TRAINING_SEEN := "base.story.qinglanchujie.training_introduced"
 const ROAD_SCENES := ["road_departure", "road_signpost", "road_approach"]
 const GARDEN_SCENES := ["garden_visit", "garden_landing", "garden_return"]
 const DIALOGUE_REVISION := 4
@@ -52,7 +53,9 @@ static func configuration_error() -> String:
 	if not MapLoadoutState.valid_map_location(data.get("trial_rest_location", {})): return "木傀考核休息地点无效。"
 	var rules: Variant = data.get("trial_rules")
 	if not rules is Dictionary or not WorldCalendar.integer_between(rules.get("excellent_seconds"), 1, 60): return "木傀考核优秀用时无效。"
-	for key: String in ["excellent_line", "timeout_summary", "choice_line", "replay_choice_line", "replay_victory_summary", "replay_timeout_summary"]:
+	if not ContentRegistry._positive_integer(rules.get("training_reward")): return "木傀练功修为奖励无效。"
+	if not ResourceLoader.exists(str(rules.get("training_background","")), "Texture2D"): return "木傀练功底图缺失。"
+	for key: String in ["excellent_line", "timeout_summary", "choice_line", "replay_choice_line", "replay_victory_summary", "replay_timeout_summary", "training_title"]:
 		if not rules.get(key) is String or rules[key].strip_edges().is_empty(): return "木傀考核提示缺失。"
 	var peak_ids := {}
 	for peak: Dictionary in data.exploration.peaks:
@@ -359,6 +362,25 @@ static func battle_ready(state: MapLoadoutState) -> bool:
 static func trial_replay_ready(state: MapLoadoutState) -> bool:
 	var saved := story(state)
 	return saved.active.is_empty() and "trial_passed" in saved.done and state.map_location==data.locations.trial_intro
+
+static func training_ready(state: MapLoadoutState) -> bool:
+	return trial_replay_ready(state) and "letters" in story(state).done
+
+static func introduce_training(state: MapLoadoutState, path: String) -> String:
+	if state.narrative.flags.get(TRAINING_SEEN,false): return ""
+	var prepared := MapLoadoutStore.candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	DialogueConditions.apply_facts(next.narrative,[TRAINING_SEEN])
+	var error := MapLoadoutStore.save(next,path)
+	return state.restore(next.snapshot()) if error.is_empty() else error
+
+static func training_reward(result: String, hp: float, max_hp: float) -> int:
+	var full := int(data.trial_rules.training_reward)
+	if result=="victory": return full
+	if result!="retreat" or max_hp<=0: return 0
+	var tiers := floori(clampf((max_hp-hp)*10.0/max_hp,0.0,10.0))
+	return floori(full*tiers/10.0)
 
 static func can_start_trial(state: MapLoadoutState) -> bool:
 	return battle_ready(state) or trial_replay_ready(state)

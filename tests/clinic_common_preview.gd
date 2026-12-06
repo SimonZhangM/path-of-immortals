@@ -45,7 +45,7 @@ func run() -> void:
 			check(dialog.inner_frame.visible and dialog.inner_frame.z_index>dialog.illustration.z_index,"frame above illustration")
 			check(dialog.inner_frame.get_rect().is_equal_approx(dialog.backing.get_rect()),"frame center and dimensions")
 			check(not is_instance_valid(dialog.picture_frame),"old illustration frame absent")
-			check(dialog.illustration.size.is_equal_approx(Vector2(536,744)),"enlarged art")
+			check(dialog.illustration.size.is_equal_approx(Vector2(747 * dialog.illustration.texture.get_size().aspect(),747)),"enlarged art")
 			check(dialog.backing.texture.atlas.resource_path==(event.presentation.treatment_background if mode=="treatment" else event.presentation.background),"matching background")
 			check(dialog.description_label.get_rect().end.y<dialog.conversation_tab.position.y,"description clears tabs")
 			if mode=="treatment":

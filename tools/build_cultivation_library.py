@@ -20,7 +20,7 @@ def H(s,n,gate='hit',target='enemy'):return dict(status=s,count=n,gate=gate,targ
 D={
 'metal':[
 S(12,4,4,B('剑锋',damage_pct=.25),B('留痕',statuses=[H('锋痕',3)])),
-S(24,6,8,B('骤雨',cd_pct=-.25),B('聚锋',damage_pct=.3)),
+S(24,6,8,B('骤雨',cd_pct=-.25),B('聚锋',defense_damage=12)),
 S(0,8,8,B('护主',shield=50),B('返剑',counter=15),opcode='sword_screen',shield=30,absorption=.4),
 S(60,10,20,B('破军',damage_pct=.4),B('留煞',damage_pct=-.2,statuses=[H('锋痕',6),H('流血',3,'hp_damage')])),
 S(0,6,3,B('锐灵',ratio=.75),B('血锋',bleed=2),opcode='enchant',ratio=.5),

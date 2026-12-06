@@ -41,8 +41,8 @@
         },
         {
           "name": "聚锋",
-          "description": "（本体增伤）：本体伤害＋30%。",
-          "effect": "本体增伤",
+          "description": "命中额外造成12点盾甲伤害。当前护盾按吸收率承伤，余量扣护甲，溢出作废。",
+          "effect": "破盾削甲",
           "icon": "res://assets/UI-metal-xuangengjianjue-effect-06-jufeng.webp"
         }
       ]

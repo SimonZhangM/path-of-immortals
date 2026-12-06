@@ -1,4 +1,4 @@
-[gd_scene load_steps=66 format=3]
+[gd_scene load_steps=70 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanzong.webp" id="bg"]
 
@@ -13,6 +13,9 @@
 [ext_resource type="Texture2D" path="res://assets/map-icon-likai-zuo.webp" id="exit"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot3.webp" id="rest_frame"]
+
+[ext_resource type="Texture2D" path="res://assets/map-dot1.webp" id="training_frame"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-qinglanzong-shilianmukui-v2.png" id="training_icon"]
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-xiuxi-shiwai.webp" id="outdoor_rest"]
 
@@ -47,6 +50,14 @@ region = Rect2(15, 19, 270, 272)
 [sub_resource type="AtlasTexture" id="Atlas_rest_frame"]
 atlas = ExtResource("rest_frame")
 region = Rect2(28, 32, 316, 311)
+
+[sub_resource type="AtlasTexture" id="Atlas_training_frame"]
+atlas = ExtResource("training_frame")
+region = Rect2(11, 16, 346, 341)
+
+[sub_resource type="AtlasTexture" id="Atlas_training_icon"]
+atlas = ExtResource("training_icon")
+region = Rect2(52, 8, 196, 283)
 
 [sub_resource type="AtlasTexture" id="Atlas_outdoor_rest"]
 atlas = ExtResource("outdoor_rest")
@@ -950,6 +961,16 @@ texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.qinglanzong.point.n31"
 location_note = "试炼木傀"
+
+[node name="Sign" type="Sprite2D" parent="Points/N31"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_training_frame")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N31/Sign"]
+position = Vector2(0, -9.767344)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_training_icon")
 
 [node name="N32" type="Sprite2D" parent="Points"]
 position = Vector2(685, 2187)
