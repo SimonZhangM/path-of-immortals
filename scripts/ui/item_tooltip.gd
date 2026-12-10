@@ -107,6 +107,10 @@ static func _ensure_status_keywords() -> void:
 	if general is Array:
 		_general_keyword_definitions = general
 
+static func status_keyword_definitions() -> Array:
+	_ensure_status_keywords()
+	return _status_keyword_definitions.duplicate()
+
 static func status_keyword_meanings() -> Dictionary:
 	_ensure_status_keywords()
 	var result := {}

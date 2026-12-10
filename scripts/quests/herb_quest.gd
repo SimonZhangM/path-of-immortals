@@ -77,8 +77,8 @@ static func clinic_available(state: MapLoadoutState) -> bool:
 	return accepted(state) and not story(state).completed and not RiverQuest.doctor_away(state) and not MountainSideQuests.outing_away(state,MountainSideQuests.QINGHE)
 
 static func delivery_error(state: MapLoadoutState) -> String:
-	if ready(state) and state.spirit_stones>1000000000-int(data.rewards[0].quantity):
-		return "灵石已达持有上限，请先处理后再交药。"
+	if ready(state) and not state.can_credit_stones(int(data.rewards[0].quantity)):
+		return "灵石数值超出存档整数范围。"
 	return ""
 
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
@@ -178,8 +178,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			if not ready(next):
 				return "行囊中需要止血草%d株，请备齐后继续交付。" % required_quantity()
 			var payment := int(data.rewards[0].quantity)
-			if next.spirit_stones>1000000000-payment:
-				return "灵石已达持有上限，暂不能结算。"
+			if not next.can_credit_stones(payment):
+				return "灵石数值超出存档整数范围。"
 			var snapshot := next.snapshot()
 			var remaining := required_quantity()
 			var carried := next.carried_owned()

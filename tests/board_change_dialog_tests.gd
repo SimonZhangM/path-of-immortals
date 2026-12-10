@@ -64,6 +64,7 @@ func run() -> void:
 		move.position = source
 		move.global_position = source
 		Input.parse_input_event(move)
+		await settle()
 		var down := InputEventMouseButton.new()
 		down.position = source
 		down.global_position = source
@@ -72,7 +73,15 @@ func run() -> void:
 		down.button_mask = MOUSE_BUTTON_MASK_LEFT
 		Input.parse_input_event(down)
 		await settle()
-		check(root.gui_is_dragging(), "native left-click starts board preview")
+		check(not root.gui_is_dragging(), "press selects the board without starting a drag")
+		move = InputEventMouseMotion.new()
+		move.position = source + Vector2(15, 0)
+		move.global_position = move.position
+		move.relative = Vector2(15, 0)
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(move)
+		await settle()
+		check(root.gui_is_dragging(), "moving beyond the selection threshold starts the board drag")
 		move = InputEventMouseMotion.new()
 		move.position = destination
 		move.global_position = destination
@@ -106,6 +115,14 @@ func run() -> void:
 	root.push_input(escape, true)
 	check(not ui.is_board_change_dialog_open() and ui.visible, "escape cancels without closing inventory")
 	ui.loadout_board.request_board_change(data)
+	model.save_formation("试阵", model.formation_icons[0])
+	var before_confirm := model.snapshot()
+	ui.board_change_dialog.confirm_button.pressed.emit()
+	check(ui.board_change_dialog.confirm_button.disabled and not ui.board_change_dialog.error_label.text.is_empty() and model.snapshot() == before_confirm, "changed inventory invalidates pending confirmation")
+	ui.board_change_dialog.cancel_button.pressed.emit()
+	data = model.drag_data("storage", target.entry.storage_id)
+	ui.loadout_board.request_board_change(data)
+	check(ui.is_board_change_dialog_open() and not ui.board_change_dialog.confirm_button.disabled and ui.board_change_dialog.error_label.text.is_empty(), "fresh confirmation clears the old error and enables confirm")
 	if DisplayServer.get_name() == "headless":
 		click(ui.board_change_dialog.confirm_button.get_global_rect().get_center(), MOUSE_BUTTON_LEFT)
 	else: ui.board_change_dialog.confirm_button.pressed.emit()

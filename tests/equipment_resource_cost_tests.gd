@@ -19,6 +19,9 @@ func run() -> void:
 	check(loaded.error.is_empty(), "catalog: " + loaded.error)
 	if not loaded.error.is_empty(): quit(1); return
 	registry = loaded.state.registry
+	check_weapon_shortfall()
+	check_fractional_weapon_fee(false)
+	check_fractional_weapon_fee(true)
 	var ledger: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment/resource_costs.json")).items
 	var model := Model.new()
 	for id: String in ledger:
@@ -102,3 +105,45 @@ func run() -> void:
 	file.store_string(JSON.stringify(result,"\t")); file.close()
 	print("RESOURCE COSTS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func check_weapon_shortfall() -> void:
+	for stage: int in [0, 2]:
+		var stamina_fee := 3.0 if stage == 0 else 4.0
+		var cd := 5_500_000 if stage == 0 else 4_500_000
+		for scenario in ["low stamina", "low spirit", "exact", "manual"]:
+			var sim := fixture(PREFIX+"zhuofengjian", stage)
+			var owner: PartyMemberState = sim.state.teams[0][0]
+			var enemy: PartyMemberState = sim.state.teams[1][0]
+			check(enemy.inventory.add_item("opponent", "base.map_item.qingshi_short_sword", Vector2i.ZERO), "keep the encounter active during the resource shortfall")
+			sim.attach(enemy, 1, "opponent", false)
+			sim.timeline.set_mode("opponent", false)
+			sim.timeline.set_mode("main", scenario != "manual")
+			check(sim.start(), "start enchanted sword rotation")
+			var stamina := stamina_fee - 0.1 if scenario == "low stamina" else stamina_fee
+			var spirit := 0.9 if scenario in ["low spirit", "manual"] else 1.0
+			owner.stamina = stamina
+			owner.spirit = spirit
+			sim.advance(cd / 1_000_000.0)
+			var label := "stage %d %s" % [stage, scenario]
+			var failed := sim.drain_events().filter(func(event): return event.kind == "item_activation_failed" and event.instance_id == "main" and event.reason == "insufficient_resources")
+			check(failed.size() == int(scenario in ["low stamina", "low spirit"]) and (failed.is_empty() or failed[0].at_usec == cd), "automatic shortfall reported once " + label)
+			check(sim.timeline.remaining("main") == (0 if scenario == "manual" else cd) and sim.state.item_runtime.main.activation_count == int(scenario == "exact"), "rotation and activation " + label)
+			check(owner.stamina == (0.0 if scenario == "exact" else stamina) and owner.spirit == (0.0 if scenario == "exact" else spirit), "both balances " + label)
+
+func check_fractional_weapon_fee(training: bool) -> void:
+	# Two weapons turn the base 5 into 6.25, payable at the precision of this activity.
+	var exact := 6.25 if training else 6.3
+	var short := 6.24 if training else 6.2
+	for balance: float in [short, exact]:
+		var sim := fixture(PREFIX+"sandieqiang", 0, training)
+		var player: PartyMemberState = sim.state.teams[0][0]
+		check(player.inventory.add_item("reserve", "base.map_item.qingshi_short_sword", Vector2i(6,0)), "equip second weapon for the 25% surcharge")
+		sim.attach(player, 0, "reserve", false)
+		sim.timeline.set_mode("reserve", false)
+		check(sim.start(), "start two-weapon payment case")
+		player.stamina = balance
+		var spirit := player.spirit
+		var enough := balance == exact
+		check(sim.timeline.has_future_action("main", 0) == enough, "future-action check agrees on the decimal fee")
+		sim.advance(sim.timeline.full_cd("main") / 1_000_000.0)
+		check(sim.state.item_runtime.main.activation_count == int(enough) and player.stamina == (0.0 if enough else balance) and player.spirit == spirit - int(enough), "one payment at the activity's exact threshold, balance " + str(balance))

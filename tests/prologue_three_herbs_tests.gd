@@ -19,6 +19,7 @@ func run() -> void:
 	Session.index_path = directory + "index.json"
 	Session.clear_selection()
 	save_path = Slots.working_path()
+	seed_quest_save(save_path,QuestStory.data.shop.map_id,3)
 	AudioServer.set_bus_mute(0,true)
 	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = save_path
@@ -42,6 +43,16 @@ func run() -> void:
 		check(QuestState.required_quantity(herb)==3,"configured three " + herb)
 		QuestState.gathered(state,{"quest_id":QUEST,"item_id":"base.material."+herb,"quantity":1})
 	check(QuestState.stage(state.quests)=="gathering" and QuestStory.story(state).pending.is_empty(),"one of each does not finish or claim enough herbs")
+	var early := state.snapshot()
+	for node_id: String in ["n31","n36"]:
+		var river_event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_gathering_"+node_id+".json"))
+		state.set_map_location(RiverQuest.RIVER,river_event.point_id)
+		var river_rng := RandomNumberGenerator.new()
+		river_rng.seed = 33
+		check(MapGatheringRewards.prepare(state,river_event,"base.gathering.deep",save_path,river_rng).is_empty(),"prepare river gathering at "+node_id)
+		check(MapGatheringRewards.claim(state,river_event,save_path).is_empty() and QuestStory.story(state).pending.is_empty(),"river collection leaves speech queue empty at "+node_id)
+	check(QuestState.stage(state.quests)=="returning" and QuestStory.story(state).pending.is_empty(),"river herbs count without queuing slope speech")
+	check(state.restore(early).is_empty(),"restore slope collection")
 	var entry: Dictionary = QuestTracking.entries(state)[0]
 	var objectives := QuestTracking.objectives(entry)
 	check(objectives.size()==2 and objectives[0].current==1 and objectives[0].required==3 and not objectives[0].completed,"UI exposes one of three and incomplete targets")
@@ -50,7 +61,7 @@ func run() -> void:
 	QuestState.gathered(state,{"quest_id":QUEST,"item_id":"base.material.kuaiye","quantity":1})
 	check(QuestStory.story(state).pending==["kuaiye_only"] and QuestTracking.objectives(QuestTracking.entries(state)[0]).size()==1,"three completes only the matching herb")
 	QuestState.gathered(state,{"quest_id":QUEST,"item_id":"base.material.xilutai","quantity":5})
-	check(state.quests[QUEST].counts.xilutai==3 and QuestState.stage(state.quests)=="returning" and "both" in QuestStory.story(state).pending,"counts cap at three and both required before return")
+	check(state.quests[QUEST].counts.xilutai==3 and QuestState.stage(state.quests)=="returning" and QuestStory.story(state).pending==["both"],"counts cap at three and both required before return")
 	# Legacy saves retain real progress and never consume or grant during migration.
 	var legacy := base.duplicate(true)
 	legacy.quests[QUEST].counts.kuaiye = 1
@@ -67,7 +78,8 @@ func run() -> void:
 	var completed := base.duplicate(true)
 	for id: String in completed.quests[QUEST].counts: completed.quests[QUEST].counts[id] = 1
 	completed.quests[QUEST].story.done.append("returning")
-	check(state.restore(completed).is_empty(),"legacy completed quest loads")
+	completed.quests[QUEST].story.pending=["kuaiye_only","both"]
+	check(state.restore(completed).is_empty() and QuestStory.story(state).pending.is_empty(),"legacy completed quest drops leftover remarks")
 	check(state.quests[QUEST].counts.kuaiye==3 and state.quests[QUEST].counts.xilutai==3 and QuestTracking.entries(state)[0].stage_id=="completed","completed legacy quest stays completed with full display counts")
 	var before := state.snapshot()
 	check(QuestStory.command(state,save_path,"accept").is_empty() and state.snapshot()==before,"completed legacy quest cannot pay twice")
@@ -102,6 +114,8 @@ func run() -> void:
 	check(state.restore(missing).is_empty(),"only two bitter herbs at confirmation")
 	before = state.snapshot()
 	check(QuestState.delivery_units(state).is_empty() and not QuestStory.command(state,save_path,"accept").is_empty() and state.snapshot()==before,"two herbs cannot settle and preserve pending payment")
+	check(QuestStory.command(state,save_path,"return_for_medicine").is_empty() and QuestStory.story(state).active.is_empty(),"short-stock old save can go back for herbs")
+	check(state.spirit_stones==int(before.spirit_stones) and state.snapshot().owned_units==before.owned_units,"return consumes nothing")
 	check(state.restore(ready).is_empty(),"restore full stock")
 	before = state.snapshot()
 	check(not QuestStory.command(state,directory+"missing/save.json","accept").is_empty() and state.snapshot()==before,"failed save consumes nothing")
@@ -109,7 +123,7 @@ func run() -> void:
 	var selected := QuestState.delivery_units(state)
 	var owned_count: int = state.snapshot().owned_units.size()
 	check(QuestStory.command(state,save_path,"accept").is_empty(),"confirm exact delivery")
-	check(state.spirit_stones==money+5 and state.snapshot().owned_units.size()==owned_count-6,"six herbs consumed and five stones awarded")
+	check(state.spirit_stones==money+20 and state.snapshot().owned_units.size()==owned_count-6,"six herbs consumed and twenty stones awarded")
 	for unit_id: String in selected:
 		check(not state.snapshot().owned_units.has(unit_id),"selected delivery unit removed")
 	check(RiverQuest.bag_count(state,"base.material.kuaiye")>=1 and RiverQuest.bag_count(state,"base.material.xilutai")>=1,"extra herbs retained")

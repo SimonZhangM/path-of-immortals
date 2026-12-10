@@ -1,5 +1,17 @@
 # 地图顶部状态栏（2026-09-16）
 
+战斗中双方气血、体力、灵力的当前值、斜杠及上限使用 1px 近黑色描边（`#090B0D`）。
+
+## 气血数值与右上角按钮（2026-12-10）
+
+任务追踪图标为三行圆点清单，悬浮提示显示当前绑定键，默认为 F。下方的「定位角色」通过点击使用。定位按钮下方的金色横线直接延伸至右边缘，原云纹已移除。
+
+气血的当前值和上限使用珊瑚红 `#FF727D`。任务追踪和角色定位按钮以各自中心等比缩小 15%，在 1920 基准布局中各右移 4px、上移 4px，显示尺寸为 30.6×30.6px。
+
+## 顶部状态栏文字提亮（2026-12-10）
+
+姓名、境界、四项资源的标签、体力／灵力／修为的数值，以及灵石和历练的标签与数值均在原文字色上向白色提亮 30%。姓名下的日期使用 `#FFF5DD`。资源条填色取原有各资源配色。[2K 实机状态栏](../artifacts/map-header-text-20261210/after-1440.png)
+
 ## 主角素材统一前缀（2026-12-02）
 
 当前assets目录中的name-bg及全部player-*图片已按用户要求统一命名，完整35图映射、原字节SHA、UID与导入参数校验值见[改名记录](sources/player-assets-prefix-renames-20261202.json)。
@@ -25,6 +37,10 @@
 | 气血 | zhuangtai-qx.webp | UI-player-zhuangtai-qx.webp |
 | 体力 | zhuangtai-tl.webp | UI-player-zhuangtai-tl.webp |
 | 灵力 | zhuangtai-ll.webp | UI-player-zhuangtai-ll.webp |
+
+2026-12-10，气血和灵力已采用下载目录的两张同名 PNG 转出的无损 WebP。源图为 376×376，导入缓存已刷新，双方从上述路径读取。[素材与显示核对](../artifacts/battle-resource-icons-20261210/)
+
+同日，按三张图共用的圆框模板统一裁切。源图取左上 `(35, 32)` 的 `306×306` 正方形，再等比显示于 `32×32` 槽内。按 Alpha 不低于 128 测量，三张外框主体均为 304×302 源像素，显示宽度约 31.8 设计像素。[主角近景](../artifacts/battle-resource-icon-alignment-20261210/player.png) · [敌方近景](../artifacts/battle-resource-icon-alignment-20261210/enemy.png)
 
 对应.import已同名迁移并刷新缓存，[源图SHA与UID记录](sources/player-status-icon-renames-20261202.json)。隔离目录导入与实际战斗静态渲染runner通过，双方六处图标均加载新路径且mipmap启用，1080p已目视；旧运行／测试路径零引用。未执行战斗结算或鼠标回归，真实档未改，重启生效。下方旧文件名保留作历史。
 

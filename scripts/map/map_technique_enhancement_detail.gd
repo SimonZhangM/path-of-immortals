@@ -50,13 +50,13 @@ func _init() -> void:
 	condition.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	condition.hide()
 
-func show_selection(book_id: String, rank: int, learning: MapLoadoutState) -> void:
+func show_selection(book_id: String, rank: int, progress: PracticeView) -> void:
 	if not enhancements.has(book_id) or not enhancements[book_id].ranks.has(str(rank)):
 		hide()
 		return
 	var page: Dictionary = enhancements[book_id].ranks[str(rank)]
 	has_prerequisite = not str(page.spell_id).is_empty()
-	state = learning
+	practice_view = progress
 	current_book_id = book_id
 	selected_spell_id = str(page.spell_id)
 	record = {}
@@ -96,7 +96,7 @@ func show_selection(book_id: String, rank: int, learning: MapLoadoutState) -> vo
 			cards.append(card)
 		options_scroll.scroll_vertical = 0
 	if not preview_choices.has(key):
-		var learned := learning.knowledge.branch(book_id, rank) if learning != null else ""
+		var learned := progress.knowledge.branch(book_id, rank) if progress.knowledge != null else ""
 		preview_choices[key] = learned if not learned.is_empty() else str(page.choices[0].branch_key)
 	_choose_preview(str(preview_choices[key]))
 	_layout()
@@ -113,7 +113,7 @@ func _choose_preview(branch_key: String) -> void:
 func _refresh_learning_condition() -> void:
 	# A stage is earned by the progression system; browsing and preview seeds
 	# cannot grant eligibility. Every choice in this rank shares its requirement.
-	progress_requirement_met = state != null and state.knowledge.level(current_book_id) >= selected_rank
+	progress_requirement_met = practice_view.knowledge != null and practice_view.knowledge.level(current_book_id) >= selected_rank
 	progress_condition_icon.visible = not has_prerequisite
 	labels.EnhancementCondition.visible = not has_prerequisite
 	progress_condition_icon.texture = load(layout.condition_true_texture if progress_requirement_met else layout.condition_false_texture)

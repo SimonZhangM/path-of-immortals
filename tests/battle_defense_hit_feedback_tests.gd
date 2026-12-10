@@ -51,7 +51,8 @@ func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: flo
 		var expected: bool = values[key] > 0 or key == "hp" and values.armor == 0 and values.shield == 0
 		check(effect.damage_labels.has(key) == expected, "only changed resource shown: " + key)
 		if expected:
-			check(effect.damage_labels[key].text == "-" + EffectSystem.number_text(values[key]), "actual decimal amount: " + key)
+			var displayed := str(ceili(values[key])) if key == "hp" else EffectSystem.number_text(values[key])
+			check(effect.damage_labels[key].text == "-" + displayed, "displayed loss for " + key)
 	return effect
 
 func check_misses(game: GameManager, ui: Control) -> void:

@@ -4,12 +4,17 @@ var separator := "/"
 var left_inset := 0.0
 var separator_offset := 0.0
 var gap := 5.0
+var baseline_offset := 0.0:
+	set(value):
+		if is_equal_approx(baseline_offset, value): return
+		baseline_offset = value
+		queue_redraw()
 var text := "":
 	set(value):
 		if text == value: return
 		text = value
 		queue_redraw()
-var shadow := false
+var outlined := false
 
 func _ready() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -30,10 +35,14 @@ func _draw() -> void:
 	var half := font.get_string_size(separator, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * .5
 	var left := text.get_slice(separator, 0).strip_edges()
 	var right := text.get_slice(separator, 1).strip_edges()
-	var baseline := (size.y - font.get_height(font_size)) * .5 + font.get_ascent(font_size)
+	var baseline := (size.y - font.get_height(font_size)) * .5 + font.get_ascent(font_size) + baseline_offset
 	var positions := [separator_center()-half-gap-font.get_string_size(left,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x, separator_center()-half, separator_center()+half+gap]
 	var parts := [left, separator, right]
+	var shadow_color := get_theme_color("font_shadow_color", "Label")
+	var shadow_offset := Vector2(get_theme_constant("shadow_offset_x", "Label"), get_theme_constant("shadow_offset_y", "Label"))
 	for i in 3:
 		var at := Vector2(positions[i],baseline)
-		if shadow: draw_string(font,at+Vector2(0,1),parts[i],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(0,0,0,.9))
+		if outlined:
+			draw_string_outline(font, at + shadow_offset, parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 2, shadow_color)
+			draw_string_outline(font, at, parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 2, Color.BLACK)
 		draw_string(font,at,parts[i],HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)

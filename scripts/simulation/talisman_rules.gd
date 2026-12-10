@@ -73,7 +73,7 @@ func can_use(member: PartyMemberState, item: ItemData, at: int) -> bool:
 	if sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or member.hp <= 0: return false
 	if subtype(item) == "passive" or int(member.cultivation.get("order", 0)) < 1 or not member.can_use_item(item): return false
 	var fee := sim.t01.costs(member, item, at)
-	if member.stamina < fee.x or member.spirit < fee.y or remaining(member,item,at) > 0: return false
+	if not sim.t01.can_pay(member, fee) or remaining(member,item,at) > 0: return false
 	if subtype(item) == "sustained":
 		var count := 0
 		for effect: Dictionary in member.temporary_effects.values():
@@ -173,7 +173,9 @@ func begin_weapon(owner: PartyMemberState, item: ItemData, target: PartyMemberSt
 	actions[serial] = {"left":int(item.combat.get("multi_hit",{}).get("count",1)),"hit":false,"blocked":false,"hp":0.0,"burn":sim.t01.layers(target,"灼烧") > 0,"refund":float(source.get("stamina_cost",0)),"source":source.duplicate(true)}
 
 func after_attack(owner: PartyMemberState, target: PartyMemberState, source: Dictionary, result: Dictionary, at: int, shield_broken: bool) -> void:
-	if shield_broken and target.hp > 0 and result.hit and source.get("kind","active") == "active": dispatch(target,"ordinary_barrier_broken",at,{})
+	# A counter can end the duel inside this attack, before the victory event.
+	if shield_broken and owner.hp > 0 and target.hp > 0 and result.hit and source.get("kind","active") == "active":
+		dispatch(target,"ordinary_barrier_broken",at,{})
 	var token: int = source.get("talisman_action",-1)
 	if not actions.has(token): return
 	var action: Dictionary = actions[token]

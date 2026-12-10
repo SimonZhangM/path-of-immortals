@@ -344,7 +344,7 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 					var error := next.restore(snapshot)
 					if not error.is_empty(): return error
 				"grant_coins":
-					if next.spirit_stones>1000000000-int(transfer.quantity): return "灵石已达持有上限，暂不能收下谢礼。"
+					if not next.can_credit_stones(int(transfer.quantity)): return "灵石数额超出存档可记录的范围。"
 					next.spirit_stones += int(transfer.quantity)
 				"spend_coins":
 					if next.spirit_stones<int(transfer.quantity):
@@ -359,7 +359,7 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 	else: return "未知支线指令。"
 	# Commit the thanks together with the final dialogue step; failures publish neither.
 	if action in ["advance","accept"] and story(next,id).active.is_empty() and completed(next,id) and def.has("completion_reward") and not next.has_reward(def.completion_reward.id) and (finishing_scene==def.final or def.scenes.get(finishing_scene,{}).get("completion_receipt",false)):
-		if next.spirit_stones>1000000000-int(def.completion_reward.quantity): return "灵石已达持有上限，暂不能收下谢礼。"
+		if not next.can_credit_stones(int(def.completion_reward.quantity)): return "灵石数额超出存档可记录的范围。"
 		var reward_error := next.add_reward(def.completion_reward)
 		if not reward_error.is_empty(): return reward_error
 	story(next,id).updated_at = WorldCalendar.current_day(next.calendar)

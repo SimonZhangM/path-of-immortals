@@ -53,6 +53,7 @@
         "base.dialogue.yesongnian.revisit.06"
       ],
       "story": [
+        "base.dialogue.yesongnian.story.travel_medicine",
         "base.dialogue.yesongnian.story.departure",
         "base.dialogue.yesongnian.story.return",
         "base.dialogue.yesongnian.chat.apprentice_price"
@@ -168,7 +169,7 @@
         },
         {
           "speaker": "player",
-          "text": "那账簿只能告诉咱们，哪些地方值得去看看。"
+          "text": "这么说，账本顶多帮咱们指个方向，真想弄清，还得去山里问问。"
         },
         {
           "speaker": "npc",
@@ -425,7 +426,7 @@
         },
         {
           "speaker": "player",
-          "text": "记得。先辨清药材，再按以前学过的法子研磨调配。"
+          "text": "记得。先认准草药，再照您教的法子捣碎调匀。"
         },
         {
           "speaker": "npc",
@@ -448,7 +449,7 @@
         {
           "id": "after_rescue",
           "requires_flags": [
-            "base.story.qingshihewan.rescue_completed"
+            "base.story.qingshihewan.cultivator_rescued"
           ],
           "lines": [
             {
@@ -477,7 +478,7 @@
             },
             {
               "speaker": "player",
-              "text": "用的都是平日认得的草药，照着您教的法子，在旁边研磨调配了些。没敢临时乱加别的。"
+              "text": "用的都是平日认得的草药，照您教的法子就地捣碎调了些，没敢乱添别的。"
             },
             {
               "speaker": "npc",
@@ -544,7 +545,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不过，别见着新本事就想一下子全学会。先把眼前的事做好，往后走得才稳当。"
+          "text": "不过，别见着新本事就眼热，想一口气全学会。先把眼前的活计练扎实，往后才稳当。"
         },
         {
           "speaker": "player",
@@ -570,7 +571,7 @@
         },
         {
           "speaker": "player",
-          "text": "用的都是平日认得的草药，照着您教的法子，在旁边研磨调配了些。没敢临时乱加别的。"
+          "text": "用的都是平日认得的草药，照您教的法子就地捣碎调了些，没敢乱添别的。"
         },
         {
           "speaker": "npc",
@@ -590,7 +591,7 @@
         }
       ],
       "requires_flags": [
-        "base.story.qingshihewan.rescue_completed"
+        "base.story.qingshihewan.cultivator_rescued"
       ],
       "excludes_flags": [
         "base.story.yesongnian.knows_rescue"
@@ -912,7 +913,7 @@
         },
         {
           "speaker": "player",
-          "text": "那往后我多帮您照看铺子。"
+          "text": "那我得空就来搭把手，您也能早些关一回门。"
         },
         {
           "speaker": "npc",
@@ -1191,7 +1192,7 @@
     },
     "base.dialogue.yesongnian.chat.apprentice_price": {
       "topic": "chat",
-      "label": "关于学徒买药",
+      "label": "自己人买药",
       "requires_flags": [
         "base.story.yesongnian.apprentice_discount_seen"
       ],
@@ -1206,7 +1207,7 @@
         },
         {
           "speaker": "player",
-          "text": "我还以为跟着您做学徒，多少有点方便呢。"
+          "text": "我给您扎过那么多药包，自己买药，就没个熟人的价呀？"
         },
         {
           "speaker": "npc",
@@ -1218,23 +1219,23 @@
         },
         {
           "speaker": "player",
-          "text": "那要是替铺子办事呢？"
+          "text": "那要是替铺里跑腿取药，这笔记谁的账？"
         },
         {
           "speaker": "npc",
-          "text": "替铺子办事，用铺子的药，哪有让你自己掏钱的道理？"
+          "text": "替铺里取的，自然记在铺里。还能叫跑腿的人垫钱？"
         },
         {
           "speaker": "npc",
-          "text": "不过公是公，私是私。你自己买的、替铺子领的、从山里采来卖的，账上都得分清楚。"
+          "text": "你若从山里采了药来卖，账就得倒过来记。那是我该给你钱。"
         },
         {
           "speaker": "player",
-          "text": "明白了。您这是怕我把账弄乱了。"
+          "text": "明白了。下回我自己来买药，可不能说是替您跑腿的。"
         },
         {
           "speaker": "npc",
-          "text": "你能把账弄明白，我就少操一份心。🙂"
+          "text": "你倒会想。熟人的价给你，账可一笔都不能少。🙂"
         }
       ]
     },
@@ -1353,6 +1354,62 @@
       "retire_flags": [
         "base.story.quest.yaoxiangruchang.map_dialogue"
       ]
+    },
+    "base.dialogue.yesongnian.story.travel_medicine": {
+      "topic": "chat",
+      "label": "临行前的小药包",
+      "requires_flags": [
+        "base.story.qinglanchujie.pharmacy_done"
+      ],
+      "retire_flags": [
+        "base.story.qinglan.joined"
+      ],
+      "lines": [
+        {
+          "speaker": "npc",
+          "text": "{player.familiar_name}，过来一下。"
+        },
+        {
+          "speaker": "player",
+          "text": "怎么了，叶伯？"
+        },
+        {
+          "speaker": "npc",
+          "text": "（从柜台下取出一个不大的油纸包，推到你面前。）拿着，收进包袱里。"
+        },
+        {
+          "speaker": "player",
+          "text": "这是……止血散和清凉膏？"
+        },
+        {
+          "speaker": "npc",
+          "text": "山上练功，磕着碰着常有的事。宗门里虽有丹药，寻常擦伤哪用得着动灵丹。"
+        },
+        {
+          "speaker": "player",
+          "text": "您什么时候替我包好的？"
+        },
+        {
+          "speaker": "npc",
+          "text": "昨儿收铺时顺手包的。铺里正好富余，别多想。"
+        },
+        {
+          "speaker": "player",
+          "text": "（接过药包，纸角折得整整齐齐，还带着淡淡的艾草香。）"
+        },
+        {
+          "speaker": "player",
+          "text": "那我收下了，谢谢叶伯。"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。用完了，下回下山再找我拿。"
+        },
+        {
+          "speaker": "npc",
+          "text": "行了，去忙你的吧，别总站在柜台边上。🙂"
+        }
+      ]
     }
   },
   "greetings": {
@@ -1379,7 +1436,7 @@
       {
         "entry": "base.dialogue.yesongnian.greeting.departure",
         "requires_flags": [
-          "base.story.qinglan.departure_ready"
+          "base.story.qinglanchujie.pharmacy_done"
         ],
         "excludes_flags": [
           "base.story.qinglan.joined"
@@ -1388,7 +1445,7 @@
       {
         "entry": "base.dialogue.yesongnian.greeting.rescue",
         "requires_flags": [
-          "base.story.qingshihewan.rescue_completed",
+          "base.story.qingshihewan.cultivator_rescued",
           "base.story.yesongnian.knows_rescue"
         ],
         "excludes_flags": []
@@ -1400,7 +1457,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "{player.familiar_name}，来了？药柜我刚盘过，今日倒不用你帮忙。歇会儿吧。"
+            "text": "{player.familiar_name}，来啦？我把药匾挪一挪，你坐窗边，那里敞亮。"
           }
         ]
       },
@@ -1432,7 +1489,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "{player.familiar_name}，最近认药的本事长进不少。就是做事还欠几分耐心。"
+            "text": "{player.familiar_name}，闻见什么了？今儿我只晒了一味药，你猜猜。"
           }
         ]
       },
@@ -1456,7 +1513,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "听说仙门那边有消息了？来，坐下。你这回怕是有不少话想说。"
+            "text": "行李收拾妥当了？进门坐会儿，别总这么来去匆匆的。"
           }
         ]
       },
@@ -1464,7 +1521,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "听说你在河湾救了个受伤的修士？做得不错。可下次遇上危险，先掂量掂量自己。"
+            "text": "上回你说在河湾救人，我还惦记着呢。下回伸手帮人，也留神自己脚下。"
           }
         ]
       }

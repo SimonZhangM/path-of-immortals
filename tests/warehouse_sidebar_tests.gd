@@ -1,5 +1,7 @@
 extends "res://tests/warehouse_inventory_tests.gd"
 
+const SECT := "base.warehouse.qinglanzong.home"
+
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
@@ -14,15 +16,10 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"map startup")
 	var state: MapLoadoutState = map.loadout
-	var item := ""
-	var other := ""
-	for record: Dictionary in state.storage_records():
-		if record.name == "火砂": item = record.id
-		elif other.is_empty() and record.category != "board": other = record.id
-	var snapshot := state.snapshot()
-	for i in 9: snapshot.owned_units["test.sidebar.fire.%d" % i] = item
-	check(state.restore(snapshot).is_empty(),"ten-unit fixture")
+	if DisplayServer.get_name() == "headless": set_warehouse_fixture(state, 10)
 	var baseline := state.snapshot()
+	var item := FIRE_SAND
+	var other := SWORD
 	if DisplayServer.get_name() == "headless": model_checks(state,item,other,baseline)
 	check(state.restore(baseline).is_empty(),"reset isolated fixture")
 	var ui: MapInventoryScreen = map.inventory_screen
@@ -55,6 +52,7 @@ func run() -> void:
 		check(sidebar.quantity == 1 and sidebar.minus_button.disabled,"input clamps min")
 		sidebar.amount.text_changed.emit("not a number")
 		check(sidebar.amount.text == "1","invalid input restores safe count")
+		var before_transfer := state.snapshot()
 		sidebar.set_quantity(3)
 		await click(actions.deposit_button.get_global_rect().get_center())
 		check(_count(state,item,true) == 3 and _count(state,item,false) == 7,"selected action deposits requested count")
@@ -63,23 +61,26 @@ func run() -> void:
 		check(sidebar.maximum == 3 and sidebar.owned.text == "当前拥有：3","withdraw max reads warehouse, not bag")
 		check(not find_card(ui,item).selected,"only one selected across both panes")
 		check((sidebar.direction.texture as AtlasTexture).atlas.resource_path.ends_with("jiantou1.webp"),"withdraw direction")
-		check(sidebar.status.text == "储物袋空间不足" and sidebar.capacity_text.text == "转移后：%d/99" % state.storage_used_slots(),"preview uses actual inventory, not display 100/100")
+		check(sidebar.status.text == "储物袋空间充足" and sidebar.capacity_text.text == "转移后：%d/%d" % [state.storage_used_slots(), state.storage_capacity_limit()],"preview uses the current bag limit and adds no slot for the existing stack")
 		await click(actions.withdraw_button.get_global_rect().get_center())
 		check(_count(state,item,true)==2 and _count(state,item,false)==8,"withdraw default one")
 		check(journal.history.size()==2,"two history rows")
 		var newest_id: int = journal.history[0].operation_id
 		var older_id: int = journal.history[1].operation_id
-		check(sidebar.find_child("Undo_%d" % older_id,true,false).disabled,"dependent older action unavailable")
+		var older_button: Button = sidebar.find_child("Undo_%d" % older_id,true,false)
+		check(older_button.disabled and not older_button.tooltip_text.is_empty(),"dependent older action explains why undo is unavailable")
 		await click(sidebar.find_child("Undo_%d" % newest_id,true,false).get_global_rect().get_center())
 		check(journal.history.size()==1 and _count(state,item,true)==3,"undo button restores own receipt")
 		check(not sidebar.find_child("Undo_%d" % older_id,true,false).disabled,"previous receipt becomes available again")
 		await click(sidebar.find_child("Undo_%d" % older_id,true,false).get_global_rect().get_center())
-		check(journal.history.is_empty() and state.snapshot()==baseline,"second undo restores baseline")
+		check(journal.history.is_empty() and state.snapshot() == before_transfer,"second undo restores the snapshot from before the first UI transfer")
 		# Existing shortcuts retain whole-stack behavior, and now also journal it.
 		await click(find_card(ui,item).get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)
 		check(_count(state,item,true)==10 and journal.history[0].units.size()==10,"right click remains whole stack")
 		map._close_home_warehouse()
 		check(journal.history.is_empty() and not sidebar.visible,"leaving warehouse clears visit history")
+		await check_warehouse_selection(map, baseline)
+		check_enhanced_receipts(state, baseline)
 	else:
 		var preview_item := item
 		for record: Dictionary in state.storage_records():
@@ -153,6 +154,102 @@ func _count(state: MapLoadoutState, item: String, warehouse: bool) -> int:
 		if record.id == item: return int(record.quantity)
 	return 0
 
+func select_bag_card(ui: MapInventoryScreen, item_id: String) -> void:
+	ui.catalog.set_filter("search", ui.loadout.records[item_id].name)
+	await settle()
+	var card := find_card(ui, item_id)
+	check(card != null, "selected definition has a bag card: " + item_id)
+	if card != null: await click(card.get_global_rect().get_center())
+
+func check_warehouse_selection(map: Node, baseline: Dictionary) -> void:
+	var state: MapLoadoutState = map.loadout
+	check(state.restore(baseline).is_empty(), "reset two-warehouse UI fixture")
+	var ui: MapInventoryScreen = map.inventory_screen
+	ui.set_warehouse(WAREHOUSE)
+	ui.show()
+	var sidebar = ui.warehouse_sidebar
+	var actions = ui.warehouse_actions
+	for id: String in [BAG, LETTER]:
+		await select_bag_card(ui, id)
+		check(sidebar.status.text == "不可存入" and sidebar.hint.text.contains("阵盘" if id == BAG else "关键物品") and sidebar.capacity_text.text == "当前：0/100", "protected card explains its restriction in an empty warehouse")
+		check(actions.deposit_button.disabled and not sidebar.amount.editable, "protected card disables single deposit and quantity")
+	var full := baseline.duplicate(true)
+	var units := {}
+	for id: String in state.records:
+		if id in [SWORD, BAG, LETTER] or state.is_key_item(id): continue
+		units["town." + id] = id
+		if units.size() == 100: break
+	full.owned_units.merge(units)
+	full.warehouses = {WAREHOUSE: units, SECT: {"sect.sword": SWORD}}
+	full.owned_units["sect.sword"] = SWORD
+	check(state.restore(full).is_empty(), "town full, sect one kind")
+	await select_bag_card(ui, SWORD)
+	check(actions.deposit_button.disabled and not sidebar.amount.editable and sidebar.status.text == "仓库空间不足" and sidebar.capacity_text.text == "转移后：101/100", "full town warehouse disables a new kind")
+	var before := state.snapshot()
+	await click(actions.deposit_button.get_global_rect().get_center())
+	check(state.snapshot() == before and map.warehouse_transfers.history.is_empty() and map.find_children("*","AcceptDialog",false,false).all(func(d): return not d.visible), "disabled button submits no command or error dialog")
+	var town_unit: String = units.keys()[0]
+	var drag := ui.warehouse_pane._warehouse_drag(town_unit)
+	check(ui._can_transfer(drag), "current visit accepts its own warehouse-to-bag drag")
+	map._close_home_warehouse()
+	ui.set_warehouse(SECT)
+	ui.show()
+	await settle()
+	check(ui.warehouse_pane.storage_capacity.text == "1/100" and ui.warehouse_pane.grid.get_child_count() == 1, "reused pane displays only the sect inventory")
+	check(not ui._can_transfer(drag), "the previous visit's drag cannot be used in the sect warehouse")
+	var current := ui.warehouse_pane._warehouse_drag("sect.sword")
+	check(ui._can_transfer(current), "bag accepts a current sect withdrawal")
+	current.warehouse_id = WAREHOUSE
+	check(not ui._can_transfer(current), "changing only the warehouse ID blocks a current-revision drag")
+	await select_bag_card(ui, SWORD)
+	check(not actions.deposit_button.disabled and sidebar.maximum == 1 and sidebar.capacity_text.text == "转移后：1/100", "same sword selectable in the other warehouse")
+	await click(actions.deposit_button.get_global_rect().get_center())
+	check(state.warehouses[SECT].has("sword") and state.warehouses[WAREHOUSE] == units and map.warehouse_transfers.history.size() == 1, "only the sect ledger and current visit receipt change")
+	map._close_home_warehouse()
+	ui.set_warehouse(WAREHOUSE)
+	ui.show()
+	await settle()
+	check(ui.warehouse_pane.storage_capacity.text == "100/100" and map.warehouse_transfers.history.is_empty(), "returning to town restores its count with empty visit history")
+	var legacy := baseline.duplicate(true)
+	legacy.bag_capacity = 1
+	legacy.warehouses = {WAREHOUSE: {"key.letter": LETTER, "extra.sand": FIRE_SAND}}
+	legacy.owned_units["extra.sand"] = FIRE_SAND
+	check(state.restore(legacy).is_empty() and state.storage_over_capacity(), "legacy overfull bag with a letter and matching sand in the warehouse")
+	await settle()
+	await click(find_card(ui.warehouse_pane, LETTER).get_global_rect().get_center())
+	check(not actions.withdraw_button.disabled and sidebar.status.text == "免占储物袋容量" and sidebar.hint.text.contains("超额"), "old warehouse key can be withdrawn into an overfull bag without consuming capacity")
+	await click(find_card(ui.warehouse_pane, FIRE_SAND).get_global_rect().get_center())
+	check(not actions.withdraw_button.disabled and sidebar.status.text == "可取回，储物袋超额", "ordinary matching sand can still merge into an overfull bag")
+	map._close_home_warehouse()
+
+func check_enhanced_receipts(state: MapLoadoutState, baseline: Dictionary) -> void:
+	var raw := baseline.duplicate(true)
+	raw.owned_units = {"plain": SWORD, "plus.a": SWORD, "plus.b": SWORD, "stored.plain": SWORD, "stored.plus": SWORD, "active.board": BAG}
+	raw.unit_enhancements = {"plus.a": 1, "plus.b": 1, "stored.plus": 1}
+	raw.warehouses = {WAREHOUSE: {"stored.plain": SWORD, "stored.plus": SWORD}}
+	check(state.restore(raw).is_empty(), "both sides hold base and enhanced swords")
+	var journal = Transfer.new()
+	var path := "user://warehouse-enhancements.json"
+	check(Transfer.preview(state,WAREHOUSE,"plus.a",false).available == 2 and Transfer.preview(state,WAREHOUSE,"stored.plus",true).available == 1, "preview counts only the selected stage on each side")
+	check(journal.transfer(state,WAREHOUSE,"plus.a",false,path,false,1).is_empty(), "deposit exactly one enhanced unit")
+	var first: Dictionary = journal.history[0].duplicate(true)
+	check(first.units.size() == 1 and raw.unit_enhancements.get(first.units.keys()[0]) == 1, "receipt records the actual enhanced unit")
+	check(journal.transfer(state,WAREHOUSE,"plain",false,path,false,1).is_empty(), "deposit one base unit independently")
+	var saved := FileAccess.get_file_as_bytes(path)
+	var receipt_state := state.snapshot()
+	var receipts: Array = journal.history.duplicate(true)
+	var obstruction := ProjectSettings.globalize_path(path + ".tmp")
+	check(DirAccess.make_dir_absolute(obstruction) == OK, "block the same save path after both receipts are on record")
+	check(not journal.revert(state,first.operation_id,path).is_empty() and state.snapshot() == receipt_state and journal.history == receipts and FileAccess.get_file_as_bytes(path) == saved, "failed older undo retains both receipts, exact units and working file bytes")
+	check(not journal.transfer(state,WAREHOUSE,"stored.plus",true,path,false,1).is_empty() and state.snapshot() == receipt_state and journal.history == receipts and FileAccess.get_file_as_bytes(path) == saved, "failed new transfer retains both receipts, exact units and working file bytes")
+	check(DirAccess.remove_absolute(obstruction) == OK, "unblock the original save path")
+	check(journal.revert(state,first.operation_id,path).is_empty() and state.warehouses[WAREHOUSE].has("plain") and state.carried_owned().has(first.units.keys()[0]), "undo older enhanced receipt without moving the base sword")
+	check(journal.transfer(state,WAREHOUSE,"stored.plus",true,path,false,1).is_empty() and raw.unit_enhancements.get(journal.history[0].units.keys()[0]) == 1, "partial withdrawal selects the requested enhancement stage")
+	check(journal.transfer(state,WAREHOUSE,"",false,path,true).is_empty() and state.warehouses[WAREHOUSE].size() == 5, "bulk deposit includes both stages")
+	check(journal.transfer(state,WAREHOUSE,"",true,path,true).is_empty() and state.warehouses.is_empty(), "bulk withdraw returns both stages")
+	var copy := MapLoadoutStore.candidate(state)
+	check(copy.error.is_empty() and MapLoadoutStore.load_into(copy.state,path).is_empty() and copy.state.carried_owned() == raw.owned_units and copy.state.unit_enhancements == raw.unit_enhancements, "all physical IDs and enhancement stages survive the disk round trip")
+
 func model_checks(state: MapLoadoutState, item: String, other: String, baseline: Dictionary) -> void:
 	var journal = Transfer.new()
 	check(not journal.transfer(state,WAREHOUSE,item,false,"",false,11).is_empty(),"excess rejected")
@@ -199,7 +296,7 @@ func model_checks(state: MapLoadoutState, item: String, other: String, baseline:
 	older_id = journal.history[0].operation_id
 	check(journal.transfer(state,WAREHOUSE,"",false,"",true).is_empty(),"bulk transfer")
 	newer_id = journal.history[0].operation_id
-	check(state.storage_records().size()==1 and state.storage_records()[0].get("board_layout","")==state.board.id,"bulk protects active board")
+	check(state.carried_owned() == {"active.board": BAG, "key.letter": LETTER},"bulk leaves the active board and protected letter with the player")
 	check(journal.revert(state,older_id,"").is_empty(),"independent single undo after bulk")
 	check(journal.revert(state,newer_id,"").is_empty() and state.snapshot()==baseline,"bulk exact undo conserves other action")
 	check(journal.transfer(state,WAREHOUSE,item,false,"").is_empty(),"withdraw fixture full deposit")
@@ -210,10 +307,10 @@ func model_checks(state: MapLoadoutState, item: String, other: String, baseline:
 	var path := "res://artifacts/warehouse-sidebar-undo-%d.json" % Time.get_ticks_usec()
 	check(journal.revert(state,journal.history[0].operation_id,path).is_empty(),"undo saves atomically")
 	var reloaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
-	check(MapLoadoutStore.load_into(reloaded,path).is_empty() and reloaded.snapshot()==state.snapshot(),"saved undo survives reload")
+	check(MapLoadoutStore.load_into(reloaded,path).is_empty() and JSON.parse_string(JSON.stringify(reloaded.snapshot()))==JSON.parse_string(JSON.stringify(state.snapshot())),"saved undo survives reload")
 	check(state.restore(baseline).is_empty(),"reset withdrawal fixture")
 	journal.clear()
-	check(not Transfer.preview(state,WAREHOUSE,item,true).sufficient,"actual bag over capacity warning")
+	check(Transfer.preview(state,WAREHOUSE,item,false).available == 10,"source preview counts all ten loose units")
 	check(Transfer.preview(state,WAREHOUSE,item,false).projected==1,"new destination kind consumes one slot")
 	check(journal.transfer(state,WAREHOUSE,item,false,"",false,1).is_empty(),"first history")
 	check(Transfer.preview(state,WAREHOUSE,item,false).projected==1,"existing kind consumes no extra slot")

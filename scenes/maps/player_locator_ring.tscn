@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui_jihuoguangquan.png" id="1_atlas"]
+
+[sub_resource type="AtlasTexture" id="Crosshair"]
+atlas = ExtResource("1_atlas")
+region = Rect2(100, 34, 76, 77)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Ring"]
+atlas = ExtResource("1_atlas")
+region = Rect2(2, 15, 96, 96)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="Light"]
+atlas = ExtResource("1_atlas")
+region = Rect2(100, 2, 30, 30)
+filter_clip = true
+
+[sub_resource type="Animation" id="Pulse"]
+resource_name = "pulse"
+length = 0.8333
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Ring:rotation_degrees")
+tracks/0/loop_wrap = false
+tracks/0/keys = {"times": PackedFloat32Array(0, 0.8333), "transitions": PackedFloat32Array(1, 1), "update": 0, "values": [-180.0, 0.0]}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Ring:scale")
+tracks/1/keys = {"times": PackedFloat32Array(0, 0.4, 0.8333), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(1, 1), Vector2(1.2, 1.2), Vector2(1, 1)]}
+tracks/2/type = "value"
+tracks/2/path = NodePath("Crosshair:self_modulate:a")
+tracks/2/keys = {"times": PackedFloat32Array(0, 0.2333, 0.4, 0.4666, 0.5333, 0.6666, 0.8333), "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1), "update": 0, "values": [1.0, 1.0, 0.65882, 0.41569, 0.65882, 1.0, 1.0]}
+tracks/3/type = "value"
+tracks/3/path = NodePath("Light:scale")
+tracks/3/keys = {"times": PackedFloat32Array(0, 0.3333, 0.6666), "transitions": PackedFloat32Array(1, 1, 1), "update": 0, "values": [Vector2(0.8, 0.8), Vector2(1.2, 1.2), Vector2(0.8, 0.8)]}
+
+[sub_resource type="AnimationLibrary" id="Animations"]
+_data = {&"pulse": SubResource("Pulse")}
+
+[node name="LocatorRing" type="Node2D"]
+z_index = 1
+
+[node name="Crosshair" type="Sprite2D" parent="."]
+texture = SubResource("Crosshair")
+
+[node name="Ring" type="Sprite2D" parent="."]
+texture = SubResource("Ring")
+
+[node name="Light" type="Sprite2D" parent="."]
+texture = SubResource("Light")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {&"": SubResource("Animations")}
+
+[node name="Lifetime" type="Timer" parent="."]
+wait_time = 2.0
+one_shot = true
+
+[connection signal="timeout" from="Lifetime" to="AnimationPlayer" method="stop"]
+[connection signal="timeout" from="Lifetime" to="." method="hide"]

@@ -1,5 +1,7 @@
 extends "res://tests/breakthrough_audio_tests.gd"
 
+const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
+
 func reload_home() -> void:
 	map.deactivate_location()
 	map.free()
@@ -29,10 +31,24 @@ func run() -> void:
 	check(HomecomingQuest.configuration_error().is_empty(),"new dialogue configuration")
 	check(not HomecomingQuest.rejoice_available(state),"mortal cannot celebrate")
 	var flow: RefCounted=map.breakthrough_session
+	current_scene=map
+	path=Slots.working_path()
+	map.inventory_save_path=path
+	flow.runtime.save_path=path
+	root.get_node("GameSettings").apply_values({"quick_save":true})
 	check(flow.start(),"start real breakthrough")
+	Meta.start(path)
+	var clock := root.get_node("SavePlaytime")
+	clock._process(0.0)
+	check(Files.write(Slots.quick_path(),state.snapshot())==OK,"seed previous 01")
+	var old_quick := FileAccess.get_sha256(Slots.quick_path())
+	check(DirAccess.make_dir_absolute(Slots.quick_path()+".tmp")==OK,"block 01 only")
 	state.growth.breakthrough_attempt.progress=19900
 	flow.advance(9)
 	check(flow.phase=="succeeded" and state.growth.realm==1 and state.narrative.flags.get(HomecomingQuest.FIRST_QI_FLAG,false),"real payment reaches qi")
+	var frozen := Checkpoints.pending_quick.duplicate(true)
+	check(frozen.get("save_info",{}).get("checkpoint_reason")=="breakthrough_complete" and JSON.parse_string(JSON.stringify(frozen.growth))==Files.read(path).growth,"working file and queued 01 both contain the successful settlement")
+	check(FileAccess.get_sha256(Slots.quick_path())==old_quick and Checkpoints.retry_seconds==5.0,"01 stays intact while the successful action is queued")
 	check(HomecomingQuest.story(state).active.is_empty() and not HomecomingQuest.completed(state),"success alone does not play or complete story")
 	map.homecoming_story_controller._process(0)
 	check(HomecomingQuest.story(state).active.is_empty(),"startup recovery cannot interrupt breakthrough overlay")
@@ -59,6 +75,10 @@ func run() -> void:
 	map._breakthrough_result_tween.custom_step(1.001)
 	check(not map.is_breakthrough_open() and map.dialogue.visible,"confirmation automatically opens dialogue")
 	check(HomecomingQuest.story(state).active=="rejoice" and HomecomingQuest.story(state).line==0,"starts at first line without clicking home")
+	check(Checkpoints.pending_quick.save_info.checkpoint_reason=="homecoming_story" and Checkpoints.pending_quick.quests[HomecomingQuest.ID].active=="rejoice","starting rejoice queues the newer committed story snapshot")
+	check(DirAccess.remove_absolute(Slots.quick_path()+".tmp")==OK,"unblock 01 during rejoice")
+	clock._process(5.0)
+	check(FileAccess.get_sha256(Slots.quick_path())==old_quick and not Checkpoints.pending_quick.is_empty(),"unsafe dialogue cannot dispatch a timed retry")
 	check(map.travel.paused and map.event_state.is_active(),"story owns map input")
 	var entry := HomecomingQuest.display_entry(state,{})
 	check(entry.stage_id=="rejoice" and not entry.has_locked_next and not entry.objectives.back().completed,"final conversation remains required")
@@ -66,6 +86,8 @@ func run() -> void:
 	var owned := state.carried_owned().duplicate(true)
 	for i in 3: map._advance_dialogue()
 	check(HomecomingQuest.story(state).line==3,"advance to mother's happy confirmation")
+	var updated_quick := Files.read(Slots.quick_path())
+	check(updated_quick.save_info.checkpoint_reason=="homecoming_story" and updated_quick.quests[HomecomingQuest.ID].line==3 and Checkpoints.pending_quick.is_empty(),"next successful story write replaces the pending 01 with its own committed line")
 	if DisplayServer.get_name()!="headless": await capture("mother-rejoice-1080p")
 	await reload_home()
 	check(HomecomingQuest.story(state).active=="rejoice" and HomecomingQuest.story(state).line==3 and map.dialogue.visible,"disk reload resumes exact dialogue line")
@@ -97,19 +119,49 @@ func run() -> void:
 	map.set_breakthrough_open(true)
 	flow=map.breakthrough_session
 	flow.set_paused(false)
+	old_quick=FileAccess.get_sha256(Slots.quick_path())
+	check(DirAccess.make_dir_absolute(Slots.quick_path()+".tmp")==OK,"block only 01 at timeout")
 	flow.advance(1)
 	check(flow.phase=="failed","actual deadline failure")
+	frozen=Checkpoints.pending_quick.duplicate(true)
+	check(frozen.get("save_info",{}).get("checkpoint_reason")=="breakthrough_complete" and JSON.parse_string(JSON.stringify(frozen.growth))==Files.read(path).growth and frozen.growth.breakthrough_attempt.phase=="failed","timeout also persists its earned result before queuing 01")
 	flow.activate_primary()
 	await click(map.breakthrough_screen.result_view.confirm_button)
 	check(not map.is_breakthrough_open() and HomecomingQuest.story(state).active.is_empty() and not HomecomingQuest.completed(state),"failed result returns freely without success dialogue")
+	check(DirAccess.remove_absolute(Slots.quick_path()+".tmp")==OK and map.can_save_timed_checkpoint(),"confirmed failure returns to safe map with 01 writable")
+	clock._process(4.0)
+	check(FileAccess.get_sha256(Slots.quick_path())==old_quick and Checkpoints.retry_seconds==1.0,"retry waits four foreground seconds without writing")
+	clock._process(1.0)
+	check(Files.read(Slots.quick_path())==JSON.parse_string(JSON.stringify(frozen)) and Checkpoints.pending_quick.is_empty(),"fifth second writes exact frozen terminal 01 despite confirmation having cleared the working attempt")
 	state.growth=CultivationGrowth.initial(1)
 	check(not HomecomingQuest.rejoice_available(state),"high realm without actual first-qi flag does not fake story")
-	# Closing the successful panel via the ordinary T/Esc path also resumes the story.
-	check(state.restore(successful).is_empty(),"restore success for ordinary close")
-	map.breakthrough_session.runtime.bind(state,map.player_status,path)
-	map.set_breakthrough_open(true)
-	map.set_breakthrough_open(false)
-	check(HomecomingQuest.story(state).active=="rejoice","ordinary successful close starts dialogue too")
+	# The completed shortcut cannot reopen. Earn success with the panel already open.
+	for example in [[KEY_T, false], [KEY_ESCAPE, false], [KEY_T, true], [KEY_ESCAPE, true]]:
+		var key: Key = example[0]
+		check(state.restore(baseline).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"restore eligible mortal for skip path")
+		await reload_home()
+		map.set_breakthrough_open(true)
+		flow=map.breakthrough_session
+		check(map.is_breakthrough_open() and flow.start(),"open before real promotion")
+		state.growth.breakthrough_attempt.progress=19900
+		flow.advance(9)
+		if example[1]:
+			await click(map.breakthrough_screen.start_button)
+			picture=map.breakthrough_screen.completion_illustration
+			picture._group_tween.pause()
+			picture._group_tween.custom_step(1.001)
+			picture.dismiss()
+			picture._group_tween.pause()
+			picture._group_tween.custom_step(1.001)
+			check(map.breakthrough_screen.result_view.visible,"shortcut starts on the visible result page")
+		var input := InputEventKey.new()
+		input.keycode=key
+		input.physical_keycode=key
+		input.pressed=true
+		root.push_input(input,true)
+		await settle()
+		check(not map.is_breakthrough_open() and map.dialogue.visible and HomecomingQuest.story(state).active=="rejoice","skip starts rejoice from already-open successful panel or results")
+		check(Files.read(path).growth.breakthrough_attempt.phase=="succeeded" and not state.map_shortcut_available("map_breakthrough"),"skip retains successful receipt with completed shortcut hidden")
 	print("HOMECOMING REJOICE: %d checks, %d failures; %s"%[checks,failures,directory])
 	map.deactivate_location()
 	map.free()

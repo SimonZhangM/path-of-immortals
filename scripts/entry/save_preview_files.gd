@@ -6,11 +6,14 @@ static func base_path(path: String) -> String:
 static func image_path(path: String, hash_value: String) -> String:
 	return base_path(path) + ".preview-" + hash_value + ".webp"
 
-static func find(path: String) -> String:
+static func expected_path(path: String) -> String:
 	var source := path if FileAccess.file_exists(path) else path + ".bak"
 	if not FileAccess.file_exists(source): return ""
-	var result := image_path(source, FileAccess.get_sha256(source))
-	return result if FileAccess.file_exists(result) else ""
+	return image_path(source, FileAccess.get_sha256(source))
+
+static func find(path: String) -> String:
+	var result := expected_path(path)
+	return result if not result.is_empty() and FileAccess.file_exists(result) else ""
 
 static func retained_hashes(path: String) -> Array[String]:
 	var result: Array[String] = []

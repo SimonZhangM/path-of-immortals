@@ -1,9 +1,9 @@
 [
-  {"element_id": "base.element.metal", "label": "金", "color": "ffdf66", "text_color": "f7dc7d"},
-  {"element_id": "base.element.wood", "label": "木", "color": "a2f56d"},
-  {"element_id": "base.element.water", "label": "水", "color": "62c8ff"},
-  {"element_id": "base.element.fire", "label": "火", "color": "ff7168"},
-  {"element_id": "base.element.earth", "label": "土", "color": "d9b56c"},
-  {"element_id": "base.element.wind", "label": "风", "color": "70f0e4"},
-  {"element_id": "base.element.thunder", "label": "雷", "color": "d0a0ff"}
+  {"element_id": "base.element.metal", "label": "金", "color": "ffdf66", "text_color": "f7dc7d", "spell_slot": {"core": "fffbd3", "glow": "ffbd36", "edge": "ec8314"}},
+  {"element_id": "base.element.wood", "label": "木", "color": "a2f56d", "spell_slot": {"core": "e4ffb6", "glow": "72ea4a", "edge": "21823b"}},
+  {"element_id": "base.element.water", "label": "水", "color": "62c8ff", "spell_slot": {"core": "d6f2ff", "glow": "459fff", "edge": "2355bb"}},
+  {"element_id": "base.element.fire", "label": "火", "color": "ff7168", "spell_slot": {"core": "ffe4ad", "glow": "ff6832", "edge": "c52b26"}},
+  {"element_id": "base.element.earth", "label": "土", "color": "d9b56c", "spell_slot": {"core": "ffe2bf", "glow": "ca915c", "edge": "805137"}},
+  {"element_id": "base.element.wind", "label": "风", "color": "70f0e4", "spell_slot": {"core": "caffef", "glow": "42ddc0", "edge": "238d85"}},
+  {"element_id": "base.element.thunder", "label": "雷", "color": "d0a0ff", "spell_slot": {"core": "f2dfff", "glow": "b378ff", "edge": "6732bd"}}
 ]

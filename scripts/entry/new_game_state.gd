@@ -38,7 +38,8 @@ static func create(details: Dictionary, registry: ContentRegistry) -> Dictionary
 		return _failure("正式开局阵盘或凡人境界配置无效。")
 	if registry.get_character(config.get("character_id", "")).is_empty():
 		return _failure("正式开局角色定义不存在。")
-	for field in ["spirit_stones", "experience", "cultivation_progress", "initial_age"]:
+	if MapLoadoutState.read_stones(config.get("spirit_stones"))<0: return _failure("正式开局灵石数值无效。")
+	for field in ["experience", "cultivation_progress", "initial_age"]:
 		if not WorldCalendar.integer_between(config.get(field), 0, 1000000000):
 			return _failure("正式开局数值无效：" + field)
 	if not ContentRegistry._positive_integer(config.get("bag_capacity")):

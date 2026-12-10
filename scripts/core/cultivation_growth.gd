@@ -86,6 +86,23 @@ static func valid_breakthrough_result(attempt: Dictionary, required: int) -> boo
 		if attempt.phase=="failed" and gains[key]!=0: return false
 	return int(result.progress)==required if attempt.phase=="succeeded" else int(result.progress)<required
 
+# Older v2 settlement rounded both halves of a midnight split independently.
+# Repair only that one-tick signature on a parsed file. restore() still checks the entire candidate.
+static func repair_saved_deadline(growth: Variant) -> bool:
+	if not growth is Dictionary: return false
+	var attempt: Variant=growth.get("breakthrough_attempt")
+	if not attempt is Dictionary or attempt.get("id")!="base.breakthrough.first_qi" or attempt.get("version")!=2: return false
+	if attempt.get("phase") not in ["failed","succeeded"] or not attempt.get("result") is Dictionary: return false
+	var rule: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/breakthrough_rules.json")).first_qi
+	var limit := int(rule.max_days)*int(rule.day_seconds)*1000000
+	if not WorldCalendar.integer_between(attempt.get("elapsed_usec"),limit+1,limit+1): return false
+	var history: Variant=attempt.get("recent_gains",[])
+	if not history is Array: return false
+	if not history.is_empty() and history.back() is Dictionary and WorldCalendar.integer_between(history.back().get("at_usec"),limit+1,limit+1):
+		history.back().at_usec=limit
+	attempt.elapsed_usec=limit
+	return true
+
 static func migrate_breakthrough_attempt(growth: Dictionary) -> void:
 	var attempt: Dictionary=growth.get("breakthrough_attempt",{})
 	if attempt.is_empty() or attempt.version!=1 or attempt.phase not in ["running","paused"]: return

@@ -35,6 +35,7 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
+	seed_quest_save(Slots.working_path(),QuestStory.data.home.map_id,3)
 	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = Slots.working_path()
 	map.defer_map_music = true
@@ -47,6 +48,9 @@ func run() -> void:
 	var state: MapLoadoutState = map.loadout
 	save_path = map.inventory_save_path
 	check(library.load_file("res://data/dialogues/yesongnian.json").is_empty(),"updated dialogue definition validates")
+	# A legacy player who previously unlocked the journal keeps that shortcut when migrating.
+	state.quests[QuestState.ID].counts.talk = 1
+	state.sync_map_shortcuts()
 	var raw := state.snapshot()
 	raw.erase("quests")
 	check(state.restore(raw).is_empty() and state.quests[QuestState.ID].counts.talk==0,"legacy save begins objective one without inferring progress")
@@ -75,7 +79,7 @@ func run() -> void:
 		check(body.people_slots.get_child(0).get_child(0).size.is_equal_approx(Vector2(118,118)),"square portrait slot")
 		check(is_equal_approx(body.people_slots.get_child(0).get_global_rect().get_center().x,body.frames.people.get_global_rect().get_center().x),"one portrait centered")
 		check(body.people_slots.get_child(0).get_child(0).get_node("PortraitBorder").get_theme_stylebox("panel").border_color==screen.Inventory.MAIN_PANEL_BORDER_COLOR,"portrait rim matches right panel")
-		check(body.reward_slots.get_child(0).get_child(0).get_node("RewardQuantity").text=="+5","actual reward plus quantity badge")
+		check(body.reward_slots.get_child(0).get_child(0).get_node("RewardQuantity").text=="+20","actual reward plus quantity badge")
 		check(body.objective_rows.get_child(0) is HSeparator,"permanent first divider")
 		await capture("initial-%dx%d" % [resolution.x,resolution.y])
 	if "--visual-only" in OS.get_cmdline_user_args():
@@ -91,9 +95,11 @@ func run() -> void:
 	root.size = Vector2i(1920,1080)
 	check(QuestTracking.commit(state,{"ids":[QuestState.ID],"shown":true},save_path).is_empty(),"track quest before real dialogue and gathering")
 	var herb := {"id":"base.map_event.quest_test.kuaiye","item_id":"base.material.kuaiye","reward_prefix":"base.map_reward.quest_test.kuaiye"}
+	var early_herb := {"id":"base.map_event.quest_test.early","item_id":"base.material.kuaiye","reward_prefix":"base.map_reward.quest_test.early"}
+	var town_herb := {"id":"base.map_event.quest_test.town","item_id":"base.material.kuaiye","reward_prefix":"base.map_reward.quest_test.town"}
 	var moss := {"id":"base.map_event.quest_test.xilutai","item_id":"base.material.xilutai","reward_prefix":"base.map_reward.quest_test.xilutai"}
 	var rng := RandomNumberGenerator.new()
-	check(MapGatheringRewards.prepare(state,herb,"base.gathering.quick",save_path,rng).is_empty(),"pre-quest gathering can exist")
+	check(MapGatheringRewards.prepare(state,early_herb,"base.gathering.quick",save_path,rng).is_empty(),"pre-quest gathering can exist")
 	check(command(state,"visit").is_empty(),"visit elder")
 	state.set_map_location(QuestStory.data.shop.map_id,QuestStory.data.shop.point_id)
 	check(QuestStory.command(state,save_path,"begin","morning").is_empty(),"begin authored morning quest dialogue")
@@ -106,8 +112,8 @@ func run() -> void:
 	check(QuestTracking.objectives(travel_entry).size()==1 and QuestTracking.targets(travel_entry).size()==1,"tracker travel goal points only to slope entrance")
 	await capture("travel-before-arrival")
 	check(body.objective_rows.get_node("Objective_talk/ObjectiveText") is Label,"completed text stays plain, no strike-through")
-	check(MapGatheringRewards.claim(state,herb,save_path).is_empty() and state.quests[QuestState.ID].counts.kuaiye==0,"pre-arrangement gathering and old inventory do not count")
-	gather(state,herb)
+	check(MapGatheringRewards.claim(state,early_herb,save_path).is_empty() and state.quests[QuestState.ID].counts.kuaiye==0,"pre-arrangement gathering and old inventory do not count")
+	gather(state,town_herb)
 	check(state.quests[QuestState.ID].counts.kuaiye==0,"collection before slope entry cannot advance the unrevealed gathering objective")
 	state.set_map_location("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	check(state.quests[QuestState.ID].counts.visit==1,"actual map arrival completes location objective")
@@ -159,11 +165,11 @@ func run() -> void:
 	var money := state.spirit_stones
 	var owned_count: int = state.snapshot().owned_units.size()
 	check(QuestStory.command(state,save_path,"accept").is_empty(),"receive return payment")
-	check(state.quests[QuestState.ID].counts.deliver==1 and state.spirit_stones==money+5,"delivery completes with exact authored payment")
+	check(state.quests[QuestState.ID].counts.deliver==1 and state.spirit_stones==money+20,"delivery completes with exact authored payment")
 	check(state.quest_tracking.ids.is_empty(),"real delivery automatically removes tracked quest")
 	check(state.snapshot().owned_units.size()==owned_count-6,"only three of each herb consumed; extras retained")
 	before = state.snapshot()
-	check(QuestStory.command(state,save_path,"accept").is_empty() and state.spirit_stones==money+5,"completion cannot pay twice")
+	check(QuestStory.command(state,save_path,"accept").is_empty() and state.spirit_stones==money+20,"completion cannot pay twice")
 	var restored := MapLoadoutStore.candidate(state).state as MapLoadoutState
 	var reload_error := MapLoadoutStore.load_into(restored,save_path)
 	check(reload_error.is_empty() and restored.quests==state.quests and restored.spirit_stones==state.spirit_stones,"quest and payment persist across reload: %s; %s vs %s" % [reload_error,restored.quests,state.quests])

@@ -302,7 +302,6 @@ func _start_new_game(details: Dictionary) -> void:
 		_creation_failed(cover, "新角色存档暂不可读取，请重试。")
 		return
 	var router = load("res://scenes/maps/session_start.tscn").instantiate()
-	router.illustrated_loading = true
 	router.inventory_save_path = created_save_path
 	get_window().title = "苍澜界"
 	tree.root.add_child(router)

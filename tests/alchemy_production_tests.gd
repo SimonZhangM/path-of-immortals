@@ -30,18 +30,15 @@ func check_overfull_bag(empty: MapLoadoutState, row: Dictionary) -> void:
 		check(stocked.restore(raw).is_empty() and stocked.storage_used_slots()==43 and stocked.storage_capacity_limit()==40, "43 kinds before firing")
 		var before := stocked.snapshot()
 		var result := Alchemy.execute(stocked, row.id, 1, OUT+"overfull.json")
-		if remaining_kinds == 2:
-			check(not result.error.is_empty() and stocked.snapshot()==before, "net increase while overfull rejected atomically")
-		else:
-			check(result.error.is_empty() and result.get("produced",0)==3, "net decrease or equal count permits successful furnace "+str(remaining_kinds))
-			check(stocked.storage_used_slots()==42+remaining_kinds, "final bag uses projected slots")
-			check(stocked.spirit_stones==int(before.spirit_stones)-int(row.stone_cost), "furnace charged once")
-			if result.error.is_empty():
-				var loaded: MapLoadoutState = MapLoadoutStore.candidate(empty).state
-				var load_error := MapLoadoutStore.load_into(loaded, OUT+"overfull.json")
-				check(load_error.is_empty(), "overfull bag reloads: "+load_error)
-				# JSON decodes numbers as floats, including the shortcut record version.
-				check(JSON.parse_string(JSON.stringify(loaded.snapshot()))==JSON.parse_string(JSON.stringify(stocked.snapshot())), "overfull result and ledger reload together")
+		check(result.error.is_empty() and result.get("produced",0)==3, "overfull bag receives furnace output "+str(remaining_kinds))
+		check(stocked.storage_used_slots()==42+remaining_kinds, "final bag uses projected slots")
+		check(stocked.spirit_stones==int(before.spirit_stones)-int(row.stone_cost), "furnace charged once")
+		if result.error.is_empty():
+			var loaded: MapLoadoutState = MapLoadoutStore.candidate(empty).state
+			var load_error := MapLoadoutStore.load_into(loaded, OUT+"overfull.json")
+			check(load_error.is_empty(), "overfull bag reloads: "+load_error)
+			# JSON decodes numbers as floats, including the shortcut record version.
+			check(JSON.parse_string(JSON.stringify(loaded.snapshot()))==JSON.parse_string(JSON.stringify(stocked.snapshot())), "overfull result and ledger reload together")
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -80,9 +77,9 @@ func run() -> void:
 			if id not in unique: unique.append(id)
 			return unique,[]).size()==40: break
 	check(crowded.restore(crowded_snapshot,true).is_empty(),"fill bag to exactly forty kinds")
-	crowded_snapshot=crowded.snapshot()
-	check(not Alchemy.execute(crowded,row.id,20,"").error.is_empty(),"output overflow rejected")
-	check(crowded.snapshot()==crowded_snapshot,"capacity failure atomic")
+	var overflow_result := Alchemy.execute(crowded,row.id,20,"")
+	check(overflow_result.error.is_empty() and overflow_result.produced>0,"full bag accepts successful furnace outputs")
+	check(crowded.storage_over_capacity() and count(crowded,row.output_item_id)==overflow_result.produced,"all produced pills enter the overfull bag")
 	var starved := funded(state,row,1)
 	starved.spirit_stones=0
 	check(not Alchemy.execute(starved,row.id,1,"").error.is_empty(),"insufficient funds")

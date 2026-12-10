@@ -7,7 +7,7 @@
       "level": 1,
       "spell": {
         "name": "守岳式",
-        "description": "：待发后抵消下一次合格暴击，本次直接伤害包减伤20%。 冷却8秒；本术消耗6灵力。",
+        "description": "：待发后抵消下一次合格暴击，本次直接伤害包减伤20%。 冷却8秒；本术消耗3灵力。",
         "icon": "res://assets/UI-earth-budongxuanyuejue-effect-01-shouyueshi.webp"
       },
       "choices": [
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "破岳式",
-        "description": "：待发后令下一次合格武器攻击保证暴击；钝击武器本体额外增伤20%。 冷却10秒；本术消耗8灵力。",
+        "description": "：待发后令下一次合格武器攻击保证暴击；钝击武器本体额外增伤20%。 冷却10秒；本术消耗4灵力。",
         "icon": "res://assets/UI-earth-budongxuanyuejue-effect-04-poyueshi.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "镇脉诀",
-        "description": "：待发后令敌方下一次合格发动的非零资源费用＋50%，并施加3层重伤；资源不足可截断发动。 冷却10秒；本术消耗10灵力。",
+        "description": "：待发后令敌方下一次合格发动的非零资源费用＋50%，并施加3层重伤；资源不足可截断发动。 冷却10秒；本术消耗5灵力。",
         "icon": "res://assets/UI-earth-budongxuanyuejue-effect-07-zhenmaijue.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "玄岳反震",
-        "description": "：待发后受到攻击、护甲实际受损且结算后仍存活，按本次损甲量的50%反击土伤。 冷却10秒；本术消耗12灵力。",
+        "description": "：待发后受到攻击、护甲实际受损且结算后仍存活，按本次损甲量的50%反击土伤。 冷却10秒；本术消耗6灵力。",
         "icon": "res://assets/UI-earth-budongxuanyuejue-effect-10-xuanyuefanzhen.webp"
       },
       "choices": [

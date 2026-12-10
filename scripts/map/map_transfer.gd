@@ -74,8 +74,7 @@ static func run(source: Control, exit: Dictionary) -> String:
 		source.process_mode = source_mode
 		source.exit_dialog.show()
 		return error
-	# Publish the arrival date only after preparation/checkpoint succeeds. This also
-	# refreshes expiry-driven signs without changing shared event records on failure.
+	# Notify other views only after the arrival and its event records are committed.
 	destination.loadout.changed.emit()
 	var incoming: Vector2 = presentation.direction(destination.travel.node_positions[exit.target_point],destination._source_size(),true)
 	await presentation.reveal_map(source,destination,incoming)

@@ -8,7 +8,7 @@ from build_male_player_atlases import compact_config
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'output/animations/player-level1-adoption-20261201'
-TARGET=106.4
+TARGET=95.0
 
 def import_sidecar(texture):
     sidecar=texture.with_suffix('.webp.import')
@@ -127,6 +127,7 @@ def build():
             entry['texture']='res://assets/'+target.name
             import_sidecar(target)
             record=old_meta[action].copy()
+            entry['display_frame_height'] = entry['frame_size'][1] * TARGET / record['source_median_visible_height']
             record.update(configuration=entry,fps=entry['fps'],cycle_seconds=entry['frames']/entry['fps'],
                 target_visible_height_map_pixels=TARGET,
                 action_scale=entry['display_frame_height']/entry['frame_size'][1],

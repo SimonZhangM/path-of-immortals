@@ -36,6 +36,8 @@ func click(control: Control) -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
+	if OS.get_environment("BREAKTHROUGH_SHORTCUT_VISUAL_ONLY")!="1":
+		output=output.path_join("run-%d"%Time.get_ticks_usec())
 	DirAccess.make_dir_recursive_absolute(output)
 	MapLoadoutStore.GameSaveSession.index_path=output+"/session-index.json"
 	root.get_node("SavePlaytime").set_process(false)
@@ -103,7 +105,7 @@ func run() -> void:
 	check(Access.eligibility_error(state).is_empty() and Access.can_open(state),"actual breakthrough requirements allow opening")
 	var rail: Control=map.shortcut_bar
 	check(rail.buttons[ID].visible,"eligible entry appears")
-	check(rail._visible_ids[0]==ID and rail.buttons[ID].position.y<rail.buttons["base.map_shortcut.bag"].position.y,"breakthrough occupies first row above bag")
+	check(rail._visible_ids.find(ID)+1==rail._visible_ids.find("base.map_shortcut.bag") and rail.buttons[ID].position.y<rail.buttons["base.map_shortcut.bag"].position.y,"breakthrough appears directly above bag")
 	var runtime=Run.new()
 	runtime.bind(state,map.player_status,"")
 	check(runtime.eligibility_error()==Access.eligibility_error(state),"entry and runtime share requirements")
@@ -121,18 +123,38 @@ func run() -> void:
 	state.quests[HomecomingQuest.ID].guidance_completed=true
 	var board: BoardLayout=state.board
 	state.board=state.registry.get_board("base.board.bag")
-	check(not Access.can_open(state),"starter bag cannot qualify")
+	state.changed.emit()
+	check(not Access.can_open(state) and not rail.buttons[ID].visible,"starter bag cannot qualify or show the shortcut")
 	state.board=board
 	state.growth.breakthrough_attempt={"phase":"paused"}
 	state.growth.progress=0
 	check(Access.can_open(state),"existing paused attempt remains reachable")
-	state.growth.breakthrough_attempt.phase="succeeded"
-	check(Access.can_open(state),"unconfirmed result remains reachable")
-	state.growth.erase("breakthrough_attempt")
+	state.growth.breakthrough_attempt={"version":2,"id":Access.rule.id,"phase":"failed","elapsed_usec":runtime.limit_usec(),"progress":0}
+	state.changed.emit()
+	key()
+	await settle()
+	check(map.is_breakthrough_open() and map.breakthrough_session.phase=="failed","unconfirmed mortal timeout can reopen from T")
+	map.set_breakthrough_open(false)
+	check(map.breakthrough_session.reset(),"clear failed result before reviewing a different fixture")
 	check(not Access.can_open(state),"confirming/clearing attempt restores normal gate")
-	check(state.restore(original).is_empty(),"restore high-realm ineligible baseline")
-	state.is_test_save=true
-	check(not Access.can_open(state),"completed/high-realm test save no longer exposes first breakthrough")
+	var high := original.duplicate(true)
+	high.growth=CultivationGrowth.initial(5)
+	high.is_test_save=true
+	high.narrative.flags.erase(Run.FIRST_QI_FLAG)
+	var prepared := MapLoadoutStore.candidate_from_snapshot(state,high)
+	check(prepared.error.is_empty() and MapLoadoutStore.save(prepared.state,output+"/high.json").is_empty(),"write explicit high-realm test save without story flag")
+	check(state.restore(fixture).is_empty() and MapLoadoutStore.save(state,output+"/eligible.json").is_empty() and rail.buttons[ID].visible,"show eligible icon before in-place reload")
+	var notifications := [0]
+	state.map_shortcuts_changed.connect(func(): notifications[0]+=1)
+	check(MapLoadoutStore.load_into(state,output+"/high.json").is_empty() and notifications[0]==1,"in-place reload broadcasts replaced shortcut ledger once")
+	key()
+	await settle()
+	check(state.growth.realm==5 and state.is_test_save and not state.narrative.flags.get(Run.FIRST_QI_FLAG,false) and not Access.can_open(state),"high-realm test save without story flag rejects preview")
+	check(not rail.buttons[ID].visible,"high-realm save retracts the breakthrough icon after restore")
+	check(not map.is_breakthrough_open(),"high-realm test save rejects T")
+	check(MapLoadoutStore.load_into(state,output+"/high.json").is_empty() and notifications[0]==1,"reloading the same shortcut ledger stays quiet")
+	check(MapLoadoutStore.load_into(state,output+"/eligible.json").is_empty() and rail.buttons[ID].visible and notifications[0]==2,"reverse reload restores the icon and notifies once")
+	check(MapLoadoutStore.load_into(state,output+"/high.json").is_empty(),"return to high-realm fixture")
 	state.growth=CultivationGrowth.initial(0)
 	state.narrative.flags.erase(Run.FIRST_QI_FLAG)
 	state.changed.emit()
@@ -143,7 +165,7 @@ func run() -> void:
 	await settle()
 	check(map.is_breakthrough_open(),"top icon opens actual breakthrough panel")
 	check(ID not in state.map_shortcuts.unread,"opening clears breakthrough alert")
-	check(not map.breakthrough_session.runtime.eligibility_error().is_empty(),"test UI exception does not bypass actual breakthrough start rules")
+	check(not map.breakthrough_session.start() and not runtime.eligibility_error().is_empty(),"test preview cannot start without ordinary qualification")
 	map.set_breakthrough_open(false)
 	key()
 	await settle()
@@ -167,17 +189,15 @@ func run() -> void:
 	check(state.restore(legacy).is_empty() and not state.is_test_save,"unmarked ordinary legacy saves do not gain exemption")
 	legacy.is_test_save="true"
 	check(not state.restore(legacy).is_empty(),"malformed test marker rejected")
-	var current_path:=output+"/current-save-copy.json"
-	if FileAccess.file_exists(current_path):
-		var current: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(current_path))
-		check(state.restore(current).is_empty() and state.is_test_save,"actual current save copy recognizes its historical test grants")
-		var completed: bool=int(state.growth.realm)>0 or state.narrative.flags.get(Run.FIRST_QI_FLAG,false)
-		check(Access.can_open(state)==not completed,"current player access follows completion status before retained attempts")
-		check(MapLoadoutStore.save(state,output+"/roundtrip.json").is_empty(),"migrated flag saves")
-		var copy:=MapLoadoutStore.candidate(state)
-		check(copy.error.is_empty() and copy.state.is_test_save,"test identity survives candidate/save transitions")
-		copy.state.is_test_save=false
-		check(MapLoadoutStore.load_into(copy.state,output+"/roundtrip.json").is_empty() and copy.state.is_test_save,"test identity survives disk reload")
+	legacy.erase("is_test_save")
+	legacy.content_grants[MapLoadoutState.TEST_SPELL_GRANT]=true
+	check(state.restore(legacy).is_empty() and state.is_test_save,"self-contained legacy grant fixture migrates")
+	check(Access.can_open(state),"unfinished mortal test access after migration")
+	check(MapLoadoutStore.save(state,output+"/roundtrip.json").is_empty(),"migrated flag saves")
+	var copy:=MapLoadoutStore.candidate(state)
+	check(copy.error.is_empty() and copy.state.is_test_save,"test identity survives candidate/save transitions")
+	copy.state.is_test_save=false
+	check(MapLoadoutStore.load_into(copy.state,output+"/roundtrip.json").is_empty() and copy.state.is_test_save,"test identity survives disk reload")
 	if DisplayServer.get_name()!="headless":
 		await capture(map,state)
 	map.deactivate_location()

@@ -39,6 +39,7 @@ var book_list: VBoxContainer
 var book_cards: Array[Button] = []
 var selected_book_id := ""
 var learning_state: MapLoadoutState
+var practice_view := preload("res://scripts/map/map_technique_practice_view.gd").new()
 var spell_detail: Control
 var enhancement_detail: Control
 
@@ -89,15 +90,21 @@ func bind_learning(state: MapLoadoutState, path: String) -> void:
 	)
 
 func _refresh_learning() -> void:
+	if learning_state != null:
+		practice_view.knowledge = learning_state.knowledge
+		practice_view.realm = int(learning_state.growth.get("realm", 0))
+		practice_view.spirit_stones = learning_state.spirit_stones
 	_refresh_spell_detail()
-	if learning_state==null or not visible: return
-	var knowledge:=learning_state.knowledge
+	if practice_view.knowledge == null or not visible: return
+	var knowledge := practice_view.knowledge
 	for card in book_cards:
 		card.refresh_learning(knowledge)
 	var current := knowledge.primary_book_id == selected_book_id
-	var reason := CultivationGrowth.book_error(learning_state.growth, learning_state.registry.library, knowledge, selected_book_id)
+	var reason := ""
+	if learning_state != null:
+		reason = CultivationGrowth.book_error(learning_state.growth, practice_view.library, knowledge, selected_book_id)
 	_show_primary_button(current)
-	primary_button.disabled = current or not reason.is_empty()
+	primary_button.disabled = learning_state == null or current or not reason.is_empty()
 	primary_hint.text = reason
 
 func _show_primary_button(current: bool) -> void:
@@ -133,9 +140,9 @@ func _build_spell_detail() -> void:
 func _refresh_spell_detail() -> void:
 	if spell_detail == null: return
 	spell_detail.size = right_panel.size
-	spell_detail.show_selection(selected_book_id, progress_art.rank_selection.selected_rank, learning_state)
+	spell_detail.show_selection(selected_book_id, progress_art.rank_selection.selected_rank, practice_view)
 	enhancement_detail.size = right_panel.size
-	enhancement_detail.show_selection(selected_book_id, progress_art.rank_selection.selected_rank, learning_state)
+	enhancement_detail.show_selection(selected_book_id, progress_art.rank_selection.selected_rank, practice_view)
 	if enhancement_detail.visible: spell_detail.hide()
 
 func _build_progress_heading() -> void:
@@ -265,7 +272,13 @@ func _build_sidebar() -> void:
 	book_list.add_theme_constant_override("separation", 10)
 	body.add_child(book_list)
 
-func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = null) -> void:
+func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = null, realm := -1, spirit_stones := 0) -> void:
+	if practice_view.knowledge != knowledge:
+		enhancement_detail.preview_choices.clear()
+	practice_view.library = library
+	practice_view.knowledge = knowledge
+	practice_view.realm = realm
+	practice_view.spirit_stones = spirit_stones
 	var book_art: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_book_art.json"))
 	for card in book_cards:
 		book_list.remove_child(card)
@@ -298,6 +311,7 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 	_show_category()
 	progress_art.show_book(selected_book_id)
 	overview.show_book(selected_book_id)
+	_refresh_learning()
 
 func _show_category() -> void:
 	for card in book_cards:

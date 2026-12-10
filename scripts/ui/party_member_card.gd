@@ -13,6 +13,8 @@ const ENEMY_PORTRAIT_CANVAS_SIZE := 272.0
 const PLAYER_PORTRAIT_SCALE := 1.1
 const COMPACT_SCALE := 0.66
 const RESOURCE_OFFSET := Vector2(10.25, -3.75)
+# The three 376×376 resource icons share the same circular frame template.
+const RESOURCE_ICON_REGION := Rect2(35, 32, 306, 306)
 const DEFEATED_TINT := Color(0.45, 0.45, 0.45)
 var member_index: int = -1
 var stat_bars: Dictionary = {}
@@ -173,7 +175,7 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 		var source: Texture2D = load(icons[stat_index])
 		var trimmed := AtlasTexture.new()
 		trimmed.atlas = source
-		trimmed.region = source.get_image().get_used_rect()
+		trimmed.region = RESOURCE_ICON_REGION
 		icon.texture = trimmed
 		icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -185,11 +187,9 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 		var value := preload("res://scripts/ui/fixed_separator_value.gd").new()
 		value.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		value.left_inset = 15 # Exclude the part of the bar covered by the 32px icon.
-		value.shadow = true
+		value.outlined = true
 		value.add_theme_font_size_override("font_size", 16)
 		value.add_theme_color_override("font_color", Color("fff9e9"))
-		value.add_theme_color_override("font_shadow_color", Color("000000", 0.9))
-		value.add_theme_constant_override("shadow_offset_y", 1)
 		bar.add_child(value)
 		stat_bars[key] = bar
 		stat_values[key] = value
@@ -374,7 +374,8 @@ func refresh(member: RefCounted) -> void:
 		stat_bars[key].max_value = maxi(maximum, 1)
 		stat_bars[key].step = 0.0
 		stat_bars[key].value = values[index]
-		stat_values[key].text = "%s / %d" % [EffectSystem.number_text(values[index]), maximum]
+		var current := str(ceili(member.hp)) if key == "hp" else EffectSystem.number_text(values[index])
+		stat_values[key].text = "%s / %d" % [current, maximum]
 
 func set_replay_defeated(defeated: bool) -> void:
 	var tint := DEFEATED_TINT if defeated else Color.WHITE

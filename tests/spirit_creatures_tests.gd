@@ -124,11 +124,14 @@ func test_combo() -> void:
 func test_buff_and_fruit(catalog: MapLoadoutState) -> void:
 	var member:=enemy("yanbilingyuan_huguo");var sim:=duel(member)
 	sim.timeline.set_all(member,false)
+	var target: PartyMemberState = sim.state.teams[0][0]
+	var physical := sim.t01.adjusted_damage(member,target,10,"钝击","base.element.none",0,{},true)
+	var spell := sim.t01.adjusted_damage(member,target,10,"法术型","base.element.earth",0,{},true)
 	member.hp=41.6;sim._wake_items(0)
-	var base:=sim.t01.adjusted_damage(member,sim.state.teams[0][0],10,"钝击","base.element.none",0,{},true)
-	check(base==12,"low HP buffs physical by 20%")
-	check(sim.t01.adjusted_damage(member,sim.state.teams[0][0],10,"法术型","base.element.earth",0,{},true)==11,"buff excludes spells")
-	sim.advance(8);check(sim.t01.adjusted_damage(member,sim.state.teams[0][0],10,"钝击","base.element.none",8000000,{},true)==10,"buff expires without retrigger")
+	check(sim.t01.adjusted_damage(member,target,10,"钝击","base.element.none",0,{},true)==physical+2,"low HP adds 20% of base physical damage")
+	check(sim.t01.adjusted_damage(member,target,10,"法术型","base.element.earth",0,{},true)==spell,"buff excludes spells")
+	sim.advance(8)
+	check(sim.t01.adjusted_damage(member,target,10,"钝击","base.element.none",8_000_000,{},true)==physical,"buff expires without retrigger")
 	var fruit:=instance(member,"shanlingguo");sim.timeline.set_mode(fruit,true)
 	member.hp=member.maximum("hp")*0.21;member.stamina=0;sim.advance(4)
 	check(not member.inventory.get_instance(fruit).is_empty(),"ready fruit waits above 20% HP")

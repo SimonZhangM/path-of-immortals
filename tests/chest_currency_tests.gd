@@ -43,9 +43,9 @@ func run() -> void:
 		check(MapLoadoutStore.load_into(loaded,path).is_empty() and loaded.chest_offers[event.reward_id]==offer,"save/load preserves items and cash")
 		var before := state.snapshot()
 		check(not Rewards.claim(state,event,0,directory+"missing/fail.json").is_empty() and state.snapshot()==before,"failed save grants neither item nor cash")
-		state.spirit_stones = 1000000000
+		state.spirit_stones = MapLoadoutState.MAX_INTEGER
 		var capped := state.snapshot()
-		check(not Rewards.claim(state,event,0,path).is_empty() and state.snapshot()==capped,"full wallet cannot partially claim item")
+		check(not Rewards.claim(state,event,0,path).is_empty() and state.snapshot()==capped,"integer-limit balance cannot partially claim item")
 		check(state.restore(before).is_empty(),"restore claim fixture")
 		var old_coins := state.spirit_stones
 		var old_items: int = state.carried_owned().values().count(offer.items[0])

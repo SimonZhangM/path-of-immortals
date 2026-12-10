@@ -10,13 +10,22 @@ func entries() -> Array:
 func get_entry(id: String) -> Dictionary:
 	return _entries.get(id, {}).duplicate(true)
 
-func put(entry: Dictionary) -> void:
+func quantities_by_item() -> Dictionary:
+	var counts := {}
+	for entry: Dictionary in _entries.values():
+		counts[entry.item_id] = int(counts.get(entry.item_id, 0)) + entry.units.size()
+	return counts
+
+func put(entry: Dictionary, first_in_stack := false) -> void:
 	var copy := entry.duplicate(true)
 	copy.erase("cell")
 	# Each returned bottle keeps its stable identity when merged.
 	for id in _entries:
 		if _entries[id]["item_id"] == copy["item_id"] and EquipmentEnhancement.level(_entries[id]) == EquipmentEnhancement.level(copy):
-			_entries[id]["units"].append_array(copy["units"])
+			if first_in_stack:
+				_entries[id].units = copy.units + _entries[id].units
+			else:
+				_entries[id].units.append_array(copy.units)
 			revision += 1
 			return
 	_entries[copy["instance_id"]] = copy

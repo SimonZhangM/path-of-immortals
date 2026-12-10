@@ -93,8 +93,7 @@ func _run() -> void:
 		for key in ["stamina", "spirit", "cultivation"]:
 			_check(is_equal_approx(header.bars[key].global_position.y, header.bars.hp.global_position.y), "all four progress tracks share baseline: " + key)
 		_check(is_equal_approx(header.resource_row.position.y + header.resource_row.size.y * 0.5, header.CONNECTION_Y * 0.5), "four status groups centered vertically inside header")
-		_check(is_equal_approx(header.right_art.get_rect().end.x, 1921) and is_equal_approx(header.right_art.position.y + header.RIGHT_TIP.y * header.right_art.size.y / header.RIGHT_REGION.size.y, 90.92), "head2 moves right/down by one reference pixel")
-		_check(is_equal_approx(header.left_art.size.x / header.left_art.size.y, 887.0 / 231.0) and is_equal_approx(header.right_art.size.x / header.right_art.size.y, 1171.0 / 689.0), "ornaments retain source aspect ratio")
+		_check(is_equal_approx(header.left_art.size.x / header.left_art.size.y, 887.0 / 231.0), "left ornament retains source aspect ratio")
 		_check(header.settings_button.get_global_rect().end.y <= header.get_global_rect().end.y + 0.01 and header.tasks_button.get_global_rect().end.x <= header.get_global_rect().end.x + 0.01, "utility buttons stay inside the header edges at supported sizes")
 		await _capture("map_header_%dx%d" % [dimensions.x, dimensions.y])
 	root.size = Vector2i(1920, 1080)

@@ -103,7 +103,8 @@ func run() -> void:
 	check(owner.inventory.get_instance("restore.pill").is_empty(), "pill consumed")
 	sim.clock.paused = false
 	sim.clock.speed_multiplier = 1
-	sim.advance(2.01)
+	# This tick is due 10 microseconds after the two-second settlement boundary.
+	sim.advance(2.01, true)
 	events = sim.drain_events()
 	var ticks := events.filter(func(e): return e.kind == "restore" and e.get("instance_id") == "restore.pill")
 	check(ticks.size() == 1 and ticks[0].value > 0 and ticks[0].entry.cell == Vector2i.ZERO, "scheduled tick preserves consumed source")
@@ -129,9 +130,9 @@ func run() -> void:
 	ui.ally_panel.status_icons.refresh(owner)
 	await settle()
 	var pool: Dictionary = owner.combat_statuses["润脉"]
-	sim.cultivation.resource_tick(owner, "润脉", pool, 2, owner, 1000003)
+	sim.t01.tick_status({"member": owner, "status": "润脉"}, pool.next)
 	var status_events := sim.drain_events().filter(func(e): return e.kind == "restore")
-	check(status_events.size() == 2 and status_events.all(func(e): return e.value > 0 and e.instance_id == "restore.heart"), "status resource ticks publish exact source and gains")
+	check(status_events.size() == 2 and status_events.all(func(e): return e.value > 0 and e.get("instance_id") == "restore.heart"), "status resource ticks publish exact source and gains")
 	check(status_events.all(func(e): return e.recovery_status == "润脉") and not source.has("recovery_status"), "buff metadata retains item source without mutating it")
 	game.presentation_events.emit(status_events)
 	var buff_icon: Control = ui.ally_panel.status_icons.slots["润脉"].get_node("Icon")
@@ -160,7 +161,7 @@ func run() -> void:
 	buff_icon = ui.ally_panel.status_icons.slots["生机"].get_node("Icon")
 	buff_origin = ui.get_global_transform_with_canvas().affine_inverse() * (buff_icon.get_global_transform_with_canvas() * (buff_icon.size * 0.5))
 	sim.drain_events()
-	sim.cultivation.status_tick(owner, "生机", owner.combat_statuses["生机"], 1, enemy, 1000004)
+	sim.t01.tick_status({"member": owner, "status": "生机"}, owner.combat_statuses["生机"].next)
 	status_events = sim.drain_events().filter(func(e): return e.kind == "restore")
 	check(status_events.size() == 1 and status_events[0].recovery_status == "生机", "life tick identifies its buff")
 	ui.ally_panel.status_icons.refresh(owner)

@@ -3,6 +3,7 @@ extends RefCounted
 ## Persisted story commands. Presentation never owns quest progress or rewards.
 const ID := "quest.prologue.yaoxiangruchang"
 const PREFIX := "base.map_event.quest.yaoxiangruchang."
+const HARVEST_REMARKS := ["kuaiye_only","xilutai_only","both"]
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/prologue_story.json"))
 
 static func configuration_error() -> String:
@@ -21,6 +22,9 @@ static func configuration_error() -> String:
 static func initial() -> Dictionary:
 	return {"done":[],"active":"","line":0,"wake_pending":false,"reward_pending":false,"pending":[],"location":{}}
 
+static func clear_harvest_remarks(pending: Array) -> void:
+	for id in HARVEST_REMARKS: pending.erase(id)
+
 static func migrated(quest: Dictionary) -> Dictionary:
 	if quest.has("story"):
 		var saved: Dictionary = quest.story.duplicate(true)
@@ -38,6 +42,10 @@ static func migrated(quest: Dictionary) -> Dictionary:
 				saved.line = 0
 				saved.location = {}
 				saved.reward_pending = false
+		if herb_ready and moss_ready:
+			saved.pending.erase("kuaiye_only")
+			saved.pending.erase("xilutai_only")
+		if quest.counts.deliver>0: saved.pending.clear()
 		if saved.active=="returning" and saved.reward_pending:
 			saved.line = data.scenes.returning.lines.size()-1
 		return saved
@@ -89,9 +97,10 @@ static func actionable_shop(state: MapLoadoutState) -> bool:
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
 	if not MapEventRegistry.story_allowed(state,point_id): return ""
 	var saved := story(state)
-	if not saved.active.is_empty(): return saved.active
-	if not saved.pending.is_empty(): return saved.pending[0]
 	if state.quests[ID].counts.deliver>0: return ""
+	if not saved.active.is_empty():
+		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
+	if map_id==data.slope_map and not saved.pending.is_empty(): return saved.pending[0]
 	if map_id==data.shop.map_id and point_id==data.shop.point_id and actionable_shop(state):
 		return "morning" if state.quests[ID].counts.talk==0 else "returning"
 	if map_id!=data.slope_map or state.quests[ID].counts.talk==0: return ""
@@ -112,6 +121,10 @@ static func gathered(state: MapLoadoutState, offer: Dictionary) -> void:
 	if not herb_ready and not moss_ready: return
 	var scene := "both" if herb_ready and moss_ready else ("kuaiye_only" if herb_ready else "xilutai_only")
 	var saved := story(state)
+	if herb_ready and moss_ready:
+		saved.pending.erase("kuaiye_only")
+		saved.pending.erase("xilutai_only")
+	if state.map_location.get("map_id","")!=data.slope_map: return
 	if scene not in saved.done and scene not in saved.pending and saved.active!=scene: saved.pending.append(scene)
 
 static func command(state: MapLoadoutState, path: String, action: String, scene := "") -> String:
@@ -149,11 +162,18 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.active = ""
 				saved.line = 0
 				saved.location = {}
+		"return_for_medicine":
+			if not saved.reward_pending or saved.active!="returning" or not QuestState.delivery_units(next).is_empty(): return "当前交付无需返回补药。"
+			saved.reward_pending = false
+			saved.active = ""
+			saved.line = 0
+			saved.location = {}
 		"accept":
 			if not saved.reward_pending: return ""
 			# Final dialogue, exact herb removal, money and completion share one write.
 			saved.reward_pending = false
 			saved.done.append("returning")
+			saved.pending.clear()
 			saved.active = ""
 			saved.line = 0
 			saved.location = {}

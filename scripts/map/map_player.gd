@@ -7,6 +7,7 @@ var _definition: Dictionary = {}
 var presentation_gender := "male"
 var presentation_level := 1
 var _requested_level := 1
+var _locator: Node2D
 
 static func _available_level(definition: Dictionary, gender: String, requested: int) -> int:
 	# Use the closest supplied lower realm until the next realm's art exists.
@@ -142,6 +143,24 @@ func _apply_animation_layout() -> void:
 	if _action_scales.has(String(animation)):
 		scale = Vector2.ONE * float(_action_scales[String(animation)])
 		offset = _action_offsets[String(animation)]
+		if _locator != null: _align_locator()
+
+func _align_locator() -> void:
+	_locator.position = offset
+	# Fit the original 96px ring around the torso at every pose's sprite scale.
+	var frame_height := sprite_frames.get_frame_texture(animation, 0).get_height()
+	_locator.scale = Vector2.ONE * frame_height * 0.85 / 96.0
+
+func show_locator() -> void:
+	if _locator == null:
+		_locator = preload("res://scenes/maps/player_locator_ring.tscn").instantiate()
+		add_child(_locator)
+		_align_locator()
+	_locator.show()
+	var animation_player: AnimationPlayer = _locator.get_node("AnimationPlayer")
+	animation_player.play(&"pulse")
+	animation_player.seek(0, true)
+	_locator.get_node("Lifetime").start()
 
 func action_scale_in_canvas(action: String) -> Vector2:
 	# Presentation overlays must include the map camera's current zoom/fit scale.

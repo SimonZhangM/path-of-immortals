@@ -4,6 +4,7 @@
     "name": "反锋",
     "kind": "buff",
     "icon": "res://assets/buff-jin.webp",
+    "frame": { "base": "221e13", "glow": "68542b", "shape": "ring" },
     "color": "ffdf66",
     "description": "每层积累1点反弹伤害，受到实际物理伤害时一次性全额反弹并清零。"
   },
@@ -12,6 +13,7 @@
     "name": "锋痕",
     "kind": "debuff",
     "icon": "res://assets/debuff-jin.webp",
+    "frame": { "base": "251810", "glow": "71502a", "shape": "sweep" },
     "color": "ffc44d",
     "description": "每层储存1点待追加的金属性伤害，下一次受到物理或武器攻击时全部追加并清零。"
   },
@@ -20,6 +22,7 @@
     "name": "流血",
     "kind": "debuff",
     "icon": "res://assets/debuff-jin-2.webp",
+    "frame": { "base": "1d1017", "glow": "70253b", "shape": "blood" },
     "color": "ffe98c",
     "description": "施加后持续4秒，第1秒起每秒按当前层数直接扣气血，绕过盾甲；到期前叠加刷新持续4秒，保留原扣血节奏；到期同刻不续叠，重新施加需等待1秒。"
   },
@@ -28,6 +31,7 @@
     "name": "生机",
     "kind": "buff",
     "icon": "res://assets/buff-mu.webp",
+    "frame": { "base": "0a1c17", "glow": "396644", "shape": "leaf" },
     "color": "a2f56d",
     "description": "首次1秒后开始，每秒按当前层数恢复气血，每次结算减少1层。"
   },
@@ -36,6 +40,7 @@
     "name": "毒蚀",
     "kind": "debuff",
     "icon": "res://assets/debuff-mu.webp",
+    "frame": { "base": "191b0c", "glow": "5a612b", "shape": "moss" },
     "color": "c4f25a",
     "description": "首次1秒后开始，每秒按当前层数直接扣气血，绕过盾甲，每次结算减少1层。"
   },
@@ -44,6 +49,7 @@
     "name": "缠绕",
     "kind": "debuff",
     "icon": "res://assets/debuff-mu-2.webp",
+    "frame": { "base": "101d11", "glow": "375d30", "shape": "ring" },
     "color": "72efa5",
     "description": "使合格火、雷攻击增伤，本身不造成定身。合格主动火伤或雷伤每层增加2个百分点伤害；对应元素每轮触发一次并消耗1层。"
   },
@@ -52,6 +58,7 @@
     "name": "润脉",
     "kind": "buff",
     "icon": "res://assets/buff-shui.webp",
+    "frame": { "base": "081c2b", "glow": "25687e", "shape": "sweep" },
     "color": "62dfff",
     "description": "首次1秒后开始，每秒按当前层数同时恢复灵力和体力，每次结算减少1层。"
   },
@@ -60,6 +67,7 @@
     "name": "枯脉",
     "kind": "debuff",
     "icon": "res://assets/debuff-shui.webp",
+    "frame": { "base": "101729", "glow": "3d5078", "shape": "moss" },
     "color": "88baff",
     "description": "首次1秒后开始，每秒按当前层数同时扣减灵力和体力，每次结算减少1层。"
   },
@@ -68,6 +76,7 @@
     "name": "寒霜",
     "kind": "debuff",
     "icon": "res://assets/debuff-shui-2.webp",
+    "frame": { "base": "0a1b2b", "glow": "37667d", "shape": "frost" },
     "color": "9befff",
     "description": "合格主动水攻成功命中时，先施加再消耗1层，冻结全阵盘CD与发动0.5秒；不同攻击的冻结可累加。"
   },
@@ -76,6 +85,7 @@
     "name": "附炎",
     "kind": "buff",
     "icon": "res://assets/buff-huo.webp",
+    "frame": { "base": "231410", "glow": "694021", "shape": "ring" },
     "color": "ffb34f",
     "description": "每层储存1点火属性伤害，下一次主动攻击全部附加并一次性消耗。"
   },
@@ -84,6 +94,7 @@
     "name": "灼烧",
     "kind": "debuff",
     "icon": "res://assets/debuff-huo.webp",
+    "frame": { "base": "200e11", "glow": "9a381b", "shape": "embers" },
     "color": "ff875f",
     "description": "首次1秒后开始，每层每秒造成1点火属性伤害；生效起持续10秒，追加刷新到期但保留下一跳。"
   },
@@ -92,6 +103,7 @@
     "name": "破甲",
     "kind": "debuff",
     "icon": "res://assets/debuff-huo-2.webp",
+    "frame": { "base": "241411", "glow": "763923", "shape": "sweep" },
     "color": "ffca72",
     "description": "让合格火伤的一部分绕过护甲，不是通用扣甲效果。主动火伤经盾后，按每层1%绕过护甲扣气血；施加后保持10秒，再每秒减1层。"
   },
@@ -100,6 +112,7 @@
     "name": "坚韧",
     "kind": "buff",
     "icon": "res://assets/buff-tu.webp",
+    "frame": { "base": "20190e", "glow": "69522b", "shape": "embers" },
     "color": "f5ce79",
     "description": "每层提供1个百分点抗暴击概率；成功抵抗暴击后消耗半数层（向下取整、至少1层）。"
   },
@@ -108,6 +121,7 @@
     "name": "疲惫",
     "kind": "debuff",
     "icon": "res://assets/debuff-tu.webp",
+    "frame": { "base": "1d1919", "glow": "584a3c", "shape": "moss" },
     "color": "eac18d",
     "description": "每层增加1个百分点被暴击概率；实际受到暴击后消耗半数层（向下取整、至少1层）。"
   },
@@ -116,6 +130,7 @@
     "name": "重伤",
     "kind": "debuff",
     "icon": "res://assets/debuff-tu-2.webp",
+    "frame": { "base": "241410", "glow": "773328", "shape": "blood" },
     "color": "f6b86a",
     "description": "首次1秒后生效，减少等同层数的每次气血恢复，并增加原本非零的体力和灵力费用；第2秒起每秒减1层。"
   },
@@ -124,6 +139,7 @@
     "name": "轻灵",
     "kind": "buff",
     "icon": "res://assets/buff-feng.webp",
+    "frame": { "base": "0b2024", "glow": "428a8f", "shape": "sweep" },
     "color": "70f0e4",
     "description": "每层增加1个百分点闪避率；成功闪避后消耗半数层（向下取整、至少1层）。"
   },
@@ -132,6 +148,7 @@
     "name": "失衡",
     "kind": "debuff",
     "icon": "res://assets/debuff-feng.webp",
+    "frame": { "base": "0e1a22", "glow": "365560", "shape": "ring" },
     "color": "91dff5",
     "description": "每层增加1个百分点被命中率。原始武器命中后有25%机会追击，追击另判命中，取首击盾甲前武器伤害的50%；追击成功才消耗半数层（向下取整、至少1层）。"
   },
@@ -140,6 +157,7 @@
     "name": "驱散",
     "kind": "debuff",
     "icon": "res://assets/debuff-feng-2.webp",
+    "frame": { "base": "0d211b", "glow": "336957", "shape": "ring" },
     "color": "a2f7dc",
     "description": "首次1秒后随机拆除Buff；核心Buff逐层、持续药效和免疫按整份扣除。余层无目标时暂存5秒，有新目标后1秒再结算。"
   },
@@ -148,6 +166,7 @@
     "name": "雷蕴",
     "kind": "buff",
     "icon": "res://assets/buff-lei.webp",
+    "frame": { "base": "1b1326", "glow": "543769", "shape": "ring" },
     "color": "d0a0ff",
     "description": "本身无效果，每累积10层生成1层雷盾。",
     "related_keywords": [
@@ -159,6 +178,7 @@
     "name": "雷印",
     "kind": "debuff",
     "icon": "res://assets/debuff-lei.webp",
+    "frame": { "base": "221527", "glow": "674360", "shape": "sweep" },
     "color": "bc9bff",
     "description": "合格主动雷攻命中并实际造成雷伤时，消耗已有10层引雷一次并施加1秒麻痹；本次新增层数不回溯引雷。雷击取己方阵盘最高攻击值的1.5倍，不再引雷或连环。"
   },
@@ -167,6 +187,7 @@
     "name": "连环",
     "kind": "debuff",
     "icon": "res://assets/debuff-lei-2.webp",
+    "frame": { "base": "151126", "glow": "48326a", "shape": "sweep" },
     "color": "e2b3ff",
     "description": "未引雷的合格主动雷攻触发一记雷属性派生闪电，基础伤害为扣层前层数的2倍，消耗1层；派生闪电不递归引雷或连环。"
   }

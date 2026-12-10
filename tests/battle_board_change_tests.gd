@@ -39,6 +39,8 @@ func run() -> void:
 	game.set_process(false)
 	var ui = scene.get_node("MainUI")
 	check(game.startup_error.is_empty(), "battle starts")
+	check(game._durable_loadout.set_bag_capacity(200).is_empty(), "fixture bag has room for equipment displaced by the smaller board")
+	game._durable_snapshot = game._durable_loadout.snapshot()
 	var all_units := units(game)
 	var board: InventoryView = ui.ally_panel.bags[0]
 	var big := stored(game,"base.map_item.qinglan_board_6")
@@ -71,11 +73,19 @@ func run() -> void:
 		down.pressed = true
 		Input.parse_input_event(down)
 		await settle()
-		check(root.gui_is_dragging(), "native left-click begins board drag")
+		# Press selects the card. Movement beyond the selection threshold begins its drag.
+		move = InputEventMouseMotion.new()
+		move.relative = Vector2(10,0)
+		move.position = source + move.relative
+		move.global_position = move.position
+		move.button_mask = MOUSE_BUTTON_MASK_LEFT
+		Input.parse_input_event(move)
+		await settle()
+		check(root.gui_is_dragging(), "moving a held board card begins its native drag")
 		move = InputEventMouseMotion.new()
 		move.position = destination
 		move.global_position = destination
-		move.relative = destination-source
+		move.relative = destination-source-Vector2(10,0)
 		move.button_mask = MOUSE_BUTTON_MASK_LEFT
 		Input.parse_input_event(move)
 		await settle()

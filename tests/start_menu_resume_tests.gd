@@ -1,5 +1,7 @@
 extends SceneTree
 const Session = preload("res://scripts/entry/game_save_session.gd")
+const Slots = preload("res://scripts/entry/save_slot_policy.gd")
+const Catalog = preload("res://scripts/entry/save_catalog.gd")
 const START = preload("res://scenes/entry/start_menu.tscn")
 var dir := "res://artifacts/start-menu/resume-%d/" % Time.get_ticks_usec()
 var checks := 0
@@ -56,9 +58,15 @@ func capture(page: Control, label: String) -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/start-menu/resume-%s-%d.png" % [label,viewport.x])
 
+func wait_for_failed_load(page: Control) -> void:
+	while page._navigating or root.has_node("GameLoadingOverlay"): await process_frame
+	check(current_scene == page and page.error_label.visible, "failed load returns to the same menu and explains the error")
+
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"auto_save":false,"quick_save":false})
+	root.get_node("SavePlaytime").set_process(false)
 	root.mode = Window.MODE_WINDOWED
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
@@ -79,19 +87,20 @@ func run() -> void:
 	check(created.error.is_empty(), "fixture state configured")
 	if not created.error.is_empty(): quit(1); return
 	var model: MapLoadoutState = created.state
-	var a := dir + "a.json"
-	var b := dir + "b.json"
+	var a := dir + "manual_save_03.json"
+	var b := dir + "auto.json"
+	Slots.auto_path = b
 	model.spirit_stones = 101
-	check(MapLoadoutStore.save(model,a).is_empty(), "write isolated save A")
+	var snapshot := model.snapshot()
+	snapshot.save_info = {"save_kind":"manual"}
+	write_json(a, snapshot)
 	model.spirit_stones = 202
-	check(MapLoadoutStore.save(model,b).is_empty(), "write isolated save B")
-	check(Session.resume_path(a) == a and not FileAccess.file_exists(Session.index_path), "legacy save recognized read-only without bookmark")
+	snapshot = model.snapshot()
+	snapshot.save_info = {"save_kind":"auto","saved_at_unix":100}
+	write_json(b, snapshot)
+	check(Session.resume_path(b) == b and not FileAccess.file_exists(Session.index_path), "legacy automatic save recognized read-only without bookmark")
 	check(Session.remember(b) == OK and Session.remember(a) == OK, "last-used bookmark updates B then A")
-	model.spirit_stones = 999
-	MapLoadoutStore.save(model,b)
-	check(Session.resume_path(b) == a, "newer writes to another save cannot change last played character")
-	model.spirit_stones = 333
-	MapLoadoutStore.save(model,a)
+	check(Session.resume_path(b) == b and Session.resume_path("") == a, "shared checkpoint wins while the manual bookmark is available without checkpoints")
 	page = await menu(b)
 	check(page.continue_button.visible, "returning player sees Continue")
 	await capture(page,"returning")
@@ -103,25 +112,26 @@ func run() -> void:
 		quit(1)
 		return
 	map.set_process(false)
-	check(map.inventory_save_path == a, "explicit resume target wins over preview command-line path")
-	check(map.loadout.spirit_stones == 333, "latest contents of last used save are loaded")
-	check(Session.resume_path(b) == a and not Session.resume_requested, "successful session remains remembered")
-	# A later ordinary map load records B even without pressing Continue.
+	check(map.inventory_save_path == Slots.working_path(), "visible checkpoint is adopted into the working session")
+	check(map.loadout.spirit_stones == 202, "Continue loads the shared checkpoint")
+	check(Session.resume_path(b) == b and not Session.resume_requested, "working session is excluded from Continue")
 	map.queue_free()
 	await settle()
 	Session.clear_selection()
-	# Select B for this isolated process because this run deliberately has a preview CLI argument.
-	Session.active_path = b
-	var direct = load("res://scenes/maps/session_start.tscn").instantiate()
-	direct.inventory_save_path = b
-	direct.defer_map_music = true
-	root.add_child(direct)
-	current_scene = direct
-	await settle()
-	while is_instance_valid(direct) or root.has_node("GameLoadingOverlay"): await process_frame
-	check(current_scene.get("startup_error") == "" and Session.resume_path(a) == b, "successfully using another save updates resume bookmark")
+	var catalog := Catalog.new()
+	catalog.legacy_path = b
+	catalog.manual_directory = dir
+	catalog.index_path = dir + "slots.json"
+	check(catalog.register(a) == OK, "register manual for menu selection")
+	page = await menu(b)
+	page.save_catalog_override = catalog
+	page._request_menu(&"load")
+	var browser = page.save_browser
+	browser.select(2)
+	await click(browser.load_button)
+	check(current_scene.get("loadout") != null and current_scene.loadout.spirit_stones == 101 and current_scene.inventory_save_path == Slots.working_path(), "player-selected manual loads independently of Continue")
 	Session.clear_selection()
-	page = await menu(a)
+	page = await menu(b)
 	var bookmark := hash_if_exists(Session.index_path)
 	await click(page.primary_button)
 	check(current_scene.scene_file_path == "res://scenes/entry/character_preparation.tscn"
@@ -141,20 +151,40 @@ func run() -> void:
 	check(preparation.creation_draft.full_name == "杨辰"
 		and not preparation.creation_draft.root_selection.is_empty(), "four-page name and root flow works")
 	check(Session.active_path.is_empty() and hash_if_exists(Session.index_path) == bookmark, "new journey leaves previous save and resume bookmark intact")
-	# Missing or damaged last-used target must not silently fall back to A.
 	write_json(Session.index_path, {"version":1,"path":dir+"missing.json"})
-	page = await menu(a)
-	check(not page.continue_button.visible and Session.resume_path(a).is_empty(), "missing last-used save does not pick an alternative")
+	page = await menu(b)
+	check(page.continue_button.visible and Session.resume_path(b) == b, "missing bookmark preserves valid automatic checkpoint")
 	write_json(dir+"broken.json", {"version":2})
 	write_json(Session.index_path, {"version":1,"path":dir+"broken.json"})
-	check(Session.resume_path(a).is_empty(), "malformed last-used save does not fall back")
-	Session.remember(a)
-	page = await menu(b)
-	# It may disappear between displaying the button and clicking it.
+	check(Session.resume_path(b) == b and Session.resume_path("").is_empty(), "bad bookmark excluded with and without a readable checkpoint")
+	page.save_catalog_override = catalog
+	page._request_menu(&"load")
+	browser = page.save_browser
+	browser.select(2)
 	DirAccess.rename_absolute(a,dir+"a-away.json")
-	if FileAccess.file_exists(a+".bak"): DirAccess.rename_absolute(a+".bak",dir+"a-away.bak")
+	browser.load_button.pressed.emit()
+	check(browser.visible and browser.message.visible and not page._navigating, "missing before click is rejected inside the browser")
+	DirAccess.rename_absolute(dir+"a-away.json", a)
+	browser.refresh()
+	browser.select(2)
+	browser.load_button.pressed.emit()
+	check(page._navigating and root.has_node("GameLoadingOverlay"), "valid selection reaches the loading frame")
+	DirAccess.rename_absolute(a,dir+"a-away.json")
+	await wait_for_failed_load(page)
+	check(page.continue_button.visible and page.error_label.text.contains("所选"), "lost manual leaves Continue available and identifies the selected slot")
+	snapshot.save_info = {"save_kind":"quick","saved_at_unix_ms":200000}
+	write_json(Slots.quick_path(), snapshot)
+	check(Session.resume_path(b) == Slots.quick_path(), "newer quick slot is first choice")
+	page.continue_button.pressed.emit()
+	DirAccess.rename_absolute(Slots.quick_path(),dir+"quick-away.json")
+	await wait_for_failed_load(page)
+	check(page.continue_button.visible and page.error_label.text.contains("继续修行") and Session.resume_path(b)==b, "lost quick slot retains retry to the automatic checkpoint")
 	await click(page.continue_button)
-	check(current_scene == page and not page.continue_button.visible and page.error_label.visible, "missing-at-click save stays on menu without creating replacement")
+	check(current_scene.get("loadout") != null and current_scene.loadout.spirit_stones == 202, "retry enters the remaining automatic checkpoint")
+	page = await menu(b)
+	DirAccess.rename_absolute(b,dir+"b-away.json")
+	await click(page.continue_button)
+	check(current_scene == page and not page.continue_button.visible and page.error_label.text == "暂无可继续的存档。", "no readable candidate hides Continue and shows the empty message")
 	check(not FileAccess.file_exists(a), "missing save is not recreated")
 	Session.resume_requested = true
 	var vanished := dir + "vanished-during-load.json"
@@ -162,6 +192,7 @@ func run() -> void:
 		and not FileAccess.file_exists(vanished), "store also refuses to create a missing resume target")
 	Session.clear_selection()
 	Session.index_path = Session.INDEX_PATH
+	DirAccess.rename_absolute(dir+"b-away.json", b)
 	check(Session.remember(b) == OK and hash_if_exists(Session.INDEX_PATH) == fingerprints[Session.INDEX_PATH], "project fixture sessions cannot update real resume bookmark")
 	for path: String in protected_paths:
 		check(hash_if_exists(path) == fingerprints[path], "actual player save, preview save and bookmark untouched")

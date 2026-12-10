@@ -22,6 +22,9 @@ func schedule(due_usec: int, kind: String, payload: Dictionary, priority: int = 
 func has_due(target_usec: int) -> bool:
 	return not _heap.is_empty() and int(_heap[0]["due_usec"]) <= target_usec
 
+func has_before_item_actions(at_usec: int) -> bool:
+	return not _heap.is_empty() and _heap[0].due_usec == at_usec and _heap[0].priority < 0
+
 func pop_next() -> Dictionary:
 	if _heap.is_empty():
 		return {}

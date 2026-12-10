@@ -2,6 +2,9 @@ extends SceneTree
 
 const RIVER := "base.map.quyu.qingshihewan"
 const TOWN := "base.map.quyu.qingshizhen"
+const Slots = preload("res://scripts/entry/save_slot_policy.gd")
+const Files = preload("res://scripts/entry/save_file.gd")
+const Session = preload("res://scripts/entry/game_save_session.gd")
 var path := "res://artifacts/location-resume-%d.json" % Time.get_ticks_usec()
 var checks := 0
 
@@ -20,7 +23,8 @@ func boot() -> Node:
 	entry.inventory_save_path = path
 	entry.defer_map_music = true
 	root.add_child(entry)
-	await settle()
+	current_scene = entry
+	while is_instance_valid(entry) or root.has_node("GameLoadingOverlay"): await process_frame
 	var map := current_scene
 	check(map != null and map.startup_error.is_empty(), "session starts from isolated save")
 	map.set_process(false)
@@ -30,11 +34,13 @@ func dispose(node: Node) -> void:
 	await settle()
 
 func run() -> void:
-	create_timer(50).timeout.connect(func(): quit(2))
+	create_timer(90).timeout.connect(func(): quit(2))
+	root.get_node("GameSettings").apply_values({"background_pause":false, "auto_save":false, "quick_save":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
 	check(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/maps/session_start.tscn", "F5 uses location-aware entry")
 	var map := await boot()
-	check(map.travel.current_node_id == RIVER+".point.east_exit", "new game uses default")
+	check(map.travel.current_node_id == RIVER+".point.east_exit", "direct map entry without a previous location uses the river default")
 	check(disk().map_location.point_id == map.travel.current_node_id, "first location saved")
 	check(map.travel.request_destination(RIVER+".point.n15"), "frontier reachable")
 	map.travel.advance(100)
@@ -62,7 +68,7 @@ func run() -> void:
 	check(map.exploration != null and map.travel.exploration_enabled, "town uses progressive exploration")
 	for point: MapRoutePoint in map.content.get_node("Points").get_children():
 		check(point.visible == map.exploration.revealed.has(point.point_id), "town visibility follows visited-node frontier")
-	check(map.exploration.revealed.size()<31, "unexplored town is not fully open")
+	check(map.exploration.revealed.size() < map.travel.node_positions.size(), "unexplored town is not fully open")
 	check(not map.is_exit_open(), "transition arrival does not immediately reopen exit")
 	await dispose(map)
 	map = await boot()
@@ -100,8 +106,9 @@ func run() -> void:
 	var bad := raw.duplicate(true)
 	bad.map_location = {"map_id":TOWN,"point_id":RIVER+".point.n15"}
 	check(not map.loadout.restore(bad).is_empty() and map.loadout.snapshot() == raw, "invalid location rejected atomically")
-	var reward: Dictionary = map.loadout.reward_candidate({"id":"base.map_reward.location_test","item_id":"base.material.zhixuecao","quantity":1})
-	check(reward.error.is_empty() and reward.state.map_location == raw.map_location, "reward candidate preserves location")
+	var carried: Dictionary = map.loadout.storage.entries()[0]
+	var reward: Dictionary = map.loadout.reward_candidate({"id":"base.map_reward.location_test","item_id":carried.item_id,"quantity":1})
+	check(reward.error.is_empty() and reward.state.map_location == raw.map_location, "reward of a carried kind preserves location: " + reward.error)
 	var before := FileAccess.get_file_as_string(path)
 	var pending = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	pending.inventory_save_path = path
@@ -119,8 +126,9 @@ func run() -> void:
 	root.add_child(battle)
 	var audio := GameAudio.new()
 	battle.add_child(audio)
-	audio.music = AudioStreamPlayer.new()
-	audio.add_child(audio.music)
+	var manager := GameManager.new()
+	audio.configure(manager, true)
+	manager.free()
 	var presentation = root.get_node("MapPresentation")
 	await presentation.change_battle_scene(map,battle,map,battle,true,audio)
 	check(not map._location_active and disk().map_location == raw.map_location, "entering battle retains last map checkpoint")
@@ -177,9 +185,57 @@ func run() -> void:
 	check(DirAccess.rename_absolute(path,path+".bak") == OK, "isolated backup fixture")
 	map = await boot()
 	check(map.travel.current_node_id == RIVER+".point.n15" and FileAccess.file_exists(path), "backup location restored and primary recovered")
+	var fixture: Dictionary = map.loadout.snapshot()
 	await dispose(map)
+	MapLoadoutStore.SaveMetadata.stop()
+	await check_route_writes(fixture)
 	presentation.music.stop()
 	presentation.music.stream = null
 	await settle()
 	print("MAP LOCATION: ",checks," checks passed; isolated files only")
 	quit()
+
+func check_route_writes(fixture: Dictionary) -> void:
+	var directory := "user://route-commit-%d/" % Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(directory)
+	Slots.auto_path = directory + "auto.json"
+	Session.index_path = directory + "index.json"
+	var working := Slots.working_path()
+	var quick := Slots.quick_path()
+	var incoming := fixture.duplicate(true)
+	incoming.spirit_stones = 421
+	incoming.map_location = {"map_id": TOWN, "point_id": TOWN + ".point.removed"}
+	incoming.save_info = {"save_kind":"quick","playtime_ms":12345}
+	var previous := fixture.duplicate(true)
+	previous.spirit_stones = 217
+	check(Files.write(quick,incoming) == OK and Files.write(working,previous) == OK and Files.write(working,fixture) == OK, "prepare distinct visible, working and backup slots")
+	var source_hash := FileAccess.get_sha256(quick)
+	var old_hash := FileAccess.get_sha256(working)
+	var old_backup := FileAccess.get_sha256(working+".bak")
+	# Test both the visible-slot adoption and a current working file's first landing save.
+	for target: String in [quick, working]:
+		check(Session.begin_resume(target) and DirAccess.make_dir_absolute(working+".tmp") == OK, "block original working path before ordinary router")
+		var router = load("res://scenes/maps/session_start.tscn").instantiate()
+		root.add_child(router)
+		current_scene = router
+		while is_instance_valid(router) or root.has_node("GameLoadingOverlay"): await process_frame
+		var menu = current_scene
+		check(menu.scene_file_path.ends_with("start_menu.tscn") and menu.error_label.text.contains("无法保存行囊") and menu.error_label.visible, "failed first write reaches menu with cause")
+		check(Session.active_path.is_empty() and not Session.resume_requested and MapLoadoutStore.SaveMetadata.active_path.is_empty(), "failed map was never made playable")
+		check(FileAccess.get_sha256(working) == old_hash and FileAccess.get_sha256(working+".bak") == old_backup and FileAccess.get_sha256(quick) == source_hash, "both working generations and source survive failure")
+		check(DirAccess.remove_absolute(working+".tmp") == OK, "same working file unblocked")
+		if target == quick:
+			await dispose(menu)
+			continue
+		menu.continue_fallback_path = Slots.auto_path
+		while menu.entrance.active: await process_frame
+		menu._set_menu_visible(true)
+		check(menu.continue_button.visible, "remaining quick checkpoint can be retried from the menu")
+		menu.continue_button.pressed.emit()
+		while is_instance_valid(menu) or root.has_node("GameLoadingOverlay"): await process_frame
+	var restored = current_scene
+	check(restored.loadout.spirit_stones == 421 and Session.active_path == working and restored.inventory_save_path == working, "menu retry adopts quick into working")
+	check(Files.read(working).map_location == {"map_id":RIVER,"point_id":RIVER+".point.east_exit"} and restored.loadout.map_location == Files.read(working).map_location, "fallback landing committed with the character")
+	check(FileAccess.get_sha256(quick) == source_hash and FileAccess.get_sha256(working+".bak") == old_hash and Files.read(working).save_info.playtime_ms == 12345, "one adoption preserves previous working file, visible source and inherited time")
+	await dispose(restored)
+	MapLoadoutStore.SaveMetadata.stop()

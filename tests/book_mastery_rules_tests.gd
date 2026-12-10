@@ -2,7 +2,7 @@ extends "res://tests/item_selection_tooltip_tests.gd"
 
 const Grant = preload("res://tools/grant_test_cultivation_books.gd")
 const HOME := "base.warehouse.qingshizhen.home"
-const PATH := "res://artifacts/book-mastery-test-save.json"
+const PATH := "user://book-mastery-test-save.json"
 
 func run() -> void:
 	for suffix in [".cultivation.json", ".cultivation.json.bak"]:
@@ -17,7 +17,14 @@ func run() -> void:
 	check(created.error.is_empty(), "loadout")
 	var state: MapLoadoutState = created.state
 	state.cultivation_rank_id = "base.cultivation.spirit_transformation"
-	check(state.restore(Grant.prepare(state).snapshot).is_empty(), "isolated 35-book fixture")
+	var fixture: Dictionary = Grant.prepare(state).snapshot
+	for unit_id: String in fixture.owned_units.keys():
+		var definition: String = fixture.owned_units[unit_id]
+		if definition != fixture.board_id and not registry.library.books.has(definition):
+			fixture.owned_units.erase(unit_id)
+	fixture.placements = []
+	fixture.unit_enhancements = {}
+	check(state.restore(fixture).is_empty(), "isolated 35-book fixture within bag capacity")
 	var five := ["", "下品", "凡品", "上品", "灵品", "玄品"]
 	var eight := ["", "下品", "下品", "凡品", "凡品", "上品", "上品", "灵品", "灵品"]
 	var examples: Array[Dictionary] = []
@@ -65,7 +72,8 @@ func run() -> void:
 	check(state.knowledge.add_site_practice(registry.library, id, 10, site), "explicit site award interface")
 	check(state.knowledge.practice_value(id) == 10 and state.knowledge.level(id) == 0, "no invented automatic upgrade threshold")
 	check(not state.knowledge.add_site_practice(registry.library, id, INF, site), "invalid progress rejected")
-	check(CultivationStore.save(state.knowledge, PATH + ".cultivation.json").is_empty(), "progress saved separately")
+	check(MapLoadoutStore.save(state, PATH).is_empty(), "progress saved inside the working file")
+	check(CultivationStore.save(CultivationKnowledge.new(), PATH + ".cultivation.json").is_empty(), "place a conflicting empty legacy sidecar")
 	var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	copy.knowledge = CultivationKnowledge.new()
 	copy.cultivation_rank_id = state.cultivation_rank_id

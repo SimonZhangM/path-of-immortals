@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/save_actions_tests.gd"
 
 const GUIDE := "base.map_item.training_guide_stone"
 const TRAINING_EVENT := "base.map_event.qingshihewan.cultivation_n32"
@@ -8,6 +8,7 @@ func run() -> void:
 	var map=load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path=""
 	map.defer_map_music=true
+	map.defer_optional_views=true
 	root.add_child(map)
 	map.set_process(false)
 	await settle()
@@ -48,6 +49,7 @@ func run() -> void:
 	s.advance(60)
 	check(s.paused and not s.started and state.snapshot()==prepared_state,"selecting books never starts or settles training")
 	map.cultivation_session=s
+	map._ensure_event_views()
 	map.cultivation_progress_dialog.present(s)
 	await settle()
 	check(map.cultivation_progress_dialog.pause_caption.text=="开始修炼","initial start caption")
@@ -67,10 +69,10 @@ func run() -> void:
 	s.advance(60)
 	check(s.error.is_empty(),"settlement: "+s.error)
 	check(s.elapsed_days==1 and state.growth.day_usec==0,"60 seconds exactly one day")
-	check(is_equal_approx(map.player_status.resources.stamina,stamina-60),"actual stamina 60")
+	check(is_equal_approx(map.player_status.resources.stamina,stamina-40),"twenty guide activations spend forty stamina")
 	check(is_equal_approx(map.player_status.resources.spirit,spirit),"no spirit consumed")
-	check(s.cultivation_gain==360,"balanced character +3.60")
-	for id: String in books: check(is_equal_approx(state.knowledge.practice_value(id),3.6),"parallel book +3.60 "+id)
+	check(s.cultivation_gain==240,"balanced character +2.40")
+	for id: String in books: check(is_equal_approx(state.knowledge.practice_value(id),2.4),"parallel book +2.40 "+id)
 	s.set_paused(true,0)
 	s.advance(60)
 	check(s.elapsed_days==1,"pause stops time")
@@ -113,7 +115,7 @@ func run() -> void:
 	var practice:=state.knowledge.practice_value(books[0])
 	ordinary.advance(60)
 	check(state.spirit_stones==0 and ordinary.error.is_empty(),"legacy auxiliary flag never charges or requires stones")
-	check(is_equal_approx(state.knowledge.practice_value(books[0])-practice,6.0),"no auxiliary bonus")
+	check(is_equal_approx(state.knowledge.practice_value(books[0])-practice,4.0),"no auxiliary bonus")
 	state.restore(checkpoint)
 	state.growth.day_paid=true
 	state.spirit_stones=0
@@ -134,7 +136,12 @@ func run() -> void:
 	state.storage.take_one("test.second.guide")
 	var capped:=session_for(map,"cultivation")
 	capped.advance(60)
-	check(capped.cultivation_gain==1200,"multiple guides share one daily cap")
+	check(capped.cultivation_gain==800,"two guides produce eight points per day")
+	state.growth.budget=1190
+	map.player_status.set_resource("stamina",map.player_status.maxima.stamina)
+	var last:=session_for(map,"cultivation")
+	last.advance(3)
+	check(last.cultivation_gain==10 and state.growth.budget==1200,"both guides share the final tenth of the daily budget")
 	state.restore(checkpoint)
 	var no_roots:=state.growth.duplicate(true)
 	no_roots.roots=[]
@@ -153,7 +160,7 @@ func run() -> void:
 	var learned:=state.knowledge.learned_spells(state.registry.library)
 	check(not learned.is_empty(),"odd stage unlocks spell")
 	for id: String in learned: check(state.snapshot().owned_units.values().count(id)==1,"learned spell granted exactly once")
-	check(is_equal_approx(state.knowledge.practice_value(spell_book),1.0),"extra practice carries to next stage")
+	check(is_equal_approx(state.knowledge.practice_value(spell_book),0.3),"extra practice carries to next stage")
 	var practice_before:=state.knowledge.snapshot()
 	map.player_status.award_progression({"cultivation":1.25,"experience":3})
 	check(state.knowledge.snapshot()==practice_before,"battle reward never practices books")
@@ -161,10 +168,8 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,save_path).is_empty(),"durable save")
 	var clone: MapLoadoutState=MapLoadoutStore.candidate(state).state
 	var reload_error:=MapLoadoutStore.load_into(clone,save_path)
-	print("reload: ",reload_error)
-	for key in state.snapshot():
-		if clone.snapshot().get(key)!=state.snapshot()[key]: print("different: ",key)
-	check(reload_error.is_empty() and clone.snapshot()==state.snapshot(),"durable reload")
+	# JSON has one numeric type; compare every persisted field in that representation.
+	check(reload_error.is_empty() and JSON.parse_string(JSON.stringify(clone.snapshot()))==JSON.parse_string(JSON.stringify(state.snapshot())),"durable reload")
 	state.restore(checkpoint)
 	var low:=state.snapshot()
 	low.growth=CultivationGrowth.initial(0)
@@ -213,17 +218,21 @@ func run() -> void:
 		await process_frame
 		root.get_texture().get_image().save_png("res://artifacts/cultivation-runtime.png")
 	map.cultivation_progress_dialog.hide()
-	map.technique_screen.show()
 	state.knowledge.record_achievement(state.registry.library,spell_book,1,5)
 	state.knowledge.record_achievement(state.registry.library,spell_book,2,5)
-	map.technique_screen.focus_book(spell_book)
+	var before_browsing:=state.knowledge.snapshot()
+	map.set_technique_open(true)
+	check(map.technique_screen.visible and map.technique_screen.focus_book(spell_book),"open the learned book through the map")
+	map.technique_screen.progress_art.rank_selection.select_rank(1)
 	await settle()
-	check(map.technique_screen.right_panel.find_children("*", "Label", true, false).filter(func(label): return label.is_visible_in_tree()).is_empty(), "unconfigured right panel has no visible detail text")
-	check(map.technique_screen.right_panel.find_children("*", "Button", true, false).filter(func(button): return button.is_visible_in_tree()).is_empty(), "unconfigured right panel has no visible controls")
-	check(state.knowledge.branch(spell_book,2).is_empty(), "clearing detail UI does not select an earned branch")
+	check(map.technique_screen.spell_detail.is_visible_in_tree() and map.technique_screen.spell_detail.labels.ProgressValue0.text=="2 / 8","spell page shows the saved rank")
+	map.technique_screen.progress_art.rank_selection.select_rank(2)
+	check(map.technique_screen.enhancement_detail.is_visible_in_tree() and map.technique_screen.enhancement_detail.progress_requirement_met,"earned branch page shows its learning condition")
+	check(state.knowledge.snapshot()==before_browsing and state.knowledge.branch(spell_book,2).is_empty(),"browsing does not commit a branch")
 	map.status_header.map_title.hide()
 	await settle()
 	if DisplayServer.get_name()!="headless": root.get_texture().get_image().save_png("res://artifacts/cultivation-learning.png")
+	map.set_technique_open(false)
 	map.queue_free()
 	await settle()
 	print("Cultivation runtime checks: ",checks," failures: ",failures)

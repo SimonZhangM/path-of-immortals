@@ -55,7 +55,7 @@ func run() -> void:
 	create_timer(60).timeout.connect(func(): push_error("New-game startup test timed out."); quit(2))
 	# The real fourth-page command uses the default user:// catalog. Refuse to
 	# replace any existing files even when the isolation flag was supplied.
-	var protected_paths := [Slots.auto_path, Slots.quick_path(), Slots.working_path(), "user://manual_save_03.json", "user://save_slots.json", Session.index_path]
+	var protected_paths := [Slots.auto_path, Slots.quick_path(), Slots.working_path(), "user://manual_save_03.json", "user://manual_save_04.json.bak", "user://save_slots.json", Session.index_path]
 	for path: String in protected_paths:
 		if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
 			push_error("Test requires a fresh isolated user directory; existing file: " + path)
@@ -114,6 +114,10 @@ func run() -> void:
 		check(Files.write(path, old) == OK, "write isolated old snapshot " + path)
 	var catalog := Catalog.new()
 	check(catalog.register(old_paths[2]) == OK, "register isolated old manual slot")
+	var backup_slot := "user://manual_save_04.json"
+	check(Files.write(backup_slot + ".bak", old) == OK and catalog.register(backup_slot) == OK, "register a manual slot with only its backup")
+	old_paths.append(backup_slot + ".bak")
+	check(catalog.next_manual_slot().path == "user://manual_save_05.json" and not Ops.store_manual(catalog, state, "", backup_slot, true).is_empty(), "initial save skips and refuses a backup-only manual slot")
 	var hashes := {}
 	for path: String in old_paths: hashes[path] = FileAccess.get_sha256(path)
 	var page = load("res://scenes/entry/character_preparation.tscn").instantiate()
@@ -126,8 +130,19 @@ func run() -> void:
 	var roots: Array[String] = ["wood", "water"]
 	page._finish_root_selection(roots)
 	check(not page.root_panel.enter_button.disabled and not page.loading_preview_only, "fourth-page enter command is ready for formal creation")
+	var blocked_index := Session.index_path + ".tmp"
+	check(DirAccess.make_dir_absolute(blocked_index) == OK, "block only the resume bookmark write")
+	page.root_panel.enter_button.pressed.emit()
+	while page.creation_busy: await process_frame
+	check(page.creation_error_dialog.visible and page.created_save_path == "user://manual_save_05.json" and not Session.resume_requested, "page four keeps the saved character and displays the bookmark failure")
+	var initial_attempt_hash := FileAccess.get_sha256(page.created_save_path)
+	var slots_after_failure := FileAccess.get_sha256(catalog.index_path)
+	check(Session.resume_path(Slots.auto_path) != page.created_save_path and not FileAccess.file_exists(Slots.working_path()), "failed bookmark does not enter the new session")
+	check(DirAccess.remove_absolute(blocked_index) == OK, "unblock the same bookmark")
+	page.creation_error_dialog.confirm_button.pressed.emit()
+	await settle()
 	# Do not await: observe the live loader while the actual button command runs.
-	page._request_preparation()
+	page.root_panel.enter_button.pressed.emit()
 	var saw_loading := false
 	var captured_loading := false
 	var loading_safe := true
@@ -167,6 +182,7 @@ func run() -> void:
 	check(clean_inventory(map.loadout.snapshot()) and map.player_status.age == 15 and map.player_status.display_name == "欧阳清", "live map retains clean inventory, age 15 and handwritten identity")
 	check(map.player_status.gender == "female" and map.status_header.portrait.texture.atlas.resource_path == "res://assets/UI-player-female1-1.webp", "female creation shows the female mortal portrait on the actual first map")
 	var initial_path := Session.resume_path(Slots.auto_path)
+	check(initial_path == "user://manual_save_05.json" and FileAccess.get_sha256(initial_path) == initial_attempt_hash and FileAccess.get_sha256(catalog.index_path) == slots_after_failure and not FileAccess.file_exists("user://manual_save_06.json"), "same-page retry uses the original registered slot and exact bytes")
 	var initial := Files.read(initial_path)
 	check(map.calendar_readout.caption.text.ends_with("正月初一") and map.loadout.calendar.elapsed_days == 0 and WorldCalendar.normalized(initial.calendar) == map.loadout.calendar, "formal first map and initial save start on day one")
 	check(initial_path not in old_paths and initial.get("save_info", {}).get("new_character_start", false) and initial.get("narrative", {}).get("identity", {}).get("gender") == "female", "continue selects the new initial manual snapshot instead of older checkpoints")

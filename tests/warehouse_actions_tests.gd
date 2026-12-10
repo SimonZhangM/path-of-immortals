@@ -15,6 +15,7 @@ func run() -> void:
 	check(map.startup_error.is_empty(),"map initialized")
 	var ui: MapInventoryScreen = map.inventory_screen
 	var state: MapLoadoutState = map.loadout
+	if DisplayServer.get_name() == "headless": set_warehouse_fixture(state, 5)
 	ui.set_warehouse(WAREHOUSE)
 	ui.show()
 	await settle()
@@ -28,9 +29,10 @@ func run() -> void:
 		rects.append(control.get_global_rect())
 		check((control.texture_normal as AtlasTexture).atlas.get_image().has_mipmaps(),"button mipmap")
 	check(is_equal_approx(rects[1].position.x-rects[0].end.x,rects[3].position.x-rects[2].end.x),"equal pair spacing")
-	check(is_equal_approx(left.end.x-rects[1].end.x,rects[2].position.x-right.position.x+30*ui.stage.scale.x),"deposit group shifted left for calendar")
+	check(absf((left.end.x - rects[1].end.x) - 50 * ui.stage.scale.x) < 1 and absf((rects[2].position.x - right.position.x) - 50 * ui.stage.scale.x) < 1,"both button groups sit 50 design pixels from their inner panel edges")
 	check(rects[0].end.y < left.position.y and rects[2].end.y < right.position.y,"buttons above panels")
-	check(is_equal_approx(rects[0].size.y,rects[3].size.y),"four matching heights, widths follow source aspect")
+	for button_rect: Rect2 in rects:
+		check(absf(button_rect.size.x - 140 * ui.stage.scale.x) < 1,"each button has the specified artwork width")
 	var sign_rect: Rect2 = actions.direction_art.get_global_rect()
 	check(is_equal_approx(sign_rect.get_center().y,left.get_center().y),"direction artwork vertically centered")
 	check(sign_rect.position.x > left.end.x and sign_rect.end.x < right.position.x,"direction art clears both borders")
@@ -41,12 +43,7 @@ func run() -> void:
 	check((ui.storage_panel.find_child("StoragePanelBackground",true,false).texture as AtlasTexture).atlas.resource_path.ends_with("inv-bg-3.webp"),"bag background unchanged")
 	check(actions.withdraw_button.disabled and actions.deposit_button.disabled and actions.withdraw_all_button.disabled,"no selection or empty warehouse disabled")
 	if DisplayServer.get_name() == "headless":
-		var item := ""
-		for record: Dictionary in state.storage_records():
-			if record.name == "火砂": item = record.id
-		var initial := state.snapshot()
-		for index in 4: initial.owned_units["test.warehouse.actions.%d" % index] = item
-		check(state.restore(initial).is_empty(),"whole stack fixture")
+		var item := FIRE_SAND
 		ui.catalog.set_filter("search","火砂")
 		await settle()
 		await click(find_card(ui,item).get_global_rect().get_center())
@@ -65,8 +62,8 @@ func run() -> void:
 		check(state.snapshot()==before,"failed bulk save leaves every stack unchanged")
 		# Filter stays on a single item; 'all' still means all loose bag stacks.
 		await click(actions.deposit_all_button.get_global_rect().get_center())
-		check(state.storage_records().size()==1 and state.storage_records()[0].get("board_layout","")==state.board.id,"bulk deposit keeps only active board")
-		check(state.warehouse_records(WAREHOUSE).size()>99,"bulk deposit ignores filter and permits overflow")
+		check(state.carried_owned() == {"active.board": BAG, "key.letter": LETTER},"bulk deposit leaves protected items with the player")
+		check(state.warehouse_records(WAREHOUSE).size() == 2 and state.warehouses[WAREHOUSE].get("sword") == SWORD,"bulk deposit includes the sword hidden by the fire sand filter")
 		check(state.snapshot().owned_units==before.owned_units and state.layout_snapshot().placements==before.placements,"bulk conserves ownership and equipped layout")
 		check(actions.deposit_all_button.disabled,"nothing depositable disables bulk button")
 		pane.catalog.set_filter("search","火砂")

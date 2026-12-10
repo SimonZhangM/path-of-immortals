@@ -14,6 +14,7 @@ func run() -> void:
 	map.defer_optional_views = true
 	map.inventory_save_path = path
 	root.add_child(map)
+	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(), "map opens")
 	var state: MapLoadoutState = map.loadout
@@ -42,7 +43,35 @@ func run() -> void:
 	check(screen.spell_detail.visible or screen.enhancement_detail.visible, "passive book has progress display")
 	screen.focus_book(SPELL_BOOK)
 	check(state.knowledge.primary_book_id == PASSIVE and card.primary_tag.visible, "browsing another book preserves primary")
-	check(not MapLoadoutStore.set_primary_book(state, SPELL_BOOK, "user://absent-parent/fail.json").is_empty() and state.knowledge.primary_book_id == PASSIVE, "failed save preserves selection")
+	var saved := FileAccess.get_file_as_bytes(path)
+	var blocker := ProjectSettings.globalize_path(path + ".tmp")
+	check(DirAccess.make_dir_absolute(blocker) == OK, "block this working file")
+	await click(screen.primary_button)
+	check(not screen.primary_hint.text.is_empty() and card.primary_tag.visible and state.knowledge.primary_book_id == PASSIVE, "failed button save retains primary, badge and an error")
+	check(FileAccess.get_file_as_bytes(path) == saved, "failed button save preserves the working file")
+	map.set_technique_open(false)
+	map.set_technique_open(true)
+	check(screen.primary_hint.text.is_empty() and not screen.primary_button.disabled and card.primary_tag.visible, "reopening recalculates the selected book and clears the save error")
+	check(DirAccess.remove_absolute(blocker) == OK, "release the same path")
+	await click(screen.primary_button)
+	check(state.knowledge.primary_book_id == SPELL_BOOK and not card.primary_tag.visible and JSON.parse_string(FileAccess.get_file_as_string(path)).learning.primary_book_id == SPELL_BOOK, "retry writes the new primary")
+	screen.focus_book(PASSIVE)
+	await click(screen.primary_button)
+	const GENERAL := "base.cultivation_book.water_02"
+	screen.focus_book(GENERAL)
+	check(screen.primary_button.disabled and screen.primary_hint.text.contains("尚未入门"), "unadmitted book explains its gate")
+	state.knowledge.admit(library, GENERAL)
+	screen.focus_book(GENERAL)
+	check(screen.primary_button.disabled and screen.primary_hint.text == "缺少对应灵根", "wrong root explains its gate")
+	var realm: int = state.growth.realm
+	state.growth.realm = 0
+	screen.focus_book(PASSIVE)
+	check(screen.primary_button.disabled and screen.primary_caption.text == "已设为主修" and screen.primary_hint.text == "尚未达到下一重境界", "capped primary still displays its badge and reason")
+	state.growth.realm = realm
+	state.knowledge.record_achievement(library, GENERAL, 1, realm)
+	var branch: String = library.books[GENERAL].branches["1"][1]
+	check(state.knowledge.choose(library, GENERAL, 1, branch), "seed a nondefault branch for the battle reader")
+	state.knowledge.practice[GENERAL] = 12.5
 	if DisplayServer.get_name() != "headless":
 		screen.focus_book(PASSIVE)
 		await RenderingServer.frame_post_draw
@@ -59,14 +88,16 @@ func run() -> void:
 	state.lodging_bonus = {"source_id":"base.lodging.qingshizhen.standard","percent":10,"start_day":day,"expires_day":day+10}
 	var growth_before := int(state.growth.progress)
 	check(MapLoadoutStore.save(state,path).is_empty(), "persist selected book")
-	var game := GameManager.new()
-	game.use_saved_loadout = true
+	map.hide()
+	var scene := preload("res://scenes/main/main.tscn").instantiate()
+	var game: GameManager = scene.get_node("GameManager")
 	game.loadout_save_path = path
 	game.enemy_id = "base.enemy.chisong_liaozhu"
 	game.player_snapshot = map.player_status.battle_snapshot()
-	root.add_child(game)
+	root.add_child(scene)
 	game.set_process(false)
 	check(game.startup_error.is_empty() and game.party[0].knowledge.primary_book_id == PASSIVE, "battle loads saved selection")
+	await check_battle_details(scene.get_node("MainUI"), game, path, GENERAL, branch)
 	var flow = load("res://scripts/map/map_battle_return.gd").new()
 	flow.manager = game
 	flow.player_status = map.player_status
@@ -118,8 +149,102 @@ func run() -> void:
 		game.simulation.state.result = result
 		check(not flow._award_victory().is_empty() and game._durable_snapshot.learning == limited, result + " gives no practice")
 	flow.free()
-	game.queue_free()
+	scene.queue_free()
+	check_partial_day(map, site_event)
 	map.queue_free()
 	await settle()
 	print("PRIMARY BOOK PRACTICE: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func check_battle_details(ui: Control, game: GameManager, path: String, general: String, branch: String) -> void:
+	var before := game.party[0].knowledge.snapshot()
+	var disk := FileAccess.get_file_as_bytes(path)
+	ui._bag_button.pressed.emit()
+	await settle()
+	var panel: BattleStoragePanel = ui.storage_panel
+	panel.catalog.set_filter("collection", "cultivation")
+	panel.catalog.set_filter("category", "book")
+	await settle()
+	var carried := panel.cards.values().filter(func(c): return c.entry.id == PASSIVE)
+	check(not carried.is_empty(), "carried primary appears in the preparation bag")
+	if carried.is_empty(): return
+	var host := ItemTooltipHost.for_control(ui)
+	host._show(carried[0], PASSIVE)
+	var details_button: TextureButton = host.tooltip.find_child("TechniqueDetails", true, false)
+	details_button.pressed.emit()
+	await settle()
+	var screen: MapTechniqueScreen = ui._book_details
+	check(is_instance_valid(screen) and screen.visible and screen.selected_book_id == PASSIVE, "book tooltip opens the real battle details")
+	if not is_instance_valid(screen): return
+	var primary = screen.book_cards.filter(func(c): return c.book_id == PASSIVE)[0]
+	check(primary.primary_tag.visible and primary.status.text == "已入门" and screen.primary_button.disabled, "read-only primary shows both badges at rank zero")
+	screen.focus_book(general)
+	screen.progress_art.rank_selection.select_rank(1)
+	var detail = screen.enhancement_detail
+	check(detail.visible and detail.labels.ProgressValue0.text == "1 / 5" and detail.progress_bar.value == 12.5 and detail.progress_bar.max_value == 3600, "five-stage book shows the saved rank, progress and actual target")
+	check(detail.progress_requirement_met and detail.selected_branch == branch, "five-stage book selects the saved second branch")
+	screen.progress_art.rank_selection.select_rank(2)
+	check(not detail.progress_requirement_met and detail.learning_button.disabled, "unreached rank remains ineligible")
+	screen.focus_book(SPELL_BOOK)
+	screen.progress_art.rank_selection.select_rank(1)
+	check(screen.spell_detail.visible and screen.spell_detail.labels.ProgressValue0.text == "0 / 8" and screen.spell_detail.progress_bar.value == 0, "eight-stage spell page shows the character's ledger")
+	screen.primary_button.pressed.emit()
+	check(screen.primary_button.disabled and screen.save_path.is_empty() and game.party[0].knowledge.snapshot() == before and FileAccess.get_file_as_bytes(path) == disk, "battle viewer has no write binding even when the primary signal is emitted")
+	ui._close_book_details()
+	game.set_adjustment(false)
+
+func check_partial_day(map: Node, event: Dictionary) -> void:
+	var state: MapLoadoutState = map.loadout
+	var path := "user://partial-day-%d.json" % Time.get_ticks_usec()
+	var raw := state.snapshot()
+	raw.placements = [{"instance_id":"test.guide", "item_id":"base.map_item.training_guide_stone", "cell":[0,0], "unit_ids":["test.guide"]}]
+	raw.owned_units["test.guide"] = "base.map_item.training_guide_stone"
+	raw.growth.progress = 0
+	raw.growth.realm = 1
+	raw.growth.layer = 1
+	raw.growth.roots = ["metal"]
+	raw.growth.day_usec = 3000000
+	raw.growth.budget = 25
+	raw.learning = {"version":1,"learned":{PASSIVE:{"level":0,"branches":{},"admitted":true}}, "primary_book_id":PASSIVE}
+	raw.owned_units["test.combat"] = SPELL_BOOK
+	check(state.restore(raw).is_empty() and state.knowledge.admit(state.registry.library, SPELL_BOOK), "restore three seconds of a day and both book types")
+	map.player_status.apply_growth(state.growth)
+	var session := MapCultivationSession.new()
+	check(session.begin(event, "technique", 5, 0) and session.bind(state, map.player_status, path), "prepare with carried-over time")
+	check(session.selected_ids == [PASSIVE] and session.pending_ids.is_empty() and not session.started, "eligible passive primary is immediately selected")
+	check(session.select_books([SPELL_BOOK]) and session.selected_ids == [SPELL_BOOK], "before starting, an eight-stage book can replace the preselection immediately")
+	check(int(state.growth.budget) == 25 and state.knowledge.practice_value(SPELL_BOOK) == 0, "selecting a book gives no retroactive payment")
+	session.set_paused(false, 0)
+	session.advance(3)
+	check(session.error.is_empty() and is_equal_approx(state.knowledge.practice_value(SPELL_BOOK), 0.2) and int(state.growth.budget) == 45, "first guide payment credits the selected book within the same day")
+	check(session.select_books([PASSIVE]) and session.pending_ids == [PASSIVE] and session.selected_ids == [SPELL_BOOK], "changing books after training starts queues tomorrow's selection")
+	session.advance(54)
+	check(session.elapsed_days == 1 and int(state.growth.day_usec) == 0 and session.selected_ids == [PASSIVE] and session.pending_ids.is_empty(), "switch occurs exactly at the end of the remaining day")
+	check(is_equal_approx(state.knowledge.practice_value(SPELL_BOOK), 3.8) and state.knowledge.practice_value(PASSIVE) == 0, "all nineteen payments through the boundary belong to the original book")
+	session.advance(3)
+	check(is_equal_approx(state.knowledge.practice_value(PASSIVE), 0.2) and is_equal_approx(state.knowledge.practice_value(SPELL_BOOK), 3.8), "first payment on the new day belongs to the passive book")
+	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	check(disk.learning.primary_book_id == PASSIVE and disk.learning.practice == state.knowledge.practice and disk.growth.day_usec == 3000000, "day remainder and both practice balances saved with the unchanged primary")
+	session.select_books([SPELL_BOOK])
+	session.finish(0)
+	check(session.begin(event, "balanced", 5, 0) and session.bind(state, map.player_status, path), "reuse session after a mid-day finish")
+	check(session.selected_ids == [PASSIVE] and session.pending_ids.is_empty() and session.gains.is_empty() and session.simulation.state.time_usec == 0, "fresh session discards previous selection queue and timer")
+	var after := state.snapshot()
+	var stored := {}
+	for unit_id: String in after.owned_units:
+		if after.owned_units[unit_id] == PASSIVE: stored[unit_id] = PASSIVE
+	after.warehouses = {"base.warehouse.qingshizhen.home":stored}
+	check(state.restore(after).is_empty(), "store the primary in the warehouse")
+	session.begin(event, "balanced", 5, 0)
+	check(session.bind(state, map.player_status, path) and session.selected_ids.is_empty() and session.waiting_for_books, "warehouse primary is not preselected")
+	session.set_paused(false, 0)
+	check(session.paused and not session.started, "an empty selection cannot spend resources")
+	check(session.select_books([SPELL_BOOK]) and session.selected_ids == [SPELL_BOOK] and not session.waiting_for_books, "first manual choice immediately fills an empty session")
+	var old_practice := state.knowledge.practice_value(SPELL_BOOK)
+	session.set_paused(false, 0)
+	session.advance(3)
+	check(is_equal_approx(state.knowledge.practice_value(SPELL_BOOK) - old_practice, 0.12) and state.knowledge.primary_book_id == PASSIVE, "balanced mode credits the first manual choice and preserves the permanent primary")
+	check(state.restore(raw).is_empty(), "return to carried primary")
+	state.growth.roots = ["water"]
+	session.begin(event, "technique", 5, 0)
+	check(session.bind(state, map.player_status, path) and session.selected_ids.is_empty() and session.waiting_for_books and not session.select_books([PASSIVE]), "carried primary without its root is ineligible")

@@ -218,8 +218,164 @@
     "arcHeight": 0,
     "impactMs": 400,
     "sequences": {
-      "projectile": { "sheet": "assets/battle-vfx-wood-qingmuci-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "windupFrames": 4, "launchAnchor": [214, 113], "anchor": [380, 106], "sourceExtent": 350, "displayExtent": 100 },
-      "impact": { "sheet": "assets/battle-vfx-wood-qingmuci-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "anchor": [380, 106], "inheritFlightAngle": true, "sourceExtent": 350, "displayExtent": 100 }
+      "projectile": { "sheet": "assets/battle-vfx-wood-qingmuci-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "windupFrames": 4, "launchAnchor": [214, 113], "anchor": [299.4254, 121.2558], "sourceExtent": 350, "displayExtent": 132 },
+      "impact": { "sheet": "assets/battle-vfx-wood-qingmuci-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 240, "anchor": [299.4254, 121.2558], "inheritFlightAngle": true, "sourceExtent": 350, "displayExtent": 132 }
+    }
+  },
+  {
+    "id": "base.spell.wood_02",
+    "name": "青藤刃",
+    "folder": "木系/万木生杀诀",
+    "targetPortraitAnchor": [0.5543464, 0.4592402],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1113.991, -344.515],
+    "arcHeight": 28,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-qingtengren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 384, "launchAnchor": [198, 182], "anchor": [345, 216], "sourceExtent": 310, "displayExtent": 89.28 },
+      "impact": { "sheet": "assets/battle-vfx-wood-qingtengren-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 320, "anchor": [214, 193], "inheritFlightAngle": true, "sourceExtent": 155, "displayExtent": 89.28 }
+    }
+  },
+  {
+    "id": "base.spell.wood_03",
+    "name": "森罗灵矢",
+    "folder": "木系/万木生杀诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 500,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-senluolingshi-projectile.png", "columns": 3, "rows": 5, "frameCount": 15, "fps": 30, "frameWidth": 640, "frameHeight": 192, "windupFrames": 6, "launchAnchor": [333, 96], "anchor": [574, 96], "sourceExtent": 358, "displayExtent": 184 },
+      "impact": { "sheet": "assets/battle-vfx-wood-senluolingshi-impact.png", "columns": 3, "rows": 7, "frameCount": 21, "fps": 30, "frameWidth": 640, "frameHeight": 192, "anchor": [372, 96], "inheritFlightAngle": true, "sourceExtent": 200, "displayExtent": 176 }
+    }
+  },
+  {
+    "id": "base.spell.wood_04",
+    "name": "万木森罗",
+    "folder": "木系/万木生杀诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 900,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-wanmusenluo-windup.png", "columns": 9, "rows": 3, "frameCount": 27, "fps": 30, "cellSize": 384, "alignToPath": false, "launchAnchor": [192, 213], "anchor": [192, 213], "sourceExtent": 107, "displayExtent": 135.4669 },
+      "impact": { "sheet": "assets/battle-vfx-wood-wanmusenluo-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 384, "anchor": [192, 213], "sourceExtent": 107, "displayExtent": 135.4669 }
+    }
+  },
+  {
+    "id": "base.spell.wood_05",
+    "name": "缚灵藤",
+    "folder": "木系/青萝化生诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 266.6666666666667,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-fulingteng-windup.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 288, "alignToPath": false, "launchAnchor": [144, 144], "anchor": [144, 144], "sourceExtent": 166, "displayExtent": 138 },
+      "impact": { "sheet": "assets/battle-vfx-wood-fulingteng-impact.png", "columns": 5, "rows": 4, "frameCount": 19, "fps": 30, "cellSize": 288, "anchor": [144, 144], "sourceExtent": 166, "displayExtent": 138 }
+    }
+  },
+  {
+    "id": "base.spell.wood_06",
+    "name": "蚀脉荆",
+    "folder": "木系/青萝化生诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 300,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-shimaijing-windup.png", "columns": 3, "rows": 3, "frameCount": 9, "fps": 30, "frameWidth": 384, "frameHeight": 320, "alignToPath": false, "launchAnchor": [134, 192], "anchor": [134, 192], "sourceExtent": 228, "displayExtent": 166 },
+      "impact": { "sheet": "assets/battle-vfx-wood-shimaijing-impact.png", "columns": 7, "rows": 3, "frameCount": 21, "fps": 30, "frameWidth": 384, "frameHeight": 320, "anchor": [134, 192], "sourceExtent": 228, "displayExtent": 166 }
+    }
+  },
+  {
+    "id": "base.spell.wood_07",
+    "name": "回春术",
+    "folder": "木系/青萝化生诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-wood-huichunshu-cast.png", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 255, "displayExtent": 184 }
+    }
+  },
+  {
+    "id": "base.spell.wood_08",
+    "name": "青萝天罗",
+    "folder": "木系/青萝化生诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 500,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wood-qingluotianluo-windup.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 384, "alignToPath": false, "launchAnchor": [192, 192], "anchor": [192, 192], "sourceExtent": 321, "displayExtent": 276 },
+      "impact": { "sheet": "assets/battle-vfx-wood-qingluotianluo-impact.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "cellSize": 384, "anchor": [192, 192], "sourceExtent": 321, "displayExtent": 276 },
+      "weaponBind": { "sheet": "assets/battle-vfx-wood-qingluotianluo-weapon-bind-crossed.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 192, "anchor": [96, 96], "sourceExtent": 154, "displayExtent": 96, "footprintRatio": 0.88 }
+    }
+  },
+  {
+    "id": "base.spell.thunder_01",
+    "name": "雷光指",
+    "folder": "雷系/九霄霆光诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 300,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-thunder-leiguangzhi-projectile.png", "columns": 3, "rows": 3, "frameCount": 9, "fps": 30, "frameWidth": 384, "frameHeight": 160, "windupFrames": 3, "launchAnchor": [304, 80], "anchor": [304, 80], "sourceExtent": 217, "displayExtent": 134.54 },
+      "impact": { "sheet": "assets/battle-vfx-thunder-leiguangzhi-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 512, "anchor": [280, 246], "inheritFlightAngle": true, "sourceExtent": 160, "displayExtent": 99.2 }
+    }
+  },
+  {
+    "id": "base.spell.thunder_02",
+    "name": "玄霆枪",
+    "folder": "雷系/九霄霆光诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-thunder-xuantingqiang-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 768, "frameHeight": 288, "windupFrames": 5, "launchAnchor": [524, 144], "anchor": [650, 144], "sourceExtent": 498, "displayExtent": 273.9 },
+      "impact": { "sheet": "assets/battle-vfx-thunder-xuantingqiang-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 768, "frameHeight": 288, "anchor": [650, 144], "inheritFlightAngle": true, "sourceExtent": 555, "displayExtent": 305.25 }
+    }
+  },
+  {
+    "id": "base.spell.thunder_05",
+    "name": "雷罡护体",
+    "folder": "雷系/雷罡镇狱诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-thunder-leiganghuti-cast.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [256, 256], "sourceExtent": 413, "displayExtent": 256.06, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.thunder_06",
+    "name": "引雷印",
+    "folder": "雷系/雷罡镇狱诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-thunder-yinleiyin-windup.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 512, "anchor": [247.3043478261, 263.0434782609], "sourceExtent": 360, "displayExtent": 165.6, "delayMs": 0, "launchAnchor": [247.3043478261, 263.0434782609], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-thunder-yinleiyin-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 512, "anchor": [247.3043478261, 263.0434782609], "sourceExtent": 360, "displayExtent": 165.6, "delayMs": 400}
     }
   }
 ]

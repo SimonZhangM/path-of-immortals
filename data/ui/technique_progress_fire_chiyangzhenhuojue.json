@@ -7,14 +7,14 @@
       "level": 1,
       "spell": {
         "name": "赤焰刃",
-        "description": "：直接火属性攻击。 基础伤害12；冷却4秒；本术消耗4灵力。",
+        "description": "：直接火属性攻击。 基础伤害12；冷却4秒；本术消耗2灵力。",
         "icon": "res://assets/UI-fire-chiyangzhenhuojue-effect-01-chiyanren.webp"
       },
       "choices": [
         {
           "name": "烈锋",
-          "description": "（盾后增伤）：本体伤害＋25%，盾后余伤再＋10%，可继续扣甲和气血。",
-          "effect": "盾后增伤",
+          "description": "（气血增伤）：本体伤害＋25%，实际打到气血的部分再增加10%。",
+          "effect": "气血增伤",
           "icon": "res://assets/UI-fire-chiyangzhenhuojue-effect-02-liefeng.webp"
         },
         {
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "炎龙枪",
-        "description": "：直接火属性攻击。 基础伤害26；冷却6秒；本术消耗8灵力。",
+        "description": "：直接火属性攻击。 基础伤害26；冷却6秒；本术消耗4灵力。",
         "icon": "res://assets/UI-fire-chiyangzhenhuojue-effect-04-yanlongqiang.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "烈阳印",
-        "description": "：命中时按目标预存灼烧产生爆燃：每层追加1点基础火伤。 基础伤害40；冷却8秒；本术消耗12灵力。",
+        "description": "：命中时按目标预存灼烧产生爆燃：每层追加1点基础火伤。 基础伤害40；冷却8秒；本术消耗6灵力。",
         "icon": "res://assets/UI-fire-chiyangzhenhuojue-effect-07-lieyangyin.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "赤阳天火",
-        "description": "：高威力火属性攻击。 基础伤害60；冷却10秒；本术消耗20灵力。",
+        "description": "：高威力火属性攻击。 基础伤害60；冷却10秒；本术消耗10灵力。",
         "icon": "res://assets/UI-fire-chiyangzhenhuojue-effect-10-chiyangtianhuo.webp"
       },
       "choices": [

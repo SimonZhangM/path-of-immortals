@@ -119,30 +119,49 @@ static func _load_inventory(state: MapLoadoutState, path: String, legacy_growth:
 	if parser.parse(saved_text) != OK:
 		return "行囊存档内容不完整，原文件已保留。"
 	# Embedded learning is authoritative. Only unmigrated files use the sidecar.
+	var imported_learning := false
 	if parser.data is Dictionary and not parser.data.has("learning"):
-		var legacy_error := CultivationStore.load_into(state.knowledge,state.registry.library,int(state.registry.get_cultivation(state.cultivation_rank_id).order),target_path+".cultivation.json")
-		if not legacy_error.is_empty(): return legacy_error
-	var error := state.restore(parser.data, false, legacy_growth)
+		var sidecar := CultivationStore.read_learning(target_path+".cultivation.json")
+		if not sidecar.error.is_empty(): return sidecar.error
+		if sidecar.has("learning"):
+			parser.data.learning = sidecar.learning
+			imported_learning = true
+	var repaired_deadline := parser.data is Dictionary and CultivationGrowth.repair_saved_deadline(parser.data.get("growth"))
+	if SaveSlots.is_snapshot(target_path):
+		return state.restore(parser.data, false, legacy_growth)
+	# A failed migration write must leave an already-visible model and its observers intact.
+	var staged := _restore_context(state)
+	var error := staged.restore(parser.data, false, legacy_growth)
 	if not error.is_empty(): return error
 	var removed_book := false
-	var migrated_gathering: bool = parser.data.get("gathering_offers", {}) != state.gathering_offers
+	var migrated_gathering: bool = parser.data.get("gathering_offers", {}) != staged.gathering_offers
 	for placement: Dictionary in parser.data.get("placements", []):
 		var item := state.registry.get_item(str(placement.get("item_id", "")))
 		if item != null and item.category == "book": removed_book = true
-	if migrated_gathering or not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != state.formations or path != target_path or not parser.data.has("calendar") or parser.data.get("bag_capacity",0)!=state.bag_capacity or parser.data.get("bag_capacity_version",0)!=MapLoadoutState.BAG_CAPACITY_VERSION or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != state.content_grants:
-		if not SaveSlots.is_snapshot(target_path): error = save(state, target_path)
-	return error
+	if repaired_deadline or imported_learning or migrated_gathering or not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != staged.formations or path != target_path or not parser.data.has("calendar") or parser.data.get("bag_capacity",0)!=staged.bag_capacity or parser.data.get("bag_capacity_version",0)!=MapLoadoutState.BAG_CAPACITY_VERSION or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != staged.content_grants:
+		error = save(staged, target_path)
+		if not error.is_empty(): return error
+	return state.restore(staged.snapshot())
 
 static func candidate(state: MapLoadoutState) -> Dictionary:
+	return candidate_from_snapshot(state, state.snapshot())
+
+# A battle's live stack keeps its original timer ID after its first unit is
+# spent. Only the committed layout has the surviving unit ID needed on disk.
+static func candidate_from_snapshot(state: MapLoadoutState, snapshot: Dictionary) -> Dictionary:
+	var copy := _restore_context(state)
+	return {"state":copy,"error":copy.restore(snapshot)}
+
+static func _restore_context(state: MapLoadoutState) -> MapLoadoutState:
 	var copy := MapLoadoutState.new()
 	copy.registry = state.registry
 	copy.board = state.board
 	copy.records = state.records
 	copy._seed_owned = state._seed_owned
-	copy.cultivation_rank_id = state.cultivation_rank_id
 	copy.formation_icons = state.formation_icons
-	copy.knowledge.restore(state.knowledge.snapshot(), state.registry.library, int(state.registry.get_cultivation(state.cultivation_rank_id).order))
-	return {"state":copy,"error":copy.restore(state.snapshot())}
+	copy.storage_capacity_rules = state.storage_capacity_rules
+	copy.warehouse_rules = state.warehouse_rules
+	return copy
 
 static func snapshot_for_save(state: MapLoadoutState, path: String) -> Dictionary:
 	var before := state.achievements
@@ -172,7 +191,7 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return "无法保存行囊，请检查本地目录的写入权限。"
-	file.store_string(JSON.stringify(SaveMetadata.stamp(snapshot, path, metadata_source), "\t"))
+	file.store_string(preload("res://scripts/entry/save_file.gd").encode_snapshot(SaveMetadata.stamp(snapshot, path, metadata_source)))
 	file.flush()
 	var error := file.get_error()
 	file.close()

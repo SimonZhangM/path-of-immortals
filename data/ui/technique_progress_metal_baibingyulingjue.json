@@ -7,7 +7,7 @@
       "level": 1,
       "spell": {
         "name": "附灵术",
-        "description": "：下一次武器攻击追加金伤，基础量为该次武器基础攻击与强化之和的50%。 冷却6秒；本术消耗3灵力。",
+        "description": "：下一次武器攻击追加金伤，基础量为该次武器基础攻击与强化之和的50%。 冷却6秒；本术消耗2灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-01-fulingshu.webp"
       },
       "choices": [
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "御兵术",
-        "description": "：调用一把已完成入阵的武器额外攻击，不改变其正常冷却；另付该武器正常费用。 冷却8秒；本术消耗6灵力。",
+        "description": "：调用一把已完成入阵的武器额外攻击，不改变其正常冷却；另付该武器正常费用。 冷却8秒；本术消耗3灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-04-yubingshu.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "兵甲化元",
-        "description": "：取最强武器的基础攻击与强化之和，按100%生成灵盾。 冷却8秒；本术消耗6灵力。",
+        "description": "：取最强武器的基础攻击与强化之和，按100%生成灵盾。 冷却8秒；本术消耗3灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-07-bingjiahuayuan.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "百兵归元",
-        "description": "：一次多武器合击：最强武器贡献100%，其余各50%，保留各自类型；各武器另付正常费用的50%。 冷却6秒；本术消耗12灵力。",
+        "description": "：一次多武器合击：最强武器贡献100%，其余各50%，保留各自类型；各武器另付正常费用的50%。 冷却6秒；本术消耗6灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-10-baibingguiyuan.webp"
       },
       "choices": [

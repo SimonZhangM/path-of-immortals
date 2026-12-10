@@ -13,20 +13,22 @@ func _init(registry: ContentRegistry, dimensions: Vector2i = Vector2i(4, 4)) -> 
 	grid_size = dimensions
 
 func add_item(instance_id: String, item_id: String, cell: Vector2i, vertical_book := false) -> bool:
+	if not can_add_item(instance_id, item_id, cell, vertical_book):
+		return false
+	var item := _registry.get_item(item_id)
+	_instances[instance_id] = {"instance_id": instance_id, "item_id": item_id, "cell": cell, "units": [{"id": instance_id, "uses_left": item.uses_per_unit}]}
+	if vertical_book: _instances[instance_id].vertical_book = true
+	revision += 1
+	return true
+
+func can_add_item(instance_id: String, item_id: String, cell: Vector2i, vertical_book := false) -> bool:
 	if locked or instance_id.is_empty() or _instances.has(instance_id):
 		return false
 	var item := _registry.get_item(item_id)
 	if item == null: return false
 	if vertical_book and (item.category != "book" or item.grid_size != Vector2i(2,1)): return false
 	var dimensions := Vector2i(1,2) if vertical_book else item.grid_size
-	if not _fits(cell, dimensions, ""):
-		return false
-	if not equipment_allowed(item):
-		return false
-	_instances[instance_id] = {"instance_id": instance_id, "item_id": item_id, "cell": cell, "units": [{"id": instance_id, "uses_left": item.uses_per_unit}]}
-	if vertical_book: _instances[instance_id].vertical_book = true
-	revision += 1
-	return true
+	return _fits(cell, dimensions, "") and equipment_allowed(item)
 
 func get_instances() -> Array:
 	return _instances.values().duplicate(true)
@@ -93,7 +95,7 @@ func matching_stack(item_id: String) -> String:
 func available_cells(item_id: String) -> Array[Vector2i]:
 	var result: Array[Vector2i] = []
 	var item := _registry.get_item(item_id)
-	if item != null and item.category not in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"] and item.key_equipment_allowed() and not locked:
+	if item != null and not locked and equipment_allowed(item):
 		for y in grid_size.y:
 			for x in grid_size.x:
 				if _fits(Vector2i(x, y), item.grid_size, ""):

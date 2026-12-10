@@ -70,7 +70,7 @@ static func spell(p: Dictionary) -> String:
 		lines.append("%s向%s施加%d层%s。" % [{"always":"发动时","hit":"命中后","hp_damage":"实际伤血后","armor_damage":"实际伤甲后"}[entry.gate],"自身" if entry.target=="self" else "目标",int(entry.count),entry.status])
 	if p.has("damage_pct"): lines.append("本术主体伤害修正%s%s%%，与适用修正同基础相加。" % ["＋" if p.damage_pct>=0 else "",number(p.damage_pct*100)])
 	if p.has("armor_only"): lines.append("盾后伤害另产生%s%%仅扣护甲伤害，超额作废。" % number(p.armor_only*100))
-	if p.has("armor_bonus"): lines.append("盾后仍有护甲时伤害增加%s%%，可溢入气血。" % number(p.armor_bonus*100))
+	if p.has("armor_bonus"): lines.append("气血增伤：本术实际打到气血的部分增加%s%%。" % number(p.armor_bonus*100))
 	if p.has("root"): lines.append("命中后使敌方武器定身%s秒，暂停其入阵、轮转与出击，期间不能被御兵调用。" % number(p.root))
 	if p.has("drain_spirit"): lines.append("命中后削减目标%s点灵力，最多扣至0，不转扣体力。" % number(p.drain_spirit))
 	if p.has("burst_status"):

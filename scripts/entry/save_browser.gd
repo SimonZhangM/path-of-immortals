@@ -16,6 +16,8 @@ var list: ScrollContainer
 var rows: VBoxContainer
 var row_buttons: Array[Button] = []
 var picture: TextureRect
+var _picture_slot := ""
+@onready var _capture := get_node_or_null("/root/SavePreviewCapture")
 var picture_frame: TextureRect
 var chapter_label: Label
 var calendar_label: Label
@@ -40,8 +42,9 @@ var _detail_font: Font = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.t
 var _images: Dictionary = {}
 
 func _ready() -> void:
-	var capture := get_node_or_null("/root/SavePreviewCapture")
-	if capture != null: capture.preview_ready.connect(_preview_ready)
+	if _capture != null:
+		_capture.preview_ready.connect(_preview_updated)
+		_capture.preview_failed.connect(_preview_updated)
 	name = "SaveBrowser"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -361,6 +364,7 @@ func select(index: int) -> void:
 		delete_button.disabled = selected_index < 0 or entries[selected_index].get("empty_slot",false) or entries[selected_index].get("empty_system_slot",false)
 		delete_button.modulate = Color(0.5,0.5,0.5,1.0) if delete_button.disabled else Color.WHITE
 	if selected_index < 0:
+		_picture_slot = ""
 		picture.texture = null
 		chapter_label.text = ""
 		calendar_label.text = ""
@@ -368,6 +372,7 @@ func select(index: int) -> void:
 		return
 	var record := entries[selected_index]
 	picture.texture = _location_snapshot(record)
+	_picture_slot = record.path
 	chapter_label.text = record.chapter
 	var title_width := _bold.get_string_size(chapter_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,int(_config.chapter_font_size)).x
 	chapter_label.size.x = ceilf(title_width)+1.0
@@ -385,8 +390,12 @@ func select(index: int) -> void:
 		for label in detail_values: label.text = "—"
 
 func _location_snapshot(record: Dictionary) -> Texture2D:
-	var path := PreviewFiles.find(str(record.path))
+	var path := PreviewFiles.expected_path(str(record.path))
 	if path.is_empty(): return _texture(record.picture)
+	if not FileAccess.file_exists(path):
+		if _capture != null and _capture.is_capturing(path):
+			return picture.texture if _picture_slot == record.path else null
+		return _texture(record.picture)
 	if not _images.has(path):
 		var image := Image.load_from_file(path)
 		if image == null or image.is_empty(): return _texture(record.picture)
@@ -394,7 +403,7 @@ func _location_snapshot(record: Dictionary) -> Texture2D:
 		_images[path] = ImageTexture.create_from_image(image)
 	return _images[path]
 
-func _preview_ready(path: String) -> void:
+func _preview_updated(path: String) -> void:
 	if selected_index < 0 or selected_index >= entries.size(): return
 	if entries[selected_index].path == path: picture.texture = _location_snapshot(entries[selected_index])
 
@@ -428,7 +437,7 @@ func _request_action() -> void:
 		_present_delete_confirmation()
 		return
 	var path: String=entries[selected_index].path
-	if in_game and FileAccess.file_exists(path):
+	if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
 		if overwrite_dialog==null:
 			overwrite_dialog=MapExitDialog.new()
 			overwrite_dialog.name="OverwriteConfirmation"

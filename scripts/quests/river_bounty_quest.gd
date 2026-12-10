@@ -162,7 +162,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			if next.map_location!=saved.location or saved.location not in [data.mayor,legacy_mayor()] or not saved.informed: return "请回客栈前街口找周秉和交付。"
 			if not ready(next): return "行囊中需备齐山狼尖牙2份、赤鬃獠牙1份，请备齐后再交付。"
 			var payment := int(data.rewards[0].quantity)
-			if next.spirit_stones>1000000000-payment: return "灵石已达持有上限，暂不能结算。"
+			if not next.can_credit_stones(payment): return "灵石数值超出存档整数范围。"
 			var snapshot := next.snapshot()
 			for requirement: Dictionary in data.materials:
 				var remaining := int(requirement.quantity)

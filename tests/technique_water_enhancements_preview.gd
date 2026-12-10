@@ -64,7 +64,7 @@ func run() -> void:
 				var current: Array = [detail.labels.Practice.text, detail.labels.ProgressValue0.text, detail.labels.ProgressValue1.text, detail.labels.ProgressValue2.text]
 				if progress.is_empty(): progress = current
 				check(current == progress, "book progress unchanged across ranks")
-				var actual: Dictionary = detail.PracticeView.read(map.loadout, book_id)
+				var actual: Dictionary = screen.practice_view.read(book_id)
 				check(detail.labels.ProgressValue0.text == "%d / %d" % [actual.achieved, 8 if combat else 5], "correct five/eight rank progress denominator")
 				check(detail.labels.Practice.text.ends_with("/ %d" % int(actual.target)), "integer actual target")
 				check(detail.labels.ProgressValue0.get_theme_font_size("font_size") == detail.labels.ProgressValue1.get_theme_font_size("font_size") and detail.labels.ProgressValue1.get_theme_font_size("font_size") == detail.labels.ProgressValue2.get_theme_font_size("font_size"), "progress value font sizes match")
@@ -106,11 +106,11 @@ func run() -> void:
 					var original: Dictionary = knowledge.learned.duplicate(true)
 					for eligible in [false, true]:
 						knowledge.learned[book_id] = {"level": rank if eligible else rank - 1, "branches": {}}
-						detail.show_selection(book_id, rank, map.loadout)
+						detail.show_selection(book_id, rank, screen.practice_view)
 						check(detail.progress_requirement_met == eligible and detail.learning_button.disabled != eligible, "each book/rank reads own learning eligibility")
 						check(detail.labels.EnhancementCondition.text == ("已达到所需的修炼进度。" if eligible else "未达到所需的修炼进度。"), "condition copy follows true achievement")
 					knowledge.learned = original
-					detail.show_selection(book_id, rank, map.loadout)
+					detail.show_selection(book_id, rank, screen.practice_view)
 	check(page_count == 46 and choice_count == 102, "23 pages / 51 choices at each resolution")
 	if OS.get_environment("TECHNIQUE_ENHANCEMENT_VISUAL_ONLY") != "1":
 		# New three-way selection: scrolling to and clicking the third choice.
@@ -137,7 +137,7 @@ func run() -> void:
 		check(detail.selected_branch == chosen, "three-way preview survives book switch")
 		await click(detail.learning_button)
 		await capture(screen, "03-third-selected")
-	detail.show_selection("base.cultivation_book.%s_04" % element, 3, map.loadout)
+	detail.show_selection("base.cultivation_book.%s_04" % element, 3, screen.practice_view)
 	check(not detail.visible, "odd spell rank never shows enhancement cards")
 	check(map.loadout.snapshot() == before, "browsing and choice preview leave state unchanged")
 	map.queue_free()

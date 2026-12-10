@@ -5,7 +5,7 @@ var records: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res:/
 var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_spell_detail_layout.json"))
 var selected_spell_id := ""
 var record: Dictionary = {}
-var state: MapLoadoutState
+var practice_view: PracticeView
 var canvas: Control
 var backdrop: Panel
 var artwork: TextureRect
@@ -272,7 +272,7 @@ func _label(key: String, text: String, box: Rect2, font_size: int, centered := f
 	labels[key] = label
 	return label
 
-func show_selection(book_id: String, rank: int, learning: MapLoadoutState) -> void:
+func show_selection(book_id: String, rank: int, progress: PracticeView) -> void:
 	selected_spell_id = ""
 	var book_record: Dictionary = {}
 	for id: String in records:
@@ -280,11 +280,11 @@ func show_selection(book_id: String, rank: int, learning: MapLoadoutState) -> vo
 			book_record = records[id]
 			if int(records[id].rank) == rank:
 				selected_spell_id = id
-	visible = not book_record.is_empty() or (learning != null and learning.registry.library.books.has(book_id))
+	visible = not book_record.is_empty() or (progress.knowledge != null and progress.library.books.has(book_id))
 	if not visible: return
 	current_book_id = book_id
 	for child in detail_nodes: child.visible = not selected_spell_id.is_empty()
-	state = learning
+	practice_view = progress
 	if book_record.is_empty():
 		record = {}
 		_refresh_book_progress()
@@ -360,15 +360,15 @@ func _set_spell_summary(summary: Dictionary, shown: bool) -> void:
 func _refresh_progress() -> void:
 	var achieved := _refresh_book_progress()
 	condition_flags = Vector3(
-		1.0 if state != null and int(state.growth.get("realm", 0)) >= int(record.required_realm) else 0.0,
-		1.0 if state != null and state.spirit_stones >= int(record.learning_cost) else 0.0,
+		1.0 if practice_view.realm >= int(record.required_realm) else 0.0,
+		1.0 if practice_view.knowledge != null and practice_view.spirit_stones >= int(record.learning_cost) else 0.0,
 		1.0 if achieved >= int(record.rank) else 0.0)
 	for index in 3:
 		condition_icons[index].texture = load(layout.condition_true_texture if condition_flags[index] > 0.5 else layout.condition_false_texture)
 	labels.LearningButtonCaption.text = "已领悟" if achieved >= int(record.rank) else "学习法术"
 
 func _refresh_book_progress() -> int:
-	var book_progress := PracticeView.read(state, current_book_id)
+	var book_progress := practice_view.read(current_book_id)
 	var achieved: int = book_progress.achieved
 	var maximum: int = book_progress.maximum
 	var target: float = book_progress.target

@@ -321,19 +321,20 @@ func _selected_warehouse_item(withdraw: bool) -> String:
 	return card.entry.get("storage_id", card.entry.id) if card.selected else ""
 
 func _warehouse_item_depositable(item_id: String) -> bool:
-	return not item_id.is_empty() and not loadout.is_key_item(item_id) and loadout.selection_record(item_id).get("board_layout","") != loadout.board.id
+	return loadout.warehouse_deposit_error(loadout.selection_record(item_id).get("id","")).is_empty()
 
 func _refresh_warehouse_actions() -> void:
 	if warehouse_actions == null or warehouse_id.is_empty(): return
-	var has_deposit := loadout.storage_records().any(func(entry: Dictionary): return _warehouse_item_depositable(entry.id))
-	var selected_withdraw := _selected_warehouse_item(true)
-	var withdraw_info := WarehouseTransfer.preview(loadout,warehouse_id,selected_withdraw,true)
-	warehouse_actions.set_available(not selected_withdraw.is_empty() and not withdraw_info.blocked, not loadout.warehouses.get(warehouse_id,{}).is_empty(), _warehouse_item_depositable(_selected_warehouse_item(false)), has_deposit)
-	var withdraw := not _selected_warehouse_item(true).is_empty()
-	var item_id := _selected_warehouse_item(withdraw)
+	var has_deposit := loadout.storage.quantities_by_item().keys().any(func(id: String): return loadout.warehouse_deposit_error(id).is_empty())
+	var item_id := _selected_warehouse_item(true)
+	var withdraw := not item_id.is_empty()
+	if not withdraw: item_id = _selected_warehouse_item(false)
+	var info := WarehouseTransfer.preview(loadout,warehouse_id,item_id,withdraw)
+	var can_transfer: bool = info.available > 0 and not info.blocked
+	warehouse_actions.set_available(withdraw and can_transfer, not loadout.warehouses.get(warehouse_id,{}).is_empty(), not withdraw and can_transfer, has_deposit)
 	var rows: Array[Dictionary] = []
 	if warehouse_history_provider.is_valid(): rows = warehouse_history_provider.call()
-	warehouse_sidebar.present(loadout,warehouse_id,item_id,withdraw,catalog.category_names,rows)
+	warehouse_sidebar.present(loadout,warehouse_id,item_id,withdraw,catalog.category_names,rows,info)
 
 func _request_warehouse_action(withdraw: bool, all_items: bool) -> void:
 	if warehouse_id.is_empty() or not is_visible_in_tree(): return
@@ -1361,6 +1362,7 @@ func _select_formation_icon(index: int) -> void:
 func _open_formation_dialog(id: String = "") -> void:
 	if loadout == null:
 		return
+	_restore_formation_view()
 	cancel_item_drag()
 	ItemTooltipHost.for_control(self).dismiss()
 	if formation_dialog == null:
@@ -1765,13 +1767,13 @@ func _refresh() -> void:
 		empty_title.text = "仓库空空如也"
 		empty_caption.text = "右键物品或拖到此处，整叠存入仓库"
 	_enable_storage_drop(storage_panel)
-	_refresh_warehouse_actions.call_deferred()
+	if not warehouse_id.is_empty(): warehouse_selection_changed.emit()
 
 func _enable_storage_drop(node: Node) -> void:
 	if loadout == null:
 		return
 	if node is Control:
-		var can_drop := func(_point: Vector2, data: Variant): return _can_transfer(data) if not warehouse_id.is_empty() else loadout.valid_drag(data) and data.source == "board"
+		var can_drop := func(_point: Vector2, data: Variant): return _can_transfer(data) if not warehouse_id.is_empty() else loadout.can_take_back(data)
 		node.set_meta("cursor_drop_allowed", can_drop)
 		node.set_drag_forwarding(Callable(), can_drop, func(_point: Vector2, data: Variant):
 			if not warehouse_id.is_empty():
@@ -1884,7 +1886,7 @@ func _gui_input(event: InputEvent) -> void:
 		accept_event()
 
 func _can_drop_data(point: Vector2, data: Variant) -> bool:
-	return warehouse_id.is_empty() and loadout != null and loadout.valid_drag(data) and data.source == "board" and storage_panel.get_global_rect().has_point(get_global_transform() * point)
+	return warehouse_id.is_empty() and loadout != null and storage_panel.get_global_rect().has_point(get_global_transform() * point) and loadout.can_take_back(data)
 
 func cursor_drop_state(point: Vector2, data: Variant) -> int:
 	if not storage_panel.get_global_rect().has_point(get_global_transform() * point): return -1
@@ -1895,5 +1897,12 @@ func _drop_data(point: Vector2, data: Variant) -> void:
 		loadout.take_back(data)
 
 func cancel_item_drag() -> void:
-	if get_viewport().gui_is_dragging() and loadout != null and loadout.valid_drag(get_viewport().gui_get_drag_data()):
-		get_viewport().gui_cancel_drag()
+	if loadout == null: return
+	var card := ItemTooltipHost.for_control(self).selected_card
+	if is_instance_valid(card) and card is MapInventoryItemCard and card.loadout == loadout:
+		card.cancel_pending_drag()
+	var viewport := get_viewport()
+	if not viewport.gui_is_dragging(): return
+	var data: Variant = viewport.gui_get_drag_data()
+	if data is Dictionary and data.get("owner") == loadout.get_instance_id() and data.get("kind") in ["map_loadout", "warehouse_transfer"]:
+		viewport.gui_cancel_drag()

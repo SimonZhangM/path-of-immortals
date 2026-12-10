@@ -62,8 +62,8 @@ func verify_sales(map: Node, shop: MapShop) -> void:
 	var missing := MapShop.new()
 	check(missing.configure(shop.definition,state,null,{"prices":{}}).is_empty(),"missing-price fixture")
 	check(not missing.sell(state,SWORD,1,"").is_empty() and state.snapshot()==before,"no free sale of unpriced item")
-	state.spirit_stones = 1000000000
-	check(not shop.sell(state,SWORD,1,"").is_empty() and state.spirit_stones==1000000000,"wallet overflow prevented")
+	state.spirit_stones = MapLoadoutState.MAX_INTEGER
+	check(not shop.sell(state,SWORD,1,"").is_empty() and state.spirit_stones==MapLoadoutState.MAX_INTEGER,"wallet overflow prevented")
 	check(state.restore(before).is_empty(),"restore wallet fixture")
 	var path := "res://artifacts/shop-sale-%d.json" % Time.get_ticks_usec()
 	var amount := count(state,SWORD)

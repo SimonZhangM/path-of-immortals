@@ -121,7 +121,7 @@ func describe(path: String, slot: int) -> Dictionary:
 	var timestamp := int(info.get("saved_at_unix",FileAccess.get_modified_time(source)))
 	row.saved_at_unix_ms = int(info.get("saved_at_unix_ms",timestamp*1000))
 	var bias := int(info.get("timezone_bias",Time.get_time_zone_from_system().bias))
-	row.saved_at = timestamp_text(timestamp,bias)
+	row.saved_at = timestamp_text(int(row.saved_at_unix_ms / 1000),bias)
 	return row
 
 static func duration_text(milliseconds: int) -> String:

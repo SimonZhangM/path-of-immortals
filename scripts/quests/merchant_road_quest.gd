@@ -139,7 +139,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene:
 		"accept":
 			if not saved.reward_pending or saved.active!="shop_return": return ""
 			var amount:=int(data.rewards[0].quantity)
-			if next.spirit_stones>1000000000-amount: return "灵石已达持有上限，暂不能结算。"
+			if not next.can_credit_stones(amount): return "灵石数值超出存档整数范围。"
 			next.spirit_stones+=amount
 			saved.stage="completed"
 			next.narrative.flags[RESCUE_FLAG]=true

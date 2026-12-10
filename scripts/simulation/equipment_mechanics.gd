@@ -325,7 +325,7 @@ func dispatch(owner: PartyMemberState, event: String, at: int, details: Dictiona
 		if at<int(shared[key].next): continue
 		if q.get("prepared",false) and (not sim.state.item_runtime[id].get("prepared",false) or owner.paralyzed_until>at): continue
 		var fee := sim.t01.costs(owner,item,at)
-		if owner.stamina<fee.x or owner.spirit<fee.y: continue
+		if not sim.t01.can_pay(owner, fee): continue
 		if not selected.has(key) or q.power>config(sim._definitions[selected[key]]).power: selected[key]=id
 	dispatching=true
 	for key: String in selected:
@@ -343,13 +343,12 @@ func dispatch(owner: PartyMemberState, event: String, at: int, details: Dictiona
 		if q.has("cap"): ceiling=floorf(owner.maximum(resource)*q.cap)
 		if resource in ["armor","barrier","stamina"] and owner.get(resource)>=ceiling and not q.get("consume_full",false): continue
 		if resource in ["counter","derived_attack"] and (enemy==null or enemy.hp<=0): continue
-		var fee := sim.t01.costs(owner,item,at)
-		if owner.stamina<fee.x or owner.spirit<fee.y: continue
+		var quote := sim.t01.quote_fee(id, at)
+		var fee := quote.cost
+		if not sim.t01.can_pay(owner, fee): continue
 		var src := sim.t01.item_source(id)
 		sim.record_trace.begin(sim.t01.record_source(owner,src),at,"equipment_event")
-		owner.stamina=sim.t01.resource_q(owner,owner.stamina-fee.x)
-		owner.spirit=sim.t01.resource_q(owner,owner.spirit-fee.y)
-		sim._record_resource_payment(owner,id,fee,at)
+		sim.t01.commit_fee(id, quote, at)
 		sim.t01.emit("resource_cost",at,src.merged({"stamina_cost":fee.x,"spirit_cost":fee.y}))
 		shared[key].next=at+roundi(float(q.get("icd",0))*1e6)
 		if q.get("prepared",false): sim.timeline.restart(id,at)
@@ -394,7 +393,7 @@ func training_extra(id: String, normal: Vector2, at: int) -> Vector2:
 	var q := config(sim._definitions[chosen])
 	if owner.spirit<owner.maximum("spirit")*q.threshold: return Vector2.ZERO
 	var extra := Vector2(q.power,q.secondary)
-	return extra if owner.stamina>=normal.x+extra.x and owner.spirit>=normal.y+extra.y else Vector2.ZERO
+	return extra if sim.t01.can_pay(owner, normal + extra) else Vector2.ZERO
 
 func practice_target(owner: PartyMemberState, item: ItemData) -> bool:
 	if item.category=="weapon": return item.stamina_cost>0

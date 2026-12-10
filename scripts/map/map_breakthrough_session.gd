@@ -36,7 +36,7 @@ func _sync_runtime() -> void:
 
 func configure(loadout: MapLoadoutState) -> void:
 	if phase!="ready": return
-	# Legacy test saves may already be 化神; the first story breakthrough is 引气.
+	# This picks the displayed art. MapBreakthroughAccess controls entry for both normal and test saves.
 	pair_index = 0 if not loadout.narrative.flags.get(FIRST_QI_FLAG,false) else clampi(int(loadout.growth.realm),1,4)
 	changed.emit()
 

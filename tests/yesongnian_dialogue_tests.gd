@@ -4,7 +4,7 @@ const NPC := "base.npc.yesongnian"
 const PREFIX := "base.dialogue.yesongnian."
 const HERBALIST := "base.map_event.qingshizhen.herbalist"
 const HERB_POINT := "base.map.quyu.qingshizhen.point.n14"
-const RESCUE := "base.story.qingshihewan.rescue_completed"
+const RESCUE := "base.story.qingshihewan.cultivator_rescued"
 const KNOWN := "base.story.yesongnian.knows_rescue"
 const WATER := "base.story.qingshihewan.water_observed"
 const FAILURE_PATH := "res://artifacts/no-yesongnian-directory/save.json"
@@ -28,7 +28,7 @@ func new_story(lib: NpcDialogueLibrary) -> Dictionary:
 
 func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	var n := new_story(lib)
-	check(lib.segments.size()==23 and lib.definition.greetings.entries.size()==9,"full supplied content loaded")
+	check(lib.segments.size()==24 and lib.definition.greetings.entries.size()==9,"full supplied content loaded")
 	check(DialogueJournal.view(n,lib,{}).topics.map(func(t): return t.label)==["药铺近况","请教药理","闲聊"],"initial topic labels")
 	DialogueJournal.select(n,lib,"shop",0,{})
 	DialogueJournal.advance(n,lib,0)
@@ -61,6 +61,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	for stage in 3: read_stage(n,lib,"medicine")
 	check(not n.flags.get(KNOWN,false),"hypothetical rescue never makes elder know")
 	check(lib.segment_for(n.npcs[NPC],PREFIX+"medicine.02").lines.any(func(l): return "那若是在山里" in l.text),"before-rescue branch preserved")
+	n.flags["base.story.qingshihewan.rescue_completed"] = true
+	check(DialogueJournal.next_segment(n,lib,"medicine",{}).is_empty(),"merchant rescue alone does not unlock the report")
 	n.flags[RESCUE] = true
 	DialogueGreetings.arrive(n,lib,{})
 	check(n.npcs[NPC].greeting.active.begins_with(PREFIX+"greeting.daily."),"rescue completion alone cannot trigger informed greeting")
@@ -79,6 +81,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	after.flags.erase(RESCUE)
 	finish(after,lib)
 	check(after.flags.get(KNOWN,false),"started branch stays fixed while flags change")
+	check(DialogueJournal.next_segment(after,lib,"medicine",{})!=PREFIX+"medicine.report","reported rescue is not offered twice")
 	check(not lib.segment_for(after.npcs[NPC],PREFIX+"medicine.02").lines.any(func(l): return "那若是在山里" in l.text),"retrospective has no hypothetical rescue")
 	var during := new_story(lib)
 	read_stage(during,lib,"medicine")
@@ -103,10 +106,22 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 		read_stage(n,lib,"chat",day)
 		read_stage(n,lib,"chat",day)
 	check(n.npcs[NPC].visits.chat.unlocked==6 and DialogueJournal.next_segment(n,lib,"chat",{}).is_empty(),"all six revisits archived")
-	n.flags["base.story.qinglan.departure_ready"] = true
+	n.flags["base.story.qinglanchujie.pharmacy_done"] = true
+	var departure_id := PREFIX+"story.travel_medicine"
+	var unread := n.duplicate(true)
+	unread.flags["base.story.qinglan.joined"] = true
+	DialogueJournal.select(unread,lib,"chat",12,{})
+	check(DialogueJournal.view(unread,lib,{}).rows.all(func(row): return row.segment_id!=departure_id),"unread farewell is absent from history after enrollment")
+	var partial := n.duplicate(true)
+	check(DialogueJournal.select(partial,lib,"chat",12,{}).is_empty() and partial.npcs[NPC].cursor.chat==departure_id,"pharmacy completion immediately unlocks new farewell")
+	partial.flags["base.story.qinglan.joined"] = true
+	DialogueJournal.select(partial,lib,"chat",12,{})
+	DialogueJournal.advance(partial,lib,12)
+	check(DialogueJournal.view(partial,lib,{}).rows.filter(func(row): return row.segment_id==departure_id).size()==1 and not DialogueJournal.view(partial,lib,{}).can_continue,"retired half-read farewell keeps just the seen line")
 	DialogueGreetings.arrive(n,lib,{})
 	check(n.npcs[NPC].greeting.active==PREFIX+"greeting.departure","departure greeting uses real story fact")
 	read_stage(n,lib,"chat",12)
+	check(departure_id in n.npcs[NPC].done,"farewell completed before joining")
 	n.flags["base.story.qinglan.joined"] = true
 	check(DialogueJournal.next_segment(n,lib,"chat",{}).is_empty(),"joining alone does not imply returning")
 	n.flags["base.story.qinglan.first_town_return"] = true
@@ -123,6 +138,18 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(daily.npcs[NPC].greeting.active==PREFIX+"greeting.injured" and daily.npcs[NPC].greeting.ordinary_index==index,"injury welcome below half does not consume daily pool")
 	var snapshot: Dictionary = map.loadout.snapshot()
 	var state: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
+	var farewell: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
+	farewell.narrative = new_story(lib)
+	var chapter := QinglanDepartureQuest.story(farewell)
+	chapter.accepted_location = QinglanDepartureQuest.data.accepted_location
+	chapter.done = ["mother"]
+	chapter.active = "pharmacy"
+	chapter.line = QinglanDepartureQuest.data.scenes.pharmacy.lines.size()-1
+	chapter.location = QuestStory.data.shop.duplicate()
+	farewell.set_map_location(chapter.location.map_id,chapter.location.point_id)
+	var farewell_path := "user://pharmacy-farewell.json"
+	check(QinglanDepartureQuest.command(farewell,farewell_path,"advance").is_empty() and "pharmacy" in QinglanDepartureQuest.story(farewell).done,"complete the actual pharmacy farewell")
+	check(NpcDialogueActions.command(farewell,lib,"select",farewell_path,"chat").is_empty() and farewell.narrative.npcs[NPC].cursor.chat==departure_id,"the same session opens the new farewell without reload")
 	state.narrative = n
 	QuestState.sync_flags(state)
 	var path := "res://artifacts/yesongnian-model.json"
@@ -151,10 +178,31 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(not NpcDialogueLibrary.new().configure(bad).is_empty(),"malformed branch condition rejected")
 	check(map.loadout.snapshot()==snapshot,"model tests never alter map fixture")
 
+func check_reviewed_chats(map: Node, talk: MapClinicDialog, lib: NpcDialogueLibrary) -> void:
+	var original: Dictionary = map.loadout.narrative.duplicate(true)
+	for pair: Array in [["base.story.yesongnian.apprentice_discount_seen","chat.apprentice_price"],["base.story.qinglanchujie.pharmacy_done","story.travel_medicine"]]:
+		var journal := new_story(lib)
+		journal.identity = original.identity.duplicate()
+		journal.flags[pair[0]] = true
+		map.loadout.narrative = journal
+		map._shop_dialogue_command("select","chat")
+		var id: String = PREFIX+pair[1]
+		check(map.loadout.narrative.npcs[NPC].cursor.get("chat","")==id,"real shop opens "+lib.segments[id].label)
+		await finish_ui(map)
+		var rows: Array = talk._view.rows.filter(func(row): return row.segment_id==id)
+		check(rows.size()==lib.segments[id].lines.size() and rows.all(func(row): return "{" not in row.text),"full chat history with resolved names: "+id)
+		var fits := true
+		for bubble: DialogueBubble in talk.dialogue_rows.get_children():
+			if bubble.line_count>3 or bubble.text_label.get_line_count()>3 or bubble.text_label.get_line_height()*bubble.line_count>bubble.text_label.size.y+1: fits = false
+		check(fits and talk.dialogue_scroll.get_v_scroll_bar().max_value>talk.dialogue_scroll.size.y,"shop bubbles fit and history scrolls: "+id)
+	map.loadout.narrative = original
+	talk.refresh_dialogue()
+
 func open_herbalist(map: Node) -> void:
 	map.travel.current_node_id = HERB_POINT
 	map.travel.map_position = map.travel.node_positions[HERB_POINT]
 	map.travel.stop_at_current_node()
+	map._visit_exploration(HERB_POINT)
 	map.content.position = map.map_viewport.size*0.5-map.travel.map_position*map.content.scale
 	map._select_destination(map.map_to_screen(map.travel.map_position))
 	await settle()
@@ -174,34 +222,20 @@ func capture(label: String) -> void:
 	root.get_texture().get_image().save_png("res://artifacts/"+label+".png")
 
 func bridge_checks() -> void:
-	MapEventState.session_completed.clear()
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = ""
 	map.defer_map_music = true
 	root.add_child(map)
-	map.set_process(false)
 	await settle()
-	check(map.startup_error.is_empty(),"river startup")
 	var point := "base.map.quyu.qingshihewan.point.n37"
-	check(map.event_state.try_start(point,point,true,"arrival"),"bridge story begins")
-	map._present_event_progress()
-	var event: Dictionary = map.event_state.active_event()
-	for i in event.lines.size()-1: map._advance_dialogue()
-	check(not map.loadout.narrative.flags.get(WATER,false),"arrival and partial reading never grant observation")
-	map.inventory_save_path = FAILURE_PATH
-	map._advance_dialogue()
-	check(map.event_state.is_active() and not map.loadout.narrative.flags.get(WATER,false),"failed completion save retains final line and no fact")
-	map.inventory_save_path = "res://artifacts/yesongnian-bridge.json"
-	map._advance_dialogue()
-	check(not map.event_state.is_active() and map.loadout.narrative.flags.get(WATER,false),"successful completion publishes observation")
-	check(not map.loadout.narrative.flags.get(RESCUE,false),"bridge never marks rescue complete")
-	check(not map.event_registry.events.values().any(func(e): return RESCUE in e.get("story_flags_on_complete",[])),"current wounded-disciple scene has no rescue completion binding")
-	var restored: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
-	check(MapLoadoutStore.load_into(restored,map.inventory_save_path).is_empty() and restored.narrative.flags.get(WATER,false),"observation survives reload")
-	map.queue_free()
+	check(not map.event_state.try_start(point,point,true,"arrival"),"retired bridge dialogue stays retired")
+	check(not map.loadout.narrative.flags.get(WATER,false) and not map.loadout.narrative.flags.get(RESCUE,false),"a bridge visit alone supplies neither observation nor rescue")
+	map.free()
 	await settle()
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -213,18 +247,30 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town starts: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1); return
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(),"load ordinary player content")
+	var created := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"林溪","gender":"female","root_selection":{"elements":["water"]}},registry)
+	check(created.error.is_empty(),"create ordinary shop customer: "+created.error)
+	if not created.error.is_empty(): quit(1); return
+	var raw: Dictionary = created.state.snapshot()
+	raw.quests[QuestState.ID].counts.talk = 1
+	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
+	raw.map_location = QuestStory.data.shop.duplicate()
+	check(map.loadout.restore(raw).is_empty(),"shop visit after morning")
 	await open_herbalist(map)
 	var shop: MapShopDialog = map.shop_dialog
 	var talk: MapClinicDialog = shop.conversation_view
+	if talk==null: quit(1); return
 	var lib: NpcDialogueLibrary = talk.library
 	check(lib!=null,"shared clinic dialogue library loaded")
 	if lib==null: quit(1); return
-	check(talk.backing.texture.atlas.resource_path.ends_with("yaocaipu-2.webp"),"requested conversation background")
+	check(talk.backing.texture.atlas.resource_path==map.event_registry.events[HERBALIST].presentation.conversation_background,"requested conversation background")
 	check(not shop.canvas.visible and talk.visible and not talk.treatment_tab.visible,"one visible modal canvas")
 	check(talk.title_label.text=="药材铺" and talk.description_label.text==shop.description_label.text,"trade title and introduction retained")
 	check(talk.conversation_tab.position.x<talk.canvas.get_node("ShopBuyTab").position.x and talk.canvas.get_node("ShopBuyTab").position.x<talk.canvas.get_node("ShopSellTab").position.x,"talk buy sell order")
 	check(talk.dialogue_rows.get_child(0) is DialogueBubble and talk.dialogue_rows.get_child(0).portrait.texture.resource_path.ends_with("ui-portrait-npc-yesongnian.webp"),"clinic bubble uses elder portrait")
 	check(load(lib.definition.portrait).get_image().has_mipmaps() and talk.backing.texture.atlas.get_image().has_mipmaps(),"new assets have mipmaps")
+	await check_reviewed_chats(map,talk,lib)
 	if DisplayServer.get_name()=="headless":
 		model_checks(map,lib)
 		# Keep this legacy UI fixture on ordinary dialogue; first quest has its own test.

@@ -44,7 +44,7 @@ func run() -> void:
 	check(Departure.command(state,path,"advance").is_empty() and state.snapshot()==pending,"pending gift blocks dialogue advance")
 	check(not Departure.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==pending,"failed save grants nothing and keeps receipt")
 	var capped := pending.duplicate(true)
-	capped.spirit_stones = 1000000000-199
+	capped.spirit_stones = MapLoadoutState.MAX_INTEGER-199
 	check(state.restore(capped).is_empty(),"currency cap fixture")
 	var before_cap := state.snapshot()
 	check(not Departure.command(state,path,"accept").is_empty() and state.snapshot()==before_cap,"currency overflow is atomic")

@@ -213,7 +213,54 @@ func check_passive_persistence() -> void:
 	check(manager.persist_consumption() and manager._pending_consumption.is_empty(),"automatic retry commits same result")
 	saved=JSON.parse_string(FileAccess.get_file_as_string(path))
 	check(saved.owned_units.values().count(TAL+"xuzhangfu")==2,"retry neither repeats effect nor consumption")
+	var surviving_ids: Dictionary = saved.owned_units.duplicate()
+	check(e.inventory.add_item("enemy.sword","base.map_item.qingshi_short_sword",Vector2i.ZERO),"equip enemy sword for victory check")
+	manager.simulation.attach(e,1,"enemy.sword",false)
+	if manager.simulation.clock.paused: manager.toggle_pause()
+	p.barrier = 1
+	manager.simulation.t01.apply_status(p,"反锋",10,p,manager.simulation.state.time_usec)
+	e.hp = 1
+	manager.simulation.t01.forced_rolls.assign([0.0,.99])
+	manager.simulation.advance(5.5)
+	manager._publish_simulation_events()
+	check(manager.simulation.state.result == "victory" and e.hp == 0 and p.hp > 0,"counter kills enemy on its shield-breaking attack")
+	check(manager.persist_consumption(),"terminal inventory commits")
+	var restored: MapLoadoutState = MapLoadoutStore.candidate(loadout).state
+	check(MapLoadoutStore.load_into(restored,path).is_empty() and restored.snapshot().owned_units == surviving_ids,"terminal reload preserves both remaining papers by unit ID")
 	manager.free()
+
+func check_shield_break_counter() -> void:
+	for lethal in [false, true]:
+		var sim := fixture(["xuzhangfu"], "base.cultivation.qi_refining", 2)
+		var defender: PartyMemberState = sim.state.teams[0][0]
+		var attacker: PartyMemberState = sim.state.teams[1][0]
+		check(attacker.inventory.add_item("sword", "base.map_item.qingshi_short_sword", Vector2i.ZERO), "equip attacking sword")
+		sim.attach(attacker, 1, "sword", false)
+		sim.cultivation.add_barrier(defender, 1, "fixture")
+		sim.t01.apply_status(defender, "反锋", 10, defender, 0)
+		attacker.hp = 1 if lethal else 100
+		sim.t01.forced_rolls.assign([0.0, .99])
+		sim.advance(5.5)
+		var events := sim.drain_events()
+		check(events.any(func(e): return e.kind == "shield_broken" and e.target_id == defender.id) and defender.hp > 0, "incoming attack breaks the defender's shield")
+		check((sim.state.result == "victory") == lethal and attacker.hp < (1 if lethal else 100), "counter resolves before the passive shield")
+		var doses := events.filter(func(e): return e.kind == "pill_used" and e.item_id == TAL+"xuzhangfu")
+		check(count_papers(defender, "t0") == (2 if lethal else 1) and doses.size() == int(not lethal), "only a continuing fight spends a shield paper and emits its save event")
+		check(defender.barrier == (0 if lethal else 12), "shield survives only in the continuing encounter")
+
+func check_passive_eligibility() -> void:
+	for condition in ["freeze", "disable", "paralyze", "mortal"]:
+		var realm := "base.cultivation.mortal" if condition == "mortal" else "base.cultivation.qi_refining"
+		var sim := fixture(["xuzhangfu"], realm, 2)
+		var defender: PartyMemberState = sim.state.teams[0][0]
+		var attacker: PartyMemberState = sim.state.teams[1][0]
+		if condition == "paralyze":
+			sim.t01.paralyze(defender, 0)
+		elif condition != "mortal":
+			check(sim.timeline.apply_control(defender, condition, "items", 1_000_000, attacker.id, 0), "apply " + condition)
+		sim.cultivation.add_barrier(defender, 1, "fixture")
+		strike(sim, attacker, defender, 20)
+		check(defender.barrier == 0 and defender.hp > 0 and count_papers(defender, "t0") == 2, "ineligible shield passive keeps its paper: " + condition)
 
 func check_manual_ui() -> void:
 	var sim:=fixture(["chiyanfu","jifengfu"],"base.cultivation.qi_refining",3)
@@ -221,15 +268,28 @@ func check_manual_ui() -> void:
 	manager.party.append(sim.state.teams[0][0]);manager.enemies.append(sim.state.teams[1][0])
 	var view:=InventoryView.new();view.size=Vector2(495,495);view.bind_game(manager)
 	root.add_child(view)
+	var messages: Array[String] = []
+	view.feedback.connect(func(message): messages.append(message))
 	var click:=InputEventMouseButton.new();click.button_index=MOUSE_BUTTON_LEFT;click.pressed=true;click.double_click=true
 	click.position=view.board_layout.footprint_rect(Vector2i.ZERO,Vector2i.ONE,view.size).get_center()
 	view._gui_input(click)
 	check(count_papers(manager.party[0],"t0")==2,"actual board double-click consumes one")
 	view._gui_input(click)
-	check(count_papers(manager.party[0],"t0")==2,"second double-click respects shared CD")
+	check(count_papers(manager.party[0],"t0")==2 and not messages.is_empty() and messages.back().contains("间隔"),"second double-click explains shared CD")
 	click.position=view.board_layout.footprint_rect(Vector2i(1,0),Vector2i.ONE,view.size).get_center()
 	view._gui_input(click)
-	check(count_papers(manager.party[0],"t1")==3,"passive double-click never consumes")
+	check(count_papers(manager.party[0],"t1")==3 and not messages.is_empty() and messages.back().contains("被动"),"passive double-click explains its trigger without spending")
+	manager.set_all_automatic(true)
+	click.position=view.board_layout.footprint_rect(Vector2i.ZERO,Vector2i.ONE,view.size).get_center()
+	view._gui_input(click)
+	check(not messages.is_empty() and messages.back().contains("自动") and count_papers(manager.party[0],"t0")==2, "automatic talisman explains its mode without spending on double-click")
+	step(sim, 2)
+	check(count_papers(manager.party[0],"t0")==1 and not sim.timeline.timers.t1.auto, "automatic instant talisman waits for its interval and passive stays event-driven")
+	check(manager.set_item_automatic("t0",false), "switch remaining paper back to manual")
+	step(sim,2)
+	check(count_papers(manager.party[0],"t0")==1, "ready manual paper waits for input")
+	view._gui_input(click)
+	check(count_papers(manager.party[0],"t0")==0, "manual double-click uses the final paper")
 	view.free();manager.free()
 
 func run() -> void:
@@ -242,5 +302,7 @@ func run() -> void:
 	check_content();check_commands();check_damage_and_cost();check_avoid();check_lamp();check_persistence()
 	check_catalog_v2();check_instant_effects();check_sustained_v2();check_passives_v2()
 	check_multihit_and_reinsertion();check_passive_persistence();check_manual_ui()
+	check_shield_break_counter()
+	check_passive_eligibility()
 	print("TALISMAN V2: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

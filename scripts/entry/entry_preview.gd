@@ -284,11 +284,16 @@ func _load_game(path: String) -> void:
 	var loading := _show_loading_cover()
 	await RenderingServer.frame_post_draw
 	if not SaveSession.begin_resume(path):
+		var selected_slot := is_instance_valid(save_browser)
 		loading.queue_free()
 		_navigating = false
 		await _close_saves()
-		continue_button.hide()
-		error_label.text = "暂无可继续的存档。"
+		if selected_slot:
+			error_label.text = "所选存档已不可读取。"
+		elif continue_button.visible:
+			error_label.text = "刚才的存档已不可读取，可重新点击“继续修行”。"
+		else:
+			error_label.text = "暂无可继续的存档。"
 		error_label.show()
 		return
 	var result := get_tree().change_scene_to_file(GAME_SCENE)

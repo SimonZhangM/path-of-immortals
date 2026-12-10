@@ -4,6 +4,8 @@ var map: Control
 var tracker: Control
 var markers: Node2D
 var _marker_signature := ""
+var _shown := false
+var _reveal_tween: Tween
 var last_error := ""
 var navigation = preload("res://scripts/quests/quest_navigation.gd").new()
 
@@ -25,6 +27,9 @@ func _ready() -> void:
 	map.resized.connect(_layout)
 	map.get_node("/root/GameSettings").settings_changed.connect(_hint)
 	_hint()
+	_shown = bool(map.loadout.quest_tracking.shown)
+	tracker.visible = _shown
+	_set_reveal(1.0 if _shown else 0.0)
 	refresh()
 	_layout()
 
@@ -32,16 +37,24 @@ func _hint() -> void:
 	map.status_header.tasks_button.tooltip_text = preload("res://scripts/settings/settings_input.gd").caption("任务追踪","map_task_tracker")
 
 func available() -> bool:
-	if not map.can_save_timed_checkpoint(): return false
-	var focus := map.get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit: return false
-	# Explicit protection also covers view-only dialogs without an event phase.
-	for view in [map.dialogue,map.reward_dialog,map.chest_dialog,map.chest_observation_dialog,map.gathering_dialog,map.gathering_result,map.gathering_animation,map.rest_dialog,map.cultivation_dialog,map.cultivation_progress_dialog,map.shop_dialog,map.clinic_dialog,map.inn_dialog,map.encounter_dialog]:
-		if is_instance_valid(view) and view.is_visible_in_tree(): return false
-	return true
+	return map.can_use_region_header_action()
 
 func _sync_visibility() -> void:
-	tracker.visible = bool(map.loadout.quest_tracking.shown)
+	var shown := bool(map.loadout.quest_tracking.shown)
+	if shown == _shown: return
+	_shown = shown
+	if _reveal_tween != null: _reveal_tween.kill()
+	var target := 1.0 if shown else 0.0
+	var current := tracker.modulate.a
+	tracker.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if shown else Control.MOUSE_BEHAVIOR_DISABLED
+	tracker.show()
+	_reveal_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_reveal_tween.tween_method(_set_reveal, current, target, 0.15 * absf(target - current))
+	if not shown: _reveal_tween.tween_callback(tracker.hide)
+
+func _set_reveal(amount: float) -> void:
+	tracker.modulate.a = amount
+	_layout()
 
 func set_shown(shown: bool) -> void:
 	if not available() or map.loadout.quest_tracking.shown==shown: return
@@ -90,7 +103,8 @@ func _layout() -> void:
 	var factor: float = minf(map.size.x/1920.0,map.size.y/1080.0)
 	tracker.scale = Vector2.ONE*factor
 	tracker.maximum_height = maxf(376,(map.size.y-MapStatusHeader.height_for_width(map.size.x))/factor-32)
-	tracker.position = Vector2(map.size.x-(404+16)*factor,MapStatusHeader.height_for_width(map.size.x)+16*factor)
+	var slide := 8.0 * (1.0 - tracker.modulate.a)
+	tracker.position = Vector2(map.size.x-(404+16-slide)*factor,MapStatusHeader.height_for_width(map.size.x)+16*factor)
 
 func _refresh_markers(targets: Array) -> void:
 	for child in markers.get_children():

@@ -78,6 +78,8 @@ func rebuild() -> void:
 	# Reserve height only: a wider icon row must not widen the resource bars.
 	var status_slot := Control.new()
 	status_slot.name = "StatusIconsOverflow"
+	# A densely populated fifth row can overlap the decorated top edge of the board.
+	status_slot.z_index = 1
 	status_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.resources.add_child(status_slot)
 	status_slot.add_child(status_icons)

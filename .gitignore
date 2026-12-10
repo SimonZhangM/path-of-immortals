@@ -10,7 +10,13 @@ __pycache__/
 /artifacts/
 /builds/
 /tmp/
-/output/
+# Source documents used by the technique generators and copy checks.
+/output/*
+!/output/imagegen/
+/output/imagegen/*
+!/output/imagegen/七系功法_357项强化文案.md
+!/output/imagegen/七系功法_56项法术文案.md
+!/output/imagegen/七系功法简明介绍.md
 *.log
 *.tmp
 /.playwright-cli/

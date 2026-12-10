@@ -146,7 +146,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				if not error.is_empty(): return error
 			else:
 				var payment := int(data.rewards[0].quantity)
-				if next.spirit_stones>1000000000-payment: return "灵石已达持有上限，暂不能结算。"
+				if not next.can_credit_stones(payment): return "灵石数值超出存档整数范围。"
 				next.spirit_stones += payment
 				saved.completed = true
 				_finish(saved)

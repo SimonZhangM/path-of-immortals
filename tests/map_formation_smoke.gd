@@ -3,6 +3,8 @@ extends SceneTree
 const SAVE := "res://artifacts/formation-persistence-test.json"
 # Persistent type key, not a texture dependency.
 const ICON := "res://assets/zhen-xiulian.webp"
+const SWORD := "owned.base.map_item.qingshi_short_sword.0"
+const HELMET := "owned.base.map_item.old_iron_helmet.0"
 var checks := 0
 var failures := 0
 
@@ -18,7 +20,10 @@ func _check(condition: bool, message: String) -> void:
 func _fresh(board_id: String = "base.board.bag") -> MapLoadoutState:
 	var registry := ContentRegistry.new()
 	registry.load_base_content()
-	return MapLoadoutStore.create_state(registry, registry.get_board(board_id)).state
+	var state: MapLoadoutState = MapLoadoutStore.create_state(registry, registry.get_board(board_id)).state
+	_check(state.restore(state.snapshot()).is_empty(), "initialize current save defaults")
+	_check(state.set_bag_capacity(maxi(state.storage_capacity_limit(), state.storage_used_slots())).is_empty(), "give the fixture room for its catalogue")
+	return state
 
 func _clear() -> void:
 	for suffix in ["", ".bak", ".tmp"]:
@@ -29,7 +34,7 @@ func _run() -> void:
 	_clear()
 	var state := _fresh()
 	var legacy := state.snapshot()
-	var unit: Dictionary = state.storage.entries()[0]
+	var unit: Dictionary = state.storage.get_entry(SWORD)
 	_check(state.place(state.drag_data("storage", unit.instance_id), Vector2i.ZERO), "equip owned item before capturing formation")
 	var arranged := state.layout_snapshot()
 	var formation := state.formation_snapshot()
@@ -38,9 +43,9 @@ func _run() -> void:
 	_check(state.formations[0].layout == formation and formation.keys() == ["placements"], "formation captures only stable item IDs and cells, without board metadata")
 	_check(MapLoadoutStore.save(state, SAVE).is_empty(), "save formation and current loadout atomically")
 	var restored := _fresh()
-	_check(MapLoadoutStore.load_into(restored, SAVE).is_empty() and restored.snapshot() == state.snapshot(), "fresh model recovers formation and layout from disk")
+	_check(MapLoadoutStore.load_into(restored, SAVE).is_empty() and JSON.parse_string(JSON.stringify(restored.snapshot())) == JSON.parse_string(JSON.stringify(state.snapshot())), "fresh model recovers formation and layout from disk")
 	_check(restored.take_back(restored.drag_data("board", unit.instance_id)), "return item to storage")
-	_check(restored.apply_formation(id).is_empty() and restored.layout_snapshot() == arranged and restored.storage.entries().size() == 9, "restore exact formation without duplicating ownership")
+	_check(restored.apply_formation(id).is_empty() and restored.layout_snapshot() == arranged and restored.snapshot().owned_units == legacy.owned_units and restored.storage.quantities_by_item() == state.storage.quantities_by_item(), "restore exact formation, owned IDs and bag counts")
 	_check(restored.place(restored.drag_data("board", unit.instance_id), Vector2i(1, 0)), "move live layout independently")
 	_check(restored.formations[0].layout == formation, "saved layout is a deep snapshot")
 	_check(restored.save_formation("改名阵", "res://assets/zhen-fangyu.webp", id).is_empty() and restored.formations[0].layout == formation, "metadata-only edit preserves snapshot")
@@ -61,8 +66,10 @@ func _run() -> void:
 	_check(restored.save_formation("空阵", ICON).is_empty() and restored.formations[0].layout.placements.is_empty(), "empty layouts are valid saved formations")
 	_check(restored.apply_formation(restored.formations[0].id).is_empty(), "empty formation restores")
 	_check_portable_formations()
+	_check_restore_boundaries()
 	# Real map callback saves immediately, metadata survives a scene restart.
 	_clear()
+	_check(MapLoadoutStore.save(_fresh(), SAVE).is_empty(), "seed the isolated map save")
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = SAVE
 	root.add_child(map)
@@ -70,8 +77,7 @@ func _run() -> void:
 	await process_frame
 	map.set_inventory_open(true)
 	var panel: MapInventoryScreen = map.inventory_screen
-	var map_unit: Dictionary = map.loadout.storage.entries()[0]
-	map.loadout.place(map.loadout.drag_data("storage", map_unit.instance_id), Vector2i.ZERO)
+	_check(map.loadout.place(map.loadout.drag_data("storage", SWORD), Vector2i.ZERO), "equip the map sword")
 	panel._open_formation_dialog()
 	panel.formation_name_input.text = "重启阵"
 	panel._update_formation_create_enabled()
@@ -87,20 +93,14 @@ func _run() -> void:
 	_check(map.loadout.formations.size() == 1 and map.loadout.formations[0].name == "重启阵", "new map scene displays saved formation after restart")
 	panel = map.inventory_screen
 	map.set_inventory_open(true)
-	map.loadout.take_back(map.loadout.drag_data("board", map_unit.instance_id))
-	for i in 5:
-		await process_frame
-	var apply_click := InputEventMouseButton.new()
-	apply_click.button_index = MOUSE_BUTTON_LEFT
-	apply_click.pressed = true
-	apply_click.position = panel.formation_cards.get_child(0).get_global_rect().get_center()
-	root.push_input(apply_click, true)
-	apply_click.pressed = false
-	root.push_input(apply_click, true)
-	_check(map.loadout.inventory.get_instances().size() == 1 and map.loadout.storage.entries().size() == 9, "clicking the saved card restores owned equipment without duplicates")
-	var disk := _fresh()
-	_check(MapLoadoutStore.load_into(disk, SAVE).is_empty() and disk.layout_snapshot() == map.loadout.layout_snapshot(), "restoring a formation persists the selected live layout immediately")
+	_check(not is_instance_valid(panel._formation_preview) and not map.loadout.inventory.get_instance(SWORD).is_empty(), "restart restores the actual layout without a preview")
+	_check(map.loadout.take_back(map.loadout.drag_data("board", SWORD)), "return the map sword to distinguish the live layout")
+	var disk_before := FileAccess.get_file_as_bytes(SAVE)
 	var persisted: Dictionary = map.loadout.snapshot()
+	panel.sidebar_formations.select_formation(map.loadout.formations[0].id)
+	panel.sidebar_formations.action_buttons.preview.pressed.emit()
+	_check(is_instance_valid(panel._formation_preview) and panel._formation_preview.entries[0].instance_id == SWORD, "sidebar previews the saved sword")
+	_check(map.loadout.snapshot() == persisted and FileAccess.get_file_as_bytes(SAVE) == disk_before, "preview leaves live inventory and save bytes intact")
 	panel.formation_save_callback = func() -> String: return "模拟写入失败"
 	panel._open_formation_dialog(map.loadout.formations[0].id)
 	panel.formation_name_input.text = "不应保存"
@@ -112,40 +112,30 @@ func _run() -> void:
 		map.loadout.save_formation("测试阵%d" % index, ICON)
 	for i in 5:
 		await process_frame
-	var strip := panel.formation_panel.find_child("FormationScroll", true, false) as ScrollContainer
-	_check(panel.formation_cards.get_child_count() == 10 and is_equal_approx(panel.formation_panel.size.x, 718.0) and is_equal_approx(panel.formation_panel.size.y, 174.0), "many records remain scrollable without expanding formation panel")
-	var wheel := InputEventMouseButton.new()
-	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
-	wheel.pressed = true
-	strip.gui_input.emit(wheel)
-	_check(strip.scroll_horizontal > 0, "formation strip scrolls through overflow")
-	var hidden_add := panel.custom_formation_card.get_global_rect().get_center()
-	apply_click.position = hidden_add
-	apply_click.pressed = true
-	root.push_input(apply_click, true)
-	_check(not panel.is_formation_dialog_open(), "offscreen cards do not receive clicks outside the strip")
+	var strip: ScrollContainer = panel.sidebar_formations.scroll
+	_check(panel.sidebar_formations.rows.get_child_count() == 9 and strip.get_v_scroll_bar().max_value > strip.get_v_scroll_bar().page, "all records remain available in the current scrollable sidebar")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/formation_saved_layouts.png")
 	map.queue_free()
 	await process_frame
 	await create_timer(0.2).timeout
+	preload("res://scripts/entry/save_metadata.gd").stop()
 	_clear()
 	print("MAP FORMATION RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
 func _check_portable_formations() -> void:
 	var source := _fresh()
-	var units := source.storage.entries()
-	var missing: Dictionary = units[0]
-	var retained: Dictionary = units[1]
+	var missing: Dictionary = source.storage.get_entry(SWORD)
+	var retained: Dictionary = source.storage.get_entry(HELMET)
 	# Deliberately insert right before left: serialization must use top-left row order.
 	_check(source.place(source.drag_data("storage", retained.instance_id), Vector2i(2, 1)) and source.place(source.drag_data("storage", missing.instance_id), Vector2i.ZERO), "prepare a sparse, reverse-insertion layout")
 	source.save_formation("跨盘阵", ICON)
 	var saved: Dictionary = source.formations[0].duplicate(true)
 	_check(saved.layout.placements[0].instance_id == missing.instance_id and saved.layout.placements[1].cell == [2, 1], "formation records follow top-left row order and preserve empty cells")
-	source.take_back(source.drag_data("board", missing.instance_id))
-	# Simulate a removed owned unit; the current game has no sell/delete UI yet.
+	_check(source.take_back(source.drag_data("board", missing.instance_id)), "return the sword before removing ownership")
+	# Remove the original unit and grant a different sword of the same kind.
 	source.storage.take_one(missing.instance_id)
 	source._owned.erase(missing.instance_id)
 	var replacement_id: String = missing.instance_id + ".replacement"
@@ -159,16 +149,10 @@ func _check_portable_formations() -> void:
 	reduced._owned[replacement_id] = missing.item_id
 	_check(MapLoadoutStore.load_into(reduced, SAVE).is_empty() and reduced.apply_formation(saved.id).is_empty() and reduced.formations[0] == saved, "restart accepts missing formation references and preserves their holes")
 	# Deleted content definitions also need not be available just to keep a saved record.
-	var no_definition := MapLoadoutState.new()
-	var definitions: Array = []
-	for record: Dictionary in source.records.values():
-		if record.id != missing.item_id:
-			definitions.append(record)
-	var registry := ContentRegistry.new()
-	registry.load_base_content()
-	no_definition.configure(registry, registry.get_board("base.board.bag"), definitions)
-	_check(MapLoadoutStore.load_into(no_definition, SAVE).is_empty() and no_definition.apply_formation(saved.id).is_empty(), "removed catalog item does not invalidate formation loading")
-	var larger := _fresh("base.board.leather")
+	var obsolete := reduced.snapshot()
+	obsolete.formations[0].layout.placements[0].item_id = "removed.item.sword"
+	_check(reduced.restore(obsolete).is_empty() and reduced.apply_formation(saved.id).is_empty() and reduced.inventory.get_instances().size() == 1, "removed definition referenced only by a formation leaves a hole")
+	var larger := _fresh("base.board.qinglan_2")
 	var migrated := larger.snapshot()
 	var old_record := saved.duplicate(true)
 	old_record.layout.version = 1
@@ -192,3 +176,97 @@ func _check_portable_formations() -> void:
 	var duplicate := unchanged.duplicate(true)
 	duplicate.formations[0].layout.placements.append(duplicate.formations[0].layout.placements[0].duplicate(true))
 	_check(not smaller.restore(duplicate).is_empty() and smaller.snapshot() == unchanged, "duplicate recorded item identities remain invalid")
+
+func _reject_file(state: MapLoadoutState, raw: Dictionary, expected_error: String, message: String, notifications: Array) -> void:
+	var bytes := JSON.stringify(raw).to_utf8_buffer()
+	var file := FileAccess.open(SAVE, FileAccess.WRITE)
+	file.store_buffer(bytes)
+	file.close()
+	var before := state.snapshot()
+	var revision := state.revision
+	notifications.clear()
+	var error := MapLoadoutStore.load_into(state, SAVE)
+	_check(error.contains(expected_error) and state.snapshot() == before and state.revision == revision and notifications.is_empty() and FileAccess.get_file_as_bytes(SAVE) == bytes, "%s (returned %s)" % [message, error])
+
+func _check_restore_boundaries() -> void:
+	const PILL := "base.map_item.hemostatic_pill"
+	const SPELL := "base.spell.fire_01"
+	const TOWN := "base.warehouse.qingshizhen.home"
+	const SECT := "base.warehouse.qinglanzong.home"
+	var state := _fresh()
+	var notifications := []
+	state.changed.connect(func(): notifications.append("state"))
+	state.knowledge.changed.connect(func(): notifications.append("learning"))
+	state.formations_changed.connect(func(): notifications.append("formations"))
+	var fixture := state.snapshot()
+	fixture.owned_units = {"a": PILL, "b": PILL, "c": PILL, "s": SPELL, "s2": SPELL, "hat": "base.map_item.old_iron_helmet"}
+	fixture.unit_enhancements = {}
+	var p := {"item_id": PILL, "instance_id": "a", "unit_ids": ["a"], "cell": [0, 0]}
+	var q := {"item_id": PILL, "instance_id": "b", "unit_ids": ["b"], "cell": [1, 0]}
+	var hat := {"item_id": fixture.owned_units.hat, "instance_id": "hat", "cell": [1, 0]}
+	var valid := fixture.duplicate(true)
+	valid.warehouses = {TOWN: {"b": PILL}, SECT: {"c": PILL}}
+	_check(state.restore(valid).is_empty() and state.warehouses == valid.warehouses and state.carried_owned().has("a") and not state.carried_owned().has("b"), "two warehouses may hold distinct units of the same item")
+	for warehouses in [{TOWN: {"ghost": ""}}, {TOWN: {"b": PILL}, SECT: {"b": ""}}, {TOWN: {"b": PILL}, SECT: {"b": PILL}}, {TOWN: {"b": 7}}]:
+		var bad := fixture.duplicate(true)
+		bad.warehouses = warehouses
+		_reject_file(state, bad, "仓库物品缺失或重复", "reject unknown, duplicate or mistyped warehouse unit", notifications)
+	var preset := {"id": "preset", "name": "试阵", "icon": ICON, "layout": {"placements": [p, q]}}
+	for ids in [[], [123], ["a", 123], ["b"], ["a", ""], ["a", "a"], ["a", "b"]]:
+		var bad := fixture.duplicate(true)
+		bad.formations = [preset.duplicate(true)]
+		bad.formations[0].layout.placements[0].unit_ids = ids
+		_reject_file(state, bad, "阵型叠内单位无效", "reject malformed formation identities " + str(ids), notifications)
+	var reused := fixture.duplicate(true)
+	reused.formations = [preset.duplicate(true)]
+	reused.formations[0].layout.placements[0].unit_ids.append("missing")
+	reused.formations[0].layout.placements[1].unit_ids.append("missing")
+	_reject_file(state, reused, "阵型叠内单位无效", "reject one missing unit referenced twice as a non-head", notifications)
+	var old_preset := fixture.duplicate(true)
+	old_preset.formations = [preset.duplicate(true)]
+	var old_entry: Dictionary = old_preset.formations[0].layout.placements[0]
+	old_entry.instance_id = "missing"
+	old_entry.erase("unit_ids")
+	_check(state.restore(old_preset).is_empty() and state.formations[0].layout.placements[0].unit_ids == ["missing"], "legacy singleton formation can still reference a missing unit")
+	var spell := {"instance_id": "s", "item_id": SPELL, "cell": [0, 1]}
+	valid = fixture.duplicate(true)
+	valid.placements = [spell.duplicate(true)]
+	valid.content_grants[MapLoadoutState.TEST_SPELL_GRANT] = true
+	_check(state.restore(valid).is_empty() and not state.inventory.get_instance("s").is_empty(), "incoming test grant permits unlearned test spell")
+	valid.content_grants.erase(MapLoadoutState.TEST_SPELL_GRANT)
+	_check(state.restore(valid).is_empty() and state.inventory.get_instances().is_empty() and state.snapshot().owned_units == fixture.owned_units, "ordinary slot after test slot returns its unlearned spell to the bag")
+	var legacy := valid.duplicate(true)
+	legacy.erase("is_test_save")
+	legacy.content_grants[MapLoadoutState.TEST_SPELL_GRANT] = false
+	_check(state.restore(legacy).is_empty() and not state.is_test_save and state.inventory.get_instance("s").is_empty(), "explicit false spell receipt grants no test access")
+	legacy.content_grants["test.cultivation_books.20261019"] = true
+	_check(state.restore(legacy).is_empty() and state.is_test_save and state.inventory.get_instance("s").is_empty(), "legacy book receipt identifies a test save without granting spell access")
+	for key in [MapLoadoutState.TEST_SPELL_GRANT, "test.cultivation_books.20261019"]:
+		for value in ["false", 1, null, {}]:
+			var bad := legacy.duplicate(true)
+			bad.content_grants[key] = value
+			_reject_file(state, bad, "内容补发凭证无效", "invalid test receipt %s = %s" % [key, str(value)], notifications)
+	for ids in [["s", "ghost"], ["s", "s"], ["s", "a"]]:
+		var bad := valid.duplicate(true)
+		bad.placements[0].unit_ids = ids
+		_reject_file(state, bad, "行囊叠内单位缺失或重复", "validate missing, duplicate and wrong-kind IDs before returning unusable spell", notifications)
+	var twice := valid.duplicate(true)
+	twice.placements[0].unit_ids = ["s", "s2"]
+	twice.placements.append({"instance_id": "s2", "item_id": SPELL, "cell": [1, 1]})
+	_reject_file(state, twice, "行囊叠内单位缺失或重复", "returned units still reserve their IDs against later placements", notifications)
+	valid = fixture.duplicate(true)
+	valid.placements = [p, q]
+	_check(state.restore(valid).is_empty() and state.inventory.get_instance("a").units.size() == 2 and state.snapshot().owned_units == fixture.owned_units, "valid separate legacy pill placements merge without losing units")
+	for positions in [[p, hat, q], [p, q, hat], [p, p.merged({"instance_id": "b", "unit_ids": ["b"]}, true)], [p, q.merged({"cell": [3, 0]}, true)]]:
+		var bad := fixture.duplicate(true)
+		bad.placements = positions
+		_reject_file(state, bad, "行囊存档物品越界或重叠", "merged pill footprint must be in bounds and disjoint regardless of record order", notifications)
+	var oversized := fixture.duplicate(true)
+	oversized.placements = [p.duplicate(true)]
+	for n in 10:
+		var id := "extra%d" % n
+		oversized.owned_units[id] = PILL
+		oversized.placements[0].unit_ids.append(id)
+	_check(state.restore(oversized).is_empty() and state.inventory.get_instances().is_empty() and state.snapshot().owned_units == oversized.owned_units, "valid old oversized stack returns all eleven units")
+	oversized.placements.append(q.merged({"instance_id": "extra0", "unit_ids": ["extra0"]}, true))
+	_reject_file(state, oversized, "行囊叠内单位缺失或重复", "a migrated oversized stack cannot lend a unit ID to another placement", notifications)

@@ -18,6 +18,7 @@ var startup_error: String = ""
 var zoom_factor := 1.25
 var _dragging := false
 var _pointer_down := false
+var _recenter_tween: Tween
 var _press_position := Vector2.ZERO
 var _drag_delta := Vector2.ZERO
 var _suppress_click := false
@@ -71,6 +72,7 @@ var startup_timings: Dictionary = {}
 var _startup_registry: ContentRegistry
 var sign_motion: MapSignMotion
 var sign_tooltip: PanelContainer
+var showing_location_names := false
 var _story_locked_signs: Dictionary = {}
 var player_status: MapPlayerStatus
 var status_header: MapStatusHeader
@@ -190,7 +192,9 @@ func _initialize_staged_impl() -> void:
 	if startup_error.is_empty() and not transferring: _adopt_autosave()
 	if not startup_error.is_empty(): return
 	startup_progress.emit(0.96)
-	if not defer_location_save: activate_location()
+	if not defer_location_save:
+		activate_location()
+		if not location_save_error.is_empty(): return
 	if not defer_map_music: MapPresentation.enter_map(definition)
 	if not transferring:
 		var remember_error := MapLoadoutStore.GameSaveSession.remember(inventory_save_path)
@@ -198,9 +202,14 @@ func _initialize_staged_impl() -> void:
 	startup_progress.emit(1.0)
 
 func _adopt_autosave() -> void:
+	if not MapLoadoutStore.SaveSlots.is_snapshot(inventory_save_path): return
+	if not defer_location_save:
+		loadout.set_map_location(definition.id, travel.current_node_id)
 	var adopted := MapLoadoutStore.adopt_session(loadout, inventory_save_path)
 	startup_error = adopted.error
-	if startup_error.is_empty(): inventory_save_path = adopted.path
+	if startup_error.is_empty():
+		inventory_save_path = adopted.path
+		_saved_loadout_revision = loadout.revision
 
 func _restore_saved_location() -> void:
 	# Explicit transition/battle-return arrivals always take precedence.
@@ -241,10 +250,16 @@ func activate_location() -> void:
 	_sync_shortcut_visibility()
 
 func deactivate_location() -> void:
+	_cancel_recenter()
+	_set_location_names(false)
 	_location_active = false
 	_sync_shortcut_visibility()
 
 func commit_arrival() -> String:
+	# A successful write freezes the preview synchronously. Update the staged
+	# map's signs and quest markers while its event records are still private.
+	_sync_calendar(false)
+	quest_tracker_controller.refresh()
 	var error := Checkpoints.commit_arrival(loadout, inventory_save_path)
 	if error.is_empty():
 		_saved_loadout_revision = loadout.revision
@@ -292,11 +307,31 @@ func _setup_status_header() -> void:
 	status_header.settings_button.tooltip_text = "存储／读取存档"
 	status_header.settings_button.pressed.connect(_open_system_menu)
 	status_header.settings_button.tooltip_text = "系统菜单"
+	status_header.locator_button.pressed.connect(_locate_player)
 	if staged_startup: return
 	_setup_inventory(registry)
 
 func _setup_initial_inventory() -> void:
 	_setup_inventory(_startup_registry)
+
+func _locate_player() -> void:
+	if not can_use_region_header_action(): return
+	_end_drag()
+	_recenter_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_recenter_tween.tween_method(_recenter_step.bind(content.position), 0.0, 1.0, 0.60)
+	status_header.set_locator_glow(false)
+	player.show_locator()
+
+func _recenter_step(progress: float, origin: Vector2) -> void:
+	var body_center := player.transform * player.offset
+	var target := _bounded_position(map_viewport.size * 0.5 - body_center * content.scale)
+	content.position = origin.lerp(target, progress)
+	_refresh_cursor()
+
+func _cancel_recenter() -> void:
+	if _recenter_tween != null:
+		_recenter_tween.kill()
+		_recenter_tween = null
 
 func _refresh_travel_capacity() -> void:
 	travel.set_running_allowed(not loadout.storage_blocks_running())
@@ -534,9 +569,9 @@ func _ensure_technique_view() -> void:
 func _update_optional_view_visibility() -> void:
 	if status_header!=null:
 		status_header.settings_button.z_index = 20 if is_world_map_open() else 0
-	if status_header!=null and not is_system_menu_open() and not is_save_browser_open():
-		# GUI hit testing follows sibling order, independently of the drawn z-index.
-		move_child(status_header,-1)
+	if is_visible_in_tree() and status_header!=null:
+		# Visibility propagates while a map is revealing its children.
+		_raise_visible_status_header.call_deferred()
 	_sync_shortcut_visibility()
 	for action: String in ["map_character","map_inventory","map_techniques","map_tasks","map_world_map","map_breakthrough"]:
 		var opened: bool = {"map_character":is_character_open(),"map_inventory":is_inventory_open(),"map_techniques":is_technique_open(),"map_tasks":is_task_open(),"map_world_map":is_world_map_open(),"map_breakthrough":is_breakthrough_open()}[action]
@@ -544,6 +579,10 @@ func _update_optional_view_visibility() -> void:
 			var error := _save_loadout()
 			if not error.is_empty(): push_warning(error)
 	if sign_motion != null: sign_motion.set_suspended(is_character_open() or is_task_open() or is_breakthrough_open() or is_inventory_open() or is_technique_open() or is_world_map_open() or is_save_browser_open() or is_system_menu_open())
+
+func _raise_visible_status_header() -> void:
+	if is_visible_in_tree() and is_instance_valid(status_header) and not is_system_menu_open() and not is_save_browser_open() and status_header.get_index()!=get_child_count()-1:
+		move_child(status_header,-1)
 
 func is_system_menu_open() -> bool:
 	return system_menu_controller!=null and system_menu_controller.is_open()
@@ -785,7 +824,9 @@ func _exit_breakthrough() -> void:
 
 func _confirm_breakthrough_exit() -> void:
 	if not is_instance_valid(breakthrough_exit_dialog) or not breakthrough_exit_dialog.visible: return
-	if not breakthrough_session.reset(): return
+	if not breakthrough_session.reset():
+		breakthrough_exit_dialog.error_label.text = breakthrough_session.runtime.error
+		return
 	breakthrough_exit_dialog.hide()
 	set_breakthrough_open(false)
 
@@ -900,6 +941,7 @@ func _prepare_inventory_close() -> bool:
 	notice.dialog_text = save_error
 	add_child(notice)
 	notice.confirmed.connect(notice.queue_free)
+	notice.canceled.connect(notice.queue_free)
 	notice.popup_centered()
 	return false
 
@@ -920,6 +962,9 @@ func _handle_fullscreen_switch(event: InputEventKey) -> bool:
 	for action in ["map_inventory","map_techniques","map_tasks","map_breakthrough","map_world_map","map_character"]:
 		if event.is_action_pressed(action): target = action
 	if target.is_empty(): return false
+	# Closing the current panel remains available after a promotion hides its shortcut.
+	var warehouse := is_inventory_open() and not inventory_screen.warehouse_id.is_empty()
+	if target==current and not (warehouse and target=="map_inventory"): return false
 	if not _shortcut_available(target): return true
 	if _breakthrough_adjusting:
 		if target=="map_inventory": return false
@@ -930,8 +975,6 @@ func _handle_fullscreen_switch(event: InputEventKey) -> bool:
 			_open_breakthrough_inventory()
 			return true
 		return true
-	var warehouse := is_inventory_open() and not inventory_screen.warehouse_id.is_empty()
-	if target==current and not (warehouse and target=="map_inventory"): return false
 	if event_state!=null and event_state.is_active() and not warehouse and not _cultivation_adjusting: return false
 	if is_inventory_open():
 		if not _prepare_inventory_close(): return true
@@ -1007,14 +1050,14 @@ func _set_inventory_open_impl(open: bool) -> void:
 			return
 		player.play()
 
-func _save_loadout() -> String:
+func _save_loadout(force_write := false) -> String:
 	if Engine.is_editor_hint() or not _location_active or not startup_error.is_empty() or loadout == null:
 		return ""
 	# Scene exit/save boundaries must include the fractional breakthrough tail.
 	if breakthrough_session.runtime!=null and breakthrough_session.phase in ["running","paused"]:
 		breakthrough_session.set_paused(true)
 		if not breakthrough_session.runtime.error.is_empty(): return breakthrough_session.runtime.error
-	if _saved_loadout_revision == loadout.revision: return ""
+	if not force_write and _saved_loadout_revision == loadout.revision: return ""
 	var error := MapLoadoutStore.save(loadout, inventory_save_path)
 	if error.is_empty():
 		_saved_loadout_revision = loadout.revision
@@ -1038,7 +1081,18 @@ func _sync_player_name() -> void:
 			startup_error = error
 			push_error(error)
 
+func _set_location_names(enabled: bool) -> void:
+	if enabled == showing_location_names: return
+	showing_location_names = enabled
+	for point: MapRoutePoint in content.get_node("Points").get_children():
+		point.show_location_name(enabled)
+	if enabled and sign_tooltip != null: sign_tooltip.dismiss()
+
 func _input(event: InputEvent) -> void:
+	if not Engine.is_editor_hint() and event is InputEventKey and (event.keycode == KEY_ALT or event.physical_keycode == KEY_ALT):
+		if not event.echo:
+			_set_location_names(event.pressed and is_visible_in_tree() and is_instance_valid(player) and _cursor_map_available() and not MapPresentation.transitioning)
+		return
 	if is_system_menu_open() and is_instance_valid(system_menu_controller.help_manual): return
 	if not Engine.is_editor_hint() and is_inventory_open() and inventory_screen.is_item_document_open():
 		if event is InputEventKey:
@@ -1459,7 +1513,7 @@ func _ensure_event_views() -> void:
 	cultivation_progress_dialog.board_requested.connect(_open_cultivation_inventory)
 	cultivation_progress_dialog.technique_requested.connect(_open_cultivation_techniques)
 	cultivation_progress_dialog.technique_choice.technique_chosen.connect(func(id: String): cultivation_session.choose_technique(id))
-	cultivation_progress_dialog.technique_choice.books_chosen.connect(func(ids: Array): cultivation_session.select_books(ids))
+	cultivation_progress_dialog.technique_choice.books_chosen.connect(_confirm_cultivation_books)
 	cultivation_progress_dialog.technique_choice.closed.connect(func():
 		if cultivation_session!=null: cultivation_session.suspend("choice",false,WorldCalendar.current_day(loadout.calendar))
 	)
@@ -2096,6 +2150,16 @@ func _open_cultivation_techniques() -> void:
 	cultivation_session.suspend("choice",true,WorldCalendar.current_day(loadout.calendar))
 	cultivation_progress_dialog.technique_choice.present_multiple(cultivation_session.techniques,cultivation_session.pending_ids if cultivation_session._selection_pending else cultivation_session.selected_ids,int(cultivation_session.site.get("slots",1)))
 
+func _confirm_cultivation_books(ids: Array[String]) -> void:
+	var dialog := cultivation_progress_dialog.technique_choice
+	cultivation_session.refresh_records()
+	if cultivation_session.select_books(ids):
+		dialog.close()
+		return
+	dialog.present_multiple(cultivation_session.techniques, ids, int(cultivation_session.site.get("slots", 1)))
+	dialog.error_label.text = "所选功法已不可修习，请调整后确认。"
+	dialog.error_label.show()
+
 func _open_cultivation_inventory() -> void:
 	if cultivation_session==null or not cultivation_progress_dialog.visible: return
 	cultivation_session.suspend("inventory",true,WorldCalendar.current_day(loadout.calendar))
@@ -2553,7 +2617,7 @@ func _try_start_event(point_id: String, trigger: String, stationary: bool, first
 		return _start_registered_event(point_id,trigger,stationary,first_visit)
 	if stationary and point_id==travel.current_node_id and qinglan_departure_controller!=null and qinglan_departure_controller.try_arrival(point_id,trigger=="click"): return true
 	if stationary and point_id==travel.current_node_id and quest_story_controller!=null and quest_story_controller.try_arrival(point_id): return true
-	if stationary and point_id==travel.current_node_id and river_story_controller!=null and river_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if stationary and point_id==travel.current_node_id and river_story_controller!=null and river_story_controller.try_arrival(point_id,trigger=="click",trigger=="arrival"): return true
 	if stationary and point_id==travel.current_node_id and mountain_side_controller!=null and mountain_side_controller.try_outing_arrival(point_id,trigger=="click",true): return true
 	if stationary and point_id==travel.current_node_id and herb_story_controller!=null and herb_story_controller.try_arrival(point_id,trigger=="click"): return true
 	if stationary and point_id==travel.current_node_id and homecoming_story_controller!=null and homecoming_story_controller.try_arrival(point_id,trigger=="click"): return true
@@ -2616,7 +2680,19 @@ func _setup_player() -> void:
 	content.position = map_viewport.size * 0.5 - player.position * content.scale
 	_clamp_position()
 
+func _sync_locator_glow() -> void:
+	if status_header == null or player == null: return
+	var frame_size := player.sprite_frames.get_frame_texture(player.animation, player.frame).get_size()
+	var body := Rect2(player.offset - frame_size * 0.5, frame_size)
+	var bounds := content.transform * player.transform * body
+	var outside := not Rect2(Vector2.ZERO, map_viewport.size).intersects(bounds)
+	var recentering := _recenter_tween != null and _recenter_tween.is_running()
+	status_header.set_locator_glow(outside and not recentering and player.is_visible_in_tree() and can_use_region_header_action())
+
 func _process(delta: float) -> void:
+	_sync_locator_glow()
+	if showing_location_names and (not is_visible_in_tree() or not _cursor_map_available() or MapPresentation.transitioning):
+		_set_location_names(false)
 	if not Engine.is_editor_hint(): achievement_controller.tick(self)
 	_sync_shortcut_visibility()
 	if is_save_browser_open() or is_system_menu_open(): return
@@ -2663,6 +2739,15 @@ func can_save_timed_checkpoint() -> bool:
 	if MapPresentation.transitioning or not is_visible_in_tree() or not can_process(): return false
 	if is_system_menu_open() or is_save_browser_open() or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open(): return false
 	if event_state==null or event_state.is_active() or travel==null or travel.paused: return false
+	return true
+
+func can_use_region_header_action() -> bool:
+	if not can_save_timed_checkpoint(): return false
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit: return false
+	# Some view-only dialogs have no active event phase.
+	for view in [dialogue,reward_dialog,chest_dialog,chest_observation_dialog,gathering_dialog,gathering_result,gathering_animation,rest_dialog,cultivation_dialog,cultivation_progress_dialog,shop_dialog,clinic_dialog,inn_dialog,encounter_dialog]:
+		if is_instance_valid(view) and view.is_visible_in_tree(): return false
 	return true
 
 func _select_destination(pointer: Vector2) -> void:
@@ -2767,13 +2852,18 @@ func _fit_map() -> void:
 	_clamp_position()
 
 func _clamp_position() -> void:
+	_cancel_recenter()
+	content.position = _bounded_position(content.position)
+	_refresh_cursor()
+
+func _bounded_position(candidate: Vector2) -> Vector2:
 	var extent := _source_size() * content.scale
 	for axis in 2:
 		if extent[axis] <= map_viewport.size[axis]:
-			content.position[axis] = 0.0 if axis == 1 else (map_viewport.size[axis] - extent[axis]) * 0.5
+			candidate[axis] = 0.0 if axis == 1 else (map_viewport.size[axis] - extent[axis]) * 0.5
 		else:
-			content.position[axis] = clampf(content.position[axis], map_viewport.size[axis] - extent[axis], 0.0)
-	_refresh_cursor()
+			candidate[axis] = clampf(candidate[axis], map_viewport.size[axis] - extent[axis], 0.0)
+	return candidate
 
 func _zoom_at(factor: float, anchor: Vector2) -> void:
 	if sign_tooltip != null: sign_tooltip.dismiss()
@@ -2807,6 +2897,7 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
+				_cancel_recenter()
 				_pointer_down = true
 				_dragging = false
 				_suppress_click = false
@@ -2843,13 +2934,17 @@ func _gui_input(event: InputEvent) -> void:
 	_refresh_cursor()
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and not is_visible_in_tree():
+		_set_location_names(false)
 	if what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_set_location_names(false)
 		if inventory_screen != null:
 			inventory_screen.cancel_item_drag()
 		_end_drag()
 		_clear_hover()
 
 func _end_drag() -> void:
+	_cancel_recenter()
 	_dragging = false
 	_pointer_down = false
 	if not Engine.is_editor_hint() and is_inside_tree():

@@ -12,6 +12,7 @@ func place(map, point: String) -> void:
 func run() -> void:
 	create_timer(100).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
+	root.get_node("GameSettings").set_application_focus(true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	directory = "res://artifacts/checkpoint-policy/run-%d/" % Time.get_ticks_usec()
@@ -19,7 +20,16 @@ func run() -> void:
 	var real_paths := [Slots.AUTO_PATH,Slots.quick_path(),Slots.working_path(),"user://manual_save_02.json","user://save_slots.json",Session.INDEX_PATH]
 	var before := []
 	for path in real_paths: before.append(FileAccess.get_sha256(path) if FileAccess.file_exists(path) else "missing")
-	var raw := Files.read(Slots.AUTO_PATH)
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(), "load character definitions for isolated fixture")
+	var made := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"沈平","gender":"male","root_selection":{"elements":["water"]}}, registry)
+	check(made.error.is_empty(), "build isolated character and equipment")
+	var raw := Meta.stamp(made.state.snapshot(), "")
+	# The town-to-river exit opens after accepting the clinic errand.
+	for goal: Dictionary in QuestState.definition.objectives:
+		raw.quests[QuestState.ID].counts[goal.id] = goal.required
+	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
+	raw.quests[HerbQuest.ID].accepted_location = HerbQuest.data.accepted_location
 	raw.map_location = {"map_id":"base.map.quyu.qingshizhen","point_id":"base.map.quyu.qingshizhen.point.n25"}
 	raw.save_info.saved_at_unix = 1000
 	raw.save_info.saved_at_unix_ms = 1000000
@@ -140,19 +150,41 @@ func run() -> void:
 	await settle()
 	map = current_scene
 	check(map.definition.id=="base.map.quyu.qingshihewan","actual map transition completes")
+	if map.definition.id!="base.map.quyu.qingshihewan":
+		quit(1)
+		return
 	check(Files.read(Slots.quick_path()).map_location==map.loadout.map_location and Files.read(Slots.quick_path()).save_info.checkpoint_reason=="map_arrival","quick records destination after valid transition")
 	check(clock.schedule.elapsed==elapsed_before,"map switch does not reset auto interval")
 	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"map switch preserves timed auto")
 	check(Session.resume_path(Slots.auto_path)==Slots.quick_path(),"continue chooses newer quick")
-	# An encounter checkpoint stays intact through battle consumption and return.
+	# The prebattle checkpoint freezes until the settled return is committed.
 	place(map,"base.map.quyu.qingshihewan.point.n30")
 	map.event_state.completed.erase("base.map_event.qingshihewan.cliff_encounter")
 	map.loadout.encounter_cooldowns.erase("base.map_event.qingshihewan.cliff_encounter")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"encounter opens")
+	var path: String = map.inventory_save_path
+	var work_before := FileAccess.get_sha256(path)
+	quick_hash = FileAccess.get_sha256(Slots.quick_path())
+	# Leave a dirty, identifiable balance so the two failure points are distinguishable.
+	var dirty: Dictionary = map.loadout.snapshot()
+	dirty.spirit_stones += 3
+	check(map.loadout.restore(dirty).is_empty(),"stage a distinguishable dirty working balance")
+	check(DirAccess.make_dir_absolute(path+".tmp")==OK,"block encounter working save")
+	await map._start_encounter_battle()
+	check(current_scene==map and map.encounter_dialog.visible and not map.encounter_dialog.error_label.text.is_empty(),"working save failure retains encounter")
+	check(FileAccess.get_sha256(path)==work_before and FileAccess.get_sha256(Slots.quick_path())==quick_hash and Checkpoints.pending_quick.is_empty(),"working write failure preserves both files without queueing")
+	check(DirAccess.remove_absolute(path+".tmp")==OK and DirAccess.make_dir_absolute(Slots.quick_path()+".tmp")==OK,"unblock working file and obstruct only 01")
+	await map._start_encounter_battle()
+	check(current_scene==map and map.encounter_dialog.visible and not map.encounter_dialog.error_label.text.is_empty(),"prebattle 01 failure also retains encounter")
+	check(Files.read(path).spirit_stones==map.loadout.spirit_stones and FileAccess.get_sha256(path)!=work_before and FileAccess.get_sha256(Slots.quick_path())==quick_hash and Checkpoints.pending_quick.is_empty(),"prebattle 01 failure preserves committed working update and old 01")
+	check(DirAccess.remove_absolute(Slots.quick_path()+".tmp")==OK,"unblock prebattle quick")
 	await map._start_encounter_battle()
 	await settle()
 	var battle = current_scene
 	check(battle.has_node("GameManager"),"actual battle preparation entered")
+	if not battle.has_node("GameManager"):
+		quit(1)
+		return
 	check(Files.read(Slots.quick_path()).save_info.checkpoint_reason=="before_battle","battle entry saves quick")
 	quick_hash = FileAccess.get_sha256(Slots.quick_path())
 	clock.schedule.elapsed = 599.0
@@ -166,11 +198,18 @@ func run() -> void:
 		if manager.simulation.state.is_finished(): break
 		manager._process(1.0)
 	check(manager.simulation.state.is_finished(),"battle reaches complete settlement")
+	check(FileAccess.get_sha256(Slots.quick_path())==quick_hash,"prebattle quick survives combat until return")
 	await battle.get_node("MapBattleReturn").return_to_map()
 	await settle()
 	map = current_scene
 	check(map.has_method("can_save_timed_checkpoint"),"battle returns to map")
-	check(FileAccess.get_sha256(Slots.quick_path())==quick_hash,"battle return does not overwrite prebattle quick")
+	var returned := Files.read(Slots.quick_path())
+	var working := Files.read(Slots.working_path())
+	check(returned.save_info.checkpoint_reason=="battle_return" and FileAccess.get_sha256(Slots.quick_path())!=quick_hash,"battle return replaces prebattle checkpoint")
+	check(not returned.get("battle_rewards",{}).is_empty() and returned.get("encounter_cooldowns",{}).has("base.map_event.qingshihewan.cliff_encounter"),"settled victory includes its reward receipt and encounter deadline")
+	for field in ["growth","owned_units","encounter_cooldowns","battle_rewards","map_location"]:
+		check(returned.get(field)==working.get(field),"return checkpoint matches committed " + field)
+	quick_hash = FileAccess.get_sha256(Slots.quick_path())
 	clock._process(0)
 	check(not clock.schedule.pending and FileAccess.get_sha256(Slots.auto_path)!=auto_hash,"deferred timer saves settled state after battle return")
 	# Load the older quick snapshot through the real UI router, preserving both.
@@ -185,7 +224,9 @@ func run() -> void:
 	while is_instance_valid(map) or root.has_node("GameLoadingOverlay"): await process_frame
 	await settle()
 	map = current_scene
-	check(map.inventory_save_path==Slots.working_path() and map.loadout.map_location==Files.read(Slots.quick_path()).map_location,"quick read restores its location into session")
+	check(map.inventory_save_path==Slots.working_path() and map.loadout.map_location==returned.map_location,"quick read restores the settled location into session")
+	for field in ["growth","owned_units","encounter_cooldowns","battle_rewards"]:
+		check(Files.read(Slots.working_path()).get(field)==returned.get(field),"reloaded working file restores " + field)
 	check(FileAccess.get_sha256(Slots.quick_path())==quick_hash and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"read neither quick nor auto rewrites snapshots")
 	Meta.stop()
 	map.deactivate_location()

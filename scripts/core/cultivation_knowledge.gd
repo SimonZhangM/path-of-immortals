@@ -107,11 +107,16 @@ func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 			if not candidate.choose(library, id, int(stage), choice): return _reject("学习分支存档无效")
 	var primary: Variant = data.get("primary_book_id", "")
 	if not primary is String or (not primary.is_empty() and not candidate.is_admitted(primary)): return _reject("主修功法记录无效")
-	primary_book_id = primary
+	candidate.primary_book_id = primary
+	adopt(candidate)
+	return true
+
+func adopt(candidate: CultivationKnowledge) -> void:
+	primary_book_id = candidate.primary_book_id
 	learned = candidate.learned
 	practice = candidate.practice
+	error = ""
 	changed.emit()
-	return true
 
 func _reject(message: String) -> bool:
 	error = message

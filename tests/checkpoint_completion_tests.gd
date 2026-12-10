@@ -7,12 +7,16 @@ func run() -> void:
 	root.get_node("SavePlaytime").set_process(false)
 	directory = "res://artifacts/checkpoint-completion/run-%d/" % Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
-	var raw := Files.read(Slots.AUTO_PATH)
 	Slots.auto_path = directory+"auto.json"
 	Session.index_path = directory+"last.json"
 	Session.clear_selection()
-	raw.growth.day_usec = 0
-	Files.write(Slots.auto_path,raw)
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(), "load isolated cultivation fixture")
+	var made := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"梁青","gender":"male","root_selection":{"elements":["wood"]}},registry)
+	check(made.error.is_empty(), "create a character independent of user slots")
+	var raw: Dictionary = made.state.snapshot()
+	raw.growth = CultivationGrowth.initial(1)
+	check(Files.write(Slots.auto_path,raw)==OK, "seed isolated 02")
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = Slots.auto_path
 	map.defer_map_music = true

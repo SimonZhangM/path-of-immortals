@@ -74,8 +74,7 @@ func run() -> void:
 	for point: MapRoutePoint in sect.content.get_node("Points").get_children(): point.present_exploration(true,true)
 	for route: MapRoute in sect.content.get_node("Routes").get_children(): route.present_exploration(true,false,false,72)
 	await render_route_overview(plan)
-	var town_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qingshizhen.json"))
-	check(is_equal_approx(float(sect.definition.player_display_scale_multiplier)/3339.0,float(town_definition.get("player_display_scale_multiplier",1.0))/float(town_definition.source_size[0])), "same width-fit player size as Qingshizhen")
+	check(is_equal_approx(float(sect.definition.get("player_display_scale_multiplier", 1.0)), 1.0), "sect uses full regional player size")
 	for dimensions: Vector2i in [Vector2i(1920,1080),Vector2i(2560,1440)]:
 		root.size = dimensions
 		sect.zoom_factor = 1.0

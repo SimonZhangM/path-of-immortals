@@ -47,7 +47,10 @@ static func valid(raw: Variant) -> bool:
 	if quest.counts.deliver>0 and (quest.counts.visit==0 or quest.counts.kuaiye==0 or quest.counts.xilutai==0): return false
 	if quest.has("story"):
 		if not QuestStory.valid(quest.story): return false
-		if quest.counts.deliver>0 and (not quest.story.active.is_empty() or not quest.story.pending.is_empty() or quest.story.wake_pending): return false
+		if quest.counts.deliver>0 and (not quest.story.active.is_empty() or quest.story.wake_pending): return false
+		if quest.counts.deliver>0:
+			for id: String in quest.story.pending:
+				if id not in QuestStory.HARVEST_REMARKS: return false
 		# Legacy one-per-herb saves may still be in the return dialogue.
 		if quest.story.active=="returning" and (quest.counts.visit==0 or quest.counts.kuaiye==0 or quest.counts.xilutai==0): return false
 	return true
@@ -112,6 +115,7 @@ static func record(state: MapLoadoutState, target_id: String, quantity := 1) -> 
 	sync_flags(state)
 
 static func arrived(state: MapLoadoutState, map_id: String) -> void:
+	if map_id!=QuestStory.data.slope_map: QuestStory.clear_harvest_remarks(QuestStory.story(state).pending)
 	if state.quests[ID].counts.talk>0 and map_id==definition.map_id: record(state,"visit")
 
 static func gathered(state: MapLoadoutState, offer: Dictionary) -> void:
@@ -178,7 +182,7 @@ static func settle_delivery(state: MapLoadoutState) -> String:
 	if stage(state.quests)!="returning": return "请先完成本次采药。"
 	var units := delivery_units(state)
 	if units.is_empty(): return "储物袋中需要苦艾叶、溪露苔各3株，请备齐后继续交药。"
-	if state.spirit_stones>1000000000-int(definition.rewards[0].quantity): return "灵石已达持有上限，暂不能结算。"
+	if not state.can_credit_stones(int(definition.rewards[0].quantity)): return "灵石数值超出存档整数范围。"
 	# Removal, completion and currency are committed in the caller's single save.
 	var next := state.snapshot()
 	for unit_id: String in units: next.owned_units.erase(unit_id)

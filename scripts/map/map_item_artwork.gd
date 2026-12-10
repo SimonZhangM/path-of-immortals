@@ -2,6 +2,8 @@ class_name MapItemArtwork
 extends TextureRect
 
 const TextureMetrics = preload("res://scripts/map/map_texture_metrics.gd")
+const EnhancementBadge = preload("res://scripts/ui/enhancement_badge.gd")
+var board_badge: TextureRect
 
 const GLOW_SHADER = preload("res://scripts/map/map_item_glow.gdshader")
 # Presentation palette keyed by quality, independent of enhancement level.
@@ -14,6 +16,7 @@ var _outline_basis := Transform2D(Vector2.ZERO, Vector2.ZERO, Vector2.ZERO)
 static var _spell_art: Dictionary = {}
 var _is_spell := false
 var _board_spell_viewport := Vector4(0, 0, 1, 1)
+var _board_sampling_ready := false
 
 static func item_record(item: ItemData) -> Dictionary:
 	return {"id":item.id, "icon":item.icon_path, "name":item.display_name, "category":item.category, "quality":item.quality, "art_outline_px":int(item.combat.get("art_outline_px",0))}
@@ -70,7 +73,37 @@ static func battle_record(game: GameManager, item: ItemData) -> Dictionary:
 		return EquipmentEnhancement.record(game._durable_loadout.records[item.id], int(item.combat.get("enhancement_level", 0)))
 	return item_record(item)
 
+func attach_board_badge(level: int) -> void:
+	board_badge = EnhancementBadge.create(level, 20)
+	if board_badge != null:
+		add_sibling(board_badge)
+
+func remove_from_board() -> void:
+	if board_badge != null:
+		board_badge.hide()
+		board_badge.queue_free()
+		board_badge = null
+	get_parent().remove_child(self)
+	queue_free()
+
+func set_board_opacity(opacity: float) -> void:
+	modulate.a = opacity
+	if board_badge != null:
+		board_badge.modulate.a = opacity
+
 func place_on_board(footprint: Rect2, enlargement: float = 1.0) -> void:
+	if board_badge != null:
+		board_badge.position = footprint.position + EnhancementBadge.BOARD_INSET
+	if not _is_spell and not _board_sampling_ready:
+		_board_sampling_ready = true
+		# Layered solid silhouettes blacken translucent paint and amplify tiny
+		# alpha specks into cut-out edges. Board art uses the original alpha.
+		var outline := get_node_or_null("ItemOutline")
+		if outline != null: outline.hide()
+		if texture != null:
+			var paint := ShaderMaterial.new()
+			paint.shader = preload("res://scripts/map/map_board_item_art.gdshader")
+			material = paint
 	# Match the green placement area; ordinary items retain their icon padding.
 	var rect := footprint.grow(-3) if _is_spell else ItemDragPreview.artwork_rect(footprint)
 	if _is_spell:

@@ -185,8 +185,8 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 	if not item.armor_type.is_empty():
 		member.armor_type_sources[id] = item.armor_type
 	var saved := _paused_return(member, entry.units[0].id) if inserted_during_battle else {}
-	if not saved.is_empty():
-		register_inserted_units(entry.units)
+	if saved.has("runtime"):
+		register_inserted_units(entry.units, item)
 		state.item_runtime[id] = saved.runtime.duplicate(true)
 		if timeline != null:
 			timeline.timers[id] = saved.timer.duplicate(true)
@@ -199,8 +199,6 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 			member.defense_sources[id] = saved.defense
 		if not state.item_runtime[id].entered:
 			queue.schedule(_entry_deadline(id), "enter", {"instance_id": id, "version": _versions[id]}, -1)
-		for unit: Dictionary in entry.units:
-			_paused_returns.erase(unit.id)
 		state.revision += 1
 		return
 	var frozen_until := state.time_usec + insertion_cooldown_usec if inserted_during_battle and item.category != "talisman" else state.time_usec
@@ -225,21 +223,29 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 
 func register_inserted_units(units: Array, item: ItemData = null) -> void:
 	for unit in units:
+		var returned: Dictionary = _paused_returns.get(unit.id, {})
+		_paused_returns.erase(unit.id)
 		if item != null and item.category == "talisman":
 			_unit_entry_until[unit.id] = 0
 			continue
-		if clock.paused and _paused_returns.has(unit.id) and _paused_returns[unit.id].at == state.time_usec:
+		if clock.paused and returned.get("at", -1) == state.time_usec:
 			continue
 		_unit_entry_until[unit["id"]] = state.time_usec + insertion_cooldown_usec
 
 # A temporary inventory round trip within one pause is not a new insertion.
 # Preserve per-instance clocks/modes, never another copy of the same definition.
-func remember_paused_item(id: String, units: Array) -> void:
+func remember_paused_item(id: String, units: Array, removed_stack := true) -> void:
 	if state.phase != GameState.Phase.BATTLE or not clock.paused or not state.item_runtime.has(id): return
-	if timeline != null: timeline.settle(id, state.time_usec)
-	var saved := {"at": state.time_usec, "owner": _owners[id], "runtime": state.item_runtime[id].duplicate(true), "timer": timeline.timers[id].duplicate(true) if timeline != null else {}, "defense": _owners[id].defense_sources.get(id,0)}
 	for unit: Dictionary in units:
-		_paused_returns[unit.id] = saved
+		_paused_returns[unit.id] = {"at":state.time_usec, "owner":_owners[id]}
+	# A surviving stack keeps its own timer. Only the head of a removed stack
+	# may carry that timer and mode back onto the board.
+	if removed_stack and not units.is_empty():
+		if timeline != null: timeline.settle(id, state.time_usec)
+		var head: Dictionary = _paused_returns[units[0].id]
+		head.runtime = state.item_runtime[id].duplicate(true)
+		head.timer = timeline.timers[id].duplicate(true) if timeline != null else {}
+		head.defense = _owners[id].defense_sources.get(id,0)
 
 func _paused_return(member: PartyMemberState, unit_id: String) -> Dictionary:
 	var saved: Dictionary = _paused_returns.get(unit_id, {})
@@ -307,6 +313,7 @@ func start() -> bool:
 	for id in _definitions:
 		_enter({"instance_id": id, "version": _versions[id]}, 0)
 	_wake_items(0)
+	if state.is_finished(): return true
 	for key in state.trait_runtime:
 		if state.trait_runtime[key]["trait"]["kind"] == "active":
 			_schedule_trait(key, 0)
@@ -353,11 +360,22 @@ func request_retreat() -> bool:
 
 # Wake on commands/resource events, never poll items each rendered frame.
 func _wake_items(at_usec: int) -> void:
-	if equipment != null: equipment.sync_flights(at_usec)
-	if item_rules != null: item_rules.wake(at_usec)
+	if state.phase != GameState.Phase.BATTLE: return
 	if timeline != null:
-		timeline.wake(at_usec)
+		if clock.paused:
+			equipment.sync_flights(at_usec)
+			item_rules.wake(at_usec)
+			return
+		while not _finished_after_action(at_usec):
+			if queue.has_before_item_actions(at_usec):
+				_resolve_before_items(queue.pop_next(), at_usec)
+				continue
+			equipment.sync_flights(at_usec)
+			item_rules.wake(at_usec)
+			timeline.activate_ready(at_usec)
+			if not queue.has_before_item_actions(at_usec): break
 		return
+	if _finished_after_action(at_usec): return
 	for id in _definitions:
 		var runtime: Dictionary = state.item_runtime[id]
 		if t01 != null:
@@ -442,11 +460,17 @@ func advance(real_delta: float, flush_pending := false) -> void:
 		target_usec = maxi(state.time_usec, target_usec - target_usec % settlement_interval_usec)
 	# Between regular batches, settle in queue order through a spell deadline.
 	# Check again after every event: one cast can schedule an arrival in the same advance.
-	while not state.is_finished() and (queue.has_due(target_usec) or (_next_spell_deadline >= 0 and _next_spell_deadline <= clock_usec and queue.has_due(clock_usec))):
+	while not state.is_finished():
+		var settle_until := maxi(target_usec, state.time_usec)
+		if _next_spell_deadline >= 0 and _next_spell_deadline <= clock_usec:
+			settle_until = maxi(settle_until, _next_spell_deadline)
+		if not queue.has_due(settle_until): break
 		var event := queue.pop_next()
 		var at_usec: int = event["due_usec"]
 		state.time_usec = at_usec
-		if event["kind"] == "time_limit":
+		if event.priority < 0:
+			_resolve_before_items(event, at_usec)
+		elif event["kind"] == "time_limit":
 			_check_result(at_usec)
 			if not state.is_finished(): _finish("timeout", at_usec)
 			break
@@ -457,29 +481,10 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			break
 		elif event["kind"] == "restore":
 			_apply_restore(event["payload"], at_usec)
-		elif event["kind"] == "enter":
-			_enter(event["payload"], at_usec)
 		elif event["kind"] == "trait":
 			_activate_trait(event["payload"]["key"], at_usec)
 		elif event["kind"] == "toxin":
 			_tick_toxin(event["payload"], at_usec)
-		elif event.kind == "timeline":
-			timeline.event(event.payload, at_usec)
-		elif event.kind == "control_end":
-			timeline.end_control(event.payload, at_usec)
-		elif event.kind == "t01_status":
-			t01.tick_status(event.payload, at_usec)
-		elif event.kind == "t01_restore":
-			_pending_restores -= 1
-			var p: Dictionary = event.payload
-			if p.member.temporary_effects.get(p.item_id, {}).get("token", -1) == p.token:
-				if p.get("final_hp_tick", false) and p.member.hp > 0:
-					p.member.completed_hp_recoveries[p.item_id] = true
-				t01.restore(p.member, p.resource, p.value, at_usec, -1.0, p.get("source", {}))
-		elif event.kind == "talisman_pulse":
-			talismans.pulse(event.payload,at_usec)
-		elif event.kind == "t01_wake":
-			pass
 		elif event.kind == "item_periodic":
 			item_rules.periodic_tick(event.payload.key, at_usec)
 		elif event.kind == "item_followup":
@@ -491,11 +496,36 @@ func advance(real_delta: float, flush_pending := false) -> void:
 		else:
 			_activate(event["payload"], at_usec)
 		_wake_items(at_usec)
+		if state.is_finished(): break
 		_sync_toxins()
 		_check_result(at_usec)
 	state.time_usec = state.finished_at_usec if state.is_finished() else maxi(state.time_usec, target_usec)
 
-func _record_resource_payment(_owner: PartyMemberState, _id: String, _cost: Vector2, _at: int) -> void:
+# Control changes, recovery, statuses and timer boundaries precede the item scan.
+func _resolve_before_items(event: Dictionary, at_usec: int) -> void:
+	var payload: Dictionary = event.payload
+	match event.kind:
+		"control_end": timeline.end_control(payload, at_usec)
+		"t01_status": t01.tick_status(payload, at_usec)
+		"talisman_pulse": talismans.pulse(payload, at_usec)
+		"timeline": timeline.event(payload, at_usec)
+		"enter": _enter(payload, at_usec)
+		"t01_wake": pass
+		"t01_restore":
+			_pending_restores -= 1
+			if payload.member.temporary_effects.get(payload.item_id, {}).get("token", -1) == payload.token:
+				if payload.get("final_hp_tick", false) and payload.member.hp > 0:
+					payload.member.completed_hp_recoveries[payload.item_id] = true
+				t01.restore(payload.member, payload.resource, payload.value, at_usec, -1.0, payload.get("source", {}))
+
+# Check casualties after a complete action. A temporary lack of resources
+# must not decide a draw while recovery or another action is still settling.
+func _finished_after_action(at_usec: int) -> bool:
+	if not state.is_finished() and (not state.has_survivor(0) or not state.has_survivor(1)):
+		_check_result(at_usec)
+	return state.is_finished()
+
+func _record_resource_payment(_owner: PartyMemberState, _id: String, _cost: Vector2, _at: int, _participant_scale := 0.0) -> void:
 	# Training may account for exact committed costs before effects restore resources.
 	pass
 

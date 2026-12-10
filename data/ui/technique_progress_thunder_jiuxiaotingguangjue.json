@@ -7,7 +7,7 @@
       "level": 1,
       "spell": {
         "name": "雷光指",
-        "description": "：直接雷属性攻击。 基础伤害10；冷却4秒；本术消耗4灵力。",
+        "description": "：直接雷属性攻击。 基础伤害10；冷却4秒；本术消耗2灵力。",
         "icon": "res://assets/UI-thunder-jiuxiaotingguangjue-effect-01-leiguangzhi.webp"
       },
       "choices": [
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "玄霆枪",
-        "description": "：命中施加2层雷印。 基础伤害26；冷却6秒；本术消耗8灵力。",
+        "description": "：命中施加2层雷印。 基础伤害26；冷却6秒；本术消耗4灵力。",
         "icon": "res://assets/UI-thunder-jiuxiaotingguangjue-effect-04-xuantingqiang.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "连霆术",
-        "description": "：提供额外一次连环机会：未引雷时可触发两记连环闪电，引雷时可雷击后再连环；仍需已有状态。 基础伤害30；冷却8秒；本术消耗12灵力。",
+        "description": "：提供额外一次连环机会：未引雷时可触发两记连环闪电，引雷时可雷击后再连环；仍需已有状态。 基础伤害30；冷却8秒；本术消耗6灵力。",
         "icon": "res://assets/UI-thunder-jiuxiaotingguangjue-effect-07-liantingshu.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "九霄雷落",
-        "description": "：高威力雷属性攻击。 基础伤害60；冷却10秒；本术消耗20灵力。",
+        "description": "：高威力雷属性攻击。 基础伤害60；冷却10秒；本术消耗10灵力。",
         "icon": "res://assets/UI-thunder-jiuxiaotingguangjue-effect-10-jiuxiaoleiluo.webp"
       },
       "choices": [

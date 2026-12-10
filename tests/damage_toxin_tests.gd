@@ -199,7 +199,7 @@ func _test_display() -> void:
 	var feedback := HitFeedback.new()
 	root.add_child(feedback)
 	feedback.configure(8.4)
-	_check(feedback.damage_label.text == "-8.4", "floating damage text keeps decimals")
+	_check(feedback.damage_label.text == "-9", "floating HP damage rounds up")
 	feedback.queue_free()
 	var f := _fixture()
 	f.dog.hp = 100
@@ -214,9 +214,15 @@ func _test_display() -> void:
 	root.add_child(card)
 	card.configure(0, f.hero)
 	card.refresh(f.hero)
-	_check(card.stat_values.hp.text == "54.6 / 100", "HP label preserves fractional value")
-	_check(card.armor_status.text == "护甲 1.6 / 7", "armor label preserves fractional value")
+	_check(card.stat_values.hp.text == "55 / 100", "HP label rounds up")
 	_near(card.stat_bars.hp.value, 54.6, "resource bar does not quantize to integer steps")
+	f.hero.hp = 0.1
+	card.refresh(f.hero)
+	_check(card.stat_values.hp.text == "1 / 100", "positive HP remains visible")
+	f.hero.hp = 0
+	card.refresh(f.hero)
+	_check(card.stat_values.hp.text == "0 / 100", "depleted HP displays zero")
+	_check(card.armor_status.text == "护甲 1.6 / 7", "armor label preserves fractional value")
 	card.queue_free()
 	for id in ["qingshi_short_sword", "hunting_bow", "short_iron_hammer", "coarse_cloth_armor", "old_iron_helmet", "round_wood_shield", "warm_jade", "hemostatic_pill", "sinew_pill", "detox_powder"]:
 		var words := ItemTooltip.keyword_meanings(f.registry.get_item("base.map_item." + id))

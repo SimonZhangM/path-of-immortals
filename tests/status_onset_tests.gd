@@ -21,11 +21,10 @@ func actor(id: String) -> PartyMemberState:
 	var raw := registry.get_character("base.character.chen_yu")
 	raw.id = id
 	raw.max_hp = 1000; raw.max_spirit = 1000; raw.max_stamina = 1000
-	raw.cultivation_rank = "base.cultivation.huashen"
+	raw.cultivation_rank = "base.cultivation.spirit_transformation"
 	# Neutral SPELL matrix coefficient, so burn assertions isolate its clock.
 	raw.innate_armor_type = "轻甲"
 	var member := PartyMemberState.new(raw, registry)
-	if member.cultivation.is_empty(): member.cultivation_rank_id = ""; member.definition.combat_rank = 5
 	member.inventory = InventoryState.new(registry, Vector2i(10,10))
 	member.inventory.add_item(id + ".weapon", "base.map_item.qingshi_short_sword", Vector2i.ZERO)
 	return member
@@ -190,6 +189,7 @@ func run() -> void:
 	check(registry.load_base_content(), "load registry " + str(registry.errors))
 	if not registry.errors.is_empty(): quit(1); return
 	MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
+	check(actor("test.realm").cultivation.get("order") == 5, "onset fixture uses the registered spirit transformation realm")
 	for status in ["生机","毒蚀","润脉","枯脉","流血","灼烧"]:
 		test_periodic(status,false)
 		if EARLY.has(status): test_periodic(status,true)

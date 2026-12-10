@@ -1,6 +1,8 @@
 class_name StorageItemCard
 extends PanelContainer
 
+const EnhancementBadge = preload("res://scripts/ui/enhancement_badge.gd")
+
 var manager: GameManager
 var target_board: InventoryView
 var storage_id: String
@@ -36,7 +38,11 @@ func configure(game: GameManager, entry: Dictionary) -> void:
 	add_child(layout)
 	var art := layout
 	_art = art
+	var level := EquipmentEnhancement.level(entry)
+	EnhancementBadge.add_to(layout, level, EnhancementBadge.STORAGE_CARD_EDGE, EnhancementBadge.STORAGE_CARD_INSET)
 	var title := Label.new()
+	if level > 0:
+		title.position.y = 36
 	title.text = "\n".join(item.display_name.split("")) if _identified() else "？"
 	title.add_theme_font_size_override("font_size", 17)
 	title.add_theme_color_override("font_color", Color("9dc9f0"))
@@ -61,8 +67,10 @@ func configure(game: GameManager, entry: Dictionary) -> void:
 	shape.dimensions = item.grid_size
 	shape.anchor_left = 1
 	shape.anchor_right = 1
-	shape.offset_left = -26
-	shape.offset_bottom = 26
+	shape.offset_left = -18
+	shape.offset_right = 8
+	shape.offset_top = -8
+	shape.offset_bottom = 18
 	art.add_child(shape)
 	var tags := HBoxContainer.new()
 	_tags = tags

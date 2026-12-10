@@ -67,6 +67,17 @@ func begin(definition: Dictionary, mode: String, days: int, today: int) -> bool:
 	cultivation_progress.clear()
 	techniques.clear()
 	selected_technique_id=""
+	selected_ids.clear()
+	pending_ids.clear()
+	_selection_pending = false
+	waiting_for_books = false
+	gains.clear()
+	cultivation_gain = 0
+	_tick = 0.0
+	simulation = null
+	loadout = null
+	player = null
+	error = ""
 	changed.emit()
 	return true
 
@@ -194,11 +205,14 @@ func select_books(ids: Array) -> bool:
 	for id: String in ids:
 		if id in unique or not techniques.any(func(record): return record.id==id and record.get("practice_error","").is_empty()): return false
 		unique.append(id)
-	# No backdated gains: when a day is underway, new choices start next day.
-	if int(loadout.growth.day_usec)>0:
+	# Preparation chooses the recipients of future payments, even on a carried-over day.
+	if started and int(loadout.growth.day_usec) > 0 and not selected_ids.is_empty():
 		pending_ids=unique
 		_selection_pending=true
-	else: selected_ids=unique
+	else:
+		selected_ids = unique
+		pending_ids.clear()
+		_selection_pending = false
 	selected_technique_id = "" if unique.is_empty() else unique[0]
 	waiting_for_books = mode_id != "cultivation" and unique.is_empty()
 	if waiting_for_books: paused = true
@@ -283,6 +297,7 @@ func _advance_chunk(seconds: float) -> bool:
 	var mode: Array=CultivationGrowth.rules().modes[mode_id]
 	var simulation_started_usec: int=simulation.state.time_usec
 	simulation.advance(seconds)
+	var advanced_usec := simulation.state.time_usec-simulation_started_usec
 	if not simulation.configuration_error.is_empty(): error=simulation.configuration_error; paused=true; return false
 	var events := simulation.drain_events()
 	var member: PartyMemberState=simulation.state.teams[0][0]
@@ -316,14 +331,14 @@ func _advance_chunk(seconds: float) -> bool:
 	next.sync_learned_spells()
 	# The shared calendar stores a fraction of a 60-second ordinary day.
 	# Scale only calendar time; item CD and status timers keep simulation seconds.
-	growth.day_usec=int(growth.day_usec)+roundi(seconds*1000000*60.0/calendar_day_seconds)
+	growth.day_usec=int(growth.day_usec)+roundi(advanced_usec*60.0/calendar_day_seconds)
 	var completed := int(growth.day_usec)>=60000000
 	if completed:
-		growth.day_usec=0; growth.budget=0; growth.day_paid=false
+		growth.day_usec=int(growth.day_usec)%60000000; growth.budget=0; growth.day_paid=false
 		error=next.advance_days(1,event.id)
 	if error.is_empty() and not direct_resource_cultivation and is_equal_approx(calendar_day_seconds,60.0):
 		MapLoadoutState.Achievements.add(next,"training_usec",simulation.state.time_usec-simulation_started_usec)
-	if error.is_empty() and before_step_save.is_valid(): error=before_step_save.call(next,seconds)
+	if error.is_empty() and before_step_save.is_valid(): error=before_step_save.call(next,advanced_usec)
 	if error.is_empty():
 		error=persist_step.call(next) if persist_step.is_valid() else MapLoadoutStore.save(next,save_path)
 	if not error.is_empty():

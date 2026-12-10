@@ -63,8 +63,9 @@ func _label(alignment: HorizontalAlignment) -> Label:
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size",16)
 	label.add_theme_color_override("font_color",Color("fff9e9"))
-	label.add_theme_color_override("font_shadow_color",Color("000000",.9))
-	label.add_theme_constant_override("shadow_offset_y",1)
+	label.add_theme_color_override("font_outline_color", Color.BLACK)
+	label.add_theme_constant_override("outline_size", 2)
+	label.add_theme_constant_override("shadow_outline_size", 2)
 	label.mouse_filter = MOUSE_FILTER_IGNORE
 	bar.add_child(label)
 	return label

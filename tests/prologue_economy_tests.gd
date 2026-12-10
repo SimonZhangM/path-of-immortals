@@ -25,7 +25,7 @@ func run() -> void:
 	Slots.auto_path = directory+"auto.json"
 	Session.index_path = directory+"session.json"
 	Session.clear_selection()
-	path = directory+"working.json"
+	path = Slots.working_path()
 	root.get_node("SavePlaytime").set_process(false)
 	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
@@ -33,9 +33,22 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,17)
 	await switch_to("qingshizhen",17)
 	if not map.startup_error.is_empty(): quit(1); return
 	var fresh := state.snapshot()
+	var seller: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var herb := "base.material.kuaiye"
+	var pharmacy := MapShop.new()
+	check(pharmacy.load_catalog("res://data/shops/qingshizhen_herbalist.json",seller).is_empty(),"load actual pharmacy")
+	check(seller.add_reward({"id":"base.map_reward.test.high_balance_sale","item_id":herb,"quantity":2}).is_empty(),"seller has two herbs")
+	seller.spirit_stones = 1000000000
+	var sale_path := directory+"sale.json"
+	var proceeds := pharmacy.pricing.sell_unit_price(herb)
+	check(proceeds>0 and pharmacy.sell(seller,herb,1,sale_path).is_empty() and MapLoadoutStore.load_into(seller,sale_path).is_empty() and seller.spirit_stones==1000000000+proceeds,"pharmacy sale across one billion survives reload")
+	seller.spirit_stones = MapLoadoutState.MAX_INTEGER
+	var sale_before := seller.snapshot()
+	check(not pharmacy.sell(seller,herb,1,sale_path).is_empty() and seller.snapshot()==sale_before,"integer overflow preserves the herb and balance")
 	var legacy := fresh.duplicate(true)
 	legacy.quests.erase(Patrol.ID)
 	check(state.restore(legacy).is_empty() and Patrol.story(state)==Patrol.initial(),"old saves get empty patrol only")
@@ -52,7 +65,8 @@ func run() -> void:
 			for i in 3: fixture.owned_units["test.economy."+goal.id+str(i)] = goal.item_id
 	check(state.restore(fixture).is_empty(),"main-one delivery fixture")
 	var before := state.snapshot()
-	check(not QuestState.settle_delivery(state).is_empty() and state.snapshot()==before,"twenty-stone reward checks wallet cap before consuming herbs")
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==1000000001,"twenty stones can cross the former cap")
+	check(state.restore(fixture).is_empty(),"restore unclaimed fixture")
 	state.spirit_stones = 0
 	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20 and state.quests[QuestState.ID].counts.deliver==1,"main-one delivers twenty")
 	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20,"main-one cannot pay twice")
@@ -135,6 +149,17 @@ func run() -> void:
 	fixture.quests[RiverQuest.ID].merge({"active":"closing","line":1,"location":{"map_id":RiverQuest.TOWN,"point_id":RiverQuest.TOWN+".point.n32"}},true)
 	check(state.restore(fixture).is_empty(),"main-two closing fixture")
 	check(RiverQuest.command(state,path,"advance").is_empty() and RiverQuest.story(state).reward_pending,"closing pauses for twelve-stone gift")
+	var pending_cash := state.snapshot()
+	for starting_balance: int in [999999989,1000000000,9007199254740991,9007199254740992,9007199254740993]:
+		state.spirit_stones = starting_balance
+		check(MapLoadoutStore.save(state,path).is_empty() and MapLoadoutStore.load_into(state,path).is_empty() and state.spirit_stones==starting_balance,"exact starting balance %d"%starting_balance)
+		check(RiverQuest.command(state,path,"accept").is_empty(),"high balance can receive twelve")
+		check(MapLoadoutStore.load_into(state,path).is_empty() and state.spirit_stones==starting_balance+12 and state.has_reward(RiverQuest.data.scenes.closing.reward.id),"written balance and one receipt survive load")
+		var checkpoint := Files.read(Slots.quick_path())
+		var quick := MapLoadoutStore.candidate_from_snapshot(state,checkpoint)
+		check(not checkpoint.is_empty() and quick.error.is_empty() and quick.state.spirit_stones==starting_balance+12,"quick save retains exact balance")
+		check(RiverQuest.command(state,path,"accept").is_empty() and state.spirit_stones==starting_balance+12,"repeated confirmation cannot pay twice")
+		check(state.restore(pending_cash).is_empty(),"restore independent pending payment")
 	map.river_story_controller.present()
 	check(map.reward_dialog.visible and map.reward_dialog.card.entry.quantity==12,"closing uses currency reward view")
 	await shot("river-thanks")

@@ -108,18 +108,19 @@ func _close_settings() -> void:
 
 func _leave(action: String) -> void:
 	menu.busy = true
-	var error := MapLoadoutStore.save(map.loadout,map.inventory_save_path)
+	var error: String = map._save_loadout(true)
 	if error.is_empty() and Session.remember(map.inventory_save_path)!=OK:
 		error = "续玩记录保存失败，请重试。"
 	if not error.is_empty():
 		menu.message.text = "保存失败，仍留在游戏中。\n"+error
 		menu.busy = false
 		return
-	Metadata.stop()
 	if action=="quit":
+		Metadata.stop()
 		# Keep the complete frame until the window closes, including the shortcut rail.
 		get_tree().quit()
 		return
+	Metadata.set_loading(true)
 	var transition := preload("res://scripts/entry/menu_black_transition.gd").new()
 	transition.name = "MenuBlackTransition"
 	get_tree().root.add_child(transition)
@@ -128,13 +129,18 @@ func _leave(action: String) -> void:
 	# The busy modal already pauses gameplay and blocks input during the music fade.
 	# Deactivate only when removing the scene, so no UI layer disappears early.
 	map.deactivate_location()
-	var result := get_tree().change_scene_to_file("res://scenes/entry/start_menu.tscn")
+	var result := _open_main_menu(get_tree())
 	if result!=OK:
+		Metadata.set_loading(false)
 		map.activate_location()
 		MapPresentation.enter_map(map.definition,0.2)
 		menu.busy = false
 		menu.message.text = "主菜单打开失败，请重试。"
 		await transition.reveal()
 	else:
+		Metadata.stop()
 		# The controller is removed with its map; the root-owned transition finishes itself.
 		transition.reveal_after_scene()
+
+func _open_main_menu(tree: SceneTree) -> Error:
+	return tree.change_scene_to_file("res://scenes/entry/start_menu.tscn")

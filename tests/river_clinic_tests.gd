@@ -21,6 +21,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.RIVER,21)
 	await switch_to("qingshihewan",21)
 	var fixture := state.snapshot()
 	for id: String in fixture.quests[QuestState.ID].counts: fixture.quests[QuestState.ID].counts[id] = 1
@@ -37,6 +38,7 @@ func run() -> void:
 	var shop := MapShop.new()
 	check(shop.load_catalog("res://data/shops/qingshizhen_sect.json",state).is_empty(),"sect shop loads")
 	check(not shop.products("all",state).any(func(row): return row.item_id==JADE),"jade hidden from shop products")
+	state.shop_stocks[shop.definition.id] = {"month":MapShop.Stock.month(state.calendar),"items":[JADE],"sold":[],"material_purchases":{}}
 	var before := state.snapshot()
 	check(not shop.purchase(state,JADE,1,path).is_empty() and state.snapshot()==before,"direct purchase cannot bypass quest gate")
 	var chest := {"quality":"下品","reward_id":"base.map_reward.test.river_clinic_chest"}
@@ -139,14 +141,24 @@ func run() -> void:
 	finish_scene("pickup")
 	check(not map.content.get_node("Points/N20/QuestSign").visible,"injured sign removed when patient leaves river")
 	check(not state.narrative.flags.get(RESCUED,false),"pickup is not completion")
+	var old_trip: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var old_location := {"map_id":RiverQuest.TOWN,"point_id":RiverQuest.TOWN+".point.n32"}
+	old_trip.set_map_location(old_location.map_id,old_location.point_id)
+	var in_transit := old_trip.snapshot()
+	in_transit.quests[RiverQuest.ID].merge({"active":"bringing_back","line":0,"location":old_location},true)
+	check(old_trip.restore(in_transit).is_empty() and RiverQuest.arrival(old_trip,old_location.map_id,old_location.point_id)=="bringing_back","old mid-dialogue trip can resume")
+	check(RiverQuest.command(old_trip,directory+"old-trip.json","advance").is_empty() and RiverQuest.arrival(old_trip,old_location.map_id,old_location.point_id)=="clinic_arrival","completed old trip gives way to clinic arrival")
 	await switch_to("qingshizhen",30)
 	check(not state.narrative.flags.get(RESCUED,false),"arriving in town is not completion")
 	arrive(32)
 	finish_scene("clinic_arrival")
 	check(RiverQuest.story(state).active=="gift_book" and RiverQuest.bag_count(state,JADE)==1,"clinic proceeds directly to gift without a second handover")
 	# Preserve advanced legacy story saves and discard an obsolete clinic prompt.
+	var clinic_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
+	check(clinic_detail.rewards.is_empty() and clinic_detail.objectives.any(func(o): return o.id=="settle" and o.completed),"settled before any gifts are mentioned")
 	var advanced := state.snapshot()
 	advanced.quests[RiverQuest.ID].done.erase("return_jade")
+	advanced.quests[RiverQuest.ID].done.erase("return_jade_reply")
 	advanced.quests[RiverQuest.ID].merge({"active":"","line":0,"location":{},"reward_pending":false},true)
 	var migrated: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	for old_scene in ["", "return_jade", "jade_missing"]:
@@ -165,18 +177,24 @@ func run() -> void:
 	check(map.reward_dialog.heading.text=="获得物品" and map.reward_dialog.accept_button.get_node("AcceptCaption").text=="收下","gift resets ordinary receipt labels")
 	check(RiverQuest.bag_count(state,BOOK)==0,"gift dialogue alone grants no book")
 	await shot("book-receipt")
+	clinic_detail = RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
+	check(clinic_detail.rewards.size()==1 and clinic_detail.rewards[0].badge_text=="待领","mentioned book is not yet received; board and money remain hidden")
 	var branch: MapLoadoutState = MapLoadoutStore.candidate(state).state
-	branch.storage_capacity_rules = state.storage_capacity_rules.duplicate(true)
-	branch.storage_capacity_rules.test_capacity_override = branch.storage_used_slots()
+	branch.bag_capacity = maxi(1,branch.storage_used_slots())
 	var full: MapLoadoutState = MapLoadoutStore.candidate(branch).state
-	full.storage_capacity_rules=branch.storage_capacity_rules.duplicate(true)
+	check(full.storage_capacity_limit()==full.storage_used_slots(),"bag is at the saved capacity")
 	var occupied_before := full.storage_used_slots()
 	check(RiverQuest.command(full,directory+"full-accept.json","accept").is_empty() and RiverQuest.bag_count(full,BOOK)==1 and full.storage_used_slots()==occupied_before,"full bag accepts quest book without capacity use")
-	check(RiverQuest.command(branch,directory+"full.json","reserve").is_empty(),"book can be packed for later")
+	var packed_book := branch.snapshot()
+	var old_book: Dictionary = packed_book.quests[RiverQuest.ID]
+	old_book.parcels.gift_book = RiverQuest.data.scenes.gift_book.reward.duplicate(true)
+	old_book.reward_pending = false
+	old_book.line += 1
+	check(branch.restore(packed_book).is_empty(),"pre-change packed book restores")
+	check(RiverQuest.display_entry(branch,QuestTracking.presentation.display_entries[1]).rewards[0].badge_text=="暂存","reserved book needs its receipt")
 	check(RiverQuest.story(branch).active=="gift_book" and RiverQuest.command(branch,directory+"full.json","advance").is_empty(),"packed book continues its remaining dialogue")
 	check(RiverQuest.arrival(branch,RiverQuest.TOWN,clinic.point_id).is_empty() and not branch.narrative.flags.get(RESCUED,false),"reserved but unreceived book cannot finish quest")
-	branch.storage_capacity_rules.test_capacity_override = 999
-	check(RiverQuest.command(branch,directory+"full.json","claim_parcels").is_empty(),"claim book parcel when capacity permits")
+	check(RiverQuest.command(branch,directory+"full.json","claim_parcels").is_empty(),"legacy book parcel can be claimed at capacity")
 	check(RiverQuest.bag_count(branch,BOOK)==1 and RiverQuest.arrival(branch,RiverQuest.TOWN,clinic.point_id)=="gift_board","actual book receipt unlocks board introduction")
 	check(RiverQuest.command(branch,directory+"full.json","claim_parcels").is_empty() and RiverQuest.bag_count(branch,BOOK)==1,"parcel grants book once")
 	await switch_to("qingshizhen",32)
@@ -187,22 +205,35 @@ func run() -> void:
 	check(RiverQuest.bag_count(state,BOOK)==1 and not state.narrative.flags.get(RESCUED,false),"book received once before final dialogue completes")
 	check(RiverQuest.story(state).active=="gift_book" and RiverQuest.story(state).line==4,"received book continues player response")
 	finish_scene("gift_book")
+	var board_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
+	check(board_detail.rewards.size()==1 and board_detail.rewards[0].badge_text=="已收","board stays hidden until first mentioned")
+	map._advance_dialogue()
+	board_detail = RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
+	check(board_detail.rewards.size()==2 and board_detail.rewards[1].badge_text=="待领","board appears on its second line")
 	finish_scene("gift_board")
 	map._accept_reward()
+	await settle()
 	await click(map.river_story_controller.completion_notice.confirm_button)
 	finish_scene("gift_board")
 	map._advance_dialogue()
 	await switch_to("qingshizhen",32)
 	check(RiverQuest.story(state).active=="closing" and RiverQuest.story(state).line==1,"closing cursor restored")
+	var cash_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
+	check(cash_detail.rewards.size()==3 and cash_detail.rewards[2].quantity==12 and cash_detail.rewards[2].badge_text=="待领","twelve stones first appear at the second closing line")
+	finish_scene("closing")
+	map._accept_reward()
 	finish_scene("closing")
 	check(state.narrative.flags.get(RESCUED,false) and RiverQuest.ID not in state.quest_tracking.ids,"final dialogue completes quest and untracks")
 	check(state.growth==growth_before and state.calendar==calendar_before,"quest does not heal, cultivate, grant growth or consume time")
 	var entry: Dictionary = QuestTracking.entries(state).filter(func(e): return e.id==RiverQuest.ID)[0]
 	check(entry.stage_id=="completed" and not entry.has_locked_next,"completed quest detail and no next lock")
+	check(entry.rewards.size()==3 and entry.rewards.all(func(reward): return reward.badge_text=="已收"),"all three rewards have actual receipts")
 	check(entry.objectives.all(func(row): return row.completed),"consumed herbs remain completed objectives")
-	check(state.ordinary_acquisition_allowed(JADE) and shop.products("all",state).any(func(row): return row.item_id==JADE),"jade ordinary acquisition unlocks only on completion")
+	check(state.ordinary_acquisition_allowed(JADE),"returned jade is ordinary equipment")
 	var unlocked: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	unlocked.spirit_stones = 1000
+	unlocked.shop_stocks[shop.definition.id] = {"month":MapShop.Stock.month(unlocked.calendar),"items":[JADE],"sold":[],"material_purchases":{}}
+	check(shop.products("all",unlocked).any(func(row): return row.item_id==JADE),"returned jade appears when stocked this month")
 	check(shop.purchase(unlocked,JADE,1,directory+"unlocked.json").is_empty() and RiverQuest.bag_count(unlocked,JADE)==2,"post-completion purchase uses normal transaction")
 	check(JADE in MapChestRewards.candidates(state,chest,selected_pool)[1],"post-completion chest pool restores jade")
 	check(not state.registry.library.books.has(BOOK),"reading book has no invented cultivation definition")
@@ -212,7 +243,7 @@ func run() -> void:
 	catalog.configure(JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json")))
 	check(catalog.replace_entries(state.storage_records()).is_empty(),"book included in ordinary inventory catalog")
 	catalog.collection = "key"
-	check(catalog.visible_entries().any(func(row): return row.id==JADE) and catalog.visible_entries().any(func(row): return row.id==BOOK),"both quest items visible in key-item collection")
+	check(not catalog.visible_entries().any(func(row): return row.id==JADE) and catalog.visible_entries().any(func(row): return row.id==BOOK),"book remains a key item; spare jade becomes ordinary after its return")
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(RiverQuest.ID)
 	await shot("quest-complete")

@@ -3,12 +3,17 @@ extends RefCounted
 # All browsed ranks read the same ledger. Only an unbound artwork preview uses sample progress.
 static var previews: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_progress_preview.json"))
 
-static func read(state: MapLoadoutState, book_id: String) -> Dictionary:
-	var maximum := int(state.registry.library.books[book_id].max_level) if state != null else 8
-	var achieved := state.knowledge.level(book_id) if state != null else 0
-	var practice := state.knowledge.practice_value(book_id) if state != null else 0.0
+var library: CultivationLibrary
+var knowledge: CultivationKnowledge
+var realm := -1
+var spirit_stones := 0
+
+func read(book_id: String) -> Dictionary:
+	var maximum := int(library.books[book_id].max_level)
+	var achieved := knowledge.level(book_id) if knowledge != null else 0
+	var practice := knowledge.practice_value(book_id) if knowledge != null else 0.0
 	var preview: Dictionary = previews.get(book_id, {})
-	if state == null and not preview.is_empty():
+	if knowledge == null and not preview.is_empty():
 		achieved = int(preview.completed_level)
 		practice = float(preview.practice)
 	var complete := achieved >= maximum

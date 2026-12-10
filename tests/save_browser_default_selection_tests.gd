@@ -85,11 +85,19 @@ func run() -> void:
 	view=await open_browser()
 	check(selected(view).path==paths[2],"recoverable backup uses its save time")
 	await close_browser(view)
-	view=await open_browser(false)
+	var menu := preload("res://scenes/entry/start_menu.tscn").instantiate()
+	menu.continue_fallback_path = catalog.legacy_path
+	menu.save_catalog_override = catalog
+	root.add_child(menu)
+	menu._open_saves()
+	view=menu.save_browser
 	check(selected(view).path==catalog.quick_path(),"main-menu initial selection unchanged")
-	await close_browser(view)
+	await close_browser(menu)
 	check(Files.write(paths[3],{"version":1,"board_id":"base.board.bag","placements":[],"save_info":{"saved_at_unix":500}})==OK,"seconds-only legacy fixture")
 	check(catalog.describe(paths[3],6).saved_at_unix_ms==500000,"legacy seconds converted to milliseconds")
+	check(Files.write(paths[3],{"version":1,"board_id":"base.board.bag","placements":[],"save_info":{"saved_at_unix_ms":123456789,"timezone_bias":0}})==OK,"milliseconds-only fixture")
+	var ms_row := catalog.describe(paths[3],6)
+	check(ms_row.saved_at_unix_ms==123456789 and ms_row.saved_at=="1970/01/02 10:17","display and sorting both use the timestamp from the snapshot")
 	check(Files.write(paths[4],{"version":1,"board_id":"base.board.bag","placements":[]})==OK,"metadata-free legacy fixture")
 	check(catalog.describe(paths[4],7).saved_at_unix_ms==int(FileAccess.get_modified_time(paths[4]))*1000,"old save falls back to file time")
 	print("Save browser default selection: %d checks, %d failures" % [checks,failures])

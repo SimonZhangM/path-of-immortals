@@ -1,7 +1,6 @@
 extends Node
 ## Read only routing metadata here; the map validates/restores the complete save.
 @export var inventory_save_path := MapLoadoutStore.DEFAULT_PATH
-@export var illustrated_loading := false
 var startup_error := ""
 var defer_map_music := false
 const LoadingOverlay = preload("res://scripts/entry/game_loading_overlay.gd")
@@ -99,10 +98,11 @@ func _start_with_loading_impl(require_save := true) -> void:
 	if destination.startup_error.is_empty():
 		await destination.initialize_staged()
 	destination.startup_progress.disconnect(progress_listener)
-	if illustrated_loading and destination.startup_error.is_empty() and not destination.location_save_error.is_empty():
+	if destination.startup_error.is_empty() and not destination.location_save_error.is_empty():
 		destination.startup_error = destination.location_save_error
 	if not destination.startup_error.is_empty():
 		startup_error = destination.startup_error
+		destination.deactivate_location()
 		destination.queue_free()
 		await _loading_failed(overlay, "存档读取失败：" + startup_error)
 		return

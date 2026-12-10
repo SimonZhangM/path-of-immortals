@@ -86,8 +86,8 @@ func _valid_timeline(row: Variant) -> bool:
 	var phases := ["impact"]
 	if row.get("impactMs") == 0:
 		if row.get("subject") not in ["caster", "enemy"]: return false
-		var opcode := "status" if row.subject == "caster" else "attack"
-		if spells[row.id].opcode != opcode or row.sequences.size() != 1: return false
+		var opcodes := ["status", "heal"] if row.subject == "caster" else ["attack"]
+		if spells[row.id].opcode not in opcodes or row.sequences.size() != 1: return false
 	else:
 		if row.has("subject") and row.subject != "enemy": return false
 		if spells[row.id].opcode != "attack" or not ContentRegistry._positive_number(row.get("impactMs")): return false
@@ -102,6 +102,11 @@ func _valid_timeline(row: Variant) -> bool:
 		if not row.targetPortraitAnchor is Array or row.targetPortraitAnchor.size() != 2: return false
 		for coord in row.targetPortraitAnchor:
 			if typeof(coord) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(coord) or coord < 0 or coord > 1: return false
+	if row.sequences.has("weaponBind"):
+		if row.get("subject") != "enemy" or not ContentRegistry._positive_number(spells[row.id].get("root")): return false
+		var bind: Variant = row.sequences.weaponBind
+		if not bind is Dictionary or not ContentRegistry._positive_number(bind.get("footprintRatio")): return false
+		phases.append("weaponBind")
 	for phase in phases:
 		var seq: Variant = row.sequences.get(phase)
 		if not seq is Dictionary: return false

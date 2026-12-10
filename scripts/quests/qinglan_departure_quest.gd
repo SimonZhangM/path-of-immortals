@@ -547,7 +547,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		"accept":
 			if not saved.reward_pending: return ""
 			var reward: Dictionary = data.scenes[saved.active].reward
-			if not next.has_reward(reward.id) and next.spirit_stones>1000000000-int(reward.quantity): return "灵石已达持有上限，暂不能收下。"
+			if not next.has_reward(reward.id) and not next.can_credit_stones(int(reward.quantity)): return "灵石数额超出存档可记录的范围。"
 			var reward_error := next.add_reward(reward)
 			if not reward_error.is_empty(): return reward_error
 			# add_reward restores its candidate snapshot; reacquire the saved cursor.

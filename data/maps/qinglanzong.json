@@ -19,7 +19,7 @@
   "start_point": "base.map.quyu.qinglanzong.point.n01",
   "show_map_title": true,
   "title_image": "res://assets/map-title-qinglanzong-complete.webp",
-  "player_display_scale_multiplier": 1.005420054200542,
+  "player_display_scale_multiplier": 1.0,
   "exits": [
     {
       "point_id": "base.map.quyu.qinglanzong.point.n01",

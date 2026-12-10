@@ -18,7 +18,7 @@ func run() -> void:
 	catalog.legacy_path=Slots.auto_path
 	catalog.index_path=directory+"slots.json"
 	catalog.manual_directory=directory
-	var browser = preload("res://scripts/entry/save_browser.gd").new()
+	var browser = load("res://scripts/entry/save_browser.gd").new()
 	browser.in_game=true; browser.catalog=catalog
 	root.add_child(browser)
 	var store_error := [""]
@@ -80,7 +80,28 @@ func run() -> void:
 	check(not Session.has_save(Slots.quick_path()) and Checkpoints.pending_quick.is_empty(), "retry cannot recreate deleted quick slot")
 	Checkpoints.after_action(state, Slots.working_path(), "trade_buy")
 	check(Files.read(Slots.quick_path()).get("save_info", {}).get("checkpoint_reason") == "trade_buy", "new event can create the next quick save")
+	check(Ops.store_manual(catalog,state,Slots.working_path(),manual).is_empty(),"manual 03 registered for backup recovery")
+	await check_backup_overwrite(browser, state, Slots.quick_path(), 0)
+	await check_backup_overwrite(browser, state, manual, 2)
 	browser.queue_free(); await settle()
 	await create_timer(1.0).timeout
 	print("MANUAL_QUICK: %d checks; %d failures; %s" % [checks,failures,directory])
-	quit(1 if failures else 0)
+	quit.call_deferred(1 if failures else 0)
+
+func check_backup_overwrite(browser, state: MapLoadoutState, path: String, row: int) -> void:
+	var original := FileAccess.get_file_as_bytes(path)
+	check(DirAccess.rename_absolute(path, path + ".bak") == OK, "stage backup-only slot " + path)
+	browser.refresh()
+	await settle()
+	await click(browser.row_buttons[row])
+	check(browser.entries[browser.selected_index].path == path and not browser.load_button.disabled, "backup-only slot listed as readable")
+	state.spirit_stones += 1
+	await click(browser.back_button)
+	var dialog = browser.overwrite_dialog
+	check(is_instance_valid(dialog) and dialog.visible and browser._overwrite_path == path and not FileAccess.file_exists(path), "backup-only save waits for confirmation " + path)
+	if not is_instance_valid(dialog) or not dialog.visible: return
+	await click(dialog.cancel_button)
+	check(not FileAccess.file_exists(path) and FileAccess.get_file_as_bytes(path + ".bak") == original, "cancel preserves the sole backup")
+	await click(browser.back_button)
+	await click(dialog.confirm_button)
+	check(Session.has_save(path) and Files.read(path).get("spirit_stones") == state.spirit_stones and FileAccess.get_file_as_bytes(path + ".bak") == original, "confirmed overwrite writes current state and retains the backup")

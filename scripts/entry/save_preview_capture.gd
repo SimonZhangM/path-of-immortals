@@ -2,10 +2,15 @@ extends Node
 ## Freeze visible map artwork at the save boundary; render outside the game tree.
 ## Never move the live camera or hide UI to capture a screenshot.
 signal preview_ready(path: String)
+signal preview_failed(path: String)
 const Observer = preload("res://scripts/entry/save_snapshot_observer.gd")
 const PreviewFiles = preload("res://scripts/entry/save_preview_files.gd")
 const SIZE := Vector2i(1024, 569)
 var pending := 0
+var _pending_images: Dictionary = {}
+
+func is_capturing(image_path: String) -> bool:
+	return _pending_images.has(image_path)
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -52,6 +57,8 @@ func on_snapshot_written(path: String, raw: Dictionary) -> void:
 		add_child(viewport)
 		viewport.add_child(frozen)
 		var hash_value := FileAccess.get_sha256(path)
+		var image_path := PreviewFiles.image_path(path, hash_value)
+		_pending_images[image_path] = int(_pending_images.get(image_path, 0)) + 1
 		pending += 1
 		_finish(viewport, path, hash_value)
 		return
@@ -68,11 +75,16 @@ func _restore_drawers(source: Node, target: Node) -> void:
 func _finish(viewport: SubViewport, path: String, hash_value: String) -> void:
 	await get_tree().process_frame
 	await RenderingServer.frame_post_draw
+	var image_path := PreviewFiles.image_path(path, hash_value)
+	_pending_images[image_path] -= 1
+	if _pending_images[image_path] == 0: _pending_images.erase(image_path)
 	if hash_value in PreviewFiles.retained_hashes(path):
-		var error := viewport.get_texture().get_image().save_webp(PreviewFiles.image_path(path, hash_value), true, 0.85)
+		var error := viewport.get_texture().get_image().save_webp(image_path, true, 0.85)
 		if error == OK:
 			PreviewFiles.prune(path)
 			preview_ready.emit(path)
-		else: push_warning("存档已保存，位置截图写入失败：" + error_string(error))
+		else:
+			push_warning("存档已保存，位置截图写入失败：" + error_string(error))
+			preview_failed.emit(path)
 	viewport.queue_free()
 	pending -= 1

@@ -3,15 +3,25 @@ extends GridContainer
 
 const COLUMNS := 8
 const ICON_SIDE := 32.0
+const FRAME_SIDE := 34.0
+const FRAME_INSET := 2.0
+const FrameShader := preload("res://scripts/ui/battle_status_frame.gdshader")
+const GLOW_SHAPES := ["upper_left", "leaf", "moss", "embers", "blood", "frost", "sides", "sweep", "ring"]
+const BUFF_RIM := Color("#69cfbe")
+const DEBUFF_RIM := Color("#ee826a")
 const LAYER_FONT_SIZE := 13
+const BADGE_HEIGHT := 14.0
+const BADGE_PAD_X := 2.0
 const SpecialStatuses = preload("res://scripts/presentation/battle_special_status_view.gd")
 # The battle layout is scaled by 4/3 at native 2K: 0.375 becomes 0.5px.
 const OUTLINE_RADIUS := 0.375
 var show_all_for_testing := false
 var element_buffs_only := false
+var show_frames := true
 var slots: Dictionary = {}
 var counts: Dictionary = {}
 static var _textures: Dictionary = {}
+static var _frame_materials: Dictionary[String, ShaderMaterial] = {}
 var member: PartyMemberState
 var manager: GameManager
 var _display_order: Array[String] = []
@@ -19,11 +29,26 @@ var _display_order: Array[String] = []
 class StatusSlot extends Control:
 	var word: String
 	var owner_grid: WeakRef
+	var badge_backing: Panel
 	func _make_custom_tooltip(_text: String) -> Object:
 		var grid = owner_grid.get_ref()
 		var tip := BattleStatusTooltip.new()
 		tip.configure(word,grid.member,grid.manager)
 		return tip
+
+static func _frame_material(definition: Dictionary) -> ShaderMaterial:
+	var word := String(definition.name)
+	if not _frame_materials.has(word):
+		var palette: Dictionary = definition.get("frame", {})
+		var material := ShaderMaterial.new()
+		material.shader = FrameShader
+		material.set_shader_parameter("base_color", Color(palette.get("base", "15181b")))
+		material.set_shader_parameter("glow_color", Color(palette.get("glow", "44494d")))
+		material.set_shader_parameter("glow_shape", maxi(0, GLOW_SHAPES.find(palette.get("shape", "upper_left"))))
+		material.set_shader_parameter("rim_color", BUFF_RIM if definition.kind == "buff" else DEBUFF_RIM)
+		material.set_shader_parameter("frame_side", FRAME_SIDE)
+		_frame_materials[word] = material
+	return _frame_materials[word]
 
 func configure() -> void:
 	name = "BattleStatusIcons"
@@ -31,17 +56,18 @@ func configure() -> void:
 	add_theme_constant_override("h_separation",2)
 	add_theme_constant_override("v_separation",3)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var paths := ItemTooltip.status_keyword_icons()
-	var kinds := ItemTooltip.status_keyword_kinds()
+	var badge_style := StyleBoxFlat.new()
+	badge_style.bg_color = Color(0, 0, 0, 0.72)
+	badge_style.set_corner_radius_all(3)
+	var definitions := ItemTooltip.status_keyword_definitions()
 	if not element_buffs_only:
-		for word: String in SpecialStatuses.definitions():
-			paths[word] = SpecialStatuses.definitions()[word].icon
-			kinds[word] = SpecialStatuses.definitions()[word].kind
-	var ordered: Array[String] = []
+		definitions.append_array(SpecialStatuses.definitions().values())
+	var ordered: Array[Dictionary] = []
 	for kind in ["buff", "debuff"]:
-		for word: String in paths:
-			if kinds[word] == kind: ordered.append(word)
-	for word: String in ordered:
+		for definition: Dictionary in definitions:
+			if definition.kind == kind: ordered.append(definition)
+	for definition in ordered:
+		var word := String(definition.name)
 		if element_buffs_only and not T01Definition.is_buff(word): continue
 		var slot := StatusSlot.new()
 		slot.word = word
@@ -49,22 +75,34 @@ func configure() -> void:
 		slot.tooltip_text = word
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		slot.name = word
-		slot.custom_minimum_size = Vector2(ICON_SIDE,ICON_SIDE+2)
+		slot.custom_minimum_size = Vector2.ONE * FRAME_SIDE if show_frames else Vector2(ICON_SIDE, ICON_SIDE + 2)
 		slot.mouse_filter = Control.MOUSE_FILTER_STOP
 		add_child(slot)
+		if show_frames:
+			var frame := ColorRect.new()
+			frame.name = "Frame"
+			frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			frame.material = _frame_material(definition)
+			slot.add_child(frame)
+			frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		var icon := TextureRect.new()
 		icon.name = "Icon"
-		if not _textures.has(paths[word]):
-			var source := load(paths[word]) as Texture2D
+		var path := String(definition.icon)
+		if not _textures.has(path):
+			var source := load(path) as Texture2D
 			var texture := AtlasTexture.new()
 			texture.atlas = source
 			texture.region = source.get_image().get_used_rect()
-			_textures[paths[word]] = texture
-		icon.texture = _textures[paths[word]]
+			_textures[path] = texture
+		icon.texture = _textures[path]
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		icon.size = Vector2.ONE * ICON_SIDE
+		if show_frames:
+			icon.position = Vector2.ONE * FRAME_INSET
+			icon.size = Vector2.ONE * (FRAME_SIDE - 2.0 * FRAME_INSET)
+		else:
+			icon.size = Vector2.ONE * ICON_SIDE
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(icon)
 		# Trace the existing alpha silhouette without changing the source artwork.
@@ -81,6 +119,18 @@ func configure() -> void:
 			icon.add_child(outline)
 			outline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			outline.position += Vector2.from_angle(TAU * step / 8.0) * OUTLINE_RADIUS
+		if show_frames:
+			var backing := Panel.new()
+			backing.name = "BadgeBacking"
+			backing.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			backing.add_theme_stylebox_override("panel", badge_style)
+			slot.add_child(backing)
+			backing.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+			backing.offset_right = -FRAME_INSET
+			backing.offset_bottom = -FRAME_INSET
+			backing.offset_top = backing.offset_bottom - BADGE_HEIGHT
+			backing.hide()
+			slot.badge_backing = backing
 		var number := Label.new()
 		number.name = "Layers"
 		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -92,6 +142,9 @@ func configure() -> void:
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		slot.add_child(number)
 		number.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if show_frames:
+			number.offset_right = -(FRAME_INSET + BADGE_PAD_X)
+			number.offset_bottom = -1.0
 		for step in 8:
 			var edge := Label.new()
 			edge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -134,11 +187,18 @@ func refresh(current_member: PartyMemberState) -> void:
 		if SpecialStatuses.definitions().has(word):
 			shown = show_all_for_testing or special.has(word)
 			text = str(special.get(word, {}).get("badge", ""))
-		slots[word].visible = shown
-		counts[word].visible = not text.is_empty()
-		if counts[word].text != text:
-			counts[word].text = text
-			for edge: Label in counts[word].get_children(): edge.text = text
+		var slot: StatusSlot = slots[word]
+		var number: Label = counts[word]
+		slot.visible = shown
+		number.visible = not text.is_empty()
+		if number.text != text:
+			number.text = text
+			for edge: Label in number.get_children(): edge.text = text
+			if slot.badge_backing:
+				slot.badge_backing.visible = number.visible
+				var font := number.get_theme_font("font")
+				var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LAYER_FONT_SIZE).x)
+				slot.badge_backing.offset_left = slot.badge_backing.offset_right - width - 2.0 * BADGE_PAD_X
 		any_visible = any_visible or shown
 	# The simulation inserts a status once, keeps its key when stacking, and
 	# erases it at zero. Reapplication therefore naturally returns at the end.

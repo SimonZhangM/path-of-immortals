@@ -2,10 +2,9 @@ class_name CooldownRing
 extends RefCounted
 
 const SIZE_SCALE := 2.0 / 3.0
-const FONT_SIZE := 10
-
-static func countdown_text(remaining: float) -> String:
-	return "%.1f" % remaining if remaining > 0 else "就绪"
+const TRACK_WIDTH := 4.0 * SIZE_SCALE
+const PROGRESS_WIDTH := 5.0 * SIZE_SCALE
+const ENTRY_FONT_SIZE := 20
 
 static func ink_vertical_bounds(font: Font, text: String, font_size: int) -> Vector2:
 	var server := TextServerManager.get_primary_interface()
@@ -33,11 +32,21 @@ static func paint_text(canvas: Control, center: Vector2, text: String, font_size
 static func tint(registry: ContentRegistry, element: String) -> Color:
 	return Color(registry.get_element(element).get("color", "ffffff"))
 
-static func paint(canvas: Control, center: Vector2, radius: float, remaining: float, duration: float, color: Color) -> void:
+static func paint_entry(canvas: Control, rect: Rect2, remaining_usec: int, duration_usec: int, color: Color) -> void:
+	var radius := 23.0
+	var center := rect.end - Vector2.ONE * (radius * SIZE_SCALE + 2.0)
+	paint(canvas, center, radius, remaining_usec, duration_usec, color, 0.5)
+	paint_text(canvas, center, str(ceili(remaining_usec / 1_000_000.0)), ENTRY_FONT_SIZE)
+
+static func paint(canvas: Control, center: Vector2, radius: float, remaining: float, duration: float, color: Color, stroke_scale := 1.0) -> void:
 	radius *= SIZE_SCALE
 	canvas.draw_circle(center, radius, Color("15191c", 0.94), true, -1, true)
-	canvas.draw_arc(center, radius - 2 * SIZE_SCALE, -PI / 2, TAU - PI / 2, 48, Color(color, 0.2), 2 * SIZE_SCALE, true)
+	# Godot centers each stroke on its path. Inset half the width to hold its outer edge.
+	var track_width := TRACK_WIDTH * stroke_scale
+	var track_radius := radius - SIZE_SCALE - track_width * 0.5
+	canvas.draw_arc(center, track_radius, -PI / 2, TAU - PI / 2, 48, Color(color, 0.2), track_width, true)
 	var fraction := clampf(remaining / duration, 0, 1) if duration > 0 else 0.0
 	if fraction > 0:
-		canvas.draw_arc(center, radius - 2 * SIZE_SCALE, -PI / 2, -PI / 2 + TAU * fraction, 48, color, 2.5 * SIZE_SCALE, true)
-	paint_text(canvas, center, countdown_text(remaining), FONT_SIZE)
+		var progress_width := PROGRESS_WIDTH * stroke_scale
+		var progress_radius := radius - 0.75 * SIZE_SCALE - progress_width * 0.5
+		canvas.draw_arc(center, progress_radius, -PI / 2, -PI / 2 + TAU * fraction, 48, color, progress_width, true)

@@ -51,7 +51,10 @@ func settle(id: String, at: int) -> void:
 	var entry_work := minf(work, t.entry)
 	t.reactive=maxf(0,float(t.reactive)-work)
 	t.entry -= entry_work
-	t.cd = maxf(0, float(t.cd) - (work - entry_work))
+	var previous_cd: float = t.cd
+	t.cd = maxf(0, previous_cd - (work - entry_work))
+	if previous_cd > 0 and t.cd == 0:
+		t.rotation_elapsed = true
 	t.at = at
 
 func matches(id: String, scope: String) -> bool:
@@ -91,18 +94,27 @@ func sync(id: String, at: int) -> void:
 	rt.ready_at_usec = at + ceili(remaining / t.speed) if t.speed > 0 else at + ceili(remaining)
 	_update_spell_deadline(id)
 	rt.frozen_until_usec = at + ceili(t.entry / t.speed) if t.speed > 0 else at + ceili(t.entry)
-	if t.speed > 0 and remaining > 0:
+	if t.cd > 0: t.erase("rotation_elapsed")
+	if t.get("rotation_elapsed", false):
+		# A control ending now can replace the queued timer before it is popped.
+		sim.queue.schedule(at, "timeline", {"id": id, "token": t.token}, -1)
+	elif t.speed > 0 and remaining > 0:
 		var next_work := float(t.entry) if t.entry > 0 else float(t.cd)
 		var due := at + maxi(1, ceili(next_work / t.speed))
 		rt.next_activation_usec = rt.ready_at_usec
-		sim.queue.schedule(due, "timeline", {"id": id, "token": t.token}, -1)
+		sim.queue.schedule(due, "timeline", {"id": id, "token": t.token, "entry": t.entry > 0}, -1)
 
 func _update_spell_deadline(id: String) -> void:
 	if sim._registry.library.spell_timelines.has(sim._definitions[id].id):
-		sim.set_spell_deadline(id, sim.state.item_runtime[id].get("ready_at_usec", 0) if timers[id].auto else -1)
+		var timer: Dictionary = timers[id]
+		var counting: bool = timer.speed > 0 and (timer.entry > 0 or timer.cd > 0)
+		sim.set_spell_deadline(id, sim.state.item_runtime[id].ready_at_usec if timer.auto and counting else -1)
 
 func wake(at: int) -> void:
 	if sim.state.phase != GameState.Phase.BATTLE or sim.clock.paused: return
+	sim._wake_items(at)
+
+func activate_ready(at: int) -> void:
 	for team: Array in sim.state.teams: sim.cultivation.flush_delays(team[0],at)
 	var ids: Array = []
 	for side in 2:
@@ -133,14 +145,18 @@ func wake(at: int) -> void:
 		if member.paralyzed_until > at: continue
 		if not sim.item_rules.available(id) or not BattleItemRules.conditions_met(member, item): continue
 		if not sim._can_activate(id):
+			# Special equipment can also skip a cycle for its own activation conditions.
+			# A weapon still uses the regular automatic-weapon payment and feedback rule.
 			if item.combat.has("equipment_rules") or item.combat.get("training_only",false):
-				if item.combat.get("waste_on_insufficient",false): restart(id,at)
-				continue
+				if not item.combat.get("waste_on_insufficient",false): continue
+				if item.category != "weapon":
+					if t.auto: restart(id,at)
+					continue
 			# Ordinary automatic weapons waste this cycle when they cannot pay.
 			# Recovery later in the cycle must not release a saved attack.
 			if (item.category == "weapon" or item.combat.get("waste_on_insufficient", false)) and t.auto:
 				var fee := sim.t01.costs(member, item, at)
-				if member.stamina < fee.x or member.spirit < fee.y:
+				if not sim.t01.can_pay(member, fee):
 					t.request = false
 					activation_failed(id, at, "insufficient_resources")
 					restart(id, at)
@@ -148,17 +164,28 @@ func wake(at: int) -> void:
 		t.request = false
 		if consume_block(id, at): continue
 		sim._activate({"instance_id": id, "version": sim._versions[id]}, at)
+		if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return
 	# Re-evaluate only after discrete actions, including resource changes made
 	# by an item later in row order. No frame-driven threshold polling.
 	for id: String in ids:
-		if timers.has(id): update_threshold(id, at)
+		if not timers.has(id): continue
+		update_threshold(id, at)
+		if sim._definitions[id].category == "spell":
+			var timer: Dictionary = timers[id]
+			# Publish readiness after all actions at this instant have spent or restored resources.
+			sim.state.item_runtime[id].manual_spell_ready = (
+				not timer.auto and not sim._definitions[id].combat.get("prepared", false)
+				and timer.entry <= 0 and timer.cd <= 0 and not blocked(id, at)
+				and sim._owners[id].paralyzed_until <= at and sim._can_activate(id)
+			)
 
 func event(payload: Dictionary, at: int) -> void:
 	var id: String = payload.id
 	if not timers.has(id) or timers[id].token != payload.token: return
 	settle(id, at)
+	timers[id].erase("rotation_elapsed")
 	if timers[id].entry <= 0 and timers[id].cd <= 0 and timers[id].get("block_at_zero", false) and consume_block(id, at): return
-	if timers[id].entry <= 0 and timers[id].cd <= 0 and sim._owners[id].paralyzed_until > at:
+	if not payload.get("entry", false) and timers[id].cd <= 0 and sim._owners[id].paralyzed_until > at:
 		activation_failed(id, at, "paralyzed")
 		restart(id, at)
 	else: sync(id, at)
@@ -210,7 +237,11 @@ func request(id: String, target_id := "") -> bool:
 	wake(sim.state.time_usec)
 	return not timers.has(id) or not timers[id].request
 
-func apply_control(member: PartyMemberState, kind: String, scope: String, duration: int, source: String, at: int) -> bool:
+func weapon_root(member: PartyMemberState, at: int) -> Dictionary:
+	var control: Dictionary = controls.get(member.id + ":root:weapons", {})
+	return control if control.get("until", 0) > at else {}
+
+func apply_control(member: PartyMemberState, kind: String, scope: String, duration: int, source: String, at: int, source_item_id := "") -> bool:
 	error = ""
 	if kind not in CONTROL_NAMES or duration <= 0: return reject("未知控制或无效时长：" + kind)
 	if scope not in ["all", "items", "spells", "weapons"] and (not timers.has(scope) or sim._owners[scope] != member): return reject("无效控制目标：" + scope)
@@ -225,6 +256,9 @@ func apply_control(member: PartyMemberState, kind: String, scope: String, durati
 	if kind == "freeze": until = maxi(at, int(controls.get(key, {}).get("until", 0))) + duration
 	if kind == "weakness": until = maxi(until, int(controls.get(key, {}).get("until", 0)))
 	controls[key] = {"member": member, "kind": kind, "scope": scope, "until": until, "source": source}
+	if not source_item_id.is_empty():
+		controls[key].source_item_id = source_item_id
+		controls[key].applied_at = at
 	if kind == "freeze" and scope == "all": member.frozen_until = until
 	if kind == "weakness": member.temporary_effects.weakness = {"until": until}
 	sim.queue.schedule(until, "control_end", {"key": key, "until": until}, -4)
@@ -255,7 +289,8 @@ func clear_control(member: PartyMemberState, scope: String, kinds: Array, at: in
 		if c.member == member and c.kind in kinds and (scope == "all" or scope == c.scope):
 			if c.until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": CONTROL_NAMES[c.kind], "value": 1, "removal": "净化"})
 			end_control({"key": key, "until": c.until}, at)
-	wake(at)
+	# A cleanse may be inside an activation. Finish that action before scanning again.
+	sim.queue.schedule(at, "t01_wake", {}, -2)
 
 func cleanse(member: PartyMemberState, at: int) -> void:
 	if member.paralyzed_until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": "麻痹", "value": 1, "removal": "净化"})
@@ -317,6 +352,10 @@ func has_future_action(id: String, at: int) -> bool:
 	for effect: Dictionary in item.effects_for("on_activate"):
 		if effect.effect in ["damage","apply_toxin"]: meaningful = true
 		if effect.effect in ["restore_capped","restore_instant","restore_ticks"] and effect.get("resource") in ["stamina","spirit"] and member.get(effect.resource) < member.maximum(effect.resource): meaningful = true
+		if effect.effect == "restore_armor" and member.stamina < member.maximum("stamina") and item.combat.get("link_reward", {}).get("stamina", 0) > 0:
+			# The same body instance must earn a net gain from its current layout.
+			var recovery: int = sim.t01.link_bonus(member).stamina_recovery.get(id, 0)
+			if recovery > sim.t01.costs(member, item, at).x and sim._can_activate(id): meaningful = true
 		if effect.effect == "apply_status" and effect.status in ["流血","灼烧","毒蚀","润脉"]: meaningful = true
 	if item.category == "spell":
 		var p := sim.cultivation.data(member,item)
@@ -327,7 +366,7 @@ func has_future_action(id: String, at: int) -> bool:
 	if item.combat.has("resource_threshold") and not threshold_met(id): return false
 	var cost := sim.t01.costs(member, item, at)
 	cost += sim.cultivation.participant_cost(member,id,at)
-	if member.stamina < cost.x or member.spirit < cost.y:
+	if not sim.t01.can_pay(member, cost):
 		return sim.t01.layers(member, "重伤") > 0 and member.stamina >= item.stamina_cost and member.spirit >= item.spirit_cost
 	return true
 

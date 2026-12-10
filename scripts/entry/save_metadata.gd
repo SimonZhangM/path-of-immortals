@@ -7,8 +7,9 @@ static var started_ms := 0
 static var base_ms := 0
 static var complete_history := false
 static var _focused := true
-static var _background_since_ms := 0
-static var _background_total_ms := 0
+static var loading := false
+static var _pause_started_ms := 0
+static var _paused_total_ms := 0
 
 static func start(path: String) -> void:
 	if path.is_empty() or path == "user://entry_flow_preview.json" or path == active_path: return
@@ -21,23 +22,35 @@ static func start(path: String) -> void:
 	base_ms = maxi(0,int(info.get("playtime_ms",0)))
 	complete_history = bool(info.get("playtime_complete",false))
 	started_ms = Time.get_ticks_msec()
-	_background_since_ms = started_ms
-	_background_total_ms = 0
+	_pause_started_ms = started_ms
+	_paused_total_ms = 0
+
+static func is_counting_time() -> bool:
+	return not active_path.is_empty() and _focused and not loading
 
 static func set_application_focus(focused: bool) -> void:
-	if focused == _focused: return
+	var was_running := is_counting_time()
 	_focused = focused
-	if active_path.is_empty(): return
+	_update_pause(was_running)
+
+static func set_loading(value: bool) -> void:
+	var was_running := is_counting_time()
+	loading = value
+	_update_pause(was_running)
+
+static func _update_pause(was_running: bool) -> void:
+	var running := is_counting_time()
+	if active_path.is_empty() or was_running == running: return
 	var now := Time.get_ticks_msec()
-	if focused:
-		_background_total_ms += now - _background_since_ms
+	if running:
+		_paused_total_ms += now - _pause_started_ms
 	else:
-		_background_since_ms = now
+		_pause_started_ms = now
 
 static func current_playtime_ms(path: String) -> int:
 	if path.is_empty() or path != active_path: return -1
-	var end_ms := Time.get_ticks_msec() if _focused else _background_since_ms
-	return base_ms + maxi(0, end_ms - started_ms - _background_total_ms)
+	var end_ms := Time.get_ticks_msec() if is_counting_time() else _pause_started_ms
+	return base_ms + maxi(0, end_ms - started_ms - _paused_total_ms)
 
 static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dictionary:
 	var result := raw.duplicate(true)
@@ -76,5 +89,6 @@ static func stop() -> void:
 		var error := flush()
 		if error != OK: push_warning("游戏时长暂未保存："+error_string(error))
 	active_path = ""
+	loading = false
 	started_ms = 0
 	base_ms = 0

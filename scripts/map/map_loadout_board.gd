@@ -48,14 +48,13 @@ func _refresh_items() -> void:
 		_board_art.texture = load(layout.texture_path)
 		_hover_dimensions = Vector2i.ZERO
 	for art in _items.values():
-		remove_child(art)
-		art.queue_free()
+		art.remove_from_board()
 	_items.clear()
 	for entry in state.inventory.get_instances():
 		var art := MapItemArtwork.new()
 		art.configure(state.record_for_entry(entry))
-		preload("res://scripts/ui/enhancement_badge.gd").add_to(art, EquipmentEnhancement.level(entry))
 		add_child(art)
+		art.attach_board_badge(EquipmentEnhancement.level(entry))
 		_items[entry.instance_id] = art
 	_layout_items()
 
@@ -167,7 +166,7 @@ func _begin_drag(data: Dictionary) -> void:
 	force_drag(data, make_preview(data))
 	get_node("/root/CursorManager").begin_drag(self)
 	if _items.has(data.id):
-		_items[data.id].modulate.a = 0.25
+		_items[data.id].set_board_opacity(0.25)
 
 func _can_drop_data(point: Vector2, data: Variant) -> bool:
 	_hover_dimensions = Vector2i.ZERO
@@ -183,6 +182,8 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 	_hover_dimensions = state.registry.item_for_entry(entry).grid_size
 	_hover_cell = nearest_cell(point, _hover_dimensions)
 	var kind := state.placement_kind(data, _hover_cell)
+	if kind == "stack":
+		_hover_cell = state.inventory.get_instance(state.inventory.matching_stack(entry.item_id)).cell
 	_hover_valid = kind != "invalid"
 	_hover_swap = kind == "swap"
 	queue_redraw()
@@ -216,7 +217,7 @@ func _notification(what: int) -> void:
 		_drag_active = false
 		_hover_dimensions = Vector2i.ZERO
 		for art in _items.values():
-			art.modulate.a = 1.0
+			art.set_board_opacity(1.0)
 		queue_redraw()
 
 func _draw() -> void:

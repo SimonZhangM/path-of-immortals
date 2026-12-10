@@ -53,20 +53,15 @@ func scenario() -> void:
 	map._accept_reward()
 	check(state.snapshot()==before and map.river_story_controller.completion_notice==null,"failed item save neither grants nor unlocks")
 	map.inventory_save_path=path
-	# Explicitly reserved boards must not unlock until actually claimed.
-	var branch: MapLoadoutState=MapLoadoutStore.candidate(state).state
-	branch.storage_capacity_rules=state.storage_capacity_rules.duplicate(true)
-	var packed:=branch.snapshot()
+	var packed:=state.snapshot()
 	for unit: String in packed.owned_units.keys():
 		if packed.owned_units[unit]=="base.map_item.qinglan_board_1": packed.owned_units.erase(unit)
-	check(branch.restore(packed).is_empty(),"reserved board has no existing inventory stack")
-	branch.storage_capacity_rules.test_capacity_override=branch.storage_used_slots()
-	check(not RiverQuest.command(branch,"","accept").is_empty(),"full bag does not silently grant board")
-	check(RiverQuest.command(branch,"","reserve").is_empty() and not RiverQuest.training_notice_pending(branch),"reserve does not unlock or notify")
-	branch.storage_capacity_rules.test_capacity_override=999
-	check(RiverQuest.command(branch,"","claim_parcels").is_empty() and RiverQuest.training_notice_pending(branch),"actual parcel receipt queues notice")
+	check(state.restore(packed).is_empty(),"fixture has no existing board stack")
+	state.bag_capacity = state.storage_used_slots()
+	check(not state.storage_over_capacity(),"at carrying capacity before gift")
 	map._accept_reward()
 	await settle()
+	check(state.storage_over_capacity() and not map.travel.running_allowed and RiverQuest.story(state).parcels.is_empty(),"actual full-bag click grants board and stops running")
 	var dialog: Control=map.river_story_controller.completion_notice
 	check(dialog!=null and dialog.visible and RiverQuest.training_notice_pending(state),"receiving board immediately shows notice")
 	check(RiverQuest.story(state).active=="gift_board" and RiverQuest.story(state).line==7,"remaining thanks preserved behind notice")
@@ -94,6 +89,9 @@ func scenario() -> void:
 	var town_event: Dictionary=map.event_registry.events["base.map_event.qingshizhen.cultivation"]
 	check(not map.event_state.try_start(town_event.point_id,town_event.point_id,true,"click") and not MapEventRegistry.is_unlocked(state,town_event),"town popup remains unavailable")
 	finish_scene("gift_board")
+	finish_scene("closing")
+	check(RiverQuest.story(state).reward_pending and map.reward_dialog.visible,"closing pauses for the travel funds")
+	map._accept_reward()
 	finish_scene("closing")
 	check(not map.event_state.is_active() and not RiverQuest.training_notice_pending(state),"main two finishes without another notice")
 	await switch_to("qingshihewan",32)

@@ -95,6 +95,9 @@ export async function scan() {
           const sequences = {}, pages = [];
           const live = adoptedIds.has(definition.id);
           const phases = { ...definition.sequences };
+          if (live && phases.weaponBind) {
+            phases.weaponBind = { ...phases.weaponBind, holdMs: spell.root * 1000 };
+          }
           if (definition.boardFrost) {
             // Preview the unmasked frost artwork for a standard half-second freeze.
             phases.frost = { sheet: definition.boardFrost.sheet, columns: 2, rows: 2, frameCount: 4,
@@ -113,6 +116,7 @@ export async function scan() {
           }
           const animations = sequences.projectile ? ['完整演示', '飞行', '飞行原位', '命中'] : ['原地施法'];
           if (sequences.frost) animations.push('阵盘冰纹');
+          if (sequences.weaponBind) animations.push('武器藤扣');
           if (definition.subject === 'enemy' && sequences.projectile) {
             animations.splice(animations.indexOf('飞行'), 2, '起手');
           }

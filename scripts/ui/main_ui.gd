@@ -6,8 +6,11 @@ const JADE := Color("91c6b0")
 const GOLD := Color("dfc28a")
 const TRAINING_DUMMY_ID := "base.enemy.shilianmukui"
 const LAYOUT_SIZE := Vector2(1920, 1080)
+const TIMER_ART_SCALE_AT_1440P := 0.80
+const TIMER_INNER_CENTER_SOURCE_Y := 105.0
 const PLAYBACK_SIDE := 48.0 * 0.7071067811865476
 const PLAYBACK_GAP := 8
+const PLAYBACK_SCALE := 0.90
 const FixedSeparatorValue := preload("res://scripts/ui/fixed_separator_value.gd")
 const RestoreFlight := preload("res://scripts/ui/restore_flight.gd")
 const SpellSequence := preload("res://scripts/ui/spell_sequence_sprite.gd")
@@ -23,15 +26,19 @@ var enemy_panel: TeamPanel
 var _time: FixedSeparatorValue
 var _time_seconds: Label
 var _timer_frame: PanelContainer
+var _timer_text_center_offset_y := 0.0
 var _header_separator: Control
 var _backdrop: Control
 var _battle_emblem: BattleActionButton
+var _battle_logo: TextureRect
+var _opening_fade: Tween
 var _duel_emblem_art: Texture2D
 var _replay_emblem_art: Texture2D
 const DUEL_EMBLEM_SIZE := Vector2(216, 216)
 const REPLAY_EMBLEM_SCALE := 0.6*0.95
 var _status: Label
 var _bag_button: Button
+var _retry_save_button: BattleActionButton
 var _battle_button: BattleActionButton
 var _battle_icon: Texture2D
 var _wait_icon: Texture2D
@@ -99,7 +106,9 @@ func _open_book_details(book_id: String) -> void:
 	_resume_after_book_details = manager.simulation.state.phase == GameState.Phase.BATTLE and not manager.simulation.clock.paused
 	manager.pause_battle()
 	_book_details = MapTechniqueScreen.new()
-	_book_details.configure(manager.registry.library, manager.party[0].knowledge)
+	var leader := manager.party[0]
+	_book_details.configure(manager.registry.library, leader.knowledge, T01CombatRules.rank(leader),
+		int(manager._durable_snapshot.get("spirit_stones", 0)))
 	add_child(_book_details)
 	_book_details.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_book_details.close_requested.connect(_close_book_details)
@@ -162,11 +171,11 @@ func _build_ui() -> void:
 	var header := Control.new()
 	header.custom_minimum_size.y = 106
 	root.add_child(header)
-	var identity := _art("res://assets/UI-battle-logo.webp")
-	identity.name = "GameTitle"
-	identity.size = Vector2(452.25, 148.5)
-	identity.position = Vector2(-47, -10)
-	header.add_child(identity)
+	_battle_logo = _art("res://assets/UI-battle-logo.webp")
+	_battle_logo.name = "GameTitle"
+	_battle_logo.size = Vector2(452.25, 148.5)
+	_battle_logo.position = Vector2(-47, -10)
+	header.add_child(_battle_logo)
 	_timer_frame = PanelContainer.new()
 	_timer_frame.anchor_left = 0.5
 	_timer_frame.anchor_right = 0.5
@@ -176,9 +185,22 @@ func _build_ui() -> void:
 	_timer_frame.offset_bottom = 116.0 * 5.0 / 6.0
 	_timer_frame.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	header.add_child(_timer_frame)
+	var timer_art_layer := Control.new()
+	timer_art_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_timer_frame.add_child(timer_art_layer)
 	var timer_art := _art("res://assets/battle-time.webp")
 	timer_art.name = "TimerBackground"
-	_timer_frame.add_child(timer_art)
+	timer_art_layer.add_child(timer_art)
+	timer_art.set_anchors_preset(Control.PRESET_CENTER)
+	var timer_atlas := timer_art.texture as AtlasTexture
+	var art_scale := TIMER_ART_SCALE_AT_1440P * LAYOUT_SIZE.y / 1440.0
+	var half_art_size := timer_atlas.get_size() * art_scale * 0.5
+	# The inner blue plate sits below the center of the transparent crop.
+	_timer_text_center_offset_y = (TIMER_INNER_CENTER_SOURCE_Y - timer_atlas.region.get_center().y) * art_scale
+	timer_art.offset_left = -half_art_size.x
+	timer_art.offset_right = half_art_size.x
+	timer_art.offset_top = -half_art_size.y
+	timer_art.offset_bottom = half_art_size.y
 	var timer_content := MarginContainer.new()
 	timer_content.add_theme_constant_override("margin_left", 32)
 	timer_content.add_theme_constant_override("margin_right", 32)
@@ -196,18 +218,19 @@ func _build_ui() -> void:
 	_time.resized.connect(_layout_time_suffix)
 	_time.minimum_size_changed.connect(_layout_time_suffix)
 	_layout_time_suffix.call_deferred()
-	# Integer font size: 39 / 2 rounds to 20.
 	var speeds := HBoxContainer.new()
 	speeds.name = "PlaybackControls"
-	speeds.anchor_left = 1
-	speeds.anchor_right = 1
-	speeds.offset_left = -(PLAYBACK_SIDE * 5 + PLAYBACK_GAP * 4)
-	speeds.offset_right = 0
-	speeds.offset_top = 58 - PLAYBACK_SIDE * 0.5
+	add_child(speeds)
+	speeds.anchor_left = 0.5
+	speeds.anchor_right = 0.5
+	speeds.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	speeds.offset_top = margin.get_theme_constant("margin_top") + _timer_frame.offset_bottom + 4
+	speeds.offset_bottom = speeds.offset_top + PLAYBACK_SIDE
 	speeds.add_theme_constant_override("separation", PLAYBACK_GAP)
-	header.add_child(speeds)
+	speeds.resized.connect(func(): speeds.pivot_offset = Vector2(speeds.size.x * 0.5, 0.0))
+	speeds.scale = Vector2.ONE * PLAYBACK_SCALE
 	_pause_button = _playback_button(speeds, "pause", "暂停", manager.pause_battle)
-	_speed_buttons[0.5] = _playback_button(speeds, "half", "半速", manager.set_speed.bind(0.5))
+	_speed_buttons[0.5] = _playback_button(speeds, "half_play", "半速", manager.set_speed.bind(0.5))
 	_speed_buttons[1.0] = _playback_button(speeds, "play", "正常播放", manager.play_normal)
 	_speed_buttons[2.0] = _playback_button(speeds, "double", "2倍速", manager.set_speed.bind(2.0))
 	_settings_button = _playback_button(speeds, "settings", "系统设置（暂未开放）", func(): pass)
@@ -264,6 +287,10 @@ func _build_ui() -> void:
 	# Preserve the original button frames; the 887×443 canvases contain stray near-transparent pixels.
 	_bag_button = _action_button(bottom_actions, "res://assets/battle-bt-zhihuan.webp", Vector2(126, 44),
 		func(): manager.set_adjustment(not manager.adjustment_open), Rect2i(152, 121, 583, 198))
+	_retry_save_button = _action_button(bottom_actions, "res://assets/battle-bt-button.webp", Vector2(126, 44), _retry_inventory_save)
+	_retry_save_button.caption = "重试保存"
+	_retry_save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_retry_save_button.hide()
 	_retreat_button = _action_button(bottom_actions, "res://assets/battle-bt-chetui.webp", Vector2(126, 44),
 		_request_retreat, Rect2i(153, 122, 581, 199))
 	_preparation_exit_error = _label(_battle_button, "", 16, GOLD)
@@ -331,7 +358,7 @@ func _build_ui() -> void:
 	add_child(victory_rewards)
 	victory_rewards.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	victory_rewards.review_requested.connect(manager.request_battle_review)
-	victory_rewards.accept_requested.connect(manager.request_battle_exit)
+	victory_rewards.accept_requested.connect(_request_battle_exit)
 	victory_banner = preload("res://scripts/ui/battle_victory_banner.gd").new()
 	add_child(victory_banner)
 	victory_banner.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -429,7 +456,7 @@ func _toggle_battle() -> void:
 	if manager.simulation == null:
 		return
 	if replay_active:
-		_exit_battle()
+		_request_battle_exit()
 		return
 	if manager.simulation.state.phase == GameState.Phase.PREPARATION:
 		manager.start_battle()
@@ -439,14 +466,12 @@ func _toggle_battle() -> void:
 func _playback_button(parent: Node, symbol: String, caption: String, action: Callable) -> Button:
 	var button := PlaybackButton.new()
 	button.symbol = symbol
-	button.text = "0.5x" if symbol == "half" else ""
 	button.tooltip_text = caption
 	button.custom_minimum_size = Vector2.ONE * PLAYBACK_SIDE
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.focus_mode = Control.FOCUS_NONE
 	button.toggle_mode = true
-	button.add_theme_font_size_override("font_size", 11)
 	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var box := _box(Color("2d261f"), Color("d7b477") if state in ["hover", "pressed", "hover_pressed"] else Color("796043"))
 		box.set_corner_radius_all(5)
@@ -487,14 +512,34 @@ func _build_retreat_dialog() -> void:
 	_review_button.get_node("Caption").text = "战斗复盘"
 	_exit_button.get_node("Caption").text = "返回地图" if battle_exit_handler.is_valid() else "退出战斗"
 	dialog.cancelled.connect(manager.request_battle_review)
-	dialog.confirmed.connect(manager.request_battle_exit)
+	dialog.confirmed.connect(_request_battle_exit)
 	_retreat_dialog.hide()
 
 func _request_retreat() -> void:
 	if manager.simulation == null: return
-	if not manager.request_retreat() and manager.simulation.state.phase == GameState.Phase.PREPARATION:
+	if not manager.request_retreat() and not manager.consumption_save_error.is_empty():
 		_preparation_exit_error.text = manager.consumption_save_error
 		_preparation_exit_error.show()
+
+func _retry_inventory_save() -> void:
+	if manager.can_retry_inventory_save() and manager.persist_consumption():
+		_preparation_exit_error.hide()
+		_refresh()
+
+func _request_battle_exit() -> void:
+	if not manager.request_battle_exit() and not manager.consumption_save_error.is_empty():
+		_show_exit_error(manager.consumption_save_error)
+
+func _show_exit_error(error: String) -> void:
+	if victory_view != VictoryView.NONE:
+		_show_victory_rewards()
+		victory_rewards.error_label.text = error
+	elif replay_active or manager.simulation.state.phase == GameState.Phase.PREPARATION:
+		_preparation_exit_error.text = error
+		_preparation_exit_error.show()
+	else:
+		_review_note.text = error
+		_review_note.show()
 
 func _exit_battle() -> void:
 	if _exit_button.disabled:
@@ -510,15 +555,7 @@ func _exit_battle() -> void:
 	if battle_exit_handler.is_valid():
 		var error: String = await battle_exit_handler.call()
 		if not error.is_empty():
-			if preparing:
-				_preparation_exit_error.text = error
-				_preparation_exit_error.show()
-			elif victory_view != VictoryView.NONE:
-				_show_victory_rewards()
-				victory_rewards.error_label.text = error
-			else:
-				_review_note.text = error
-				_review_note.show()
+			_show_exit_error(error)
 			_retreat_dialog.set_busy(false)
 		return
 	if preparing: get_parent().process_mode = Node.PROCESS_MODE_DISABLED
@@ -562,6 +599,10 @@ func _set_replay(enabled:bool)->void:
 	if replay_active==enabled:return
 	ItemTooltipHost.for_control(self).dismiss(false)
 	replay_active=enabled
+	if _opening_fade:
+		_opening_fade.kill()
+	_battle_logo.modulate.a = 0.0
+	_battle_emblem.modulate.a = 1.0 if enabled else 0.0
 	_battle_emblem.artwork=_replay_emblem_art if enabled else _duel_emblem_art
 	_layout_emblem(_replay_emblem_art.get_size() * REPLAY_EMBLEM_SCALE if enabled else DUEL_EMBLEM_SIZE)
 	_battle_emblem.queue_redraw()
@@ -594,6 +635,9 @@ func _align_portrait_frames() -> void:
 func _align_nameplates() -> void:
 	if ally_panel == null or enemy_panel == null or ally_panel.cards.is_empty() or enemy_panel.cards.is_empty():
 		return
+	for panel: TeamPanel in [ally_panel, enemy_panel]:
+		for card: PartyMemberCard in panel.cards:
+			card.name_label.z_index = SPELL_EFFECT_Z + 1
 	var player_plate: TextureRect = ally_panel.cards[0].nameplate
 	var enemy_plate: TextureRect = enemy_panel.cards[0].nameplate
 	var delta := player_plate.get_global_rect().end.y - enemy_plate.get_global_rect().end.y
@@ -772,11 +816,16 @@ func _layout_time_suffix() -> void:
 	else:
 		_time.separator_offset = 0.0
 	var gap := font.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var center_y := _time.size.y * 0.5 + _timer_text_center_offset_y
+	var ink := CooldownRing.ink_vertical_bounds(font, _time.text, font_size)
+	var default_baseline := (_time.size.y - font.get_height(font_size)) * 0.5 + font.get_ascent(font_size)
+	_time.baseline_offset = center_y - (ink.x + ink.y) * 0.5 - default_baseline
 	var small_font := _time_seconds.get_theme_font("font")
-	var baseline := (_time.size.y - font.get_height(font_size)) * .5 + font.get_ascent(font_size)
-	baseline += CooldownRing.ink_vertical_bounds(font, _time.text, font_size).y - CooldownRing.ink_vertical_bounds(small_font,"秒",20).y
-	_time_seconds.position = Vector2(_time.text_right() + gap, baseline - small_font.get_ascent(20))
-	_time_seconds.size = Vector2(_time_seconds.get_minimum_size().x, small_font.get_height(20))
+	var small_size := _time_seconds.get_theme_font_size("font_size")
+	var suffix_ink := CooldownRing.ink_vertical_bounds(small_font, _time_seconds.text, small_size)
+	var suffix_baseline := center_y - (suffix_ink.x + suffix_ink.y) * 0.5
+	_time_seconds.position = Vector2(_time.text_right() + gap, suffix_baseline - small_font.get_ascent(small_size))
+	_time_seconds.size = Vector2(_time_seconds.get_minimum_size().x, small_font.get_height(small_size))
 
 func _refresh() -> void:
 	if manager.simulation == null:
@@ -796,6 +845,11 @@ func _refresh() -> void:
 			_begin_victory()
 	_time.text = format_battle_time(sim.presentation_time_usec())
 	_layout_time_suffix()
+	var retry_save := manager.can_retry_inventory_save()
+	if fighting and manager.consumption_save_error.is_empty(): _preparation_exit_error.hide()
+	_retry_save_button.visible = retry_save
+	_retry_save_button.tooltip_text = manager.consumption_save_error
+	_bag_button.visible = not retry_save
 	_bag_button.disabled = not manager.can_adjust()
 	var reviewing := replay_active
 	for panel in [ally_panel, enemy_panel]:
@@ -827,7 +881,9 @@ func _refresh() -> void:
 			summary = (summary + "\n" + manager.loot_practice_caption).strip_edges()
 		_loot_label.text = summary
 		_loot_label.visible = not summary.is_empty()
-	if preparing:
+	if retry_save:
+		_status.text = "阵盘保存失败" if preparing else "战斗已暂停 · 保存失败"
+	elif preparing:
 		_status.text = "战前准备"
 	elif state.is_finished():
 		var heading: String = {"victory": "战斗胜利", "defeat": "战斗失败", "draw": "平局", "retreat": "战斗失败"}[state.result]
@@ -848,6 +904,10 @@ func _on_restart() -> void:
 	_clear_spell_sequences()
 	_preparation_exit_error.hide()
 	_set_replay(false)
+	if _opening_fade:
+		_opening_fade.kill()
+	_battle_logo.modulate.a = 1.0
+	_battle_emblem.modulate.a = 1.0
 	_clear_restore_flights()
 	victory_view = VictoryView.NONE
 	victory_banner.reset()
@@ -945,25 +1005,51 @@ func _art(path: String) -> TextureRect:
 	return view
 
 func _on_started() -> void:
+	_opening_fade = create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
+	_opening_fade.tween_property(_battle_logo, "modulate:a", 0.0, 0.5)
+	_opening_fade.tween_property(_battle_emblem, "modulate:a", 0.0, 0.5)
 	_clear_spell_sequences()
 	_preparation_exit_error.hide()
 	_clear_restore_flights()
 	_refresh()
 
+func _is_animated_heal(event: Dictionary) -> bool:
+	return event.get("spell", {}).get("opcode") == "heal" and manager.registry.library.spell_timelines.has(event.get("item_id", ""))
+
+# An existing 雷印 can spawn a nested damage packet (hit -> mark consumption -> 雷击).
+# Its damage numbers are separate, but a hit on the same target at the same instant
+# already has feedback from the spell. Other targets, actions and later ticks do not.
+func _shares_spell_impact(event: Dictionary, impacts: Dictionary, derived_parents: Dictionary) -> bool:
+	var id: int = event.get("record_action_id", -1)
+	while id > 0:
+		var impact: Dictionary = impacts.get(id, {})
+		if not impact.is_empty() and impact.target_id == event.target_id and impact.at_usec == event.at_usec:
+			return true
+		if event.get("record_mode") != "derived": break
+		var parent: int = derived_parents.get(id, 0)
+		if parent >= id: break
+		id = parent
+	return false
+
 func _on_events(events: Array[Dictionary]) -> void:
 	_battle_log.consume(events, manager.registry, false)
 	_log_panel.refresh_records()
 	var sounded := {}
-	# A spell's damage packets arrive before its single visual/audio impact event.
-	var impact_targets := {}
+	# Damage precedes spell_impact in the batch; collect the impact and its lineage first.
+	var impacts := {}
+	var derived_parents := {}
 	for event in events:
 		if event.kind == "spell_impact":
-			impact_targets[event.record_action_id] = event.target_id
+			impacts[event.record_action_id] = event
+		elif event.get("record_mode") == "derived" and event.has("record_action_id"):
+			derived_parents[event.record_action_id] = event.get("record_parent_id", 0)
 	for event in events:
 		if event.kind == "item_activated":
 			var track: Dictionary = manager.registry.library.spell_timelines.get(event.get("item_id", ""), {})
 			if track.get("subject") == "caster":
 				_show_spell_sequence(event, "impact")
+				if _is_animated_heal(event):
+					game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
 			continue
 		if event.kind == "spell_launch" or event.kind == "spell_impact":
 			_show_spell_sequence(event, "projectile" if event.kind == "spell_launch" else "impact")
@@ -988,7 +1074,11 @@ func _on_events(events: Array[Dictionary]) -> void:
 			if float(event.get("value", 0)) <= 0: continue
 			if not is_visible_in_tree() or victory_view != VictoryView.NONE or manager.adjustment_open: continue
 			var key := "restore:%s:%s:%s:%s" % [event.get("at_usec", 0), event.get("owner_id", ""), event.get("instance_id", event.get("item_id", "")), event.get("target_id", "")]
-			if not sounded.has(key):
+			var cast_heal: bool = (
+				_is_animated_heal(event) and event.get("resource") == "hp"
+				and event.get("owner_id") == event.get("target_id") and not event.get("periodic", false)
+			)
+			if not cast_heal and not sounded.has(key):
 				sounded[key] = true
 				game_audio.play("restore")
 			_show_restore(event)
@@ -998,8 +1088,7 @@ func _on_events(events: Array[Dictionary]) -> void:
 		var target_panel := enemy_panel if event["side"] == 0 else ally_panel
 		for index in target_panel.members.size():
 			if target_panel.members[index].id == event["target_id"]:
-				var action_id: int = event.get("record_parent_id", -1) if event.get("record_mode") == "derived" else event.get("record_action_id", -1)
-				var spell_hit: bool = impact_targets.get(action_id) == event.target_id
+				var spell_hit := _shares_spell_impact(event, impacts, derived_parents)
 				var burn_tick: bool = event.get("record_mode") == "dot" and event.get("label") == "灼烧"
 				var use_generic_hit := not spell_hit and not burn_tick
 				target_panel.cards[index].show_hit(event["value"], float(event.get("armor_absorbed", 0.0)), float(event.get("shield_absorbed", 0.0)), use_generic_hit)

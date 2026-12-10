@@ -56,6 +56,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.RIVER,15)
 	await switch_to("qingshihewan",15)
 	var original := state.snapshot()
 	var legacy := original.duplicate(true)
@@ -78,6 +79,7 @@ func run() -> void:
 	check(map.travel.request_destination(river+".point.n40"),"new blood waypoint accessible")
 	map.travel.advance(100)
 	check(RiverQuest.story(state).active=="traces" and map.travel.paused,"blood lines trigger at route midpoint")
+	check(RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).people.is_empty(),"blood alone reveals no portrait")
 	await shot("blood-traces")
 	map._advance_dialogue()
 	await switch_to("qingshihewan",40)
@@ -88,9 +90,14 @@ func run() -> void:
 	check(not map.dialogue.picture.visible,"injured observation precedes illustration")
 	check(map.dialogue.speaker_name.text==DialogueJournal.full_name(state.narrative),"first temple line is protagonist observation")
 	map._advance_dialogue()
-	check(map.dialogue.speaker_name.text=="青岚宗弟子","name not revealed prematurely")
-	for i in 3: map._advance_dialogue()
+	check(map.dialogue.speaker_name.text=="受伤的年轻人" and map.dialogue.portrait.texture.atlas.resource_path.ends_with("ui-portrait-npc-shenyanzhou.webp"),"unidentified speaker uses the injured man’s portrait")
+	map._advance_dialogue()
+	map._advance_dialogue()
+	check(map.dialogue.speaker_name.text=="青岚宗弟子","self-introduction starts under the recognized affiliation")
+	map._advance_dialogue()
 	await shot("injured-illustration")
+	map._advance_dialogue()
+	check(map.dialogue.speaker_name.text=="沈砚舟" and RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).people[0].name=="沈砚舟","sixth line and journal identify Shen after the introduction")
 	finish_scene("injured")
 	check(map.travel.blocked_routes.size()==2,"gate remains until loan receipt accepted")
 	var jade_before := RiverQuest.item_count(state,"base.map_item.warm_jade")
@@ -142,6 +149,14 @@ func run() -> void:
 	check(RiverQuest.command(legacy_fork,directory+"legacy-detour.json","begin","detour").is_empty(),"old entrance save receives detour without moving player")
 	check(RiverQuest.valid(JSON.parse_string(JSON.stringify(RiverQuest.story(legacy_fork)))),"recovery point cursor survives JSON persistence")
 	check(RiverQuest.arrival(state,river,river+".point.n03").is_empty(),"detour is shown once")
+	var old_shrine: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var encounter_point := RiverQuest.SHRINE+".point.n23"
+	old_shrine.set_map_location(RiverQuest.SHRINE,encounter_point)
+	old_shrine.visit_map_point(RiverQuest.SHRINE,encounter_point)
+	check(RiverQuest.event("detour",old_shrine).lines[3]==RiverQuest.data.scenes.detour.visited_line,"visited shrine changes the detour observation")
+	check(RiverQuest.arrival(old_shrine,RiverQuest.SHRINE,encounter_point).is_empty(),"ordinary N23 encounter precedes missing entrance")
+	old_shrine.encounter_cooldowns[MapEventRegistry.encounter_at(encounter_point).id] = WorldCalendar.current_day(old_shrine.calendar)+1
+	check(RiverQuest.command(old_shrine,directory+"shrine-legacy.json","begin","entrance").is_empty() and RiverQuest.story(old_shrine).location.point_id==encounter_point,"during cooldown old entrance begins at actual N23")
 	await switch_to("wumingjiuci",1)
 	finish_scene("entrance")
 	check(RiverQuest.exit_blocked(state,RiverQuest.SHRINE),"first shrine visit locks exit")
@@ -175,7 +190,13 @@ func run() -> void:
 	await click(map.river_story_controller.choices.get_child(1))
 	finish_scene("fox_leave")
 	check(not RiverQuest.done(state,"fox_rescue") and not map.event_state.is_active(),"leave keeps fox alive and releases modal")
+	await switch_to("wumingjiuci",17)
+	map.river_story_controller._claim_parcels()
+	await settle()
+	check(not map.event_state.is_active() and RiverQuest.arrival(state,RiverQuest.SHRINE,map.travel.current_node_id).is_empty(),"stationary reload or parcel refresh leaves fox choice closed")
+	check(RiverQuest.arrival(state,RiverQuest.SHRINE,map.travel.current_node_id,false,true)=="fox_choice","walking back offers the choice")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"fox can be revisited without intro")
+	await settle()
 	await click(map.river_story_controller.choices.get_child(0))
 	finish_scene("fox_rescue")
 	check(RiverQuest.done(state,"fox_rescue") and not RiverQuest.done(state,"fox_release"),"rescue and release are independent facts")
@@ -231,6 +252,13 @@ func run() -> void:
 	await shot("mirror-text")
 	await switch_to("wumingjiuci",5)
 	check(RiverQuest.story(state).line==4,"mirror cursor survives reload")
+	for cursor: int in [5,7]:
+		var old_mirror: MapLoadoutState = MapLoadoutStore.candidate(state).state
+		var snapshot := old_mirror.snapshot()
+		snapshot.quests[RiverQuest.ID].line = cursor
+		var old_path := directory+"mirror-%d.json"%cursor
+		check(old_mirror.restore(snapshot).is_empty() and MapLoadoutStore.save(old_mirror,old_path).is_empty() and MapLoadoutStore.load_into(old_mirror,old_path).is_empty(),"legacy mirror cursor survives disk")
+		check(RiverQuest.picture_page(RiverQuest.story(old_mirror))==(0 if cursor==5 else 1) and RiverQuest.command(old_mirror,old_path,"advance").is_empty() and RiverQuest.story(old_mirror).line==(6 if cursor==5 else 8),"legacy cursor maps to its page and following line")
 	finish_scene("mirror")
 	check(state.narrative.flags.get("base.story.hewanfengxian.broken_mirror",false),"mirror possession recorded once as story fact")
 	arrive(1)
@@ -268,21 +296,19 @@ func run() -> void:
 	var malformed := state.snapshot()
 	malformed.quests[RiverQuest.ID].line = 999
 	check(not state.restore(malformed).is_empty(),"invalid persisted cursor rejected")
-	# Full bags retain the ordinary pending harvest until space is available.
+	# A full bag receives the ordinary harvest alongside its story receipt.
 	check(state.restore(before_root).is_empty(),"reset full-bag case")
 	var without_root := state.snapshot()
 	for unit: String in without_root.owned_units.keys():
 		if without_root.owned_units[unit]=="base.material.qingtenggen": without_root.owned_units.erase(unit)
 	check(state.restore(without_root).is_empty(),"full-bag fixture has no existing root stack")
-	var original_limit: int = state.storage_capacity_rules.test_capacity_override
-	state.storage_capacity_rules.test_capacity_override = maxi(1,state.storage_used_slots())
+	var original_limit := state.bag_capacity
+	state.bag_capacity = maxi(1,state.storage_used_slots())
 	while not RiverQuest.story(state).active.is_empty(): check(RiverQuest.command(state,path,"advance").is_empty(),"finish discovery")
 	check(MapGatheringRewards.prepare(state,root_event,"base.gathering.quick",path,root_rng).is_empty(),"prepare pending root harvest")
-	var full_before := state.snapshot()
-	check(not MapGatheringRewards.claim(state,root_event,path).is_empty(),"full bag rejects normal receipt without overflowing")
-	check(state.snapshot()==full_before,"full bag does not lose pending root or advance story")
-	state.storage_capacity_rules.test_capacity_override = original_limit
-	check(MapGatheringRewards.claim(state,root_event,path).is_empty() and RiverQuest.done(state,"root"),"claim harvest after making room")
+	check(MapGatheringRewards.claim(state,root_event,path).is_empty() and RiverQuest.done(state,"root"),"full bag receives root and completes discovery")
+	check(state.storage_over_capacity() and RiverQuest.bag_count(state,"base.material.qingtenggen")>0,"fresh root counts toward actual bag occupancy")
+	state.bag_capacity = original_limit
 	var count_after := RiverQuest.item_count(state,"base.material.qingtenggen")
 	check(MapGatheringRewards.claim(state,root_event,path).is_empty() and RiverQuest.item_count(state,"base.material.qingtenggen")==count_after,"reclaim does not duplicate material")
 	var legacy_reward: MapLoadoutState = MapLoadoutStore.candidate(state).state

@@ -37,6 +37,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,31)
 	await switch_to("qingshizhen",31)
 	var fixture := state.snapshot()
 	for id: String in fixture.quests[QuestState.ID].counts: fixture.quests[QuestState.ID].counts[id] = 1
@@ -44,11 +45,11 @@ func run() -> void:
 	for id: String in fixture.owned_units.keys():
 		if fixture.owned_units[id]==HerbQuest.data.item_id: fixture.owned_units.erase(id)
 	check(state.restore(fixture).is_empty(),"first main completed before side acceptance")
-	check(state.add_reward({"id":"base.map_reward.test.existing_herbs","item_id":HerbQuest.data.item_id,"quantity":2}).is_empty(),"herbs already carried before accepting side quest")
+	check(state.add_reward({"id":"base.map_reward.test.existing_herbs","item_id":HerbQuest.data.item_id,"quantity":4}).is_empty(),"herbs already carried before accepting side quest")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save pre-existing stock")
 	arrive(32)
 	finish_herb_scene("intro")
-	check(HerbQuest.accepted(state) and HerbQuest.quantity(state)==2 and entry().stage_id=="returning","side accepts pre-existing stock immediately")
+	check(HerbQuest.accepted(state) and HerbQuest.quantity(state)==4 and entry().stage_id=="returning","side accepts pre-existing stock immediately")
 	check(not map.event_state.is_active() and not HerbQuest.story(state).completed,"acceptance does not automatically consume or submit")
 	check(HerbQuest.arrival(state,map.definition.id,HerbQuest.data.clinic.point_id)=="delivery","arrival offers delivery when gold marker is available")
 	check(HerbQuest.interaction(state,map.definition.id,HerbQuest.data.clinic.point_id)=="delivery","explicit interaction offers immediate delivery")
@@ -58,7 +59,7 @@ func run() -> void:
 	await settle()
 	await click_at(map.map_to_screen(map.travel.node_positions[HerbQuest.data.clinic.point_id]))
 	check(HerbQuest.story(state).active=="delivery" and map.dialogue.visible,"actual stationary node click opens delivery dialogue")
-	check(HerbQuest.quantity(state)==2 and state.spirit_stones==stones,"opening dialogue neither consumes herbs nor pays")
+	check(HerbQuest.quantity(state)==4 and state.spirit_stones==stones,"opening dialogue neither consumes herbs nor pays")
 	if render:
 		await shot("existing-stock-node-dialogue")
 		map._advance_dialogue()
@@ -82,15 +83,15 @@ func run() -> void:
 				check(map._node_at(local)==HerbQuest.data.clinic.point_id,"animated pointer hit resolves across resolution/pan/zoom")
 				await click_at(canvas)
 				check(HerbQuest.story(state).active=="delivery" and map.dialogue.visible,"actual location artwork click opens delivery")
-				check(HerbQuest.quantity(state)==2 and state.spirit_stones==stones,"pointer click does not settle early")
+				check(HerbQuest.quantity(state)==4 and state.spirit_stones==stones,"pointer click does not settle early")
 		map._advance_dialogue()
 		await switch_to("qingshizhen",32)
 		check(HerbQuest.story(state).line==1,"pointer-started dialogue resumes after reload")
 	finish_herb_scene("delivery")
-	check(map.reward_dialog.visible and HerbQuest.quantity(state)==2,"reward waits for confirmation")
+	check(map.reward_dialog.visible and HerbQuest.quantity(state)==4,"reward waits for confirmation")
 	await shot("existing-stock-reward")
 	await click(map.reward_dialog.accept_button)
-	check(HerbQuest.story(state).completed and HerbQuest.quantity(state)==1 and state.spirit_stones==stones+3,"confirm consumes exactly one old herb and grants three stones")
+	check(HerbQuest.story(state).completed and HerbQuest.quantity(state)==1 and state.spirit_stones==stones+12,"confirm consumes exactly three old herbs and pays twelve stones")
 	var completed := state.snapshot()
 	check(HerbQuest.command(state,path,"accept").is_empty() and state.snapshot()==completed,"repeat confirmation cannot pay again")
 	map._try_start_event(HerbQuest.data.clinic.point_id,"click",true)
@@ -99,7 +100,7 @@ func run() -> void:
 	if not render:
 		restore_ready(ready)
 		var neighbor: String = map.travel.adjacency[HerbQuest.data.clinic.point_id][0].to
-		arrive(int(neighbor.get_slice(".",4).trim_prefix("n")))
+		arrive(int(neighbor.rsplit(".",true,1)[-1].trim_prefix("n")))
 		focus_clinic()
 		await settle()
 		var art: Control = map.quest_tracker_controller.markers.get_child(0).get_child(0)
@@ -109,8 +110,8 @@ func run() -> void:
 		arrive(32)
 		check(HerbQuest.story(state).active=="delivery","arrival after pointer travel starts delivery")
 		var full := ready.duplicate(true)
-		full.spirit_stones = 1000000000
-		check(state.restore(full).is_empty() and HerbQuest.interaction(state,map.definition.id,HerbQuest.data.clinic.point_id).is_empty(),"wallet limit preserves dismissible ordinary clinic path")
+		full.spirit_stones = MapLoadoutState.MAX_INTEGER
+		check(state.restore(full).is_empty() and HerbQuest.interaction(state,map.definition.id,HerbQuest.data.clinic.point_id).is_empty(),"integer overflow preserves dismissible ordinary clinic path")
 	Meta.stop()
 	map.deactivate_location()
 	map.free()

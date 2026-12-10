@@ -15,7 +15,7 @@ func _init() -> void:
 	font.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
 	caption.add_theme_font_override("font",font)
 	caption.add_theme_font_size_override("font_size",17)
-	caption.add_theme_color_override("font_color",Color("fff0ce"))
+	caption.add_theme_color_override("font_color",Color("fff5dd"))
 	add_child(caption)
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 

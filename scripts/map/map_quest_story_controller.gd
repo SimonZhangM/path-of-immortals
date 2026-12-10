@@ -105,6 +105,7 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 	return true
 
 func begin(scene: String) -> void:
+	if model==QuestStory and scene!="wake" and scene!=QuestStory.arrival(map.loadout,map.definition.id,map.travel.current_node_id): return
 	occupy(scene)
 	var error: String = model.command(map.loadout,map.inventory_save_path,"begin",scene)
 	retry_begin = scene if not error.is_empty() else ""
@@ -146,6 +147,9 @@ func present() -> void:
 		else:
 			map.dialogue.dismiss()
 			map.reward_dialog.present(record,"灵石")
+			if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty():
+				map.reward_dialog.error_label.text = "行囊中需要苦艾叶、溪露苔各三株。备齐后再来找叶伯。"
+				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
 	else:
 		var event: Dictionary = _event(saved.active)
 		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
@@ -153,12 +157,13 @@ func present() -> void:
 func accept_reward() -> void:
 	if not model.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
 	map.reward_dialog.accept_button.disabled = true
-	var error: String = model.command(map.loadout,map.inventory_save_path,"accept")
+	var action := "return_for_medicine" if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty() else "accept"
+	var error: String = model.command(map.loadout,map.inventory_save_path,action)
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	map.reward_dialog.pick_sound.play()
+	if action=="accept": map.reward_dialog.pick_sound.play()
 	map.reward_dialog.hide()
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()
@@ -176,5 +181,6 @@ func finish() -> void:
 	if model==QuestStory: try_arrival(map.travel.current_node_id)
 
 func after_gathering() -> void:
-	var pending: Array = QuestStory.story(map.loadout).pending
-	if not pending.is_empty(): begin(pending[0])
+	if map.event_state.is_active(): return
+	var scene := QuestStory.arrival(map.loadout,map.definition.id,map.travel.current_node_id)
+	if scene in QuestStory.story(map.loadout).pending: begin(scene)

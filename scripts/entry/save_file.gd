@@ -22,10 +22,18 @@ static func write(path: String, value: Dictionary) -> Error:
 	if result == OK and value.has("board_id"): SnapshotObserver.notify(path, value)
 	return result
 
+static func encode_snapshot(value: Dictionary) -> String:
+	var output := value
+	var balance: Variant = value.get("spirit_stones")
+	if balance is int and balance>MapLoadoutState.JSON_SAFE_STONES:
+		output = value.duplicate()
+		output.spirit_stones = str(balance)
+	return JSON.stringify(output,"\t")
+
 static func _stage(path: String, value: Dictionary) -> Error:
 	var file := FileAccess.open(path+".tmp", FileAccess.WRITE)
 	if file == null: return FileAccess.get_open_error()
-	var stored := file.store_string(JSON.stringify(value,"\t"))
+	var stored := file.store_string(encode_snapshot(value))
 	file.flush()
 	var error := file.get_error()
 	file.close()

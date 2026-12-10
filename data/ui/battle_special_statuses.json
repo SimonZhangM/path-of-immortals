@@ -3,6 +3,7 @@
     "name": "免疫",
     "kind": "buff",
     "icon": "res://assets/UI-battle-icon-20.webp",
+    "frame": { "base": "191b27", "glow": "525978", "shape": "sides" },
     "color_from": "坚韧",
     "description": "毒蚀免疫：持续期间不会被施加毒蚀。仅代表当前实际生效的免疫范围，不代表免疫所有伤害或控制。"
   },
@@ -10,6 +11,7 @@
     "name": "麻痹",
     "kind": "debuff",
     "icon": "res://assets/UI-battle-icon-21.webp",
+    "frame": { "base": "1c0f24", "glow": "643463", "shape": "embers" },
     "color_from": "雷印",
     "description": "麻痹期间无法发动攻击或法术；按实际战斗时间结束。"
   },
@@ -17,6 +19,7 @@
     "name": "冻结",
     "kind": "debuff",
     "icon": "res://assets/UI-battle-icon-22.webp",
+    "frame": { "base": "0e172d", "glow": "325478", "shape": "frost" },
     "color_from": "寒霜",
     "description": "冻结期间全盘计时暂停，相关反应与追击仍按既有规则结算；结束后继续原进度。"
   },
@@ -24,6 +27,7 @@
     "name": "定身",
     "kind": "debuff",
     "icon": "res://assets/UI-battle-icon-23.webp",
+    "frame": { "base": "221711", "glow": "694829", "shape": "moss" },
     "color_from": "疲惫",
     "description": "当前定身作用于武器：武器计时暂停，结束后继续原进度。"
   },
@@ -31,6 +35,7 @@
     "name": "雷盾",
     "kind": "buff",
     "icon": "res://assets/UI-battle-icon-24.webp",
+    "frame": { "base": "191221", "glow": "4c355e", "shape": "sides" },
     "color_from": "雷蕴",
     "description": "雷蕴转化的特殊护盾，按层承伤并优先于普通灵盾。被攻击击破时触发麻痹，吸收率与麻痹时长受已学功法影响。"
   },
@@ -38,6 +43,7 @@
     "name": "振威符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-zhenweifu.webp",
+    "frame": { "base": "261813", "glow": "67422c", "shape": "embers" },
     "color_from": "反锋",
     "description": "60秒内直接攻击伤害提高20%。占用一个持续型符箓名额，战后清除。"
   },
@@ -45,6 +51,7 @@
     "name": "护行符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-huxingfu.webp",
+    "frame": { "base": "211b14", "glow": "605232", "shape": "sides" },
     "color_from": "反锋",
     "description": "60秒内受到的直接攻击伤害减少20%。占用一个持续型符箓名额，战后清除。"
   },
@@ -52,6 +59,7 @@
     "name": "避锋符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-bifengfu.webp",
+    "frame": { "base": "151922", "glow": "46576c", "shape": "sweep" },
     "color_from": "反锋",
     "description": "抵挡接下来2次本应命中的直接攻击及其命中附效，无额外时限。占用一个持续型符箓名额，战后清除。"
   },
@@ -59,6 +67,7 @@
     "name": "轻身符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-qingshenfu.webp",
+    "frame": { "base": "101e19", "glow": "3c6150", "shape": "leaf" },
     "color_from": "反锋",
     "description": "60秒内战斗发动的体力消耗减少25%。占用一个持续型符箓名额，战后清除。"
   },
@@ -66,6 +75,7 @@
     "name": "节灵符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-jielingfu.webp",
+    "frame": { "base": "191c23", "glow": "4a5864", "shape": "ring" },
     "color_from": "反锋",
     "description": "60秒内战斗发动的灵力消耗减少25%。占用一个持续型符箓名额，战后清除。"
   },
@@ -73,6 +83,7 @@
     "name": "照影符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-fp-zhaoyingfu.webp",
+    "frame": { "base": "1c1d17", "glow": "595e42", "shape": "upper_left" },
     "color_from": "轻灵",
     "description": "30秒内自主武器命中提高10个百分点。占用一个持续型符箓名额，战后清除。"
   },
@@ -80,6 +91,7 @@
     "name": "燃刃符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-fp-ranrenfu.webp",
+    "frame": { "base": "261615", "glow": "743927", "shape": "embers" },
     "color_from": "附炎",
     "description": "30秒内每3秒获得5层附炎，使用时立即获得，共10次。占用一个持续型符箓名额，战后清除。"
   },
@@ -87,6 +99,7 @@
     "name": "锐意符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-ruiyifu.webp",
+    "frame": { "base": "261619", "glow": "654039", "shape": "sweep" },
     "color_from": "坚韧",
     "description": "30秒内，可普通暴击的自主武器攻击暴击率提高40个百分点。占用一个持续型符箓名额，战后清除。"
   },
@@ -94,6 +107,7 @@
     "name": "固垣符",
     "kind": "buff",
     "icon": "res://assets/item-talisman-lp-guyuanfu.webp",
+    "frame": { "base": "221c15", "glow": "655432", "shape": "moss" },
     "color_from": "坚韧",
     "description": "30秒内，装备每次提供护甲时，原提供量提高50%，每次额外最多6点。占用一个持续型符箓名额，战后清除。"
   }

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SAVE := "res://artifacts/cultivation-entry-save.json"
+const Files := preload("res://scripts/entry/save_file.gd")
 var checks := 0
 var failures := 0
 
@@ -18,17 +18,23 @@ func capture(label: String) -> void:
 func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.size = Vector2i(1920,1080)
-	var actual_before := FileAccess.get_file_as_bytes(MapLoadoutStore.DEFAULT_PATH)
-	for prefix in [SAVE,SAVE+".cultivation.json"]:
-		for suffix in ["",".tmp",".bak"]:
-			if FileAccess.file_exists(prefix+suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(prefix+suffix))
+	var save_path := "user://cultivation-entry-%d.json" % Time.get_ticks_usec()
+	var content := ContentRegistry.new()
+	check(content.load_base_content(), "load fixture content")
+	var made := MapLoadoutStore.create_state(content,content.get_board("base.board.bag"))
+	check(made.error.is_empty(),"create isolated inventory")
+	if not made.error.is_empty(): quit(1); return
+	var state: MapLoadoutState = made.state
+	state.growth = CultivationGrowth.initial(2)
+	var legacy := state.snapshot()
+	legacy.erase("learning")
+	check(Files.write(save_path,legacy)==OK,"write inventory without embedded or external learning")
 	var manager := GameManager.new()
-	manager.use_saved_loadout=true; manager.loadout_save_path=SAVE
+	manager.use_saved_loadout=true; manager.loadout_save_path=save_path
 	root.add_child(manager); manager.set_process(false)
 	check(manager.startup_error.is_empty(),"real game manager loads old save without learning file")
 	check(manager.party[0].knowledge.learned.is_empty(),"old save grants no learned spells")
-	var inventory_before := FileAccess.get_file_as_bytes(SAVE)
-	var owned_before: int = manager._durable_snapshot.owned_units.size()
+	var owned_before: Dictionary = manager._durable_snapshot.owned_units.duplicate()
 	check(manager.record_book_acquired("base.cultivation_book.metal_04"),"acquire book through durable command")
 	check(not manager.equip_known_book("base.cultivation_book.metal_04",Vector2i(2,1),true),"zero-stage original book cannot deploy")
 	check(manager.record_cultivation_achievement("base.cultivation_book.metal_04",1),"record achieved stage through durable command")
@@ -37,21 +43,29 @@ func run() -> void:
 	check(manager.equip_learned_spell("base.spell.metal_01",Vector2i.ZERO),"learned spell independent placement")
 	check(not manager.equip_learned_spell("base.spell.metal_01",Vector2i(1,0)),"real entry rejects duplicate spell")
 	var expected := manager.party[0].knowledge.snapshot()
-	var old_path := manager.loadout_save_path
-	manager.loadout_save_path = "res://artifacts/no-such-parent/cultivation-entry"
+	var committed := Files.read(save_path)
+	var disk_knowledge := CultivationKnowledge.new()
+	check(committed.has("learning") and disk_knowledge.restore(committed.learning,content.library,2) and disk_knowledge.snapshot()==expected,"embedded learning restores the exact achieved stages and branch")
+	check(committed.owned_units==owned_before,"learning commits without issuing or losing units")
+	check(not FileAccess.file_exists(save_path+".cultivation.json"),"current save needs no learning sidecar")
+	var saved_bytes := FileAccess.get_file_as_bytes(save_path)
+	var blocker := ProjectSettings.globalize_path(save_path+".tmp")
+	check(DirAccess.make_dir_absolute(blocker)==OK,"block the working save temporary file")
 	check(not manager.record_cultivation_achievement("base.cultivation_book.metal_04",3),"failed disk write rejects achievement")
 	check(manager.party[0].knowledge.snapshot()==expected,"failed write rolls back in memory")
-	manager.loadout_save_path=old_path
-	check(FileAccess.get_file_as_bytes(SAVE)==inventory_before,"learning never rewrites inventory file")
+	check(FileAccess.get_file_as_bytes(save_path)==saved_bytes and manager._durable_snapshot.learning==expected,"failed learning write preserves committed bytes and snapshot")
+	check(DirAccess.remove_absolute(blocker)==OK,"unblock same working save")
+	check(manager.record_cultivation_achievement("base.cultivation_book.metal_04",3),"retry the same stage after storage recovers")
+	expected = manager.party[0].knowledge.snapshot()
 	manager.queue_free(); await settle()
-	manager=GameManager.new(); manager.use_saved_loadout=true; manager.loadout_save_path=SAVE
+	manager=GameManager.new(); manager.use_saved_loadout=true; manager.loadout_save_path=save_path
 	root.add_child(manager); manager.set_process(false)
 	check(manager.startup_error.is_empty() and manager.party[0].knowledge.snapshot()==expected,"learning survives real entry reload")
 	check(manager._durable_loadout.knowledge == manager.party[0].knowledge,"battle and inventory share learned state")
-	check(manager._durable_snapshot.owned_units.size()==owned_before,"all inventory preserved after reload")
+	check(manager._durable_snapshot.owned_units==owned_before,"all unit identities preserved after reload")
 	var before := manager.party[0].knowledge.snapshot()
-	var invalid := FileAccess.open(SAVE+".cultivation.json",FileAccess.WRITE); invalid.store_string("{bad"); invalid.close()
-	check(not CultivationStore.load_into(manager.party[0].knowledge,manager.registry.library,4,SAVE+".cultivation.json").is_empty() and manager.party[0].knowledge.snapshot()==before,"corrupt learning file reports error and retains state")
+	var invalid := FileAccess.open(save_path+".cultivation.json",FileAccess.WRITE); invalid.store_string("{bad"); invalid.close()
+	check(not CultivationStore.load_into(manager.party[0].knowledge,manager.registry.library,4,save_path+".cultivation.json").is_empty() and manager.party[0].knowledge.snapshot()==before,"corrupt learning file reports error and retains state")
 	manager.queue_free(); await settle()
 	var scene: Node = load("res://scenes/main/cultivation_preview.tscn").instantiate()
 	manager=scene.get_node("GameManager"); manager.preview_spell_id="base.spell.metal_03"; manager.preview_branch="返剑"
@@ -64,6 +78,10 @@ func run() -> void:
 	root.add_child(scene); manager.set_process(false); await settle()
 	var ui: Control = scene.get_node("MainUI")
 	check(manager.startup_error.is_empty() and manager.party[0].definition.max_spirit==50,"preview real scene with approved resource baseline")
+	ItemTooltipHost.for_control(ui).technique_requested.emit("base.cultivation_book.metal_04")
+	await settle()
+	check(is_instance_valid(ui._book_details) and ui._book_details.visible and ui._book_details.learning_state==null,"battle preparation opens the book viewer without a writable map binding")
+	ui._close_book_details()
 	check(manager.party[0].inventory.get_instances().size()==2,"preview only deploys spell and weapon")
 	manager.set_all_automatic(false)
 	check(manager.set_item_automatic("preview.spell",false),"per-item manual command")
@@ -79,8 +97,10 @@ func run() -> void:
 	check(ui.ally_panel.combat_status.text.contains("沉默"),"control visible with Chinese name")
 	var log_button: Button = ui.find_child("BattleLogButton",true,false)
 	manager.pause_battle()
+	await settle()
 	log_button.pressed.emit(); await settle()
-	check(ui._log_panel.visible and ui._battle_log.text().contains("回锋剑幕") and ui._battle_log.text().contains("沉默"),"real log lists spell fee and control")
+	check(ui._log_panel.visible,"battle record opens while paused")
+	check(ui._battle_log.text().contains("回锋剑幕") and ui._battle_log.text().contains("沉默"),"battle record shows shield spell and control: "+ui._battle_log.text())
 	await capture("screen-and-log")
 	ui._log_panel.hide()
 	var spell_bag: InventoryView = ui.ally_panel.bags[0]
@@ -100,14 +120,22 @@ func run() -> void:
 	var reg := ContentRegistry.new(); reg.load_base_content(); library=reg.library
 	for id: String in library.spells:
 		manager=GameManager.new(); manager.cultivation_preview=true; manager.preview_spell_id=id
+		# Reproduce the same weapon hits for reactive spells in this short observation window.
+		manager.battle_seed_override = 42
 		root.add_child(manager); manager.set_process(false)
 		check(manager.startup_error.is_empty(),"preview startup "+id)
 		manager.start_battle()
-		manager._process(13)
+		if id=="base.spell.earth_05":
+			var spirit := manager.party[0].spirit
+			manager._process(11.5)
+			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==0 and manager.party[0].spirit==spirit,"ready guard waits for the dummy's critical without payment")
+			manager._process(0.5)
+			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==1 and is_equal_approx(spirit-manager.party[0].spirit,3.0),"dummy's critical triggers guard once at twelve seconds for three spirit")
+		else:
+			manager._process(13)
 		check(manager.simulation.configuration_error.is_empty(),"preview settlement "+id)
 		check(manager.simulation.state.item_runtime["preview.spell"].activation_count>0,"preview actually activates "+id)
 		manager.queue_free(); await process_frame
 	await settle()
-	check(FileAccess.get_file_as_bytes(MapLoadoutStore.DEFAULT_PATH)==actual_before,"real115 inventory bytes unchanged")
 	print("CULTIVATION ENTRY CHECKS %d; FAILURES %d" % [checks,failures])
 	quit(1 if failures else 0)

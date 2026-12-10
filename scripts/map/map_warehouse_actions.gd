@@ -22,10 +22,10 @@ func _init() -> void:
 	name = "WarehouseActions"
 	left_group = _group("WithdrawalActions")
 	right_group = _group("DepositActions")
-	withdraw_button = _button(left_group,"quchu","取出选中物品（整叠）",true,false)
+	withdraw_button = _button(left_group,"quchu","按所选数量取出",true,false)
 	withdraw_all_button = _button(left_group,"quanbuquchu","全部取出（不受筛选影响）",true,true)
-	deposit_button = _button(right_group,"cunru","存入选中物品（整叠）",false,false)
-	deposit_all_button = _button(right_group,"quanbucunru","全部存入（保留正在使用的阵盘；不受筛选影响）",false,true)
+	deposit_button = _button(right_group,"cunru","按所选数量存入",false,false)
+	deposit_all_button = _button(right_group,"quanbucunru","存入所有可存物品，忽略筛选",false,true)
 	direction_art = TextureRect.new()
 	direction_art.name = "WarehouseDirectionArtwork"
 	direction_art.texture = _visible_art("res://assets/UI-title-cangku-shuangxiang.webp")

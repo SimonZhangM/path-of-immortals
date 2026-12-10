@@ -1,5 +1,6 @@
 extends "res://tests/qingheyuan_tests.gd"
 const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
+const Files = preload("res://scripts/entry/save_file.gd")
 const SECT := "base.map.quyu.qinglanzong"
 const POINT := SECT+".point.n31"
 
@@ -108,8 +109,21 @@ func run() -> void:
 	ui._refresh()
 	check(ui._result_heading.text=="考核失败" and ui._status.text=="考核失败" and ui._loot_label.text.contains("调整阵盘"),"timeout screen explains assessment failure and retry")
 	await capture("04-trial-timeout")
+	# Reject only the retained map restore, after the timeout and landing commit.
+	var bag_id := "base.map_item.bag_board"
+	var bag_record: Dictionary = map.loadout.records[bag_id]
+	map.loadout.records.erase(bag_id)
+	check((await flow.return_to_map()) == "持有单位引用未知物品。" and current_scene == battle and not flow._returning, "timeout can retry after retained map rejects its landing")
+	map.loadout.records[bag_id] = bag_record
+	var saved_landing := Files.read(path)
+	var saved_trial: Dictionary = saved_landing.quests[Departure.ID]
+	check(saved_landing.map_location.point_id == POINT and saved_trial.active == "trial_retry" and saved_trial.trial_needs_rest, "timeout guidance and N31 already committed before map recovery")
 	check((await flow.return_to_map()).is_empty(),"timeout returns to original node")
 	await settle()
+	var retried := Files.read(path)
+	check(retried.quests[Departure.ID] == saved_trial and retried.growth.resources == saved_landing.growth.resources and map.travel.current_node_id == POINT, "timeout retry keeps identical saved quest, resources and landing")
+	for key: String in retried.growth.resources:
+		check(retried.growth.resources[key] == CultivationGrowth.cents(map.player_status.resources[key]), "recovered trial map agrees with the file: " + key)
 	check(Departure.story(map.loadout).active=="trial_retry" and "trial_battle" not in Departure.story(map.loadout).done,"timeout starts advice without granting success")
 	check(Departure.needs_trial_rest(map.loadout) and QuestTracking.objectives(Departure.display_entry(map.loadout,{}))[0].targets[0].point_id==Departure.data.trial_rest_location.point_id,"real timeout return points to rest node")
 	while not Departure.story(map.loadout).active.is_empty(): map._advance_dialogue()

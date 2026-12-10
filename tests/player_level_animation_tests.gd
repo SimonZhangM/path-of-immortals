@@ -76,7 +76,7 @@ func preview(map: Node, resolution: Vector2i) -> void:
 			var point:=viewport.position+Vector2(viewport.size.x*(0.42+col*0.16),viewport.size.y*(0.3+row*0.24))
 			actor.position=map.content.get_global_transform_with_canvas().affine_inverse()*point
 			var height: float=packed[gender][action].source_median_visible_height*actor.get_global_transform_with_canvas().get_scale().y
-			var expected: float=106.4*factor*map.content.get_global_transform_with_canvas().get_scale().y
+			var expected: float=95.0*factor*map.content.get_global_transform_with_canvas().get_scale().y
 			check(absf(height-expected)<0.02,"actual map visible height: "+gender+"/"+action)
 			actors.append(actor)
 			var label:=Label.new()
@@ -174,7 +174,7 @@ func run() -> void:
 			player.play(action)
 			var ground: float=record.source_foot_anchor[1]-record.crop_rect_xyxy[1]
 			check(is_zero_approx(ground-entry.frame_size[1]*.5+player.offset.y) and is_zero_approx(player.offset.x),"fixed centred foot pivot")
-			check(is_equal_approx(float(record.source_median_visible_height)*player.scale.y,106.4),"same established visible height")
+			check(is_equal_approx(float(record.source_median_visible_height)*player.scale.y,95.0),"same established visible height")
 			await loop(player,gender,action)
 		var previous_frames:=player.sprite_frames
 		var previous_frame:=player.frame
@@ -187,11 +187,11 @@ func run() -> void:
 		var name:=scene.get_file().get_basename()
 		var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/"+name+".json"))
 		var factor: float=definition.get("player_display_scale_multiplier",1.0)
-		if name=="baishacun":check(is_equal_approx(factor,(2.0/3.0)*1.1),"Baishacun prior size retained")
+		check(is_equal_approx(factor, 1.0), "region uses full player size: " + name)
 		for gender: String in COUNTS:
 			for action: String in FPS:
 				var entry: Dictionary=config.animations[action] if gender=="male" else config.animations_by_gender.female[action]
-				check(is_equal_approx(float(packed[gender][action].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,106.4*factor),"nine-map uniform size")
+				check(is_equal_approx(float(packed[gender][action].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,95.0*factor),"nine-map uniform size")
 	await verify_future_levels()
 	if DisplayServer.get_name()!="headless":
 		await preview(map,Vector2i(1920,1080))

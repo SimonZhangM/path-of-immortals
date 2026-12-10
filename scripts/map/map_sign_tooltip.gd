@@ -33,7 +33,7 @@ func dismiss() -> void:
 
 func _process(_delta: float) -> void:
 	var allowed: bool = (is_instance_valid(map) and map.is_visible_in_tree() and map.can_process()
-		and map.startup_error.is_empty() and map._cursor_map_available()
+		and map.startup_error.is_empty() and not map.showing_location_names and map._cursor_map_available()
 		and not MapPresentation.transitioning and not map._pointer_down and not map._dragging
 		and get_viewport().gui_get_hovered_control() == map)
 	update_hover(map._cursor_position, allowed, Time.get_ticks_usec())

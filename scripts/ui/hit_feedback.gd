@@ -1,7 +1,7 @@
 class_name HitFeedback
 extends Control
 
-const HP_COLOR := Color("af3549")
+const HP_COLOR := Color("ff654d")
 const ARMOR_COLOR := Color.WHITE
 const SHIELD_COLOR := Color("aebbbd")
 const DURATION := 0.8
@@ -48,7 +48,8 @@ func _position_labels(slot: int) -> void:
 	queue_redraw()
 
 func _add_number(resource: String, amount: float, color: Color) -> Label:
-	var label := _add_label("-%s" % EffectSystem.number_text(amount), color)
+	var value := str(ceili(amount)) if resource == "hp" else EffectSystem.number_text(amount)
+	var label := _add_label("-" + value, color)
 	damage_labels[resource] = label
 	return label
 

@@ -46,7 +46,7 @@ def export():
             return [s.splitlines()[0].removeprefix('### ') for s in sections if name in s and s.startswith('### 4.')]
         lines += [f'## {label}', '', '| 功法运行ID | 名称 | 作用／接入状态 |', '| --- | --- | --- |']
         for index, name in enumerate(names, 1):
-            role = ['技艺', '属性总纲（上阵生效）', '状态专精（习得生效）', '战斗功法', '战斗功法'][index-1]
+            role = ['技艺', '属性总纲（习得生效）', '状态专精（习得生效）', '战斗功法', '战斗功法'][index-1]
             status = ['已注册与学习；技艺功能后续', '已接非连携收益；连携分支暂缓', '已接已定状态专精', '已接学习、分支与独立法术', '已接学习、分支与独立法术'][index-1]
             record = dict(id=f'base.cultivation_book.{element}_{index:02}', name=name, element=element,
                           source=locate(name), core_references=references(name), role=role,

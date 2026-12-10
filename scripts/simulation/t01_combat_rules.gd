@@ -15,6 +15,13 @@ var _serial := 0
 var _tokens: Dictionary = {}
 var defer_thunder := 0
 
+class ActionFee:
+	var cost := Vector2.ZERO
+	var participants: Dictionary = {}
+	var participant_scale := 0.0
+	var participant_total := Vector2.ZERO
+	var injury_source: PartyMemberState
+
 func _init(battle: BattleSimulation) -> void:
 	_simulation = weakref(battle)
 	rng.seed = battle.random_seed
@@ -24,6 +31,10 @@ static func q(value: float) -> float:
 
 static func resource_q(member: PartyMemberState, value: float) -> float:
 	return CultivationGrowth.quantize(value) if member.definition.get("training_precision",false) else q(value)
+
+static func can_pay(member: PartyMemberState, fee: Vector2) -> bool:
+	# A quoted decimal such as 6.3 picks up float32 error in a Vector2.
+	return member.stamina >= resource_q(member, fee.x) and member.spirit >= resource_q(member, fee.y)
 
 func roll() -> float:
 	return forced_rolls.pop_front() if not forced_rolls.is_empty() else rng.randf()
@@ -117,7 +128,17 @@ func apply_status(member: PartyMemberState, status: String, amount: int, source:
 	var separate: bool = prepared or scope.is_empty() or scope.get("owner_id", "") != source.id
 	if prepared: sim.record_trace.resume(feedback_source)
 	elif separate: sim.record_trace.begin(record_source(source, feedback_source.merged({"label": status})), at, "reaction")
+	var serial_before := _serial
 	var applied := _apply_status(member, status, amount, source, at, thunder_chunk, frost_attack, feedback_source)
+	if applied and T01Definition.is_buff(status) and member.combat_statuses.get("驱散", {}).get("expires", 0) > at:
+		# Consumption removes the oldest batches first. A newer surviving batch
+		# means this grant actually left a dispellable layer, even after conversion.
+		var buff: Dictionary = member.combat_statuses.get(status, {})
+		if not buff.is_empty() and buff.batches.back().serial > serial_before:
+			if status == "雷蕴" and defer_thunder > 0:
+				buff.wake_dispel_after_conversion = true
+			else:
+				_wake_held_dispel(member, at)
 	if separate: sim.record_trace.end()
 	return applied
 
@@ -139,18 +160,15 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 				if not applied: emit("status_failed", at, record_source(source, {"target_id": member.id, "target_name": member.definition.name, "status": status, "reason": "已达层数上限"}))
 				break
 			var chunk := mini(amount, mini(space, maxi(1, 10 - layers(member, status))))
-			applied = apply_status(member, status, chunk, source, at, true, frost_attack, feedback_source) or applied
+			# All chunks share the enclosing application and its wake decision.
+			applied = _apply_status(member, status, chunk, source, at, true, frost_attack, feedback_source) or applied
 			amount -= chunk
 		return applied
 	if member.hp <= 0 or amount <= 0:
 		return false
-	# An application at the expiry boundary starts a fresh pool, even when
-	# invoked before the queued expiry event at that same timestamp.
-	if status == "流血" and member.combat_statuses.has(status):
-		var expiry: int = member.combat_statuses[status].get("expires", 0)
-		if expiry > 0 and at >= expiry:
-			emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name, "status": status})
-			consume(member, status, layers(member, status))
+	# A pool expiring now can neither accept a refresh nor cancel an incoming buff.
+	for timed_status in ["流血", "灼烧", "驱散"]:
+		_expire_if_due(member, timed_status, at)
 	var previous_layers := layers(member, status)
 	var previous_expiry: int = member.combat_statuses.get(status, {}).get("expires", 0)
 	var status_event := record_source(source, feedback_source)
@@ -214,15 +232,16 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 		if status == "雷蕴":
 			convert_thunder(member, at)
 		schedule_status(member, status)
-	if T01Definition.is_buff(status) and layers(member, "驱散") > 0:
-		var dispel: Dictionary = member.combat_statuses["驱散"]
-		if int(dispel.expires) > 0:
-			dispel.next = at + 1_000_000
-			dispel.expires = 0
-			schedule_status(member, "驱散")
 	status_event.merge({"value": accepted, "replay_added_layers":remaining, "layers": layers(member, status), "expires": member.combat_statuses.get(status, {}).get("expires", 0), "previous_expiry": previous_expiry}, true)
 	emit("status_applied", at, status_event)
 	return true
+
+func _wake_held_dispel(member: PartyMemberState, at: int) -> void:
+	var dispel: Dictionary = member.combat_statuses.get("驱散", {})
+	if int(dispel.get("expires", 0)) <= at: return
+	dispel.next = at + 1_000_000
+	dispel.expires = 0
+	schedule_status(member, "驱散")
 
 func schedule_status(member: PartyMemberState, status: String) -> void:
 	if status not in ["生机", "毒蚀", "润脉", "枯脉", "流血", "灼烧", "重伤", "破甲", "驱散"] or not member.combat_statuses.has(status):
@@ -237,6 +256,13 @@ func schedule_status(member: PartyMemberState, status: String) -> void:
 	_tokens[key] = due
 	sim.queue.schedule(due, "t01_status", {"member": member, "status": status, "due": due}, -2)
 
+func _expire_if_due(member: PartyMemberState, status: String, at: int) -> bool:
+	var expiry: int = member.combat_statuses.get(status, {}).get("expires", 0)
+	if expiry <= 0 or at < expiry: return false
+	emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name, "status": status})
+	consume(member, status, layers(member, status))
+	return true
+
 func tick_status(payload: Dictionary, at: int) -> void:
 	var member: PartyMemberState = payload.member
 	var status: String = payload.status
@@ -244,11 +270,8 @@ func tick_status(payload: Dictionary, at: int) -> void:
 	if _tokens.get(key) != at or not member.combat_statuses.has(status) or member.hp <= 0:
 		return
 	_tokens.erase(key)
+	if _expire_if_due(member, status, at): return
 	var pool: Dictionary = member.combat_statuses[status]
-	if int(pool.expires) > 0 and at >= int(pool.expires):
-		emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name, "status": status})
-		consume(member, status, layers(member, status))
-		return
 	var n := layers(member, status)
 	var source: PartyMemberState = sim.state.teams[0][0] if sim.state.teams[0][0].id == pool.source_id else sim.state.teams[1][0]
 	var attribution := record_source(source, Attribution.status_context(member, status))
@@ -273,6 +296,10 @@ func convert_thunder(member: PartyMemberState, at: int) -> void:
 		member.thunder_shields.append(q(values[rank(member)]*multiplier))
 		member.thunder_shield_origins.append({"replay_sources": origins})
 		emit("shield_created", at, record_source(member, {"target_id": member.id, "target_name": member.definition.name, "value": member.thunder_shields[-1], "resource": "thunder_shield", "replay_sources": origins}))
+	# A fully converted pool was erased along with its pending wake.
+	var thunder: Dictionary = member.combat_statuses.get("雷蕴", {})
+	if thunder.erase("wake_dispel_after_conversion"):
+		_wake_held_dispel(member, at)
 
 func active_injury(member: PartyMemberState, at: int) -> int:
 	return layers(member, "重伤") if at >= int(member.combat_statuses.get("重伤", {}).get("start", 9223372036854775807)) else 0
@@ -344,17 +371,53 @@ func emit_restore(member: PartyMemberState, resource: String, actual: float, at:
 	event.merge({"target_id": member.id, "target_name": member.definition.name, "resource": resource, "value": actual}, true)
 	emit("restore", at, event)
 
-func costs(member: PartyMemberState, item: ItemData, at: int, fee_multiplier := 1.0, surcharge := Vector2.ZERO) -> Vector2:
+func costs(member: PartyMemberState, item: ItemData, at: int, fee_multiplier := 1.0, surcharge := Vector2.ZERO, include_injury := true) -> Vector2:
 	var weapons := 0
 	for entry: Dictionary in member.inventory.get_instances():
 		if sim._registry.item_for_entry(entry).category == "weapon":
 			weapons += 1
 	var multiplier: float = 1.0 + maxi(0, weapons - 1) * 0.25
-	var injury := active_injury(member, at) * sim.cultivation.injury_strength(member)
+	var injury := active_injury(member, at) * sim.cultivation.injury_strength(member) if include_injury else 0.0
 	var fee_scale := 1 + float(sim.cultivation.data(member, item).get("cost_pct", 0))
 	var stamina_scale := 1.0-TalismanRules.bonus(member,"stamina_reduction",at) if not sim is CultivationTraining else 1.0
 	var spirit_scale := 1.0-TalismanRules.bonus(member,"spirit_reduction",at) if not sim is CultivationTraining else 1.0
 	return Vector2(resource_q(member,((item.stamina_cost * multiplier + injury)*fee_multiplier+surcharge.x)*maxf(0,stamina_scale)) if item.stamina_cost > 0 else 0, resource_q(member,((item.spirit_cost * fee_scale + injury)*fee_multiplier+surcharge.y)*maxf(0,spirit_scale)) if item.spirit_cost > 0 else 0)
+
+func quote_fee(id: String, at: int, surcharge := Vector2.ZERO, fee: ActionFee = null) -> ActionFee:
+	var owner: PartyMemberState = sim._owners[id]
+	var item: ItemData = sim._definitions[id]
+	if fee == null: fee = ActionFee.new()
+	fee.cost = costs(owner, item, at, 1.0, surcharge)
+	if active_injury(owner, at) > 0:
+		var uninjured := costs(owner, item, at, 1.0, surcharge, false)
+		if fee.cost.x > uninjured.x or fee.cost.y > uninjured.y:
+			fee.injury_source = sim.cultivation.status_source(owner, "重伤")
+	return fee
+
+func _deduct_fee(id: String, cost: Vector2, at: int, participant_scale := 0.0) -> void:
+	var owner: PartyMemberState = sim._owners[id]
+	owner.stamina = resource_q(owner, owner.stamina - cost.x)
+	owner.spirit = resource_q(owner, owner.spirit - cost.y)
+	sim._record_resource_payment(owner, id, cost, at, participant_scale)
+
+func commit_fee(id: String, fee: ActionFee, at: int) -> void:
+	_deduct_fee(id, fee.cost, at)
+	for weapon: String in fee.participants:
+		_deduct_fee(weapon, fee.participants[weapon], at, fee.participant_scale)
+	if fee.injury_source != null: sim.cultivation.injury_event(fee.injury_source, at)
+
+func pay_activation(id: String, at: int) -> ActionFee:
+	var runtime: Dictionary = sim.state.item_runtime[id]
+	var fee: ActionFee = runtime.get("fee_override")
+	if fee != null:
+		runtime.erase("fee_override")
+	else:
+		fee = quote_fee(id, at, Vector2.ZERO, sim.cultivation.quote_participants(id, at))
+	var extra := sim.equipment.training_extra(id, fee.cost + fee.participant_total, at)
+	runtime.training_extra = extra
+	fee.cost += extra
+	commit_fee(id, fee, at)
+	return fee
 
 func configuration_issue() -> String:
 	var player: PartyMemberState = sim.state.teams[0][0]
@@ -375,7 +438,7 @@ func can_activate(member: PartyMemberState, item: ItemData, at: int) -> bool:
 		var id := sim.cultivation.instance(member, item.id)
 		if id.is_empty() or not sim.cultivation.can_cast(id, at): return false
 	var cost := costs(member, item, at)
-	if member.hp <= 0 or member.stamina < cost.x or member.spirit < cost.y:
+	if member.hp <= 0 or not can_pay(member, cost):
 		return false
 	if not BattleItemRules.conditions_met(member, item): return false
 	if item.combat.get("barrier_full_stop", false) and member.barrier >= barrier_capacity(member):
@@ -437,15 +500,7 @@ func _activate(id: String, at: int) -> void:
 	var owner: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
 	var side: int = runtime.side
-	var cost: Vector2 = runtime.get("fee_override",costs(owner,item,at))
-	runtime.erase("fee_override")
-	var extra := sim.equipment.training_extra(id,cost,at)
-	cost+=extra
-	runtime.training_extra=extra
-	if active_injury(owner,at)>0 and (cost.x>0 or cost.y>0): sim.cultivation.injury_event(sim.cultivation.status_source(owner,"重伤"),at)
-	owner.stamina = resource_q(owner,owner.stamina - cost.x)
-	owner.spirit = resource_q(owner,owner.spirit - cost.y)
-	sim._record_resource_payment(owner,id,cost,at)
+	var cost := pay_activation(id, at).cost
 	runtime.activation_count += 1
 	sim.item_rules.activated(id)
 	var source := {"item_id": item.id, "instance_id": id, "owner_id": owner.id, "owner_name": owner.definition.name, "side": side, "stamina_cost": cost.x, "spirit_cost": cost.y, "kind": "active", "category": item.category}
@@ -970,16 +1025,17 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 		return {"effective":shield_loss,"adjusted":adjusted,"hp_loss":0.0,"post_shield":0.0}
 	var post_shield := remaining
 	var p: Dictionary = source.get("spell",{})
-	if source.get("primary",false) and target.armor>0:
-		if p.has("armor_only"):
-			var extra := q(minf(target.armor,remaining*p.armor_only))
-			target.armor=q(target.armor-extra)
-			emit("armor_only",at,{"value":extra,"target_name":target.definition.name,"label":"裂冰"})
-		remaining=q(remaining*(1+float(p.get("armor_bonus",0))))
 	var bypass := q(remaining * minf(1, layers(target, "破甲") * (.01+sim.cultivation.bonus(owner,"fire",2,"初熔",.005)+sim.cultivation.bonus(owner,"fire",4,"深熔",.005)))) if active and element == "fire" else 0.0
 	var armor_loss := q(minf(target.armor, remaining - bypass)) if target.hp > 0 else 0.0
 	target.armor = q(target.armor - armor_loss)
+	if source.get("primary", false) and armor_before > 0 and p.has("armor_only"):
+		var extra := q(minf(target.armor, armor_loss * p.armor_only))
+		target.armor = q(target.armor - extra)
+		emit("armor_only", at, {"value":extra, "target_name":target.definition.name, "label":"裂冰"})
 	var health_part := 0.0 if defense_only else remaining-armor_loss
+	# The published branch key armor_bonus multiplies only damage reaching HP.
+	if source.get("primary", false):
+		health_part *= 1.0 + float(p.get("armor_bonus", 0))
 	if source.get("label")=="灼烧" and sim.cultivation.spec(owner,"fire",5,"灼骨"): health_part*=1.5
 	var hp_loss := q(minf(target.hp, health_part))
 	target.hp = q(target.hp - hp_loss)
@@ -1023,8 +1079,11 @@ func direct_hp(member: PartyMemberState, amount: float, source: PartyMemberState
 	if separate: sim.record_trace.end()
 
 func paralyze(member: PartyMemberState, at: int) -> void:
+	paralyze_until(member, at, at + 1_000_000)
+
+func paralyze_until(member: PartyMemberState, at: int, expiry: int) -> void:
 	var previous := member.paralyzed_until
-	member.paralyzed_until = maxi(member.paralyzed_until, at + 1_000_000)
+	member.paralyzed_until = maxi(previous, expiry)
 	sim.queue.schedule(member.paralyzed_until, "t01_wake", {}, -2)
 	emit("control", at, {"target_id": member.id, "target_name": member.definition.name, "status": "麻痹", "until": member.paralyzed_until, "previous_expiry": previous})
 
@@ -1046,6 +1105,16 @@ func on_attacked(member: PartyMemberState, at: int) -> void:
 				emit("replay_trigger",at,item_source(id))
 				rt.reactive_ready = at + roundi(e.cooldown * 1_000_000)
 				sim.timeline.timers[id].reactive = float(e.cooldown)*1_000_000
+
+func stop_full_barrier_items(member: PartyMemberState, at: int, excluded_id := "") -> void:
+	if sim.state.phase != GameState.Phase.BATTLE: return
+	# Another action in this same batch can already spend the full shield.
+	for id: String in sim._definitions:
+		if id == excluded_id or sim._owners[id] != member or not sim._definitions[id].combat.get("barrier_full_stop", false): continue
+		var runtime: Dictionary = sim.state.item_runtime[id]
+		if not runtime.get("barrier_stopped", false):
+			runtime.barrier_stopped = true
+			sim.timeline.sync(id, at)
 
 func wake_barrier_items(member: PartyMemberState, at: int) -> void:
 	for id: String in sim._definitions:
@@ -1102,8 +1171,11 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 			member.defense_element = element
 	member.armor_capacity_sources.t01_link = link_bonus(member, excluded_id).capacity
 	member.armor = minf(member.armor, member.maximum("armor"))
-	if member.barrier>barrier_capacity(member,excluded_id):
-		sim.cultivation.spend_barrier(member,member.barrier-barrier_capacity(member,excluded_id))
+	var capacity := barrier_capacity(member, excluded_id)
+	if member.barrier > capacity:
+		sim.cultivation.spend_barrier(member, member.barrier - capacity)
+	if member.barrier >= capacity:
+		stop_full_barrier_items(member, sim.state.time_usec, excluded_id)
 	for resource in ["hp", "stamina", "spirit"]:
 		var maximum := float(member.maximum(resource))
 		if resource=="spirit" and not excluded_id.is_empty(): maximum-=EquipmentMechanics.passive(member,"spirit_capacity")-EquipmentMechanics.passive(member,"spirit_capacity",excluded_id)

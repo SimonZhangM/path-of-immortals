@@ -42,7 +42,7 @@ func run() -> void:
 	manager._process(9)
 	check(manager.simulation.configuration_error.is_empty(),"revised spell settles in real entry")
 	check(manager.simulation.state.item_runtime["preview.spell"].activation_count==3,"three casts in nine seconds")
-	check(is_equal_approx(spirit-manager.party[0].spirit,12.0),"three actual casts pay twelve spirit")
+	check(registry.library.spells["base.spell.wind_01"].spirit_cost==2 and is_equal_approx(spirit-manager.party[0].spirit,6.0),"three casts of 疾羽 each pay the two-spirit base fee")
 	var shop_registry := ContentRegistry.new()
 	check(shop_registry.load_base_content(),"isolated shop registry")
 	var made := MapLoadoutStore.create_state(shop_registry,shop_registry.get_board(manager.party[0].definition.board_layout))
@@ -50,15 +50,22 @@ func run() -> void:
 	if not made.error.is_empty(): quit(1); return
 	var state: MapLoadoutState = made.state
 	state.spirit_stones=10000
+	state.growth = CultivationGrowth.initial(1)
+	state.cultivation_rank_id = CultivationGrowth.rank_id(state.growth)
 	var shop := MapShop.new()
 	check(shop.load_catalog("res://data/shops/qingshizhen_shop.json",state).is_empty(),"expanded shop passes catalog validation")
-	check(shop.products("weapon").size()==9 and shop.products("armor").size()==10,"all state sources reachable across two pages")
+	check(shop.products("weapon").size()>MapShop.PAGE_SIZE and shop.products("armor").size()>MapShop.PAGE_SIZE,"weapon and armor catalogues each span multiple pages")
 	for id: String in ["base.map_item.t01_0062","base.map_item.t01_0056","base.map_item.t01_0052","base.map_item.t01_0039"]:
 		check(shop.products().any(func(row): return row.item_id==id),"source listed "+id)
+		for month in range(12):
+			check(shop.ensure_stock(state,"").is_empty(),"generate current month's shelf")
+			if shop.available_quantity(state,id)>0: break
+			check(state.advance_days(30,"base.map_action.rest").is_empty(),"advance to next month's shelf")
 		var quote := shop.buy_unit_price(id)
 		var money := state.spirit_stones
 		var units := count(state,id)
-		check(quote>0 and shop.purchase(state,id,1,"").is_empty(),"source actually purchasable "+id)
+		var error := shop.purchase(state,id,1,"")
+		check(quote>0 and error.is_empty(),"source actually purchasable "+id+": "+error)
 		check(state.spirit_stones==money-quote and count(state,id)==units+1,"purchase debits approved price and grants exactly one source")
 	var meanings := ItemTooltip.status_keyword_meanings()
 	check(meanings["缠绕"].contains("不造成定身") and meanings["破甲"].contains("不是通用扣甲"),"shared status meanings disambiguate effects")

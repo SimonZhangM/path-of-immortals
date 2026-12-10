@@ -113,7 +113,7 @@ func run() -> void:
 	game.pause_battle()
 	for path in ["battle-bt-button","battle-bt-zhihuan","battle-bt-chetui","battle-icon-battle","battle-icon-wait","battle-button-fightlog"]:
 		check((load("res://assets/"+path+".webp") as Texture2D).get_image().has_mipmaps(), "actual mipmaps " + path)
-	check(CooldownRing.FONT_SIZE==10 and CooldownRing.countdown_text(4.4)=="4.4", "timer no s and one size larger")
+	check(is_equal_approx(CooldownRing.PROGRESS_WIDTH, 5.0 * CooldownRing.SIZE_SCALE), "cooldown arc uses doubled stroke")
 	var card: PartyMemberCard = ui.ally_panel.cards[0]
 	check(card.armor_status.icon.position.x==1.5, "armor moved left one px")
 	for row: DefenseResourceRow in [card.armor_status, card.barrier_status]:

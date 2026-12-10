@@ -105,7 +105,7 @@ func run() -> void:
 	check(is_equal_approx(card.nameplate.global_position.y, ui.enemy_panel.cards[0].nameplate.global_position.y), "enemy portrait plaque lowered to player baseline")
 	check(is_equal_approx(ui.enemy_panel.cards[0].portrait.position.y, -18 + ui.enemy_panel.cards[0].portrait_vertical_offset), "enemy's baked-frame portrait moves down with plaque")
 	check(is_equal_approx(card.armor_status.icon.position.x,0.375), "player armor shares enemy optical alignment")
-	check(CooldownRing.FONT_SIZE == 10, "board timer font increased again by one")
+	check(is_equal_approx(CooldownRing.TRACK_WIDTH, 4.0 * CooldownRing.SIZE_SCALE), "cooldown track uses doubled stroke")
 	check(not ui.enemy_panel.cards[0].barrier_status.visible and ui.enemy_panel.cards[0].armor_status.visible, "boar shows hide armor but not innate shield capacity")
 	print("BOARD CENTERS ",left," / ",right,"; center distance ",root.size.x*.5-left)
 	if DisplayServer.get_name() != "headless":

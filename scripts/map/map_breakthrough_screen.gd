@@ -103,6 +103,7 @@ func _init() -> void:
 	character_art.texture = load(String(layout_reference.central_character.texture))
 	element_buffs=BattleStatusIcons.new()
 	element_buffs.element_buffs_only=true
+	element_buffs.show_frames=false
 	element_buffs.show_all_for_testing=false
 	stage.add_child(element_buffs)
 	element_buffs.configure()

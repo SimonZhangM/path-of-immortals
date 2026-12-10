@@ -4,7 +4,7 @@ signal changed
 signal presentation_events(events: Array[Dictionary])
 const FIRST_QI_FLAG := "base.story.chaoshengguichu.qi_confirmed"
 const RULES_PATH := "res://data/breakthrough_rules.json"
-const SETTLEMENT_STEP_SECONDS := 0.5
+const SETTLEMENT_STEP_USEC := 500000
 var rule: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(RULES_PATH)).first_qi
 var loadout: MapLoadoutState
 var player: MapPlayerStatus
@@ -12,7 +12,7 @@ var save_path := ""
 var training: MapCultivationSession
 var phase := "ready"
 var error := ""
-var _pending := 0.0
+var _pending_usec := 0.0
 ## A failed final write is retried verbatim, without replaying payments or timers.
 var _pending_result: MapLoadoutState
 
@@ -41,7 +41,7 @@ func elapsed_usec() -> int:
 	return int(loadout.growth.get("breakthrough_attempt",{}).get("elapsed_usec",0))
 
 func presentation_usec() -> int:
-	return mini(limit_usec(),elapsed_usec()+roundi(_pending*1000000.0))
+	return mini(limit_usec(),elapsed_usec()+maxi(0,roundi(_pending_usec)))
 
 func progress() -> int:
 	if phase=="succeeded": return target()
@@ -92,9 +92,9 @@ func _make_training() -> bool:
 	# Shared resource simulation; breakthrough owns its one-for-one conversion and history.
 	training.event.id=rule.id
 	var owner: WeakRef = weakref(self)
-	training.before_step_save=func(next: MapLoadoutState, seconds: float) -> String:
+	training.before_step_save=func(next: MapLoadoutState, advanced_usec: int) -> String:
 		var run = owner.get_ref()
-		return "突破会话已关闭。" if run==null else run._settle_step(next,seconds)
+		return "突破会话已关闭。" if run==null else run._settle_step(next,advanced_usec)
 	training.award_cultivation=func(next: MapLoadoutState, amount: int, offset_usec: int) -> int:
 		var run = owner.get_ref()
 		return 0 if run==null else run._award(next,amount,offset_usec)
@@ -106,6 +106,7 @@ func _make_training() -> bool:
 func _persist_step(next: MapLoadoutState) -> String:
 	# Ordinary half-second batches are memory-only. Publish results only once durable.
 	if next.growth.breakthrough_attempt.phase not in ["succeeded","failed"]: return ""
+	if not CultivationGrowth.valid(next.growth): return "突破结算数据无效，原存档已保留。"
 	var reason := MapLoadoutStore.save(next,save_path)
 	if not reason.is_empty(): _pending_result=next
 	return reason
@@ -120,7 +121,7 @@ func _retry_result() -> bool:
 	return true
 
 func _complete() -> void:
-	_pending=0.0; training=null
+	_pending_usec=0.0; training=null
 	preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")
 
 func start() -> bool:
@@ -135,7 +136,7 @@ func start() -> bool:
 	next.narrative.flags[HomecomingQuest.PRACTICE_STARTED_FLAG]=true
 	next.narrative.flags[HomecomingQuest.BREAKTHROUGH_FAILED_FLAG]=false
 	if not _commit(next): return false
-	_pending=0.0
+	_pending_usec=0.0
 	phase="running"
 	training.paused=false; training.started=true
 	changed.emit()
@@ -174,43 +175,45 @@ func reset() -> bool:
 		var next: MapLoadoutState=prepared.state
 		next.growth.erase("breakthrough_attempt")
 		if not _commit(next): return false
-	training=null; _pending=0.0; phase="ready"; error=""
+	training=null; _pending_usec=0.0; phase="ready"; error=""
 	changed.emit()
 	return true
 
 func advance(seconds: float) -> void:
 	if phase!="running" or not is_finite(seconds) or seconds<=0.0: return
-	_pending=minf(_pending+seconds,(limit_usec()-elapsed_usec())/1000000.0)
-	while _pending>=SETTLEMENT_STEP_SECONDS and phase=="running":
-		if not _step(minf(SETTLEMENT_STEP_SECONDS,_pending)): return
-	# A fractional final step must not leave the attempt running past its deadline.
-	if phase=="running" and _pending>0.0 and presentation_usec()>=limit_usec(): _flush()
+	_pending_usec=minf(_pending_usec+seconds*1000000.0,limit_usec()-elapsed_usec())
+	while phase=="running" and roundi(_pending_usec)>=SETTLEMENT_STEP_USEC:
+		if not _step(SETTLEMENT_STEP_USEC): return
+	if phase=="running" and presentation_usec()>=limit_usec(): _flush()
 
 func _flush() -> bool:
-	while _pending>0.0000001 and phase=="running":
-		if not _step(minf(SETTLEMENT_STEP_SECONDS,_pending)): return false
+	while phase=="running" and roundi(_pending_usec)>0:
+		if not _step(mini(SETTLEMENT_STEP_USEC,roundi(_pending_usec))): return false
 	return true
 
-func _step(seconds: float) -> bool:
+func _step(batch_usec: int) -> bool:
 	if training==null: return _fail("修炼运行状态已中断，请暂停后继续。")
-	# Keep the shared calendar boundary exact, including prior partial training days.
-	seconds=minf(seconds,training.seconds_until_day_end())
-	if not training._advance_chunk(seconds):
-		var reason := training.error
-		_pending=0.0 # Keep committed memory progress; a failed final candidate is retryable.
-		training=null
-		return _fail("突破已暂停："+reason)
-	_pending=maxf(0.0,_pending-seconds)
-	phase=str(loadout.growth.breakthrough_attempt.phase)
-	if phase in ["failed","succeeded"]:
-		_complete()
+	while batch_usec>0 and phase=="running":
+		# Carry an ordinary day's fractional remainder across the first whole simulation tick at midnight.
+		var until_midnight := ceili((60000000-int(loadout.growth.day_usec))*day_usec()/60000000.0)
+		var step_usec := mini(batch_usec,until_midnight)
+		if rule.complete_on_target: training.simulation.remaining_payment_cents=target()-progress()
+		if not training._advance_chunk(step_usec/1000000.0):
+			var reason := training.error
+			_pending_usec=0.0
+			training=null
+			return _fail("突破已暂停："+reason)
+		batch_usec-=step_usec
+		_pending_usec-=step_usec
+		phase=str(loadout.growth.breakthrough_attempt.phase)
+		if phase in ["failed","succeeded"]: _complete()
 	changed.emit()
 	return true
 
-func _settle_step(next: MapLoadoutState, seconds: float) -> String:
+func _settle_step(next: MapLoadoutState, advanced_usec: int) -> String:
 	var g := next.growth
 	var attempt: Dictionary=g.breakthrough_attempt
-	attempt.elapsed_usec=int(attempt.elapsed_usec)+roundi(seconds*1000000.0)
+	attempt.elapsed_usec=int(attempt.elapsed_usec)+advanced_usec
 	var cutoff := int(attempt.elapsed_usec)-day_usec()
 	var history: Array=attempt.get("recent_gains",[])
 	while not history.is_empty() and int(history[0].at_usec)<=cutoff: history.pop_front()

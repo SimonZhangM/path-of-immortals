@@ -166,10 +166,7 @@ static func armor_instance(index: int) -> String:
 	return ARMOR_INSTANCE if index == 0 else "run.party.%d.armor" % index
 
 func _process(delta: float) -> void:
-	if simulation == null:
-		return
-	if not _pending_consumption.is_empty():
-		simulation.clock.paused = true
+	if simulation == null or not _pending_consumption.is_empty():
 		return
 	simulation.advance(delta)
 	_publish_simulation_events()
@@ -200,6 +197,15 @@ func _flush_pending_simulation() -> bool:
 func persist_consumption() -> bool:
 	return _persist_inventory()
 
+func capture_preparation_resources(growth: Dictionary) -> void:
+	if growth.is_empty(): return
+	var member := party[0]
+	for key: String in ["hp", "stamina", "spirit"]:
+		var limit := MapPlayerStatus.map_resource_limit(key, member.definition["max_" + key], member.board.resource_bonuses, member.cultivation_rank_id)
+		var available := CultivationGrowth.cents(minf(member.get(key), limit))
+		# A larger board must not restore a balance lost on an earlier shrink.
+		growth.resources[key] = mini(int(growth.resources.get(key, available)), available)
+
 func _persist_inventory(save_layout := false) -> bool:
 	if not _pending_consumption.is_empty(): return _commit_consumption()
 	if _durable_loadout == null:
@@ -222,6 +228,8 @@ func _persist_inventory(save_layout := false) -> bool:
 	var placements: Array = []
 	if save_layout:
 		next.board_id = party[0].board.id
+		if next.board_id != _durable_snapshot.board_id and simulation.state.phase == GameState.Phase.PREPARATION:
+			capture_preparation_resources(next.growth)
 		for entry: Dictionary in party[0].inventory.get_instances():
 			# Preview/compatibility spells have no owned units and are not durable items.
 			var ids: Array = entry.units.map(func(unit: Dictionary): return unit.id).filter(func(id: String): return next.owned_units.has(id))
@@ -243,21 +251,21 @@ func _persist_inventory(save_layout := false) -> bool:
 func _retry_pending_consumption() -> bool:
 	return _pending_consumption.is_empty() or persist_consumption()
 
+func can_retry_inventory_save() -> bool:
+	return not _pending_consumption.is_empty() and _in_adjustment_phase()
+
 func _commit_consumption() -> bool:
 	# Do not replace the live simulation inventory with the saved layout.
-	var candidate := MapLoadoutState.new()
-	candidate.registry = registry
-	candidate.board = _durable_loadout.board
-	candidate.records = _durable_loadout.records
-	candidate.cultivation_rank_id = _durable_loadout.cultivation_rank_id
-	candidate.formation_icons = _durable_loadout.formation_icons
-	var error := candidate.restore(_pending_consumption)
+	var prepared := MapLoadoutStore.candidate_from_snapshot(_durable_loadout, _pending_consumption)
+	var candidate: MapLoadoutState = prepared.state
+	var error: String = prepared.error
 	if error.is_empty():
 		error = MapLoadoutStore.save(candidate, loadout_save_path)
 	if not error.is_empty():
 		consumption_save_error = error
-		if simulation != null: simulation.clock.paused = true
-		feedback.emit("阵盘与消耗存档未完成，战斗已暂停：" + error)
+		if simulation != null and simulation.state.phase == GameState.Phase.BATTLE:
+			simulation.clock.paused = true
+		feedback.emit("阵盘与消耗存档未完成，请重试：" + error)
 		push_warning(error)
 		return false
 	_durable_snapshot = candidate.snapshot()
@@ -336,10 +344,12 @@ func _inventory_result(success: bool) -> bool:
 	return success
 
 func can_edit_inventory() -> bool:
-	if not _pending_consumption.is_empty(): return false
 	return can_adjust() and (simulation.state.phase == GameState.Phase.PREPARATION or adjustment_open)
 
 func can_adjust() -> bool:
+	return _pending_consumption.is_empty() and _in_adjustment_phase()
+
+func _in_adjustment_phase() -> bool:
 	return simulation != null and (simulation.state.phase == GameState.Phase.PREPARATION or (simulation.state.phase == GameState.Phase.BATTLE and simulation.clock.paused))
 
 func board_change_error(storage_id: String) -> String:
@@ -376,10 +386,6 @@ func change_board(storage_id: String) -> bool:
 	var overflow: Array[Dictionary] = []
 	for placed: Dictionary in previous.get_instances():
 		if next_inventory.put(placed, placed.cell).is_empty(): overflow.append(placed)
-	var capacity_issue := _storage_capacity_error(overflow)
-	if not capacity_issue.is_empty():
-		feedback.emit(capacity_issue)
-		return _inventory_result(false)
 	# Keep retained instance IDs and runtime clocks; only detach actual overflow.
 	for returned: Dictionary in overflow:
 		simulation.remember_paused_item(returned.instance_id, returned.units)
@@ -389,8 +395,7 @@ func change_board(storage_id: String) -> bool:
 	member.definition.board_layout = selected.id
 	for returned: Dictionary in overflow:
 		simulation.detach(returned.instance_id)
-		if registry.get_item(returned.item_id).category != "book":
-			storage.put(returned)
+		_store_returned(returned)
 	if simulation.t01 != null:
 		simulation.t01.refresh_equipment(member)
 		simulation.t01.clamp_buff_capacities(member)
@@ -407,7 +412,8 @@ func set_adjustment(open: bool) -> bool:
 	adjustment_open = open
 	interaction_epoch += 1
 	for member in party:
-		member.inventory.locked = not can_edit_inventory()
+		# Closing the bag during a failed save must not lock the preparation board after retry.
+		member.inventory.locked = not open and (simulation == null or simulation.state.phase != GameState.Phase.PREPARATION)
 	adjustment_changed.emit()
 	return true
 
@@ -440,25 +446,21 @@ func equip(storage_id: String, member_index: int, cell: Vector2i, quantity: int 
 	var bag := party[member_index].inventory
 	var stacking := not bag.matching_stack(entry["item_id"]).is_empty()
 	var placed := ""
+	var returned := {}
 	var displaced := bag.replacement_target(entry, cell) if not stacking else ""
 	if not displaced.is_empty():
-		var capacity_issue := _storage_capacity_error([bag.get_instance(displaced)],storage_id,quantity)
-		if not capacity_issue.is_empty():
-			feedback.emit(capacity_issue)
-			return _inventory_result(false)
-		var returned := bag.replace_item(entry, cell)
+		returned = bag.replace_item(entry, cell)
 		if returned.is_empty():
 			return _inventory_result(false)
 		simulation.remember_paused_item(displaced, returned.units)
 		simulation.detach(displaced)
-		if registry.get_item(returned.item_id).category != "book":
-			storage.put(returned)
 		placed = entry.instance_id
 	else:
 		placed = bag.put(entry, cell)
 	if placed.is_empty():
 		return _inventory_result(false)
 	storage.take_units(storage_id, quantity)
+	if not returned.is_empty(): _store_returned(returned)
 	if not stacking:
 		simulation.attach(party[member_index], 0, placed, simulation.state.phase == GameState.Phase.BATTLE)
 	elif simulation.state.phase == GameState.Phase.BATTLE:
@@ -482,31 +484,27 @@ func equip_random(storage_id: String, quantity: int = 1) -> bool:
 	return equip(storage_id, selected_member_index, cells[_placement_rng.randi_range(0, cells.size() - 1)], quantity)
 
 func can_unequip(member_index: int, id: String) -> bool:
-	return can_edit_inventory() and member_index >= 0 and member_index < party.size() and party[member_index].inventory.returnable_count(id) > 0 and _storage_capacity_error([party[member_index].inventory.get_instance(id)]).is_empty()
-
-func _storage_capacity_error(additions: Array, remove_id: String = "", remove_count: int = 0) -> String:
-	if _durable_loadout == null: return ""
-	var physical := additions.filter(func(entry: Dictionary): return not entry.is_empty() and registry.get_item(entry.item_id).category != "book")
-	return MapLoadoutState.capacity_error(storage,MapLoadoutState.projected_storage(storage,physical,remove_id,remove_count),_durable_loadout.storage_capacity_limit(),registry)
+	return can_edit_inventory() and member_index >= 0 and member_index < party.size() and party[member_index].inventory.returnable_count(id) > 0
 
 func unequip(member_index: int, id: String, single: bool = false) -> bool:
 	if not can_edit_inventory() or member_index < 0 or member_index >= party.size():
 		return _inventory_result(false)
 	var bag := party[member_index].inventory
-	var capacity_issue := _storage_capacity_error([bag.get_instance(id)])
-	if not capacity_issue.is_empty():
-		feedback.emit(capacity_issue)
-		return _inventory_result(false)
 	var entry := bag.take_returnable(id, single)
 	if entry.is_empty():
 		feedback.emit("已开启的丹药需留在阵盘用完，不能收回")
 		return _inventory_result(false)
-	simulation.remember_paused_item(id, entry.units)
-	if bag.get_instance(id).is_empty():
-		simulation.detach(id)
-	if registry.get_item(entry.item_id).category != "book": storage.put(entry)
+	var removed_stack := bag.get_instance(id).is_empty()
+	simulation.remember_paused_item(id, entry.units, removed_stack)
+	if removed_stack: simulation.detach(id)
+	_store_returned(entry)
 	inventory_changed.emit()
 	return _inventory_result(true)
+
+func _store_returned(entry: Dictionary) -> void:
+	if registry.get_item(entry.item_id).category != "book":
+		# A merged card should hand back the just-removed units before unused spares.
+		storage.put(entry, simulation.state.phase == GameState.Phase.BATTLE and simulation.clock.paused)
 
 func set_speed(speed: float) -> void:
 	if simulation != null:
@@ -531,15 +529,19 @@ func request_retreat() -> bool:
 	if simulation.state.phase == GameState.Phase.PREPARATION:
 		battle_exit_requested.emit()
 		return true
-	return simulation.request_retreat()
+	if not simulation.request_retreat(): return false
+	_publish_simulation_events()
+	return true
 
 func request_battle_review() -> void:
 	if simulation != null and simulation.state.is_finished():
 		battle_review_requested.emit()
 
-func request_battle_exit() -> void:
-	if simulation != null and simulation.state.is_finished():
-		battle_exit_requested.emit()
+func request_battle_exit() -> bool:
+	if simulation == null or not simulation.state.is_finished(): return false
+	if not _retry_pending_consumption(): return false
+	battle_exit_requested.emit()
+	return true
 
 func toggle_pause() -> void:
 	if simulation != null and simulation.state.phase == GameState.Phase.BATTLE:
@@ -551,6 +553,7 @@ func toggle_pause() -> void:
 			simulation.clear_paused_returns()
 			set_adjustment(false)
 			simulation._wake_items(simulation.state.time_usec)
+			_publish_simulation_events()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
@@ -598,15 +601,14 @@ func choose_cultivation_branch(book_id: String, stage: int, choice: String) -> b
 func _save_knowledge(old: Dictionary) -> bool:
 	var error := ""
 	if use_saved_loadout and _durable_snapshot.has("growth"):
-		var prepared:=MapLoadoutStore.candidate(_durable_loadout)
-		error=prepared.error
+		var raw := _durable_snapshot.duplicate(true)
+		raw.learning = party[0].knowledge.snapshot()
+		var prepared := MapLoadoutStore.candidate_from_snapshot(_durable_loadout, raw)
+		error = prepared.error
 		if error.is_empty():
-			var next: MapLoadoutState=prepared.state
-			var raw:=_durable_snapshot.duplicate(true)
-			raw.learning=party[0].knowledge.snapshot()
-			error=next.restore(raw)
-			if error.is_empty(): error=MapLoadoutStore.save(next,loadout_save_path)
-			if error.is_empty(): _durable_snapshot=next.snapshot()
+			var next: MapLoadoutState = prepared.state
+			error = MapLoadoutStore.save(next, loadout_save_path)
+			if error.is_empty(): _durable_snapshot = next.snapshot()
 	else:
 		error=CultivationStore.save(party[0].knowledge,loadout_save_path+".cultivation.json" if use_saved_loadout else "")
 	if not error.is_empty():
@@ -635,10 +637,15 @@ func equip_learned_spell(spell_id: String, cell: Vector2i) -> bool:
 	inventory_changed.emit()
 	return true
 
+func is_item_automatic(id: String) -> bool:
+	return simulation != null and simulation.timeline != null and simulation.timeline.timers.get(id, {}).get("auto", false)
+
 func set_item_automatic(id: String, automatic: bool) -> bool:
 	if simulation==null or simulation.timeline==null or simulation._owners.get(id)!=party[0]: return false
 	if not _flush_pending_simulation(): return false
-	return simulation.timeline.set_mode(id,automatic)
+	var changed := simulation.timeline.set_mode(id,automatic)
+	_publish_simulation_events()
+	return changed
 
 func choose_armor_type(armor_type: String) -> bool:
 	if not can_adjust() or armor_type not in party[0].armor_candidates: return false
@@ -652,6 +659,7 @@ func set_all_automatic(automatic: bool) -> void:
 	if simulation!=null and simulation.timeline!=null:
 		if not _flush_pending_simulation(): return
 		simulation.timeline.set_all(party[0],automatic)
+		_publish_simulation_events()
 
 func set_prepared_enabled(id: String, enabled: bool) -> bool:
 	if simulation==null or simulation.timeline==null or simulation._owners.get(id)!=party[0]: return false
@@ -662,8 +670,7 @@ func activate_manual(id: String, target_id := "") -> bool:
 	if simulation==null or simulation.timeline==null or simulation._owners.get(id)!=party[0]: return false
 	if not _flush_pending_simulation(): return false
 	var result := simulation.timeline.request(id,target_id)
-	if result:
-		_publish_simulation_events()
+	_publish_simulation_events()
 	return result
 
 func _setup_cultivation_preview() -> void:
@@ -682,6 +689,11 @@ func _setup_cultivation_preview() -> void:
 	party[0].inventory.add_item("preview.spell",preview_spell_id,Vector2i.ZERO)
 	party[0].inventory.add_item("preview.weapon","base.map_item.qingshi_short_sword",Vector2i(0,1))
 	storage=SharedStorage.new()
+	if spell.opcode=="guard_critical":
+		# The default wolf organs cannot crit. Give the observation dummy a
+		# weapon so its first attack can trigger the prepared spell.
+		enemies[0].inventory = InventoryState.new(registry,enemies[0].board.grid_size)
+		enemies[0].inventory.add_item("preview.enemy_sword","base.map_item.qingshi_short_sword",Vector2i.ZERO)
 	enemies[0].definition.max_hp=5000
 	enemies[0].definition.name="法术观察用木桩"
 	enemies[0].definition.combat_rank=T01CombatRules.rank(party[0])
@@ -703,6 +715,8 @@ func _prepare_preview_conditions() -> void:
 			p.armor = 30
 		"thunder_counter": p.thunder_shields.assign([2.0])
 		"guard_critical":
+			simulation.timeline.timers["preview.weapon"].cd = 13_000_000.0
+			simulation.timeline.sync("preview.weapon",0)
 			simulation.t01.forced_rolls.assign([0.0,0.0,0.0,0.0,0.0,0.0])
 		"change_cd":
 			simulation.timeline.timers["preview.weapon"].cd = 20_000_000.0

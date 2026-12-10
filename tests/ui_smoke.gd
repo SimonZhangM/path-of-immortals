@@ -343,7 +343,7 @@ func _test_cultivation_and_feedback() -> void:
 		for member_card in panel.cards:
 			for effect in member_card.hit_effects:
 				effect.set_process(false)
-	_check(hit.damage_label.text == "-10" and hit.damage_label.get_theme_color("font_color") == Color("af3549"), "damage text uses actual hit value and HP color")
+	_check(hit.damage_label.text == "-10" and hit.damage_label.get_theme_color("font_color") == HitFeedback.HP_COLOR, "damage text uses actual hit value and HP color")
 	var target := manager.simulation.state.target_for(1)
 	for index in manager.party.size():
 		if manager.party[index] == target:

@@ -4,8 +4,14 @@ const color = [1, 1, 1, 1];
 
 export function sequencePhases(name, sequences) {
   if (name === '阵盘冰纹') return ['frost'];
+  if (name === '武器藤扣') return ['weaponBind'];
   if (name === '起手') return ['projectile'];
-  if (name === '完整演示') return sequences?.frost ? ['projectile', 'impact', 'frost'] : ['projectile', 'impact'];
+  if (name === '完整演示') {
+    const phases = ['projectile', 'impact'];
+    if (sequences?.frost) phases.push('frost');
+    if (sequences?.weaponBind) phases.push('weaponBind');
+    return phases;
+  }
   return [name === '飞行' || name === '飞行原位' ? 'projectile' : 'impact'];
 }
 
@@ -58,10 +64,10 @@ export function createSequenceEffect(item, images) {
       tracks = sequencePhases(name, item.sequences).map(phase => {
         const seq = item.sequences[phase], flight = phase === 'projectile';
         const moving = flight && name !== '飞行原位' && item.subject !== 'enemy';
-        const adjacentFrost = full && item.sequences.frost;
-        const frostOffset = adjacentFrost ? (projectile.frameWidth * projectile.displayScale + seq.displayExtent) / 2 + 18 : 0;
+        const adjacent = full && (phase === 'frost' || phase === 'weaponBind');
+        const sideOffset = adjacent ? (projectile.frameWidth * projectile.displayScale + seq.displayExtent) / 2 + 18 : 0;
         return { seq, start: full || name === '原地施法' ? seq.delayMs : 0, moving,
-          origin: phase === 'frost' ? frostOffset : moving ? -travel / 2 : full ? travel / 2 : 0,
+          origin: adjacent ? sideOffset : moving ? -travel / 2 : full ? travel / 2 : 0,
           originY: moving ? -rise / 2 : full ? rise / 2 : 0,
           angle: seq.inheritFlightAngle ? arrivalAngle : moving && item.previewDisplacement && seq.alignToPath !== false ? Math.atan2(rise, travel) : flight ? item.angle * Math.PI / 180 : 0 };
       });

@@ -1,6 +1,20 @@
 extends "res://tests/item_selection_tooltip_tests.gd"
 const WAREHOUSE := "base.warehouse.qingshizhen.home"
 const Transfer := preload("res://scripts/map/map_warehouse_transfer.gd")
+const FIRE_SAND := "base.map_item.t01_0115"
+const SWORD := "base.map_item.qingshi_short_sword"
+const BAG := "base.map_item.bag_board"
+const LETTER := "base.map_item.yesongnian_letter"
+
+func set_warehouse_fixture(state: MapLoadoutState, sand_count: int) -> void:
+	var snapshot := state.snapshot()
+	snapshot.owned_units = {"active.board": BAG, "key.letter": LETTER, "sword": SWORD}
+	snapshot.unit_enhancements = {}
+	snapshot.placements = []
+	snapshot.warehouses = {}
+	for i in sand_count: snapshot.owned_units["test.fire_sand.%d" % i] = FIRE_SAND
+	check(state.restore(snapshot).is_empty(), "restore warehouse fixture with protected items and loose stacks")
+
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
@@ -11,20 +25,14 @@ func run() -> void:
 	check(registry.load_base_content(),"registry")
 	var state: MapLoadoutState = MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag")).state
 	check(MapLoadoutStore.load_into(state, "").is_empty(), "initialize isolated growth before save fixture")
+	if DisplayServer.get_name() == "headless": set_warehouse_fixture(state, 20)
 	var starting_slots := state.storage_used_slots()
 	var original := state.snapshot()
-	var item := ""
-	var quantity := 0
-	for record: Dictionary in state.storage_records():
-		if record.name == "火砂": item = record.id; quantity = record.quantity
-	check(not item.is_empty(),"fixture")
+	var item := FIRE_SAND
 	if DisplayServer.get_name() == "headless":
-		for index in 19: original.owned_units["test.warehouse.stack.%d" % index] = item
-		check(state.restore(original).is_empty(),"twenty-unit stack fixture")
-		quantity += 19
 		check(Transfer.execute(state,WAREHOUSE,item,false,"").is_empty(),"deposit full stack")
 		check(state.warehouse_records(WAREHOUSE).size() == 1,"one kind stored")
-		check(state.warehouse_records(WAREHOUSE)[0].quantity == quantity,"all units stored")
+		check(state.warehouse_records(WAREHOUSE)[0].quantity == 20,"all units stored")
 		check(state.storage_used_slots() == starting_slots-1,"bag count excludes deposited kind")
 		check(state.snapshot().owned_units == original.owned_units,"ownership conserved")
 		check(not state.transfer_warehouse(WAREHOUSE,item,false).is_empty(),"repeat deposit rejected")
@@ -70,11 +78,17 @@ func run() -> void:
 		var layout := state.layout_snapshot()
 		layout.placements = [{"instance_id":unit_id,"item_id":item,"cell":[0,0],"unit_ids":[unit_id]}]
 		check(not state._validate_layout(layout).error.is_empty(),"stored units unavailable to formation")
-		check(state.restore(original).is_empty(),"reset isolated model")
-		for record: Dictionary in state.storage_records():
-			if record.get("board_layout","") == state.board.id: continue
-			check(state.transfer_warehouse(WAREHOUSE,record.id,false).is_empty(),"test overflow deposit")
-		check(state.warehouse_records(WAREHOUSE).size() > 99 and state.warehouse_capacity_limit(WAREHOUSE) == 99,"warehouse permits truthful overflow")
+		var full := original.duplicate(true)
+		var units := {}
+		for id: String in state.records:
+			if id in [SWORD, BAG, LETTER, FIRE_SAND] or not state.warehouse_deposit_error(id).is_empty(): continue
+			units["full." + id] = id
+			if units.size() == 100: break
+		full.owned_units.merge(units)
+		full.warehouses = {WAREHOUSE: units}
+		check(state.restore(full).is_empty() and state.warehouse_records(WAREHOUSE).size() == 100,"100 distinct kinds fit")
+		var at_limit := state.snapshot()
+		check(not state.transfer_warehouse(WAREHOUSE, item, false).is_empty() and state.snapshot() == at_limit,"101st kind rejected without moving any unit")
 	# Real shared layout: no production save and no input in Render mode.
 	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = ""
@@ -83,6 +97,7 @@ func run() -> void:
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(),"map ready")
+	if DisplayServer.get_name() == "headless": set_warehouse_fixture(map.loadout, 2)
 	var ui_owned: Dictionary = map.loadout.snapshot().owned_units
 	var ui_starting_slots: int = map.loadout.storage_used_slots()
 	var ui: MapInventoryScreen = map.inventory_screen
@@ -91,7 +106,7 @@ func run() -> void:
 	await settle()
 	var pane := ui.warehouse_pane
 	check(pane != null and pane.visible,"warehouse pane")
-	check(pane.storage_capacity.text == "0/99","empty warehouse uses own real zero")
+	check(pane.storage_capacity.text == "0/100","empty warehouse uses own real zero")
 	check(pane.storage_panel.size.is_equal_approx(ui.storage_panel.size),"same panel dimensions")
 	check(pane.grid.columns == 5 and pane.grid.get_theme_constant("h_separation") == ui.grid.get_theme_constant("h_separation"),"shared card layout")
 	check(pane.storage_capacity.display_font_size() == ui.storage_capacity.display_font_size(),"two storage capacity number sizes match")
@@ -105,7 +120,7 @@ func run() -> void:
 		var card := find_card(ui,item)
 		await click(card.get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)
 		check(map.loadout.warehouse_records(WAREHOUSE).size() == 1,"real right click deposits")
-		check(pane.storage_capacity.text == "1/99" and ui.storage_capacity.text == "%d/%d" % [ui_starting_slots-1,map.loadout.storage_capacity_limit()],"both counts update")
+		check(pane.storage_capacity.text == "1/100" and ui.storage_capacity.text == "%d/%d" % [ui_starting_slots-1,map.loadout.storage_capacity_limit()],"both counts update")
 		card = find_card(pane,item)
 		await click(card.get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)
 		check(map.loadout.warehouse_records(WAREHOUSE).is_empty(),"real right click withdraws")
@@ -151,7 +166,7 @@ func run() -> void:
 	ui.set_warehouse()
 	await settle()
 	check(ui.board_panel.visible and not pane.visible,"ordinary inventory restores board")
-	check(find_card(ui,"base.map_item.qinglan_board_1").equipment_actions_enabled,"normal equip restored")
+	check(find_card(ui,BAG).equipment_actions_enabled,"normal equip restored")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/inventory-capacity-art.png")

@@ -11,7 +11,7 @@ static var plaque_layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_
 static func map_title_axis_x(viewport_width: float) -> float:
 	return MAP_TITLE_CENTER_X * viewport_width / BASE_WIDTH + MAP_TITLE_OFFSET_X
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
-const RESOURCE_PATHS := ["res://assets/map-head.webp", "res://assets/map-head2.webp", "res://assets/map-head3.webp",
+const RESOURCE_PATHS := ["res://assets/map-head.webp", "res://assets/map-head3.webp",
 	"res://assets/UI-player-status-health.webp", "res://assets/UI-player-status-stamina.webp", "res://assets/UI-player-status-spirit.webp",
 	"res://assets/UI-player-status-level.webp", "res://assets/UI-player-status-coin.webp", "res://assets/UI-player-status-exp.webp"]
 
@@ -23,16 +23,14 @@ static func startup_textures(title_image: String) -> Array:
 	return paths
 
 const LEFT_REGION := Rect2(7, 45, 887, 231)
-const RIGHT_REGION := Rect2(695, 7, 1171, 689)
 const LEFT_TIP := Vector2(803, 173.5)
-const RIGHT_TIP := Vector2(14, 674)
 const LEFT_SCALE := (887.0 * 0.64 - 5.0) / 887.0
 # Preserve source aspect while narrowing by 5px, then move left5/down2.
 const LEFT_ORIGIN := Vector2(-35.32, -19.12)
 const CONNECTION_Y := LEFT_ORIGIN.y + LEFT_TIP.y * LEFT_SCALE
-const RIGHT_TIP_Y := 89.92 + 1.0
 const LINE_OVERLAP := 3.0
 const LINE_COLOR := Color("d9bb72")
+const TEXT_BRIGHTENING := 0.30
 const LINE_WIDTH := 1.2
 # Positions in the header's 1920-wide artwork.
 const NAME_AXIS := 304.0
@@ -65,13 +63,14 @@ var _map_title_origin := Vector2.ZERO
 var _map_title_art_rect := Rect2()
 var content: Control
 var left_art: TextureRect
-var right_art: TextureRect
 var background_art: TextureRect
 var connection: Line2D
 var fill: Polygon2D
 var outline: PackedVector2Array
 var settings_button: MapHeaderUtilityButton
 var tasks_button: MapHeaderUtilityButton
+var locator_button: MapHeaderUtilityButton
+var _locator_glow: Node2D
 var _save_notice: Label
 var _save_notice_tween: Tween
 
@@ -140,8 +139,6 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	map_title.size = title_size
 	map_title.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	left_art = _image("res://assets/map-head3.webp", LEFT_REGION)
-	right_art = _image("res://assets/map-head2.webp", RIGHT_REGION)
-	# Draw the continuous rule above both ornaments so head2 cannot cover its end.
 	content.add_child(connection)
 	var face := PLAYER_FRAMES.portrait_for(state.cultivation_rank_id, state.gender)
 	portrait = _image(face.atlas.resource_path, face.region)
@@ -255,6 +252,8 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 			cultivation_caption = label
 		caption_row.add_child(label)
 		var value := _label(20, colors[i].lightened(0.2), false)
+		if keys[i] == "hp":
+			value.add_theme_color_override("font_color", Color("ff727d"))
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -290,11 +289,35 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	tasks_button.size = Vector2(36, 36)
 	tasks_button.configure(MapHeaderUtilityButton.Kind.TASKS, "任务列表（功能将在后续开放）")
 	content.add_child(tasks_button)
+	locator_button = MapHeaderUtilityButton.new()
+	locator_button.name = "LocatePlayerButton"
+	locator_button.size = settings_button.size
+	locator_button.position = tasks_button.position + Vector2(0, tasks_button.size.y + 3)
+	locator_button.configure(MapHeaderUtilityButton.Kind.LOCATE_PLAYER, "定位角色")
+	content.add_child(locator_button)
+	_locator_glow = preload("res://scenes/maps/locator_button_glow.tscn").instantiate()
+	locator_button.add_child(_locator_glow)
+	_locator_glow.position = locator_button.size * 0.5
+	# The bright rim spans 83 pixels within the 100-pixel texture.
+	_locator_glow.scale = Vector2.ONE * locator_button.size.x / 83.0
+	for button: MapHeaderUtilityButton in [tasks_button, locator_button]:
+		button.pivot_offset = button.size * 0.5
+		button.scale = Vector2.ONE * 0.85
+		button.position += Vector2(4, -4)
 	state.changed.connect(refresh)
 	resized.connect(_layout)
 	_layout()
 	refresh()
 	return ""
+
+func set_locator_glow(active: bool) -> void:
+	if _locator_glow.visible == active: return
+	_locator_glow.visible = active
+	var animation: AnimationPlayer = _locator_glow.get_node("AnimationPlayer")
+	if active:
+		animation.play(&"breathe")
+	else:
+		animation.stop()
 
 func refresh() -> void:
 	if _frame_rank_id != state.cultivation_rank_id or _portrait_gender != state.gender:
@@ -356,9 +379,6 @@ func _layout() -> void:
 	background_art.position = Vector2(left_art.get_rect().end.x, 0)
 	background_art.size = Vector2(BASE_WIDTH - background_art.position.x, CONNECTION_Y)
 	var start := left_art.position + LEFT_TIP * left_scale
-	var right_scale := 43.0 / RIGHT_REGION.size.y
-	right_art.size = RIGHT_REGION.size * right_scale
-	right_art.position = Vector2(BASE_WIDTH - right_art.size.x + 1.0, RIGHT_TIP_Y - RIGHT_TIP.y * right_scale)
 	var end := Vector2(BASE_WIDTH, start.y)
 	var line_start := start - Vector2(LINE_OVERLAP, 0)
 	# Line2D interpolates vertex colors, so give the short fade its own vertices.
@@ -444,7 +464,7 @@ func _label(font_size: int, color: Color, attach: bool = true) -> Label:
 	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_color", color.lightened(TEXT_BRIGHTENING))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if attach:
 		content.add_child(label)

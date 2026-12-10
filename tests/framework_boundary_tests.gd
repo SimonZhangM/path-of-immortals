@@ -71,12 +71,13 @@ func test_rules() -> void:
 func test_growth() -> void:
 	var state := make_state()
 	var old := state.snapshot()
+	var defaults := state.initial_growth()
 	old.erase("growth")
 	var input := old.duplicate(true)
 	check(state.restore(old).is_empty(), "old missing growth restores before quest derivation")
 	check(old == input, "migration leaves caller snapshot unchanged")
 	check(CultivationGrowth.valid(state.growth) and not state.growth.is_empty(), "legacy growth is complete and valid")
-	check(state.growth == state.initial_growth(), "legacy defaults preserve prior realm/full base resources/experience")
+	check(state.growth == defaults, "legacy defaults use the configured realm, full base resources and experience")
 	old.growth = {}
 	check(state.restore(old).is_empty(), "empty legacy growth also migrates")
 	var explicit := CultivationGrowth.initial(1)
@@ -96,9 +97,155 @@ func test_growth() -> void:
 	var legacy_path := directory + "legacy.json"
 	check(Files.write(legacy_path, old) == OK, "legacy disk fixture written")
 	check(MapLoadoutStore.load_into(state, legacy_path).is_empty(), "legacy store migration succeeds")
-	check(not Files.read(legacy_path).get("growth", {}).is_empty(), "writable legacy migration persisted")
+	check(state.growth == defaults and Files.read(legacy_path).growth == JSON.parse_string(JSON.stringify(defaults)), "writable legacy file uses the configured realm and balances after another character")
+	check(state.restore(current).is_empty(), "return to the explicit character before loading the read-only slot")
+	old.erase("growth")
+	check(Files.write(Slots.quick_path(), old) == OK, "read-only legacy fixture")
+	var frozen := FileAccess.get_sha256(Slots.quick_path())
+	check(MapLoadoutStore.load_into(state, Slots.quick_path()).is_empty() and state.growth == defaults and FileAccess.get_sha256(Slots.quick_path()) == frozen, "read-only legacy file uses independent defaults without rewriting")
 	var fresh := make_state()
 	check(MapLoadoutStore.load_into(fresh, "").is_empty() and not fresh.growth.is_empty(), "empty-path entry uses shared growth defaults")
+
+func test_restore_isolation() -> void:
+	var state := make_state()
+	var book := "base.cultivation_book.fire_04"
+	state.cultivation_rank_id = "base.cultivation.qi_refining"
+	check(state.knowledge.record_achievement(state.registry.library,book,1,1), "learn a book before initializing growth")
+	var candidate := MapLoadoutStore.candidate(state)
+	check(candidate.error.is_empty() and candidate.state.cultivation_rank_id == state.cultivation_rank_id and candidate.state.knowledge.level(book) == 1, "same-character transaction retains explicit realm and learned book")
+	var raw := state.snapshot()
+	raw.growth = CultivationGrowth.initial(1)
+	check(state.restore(raw).is_empty() and state.knowledge.level(book) == 1, "establish learned first character")
+	state.knowledge.practice[book] = 12
+	state.knowledge.primary_book_id = book
+	var original := state.snapshot()
+	var old := original.duplicate(true)
+	old.erase("learning")
+	old.growth = CultivationGrowth.initial(0)
+	old.spirit_stones = 431
+	var empty := CultivationKnowledge.new().snapshot()
+	var notices := [0,0,0]
+	var live := state.knowledge
+	live.changed.connect(func(): notices[0] += 1)
+	state.changed.connect(func(): notices[1] += 1)
+	state.formations_changed.connect(func(): notices[2] += 1)
+	var invalid := old.duplicate(true)
+	invalid.board_id = "base.board.missing"
+	check(not state.restore(invalid).is_empty() and notices == [0,0,0] and state.snapshot() == original, "invalid direct legacy restore leaves the first character intact")
+	check(state.restore(old).is_empty() and state.knowledge == live and live.snapshot() == empty and notices == [1,1,1], "direct legacy restore clears all learning and publishes once")
+	check(state.restore(state.snapshot()).is_empty(), "cleared mortal ledger can be loaded again")
+	check(state.restore(original).is_empty(), "restore first character before migration write failure")
+	var before_migration := state.snapshot()
+	var path := directory + "atomic-legacy.json"
+	old.erase("learning")
+	old.growth = {}
+	check(Files.write(path, original) == OK and Files.write(path, old) == OK, "stage legacy primary and distinct backup")
+	var primary := FileAccess.get_file_as_bytes(path)
+	var backup := FileAccess.get_file_as_bytes(path+".bak")
+	var revision := state.revision
+	notices.fill(0)
+	check(DirAccess.make_dir_absolute(path+".tmp") == OK, "block migration write")
+	check(not MapLoadoutStore.load_into(state,path).is_empty() and state.snapshot() == before_migration and state.revision == revision and notices == [0,0,0], "failed migration publishes no state or signals")
+	check(FileAccess.get_file_as_bytes(path) == primary and FileAccess.get_file_as_bytes(path+".bak") == backup, "failed migration preserves both files")
+	check(DirAccess.remove_absolute(path+".tmp") == OK, "unblock same file")
+	notices.fill(0)
+	check(MapLoadoutStore.load_into(state,path).is_empty() and notices == [1,1,1] and state.knowledge == live and live.snapshot() == empty, "migration retry publishes once to original observers")
+	check(state.cultivation_rank_id == state.registry.get_character("base.character.chen_yu").cultivation_rank and state.spirit_stones == 431 and Files.read(path).learning == JSON.parse_string(JSON.stringify(empty)), "retry persists second character only")
+
+func test_backup_sources() -> void:
+	var state := make_state()
+	var fallback := state.snapshot()
+	fallback.growth = CultivationGrowth.initial(1)
+	fallback.spirit_stones = 327
+	for readonly in [false,true]:
+		var path := Slots.auto_path if readonly else directory + "backup-source.json"
+		check(Files.write(path+".bak", fallback) == OK, "create lone readable backup")
+		var backup_hash := FileAccess.get_sha256(path+".bak")
+		check(MapLoadoutStore.load_into(state, path).is_empty() and state.spirit_stones == 327, "load the sole backup")
+		check(FileAccess.file_exists(path) != readonly and FileAccess.get_sha256(path+".bak") == backup_hash, "only writable primary is repaired")
+		var before := state.snapshot()
+		var revision := state.revision
+		var notices := [0,0,0]
+		var on_change := func(): notices[0] += 1
+		var on_learn := func(): notices[1] += 1
+		var on_forms := func(): notices[2] += 1
+		state.changed.connect(on_change)
+		state.knowledge.changed.connect(on_learn)
+		state.formations_changed.connect(on_forms)
+		var invalid := fallback.duplicate(true)
+		invalid.board_id = "base.board.invalid"
+		for text: String in ["{", JSON.stringify(invalid)]:
+			var file := FileAccess.open(path,FileAccess.WRITE)
+			file.store_string(text)
+			file.close()
+			check(not MapLoadoutStore.load_into(state,path).is_empty() and state.snapshot() == before and state.revision == revision and notices == [0,0,0], "bad existing primary rejects without reading the valid backup into the model")
+			check(FileAccess.get_file_as_string(path) == text and FileAccess.get_sha256(path+".bak") == backup_hash, "bad primary and good backup both retained")
+		state.changed.disconnect(on_change)
+		state.knowledge.changed.disconnect(on_learn)
+		state.formations_changed.disconnect(on_forms)
+		# Later suites also use the reserved automatic path in this isolated directory.
+		if readonly:
+			check(DirAccess.remove_absolute(path) == OK and DirAccess.remove_absolute(path+".bak") == OK, "release isolated auto slot")
+
+func test_legacy_learning() -> void:
+	var state := make_state()
+	var spell := "base.spell.fire_01"
+	var book: String = state.registry.library.spells[spell].book_id
+	var path := directory + "sidecar-main.json"
+	var source := CultivationKnowledge.new()
+	check(source.record_achievement(state.registry.library, book, 1, 1), "prepare a learned spell requiring cultivation")
+	var raw := state.snapshot()
+	raw.growth = CultivationGrowth.initial(1)
+	raw.erase("learning")
+	check(CultivationStore.save(source, path+".cultivation.json").is_empty(), "write legacy learning sidecar")
+	check(Files.write(path, raw) == OK, "write matching main save")
+	state.cultivation_rank_id = "base.cultivation.mortal"
+	var notices: Array = []
+	var observe := func(): notices.append([state.knowledge.level(book), state.cultivation_rank_id])
+	state.knowledge.changed.connect(observe)
+	var error := MapLoadoutStore.load_into(state, path)
+	check(error.is_empty() and state.knowledge.level(book) == 1, "sidecar uses the incoming realm: " + error)
+	check(notices.size() == 1 and notices[0] == [1, CultivationGrowth.rank_id(raw.growth)], "a committed load publishes one matching learning notification")
+	check(Files.read(path).get("learning", {}).get("learned", {}).get(book, {}).get("level", 0) == 1, "working file embeds migrated learning")
+	var current := state.snapshot()
+	for id: String in current.owned_units.keys():
+		if current.owned_units[id] == spell: current.owned_units.erase(id)
+	check(state.restore(current).is_empty(), "prepare learned spell absent from inventory")
+	state.sync_learned_spells()
+	var unit := "learned." + spell
+	check(state.carried_owned().get(unit) == spell and state.selection_record(unit).get("id") == spell, "new spell is immediately selectable by unit id")
+	state.sync_learned_spells()
+	check(state.storage.entries().filter(func(e): return e.item_id == spell).size() == 1 and state.snapshot().owned_units.get(unit) == spell, "repeated learning sync keeps one spell unit")
+	var before := state.snapshot()
+	var wrong := raw.duplicate(true)
+	wrong.board_id = "base.board.missing"
+	var other := CultivationKnowledge.new()
+	check(other.acquire(state.registry.library, "base.cultivation_book.water_01") and CultivationStore.save(other,path+".cultivation.json").is_empty(), "different sidecar ready for invalid main file")
+	check(Files.write(path, wrong) == OK, "write invalid main fixture")
+	var hash_before := FileAccess.get_sha256(path)
+	notices.clear()
+	check(not MapLoadoutStore.load_into(state, path).is_empty() and notices.is_empty() and state.snapshot() == before and FileAccess.get_sha256(path) == hash_before, "invalid main cannot publish sidecar learning or mutate the live state or disk")
+	wrong.learning = other.snapshot()
+	notices.clear()
+	check(not state.restore(wrong).is_empty() and notices.is_empty() and state.snapshot() == before, "rejected embedded learning never notifies observers")
+	var empty_slot := directory + "legacy-empty.json"
+	check(Files.write(empty_slot, raw) == OK and MapLoadoutStore.load_into(state, empty_slot).is_empty() and state.knowledge.learned.is_empty(), "another legacy slot without a sidecar does not inherit the prior slot's spells")
+	var embedded := raw.duplicate(true)
+	embedded.learning = source.snapshot()
+	check(Files.write(path, embedded) == OK and MapLoadoutStore.load_into(state,path).is_empty() and state.knowledge.level(book) == 1, "embedded learning takes precedence over a different sidecar")
+	state.knowledge.changed.disconnect(observe)
+
+func test_key_equipment_restore() -> void:
+	var state := make_state()
+	var raw := state.snapshot()
+	raw.placements = []
+	for item_id: String in ["base.map_item.warm_jade","base.map_item.training_guide_stone"]:
+		var unit := "test.key." + item_id
+		raw.owned_units[unit] = item_id
+		raw.placements.append({"instance_id":unit, "item_id":item_id, "cell":[raw.placements.size(),0], "unit_ids":[unit]})
+	for realm in [0,1,0]:
+		raw.growth = CultivationGrowth.initial(realm)
+		check(state.restore(raw).is_empty() and state.inventory.get_instances().size() == 2, "both formal key artifacts retain their saved cells when changing realm")
 
 func test_sessions() -> void:
 	var state := make_state()
@@ -150,10 +297,13 @@ func test_consumption_retry() -> void:
 	var state := make_state()
 	state.growth = state.initial_growth()
 	var unit_id := ""
+	var remaining_id := ""
+	check(state.add_reward({"id":"base.map_reward.stack_test","item_id":PILL,"quantity":1}).is_empty(), "grant a second healing pill")
 	for entry: Dictionary in state.storage.entries():
 		if entry.item_id == PILL:
 			unit_id = entry.units[0].id
-			check(state.place(state.drag_data("storage", entry.instance_id), Vector2i.ZERO), "place one real healing consumable")
+			remaining_id = entry.units[1].id
+			check(state.place(state.drag_data("storage", entry.instance_id, 2), Vector2i.ZERO), "place two healing pills in one cell")
 			break
 	check(not unit_id.is_empty(), "consumable exists")
 	var path := directory + "consumption.json"
@@ -170,8 +320,10 @@ func test_consumption_retry() -> void:
 	var disk_hash := FileAccess.get_sha256(path)
 	var blocker := path + ".tmp"
 	check(DirAccess.make_dir_absolute(blocker) == OK, "block real save destination")
-	game._process(8.5)
-	check(game.party[0].inventory.get_instance(unit_id).is_empty(), "real simulation consumes pill")
+	game.set_speed(1.0)
+	game._process(0.5)
+	var live := game.party[0].inventory.get_instance(unit_id)
+	check(live.get("units", []).size() == 1 and live.units[0].id == remaining_id, "one unit remains under the running stack's timer")
 	check(not game._pending_consumption.is_empty() and game.simulation.clock.paused and not game.consumption_save_error.is_empty(), "failed save latches pause and pending snapshot")
 	check(game._durable_snapshot == before and FileAccess.get_sha256(path) == disk_hash, "failed save preserves committed state")
 	var at := game.simulation.state.time_usec
@@ -192,6 +344,9 @@ func test_consumption_retry() -> void:
 	var saved := Files.read(path)
 	check(saved.owned_units.size() == before.owned_units.size()-1 and not saved.owned_units.has(unit_id), "one and only one unit removed durably")
 	check(saved.placements.all(func(row: Dictionary): return unit_id not in row.unit_ids), "consumed placement removed durably")
+	check(saved.placements.any(func(row: Dictionary): return row.instance_id == remaining_id and row.unit_ids == [remaining_id]), "saved stack is keyed by its surviving unit")
+	var reloaded := make_state()
+	check(MapLoadoutStore.load_into(reloaded, path).is_empty() and reloaded.inventory.item_at(Vector2i.ZERO) == remaining_id, "a fresh load restores the remaining pill")
 	var committed := FileAccess.get_sha256(path)
 	check(game.persist_consumption() and FileAccess.get_sha256(path) == committed, "repeat commit is idempotent")
 	game.toggle_pause()
@@ -199,6 +354,71 @@ func test_consumption_retry() -> void:
 	game.toggle_pause()
 	game._process(0.5)
 	check(not game.simulation.clock.paused and game.simulation.state.time_usec > at, "ordinary resume still advances")
+	game.restart()
+	check(game.record_book_acquired("base.cultivation_book.metal_04"), "preparation knowledge saves after a running stack has changed head")
+	check(Files.read(path).placements == saved.placements, "knowledge save preserves the surviving unit")
+	game.free()
+
+func test_preparation_and_finished_save_order() -> void:
+	var state := make_state()
+	state.growth = CultivationGrowth.initial(2)
+	var book := "base.cultivation_book.metal_04"
+	for stage in [1, 2]:
+		check(state.knowledge.record_achievement(state.registry.library, book, stage, 2), "prepare achieved stages")
+	var path := directory + "save-order.json"
+	check(MapLoadoutStore.save(state, path).is_empty(), "write preparation fixture")
+	var game := GameManager.new()
+	game.use_saved_loadout = true
+	game.loadout_save_path = path
+	root.add_child(game)
+	game.set_process(false)
+	var unit_id := "owned." + PILL + ".0"
+	var blocker := path + ".tmp"
+	var old_hash := FileAccess.get_sha256(path)
+	check(DirAccess.make_dir_absolute(blocker) == OK, "block layout save")
+	check(game.equip(unit_id, 0, Vector2i.ZERO) and not game._pending_consumption.is_empty(), "placement is live and waiting to save")
+	check(DirAccess.remove_absolute(blocker) == OK, "restore writes before knowledge command")
+	var learning := game.party[0].knowledge.snapshot()
+	check(not game.choose_cultivation_branch(book, 2, "剑锋"), "branch cannot overtake pending layout")
+	check(not game.record_cultivation_achievement(book, 3), "stage cannot overtake pending layout")
+	var other_book := "base.cultivation_book.water_01"
+	check(game.registry.library.books.has(other_book) and not game.record_book_acquired(other_book), "book acquisition cannot overtake pending layout")
+	check(game.party[0].knowledge.snapshot() == learning and FileAccess.get_sha256(path) == old_hash, "blocked commands change neither knowledge nor disk")
+	check(game.persist_consumption(), "retry layout before recording knowledge")
+	check(game.choose_cultivation_branch(book, 2, "剑锋") and game.record_cultivation_achievement(book, 3), "knowledge commands succeed after commit")
+	var saved := Files.read(path)
+	check(saved.placements.any(func(row: Dictionary): return unit_id in row.unit_ids), "knowledge save retains new placement")
+	check(saved.learning.learned[book].branches.get("2") == "剑锋" and saved.learning.learned[book].level == 3, "layout and subsequent knowledge are durable together")
+	check(DirAccess.make_dir_absolute(blocker) == OK and game.move_item(0, unit_id, Vector2i(1, 0)), "hold a second preparation edit")
+	check(not game._pending_consumption.is_empty() and DirAccess.remove_absolute(blocker) == OK, "unblock the pending placement immediately before start")
+	game.start_battle()
+	var started_layout: Array = Files.read(path).placements
+	check(game._pending_consumption.is_empty() and started_layout.any(func(row: Dictionary): return row.instance_id == unit_id and Vector2i(int(row.cell[0]), int(row.cell[1])) == Vector2i(1, 0)), "start committed the moved placement")
+	game._process(0.5)
+	check(game.simulation.state.phase == GameState.Phase.BATTLE and not game.simulation.clock.paused and game.simulation.state.time_usec > 0, "start itself retries and advances simulation time")
+	game.free()
+
+	# One advance delivers both the real 8.5s pill use and the 9s trial deadline.
+	game = GameManager.new()
+	game.use_saved_loadout = true
+	game.loadout_save_path = path
+	root.add_child(game)
+	game.set_process(false)
+	game.simulation.time_limit_usec = 9_000_000
+	game.set_speed(1.0)
+	game.start_battle()
+	game.party[0].hp -= 20
+	check(DirAccess.make_dir_absolute(blocker) == OK, "block final consumption save")
+	game._process(9.0)
+	check(game.simulation.state.finish_reason == "timeout" and not game._pending_consumption.is_empty() and game.party[0].inventory.get_instance(unit_id).is_empty(), "one batch finishes with an uncommitted consumed pill")
+	var exits: Array[int] = []
+	game.battle_exit_requested.connect(func(): exits.append(game.simulation.state.time_usec))
+	game.request_battle_exit()
+	check(exits.is_empty() and Files.read(path).owned_units.has(unit_id), "no exit signal while final consumption is unsaved")
+	check(DirAccess.remove_absolute(blocker) == OK, "restore writes before exit retry")
+	game.request_battle_exit()
+	saved = Files.read(path)
+	check(exits.size() == 1 and not saved.owned_units.has(unit_id) and saved.learning.learned[book].level == 3, "exit retries and commits the final consumption with knowledge intact")
 	game.free()
 
 func run() -> void:
@@ -212,8 +432,13 @@ func run() -> void:
 	check(registry.load_base_content(), "base registry loads")
 	test_rules()
 	test_growth()
+	test_legacy_learning()
+	test_restore_isolation()
+	test_backup_sources()
+	test_key_equipment_restore()
 	test_sessions()
 	test_consumption_retry()
+	test_preparation_and_finished_save_order()
 	Meta.stop()
 	Session.clear_selection()
 	Files.write(directory + "validation.json", {"checks":checks, "failures":failures})

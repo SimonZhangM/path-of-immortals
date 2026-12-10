@@ -14,6 +14,17 @@ func check(ok: bool, text: String) -> void:
 	if not ok:
 		failures += 1
 		push_error(text)
+func seed_quest_save(path: String, map_id: String, point: int, gender := "female") -> void:
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(),"load character content")
+	var made := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"林溪","gender":gender,"root_selection":{"elements":["water"]}},registry)
+	check(made.error.is_empty(),"create isolated quest character")
+	if not made.error.is_empty(): return
+	var actor: MapLoadoutState = made.state
+	QuestStory.story(actor).wake_pending = false
+	actor.set_map_location(map_id,map_id+".point.n%02d"%point)
+	check(MapLoadoutStore.save(actor,path).is_empty(),"save isolated quest character")
+
 func settle() -> void:
 	for i in 5: await process_frame
 func click(control: Control) -> void:

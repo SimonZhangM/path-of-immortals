@@ -39,45 +39,57 @@ func make_battle(item_id: String = "", more: Array = []) -> BattleSimulation:
 func run() -> void:
 	check(registry.load_base_content(), "base registry: " + str(registry.errors))
 	var created := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
-	check(created.error.is_empty(), "115 catalog/registry: " + created.error + str(registry.errors))
+	check(created.error.is_empty(), "catalog/registry: " + created.error + str(registry.errors))
 	if not created.error.is_empty():
 		finish()
 		return
 	loadout = created.state
-	check(loadout.records.size() == 120 and loadout.storage_records().size() == 115, "115 initial inventory kinds plus five unowned beast materials")
-	var empty_icons := 0
-	var lower := 0
+	var original_assets := {}
+	var owned: Array = loadout.snapshot().owned_units.values()
 	for record: Dictionary in loadout.records.values():
-		if record.icon.is_empty(): empty_icons += 1
-		if record.quality == "下品" and record.get("grant_on_start", true): lower += 1
 		var item := registry.get_item(record.id)
-		check(item != null and item.effects == record.effects and item.element == record.element and item.spirit_cost == record.spirit_cost, "lossless mapping " + record.id)
-		check(not ItemTooltip.effect_text(item).is_empty(), "tooltip " + record.id)
-	check(empty_icons == 61 and lower == 27, "61 remaining blank images / 27 r1")
+		check(item != null, "catalog item registered " + record.id)
+		if item == null: continue
+		if str(record.get("asset_id", "")).begins_with("t01.asset."):
+			original_assets[record.asset_id] = true
+			check(ResourceLoader.exists(record.icon), "original equipment icon " + record.id)
+			check(owned.count(record.id) == (int(record.quantity) if record.get("grant_on_start", true) else 0), "initial quantity " + record.id)
+			check(not ItemTooltip.effect_text(item).is_empty(), "tooltip " + record.id)
+		if record.get("rule_version",0) != 1: continue
+		if record.category in ["book","spell"]: continue # Registered from the cultivation library.
+		check(item.effects == record.get("effects",[]) and item.element == record.get("element","base.element.none") and item.spirit_cost == record.get("spirit_cost",0), "lossless mapping " + record.id)
+	for n in range(1,116):
+		check(original_assets.has("t01.asset.%04d" % n), "original T01 catalog entry %d" % n)
 	check(not EffectSystem.validate_definition({"trigger":"on_activate", "effect":"unknown", "value":1}), "unknown effect rejected")
 	check(not EffectSystem.validate_definition({"trigger":"on_activate", "effect":"apply_status", "status":"未知", "value":1,"target":"enemy","gate":"hit"}), "unknown status rejected")
+	var validation := ContentRegistry.new()
+	check(validation.load_base_content(), "isolated registry for invalid definitions")
 	var invalid := T01Definition.item_record(loadout.records["base.map_item.qingshi_short_sword"])
 	invalid.id = "test.invalid.missing_hit"
 	invalid.combat.erase("hit_chance")
-	check(not registry.register_item(invalid), "attack missing explicit hit template rejected before simulation")
+	check(not validation.register_item(invalid), "attack missing explicit hit template rejected before simulation")
 	invalid = T01Definition.item_record(loadout.records["base.map_item.qingshi_short_sword"])
 	invalid.id = "test.invalid.spirit_cost"
 	invalid.spirit_cost = -1
-	check(not registry.register_item(invalid), "negative spirit cost rejected before simulation")
+	check(not validation.register_item(invalid), "negative spirit cost rejected before simulation")
 	test_save()
 	test_rules()
 	test_status_timing()
 	test_attack_boundaries()
 	test_stacks_and_control()
 	test_reactive_and_barrier()
+	for automatic in [false, true]: test_pearl_stop_and_restart(automatic)
+	test_pearl_capacity_change()
 	test_assets()
 	finish()
 
 func test_save() -> void:
+	var expected: Dictionary = loadout.snapshot().owned_units.duplicate()
+	expected["reward.base.map_reward.test.0"] = "base.map_item.warm_jade"
 	var old := {"version":1,"board_id":"base.board.bag","placements":[{"instance_id":"owned.base.map_item.qingshi_short_sword.0","item_id":"base.map_item.qingshi_short_sword","cell":[0,0]}], "granted_rewards":{"base.map_reward.test":{"item_id":"base.map_item.warm_jade","quantity":1}}}
 	check(loadout.restore(old).is_empty(), "v1 restore")
 	var current := loadout.snapshot()
-	check(current.version == 2 and current.owned_units.size() == 116 and current.content_grants.get("t01.115.v1", false), "v1 migrates receipt / owned units, reward kept")
+	check(current.version == 2 and current.owned_units == expected and current.content_grants.get("t01.115.v1", false), "v1 migrates receipt / owned units, reward kept")
 	check(loadout.restore(current).is_empty() and loadout.snapshot() == current, "v2 reload identical")
 	var pill := "owned.base.map_item.hemostatic_pill.0"
 	current.owned_units.erase(pill)
@@ -94,15 +106,18 @@ func test_save() -> void:
 	check(registry2.load_base_content(), "second registry")
 	var state2: MapLoadoutState = MapLoadoutStore.create_state(registry2, registry2.get_board("base.board.bag")).state
 	var disk_error := MapLoadoutStore.load_into(state2, file)
-	check(disk_error.is_empty() and JSON.stringify(state2.snapshot()) == JSON.stringify(loadout.snapshot()), "disk roundtrip: " + disk_error)
+	# JSON has one number type; e.g. shortcut version 1 reloads as 1.0.
+	var expected_json: Dictionary = JSON.parse_string(JSON.stringify(loadout.snapshot()))
+	var restored_json: Dictionary = JSON.parse_string(JSON.stringify(state2.snapshot()))
+	check(disk_error.is_empty() and restored_json == expected_json, "disk roundtrip: " + disk_error)
 	var v1_file := "user://t01_test_isolated_v1.json"
 	var handle := FileAccess.open(v1_file,FileAccess.WRITE)
 	handle.store_string(JSON.stringify(old))
 	handle.close()
 	check(MapLoadoutStore.load_into(state2,v1_file).is_empty(), "Windows v1 read handle closes before atomic migration")
 	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(v1_file))
-	check(written.version == 2 and written.owned_units.size() == 116 and FileAccess.file_exists(v1_file+".bak"),"v1 migration persists receipt and backup")
-	check(MapLoadoutStore.load_into(state2,v1_file).is_empty() and state2.snapshot().owned_units.size() == 116,"disk v1 retry cannot duplicate grant")
+	check(written.version == 2 and written.owned_units == expected and FileAccess.file_exists(v1_file+".bak"),"v1 migration persists receipt and backup")
+	check(MapLoadoutStore.load_into(state2,v1_file).is_empty() and state2.snapshot().owned_units == expected,"disk v1 retry cannot duplicate grant")
 
 func test_rules() -> void:
 	var sim := make_battle("base.map_item.qingshi_short_sword")
@@ -151,7 +166,7 @@ func test_rules() -> void:
 	check(p.hp == 103, "first tick exactly2s despite removed source")
 	var sim2 := make_battle("base.map_item.qingshi_short_sword", [["armor","base.map_item.coarse_cloth_armor",Vector2i(1,0)]])
 	sim2.start()
-	check(sim2.state.teams[0][0].armor == 0 and sim2.state.teams[0][0].maximum("armor") == 7, "C17 equipment grants capacity only; current armor starts at zero")
+	check(sim2.state.teams[0][0].armor == 1 and sim2.state.teams[0][0].maximum("armor") == 4, "cloth armor opens with 1 of 4 armor")
 	var buffs := make_battle("base.map_item.t01_0088")
 	var owner: PartyMemberState = buffs.state.teams[0][0]
 	check(buffs.t01.apply_status(owner,"生机",5,owner,0), "apply regen")
@@ -208,7 +223,7 @@ func test_status_timing() -> void:
 				check(r.active_injury(a, 1_000_000) == 5 and r.layers(a, status) == 5, "injury activates1s no decay")
 				check(r.restore(a, "hp", 3, 1_000_000) == 0 and a.hp == 100, "injury cannot invert healing")
 				var cost := r.costs(a, registry.get_item("base.map_item.qingshi_short_sword"), 1_000_000)
-				check(cost == Vector2(8,0), "injury only charges existing resource cost")
+				check(cost == Vector2(7,0), "injury only charges existing resource cost")
 				tick(r, a, status, 2_000_000)
 				check(r.layers(a, status) == 4, "injury first decay2s")
 			"驱散":
@@ -271,7 +286,7 @@ func test_attack_boundaries() -> void:
 	check(r.layers(b,"缠绕") == 4,"active fire consumes one entangle")
 	for category in ["artifact", "throwable"]:
 		for record: Dictionary in loadout.records.values():
-			if record.category == category and record.get("base_damage",0)>0:
+			if str(record.get("asset_id","")).begins_with("t01.asset.") and record.category == category and record.get("base_damage",0)>0:
 				var item := registry.get_item(record.id)
 				b.combat_statuses.clear()
 				r.forced_rolls.assign([0.949 if category == "artifact" else 0.899])
@@ -322,13 +337,14 @@ func test_stacks_and_control() -> void:
 	var content := LegacyCombatFixture.registry()
 	check(content.load_base_content(), "fresh stack registry")
 	var state: MapLoadoutState = MapLoadoutStore.create_state(content, content.get_board("base.board.bag")).state
+	var seed_count: int = state.snapshot().owned_units.size()
 	check(state.add_reward({"id":"base.map_reward.stack_test","item_id":"base.map_item.hemostatic_pill","quantity":11}).is_empty(), "stack test stock")
 	var id := "owned.base.map_item.hemostatic_pill.0"
 	check(state.place(state.drag_data("storage",id,5), Vector2i.ZERO),"select five from storage")
 	check(state.place(state.drag_data("storage",id,5), Vector2i(1,0)),"same item merges into one cell")
 	check(state.inventory.get_instances().size() == 1 and state.inventory.get_instances()[0].units.size() == 10,"same concrete item maximum one10 stack")
 	check(not state.place(state.drag_data("storage",id,1), Vector2i(2,0)),"eleventh cannot occupy a second cell")
-	check(state.snapshot().owned_units.size() == 126,"stack operations preserve ownership")
+	check(state.snapshot().owned_units.size() == seed_count + 11,"stack operations preserve ownership")
 	var oversized := state.snapshot()
 	for unit_id: String in oversized.owned_units:
 		if oversized.owned_units[unit_id] == "base.map_item.hemostatic_pill" and unit_id not in oversized.placements[0].unit_ids:
@@ -337,14 +353,14 @@ func test_stacks_and_control() -> void:
 	check(migrated_content.load_base_content(), "fresh migration registry")
 	var migrated: MapLoadoutState = MapLoadoutStore.create_state(migrated_content, migrated_content.get_board("base.board.bag")).state
 	check(migrated.restore(oversized).is_empty(), "old oversized stack migrates without blocking load")
-	check(migrated.inventory.get_instances().is_empty() and migrated.snapshot().owned_units.size() == 126, "old oversized stack returns all units to storage without loss")
+	check(migrated.inventory.get_instances().is_empty() and migrated.snapshot().owned_units.size() == seed_count + 11, "old oversized stack returns all units to storage without loss")
 	check(state.save_formation("消耗叠",state.formation_icons[0]).is_empty(),"save concrete stack formation")
 	var snapshot := state.snapshot()
 	var consumed_id: String = snapshot.placements[0].unit_ids.pop_front()
 	snapshot.owned_units.erase(consumed_id)
 	snapshot.placements[0].instance_id = snapshot.placements[0].unit_ids[0]
 	check(state.restore(snapshot).is_empty() and state.apply_formation(state.formations[0].id).is_empty(),"formation tolerates consumed first unit without replacement")
-	check(state.inventory.get_instances()[0].units.size() == 9 and state.snapshot().owned_units.size() == 125,"formation uses remaining9 original units and cannot recreate consumed unit")
+	check(state.inventory.get_instances()[0].units.size() == 9 and state.snapshot().owned_units.size() == seed_count + 10,"formation uses remaining9 original units and cannot recreate consumed unit")
 	var sim := make_battle("base.map_item.qingshi_short_sword")
 	sim.start()
 	var a: PartyMemberState = sim.state.teams[0][0]
@@ -385,7 +401,12 @@ func test_assets() -> void:
 		if record.category == "beast":
 			check(not InventoryState.new(registry).add_item("material", record.id, Vector2i.ZERO), "material cannot equip " + record.name)
 			continue
-		var battle := make_battle(record.id)
+		if not str(record.get("asset_id", "")).begins_with("t01.asset."): continue
+		var equipment := []
+		if record.get("requires_missing_armor",false):
+			equipment.append(["body", "base.map_item.coarse_cloth_armor", Vector2i(2,0)])
+		var battle := make_battle(record.id, equipment)
+		if not equipment.is_empty(): battle.timeline.set_mode("body", false)
 		for index in 100: battle.t01.forced_rolls.append(0.5)
 		var member: PartyMemberState = battle.state.teams[0][0]
 		member.hp = 100
@@ -394,7 +415,7 @@ func test_assets() -> void:
 		battle.start()
 		battle.advance(maxf(float(record.cooldown), 12.0) + 0.01)
 		var events := battle.drain_events()
-		var activations := events.filter(func(event: Dictionary): return event.kind == "item_activated" and event.get("owner_id") == member.id)
+		var activations := events.filter(func(event: Dictionary): return event.kind == "item_activated" and event.get("owner_id") == member.id and event.get("item_id") == record.id)
 		var periodic := not registry.get_item(record.id).effects_for("on_activate").is_empty()
 		check(not periodic or not activations.is_empty(), "actual item activation " + record.name)
 		if record.get("base_damage", 0) > 0:
@@ -428,7 +449,7 @@ func test_reactive_and_barrier() -> void:
 	var sim := make_battle(gem.id)
 	var owner: PartyMemberState = sim.state.teams[0][0]
 	var enemy: PartyMemberState = sim.state.teams[1][0]
-	owner.barrier = 50
+	owner.barrier = sim.t01.barrier_capacity(owner)
 	sim.start()
 	check(sim.state.item_runtime["test.item"].barrier_stopped and sim.state.item_runtime["test.item"].next_activation_usec == 0,"full barrier suspends pearl CD")
 	var spirit := owner.spirit
@@ -437,7 +458,7 @@ func test_reactive_and_barrier() -> void:
 	sim.advance(10.499)
 	check(sim.state.item_runtime["test.item"].activation_count == 0,"pearl cannot fire before restarted full CD")
 	sim.advance(0.001)
-	check(sim.state.item_runtime["test.item"].activation_count == 1 and owner.spirit == spirit-6,"pearl fires once and pays6 at10.5s")
+	check(sim.state.item_runtime["test.item"].activation_count == 1 and owner.spirit == spirit-3,"pearl fires once and pays3 at10.5s")
 	var cleanse := make_battle("base.map_item.detox_powder")
 	owner = cleanse.state.teams[0][0]
 	cleanse.t01.apply_status(owner,"毒蚀",5,cleanse.state.teams[1][0],0)
@@ -474,6 +495,69 @@ func test_reactive_and_barrier() -> void:
 	thunder.t01.forced_rolls.assign([0.0,0.5])
 	thunder.t01.attack_item(owner,enemy,lightning,lightning.effects[0],0,{"kind":"active"})
 	check(thunder.t01.layers(enemy,"连环") == 4,"without marks chain consumes one")
+
+func test_pearl_stop_and_restart(automatic: bool) -> void:
+	var sim := make_battle("base.map_item.t01_0096", [["blade", "base.map_item.qingshi_short_sword", Vector2i(2,0)]])
+	var player: PartyMemberState = sim.state.teams[0][0]
+	var enemy: PartyMemberState = sim.state.teams[1][0]
+	var book := "base.cultivation_book.metal_05"
+	for level in range(1,7):
+		check(player.knowledge.record_achievement(registry.library, book, level, 5), "learn weapon barrier")
+	check(player.knowledge.choose(registry.library, book, 6, "返锋"), "select return edge")
+	check(player.inventory.add_item("spell", "base.spell.metal_07", Vector2i(1,0)), "equip weapon barrier between the pearl and the blade")
+	sim.attach(player, 0, "spell", false)
+	sim.timeline.set_mode("blade", automatic)
+	sim.timeline.set_mode("spell", automatic)
+	sim.timeline.set_all(enemy, false)
+	var cap := sim.t01.barrier_capacity(player)
+	sim.cultivation.add_barrier(player, cap - 6, "setup")
+	check(sim.start(), "start pearl encounter")
+	if automatic: check(sim.timeline.change_cd("blade", 2_500_000, 0), "align blade and spell at eight seconds")
+	sim.t01.forced_rolls.assign([0.0,.99])
+	sim.advance(8)
+	var pearl: Dictionary = sim.state.item_runtime["test.item"]
+	if automatic:
+		check(sim.state.item_runtime.spell.activation_count == 1 and sim.state.item_runtime.blade.activation_count == 1, "automatic fill and spend resolve in one pass")
+		sim.timeline.set_mode("spell",false)
+		sim.timeline.set_mode("blade",false)
+	else:
+		check(sim.timeline.request("spell") and player.barrier == cap, "weapon barrier fills the remaining six")
+		check(pearl.get("barrier_stopped",false) and pearl.next_activation_usec == 0, "full shield stops earlier pearl at the cast timestamp")
+		check(sim.timeline.request("blade"), "trigger return edge manually")
+	check(player.barrier == cap - 3, "return edge spends half its own six shield")
+	var spirit := player.spirit
+	sim.clock.paused = true
+	player.inventory.locked = false
+	check(player.inventory.add_item("cap", "base.map_item.t01_0062", Vector2i(0,2)), "equip capacity headpiece while paused")
+	sim.attach(player, 0, "cap", true)
+	sim.timeline.set_mode("cap", false)
+	check(sim.t01.barrier_capacity(player) == cap + 2, "headpiece increases shield capacity")
+	sim.clock.paused = false
+	sim.advance(11)
+	check(pearl.barrier_stopped and pearl.activation_count == 0 and player.spirit == spirit, "active spending and capacity gain leave pearl stopped")
+	sim.t01.forced_rolls.assign([0.0,.99])
+	check(sim.timeline.request("test.claw") and player.barrier < cap - 3, "incoming attack actually absorbs ordinary shield")
+	check(not pearl.barrier_stopped and sim.timeline.remaining("test.item") == 10_500_000, "incoming shield loss starts full pearl cooldown")
+	sim.advance(10.499999)
+	check(pearl.activation_count == 0, "no early refill")
+	sim.advance(.000001)
+	check(pearl.activation_count == 1 and player.spirit == spirit - 3, "pearl refills and pays three spirit once")
+
+func test_pearl_capacity_change() -> void:
+	var sim := make_battle("base.map_item.t01_0096", [["cap", "base.map_item.t01_0062", Vector2i(1,0)]])
+	var player: PartyMemberState = sim.state.teams[0][0]
+	sim.cultivation.add_barrier(player, sim.t01.barrier_capacity(player) - 2, "setup")
+	check(sim.start(), "start below boosted capacity")
+	var pearl: Dictionary = sim.state.item_runtime["test.item"]
+	check(not pearl.get("barrier_stopped",false), "pearl initially running")
+	sim.clock.paused = true
+	player.inventory.locked = false
+	var entry := player.inventory.take("cap")
+	sim.detach("cap")
+	check(player.barrier == sim.t01.barrier_capacity(player) and pearl.barrier_stopped, "losing capacity reaches full and stops pearl while paused")
+	check(player.inventory.put(entry, Vector2i(1,0)) == "cap", "return headpiece")
+	sim.attach(player, 0, "cap", true)
+	check(player.barrier < sim.t01.barrier_capacity(player) and pearl.barrier_stopped, "returning capacity alone cannot release the stop")
 
 func finish() -> void:
 	print("T01 CHECKS ", checks, "; FAILURES ", failures.size())

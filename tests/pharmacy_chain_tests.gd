@@ -53,11 +53,13 @@ func run() -> void:
 	check(HomecomingQuest.story(state).active=="bridge" and MerchantRoadQuest.accepted(state),"bridge reload does not repeat or lose side acceptance")
 	map._advance_dialogue()
 	check(HomecomingQuest.story(state).active=="intro" and HomecomingQuest.story(state).line==0 and map.travel.paused,"bridge continues original first main line")
+	check(map.dialogue.text_label.get_parsed_text().contains("递到你手里。封皮上写着娘的名字"),"handover is visible before letter reward")
 	check(not HomecomingQuest.accepted(state),"main remains unaccepted during letter scene")
 	map._advance_dialogue()
 	check(HomecomingQuest.story(state).reward_pending and map.reward_dialog.visible,"original letter receipt timing preserved")
 	map._accept_reward()
 	check(HomecomingQuest.story(state).line==1 and not HomecomingQuest.accepted(state),"receiving letter resumes without early main acceptance")
+	check(map.dialogue.text_label.get_parsed_text() == HomecomingQuest.data.scenes.intro.pending_merchant_lines[1],"unfinished merchant route selects the pending letter wording")
 	advance_to_last("intro")
 	before=state.snapshot()
 	map.inventory_save_path=directory+"missing/main.json"
@@ -71,7 +73,7 @@ func run() -> void:
 	entries=QuestTracking.entries(state)
 	check(entries.any(func(e):return e.id==MerchantRoadQuest.ID) and entries.any(func(e):return e.id==HomecomingQuest.ID),"both tasks retained independently")
 	var merchant:=MerchantRoadQuest.display_entry(state,{})
-	check(merchant.objectives.size()==1 and merchant.objectives[0].targets[0].point_id=="base.map.quyu.qingshihewan.point.n17" and merchant.rewards[0].quantity==10,"side target and documented reward shown without payout")
+	check(merchant.objectives.size()==1 and merchant.objectives[0].targets[0].point_id=="base.map.quyu.qingshihewan.point.n12" and merchant.rewards[0].quantity==50,"side target and documented reward shown without payout")
 	check(state.spirit_stones==before.spirit_stones,"acceptance grants no completion reward")
 	if render:
 		map.set_task_open(true)
@@ -88,6 +90,18 @@ func run() -> void:
 	check(state.restore(old).is_empty() and HomecomingQuest.available(state),"old accepted main can pick up missing side on revisit")
 	arrive(14); advance_to_last("merchant_intro"); map._advance_dialogue()
 	check(MerchantRoadQuest.accepted(state) and HomecomingQuest.story(state).active.is_empty() and not map.travel.paused,"old main is not replayed or reset after side opening")
+	var completed_route := fixture.duplicate(true)
+	completed_route.quests[MerchantRoadQuest.ID] = MerchantRoadQuest.story(state).duplicate(true)
+	completed_route.quests[MerchantRoadQuest.ID].stage = "completed"
+	completed_route.quests[MerchantRoadQuest.ID].town_talk_done = true
+	completed_route.narrative.flags[MerchantRoadQuest.RESCUE_FLAG] = true
+	check(state.restore(completed_route).is_empty(),"restore completed merchant route before collecting the letter")
+	arrive(14)
+	check(HomecomingQuest.story(state).active == "intro" and map.dialogue.text_label.get_parsed_text() == HomecomingQuest.data.scenes.intro.lines[0],"completed route opens standard handover")
+	map._advance_dialogue()
+	check(HomecomingQuest.story(state).reward_pending and map.reward_dialog.visible,"completed route opens the same letter reward")
+	map._accept_reward()
+	check(map.dialogue.text_label.get_parsed_text() == HomecomingQuest.data.scenes.intro.lines[1],"completed route displays the regular letter wording")
 	print("PHARMACY CHAIN: %d checks, %d failures; %s"%[checks,failures,directory])
 	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures}))
 	map.deactivate_location(); map.free()

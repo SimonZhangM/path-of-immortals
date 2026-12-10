@@ -87,19 +87,25 @@ func _load_snapshot(path: String) -> String:
 	if path!=map.inventory_save_path:
 		var error: String = MapLoadoutStore.save(map.loadout,map.inventory_save_path)
 		if not error.is_empty(): return error
-	Metadata.stop()
+	var previous_path := Session.active_path
 	if not Session.begin_resume(path):
-		Metadata.start(map.inventory_save_path)
 		return "该存档已不可读取，当前游戏保持。"
+	Metadata.set_loading(true)
 	map.deactivate_location()
 	var tree := get_tree()
 	var overlay := Loading.show_for(tree, null, true)
 	await RenderingServer.frame_post_draw
-	var result := tree.change_scene_to_file("res://scenes/maps/session_start.tscn")
+	var result := _open_session_scene(tree)
 	if result!=OK:
 		overlay.queue_free()
 		Session.clear_selection()
+		Session.active_path = previous_path
+		Metadata.set_loading(false)
 		map.activate_location()
 		MapPresentation.enter_map(map.definition,0.0)
 		return "读取页面打开失败，当前游戏保持。"
+	Metadata.stop()
 	return ""
+
+func _open_session_scene(tree: SceneTree) -> Error:
+	return tree.change_scene_to_file("res://scenes/maps/session_start.tscn")

@@ -27,14 +27,17 @@ func run() -> void:
 	check(Grant.prepare(state).snapshot==state.snapshot(), "grant idempotent")
 	check(state.knowledge.snapshot()==knowledge_before, "test access never learns or picks branches")
 	for field in before:
-		if field not in ["owned_units","content_grants"]: check(before[field]==state.snapshot()[field], "grant preserves "+field)
+		if field not in ["owned_units","content_grants","map_shortcuts"]: check(before[field]==state.snapshot()[field], "grant preserves "+field)
+	var shortcuts: Dictionary = before.map_shortcuts.duplicate(true)
+	for spell_id: String in registry.library.spells: shortcuts.observed.items[spell_id]=1
+	if "base.map_shortcut.bag" not in shortcuts.unread: shortcuts.unread.append("base.map_shortcut.bag")
+	check(state.map_shortcuts==shortcuts,"grant updates only observed spell ownership and the bag notification")
 	var physical := SharedStorage.new()
 	physical.put(state._unit("physical.book", "base.cultivation_book.metal_04"))
-	var with_spell := MapLoadoutState.projected_storage(physical, [state._unit("free.spell", "base.spell.metal_01")])
-	check(MapLoadoutState.bag_used_slots(with_spell, registry)==1, "book counts, spell does not")
-	check(MapLoadoutState.capacity_error(physical, with_spell, 1, registry).is_empty(), "full bag accepts spell")
-	var with_sword := MapLoadoutState.projected_storage(with_spell, [state._unit("physical.sword", "base.map_item.qingshi_short_sword")])
-	check(not MapLoadoutState.capacity_error(with_spell, with_sword, 1, registry).is_empty(), "spell exemption does not permit extra physical item")
+	physical.put(state._unit("free.spell", "base.spell.metal_01"))
+	check(MapLoadoutState.bag_used_slots(physical, registry)==1, "book counts, spell does not")
+	physical.put(state._unit("physical.sword", "base.map_item.qingshi_short_sword"))
+	check(MapLoadoutState.bag_used_slots(physical, registry)==2, "additional physical item counts even in an overfull bag")
 	var home := "base.warehouse.qingshizhen.home"
 	check(Transfer.execute(state, home, "base.spell.metal_01", false, "").is_empty(), "store spell without changing bag slots")
 	var transfer_preview := Transfer.preview(state, home, "base.spell.metal_01", true)

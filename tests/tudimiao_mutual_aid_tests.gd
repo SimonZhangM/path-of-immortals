@@ -80,9 +80,8 @@ func run() -> void:
 	set_material(full.state, first.rewards[1].item_id, 0)
 	full.state.bag_capacity = full.state.storage_used_slots()
 	full.state.storage_capacity_rules = {"starting_capacity": 100, "test_capacity_override": 0}
-	var full_before: Dictionary = full.state.snapshot().duplicate(true)
-	check(not Aid.deliver(full.state, "", 0, 1, controller.batch).error.is_empty(), "new reward stack rejected when bag remains full")
-	check(full.state.snapshot() == full_before, "capacity failure preserves all materials and receipts")
+	check(Aid.deliver(full.state, "", 0, 1, controller.batch).error.is_empty(), "exchange grants a new reward kind into the full bag")
+	check(full.state.storage_over_capacity() and count_item(full.state, herb)==1 and count_item(full.state, first.rewards[1].item_id)==first.rewards[1].quantity, "overfull exchange charges four herbs and delivers selected reward")
 	map.inventory_save_path = OUT + "exchange.json"
 	var pill: String = first.rewards[0].item_id
 	var talisman: String = first.rewards[1].item_id

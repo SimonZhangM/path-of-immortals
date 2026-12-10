@@ -72,12 +72,7 @@ static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 		if receipt.get("withdraw",false) and state.is_key_item(units[unit_id]): return "关键物品不能存回仓库。"
 		if receipt.get("withdraw",false) and state.records[units[unit_id]].get("board_layout","") == state.board.id:
 			return "相关阵盘正在使用，暂时无法撤销。"
-	if not receipt.get("withdraw",false):
-		var additions: Array = []
-		for unit_id: String in units: additions.append(state._unit(unit_id,units[unit_id]))
-		var capacity_issue := state.storage_capacity_error(MapLoadoutState.projected_storage(state.storage,additions))
-		if not capacity_issue.is_empty(): return capacity_issue
-	else:
+	if receipt.get("withdraw",false):
 		var projected: Dictionary = state.warehouses.get(id, {}).duplicate()
 		projected.merge(units, true)
 		var capacity_issue := state.warehouse_capacity_error(id, projected)
@@ -115,8 +110,11 @@ static func preview(state: MapLoadoutState, id: String, item_id: String, withdra
 		if record.id == item_id and int(record.enhancement_level) == level: available += int(record.quantity)
 	var used := state.storage_used_slots() if withdraw else MapLoadoutState.warehouse_used_slots(state.warehouses.get(id, {}))
 	var extra := 0 if item_id.is_empty() or destination.any(func(record: Dictionary): return record.id == item_id) else 1
-	if withdraw and not MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item(item_id)): extra = 0
+	var bag_exempt := withdraw and not MapLoadoutState.counts_toward_bag_capacity(state.registry.get_item(item_id))
+	if bag_exempt: extra = 0
 	var capacity := state.storage_capacity_limit() if withdraw else state.warehouse_capacity_limit(id)
-	var blocked: bool = not withdraw and (state.is_key_item(item_id) or state.records.get(item_id,{}).get("board_layout","") == state.board.id)
-	if used+extra > maxi(used,capacity): blocked = true
-	return {"available":available,"used":used,"projected":used+extra,"capacity":capacity,"sufficient":used+extra <= capacity,"blocked":blocked}
+	var restriction := ""
+	if not withdraw and not item_id.is_empty(): restriction = state.warehouse_deposit_error(item_id)
+	var blocked := not restriction.is_empty() or (not withdraw and used + extra > maxi(used, capacity))
+	return {"available":available,"used":used,"projected":used+extra,"capacity":capacity,"sufficient":used+extra <= capacity,
+		"blocked":blocked,"restriction":restriction,"bag_exempt":bag_exempt}

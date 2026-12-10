@@ -33,5 +33,5 @@
     "res://data/map_events/baishacun_chest_n19.json",
     "res://data/map_events/baishacun_mother_home.json"
   ],
-  "player_display_scale_multiplier": 0.7333333333333334
+  "player_display_scale_multiplier": 1.0
 }

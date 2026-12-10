@@ -75,7 +75,7 @@ func preview(map: Node, resolution: Vector2i) -> void:
 			actor.position=map.content.get_global_transform_with_canvas().affine_inverse()*point
 			var median: float=packed[gender].source_median_visible_height if level==2 else base_packed[gender].idle.source_median_visible_height
 			var height: float=median*actor.get_global_transform_with_canvas().get_scale().y
-			var expected: float=106.4*factor*map.content.get_global_transform_with_canvas().get_scale().y
+			var expected: float=95.0*factor*map.content.get_global_transform_with_canvas().get_scale().y
 			check(absf(height-expected)<0.02,"rendered level/gender size")
 			actors.append(actor)
 			var label:=Label.new()
@@ -133,7 +133,7 @@ func run() -> void:
 			check(texture.atlas==sheet and texture.region==Rect2(r[0],r[1],r[2],r[3]) and frames.get_frame_duration("idle",i)==1.0,"level2 frame slice %s:%d"%[gender,i])
 		var ground: float=packed[gender].source_foot_anchor[1]-packed[gender].crop_rect_xyxy[1]
 		check(is_zero_approx(ground-entry.frame_size[1]*.5+player.offset.y) and is_zero_approx(player.offset.x),"fixed foot pivot")
-		check(is_equal_approx(float(packed[gender].source_median_visible_height)*player.scale.y,106.4),"established visible height")
+		check(is_equal_approx(float(packed[gender].source_median_visible_height)*player.scale.y,95.0),"established visible height")
 		for action in ["walk","run"]:
 			var motion: Dictionary=config.animations_by_level.level2[gender][action]
 			var first: AtlasTexture=frames.get_frame_texture(action,0)
@@ -150,10 +150,10 @@ func run() -> void:
 		var name:=scene.get_file().get_basename()
 		var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/"+name+".json"))
 		var factor: float=definition.get("player_display_scale_multiplier",1.0)
-		if name=="baishacun":check(is_equal_approx(factor,(2.0/3.0)*1.1),"village scale retained")
+		check(is_equal_approx(factor, 1.0), "region uses full player size: " + name)
 		for gender: String in COUNTS:
 			var entry: Dictionary=config.animations_by_level.level2[gender].idle
-			check(is_equal_approx(float(packed[gender].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,106.4*factor),"nine-map level2 size")
+			check(is_equal_approx(float(packed[gender].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,95.0*factor),"nine-map level2 size")
 	await preview(map,Vector2i(1920,1080))
 	await preview(map,Vector2i(2560,1440))
 	map.queue_free()

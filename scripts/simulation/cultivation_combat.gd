@@ -99,21 +99,12 @@ func can_cast(id: String, at: int) -> bool:
 		if p.opcode == "command_weapon": ids = selected_weapons(owner,id,at)
 		if ids.is_empty(): return false
 		cost += participant_cost(owner, id, at)
-		return owner.stamina >= rules.resource_q(owner,cost.x) and owner.spirit >= rules.resource_q(owner,cost.y)
+		return rules.can_pay(owner, cost)
 	return true
 
-func activation_source(id: String, at: int) -> Dictionary:
+func activation_source(id: String, at: int, cost: Vector2) -> Dictionary:
 	var member: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
-	var cost: Vector2 = sim.state.item_runtime[id].get("fee_override",rules.costs(member,item,at))
-	sim.state.item_runtime[id].erase("fee_override")
-	var extra := sim.equipment.training_extra(id,cost+participant_cost(member,id,at),at)
-	cost+=extra
-	sim.state.item_runtime[id].training_extra=extra
-	if rules.active_injury(member,at)>0 and (cost.x>0 or cost.y>0): injury_event(status_source(member,"重伤"),at)
-	member.stamina = rules.resource_q(member,member.stamina - cost.x)
-	member.spirit = rules.resource_q(member,member.spirit - cost.y)
-	sim._record_resource_payment(member,id,cost,at)
 	sim.state.item_runtime[id].activation_count += 1
 	var src := {"kind": "active", "item_id": item.id, "instance_id": id, "owner_id": member.id, "owner_name": member.definition.name, "side": sim.state.item_runtime[id].side, "category": item.category, "label": item.display_name, "stamina_cost": cost.x, "spirit_cost": cost.y, "spell": data(member, item)}
 	src.entry = member.inventory.get_instance(id).duplicate(true)
@@ -132,12 +123,13 @@ func _cast(id: String, at: int) -> void:
 	var owner: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
 	var p := data(owner, item)
-	var fees: Dictionary = sim.state.item_runtime[id].get("participant_fees", participant_fees(owner, id, at))
-	sim.state.item_runtime[id].erase("participant_fees")
-	var src := activation_source(id, at)
+	var fee := rules.pay_activation(id, at)
+	var src := activation_source(id, at, fee.cost)
 	var target := source_for(owner)
 	match p.opcode:
 		"attack":
+			if p.has("advance_cd") and not sim.timeline.timers[id].auto:
+				src.cooldown_target = sim.timeline.timers[id].selection
 			var track: Dictionary = sim._registry.library.spell_timelines.get(item.id, {})
 			if track.get("impact_usec", 0) == 0:
 				spell_attack(owner, target, item, p, src, at)
@@ -153,9 +145,7 @@ func _cast(id: String, at: int) -> void:
 			statuses(owner, target, p, {"hit": true}, at, src)
 		"sword_screen":
 			if not owner.thunder_shields.is_empty():
-				var previous := target.paralyzed_until
-				target.paralyzed_until = maxi(target.paralyzed_until, at + owner.thunder_shields.size() * 1_000_000)
-				rules.emit("control", at, {"target_id": target.id, "target_name": target.definition.name, "status": "麻痹", "until": target.paralyzed_until, "previous_expiry": previous})
+				rules.paralyze_until(target, at, at + owner.thunder_shields.size() * 1_000_000)
 				rules.discard_special(owner,"thunder_shield",at)
 			rules.discard_special(owner,"sword_screen",at)
 			owner.sword_screen = {"value": float(p.shield), "counter": float(p.get("counter", 0)), "absorption": float(p.absorption), "replay_sources": Attribution.sources(src)}
@@ -169,18 +159,14 @@ func _cast(id: String, at: int) -> void:
 			add_barrier(owner, float(weapon_attack(sim._definitions[weapon]).value) * p.ratio, item.id)
 			if p.get("return_edge", false): owner.return_edge = item.id
 		"command_weapon", "weapon_union":
-			var ids := weapons(owner, at)
-			if p.opcode == "command_weapon": ids = selected_weapons(owner,id,at)
+			var ids := fee.participants.keys()
 			rules.emit("replay_participants",at,{"items":ids})
 			var main := strongest(ids)
 			var parts: Array = []
 			var inherited: Array = []
 			for weapon: String in ids:
 				var def: ItemData = sim._definitions[weapon]
-				var cost: Vector2 = fees[weapon]
-				owner.stamina = rules.resource_q(owner,owner.stamina - rules.resource_q(owner,cost.x))
-				owner.spirit = rules.resource_q(owner,owner.spirit - rules.resource_q(owner,cost.y))
-				sim._record_resource_payment(owner,weapon,Vector2(rules.resource_q(owner,cost.x),rules.resource_q(owner,cost.y)),at)
+				var cost: Vector2 = fee.participants[weapon]
 				rules.emit("resource_cost", at, {"stamina_cost": rules.resource_q(owner, cost.x), "spirit_cost": rules.resource_q(owner, cost.y), "replay_sources": Attribution.sources(rules.item_source(weapon))})
 				var a := weapon_attack(def)
 				var ratio := float(p.main_ratio if weapon == main else p.other_ratio) if p.opcode == "weapon_union" else 1.0
@@ -228,16 +214,17 @@ func statuses(owner: PartyMemberState, target: PartyMemberState, p: Dictionary, 
 		var recipient := owner if entry.target == "self" else target
 		if entry.gate == "always" or entry.gate == "hit" and result.hit or entry.gate == "hp_damage" and result.get("hp_loss", 0) > 0 or entry.gate == "armor_damage" and result.get("armor_loss", 0) > 0:
 			var accepted := rules.apply_status(recipient, entry.status, entry.count, owner, at, false, -1, feedback)
-			if accepted and recipient.combat_statuses.has(entry.status):
+			if not accepted: continue
+			if recipient.combat_statuses.has(entry.status):
 				var pool: Dictionary = recipient.combat_statuses[entry.status]
 				if entry.status == "枯脉" and p.has("wither_resource"):
 					if not pool.has("participants"): pool.participants = {}
 					pool.participants[owner.id + ":" + p.wither_resource] = p.wither_resource
 				if entry.status == "驱散" and p.has("dispel_bonus"): pool.batches[-1].dispel_bonus = p.dispel_bonus
-				if entry.status == "驱散" and p.has("advance_cd"):
-					var caster := instance(owner, p.id)
-					var chosen := cd_target(owner, caster, p, at)
-					if not chosen.is_empty(): sim.timeline.change_cd(chosen, -roundi(p.advance_cd * 1_000_000), at)
+			# A successful application may spend all its layers cancelling lightness.
+			if entry.status == "驱散" and p.has("advance_cd"):
+				var chosen := cd_target(owner, feedback.get("instance_id", ""), p, at, feedback.get("cooldown_target", ""))
+				if not chosen.is_empty(): sim.timeline.change_cd(chosen, -roundi(p.advance_cd * 1_000_000), at)
 
 func instance(member: PartyMemberState, item_id: String) -> String:
 	for id: String in sim._definitions:
@@ -253,7 +240,7 @@ func prepared(member: PartyMemberState, opcode: String, at: int) -> String:
 		sim.timeline.settle(id, at)
 		if t.get("triggering",false) or not t.enabled or t.entry > 0 or t.cd > 0 or sim.timeline.blocked(id, at): continue
 		var cost := rules.costs(member, sim._definitions[id], at)
-		if member.stamina >= cost.x and member.spirit >= cost.y: return id
+		if rules.can_pay(member, cost): return id
 	return ""
 
 func trigger(id: String, at: int) -> Dictionary:
@@ -263,7 +250,7 @@ func trigger(id: String, at: int) -> Dictionary:
 	sim.timeline.timers[id].triggering = false
 	if not allowed: return {}
 	sim.record_trace.begin(rules.record_source(sim._owners[id], rules.item_source(id)), at, "prepared")
-	p.record_source = activation_source(id, at)
+	p.record_source = activation_source(id, at, rules.pay_activation(id, at).cost)
 	var description: String = {"dodge": "闪避本次攻击", "force_critical": "强化本次暴击", "guard_critical": "抵挡本次暴击", "followup": "触发武器追击"}.get(p.opcode, "")
 	if not description.is_empty(): rules.emit("temporary_buff", at, {"target_id": sim._owners[id].id, "target_name": sim._owners[id].definition.name, "label": description})
 	sim.record_trace.end()
@@ -271,11 +258,14 @@ func trigger(id: String, at: int) -> Dictionary:
 	return p
 
 func add_barrier(member: PartyMemberState, value: float, source: String) -> float:
-	var actual := rules.q(minf(value, maxf(0, rules.barrier_capacity(member) - member.barrier)))
+	var capacity := rules.barrier_capacity(member)
+	var actual := rules.q(minf(value, maxf(0, capacity - member.barrier)))
 	member.barrier = rules.q(member.barrier + actual)
-	if actual > 0: member.barrier_sources.append({"source": source, "value": actual, "replay_sources": Attribution.sources(sim.record_trace.current())})
 	if actual > 0:
-		rules.emit("barrier_changed", int(sim.record_trace.current().get("record_at", sim.state.time_usec)), {"target_id": member.id, "target_name": member.definition.name, "resource": "barrier", "value": actual, "after": member.barrier})
+		member.barrier_sources.append({"source": source, "value": actual, "replay_sources": Attribution.sources(sim.record_trace.current())})
+		var at := int(sim.record_trace.current().get("record_at", sim.state.time_usec))
+		if member.barrier >= capacity: rules.stop_full_barrier_items(member, at)
+		rules.emit("barrier_changed", at, {"target_id": member.id, "target_name": member.definition.name, "resource": "barrier", "value": actual, "after": member.barrier})
 	return actual
 
 func spend_barrier(member: PartyMemberState, amount: float, source := "", absorbed := false, at := 0) -> float:
@@ -427,10 +417,7 @@ func _shield_broken(defender: PartyMemberState, attacker: PartyMemberState, cont
 		if float(screen.get("counter",0))>0: counter_attack(defender,attacker,screen.counter,"metal",{},at)
 		return
 	var duration := 2_000_000 if general(defender,"thunder",1,"雷罡") else 1_000_000
-	var previous := attacker.paralyzed_until
-	attacker.paralyzed_until = maxi(attacker.paralyzed_until,at+duration)
-	rules.emit("control", at, {"target_id": attacker.id, "target_name": attacker.definition.name, "status": "麻痹", "until": attacker.paralyzed_until, "previous_expiry": previous})
-	sim.queue.schedule(attacker.paralyzed_until,"t01_wake",{},-2)
+	rules.paralyze_until(attacker, at, at + duration)
 	# Conversion waits until the whole incoming attack has finished.
 	rules.defer_thunder+=1
 	if spec(defender,"thunder",1,"回蕴"): rules.apply_status(defender,"雷蕴",3,defender,at,true)
@@ -467,7 +454,8 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 		if p.has("drain_return"): rules.restore(owner,"spirit",drained*p.drain_return,at,-1.0,source)
 	if p.has("life_per_hp") and result.hp_loss>0: rules.apply_status(owner,"生机",maxi(1,roundi(result.hp_loss*p.life_per_hp)),owner,at)
 	if p.has("poison_entangle") and before["毒蚀"]>0: rules.apply_status(target,"缠绕",p.poison_entangle,owner,at)
-	if target.hp>0 and p.has("root"): sim.timeline.apply_control(target,"root","weapons",roundi(p.root*1_000_000),owner.id,at)
+	if target.hp > 0 and p.has("root"):
+		sim.timeline.apply_control(target, "root", "weapons", roundi(p.root * 1_000_000), owner.id, at, item.id)
 	if p.get("refresh_fire",false):
 		for status in ["灼烧","破甲"]:
 			if target.combat_statuses.has(status):
@@ -478,10 +466,7 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 				_record_refresh(target, status, previous, at + 10_000_000, at)
 				rules.schedule_status(target,status)
 	if p.has("paralysis_extension") and source.get("pre_paralyzed",false):
-		var previous := target.paralyzed_until
-		target.paralyzed_until+=roundi(p.paralysis_extension*1_000_000)
-		rules.emit("control", at, {"target_id": target.id, "target_name": target.definition.name, "status": "麻痹", "until": target.paralyzed_until, "previous_expiry": previous})
-		sim.queue.schedule(target.paralyzed_until,"t01_wake",{},-2)
+		rules.paralyze_until(target, at, target.paralyzed_until + roundi(p.paralysis_extension * 1_000_000))
 	if p.get("return_resources",false):
 		var portion: float = result.effective * source.get("missing_ratio",0) / (1+source.get("missing_ratio",0))
 		var a := float(owner.spirit)/owner.maximum("spirit") if owner.maximum("spirit")>0 else 0.0
@@ -691,22 +676,18 @@ func tax_attempt(id: String, at: int) -> bool:
 	var enemy := source_for(member)
 	var tax := prepared(enemy,"tax_cast",at)
 	if tax.is_empty(): return true
-	var fees := participant_fees(member,id,at)
-	var participation := Vector2.ZERO
-	for fee: Vector2 in fees.values(): participation += fee
+	var fee := quote_participants(id, at)
 	var p := trigger(tax,at)
 	if p.is_empty(): return true
 	var extra := Vector2(item.stamina_cost,item.spirit_cost)*float(p.surcharge)
-	var normal := rules.costs(member,item,at,1.0,extra)
-	var enough := member.stamina>=rules.resource_q(member,normal.x+participation.x) and member.spirit>=rules.resource_q(member,normal.y+participation.y)
+	fee = rules.quote_fee(id, at, extra, fee)
+	var total := fee.cost + fee.participant_total
+	var enough := rules.can_pay(member, total)
 	# New injury is applied after the fee snapshot and cannot affect this cast.
-	sim.state.item_runtime[id].fee_override=normal
-	sim.state.item_runtime[id].participant_fees=fees
+	if enough: sim.state.item_runtime[id].fee_override = fee
 	sim.record_trace.resume(p.record_source)
 	rules.apply_status(member,"重伤",p.injury,enemy,at)
 	if not enough:
-		sim.state.item_runtime[id].erase("fee_override")
-		sim.state.item_runtime[id].erase("participant_fees")
 		sim.timeline.activation_failed(id,at,"cast_tax")
 		sim.timeline.restart(id,at)
 		rules.emit("cast_interrupted",at,{"item_id":item.id,"label":"镇脉诀","target_name":member.definition.name})
@@ -722,17 +703,27 @@ func selected_weapons(owner: PartyMemberState, caster: String, at: int) -> Array
 	if not selected.is_empty(): return [selected] if selected in ids else []
 	return [ids[0]] if not ids.is_empty() else []
 
-func participant_cost(owner: PartyMemberState, id: String, at: int) -> Vector2:
-	var result := Vector2.ZERO
-	for fee: Vector2 in participant_fees(owner,id,at).values(): result += fee
-	return result
+func quote_participants(id: String, at: int) -> T01CombatRules.ActionFee:
+	var owner: PartyMemberState = sim._owners[id]
+	var fee := _participant_quote(owner, id, at, true)
+	if not fee.participants.is_empty() and rules.active_injury(owner, at) > 0:
+		var uninjured := participant_cost(owner, id, at, false)
+		if fee.participant_total.x > uninjured.x or fee.participant_total.y > uninjured.y:
+			fee.injury_source = status_source(owner, "重伤")
+	return fee
 
-func participant_fees(owner: PartyMemberState, id: String, at: int) -> Dictionary:
-	var p := data(owner,sim._definitions[id])
-	var result := {}
-	if p.get("opcode") not in ["command_weapon","weapon_union"]: return result
-	var ids := selected_weapons(owner,id,at) if p.opcode=="command_weapon" else weapons(owner,at)
+func participant_cost(owner: PartyMemberState, id: String, at: int, include_injury := true) -> Vector2:
+	return _participant_quote(owner, id, at, include_injury).participant_total
+
+func _participant_quote(owner: PartyMemberState, id: String, at: int, include_injury: bool) -> T01CombatRules.ActionFee:
+	var fee := T01CombatRules.ActionFee.new()
+	var opcode: String = data(owner, sim._definitions[id]).get("opcode", "")
+	if opcode not in ["command_weapon", "weapon_union"]: return fee
+	fee.participant_scale = 0.5 if opcode == "weapon_union" else 1.0
+	var ids := selected_weapons(owner,id,at) if opcode=="command_weapon" else weapons(owner,at)
 	for weapon: String in ids:
-		var cost := rules.costs(owner,sim._definitions[weapon],at,0.5 if p.opcode=="weapon_union" else 1.0)
-		result[weapon]=Vector2(rules.q(cost.x),rules.q(cost.y))
-	return result
+		var cost := rules.costs(owner,sim._definitions[weapon],at,fee.participant_scale,Vector2.ZERO,include_injury)
+		var rounded := Vector2(rules.q(cost.x), rules.q(cost.y))
+		fee.participants[weapon] = rounded
+		fee.participant_total += rounded
+	return fee

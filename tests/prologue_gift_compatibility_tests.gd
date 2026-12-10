@@ -44,17 +44,23 @@ func run() -> void:
 	check(branch.restore(packed).is_empty(),"full-bag fixture has no existing board stack")
 	branch.storage_capacity_rules=state.storage_capacity_rules.duplicate(true)
 	branch.storage_capacity_rules.test_capacity_override=branch.storage_used_slots()
+	var pending := branch.snapshot()
+	var gift: Dictionary = RiverQuest.data.scenes.gift_board.reward
+	var gift_path := directory+"parcel.json"
+	check(RiverQuest.command(branch,gift_path,"accept").is_empty() and branch.storage_over_capacity(),"full bag receives board immediately")
+	check(branch.has_reward(gift.id) and RiverQuest.story(branch).parcels.is_empty() and RiverQuest.training_notice_pending(branch),"board receipt unlocks training without a parcel")
+	check(MapLoadoutStore.load_into(branch,gift_path).is_empty() and branch.carried_owned().values().count(gift.item_id)==1,"overfull board receipt survives reload")
+	# A pre-change parcel has already advanced past the reward prompt.
+	var old_gift: Dictionary = pending.quests[RiverQuest.ID]
+	old_gift.parcels.gift_board = gift.duplicate(true)
+	old_gift.reward_pending = false
+	old_gift.line += 1
+	check(branch.restore(pending).is_empty() and not branch.has_reward(gift.id),"legacy parcel awaiting collection")
 	var before := branch.snapshot()
-	check(not RiverQuest.command(branch,directory+"parcel.json","accept").is_empty() and branch.snapshot()==before,"full bag leaves pending board unchanged")
-	check(RiverQuest.command(branch,directory+"parcel.json","reserve").is_empty(),"board can be reserved")
-	check(RiverQuest.command(branch,directory+"parcel.json","advance").is_empty(),"reserved board continues final thanks")
-	check(RiverQuest.arrival(branch,RiverQuest.TOWN,RiverQuest.data.scenes.closing.point_id).is_empty(),"reserved board cannot complete clinic")
-	branch.storage_capacity_rules.test_capacity_override=999
-	var count := branch.carried_owned().values().count("base.map_item.qinglan_board_1")
-	check(RiverQuest.command(branch,directory+"parcel.json","claim_parcels").is_empty(),"board parcel claim succeeds")
-	check(branch.carried_owned().values().count("base.map_item.qinglan_board_1")==count+1,"parcel grants exactly one board")
-	check(RiverQuest.arrival(branch,RiverQuest.TOWN,RiverQuest.data.scenes.closing.point_id)=="closing","actual board receipt unlocks closing")
-	check(RiverQuest.command(branch,directory+"parcel.json","claim_parcels").is_empty() and branch.carried_owned().values().count("base.map_item.qinglan_board_1")==count+1,"parcel claim is idempotent")
+	check(not RiverQuest.command(branch,directory+"missing/fail.json","claim_parcels").is_empty() and branch.snapshot()==before,"save failure retains legacy parcel")
+	check(RiverQuest.command(branch,gift_path,"claim_parcels").is_empty() and branch.storage_over_capacity(),"legacy parcel collected without freeing a slot")
+	check(branch.has_reward(gift.id) and RiverQuest.story(branch).parcels.is_empty() and RiverQuest.training_notice_pending(branch),"collection publishes board and removes parcel together")
+	check(MapLoadoutStore.load_into(branch,gift_path).is_empty() and RiverQuest.command(branch,gift_path,"claim_parcels").is_empty() and branch.carried_owned().values().count(gift.item_id)==1,"reloading and retrying never duplicates the board")
 	var old_closing := legacy.duplicate(true)
 	old_closing.quests[RiverQuest.ID].merge({"active":"closing","line":1,"location":{"map_id":RiverQuest.TOWN,"point_id":RiverQuest.data.scenes.closing.point_id}},true)
 	check(branch.restore(old_closing).is_empty(),"legacy active closing restores without board receipt")
@@ -66,6 +72,19 @@ func run() -> void:
 	check(branch.restore(legacy).is_empty(),"legacy completed guidance restores")
 	var expected_scene := "preparation" if int(branch.growth.realm)==0 else ""
 	check(HomecomingQuest.ready_for_practice(branch) and HomecomingQuest.arrival(branch,HomecomingQuest.data.home.map_id,HomecomingQuest.data.home.point_id)==expected_scene,"completed guidance retained; only mortal saves receive supplementary teaching")
+	# An old cultivator can still be on the mother's reward line after the stone lost key-item status.
+	var guide: Dictionary = HomecomingQuest.data.scenes.guidance.reward
+	var gift_save := branch.snapshot()
+	gift_save.growth = CultivationGrowth.initial(1)
+	gift_save.map_location = HomecomingQuest.data.home.duplicate()
+	gift_save.quests[HomecomingQuest.ID].merge({"guidance_completed":false,"active":"guidance","location":gift_save.map_location.duplicate(),"line":int(HomecomingQuest.data.scenes.guidance.reward_after_line),"reward_pending":true},true)
+	for unit: String in gift_save.owned_units.keys():
+		if gift_save.owned_units[unit]==guide.item_id: gift_save.owned_units.erase(unit)
+	check(branch.restore(gift_save).is_empty() and not branch.records[guide.item_id].key_item,"legacy guide is ordinary at qi")
+	branch.storage_capacity_rules.test_capacity_override=branch.storage_used_slots()
+	var guide_path := directory+"guide.json"
+	check(HomecomingQuest.command(branch,guide_path,"accept").is_empty() and branch.storage_over_capacity(),"full bag receives mother's ordinary guide stone")
+	check(MapLoadoutStore.load_into(branch,guide_path).is_empty() and branch.has_reward(guide.id) and branch.carried_owned().values().count(guide.item_id)==1 and not HomecomingQuest.story(branch).reward_pending and HomecomingQuest.story(branch).line==int(HomecomingQuest.data.scenes.guidance.reward_after_line)+1,"guide receipt and next line survive reload together")
 	var result := {"checks":checks,"failures":failures,"directory":directory,"render":render}
 	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
 	print("PROLOGUE_GIFT_COMPATIBILITY "+JSON.stringify(result))

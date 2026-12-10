@@ -38,6 +38,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,31)
 	await switch_to("qingshizhen",31)
 	check(HerbQuest.configuration_error().is_empty(),"authored errand data valid")
 	check(entry().is_empty(),"unaccepted side quest hidden from task list")
@@ -47,7 +48,7 @@ func run() -> void:
 	check(not HerbQuest.exit_blocked(state,RiverQuest.TOWN,"base.map.quyu.qingshizhen.point.n04"),"herb slope exit stays available")
 	var fixture := state.snapshot()
 	for id: String in fixture.quests[QuestState.ID].counts:
-		fixture.quests[QuestState.ID].counts[id] = 1
+		fixture.quests[QuestState.ID].counts[id] = 3 if id in ["kuaiye","xilutai"] else 1
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	for unit: String in fixture.owned_units.keys():
 		if fixture.owned_units[unit]==HerbQuest.data.item_id:
@@ -148,7 +149,7 @@ func run() -> void:
 		if amount<3:
 			check(not result.is_empty() and candidate.snapshot()==before_delivery,"insufficient pending delivery stays atomic")
 		else:
-			check(result.is_empty() and HerbQuest.quantity(candidate)==0 and candidate.spirit_stones==int(before_delivery.spirit_stones)+6,"exactly three delivers all and pays six")
+			check(result.is_empty() and HerbQuest.quantity(candidate)==0 and candidate.spirit_stones==int(before_delivery.spirit_stones)+12,"three herbs pay twelve stones")
 	check(state.restore(empty_bag).is_empty(),"restore main test before stocked flow")
 	check(state.add_reward({"id":"base.map_reward.test.clinic_herbs.stock","item_id":HerbQuest.data.item_id,"quantity":4}).is_empty(),"four herbs in carried inventory")
 	check(entry().stage_id=="returning" and entry().objectives.size()==2,"stock unlocks delivery objective")
@@ -161,16 +162,16 @@ func run() -> void:
 	check(state.restore(stocked).is_empty(),"restore available stock")
 	var normal_wallet := state.snapshot()
 	var full_wallet := normal_wallet.duplicate(true)
-	full_wallet.spirit_stones = 1000000000
-	check(state.restore(full_wallet).is_empty(),"full wallet fixture before arrival")
-	check(MapLoadoutStore.save(state,path).is_empty(),"save carried herbs and full wallet")
+	full_wallet.spirit_stones = MapLoadoutState.MAX_INTEGER
+	check(state.restore(full_wallet).is_empty(),"integer-limit balance fixture before arrival")
+	check(MapLoadoutStore.save(state,path).is_empty(),"save carried herbs and integer-limit balance")
 	await switch_to("qingshizhen",32)
-	check(not map.event_state.is_active(),"full wallet prevents automatic delivery")
+	check(not map.event_state.is_active(),"integer-limit balance prevents automatic delivery")
 	await open_clinic()
 	normal_wallet.map_location = state.map_location.duplicate(true)
 	await click(map.clinic_dialog.herb_quest_button)
-	check(map.event_state.phase=="clinic" and HerbQuest.story(state).active.is_empty() and HerbQuest.quantity(state)==4,"full wallet remains in dismissible clinic without consuming herbs")
-	check(not HerbQuest.command(state,path,"begin","delivery").is_empty(),"transaction also rejects full wallet before opening delivery")
+	check(map.event_state.phase=="clinic" and HerbQuest.story(state).active.is_empty() and HerbQuest.quantity(state)==4,"integer-limit balance remains in dismissible clinic without consuming herbs")
+	check(not HerbQuest.command(state,path,"begin","delivery").is_empty(),"transaction also rejects integer-limit balance before opening delivery")
 	check(state.restore(normal_wallet).is_empty(),"restore wallet after capacity check")
 	await click(map.clinic_dialog.herb_quest_button)
 	finish_herb_scene("delivery")
@@ -182,7 +183,7 @@ func run() -> void:
 	check(map.reward_dialog.visible and HerbQuest.story(state).reward_pending,"payment resumes after reload")
 	await shot("side-payment")
 	await click(map.reward_dialog.accept_button)
-	check(state.spirit_stones==stones+6 and HerbQuest.quantity(state)==1 and HerbQuest.story(state).completed,"real receipt consumes exactly three herbs, pays six stones and completes side")
+	check(state.spirit_stones==stones+12 and HerbQuest.quantity(state)==1 and HerbQuest.story(state).completed,"real receipt consumes exactly three herbs, pays twelve stones and completes side")
 	check(entry().objectives.all(func(row): return row.completed) and entry().stage_id=="completed","completed objectives survive consumed inventory")
 	before = state.snapshot()
 	check(HerbQuest.command(state,path,"accept").is_empty() and state.snapshot()==before,"repeated receipt cannot pay twice")

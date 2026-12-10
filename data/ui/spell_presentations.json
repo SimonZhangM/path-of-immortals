@@ -505,7 +505,7 @@
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
     "summary": "直接水属性攻击。",
     "branch_descriptions": {
-      "凝锋": "本体伤害＋25%，盾后余伤再＋10%，可继续扣甲和气血。",
+      "凝锋": "本体伤害＋25%，实际打到气血的部分再增加10%。",
       "覆霜": "命中施加3层寒霜。"
     }
   },
@@ -595,7 +595,7 @@
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
     "summary": "高威力水属性攻击。",
     "branch_descriptions": {
-      "断江": "本体伤害＋40%，盾后余伤再＋15%，可继续扣甲和气血。",
+      "断江": "本体伤害＋40%，实际打到气血的部分再增加15%。",
       "覆海": "本体伤害－20%，命中施加6层寒霜。"
     }
   },
@@ -745,7 +745,7 @@
     "placement_mode": "approved_fire_top_aligned_bottom_overlap",
     "summary": "直接火属性攻击。",
     "branch_descriptions": {
-      "烈锋": "本体伤害＋25%，盾后余伤再＋10%，可继续扣甲和气血。",
+      "烈锋": "本体伤害＋25%，实际打到气血的部分再增加10%。",
       "蓄焰": "命中后自身获得3层附炎。"
     }
   },
@@ -1315,7 +1315,7 @@
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
     "summary": "高威力风属性攻击。",
     "branch_descriptions": {
-      "贯日": "本体伤害＋40%，盾后余伤再＋15%，可继续扣甲和气血。",
+      "贯日": "本体伤害＋40%，实际打到气血的部分再增加15%。",
       "逐隙": "每层预存失衡使本体伤害＋1%，本项最高＋50%；命中再施加6层失衡。"
     }
   },

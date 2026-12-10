@@ -9,8 +9,13 @@ signal board_layout_changed
 const PULSE_DURATION := 0.24
 const FLASH_SHADER := preload("res://scripts/ui/item_flash.gdshader")
 const WEAPON_FEEDBACK := preload("res://scripts/ui/weapon_activation_feedback.gd")
+const SpellSlotParticles := preload("res://scripts/ui/spell_slot_particles.gd")
+const BattleItemArt := preload("res://scripts/ui/battle_item_artwork.gd")
 var _pulses: Dictionary = {}
+var _spell_bursts: Dictionary[String, float] = {}
+var _spell_fx_time := 0.0
 var _weapon_feedback: Dictionary = {}
+var _weapon_binds: Dictionary = {}
 
 var _hover_dimensions := Vector2i.ONE
 var manager: GameManager
@@ -21,7 +26,9 @@ var show_cooldown_badges := true:
 	set(value):
 		if show_cooldown_badges == value: return
 		show_cooldown_badges = value
-		if not value: _clear_weapon_feedback()
+		if not value:
+			_clear_weapon_feedback()
+			_spell_bursts.clear()
 		queue_redraw()
 var display_side: float = 0.0
 var input_art_bounds_only := false
@@ -143,6 +150,15 @@ func _has_point(point: Vector2) -> bool:
 	return (visible_art_rect() if input_art_bounds_only else Rect2(Vector2.ZERO, size)).has_point(point)
 
 func _process(delta: float) -> void:
+	if manager != null and manager.simulation != null and manager.simulation.state.phase == GameState.Phase.BATTLE:
+		if not manager.simulation.clock.paused:
+			_spell_fx_time += delta
+		for id: String in _spell_bursts.keys():
+			if _spell_fx_time - _spell_bursts[id] >= SpellSlotParticles.BURST_SECONDS or inventory.get_instance(id).is_empty():
+				_spell_bursts.erase(id)
+			queue_redraw()
+	else:
+		_spell_bursts.clear()
 	for id in _weapon_feedback.keys():
 		var effect = _weapon_feedback[id]
 		effect.advance(delta)
@@ -185,33 +201,68 @@ func _refresh_artworks() -> void:
 	for id in _pulses:
 		if inventory.get_instance(id).is_empty(): entries.append(_pulses[id].entry)
 	var visible_ids := {}
+	var root_control: Dictionary = {}
+	var bind: Dictionary = {}
+	var now := 0
+	var sim := manager.simulation
+	if not replay_mode and sim != null and sim.timeline != null and sim.state.phase == GameState.Phase.BATTLE:
+		now = sim.presentation_time_usec()
+		root_control = sim.timeline.weapon_root(member, now)
+		if root_control.has("source_item_id"):
+			var track: Dictionary = manager.registry.library.spell_timelines.get(root_control.source_item_id, {})
+			bind = track.get("sequences", {}).get("weaponBind", {})
 	for instance: Dictionary in entries:
 		var id: String = instance.instance_id
 		visible_ids[id] = true
 		var item := manager.registry.item_for_entry(instance)
 		if not _artworks.has(id):
-			var art := MapItemArtwork.new()
+			var art := BattleItemArt.new()
 			art.configure(MapItemArtwork.battle_record(manager, item))
-			preload("res://scripts/ui/enhancement_badge.gd").add_to(art, EquipmentEnhancement.level(instance))
 			art.show_behind_parent = true
 			add_child(art)
+			art.attach_board_badge(EquipmentEnhancement.level(instance))
 			_artworks[id] = art
+			queue_redraw()
 		var footprint := board_layout.footprint_rect(instance.cell, Vector2i(1,2) if instance.get("vertical_book",false) else item.grid_size, size)
 		var enlargement := pulse_scale(_pulses[id].elapsed / PULSE_DURATION) if _pulses.has(id) else 1.0
 		_artworks[id].place_on_board(footprint, enlargement)
+		if not bind.is_empty() and item.category == "weapon" and sim.timeline.timers.has(id):
+			_place_weapon_bind(id, footprint, bind, now - int(root_control.applied_at))
 		if _weapon_feedback.has(id):
 			_weapon_feedback[id].layout_from(_artworks[id], footprint)
 			_artworks[id].position.x += _weapon_feedback[id].shake_x()
-		_artworks[id].modulate.a = 0.25 if _native_drag_active and _drag_instance == id else 1.0
+		_artworks[id].set_board_opacity(0.25 if _native_drag_active and _drag_instance == id else 1.0)
+	for id in _weapon_binds.keys():
+		if bind.is_empty() or not visible_ids.has(id) or not sim.timeline.timers.has(id):
+			_weapon_binds[id].hide()
+			_weapon_binds[id].queue_free()
+			_weapon_binds.erase(id)
 	for id in _artworks.keys():
 		if not visible_ids.has(id):
-			remove_child(_artworks[id])
-			_artworks[id].queue_free()
+			_artworks[id].remove_from_board()
 			_artworks.erase(id)
 	if _frost_recipient != null:
 		if _frost_layer.get_index() != get_child_count() - 1:
 			move_child(_frost_layer, -1)
 		_refresh_frost(member)
+
+func _place_weapon_bind(id: String, footprint: Rect2, seq: Dictionary, elapsed: int) -> void:
+	var sprite: Sprite2D = _weapon_binds.get(id)
+	if sprite == null:
+		sprite = Sprite2D.new()
+		sprite.centered = false
+		sprite.z_index = 4
+		add_child(sprite)
+		_weapon_binds[id] = sprite
+	var path := "res://" + str(seq.sheet)
+	if sprite.texture == null or sprite.texture.resource_path != path:
+		sprite.texture = load(path)
+		sprite.hframes = int(seq.columns)
+		sprite.vframes = int(seq.rows)
+		sprite.offset = -Vector2(seq.anchor[0], seq.anchor[1])
+	sprite.frame = clampi(floori(elapsed * float(seq.fps) / 1_000_000), 0, int(seq.frameCount) - 1)
+	sprite.position = footprint.get_center()
+	sprite.scale = Vector2.ONE * minf(footprint.size.x, footprint.size.y) * float(seq.footprintRatio) / float(seq.sourceExtent)
 
 func _on_presentation_events(events: Array[Dictionary]) -> void:
 	var owner: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
@@ -220,7 +271,12 @@ func _on_presentation_events(events: Array[Dictionary]) -> void:
 			continue
 		var entry: Dictionary = event["entry"]
 		var id: String = entry["instance_id"]
-		if manager.registry.item_for_entry(entry).category == "weapon":
+		var item := manager.registry.item_for_entry(entry)
+		if item.category == "spell":
+			if event.kind == "item_activated" and show_cooldown_badges and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
+				_spell_bursts[id] = _spell_fx_time
+			continue
+		if item.category == "weapon":
 			if not show_cooldown_badges: continue
 			if _weapon_feedback.has(id): _weapon_feedback[id].queue_free()
 			var effect = WEAPON_FEEDBACK.new()
@@ -262,6 +318,7 @@ func cooldown_progress(instance_id: String) -> float:
 
 func reset_interaction() -> void:
 	_clear_weapon_feedback()
+	_spell_bursts.clear()
 	_generation += 1
 	selected_instance = ""
 	_drag_instance = ""
@@ -334,6 +391,10 @@ func _draw() -> void:
 		var rect := board_layout.footprint_rect(instance["cell"], Vector2i(1,2) if instance.get("vertical_book",false) else item.grid_size, size).grow(-4)
 		var id: String = instance["instance_id"]
 		var ghost := inventory.get_instance(id).is_empty()
+		var art: BattleItemArt = _artworks.get(id)
+		var remaining := 0
+		if art != null:
+			remaining = art.update_sweep(rect, manager.simulation, item, id, manager.registry, show_cooldown_badges and not replay_mode and not ghost)
 		if replay_mode:
 			if not ghost: _draw_replay(rect,item,manager.simulation.replay.item(id))
 			continue
@@ -349,21 +410,20 @@ func _draw() -> void:
 				pulse["overlay"].modulate.a = 0.26 * sin(PI * t)
 		if ghost:
 			continue
-		var remaining := manager.simulation.cooling_remaining_usec(instance["instance_id"])
-		if remaining > 0 and show_cooldown_badges:
-			CooldownRing.paint_text(self, rotation_ring_center(rect, item), str(ceili(remaining / 1_000_000.0)), 22 if compact else 32)
-		var cycle := 2_000_000 if item.category == "talisman" and TalismanRules.subtype(item) == "instant" else item.cooldown_usec
-		if remaining == 0 and cycle > 0:
-			var seconds := cycle / 1_000_000.0
-			var left := seconds if manager.simulation.state.phase == GameState.Phase.PREPARATION else seconds * (1.0 - cooldown_progress(id))
-			if manager.simulation.state.phase == GameState.Phase.PREPARATION and item.combat.get("first_ready",false): left = 0
-			if show_cooldown_badges:
-				CooldownRing.paint(self, rotation_ring_center(rect, item), 23, left, seconds, CooldownRing.tint(manager.registry, item.element))
-			if manager.simulation.state.item_runtime.get(id,{}).get("barrier_stopped",false):
-				draw_string(get_theme_default_font(),rect.position+Vector2(8,25),"灵盾已满·停用",HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-16,16,Color.WHITE)
+		if item.category == "spell" and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
+			var waiting: bool = manager.simulation.state.item_runtime.get(id, {}).get("manual_spell_ready", false)
+			if _spell_bursts.has(id) or waiting:
+				# Draw below the CD badge, along the same inset as the actual spell artwork.
+				SpellSlotParticles.paint(self, rect.grow(1), item.element, _spell_fx_time, _spell_bursts.get(id, -1.0))
+		if remaining > 0:
+			CooldownRing.paint_entry(self, rect, remaining, manager.simulation.insertion_cooldown_usec, CooldownRing.tint(manager.registry, item.element))
+		if remaining == 0 and manager.simulation.state.item_runtime.get(id,{}).get("barrier_stopped",false):
+			draw_string(get_theme_default_font(),rect.position+Vector2(8,25),"灵盾已满·停用",HORIZONTAL_ALIGNMENT_LEFT,rect.size.x-16,16,Color.WHITE)
 		if item.is_consumable():
 			var badge_size := Vector2(19, 20) if compact else Vector2(28, 25)
 			var badge := Rect2(rect.end - badge_size, badge_size)
+			if remaining > 0 and show_cooldown_badges:
+				badge.position.x = rect.position.x
 			draw_rect(badge, Color("152124"))
 			draw_string(get_theme_default_font(), badge.position + Vector2(0, badge_size.y - 4), str(instance["units"].size()), HORIZONTAL_ALIGNMENT_CENTER, badge_size.x, 13 if compact else 16, Color("f4d48e"))
 	if _hover_item != null and _hover_cell.x > -100:
@@ -385,6 +445,8 @@ func _gui_input(event: InputEvent) -> void:
 			var item := manager.registry.item_for_entry(inventory.get_instance(id))
 			if item.category == "talisman":
 				if TalismanRules.subtype(item) == "passive": feedback.emit("被动型符箓在条件满足时自动触发")
+				elif manager.is_item_automatic(id):
+					feedback.emit("此符箓已设为自动使用")
 				elif manager.activate_manual(id): feedback.emit("已使用" + item.display_name)
 				else: feedback.emit("当前无法使用：请检查灵力、使用间隔与持续符箓名额")
 				accept_event()
@@ -409,7 +471,8 @@ func _gui_input(event: InputEvent) -> void:
 			selection_changed.emit(instance["item_id"])
 		elif not selected_instance.is_empty():
 			var moved := manager.move_item(member_index, selected_instance, cell)
-			feedback.emit("已调整位置" if moved else "此处放不下：不能越界或与其他装备重叠")
+			if manager.consumption_save_error.is_empty():
+				feedback.emit("已调整位置" if moved else "此处放不下：不能越界或与其他装备重叠")
 		queue_redraw()
 		accept_event()
 
@@ -488,11 +551,13 @@ func _drop_data(point: Vector2, data: Variant) -> void:
 	if _can_drop_data(point, data):
 		if data.get("kind") == "battle_board":
 			request_board_change(data)
-		elif data.get("kind") == "storage":
-			manager.equip(data["storage_id"], member_index, _hover_cell, int(data.get("quantity", 1)))
 		else:
-			manager.move_item(member_index, data["instance_id"], _hover_cell)
-		feedback.emit("已调整位置")
+			var moved: bool
+			if data.get("kind") == "storage":
+				moved = manager.equip(data["storage_id"], member_index, _hover_cell, int(data.get("quantity", 1)))
+			else:
+				moved = manager.move_item(member_index, data["instance_id"], _hover_cell)
+			if moved and manager.consumption_save_error.is_empty(): feedback.emit("已调整位置")
 	_drag_instance = ""
 	_hover_cell = Vector2i(-100, -100)
 	queue_redraw()

@@ -62,8 +62,9 @@ func test_quest_capacity(source: MapLoadoutState) -> void:
 	check(MapLoadoutStore.save(state,"res://artifacts/capacity-quest-items.json").is_empty(),"quest fixture saved")
 	check(MapLoadoutStore.load_into(state,"res://artifacts/capacity-quest-items.json").is_empty() and state.storage_used_slots()==100,"saved quest items retain capacity exemption")
 	var before := state.snapshot()
-	check(not MapLoadoutStore.claim_reward(state,{"id":"base.map_reward.capacity_ordinary_control","item_id":SWORD,"quantity":1},"").is_empty(),"ordinary reward still requires free capacity")
-	check(state.snapshot()==before,"rejected ordinary reward is atomic")
+	var ordinary := {"id":"base.map_reward.capacity_ordinary_control","item_id":SWORD,"quantity":1}
+	check(MapLoadoutStore.claim_reward(state,ordinary,"").is_empty() and state.storage_used_slots()==101 and state.has_reward(ordinary.id),"ordinary reward enters an overfull bag")
+	check(state.restore(before).is_empty(),"restore fixture for guide protection")
 	var next := state.snapshot()
 	next.growth=CultivationGrowth.initial(0)
 	next.learning=CultivationKnowledge.new().snapshot()
@@ -108,17 +109,18 @@ func run() -> void:
 	next.warehouses = {HOME:{"warehouse.sword":SWORD}}
 	check(state.restore(next).is_empty(), "warehouse fixture")
 	var before := state.snapshot()
-	check(not Transfer.execute(state,HOME,SWORD,true,"").is_empty(), "new kind withdrawal rejected at 100")
-	check(state.snapshot()==before, "rejected withdrawal preserves both sides")
-	check(not Transfer.execute(state,HOME,"",true,"",true).is_empty(), "withdraw all cannot bypass capacity")
-	check(state.snapshot()==before, "bulk rejection is atomic")
-	check(Transfer.preview(state,HOME,SWORD,true).blocked, "warehouse preview blocks new kind")
+	check(not Transfer.preview(state,HOME,SWORD,true).blocked, "withdraw preview allows a new bag kind")
+	check(Transfer.execute(state,HOME,SWORD,true,"").is_empty() and state.storage_used_slots()==101 and state.snapshot().owned_units==before.owned_units, "withdraw a new kind into a full bag")
+	check(state.restore(before).is_empty() and Transfer.execute(state,HOME,"",true,"",true).is_empty() and state.storage_used_slots()==101, "bulk withdrawal allows overflow")
+	check(state.restore(before).is_empty(), "restore full purchase fixture")
 	var shop := MapShop.new()
 	check(shop.load_catalog("res://data/shops/qingshizhen_shop.json",state).is_empty(), "shop loads")
-	check(not shop.purchase(state,SWORD,1,"").is_empty(), "purchase rejects a new kind at capacity")
-	check(state.snapshot()==before, "purchase rejection preserves money and serial")
-	check(not MapLoadoutStore.claim_reward(state,{"id":"base.map_reward.capacity_test","item_id":SWORD,"quantity":1},"").is_empty(), "claim awaits free space")
-	check(state.snapshot()==before, "rejected reward preserves claim receipt")
+	state.shop_stocks[shop.definition.id]={"month":MapShop.Stock.month(state.calendar),"items":[SWORD],"sold":[],"material_purchases":{}}
+	var purchase_path := "user://full-bag-purchase.json"
+	check(shop.purchase(state,SWORD,1,purchase_path).is_empty(), "new kind purchased at capacity")
+	check(MapLoadoutStore.load_into(state,purchase_path).is_empty() and state.storage_used_slots()==101 and state.carried_owned().values().count(SWORD)==1, "purchased unit survives reload in the bag")
+	check(state.purchase_serial==int(before.purchase_serial)+1 and state.spirit_stones==int(before.spirit_stones)-shop.buy_unit_price(SWORD) and shop.available_quantity(state,SWORD)==0, "one payment, one transaction and one stock deduction")
+	check(state.restore(before).is_empty(), "reset for warehouse undo")
 	var existing: String = state.storage.entries()[0].item_id
 	next = state.snapshot()
 	next.owned_units["warehouse.same"] = existing
@@ -130,9 +132,8 @@ func run() -> void:
 	check(result.error.is_empty() and state.storage_used_slots()==99, "deposit frees one kind")
 	check(Transfer.execute(state,HOME,SWORD,true,"").is_empty() and state.storage_used_slots()==100, "withdraw into freed slot")
 	before = state.snapshot()
-	check(not Transfer.undo(state,result.receipt,"").is_empty(), "undo cannot overfill freed slot")
-	check(state.snapshot()==before, "failed undo retains exact units")
-	check(not Transfer.undo_error(state,result.receipt).is_empty(), "history explains capacity block")
+	check(Transfer.undo_error(state,result.receipt).is_empty() and Transfer.undo(state,result.receipt,"").is_empty(), "undo returns a kind even above the limit")
+	check(state.storage_used_slots()==101 and state.snapshot().owned_units==before.owned_units, "undo preserves exact ownership")
 	state = fixture(source,105)
 	var owned: Dictionary = state.snapshot().owned_units.duplicate()
 	for index in 5:
@@ -142,9 +143,9 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,"res://artifacts/capacity-isolated.json").is_empty(), "save organized state")
 	var reloaded: MapLoadoutState = MapLoadoutStore.candidate(source).state
 	check(MapLoadoutStore.load_into(reloaded,"res://artifacts/capacity-isolated.json").is_empty(), "reload organized state")
-	check(not Transfer.execute(reloaded,HOME,"",true,"",true).is_empty(), "restriction survives reload")
+	check(Transfer.execute(reloaded,HOME,"",true,"",true).is_empty() and reloaded.storage_used_slots()==105 and reloaded.snapshot().owned_units==owned, "withdraw all after reload preserves every unit")
 
-	# A fully equipped kind is absent from the bag; returning it needs a slot.
+	# Returning a fully equipped kind raises the bag count, including during swaps.
 	state = fixture(source,100,[SWORD])
 	check(state.save_formation("空阵型",state.formation_icons[0],"",false,false).is_empty(), "empty formation")
 	var empty_id: String = state.formations[0].id
@@ -153,23 +154,21 @@ func run() -> void:
 	next.placements = [{"instance_id":"equipped.sword","item_id":SWORD,"unit_ids":["equipped.sword"],"cell":[0,0]}]
 	check(state.restore(next).is_empty(), "equipped fixture")
 	before = state.snapshot()
-	check(not state.take_back(state.drag_data("board","equipped.sword")), "unequip rejected when bag full")
-	check(state.snapshot()==before, "unequip keeps board and bag unchanged")
-	check(state.apply_formation(empty_id).contains("容量不足"), "formation cannot overflow bag")
-	check(state.snapshot()==before, "formation failure atomic")
+	check(state.take_back(state.drag_data("board","equipped.sword")) and state.storage_used_slots()==101 and state.snapshot().owned_units==before.owned_units, "unequip can overfill without losing the sword")
+	check(state.restore(before).is_empty() and state.apply_formation(empty_id).is_empty() and state.storage_used_slots()==101, "applying an empty formation can overfill")
+	check(state.restore(before).is_empty(), "restore equipped fixture")
 	var knife := "base.map_item.t01_0002"
 	next = state.snapshot()
 	next.owned_units["extra.knife"] = knife
 	check(state.restore(next).is_empty(), "swap stack fixture")
 	var knife_entry: Dictionary = state.storage.entries().filter(func(row: Dictionary): return row.item_id==knife)[0]
 	before = state.snapshot()
-	check(not state.place(state.drag_data("storage",knife_entry.instance_id),Vector2i.ZERO), "swap cannot add displaced kind while incoming stack remains")
-	check(state.snapshot()==before, "swap failure atomic")
-	check(state.select_board("base.map_item.qinglan_board_1").is_empty(), "larger board retains layout")
+	check(state.place(state.drag_data("storage",knife_entry.instance_id),Vector2i.ZERO) and state.storage_used_slots()==101 and state.snapshot().owned_units==before.owned_units, "swap returns displaced sword even with spare knives in the bag")
+	check(state.restore(before).is_empty() and state.select_board("base.map_item.qinglan_board_1").is_empty(), "larger board retains layout")
 	check(state.place(state.drag_data("board","equipped.sword"),Vector2i(3,0)), "place sword beyond small board")
 	before = state.snapshot()
-	check(state.select_board("base.map_item.bag_board").contains("容量不足"), "smaller board cannot overflow bag")
-	check(state.snapshot()==before, "board change failure atomic")
+	check(state.select_board("base.map_item.bag_board").is_empty() and state.storage_used_slots()==101 and state.snapshot().owned_units==before.owned_units, "smaller board returns overflow to bag")
+	check(state.restore(before).is_empty(), "restore battle preparation fixture")
 	var battle_path := "res://artifacts/capacity-battle.json"
 	check(MapLoadoutStore.save(state,battle_path).is_empty(), "isolated battle fixture saved")
 	var game := GameManager.new()
@@ -178,14 +177,14 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	check(game.startup_error.is_empty(), "battle manager starts")
-	check(not game.unequip(0,"equipped.sword"), "battle unequip obeys capacity")
-	check(not game.equip(knife_entry.instance_id,0,Vector2i(3,0)), "battle swap obeys capacity")
-	check(not game.change_board("capacity.base.map_item.bag_board"), "battle board change obeys capacity")
-	check(game.storage.entries().size()==100 and not game.party[0].inventory.get_instance("equipped.sword").is_empty(), "failed battle commands preserve inventory")
+	check(game.can_unequip(0,"equipped.sword") and game.unequip(0,"equipped.sword"), "battle unequip into full bag")
+	check(game.equip("equipped.sword",0,Vector2i(3,0)), "return same sword to board")
+	check(game.equip(knife_entry.instance_id,0,Vector2i(3,0)) and game.storage.quantities_by_item().get(SWORD,0)==1, "battle swap returns sword while retaining other knife")
+	check(game.change_board("capacity.base.map_item.bag_board") and game.party[0].board.id=="base.board.bag", "battle board change returns displaced equipment")
 	game.queue_free()
 	await process_frame
 
-	# Victory drops are explicitly exempt, but the loaded map must disable running.
+	# Victory drops also enter the bag immediately; the loaded map disables running.
 	var enemy := source.registry.get_enemy("base.enemy.grey_ridge_wolf")
 	if enemy.is_empty():
 		for row: Dictionary in source.registry._enemies.values():
@@ -228,8 +227,17 @@ func run() -> void:
 	await process_frame
 	check(map.loadout.restore(state.snapshot()).is_empty(), "map accepts overfull battle return")
 	check(not map.travel.running_allowed, "loaded overfull bag disables map running")
+	# Follow a multi-edge path so the same journey normally qualifies for running.
+	map.travel.exploration_enabled = false
+	for target: String in map.travel.node_positions:
+		if map.travel.shortest_path(map.travel.current_node_id,target).size()>1:
+			map.travel.request_destination(target)
+			break
+	var start_position: Vector2 = map.travel.map_position
+	map.travel.advance(0.025)
+	check(map.travel.mode=="walk" and map.travel.map_position!=start_position,"overloaded player can keep walking on a long route")
 	for row: String in loot_ids: map.loadout.transfer_warehouse(HOME,row,false)
-	check(map.loadout.storage_used_slots()==100 and map.travel.running_allowed, "organizing to exactly 100 restores running immediately")
+	check(map.loadout.storage_used_slots()==100 and map.travel.running_allowed and map.travel.mode=="run", "organizing to exactly 100 restores running on the same route")
 	map.inventory_screen.set_warehouse(HOME)
 	map.inventory_screen.show()
 	for index in 8: await process_frame

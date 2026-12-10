@@ -7,7 +7,7 @@
       "level": 1,
       "spell": {
         "name": "燃灵指",
-        "description": "：命中并直接削减目标6点灵力。 基础伤害10；冷却4秒；本术消耗4灵力。",
+        "description": "：命中并直接削减目标6点灵力。 基础伤害10；冷却4秒；本术消耗2灵力。",
         "icon": "res://assets/UI-water-canglanranlingjue-effect-01-ranlingzhi.webp"
       },
       "choices": [
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "断脉印",
-        "description": "：命中施加4层枯脉。 基础伤害18；冷却6秒；本术消耗8灵力。",
+        "description": "：命中施加4层枯脉。 基础伤害18；冷却6秒；本术消耗4灵力。",
         "icon": "res://assets/UI-water-canglanranlingjue-effect-04-duanmaiyin.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "寒潮锁阵",
-        "description": "：命中施加6层寒霜，通常仍只触发1层冻结。 基础伤害16；冷却8秒；本术消耗12灵力。",
+        "description": "：命中施加6层寒霜，通常仍只触发1层冻结。 基础伤害16；冷却8秒；本术消耗6灵力。",
         "icon": "res://assets/UI-water-canglanranlingjue-effect-07-hanchaosuozhen.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "归墟断流",
-        "description": "：按目标现有灵力、体力的平均缺失比例P增伤：基础伤害×（1＋P），最高两倍。 基础伤害60；冷却10秒；本术消耗20灵力。",
+        "description": "：按目标现有灵力、体力的平均缺失比例P增伤：基础伤害×（1＋P），最高两倍。 基础伤害60；冷却10秒；本术消耗10灵力。",
         "icon": "res://assets/UI-water-canglanranlingjue-effect-10-guixuduanliu.webp"
       },
       "choices": [

@@ -15,6 +15,21 @@ func check(ok: bool, label: String) -> void:
 		printerr("FAIL: ", label)
 
 func run() -> void:
+	var spear_only := OS.get_environment("XUANTINGQIANG_ONLY") == "1"
+	if not spear_only:
+		for branch: String in ["", "疾电", "刻雷"]:
+			await check_spell("base.spell.thunder_01", branch, 3.0 if branch == "疾电" else 4.0, 300_000, ["miss", "hit"])
+		if OS.get_environment("LEIGUANGZHI_ONLY") == "1":
+			print("LEIGUANGZHI ARRIVAL: %d checks, %d failures" % [checks, failures])
+			quit(1 if failures else 0)
+			return
+	await check_spell("base.spell.thunder_02", "", 6, 400_000, ["hit", "armored"])
+	await check_spell("base.spell.thunder_02", "贯霆", 6, 400_000, ["hit"])
+	await check_spell("base.spell.thunder_02", "引印", 6, 400_000, ["hit", "armored", "miss", "cross_threshold"])
+	if spear_only:
+		print("XUANTINGQIANG ARRIVAL: %d checks, %d failures" % [checks, failures])
+		quit(1 if failures else 0)
+		return
 	await check_spell("base.spell.fire_01", "蓄焰", 4, 400_000)
 	await check_spell("base.spell.fire_02", "熔锋", 6, 333_333)
 	for branch: String in ["", "凝锋", "覆霜"]:
@@ -28,7 +43,12 @@ func run() -> void:
 	for branch: String in ["", "深蚀", "回流"]:
 		await check_spell("base.spell.water_05", branch, 4, 333_333)
 	await check_spell("base.spell.water_08", "", 10, 666_667)
-	await check_spell("base.spell.wood_01", "", 4, 400_000)
+	for branch: String in ["", "锐刺", "毒芽"]:
+		await check_spell("base.spell.wood_01", branch, 4, 400_000)
+	for branch: String in ["", "连刃", "缚刃"]:
+		await check_spell("base.spell.wood_02", branch, 4.5 if branch == "连刃" else 6.0, 400_000)
+	await check_spell("base.spell.wood_03", "", 8, 500_000)
+	await check_spell("base.spell.wood_04", "", 10, 900_000)
 	await check_spell("base.spell.fire_03", "焚印", 8, 400_000)
 	await check_spell("base.spell.fire_04", "", 10, 533_333)
 	await check_spell("base.spell.fire_04", "天火余烬", 10, 533_333)
@@ -38,8 +58,142 @@ func run() -> void:
 		await check_self_cast(branch)
 	for branch: String in ["", "深熔", "炽裂"]:
 		await check_immediate_impact(branch)
+	await check_contact_track("base.spell.fire_07", 8, 0, 30, "灼烧", 6)
+	await check_contact_track("base.spell.water_06", 6, 0, 18, "枯脉", 4)
+	await check_contact_track("base.spell.water_07", 8, 200_000, 16, "寒霜", 6)
+	await check_contact_track("base.spell.wood_05", 5, 266_667, 8, "缠绕", 3)
+	await check_contact_track("base.spell.wood_06", 6, 300_000, 18, "毒蚀", 4)
+	await check_lotus_casts()
 	print("SPELL ARRIVAL: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_lotus_casts() -> void:
+	for variant: String in ["", "急生", "长养", "full_hp"]:
+		var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
+		var game: GameManager = scene.get_node("GameManager")
+		var ui = scene.get_node("MainUI")
+		game.preview_spell_id = "base.spell.wood_07"
+		game.preview_branch = "" if variant == "full_hp" else variant
+		root.add_child(scene)
+		game.set_process(false)
+		ui.set_process(false)
+		for i in 3: await process_frame
+		game.restart()
+		game.start_battle()
+		game.set_speed(1)
+		game.simulation.timeline.set_mode("preview.weapon", false)
+		game.simulation.timeline.set_all(game.enemies[0], false)
+		for i in 3: await process_frame
+		var caster := game.party[0]
+		if variant == "full_hp": caster.hp = caster.maximum("hp")
+		var hp := caster.hp
+		var healing := float({"急生": 22.5, "长养": 11.25, "full_hp": 0.0}.get(variant, 15.0))
+		var layers := 6 if variant == "长养" else 4
+		sounds.clear()
+		ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
+		game._process(7.999999)
+		ui._process(0)
+		check(caster.hp == hp and ui._spell_sequences.is_empty() and sounds.is_empty(), "lotus waits for cast")
+		game._process(.000001)
+		ui._process(0)
+		check(is_equal_approx(caster.hp, hp+T01CombatRules.resource_q(caster, healing)) and game.simulation.t01.layers(caster,"生机") == layers, "lotus restores HP and applies regeneration on first cel: "+variant)
+		check(ui._spell_sequences.size()==1 and sounds==["magic"], "one lotus and one spell sound even at full health")
+		if ui._spell_sequences.size()==1:
+			var flower: Sprite2D = ui._spell_sequences[0]
+			var portrait: TextureRect = ui.ally_panel.cards[0].portrait
+			var center := portrait.get_global_transform_with_canvas()*(portrait.size*.5)
+			check(flower.texture.resource_path == "res://assets/battle-vfx-wood-huichunshu-cast.png" and flower.frame==0 and
+				(flower.get_global_transform_with_canvas()*(flower.offset+Vector2(160,160))).distance_to(center)<.1, "registered atlas and caster portrait heart")
+			var until_tick := int(caster.combat_statuses["生机"].next)-game.simulation.state.time_usec
+			game._process(until_tick/1_000_000.0)
+			ui._process(0)
+			check(ui._spell_sequences==[flower] and flower.frame==30 and game.simulation.t01.layers(caster,"生机")==layers-1, "status tick continues the same lotus")
+			check(sounds.count("magic")==1 and sounds.count("restore")==int(variant!="full_hp"), "regeneration keeps its own sound on actual recovery")
+			game._process(.2)
+			ui._process(0)
+			check(ui._spell_sequences.is_empty(), "lotus clears at 1.20 seconds")
+		scene.queue_free()
+		await process_frame
+
+func check_contact_track(spell: String, cooldown: int, travel_usec: int, damage: int, status: String, layers: int) -> void:
+	var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
+	var game: GameManager = scene.get_node("GameManager")
+	var ui = scene.get_node("MainUI")
+	game.preview_spell_id = spell
+	game.enemy_id = "base.enemy.shilianmukui"
+	root.add_child(scene)
+	game.set_process(false)
+	ui.set_process(false)
+	for i in 3: await process_frame
+	game.presentation_events.connect(func(batch): events.append_array(batch))
+	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
+	var contact := cooldown * 1_000_000 + travel_usec
+	var trials := ["hit", "miss"]
+	if spell == "base.spell.water_07": trials.append_array(["extend", "cleanse"])
+	for trial: String in trials:
+		game.restart()
+		game.start_battle()
+		game.set_speed(1)
+		var target := game.enemies[0]
+		game.simulation.timeline.set_mode("preview.weapon", false)
+		game.simulation.timeline.set_all(target, false)
+		for i in 3: await process_frame
+		events.clear()
+		sounds.clear()
+		var hp := target.hp
+		var spirit := game.party[0].spirit
+		game.simulation.t01.forced_rolls.assign([1.0 if trial == "miss" else 0.0, 0.0])
+		game._process((contact - 1) / 1_000_000.0)
+		ui._process(0)
+		check(target.hp == hp and game.simulation.t01.layers(target, status) == 0 and sounds.count("magic") == 0, spell + " no effect before contact")
+		check((game.party[0].spirit < spirit) == (travel_usec > 0) and ui._spell_sequences.size() == int(travel_usec > 0), spell + " only windup pays and plays before contact")
+		game._process(0.000001)
+		ui._process(0)
+		var hit := trial != "miss"
+		var launches := events.filter(func(e): return e.kind == "spell_launch")
+		var impacts := events.filter(func(e): return e.kind == "spell_impact")
+		check(launches.size() == int(travel_usec > 0) and (launches.is_empty() or launches[0].at_usec == cooldown * 1_000_000), spell + " launch timestamp")
+		check(impacts.size() == int(hit) and (impacts.is_empty() or impacts[0].at_usec == contact) and sounds.count("magic") == int(hit), spell + " single impact and sound on hit")
+		check(target.hp == hp - damage * int(hit) and ui._spell_sequences.size() == int(hit), spell + " contact damage and impact sprite")
+		if spell == "base.spell.water_07":
+			var board: InventoryView = ui.enemy_panel.bags[0]
+			board._process(0)
+			var ice := board.get_node_or_null("SpellBoardFrost") as TextureRect
+			check((is_instance_valid(ice) and ice.is_visible_in_tree()) == hit, "frost overlay only on landed lock")
+			check(game.simulation.t01.layers(target, status) == (layers - 1) * int(hit), "one of the six frost layers is spent to freeze on hit")
+			if hit:
+				check(target.frozen_until == contact + 500_000, "basic lock freezes for half a second")
+				check_frost_thaw(game, ui, board, target, trial, contact)
+		else:
+			check(game.simulation.t01.layers(target, status) == layers * int(hit), spell + " applies status only on hit")
+			events.clear()
+			game._process(1.0)
+			ui._process(0)
+			check(not events.any(func(e): return e.kind == "spell_impact") and sounds.count("magic") == int(hit), spell + " status tick does not replay the impact")
+	scene.queue_free()
+	await process_frame
+
+func check_frost_thaw(game: GameManager, ui: Control, board: InventoryView, target: PartyMemberState, trial: String, contact: int) -> void:
+	game._process(0.2)
+	var at := contact + 200_000
+	var thaw := contact + 500_000
+	if trial == "extend":
+		game.simulation.timeline.apply_control(target, "freeze", "all", 300_000, "test", at)
+		thaw += 300_000
+	elif trial == "cleanse":
+		game.simulation.timeline.clear_control(target, "all", ["freeze"], at)
+		thaw = at
+	var ice := board.get_node_or_null("SpellBoardFrost") as TextureRect
+	if not is_instance_valid(ice): return # The contact assertion reports a missing overlay.
+	if thaw > at:
+		game._process((thaw - at - 1) / 1_000_000.0)
+		ui._process(0)
+		board._process(0)
+		check(ice.is_visible_in_tree(), "board frost remains until actual thaw: " + trial)
+		game._process(0.000001)
+	ui._process(0)
+	board._process(0)
+	check(not ice.is_visible_in_tree() and target.frozen_until <= thaw, "board frost clears on actual thaw: " + trial)
 
 func check_immediate_impact(branch: String) -> void:
 	var spell := "base.spell.fire_06"
@@ -175,7 +329,7 @@ func check_self_cast(branch: String) -> void:
 	scene.queue_free()
 	await process_frame
 
-func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int) -> void:
+func check_spell(spell: String, branch: String, cooldown: float, travel_usec: int, trials: Array = ["miss", "hit", "shielded", "armored", "lethal"]) -> void:
 	var scene := load("res://scenes/main/cultivation_preview.tscn").instantiate() as Node
 	var game: GameManager = scene.get_node("GameManager")
 	var ui = scene.get_node("MainUI")
@@ -189,14 +343,27 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 	for i in 3: await process_frame
 	check(game.startup_error.is_empty(), "battle scene loads")
 	check(ui.game_audio.players["magic"].stream.resource_path == "res://assets/sfx-magic.ogg", "default spell impact file")
+	if not game.registry.library.spell_timelines.has(spell):
+		check(false, spell + " missing formal timeline")
+		scene.queue_free()
+		await process_frame
+		return
 	var track: Dictionary = game.registry.library.spell_timelines[spell]
 	var projectile: Dictionary = track.sequences.projectile
 	var impact: Dictionary = track.sequences.impact
-	var contact_at := cooldown * 1_000_000 + travel_usec
+	var contact_at := roundi(cooldown * 1_000_000) + travel_usec
 	var capture_id := OS.get_environment("CAPTURE_SPELL_ID") if OS.has_environment("CAPTURE_SPELL_ID") else "base.spell.fire_01"
 	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
 	game.presentation_events.connect(func(batch): events.append_array(batch))
-	for trial: String in ["miss", "hit", "shielded", "armored", "lethal"]:
+	var thunder := spell == "base.spell.thunder_01"
+	var spear := spell == "base.spell.thunder_02"
+	if spear:
+		check(track.impact_usec == 400_000 and projectile.frameCount == 12 and impact.frameCount == 18 and projectile.fps == 30 and impact.fps == 30, "玄霆枪 uses the adopted 12 + 18 cel timeline")
+		check(projectile.sheet == "assets/battle-vfx-thunder-xuantingqiang-projectile.png" and impact.sheet == "assets/battle-vfx-thunder-xuantingqiang-impact.png", "玄霆枪 and its branches share the formal projectile and impact atlases")
+	if thunder:
+		check(track.impact_usec == 300_000 and projectile.frameCount == 9 and impact.frameCount == 15 and projectile.fps == 30 and impact.fps == 30, "雷光指 uses the adopted 9 + 15 cel timeline")
+		check(projectile.sheet == "assets/battle-vfx-thunder-leiguangzhi-projectile.png" and impact.sheet == "assets/battle-vfx-thunder-leiguangzhi-impact.png", "雷光指 uses both adopted game atlases")
+	for trial: String in trials:
 		game.restart()
 		game.start_battle()
 		game.set_speed(1)
@@ -223,7 +390,12 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 		var sword := spell == "base.spell.fire_08"
 		var portrait: TextureRect = ui.enemy_panel.cards[0].portrait
 		var contact_ratio := Vector2(0.5, 0.73333 if sky else 0.5)
-		if spell == "base.spell.water_01": contact_ratio = Vector2(0.5543464, 0.4592402)
+		var wood_extent: float = {"base.spell.wood_01": 132.0, "base.spell.wood_02": 89.28}.get(spell, 0.0)
+		var portrait_to_ui: Transform2D = ui.get_global_transform_with_canvas().affine_inverse() * portrait.get_global_transform_with_canvas()
+		var portrait_scale := portrait_to_ui.x.length() * portrait.size.x / 276.0
+		if wood_extent > 0:
+			check(is_equal_approx(flight.scale.x, portrait_scale * wood_extent / projectile.sourceExtent), "wood projectile at approved portrait scale")
+		if spell in ["base.spell.water_01", "base.spell.wood_02"]: contact_ratio = Vector2(0.5543464, 0.4592402)
 		if spell in ["base.spell.fire_02", "base.spell.water_02"]:
 			check(flight.scale.is_equal_approx(Vector2.ONE * 192.0 / 341.0), "spear flight uses the enlarged 192-pixel extent")
 		if sword: contact_ratio.y = 0.777173913
@@ -231,6 +403,7 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 		var contact := portrait.get_global_transform_with_canvas() * (portrait.size * contact_ratio)
 		if track.get("targetAnchor") == "nameplate_top_center":
 			contact = ui.enemy_panel.cards[0].nameplate_top_center()
+		if track.get("subject") == "enemy":
 			center = contact
 		if sky:
 			center.x = (board.get_global_transform_with_canvas() * board.grid_rect().get_center()).x
@@ -251,9 +424,15 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 			check(flight.position.distance_to(flight._origin.lerp(flight._target, 0.5)) < 0.1, "thorn crosses half the path halfway through its eight flight cels")
 			flight.sample(0)
 		var launch_angle := flight.rotation
+		if thunder:
+			var casts := events.filter(func(e): return e.kind == "item_activated" and e.get("item_id") == spell)
+			var due := roundi(cooldown * 1_000_000)
+			var fee := 1.5 if branch == "疾电" else 2.0
+			check(casts.size() == 1 and casts[0].at_usec == due and casts[0].spirit_cost == fee and casts[0].stamina_cost == 0 and is_equal_approx(spirit - game.party[0].spirit, fee), "雷光指 pays the branch fee on its first cooldown: " + branch)
 		var frame_size := Vector2(projectile.get("frameWidth",projectile.get("cellSize")),projectile.get("frameHeight",projectile.get("cellSize")))
 		check(flight.texture.resource_path == "res://" + str(projectile.sheet) and flight.get_rect().size == frame_size, "flight uses game atlas and exact frame dimensions")
-		var capture := trial == "hit" and OS.get_environment("CAPTURE_SPELL_VFX") == "1" and spell == capture_id and (not (sky or sword) or branch.is_empty())
+		var base_capture_only := sky or sword or spell in ["base.spell.wood_01", "base.spell.wood_02"]
+		var capture := trial == "hit" and OS.get_environment("CAPTURE_SPELL_VFX") == "1" and spell == capture_id and (not base_capture_only or branch.is_empty())
 		if capture:
 			var elapsed := 0
 			for frame_index in int(projectile.frameCount):
@@ -276,6 +455,15 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 			game.set_speed(1)
 		ui._process(0)
 		check(target.hp == hp and flight.frame == int(projectile.frameCount)-1 and sounds.count("magic") == 0 and not game.simulation.state.is_finished(), "one microsecond before contact")
+		if thunder or spear:
+			check(game.simulation.t01.forced_rolls.size() == 1 and game.simulation.t01.layers(target, "雷印") == 0 and not events.any(func(e): return e.kind in ["attack_started", "damage", "miss", "spell_impact", "status_applied"]), spell + " does not roll, deal damage or apply marks before contact: " + branch + trial)
+		# Give the target pre-existing marks in flight, distinct from the spell's own hit event.
+		var old_marks := 0
+		if spear:
+			old_marks = 5 if trial == "cross_threshold" else (10 if trial == "miss" or (branch.is_empty() and trial == "armored") else 0)
+			if old_marks > 0:
+				game.simulation.t01.apply_status(target, "雷印", old_marks, game.party[0], contact_at - 1)
+				check(game.simulation.t01.layers(target, "雷印") == old_marks, "in-flight mark fixture")
 		if sky:
 			check(flight.rotation > launch_angle and flight.rotation - launch_angle < 0.22, "fireball turns gently down the arc")
 			check((flight.get_global_transform_with_canvas() * (launch_anchor + flight.offset)).distance_to(contact) < 0.1, "fireball nose arrives on chest centerline")
@@ -306,13 +494,22 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 		if spell == "base.spell.wood_01" and trial == "hit":
 			check(is_equal_approx(hp - target.hp, 12.5 if branch == "锐刺" else 10.0), "thorn damage at contact")
 			check(game.simulation.t01.layers(target, "毒蚀") == (3 if branch == "毒芽" else 0), "thorn poison branch on contact")
+		if spell == "base.spell.wood_02" and trial in ["hit", "miss"]:
+			var strikes := events.filter(func(e): return e.kind == "damage" and e.get("item_id") == spell)
+			check(strikes.size() == int(hit) and is_equal_approx(hp - target.hp, 22.0 if hit else 0.0), "vine slash deals its damage once on contact")
+			var binds := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "缠绕")
+			check(binds.size() == int(hit and branch == "缚刃"), "binding requires a landed vine slash with the binding branch")
+			if not binds.is_empty():
+				check(binds[0].at_usec == contact_at and binds[0].value == 5, "five binding stacks at vine contact")
+		if spell in ["base.spell.wood_03", "base.spell.wood_04"] and trial == "hit":
+			check(is_equal_approx(hp - target.hp, 36.0 if spell == "base.spell.wood_03" else 60.0), "wood spell base damage at contact")
 		if spell == "base.spell.water_01":
 			var frost := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "寒霜")
 			check(frost.size() == int(hit and branch == "覆霜"), "moon blade frost requires a landed 覆霜")
 			if not frost.is_empty():
 				check(frost[0].at_usec == contact_at and frost[0].value == 3, "three frost layers at blade contact")
 			if trial == "hit":
-				check(is_equal_approx(hp - target.hp, 15.0 if branch == "凝锋" else 12.0), "moon blade damage on contact")
+				check(is_equal_approx(hp - target.hp, 16.5 if branch == "凝锋" else 12.0), "moon blade damage on unprotected target")
 		if spell == "base.spell.water_03":
 			var frost := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "寒霜")
 			check(frost.size() == int(hit and branch == "凝潮"), "only a landed condensed tide applies frost")
@@ -326,7 +523,7 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 			if not frost.is_empty():
 				check(frost[0].at_usec == contact_at and frost[0].value == 6, "river applies six frost layers on contact")
 			if trial == "hit":
-				var damage: float = {"": 60, "断江": 84, "覆海": 48}[branch]
+				var damage: float = {"": 60, "断江": 96.6, "覆海": 48}[branch]
 				check(is_equal_approx(hp - target.hp, damage), "river damage at the nameplate")
 		if branch == "焚印":
 			var derived := events.filter(func(e): return e.kind == "damage" and e.get("record_mode") == "derived" and e.get("item_id") == spell)
@@ -334,6 +531,15 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 			check(game.simulation.t01.layers(target, "灼烧") == (4 if trial == "hit" else 0), "seal flames neither add nor consume burn")
 		if hit:
 			var burst: Sprite2D = ui._spell_sequences[0]
+			if wood_extent > 0:
+				check(is_equal_approx(burst.scale.x, portrait_scale * wood_extent / impact.sourceExtent), "wood impact at approved portrait scale")
+			if spell == "base.spell.wood_04":
+				var card: PartyMemberCard = ui.enemy_panel.cards[0]
+				var art := card._nameplate_art_rect()
+				var plate_bottom := card.nameplate.get_global_transform_with_canvas() * Vector2(art.get_center().x, art.end.y)
+				plate_bottom.y += 2.0 * portrait_scale * ui.get_global_transform_with_canvas().y.length()
+				var root_tip := burst.get_global_transform_with_canvas() * (burst.offset + Vector2(192, 320))
+				check(root_tip.distance_to(plate_bottom) < 0.1 and card.name_label.z_index > burst.z_index, "branch roots sit below the nameplate and leave its text readable")
 			if impact.get("inheritFlightAngle", false):
 				check(is_equal_approx(burst.rotation, launch_angle), "ice shards inherit this spear's direction")
 			var anchor := Vector2(impact.anchor[0],impact.anchor[1])
@@ -376,6 +582,21 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 		var launched := events.filter(func(e): return e.kind == "spell_launch")
 		var resolved := events.filter(func(e): return e.kind in ["damage", "miss"] and e.get("item_id") == spell)
 		check(launched.size() == 1 and not resolved.is_empty() and launched[0].record_action_id == resolved[0].record_action_id and resolved[0].at_usec == contact_at, "one action in replay with exact arrival")
+		if thunder:
+			var label := "雷光指 %s/%s: " % [branch if not branch.is_empty() else "基础", trial]
+			var marks := 3 if hit and branch == "刻雷" else 0
+			var applications := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "雷印")
+			var impacts := events.filter(func(e): return e.kind == "spell_impact" and e.get("item_id") == spell)
+			check(resolved.size() == 1 and resolved[0].kind == ("damage" if hit else "miss") and hp - target.hp == (10 if hit else 0), label + "one resolved hit for 10 or one dodge for zero")
+			check(game.simulation.t01.layers(target, "雷印") == marks and applications.size() == int(marks > 0), label + "only a landed 刻雷 gives 雷印")
+			if marks > 0 and applications.size() == 1 and resolved.size() == 1:
+				check(applications[0].value == 3 and applications[0].at_usec == contact_at and applications[0].record_sequence > resolved[0].record_sequence, label + "three marks after damage on the contact frame")
+			check(impacts.size() == int(hit) and (impacts.is_empty() or impacts[0].at_usec == contact_at), label + "one successful impact at +0.30s or none on dodge")
+			game._process(0.50)
+			ui._process(0)
+			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + "ends at +0.80s without replaying the successful sound")
+		if spear:
+			check_spear_result(game, ui, branch, trial, old_marks, hp, contact_at)
 		if sky:
 			var log: BattleLog = ui._battle_log
 			var impact_rows := log.filtered("damage").filter(func(row): return row.item_id == spell and row.at_usec == contact_at)
@@ -391,6 +612,53 @@ func check_spell(spell: String, branch: String, cooldown: int, travel_usec: int)
 			check(target.hp < hp_at_contact and ui._spell_sequences.is_empty() and sounds.count("magic") == 1, "burn ticks deal damage without repeating spell impact")
 	scene.queue_free()
 	await process_frame
+
+func check_spear_result(game: GameManager, ui: Control, branch: String, trial: String, old_marks: int, hp: float, contact_at: int) -> void:
+	var target := game.enemies[0]
+	var hit := trial != "miss"
+	var new_marks := (5 if branch == "引印" else 2) if hit else 0
+	var strike := hit and old_marks >= 10
+	var label := "玄霆枪 %s/%s: " % ["基础" if branch.is_empty() else branch, trial]
+	# Include the entire impact tail in event counts; a second hit/sound on a later cel must fail.
+	var hp_at_contact := target.hp
+	var armor_at_contact := target.armor
+	var marks_at_contact := game.simulation.t01.layers(target, "雷印")
+	game._process((contact_at + 600_000 - game.simulation.state.time_usec) / 1_000_000.0)
+	ui._process(0)
+	var main := events.filter(func(e): return e.kind in ["damage", "miss"] and e.get("item_id") == "base.spell.thunder_02" and e.get("record_mode") != "derived")
+	var impacts := events.filter(func(e): return e.kind == "spell_impact")
+	var added := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "雷印" and e.at_usec != contact_at - 1)
+	var spent := events.filter(func(e): return e.kind == "status_consumed" and e.get("status") == "雷印")
+	var extra := events.filter(func(e): return e.kind == "damage" and e.get("record_mode") == "derived")
+	check(main.size() == 1 and main[0].at_usec == contact_at and main[0].kind == ("damage" if hit else "miss"), label + "one direct resolution at contact")
+	check(impacts.size() == int(hit) and (not hit or impacts[0].at_usec == contact_at) and sounds.count("magic") == int(hit), label + "one successful impact and sound, including a fully armored hit")
+	check(added.size() == int(hit) and (not hit or (added[0].at_usec == contact_at and added[0].value == new_marks and main.size() == 1 and added[0].record_sequence > main[0].record_sequence)), label + "one grant of the correct mark count, after direct damage")
+	check(marks_at_contact == old_marks + new_marks - 10 * int(strike), label + "only pre-existing marks qualify for this strike")
+	check(spent.size() == int(strike) and extra.size() == int(strike), label + "one derived strike and one debit only for an eligible hit")
+	if strike and spent.size() == 1 and extra.size() == 1 and main.size() == 1 and added.size() == 1:
+		check(spent[0].value == 10 and spent[0].at_usec == contact_at and extra[0].label == "雷击" and extra[0].at_usec == contact_at and main[0].record_sequence < spent[0].record_sequence and spent[0].record_sequence < extra[0].record_sequence and extra[0].record_sequence < added[0].record_sequence, label + "existing ten marks consumed before derived lightning, then fresh marks applied")
+		check(hp_at_contact == hp and main[0].armor_absorbed > 0 and extra[0].armor_absorbed > 0 and is_equal_approx(1000 - armor_at_contact, main[0].armor_absorbed + extra[0].armor_absorbed), label + "armor absorbed both packets with no HP loss")
+		if impacts.size() == 1:
+			check_spear_feedback_scope(ui, impacts[0], spent[0], extra[0])
+	if trial == "armored" and not strike:
+		check(hp_at_contact == hp and is_equal_approx(1000 - armor_at_contact, 26.0), label + "unmarked armored target loses only 26 armor, still gains five marks")
+	if trial == "hit":
+		check(is_equal_approx(hp - hp_at_contact, 33.8 if branch == "贯霆" else 26.0), label + "unmarked target takes the exact base or enhanced damage")
+	check(ui._spell_sequences.is_empty() and target.hp == hp_at_contact and target.armor == armor_at_contact and game.simulation.t01.layers(target, "雷印") == marks_at_contact, label + "no replay or duplicate settlement at the end of the animation")
+	print(label, "HP loss=%.1f, armor loss=%.1f, marks=%d->%d, derived=%d, magic=%d" % [hp - hp_at_contact, 1000 - armor_at_contact if trial == "armored" else 0.0, old_marks, marks_at_contact, extra.size(), sounds.count("magic")])
+	if sounds.count("magic") != int(hit):
+		for e in events:
+			if e.kind in ["damage", "spell_impact", "status_consumed"]:
+				print("  ", e.kind, " ", e.get("label", ""), " action=", e.get("record_action_id"), " parent=", e.get("record_parent_id"), " mode=", e.get("record_mode"))
+
+# Probe the feedback predicate only; these variants never enter simulation or play audio.
+func check_spear_feedback_scope(ui: Control, impact: Dictionary, debit: Dictionary, bolt: Dictionary) -> void:
+	var impacts := {impact.record_action_id: impact}
+	var parents := {bolt.record_action_id: bolt.record_parent_id, debit.record_action_id: debit.record_parent_id}
+	check(ui._shares_spell_impact(bolt, impacts, parents), "same-instant nested lightning shares the actual spell impact")
+	check(not ui._shares_spell_impact(bolt.merged({"target_id": "test.other_target"}, true), impacts, parents), "another target retains its own feedback")
+	check(not ui._shares_spell_impact(bolt.merged({"at_usec": bolt.at_usec + 1}, true), impacts, parents), "a later packet retains its own feedback")
+	check(not ui._shares_spell_impact(bolt.merged({"record_action_id": bolt.record_action_id + 1, "record_parent_id": 0, "record_mode": "action"}, true), impacts, parents), "an independent action on the same target at the same instant retains its own feedback")
 
 func save_frame(spell: String, index: int) -> void:
 	await RenderingServer.frame_post_draw

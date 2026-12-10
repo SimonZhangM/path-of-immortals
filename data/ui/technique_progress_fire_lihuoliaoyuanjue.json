@@ -7,7 +7,7 @@
       "level": 1,
       "spell": {
         "name": "引焰诀",
-        "description": "：自身获得6层附炎。 冷却6秒；本术消耗4灵力。",
+        "description": "：自身获得6层附炎。 冷却6秒；本术消耗2灵力。",
         "icon": "res://assets/UI-fire-lihuoliaoyuanjue-effect-01-yinyanjue.webp"
       },
       "choices": [
@@ -29,7 +29,7 @@
       "level": 3,
       "spell": {
         "name": "熔甲炎",
-        "description": "：命中施加4层破甲；预存破甲且本体实际入甲时，每预存层额外产生0.5点护甲专属熔爆火伤。 基础伤害18；冷却6秒；本术消耗8灵力。",
+        "description": "：命中施加4层破甲；预存破甲且本体实际入甲时，每预存层额外产生0.5点护甲专属熔爆火伤。 基础伤害18；冷却6秒；本术消耗4灵力。",
         "icon": "res://assets/UI-fire-lihuoliaoyuanjue-effect-04-rongjiayan.webp"
       },
       "choices": [
@@ -51,7 +51,7 @@
       "level": 5,
       "spell": {
         "name": "燎原火",
-        "description": "：命中施加6层灼烧。 基础伤害30；冷却8秒；本术消耗12灵力。",
+        "description": "：命中施加6层灼烧。 基础伤害30；冷却8秒；本术消耗6灵力。",
         "icon": "res://assets/UI-fire-lihuoliaoyuanjue-effect-07-liaoyuanhuo.webp"
       },
       "choices": [
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "离火真炎",
-        "description": "：目标预存灼烧、破甲合计每层，使本体火伤＋1%，本项最高＋100%。 基础伤害60；冷却10秒；本术消耗20灵力。",
+        "description": "：目标预存灼烧、破甲合计每层，使本体火伤＋1%，本项最高＋100%。 基础伤害60；冷却10秒；本术消耗10灵力。",
         "icon": "res://assets/UI-fire-lihuoliaoyuanjue-effect-10-lihuozhenyan.webp"
       },
       "choices": [

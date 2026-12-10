@@ -121,17 +121,21 @@ static func picture_page(saved: Dictionary) -> int:
 	if saved.active.is_empty(): return -1
 	return Illustration.page_at(data.scenes[saved.active].get("illustration",{}),int(saved.line))
 
-static func event(id: String) -> Dictionary:
+static func event(id: String, state: MapLoadoutState = null) -> Dictionary:
 	var result: Dictionary = data.scenes[id].duplicate(true)
+	if id=="detour" and state!=null and not state.map_visited.get(SHRINE,[]).is_empty():
+		result.lines[3] = data.scenes.detour.visited_line
 	result.merge({"id":PREFIX+id,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	if result.has("illustration"): result.presentation.illustration = result.illustration
 	return result
 
 static func allowed(state: MapLoadoutState, id: String) -> bool:
+	return MapEventRegistry.story_allowed(state,data.scenes[id].point_id) and _stage_allowed(state,id)
+
+static func _stage_allowed(state: MapLoadoutState, id: String) -> bool:
 	var entry: Dictionary = data.scenes[id]
 	if id=="invite_doctor" and not done(state,"return_jade"): return false
 	if id=="root_discovery" and done(state,"root"): return false
-	if not MapEventRegistry.story_allowed(state,entry.point_id): return false
 	if not entry.get("optional",false) and not enabled(state): return false
 	if done(state,id) and not entry.get("repeat",false): return false
 	for required: String in entry.requires:
@@ -143,29 +147,29 @@ static func allowed(state: MapLoadoutState, id: String) -> bool:
 		if not state.has_reward(receipt): return false
 	return true
 
-static func arrival(state: MapLoadoutState, map_id: String, point_id: String, manual := false) -> String:
+static func arrival(state: MapLoadoutState, map_id: String, point_id: String, manual := false, arrived := false) -> String:
+	if not MapEventRegistry.story_allowed(state,point_id): return ""
 	var saved := story(state)
 	if not saved.active.is_empty():
-		if not MapEventRegistry.story_allowed(state,point_id): return ""
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
 	# Entry is recovered at the actual saved point too, including pre-feature saves.
-	if map_id==SHRINE and allowed(state,"entrance"): return "entrance"
-	if map_id==RIVER and allowed(state,"blood_herb") and not done(state,"root") and item_count(state,"base.material.zhixuecao")>0: return "blood_herb"
+	if map_id==SHRINE and _stage_allowed(state,"entrance"): return "entrance"
+	if map_id==RIVER and _stage_allowed(state,"blood_herb") and not done(state,"root") and item_count(state,"base.material.zhixuecao")>0: return "blood_herb"
 	for id in ["traces","injured","detour","root_discovery","courtyard_check","mirror","beasts_gone","fox_release","fox_notice","array","wood_door","stone_door","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","gift_board","closing"]:
 		var entry: Dictionary = data.scenes[id]
-		if entry.map_id==map_id and (entry.point_id==point_id or point_id in entry.get("recovery_points",[])) and allowed(state,id):
+		if entry.map_id==map_id and (entry.point_id==point_id or point_id in entry.get("recovery_points",[])) and _stage_allowed(state,id):
 			if id=="medicine" and not has_medicine(state): return "medicine_missing"
 			if id=="return_jade" and bag_count(state,"base.map_item.warm_jade")==0: return "jade_missing"
 			return id
-	if manual and map_id==TOWN and point_id==data.scenes.invite_doctor.point_id and doctor_away(state):
-		return "bringing_back" if done(state,"pickup") else "doctor_away"
+	if manual and map_id==TOWN and point_id==data.scenes.invite_doctor.point_id and doctor_away(state) and not done(state,"pickup"):
+		return "doctor_away"
 	# A legacy save already at the temple must still read the path observation.
 	if enabled(state) and map_id==RIVER and point_id==data.scenes.injured.point_id and not done(state,"traces"): return "traces"
-	if map_id==SHRINE:
+	if map_id==SHRINE and (manual or arrived):
 		if point_id==data.scenes.fox_notice.point_id and done(state,"fox_notice") and not done(state,"fox_rescue"): return "fox_choice"
 	if manual and map_id==SHRINE:
 		for id in ["array_again","wood_door_again","stone_door_again"]:
-			if point_id==data.scenes[id].point_id and allowed(state,id): return id
+			if point_id==data.scenes[id].point_id and _stage_allowed(state,id): return id
 	return ""
 
 static func doctor_away(state: MapLoadoutState) -> bool:
@@ -280,7 +284,7 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 			if next.map_location.is_empty(): return "缺少当前剧情地点。"
 			var expected := arrival(next,next.map_location.map_id,next.map_location.point_id,true)
 			if value=="blocked_exit":
-				if not exit_blocked(next,next.map_location.map_id) or not done(next,"entrance") or next.map_location.point_id!=data.scenes.blocked_exit.point_id: return "此处不能触发门外观察。"
+				if not MapEventRegistry.story_allowed(next,next.map_location.point_id) or not exit_blocked(next,next.map_location.map_id) or not done(next,"entrance") or next.map_location.point_id!=data.scenes.blocked_exit.point_id: return "此处不能触发门外观察。"
 			elif value!=expected: return "当前地点或阶段不能触发这段对白。"
 			if data.scenes[value].has("consume"):
 				var consume_error := _consume(next,data.scenes[value].consume,true)
@@ -307,22 +311,19 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 				if choice.id==value: target = choice.next_scene
 			if target.is_empty(): return "未知选项。"
 			_begin(next,target)
-		"accept", "reserve":
+		"accept":
 			if not saved.reward_pending: return ""
 			if data.scenes[saved.active].has("handover"):
-				if action!="accept": return "交还物品需要确认。"
 				var consume_error := _consume(next,[data.scenes[saved.active].handover])
 				if not consume_error.is_empty(): return consume_error
 				_finish(next)
 			else:
 				var reward: Dictionary = data.scenes[saved.active].reward
-				if action=="accept":
-					var error := next.add_reward(reward)
-					if not error.is_empty(): return error
-				else:
-					story(next).parcels[saved.active] = reward.duplicate(true)
+				var error := next.add_reward(reward)
+				if not error.is_empty(): return error
 				_continue_after_reward(next)
 		"claim_parcels":
+			# Only older saves can contain parcels. Clear each alongside its receipt.
 			var claimed := false
 			for id: String in saved.parcels.keys():
 				if next.add_reward(saved.parcels[id]).is_empty():
@@ -382,22 +383,46 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"invite_doctor"):
 		_objective(result,"pickup","带清禾到小庙旁接沈砚舟",done(state,"pickup"),RIVER,20)
 	if done(state,"pickup"):
-		_objective(result,"settle","送沈砚舟到医馆安置",done(state,"closing"),TOWN,32)
-	if done(state,"clinic_arrival"):
-		_objective(result,"book","收下《引气诀》",state.has_reward(data.scenes.gift_book.reward.id),TOWN,32)
-	result.has_locked_next = not done(state,"pickup")
-	result.people = [{"name":"沈砚舟" if done(state,"injured") else "青岚宗弟子","portrait":"res://assets/ui-portrait-npc-shenyanzhou.webp"}]
-	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
+		_objective(result,"settle","送沈砚舟到医馆安置",done(state,"clinic_arrival"),TOWN,32)
 	result.rewards = []
+	result.has_locked_next = not done(state,"closing")
 	if done(state,"clinic_arrival"):
-		result.rewards = [{"kind":"item","item_id":data.scenes.gift_book.reward.item_id,"name":"引气诀","quantity":1},
-			{"kind":"item","item_id":data.scenes.gift_board.reward.item_id,"name":"晓岚","quantity":1}]
-		if not done(state,"closing") or state.has_reward(data.scenes.closing.reward.id):
-			result.rewards.append({"kind":"spirit_stones","name":"灵石","quantity":int(data.scenes.closing.reward.quantity),"icon":"res://assets/UI-player-status-coin.webp"})
+		_clinic_detail(state,result)
+	result.people = []
+	var saved := story(state)
+	if done(state,"injured") or saved.active=="injured":
+		var speaker := "base.npc.shenyanzhou.unknown"
+		if done(state,"injured") or saved.line>=3: speaker = "base.npc.shenyanzhou"
+		elif saved.line==2: speaker = "base.npc.qinglan.outer_disciple"
+		var person: Dictionary = data.speakers[speaker]
+		result.people.append({"name":person.name,"portrait":person.portrait})
+	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
 	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.webp" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
 		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.webp"}
 	return result
+
+static func _clinic_detail(state: MapLoadoutState, result: Dictionary) -> void:
+	var saved := story(state)
+	var finished := done(state,"closing")
+	_objective(result,"listen","听沈砚舟把话说完",finished,TOWN,32)
+	for scene: String in ["gift_book","gift_board","closing"]:
+		var reward: Dictionary = data.scenes[scene].reward
+		var received := state.has_reward(reward.id)
+		var packed: bool = saved.parcels.has(scene)
+		var mentioned: bool = saved.active==scene and saved.line>=1
+		if not received and not packed and (finished or not mentioned and not done(state,scene)): continue
+		var status := "已收" if received else ("暂存" if packed else "待领")
+		if scene=="closing":
+			result.rewards.append({"kind":"spirit_stones","name":"%d 枚灵石"%int(reward.quantity),"quantity":reward.quantity,"badge_text":status})
+		else:
+			var book := scene=="gift_book"
+			var title := "引气诀" if book else "晓岚"
+			_objective(result,"book" if book else "board","收下《引气诀》" if book else "收下入门阵盘“晓岚”",received,TOWN,32)
+			result.rewards.append({"kind":"item","item_id":reward.item_id,"name":title,"quantity":1,"badge_text":status})
+			if packed: result.introductions.settling = result.introductions.book_parcel if book else result.introductions.board_parcel
+	if finished and state.has_reward(data.scenes.gift_book.reward.id) and state.has_reward(data.scenes.gift_board.reward.id):
+		result.introductions.completed = result.introductions.completed_with_gifts
 
 static func _objective(result: Dictionary, id: String, text: String, completed: bool, map_id: String, number: int, count := false) -> void:
 	result.objectives.append({"id":id,"text":text,"completed":completed,"show_count":count,"current":1 if completed else 0,"required":1,

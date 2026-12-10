@@ -15,7 +15,7 @@ func _ready() -> void:
 	if not map.startup_error.is_empty(): return
 	var registry := MapEventRegistry.new()
 	for id: String in RiverQuest.data.scenes:
-		var event := RiverQuest.event(id)
+		var event := RiverQuest.event(id,map.loadout)
 		registry.events[event.id] = event
 	map.startup_error = map.dialogue.prepare(registry)
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
@@ -93,17 +93,19 @@ func _process(_delta: float) -> void:
 func owns_dialogue() -> bool:
 	return map.event_state.active_id.begins_with(RiverQuest.PREFIX)
 
-func try_arrival(point: String, manual := false) -> bool:
+func try_arrival(point: String, manual := false, arrived := false) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
+	if not MapEventRegistry.story_allowed(map.loadout,point): return false
 	if RiverQuest.training_notice_pending(map.loadout):
 		_show_completion_notice()
 		return true
-	var scene := RiverQuest.arrival(map.loadout,map.definition.id,point,manual)
+	var scene := RiverQuest.arrival(map.loadout,map.definition.id,point,manual,arrived)
 	if scene.is_empty(): return false
 	begin(scene)
 	return true
 
 func try_exit(point: String) -> bool:
+	if not MapEventRegistry.story_allowed(map.loadout,point): return false
 	if not RiverQuest.exit_blocked(map.loadout,map.definition.id): return false
 	if point!=RiverQuest.data.scenes.blocked_exit.point_id: return false
 	var scene := RiverQuest.arrival(map.loadout,map.definition.id,point)
@@ -112,7 +114,7 @@ func try_exit(point: String) -> bool:
 
 func occupy(scene: String) -> void:
 	map.event_state.active_id = RiverQuest.PREFIX+scene
-	map.event_state._active_snapshot = RiverQuest.event(scene)
+	map.event_state._active_snapshot = RiverQuest.event(scene,map.loadout)
 	map.event_state.phase = "dialogue"
 	map.travel.paused = true
 	map._end_drag()
@@ -123,7 +125,7 @@ func begin(scene: String) -> void:
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"begin",scene)
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
-		var event := RiverQuest.event(scene)
+		var event := RiverQuest.event(scene,map.loadout)
 		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
 		return
 	present()
@@ -139,10 +141,10 @@ func advance() -> void:
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
 		if RiverQuest.picture_page(saved)>=0:
-			var event := RiverQuest.event(previous)
+			var event := RiverQuest.event(previous,map.loadout)
 			map.dialogue.present(event,error,event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 		else:
-			map.dialogue.set_line_text(str(RiverQuest.event(previous).lines[saved.line])+"\n"+error,false)
+			map.dialogue.set_line_text(str(RiverQuest.event(previous,map.loadout).lines[saved.line])+"\n"+error,false)
 		return
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()
@@ -157,7 +159,7 @@ func present() -> void:
 	choices.hide()
 	map.event_state.line_index = int(saved.line)
 	map._saved_loadout_revision = map.loadout.revision
-	var event := RiverQuest.event(saved.active)
+	var event := RiverQuest.event(saved.active,map.loadout)
 	if saved.reward_pending:
 		map.event_state.phase = "reward"
 		map._ensure_event_views()
@@ -195,21 +197,8 @@ func accept_reward() -> void:
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
-		# Reservation is explicit and persistent; a full bag cannot trap the story.
-		if not RiverQuest.data.scenes[previous].has("handover") and error.begins_with("储物袋容量不足"):
-			_show_choices([{"id":"reserve","text":"先包好，空位够时收入行囊"}],reserve_reward)
 		return
 	map.reward_dialog.pick_sound.play()
-	map.reward_dialog.hide()
-	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
-	else: present()
-
-func reserve_reward(_id: String) -> void:
-	var previous: String = RiverQuest.story(map.loadout).active
-	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"reserve")
-	if not error.is_empty():
-		map.reward_dialog.error_label.text = error
-		return
 	map.reward_dialog.hide()
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()

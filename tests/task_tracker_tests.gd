@@ -28,21 +28,42 @@ func run() -> void:
 	var legacy := original.duplicate(true)
 	legacy.erase("quest_tracking")
 	check(map.loadout.restore(legacy).is_empty() and map.loadout.quest_tracking==QuestTracking.initial(),"old saves adopt empty tracker")
+	# The modal checks below exercise all four panels, including progression-gated ones.
+	var state: MapLoadoutState = map.loadout
+	state.quests[QuestState.ID].counts.talk = 1
+	state.visit_map_point("base.map.quyu.xiyuanyaopo", "base.map.quyu.xiyuanyaopo.point.n01")
+	state.knowledge.acquire(state.registry.library, state.registry.library.books.keys()[0])
+	state.changed.emit()
+	for action in ["map_inventory", "map_techniques", "map_tasks", "map_world_map"]:
+		check(state.map_shortcut_available(action), "fixture opens " + action)
 	await key(KEY_F)
 	check(tracker.visible and map.loadout.quest_tracking.shown,"F opens initially closed tracker")
 	await key(KEY_F,true)
 	check(tracker.visible,"repeat does not close opened tracker")
 	await key(KEY_F)
+	await create_timer(0.18).timeout
 	check(not tracker.visible and not map.loadout.quest_tracking.shown,"F hides tracker completely")
 	await key(KEY_F,true)
 	check(not tracker.visible,"repeat ignored")
 	await click(map.status_header.tasks_button)
 	check(tracker.visible and not map.is_task_open(),"header opens tracker, not task page")
 	await click(map.status_header.tasks_button)
+	await create_timer(0.18).timeout
 	check(not tracker.visible and not map.loadout.quest_tracking.shown,"second header click hides tracker")
 	await click(map.status_header.tasks_button)
 	check(tracker.visible and map.loadout.quest_tracking.shown,"third header click opens tracker again")
+	await create_timer(0.18).timeout
+	var open_position: Vector2 = tracker.position
+	controller.set_shown(false)
+	controller._reveal_tween.custom_step(0.06)
+	check(tracker.modulate.a > 0 and tracker.modulate.a < 1 and tracker.position.x > open_position.x, "closing fades and slides")
+	var alpha_before: float = tracker.modulate.a
+	controller.set_shown(true)
+	check(is_equal_approx(tracker.modulate.a, alpha_before), "quick reversal continues at current opacity")
+	await create_timer(0.18).timeout
+	check(tracker.visible and tracker.position.is_equal_approx(open_position) and is_equal_approx(tracker.modulate.a,1.0), "quick reversal ends fully open")
 	await click(tracker.close_button)
+	await create_timer(0.18).timeout
 	check(not tracker.visible,"square button hides tracker")
 	for code in [KEY_I,KEY_G,KEY_R,KEY_M]:
 		await key(code)
@@ -89,6 +110,7 @@ func run() -> void:
 	await key(KEY_F)
 	check(map.loadout.quest_tracking.shown,"old tracker key inactive after remap")
 	await key(KEY_H)
+	await create_timer(0.18).timeout
 	check(not map.loadout.quest_tracking.shown,"new tracker key hides")
 	await key(KEY_H)
 	bindings.map_task_tracker = KEY_F

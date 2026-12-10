@@ -23,6 +23,7 @@ func _sync_preferences() -> void:
 	Checkpoints.sync_preferences()
 
 func _process(delta: float) -> void:
+	if Metadata.loading: return
 	if Metadata.active_path.is_empty():
 		elapsed = 0.0
 		schedule = Schedule.new()
@@ -30,10 +31,12 @@ func _process(delta: float) -> void:
 		Checkpoints.cancel_pending_quick()
 		return
 	if session_started!=Metadata.started_ms:
+		elapsed = 0.0
 		schedule = Schedule.new()
 		session_started = Metadata.started_ms
 		Checkpoints.cancel_pending_quick()
 	_sync_preferences()
+	if not Metadata.is_counting_time(): return
 	var scene := get_tree().current_scene
 	var paused := get_tree().paused
 	if scene!=null and scene.has_method("is_system_menu_open"):

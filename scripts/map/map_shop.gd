@@ -226,7 +226,7 @@ func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: Str
 	var price := pricing.sell_unit_price(item_id)
 	if price<0: return "此物品尚未定价。"
 	var total := price*quantity
-	if state.spirit_stones+total>1000000000: return "出售后灵石将超过持有上限。"
+	if not state.can_credit_stones(total): return "出售所得超出存档整数范围。"
 	var next := state.snapshot()
 	for unit_id: String in units.slice(0,quantity):
 		next.owned_units.erase(unit_id)

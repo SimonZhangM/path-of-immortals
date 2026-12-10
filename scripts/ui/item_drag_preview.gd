@@ -7,7 +7,8 @@ var manager: GameManager
 var item: ItemData
 var entry: Dictionary
 var texture: Texture2D
-var artwork: MapItemArtwork
+const BattleItemArt := preload("res://scripts/ui/battle_item_artwork.gd")
+var artwork: BattleItemArt
 
 func configure(game: GameManager, definition: ItemData, instance: Dictionary, footprint: Vector2) -> void:
 	manager = game
@@ -16,7 +17,7 @@ func configure(game: GameManager, definition: ItemData, instance: Dictionary, fo
 	texture = null if item.icon_path.is_empty() else load(item.icon_path)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	artwork = MapItemArtwork.new()
+	artwork = BattleItemArt.new()
 	artwork.configure(MapItemArtwork.battle_record(manager, item))
 	artwork.show_behind_parent = true
 	add_child(artwork)
@@ -44,16 +45,12 @@ static func fitted_icon_rect(texture_value: Texture2D, footprint: Rect2, visual_
 func _draw() -> void:
 	var rect := Rect2(Vector2.ZERO, size).grow(-4)
 	var id: String = entry.get("instance_id", "")
-	var remaining := manager.simulation.cooling_remaining_usec(id)
+	var remaining := artwork.update_sweep(rect, manager.simulation, item, id, manager.registry, true)
 	if remaining > 0:
-		CooldownRing.paint_text(self, InventoryView.rotation_ring_center(rect, item), str(ceili(remaining / 1_000_000.0)), 32)
-	elif item.cooldown_usec > 0 or item.category == "talisman" and TalismanRules.subtype(item) == "instant":
-		var seconds := 2.0 if item.category == "talisman" else item.cooldown_usec / 1_000_000.0
-		var progress := manager.simulation.activation_progress(id) if manager.simulation.state.item_runtime.has(id) else 0.0
-		var left := seconds if manager.simulation.state.phase == GameState.Phase.PREPARATION else seconds * (1.0 - progress)
-		var center := InventoryView.rotation_ring_center(rect, item)
-		CooldownRing.paint(self, center, 23, left, seconds, CooldownRing.tint(manager.registry, item.element))
+		CooldownRing.paint_entry(self, rect, remaining, manager.simulation.insertion_cooldown_usec, CooldownRing.tint(manager.registry, item.element))
 	if item.is_consumable():
 		var badge := Rect2(rect.end - Vector2(28, 25), Vector2(28, 25))
+		if remaining > 0:
+			badge.position.x = rect.position.x
 		draw_rect(badge, Color("152124"))
 		draw_string(get_theme_default_font(), badge.position + Vector2(0, 21), str(entry.get("units", []).size()), HORIZONTAL_ALIGNMENT_CENTER, 28, 16, Color("f4d48e"))

@@ -124,18 +124,15 @@ func _init() -> void:
 	_label(history_rows,"无历史记录",16,MUTED)
 	_label(recent,"仅保留本次仓储记录",12,MUTED)
 
-func present(state: MapLoadoutState, id: String, item_id: String, withdraw: bool, category_names: Dictionary, rows: Array[Dictionary]) -> void:
+func present(state: MapLoadoutState, id: String, item_id: String, withdraw: bool, category_names: Dictionary, rows: Array[Dictionary], info: Dictionary = {}) -> void:
 	var key := ("out:" if withdraw else "in:") + item_id
 	var changed := key != selection_key
 	selection_key = key
-	var info := Transfer.preview(state,id,item_id,withdraw)
+	if info.is_empty(): info = Transfer.preview(state,id,item_id,withdraw)
 	maximum = int(info.available)
 	if changed: quantity = 1
-	set_quantity(quantity)
 	amount.editable = maximum > 0 and not info.blocked
-	minus_button.disabled = quantity <= 1 or info.blocked
-	plus_button.disabled = quantity >= maximum or info.blocked
-	_paint_quantity_buttons()
+	set_quantity(quantity)
 	owned.text = "当前拥有：%d" % maximum
 	if changed:
 		for child in selected_art.get_children():
@@ -152,28 +149,40 @@ func present(state: MapLoadoutState, id: String, item_id: String, withdraw: bool
 	direction.texture = _texture("UI-title-cangku-jiantou1" if withdraw else "UI-title-cangku-jiantou2")
 	direction.modulate.a = 0.3 if item_id.is_empty() else 1.0
 	var target := "储物袋" if withdraw else "仓库"
-	var sufficient: bool = info.sufficient
+	var sufficient: bool = info.sufficient and info.restriction.is_empty()
 	alert_icon.texture = _texture("tanchuang-baoxiang-alaet" if sufficient else "UI-title-cangku-alert")
 	alert_icon.visible = not item_id.is_empty()
-	status.text = target + ("空间充足" if sufficient else "空间不足") if not item_id.is_empty() else "请选择物品"
 	status.add_theme_color_override("font_color",GOLD if sufficient else Color("f18d67"))
 	capacity_text.text = "转移后：%d/%d" % [info.projected,info.capacity] if not item_id.is_empty() else ""
-	hint.text = "同类合并占一个位置" if sufficient else ("请先存入物品腾出空间" if withdraw else "请先取出物品腾出空间")
-	if not info.blocked and info.projected > info.capacity:
+	if item_id.is_empty():
+		status.text = "请选择物品"
+		hint.text = "选中后预览转移方向"
+	elif not info.restriction.is_empty():
+		status.text = "不可存入"
+		capacity_text.text = "当前：%d/%d" % [info.used, info.capacity]
+		hint.text = info.restriction
+	elif info.blocked:
+		status.text = target + "空间不足"
+		hint.text = target + "已满，无法新增种类"
+	elif info.bag_exempt:
+		status.text = "免占储物袋容量"
+		hint.text = "取回后仍处于超额" if not sufficient else "取回后占用种类数不变"
+	elif withdraw and not sufficient:
+		status.text = "可取回，储物袋超额"
+		hint.text = "回到容量以内即可跑步"
+	elif not sufficient:
 		status.text = "可合并同类"
 		hint.text = "未新增种类，仍处于超额"
-	if item_id.is_empty(): hint.text = "选中后预览转移方向"
-	if info.blocked:
-		hint.text = target + "已满，无法新增种类"
-		if not withdraw and state.is_key_item(item_id): hint.text = "关键物品不能存入仓库"
-		elif not withdraw and state.records.get(item_id, {}).get("board_layout", "") == state.board.id: hint.text = "使用中的阵盘不能存入"
+	else:
+		status.text = target + "空间充足"
+		hint.text = "同类合并占一个位置"
 	_present_history(state,rows)
 
 func set_quantity(value: int) -> void:
 	quantity = clampi(value,1,maxi(1,maximum))
 	amount.text = str(quantity)
-	minus_button.disabled = maximum <= 0 or quantity <= 1
-	plus_button.disabled = maximum <= 0 or quantity >= maximum
+	minus_button.disabled = not amount.editable or quantity <= 1
+	plus_button.disabled = not amount.editable or quantity >= maximum
 	_paint_quantity_buttons()
 
 func _quantity_button(parent: Node, asset: String) -> TextureButton:

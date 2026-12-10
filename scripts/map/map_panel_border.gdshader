@@ -16,5 +16,5 @@ void fragment() {
 	float pixel_width = max(fwidth(distance_to_edge), 0.001);
 	float outer_coverage = clamp(0.5 - distance_to_edge / pixel_width, 0.0, 1.0);
 	float inner_coverage = clamp(0.5 - (distance_to_edge + line_width) / pixel_width, 0.0, 1.0);
-	COLOR = vec4(line_color.rgb, line_color.a * (outer_coverage - inner_coverage));
+	COLOR = vec4(line_color.rgb, COLOR.a * line_color.a * (outer_coverage - inner_coverage));
 }

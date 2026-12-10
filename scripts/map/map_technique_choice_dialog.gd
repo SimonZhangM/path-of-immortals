@@ -2,7 +2,7 @@ class_name MapTechniqueChoiceDialog
 extends MapExitDialog
 
 signal technique_chosen(item_id: String)
-signal books_chosen(ids: Array)
+signal books_chosen(ids: Array[String])
 signal closed
 var selected_id := ""
 var selected_ids: Array[String] = []
@@ -23,6 +23,7 @@ func _init() -> void:
 	error_label.hide()
 	confirm_button.position.y+=14
 	cancel_button.position.y+=14
+	error_label.position.y = confirm_button.position.y + confirm_button.size.y
 	scroll=ScrollContainer.new()
 	scroll.position=Vector2(29,123)
 	scroll.size=Vector2(482,126)
@@ -42,9 +43,9 @@ func _init() -> void:
 	confirmed.connect(func():
 		if multiple:
 			books_chosen.emit(selected_ids)
-		else:
-			if selected_id.is_empty(): return
-			technique_chosen.emit(selected_id)
+			return
+		if selected_id.is_empty(): return
+		technique_chosen.emit(selected_id)
 		close()
 	)
 	cancelled.connect(close)
@@ -53,6 +54,8 @@ func _init() -> void:
 # silently exposed as learnable cultivation techniques.
 func present_techniques(records: Array[Dictionary], current: String) -> void:
 	ItemTooltipHost.for_control(self).dismiss()
+	multiple = false
+	error_label.hide()
 	selected_id=current if records.any(func(record): return record.id==current) else ""
 	for card in cards: card.free()
 	cards.clear()
@@ -60,10 +63,13 @@ func present_techniques(records: Array[Dictionary], current: String) -> void:
 		var card:=MapInventoryItemCard.new()
 		card.configure(record,"功法",true)
 		card.equipment_actions_enabled=false
+		card.select_on_press=false
 		card.set_card_width(104)
 		grid.add_child(card)
 		card.set_selected(record.id==selected_id)
-		card.mouse_entered.connect(func(): card.modulate=Color(1.12,1.12,1.12,1))
+		card.mouse_entered.connect(func():
+			if not multiple or str(record.get("practice_error","")).is_empty(): card.modulate=Color(1.12,1.12,1.12,1)
+		)
 		card.mouse_exited.connect(func():
 			if multiple: _update_multiple()
 			else: card.modulate=Color.WHITE
@@ -79,10 +85,10 @@ func present_techniques(records: Array[Dictionary], current: String) -> void:
 	confirm_button.modulate=Color(0.5,0.5,0.5,1) if confirm_button.disabled else Color.WHITE
 
 func present_multiple(records: Array[Dictionary], current: Array[String], limit: int) -> void:
-	multiple=true
 	selection_limit=limit
 	present_techniques(records,current[0] if not current.is_empty() else "")
-	selected_ids=current.duplicate()
+	multiple=true
+	selected_ids = current.filter(func(id): return records.any(func(record): return record.id == id))
 	_update_multiple()
 
 func _update_multiple() -> void:
@@ -96,12 +102,12 @@ func select_technique(id: String) -> void:
 	if multiple:
 		var found := cards.filter(func(card): return card.entry.id==id)
 		if found.is_empty(): return
-		if not str(found[0].entry.get("practice_error","")).is_empty():
+		error_label.hide()
+		if id in selected_ids:
+			selected_ids.erase(id)
+		elif not str(found[0].entry.get("practice_error","")).is_empty():
 			error_label.text=found[0].entry.practice_error
 			error_label.show()
-			return
-		error_label.hide()
-		if id in selected_ids: selected_ids.erase(id)
 		elif selected_ids.size()<selection_limit: selected_ids.append(id)
 		_update_multiple()
 		return

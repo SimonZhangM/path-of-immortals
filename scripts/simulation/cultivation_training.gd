@@ -5,9 +5,19 @@ extends BattleSimulation
 # no enemy attacks, encounter rewards, consumables, kill or retaliation events.
 var paid_actions: Array[Dictionary] = []
 var use_actual_resource_payments := false
+## First-qi stops at the end of the complete action that pays the remaining amount.
+## Ordinary cultivation has no payment target.
+var remaining_payment_cents := -1
 
-func _record_resource_payment(owner: PartyMemberState, id: String, cost: Vector2, at: int) -> void:
-	if not use_actual_resource_payments or cost.x+cost.y<=0: return
+func _record_resource_payment(owner: PartyMemberState, id: String, cost: Vector2, at: int, participant_scale := 0.0) -> void:
+	if not use_actual_resource_payments:
+		if participant_scale == 0.0: return
+		var weapon: ItemData = _definitions[id]
+		cost.x = minf(cost.x, T01CombatRules.q(weapon.stamina_cost * participant_scale))
+		cost.y = minf(cost.y, T01CombatRules.q(weapon.spirit_cost * participant_scale))
+	if cost.x + cost.y <= 0: return
+	if remaining_payment_cents>0:
+		remaining_payment_cents=maxi(0,remaining_payment_cents-CultivationGrowth.cents(cost.x+cost.y))
 	paid_actions.append({"item_id":_definitions[id].id,"instance_id":id,"owner_id":owner.id,
 		"element":"none","stamina":cost.x,"spirit":cost.y,"at":at})
 
@@ -17,7 +27,14 @@ func _init(player: PartyMemberState, registry: ContentRegistry) -> void:
 	super([player],[dummy],registry)
 	replay_enabled = false
 
-func _check_result(_at: int) -> void:
+func _finished_after_action(at: int) -> bool:
+	if remaining_payment_cents==0: _check_result(at)
+	return super(at)
+
+func _check_result(at: int) -> void:
+	if remaining_payment_cents==0 and not state.is_finished():
+		_finish("training_complete",at)
+		return
 	# A target never dies or grants anything. Clear incoming effects only on it;
 	# actor cooldowns and resource restoration remain continuous across days.
 	var dummy: PartyMemberState = state.teams[1][0]
@@ -50,6 +67,7 @@ func _activate(payload: Dictionary, at: int) -> void:
 		_pending_events.append({"kind":"training_activated","at_usec":at,"item_id":item.id,"instance_id":id,"owner_id":owner.id})
 		return
 	var before := int(state.item_runtime[id].activation_count)
+	var payment_index := paid_actions.size()
 	super(payload,at)
 	if use_actual_resource_payments: return
 	if int(state.item_runtime[id].activation_count)==before: return
@@ -61,7 +79,8 @@ func _activate(payload: Dictionary, at: int) -> void:
 	var element := item.element.trim_prefix("base.element.") if item.category=="spell" else "none"
 	# Test-only spells can run on the board, but cannot bypass learned-source rules.
 	if item.category=="spell" and owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): element="none"
-	paid_actions.append({"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":element,"stamina":item.stamina_cost+extra.x,"spirit":spirit+extra.y,"at":at})
+	# Settle the caster first when a shared daily budget runs out during this cast.
+	paid_actions.insert(payment_index, {"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":element,"stamina":item.stamina_cost+extra.x,"spirit":spirit+extra.y,"at":at})
 
 func take_payments() -> Array[Dictionary]:
 	var result := paid_actions

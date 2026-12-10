@@ -12,7 +12,16 @@ func _draw() -> void:
 		for x in [-4.0, 2.0]:
 			draw_rect(Rect2(center + Vector2(x, -5), Vector2(3, 10)), color)
 	elif symbol == "play":
-		_draw_triangle(PackedVector2Array([center + Vector2(-4, -6), center + Vector2(6, 0), center + Vector2(-4, 6)]), color)
+		_draw_play_triangle(center + Vector2.RIGHT, 1.0, color)
+	elif symbol == "half_play":
+		var caption := "0.5"
+		var font := get_theme_font("font")
+		var font_size := 8
+		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+		var ink := CooldownRing.ink_vertical_bounds(font, caption, font_size)
+		var baseline := 8.5 - (ink.x + ink.y) * 0.5
+		draw_string(font, Vector2(center.x - width * 0.5, baseline), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
+		_draw_play_triangle(Vector2(center.x, 17.0), 0.5, color)
 	elif symbol == "double":
 		for x in [-7.0, 0.0]:
 			_draw_triangle(PackedVector2Array([center + Vector2(x, -5), center + Vector2(x + 7, 0), center + Vector2(x, 5)]), color)
@@ -30,8 +39,16 @@ func _draw() -> void:
 			draw_colored_polygon(PackedVector2Array([center + direction * 4.5 - tangent, center + direction * 7.2 - tangent, center + direction * 7.2 + tangent, center + direction * 4.5 + tangent]), color)
 		draw_arc(center, 4.3, 0, TAU, 64, color, 2.5, true)
 
-func _draw_triangle(points: PackedVector2Array, color: Color) -> void:
+func _draw_play_triangle(center: Vector2, factor: float, color: Color) -> void:
+	var points := PackedVector2Array([
+		center + Vector2(-5, -6) * factor,
+		center + Vector2(5, 0) * factor,
+		center + Vector2(-5, 6) * factor,
+	])
+	_draw_triangle(points, color, factor)
+
+func _draw_triangle(points: PackedVector2Array, color: Color, outline_width := 1.0) -> void:
 	draw_colored_polygon(points,color)
 	var outline := points.duplicate()
 	outline.append(points[0])
-	draw_polyline(outline,color,1.0,true)
+	draw_polyline(outline,color,outline_width,true)

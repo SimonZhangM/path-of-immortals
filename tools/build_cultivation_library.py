@@ -1,4 +1,5 @@
 """Build the reviewed runtime catalogue; no workbook edits or inventory grants."""
+import argparse
 import json
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
@@ -19,68 +20,68 @@ def B(name,**kw):return name,kw
 def H(s,n,gate='hit',target='enemy'):return dict(status=s,count=n,gate=gate,target=target)
 D={
 'metal':[
-S(12,4,4,B('剑锋',damage_pct=.25),B('留痕',statuses=[H('锋痕',3)])),
-S(24,6,8,B('骤雨',cd_pct=-.25),B('聚锋',defense_damage=12)),
-S(0,8,8,B('护主',shield=50),B('返剑',counter=15),opcode='sword_screen',shield=30,absorption=.4),
-S(60,10,20,B('破军',damage_pct=.4),B('留煞',damage_pct=-.2,statuses=[H('锋痕',6),H('流血',3,'hp_damage')])),
-S(0,6,3,B('锐灵',ratio=.75),B('血锋',bleed=2),opcode='enchant',ratio=.5),
-S(0,8,6,B('疾御',cd_pct=-.25,cost_pct=-.25),B('重御',weapon_pct=.5),opcode='command_weapon'),
-S(0,8,6,B('固元',ratio=1.5),B('返锋',return_edge=True),opcode='weapon_barrier',ratio=1),
-S(0,6,12,B('主兵',main_ratio=2),B('群兵',other_ratio=1),opcode='weapon_union',main_ratio=1,other_ratio=.5)],
+S(12,4,2,B('剑锋',damage_pct=.25),B('留痕',statuses=[H('锋痕',3)])),
+S(24,6,4,B('骤雨',cd_pct=-.25),B('聚锋',defense_damage=12)),
+S(0,8,4,B('护主',shield=50),B('返剑',counter=15),opcode='sword_screen',shield=30,absorption=.4),
+S(60,10,10,B('破军',damage_pct=.4),B('留煞',damage_pct=-.2,statuses=[H('锋痕',6),H('流血',3,'hp_damage')])),
+S(0,6,2,B('锐灵',ratio=.75),B('血锋',bleed=2),opcode='enchant',ratio=.5),
+S(0,8,3,B('疾御',cd_pct=-.25,cost_pct=-.25),B('重御',weapon_pct=.5),opcode='command_weapon'),
+S(0,8,3,B('固元',ratio=1.5),B('返锋',return_edge=True),opcode='weapon_barrier',ratio=1),
+S(0,6,6,B('主兵',main_ratio=2),B('群兵',other_ratio=1),opcode='weapon_union',main_ratio=1,other_ratio=.5)],
 'wood':[
-S(10,4,4,B('锐刺',damage_pct=.25),B('毒芽',statuses=[H('毒蚀',3)])),
-S(22,6,7,B('连刃',cd_pct=-.25,cost_pct=-.25),B('缚刃',statuses=[H('缠绕',5)])),
-S(36,8,12,B('穿林',damage_pct=.3),B('毒翎',statuses=[H('毒蚀',4,'hp_damage')]),hit_bonus=.15),
-S(60,10,20,B('森罗尽发',damage_pct=.4),B('枯荣夺生',life_per_hp=.1)),
-S(8,5,5,B('盘根',statuses=[H('缠绕',5)]),B('疾藤',cd_pct=-.25,cost_pct=-.25),statuses=[H('缠绕',3)]),
-S(18,6,8,B('入骨',statuses=[H('毒蚀',6)]),B('蔓生',poison_entangle=3),statuses=[H('毒蚀',4)]),
-S(0,8,8,B('急生',heal_pct=.5),B('长养',heal_pct=-.25,statuses=[H('生机',6,'always','self')]),opcode='heal',heal=15,statuses=[H('生机',4,'always','self')]),
-S(30,10,16,B('天罗固缚',root=1.5,statuses=[H('缠绕',12)]),B('引火召雷',deferred='连携本轮停用'),root=1,statuses=[H('缠绕',8)])],
+S(10,4,2,B('锐刺',damage_pct=.25),B('毒芽',statuses=[H('毒蚀',3)])),
+S(22,6,4,B('连刃',cd_pct=-.25,cost_pct=-.25),B('缚刃',statuses=[H('缠绕',5)])),
+S(36,8,6,B('穿林',damage_pct=.3),B('毒翎',statuses=[H('毒蚀',4,'hp_damage')]),hit_bonus=.15),
+S(60,10,10,B('森罗尽发',damage_pct=.4),B('枯荣夺生',life_per_hp=.1)),
+S(8,5,3,B('盘根',statuses=[H('缠绕',5)]),B('疾藤',cd_pct=-.25,cost_pct=-.25),statuses=[H('缠绕',3)]),
+S(18,6,4,B('入骨',statuses=[H('毒蚀',6)]),B('蔓生',poison_entangle=3),statuses=[H('毒蚀',4)]),
+S(0,8,4,B('急生',heal_pct=.5),B('长养',heal_pct=-.25,statuses=[H('生机',6,'always','self')]),opcode='heal',heal=15,statuses=[H('生机',4,'always','self')]),
+S(30,10,8,B('天罗固缚',root=1.5,statuses=[H('缠绕',12)]),B('引火召雷',deferred='连携本轮停用'),root=1,statuses=[H('缠绕',8)])],
 'water':[
-S(12,4,4,B('凝锋',damage_pct=.25,armor_bonus=.1),B('覆霜',statuses=[H('寒霜',3)])),
-S(26,6,8,B('贯寒',damage_pct=.3,counter_bonus=.1),B('裂冰',armor_only=.3)),
-S(40,8,12,B('叠浪',cd_pct=-.25,cost_pct=-.25),B('凝潮',damage_pct=.3,statuses=[H('寒霜',2)])),
-S(60,10,20,B('断江',damage_pct=.4,armor_bonus=.15),B('覆海',damage_pct=-.2,statuses=[H('寒霜',6)])),
-S(10,4,4,B('深蚀',drain_spirit=9),B('回流',drain_return=.5),drain_spirit=6),
-S(18,6,8,B('封灵',wither_resource='spirit'),B('困体',wither_resource='stamina'),statuses=[H('枯脉',4)]),
-S(16,8,12,B('积霜',statuses=[H('寒霜',10)]),B('骤冻',freeze_extra=.2),statuses=[H('寒霜',6)]),
-S(60,10,20,B('枯海',missing_scale=1.5),B('回澜',return_resources=True),missing_scale=1)],
+S(12,4,2,B('凝锋',damage_pct=.25,armor_bonus=.1),B('覆霜',statuses=[H('寒霜',3)])),
+S(26,6,4,B('贯寒',damage_pct=.3,counter_bonus=.1),B('裂冰',armor_only=.3)),
+S(40,8,6,B('叠浪',cd_pct=-.25,cost_pct=-.25),B('凝潮',damage_pct=.3,statuses=[H('寒霜',2)])),
+S(60,10,10,B('断江',damage_pct=.4,armor_bonus=.15),B('覆海',damage_pct=-.2,statuses=[H('寒霜',6)])),
+S(10,4,2,B('深蚀',drain_spirit=9),B('回流',drain_return=.5),drain_spirit=6),
+S(18,6,4,B('封灵',wither_resource='spirit'),B('困体',wither_resource='stamina'),statuses=[H('枯脉',4)]),
+S(16,8,6,B('积霜',statuses=[H('寒霜',10)]),B('骤冻',freeze_extra=.2),statuses=[H('寒霜',6)]),
+S(60,10,10,B('枯海',missing_scale=1.5),B('回澜',return_resources=True),missing_scale=1)],
 'fire':[
-S(12,4,4,B('烈锋',damage_pct=.25,armor_bonus=.1),B('蓄焰',statuses=[H('附炎',3,'hit','self')])),
-S(26,6,8,B('贯阳',damage_pct=.3),B('熔锋',statuses=[H('破甲',3,'armor_damage')])),
-S(40,8,12,B('阳爆',damage_pct=.3),B('焚印',burst_pct=.5),burst_status='灼烧',burst_ratio=1),
-S(60,10,20,B('焚灭',damage_pct=.4),B('天火余烬',damage_pct=-.2,statuses=[H('灼烧',6),H('破甲',4,'armor_damage')])),
-S(0,6,4,B('聚炎',statuses=[H('附炎',10,'always','self')]),B('疾引',cd_pct=-.25,cost_pct=-.25),opcode='status',statuses=[H('附炎',6,'always','self')]),
-S(18,6,8,B('深熔',statuses=[H('破甲',6)]),B('炽裂',burst_pct=.5),statuses=[H('破甲',4)],burst_status='破甲',burst_ratio=.5,burst_armor_only=True),
-S(30,8,12,B('续燃',statuses=[H('灼烧',10)]),B('烈灼',damage_pct=.4,statuses=[H('灼烧',3)]),statuses=[H('灼烧',6)]),
-S(60,10,20,B('炎尽',layer_ratio=.015,layer_cap=1.5),B('余火',refresh_fire=True,statuses=[H('附炎',6,'hit','self')]),damage_layers=['灼烧','破甲'],layer_ratio=.01,layer_cap=1)],
+S(12,4,2,B('烈锋',damage_pct=.25,armor_bonus=.1),B('蓄焰',statuses=[H('附炎',3,'hit','self')])),
+S(26,6,4,B('贯阳',damage_pct=.3),B('熔锋',statuses=[H('破甲',3,'armor_damage')])),
+S(40,8,6,B('阳爆',damage_pct=.3),B('焚印',burst_pct=.5),burst_status='灼烧',burst_ratio=1),
+S(60,10,10,B('焚灭',damage_pct=.4),B('天火余烬',damage_pct=-.2,statuses=[H('灼烧',6),H('破甲',4,'armor_damage')])),
+S(0,6,2,B('聚炎',statuses=[H('附炎',10,'always','self')]),B('疾引',cd_pct=-.25,cost_pct=-.25),opcode='status',statuses=[H('附炎',6,'always','self')]),
+S(18,6,4,B('深熔',statuses=[H('破甲',6)]),B('炽裂',burst_pct=.5),statuses=[H('破甲',4)],burst_status='破甲',burst_ratio=.5,burst_armor_only=True),
+S(30,8,6,B('续燃',statuses=[H('灼烧',10)]),B('烈灼',damage_pct=.4,statuses=[H('灼烧',3)]),statuses=[H('灼烧',6)]),
+S(60,10,10,B('炎尽',layer_ratio=.015,layer_cap=1.5),B('余火',refresh_fire=True,statuses=[H('附炎',6,'hit','self')]),damage_layers=['灼烧','破甲'],layer_ratio=.01,layer_cap=1)],
 'earth':[
-S(12,4,4,B('重岳',damage_pct=.25),B('震乏',statuses=[H('疲惫',4)])),
-S(24,6,8,B('镇山',damage_pct=.3),B('乘乏',burst_pct=.5),burst_status='疲惫',burst_ratio=2),
-S(30,8,12,B('裂地',damage_pct=.3),B('沉岳',root=2,statuses=[H('重伤',3)]),root=1),
-S(60,10,20,B('倾岳',damage_pct=.4),B('伤崩',burst_pct=.5),burst_status='重伤',burst_ratio=2),
-S(0,8,6,B('镇身',reduction=.4),B('蓄岳',tenacity=4),opcode='guard_critical',prepared=True,reduction=.2),
-S(0,10,8,B('崩击',blunt_critical=1.75),B('震伤',injury=3),opcode='force_critical',prepared=True,blunt_pct=.2,blunt_critical=1.5),
-S(0,10,10,B('沉耗',surcharge=1),B('伤元',surcharge=.25,injury=6),opcode='tax_cast',prepared=True,surcharge=.5,injury=3),
-S(0,10,12,B('借力',ratio=1),B('镇敌',ratio=.25,statuses=[H('疲惫',2),H('重伤',2)]),opcode='armor_counter',prepared=True,ratio=.5)],
+S(12,4,2,B('重岳',damage_pct=.25),B('震乏',statuses=[H('疲惫',4)])),
+S(24,6,4,B('镇山',damage_pct=.3),B('乘乏',burst_pct=.5),burst_status='疲惫',burst_ratio=2),
+S(30,8,6,B('裂地',damage_pct=.3),B('沉岳',root=2,statuses=[H('重伤',3)]),root=1),
+S(60,10,10,B('倾岳',damage_pct=.4),B('伤崩',burst_pct=.5),burst_status='重伤',burst_ratio=2),
+S(0,8,3,B('镇身',reduction=.4),B('蓄岳',tenacity=4),opcode='guard_critical',prepared=True,reduction=.2),
+S(0,10,4,B('崩击',blunt_critical=1.75),B('震伤',injury=3),opcode='force_critical',prepared=True,blunt_pct=.2,blunt_critical=1.5),
+S(0,10,5,B('沉耗',surcharge=1),B('伤元',surcharge=.25,injury=6),opcode='tax_cast',prepared=True,surcharge=.5,injury=3),
+S(0,10,6,B('借力',ratio=1),B('镇敌',ratio=.25,statuses=[H('疲惫',2),H('重伤',2)]),opcode='armor_counter',prepared=True,ratio=.5)],
 'wind':[
-S(10,4,4,B('疾羽',cd_pct=-.25),B('透风',damage_pct=.25),hit_bonus=.15),
-S(26,6,8,B('贯云',damage_pct=.3),B('破隙',burst_status='失衡',burst_ratio=2)),
-S(40,8,12,B('风暴',damage_pct=.3),B('乱流',statuses=[H('失衡',8)]),statuses=[H('失衡',4)]),
-S(60,10,20,B('贯日',damage_pct=.4,armor_bonus=.15),B('逐隙',damage_layers=['失衡'],layer_ratio=.01,layer_cap=.5,statuses=[H('失衡',6)])),
-S(0,8,6,B('留风',agility=4),B('借势',advance_cd=2),opcode='dodge',prepared=True),
-S(0,10,8,B('贯影',followup_bonus=.25,pierce_bonus=.25),B('疾追',followup_hit=.15),opcode='followup',prepared=True),
-S(0,8,8,B('顺风',advance_cd=4),B('逆风',delay_cd=2),opcode='change_cd',advance_cd=2),
-S(16,8,12,B('洗尘',statuses=[H('驱散',12)],dispel_bonus=.2),B('乘风',advance_cd=2),statuses=[H('驱散',8)])],
+S(10,4,2,B('疾羽',cd_pct=-.25),B('透风',damage_pct=.25),hit_bonus=.15),
+S(26,6,4,B('贯云',damage_pct=.3),B('破隙',burst_status='失衡',burst_ratio=2)),
+S(40,8,6,B('风暴',damage_pct=.3),B('乱流',statuses=[H('失衡',8)]),statuses=[H('失衡',4)]),
+S(60,10,10,B('贯日',damage_pct=.4,armor_bonus=.15),B('逐隙',damage_layers=['失衡'],layer_ratio=.01,layer_cap=.5,statuses=[H('失衡',6)])),
+S(0,8,3,B('留风',agility=4),B('借势',advance_cd=2),opcode='dodge',prepared=True),
+S(0,10,4,B('贯影',followup_bonus=.25,pierce_bonus=.25),B('疾追',followup_hit=.15),opcode='followup',prepared=True),
+S(0,8,4,B('顺风',advance_cd=4),B('逆风',delay_cd=2),opcode='change_cd',advance_cd=2),
+S(16,8,6,B('洗尘',statuses=[H('驱散',12)],dispel_bonus=.2),B('乘风',advance_cd=2),statuses=[H('驱散',8)])],
 'thunder':[
-S(10,4,4,B('疾电',cd_pct=-.25,cost_pct=-.25),B('刻雷',statuses=[H('雷印',3)])),
-S(26,6,8,B('贯霆',damage_pct=.3),B('引印',statuses=[H('雷印',5)]),statuses=[H('雷印',2)]),
-S(30,8,12,B('疾霆',cd_pct=-.25,cost_pct=-.25),B('重链',chain_bonus=.5),extra_chain=True),
-S(60,10,20,B('镇邪',race_bonus=.3),B('引劫',strike_bonus=.5)),
-S(0,6,4,B('聚罡',statuses=[H('雷蕴',10,'always','self')]),B('疾护',cd_pct=-.25,cost_pct=-.25),opcode='status',statuses=[H('雷蕴',6,'always','self')]),
-S(18,6,8,B('深印',statuses=[H('雷印',10)]),B('疾引',cd_pct=-.25,cost_pct=-.25),statuses=[H('雷印',6)]),
-S(24,10,8,B('震返',damage_pct=.3),B('连锁',statuses=[H('连环',4)]),opcode='thunder_counter',prepared=True),
-S(40,8,12,B('锁狱',paralysis_extension=2),B('雷刑',damage_pct=.3,statuses=[H('雷印',8)]),paralysis_extension=1,statuses=[H('雷印',4)])]}
+S(10,4,2,B('疾电',cd_pct=-.25,cost_pct=-.25),B('刻雷',statuses=[H('雷印',3)])),
+S(26,6,4,B('贯霆',damage_pct=.3),B('引印',statuses=[H('雷印',5)]),statuses=[H('雷印',2)]),
+S(30,8,6,B('疾霆',cd_pct=-.25,cost_pct=-.25),B('重链',chain_bonus=.5),extra_chain=True),
+S(60,10,10,B('镇邪',race_bonus=.3),B('引劫',strike_bonus=.5)),
+S(0,6,2,B('聚罡',statuses=[H('雷蕴',10,'always','self')]),B('疾护',cd_pct=-.25,cost_pct=-.25),opcode='status',statuses=[H('雷蕴',6,'always','self')]),
+S(18,6,4,B('深印',statuses=[H('雷印',10)]),B('疾引',cd_pct=-.25,cost_pct=-.25),statuses=[H('雷印',6)]),
+S(24,10,4,B('震返',damage_pct=.3),B('连锁',statuses=[H('连环',4)]),opcode='thunder_counter',prepared=True),
+S(40,8,6,B('锁狱',paralysis_extension=2),B('雷刑',damage_pct=.3,statuses=[H('雷印',8)]),paralysis_extension=1,statuses=[H('雷印',4)])]}
 # Display names may change; legacy branch keys remain stable for saves and effects.
 branch_display_names={
 'base.cultivation_book.wood_02':dict(zip(
@@ -249,5 +250,13 @@ for old in m['spells']:
  if s['cells'] == 2:s['size'] = [1,2] if s['id'] in vertical_spells else [2,1]
  spells.append(s)
 out=root/'data/cultivation_library.json'
-out.write_text(json.dumps(dict(version=1,source='docs/01_核心定案_七系功法与战斗规则.md',books=books,spells=spells),ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-print(f'{len(books)} books / {len(spells)} spells -> {out}')
+catalog = dict(version=1, source='docs/01_核心定案_七系功法与战斗规则.md', books=books, spells=spells)
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--check', action='store_true', help='compare against the published catalogue without writing')
+if parser.parse_args().check:
+    if catalog != json.loads(out.read_text(encoding='utf-8')):
+        raise SystemExit(f'Generated catalogue differs from {out}')
+    print(f'Verified {len(books)} books / {len(spells)} spells')
+else:
+    out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    print(f'{len(books)} books / {len(spells)} spells -> {out}')

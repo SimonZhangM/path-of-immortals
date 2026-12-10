@@ -38,7 +38,7 @@ func run() -> void:
 		check(detail.progress_bar.max_value == 3600 and detail.progress_bar.value == 0, "selection does not change current training target")
 		check(detail.labels.SpellName.visible == (rank % 2 == 1), "odd ranks show their registered spell detail")
 	screen.progress_art.rank_selection.select_rank(3)
-	var other: Dictionary = detail.PracticeView.read(map.loadout, "base.cultivation_book.wood_04")
+	var other: Dictionary = screen.practice_view.read("base.cultivation_book.wood_04")
 	check(other.achieved == 0 and other.target == 600, "another book has independent progress")
 	map.loadout.knowledge.learned[BOOK] = {"level": 2, "branches": {}}
 	map.loadout.knowledge.practice[BOOK] = 236.0

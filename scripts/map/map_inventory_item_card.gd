@@ -13,6 +13,7 @@ const BACKGROUND_INTERIOR := Rect2(48, 48, 416, 672)
 const BORDER_WIDTH := 2.0
 const CORNER_RADIUS := 10.0
 const TextureMetrics = preload("res://scripts/map/map_texture_metrics.gd")
+const EnhancementBadge = preload("res://scripts/ui/enhancement_badge.gd")
 const QUALITY_BADGE_DESIGN_WIDTH := 42.0
 const ORIGINAL_ART_SIZE := Vector2(106, 99)
 const ORIGINAL_ART_SCALE := 543.0 / 490.0
@@ -22,6 +23,7 @@ var background: TextureRect
 var canvas: Control
 var quality_badge: TextureRect
 var footprint_cells: Array[Rect2] = []
+var footprint_marker: Control
 var loadout: MapLoadoutState
 var target_board: MapLoadoutBoard
 var equipment_actions_enabled := true
@@ -29,6 +31,7 @@ var _drag_active := false
 var identified := true
 var quantity_picker: SpinBox
 var square_layout := false
+var select_on_press := true
 var selected := false
 var _left_armed := false
 var _drag_requested := false
@@ -79,11 +82,14 @@ func cursor_drag_is_valid(data: Variant) -> bool:
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_left_armed = false
-		_drag_requested = false
+		cancel_pending_drag()
+
+func cancel_pending_drag() -> void:
+	_left_armed = false
+	_drag_requested = false
 
 func _handle_selection_input(event: InputEvent) -> bool:
-	if not square_layout: return false
+	if not square_layout or not select_on_press: return false
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			ItemTooltipHost.for_control(self).select_card(self)
@@ -155,7 +161,7 @@ func build_item_tooltip(_for_text: String) -> Object:
 
 func _begin_drag(data: Dictionary) -> void:
 	if data.get("kind") == "warehouse_transfer":
-		if not transfer_drag_provider.is_valid() or not is_visible_in_tree() or get_viewport().gui_is_dragging(): return
+		if not is_visible_in_tree() or not cursor_drag_is_valid(data) or get_viewport().gui_is_dragging(): return
 		var preview := MapItemArtwork.new()
 		preview.configure(entry,true)
 		preview.size = Vector2(110,110)
@@ -186,7 +192,7 @@ func _notification(what: int) -> void:
 func configure(record: Dictionary, category_name: String, square: bool = false) -> void:
 	square_layout = square
 	entry = record.duplicate(true)
-	preload("res://scripts/ui/enhancement_badge.gd").add_to(self, int(entry.get("enhancement_level", 0)), 24)
+	EnhancementBadge.add_to(self, int(entry.get("enhancement_level", 0)), EnhancementBadge.STORAGE_CARD_EDGE, EnhancementBadge.STORAGE_CARD_INSET)
 	name = "Item_" + String(entry.id).get_file()
 	var frame_path := str(entry.get("card_frame", "")) if entry.category == "book" or entry.quality.is_empty() else MapItemQuality.background_path(entry.quality)
 	frame = load(frame_path) if not frame_path.is_empty() else null
@@ -360,7 +366,17 @@ func _finish_contents() -> void:
 	var columns: int = entry.get("footprint_columns", 1)
 	for row in rows:
 		for column in columns:
-			footprint_cells.append(Rect2(168 - columns * 13 + column * 13, 24 + row * 13, 10, 10))
+			# Relative to the card's top-right. Additional columns extend left.
+			footprint_cells.append(Rect2(-32 - (columns - column - 1) * 13, 21 + row * 13, 10, 10))
+	if frame != null and entry.get("category", "") not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "book", "key", "misc"]:
+		footprint_marker = Control.new()
+		footprint_marker.name = "FootprintMarker"
+		footprint_marker.mouse_filter = MOUSE_FILTER_IGNORE
+		footprint_marker.z_index = 2
+		add_child(footprint_marker)
+		footprint_marker.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+		footprint_marker.position += Vector2(8, -8)
+		footprint_marker.draw.connect(_draw_footprint)
 	set_identified(entry.get("identified", true))
 	if entry.category in ["pill", "throwable"] and int(entry.quantity) > 1:
 		quantity_picker = SpinBox.new()
@@ -431,6 +447,8 @@ func background_region() -> Rect2:
 	return region
 
 func _layout() -> void:
+	if footprint_marker != null:
+		footprint_marker.scale = Vector2.ONE * size.x / DESIGN_WIDTH
 	if canvas != null:
 		canvas.position = artwork_rect().position
 		canvas.scale = Vector2.ONE * artwork_rect().size.x / DESIGN_WIDTH
@@ -448,15 +466,10 @@ func _layout() -> void:
 		quality_badge.position = Vector2((size.x - badge_width) * 0.5, size.y - badge_height * 0.5)
 	queue_redraw()
 
-func _draw() -> void:
-	if frame == null or entry.get("category", "") in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "book", "key", "misc"]:
-		return
-	var artwork := artwork_rect()
-	var factor := artwork.size.x / DESIGN_WIDTH
+func _draw_footprint() -> void:
 	for cell in footprint_cells:
-		var rect := Rect2(artwork.position + cell.position * factor + Vector2(3, -3), cell.size * factor)
-		draw_rect(rect, Color("becde0"))
-		draw_rect(rect, Color("45576b"), false, 1.0, true)
+		footprint_marker.draw_rect(cell, Color("becde0"))
+		footprint_marker.draw_rect(cell, Color("45576b"), false, 1.0 / footprint_marker.scale.x, true)
 
 func _draw_selection() -> void:
 	# The shader highlights the existing border, with identical coverage and

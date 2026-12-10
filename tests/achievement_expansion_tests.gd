@@ -126,6 +126,19 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	game.simulation.timeline.set_all(game.party[0],false)
 	check(game.enemies[0].hp==500 and game.enemies[0].definition.battle_time_limit_seconds==60,"repeat uses original standard dummy")
 	game.simulation.advance(seconds)
+	var flow = battle.get_node("MapBattleReturn")
+	var switched_resources := {}
+	if fail_save and retreat_damage > 0:
+		game.pause_battle()
+		game.set_adjustment(true)
+		var board: Dictionary = game.storage.entries().filter(func(row): return row.item_id == "base.map_item.qinglan_board_2")[0]
+		var issue := game.board_change_error(board.instance_id)
+		check(issue.is_empty() and game.change_board(board.instance_id), "switch from the ordinary bag during training: " + issue)
+		for key: String in ["hp","stamina","spirit"]:
+			game.simulation.t01.restore(game.party[0], key, 1000, game.simulation.state.time_usec)
+			switched_resources[key] = CultivationGrowth.cents(game.party[0].get(key))
+			check(switched_resources[key] > CultivationGrowth.cents(map.player_status.maxima[key]), "recovered above old board maximum: " + key)
+		game.toggle_pause()
 	if "letters" in story_before.done:
 		check(game.simulation.time_limit_usec==0 and not game.simulation.state.is_finished(),"free practice stays active without a deadline")
 	else:
@@ -136,9 +149,11 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	elif retreat_damage >= 0:
 		if retreat_damage > 0:
 			game.simulation.t01.damage(game.party[0],game.enemies[0],retreat_damage,"钝击","none",game.simulation.state.time_usec,{"label":"验收攻击"},false,{})
+		if fail_save: flow.save_path=EXP_OUT+"missing/save.json"
 		check(game.request_retreat(),"active training accepts retreat")
 		check(game.simulation.state.finish_reason=="retreat","training retreat settles on the same command")
-	var flow = battle.get_node("MapBattleReturn")
+		if fail_save: check(not game.loot_error.is_empty(), "failed retreat save is reported before command returns")
+		else: check(flow._recorded and game.loot_summary == "本次练功获得修为 %d 点。" % expected_gain, "retreat summary is published before command returns")
 	if fail_save:
 		flow.save_path=EXP_OUT+"missing/save.json"
 		flow._record_result()
@@ -159,6 +174,12 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	await settle()
 	check(current_scene==map and not map.event_state.is_active(),"returns to same map without auto-opening story or trial")
 	check(map.travel.current_node_id==D.data.battle.point_id and map.loadout.growth.progress==old_progress+expected_gain*100,"training settles on terrace with expected cultivation")
+	if not switched_resources.is_empty():
+		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map.inventory_save_path))
+		check(saved.board_id == "base.board.qinglan_2", "landing save uses the new board")
+		for key: String in switched_resources:
+			check(saved.growth.resources[key] == switched_resources[key], "landing save preserves recovered " + key)
+			check(CultivationGrowth.cents(map.player_status.resources[key]) == switched_resources[key], "retained map preserves recovered " + key)
 	if "letters" in story_before.done:
 		check(map.content.get_node("Points/N31/Sign").visible and not map.loadout.encounter_cooldowns.has(D.data.battle.id),"persistent dummy sign without cooldown")
 	check(D.story(map.loadout)==story_before and map.loadout.quest_tracking==tracking_before,"replay leaves main quest and tracking unchanged")
@@ -257,6 +278,7 @@ func run() -> void:
 	await replay_battle(120,true)
 	await replay_battle(90,false,true,80)
 	await replay_battle(61,false,false,0)
+	await replay_battle(6,false,false,50)
 	check("letters" in D.story(map.loadout).done,"extended practice and retreat preserve the completed prologue")
 	check(MapLoadoutStore.load_into(state,path).is_empty() and state.achievements.trial_best_usec==map.loadout.achievements.trial_best_usec and A.bonuses(state.achievements).crit_bp==50,"reload preserves best and one reward")
 	await preview_panels()

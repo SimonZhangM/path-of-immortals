@@ -81,14 +81,12 @@ func _award_training_retreat() -> String:
 		manager.loot_summary = _training_reward_summary(0)
 		return ""
 	if not manager.persist_consumption(): return "消耗记录保存失败。"
-	var prepared := MapLoadoutStore.candidate(manager._durable_loadout)
+	var prepared := MapLoadoutStore.candidate_from_snapshot(manager._durable_loadout, manager._durable_snapshot)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
-	var error := next.restore(manager._durable_snapshot)
-	if not error.is_empty(): return error
 	for key: String in player_status.resources: next.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 	var credited := CultivationGrowth.award(next.growth,CultivationGrowth.cents(points))
-	error = MapLoadoutStore.save(next,save_path)
+	var error := MapLoadoutStore.save(next,save_path)
 	if not error.is_empty(): return error
 	manager._durable_snapshot = next.snapshot()
 	player_status.apply_growth(next.growth)
@@ -104,14 +102,9 @@ func _award_victory() -> String:
 		var rng := RandomNumberGenerator.new()
 		rng.randomize()
 		for row in enemy.get("loot",[]): _loot_rolls.append(float(rng.randi()) / 4294967296.0)
-	var state := MapLoadoutState.new()
-	state.registry = manager.registry
-	state.board = manager._durable_loadout.board
-	state.records = manager._durable_loadout.records
-	state.cultivation_rank_id = manager._durable_loadout.cultivation_rank_id
-	state.formation_icons = manager._durable_loadout.formation_icons
-	var error := state.restore(manager._durable_snapshot)
-	if not error.is_empty(): return error
+	var committed := MapLoadoutStore.candidate_from_snapshot(manager._durable_loadout, manager._durable_snapshot)
+	if not committed.error.is_empty(): return committed.error
+	var state: MapLoadoutState = committed.state
 	# The receipt covers progression and achievements as well as physical loot.
 	if state.battle_rewards.has(_battle_id): return ""
 	var remaining_items: Array = manager.enemies[0].inventory.get_instances().map(func(entry: Dictionary): return entry.item_id)
@@ -119,7 +112,7 @@ func _award_victory() -> String:
 	if not prepared.error.is_empty(): return prepared.error
 	# Victory loot may overflow the bag; map travel then disables running.
 	# Never block the result screen or discard earned drops because the bag is full.
-	error = state.restore(prepared.snapshot)
+	var error := state.restore(prepared.snapshot)
 	var book_practice := 0
 	var training_credited := 0
 	var respawn_days := int(events.registry.events[event_id].get("respawn_days",0))
@@ -186,12 +179,12 @@ func return_to_map() -> String:
 	if manager.simulation.state.result!="victory" and not retreat_point_id.is_empty():
 		landing_point = retreat_point_id
 	if manager._durable_loadout!=null:
-		var prepared:=MapLoadoutStore.candidate(manager._durable_loadout)
+		var prepared := MapLoadoutStore.candidate_from_snapshot(manager._durable_loadout, manager._durable_snapshot)
 		if not prepared.error.is_empty(): return prepared.error
 		var next: MapLoadoutState=prepared.state
-		var restore_error:=next.restore(manager._durable_snapshot)
-		if not restore_error.is_empty(): return restore_error
-		if manager.simulation.state.result!="victory" and player_status!=null and not next.growth.is_empty():
+		if preparing:
+			manager.capture_preparation_resources(next.growth)
+		elif manager.simulation.state.result!="victory" and player_status!=null and not next.growth.is_empty():
 			for key: String in player_status.resources: next.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		next.set_map_location(point_id.get_slice(".point.",0),landing_point)
 		if manager.simulation.state.finish_reason=="timeout":

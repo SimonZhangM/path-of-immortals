@@ -17,6 +17,13 @@ func finish_topic(topic: String, segment: String) -> void:
 	check(limit<60 and HomecomingQuest.topic_done(state,segment),"complete ordinary topic "+segment)
 	map.clinic_dialog.refresh_dialogue()
 
+func finish_active_dialogue() -> void:
+	for step in 80:
+		if HomecomingQuest.story(state).active.is_empty(): return
+		if HomecomingQuest.story(state).reward_pending: map._accept_reward()
+		else: map._advance_dialogue()
+	check(false,"homecoming conversation reaches its end")
+
 func open_home() -> void:
 	check(map._try_start_event(HomecomingQuest.data.home.point_id,"click",true),"click home opens popup")
 	check(map.event_state.phase=="clinic" and map.clinic_dialog.visible,"shared ordinary conversation popup")
@@ -37,6 +44,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,30)
 	await switch_to("qingshizhen",30)
 	check(not map._exit_lock_hint(map.definition.exits[0]).is_empty(),"village locked before rescue complete")
 	var fixture := state.snapshot()
@@ -56,28 +64,26 @@ func run() -> void:
 	check(not HomecomingQuest.ready_for_practice(state),"ordinary early visit cannot unlock practice")
 	map._close_clinic()
 	await switch_to("qingshizhen",14)
-	check(HomecomingQuest.story(state).active=="intro","pharmacy starts main three")
-	while not HomecomingQuest.story(state).active.is_empty():
-		if HomecomingQuest.story(state).reward_pending: map._accept_reward()
-		else: map._advance_dialogue()
+	check(HomecomingQuest.story(state).active=="merchant_intro","pharmacy opens the river conversation before handing over the letter")
+	finish_active_dialogue()
 	await switch_to("baishacun",5)
 	check(HomecomingQuest.story(state).active=="reunion","first return with letter begins sea home scene")
 	map._advance_dialogue()
 	map._advance_dialogue()
+	map._advance_dialogue() # The fourth line is the mother's first reply.
 	check(map.dialogue.portrait.visible and map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-linwanqing.webp","mother story portrait bound")
 	check(map.dialogue.picture.visible and map.dialogue.picture.illustration.texture.resource_path=="res://assets/map-event-3-1.webp","reunion scene picture bound")
 	await shot("mother-reunion")
 	await switch_to("baishacun",5)
-	check(HomecomingQuest.story(state).line==2,"reunion cursor resumes")
-	while not HomecomingQuest.story(state).active.is_empty():
-		if HomecomingQuest.story(state).reward_pending: map._accept_reward()
-		else: map._advance_dialogue()
+	check(HomecomingQuest.story(state).line==3,"reunion cursor resumes")
+	finish_active_dialogue()
 	check(HomecomingQuest.story(state).home_reunited,"home reunion and letter delivery recorded")
 	check(map.dialogue.picture.visible and map.dialogue.background.visible,"picture and dialogue remain together while exiting")
 	await create_timer(0.07).timeout
 	check(map.dialogue.background.modulate.a<1 and map.dialogue.background.modulate.a>0 and map.dialogue.picture.modulate.a<1,"both layers fade out together")
 	check(not map.event_state.is_active() and not map.travel.paused and (not is_instance_valid(map.clinic_dialog) or not map.clinic_dialog.visible),"reunion ends to free exploration without popup")
-	await create_timer(0.25).timeout
+	if map.dialogue.picture.visible:
+		await map.dialogue.picture.dismissed
 	check(not map.dialogue.visible,"story dialogue closes after reunion")
 	open_home()
 	check(HomecomingQuest.ready_for_practice(state)==false,"practice still gated after reunion")
@@ -131,7 +137,8 @@ func run() -> void:
 	await switch_to("baishacun",5)
 	check(HomecomingQuest.story(state).active=="guidance" and HomecomingQuest.story(state).line==2,"fifth-scene interruption resumes saved line")
 	await shot("fifth-standalone-dialogue")
-	while HomecomingQuest.story(state).line<HomecomingQuest.data.scenes.guidance.lines.size()-1:
+	for step in HomecomingQuest.data.scenes.guidance.lines.size()+1:
+		if HomecomingQuest.story(state).line==HomecomingQuest.data.scenes.guidance.lines.size()-1: break
 		if HomecomingQuest.story(state).reward_pending: map._accept_reward()
 		else: map._advance_dialogue()
 	var before := state.snapshot()
@@ -139,7 +146,7 @@ func run() -> void:
 	check(state.snapshot()==before,"failed completion does not award guidance")
 	map._advance_dialogue()
 	check(HomecomingQuest.ready_for_practice(state) and state.narrative.flags.get(HomecomingQuest.GUIDED_FLAG,false),"finished fifth scene opens next main stage")
-	while HomecomingQuest.story(state).active=="preparation": map._advance_dialogue()
+	finish_active_dialogue()
 	check(state.growth==growth,"talking does not award cultivation")
 	check(not map.event_state.is_active() and not map.travel.paused,"fifth ends to free exploration")
 	check(not HomecomingQuest.guidance_available(state),"completed fifth never repeats")
@@ -159,7 +166,8 @@ func run() -> void:
 	check(DialogueJournal.advance(legacy.narrative,old_library,0).is_empty(),"old guidance second line")
 	check(state.restore(legacy).is_empty() and HomecomingQuest.guidance_available(state),"partial old journal restores pending scene")
 	check(HomecomingQuest.command(state,path,"begin","guidance").is_empty() and HomecomingQuest.story(state).line==1,"old partial guidance resumes corresponding line")
-	while "base.dialogue.mother.cultivation" not in legacy.narrative.npcs[HomecomingQuest.MOTHER].done:
+	for step in old_library.segments["base.dialogue.mother.cultivation"].lines.size():
+		if "base.dialogue.mother.cultivation" in legacy.narrative.npcs[HomecomingQuest.MOTHER].done: break
 		check(DialogueJournal.advance(legacy.narrative,old_library,0).is_empty(),"finish old guidance journal")
 	check(state.restore(legacy).is_empty() and HomecomingQuest.ready_for_practice(state),"completed old guidance stays completed")
 	check(not HomecomingQuest.guidance_available(state),"completed old guidance has no red marker")

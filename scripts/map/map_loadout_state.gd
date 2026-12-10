@@ -167,7 +167,7 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 	quests = QuestState.initial(WorldCalendar.current_day(calendar))
 	quest_tracking = QuestTracking.initial()
 	registry = content
-	cultivation_rank_id = registry.get_character("base.character.chen_yu").get("cultivation_rank", "base.cultivation.mortal")
+	cultivation_rank_id = _default_rank()
 	board = layout
 	inventory = InventoryState.new(registry, board.grid_size)
 	var ui: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
@@ -319,11 +319,26 @@ func reward_candidate(reward: Dictionary) -> Dictionary:
 	candidate.storage_capacity_rules = storage_capacity_rules.duplicate(true)
 	candidate._seed_owned = _seed_owned.duplicate()
 	candidate.formation_icons = formation_icons.duplicate()
-	candidate.knowledge.restore(knowledge.snapshot(), registry.library, int(registry.get_cultivation(cultivation_rank_id).order))
 	var error := candidate.restore(snapshot())
 	if error.is_empty():
 		error = candidate.add_reward(reward)
 	return {"state": candidate, "error": error}
+
+# Numeric saves used JSON numbers. New large balances are written as decimal
+# strings so a JSON double can never merge two adjacent amounts.
+const JSON_SAFE_STONES := 9007199254740991
+const MAX_INTEGER := 9223372036854775807
+
+static func read_stones(value: Variant) -> int:
+	if value is int: return value
+	if value is float and value>=0 and value<=JSON_SAFE_STONES and floor(value)==value: return int(value)
+	if value is String and value.is_valid_int():
+		var amount := int(value)
+		if amount>=0 and str(amount)==value: return amount
+	return -1
+
+func can_credit_stones(amount: int) -> bool:
+	return amount>=0 and spirit_stones<=MAX_INTEGER-amount
 
 func add_reward(reward: Dictionary) -> String:
 	var test_replay: bool = reward.get("test_replay_on_restart", false)
@@ -338,6 +353,7 @@ func add_reward(reward: Dictionary) -> String:
 	if reward.get("item_id") == MapGatheringRewards.SPIRIT_STONE_ID:
 		if not ContentRegistry._positive_integer(reward.get("quantity")) or reward.quantity > 10000:
 			return "灵石奖励数量无效。"
+		if not can_credit_stones(int(reward.quantity)): return "灵石数值超出存档整数范围。"
 		next.spirit_stones = spirit_stones + int(reward.quantity)
 	if records.has(reward.get("item_id")) and ContentRegistry._positive_integer(reward.get("quantity")) and reward.quantity <= 10000:
 		var amount := int(reward.quantity)
@@ -399,7 +415,10 @@ func sync_learned_spells(book_id := "", previous_level := 0) -> void:
 	for id in knowledge.learned_spells(registry.library):
 		var spell: Dictionary = registry.library.spells[id]
 		if not book_id.is_empty() and (spell.book_id != book_id or int(spell.learned_at_book_level) <= previous_level): continue
-		if id not in owned: storage.put(_unit("learned." + id, id))
+		if id not in owned:
+			var unit_id := "learned." + id
+			storage.put(_unit(unit_id, id))
+			_owned[unit_id] = id
 
 func storage_capacity_limit() -> int:
 	if new_game_version > 0: return bag_capacity
@@ -455,15 +474,22 @@ func is_key_item(item_id: String) -> bool:
 	var record := selection_record(item_id)
 	return record.get("category") == "key" or record.get("key_item", false)
 
+func warehouse_deposit_error(item_id: String) -> String:
+	if not records.has(item_id): return "仓库或物品无效。"
+	if is_key_item(item_id): return "关键物品不能存入仓库。"
+	if records[item_id].get("board_layout", "") == board.id: return "正在使用的阵盘不能存入仓库。"
+	return ""
+
 func transfer_warehouse(id: String, item_id: String, withdraw: bool, all_items: bool = false, quantity: int = -1) -> String:
 	var selected := selection_record(item_id)
 	var selected_level := int(selected.get("enhancement_level", 0))
 	if not selected.is_empty(): item_id = selected.id
 	if not warehouse_rules.has(id) or (not all_items and not records.has(item_id)): return "仓库或物品无效。"
 	if inventory.locked: return "当前不能存取仓库。"
-	if not all_items and not withdraw and is_key_item(item_id): return "关键物品不能存入仓库。"
-	if not all_items and not withdraw and records[item_id].get("board_layout", "") == board.id: return "正在使用的阵盘不能存入仓库。"
 	if not all_items:
+		if not withdraw:
+			var restriction := warehouse_deposit_error(item_id)
+			if not restriction.is_empty(): return restriction
 		if quantity == 0 or quantity < -1: return "转移数量无效。"
 		var available := 0
 		var source := warehouse_records(id) if withdraw else storage_records()
@@ -484,7 +510,7 @@ func transfer_warehouse(id: String, item_id: String, withdraw: bool, all_items: 
 		for entry: Dictionary in storage.entries():
 			if not all_items and (entry.item_id != item_id or EquipmentEnhancement.level(entry) != selected_level): continue
 			# Only loose bag stacks move; the active board stays with the player.
-			if is_key_item(entry.item_id) or records[entry.item_id].get("board_layout", "") == board.id: continue
+			if all_items and not warehouse_deposit_error(entry.item_id).is_empty(): continue
 			for unit: Dictionary in entry.units:
 				if not all_items and quantity > 0 and moved >= quantity: break
 				next.warehouses[id][unit.id] = entry.item_id
@@ -497,45 +523,29 @@ func storage_used_slots() -> int:
 	return bag_used_slots(storage, registry)
 
 static func bag_used_slots(contents: SharedStorage, content_registry: ContentRegistry) -> int:
-	var kinds := {}
-	for entry: Dictionary in contents.entries():
-		var item := content_registry.get_item(entry.item_id)
-		if not counts_toward_bag_capacity(item): continue
-		kinds[entry.item_id] = true
-	return kinds.size()
+	return _count_bag_kinds(contents.quantities_by_item(), content_registry)
+
+static func _count_bag_kinds(counts: Dictionary, content_registry: ContentRegistry) -> int:
+	var used := 0
+	for item_id: String in counts:
+		if counts_toward_bag_capacity(content_registry.get_item(item_id)):
+			used += 1
+	return used
 
 static func counts_toward_bag_capacity(item: ItemData) -> bool:
 	if item == null: return true
 	return item.category != "spell" and not item.is_key_item()
 
-# Legacy overfull bags may be organized without deleting items. Each successful
-# operation may keep/reduce their kind count, never increase it beyond capacity.
-func storage_capacity_error(projected: SharedStorage) -> String:
-	return capacity_error(storage, projected, storage_capacity_limit(), registry)
-
-static func capacity_error(current: SharedStorage, projected: SharedStorage, limit: int, content_registry: ContentRegistry) -> String:
-	var before := bag_used_slots(current, content_registry)
-	var after := bag_used_slots(projected, content_registry)
-	return "储物袋容量不足（上限%d种），请先将物品存入仓库。" % limit if after > maxi(limit, before) else ""
-
-static func projected_storage(current: SharedStorage, additions: Array, remove_id: String = "", remove_count: int = 0) -> SharedStorage:
-	var projected := SharedStorage.new()
-	for entry: Dictionary in current.entries(): projected.put(entry)
-	if remove_count > 0: projected.take_units(remove_id, remove_count)
-	for entry: Dictionary in additions: projected.put(entry)
-	return projected
-
 # Better bags update this durable value; the test override is not saved.
 func set_bag_capacity(value: int) -> String:
 	if value <= 0: return "储物袋容量须为正整数。"
-	if value < storage_used_slots(): return "请先整理储物袋，再降低容量。"
 	if bag_capacity == value: return ""
 	bag_capacity = value
 	revision += 1
 	changed.emit()
 	return ""
 
-func can_use_item(item_id: String) -> bool:
+func can_use_item(item_id: String, test_spells: bool = content_grants.get(TEST_SPELL_GRANT, false)) -> bool:
 	if registry.get_item(item_id)!=null and int(registry.get_cultivation(cultivation_rank_id).get("order",0))<int(registry.get_item(item_id).combat.get("required_use_realm_order",0)): return false
 	var item := registry.get_item(item_id)
 	var tool: Dictionary = records.get(item_id, {}).get("gathering_tool", {})
@@ -543,7 +553,7 @@ func can_use_item(item_id: String) -> bool:
 		return int(registry.get_cultivation(cultivation_rank_id).get("order", -1)) >= int(tool.required_realm_order)
 	if item != null and item.category in ["book","key"]: return true
 	if item != null and item.category == "spell":
-		return content_grants.get(TEST_SPELL_GRANT, false) or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
+		return test_spells or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
 	if item != null and item.category == "board":
 		var required := registry.get_cultivation(records[item_id].required_cultivation)
 		return int(registry.get_cultivation(cultivation_rank_id).get("order", -1)) >= int(required.order)
@@ -561,8 +571,6 @@ func select_board(item_id: String) -> String:
 	for entry: Dictionary in storage.entries(): next_storage.put(entry)
 	for entry: Dictionary in inventory.get_instances():
 		if next_inventory.put(entry, entry.cell).is_empty(): next_storage.put(entry)
-	var capacity_issue := storage_capacity_error(next_storage)
-	if not capacity_issue.is_empty(): return capacity_issue
 	board = selected
 	inventory = next_inventory
 	storage = next_storage
@@ -595,25 +603,17 @@ func placement_kind(data: Variant, cell: Vector2i) -> String:
 		if not inventory.swap_target(data.id, cell).is_empty(): return "swap"
 		return "place" if inventory.can_move(data.id, cell) else "invalid"
 	var item := registry.get_item(entry.item_id)
-	if not item.key_equipment_allowed() or item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"]: return "invalid"
 	if item.is_consumable():
 		var matching := inventory.matching_stack(item.id)
 		if entry.units.size() > 10:
 			return "invalid"
 		if not matching.is_empty():
 			return "stack" if inventory.get_instance(matching).units.size() + entry.units.size() <= 10 else "invalid"
-	var target := Rect2i(cell, item.grid_size)
-	if not Rect2i(Vector2i.ZERO, inventory.grid_size).encloses(target):
-		return "invalid"
-	var overlaps := _overlapping_items(target)
-	return "place" if overlaps.is_empty() else ("swap" if overlaps.size() == 1 else "invalid")
-
-func _overlapping_items(target: Rect2i) -> Array[String]:
-	var result: Array[String] = []
-	for entry in inventory.get_instances():
-		if target.intersects(Rect2i(entry.cell, registry.get_item(entry.item_id).grid_size)):
-			result.append(entry.instance_id)
-	return result
+	if inventory.can_add_item(entry.instance_id, entry.item_id, cell): return "place"
+	var displaced := inventory.replacement_target(entry, cell)
+	if not displaced.is_empty():
+		return "swap"
+	return "invalid"
 
 func place(data: Variant, cell: Vector2i) -> bool:
 	var kind := placement_kind(data, cell)
@@ -621,27 +621,22 @@ func place(data: Variant, cell: Vector2i) -> bool:
 		interaction.emit("invalid")
 		return false
 	if data.source == "board":
+		if inventory.get_instance(data.id).cell == cell:
+			interaction.emit("place")
+			return true
 		inventory.move_item(data.id, cell)
 	else:
 		var entry := drag_entry(data)
 		if kind == "swap":
-			# Build the entire exchange before replacing live state or consuming storage.
-			var target := Rect2i(cell, registry.get_item(entry.item_id).grid_size)
-			var displaced := inventory.get_instance(_overlapping_items(target)[0])
-			var replacement := InventoryState.new(registry, inventory.grid_size)
-			for equipped in inventory.get_instances():
-				if equipped.instance_id != displaced.instance_id and replacement.put(equipped, equipped.cell).is_empty():
-					return false
-			if replacement.put(entry, cell).is_empty():
-				return false
-			if not storage_capacity_error(projected_storage(storage, [displaced], data.id, entry.units.size())).is_empty():
+			var displaced := inventory.replace_item(entry, cell)
+			if displaced.is_empty():
 				interaction.emit("invalid")
 				return false
-			inventory = replacement
 			storage.take_units(data.id, entry.units.size())
 			storage.put(displaced)
 		else:
 			if inventory.put(entry, cell).is_empty():
+				interaction.emit("invalid")
 				return false
 			storage.take_units(data.id, entry.units.size())
 	_commit()
@@ -660,10 +655,11 @@ func equip_random(id: String, quantity: int = 1) -> bool:
 		return false
 	return place(data, cells[_rng.randi_range(0, cells.size() - 1)])
 
+func can_take_back(data: Variant) -> bool:
+	return valid_drag(data) and data.source == "board" and not inventory.locked
+
 func take_back(data: Variant) -> bool:
-	if not valid_drag(data) or data.source != "board":
-		return false
-	if inventory.locked or not storage_capacity_error(projected_storage(storage, [inventory.get_instance(data.id)])).is_empty():
+	if not can_take_back(data):
 		interaction.emit("invalid")
 		return false
 	storage.put(inventory.take(data.id))
@@ -686,6 +682,9 @@ func snapshot() -> Dictionary:
 	result.version = 2
 	if not growth.is_empty():
 		result.growth = growth.duplicate(true)
+	elif cultivation_rank_id != _default_rank():
+		result.growth = _growth_for_rank(cultivation_rank_id)
+	if result.has("growth") or not knowledge.learned.is_empty() or not knowledge.practice.is_empty():
 		result.learning = knowledge.snapshot()
 	result.bag_capacity = bag_capacity
 	result.bag_capacity_version = BAG_CAPACITY_VERSION
@@ -754,27 +753,35 @@ func formation_snapshot() -> Dictionary:
 # Defaults for saves predating growth. Current nonempty growth is authoritative.
 func initial_growth(fallback: Dictionary = {}) -> Dictionary:
 	if not fallback.is_empty(): return fallback.duplicate(true)
-	var result := CultivationGrowth.initial(int(registry.get_cultivation(cultivation_rank_id).order))
+	return _growth_for_rank(_default_rank())
+
+func _default_rank() -> String:
+	return registry.get_character("base.character.chen_yu").get("cultivation_rank", "base.cultivation.mortal")
+
+func _growth_for_rank(rank_id: String) -> Dictionary:
+	var result := CultivationGrowth.initial(int(registry.get_cultivation(rank_id).order))
 	var base := CultivationGrowth.maxima(result)
 	for key: String in base: result.resources[key] = int(base[key]) * 100
 	result.experience = int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).experience)
 	return result
 
 # Hydration accepts legacy overflow; inventory-changing commands opt into the guard.
-func restore(raw: Variant, enforce_capacity: bool = false, legacy_growth: Dictionary = {}) -> String:
+func restore(raw: Variant, enforce_warehouse_capacity: bool = false, legacy_growth: Dictionary = {}) -> String:
 	if not raw is Dictionary or not CultivationGrowth.valid(raw.get("growth", {})): return "修炼成长存档无效。"
 	if not Achievements.valid(raw.get("achievements",{})): return "成就存档无效，原记录保留。"
 	if raw.has("learning") and not raw.learning is Dictionary: return "学习存档格式无效。"
 	var previous_growth := growth
 	var previous_rank := cultivation_rank_id
-	var previous_knowledge := knowledge.snapshot()
+	var previous_shortcuts := map_shortcuts
+	var live_knowledge := knowledge
 	var saved_growth: Dictionary = raw.get("growth", {})
 	if saved_growth.is_empty(): saved_growth = initial_growth(legacy_growth)
 	if not CultivationGrowth.valid(saved_growth): return "旧档默认成长数据无效。"
-	cultivation_rank_id = CultivationGrowth.rank_id(saved_growth)
-	if raw.has("learning") and not knowledge.restore(raw.learning,registry.library,int(registry.get_cultivation(cultivation_rank_id).order)):
-		cultivation_rank_id = previous_rank
-		return knowledge.error
+	var incoming_rank := CultivationGrowth.rank_id(saved_growth)
+	var staged := CultivationKnowledge.new()
+	if raw.has("learning") and not staged.restore(raw.learning, registry.library, int(registry.get_cultivation(incoming_rank).order)): return staged.error
+	knowledge = staged
+	cultivation_rank_id = incoming_rank
 	growth = saved_growth.duplicate(true)
 	CultivationGrowth.migrate_breakthrough_attempt(growth)
 	if not growth.is_empty():
@@ -782,14 +789,23 @@ func restore(raw: Variant, enforce_capacity: bool = false, legacy_growth: Dictio
 			if growth.has(key): growth[key]=int(growth[key])
 		for key: String in growth.resources: growth.resources[key]=int(growth.resources[key])
 		if int(growth.realm) == 0: growth.resources.spirit = 0
-	var error := _restore_state(raw,enforce_capacity)
+	var error := _restore_state(raw,enforce_warehouse_capacity)
+	knowledge = live_knowledge
 	if not error.is_empty():
 		growth = previous_growth
 		cultivation_rank_id = previous_rank
-		knowledge.restore(previous_knowledge,registry.library,int(registry.get_cultivation(previous_rank).order))
-	return error
+		return error
+	live_knowledge.adopt(staged)
+	# Hydration can replace the ledger with an already-correct one. Notify the
+	# existing rail even when the normal changed handler has nothing to reconcile.
+	if map_shortcuts_changed.has_connections() and previous_shortcuts!=map_shortcuts:
+		MapShortcuts.sync(self)
+		if previous_shortcuts!=map_shortcuts: map_shortcuts_changed.emit()
+	changed.emit()
+	formations_changed.emit()
+	return ""
 
-func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
+func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> String:
 	if not raw is Dictionary:
 		return "行囊存档格式无效。"
 	var saved_shortcuts: Variant=raw.get("map_shortcuts",{})
@@ -799,7 +815,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	if not raw.get("test_allow_overcapacity_running", false) is bool: return "测试存档跑步设置无效。"
 	var saved_stones: Variant = raw.get("spirit_stones", int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).spirit_stones))
 	var saved_serial: Variant = raw.get("purchase_serial", 0)
-	if not WorldCalendar.integer_between(saved_stones,0,1000000000) or not WorldCalendar.integer_between(saved_serial,0,1000000000): return "灵石或交易流水存档无效。"
+	var balance := read_stones(saved_stones)
+	if balance<0 or not WorldCalendar.integer_between(saved_serial,0,1000000000): return "灵石或交易流水存档无效。"
 	var saved_capacity: Variant = raw.get("bag_capacity", storage_capacity_rules.starting_capacity)
 	if not ContentRegistry._positive_integer(saved_capacity): return "储物袋容量存档无效。"
 	if not WorldCalendar.integer_between(raw.get("bag_capacity_version", 0), 0, BAG_CAPACITY_VERSION): return "储物袋容量版本无效。"
@@ -862,9 +879,13 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	var receipts: Variant = raw.get("content_grants", {})
 	if not receipts is Dictionary:
 		return "内容补发凭证无效。"
+	var test_spells: Variant = receipts.get(TEST_SPELL_GRANT, false)
+	var test_books: Variant = receipts.get("test.cultivation_books.20261019", false)
+	if not test_spells is bool or not test_books is bool:
+		return "内容补发凭证无效。"
 	# Only dedicated historical test grants identify legacy test saves. A normal
 	# explicit marker always wins, even if a save later received test content.
-	var saved_test: bool=raw.get("is_test_save",bool(receipts.get(TEST_SPELL_GRANT,false)) or bool(receipts.get("test.cultivation_books.20261019",false)))
+	var saved_test: bool = raw.get("is_test_save", test_spells or test_books)
 	if raw.get("version", 1) == 2:
 		if not raw.get("owned_units") is Dictionary:
 			return "持有单位账本无效。"
@@ -913,7 +934,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	for id: Variant in saved_warehouses:
 		if not id is String or not warehouse_rules.has(id) or not saved_warehouses[id] is Dictionary: return "仓库引用无效。"
 		for unit_id: Variant in saved_warehouses[id]:
-			if not unit_id is String or carried.get(unit_id, "") != saved_warehouses[id][unit_id]: return "仓库物品缺失或重复。"
+			if not carried.has(unit_id) or not saved_warehouses[id][unit_id] is String or carried[unit_id] != saved_warehouses[id][unit_id]: return "仓库物品缺失或重复。"
 			carried.erase(unit_id)
 	if selected.id != "base.board.bag":
 		var board_carried := false
@@ -925,16 +946,12 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	for id: Variant in saved_levels:
 		if not id is String or not owned.has(id) or not WorldCalendar.integer_between(saved_levels[id], 0, 2): return "强化单位或阶段无效。"
 		if int(saved_levels[id]) > 0 and not EquipmentEnhancement.available(owned[id], int(saved_levels[id])): return "此物品强化数值尚未开放。"
-	var checked := _validate_layout(raw, carried, true, selected, receipts.get(TEST_SPELL_GRANT, false), saved_levels)
+	var checked := _validate_layout(raw, carried, true, selected, test_spells, saved_levels)
 	if not checked.error.is_empty():
 		return checked.error
-	if enforce_capacity:
-		var test_limit := 0 if int(raw.get("new_game_version", 0)) > 0 else int(storage_capacity_rules.get("test_capacity_override", 0))
-		var effective_limit := test_limit if test_limit > 0 else mini(storage_capacity_limit(), int(saved_capacity))
-		var capacity_issue := capacity_error(storage, checked.storage, effective_limit, registry)
-		if not capacity_issue.is_empty(): return capacity_issue
+	if enforce_warehouse_capacity:
 		for warehouse_id: String in raw.get("warehouses", {}):
-			capacity_issue = warehouse_capacity_error(warehouse_id, raw.warehouses[warehouse_id])
+			var capacity_issue := warehouse_capacity_error(warehouse_id, raw.warehouses[warehouse_id])
 			if not capacity_issue.is_empty(): return capacity_issue
 	if not raw.get("formations", []) is Array:
 		return "阵型存档格式无效。"
@@ -974,6 +991,8 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 		for key in ["percent","start_day","expires_day"]: lodging_bonus[key] = int(lodging_bonus[key])
 	narrative = DialogueJournal.normalized(saved_narrative)
 	quests = QuestState.normalized(saved_quests)
+	if location.get("map_id","")!=QuestStory.data.slope_map:
+		QuestStory.clear_harvest_remarks(quests[QuestState.ID].story.pending)
 	HomecomingQuest.migrate(quests[HomecomingQuest.ID],narrative)
 	RiverQuest.migrate_root_discovery(quests[RiverQuest.ID],granted_rewards)
 	quest_tracking = saved_tracking.duplicate(true)
@@ -988,7 +1007,7 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	test_allow_overcapacity_running = saved_test and raw.get("test_allow_overcapacity_running", false)
 	if quests[QuestState.ID].counts.deliver>0: quest_tracking.ids.erase(QuestState.ID)
 	bag_capacity = int(saved_capacity)
-	spirit_stones = int(saved_stones)
+	spirit_stones = balance
 	purchase_serial = int(saved_serial)
 	encounter_cooldowns = enemy_waiting.duplicate(true)
 	for event_id: String in encounter_cooldowns: encounter_cooldowns[event_id]=int(encounter_cooldowns[event_id])
@@ -1019,9 +1038,6 @@ func _restore_state(raw: Variant, enforce_capacity: bool = false) -> String:
 	checked.inventory._registry = registry
 	_apply_checked_layout(checked, false)
 	QuestState.sync_flags(self)
-	# Observers must see restored quest-derived access, not the saved flag cache.
-	changed.emit()
-	formations_changed.emit()
 	return ""
 
 func _sort_placements(placements: Array) -> void:
@@ -1037,23 +1053,27 @@ func _validate_formation_layout(raw: Variant) -> Dictionary:
 	for entry: Variant in raw.placements:
 		if not entry is Dictionary or not entry.get("instance_id") is String or not entry.get("item_id") is String:
 			return {"error": "阵型道具信息无效。"}
-		if entry.instance_id.is_empty() or entry.item_id.is_empty() or used.has(entry.instance_id):
+		if entry.instance_id.is_empty() or entry.item_id.is_empty():
 			return {"error": "阵型道具标识无效或重复。"}
 		var cell: Variant = entry.get("cell")
 		if not cell is Array or cell.size() != 2 or not ContentRegistry._nonnegative_integer(cell[0]) or not ContentRegistry._nonnegative_integer(cell[1]):
 			return {"error": "阵型格位无效。"}
 		if cell[0] > 2147483647 or cell[1] > 2147483647:
 			return {"error": "阵型格位无效。"}
-		used[entry.instance_id] = true
-		if not entry.get("unit_ids", [entry.instance_id]) is Array:
+		var unit_ids: Variant = entry.get("unit_ids", [entry.instance_id])
+		if not unit_ids is Array or unit_ids.is_empty() or not unit_ids[0] is String or unit_ids[0] != entry.instance_id:
 			return {"error": "阵型叠内单位无效。"}
+		for unit_id: Variant in unit_ids:
+			if not unit_id is String or unit_id.is_empty() or used.has(unit_id):
+				return {"error": "阵型叠内单位无效。"}
+			used[unit_id] = true
 		var item := registry.get_item(entry.item_id)
 		if item != null and item.category == "book": continue
-		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": entry.get("unit_ids", [entry.instance_id]).duplicate()})
+		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": unit_ids.duplicate()})
 	_sort_placements(placements)
 	return {"error": "", "layout": {"placements": placements}}
 
-func _validate_layout(raw: Variant, available_owned: Variant = null, return_unusable: bool = false, selected: BoardLayout = null, test_spells: bool = false, levels: Variant = null) -> Dictionary:
+func _validate_layout(raw: Variant, available_owned: Variant = null, return_unusable: bool = false, selected: BoardLayout = null, test_spells: bool = content_grants.get(TEST_SPELL_GRANT, false), levels: Variant = null) -> Dictionary:
 	var owned: Dictionary = carried_owned() if available_owned == null else available_owned
 	if selected == null: selected = board
 	if not raw is Dictionary or (raw.get("version") != 1 and raw.get("version") != 2) or raw.get("board_id") != selected.id or not raw.get("placements") is Array:
@@ -1062,38 +1082,46 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 	var placements: Array = []
 	var used := {}
 	var seen := {}
+	var footprints: Array[Rect2i] = []
 	for entry: Variant in raw.placements:
 		if not entry is Dictionary or not entry.get("instance_id") is String or not entry.get("item_id") is String:
 			return {"error": "行囊存档物品信息无效。"}
 		if not records.has(entry.item_id) and is_retired_variant(entry.instance_id, entry.item_id):
 			continue
-		if owned.get(entry.instance_id) != entry.item_id or seen.has(entry.instance_id):
-			return {"error": "行囊存档含缺失或重复物品。"}
-		seen[entry.instance_id] = true
 		var cell: Variant = entry.get("cell")
 		if not cell is Array or cell.size() != 2 or not ContentRegistry._nonnegative_integer(cell[0]) or not ContentRegistry._nonnegative_integer(cell[1]):
 			return {"error": "行囊存档格位无效。"}
-		if not can_use_item(entry.item_id) and not (test_spells and registry.get_item(entry.item_id).category == "spell"):
+		var unit_ids: Variant = entry.get("unit_ids", [entry.instance_id])
+		if not unit_ids is Array or unit_ids.is_empty() or not unit_ids[0] is String or unit_ids[0] != entry.instance_id:
+			return {"error": "行囊叠内单位无效。"}
+		for unit_id: Variant in unit_ids:
+			if not unit_id is String or owned.get(unit_id) != entry.item_id or seen.has(unit_id):
+				return {"error": "行囊叠内单位缺失或重复。"}
+			seen[unit_id] = true
+		if not can_use_item(entry.item_id, test_spells):
 			if return_unusable:
 				continue
 			return {"error": "修为不足，暂不可使用此物。"}
+		var item := registry.get_item(entry.item_id)
+		var footprint := Rect2i(Vector2i(int(cell[0]), int(cell[1])), item.grid_size)
 		var units: Array = []
-		var unit_ids: Variant = entry.get("unit_ids", [entry.instance_id])
-		if not unit_ids is Array or unit_ids.is_empty() or unit_ids[0] != entry.instance_id:
-			return {"error": "行囊叠内单位无效。"}
-		for unit_id: Variant in unit_ids:
-			if not unit_id is String or owned.get(unit_id) != entry.item_id or used.has(unit_id):
-				return {"error": "行囊叠内单位缺失或重复。"}
+		for unit_id: String in unit_ids:
 			units.append(_unit(unit_id, entry.item_id, levels).units[0])
-			used[unit_id] = true
-		if restored.put({"instance_id": entry.instance_id, "item_id": entry.item_id, "units": units}, Vector2i(int(cell[0]), int(cell[1]))).is_empty():
-			var item := registry.get_item(entry.item_id)
+		if restored.put({"instance_id": entry.instance_id, "item_id": entry.item_id, "units": units}, footprint.position).is_empty():
 			var oversized := item.rule_version == 1 and item.is_consumable() and units.size() > 10
 			if return_unusable and (oversized or not restored.equipment_allowed(item)):
-				for unit: Dictionary in units: used.erase(unit.id)
 				push_warning("旧阵型受新部位或数量限制，已将原单位保留在储物袋：" + entry.item_id)
 				continue
 			return {"error": "行囊存档物品越界或重叠。"}
+		# A legacy second stack can merge. Its original footprint must still be valid.
+		if cell[0] > selected.grid_size.x - item.grid_size.x or cell[1] > selected.grid_size.y - item.grid_size.y:
+			return {"error": "行囊存档物品越界或重叠。"}
+		for previous in footprints:
+			if previous.intersects(footprint):
+				return {"error": "行囊存档物品越界或重叠。"}
+		footprints.append(footprint)
+		for unit_id: String in unit_ids:
+			used[unit_id] = true
 		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": unit_ids.duplicate()})
 	var remaining := SharedStorage.new()
 	for id: String in owned:
@@ -1176,7 +1204,5 @@ func apply_formation(id: String) -> String:
 	var checked := _validate_layout({"version": 1, "board_id": board.id, "placements": placements})
 	if not checked.error.is_empty():
 		return "当前阵盘无法容纳此阵型，原布局保持不变。"
-	var capacity_issue := storage_capacity_error(checked.storage)
-	if not capacity_issue.is_empty(): return capacity_issue
 	_apply_checked_layout(checked)
 	return ""

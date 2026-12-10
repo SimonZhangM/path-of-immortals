@@ -38,13 +38,13 @@ func run() -> void:
 	check(not Q.command(state,directory+"missing/save.json",Q.PARCEL,"advance").is_empty(),"failed save rejected")
 	check(state.snapshot()==before,"failed save grants neither money nor completion")
 	var capped := fixture.duplicate(true)
-	capped.spirit_stones = 1000000000
+	capped.spirit_stones = MapLoadoutState.MAX_INTEGER
 	check(state.restore(capped).is_empty(),"capped wallet fixture")
 	before = state.snapshot()
-	check(not Q.command(state,path,Q.PARCEL,"advance").is_empty() and state.snapshot()==before,"wallet cap keeps ending pending")
+	check(not Q.command(state,path,Q.PARCEL,"advance").is_empty() and state.snapshot()==before,"integer overflow keeps ending pending")
 	check(state.restore(fixture).is_empty(),"restore ending")
 	check(Q.command(state,path,Q.PARCEL,"advance").is_empty(),"finish parcel reward")
-	check(state.spirit_stones==12 and Q.completed(state,Q.PARCEL),"two coins and completion together")
+	check(state.spirit_stones==16 and Q.completed(state,Q.PARCEL),"six coins and completion together")
 	var receipt: String = Q.data.quests[Q.PARCEL].completion_reward.id
 	check(state.has_reward(receipt),"durable reward receipt")
 	check(not Q.scene_ready(state,Q.PARCEL,"reward_claim"),"new completion has no catch-up prompt")
@@ -60,7 +60,7 @@ func run() -> void:
 	check(state.spirit_stones==10,"dialogue start grants nothing")
 	while not Q.story(state,Q.PARCEL).active.is_empty():
 		check(Q.command(state,path,Q.PARCEL,"advance").is_empty(),"read catch-up line")
-	check(state.spirit_stones==12 and state.has_reward(receipt),"legacy gets exactly two coins")
+	check(state.spirit_stones==16 and state.has_reward(receipt),"legacy gets exactly six coins")
 	check(not Q.scene_ready(state,Q.PARCEL,"reward_claim"),"catch-up cannot repeat")
 	for key: String in ["confront","snacks"]:
 		var done: Array = ["intro","help"] if key=="confront" else ["intro","help","confront"]
@@ -71,7 +71,7 @@ func run() -> void:
 		fixture.spirit_stones = 10
 		check(state.restore(fixture).is_empty(),"Yunshu transfer fixture "+key)
 		check(Q.command(state,path,Q.NAME,"accept").is_empty(),"Yunshu transfer "+key)
-		check(state.spirit_stones==(11 if key=="confront" else 9),"separate one-coin amount "+key)
+		check(state.spirit_stones==(16 if key=="confront" else 9),"separate gift and snack amounts "+key)
 	fixture = ending_fixture(Q.MARKS,"compile",["intro","explain","mine","shore"],[])
 	for mark: String in Q.data.quests[Q.MARKS].marks:
 		fixture.quests[Q.MARKS].records[mark] = {"status":"interpreted" if mark=="landing" else "observed","observed_at":0}

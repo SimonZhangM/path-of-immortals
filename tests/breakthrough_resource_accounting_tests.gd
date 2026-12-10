@@ -9,8 +9,8 @@ func run() -> void:
 	var screen: Control=map.breakthrough_screen
 	check(flow.start(),"start actual first breakthrough")
 	flow.advance(3)
-	check(flow.runtime.progress()==300 and flow.runtime.recent_gain()==300,"three stamina awards three cultivation without spirit")
-	check(screen.progress_current.text=="3.0" and screen.progress_required.text=="200" and screen.efficiency_number.text=="3.0","readout and efficiency show actual credited points")
+	check(flow.runtime.progress()==200 and flow.runtime.recent_gain()==200,"first guide activation spends two stamina and awards two cultivation")
+	check(screen.progress_current.text=="2.0" and screen.progress_required.text=="200" and screen.efficiency_number.text=="2.0","readout and efficiency show actual credited points")
 	check(not screen.status_value.visible,"running status caption removed")
 	flow.set_paused(true)
 	check(not screen.status_value.visible,"paused status caption removed")
@@ -92,7 +92,7 @@ func run() -> void:
 	ordinary.begin({"id":"base.map_event.qingshizhen.cultivation","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
 	check(ordinary.bind(state,map.player_status,""),"ordinary training binds")
 	ordinary.set_paused(false,0); ordinary.advance(6)
-	check(state.growth.progress==72,"ordinary training keeps original 0.12 / 0.18 rates")
+	check(state.growth.progress==48,"two guide payments of two stamina at the town rate of 0.12")
 	map.queue_free()
 	await settle()
 	await create_timer(0.3).timeout

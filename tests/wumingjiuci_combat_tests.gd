@@ -36,7 +36,8 @@ func run() -> void:
 	loadout = content.state
 	loadout.growth = CultivationGrowth.initial(5)
 	var occupied := [5,5,9,9]
-	var capacities := [0,0,4,9]
+	var entry_armor := [0,0,1,3]
+	var capacities := [0,0,2,5]
 	for i in IDS.size():
 		var enemy := PartyMemberState.new(registry.get_enemy("base.enemy."+IDS[i]),registry)
 		enemy.equip_definition_loadout()
@@ -44,7 +45,7 @@ func run() -> void:
 		check(enemy.inventory.occupied_cells() == occupied[i], IDS[i]+" organ cells")
 		var player := actor("test.player")
 		var sim := duel(player,enemy)
-		check(enemy.armor == 0 and enemy.maximum("armor") == capacities[i], IDS[i]+" initial armor and capacity")
+		check(enemy.armor == entry_armor[i] and enemy.maximum("armor") == capacities[i], IDS[i]+" initial armor and capacity")
 		sim.advance(7.1)
 		var events := sim.drain_events()
 		check(events.any(func(e:Dictionary):return e.kind == "damage"), IDS[i]+" actual attacks")
@@ -55,6 +56,7 @@ func run() -> void:
 		# Complete combat with real attacks; large fixture resources isolate mechanics from balance.
 		var attacker := actor("test.full.player")
 		attacker.inventory.add_item("sword", "base.map_item.qingshi_short_sword", Vector2i.ZERO)
+		check(attacker.inventory.add_item("second_sword", "base.map_item.qingshi_short_sword", Vector2i(2,0)), "equip enough attack power to overcome periodic armor recovery")
 		var defender := PartyMemberState.new(registry.get_enemy(enemy.id),registry)
 		defender.equip_definition_loadout()
 		var full := duel(attacker,defender)
@@ -105,9 +107,9 @@ func test_delays() -> void:
 	var active := duel(target,bat)
 	active.timeline.set_all(target,false)
 	active.advance(6.5)
-	check(active.timeline.remaining("weapon")==500000 and bat.stamina==bat.maximum("stamina")-3, "echo activation delays a ready weapon and pays 3 stamina")
+	check(active.timeline.remaining("weapon")==500000 and bat.stamina==bat.maximum("stamina")-2, "echo activation delays a ready weapon and pays 2 stamina")
 	var events := active.drain_events()
-	check(events.any(func(e:Dictionary):return e.kind=="cooldown_delayed"), "delay emits simulation event")
+	check(events.any(func(e:Dictionary):return e.kind=="cooldown_changed" and e.target_id==target.id and e.seconds==0.5), "delay emits the actual increase for its target")
 	check(BattleLog.new().consume(events,registry).contains("冷却延长0.5秒"), "delay visible in battle log")
 
 func test_poison_and_heart() -> void:
@@ -133,13 +135,13 @@ func test_poison_and_heart() -> void:
 	var heart_sim := duel(heart_target,heart)
 	heart_sim.timeline.set_all(heart_target,false)
 	heart_sim.advance(2)
-	check(heart.stamina==105, "heart idle above threshold")
-	heart.stamina=69
+	check(heart.stamina==53, "heart idle above threshold at full stamina")
+	heart.stamina=35
 	heart_sim.timeline.wake(heart_sim.state.time_usec)
 	heart_sim.advance(2)
-	check(heart.stamina==71, "heart restores 2 at threshold after 2 seconds")
+	check(heart.stamina==37, "heart restores 2 at threshold after 2 seconds")
 	heart_sim.advance(2)
-	check(heart.stamina==71, "heart stops again above two-thirds")
+	check(heart.stamina==37, "heart stops again above two-thirds")
 
 func test_loot() -> void:
 	var state: MapLoadoutState = MapLoadoutStore.candidate(loadout).state

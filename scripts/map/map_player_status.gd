@@ -29,6 +29,10 @@ var growth: Dictionary = {}
 var achievements: Dictionary = {}
 var _growth_registry: ContentRegistry
 
+static func map_resource_limit(resource: String, base: int, board_bonuses: Dictionary, rank_id: String) -> int:
+	if resource == "spirit" and rank_id == "base.cultivation.mortal": return 0
+	return base + int(board_bonuses.get(resource, 0))
+
 static func companion_roster_error(registry: ContentRegistry, leader_id: String, roster: Variant) -> String:
 	if not roster is Array or roster.size() > 2:
 		return "当前队友名单无效。"
@@ -82,8 +86,7 @@ func configure(registry: ContentRegistry, config: Dictionary) -> String:
 	var board := registry.get_board(character.get("board_layout", ""))
 	_active_board_bonuses = board.resource_bonuses.duplicate() if board != null else {}
 	for resource in ["hp", "stamina", "spirit"]:
-		maxima[resource] = int(character["max_" + resource]) + (board.resource_bonus(resource) if board != null else 0)
-		if resource == "spirit" and cultivation_rank_id == "base.cultivation.mortal": maxima[resource] = 0
+		maxima[resource] = map_resource_limit(resource, character["max_" + resource], _active_board_bonuses, cultivation_rank_id)
 		resources[resource] = maxima[resource]
 	cultivation_progress = float(config.cultivation_progress)
 	cultivation_bonus_percent = 0
@@ -159,6 +162,10 @@ func apply_battle_resources(member: PartyMemberState, defeated := false) -> void
 	# Only durable resources cross this boundary; armor, shields and statuses
 	# follow their own battle cleanup rules. Map progression is not reset.
 	assert(member.id == character_id)
+	if member.board != null:
+		# Later growth updates must use the board the survivor brings back.
+		_active_board_bonuses = member.board.resource_bonuses.duplicate()
+		character_definition.board_layout = member.board.id
 	for resource: String in ["hp", "stamina", "spirit"]:
 		maxima[resource] = member.maximum(resource)
 		resources[resource] = clampf(float(member.get(resource)),0.0,maxima[resource])
@@ -201,9 +208,8 @@ func apply_growth(value: Dictionary) -> void:
 	character_definition.achievement_bonuses = preload("res://scripts/core/game_achievements.gd").bonuses(achievements)
 	for key: String in base:
 		character_definition["max_"+key] = base[key]
-		maxima[key] = int(base[key])+int(_active_board_bonuses.get(key,0))
+		maxima[key] = map_resource_limit(key, base[key], _active_board_bonuses, cultivation_rank_id)
 		if key == "spirit" and int(growth.realm) == 0:
-			maxima[key] = 0
 			growth.resources[key] = 0
 		resources[key] = minf(maxima[key],int(growth.resources.get(key,CultivationGrowth.cents(resources.get(key,maxima[key]))))/100.0)
 	cultivation_progress = int(growth.progress)/100.0

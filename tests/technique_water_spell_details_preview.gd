@@ -90,7 +90,7 @@ func run() -> void:
 			screen.progress_art.rank_selection.select_rank(2)
 			check(screen.enhancement_detail.visible and not detail.visible, "combat even rank shows its enhancement page")
 		check(progress_by_book.size() == 2, "each book has its own progress record")
-	detail.show_selection("base.cultivation_book." + element + "_01", 1, map.loadout)
+	detail.show_selection("base.cultivation_book." + element + "_01", 1, screen.practice_view)
 	check(not detail.visible, "craft book does not borrow a spell page")
 	check(map.loadout.snapshot() == before, "all browsing leaves authoritative state unchanged")
 	map.queue_free()
