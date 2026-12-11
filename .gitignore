@@ -6,10 +6,13 @@
 __pycache__/
 *.py[cod]
 
-# Local test artifacts and exported builds
+# Local test artifacts, docs, and non-runtime reference backups
 /artifacts/
 /builds/
 /tmp/
+/docs/
+/art-source-backups/
+/口袋修仙_1691件有效物品效果清单_0.1.4.xlsx
 # Source documents used by the technique generators and copy checks.
 /output/*
 !/output/imagegen/

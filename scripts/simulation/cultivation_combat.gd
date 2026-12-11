@@ -196,7 +196,10 @@ func arrive(payload: Dictionary, at: int) -> void:
 	# Log status spent at impact on the same row as the attack result.
 	src.record_at = at
 	sim.record_trace.resume(src)
-	spell_attack(payload.owner, payload.target, payload.item, src.spell, src, at)
+	if src.get("record_mode") == "counter":
+		_counter_attack(payload.owner, payload.target, src.spell.damage, src.spell.element, src.spell, at)
+	else:
+		spell_attack(payload.owner, payload.target, payload.item, src.spell, src, at)
 	sim.record_trace.end()
 
 func spell_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, p: Dictionary, src: Dictionary, at: int) -> Dictionary:
@@ -390,7 +393,15 @@ func counter_attack(owner: PartyMemberState, target: PartyMemberState, value: fl
 		source.record_mode = "counter"
 		sim.record_trace.resume(source)
 	else: sim.record_trace.begin(source, at, "counter")
-	_counter_attack(owner, target, value, element, p, at)
+	var track: Dictionary = sim._registry.library.spell_timelines.get(p.get("id", ""), {})
+	if track.get("impact_usec", 0) > 0:
+		var due := at + int(track.impact_usec)
+		pending_impacts += 1
+		sim.set_spell_deadline(source.record_action_id, due)
+		sim.queue.schedule(due, "spell_arrival", {"owner": owner, "target": target, "source": source})
+		rules.emit("spell_launch", at, {"target_id": target.id, "entry": source.entry})
+	else:
+		_counter_attack(owner, target, value, element, p, at)
 	sim.record_trace.end()
 
 func _counter_attack(owner: PartyMemberState, target: PartyMemberState, value: float, element: String, p: Dictionary, at: int) -> void:
@@ -406,6 +417,8 @@ func _counter_attack(owner: PartyMemberState, target: PartyMemberState, value: f
 	if result.get("talisman_blocked",false): return
 	result.hit=true
 	statuses(owner,target,p,result,at)
+	if sim._registry.library.spell_timelines.has(p.get("id", "")):
+		rules.emit("spell_impact", at, {"target_id": target.id})
 
 func shield_broken(defender: PartyMemberState, attacker: PartyMemberState, context: Dictionary, at: int, screen: Dictionary = {}, origins: Array = []) -> void:
 	sim.record_trace.begin(rules.record_source(defender, {"label": "剑幕·破裂" if not screen.is_empty() else "雷盾·破裂", "replay_sources":screen.get("replay_sources",origins)}), at, "reaction")

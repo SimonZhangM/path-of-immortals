@@ -2,17 +2,19 @@ extends RefCounted
 ## Monthly equipment shelves and material purchases, using the game calendar.
 
 const MATERIAL_CATEGORIES := ["plant", "beast", "mineral", "exotic"]
+@warning_ignore("integer_division")
+const MAX_MONTH := WorldCalendar.MAX_DAY / 30
 
 static func month(calendar: Dictionary) -> int:
+	@warning_ignore("integer_division")
 	return int(WorldCalendar.current_day(calendar) / 30)
 
 static func valid(saved: Variant, records: Dictionary) -> bool:
 	if not saved is Dictionary: return false
-	var material_limit := int(JSON.parse_string(FileAccess.get_file_as_string(MapShop.RULES_PATH)).monthly_material_quantity)
 	for shop_id: Variant in saved:
-		if not shop_id is String or not shop_id.begins_with("base.shop."): return false
+		if not shop_id is String or not shop_id.begins_with("base.shop.") or shop_id.trim_prefix("base.shop.").is_empty(): return false
 		var entry: Variant = saved[shop_id]
-		if not entry is Dictionary or not WorldCalendar.integer_between(entry.get("month"), 0, WorldCalendar.MAX_DAY): return false
+		if not entry is Dictionary or not WorldCalendar.integer_between(entry.get("month"), 0, MAX_MONTH): return false
 		if not entry.get("items") is Array or not entry.get("sold") is Array: return false
 		var seen := {}
 		for id: Variant in entry.items:
@@ -26,7 +28,7 @@ static func valid(saved: Variant, records: Dictionary) -> bool:
 		if not purchases is Dictionary: return false
 		for id: Variant in purchases:
 			if not id is String or not records.has(id) or records[id].category not in MATERIAL_CATEGORIES: return false
-			if not WorldCalendar.integer_between(purchases[id], 0, material_limit): return false
+			if not WorldCalendar.integer_between(purchases[id], 0, MapShop.MAX_QUANTITY): return false
 	return true
 
 static func generate(definition: Dictionary, records: Dictionary, rank: int, calendar: Dictionary, seed_value: int) -> Dictionary:
@@ -40,6 +42,7 @@ static func generate(definition: Dictionary, records: Dictionary, rank: int, cal
 	for category: String in policy.categories:
 		for offset in 3:
 			var quality_index := rank + offset - 1
+			if quality_index < 0 or quality_index >= MapItemQuality.QUALITIES.size(): continue
 			var pool: Array = []
 			for row: Dictionary in definition.products:
 				if row.category != category: continue

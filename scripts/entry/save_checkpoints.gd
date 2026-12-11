@@ -70,6 +70,18 @@ static func after_action(state: MapLoadoutState, source_path: String, reason: St
 	retry_seconds = 5.0
 	push_warning("操作已完成，快速存档等待重试："+error)
 
+static func flush_pending(source_path: String) -> bool:
+	sync_preferences()
+	if pending_quick.is_empty(): return false
+	if source_path!=pending_source:
+		cancel_pending_quick()
+		return false
+	if Files.write(Slots.quick_path(),pending_quick)==OK:
+		cancel_pending_quick()
+		Session.remember(Slots.quick_path())
+		return true
+	return false
+
 static func retry_pending(seconds: float, source_path: String, safe: bool) -> void:
 	sync_preferences()
 	if pending_quick.is_empty(): return
@@ -79,6 +91,4 @@ static func retry_pending(seconds: float, source_path: String, safe: bool) -> vo
 	retry_seconds = maxf(0.0,retry_seconds-seconds)
 	if not safe or retry_seconds>0.0: return
 	retry_seconds = 5.0
-	if Files.write(Slots.quick_path(),pending_quick)==OK:
-		cancel_pending_quick()
-		Session.remember(Slots.quick_path())
+	flush_pending(source_path)

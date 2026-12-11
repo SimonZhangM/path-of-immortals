@@ -48,10 +48,14 @@ func run() -> void:
 			var p: PartyMemberState=sim.state.teams[0][0]
 			check(p.hp>=0 and p.stamina>=0 and p.spirit>=0,"nonnegative "+row.name)
 	var sim := battle("baoguandun")
-	check(sim.start(),"opening start")
 	var p: PartyMemberState=sim.state.teams[0][0]
-	check(p.armor==5,"opening armor five")
-	advance(sim,12.1);check(p.armor==7,"periodic armor adds two")
+	p.definition.innate_armor_capacity=20
+	check(sim.start(),"opening start")
+	check(p.armor==16,"opening armor sixteen")
+	advance(sim,5.1);check(p.armor==19,"periodic armor adds three")
+	var capped_sim := battle("baoguandun")
+	check(capped_sim.start(),"opening cap start")
+	check(capped_sim.state.teams[0][0].armor==8,"opening armor respects armor capacity cap")
 	sim=battle("yinlingfayi");check(sim.start(),"spirit armor starts")
 	p=sim.state.teams[0][0];advance(sim,6.1)
 	check(p.barrier==6 and p.armor==0,"spirit armor restores shield not armor")
@@ -105,9 +109,12 @@ func mechanic_boundaries() -> void:
 	check(sim.start(),"healing fixture")
 	var p: PartyMemberState=sim.state.teams[0][0]
 	advance(sim,4.1);p.hp=100
-	sim.t01.restore(p,"hp",10,4100000,-1,{"periodic":true})
-	check(p.barrier==0,"periodic heal never converts")
 	sim.t01.restore(p,"hp",10,4100000)
+	check(p.barrier==0,"direct heal blocked inside 5s initial ICD")
+	advance(sim,1.0);p.hp=100
+	sim.t01.restore(p,"hp",10,5100000,-1,{"periodic":true})
+	check(p.barrier==0,"periodic heal never converts")
+	sim.t01.restore(p,"hp",10,5100000)
 	check(p.barrier==4,"direct heal converts with cap")
 	sim=battle("huijidun");check(sim.start(),"counter fixture")
 	p=sim.state.teams[0][0];var enemy: PartyMemberState=sim.state.teams[1][0]
@@ -184,10 +191,12 @@ func commerce() -> void:
 	check(not model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xingyunhutui"]),"different armor type rejected")
 	var available := 0
 	var path := "res://artifacts/equipment-expansion-20261116/shop-save.json"
-	for shop_name in ["qingshizhen_blacksmith","qingshizhen_sect","qingshizhen_shop"]:
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+	for shop_name in ["qingshizhen_blacksmith","qingshizhen_sect","qinglanzong_sect","qingshizhen_shop"]:
 		var shop := MapShop.new()
 		check(shop.load_catalog("res://data/shops/"+shop_name+".json",loadout).is_empty(),"shop config "+shop_name)
-		check(shop.product(PREFIX+"luojinzhan").is_empty(),"talisman listener held from sales")
+		if shop_name in ["qingshizhen_sect","qinglanzong_sect"]:
+			check(shop.product(PREFIX+"luojinzhan").get("required_purchase_realm","")=="base.cultivation.qi_refining","talisman listener released in "+shop_name)
 		for rank_id in ["base.cultivation.mortal","base.cultivation.qi_refining"]:
 			var state: MapLoadoutState=MapLoadoutStore.candidate(loadout).state
 			state.cultivation_rank_id=rank_id;state.shop_stocks={}
@@ -198,6 +207,7 @@ func commerce() -> void:
 			check(shop.ensure_stock(state,"").is_empty() and state.shop_stocks[shop.definition.id]==stock,"same month stable")
 			WorldCalendar.advance(state.calendar,30,"test.month")
 			check(shop.ensure_stock(state,"").is_empty() and state.shop_stocks[shop.definition.id].month==stock.month+1,"next month restocks "+shop_name)
+		if shop_name=="qinglanzong_sect": continue
 		for row: Dictionary in shop.products():
 			if not row.item_id.begins_with(PREFIX): continue
 			available+=1
@@ -213,4 +223,4 @@ func commerce() -> void:
 			if row.has("required_purchase_realm"):
 				state.cultivation_rank_id="base.cultivation.mortal"
 				check(not shop.purchase_realm_allowed(state,row.item_id),"mortal purchase gate "+row.item_id)
-	check(available==50,"50 released and one awaiting talismans")
+	check(available==51,"all 51 expansion items released in town shops")

@@ -61,31 +61,15 @@
       "category": "armor"
     },
     {
-      "item_id": "base.map_item.t01_0011",
-      "category": "armor"
-    },
-    {
-      "item_id": "base.map_item.old_iron_helmet",
-      "category": "armor"
-    },
-    {
       "item_id": "base.map_item.round_wood_shield",
       "category": "armor"
     },
     {
-      "item_id": "base.map_item.t01_0016",
+      "item_id": "base.map_item.t01_0014",
       "category": "armor"
     },
     {
-      "item_id": "base.map_item.t01_0017",
-      "category": "armor"
-    },
-    {
-      "item_id": "base.map_item.t01_0059",
-      "category": "armor"
-    },
-    {
-      "item_id": "base.map_item.t01_0074",
+      "item_id": "base.map_item.t01_0015",
       "category": "armor"
     },
     {
@@ -93,11 +77,47 @@
       "category": "weapon"
     },
     {
-      "item_id": "base.map_item.t01_0062",
+      "item_id": "base.map_item.t01_0055",
       "category": "armor"
     },
     {
       "item_id": "base.map_item.t01_0056",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0060",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0064",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0066",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0068",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0070",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0072",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0075",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0077",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0079",
       "category": "armor"
     },
     {

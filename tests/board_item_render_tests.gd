@@ -112,12 +112,14 @@ func run() -> void:
 	record.enhancement_level = 2
 	card.configure(record, "武器", true)
 	card.position = Vector2(1350, 100)
-	for width in [190, 240]:
+	for width: float in [132, 190, 240]:
+		card.set_card_width(width)
 		card.size = Vector2(width, width * card.STORAGE_ASPECT)
 		await settle()
 		var badge := card.find_child("EnhancementBadge", true, false) as Control
-		check((badge.global_position - card.global_position).is_equal_approx(Vector2(6,8)) and badge.size.is_equal_approx(Vector2.ONE * 31.68), "card enhancement enlarged from its top left")
-		check(card.footprint_marker.position.is_equal_approx(Vector2(width + 8,-8)), "footprint shifted right and up from card anchor")
+		var ratio := width / 240.0
+		check((badge.global_position - card.global_position).is_equal_approx(Vector2(6,8) * ratio) and badge.size.is_equal_approx(Vector2.ONE * 38.016 * ratio), "enlarged enhancement follows reference card proportions")
+		check(card.footprint_marker.position.is_equal_approx(Vector2(width,0) + Vector2(8,-8) * ratio), "footprint inset follows reference card proportions")
 		check(card.footprint_cells.size() == 2 and card.footprint_cells[1].end.x == -22, "two cells extend inward")
 	await capture("board-and-card-corners")
 	board.queue_free()

@@ -54,4 +54,5 @@ func _process(delta: float) -> void:
 		if error != OK: push_warning("游戏时长暂未保存："+error_string(error))
 
 func _exit_tree() -> void:
+	Checkpoints.flush_pending(Metadata.active_path)
 	Metadata.stop()

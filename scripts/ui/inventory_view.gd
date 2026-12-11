@@ -379,7 +379,12 @@ func _draw() -> void:
 		return
 	# Board artwork and item art draw behind this control. Cover only the inner
 	# playing surface, then draw the statistics above it; preserve the outer frame.
-	if replay_mode: draw_rect(grid_rect().grow(-3), REPLAY_VEIL)
+	var detail_key := ""
+	if replay_mode:
+		draw_rect(grid_rect().grow(-3), REPLAY_VEIL)
+		var host := ItemTooltipHost.for_control(self)
+		if host.source == self and is_instance_valid(host.tooltip) and host.tooltip.modulate.a > 0:
+			detail_key = host.source_key
 	var visible_items := inventory.get_instances()
 	for id in _pulses:
 		if inventory.get_instance(id).is_empty():
@@ -396,7 +401,11 @@ func _draw() -> void:
 		if art != null:
 			remaining = art.update_sweep(rect, manager.simulation, item, id, manager.registry, show_cooldown_badges and not replay_mode and not ghost)
 		if replay_mode:
-			if not ghost: _draw_replay(rect,item,manager.simulation.replay.item(id))
+			if not ghost:
+				if detail_key == _replay_key(id):
+					draw_rect(rect.grow(1), Color("#d7a24f60"), false, 5, true)
+					draw_rect(rect.grow(1), Color("#ffda83"), false, 2, true)
+				_draw_replay(rect,item,manager.simulation.replay.item(id))
 			continue
 		if _textures.has(item.id):
 			var texture: Texture2D = _textures[item.id]
@@ -437,9 +446,16 @@ func _draw() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if manager == null:
 		return
+	if replay_mode:
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var key := _tooltip_key_at(event.position)
+			if not key.is_empty():
+				ItemTooltipHost.for_control(self).show_item(self, key)
+				accept_event()
+		return
 	if not enemy_side and event is InputEventMouseButton and event.pressed:
 		manager.select_member(member_index)
-	if not enemy_side and not replay_mode and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
+	if not enemy_side and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and event.double_click:
 		var id := inventory.item_at(_cell_at(event.position))
 		if not id.is_empty():
 			var item := manager.registry.item_for_entry(inventory.get_instance(id))
@@ -591,7 +607,10 @@ func _tooltip_key_at(at_position: Vector2) -> String:
 	if entry.is_empty():
 		return ""
 	_tooltip_entry = entry
-	return ("replay/%s/%s" % [manager.simulation.replay.battle_id,entry.instance_id]) if replay_mode else str(entry.instance_id)
+	return _replay_key(entry.instance_id) if replay_mode else str(entry.instance_id)
+
+func _replay_key(id: String) -> String:
+	return "replay/%s/%s" % [manager.simulation.replay.battle_id, id]
 
 func build_item_tooltip(_for_text: String) -> Object:
 	if _tooltip_entry.is_empty():

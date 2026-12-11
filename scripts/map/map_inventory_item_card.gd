@@ -5,6 +5,8 @@ signal selection_changed
 signal document_requested(item_id: String)
 
 const DESIGN_WIDTH := 190.0
+const STORAGE_PREVIEW_WIDTH := 240.0
+const STORAGE_BADGE_EDGE := EnhancementBadge.STORAGE_CARD_EDGE * 1.2
 # Card height divided by width.
 const CARD_ASPECT := 4.0 / 3.0
 const NAME_STRIP_HEIGHT := 37.0
@@ -21,6 +23,7 @@ var entry: Dictionary
 var frame: Texture2D
 var background: TextureRect
 var canvas: Control
+var enhancement_badge: TextureRect
 var quality_badge: TextureRect
 var footprint_cells: Array[Rect2] = []
 var footprint_marker: Control
@@ -156,7 +159,9 @@ func build_item_tooltip(_for_text: String) -> Object:
 	if loadout == null:
 		return null
 	var tooltip := ItemTooltip.new()
-	tooltip.configure(loadout.registry.item_for_entry(entry), CultivationDescription.tooltip_context(loadout.knowledge, entry.id, loadout.registry.item_for_entry(entry)), -1, 0, loadout.can_use_item(entry.id))
+	var item := loadout.registry.item_for_entry(entry)
+	tooltip.inventory_readout = target_board != null and equipment_actions_enabled
+	tooltip.configure(item, CultivationDescription.tooltip_context(loadout.knowledge, entry.id, item), -1, 0, loadout.can_use_item(entry.id))
 	return tooltip
 
 func _begin_drag(data: Dictionary) -> void:
@@ -192,7 +197,12 @@ func _notification(what: int) -> void:
 func configure(record: Dictionary, category_name: String, square: bool = false) -> void:
 	square_layout = square
 	entry = record.duplicate(true)
-	EnhancementBadge.add_to(self, int(entry.get("enhancement_level", 0)), EnhancementBadge.STORAGE_CARD_EDGE, EnhancementBadge.STORAGE_CARD_INSET)
+	enhancement_badge = EnhancementBadge.create(int(entry.get("enhancement_level", 0)), EnhancementBadge.STORAGE_CARD_EDGE)
+	if enhancement_badge != null:
+		if square_layout:
+			enhancement_badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		add_child(enhancement_badge)
+		enhancement_badge.position = EnhancementBadge.STORAGE_CARD_INSET
 	name = "Item_" + String(entry.id).get_file()
 	var frame_path := str(entry.get("card_frame", "")) if entry.category == "book" or entry.quality.is_empty() else MapItemQuality.background_path(entry.quality)
 	frame = load(frame_path) if not frame_path.is_empty() else null
@@ -336,6 +346,7 @@ func _build_square_contents() -> void:
 	name_shade.add_theme_stylebox_override("panel", shade_style)
 	canvas.add_child(name_shade)
 	var title := _label(entry.name, Rect2(7, 189, 176, 34), 22, Color.WHITE)
+	title.add_theme_font_override("font", ThemeDB.get_default_theme().get_font("font", "Label"))
 	title.name = "ItemName"
 	title.clip_text = true
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
@@ -375,7 +386,6 @@ func _finish_contents() -> void:
 		footprint_marker.z_index = 2
 		add_child(footprint_marker)
 		footprint_marker.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
-		footprint_marker.position += Vector2(8, -8)
 		footprint_marker.draw.connect(_draw_footprint)
 	set_identified(entry.get("identified", true))
 	if entry.category in ["pill", "throwable"] and int(entry.quantity) > 1:
@@ -447,8 +457,14 @@ func background_region() -> Rect2:
 	return region
 
 func _layout() -> void:
+	var corner_scale := size.x / STORAGE_PREVIEW_WIDTH if square_layout else 1.0
+	if enhancement_badge != null:
+		enhancement_badge.position = EnhancementBadge.STORAGE_CARD_INSET * corner_scale
+		var edge := STORAGE_BADGE_EDGE if square_layout else EnhancementBadge.STORAGE_CARD_EDGE
+		enhancement_badge.size = Vector2.ONE * edge * corner_scale
 	if footprint_marker != null:
 		footprint_marker.scale = Vector2.ONE * size.x / DESIGN_WIDTH
+		footprint_marker.position = Vector2(size.x, 0) + Vector2(8, -8) * corner_scale
 	if canvas != null:
 		canvas.position = artwork_rect().position
 		canvas.scale = Vector2.ONE * artwork_rect().size.x / DESIGN_WIDTH
@@ -457,6 +473,8 @@ func _layout() -> void:
 			art.center_visible_horizontally((size.x * 0.5 - canvas.position.x) / canvas.scale.x)
 	if background != null and size.x > 0 and size.y > 0:
 		var region := background_region()
+		background.material.set_shader_parameter("line_width", BORDER_WIDTH * corner_scale)
+		background.material.set_shader_parameter("corner_radius", CORNER_RADIUS * corner_scale)
 		background.material.set_shader_parameter("panel_size", size)
 		background.material.set_shader_parameter("source_region", Vector4(region.position.x / frame.get_width(), region.position.y / frame.get_height(), region.size.x / frame.get_width(), region.size.y / frame.get_height()) if frame != null else Vector4(0, 0, 1, 1))
 	if quality_badge != null and size.x > 0:
@@ -475,9 +493,13 @@ func _draw_selection() -> void:
 	# The shader highlights the existing border, with identical coverage and
 	# width. Corner marks follow that same rounded path, not an inset frame.
 	var tint := Color.from_string(entry.get("card_border_color", ""), MapItemQuality.color(entry.quality)).lightened(0.65)
+	var factor := size.x / STORAGE_PREVIEW_WIDTH
+	if factor <= 0.0: return
+	_selection_overlay.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE * factor)
+	var reference_size := size / factor
 	var inset := BORDER_WIDTH * 0.5
 	var radius := CORNER_RADIUS - inset
-	var centers := [Vector2(CORNER_RADIUS,CORNER_RADIUS),Vector2(size.x-CORNER_RADIUS,CORNER_RADIUS),size-Vector2.ONE*CORNER_RADIUS,Vector2(CORNER_RADIUS,size.y-CORNER_RADIUS)]
+	var centers := [Vector2(CORNER_RADIUS,CORNER_RADIUS),Vector2(reference_size.x-CORNER_RADIUS,CORNER_RADIUS),reference_size-Vector2.ONE*CORNER_RADIUS,Vector2(CORNER_RADIUS,reference_size.y-CORNER_RADIUS)]
 	for index in 4:
 		var angle := PI + index * PI * 0.5
 		_selection_overlay.draw_arc(centers[index],radius,angle,angle+PI*0.5,16,tint,BORDER_WIDTH,true)

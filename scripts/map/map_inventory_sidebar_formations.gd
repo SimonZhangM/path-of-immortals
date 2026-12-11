@@ -15,6 +15,8 @@ var return_rule: TextureRect
 var actions_art: TextureRect
 var scroll: ScrollContainer
 var rows: VBoxContainer
+var empty_hint: Label
+var preview_active := false
 var return_gap := 19.45
 var new_button: Button
 var selected_id := ""
@@ -36,6 +38,9 @@ func configure(state: MapLoadoutState, icon_options: Array = []) -> void:
 	actions_art = _art(self, "SidebarFormationActions", "res://assets/UI-chuwudai-left-5buttons.webp")
 	# Align the visible five-button group, excluding loose low-alpha export pixels.
 	(actions_art.texture as AtlasTexture).region = Rect2(22, 72, 680, 402)
+	var actions_material := ShaderMaterial.new()
+	actions_material.shader = preload("res://scripts/map/map_formation_actions.gdshader")
+	actions_art.material = actions_material
 	new_button = Button.new()
 	new_button.name = "NewSidebarFormation"
 	new_button.disabled = loadout == null
@@ -66,6 +71,17 @@ func configure(state: MapLoadoutState, icon_options: Array = []) -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 0)
 	scroll.add_child(rows)
+	empty_hint = Label.new()
+	empty_hint.text = "暂无预设，点击「新建阵型」"
+	empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	empty_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	empty_hint.add_theme_font_size_override("font_size", 14)
+	empty_hint.add_theme_font_override("font", preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"))
+	empty_hint.add_theme_constant_override("outline_size", 2)
+	empty_hint.add_theme_color_override("font_outline_color", Color("152433"))
+	empty_hint.add_theme_color_override("font_color", Color("a1a8ae"))
+	add_child(empty_hint)
 	resized.connect(_layout)
 	if loadout != null:
 		loadout.formations_changed.connect(_refresh)
@@ -184,8 +200,14 @@ func _refresh() -> void:
 			label.add_theme_color_override("font_color", Color("fff0b8"))
 			label.add_theme_font_override("font", preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"))
 			content.add_child(label)
+	empty_hint.visible = rows.get_child_count() == 0
 	_refresh_selection()
 	_layout()
+
+func set_preview_active(active: bool) -> void:
+	if preview_active == active: return
+	preview_active = active
+	_refresh_selection()
 
 func select_formation(id: String) -> void:
 	selected_id = id if loadout != null and not loadout.find_formation(id).is_empty() else ""
@@ -197,7 +219,12 @@ func _refresh_selection() -> void:
 		button.set_pressed_no_signal(slot.get_meta("formation_id") == selected_id)
 		button.get_node("SelectedRim").visible = button.button_pressed
 	for action: String in action_buttons:
-		action_buttons[action].disabled = loadout == null or (action != "restore" and selected_id.is_empty())
+		action_buttons[action].disabled = not preview_active if action == "restore" else selected_id.is_empty()
+		action_buttons[action].mouse_default_cursor_shape = Control.CURSOR_ARROW if action_buttons[action].disabled else Control.CURSOR_POINTING_HAND
+	var mat := actions_art.material as ShaderMaterial
+	mat.set_shader_parameter("has_loadout", loadout != null)
+	mat.set_shader_parameter("has_selection", not selected_id.is_empty())
+	mat.set_shader_parameter("can_restore", preview_active)
 
 func _layout() -> void:
 	if actions_art == null:
@@ -205,6 +232,7 @@ func _layout() -> void:
 	return_rule.size = return_rule.texture.get_size() * (RULE_WIDTH / return_rule.texture.get_width())
 	return_rule.position = Vector2((size.x - return_rule.size.x) * 0.5, size.y - return_gap - return_rule.size.y * 0.5)
 	actions_art.size = actions_art.texture.get_size() * (ART_WIDTH / actions_art.texture.get_width())
+	(actions_art.material as ShaderMaterial).set_shader_parameter("art_size", actions_art.size)
 	actions_art.position = Vector2((size.x - actions_art.size.x) * 0.5, return_rule.position.y - 12 - actions_art.size.y)
 	new_button.position = Vector2(2, 3) * (ART_WIDTH / 680.0)
 	new_button.size = Vector2(676, 131) * (ART_WIDTH / 680.0)
@@ -213,6 +241,8 @@ func _layout() -> void:
 		action_buttons[action].size = ACTION_RECTS[action].size * (ART_WIDTH / 680.0)
 	scroll.position = Vector2(6, 0)
 	scroll.size = Vector2(maxf(0, size.x - 12), maxf(0, actions_art.position.y - 10))
+	empty_hint.position = scroll.position
+	empty_hint.size = scroll.size
 	var pitch := floorf(scroll.size.y / VISIBLE_SLOTS)
 	var available_width := minf(ART_WIDTH, scroll.size.x - scroll.get_v_scroll_bar().get_combined_minimum_size().x)
 	rows.custom_minimum_size.y = pitch * maxi(VISIBLE_SLOTS, rows.get_child_count())

@@ -3,7 +3,7 @@ extends RefCounted
 ## One row per source, target and independent settlement.
 
 const RESOURCE_NAMES := {"hp": "气血", "stamina": "体力", "spirit": "灵力", "armor": "护甲", "spiritual_armor": "灵甲", "barrier": "灵盾", "thunder_shield": "雷盾", "sword_screen": "剑幕"}
-const COLORS := {"normal": "d9e2e3", "damage": "f07968", "recovery": "7edc8a", "buff": "68b8f0", "debuff": "bd8bef"}
+const COLORS := {"normal": "d9e2e3", "damage": "f07968", "miss": "acb4b8", "recovery": "7edc8a", "buff": "68b8f0", "debuff": "bd8bef"}
 var rows: Array[Dictionary] = []
 var status_details: Array[Dictionary] = []
 var revision := 0
@@ -170,6 +170,7 @@ func _apply(row: Dictionary, event: Dictionary) -> void:
 				if status not in row.status_names: row.status_names.append(status)
 		"miss", "immune":
 			_tag(row, "damage")
+			row.attack_outcome = kind
 			row.miss = "免疫" if kind == "immune" else "未命中"
 			var reason: String = event.get("reason", "")
 			if not reason.is_empty() and reason != row.miss: row.miss += "（%s）" % reason
@@ -226,7 +227,9 @@ func _status(row: Dictionary, event: Dictionary) -> void:
 func segments(row: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if row.system: return result
-	if not row.miss.is_empty(): result.append({"color": COLORS.damage, "text": row.miss + "（实际伤害0）"})
+	if not row.miss.is_empty():
+		var tint: String = COLORS.miss if row.get("attack_outcome") == "miss" else COLORS.damage
+		result.append({"color": tint, "text": row.miss + "（实际伤害0）"})
 	elif not row.damage.is_empty():
 		var total := 0.0
 		var components: PackedStringArray = []
@@ -240,16 +243,21 @@ func segments(row: Dictionary) -> Array[Dictionary]:
 		if not row.status_names.is_empty(): line += "〔%s〕" % "、".join(row.status_names)
 		if row.defeated: line += "〔击败〕"
 		result.append({"color": COLORS.damage, "text": line})
+	var capped_resources: PackedStringArray = []
 	for resource: String in row.restores:
 		var line := "恢复%s点%s" % [_number(row.restores[resource]), RESOURCE_NAMES.get(resource, resource)]
 		var detail: Dictionary = row.get("restore_details", {}).get(resource, {})
 		if row.restores[resource] == 0 and not detail.is_empty():
 			match detail.reason:
-				"item_cap": line += "（当前%s，已达本物品恢复上限%s）" % [_number(detail.before), _number(detail.limit)]
+				"item_cap":
+					capped_resources.append(RESOURCE_NAMES.get(resource, resource))
+					continue
 				"resource_full": line += "（%s已满）" % RESOURCE_NAMES.get(resource, resource)
 				"injury": line += "（治疗被重伤完全抵消）"
 				"reduced": line += "（恢复效果被抵消）"
 		result.append({"color": COLORS.recovery, "text": line})
+	if not capped_resources.is_empty():
+		result.append({"color": COLORS.recovery, "text": "未恢复（%s已达%s上限）" % ["、".join(capped_resources), row.event_name]})
 	for effect: Dictionary in row.effects:
 		var description := ""
 		match effect.kind:

@@ -89,7 +89,7 @@ func check_presentation(card: MapInventoryItemCard, tip: ItemTooltip, record: Di
 	assert(flavor.get_global_rect().position.y >= tags.get_global_rect().end.y)
 	assert(flavor.get_global_rect().end.x <= tip.get_global_rect().end.x)
 	assert(card.background.material.get_shader_parameter("selected") == true)
-	assert(card.background.material.get_shader_parameter("line_width") == card.BORDER_WIDTH)
+	assert(is_equal_approx(card.background.material.get_shader_parameter("line_width"), card.BORDER_WIDTH * card.size.x / card.STORAGE_PREVIEW_WIDTH))
 	assert(card._selection_overlay.get_rect() == Rect2(Vector2.ZERO,card.size))
 	var art: MapItemArtwork = card.canvas.get_node("ItemArtwork")
 	assert(art.size.is_equal_approx(card.ORIGINAL_ART_SIZE * card.ORIGINAL_ART_SCALE))

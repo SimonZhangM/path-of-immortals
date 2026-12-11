@@ -73,6 +73,15 @@ func run() -> void:
 	check(Checkpoints.pending_quick.is_empty() and Files.read(Slots.quick_path()).spirit_stones==2345,"retry writes completed snapshot without repeating action")
 	Checkpoints.after_action(state,map.inventory_save_path,"alchemy_complete")
 	check(Files.read(Slots.quick_path()).spirit_stones==3456 and Files.read(Slots.quick_path()).save_info.checkpoint_reason=="alchemy_complete","future alchemy can use same completion interface")
+	# Exit flush persists a queued quick snapshot immediately without waiting for the timer.
+	DirAccess.make_dir_recursive_absolute(Slots.quick_path()+".tmp")
+	state.spirit_stones = 3999
+	check(MapLoadoutStore.save(state,map.inventory_save_path).is_empty(),"save before exit flush check")
+	Checkpoints.after_action(state,map.inventory_save_path,"trade_buy")
+	check(not Checkpoints.pending_quick.is_empty(),"queued pending quick before exit flush")
+	DirAccess.remove_absolute(Slots.quick_path()+".tmp")
+	check(Checkpoints.flush_pending(map.inventory_save_path) and Checkpoints.pending_quick.is_empty() and Files.read(Slots.quick_path()).spirit_stones==3999,"exit flush writes queued quick snapshot once")
+	check(not Checkpoints.flush_pending(map.inventory_save_path),"subsequent exit flush is a no-op")
 	# A newer success invalidates an older pending record.
 	Checkpoints.pending_quick = Files.read(Slots.quick_path())
 	state.spirit_stones=4567

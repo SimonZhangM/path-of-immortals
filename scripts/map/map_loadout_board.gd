@@ -141,6 +141,7 @@ func build_item_tooltip(for_text: String) -> Object:
 	if entry.is_empty():
 		return null
 	var tooltip := ItemTooltip.new()
+	tooltip.inventory_readout = true
 	entry.merge(CultivationDescription.tooltip_context(state.knowledge, entry.item_id, state.registry.item_for_entry(entry)), true)
 	tooltip.configure(state.registry.item_for_entry(entry), entry, -1, 0, state.can_use_item(entry.item_id))
 	return tooltip

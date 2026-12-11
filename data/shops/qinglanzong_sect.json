@@ -12,11 +12,83 @@
       "category": "artifact"
     },
     {
+      "item_id": "base.map_item.t01_0019",
+      "category": "artifact"
+    },
+    {
       "item_id": "base.map_item.t01_0020",
       "category": "artifact"
     },
     {
+      "item_id": "base.map_item.t01_0083",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0084",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0085",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0086",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0087",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0088",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0089",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0090",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0091",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0092",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0093",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0094",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0095",
+      "category": "artifact"
+    },
+    {
       "item_id": "base.map_item.t01_0096",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0097",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0098",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0099",
+      "category": "artifact"
+    },
+    {
+      "item_id": "base.map_item.t01_0100",
       "category": "artifact"
     },
     {
@@ -29,6 +101,10 @@
     },
     {
       "item_id": "base.map_item.t01_0063",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.t01_0067",
       "category": "armor"
     },
     {

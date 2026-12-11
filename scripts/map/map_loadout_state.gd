@@ -177,7 +177,7 @@ func configure(content: ContentRegistry, layout: BoardLayout, definitions: Array
 	for record: Dictionary in definitions:
 		if not preload("res://scripts/map/map_gathering_tools.gd").valid_definition(record):
 			return "采集辅助器具配置无效。"
-		if record.category in ["book", "spell"]:
+		if record.category in ["book", "spell"] or record.get("reading_only", false):
 			var book: ItemData = registry.get_item(record.id)
 			if book == null or book.display_name != record.name:
 				return "功法物品未注册：" + String(record.id)
@@ -982,7 +982,11 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	chest_cooldowns = chest_waiting.duplicate(true)
 	calendar = WorldCalendar.normalized(saved_calendar)
 	shop_stocks = saved_shop_stocks.duplicate(true)
-	for stock: Dictionary in shop_stocks.values(): stock.month = int(stock.month)
+	for stock: Dictionary in shop_stocks.values():
+		stock.month = int(stock.month)
+		if stock.has("material_purchases"):
+			for item_id: String in stock.material_purchases:
+				stock.material_purchases[item_id] = int(stock.material_purchases[item_id])
 	lodging_bonus = saved_lodging.duplicate(true)
 	food_bonus = saved_food.duplicate(true)
 	if not food_bonus.is_empty():
@@ -996,7 +1000,7 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	HomecomingQuest.migrate(quests[HomecomingQuest.ID],narrative)
 	RiverQuest.migrate_root_discovery(quests[RiverQuest.ID],granted_rewards)
 	quest_tracking = saved_tracking.duplicate(true)
-	map_shortcuts=saved_shortcuts.duplicate(true)
+	map_shortcuts=MapShortcuts.normalized(saved_shortcuts)
 	is_test_save=saved_test
 	new_game_version = int(raw.get("new_game_version", 0))
 	achievements=Achievements.normalized(raw.get("achievements",{}))

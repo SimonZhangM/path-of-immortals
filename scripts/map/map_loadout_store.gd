@@ -191,11 +191,11 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		return "无法保存行囊，请检查本地目录的写入权限。"
-	file.store_string(preload("res://scripts/entry/save_file.gd").encode_snapshot(SaveMetadata.stamp(snapshot, path, metadata_source)))
+	var stored := file.store_string(preload("res://scripts/entry/save_file.gd").encode_snapshot(SaveMetadata.stamp(snapshot, path, metadata_source)))
 	file.flush()
 	var error := file.get_error()
 	file.close()
-	if error != OK:
+	if not stored or error != OK:
 		return "行囊存档写入失败，原存档保留。"
 	var target := ProjectSettings.globalize_path(path)
 	var backup := target + ".bak"

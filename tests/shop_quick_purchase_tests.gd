@@ -105,6 +105,22 @@ func run() -> void:
 	await click_at(Vector2(4,4))
 	check(not view.purchase_confirmation.visible and view.visible,"right cancels tiny only, no parent click-through")
 	await click_at(view.slots[0].get_global_rect().get_center())
+	check(view.purchase_confirmation.visible,"mode-switch check opens confirmation")
+	view.set_selling(true)
+	check(not view.purchase_confirmation.visible and view._quick_purchase.is_empty(),"mode switch to sell cancels quick confirmation")
+	view.set_selling(false)
+	view._confirm_quick_purchase()
+	check(map.loadout.snapshot()==before,"returning to buy cannot confirm stale quick purchase")
+	await click_at(view.slots[0].get_global_rect().get_center())
+	view.set_conversation()
+	check(not view.purchase_confirmation.visible and view._quick_purchase.is_empty(),"mode switch to conversation cancels quick confirmation")
+	view.set_selling(false)
+	await click_at(view.slots[0].get_global_rect().get_center())
+	view.set_category("weapon")
+	check(not view.purchase_confirmation.visible and view._quick_purchase.is_empty(),"category switch cancels quick confirmation")
+	view.set_category("armor")
+	await settle()
+	await click_at(view.slots[0].get_global_rect().get_center())
 	map.loadout.spirit_stones = 0
 	before = map.loadout.snapshot()
 	await click(view.purchase_confirmation.confirm_button)
@@ -122,9 +138,66 @@ func run() -> void:
 	check(map.loadout.spirit_stones==0 and count(id)==amount+1,"confirm debits exactly one and adds carried item")
 	check(view.shop.available_quantity(map.loadout,id)==0 and not view._visible_products.any(func(row):return row.item_id==id),"monthly equipment removed from shelf")
 	check(map.player_status.spirit_stones==0 and view.visible,"wallet header refreshed and shop remains open")
+	# Sold-out error takes priority over insufficient funds in _quick_purchase_error.
+	check(view._quick_purchase_error(id)=="本期库存不足或已售罄。","sold-out error precedes balance check")
 	var committed: Dictionary = map.loadout.snapshot()
 	view._confirm_quick_purchase()
 	check(map.loadout.snapshot()==committed,"duplicate confirm is ignored")
+	# N16 general shop: qingbing_yaochan (base 20 -> buy 30, key item exempt from capacity),
+	# sidebar batch quantity independence, price-increase priority over shortfall, and realm check.
+	await open_event("base.map_event.qingshizhen.shop")
+	view.set_selling(false)
+	view.set_category("grocery")
+	await settle()
+	var yaochan_slot := view._visible_products.find_custom(func(row): return row.item_id=="base.map_item.qingbing_yaochan")
+	check(yaochan_slot>=0,"N16 grocery shows qingbing_yaochan")
+	if yaochan_slot>=0:
+		view.select_slot(yaochan_slot)
+		view.quantity = 5
+		view.refresh_checkout()
+		map.loadout.spirit_stones = 0
+		var prev_rank: String = map.loadout.cultivation_rank_id
+		map.loadout.cultivation_rank_id = "base.cultivation.mortal"
+		check(view._quick_purchase_error("base.map_item.hugen_lingchan")=="尚未达到此商品要求的购买境界。","realm error precedes shortfall")
+		map.loadout.cultivation_rank_id = prev_rank
+		await click_at(view.slots[yaochan_slot].get_global_rect().get_center())
+		check(not view.purchase_confirmation.visible and view.quantity==5,"shortfall quick-click preserves sidebar quantity")
+		map.loadout.spirit_stones = 30
+		await click_at(view.slots[yaochan_slot].get_global_rect().get_center())
+		check(view.purchase_confirmation.visible and view.quantity==5,"opening quick confirmation preserves sidebar quantity")
+		await click(view.purchase_confirmation.cancel_button)
+		check(not view.purchase_confirmation.visible and view.quantity==5,"cancelling quick confirmation preserves sidebar quantity")
+		# Price increase while balance equals old price must report price change rather than shortfall.
+		await click_at(view.slots[yaochan_slot].get_global_rect().get_center())
+		check(view.purchase_confirmation.visible,"reopen confirmation for price-change check")
+		view.shop.pricing.set_factors(20000,5000)
+		var pre_change: Dictionary = map.loadout.snapshot()
+		await click(view.purchase_confirmation.confirm_button)
+		check(map.loadout.snapshot()==pre_change and view.message.text=="价格已变化，请重新选择。","price rise with exact old balance reports price change")
+		view.shop.pricing.set_factors(15000,5000)
+		# Confirmed quick-buy of qingbing_yaochan: buys 1 for 30, increments serial, exempt from bag capacity, preserves sidebar quantity 5.
+		var bag_before: int = map.loadout.storage_used_slots()
+		var serial_before: int = map.loadout.purchase_serial
+		await click_at(view.slots[yaochan_slot].get_global_rect().get_center())
+		await click(view.purchase_confirmation.confirm_button)
+		var unit_key := "purchase.%d.0" % (serial_before + 1)
+		check(map.loadout.spirit_stones==0 and map.loadout.purchase_serial==serial_before+1 and map.loadout.snapshot().owned_units.get(unit_key,"")=="base.map_item.qingbing_yaochan","N16 qingbing_yaochan debits 30 and mints purchase serial unit")
+		check(map.loadout.storage_used_slots()==bag_before and view.quantity==5,"key item exempt from bag capacity and sidebar quantity stays 5")
+		# Unified shelf quote supports provisional preview_buy_price.
+		var prov := MapShop.new()
+		var prov_def := {"id":"base.shop.test.provisional","profile":"base.shop_profile.general","title":"暂定铺","description":"测试","provisional":true,"preview_buy_factor_bps":15000,"products":[{"item_id":"base.map_item.qingbing_yaochan","category":"grocery","preview_buy_price":77}]}
+		check(prov.configure(prov_def,map.loadout,null,{"prices":{}}).is_empty(),"configure provisional preview_buy_price shop")
+		view.present(map.event_registry.events["base.map_event.qingshizhen.shop"],prov,map.loadout,map.player_status)
+		view.set_selling(false)
+		view.set_category("grocery")
+		await settle()
+		var prov_row: HBoxContainer = view.slot_contents[0].get_child(view.slot_contents[0].get_child_count()-1)
+		check(prov_row.get_child(1).text=="77","shelf uses unified buy_quote original_unit including preview_buy_price")
+	await open_event(FORGE)
+	view.set_selling(false)
+	view.set_category("armor")
+	await settle()
+	committed = map.loadout.snapshot()
 	var restored: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	check(MapLoadoutStore.load_into(restored,map.inventory_save_path).is_empty(),"purchase save reloads")
 	var persisted := restored.snapshot()
@@ -162,15 +235,45 @@ func run() -> void:
 			await open_event(event.id)
 			var dialog: Control = {"clinic":map.clinic_dialog,"inn":map.inn_dialog,"rest":map.rest_dialog}[event.type]
 			if event.type=="inn":
+				map.loadout.spirit_stones = 30
+				await open_event(event.id)
+				map.inn_dialog.set_mode("lodging")
+				map._confirm_inn_lodging("base.lodging.qingshizhen.premium")
 				map.inn_dialog.set_mode("food")
-				map.loadout.spirit_stones = 1000
 				await settle()
 				var food: MapShopDialog = map.inn_dialog.food_view
-				check(not food._visible_products.is_empty(),"inn food available")
+				check(food.balance_label.text=="0" and food.total_label.get_theme_color("font_color")==Color("f1a598") and food.message.text.is_empty(),"food tab refreshes balance and shortfall color after lodging")
+				map.loadout.spirit_stones = 1000
+				map.inn_dialog.set_mode("food")
+				await settle()
+				check(map.inn_dialog.food_shop==map.inn_food_shops[event.id],"inn reuses startup-validated food_shop without reloading disk")
+				map.inn_dialog.set_mode("conversation")
+				var dirty_rev: int = map.loadout.revision - 1
+				map._saved_loadout_revision = dirty_rev
+				map._inn_dialogue_command("visit","")
+				check(map._saved_loadout_revision==dirty_rev,"no-op inn dialogue command never masks unsaved revision")
+				map._saved_loadout_revision = map.loadout.revision
+				map.inn_dialog.set_mode("food")
+				await settle()
+				check(food.balance_label.text=="1000" and not food._visible_products.is_empty(),"inn food available")
 				if not food._visible_products.is_empty():
+					food.quantity = 4
+					food.refresh_checkout()
+					var tea_bag_before: int = map.loadout.storage_used_slots()
+					var tea_serial: int = map.loadout.purchase_serial
 					await click_at(food.slots[0].get_global_rect().get_center())
-					check(food.purchase_confirmation.visible,"inn food shared confirmation")
-					await click(food.purchase_confirmation.cancel_button)
+					check(food.purchase_confirmation.visible and food.quantity==4,"inn food shared confirmation preserves sidebar quantity")
+					await click(food.purchase_confirmation.confirm_button)
+					var tea_unit := "purchase.%d.0" % (tea_serial + 1)
+					check(map.loadout.spirit_stones==998 and map.loadout.purchase_serial==tea_serial+1 and map.loadout.snapshot().owned_units.get(tea_unit,"")=="base.food.qingcha","N13 qingcha uses fixed_buy_price 2 and mints purchase serial unit")
+					check(map.loadout.storage_used_slots()==tea_bag_before+1 and food.quantity==4,"ordinary food consumes bag capacity and preserves sidebar quantity")
+					food.set_busy(true)
+					map.inn_dialog.sync_busy()
+					map.inn_dialog.set_mode("lodging")
+					map._close_inn()
+					check(map.inn_dialog.leave_button.disabled and map.inn_dialog.mode=="food" and map.inn_dialog.visible,"inn busy blocks mode switch and close")
+					food.set_busy(false)
+					map.inn_dialog.sync_busy()
 			await boundary(dialog,event.type)
 	# Other shop catalogs reuse exactly the same right-click route and tiny modal.
 	for event: Dictionary in map.event_registry.events.values():
@@ -185,7 +288,11 @@ func run() -> void:
 		if not view._visible_products.is_empty():
 			await click_at(view.slots[0].get_global_rect().get_center())
 			check(view.purchase_confirmation.visible,"shared quick purchase: "+event.id)
-			await click(view.purchase_confirmation.cancel_button)
+			if event.id=="base.map_event.qingshizhen.alchemy":
+				view.pill_function_filter.item_selected.emit(1)
+				check(not view.purchase_confirmation.visible and view._quick_purchase.is_empty(),"alchemy pill filter cancels quick confirmation")
+			else:
+				await click(view.purchase_confirmation.cancel_button)
 		await click_at(Vector2(4,4))
 	await load_map("qingshihewan")
 	var tested := {}

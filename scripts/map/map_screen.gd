@@ -53,6 +53,7 @@ var shop_dialog: MapShopDialog
 var clinic_dialog: MapClinicDialog
 var inn_dialog: MapInnDialog
 var shops: Dictionary = {}
+var inn_food_shops: Dictionary = {}
 var _gathering_rng := RandomNumberGenerator.new()
 var _chest_rng := RandomNumberGenerator.new()
 var encounter_dialog: MapEncounterDialog
@@ -402,6 +403,7 @@ func _setup_inventory(registry: ContentRegistry) -> void:
 			var food_shop := MapShop.new()
 			startup_error = food_shop.load_catalog(event.food_catalog,loadout)
 			if not startup_error.is_empty(): return
+			inn_food_shops[event.id] = food_shop
 		if event.type == "gathering" and MapGatheringRewards.record_for(loadout.records, event.item_id).get("category") not in ["plant", "mineral"]:
 			startup_error = "采集点引用了未知材料。"
 			return
@@ -569,6 +571,7 @@ func _ensure_technique_view() -> void:
 func _update_optional_view_visibility() -> void:
 	if status_header!=null:
 		status_header.settings_button.z_index = 20 if is_world_map_open() else 0
+		status_header.set_region_buttons_enabled(not is_inventory_open())
 	if is_visible_in_tree() and status_header!=null:
 		# Visibility propagates while a map is revealing its children.
 		_raise_visible_status_header.call_deferred()
@@ -1726,15 +1729,18 @@ func _present_event_progress(completed_id: String = "") -> void:
 		_end_drag()
 		_clear_hover()
 	elif event_state.phase == "shop":
+		var stock_before := loadout.revision
 		var stock_error: String = shops[event_state.active_id].ensure_stock(loadout, inventory_save_path)
 		if not stock_error.is_empty():
 			push_error(stock_error)
+			if status_header != null: status_header.show_save_notice(stock_error, true)
 			_close_shop()
 			return
+		if loadout.revision != stock_before: _saved_loadout_revision = loadout.revision
 		shop_dialog.present(event_state.active_event(),shops[event_state.active_id],loadout,player_status)
 		if shop_dialog.conversation_view!=null: _shop_dialogue_command("visit","")
 	elif event_state.phase == "inn":
-		inn_dialog.present(event_state.active_event(),loadout,player_status)
+		inn_dialog.present(event_state.active_event(),loadout,player_status,inn_food_shops.get(event_state.active_id,null))
 		_inn_dialogue_command("visit","")
 	elif event_state.phase == "clinic":
 		clinic_dialog.present(event_state.active_event(),loadout,player_status)
@@ -2022,8 +2028,11 @@ func _sell_shop_item(item_id: String, quantity: int) -> void:
 		_saved_loadout_revision = loadout.revision
 		shop_dialog.quantity = 1
 	shop_dialog.set_busy(false)
-	shop_dialog._refresh_page(false)
-	shop_dialog.message.text = error if not error.is_empty() else "已出售 %s ×%d，获得%d灵石。" % [loadout.records[item_id].name,quantity,loadout.spirit_stones-before]
+	if not error.is_empty():
+		shop_dialog._refresh_page(false)
+		shop_dialog.warn_purchase(error)
+	else:
+		shop_dialog.message.text = "已出售 %s ×%d，获得%d灵石。" % [loadout.records[item_id].name,quantity,loadout.spirit_stones-before]
 
 func _close_shop() -> void:
 	if event_state.phase != "shop" or shop_dialog.busy: return
@@ -2045,7 +2054,7 @@ func _close_clinic() -> void:
 	_clear_hover()
 
 func _close_inn() -> void:
-	if not event_state.close_inn(): return
+	if inn_dialog.is_busy() or not event_state.close_inn(): return
 	travel.stop_at_current_node()
 	inn_dialog.hide()
 	travel.paused = false
@@ -2054,28 +2063,33 @@ func _close_inn() -> void:
 	_clear_hover()
 
 func _confirm_inn_lodging(room_id: String) -> void:
-	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="lodging" or inn_dialog.lodging_content.busy: return
+	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="lodging" or inn_dialog.is_busy(): return
 	inn_dialog.lodging_content.set_busy(true)
+	inn_dialog.sync_busy()
 	var result := MapInnLodging.stay(loadout,player_status,event_state.active_event().get("lodging",{}),room_id,inventory_save_path)
 	if result.error.is_empty(): _saved_loadout_revision = loadout.revision
 	inn_dialog.lodging_content.set_busy(false)
+	inn_dialog.sync_busy()
 	inn_dialog.lodging_content.refresh(result.error if not result.error.is_empty() else "已歇息一晚，三项状态已恢复。")
 
 func _purchase_inn_food(item_id: String, quantity: int) -> void:
-	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="food" or inn_dialog.food_view.busy: return
+	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="food" or inn_dialog.is_busy(): return
 	var view := inn_dialog.food_view
 	view.set_busy(true)
+	inn_dialog.sync_busy()
 	var error := inn_dialog.food_shop.purchase(loadout,item_id,quantity,inventory_save_path)
 	if error.is_empty(): _saved_loadout_revision = loadout.revision
 	view.set_busy(false)
+	inn_dialog.sync_busy()
 	view.message.text = error if not error.is_empty() else "已购买 %s ×%d，已放入储物袋。" % [loadout.records[item_id].name,quantity]
 	if not error.is_empty(): view.warn_purchase(error)
 
 func _inn_dialogue_command(action: String, topic: String) -> void:
 	if event_state.phase!="inn" or inn_dialog.library==null or inn_dialog.mode!="conversation": return
 	var context := {"resources":player_status.resources,"maxima":player_status.maxima}
+	var before_revision := loadout.revision
 	var error := NpcDialogueActions.command(loadout,inn_dialog.library,action,inventory_save_path,topic,context)
-	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	if error.is_empty() and loadout.revision != before_revision: _saved_loadout_revision = loadout.revision
 	inn_dialog.refresh_dialogue(error)
 
 func _begin_herb_delivery() -> void:
@@ -2099,19 +2113,21 @@ func _shop_dialogue_command(action: String, topic: String) -> void:
 	var view: MapClinicDialog = shop_dialog.conversation_view
 	if view==null or view.library==null: return
 	var context := {"resources":player_status.resources,"maxima":player_status.maxima}
+	var before_revision := loadout.revision
 	var error := NpcDialogueActions.command(loadout,view.library,action,inventory_save_path,topic,context)
-	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	if error.is_empty() and loadout.revision != before_revision: _saved_loadout_revision = loadout.revision
 	view.refresh_dialogue(error)
 
 func _shop_benefit_tooltip_shown() -> void:
-	if event_state.phase!="shop" or shop_dialog.conversing or not shop_dialog.apprentice_badge.is_visible_in_tree(): return
+	if event_state.phase!="shop" or shop_dialog.busy or shop_dialog.conversing or not shop_dialog.apprentice_badge.is_visible_in_tree(): return
 	var benefit: Dictionary = shop_dialog.shop.definition.get("purchase_discount",{})
 	var flag: String = benefit.get("dialogue_unlock_flag","")
 	if flag.is_empty(): return
+	var before_revision := loadout.revision
 	var error := NpcDialogueActions.record_dialogue_fact(loadout,flag,inventory_save_path)
 	var previous_error: String = shop_dialog.apprentice_badge.get_meta("unlock_error","")
 	if error.is_empty():
-		_saved_loadout_revision = loadout.revision
+		if loadout.revision != before_revision: _saved_loadout_revision = loadout.revision
 		if not previous_error.is_empty() and shop_dialog.message.text==previous_error: shop_dialog.message.text = ""
 	else: shop_dialog.message.text = error
 	shop_dialog.apprentice_badge.set_meta("unlock_error",error)

@@ -116,6 +116,11 @@ func configure(config: Dictionary) -> void:
 	replace_layout.name = "FormationLayoutChoice"
 	replace_layout.text = "用当前阵盘布局更新已保存的道具记录"
 	_place(replace_layout, Rect2(250, 850, 900, 44))
+	var row_style := replace_layout.get_theme_stylebox("normal")
+	for state in ["hover", "pressed", "hover_pressed"]:
+		replace_layout.add_theme_stylebox_override(state, row_style)
+	replace_layout.pivot_offset = replace_layout.size * 0.5
+	replace_layout.scale = Vector2(0.8, 0.8)
 	replace_layout.hide()
 	message = _label("", Rect2(170, 1020, 1046, 40), 25, Color("ffd19c"))
 	message.name = "FormationMessage"

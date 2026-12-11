@@ -264,6 +264,14 @@ func collection_count(key: String) -> int:
 			count += 1
 	return count
 
+# Standalone bag previews have catalog rows but no live SharedStorage.
+func bag_used_slots() -> int:
+	var kinds := {}
+	for entry in _entries:
+		if entry.category != "spell" and not _in_collection(entry, "key"):
+			kinds[entry.id] = true
+	return kinds.size()
+
 func visible_entries() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for entry in _entries:

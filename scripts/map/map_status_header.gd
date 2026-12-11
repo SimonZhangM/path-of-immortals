@@ -310,7 +310,15 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	refresh()
 	return ""
 
+func set_region_buttons_enabled(enabled: bool) -> void:
+	for button: MapHeaderUtilityButton in [tasks_button, locator_button]:
+		button.disabled = not enabled
+		button.self_modulate = Color.WHITE if enabled else Color("858585")
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if enabled else Control.CURSOR_ARROW
+	if not enabled: set_locator_glow(false)
+
 func set_locator_glow(active: bool) -> void:
+	active = active and not locator_button.disabled
 	if _locator_glow.visible == active: return
 	_locator_glow.visible = active
 	var animation: AnimationPlayer = _locator_glow.get_node("AnimationPlayer")

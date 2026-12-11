@@ -565,7 +565,7 @@ func _section_heading(parent: Node, caption: String, icon_path: String = "", ico
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return row
 
-func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: float = 0.0, centered: bool = false) -> HBoxContainer:
+func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: float = 0.0, centered: bool = false, y_offset := 0.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.name = "SectionHeading"
 	row.custom_minimum_size.y = 36
@@ -584,7 +584,7 @@ func _art_heading(parent: Node, asset: String, artwork_name: String, x_offset: f
 	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art.size = art.texture.get_size() * (50.0 / art.texture.get_height())
-	art.position = Vector2(x_offset, -7)
+	art.position = Vector2(x_offset, -7 + y_offset)
 	slot.add_child(art)
 	if centered:
 		var half_width := art.size.x * 0.5
@@ -912,20 +912,24 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 func _refresh_buff_bonuses() -> void:
 	if experience_bonus_value!=null:
 		var bonus := MapLoadoutState.Achievements.bonuses(loadout.achievements) if loadout!=null else {}
-		experience_bonus_value.text = "+%s%%" % EffectSystem.number_text(float(bonus.get("experience_bp",0))/100.0)
+		_set_bonus(experience_bonus_value, float(bonus.get("experience_bp",0))/100.0, "%")
 	if cultivation_bonus_value!=null:
 		var percent := loadout.cultivation_bonus_percent() if loadout!=null else 0
-		cultivation_bonus_value.text = "+%d%%" % percent
+		_set_bonus(cultivation_bonus_value, percent, "%")
 	var rank := {}
 	var board := loadout.board if loadout != null else _bonus_board
 	for key in board_bonus_values:
-		board_bonus_values[key].text = "+%d" % board.resource_bonus(key)
+		_set_bonus(board_bonus_values[key], board.resource_bonus(key))
 	if loadout != null:
 		if _bonus_player != null:
 			rank = loadout.registry.get_cultivation(_bonus_player.cultivation_rank_id)
 	var totals := loadout.buff_bonus_totals(rank) if loadout != null else BuffBonuses.sum_sources(rank, board.buff_bonuses if board != null else {}, [])
 	for key in buff_bonus_values:
-		buff_bonus_values[key].text = "+" + EffectSystem.number_text(totals[key])
+		_set_bonus(buff_bonus_values[key], totals[key])
+
+func _set_bonus(label: Label, value: float, suffix := "") -> void:
+	label.text = "+" + EffectSystem.number_text(value) + suffix
+	label.add_theme_color_override("font_color", Color("a1a8ae") if is_zero_approx(value) else Color("fff5c9"))
 
 func _layout_sidebar_art() -> void:
 	if sidebar_art == null or sidebar_art.texture == null:
@@ -1483,6 +1487,7 @@ func _preview_formation(id: String) -> void:
 	preview.position = board_art.position
 	preview.size = board_art.size
 	_formation_preview = preview
+	sidebar_formations.set_preview_active(true)
 	board_art.hide()
 
 func _restore_formation_view() -> void:
@@ -1492,6 +1497,7 @@ func _restore_formation_view() -> void:
 		_formation_preview.queue_free()
 		_formation_preview = null
 	if board_art != null: board_art.show()
+	if sidebar_formations != null: sidebar_formations.set_preview_active(false)
 	if _formation_status != null: _formation_status.hide()
 
 func _apply_formation(id: String) -> void:
@@ -1563,7 +1569,8 @@ func _build_storage() -> void:
 	column.add_child(toolbar_margin)
 	storage_toolbar = _column(toolbar_margin, 6)
 	storage_toolbar.name = "StorageToolbar"
-	storage_heading = _art_heading(storage_toolbar, "res://assets/UI-title-cangku.webp" if is_warehouse_pane else "res://assets/UI-title-chuwudai.webp", "StorageTitleArtwork", -10)
+	# Three native 2K pixels on the inventory's 1920-wide design canvas.
+	storage_heading = _art_heading(storage_toolbar, "res://assets/UI-title-cangku.webp" if is_warehouse_pane else "res://assets/UI-title-chuwudai.webp", "StorageTitleArtwork", -10, false, 0.0 if is_warehouse_pane else -2.25)
 	var capacity_slot := Control.new()
 	capacity_slot.name = "StorageCapacitySlot"
 	capacity_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1574,7 +1581,10 @@ func _build_storage() -> void:
 	storage_capacity.preview_capacity = STORAGE_CAPACITY_DISPLAY_PREVIEW
 	storage_capacity.font_size_adjustment = -1
 	storage_capacity.name = "StorageCapacityArtwork"
+	storage_capacity.mouse_filter = Control.MOUSE_FILTER_PASS
+	storage_capacity.tooltip_text = "仓库容量按物品种类计算，同种物品合计占一格。" if is_warehouse_pane else "同种物品合计占一格，不同强化阶段也算一种。法术和关键物品免占容量，普通功法书占一格。"
 	storage_capacity.align_storage_heading()
+	if not is_warehouse_pane: storage_capacity.position.y -= 4.5
 	capacity_slot.custom_minimum_size.x = storage_capacity.size.x
 	capacity_slot.add_child(storage_capacity)
 	var tabs := HFlowContainer.new()
@@ -1591,6 +1601,7 @@ func _build_storage() -> void:
 	for key: String in catalog.collection_names:
 		var button := _compact_button(tabs, catalog.collection_names[key], 32)
 		button.name = "CollectionTab_" + key
+		if key == "key": button.tooltip_text = "查看剧情、任务及探索所用的关键物品。"
 		button.add_theme_font_size_override("font_size", 16)
 		button.toggle_mode = true
 		_style_collection_tab(button)
@@ -1622,6 +1633,7 @@ func _build_storage() -> void:
 	storage_toolbar.add_child(sorting)
 	search_box = preload("res://scripts/map/map_inventory_search.gd").new()
 	var search_style := _tab_box(Color("0b1923"),Color("29424f"),7,30)
+	search_style.content_margin_right = 9
 	search_box.add_theme_stylebox_override("normal",search_style)
 	search_box.add_theme_stylebox_override("focus",search_style.duplicate())
 	sorting.add_child(search_box)
@@ -1702,7 +1714,7 @@ func _refresh_storage_capacity() -> void:
 	else:
 		var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/storage_capacity.json"))
 		var limit := int(rules.get("test_capacity_override", 0))
-		storage_capacity.set_capacity(catalog.collection_count("all") - catalog.collection_count("spell"), limit if limit > 0 else int(rules.starting_capacity))
+		storage_capacity.set_capacity(catalog.bag_used_slots(), limit if limit > 0 else int(rules.starting_capacity))
 
 func _refresh() -> void:
 	_refresh_storage_capacity()

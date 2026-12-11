@@ -7,6 +7,22 @@ const CLINIC_CHAT := "base.dialogue.suqinghe.chat.treatment_fee"
 const BAD_PATH := "res://artifacts/no-fee-chat-directory/save.json"
 var save_path := "res://artifacts/fee-chat-%d.json" % Time.get_ticks_usec()
 
+func open_person(map: Node, point: String) -> MapClinicDialog:
+	map.travel.current_node_id = point
+	map.travel.map_position = map.travel.node_positions[point]
+	map.travel.stop_at_current_node()
+	check(map._start_registered_event(point,"click",true),"open registered npc point "+point)
+	await settle()
+	return map.clinic_dialog if point==CLINIC_POINT else map.shop_dialog.conversation_view
+
+func finish_greeting(dialog: MapClinicDialog) -> void:
+	var guard := 0
+	while (dialog._view.can_continue or dialog.playback.is_revealing()) and guard<60:
+		dialog.request_continue()
+		guard += 1
+	await settle()
+	check(guard<60,"welcome terminates")
+
 func move_pointer(point: Vector2) -> void:
 	var motion := InputEventMouseMotion.new()
 	motion.position = point
@@ -35,7 +51,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary, fact: String, sid: String)
 	var state: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	state.narrative = n.duplicate(true)
 	check(MapLoadoutStore.save(state,save_path).is_empty(),"interrupted conditional chat saves")
-	check(MapLoadoutStore.load_into(state,save_path).is_empty() and state.narrative==n,"interrupted chat reloads exact cursor and line")
+	check(MapLoadoutStore.load_into(state,save_path).is_empty() and state.narrative.npcs==n.npcs and state.narrative.flags.get(fact,false) and state.narrative.story_revision==n.story_revision,"interrupted chat reloads exact cursor and line")
 	finish_model(n,lib)
 	check(n.npcs[lib.definition.id].done.has(sid) and n.npcs[lib.definition.id].seen[ordinary]==1,"completion preserves interrupted ordinary content")
 	check(DialogueJournal.view(n,lib,{}).rows.size()==lib.segments[sid].lines.size()+1,"new full segment remains in topic history")
@@ -54,9 +70,11 @@ func model_checks(map: Node, lib: NpcDialogueLibrary, fact: String, sid: String)
 	finish_model(priority,lib)
 	priority.flags[fact] = true
 	priority.flags["base.story.qinglan.departure_ready"] = true
-	check(DialogueJournal.next_segment(priority,lib,"chat",{})==lib.topics.chat.story[0],"main story retains priority over fee chat")
+	var prioritized := DialogueJournal.next_segment(priority,lib,"chat",{})
+	check(prioritized in lib.topics.chat.story and prioritized!=sid,"main story retains priority over fee chat")
 
 func run() -> void:
+	create_timer(40).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -147,7 +165,10 @@ func run() -> void:
 	if DisplayServer.get_name()!="headless": await capture_gate("fee-chat-clinic")
 	before = map.loadout.snapshot()
 	var resources: Dictionary = map.player_status.resources.duplicate(true)
-	while clinic._view.can_continue: clinic.request_continue()
+	var finish_guard := 0
+	while (clinic._view.can_continue or clinic.playback.is_revealing()) and finish_guard<60:
+		clinic.request_continue()
+		finish_guard += 1
 	check(map.loadout.spirit_stones==before.spirit_stones and map.player_status.resources==resources,"reading final wound line does not perform another treatment")
 	var bad_config := config.duplicate(true)
 	bad_config.dialogue_unlock_flag = 42

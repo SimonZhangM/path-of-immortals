@@ -108,13 +108,14 @@ export async function scan() {
             await safeFile(library.root, relative);
             const sheet = library.id + '/' + relative;
             sequences[phase] = { ...seq, sheet, frames: [], offsets: [],
-              delayMs: live ? (phase === 'projectile' ? 0 : definition.impactMs) : seq.delayMs,
-              durationMs: seq.holdMs ?? (live && phase === 'projectile' ? definition.impactMs : 1000 * seq.frameCount / seq.fps),
+              delayMs: live ? (['projectile', 'release'].includes(phase) ? 0 : definition.impactMs) : seq.delayMs,
+              durationMs: seq.holdMs ?? (live && phase === 'projectile' && !seq.fitToEndpoints ? definition.impactMs : 1000 * seq.frameCount / seq.fps),
               displayScale: seq.displayExtent / seq.sourceExtent,
               frameWidth: seq.frameWidth ?? seq.cellSize, frameHeight: seq.frameHeight ?? seq.cellSize };
             pages.push(sheet);
           }
           const animations = sequences.projectile ? ['完整演示', '飞行', '飞行原位', '命中'] : ['原地施法'];
+          if (sequences.release) animations.splice(1, 2, '起手碎盾', '飞行');
           if (sequences.frost) animations.push('阵盘冰纹');
           if (sequences.weaponBind) animations.push('武器藤扣');
           if (definition.subject === 'enemy' && sequences.projectile) {

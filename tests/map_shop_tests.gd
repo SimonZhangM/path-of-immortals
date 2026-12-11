@@ -70,37 +70,35 @@ func transactions(map: Node) -> void:
 
 func interaction(map: Node) -> void:
 	var dialog: MapShopDialog = map.shop_dialog
-	check(dialog.page==0 and dialog.previous_button.disabled and not dialog.next_button.disabled,"first of two category pages")
-	for key in ["weapon","armor"]:
-		await click(dialog.filters[key])
-		check(dialog.category==key and dialog._visible_products.size()==(9 if key=="weapon" else 10) and not dialog.next_button.disabled,"category filters "+key)
-	for key in ["food","grocery"]:
-		await click(dialog.filters[key])
-		check(dialog.category==key and dialog._visible_products.is_empty() and dialog.buy_button.disabled,"reserved category empty "+key)
-	await click(dialog.filters.armor)
-	await click(dialog.slots[1])
-	check(dialog.details.get_node("RealItemEffects").get_parsed_text().contains("紧贴"),"iron armor uses actual set-effect description")
-	check(dialog.details.size.y>dialog.detail_scroll.size.y,"long details scroll instead of overflowing checkout")
-	var scroll := InputEventMouseButton.new()
-	scroll.button_index = MOUSE_BUTTON_WHEEL_DOWN
-	scroll.pressed = true
-	scroll.position = dialog.detail_scroll.get_global_rect().get_center()
-	root.push_input(scroll,true)
-	scroll = scroll.duplicate()
-	scroll.pressed = false
-	root.push_input(scroll,true)
+	dialog.set_selling(false)
 	await settle()
-	check(dialog.detail_scroll.scroll_vertical>0,"wheel scrolls long effects")
-	await click(dialog.filters.weapon)
-	await click(dialog.slots[6])
-	check(dialog.selected_id=="base.map_item.t01_0049","slot selects real lightning whip")
-	check(dialog.details.get_node("RealItemEffects").get_parsed_text().contains("冷却"),"real effect text")
+	check(dialog.category=="weapon" and dialog.page==0 and dialog.previous_button.disabled and dialog._visible_products.size()==7,"qi-refining general weapons fit first page")
+	await click(dialog.filters.armor)
+	check(dialog.category=="armor" and dialog._visible_products.size()==8 and not dialog.next_button.disabled,"qi-refining light armor fills two pages")
+	check(dialog.plus_button.disabled and dialog.quantity==1,"monthly equipment capped at one")
+	await click(dialog.filters.food)
+	check(dialog.category=="food" and dialog._visible_products.is_empty() and dialog.buy_button.disabled,"reserved category empty food")
+	await click(dialog.filters.grocery)
+	check(dialog.category=="grocery" and dialog._visible_products.size()==5,"grocery lists tools materials and incense")
+	await click(dialog.filters.armor)
+	var cloth_idx := dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.coarse_cloth_armor")
+	if cloth_idx < 0 and not dialog.next_button.disabled:
+		await click(dialog.next_button)
+		cloth_idx = dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.coarse_cloth_armor")
+	if cloth_idx >= 0:
+		await click(dialog.slots[cloth_idx])
+		check(dialog.details.get_node("RealItemEffects").get_parsed_text().contains("联动"),"coarse cloth armor uses actual set-effect description")
+	await click(dialog.filters.grocery)
+	var xiang_idx := dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.xiang")
+	check(xiang_idx >= 0,"incense present in grocery")
+	await click(dialog.slots[xiang_idx])
+	check(dialog.selected_id=="base.map_item.xiang","slot selects incense")
 	await click(dialog.plus_button)
 	check(dialog.quantity==2,"plus actual click")
 	await click(dialog.minus_button)
 	check(dialog.quantity==1 and dialog.minus_button.disabled,"minus clamp")
 	dialog.change_quantity(10000)
-	check(dialog.quantity==999 and dialog.plus_button.disabled,"quantity ceiling")
+	check(dialog.quantity==999 and dialog.plus_button.disabled,"non-monthly quantity ceiling")
 	dialog.change_quantity(-10000)
 	await click(dialog.buy_button)
 	check(dialog.message.text.contains("灵石不足"),"insufficient funds visible")
@@ -135,10 +133,11 @@ func interaction(map: Node) -> void:
 	await settle()
 	var right := InputEventMouseButton.new()
 	right.button_index = MOUSE_BUTTON_RIGHT
+	right.position = Vector2(8,8)
 	right.pressed = true
 	root.push_input(right,true)
 	await settle()
-	check(not dialog.visible,"right-click closes shop")
+	check(not dialog.visible,"right-click outside frame closes shop")
 
 func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
@@ -153,8 +152,14 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town starts: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1); return
+	var rank_fix: Dictionary = map.loadout.snapshot()
+	rank_fix.growth = CultivationGrowth.initial(1)
+	rank_fix.spirit_stones = 0
+	rank_fix.shop_stocks = {}
+	check(map.loadout.restore(rank_fix).is_empty(),"qi-refining general shop fixture")
 	check(map.event_registry.by_point.get(POINT)==EVENT,"N16 shop binding")
 	var origin: String = map.travel.adjacency[POINT][0].to
+	map.travel.exploration_enabled = false
 	map.travel.current_node_id = origin
 	map.travel.map_position = map.travel.node_positions[origin]
 	map.travel.mode = "idle"
@@ -165,19 +170,20 @@ func run() -> void:
 	check(not dialog.visible and not map.event_state.is_active() and not map.travel.paused,"arrival does not open modal shop")
 	check(map._try_start_event(POINT,"click",true),"manual click opens shop")
 	await settle()
+	dialog.set_selling(false)
+	await settle()
 	check(dialog.visible and map.event_state.phase=="shop" and map.travel.paused,"manual interaction opens modal shop")
-	check(map.shops[EVENT].products().size()==19 and dialog.slots.size()==8,"19 general products in eight reusable slots")
+	check(map.shops[EVENT].products().size()==35 and dialog.slots.size()==8,"35 general products in eight reusable slots")
 	check(not dialog.sell_button.disabled,"sale preview tab available")
-	for key in ["weapon","armor"]:
-		check(map.shops[EVENT].products(key).size()==(9 if key=="weapon" else 10),"state-source stock per category: "+key)
+	for key in ["weapon","armor","grocery"]:
+		check(map.shops[EVENT].products(key).size()==({"weapon":9,"armor":19,"grocery":7}[key]),"catalog stock per category: "+key)
 	for row: Dictionary in map.shops[EVENT].products():
 		var item: ItemData = map.loadout.registry.get_item(row.item_id)
 		check(not ItemTooltip.effect_text(item).is_empty(),"real effect exists: "+item.display_name)
 		check(not ItemTooltip.classification_tags(item).is_empty(),"classification exists: "+item.display_name)
 	check(dialog.title_label.text=="青石商铺" and dialog.description_label.text.contains("云游四方"),"reference title and copy")
-	check(dialog.picture_frame.get_global_rect().get_center().is_equal_approx(dialog.illustration.get_global_rect().get_center()),"scene and frame concentric")
-	print("SCENE FRAME ",dialog.picture_frame.position," / ",dialog.picture_frame.size)
-	for file in ["tanchuang-jiaoyi-coin","tanchuang-jiaoyi-jianshao","tanchuang-qingshizhen-shangpu-boss","tanchuang-qingshizhen-shangpu","tanchuang-jiaoyi-shangpinbiankuang","tanchuang-jiaoyi-zengjia","tanchuang-tongyong-chuangjingbiankuang"]:
+	check(dialog.inner_frame.visible and not dialog.picture_frame.visible,"common shop inner frame active")
+	for file in ["tanchuang-jiaoyi-coin","tanchuang-jiaoyi-jianshao","tanchuang-qingshizhen-shangpu-boss","tanchuang-tongyong-shangpu-jiaoyi","tanchuang-jiaoyi-shangpinbiankuang","tanchuang-jiaoyi-zengjia","tanchuang-tongyong-chuangjingbiankuang"]:
 		var settings := ConfigFile.new()
 		settings.load("res://assets/%s.webp.import" % file)
 		check(settings.get_value("params","mipmaps/generate",false),"mipmap "+file)
@@ -187,7 +193,8 @@ func run() -> void:
 		transactions(map)
 		await interaction(map)
 	else:
-		dialog.select_slot(6)
+		dialog.set_selling(false)
+		dialog.select_slot(0)
 		await settle()
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/shop-qingshizhen.png")

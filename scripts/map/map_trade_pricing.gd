@@ -46,7 +46,7 @@ func buy_unit_price(item_id: String, preview_quote := 0, preview_factor_bps := 1
 
 func sell_unit_price(item_id: String) -> int:
 	if not has_base_price(item_id): return -1
-	return _round_ratio(int(_base_prices[item_id])*_sell_bps,BPS,false)
+	return maxi(1, _round_ratio(int(_base_prices[item_id])*_sell_bps,BPS,false))
 
 static func _round_ratio(numerator: int, denominator: int, upward: bool) -> int:
 	# Integer arithmetic avoids floating-point overcharging at exact boundaries.

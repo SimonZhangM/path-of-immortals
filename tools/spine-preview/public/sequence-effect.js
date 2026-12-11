@@ -3,11 +3,13 @@ const indices = [0, 1, 2, 0, 2, 3];
 const color = [1, 1, 1, 1];
 
 export function sequencePhases(name, sequences) {
+  if (name === '起手碎盾') return ['release'];
   if (name === '阵盘冰纹') return ['frost'];
   if (name === '武器藤扣') return ['weaponBind'];
   if (name === '起手') return ['projectile'];
   if (name === '完整演示') {
     const phases = ['projectile', 'impact'];
+    if (sequences?.release) phases.unshift('release');
     if (sequences?.frost) phases.push('frost');
     if (sequences?.weaponBind) phases.push('weaponBind');
     return phases;
@@ -34,16 +36,17 @@ export function createSequenceEffect(item, images) {
       : track.angle;
     const override = seq.frames[frame];
     const offset = seq.offsets[frame] || { x: 0, y: 0 };
-    const w = seq.frameWidth * seq.displayScale / 2;
+    const scaleX = seq.fitToEndpoints ? Math.hypot(travel, rise) / (seq.anchor[0] - seq.launchAnchor[0]) : seq.displayScale;
+    const w = seq.frameWidth * scaleX / 2;
     const h = seq.frameHeight * seq.displayScale / 2;
     const cx = origin + (moving ? progress * travel : 0);
     const cy = track.originY + (moving ? progress * rise + 4 * arc * progress * (1 - progress) : 0);
-    let anchorX = seq.anchor ? w - seq.anchor[0] * seq.displayScale : 0;
+    let anchorX = seq.anchor ? w - seq.anchor[0] * scaleX : 0;
     let anchorY = seq.anchor ? seq.anchor[1] * seq.displayScale - h : 0;
     if (seq.launchAnchor) {
       // Start with the visible body centered over the casting cell; land its leading edge on target.
       const remaining = moving ? 1 - progress : 1;
-      anchorX += (seq.anchor[0] - seq.launchAnchor[0]) * seq.displayScale * remaining;
+      anchorX += (seq.anchor[0] - seq.launchAnchor[0]) * scaleX * remaining;
       anchorY -= (seq.anchor[1] - seq.launchAnchor[1]) * seq.displayScale * remaining;
     }
     const vertices = [];
@@ -63,13 +66,14 @@ export function createSequenceEffect(item, images) {
       const full = name === '完整演示';
       tracks = sequencePhases(name, item.sequences).map(phase => {
         const seq = item.sequences[phase], flight = phase === 'projectile';
-        const moving = flight && name !== '飞行原位' && item.subject !== 'enemy';
+        const moving = flight && !seq.fitToEndpoints && name !== '飞行原位' && item.subject !== 'enemy';
+        const atSource = moving || seq.fitToEndpoints || (phase === 'release' && full);
         const adjacent = full && (phase === 'frost' || phase === 'weaponBind');
         const sideOffset = adjacent ? (projectile.frameWidth * projectile.displayScale + seq.displayExtent) / 2 + 18 : 0;
         return { seq, start: full || name === '原地施法' ? seq.delayMs : 0, moving,
-          origin: adjacent ? sideOffset : moving ? -travel / 2 : full ? travel / 2 : 0,
-          originY: moving ? -rise / 2 : full ? rise / 2 : 0,
-          angle: seq.inheritFlightAngle ? arrivalAngle : moving && item.previewDisplacement && seq.alignToPath !== false ? Math.atan2(rise, travel) : flight ? item.angle * Math.PI / 180 : 0 };
+          origin: adjacent ? sideOffset : atSource ? -travel / 2 : full ? travel / 2 : 0,
+          originY: atSource ? -rise / 2 : full ? rise / 2 : 0,
+          angle: seq.inheritFlightAngle || seq.fitToEndpoints ? arrivalAngle : moving && item.previewDisplacement && seq.alignToPath !== false ? Math.atan2(rise, travel) : flight ? item.angle * Math.PI / 180 : 0 };
       });
       duration = Math.max(...tracks.map(track => track.start + track.seq.durationMs));
       elapsed = 0;

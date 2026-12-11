@@ -31,17 +31,35 @@ func _init() -> void:
 	leave_button.add_theme_color_override("font_hover_color",Color("fffbea"))
 	leave_button.add_theme_color_override("font_pressed_color",Color("e5c985"))
 
-func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlayerStatus = null) -> void:
+func is_busy() -> bool:
+	return food_view.busy or lodging_content.busy
+
+func sync_busy() -> void:
+	var locked := is_busy()
+	leave_button.disabled = locked
+	conversation_tab.disabled = locked
+	food_tab.disabled = locked
+	lodging_tab.disabled = locked
+
+func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlayerStatus = null, catalog: MapShop = null) -> void:
+	food_shop = null
 	if loadout!=null and event.has("food_catalog"):
-		food_shop = MapShop.new()
-		var error := food_shop.load_catalog(event.food_catalog,loadout)
-		if error.is_empty(): food_view.present_menu(event,food_shop,loadout)
-		else: push_error(error)
+		if catalog!=null:
+			food_shop = catalog
+			food_view.present_menu(event,food_shop,loadout)
+		else:
+			var loaded := MapShop.new()
+			var error := loaded.load_catalog(event.food_catalog,loadout)
+			if error.is_empty():
+				food_shop = loaded
+				food_view.present_menu(event,food_shop,loadout)
+			else: push_error(error)
 	lodging_content.configure(event.get("lodging",{}),loadout)
 	super.present(event,loadout,status)
+	sync_busy()
 
 func set_mode(value: String) -> void:
-	if value not in ["conversation","food","lodging"]: return
+	if is_busy() or value not in ["conversation","food","lodging"]: return
 	_continue_pointer_down = false
 	mode = value
 	treatment_tab.hide()
@@ -52,6 +70,9 @@ func set_mode(value: String) -> void:
 	food_content.visible = mode=="food"
 	food_view.visible = mode=="food" and food_shop!=null
 	lodging_content.visible = mode=="lodging"
+	if mode=="food" and food_shop!=null:
+		food_view.message.text = ""
+		food_view.refresh_checkout()
 	if mode=="lodging": lodging_content.refresh()
 	_refresh_continue_hint()
 	_style_tab(conversation_tab,mode=="conversation")

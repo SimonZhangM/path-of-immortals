@@ -47,6 +47,9 @@ func run()->void:
 	game.start_battle();game._process(12)
 	game.simulation._finish("victory",game.simulation.state.time_usec)
 	game._process(0);ui._show_victory_rewards();ui._review_victory();await settle()
+	if OS.get_environment("REPLAY_DETAIL_SELECTION") == "1":
+		await check_detail_selection(scene, ui)
+		return
 	if OS.get_environment("REPLAY_VISUAL_ONLY")=="1":
 		await render_visual(scene,ui)
 		return
@@ -135,6 +138,41 @@ func run()->void:
 	check(not ui.replay_active and not game.simulation.replay.frozen,"new battle reset")
 	scene.queue_free();await settle()
 	print("REPLAY_UI: %d checks, %d failures"%[checks,failures.size()])
+	quit(0 if failures.is_empty() else 1)
+
+func check_detail_selection(scene: Node, ui: Control) -> void:
+	var board: InventoryView = ui.ally_panel.bags[0]
+	var enemy: InventoryView = ui.enemy_panel.bags[0]
+	var host := ItemTooltipHost.for_control(board)
+	for sample: Array in [[board, Vector2i.ZERO], [board, Vector2i(2,0)], [enemy, Vector2i.ZERO]]:
+		var target: InventoryView = sample[0]
+		var local := target.cell_center(sample[1])
+		var point := target.get_global_transform_with_canvas() * local
+		var motion := InputEventMouseMotion.new()
+		motion.position = point
+		root.push_input(motion, true)
+		for pressed in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.position = point
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			root.push_input(click, true)
+		await settle()
+		check(host.source == target and host.source_key == target._tooltip_key_at(local) and is_instance_valid(host.tooltip), "click opens exact replay instance")
+		if target == board and sample[1] == Vector2i(2,0) and DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			var dir := "res://artifacts/replay-detail-selection"
+			DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(dir))
+			check(root.get_texture().get_image().save_png(dir + "/selected.png") == OK, "render selection and card")
+	var details := preload("res://scripts/presentation/battle_replay_details.gd")
+	var row := {"effect_stats":{"缠绕":{"metrics":{"debuff_apply":4,"trigger":7},"unquantified":true}}}
+	var rows := details.rows(registry.get_item("base.map_item.warm_jade"), row, registry, {})
+	check(rows.any(func(entry): return entry.key == "effect/缠绕" and entry.value == "施加4次 · 协同触发7次"), "support detail wording")
+	ui._set_replay(false)
+	check(host.source == null and not board.replay_mode and not enemy.replay_mode, "exit clears detail and outline")
+	scene.queue_free()
+	await settle()
+	print("REPLAY_DETAIL_SELECTION: %d checks, %d failures" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
 func render_visual(scene:Node,ui:Control)->void:

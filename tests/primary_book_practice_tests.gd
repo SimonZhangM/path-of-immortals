@@ -59,14 +59,14 @@ func run() -> void:
 	await click(screen.primary_button)
 	const GENERAL := "base.cultivation_book.water_02"
 	screen.focus_book(GENERAL)
-	check(screen.primary_button.disabled and screen.primary_hint.text.contains("尚未入门"), "unadmitted book explains its gate")
+	check(screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "unadmitted book is disabled without a hint caption")
 	state.knowledge.admit(library, GENERAL)
 	screen.focus_book(GENERAL)
-	check(screen.primary_button.disabled and screen.primary_hint.text == "缺少对应灵根", "wrong root explains its gate")
+	check(screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "wrong root is disabled without a hint caption")
 	var realm: int = state.growth.realm
 	state.growth.realm = 0
 	screen.focus_book(PASSIVE)
-	check(screen.primary_button.disabled and screen.primary_caption.text == "已设为主修" and screen.primary_hint.text == "尚未达到下一重境界", "capped primary still displays its badge and reason")
+	check(screen.primary_button.disabled and screen.primary_caption.text == "已设为主修" and screen.primary_hint.text.is_empty(), "capped primary still displays its badge without a hint caption")
 	state.growth.realm = realm
 	state.knowledge.record_achievement(library, GENERAL, 1, realm)
 	var branch: String = library.books[GENERAL].branches["1"][1]

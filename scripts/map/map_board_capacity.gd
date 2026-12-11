@@ -19,6 +19,11 @@ var storage_banner := false
 func displayed_capacity() -> Vector2i:
 	return preview_capacity if preview_capacity.x >= 0 and preview_capacity.y >= 0 else Vector2i(occupied,total)
 
+func _make_custom_tooltip(for_text: String) -> Object:
+	var tip := ItemTooltip.new()
+	tip.configure_description(for_text)
+	return tip
+
 func set_art(path: String) -> void:
 	var source: Texture2D = load(path)
 	var atlas := AtlasTexture.new()

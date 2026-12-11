@@ -3,3 +3,11 @@
 
 # Preserve the exact bytes of archived source text and document snapshots.
 docs/sources/*.txt -text
+
+# Preserve binary artwork, audio, fonts, and spreadsheet files.
+*.webp binary
+*.png binary
+*.jpg binary
+*.mp3 binary
+*.ttf binary
+*.xlsx binary

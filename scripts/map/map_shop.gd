@@ -73,11 +73,15 @@ func configure(raw: Variant, state: MapLoadoutState, trade_rules: Variant = null
 		var seen_stock := {}
 		for key: Variant in policy.categories:
 			if not key is String or not categories.has(key) or seen_stock.has(key): return "月度货架分类无效。"
+			for category: Dictionary in candidate_profile.categories:
+				if category.id == key and category.inventory_categories.any(func(item_cat): return item_cat in Stock.MATERIAL_CATEGORIES):
+					return "材料不可纳入装备月度货架分类。"
 			seen_stock[key] = true
 		for key in ["mortal_quotas", "cultivator_quotas"]:
 			if not policy.get(key) is Array or policy[key].size() != 3: return "月度货架配额无效。"
 			for amount: Variant in policy[key]:
 				if not WorldCalendar.integer_between(amount, 0, 16): return "月度货架配额无效。"
+		if int(policy.mortal_quotas[0]) != 0: return "凡人低阶月度配额必须为0。"
 	var ids := {}
 	var candidate_material_ids: Array[String] = []
 	for row: Variant in raw.products:
@@ -163,11 +167,14 @@ func ensure_stock(state: MapLoadoutState, save_path: String) -> String:
 	if not uses_monthly_stock(): return ""
 	var current: Dictionary = state.shop_stocks.get(definition.id, {})
 	if current.get("month", -1) == Stock.month(state.calendar) and (material_ids.is_empty() or current.has("material_purchases")): return ""
+	var next := state.snapshot()
+	if not next.has("shop_stocks"): next.shop_stocks = {}
+	next.shop_stocks[definition.id] = _current_stock(state)
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var candidate: MapLoadoutState = prepared.state
-	candidate.shop_stocks[definition.id] = _current_stock(state)
-	var error := MapLoadoutStore.save(candidate, save_path)
+	var error := candidate.restore(next)
+	if error.is_empty(): error = MapLoadoutStore.save(candidate, save_path)
 	if error.is_empty(): error = state.restore(candidate.snapshot())
 	return error
 
@@ -180,7 +187,7 @@ func _current_stock(state: MapLoadoutState) -> Dictionary:
 	var rank := int(state.registry.get_cultivation(state.cultivation_rank_id).order)
 	var seed_value := hash("%s:%d:%d" % [definition.id, Stock.month(state.calendar), int(state.calendar.start_day)])
 	var eligible := definition.duplicate(true)
-	eligible.products=eligible.products.filter(func(row): return purchase_realm_allowed(state,row.item_id))
+	eligible.products=eligible.products.filter(func(row): return state.ordinary_acquisition_allowed(row.item_id) and purchase_realm_allowed(state,row.item_id))
 	return Stock.generate(eligible, state.records, rank, state.calendar, seed_value)
 
 func product(item_id: String) -> Dictionary:
@@ -210,7 +217,12 @@ func sale_items(state: MapLoadoutState, category := "all") -> Array:
 	rows.sort_custom(func(a: Dictionary,b: Dictionary):
 		var a_time: int = int(state.records[a.item_id].get("acquired_at",0))
 		var b_time: int = int(state.records[b.item_id].get("acquired_at",0))
-		return a.item_id<b.item_id if a_time==b_time else a_time>b_time
+		if a_time!=b_time: return a_time>b_time
+		if a.item_id!=b.item_id: return a.item_id<b.item_id
+		var a_level: int = int(a.get("enhancement_level",0))
+		var b_level: int = int(b.get("enhancement_level",0))
+		if a_level!=b_level: return a_level<b_level
+		return str(a.get("storage_id",""))<str(b.get("storage_id",""))
 	)
 	return rows
 
@@ -228,7 +240,8 @@ func sell(state: MapLoadoutState, item_id: String, quantity: int, save_path: Str
 	var total := price*quantity
 	if not state.can_credit_stones(total): return "出售所得超出存档整数范围。"
 	var next := state.snapshot()
-	for unit_id: String in units.slice(0,quantity):
+	# Remove from the tail so partial sales preserve the surviving bucket's storage_id.
+	for unit_id: String in units.slice(units.size()-quantity):
 		next.owned_units.erase(unit_id)
 		next.unit_enhancements.erase(unit_id)
 	next.spirit_stones += total

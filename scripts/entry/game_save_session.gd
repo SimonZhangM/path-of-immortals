@@ -101,10 +101,11 @@ static func remember(path: String) -> Error:
 	if FileAccess.file_exists(index_path) and resume_path("") == path: return OK
 	var file := FileAccess.open(index_path + ".tmp", FileAccess.WRITE)
 	if file == null: return FileAccess.get_open_error()
-	file.store_string(JSON.stringify({"version": 1, "path": path}, "\t"))
+	var stored := file.store_string(JSON.stringify({"version": 1, "path": path}, "\t"))
 	file.flush()
 	var error := file.get_error()
 	file.close()
+	if not stored and error == OK: return ERR_FILE_CANT_WRITE
 	if error != OK: return error
 	var target := ProjectSettings.globalize_path(index_path)
 	if FileAccess.file_exists(index_path):

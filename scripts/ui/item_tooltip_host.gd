@@ -55,6 +55,8 @@ func dismiss(suppress_reopen := true) -> void:
 		_suppressed = source
 		_suppressed_key = source_key
 	if is_instance_valid(tooltip):
+		if tooltip.has_meta("replay") and is_instance_valid(source):
+			source.queue_redraw()
 		tooltip.hide()
 		tooltip.queue_free()
 	tooltip = null
@@ -76,6 +78,9 @@ func _input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		return
 	if tooltip.has_meta("replay") and event is InputEventMouseButton:
+		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT and is_instance_valid(source) and _hover_source() == source:
+			var local := source.get_global_transform_with_canvas().affine_inverse() * _pointer
+			if source.get_meta(SOURCE_META).key_at.call(local) == source_key: return
 		if event.pressed: dismiss(false)
 		return
 	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
@@ -133,6 +138,10 @@ func _process(delta: float) -> void:
 	if _hover_time >= HOVER_DELAY and not is_instance_valid(tooltip):
 		_show(hovered, key)
 
+func show_item(control: Control, key: String) -> void:
+	if control != source or key != source_key or not is_instance_valid(tooltip):
+		_show(control, key)
+
 func _show(control: Control, key: String) -> void:
 	var built: Variant = control.get_meta(SOURCE_META).builder.call(key)
 	if not built is ItemTooltip: return
@@ -183,6 +192,7 @@ func _reveal_after_layout(panel: ItemTooltip) -> void:
 		_fit()
 		_awaiting_layout = false
 		panel.modulate.a = 1.0
+		if panel.has_meta("replay"): source.queue_redraw()
 		return
 
 func _fit() -> void:

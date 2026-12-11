@@ -55,16 +55,20 @@ func run() -> void:
 	var shop := MapShop.new()
 	check(shop.load_catalog("res://data/shops/qingshizhen_shop.json",state).is_empty(),"expanded shop passes catalog validation")
 	check(shop.products("weapon").size()>MapShop.PAGE_SIZE and shop.products("armor").size()>MapShop.PAGE_SIZE,"weapon and armor catalogues each span multiple pages")
-	for id: String in ["base.map_item.t01_0062","base.map_item.t01_0056","base.map_item.t01_0052","base.map_item.t01_0039"]:
-		check(shop.products().any(func(row): return row.item_id==id),"source listed "+id)
+	var sect := MapShop.new()
+	check(sect.load_catalog("res://data/shops/qingshizhen_sect.json",state).is_empty(),"sect shop passes catalog validation")
+	for pair: Array in [[sect,"base.map_item.t01_0062"],[shop,"base.map_item.t01_0056"],[shop,"base.map_item.t01_0052"],[shop,"base.map_item.t01_0039"]]:
+		var venue: MapShop = pair[0]
+		var id: String = pair[1]
+		check(venue.products().any(func(row): return row.item_id==id),"source listed "+id)
 		for month in range(12):
-			check(shop.ensure_stock(state,"").is_empty(),"generate current month's shelf")
-			if shop.available_quantity(state,id)>0: break
+			check(venue.ensure_stock(state,"").is_empty(),"generate current month's shelf")
+			if venue.available_quantity(state,id)>0: break
 			check(state.advance_days(30,"base.map_action.rest").is_empty(),"advance to next month's shelf")
-		var quote := shop.buy_unit_price(id)
+		var quote := venue.buy_unit_price(id)
 		var money := state.spirit_stones
 		var units := count(state,id)
-		var error := shop.purchase(state,id,1,"")
+		var error := venue.purchase(state,id,1,"")
 		check(quote>0 and error.is_empty(),"source actually purchasable "+id+": "+error)
 		check(state.spirit_stones==money-quote and count(state,id)==units+1,"purchase debits approved price and grants exactly one source")
 	var meanings := ItemTooltip.status_keyword_meanings()

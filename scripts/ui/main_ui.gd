@@ -708,7 +708,13 @@ func _show_spell_sequence(event: Dictionary, phase: String) -> void:
 			target = local * recipient.cards[i].nameplate_top_center()
 		var origin := target
 		# A wind-up painted on the recipient shares the impact's portrait anchor.
-		if phase == "projectile" and track.get("subject") != "enemy":
+		if phase in ["release", "projectile"] and track.get("origin") == "casterPortrait":
+			var owner_index := source.members.find_custom(func(member): return member.id == event.owner_id)
+			if owner_index < 0: return
+			var caster := source.cards[owner_index].portrait
+			origin = local * (caster.get_global_transform_with_canvas() * (caster.size * 0.5))
+			if phase == "release": target = origin
+		elif phase == "projectile" and track.get("subject") != "enemy":
 			var owner_index := source.members.find(manager.simulation.state.teams[int(event.side)][0])
 			if owner_index < 0: return
 			var board: InventoryView = source.bags[owner_index]
@@ -1052,6 +1058,8 @@ func _on_events(events: Array[Dictionary]) -> void:
 					game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
 			continue
 		if event.kind == "spell_launch" or event.kind == "spell_impact":
+			if event.kind == "spell_launch" and manager.registry.library.spell_timelines[event.item_id].sequences.has("release"):
+				_show_spell_sequence(event, "release")
 			_show_spell_sequence(event, "projectile" if event.kind == "spell_launch" else "impact")
 			if event.kind == "spell_impact": game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
 			continue

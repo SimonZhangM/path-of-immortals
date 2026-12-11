@@ -90,12 +90,16 @@ func _valid_timeline(row: Variant) -> bool:
 		if spells[row.id].opcode not in opcodes or row.sequences.size() != 1: return false
 	else:
 		if row.has("subject") and row.subject != "enemy": return false
-		if spells[row.id].opcode != "attack" or not ContentRegistry._positive_number(row.get("impactMs")): return false
+		if spells[row.id].opcode not in ["attack", "thunder_counter"] or not ContentRegistry._positive_number(row.get("impactMs")): return false
 		if row.impactMs < 0.001 or row.impactMs > 1_000_000_000: return false
 		if typeof(row.get("arcHeight")) not in [TYPE_INT, TYPE_FLOAT]: return false
 		if row.get("subject") == "enemy" and (row.arcHeight != 0 or row.has("originAboveTop")): return false
 		if row.has("originAboveTop") and not ContentRegistry._positive_number(row.originAboveTop): return false
 		phases.append("projectile")
+	if row.has("origin") and (row.origin != "casterPortrait" or not "projectile" in phases): return false
+	if row.sequences.has("release"):
+		if row.get("origin") != "casterPortrait": return false
+		phases.append("release")
 	if row.has("targetAnchor") and (row.targetAnchor != "nameplate_top_center" or row.has("targetPortraitAnchor")): return false
 	if row.has("referencePortraitWidth") and not ContentRegistry._positive_number(row.referencePortraitWidth): return false
 	if row.has("targetPortraitAnchor"):
@@ -127,6 +131,10 @@ func _valid_timeline(row: Variant) -> bool:
 				var coordinate: Variant = seq[key][axis]
 				if typeof(coordinate) not in [TYPE_INT, TYPE_FLOAT] or coordinate < 0 or coordinate > dimensions[axis]: return false
 		if not ResourceLoader.exists("res://" + str(seq.get("sheet", "")), "Texture2D"): return false
+		if seq.has("fitToEndpoints"):
+			if seq.fitToEndpoints != true or phase != "projectile" or row.get("origin") != "casterPortrait": return false
+			if seq.anchor[0] <= seq.launchAnchor[0] or seq.anchor[1] != seq.launchAnchor[1]: return false
+			if row.impactMs >= seq.frameCount * 1000.0 / seq.fps: return false
 	if row.has("boardFrost"):
 		var frost: Variant = row.boardFrost
 		if not frost is Dictionary or row.get("subject") != "enemy": return false
@@ -156,7 +164,7 @@ func inventory_records() -> Array[Dictionary]:
 	# Ownership is granted explicitly, never replenished by opening a screen.
 	var result: Array[Dictionary] = []
 	for item: ItemData in book_items.values():
-		result.append({"id": item.id, "name": item.display_name, "category": "book", "quality": item.quality,
+		result.append({"id": item.id, "name": item.display_name, "category": "key" if item.is_key_item() else "book", "quality": item.quality,
 			"reading_only": item.combat.get("reading_only",false),
 			"key_item": item.combat.get("key_item",false),
 			"element": item.element, "tags": item.tags.duplicate(), "icon": item.icon_path,

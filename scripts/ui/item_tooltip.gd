@@ -4,6 +4,8 @@ extends PanelContainer
 signal technique_requested(book_id: String)
 var details_button: TextureButton
 var effect_content_builder: Callable
+var inventory_readout := false
+static var _quantity_pattern: RegEx
 
 const UI_SCALE := 4.0 / 3.0
 const WIDTH := 720.0
@@ -399,7 +401,7 @@ static func _resource_image(word: String, font_size: int) -> String:
 	var region: Rect2i = _resource_regions[word]
 	return "[img width=%d height=%d region=%d,%d,%d,%d]%s[/img]" % [font_size, font_size, region.position.x, region.position.y, region.size.x, region.size.y, icon_path]
 
-static func _colored(text: String, words: Dictionary, font_size: int = 23, hover_words: Dictionary = {}) -> String:
+static func _colored(text: String, words: Dictionary, font_size: int = 23, hover_words: Dictionary = {}, highlight_quantities := false) -> String:
 	# Longest first avoids nested tags when registered terms overlap.
 	var keys: Array[String] = []
 	for candidate: String in words:
@@ -412,8 +414,19 @@ static func _colored(text: String, words: Dictionary, font_size: int = 23, hover
 			keys.append(word)
 	keys.sort_custom(func(a: String, b: String): return a.length() > b.length())
 	var result := ""
+	var quantities := {}
+	if highlight_quantities:
+		if _quantity_pattern == null:
+			_quantity_pattern = RegEx.create_from_string(r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[/／][0-9]+|[ \t]*(?:点|秒|层|次|%|％|倍|份|件|格|回合))")
+		for part in _quantity_pattern.search_all(text):
+			quantities[part.get_start()] = part.get_string()
 	var cursor := 0
 	while cursor < text.length():
+		if quantities.has(cursor):
+			var quantity: String = quantities[cursor]
+			result += "[color=#f5eedb]%s[/color]" % quantity
+			cursor += quantity.length()
+			continue
 		var matched := false
 		for word: String in keys:
 			if text.substr(cursor, word.length()) == word:
@@ -457,7 +470,7 @@ func _rich_paragraphs(parent: Node, text: String, words: Dictionary, font_size: 
 	parent.add_child(paragraphs)
 	var lines := text.split("\n", true)
 	for index in lines.size():
-		var line := _rich(paragraphs, _colored(lines[index], words, _px(font_size), hover_words), font_size)
+		var line := _rich(paragraphs, _colored(lines[index], words, _px(font_size), hover_words, inventory_readout), font_size)
 		if not hover_words.is_empty():
 			line.meta_underlined = false
 			line.meta_hover_started.connect(func(meta: Variant): show_keyword(str(meta)))

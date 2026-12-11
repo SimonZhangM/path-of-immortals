@@ -105,7 +105,7 @@ func _refresh_learning() -> void:
 		reason = CultivationGrowth.book_error(learning_state.growth, practice_view.library, knowledge, selected_book_id)
 	_show_primary_button(current)
 	primary_button.disabled = learning_state == null or current or not reason.is_empty()
-	primary_hint.text = reason
+	primary_hint.text = ""  # 按钮置灰即可，不再在左栏底部显示不可设为主修的原因
 
 func _show_primary_button(current: bool) -> void:
 	var texture: Texture2D = spell_detail.learning_button_texture(current)

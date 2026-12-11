@@ -377,5 +377,19 @@
       "projectile": {"sheet": "assets/battle-vfx-thunder-yinleiyin-windup.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 512, "anchor": [247.3043478261, 263.0434782609], "sourceExtent": 360, "displayExtent": 165.6, "delayMs": 0, "launchAnchor": [247.3043478261, 263.0434782609], "alignToPath": false},
       "impact": {"sheet": "assets/battle-vfx-thunder-yinleiyin-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 512, "anchor": [247.3043478261, 263.0434782609], "sourceExtent": 360, "displayExtent": 165.6, "delayMs": 400}
     }
+  },
+  {
+    "id": "base.spell.thunder_07",
+    "name": "雷返式",
+    "folder": "雷系/雷罡镇狱诀",
+    "origin": "casterPortrait",
+    "previewDisplacement": [1044, 2.376],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "release": {"sheet": "assets/battle-vfx-thunder-leifanshi-shield.png", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 512, "anchor": [256,256], "sourceExtent": 512, "displayExtent": 409.6},
+      "projectile": {"sheet": "assets/battle-vfx-thunder-leifanshi-bolt.png", "columns": 5, "rows": 4, "frameCount": 19, "fps": 30, "frameWidth": 1024, "frameHeight": 180, "launchAnchor": [48,90], "anchor": [976,90], "fitToEndpoints": true, "sourceExtent": 100, "displayExtent": 86},
+      "impact": {"sheet": "assets/battle-vfx-thunder-leifanshi-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [256,256], "sourceExtent": 512, "displayExtent": 409.6}
+    }
   }
 ]

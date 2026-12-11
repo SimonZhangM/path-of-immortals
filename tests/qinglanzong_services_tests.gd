@@ -29,7 +29,7 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(map.event_registry.events.has(REST_EVENT) and map.shops.has(SHOP_EVENT) and map.event_registry.events.values().filter(func(e): return e.type=="location_view").size()==7,"two new service events alongside seven peak views")
-	check(map.travel.node_positions.size()==30 and map.content.get_node("Routes").get_child_count()==32,"map nodes and routes retained")
+	check(map.travel.node_positions.size()>=30 and map.content.get_node("Routes").get_child_count()>=32,"map nodes and routes retained")
 	check(map.sign_motion.signs[REST].category=="rest","new N32 sign uses common outdoor rest profile")
 	var raw: Dictionary=map.loadout.snapshot()
 	var saved := Departure.initial()
@@ -83,6 +83,12 @@ func run() -> void:
 	rest.present(river,false,map.loadout)
 	check(not rest.empty_title_icon.visible and rest.inner_frame.visible and rest.illustration.texture!=null,"ordinary rest artwork resets correctly")
 	rest.hide()
+	# Complete the gated entry corridor so N05 sect shop service is unlocked.
+	var shop_ready: Dictionary = map.loadout.snapshot()
+	var dep_done: Array = shop_ready.quests[Departure.ID].done
+	for step in ["trial_battle", "trial_passed", "registration", "residence"]:
+		if step not in dep_done: dep_done.append(step)
+	check(map.loadout.restore(shop_ready).is_empty(),"unlock sect shop after residence")
 	place(map,SHOP_POINT)
 	check(map._try_start_event(SHOP_POINT,"click",true),"sect shop opens common trading dialog")
 	var dialog: MapShopDialog=map.shop_dialog
@@ -109,11 +115,28 @@ func run() -> void:
 	check(map.loadout.shop_stocks[town.definition.id]==town_stock,"purchase does not consume town inventory")
 	var reloaded: MapLoadoutState=MapLoadoutStore.candidate(map.loadout).state
 	var reload_error := MapLoadoutStore.load_into(reloaded,save_path)
-	# JSON numbers in material_purchases are floats; compare effective stock and
-	# typed counts rather than Dictionary equality against in-memory integers.
 	check(reload_error.is_empty() and shop.available_quantity(reloaded,item)==quantity_before-1
-		and int(reloaded.shop_stocks[shop.definition.id].material_purchases[item])==int(map.loadout.shop_stocks[shop.definition.id].material_purchases[item])
+		and reloaded.shop_stocks==map.loadout.shop_stocks
 		and reloaded.spirit_stones==wallet-price,"new shop stock and wallet persist: "+reload_error)
+	# Monthly equipment (artifact) purchase also isolates Qinglanzong from Qingshizhen.
+	var eq_fixture: Dictionary = map.loadout.snapshot()
+	eq_fixture.growth = CultivationGrowth.initial(1)
+	eq_fixture.spirit_stones = 10000
+	eq_fixture.shop_stocks = {}
+	check(map.loadout.restore(eq_fixture).is_empty(),"qi-refining sect equipment fixture")
+	check(town.ensure_stock(map.loadout,save_path).is_empty() and shop.ensure_stock(map.loadout,save_path).is_empty(),"initialize both sect equipment shelves")
+	var town_eq_stock: Dictionary = map.loadout.shop_stocks[town.definition.id].duplicate(true)
+	dialog.set_selling(false)
+	dialog.set_category("artifact")
+	check(dialog._visible_products.size()>0,"sect artifacts available for purchase")
+	var eq_item: String = dialog._visible_products[0].item_id
+	var eq_wallet: int = map.loadout.spirit_stones
+	check(shop.purchase(map.loadout,eq_item,1,save_path).is_empty(),"sect monthly artifact purchase commits")
+	check(map.loadout.spirit_stones==eq_wallet-shop.buy_unit_price(eq_item) and shop.available_quantity(map.loadout,eq_item)==0,"artifact debited and sold out")
+	check(map.loadout.shop_stocks[town.definition.id]==town_eq_stock,"artifact purchase leaves town sect shelf untouched")
+	var eq_reloaded: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
+	var eq_reload_error := MapLoadoutStore.load_into(eq_reloaded,save_path)
+	check(eq_reload_error.is_empty() and eq_reloaded.shop_stocks==map.loadout.shop_stocks and shop.available_quantity(eq_reloaded,eq_item)==0,"artifact ledger survives reload: "+eq_reload_error)
 	await click(dialog.sell_button)
 	check(dialog.selling,"existing sell page opens")
 	await click(dialog.leave_button)

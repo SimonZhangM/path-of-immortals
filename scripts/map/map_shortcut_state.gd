@@ -43,12 +43,22 @@ static func facts(state) -> Dictionary:
 			result.locations[map_id]=1
 	return result
 
+static func normalized(raw: Dictionary) -> Dictionary:
+	if raw.is_empty(): return {}
+	var result := raw.duplicate(true)
+	result.version = int(result.version)
+	var observed: Dictionary = result.get("observed", {})
+	for source: String in observed:
+		for id: String in observed[source]:
+			observed[source][id] = int(observed[source][id])
+	return result
+
 static func sync(state) -> bool:
 	if state.registry==null: return false
 	var current := facts(state)
 	var previous: Dictionary = state.map_shortcuts
 	var first := previous.is_empty()
-	var next := {"version":1,"collapsed":false,"unlocked":[],"unread":[],"observed":{}} if first else previous.duplicate(true)
+	var next := {"version":1,"collapsed":false,"unlocked":[],"unread":[],"observed":{}} if first else normalized(previous)
 	next.technique_book_acquired = technique_book_acquired(state, current)
 	for entry: Dictionary in config.entries:
 		var source: String = entry.source

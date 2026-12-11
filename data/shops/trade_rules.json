@@ -101,6 +101,9 @@
           "label": "药材",
           "inventory_categories": [
             "plant"
+          ],
+          "subcategories": [
+            "药材"
           ]
         },
         {
@@ -191,9 +194,11 @@
           ]
         },
         {
-          "id": "equipment_recipe",
-          "label": "器方",
-          "inventory_categories": []
+          "id": "throwable",
+          "label": "暗器",
+          "inventory_categories": [
+            "throwable"
+          ]
         }
       ]
     }

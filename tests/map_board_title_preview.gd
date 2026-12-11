@@ -27,7 +27,7 @@ func run() -> void:
 	assert(title.position == Vector2(-10, -7))
 	var storage_title := ui.find_child("StorageTitleArtwork", true, false) as TextureRect
 	var attribute_title := ui.find_child("AttributesTitleArtwork", true, false) as TextureRect
-	assert(storage_title.position == Vector2(-10, -7))
+	assert(storage_title.position == Vector2(-10, -9.25))
 	assert(attribute_title.position == Vector2(0, -7))
 	var gap := ui.find_child("StorageHeadingBottomGap", true, false) as MarginContainer
 	assert(gap.get_theme_constant("margin_top") == 6)

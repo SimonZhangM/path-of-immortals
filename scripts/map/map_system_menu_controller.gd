@@ -115,6 +115,7 @@ func _leave(action: String) -> void:
 		menu.message.text = "保存失败，仍留在游戏中。\n"+error
 		menu.busy = false
 		return
+	preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
 	if action=="quit":
 		Metadata.stop()
 		# Keep the complete frame until the window closes, including the shortcut rail.

@@ -143,10 +143,11 @@ static func rows(item: ItemData, row: Dictionary, registry: ContentRegistry, sna
 			if values.get(key, 0) > 0:
 				var caption: String = EXTRA[key][1] if EXTRA.has(key) else Format.METRICS[key][1]
 				fragments.append(caption + Format.number(values[key]))
-		if values.get("trigger", 0) > 0: fragments.append("参与%d次" % int(values.trigger))
+		if values.get("trigger", 0) > 0:
+			var trigger_text := "协同触发%d次" if effects[label].get("unquantified", false) else "触发%d次"
+			fragments.append(trigger_text % int(values.trigger))
 		if values.get("status_failed", 0) > 0: fragments.append("未生效%d次" % int(values.status_failed))
 		if values.get("status_removed", 0) > 0: fragments.append("主动解除%d次" % int(values.status_removed))
-		if effects[label].get("unquantified", false): fragments.append("辅助量未量化")
 		if not fragments.is_empty():
 			result.append({"key": "effect/" + label, "label": label, "value": " · ".join(fragments), "icon": icons.get(label, ""), "primary": false})
 	# Older in-memory snapshots can identify a status without a per-status breakdown.

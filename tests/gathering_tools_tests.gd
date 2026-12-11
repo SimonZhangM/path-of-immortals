@@ -83,7 +83,7 @@ func run() -> void:
 	state = fixture([LOW_H,HIGH_H])
 	check(not preload("res://scripts/map/map_warehouse_transfer.gd").execute(state,HOME,HIGH_H,false,directory+"warehouse.json").is_empty(), "key tool deposit blocked")
 	var legacy := state.snapshot()
-	legacy.warehouses[HOME] = {}
+	legacy.warehouses = {HOME: {}}
 	for unit_id: String in legacy.owned_units:
 		if legacy.owned_units[unit_id] == HIGH_H: legacy.warehouses[HOME][unit_id] = HIGH_H
 	check(state.restore(legacy).is_empty(), "legacy stored tool fixture")
@@ -163,7 +163,10 @@ func run() -> void:
 		var money := state.spirit_stones
 		var count_before := state.carried_owned().values().count(id)
 		check(shop.purchase(state,id,1,directory+"shop.json").is_empty() and state.spirit_stones==money-price and state.carried_owned().values().count(id)==count_before+1 and state.storage_used_slots()==100, "full bag purchase commits money and capacity-free tool")
-		check(shop.sale_items(state).all(func(row): return row.item_id!=id), "key tool retains sale protection")
+		if id in [LOW_H,LOW_M]:
+			check(shop.sale_items(state).any(func(row): return row.item_id==id), "entry gathering tool is explicitly sellable")
+		else:
+			check(shop.sale_items(state).all(func(row): return row.item_id!=id), "higher key tool retains sale protection")
 	var bought := MapLoadoutStore.candidate(source).state as MapLoadoutState
 	check(MapLoadoutStore.load_into(bought,directory+"shop.json").is_empty() and bought.spirit_stones==state.spirit_stones and bought.carried_owned()==state.carried_owned(), "bought tools persist")
 	var purchase_before := state.snapshot()
