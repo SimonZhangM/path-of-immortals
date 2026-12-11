@@ -167,7 +167,7 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 
 ## 验证
 
-从 Git 克隆后，如需运行读取 `docs/sources/` 的专项测试、重新生成内容或校验文档体积，请先从已有工作目录或备份复制对应的本地资料。仓库只同步运行数据和资源，`docs/`、`art-source-backups/` 与参考工作簿由本地保管。
+从 Git 克隆后，如需运行读取 `docs/sources/` 的专项测试、重新生成内容或校验文档体积，请先从已有工作目录或备份复制对应的本地资料。`docs/`、`art-source-backups/` 与参考工作簿由本地保管。
 
 战斗／存档框架边界（2026-11-10）：`./tests/run_t01.ps1 -Script res://tests/framework_boundary_tests.gd`；书术资源门槛专项：`./tests/run_t01.ps1 -Script res://tests/combat_resource_boundary_tests.gd`。运行前将APPDATA及LOCALAPPDATA指向独立测试目录；测试主动制造写入失败并核对恢复，不能使用真实玩家存档目录。修复范围、六组687项通过及历史综合套件35项文案断言限制见[实施与验证](docs/framework-repair-2026-11-10.md#实施与验证结果)。
 

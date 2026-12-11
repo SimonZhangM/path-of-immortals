@@ -2,6 +2,11 @@
 
 > 本文件只保留最近几天的记录，**新条目写在顶部**，每条不超过 6 行：改了什么、怎么验证、未决与下一步；细节放进 `artifacts/` 或对应设计文档再链接。更早的记录已原样按半月归档，见[归档索引](docs/progress-archive/INDEX.md)。
 
+## Git 常规提交与对象清理（2026-12-11）
+
+提交 `b3c06a4c` 取消追踪 561 项并纳入当前项目改动。完整备份后清理 Git 对象，`.git` 从 3.95 GiB 降到 1.84 GiB。
+已验证 526 个本地原文件的 SHA-256、17 个既有引用和 `git fsck --full --no-dangling`。未运行游戏回归。历史改写和 LFS 迁移待用户决定，备份与实测记录在 `artifacts/git-maintenance-20261211/`。
+
 ## 排除 docs 及非运行时参考大文件并阻断 Godot 扫描（2026-12-11）
 
 按用户确认更新 `.gitignore`（新增 `/docs/`、`/art-source-backups/`、`/口袋修仙_1691件有效物品效果清单_0.1.4.xlsx`），并执行 `git rm -r --cached` 从暂存区取消追踪 561 项（本地文件原样保留，未提交未推送）；同步在 `docs/`、`output/`、`tmp/` 根目录创建 `.gdignore` 并清理三目录下 6,540 个遗留 `.import` 副文件。：核对本地文档与备份仍完整存在、`git check-ignore` 命中新规则、`git ls-files` 目标项为 0；隔离目录运行 `price_rebalance_20261130_tests.gd`（685 项、0 失败），确认 `.gdignore` 不影响读取 `res://docs/sources/`；`python tools/check_docs_budget.py` 通过。未做验证：未执行 `git gc`、历史清理或 LFS 迁移，留待 Codex 处理。
