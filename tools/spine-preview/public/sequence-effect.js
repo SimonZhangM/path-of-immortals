@@ -3,6 +3,7 @@ const indices = [0, 1, 2, 0, 2, 3];
 const color = [1, 1, 1, 1];
 
 export function sequencePhases(name, sequences) {
+  if (name === '闪避演示') return ['projectile', 'miss'];
   if (name === '起手碎盾') return ['release'];
   if (name === '阵盘冰纹') return ['frost'];
   if (name === '武器藤扣') return ['weaponBind'];
@@ -63,7 +64,7 @@ export function createSequenceEffect(item, images) {
   const effect = {
     reset(name = this.animation || item.animations[0]) {
       this.animation = name;
-      const full = name === '完整演示';
+      const full = name === '完整演示' || name === '闪避演示';
       tracks = sequencePhases(name, item.sequences).map(phase => {
         const seq = item.sequences[phase], flight = phase === 'projectile';
         const moving = flight && !seq.fitToEndpoints && name !== '飞行原位' && item.subject !== 'enemy';

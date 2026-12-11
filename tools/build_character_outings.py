@@ -38,7 +38,7 @@ quests = {}
 for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
     ('banriqingxian', '半日清闲', '苏清禾', 'town_farewells', 'suqinghe', 'z9', [32,11,39,32], ['invite','tree','river','return'], ['与清禾约好出游','陪清禾到古树下坐坐','与清禾去医馆旁的河边','陪清禾回医馆']),
     ('gushujiyuan', '古树寄愿', '谢云舒', 'river_closing', 'xieyunshu', 'z10', [1,11,11,1], ['invite','tree','wish','return'], ['与云舒约好出游','带云舒去古树下看看','陪云舒挂好祈愿符','陪云舒回到驻点'])]:
-    doc = (ROOT / f'docs/{source}-dialogue-design.md').read_text(encoding='utf-8')
+    doc = (ROOT / f'docs/npcs/{source}-dialogue-design.md').read_text(encoding='utf-8')
     body = doc.split('### 6 任务过程与对白',1)[1].split('### 7 任务奖励',1)[0]
     parts = re.split(r'\n#### ', body)[1:]
     q = {'category': 'character', 'title': title, 'summary': re.search(r'### 2 任务提要\s+> (.+)',doc).group(1),

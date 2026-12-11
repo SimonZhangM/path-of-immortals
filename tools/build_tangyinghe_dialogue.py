@@ -6,7 +6,7 @@ from copy import deepcopy
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'docs/tangyinghe-dialogue-design.md'
+SOURCE = ROOT / 'docs/npcs/tangyinghe-dialogue-design.md'
 PREFIX = 'base.dialogue.tangyinghe.'
 FACT = 'base.story.tangyinghe.'
 

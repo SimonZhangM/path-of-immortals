@@ -1064,6 +1064,10 @@ func _on_events(events: Array[Dictionary]) -> void:
 			if event.kind == "spell_impact": game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
 			continue
 		var missed: bool = event.kind == "miss"
+		if missed:
+			var track: Dictionary = manager.registry.library.spell_timelines.get(event.get("item_id", ""), {})
+			if track.get("sequences", {}).has("miss"):
+				_show_spell_sequence(event, "miss")
 		var bleed_loss: bool = event.kind == "status_damage" and event.get("status", "") == "流血" and float(event.get("value", 0)) > 0
 		if missed or bleed_loss:
 			var target_id: String = event.get("target_id", "")

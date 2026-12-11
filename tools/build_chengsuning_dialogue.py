@@ -10,7 +10,7 @@ FACT = 'base.story.chengsuning.'
 
 
 def build():
-    text = (ROOT / 'docs/chengsuning-dialogue-design.md').read_text(encoding='utf-8')
+    text = (ROOT / 'docs/npcs/chengsuning-dialogue-design.md').read_text(encoding='utf-8')
     sections = dict(re.findall(r'^#{2,3} ([^\n]+)\n(.*?)(?=^#{2,3} |\Z)', text, re.M | re.S))
 
     def lines(title):

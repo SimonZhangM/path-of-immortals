@@ -9,7 +9,7 @@ PREFIX = "base.dialogue.liangshoucheng."
 
 
 def build():
-    source = (ROOT / "docs/liangshoucheng-dialogue-design.md").read_text(encoding="utf-8")
+    source = (ROOT / "docs/npcs/liangshoucheng-dialogue-design.md").read_text(encoding="utf-8")
     sections = dict(re.findall(r"^#{2,3} ([^\n]+)\n(.*?)(?=^#{2,3} |\Z)", source, re.M | re.S))
 
     def lines(title):

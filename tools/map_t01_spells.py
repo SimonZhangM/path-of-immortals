@@ -35,7 +35,7 @@ def export():
              '2026-09-29第二批更新。35书／56术已按下列稳定ID注册到运行目录，新增图片均为空；学习账本、境界资格、独立上阵及已定非连携效果已接入。115件实体资产不包含这些书术，未向正式玩家自动授予全部学习。名称与书属核对原方案，规则及初学参数以核心01最新决定为准；原方案旧斩刺身份、蓄势和旧共鸣门槛不导入。', '',
              '当前实现与边界见[第二批清单](t01_书术与控制实施清单_2026-09-29.md)，运行参数在[data/cultivation_library.json](../data/cultivation_library.json)，逐项来源在[映射JSON](sources/t01_spell_implementation.json)。56术基础版与双分支已校验，全部56术经实际入口发动；不代表穷尽全部组合。连携相关分支明确停用，七技艺书仅注册与学习；成长进度、技艺生产、完整界面及跨战流程后续。', '']
     for element, (label, names, techniques) in CATALOG.items():
-        path = f'docs/{element}-cultivation-design-2026-09-22.md'
+        path = f'docs/archive/seven-elements-20260922/{element}-cultivation-design-2026-09-22.md'
         original = (ROOT / path).read_text(encoding='utf-8')
         sources[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
         def locate(name):
@@ -65,7 +65,7 @@ def export():
             spells.append(record)
             note = '；引火召雷连携分支暂缓' if name == '青萝天罗' else ''
             lines.append(f'| `{record["id"]}` | {name}／{names[book_index]}／{record["learned_at_book_level"]}重 | {"、".join(dependencies)}{note} |')
-        lines += ['', f'名称出处：[{label}系原方案]({element}-cultivation-design-2026-09-22.md)。逐术核心章节与来源行号见JSON。', '']
+        lines += ['', f'名称出处：[{label}系原方案](archive/seven-elements-20260922/{element}-cultivation-design-2026-09-22.md)。逐术核心章节与来源行号见JSON。', '']
     assert len(books) == 35 and len(spells) == 56
     assert len({r['id'] for r in books + spells}) == 91
     result = dict(core=CORE, runtime_catalog='data/cultivation_library.json', implementation_record='docs/t01_书术与控制实施清单_2026-09-29.md', sources=sources, books=books, spells=spells)

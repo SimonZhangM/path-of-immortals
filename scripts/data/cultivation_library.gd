@@ -100,6 +100,9 @@ func _valid_timeline(row: Variant) -> bool:
 	if row.sequences.has("release"):
 		if row.get("origin") != "casterPortrait": return false
 		phases.append("release")
+	if row.sequences.has("miss"):
+		if "projectile" not in phases: return false
+		phases.append("miss")
 	if row.has("targetAnchor") and (row.targetAnchor != "nameplate_top_center" or row.has("targetPortraitAnchor")): return false
 	if row.has("referencePortraitWidth") and not ContentRegistry._positive_number(row.referencePortraitWidth): return false
 	if row.has("targetPortraitAnchor"):

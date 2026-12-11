@@ -118,6 +118,7 @@ export async function scan() {
           if (sequences.release) animations.splice(1, 2, '起手碎盾', '飞行');
           if (sequences.frost) animations.push('阵盘冰纹');
           if (sequences.weaponBind) animations.push('武器藤扣');
+          if (sequences.miss) animations.push('闪避演示');
           if (definition.subject === 'enemy' && sequences.projectile) {
             animations.splice(animations.indexOf('飞行'), 2, '起手');
           }
