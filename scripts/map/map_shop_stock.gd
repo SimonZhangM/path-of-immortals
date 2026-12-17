@@ -1,5 +1,5 @@
 extends RefCounted
-## Monthly equipment shelves and material purchases, using the game calendar.
+## Monthly equipment, technique books and material purchases, using the game calendar.
 
 const MATERIAL_CATEGORIES := ["plant", "beast", "mineral", "exotic"]
 @warning_ignore("integer_division")
@@ -31,6 +31,48 @@ static func valid(saved: Variant, records: Dictionary) -> bool:
 			if not WorldCalendar.integer_between(purchases[id], 0, MapShop.MAX_QUANTITY): return false
 	return true
 
+static func book_groups(policy: Variant, books: Dictionary) -> Dictionary:
+	if not policy is Dictionary or not WorldCalendar.integer_between(policy.get("price"), 1, MapTradePricing.MAX_BASE_PRICE): return {}
+	if not policy.get("fixed") is Array or policy.fixed.size() != 7: return {}
+	var groups := {}
+	for id: Variant in policy.fixed:
+		if not id is String or not books.has(id): return {}
+		var element: String = books[id].element
+		if groups.has(element): return {}
+		groups[element] = [id]
+	var ids := books.keys()
+	ids.sort()
+	for id: String in ids:
+		if id in policy.fixed: continue
+		var element: String = books[id].element
+		if groups.has(element): groups[element].append(id)
+	for group: Array in groups.values():
+		if group.size() != 5: return {}
+	return groups
+
+static func append_books(stock: Dictionary, definition: Dictionary, calendar: Dictionary) -> void:
+	# A fixed shuffle per element and save makes the four alternatives complementary,
+	# even when the player skips months or reloads before visiting the shop.
+	if not stock.has("items"): stock.items = []
+	for group: Array in definition.get("book_groups", {}).values():
+		if group.is_empty(): continue
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("%s:%d:%s" % [definition.id, int(calendar.start_day), group[0]])
+		var pool := group.slice(1)
+		_shuffle(pool, rng)
+		var offset := 2 * (month(calendar) % 2)
+		var picked: Array = [group[0]]
+		picked.append_array(pool.slice(offset, offset + 2))
+		for id: String in picked:
+			if not stock.items.has(id): stock.items.append(id)
+
+static func _shuffle(pool: Array, rng: RandomNumberGenerator) -> void:
+	for i in range(pool.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var temporary: String = pool[i]
+		pool[i] = pool[j]
+		pool[j] = temporary
+
 static func generate(definition: Dictionary, records: Dictionary, rank: int, calendar: Dictionary, seed_value: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -49,11 +91,8 @@ static func generate(definition: Dictionary, records: Dictionary, rank: int, cal
 				if MapItemQuality.QUALITIES.find(records[row.item_id].quality) == quality_index: pool.append(row.item_id)
 			# Sort before the seeded shuffle, so catalog ordering is irrelevant.
 			pool.sort()
-			for i in range(pool.size() - 1, 0, -1):
-				var j := rng.randi_range(0, i)
-				var temporary: String = pool[i]
-				pool[i] = pool[j]
-				pool[j] = temporary
+			_shuffle(pool, rng)
 			selected.append_array(pool.slice(0, mini(int(quotas[offset]), pool.size())))
 	result.items = selected
+	append_books(result, definition, calendar)
 	return result

@@ -15,6 +15,7 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
+	seed_quest_save(path,RiverQuest.TOWN,10)
 	await switch_to("qingshizhen",10)
 	check(Q.configuration_error().is_empty(),"quest data valid")
 	check(map.travel.node_positions[NEW].distance_to(Vector2(2145.584263,492.532976))<0.01,"red-box node N08")

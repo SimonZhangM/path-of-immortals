@@ -150,8 +150,9 @@ func run() -> void:
 	check(map._try_open_exit(map.travel.current_node_id),"open checkpoint failure fixture")
 	map._confirm_exit()
 	while not presentation._loading_label.visible: await process_frame
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg(OUT+"black-loading.jpg",0.9)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg(OUT+"black-loading.jpg",0.9)
 	while presentation.transitioning: await process_frame
 	check(current_scene==map and map.can_process() and map.visible,"checkpoint failure restores source")
 	check(map.exit_dialog.visible and not map.exit_dialog.confirm_button.disabled,"checkpoint failure unlocks dialog")
@@ -160,8 +161,9 @@ func run() -> void:
 	check(map.event_state.completed.has(event.id),"failure preserves harvested point")
 	check(DirAccess.remove_absolute(quick)==OK and DirAccess.rename_absolute(quick_backup,quick)==OK,"restore isolated checkpoint fixture")
 	map._cancel_exit()
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_jpg(OUT+"returned.jpg",0.9)
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_jpg(OUT+"returned.jpg",0.9)
 	var file := FileAccess.open(OUT+"timings.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(metrics,"\t"))
 	file.close()

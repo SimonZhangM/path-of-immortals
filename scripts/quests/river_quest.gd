@@ -37,6 +37,11 @@ static func training_notice_pending(state: MapLoadoutState) -> bool:
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID: return "河湾任务标识无效。"
+	var access: Dictionary = data.get("detour_access",{})
+	if not access.get("points") is Array or not access.get("routes") is Array or access.points.size()!=4 or access.routes.size()!=3:
+		return "河湾避兽岔路需要四个节点和三条路线。"
+	if data.scenes.detour.point_id not in access.points or data.scenes.fox_release.point_id not in access.points:
+		return "河湾避兽范围必须保留岔路与旧祠入口。"
 	if not data.get("training_notice") is String or data.training_notice.is_empty(): return "河湾修炼场所提示未配置。"
 	for id: String in data.scenes:
 		var entry: Dictionary = data.scenes[id]
@@ -224,7 +229,18 @@ static func _consume(state: MapLoadoutState, items: Array, allow_parcels := fals
 static func exit_blocked(state: MapLoadoutState, map_id: String) -> bool:
 	return map_id==SHRINE and enabled(state) and done(state,"injured") and not done(state,"beasts_gone")
 
-static func gates(state: MapLoadoutState, map_id: String) -> Dictionary:
+static func detour_active(state: MapLoadoutState, map_id: String) -> bool:
+	if map_id != RIVER: return false
+	var saved := story(state)
+	return (saved.active == "detour" or "detour" in saved.done) and "entrance" not in saved.done
+
+static func point_allowed(state: MapLoadoutState, point_id: String) -> bool:
+	if not point_id.begins_with(RIVER + ".point."): return true
+	return not detour_active(state, RIVER) or point_id in data.detour_access.points
+
+static func gates(state: MapLoadoutState, map_id: String, graph: Dictionary = {}, current_point := "") -> Dictionary:
+	if detour_active(state, map_id):
+		return MapTravelState.access_gates(data.detour_access, graph, current_point)
 	var result := {"routes":{},"points":{}}
 	if map_id==RIVER and not done(state,"injured"):
 		for id: String in data.river_gate_routes: result.routes[id] = true
@@ -357,15 +373,26 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if done(state,pair[0]): result.stage_id = pair[1]
 	if done(state,"medicine") and not done(state,"return_jade") and not done(state,"invite_doctor"):
 		result.stage_id = "return_jade"
-	if result.stage_id=="returning" and item_count(state,"base.material.zhixuecao")==0:
-		result.introductions.returning = "祠中的事暂告一段落，包里的残镜却让人心里发沉。方才一闪而过的画面究竟是什么，眼下无从分辨。还需备齐止血草，再回小庙帮助沈砚舟。"
+	if result.stage_id=="returning":
+		var missing_blood := item_count(state,"base.material.zhixuecao")==0
+		var missing_root := item_count(state,"base.material.qingtenggen")==0
+		if missing_blood and missing_root:
+			result.introductions.returning = "祠中的事暂告一段落，包里的残镜却让人心里发沉。方才一闪而过的画面究竟是什么，眼下无从分辨。还需备齐止血草与青藤根，再回小庙帮助沈砚舟。"
+		elif missing_blood:
+			result.introductions.returning = "祠中的事暂告一段落，包里的残镜却让人心里发沉。方才一闪而过的画面究竟是什么，眼下无从分辨。还需备齐止血草，再回小庙帮助沈砚舟。"
+		elif missing_root:
+			result.introductions.returning = "祠中的事暂告一段落，包里的残镜却让人心里发沉。方才一闪而过的画面究竟是什么，眼下无从分辨。还需备齐青藤根，再回小庙帮助沈砚舟。"
 	result.objectives = []
 	_objective(result,"injured","沿血迹查看情况",done(state,"injured"),RIVER,20)
 	if done(state,"injured"):
-		_objective(result,"zhixuecao","备齐止血草",done(state,"medicine") or item_count(state,"base.material.zhixuecao")>0,RIVER,4,true)
-		result.objectives.back().merge({"current":bag_count(state,"base.material.zhixuecao"),"inline_count":true},true)
-		_objective(result,"root","寻找青藤根",done(state,"root"),SHRINE if done(state,"entrance") else RIVER,31 if done(state,"entrance") else 3,true)
-		result.objectives.back().merge({"current":bag_count(state,"base.material.qingtenggen"),"inline_count":true},true)
+		var delivered := done(state,"medicine")
+		_objective(result,"zhixuecao","备齐止血草",delivered or item_count(state,"base.material.zhixuecao")>0,RIVER,4,not delivered)
+		if not delivered:
+			result.objectives.back().merge({"current":bag_count(state,"base.material.zhixuecao"),"inline_count":true},true)
+		var root_done := delivered or (done(state,"root") and (not done(state,"beasts_gone") or item_count(state,"base.material.qingtenggen")>0))
+		_objective(result,"root","寻找青藤根",root_done,SHRINE if done(state,"entrance") else RIVER,31 if done(state,"entrance") else 3,not delivered)
+		if not delivered:
+			result.objectives.back().merge({"current":bag_count(state,"base.material.qingtenggen"),"inline_count":true},true)
 		if done(state,"detour") and not done(state,"entrance"):
 			result.objectives.back().targets = []
 	if done(state,"detour"):

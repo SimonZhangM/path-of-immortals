@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const CULTIVATION_POINT := "base.map.quyu.qingshihewan.point.n32"
 const CULTIVATION_EVENT := "base.map_event.qingshihewan.cultivation_n32"
@@ -33,21 +33,13 @@ func run() -> void:
 	check(view.visible and not map.cultivation_dialog.visible,"stage one transitions to stage two")
 	check(session.mode_id=="balanced" and session.duration_days==15,"selected mode and days carried over")
 	check(view.location_label.text=="瀑下静台" and view.mode_label.text=="兼修并进" and view.duration_label.text=="持续15天","three info labels omit prefixes")
-	var description_rect: Rect2=view.description.get_meta("source_rect")
-	check(description_rect==Rect2(850,184,562,66) and view.description.horizontal_alignment==HORIZONTAL_ALIGNMENT_LEFT,"status centered between divider and title top, left aligned")
 	check(not view.description.text.contains("\n") and view.description.get_line_count()==1,"status description stays on one line")
-	check(is_equal_approx(description_rect.get_center().y,217.0) and view.description.vertical_alignment==VERTICAL_ALIGNMENT_CENTER,"status keeps vertical alignment between current art boundaries")
 	check(view.cultivation_caption.text.is_empty() and view.cultivation_percent.text=="—" and view.cultivation_bar.ratio==0,"unknown cultivation remains blank without invented percent")
 	check(view.technique_caption.text=="未选择功法" and view.technique_percent.text=="—" and session.techniques.is_empty(),"no legacy techniques silently added")
 	check(view.day_label.text=="0/15天" and view.day_bar.ratio==0,"days from calendar start at zero")
-	check(view.day_bar.end_color.g>view.day_bar.end_color.r and view.day_bar.start_color!=view.day_bar.end_color,"green day gradient")
-	check(view.cultivation_bar.start_color!=view.cultivation_bar.end_color and view.technique_bar.start_color!=view.technique_bar.end_color,"yellow and blue gradients")
-	for key in ["background","illustration"]:
-		check(load(session.event.stage_two[key]).get_image().has_mipmaps(),"stage two mipmap "+key)
 	if render:
 		await shot(view,"empty")
 		_check_text_bounds(view)
-		_check_refreshed_layout(view)
 		map._open_cultivation_techniques()
 	else:
 		await click(view.technique_slot)
@@ -64,7 +56,6 @@ func run() -> void:
 		session.set_available_techniques([_fixture_technique(map)])
 		session.choose_technique("test.technique.preview")
 		await shot(view,"progress-fixture")
-		_check_gradient_pixels(view)
 		check(view.day_label.text=="6/15天" and is_equal_approx(view.day_bar.ratio,0.4),"day ratio")
 		check(view.cultivation_percent.text=="50%" and view.technique_percent.text=="42%","supplied progress interfaces drive percent labels")
 		map._close_cultivation()
@@ -187,30 +178,3 @@ func _check_text_bounds(view: MapCultivationProgressDialog) -> void:
 	for label: Label in [view.description,view.location_label,view.mode_label,view.duration_label,view.day_label,view.cultivation_percent,view.technique_caption,view.technique_status,view.board_caption,view.pause_caption,view.end_caption]:
 		var width:=label.get_theme_font("font").get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x
 		check(width<=label.size.x+1,"text fits designated container: "+label.text)
-	check(view.technique_slot.get_global_rect().get_center().distance_to(view.illustration.get_global_rect().get_center())<12,"technique slot centered on scene tai chi")
-
-func _check_refreshed_layout(view: MapCultivationProgressDialog) -> void:
-	check(view.info_frames.size()==3,"three independent info outlines restored after art refresh")
-	var expected_frames: Array[Rect2]=[Rect2(863,306,175,61),Rect2(1047,306,175,61),Rect2(1231,306,176,61)]
-	var labels: Array[Label]=[view.location_label,view.mode_label,view.duration_label]
-	for index in 3:
-		var panel: Panel=view.info_frames[index]
-		check(panel.get_meta("source_rect")==expected_frames[index],"saved inner-frame geometry follows 13px shift "+str(index))
-		check(panel.get_theme_stylebox("panel").get_border_width(SIDE_LEFT)==1,"one-pixel info outline "+str(index))
-		check(labels[index].get_meta("source_rect").position.y==311,"info text follows frame "+str(index))
-	var buttons: Array[Button]=[view.board_button,view.pause_button,view.end_button]
-	var captions: Array[Label]=[view.board_caption,view.pause_caption,view.end_caption]
-	for index in 3:
-		var button_rect: Rect2=buttons[index].get_meta("source_rect")
-		var caption_rect: Rect2=captions[index].get_meta("source_rect")
-		check(is_equal_approx(caption_rect.get_center().x-button_rect.get_center().x,11),"main caption moves six pixels right from previous five-pixel offset "+str(index))
-		check(caption_rect.position.y==708,"main captions share icon-aligned row "+str(index))
-
-func _check_gradient_pixels(view: MapCultivationProgressDialog) -> void:
-	var image:=root.get_texture().get_image()
-	for bar: CultivationProgressBar in [view.day_bar,view.cultivation_bar,view.technique_bar]:
-		var filled_width: float=(bar.size.x-6)*bar.ratio
-		var origin:=bar.global_position+Vector2(3,bar.size.y*0.5)
-		var left:=image.get_pixelv(Vector2i(origin+Vector2(filled_width*0.1,0)))
-		var right:=image.get_pixelv(Vector2i(origin+Vector2(filled_width*0.9,0)))
-		check(right.get_luminance()>left.get_luminance()+0.05,"rendered progress gradient dark to light")

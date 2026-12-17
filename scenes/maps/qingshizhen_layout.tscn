@@ -1,6 +1,9 @@
-[gd_scene load_steps=99 format=3]
+[gd_scene load_steps=103 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-qingshizhen.webp" id="1_bg"]
+[ext_resource type="Shader" path="res://scripts/map/qingshizhen_river.gdshader" id="river"]
+[ext_resource type="Texture2D" path="res://assets/map-qingshizhen-flow.png" id="flow"]
+[ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="2_dot"]
 [ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="3_point"]
 [ext_resource type="Script" path="res://scripts/map/map_route.gd" id="4_route"]
@@ -469,9 +472,15 @@ _data = {
 }
 point_count = 2
 
+[sub_resource type="ShaderMaterial" id="RiverWater"]
+shader = ExtResource("river")
+shader_parameter/field = ExtResource("flow")
+shader_parameter/randoms = ExtResource("ripples")
+
 [node name="MapContent" type="Node2D"]
 
 [node name="Background" type="Sprite2D" parent="."]
+material = SubResource("RiverWater")
 texture = ExtResource("1_bg")
 centered = false
 metadata/_edit_lock_ = true
@@ -951,7 +960,7 @@ scale = Vector2(0.224, 0.224)
 texture = ExtResource("2_dot")
 script = ExtResource("3_point")
 point_id = "base.map.quyu.qingshizhen.point.n25"
-location_note = "西南出口"
+location_note = "前往河畔稻田"
 
 [node name="N31" type="Sprite2D" parent="Points"]
 position = Vector2(821.990051, 1447.042057)

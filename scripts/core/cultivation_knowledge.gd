@@ -12,6 +12,12 @@ var error := ""
 func is_admitted(book_id: String) -> bool:
 	return learned.get(book_id, {}).get("admitted", false) or level(book_id) > 0 or practice_value(book_id) > 0
 
+func admitted_books(library: CultivationLibrary) -> Dictionary:
+	var result := {}
+	for id: String in learned.keys() + practice.keys():
+		if library.books.has(id) and is_admitted(id): result[id] = 1
+	return result
+
 func admit(library: CultivationLibrary, book_id: String) -> bool:
 	if not acquire(library, book_id): return false
 	if not is_admitted(book_id):

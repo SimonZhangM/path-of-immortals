@@ -33,12 +33,12 @@ func run() -> void:
 	var catalog := MapInventoryCatalog.new()
 	catalog.configure(config)
 	catalog.replace_entries(model.storage_records())
-	catalog.set_filter("category", "board")
 	var ui := MapInventoryScreen.new()
 	ui.configure(catalog, config, model.board, model)
 	root.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.show()
+	catalog.set_filter("collection", "board")
 	await settle()
 	var levels := ["入门", "炼气", "筑基", "结丹", "元婴", "化神"]
 	var names := ["晓岚", "听风", "凝翠", "流霞", "凌霄", "太虚"]

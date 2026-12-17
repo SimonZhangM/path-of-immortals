@@ -91,7 +91,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(late.npcs[TONG].cursor.news==P+"story.road","actual travel change opens immediately")
 	read(late,lib,"news")
 	read(late,lib,"news")
-	check("不能算作眼下新来的消息" in joined_text(lib,late,"news.02"),"old boar account is retrospective at later stage")
+	check("这都是早先的事了" in joined_text(lib,late,"news.02"),"old boar account is retrospective at later stage")
 	DialogueJournal.visit(late,lib,90)
 	check(DialogueJournal.next_segment(late,lib,"news",{})==P+"news.privacy","late reading still permits independent privacy followup")
 	# Hearing a name is not a prior meeting. Branch freezes when first read.
@@ -102,7 +102,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 		if variant=="later_cultivation": relation.flags["base.story.xieyunshu.beyond_qi_refining"]=true
 		read(relation,lib,"news")
 		var original := joined_text(lib,relation,"news.01")
-		check(("我在宗门铺和她说过话" in original)==(variant in ["met_xie","same_sect_known"]),"prior acquaintance matches "+variant)
+		check(("我跟她说过话" in original)==(variant in ["met_xie","same_sect_known"]),"prior acquaintance matches "+variant)
 		check(("如今同在青岚宗" in original)==(variant in ["same_sect","same_sect_known"]),"same sect matches "+variant)
 		check(("刚来当值那阵" in original)==(variant=="later_cultivation"),"realm-dependent wording "+variant)
 		check(relation.flags.get(XIE_KNOWN,false)==(variant in ["met_xie","same_sect_known"]),"mention cannot fabricate meeting")
@@ -138,6 +138,9 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	state.narrative.flags[JOIN]=true
 	state.narrative.flags[RETURN]=true
 	DialogueGreetings.arrive(state.narrative,lib,{})
+	var unsynced := state.narrative.duplicate(true)
+	QuestState.sync_flags(state)
+	check(state.narrative.npcs==unsynced.npcs and state.narrative.flags.merged(unsynced.flags,true)==state.narrative.flags,"sync only supplements flags, journal intact")
 	var before := state.snapshot()
 	check(not NpcDialogueActions.command(state,lib,"advance","res://artifacts/no-tong-directory/save.json").is_empty() and state.snapshot()==before,"failed save does not disclose entry or finish welcome")
 	var path := "res://artifacts/tong-dialogue-%d.json" % Time.get_ticks_usec()
@@ -153,6 +156,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	for other in other_names: check(state.narrative.npcs["base.npc."+other]==others["base.npc."+other],"isolated history "+other)
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	create_timer(45).timeout.connect(func():quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size=Vector2i.ZERO
@@ -168,6 +173,7 @@ func run() -> void:
 	map.travel.current_node_id=POINT_TONG
 	map.travel.map_position=map.travel.node_positions[POINT_TONG]
 	map.travel.stop_at_current_node()
+	map._visit_exploration(POINT_TONG)
 	map.content.position=map.map_viewport.size*0.5-map.travel.map_position*map.content.scale
 	var before: Dictionary=MapLoadoutStore.candidate(map.loadout).state.snapshot()
 	var resources: Dictionary=map.player_status.resources.duplicate(true)

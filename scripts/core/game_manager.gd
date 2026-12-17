@@ -393,6 +393,9 @@ func change_board(storage_id: String) -> bool:
 	next_inventory.revision = previous.revision + 1
 	member.board = selected
 	member.definition.board_layout = selected.id
+	if _durable_loadout != null:
+		_durable_loadout.board = selected
+		_durable_loadout.inventory = next_inventory
 	for returned: Dictionary in overflow:
 		simulation.detach(returned.instance_id)
 		_store_returned(returned)
@@ -434,7 +437,7 @@ func can_equip(storage_id: String, member_index: int, cell: Vector2i, quantity: 
 		return false
 	var bag := party[member_index].inventory
 	var item := registry.get_item(entry.item_id)
-	var matching := bag.matching_stack(entry.item_id)
+	var matching := bag.matching_stack(entry.item_id, EquipmentEnhancement.level(entry))
 	if item.rule_version == 1 and item.is_consumable() and quantity + (0 if matching.is_empty() else bag.get_instance(matching).units.size()) > 10:
 		return false
 	return not matching.is_empty() or bag.equipment_allowed(item) and cell in bag.available_cells(entry["item_id"]) or not bag.replacement_target(entry, cell).is_empty()
@@ -444,7 +447,7 @@ func equip(storage_id: String, member_index: int, cell: Vector2i, quantity: int 
 		return _inventory_result(false)
 	var entry := storage.peek_units(storage_id, quantity)
 	var bag := party[member_index].inventory
-	var stacking := not bag.matching_stack(entry["item_id"]).is_empty()
+	var stacking := not bag.matching_stack(entry["item_id"], EquipmentEnhancement.level(entry)).is_empty()
 	var placed := ""
 	var returned := {}
 	var displaced := bag.replacement_target(entry, cell) if not stacking else ""
@@ -471,11 +474,11 @@ func equip(storage_id: String, member_index: int, cell: Vector2i, quantity: int 
 func equip_random(storage_id: String, quantity: int = 1) -> bool:
 	if not can_edit_inventory():
 		return _inventory_result(false)
-	var entry := storage.peek_one(storage_id)
+	var entry := storage.peek_units(storage_id, quantity)
 	if entry.is_empty():
 		return _inventory_result(false)
 	var bag := party[selected_member_index].inventory
-	if not bag.matching_stack(entry["item_id"]).is_empty():
+	if not bag.matching_stack(entry["item_id"], EquipmentEnhancement.level(entry)).is_empty():
 		return equip(storage_id, selected_member_index, Vector2i.ZERO, quantity)
 	var cells := bag.available_cells(entry["item_id"])
 	if cells.is_empty():
@@ -691,7 +694,7 @@ func _setup_cultivation_preview() -> void:
 	storage=SharedStorage.new()
 	if spell.opcode=="guard_critical":
 		# The default wolf organs cannot crit. Give the observation dummy a
-		# weapon so its first attack can trigger the prepared spell.
+		# weapon so its first attack can spend the stored guard.
 		enemies[0].inventory = InventoryState.new(registry,enemies[0].board.grid_size)
 		enemies[0].inventory.add_item("preview.enemy_sword","base.map_item.qingshi_short_sword",Vector2i.ZERO)
 	enemies[0].definition.max_hp=5000

@@ -5791,6 +5791,11 @@
           "base": 8
         },
         {
+          "key": "effects.0.value",
+          "label": "恢复灵盾",
+          "base": 6
+        },
+        {
           "key": "spirit_cost",
           "label": "每次触发灵力消耗",
           "base": 1
@@ -6272,6 +6277,12 @@
           "key": "equipment_rules.power",
           "label": "回甲",
           "base": 3
+        },
+        {
+          "key": "equipment_rules.icd",
+          "label": "触发间隔",
+          "base": 3,
+          "unit": "秒"
         }
       ],
       "stages": [
@@ -6635,12 +6646,12 @@
         {
           "key": "armor_gain",
           "label": "周期回甲",
-          "base": 2
+          "base": 3
         },
         {
           "key": "equipment_rules.power",
           "label": "开场护甲",
-          "base": 5
+          "base": 16
         }
       ],
       "stages": [
@@ -7273,6 +7284,12 @@
           "key": "equipment_rules.power",
           "label": "触发回甲",
           "base": 6
+        },
+        {
+          "key": "equipment_rules.icd",
+          "label": "触发间隔",
+          "base": 7,
+          "unit": "秒"
         }
       ],
       "stages": [
@@ -7326,6 +7343,12 @@
           "key": "equipment_rules.power",
           "label": "触发恢复普通灵盾",
           "base": 3
+        },
+        {
+          "key": "equipment_rules.icd",
+          "label": "触发间隔",
+          "base": 4,
+          "unit": "秒"
         }
       ],
       "stages": [
@@ -7434,6 +7457,12 @@
           "key": "equipment_rules.power",
           "label": "单次转盾上限",
           "base": 4
+        },
+        {
+          "key": "equipment_rules.icd",
+          "label": "触发间隔",
+          "base": 5,
+          "unit": "秒"
         }
       ],
       "stages": [
@@ -8895,6 +8924,63 @@
           "attributes": {
             "effects.0.value": 0.28,
             "description": "增益：60秒内，受到的直接攻击伤害减少28%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.lingyu",
+          "material_count": 1
+        }
+      ],
+      "material_options": [
+        {
+          "material_id": "base.material.culingyu",
+          "count_each_stage": 1,
+          "stage": 0
+        },
+        {
+          "material_id": "base.material.lingyu",
+          "count_each_stage": 1,
+          "stage": 1
+        }
+      ]
+    },
+    "base.map_item.talisman_bifengfu": {
+      "quality": "良品",
+      "mode": "consumable_batch",
+      "max_batch_size": 20,
+      "display_attributes": [
+        {
+          "key": "effects.0.duration",
+          "label": "持续秒数",
+          "base": 10,
+          "percent": false
+        },
+        {
+          "key": "effects.0.charges",
+          "label": "抵挡次数",
+          "base": 2,
+          "percent": false
+        }
+      ],
+      "stages": [
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.duration": 20,
+            "effects.0.charges": 2,
+            "description": "增益：20秒内，抵挡接下来2次本应命中的直接攻击及其命中附效。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
+          },
+          "fee": 2,
+          "material_id": "base.material.culingyu",
+          "material_count": 1
+        },
+        {
+          "confirmed": true,
+          "attributes_confirmed": true,
+          "attributes": {
+            "effects.0.duration": 20,
+            "effects.0.charges": 3,
+            "description": "增益：20秒内，抵挡接下来3次本应命中的直接攻击及其命中附效。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。"
           },
           "fee": 2,
           "material_id": "base.material.lingyu",

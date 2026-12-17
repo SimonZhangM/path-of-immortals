@@ -172,6 +172,10 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 					if QuestTracking.latest_main(QuestTracking.entries(next)).is_empty():
 						next.quest_tracking.ids = [ID]
 				_finish(saved)
+		"return_for_medicine":
+			if not saved.reward_pending or saved.active!="delivery" or ready(next):
+				return "当前交付无需返回补药。"
+			_finish(saved)
 		"accept":
 			if not saved.reward_pending:
 				return ""

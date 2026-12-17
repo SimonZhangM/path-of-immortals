@@ -18,9 +18,11 @@ func transfer(state: MapLoadoutState, id: String, item_id: String, withdraw: boo
 	if history.size() > 2: history.resize(2)
 	return ""
 
-func revert(state: MapLoadoutState, operation_id: int, path: String) -> String:
+func revert(state: MapLoadoutState, operation_id: int, path: String, expected_warehouse_id: String = "") -> String:
 	for index in history.size():
 		if int(history[index].operation_id) != operation_id: continue
+		if not expected_warehouse_id.is_empty() and str(history[index].get("warehouse_id", "")) != expected_warehouse_id:
+			return "该转移记录不属于当前仓库。"
 		var error := undo(state,history[index],path)
 		if error.is_empty(): history.remove_at(index)
 		return error
@@ -40,22 +42,32 @@ static func execute(state: MapLoadoutState, id: String, item_id: String, withdra
 
 static func perform(state: MapLoadoutState, id: String, item_id: String, withdraw: bool, path: String, all_items: bool = false, quantity: int = -1) -> Dictionary:
 	if state.inventory.locked: return {"error":"当前不能存取仓库。"}
+	var selected := state.selection_record(item_id)
+	var resolved_item_id: String = str(selected.get("id", item_id))
+	var resolved_level: int = int(selected.get("enhancement_level", 0))
+	var transfer_key := item_id
+	if not all_items and not withdraw:
+		var stored := state.storage.get_entry(item_id)
+		if not stored.is_empty() and not stored.units.is_empty():
+			transfer_key = str(stored.units[0].id)
 	var before: Dictionary = state.warehouses.get(id,{}).duplicate()
 	var prepared := MapLoadoutStore.candidate(state)
 	var error: String = prepared.error
 	if not error.is_empty(): return {"error":error}
 	var candidate: MapLoadoutState = prepared.state
-	error = candidate.transfer_warehouse(id,item_id,withdraw,all_items,quantity)
+	error = candidate.transfer_warehouse(id,transfer_key,withdraw,all_items,quantity)
 	if not error.is_empty(): return {"error":error}
 	var after: Dictionary = candidate.warehouses.get(id,{})
 	var units := {}
 	for unit_id: String in (before if withdraw else after):
 		if not (after if withdraw else before).has(unit_id):
 			units[unit_id] = (before if withdraw else after)[unit_id]
+	if not all_items and not state.records.has(resolved_item_id) and not units.is_empty():
+		resolved_item_id = str(units.values()[0])
 	error = MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return {"error":error}
 	error = state.restore(candidate.snapshot())
-	return {"error":error,"receipt":{"warehouse_id":id,"item_id":state.selection_record(item_id).get("id", item_id),"withdraw":withdraw,"all_items":all_items,"units":units}}
+	return {"error":error,"receipt":{"warehouse_id":id,"item_id":resolved_item_id,"enhancement_level":resolved_level,"withdraw":withdraw,"all_items":all_items,"units":units}}
 
 static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 	if state.inventory.locked: return "当前不能存取仓库。"
@@ -70,7 +82,7 @@ static func undo_error(state: MapLoadoutState, receipt: Dictionary) -> String:
 	for unit_id: String in units:
 		if destination.get(unit_id,"") != units[unit_id]: return "相关物品已被消耗、上阵或再次转移，暂时无法撤销。"
 		if receipt.get("withdraw",false) and state.is_key_item(units[unit_id]): return "关键物品不能存回仓库。"
-		if receipt.get("withdraw",false) and state.records[units[unit_id]].get("board_layout","") == state.board.id:
+		if receipt.get("withdraw",false) and state.records.get(units[unit_id],{}).get("board_layout","") == state.board.id:
 			return "相关阵盘正在使用，暂时无法撤销。"
 	if receipt.get("withdraw",false):
 		var projected: Dictionary = state.warehouses.get(id, {}).duplicate()

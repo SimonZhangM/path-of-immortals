@@ -44,7 +44,7 @@ func run() -> void:
 					member.armor = 0
 					member.barrier = 0
 					member.stamina = 40
-					sim.t01._activate("body",0)
+					sim.t01.activate("body",0)
 					check(is_equal_approx(member.barrier if family == 2 else member.armor, base.effects[0].value + (recovery if valid else 0)), "actual periodic protection follows quality rule")
 					check(member.stamina == 40 + (2 if valid and b == "coarse_cloth_armor" else 0), "mixed quality cannot gain cloth stamina")
 	check(accepted == 5 and rejected == 12, "all 17 combinations covered")

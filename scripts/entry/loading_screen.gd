@@ -81,7 +81,9 @@ func _ready() -> void:
 	var head_config: Dictionary = config.bar.head
 	var head_size := Vector2(head_config.size[0], head_config.size[1])
 	progress_head = _image("ProgressHead", head_config.texture, Rect2(Vector2.ZERO, head_size), 12)
-	var head_scale := head_size / progress_head.texture.get_size()
+	var head_tex_size := progress_head.texture.get_size() if progress_head.texture != null else head_size
+	if head_tex_size.x <= 0.0 or head_tex_size.y <= 0.0: head_tex_size = Vector2.ONE
+	var head_scale := head_size / head_tex_size
 	head_anchor = Vector2(head_config.anchor[0], head_config.anchor[1]) * head_scale
 	fill_material.set_shader_parameter("head_anchor", head_anchor)
 	fill_material.set_shader_parameter("curve_center", Vector2(head_config.curve_center[0], head_config.curve_center[1]) * head_scale)
@@ -91,7 +93,7 @@ func _ready() -> void:
 	head_material.shader = preload("res://scripts/entry/loading_head.gdshader")
 	head_material.set_shader_parameter("track_mask", bar_background.texture)
 	head_material.set_shader_parameter("mask_rect", mask_rect)
-	head_material.set_shader_parameter("source_size", progress_head.texture.get_size())
+	head_material.set_shader_parameter("source_size", head_tex_size)
 	head_material.set_shader_parameter("curve_center", Vector2(head_config.curve_center[0], head_config.curve_center[1]))
 	head_material.set_shader_parameter("curve_radius", Vector2(head_config.curve_radius[0], head_config.curve_radius[1]))
 	progress_head.material = head_material
@@ -198,12 +200,13 @@ func choose_tip(eligible_ids: Array[String] = []) -> void:
 func set_progress(value: float) -> void:
 	progress = clampf(value, 0.0, 1.0)
 	if fill_material != null: fill_material.set_shader_parameter("progress", progress)
-	if progress_head != null:
+	if progress_head != null and fill_bounds.size.x > 0.0 and fill_bounds.size.y > 0.0:
 		var head := Vector2(fill_bounds.position.x + fill_bounds.size.x * progress, fill_bounds.get_center().y)
 		progress_head.position = head - head_anchor
 		var offset := (progress_head.position - fill_bounds.position) / fill_bounds.size
 		var extent := progress_head.size / fill_bounds.size
-		head_material.set_shader_parameter("head_in_track", Vector4(offset.x, offset.y, extent.x, extent.y))
+		if head_material != null:
+			head_material.set_shader_parameter("head_in_track", Vector4(offset.x, offset.y, extent.x, extent.y))
 		progress_head.modulate.a = smoothstep(0.0, 0.004, progress) * (1.0 - smoothstep(0.994, 1.0, progress))
 	if sparks != null: sparks.update_effect(progress, elapsed, fill_bounds)
 
@@ -211,13 +214,14 @@ func _process(delta: float) -> void:
 	advance_animation(delta)
 
 func advance_animation(delta: float) -> void:
+	if config.is_empty() or dots == null: return
 	elapsed += delta
-	var step_seconds := float(config.dot_step_seconds)
-	var cycle := step_seconds * 3.0 + float(config.dot_hold_seconds)
+	var step_seconds := maxf(float(config.dot_step_seconds), 0.001)
+	var cycle := maxf(step_seconds * 3.0 + float(config.dot_hold_seconds), step_seconds)
 	var count := mini(3, int(fmod(elapsed, cycle) / step_seconds) + 1)
 	dots.show_count(count)
-	fill_material.set_shader_parameter("phase", elapsed)
-	sparks.update_effect(progress, elapsed, fill_bounds)
+	if fill_material != null: fill_material.set_shader_parameter("phase", elapsed)
+	if sparks != null: sparks.update_effect(progress, elapsed, fill_bounds)
 
 func _layout() -> void:
 	if canvas == null: return

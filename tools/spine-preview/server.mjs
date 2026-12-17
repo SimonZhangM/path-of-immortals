@@ -95,6 +95,21 @@ export async function scan() {
           const sequences = {}, pages = [];
           const live = adoptedIds.has(definition.id);
           const phases = { ...definition.sequences };
+          if (live && phases.impact?.overlay === 'lotus_dew') {
+            // The browser cannot run the Godot overlay. Use the transparent capture from the live sequence.
+            const flower = phases.impact;
+            await safeFile(library.root, flower.sheet);
+            pages.push(library.id + '/' + flower.sheet);
+            phases.impact = { ...flower, sheet: draftDir + '/wood_07-dew-v3/room.png',
+              cellSize: 384, anchor: [192, 192], originals: [library.id + '/' + flower.sheet] };
+          }
+          if (live && definition.id === 'base.spell.metal_08' && definition.weaponSequence) {
+            // The left panel samples an actual four-weapon formation. The right plays the live cels.
+            const shared = adopted.find(row => row.id === definition.weaponSequence);
+            phases.board = { sheet: draftDir + '/metal_08-v1/room-board.png', columns: 7, rows: 7,
+              frameCount: 45, fps: 30, cellSize: 448, sourceExtent: 448, displayExtent: 760,
+              previewOffset: [-732, 0], originals: Object.values(shared.sequences).map(s => library.id + '/' + s.sheet) };
+          }
           if (live && phases.weaponBind) {
             phases.weaponBind = { ...phases.weaponBind, holdMs: spell.root * 1000 };
           }
@@ -108,19 +123,25 @@ export async function scan() {
             await safeFile(library.root, relative);
             const sheet = library.id + '/' + relative;
             sequences[phase] = { ...seq, sheet, frames: [], offsets: [],
-              delayMs: live ? (['projectile', 'release'].includes(phase) ? 0 : definition.impactMs) : seq.delayMs,
+              delayMs: live && phase !== 'targetCue' ? (['projectile', 'release'].includes(phase) ? 0 : definition.impactMs) : seq.delayMs,
               durationMs: seq.holdMs ?? (live && phase === 'projectile' && !seq.fitToEndpoints ? definition.impactMs : 1000 * seq.frameCount / seq.fps),
               displayScale: seq.displayExtent / seq.sourceExtent,
               frameWidth: seq.frameWidth ?? seq.cellSize, frameHeight: seq.frameHeight ?? seq.cellSize };
             pages.push(sheet);
           }
           const animations = sequences.projectile ? ['完整演示', '飞行', '飞行原位', '命中'] : ['原地施法'];
-          if (sequences.release) animations.splice(1, 2, '起手碎盾', '飞行');
+          if (sequences.release) animations.splice(1, 2, spell?.opcode === 'armor_counter' ? '玄甲蓄力' : '起手碎盾', '飞行');
           if (sequences.frost) animations.push('阵盘冰纹');
           if (sequences.weaponBind) animations.push('武器藤扣');
           if (sequences.miss) animations.push('闪避演示');
           if (definition.subject === 'enemy' && sequences.projectile) {
             animations.splice(animations.indexOf('飞行'), 2, '起手');
+          }
+          if (sequences.board) {
+            sequences.board.delayMs = 0;
+            sequences.projectile.delayMs = definition.slotMs;
+            sequences.projectile.durationMs = definition.impactMs - definition.slotMs;
+            animations.splice(1, 2, '阵盘联动', '三锋合击');
           }
           items.push({ ...definition, displayName, bookId: book?.id, bookName: book?.name, learnedAtBookLevel: level,
             id: library.id + '/' + definition.id, libraryId: library.id, libraryName: library.name,

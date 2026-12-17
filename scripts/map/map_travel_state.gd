@@ -133,6 +133,39 @@ func edge_allowed(edge: Dictionary) -> bool:
 	if hidden_points.has(edge.to): return false
 	return not blocked_routes.has(edge.id) or hidden_points.has(edge.from) and edge.from==current_node_id
 
+static func access_gates(stage: Dictionary, graph: Dictionary, current_point: String) -> Dictionary:
+	var result := {"points":{},"routes":{}}
+	if stage.is_empty(): return result
+	var points: Array = stage.points.duplicate()
+	var routes: Array = stage.routes.duplicate()
+	# A pre-update save outside the corridor gets only a path back, without
+	# teleportation or access to the services on those temporary transit nodes.
+	if current_point not in points and graph.has(current_point):
+		var queue: Array[String] = [current_point]
+		var previous := {current_point:{}}
+		var found := ""
+		var index := 0
+		while index<queue.size() and found.is_empty():
+			var point: String = queue[index]
+			index += 1
+			for edge: Dictionary in graph[point]:
+				if previous.has(edge.to): continue
+				previous[edge.to] = edge
+				if edge.to in points:
+					found = edge.to
+					break
+				queue.append(edge.to)
+		while not found.is_empty() and found!=current_point:
+			var edge: Dictionary = previous[found]
+			if edge.id not in routes: routes.append(edge.id)
+			if edge.from not in points: points.append(edge.from)
+			found = edge.from
+	for point: String in graph:
+		if point not in points: result.points[point] = true
+		for edge: Dictionary in graph[point]:
+			if edge.id not in routes: result.routes[edge.id] = true
+	return result
+
 func accessible_graph() -> Dictionary:
 	var result := {}
 	for id: String in adjacency:
@@ -143,7 +176,7 @@ func accessible_graph() -> Dictionary:
 
 func stop_at_current_node() -> bool:
 	# Only valid at an arrival boundary; never teleport back along an edge.
-	if not map_position.is_equal_approx(node_positions[current_node_id]):
+	if not node_positions.has(current_node_id) or not map_position.is_equal_approx(node_positions[current_node_id]):
 		return false
 	pending_destination_id = ""
 	return _plan(current_node_id)
@@ -189,7 +222,9 @@ func restore_route_checkpoint(saved: Dictionary) -> bool:
 	_path = [selected]
 	_path.append_array(tail)
 	_edge_index = 0
-	var offset: float = float(saved.progress) * selected.length
+	var raw_progress: Variant = saved.get("progress")
+	if not (raw_progress is int or raw_progress is float) or not is_finite(float(raw_progress)): return false
+	var offset: float = clampf(float(raw_progress), 0.0, 1.0) * selected.length
 	_edge_distance = selected.length - offset if selected.reverse else offset
 	current_node_id = from
 	destination_id = target

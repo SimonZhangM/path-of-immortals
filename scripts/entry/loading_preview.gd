@@ -16,7 +16,7 @@ func _ready() -> void:
 	view.name = "LoadingScreen"
 	add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	duration = float(view.config.preview_seconds)
+	duration = maxf(0.1, float(view.config.preview_seconds))
 
 func _process(delta: float) -> void:
 	if finished: return
@@ -34,6 +34,6 @@ func _input(event: InputEvent) -> void:
 func close_preview() -> void:
 	if _closing: return
 	_closing = true
-	EntryMusic.ensure_for(get_tree())
+	if is_inside_tree(): EntryMusic.ensure_for(get_tree())
 	closed.emit()
 	queue_free()

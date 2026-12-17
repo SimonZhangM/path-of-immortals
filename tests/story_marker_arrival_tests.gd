@@ -16,7 +16,7 @@ func run() -> void:
 		fixture.quests[QuestState.ID].counts[objective.id] = objective.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	check(state.restore(fixture).is_empty(),"completed first main fixture")
-	check(state.add_reward({"id":"base.map_reward.test.marker_herbs","item_id":HerbQuest.data.item_id,"quantity":2}).is_empty(),"carry herbs before clinic request")
+	check(state.add_reward({"id":"base.map_reward.test.marker_herbs","item_id":HerbQuest.data.item_id,"quantity":HerbQuest.required_quantity()}).is_empty(),"carry herbs before clinic request")
 	arrive(32)
 	check(HerbQuest.story(state).active=="intro","gold introduction marker triggers on arrival")
 	finish_herb_scene("intro")

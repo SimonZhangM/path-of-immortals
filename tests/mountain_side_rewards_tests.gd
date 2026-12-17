@@ -28,6 +28,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,10)
 	await switch_to("qingshizhen",10)
 	check(Q.configuration_error().is_empty(),"reward data valid")
 	check(not Q.dock_travel_unlocked(state),"dock travel initially locked")

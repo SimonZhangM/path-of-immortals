@@ -22,7 +22,7 @@ func configure(state: MapLoadoutState, formation: Dictionary) -> String:
 		if item == null or not state.records.has(saved.item_id):
 			return "此阵型包含当前无法识别的物品，暂不能预览。"
 		var cell := Vector2i(int(saved.cell[0]), int(saved.cell[1]))
-		if cell.x + item.grid_size.x > layout.grid_size.x or cell.y + item.grid_size.y > layout.grid_size.y:
+		if cell.x < 0 or cell.y < 0 or cell.x + item.grid_size.x > layout.grid_size.x or cell.y + item.grid_size.y > layout.grid_size.y:
 			return "此阵型超出当前阵盘范围，暂不能预览。"
 		var entry := {"instance_id": saved.instance_id, "item_id": saved.item_id, "cell": cell, "units": []}
 		for id: String in saved.get("unit_ids", [saved.instance_id]):

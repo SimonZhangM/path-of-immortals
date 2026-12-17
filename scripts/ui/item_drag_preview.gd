@@ -21,6 +21,7 @@ func configure(game: GameManager, definition: ItemData, instance: Dictionary, fo
 	artwork.configure(MapItemArtwork.battle_record(manager, item))
 	artwork.show_behind_parent = true
 	add_child(artwork)
+	artwork.attach_board_badge(EquipmentEnhancement.level(entry))
 	set_footprint(footprint)
 
 func set_footprint(footprint: Vector2) -> void:

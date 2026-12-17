@@ -53,18 +53,18 @@
   "button_hover": "res://assets/UI-start-button2.webp",
   "chapters": {"prologue": {"label": "序章", "title": "山外有仙"}},
   "map_previews": {
-    "base.map.quyu.qinglanzong": {"name": "青岚宗", "picture": "res://assets/map-worldmap-qinglanzong.webp"},
+    "base.map.quyu.qinglanzong": {"name": "青岚宗", "picture": "res://assets/map-worldmap-suolue-qinglanzong.webp"},
     "base.map.quyu.qingheyuan": {
       "name": "青禾原",
-      "picture": "res://assets/map-worldmap-qingheyuan.webp"
+      "picture": "res://assets/map-worldmap-suolue-qingheyuan.webp"
     },
     "base.map.quyu.qinglanshandao": {
       "name": "青岚山道",
-      "picture": "res://assets/map-worldmap-qinglanshandao.webp"
+      "picture": "res://assets/map-worldmap-suolue-qinglanshandao.webp"
     },
     "base.map.quyu.diecuifeng": {
       "name": "叠翠峰",
-      "picture": "res://assets/map-worldmap-diecuifeng.webp"
+      "picture": "res://assets/map-worldmap-suolue-diecuifeng.webp"
     }
   }
 }

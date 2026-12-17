@@ -81,18 +81,23 @@ for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
             7: ('苏清禾', '等你学会了，头一趟想飞去哪儿？'),
             8: ('主角', '回镇上啊。往后想回来看看你们，也方便些。'),
         })
+        q['clinic_choice'] = {'prompt': '（先在医馆坐坐，还是接着说出游的事？）', 'visit': '诊治与闲聊', 'resume': '继续邀约'}
+        q['completed_summary'] = '树下乘凉，河边打水漂。这个午后，清禾总算得了半日清闲。'
+        q['scenes']['skipping']['female_lines'] = {'2': '比就比。我如今也开始修行了，总不能还输给你吧？', '15': '这块又平又圆，不扔多可惜呀。'}
+        back = q['scenes']['return']
+        back['variants'] = {'joined': variant(back, {6: ('苏清禾', '往后在宗里遇上烦心事，也跟我说说。写信也好，回镇来坐坐也好。🙂'), 8: ('苏清禾', '知道啦。🙂')})}
         q['returned_summary'] = '难得相聚，陪清禾在镇里过一个不用赶路的午后。'
         q['completed_text'] = '古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。'
     else:
         inv['defer_lines'] = ['我还有点事，晚些来找你。', '好呀，等你忙完再来叫我。我先看着柜台。']
         inv['variants'] = {
-            'unmet': variant(inv,{0:('谢云舒','你是在叶掌柜铺里帮忙的吧？'),1:('主角','是。我叫{player.full_name}。'),2:('谢云舒','原来就是你呀。我叫谢云舒，跟顾师兄在这里当值。')}),
+            'unmet': variant(inv,{0:('谢云舒','你跟叶掌柜学过认药吧？'),1:('主角','嗯，我叫{player.full_name}。'),2:('谢云舒','原来就是你呀。我叫谢云舒，跟顾师兄在这里当值。')}),
             'late': variant(inv, {
                 1: ('谢云舒', '上回只顾着说入宗的事，还没好好跟你聊聊。'),
                 2: ('主角', '这会儿不忙？'),
-                3: ('谢云舒', '不忙。沈师兄那边传回消息，伤也在慢慢养了。'),
-                4: ('主角', '那就好。'),
-                5: ('谢云舒', '顾师兄前阵子去看过他，说他精神好多了。'),
+                3: ('谢云舒', '不忙。对了，顾师兄说，沈师兄的精神头比刚回宗里那会儿好多了。'),
+                4: ('主角', '那就好。下回见了他，我可得劝他多歇几天。'),
+                5: ('谢云舒', '那你可得多劝两句。哎，我这两日也惦记着一件事。'),
                 6: ('谢云舒', '方才我还想出去一趟呢，偏有客人进来。'),
                 7: ('主角', '急着办什么？我能帮你跑一趟。'),
                 8: ('谢云舒', '这个得我自己去。光听人讲，总觉得差了点。'),
@@ -102,6 +107,18 @@ for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
             }),
         }
         inv['facts_after'] = {'2':['base.story.xieyunshu.name_known','base.story.qinglanchujie.xie_introduced'], '9':['base.story.xieyunshu.rescue_discussed']}
+        joined = variant(inv['variants']['late'], {
+            1: ('谢云舒', '哟，回来啦？这一趟上山，怎么样？😄'),
+            2: ('主角', '当初在这儿问你怎么入宗，如今咱俩真成同门了。你这会儿得空？'),
+            3: ('谢云舒', '得空呀，{player.surname}{player.junior_title}。见着沈师兄了吧？他伤好些了吗？'),
+            4: ('主角', '见着了。他都能领着我去考核台了。'),
+            5: ('谢云舒', '那我就放心了。'),
+        })
+        joined['facts_after'] = copy.deepcopy(inv['facts_after'])
+        joined['facts_after']['2'].append('base.story.xieyunshu.knows_joined')
+        inv['variants']['joined'] = joined
+        q['counter_choice'] = {'prompt': '（先去柜台看看，还是接着说古树的事？）', 'visit': '进铺办事', 'resume': '继续邀约'}
+        q['scenes']['wish']['female_lines'] = {'7': '许了什么愿呀？', '13': '好呀，那我等着听你的好消息。', '15': '我还没想好呢，回头想仔细了再挂。'}
         q['scenes']['tree']['continues_to'] = 'wish'
         q['completed_text'] = '古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。'
     quests['quest.character.'+slug] = q
@@ -111,8 +128,12 @@ panel = read('data/ui/task_list.json')
 for qid, q in quests.items():
     entry = {k: q[k] for k in ['category','title','summary','image','detail_image']}
     entry.update(id=qid,stage_id='active',introductions={'active':q['summary'],'completed':q['completed_text']},accepted_at=None,updated_at=None,accepted_location='')
-    panel['display_entries'] = [e for e in panel['display_entries'] if e['id']!=qid]
-    panel['display_entries'].append(entry)
+    for existing in panel['display_entries']:
+        if existing['id'] == qid:
+            existing.update(entry)
+            break
+    else:
+        panel['display_entries'].append(entry)
 write('data/ui/task_list.json',panel)
 
 assets = sorted({p.removeprefix('res://') for q in quests.values() for p in [q['image'],q['detail_image']]+[s['illustration']['image'] for s in q['scenes'].values()]})

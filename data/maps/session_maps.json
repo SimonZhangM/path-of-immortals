@@ -3,6 +3,7 @@
   "scenes": {
     "base.map.quyu.qinglanzong": "res://scenes/maps/qinglanzong.tscn",
     "base.map.quyu.qingshihewan": "res://scenes/maps/qingshihewan.tscn",
+    "base.map.quyu.hepandaotian": "res://scenes/maps/hepandaotian.tscn",
     "base.map.quyu.qingshizhen": "res://scenes/maps/qingshizhen.tscn",
     "base.map.quyu.xiyuanyaopo": "res://scenes/maps/xiyuanyaopo.tscn",
     "base.map.quyu.wumingjiuci": "res://scenes/maps/wumingjiuci.tscn",

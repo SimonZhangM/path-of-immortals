@@ -4,6 +4,7 @@ extends RefCounted
 # Data-driven pools; calendar deadlines and rewards share one atomic save.
 const RULES_PATH := "res://data/maps/chest_pools.json"
 const LEGACY_GROUPS := [["weapon", "armor"], ["pill", "artifact"]]
+const PILL_POOL := "base.chest_pool.consumables"
 static var _rules: Dictionary = {}
 
 static func load_rules() -> String:
@@ -82,21 +83,38 @@ static func item_allowed(state: MapLoadoutState, id: String) -> bool:
 	if minimum==0: return true
 	return int(state.registry.get_cultivation(state.cultivation_rank_id).get("order",-1))>=minimum
 
-static func _pool_allowed(event: Dictionary, pool: Dictionary) -> bool:
+static func pool_config_error(event: Dictionary) -> String:
+	if event.has("pool_id") and (not event.pool_id is String or pool_definition(event.pool_id).is_empty()): return "宝箱指定奖池无效。"
+	if event.has("pool_until_realm_order") and (not event.has("pool_id") or not ContentRegistry._positive_integer(event.pool_until_realm_order)):
+		return "宝箱指定奖池的境界上限无效。"
+	return ""
+
+static func _fixed_pool_id(state: MapLoadoutState, event: Dictionary) -> String:
+	if event.has("pool_until_realm_order"):
+		var realm := int(state.registry.get_cultivation(state.cultivation_rank_id).order)
+		if realm >= int(event.pool_until_realm_order): return ""
+	return event.get("pool_id","")
+
+static func _pool_allowed(fixed_id: String, pool: Dictionary) -> bool:
 	# Zero-weight pools are explicit location choices, never random-pool candidates.
-	return pool.id==event.pool_id if event.has("pool_id") else int(pool.weight)>0
+	return pool.id==fixed_id if not fixed_id.is_empty() else int(pool.weight)>0
 
 static func configuration_error(state: MapLoadoutState, event: Dictionary) -> String:
 	var error := load_rules()
 	if not error.is_empty(): return error
 	if event.get("quality_mode", "fixed") not in ["fixed", "player_realm"]: return "宝箱品级模式无效。"
 	if reward_quality(state,event) not in _rules.allowed_qualities: return "宝箱品级超出当前开放范围。"
-	if event.has("pool_id") and (not event.pool_id is String or pool_definition(event.pool_id).is_empty()): return "宝箱指定奖池无效。"
+	error = pool_config_error(event)
+	if not error.is_empty(): return error
+	var fixed_id := _fixed_pool_id(state,event)
 	for id: String in _rules.get("minimum_realm_orders",{}):
 		if not state.records.has(id): return "宝箱物品境界限制引用了未知物品："+id
 	for pool: Dictionary in _rules.pools:
-		if not _pool_allowed(event,pool): continue
+		if not _pool_allowed(fixed_id,pool): continue
 		var slots := candidates(state,event,pool)
+		# Only one fine pill is published. Defer this pair check to the draw so maps still load.
+		if pool.id == PILL_POOL and reward_quality(state,event) == "良品" and slots[0].size() == 1 and slots[0] == slots[1]:
+			continue
 		if slots[0].is_empty() or slots[1].is_empty() or (slots[0].size()==1 and slots[1]==slots[0]):
 			return "宝箱池不足两件不同物品：" + pool.id
 	return ""
@@ -104,6 +122,9 @@ static func configuration_error(state: MapLoadoutState, event: Dictionary) -> St
 static func current_event(state: MapLoadoutState, event: Dictionary) -> Dictionary:
 	var result := event.duplicate(true)
 	result.quality = reward_quality(state,event)
+	if result.has("pool_until_realm_order") and _fixed_pool_id(state,event).is_empty():
+		result.erase("pool_id")
+		result.erase("pool_until_realm_order")
 	var base_id: String = event.get("source_reward_id",event.reward_id)
 	var cooldown: Dictionary = state.chest_cooldowns.get(base_id,{})
 	var cycle := int(cooldown.get("cycle",1))
@@ -130,14 +151,14 @@ static func receipt_records(state: MapLoadoutState, event: Dictionary, index: in
 	coins.quantity = spirit_stones(state,event)
 	return [item,coins]
 
-static func validate_offers(raw: Variant, records: Dictionary) -> bool:
+static func validate_offers(raw: Variant, records: Dictionary, allow_legacy: bool = true) -> bool:
 	if not raw is Dictionary or not load_rules().is_empty(): return false
 	for id: Variant in raw:
 		if not id is String or not id.begins_with("base.map_reward."): return false
 		var offer: Variant = raw[id]
 		var selected: Variant
 		var groups: Array
-		if offer is Array:
+		if allow_legacy and offer is Array:
 			# Old pairs remain readable; unclaimed ones migrate only on successful open.
 			selected = offer
 			groups = LEGACY_GROUPS
@@ -145,6 +166,9 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 			var pool := pool_definition(offer.pool_id)
 			if pool.is_empty(): return false
 			groups = pool.slots
+			# Old mixed offers load, but ensure_offer must replace throwable slots before claiming.
+			if allow_legacy and pool.id == PILL_POOL:
+				groups = [["pill", "throwable"], ["pill", "throwable"]]
 			selected = offer.get("items")
 		else: return false
 		if not selected is Array or selected.size()!=2 or selected[0]==selected[1]: return false
@@ -181,17 +205,10 @@ static func normalized_offers(raw: Dictionary) -> Dictionary:
 
 static func _current_offer(state: MapLoadoutState, event: Dictionary) -> bool:
 	var offer: Variant = state.chest_offers.get(event.reward_id)
-	return offer is Dictionary and offer.get("version")==3 and validate_offers({event.reward_id:offer},state.records) and _pool_allowed(event,pool_definition(offer.pool_id)) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return item_allowed(state,id))
+	return offer is Dictionary and offer.get("version")==3 and validate_offers({event.reward_id:offer},state.records,false) and _pool_allowed(_fixed_pool_id(state,event),pool_definition(offer.pool_id)) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return item_allowed(state,id))
 
 static func _candidate(state: MapLoadoutState) -> Dictionary:
-	var candidate := MapLoadoutState.new()
-	candidate.registry = state.registry
-	candidate.board = state.board
-	candidate.records = state.records
-	candidate._seed_owned = state._seed_owned
-	candidate.cultivation_rank_id = state.cultivation_rank_id
-	candidate.formation_icons = state.formation_icons
-	return {"state":candidate,"error":candidate.restore(state.snapshot())}
+	return MapLoadoutStore.candidate(state)
 
 static func ensure_offer(state: MapLoadoutState, event: Dictionary, path: String, rng: RandomNumberGenerator) -> String:
 	if current_event(state,event).reward_id != event.reward_id: return "宝箱轮次已变化，请重新打开。"
@@ -201,13 +218,16 @@ static func ensure_offer(state: MapLoadoutState, event: Dictionary, path: String
 	if _current_offer(state,event): return ""
 	var total := 0
 	for pool: Dictionary in _rules.pools: total += int(pool.weight)
-	var pool := pool_definition(event.pool_id) if event.has("pool_id") else pool_for_roll(rng.randi_range(0,total-1))
+	var fixed_id := _fixed_pool_id(state,event)
+	var pool := pool_definition(fixed_id) if not fixed_id.is_empty() else pool_for_roll(rng.randi_range(0,total-1))
 	var previous: Variant = state.chest_offers.get(event.reward_id,{})
 	var retained: Array = []
-	if previous is Dictionary and (previous.get("version")==2 or previous.get("version")==3) and validate_offers({event.reward_id:previous},state.records) and _pool_allowed(event,pool_definition(previous.pool_id)):
+	if previous is Dictionary and (previous.get("version")==2 or previous.get("version")==3) and validate_offers({event.reward_id:previous},state.records) and _pool_allowed(fixed_id,pool_definition(previous.pool_id)):
 		pool = pool_definition(previous.pool_id)
 		retained = previous.items
 	var slots := candidates(state,event,pool)
+	if pool.id == PILL_POOL and slots[0].size() == 1 and slots[0] == slots[1]:
+		return "良品丹药暂不足两种，宝箱尚未收取。"
 	var choices: Array[String] = []
 	choices.resize(2)
 	# Reserve valid old choices before filling gaps, so a replacement cannot steal
@@ -249,4 +269,6 @@ static func claim(state: MapLoadoutState, event: Dictionary, index: int, path: S
 	candidate.chest_cooldowns[base_id] = {"delay_days":delay,"remaining_days":delay,"ready_day":ready_day,"cycle":int(event.get("chest_cycle",1))}
 	var error := MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return error
-	return state.restore(candidate.snapshot())
+	error = state.restore(candidate.snapshot())
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "chest_claim")
+	return error

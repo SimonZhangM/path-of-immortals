@@ -13,9 +13,9 @@ func goal(id: String) -> Dictionary:
 		if row.id==id: return row
 	return {}
 func marker(number: int) -> void:
-	var target := "base_map_wumingjiuci_point_n%02d" % number
+	var target := "base_map_quyu_wumingjiuci_point_n%02d" % number
 	check(map.quest_tracker_controller.markers.has_node(target), "location targets N%02d" % number)
-	var other := "base_map_wumingjiuci_point_n%02d" % (5 if number==1 else 1)
+	var other := "base_map_quyu_wumingjiuci_point_n%02d" % (5 if number==1 else 1)
 	check(not map.quest_tracker_controller.markers.has_node(other), "no competing courtyard location")
 func counts() -> void:
 	for pair in [["zhixuecao",HERB],["root",ROOT_HERB]]:
@@ -105,6 +105,8 @@ func run() -> void:
 	check(RiverQuest.story(state).active.is_empty(), "completed gate observation does not repeat on reload")
 	arrive(5)
 	finish_scene("mirror")
+	map._accept_reward()
+	finish_scene("mirror")
 	marker(1)
 	arrive(1)
 	finish_scene("beasts_gone")
@@ -119,7 +121,9 @@ func run() -> void:
 			legacy.quests[RiverQuest.ID].location = {"map_id":SHRINE,"point_id":SHRINE+".point.n05"}
 		else: legacy.quests[RiverQuest.ID].done.append("mirror")
 		check(state.restore(legacy).is_empty(), "legacy mirror state accepted")
-		check(RiverQuest.done(state,"courtyard_check") and state.snapshot().owned_units==legacy.owned_units, "legacy mirror bypass preserves inventory")
+		var restored_units: Dictionary = state.snapshot().owned_units.duplicate(true)
+		if not active: restored_units.erase("reward.%s.0" % RiverQuest.data.scenes.mirror.reward.id)
+		check(RiverQuest.done(state,"courtyard_check") and restored_units==legacy.owned_units, "legacy mirror bypass preserves inventory")
 		check(RiverQuest.story(state).active==("mirror" if active else ""), "legacy cursor retained")
 	var old_gate := ready.duplicate(true)
 	old_gate.quests[RiverQuest.ID].active = "blocked_exit"

@@ -42,12 +42,13 @@ func _init() -> void:
 	backing.mouse_filter = MOUSE_FILTER_IGNORE
 	canvas.add_child(backing)
 	heading = _label("", Rect2(70, 61, 400, 62), 32, Color("f9f8c8"))
-	message = _label("确定离开这里吗？", Rect2(50, 159, 440, 58), 26, Color("f9f8c8"))
+	message = _label("确定离开这里吗？", Rect2(50, 146, 440, 42), 26, Color("f9f8c8"))
 	confirm_button = _button("确定", "res://assets/button-queren.webp", 0)
 	cancel_button = _button("取消", "res://assets/button-quxiao.webp", 1)
 	confirm_button.pressed.connect(func(): confirmed.emit())
 	cancel_button.pressed.connect(func(): cancelled.emit())
-	error_label = _label("", Rect2(45, 205, 450, 30), 17, Color("ffb9a8"))
+	error_label = _label("", Rect2(45, 190, 450, 46), 17, Color("ffb9a8"))
+	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	resized.connect(_layout)
 	use_map_exit_art()
 
@@ -128,13 +129,18 @@ func present_notice(text: String) -> void:
 	_notice_only = true
 	cancel_button.hide()
 
+func show_error(text: String) -> void:
+	error_label.text = text
+	error_label.add_theme_font_size_override("font_size", 17)
+	error_label.add_theme_color_override("font_color", Color("ffb9a8"))
+
 func handle_confirmation_input(event: InputEvent) -> bool:
 	if not visible: return false
 	if event is InputEventKey:
-		if not _notice_only and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"): cancelled.emit()
+		if not _notice_only and not _busy and event.pressed and not event.echo and event.is_action_pressed("ui_cancel"): cancelled.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
-		if not _notice_only and event.pressed and (_compact_content!=null or not preload("res://scripts/map/map_large_dialog.gd").frame_contains(self,event.position)): cancelled.emit()
+		if not _notice_only and not _busy and event.pressed and (_compact_content!=null or not preload("res://scripts/map/map_large_dialog.gd").frame_contains(self,event.position)): cancelled.emit()
 		get_viewport().set_input_as_handled()
 	return true
 
@@ -164,7 +170,8 @@ func _button(text: String, path: String, index: int) -> TextureButton:
 	button.position = Vector2(INNER_LEFT + (INNER_WIDTH - row_width) * 0.5 + index * (button.size.x + ACTION_GAP) + CONTENT_OFFSET_X, DESIGN_SIZE.y - MapRewardDialog.ACTION_BOTTOM_GAP - button.size.y)
 	button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	button.set_meta("cursor_hover", func(_point: Vector2) -> int:
-		return GameCursorManager.State.FORBIDDEN if button.disabled and not _busy else GameCursorManager.State.INTERACT
+		if _busy: return GameCursorManager.State.NORMAL
+		return GameCursorManager.State.FORBIDDEN if button.disabled else GameCursorManager.State.INTERACT
 	)
 	button.focus_mode = FOCUS_NONE
 	canvas.add_child(button)

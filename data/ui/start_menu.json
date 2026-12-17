@@ -15,7 +15,7 @@
     "res://assets/UI-startbg-diecuifengyunwu.webp"
   ],
   "shade": {"opacity": 0.82, "fade_start": 0.10, "fade_end": 0.70},
-  "logo": "res://assets/UI-game-canglanjie.webp",
+  "logo": "res://assets/UI-game-canglanjie.png",
   "logo_region": [10, 88, 1654, 768],
   "logo_rect": [65, 75, 925, 429.5],
   "tagline": "凡 尘 尽 处 · 仙 途 始 于 苍 澜",

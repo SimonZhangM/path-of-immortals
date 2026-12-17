@@ -24,9 +24,9 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,"base.map.quyu.baishacun",18)
 	await switch_to("baishacun",18)
 	check(Net.configuration_error().is_empty(),"quest content valid")
-	check(map.travel.node_positions.size()==21,"21 village points")
 	check(map.travel.hidden_points.has(Net.data.reef.point_id),"reef hidden before quest")
 	check(not map.content.get_node("Points/N21").visible and not map.content.get_node("Routes/R24_N18_N21").visible,"no point or route before quest")
 	check(not map.travel.request_destination(Net.data.reef.point_id),"hidden reef cannot be clicked or pathed")
@@ -55,6 +55,9 @@ func run() -> void:
 	finish_net()
 	check(Net.accepted(state) and not map.travel.paused,"intro finishes and restores free movement")
 	check(not map.travel.hidden_points.has(Net.data.reef.point_id),"route opens after final introduction line")
+	var reef_legacy: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	HomecomingQuest.story(reef_legacy).home_reunited = false
+	check(Net.interaction(reef_legacy,Net.data.reef.map_id,Net.data.reef.point_id)=="retrieve" and not HomecomingQuest.story(reef_legacy).home_reunited,"accepted net errand can retrieve without altering reunion history")
 	check(map.content.get_node("Points/N21").visible and map.content.get_node("Routes/R24_N18_N21").visible,"new point and route revealed by introduction even before N18 visit")
 	check(not state.map_visited["base.map.quyu.baishacun"].has(Net.data.reef.point_id),"revealing new route does not credit an actual visit")
 	check(not map.travel.shortest_path("base.map.quyu.baishacun.point.n18",Net.data.reef.point_id).is_empty(),"new path is navigable")
@@ -88,13 +91,16 @@ func run() -> void:
 		quit(1)
 		return
 	check(not map.travel.paused,"receipt restores movement")
+	var dock_legacy: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	HomecomingQuest.story(dock_legacy).home_reunited = false
+	check(Net.interaction(dock_legacy,Net.data.dock.map_id,Net.data.dock.point_id)=="returning" and not HomecomingQuest.story(dock_legacy).home_reunited,"accepted net errand can returning without altering reunion history")
 	check(Net.command(state,path,"accept").is_empty() and state.carried_owned().values().count(Net.data.item_id)==1,"duplicate acceptance does not duplicate net")
 	var entries := QuestTracking.entries(state)
 	var entry: Dictionary = {}
 	for row: Dictionary in entries:
 		if row.id==Net.ID: entry = row
 	check(entry.stage_id=="returning" and entry.objectives.size()==3,"task objectives advance to handover")
-	check(entry.people[0].name=="许长海" and entry.rewards[0].quantity==2,"person and two-stone reward connected")
+	check(entry.people[0].name=="许长海" and entry.rewards[0].quantity==5,"person and five-stone reward connected")
 	check(entry.image=="res://assets/UI-task-mid-zhi-jiuwangdaichao.webp" and entry.detail_image=="res://assets/UI-task-right-jiuwangdaichao.webp","task images connected")
 	arrive(14)
 	check(Net.story(state).active=="returning" and Net.story(state).line==0,"third scene begins with returning line")
@@ -119,15 +125,15 @@ func run() -> void:
 	finish_net()
 	check(Net.story(state).reward_pending and not Net.story(state).completed,"completion reward after entire closing dialogue")
 	map._accept_reward()
-	check(Net.story(state).completed and state.spirit_stones==stones+2,"completion awards two stones once")
+	check(Net.story(state).completed and state.spirit_stones==stones+5,"completion awards five stones once")
 	check(not map.travel.paused and not map.fishing_net_story_controller.signs.entries[Net.data.dock.point_id].overlay.visible,"completion restores movement and removes marker")
 	check(Net.arrival(state,Net.data.dock.map_id,Net.data.dock.point_id).is_empty(),"completed task does not auto-repeat")
 	check(MapLoadoutStore.save(state,path).is_empty(),"completed save valid")
 	await switch_to("baishacun",14)
-	check(Net.story(state).completed and state.spirit_stones==stones+2,"completion and currency survive reload")
+	check(Net.story(state).completed and state.spirit_stones==stones+5,"completion and currency survive reload")
 	check(map.fishing_net_story_controller.try_arrival(Net.data.dock.point_id,true),"manual completed response available")
 	finish_net()
-	check(state.spirit_stones==stones+2,"completed response grants no extra reward")
+	check(state.spirit_stones==stones+5,"completed response grants no extra reward")
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(Net.ID)
 	await shot("completed-task")

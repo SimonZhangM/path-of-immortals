@@ -2,9 +2,10 @@
   "background": "res://assets/tanchuang-tongyong-wakuang.webp",
   "illustration_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
   "activity": "采矿",
+  "default_yield_multiplier": 2,
   "event_yield_multipliers": {
-    "base.map_event.xiyuanyaopo.mining_n10": 2,
-    "base.map_event.xiyuanyaopo.mining_n17": 2
+    "base.map_event.xiyuanyaopo.mining_n10": 4,
+    "base.map_event.xiyuanyaopo.mining_n17": 4
   },
   "unit": "块",
   "location_font_size": 23,

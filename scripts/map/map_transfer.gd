@@ -13,6 +13,8 @@ static func run(source: Control, exit: Dictionary) -> String:
 	var operation := RuntimeTrace.begin("map.transfer_load", {"target_scene":path})
 	var started := Time.get_ticks_usec()
 	var source_mode := source.process_mode
+	if not source.travel.node_positions.has(exit.point_id):
+		return "当前位置节点无效。"
 	var outgoing: Vector2 = presentation.direction(source.travel.node_positions[exit.point_id],source._source_size(),false)
 	source.exit_dialog.hide()
 	source.process_mode = Node.PROCESS_MODE_DISABLED
@@ -60,19 +62,22 @@ static func run(source: Control, exit: Dictionary) -> String:
 		# A separate status model prevents preparation/failure from mutating the
 		# still-live source HUD. Saved growth restores resources on the destination.
 		destination.loadout.set_map_location(destination.definition.id,destination.travel.current_node_id)
-		if destination.definition.id != source.definition.id:
+		var crossed_map: bool = destination.definition.id != source.definition.id
+		if crossed_map:
 			error = destination.loadout.advance_days(TRAVEL_DAYS,"base.map_action.transfer")
 		if error.is_empty():
-			error = destination.commit_arrival()
+			error = destination.commit_arrival(crossed_map)
 	RuntimeTrace.end(operation,error,{"preparation_ms":(Time.get_ticks_usec()-started)/1000.0,
 		"stages":destination.startup_timings if is_instance_valid(destination) else {}})
 	if not error.is_empty():
 		if is_instance_valid(destination):
 			if destination.is_inside_tree(): destination.queue_free()
 			else: destination.free()
-		await presentation.cancel_map(source,-outgoing)
-		source.process_mode = source_mode
-		source.exit_dialog.show()
+		if is_instance_valid(source):
+			await presentation.cancel_map(source,-outgoing)
+			if is_instance_valid(source):
+				source.process_mode = source_mode
+				if is_instance_valid(source.exit_dialog): source.exit_dialog.show()
 		return error
 	# Notify other views only after the arrival and its event records are committed.
 	destination.loadout.changed.emit()

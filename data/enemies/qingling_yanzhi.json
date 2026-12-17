@@ -3,7 +3,7 @@
   "name": "青翎岩雉",
   "progression_rewards": {
     "cultivation": 3,
-    "experience": 1
+    "experience": 3
   },
   "cultivation_rank": "base.cultivation.mortal",
   "max_hp": 23,

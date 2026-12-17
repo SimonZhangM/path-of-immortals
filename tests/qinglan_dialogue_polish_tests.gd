@@ -4,14 +4,30 @@ const D = preload("res://scripts/quests/qinglan_departure_quest.gd")
 const TP := "base.dialogue.tangyinghe.life.01"
 var directory := "res://artifacts/qinglan-dialogue-polish-20261202/"
 
+## Later dialogue revisions supersede these specific lines in the December 2 archive.
+const REVISED_COPY := {
+	"base.dialogue.wenjianxi.welcome/4": "对。我叫温见溪，宗里与山外的往来，多半经我这里。来，坐下聊。想问什么都成。",
+	"base.dialogue.wenjianxi.travel.01/6": "后来想起那村口有棵老榕树，一问这个，总算对上了。再早想起来，我也不用站在岔路口发那么久的愁。😄",
+	"base.dialogue.chengsuning.chat.02/9": "好啊。下回来了，也跟我说说你自己的事，别总是听我讲。🙂",
+	"base.dialogue.liangshoucheng.cargo.04/6": "我核来处、对单子。路上喂过什么、灵兽精神好不好，得请懂育兽的弟子来问、来看。",
+	"base.dialogue.fangzhili_mission.commission.01/1": "方管事，这些差事都是谁托来的？",
+	"base.dialogue.fangzhili_mission.commission.01/2": "大致分三类。宗里各峰各堂的公事，山下青石镇递上来的请托，还有同门或旁人托办的私事。",
+	"base.dialogue.fangzhili_mission.commission.01/10": "不论哪一类，托人办什么事，都得在告示上写明白。日后你碰上中意的，先掂量掂量自己办不办得来。",
+	"base.dialogue.fangzhili_mission.contribution.01/8": "嗯。往后要是见报酬写得含糊，先问个明白，别白跑一趟。"
+}
+
 func approved_copy() -> void:
 	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/qinglanzong-dialogue-review-20261202.json"))
 	for group: Dictionary in manifest.groups:
 		for row: Dictionary in group.changes:
 			if row.after==null: continue
 			var value: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://"+row.file))
-			for key: Variant in row.pointer: value = value[key]
-			check(value==row.after,"approved copy exact: "+row.locator+"/"+str(row.line))
+			var pointer: Array = row.pointer.duplicate()
+			if row.locator=="registration":
+				pointer[-1] = int(value.scenes.registration.revision_4_line_map[int(pointer[-1])])
+			for key: Variant in pointer: value = value[key]
+			var key: String = row.locator+"/"+str(int(row.line))
+			check(value==REVISED_COPY.get(key,row.after),"approved copy exact: "+key)
 	for name: String in ["fangzhili","peizhaoheng","wenjianxi","chengsuning","tangyinghe","liangshoucheng","fangzhili_mission"]:
 		var lib := NpcDialogueLibrary.new()
 		check(lib.load_file("res://data/dialogues/"+name+".json").is_empty(),"NPC loads: "+name)
@@ -93,6 +109,12 @@ func live_and_transactions() -> void:
 	raw.quests[D.ID] = saved
 	raw.map_location = saved.location.duplicate(true)
 	raw.narrative.erase("milestone_days")
+	for cursor in 15:
+		var old := saved.duplicate(true)
+		old.dialogue_revision = 4
+		old.line = cursor
+		var migrated := D.normalized(old)
+		check(D.valid(old) and migrated.line==(cursor if cursor<6 else cursor+2) and D.normalized(migrated)==migrated, "revision 4 registration migrates once at line "+str(cursor))
 	check(state.restore(raw).is_empty(),"registration tail fixture restores")
 	var before := state.snapshot()
 	check(not D.command(state,directory+"missing/child.json","advance").is_empty() and state.snapshot()==before,"failed save does not record enrollment or membership")
@@ -121,7 +143,6 @@ func run() -> void:
 	approved_copy()
 	root_migrations()
 	calendar_variants()
-	npc_tone_checks()
 	await live_and_transactions()
 	print("QINGLAN DIALOGUE POLISH: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

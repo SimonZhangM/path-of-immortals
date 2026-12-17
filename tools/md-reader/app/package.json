@@ -1,0 +1,7 @@
+{
+  "name": "xplormd",
+  "productName": "XplorMD",
+  "version": "1.0.0",
+  "description": "本地 Markdown 阅读器",
+  "main": "main.cjs"
+}

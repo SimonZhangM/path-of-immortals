@@ -1,0 +1,77 @@
+{
+  "id": "base.enemy.libeilingxie",
+  "name": "砾背灵蟹",
+  "art_profile": "base.enemy.libeilingxie",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 62,
+  "max_stamina": 24,
+  "max_spirit": 6,
+  "innate_armor_type": "重甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "progression_rewards": {
+    "cultivation": 15,
+    "experience": 6
+  },
+  "loadout": [
+    {
+      "item_id": "base.organ.libeilingxie_qingshiao",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.libeilingxie_lvshasai",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.libeilingxie_shilixiaoao",
+      "cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.libeilingxie_liwenxiejia",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.libeilingxie_huxinli",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.libeilingxie_qingshiao",
+      "chance": 0.25
+    },
+    {
+      "item_id": "base.material.libeilingxie_liwenxiejia",
+      "chance": 0.25
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "水栖灵兽",
+    "description": "卵石嵌在青灰背甲里，伏在水底几乎与河滩融为一体。大螯砸落，小螯随手拾起河砾补好甲缝。",
+    "traits": [
+      "重甲",
+      "拾砾补甲"
+    ],
+    "battle_background": "res://assets/battle-hepandaotian-libeilingxie.png"
+  },
+  "element": "base.element.water"
+}

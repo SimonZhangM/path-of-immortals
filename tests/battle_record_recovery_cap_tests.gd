@@ -35,7 +35,6 @@ func run() -> void:
 			sim.t01.restore(p, "stamina", 0, 8000000, -1, sim.t01.record_source(p, {"item_id": spec[0]}))
 			log.consume(sim.drain_events(), registry, false)
 			check(log.rows.size() == count, "standalone no-change resource callback stays omitted")
-			check(log.segments(row)[0].color == BattleLog.COLORS.recovery, "restoration text uses recovery color")
 	var sim := battle()
 	var player: PartyMemberState = sim.state.teams[0][0]
 	check(player.inventory.add_item("jade", "base.map_item.warm_jade", Vector2i.ZERO), "equip warm jade")

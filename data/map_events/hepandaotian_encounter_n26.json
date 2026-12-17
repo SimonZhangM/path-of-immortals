@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n26",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n26",
+  "trigger": "arrival",
+  "title": "西林深处",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-01-N26.png"
+  },
+  "description": "林子里忽然响起一阵窸窣声，低处的枝叶抖了几下。",
+  "enemy_id": "base.enemy.xianlinglingdiao",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

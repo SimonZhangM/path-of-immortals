@@ -4,10 +4,10 @@ var registry := ContentRegistry.new()
 var checks := 0
 var failures := 0
 const CASES := [
-	["biyetengling",72,21,14,1,6,20,10], ["xiwenlingyuan",80,20,12,0,5,22,12],
-	["taibeishiling",92,32,28,6,4,24,12], ["lanlinglingsun",68,12,30,0,5,26,14],
-	["qingfenglingtang",68,42,24,1,4,28,16], ["yanbilingyuan_huguo",104,55,36,7,9,50,28],
-	["yanbilingyuan_shouxue",120,63,40,8,9,60,34]
+	["biyetengling",72,21,14,1,6,20,8], ["xiwenlingyuan",80,20,12,0,5,22,8],
+	["taibeishiling",92,32,28,6,4,24,8], ["lanlinglingsun",68,12,30,0,5,26,8],
+	["qingfenglingtang",68,42,24,1,4,28,8], ["yanbilingyuan_huguo",104,55,36,7,9,50,12],
+	["yanbilingyuan_shouxue",120,63,40,8,9,60,12]
 ]
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:

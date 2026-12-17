@@ -40,18 +40,18 @@ func check_links() -> void:
 			check(bonus["barrier_capacity" if spirit else "capacity"]==link.reward.capacity,"confirmed capacity including mixed enhancements")
 			player.armor=0;player.barrier=0;player.stamina=40
 			var before_spirit:=player.spirit
-			sim.t01._activate("body",0)
+			sim.t01.activate("body",0)
 			check(is_equal_approx(player.barrier if spirit else player.armor,body.effects[0].value+link.reward.recovery),"actual linked protection")
 			check(player.spirit==before_spirit-body.spirit_cost,"link pays no extra spirit")
 			if link.lineage=="base.lineage.travel":
 				check(player.stamina==43,"travel gives 3 stamina")
 				player.armor=player.maximum("armor")
-				sim.t01._activate("body",0)
+				sim.t01.activate("body",0)
 				check(player.stamina==46,"travel still restores stamina at full armor")
 			if link.lineage=="base.lineage.qingteng":
 				check(sim.t01.layers(player,"生机")==1,"wood periodic status exactly once")
 				player.armor=player.maximum("armor")
-				sim.t01._activate("body",0)
+				sim.t01.activate("body",0)
 				check(sim.t01.layers(player,"生机")==2,"wood status still works at full armor")
 			if link.lineage=="base.lineage.chitong":
 				sim.t01.on_attacked(player,8_999_999)
@@ -77,7 +77,7 @@ func check_links() -> void:
 			remote.t01.on_attacked(owner,9_000_000)
 			check(remote.t01.layers(owner,"附炎")==3,"unlinked body 2 and arm 1 retain base effects")
 		if link.lineage=="base.lineage.qingteng":
-			remote.t01._activate("body",0)
+			remote.t01.activate("body",0)
 			check(remote.t01.layers(owner,"生机")==0,"unlinked body grants no periodic status")
 
 func check_resources() -> void:
@@ -112,7 +112,7 @@ func check_resources() -> void:
 		check(not sim._can_activate("main"),"pouch needs stamina")
 		player.stamina=20
 		var spirit_before:=player.spirit
-		sim.t01._activate("main",sim.state.time_usec)
+		sim.t01.activate("main",sim.state.time_usec)
 		check(sim.t01.layers(player,"毒蚀")==5-[1,2,3][stage],"pouch removes only approved layers")
 		check(player.stamina==20-[2,3,4][stage] and player.spirit==spirit_before,"pouch stamina cost and no spirit")
 		check(not player.inventory.get_instance("main").is_empty(),"pouch reusable")
@@ -124,7 +124,7 @@ func check_resources() -> void:
 			check(player.spirit==before and sim.state.item_runtime.main.activation_count==0,"full spirit armor does not spend")
 			player.barrier-=1
 			check(sim._can_activate("main"),"spirit armor reuses readiness")
-			sim.t01._activate("main",sim.state.time_usec)
+			sim.t01.activate("main",sim.state.time_usec)
 			check(player.spirit==before-1 and player.barrier==sim.t01.barrier_capacity(player),"spirit armor fee and clamp")
 
 func run() -> void:

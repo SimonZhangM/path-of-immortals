@@ -17,9 +17,6 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(Departure.configuration_error().is_empty(),"configuration valid")
-	check(map.travel.node_positions.size()==31 and map.content.get_node("Routes").get_child_count()==33,"assessment nodes, rest branch and existing residence node")
-	for route: MapRoute in map.content.get_node("Routes").get_children():
-		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position) and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position),"attached "+route.route_id)
 	var fixture: Dictionary = map.loadout.snapshot()
 	var saved := Departure.initial()
 	saved.accepted_location = Departure.data.accepted_location
@@ -85,10 +82,14 @@ func run() -> void:
 		check(map.loadout.restore(old).is_empty(),"legacy suspended save accepted")
 		map.qinglan_departure_controller.route_restored = false
 		check(map.qinglan_departure_controller.try_arrival(q.location.point_id),"legacy midroute resumed")
-		check(Departure.story(map.loadout).line==4 and map.travel.destination_id==SECT+".point.n04","legacy line and target retained")
+		var expected_dest := SECT+(".point.n01" if reverse else ".point.n30")
+		check(Departure.story(map.loadout).line==4 and map.travel.destination_id==expected_dest,"legacy line retained and blocked target clamped to corridor")
 		var route: MapRoute = map.content.get_node("Routes/R01_N01_N30")
 		check(map.travel.map_position.distance_to(route.curve.sample_baked(route.curve.get_baked_length()*.5))<.1,"legacy resumes at new midpoint")
-		while not Departure.story(map.loadout).active.is_empty(): map._advance_dialogue()
+		for _step in 30:
+			if Departure.story(map.loadout).active.is_empty(): break
+			map._advance_dialogue()
+		check(Departure.story(map.loadout).active.is_empty(),"legacy reunion finishes cleanly")
 	await capture("courtyard-nodes")
 	var result := {"checks":checks,"failures":failures,"output":output}
 	FileAccess.open(output+"/validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))

@@ -6,60 +6,61 @@
   "title": "青岚宗·百草峰",
   "description": "丹医传承之峰，辨草养药，以丹济人。",
   "presentation": {
-    "background": "res://assets/map-qinglanzong-baicaoyuan-fengkou.webp",
+    "background": "res://assets/map-quyu-qinglanzong-baicaoyuan.png",
+    "native_content_rect": [97, 79, 1774, 1047],
     "source_size": [
       1963,
       1233
     ],
     "title_rect": [
-      310,
-      146,
-      425,
-      55
+      379,
+      184,
+      382,
+      50
     ],
-    "title_font_size": 35,
+    "title_font_size": 32,
     "description_rect": [
-      294,
-      209,
-      449,
-      32
+      364,
+      241,
+      404,
+      29
     ],
-    "description_font_size": 21,
+    "description_font_size": 19,
     "return_rect": [
-      1465,
-      140,
-      307,
-      60
+      1419,
+      177,
+      277,
+      55
     ],
     "markers": [
       {
         "id": "base.location_marker.baicaofeng.alchemy",
         "text": "丹房",
         "icon": "res://assets/UI-map-qinglanzong-baicaofeng-danfang.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          436.15,
-          411.45,
-          231.7,
-          79.1
+          502.735,
+          415.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          436.15,
-          411.45,
-          231.7,
-          79.1
+          502.735,
+          415.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          508.15,
-          431.05,
-          145,
-          41.65
+          567.535,
+          433.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          451.65,
-          428.7,
-          46,
-          46
+          516.685,
+          430.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "还没走近，你便觉一股热气扑来。炉旁的弟子俯身看了看火口，又往后退了半步；随着炉火一亮，空气里的药味也浓了些。"
@@ -72,30 +73,30 @@
         "id": "base.location_marker.baicaofeng.medicine_hall",
         "text": "药堂",
         "icon": "res://assets/UI-map-qinglanzong-baicaofeng-yaotang.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          1066.15,
-          391.45,
-          231.7,
-          79.1
+          1045.735,
+          401.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          1066.15,
-          391.45,
-          231.7,
-          79.1
+          1045.735,
+          401.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          1138.15,
-          411.05,
-          145,
-          41.65
+          1110.535,
+          419.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          1081.65,
-          408.7,
-          46,
-          46
+          1059.685,
+          416.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "堂前一人捧着纸包，另一人正低头逐一查看。你经过时，他拈起一片干叶闻了闻，又放回包里，在旁边的小册上记了一笔。"
@@ -108,30 +109,30 @@
         "id": "base.location_marker.baicaofeng.herb_garden",
         "text": "药园",
         "icon": "res://assets/UI-map-qinglanzong-baicaofeng-yaoyuan.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          876.15,
-          812.45,
-          231.7,
-          79.1
+          891.735,
+          786.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          876.15,
-          812.45,
-          231.7,
-          79.1
+          891.735,
+          786.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          948.15,
-          832.05,
-          145,
-          41.65
+          956.535,
+          804.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          891.65,
-          829.7,
-          46,
-          46
+          905.685,
+          801.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "药畦里有几丛草叶与你在山下见过的颇像，近看却又有些不同。你沿石径慢慢走着，一名蹲在畦边的弟子正拨开叶片，查看藏在下面的新芽。"
@@ -144,30 +145,30 @@
         "id": "base.location_marker.baicaofeng.gardener",
         "text": "管园弟子",
         "icon": "res://assets/UI-map-qinglanzong-changqingfeng-female.webp",
-        "font_size": 24,
+        "font_size": 22,
         "plate_rect": [
-          1586.36,
-          618.24,
-          63.28,
-          163.52
+          1465.524,
+          635.416,
+          56.952,
+          147.168
         ],
         "button_rect": [
-          1586.36,
-          618.24,
-          63.28000000000001,
-          163.52
+          1465.524,
+          635.416,
+          56.952,
+          147.168
         ],
         "text_rect": [
-          1599.0,
-          674.64,
-          34,
-          99.96
+          1476.9,
+          686.176,
+          30.6,
+          89.964
         ],
         "icon_rect": [
-          1599.4399999999998,
-          631.04,
-          36,
-          36
+          1477.296,
+          646.936,
+          32.4,
+          32.4
         ],
         "inspect": {
           "description": "见你打量篮中的草叶，持篮女弟子将篮子稍稍抬起：“看药草不能只看花色，叶形也得辨清。”她又指了指脚下：“沿着石径看就好，别踩进药畦。”"
@@ -182,32 +183,32 @@
         "text": "晾药架",
         "plate_image": "res://assets/UI-zongmen-biaoqianpai-4.webp",
         "plate_rect": [
-          254.15,
-          592.45,
-          231.7,
-          79.1
+          352.735,
+          588.405,
+          208.53,
+          71.19
         ],
         "plate_rotation": 0,
         "button_rect": [
-          254.15,
-          592.45,
-          231.7,
-          79.1
+          352.735,
+          588.405,
+          208.53,
+          71.19
         ],
         "icon": "res://assets/UI-map-qinglanzong-baicaofeng-liangyaojia.webp",
         "icon_pending": false,
-        "font_size": 30,
+        "font_size": 27,
         "text_rect": [
-          326.15,
-          612.05,
-          145,
-          41.65
+          417.535,
+          606.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          269.65,
-          609.7,
-          46,
-          46
+          366.685,
+          603.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "风吹过木架，摊在上面的叶片沙沙作响。一名弟子抬手扶住将要翻起的竹匾，顺势翻了翻里面的药材；你从架旁经过，闻到一股微苦的气味。"

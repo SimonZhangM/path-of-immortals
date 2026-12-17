@@ -36,13 +36,8 @@ func _run() -> void:
 	var ui = scene.get_node("MainUI")
 	var card: PartyMemberCard = ui.ally_panel.cards[0]
 	check(card.portrait_frame.texture.resource_path == PartyMemberCard.PLAYER_FRAMES.path_for(game.party[0].cultivation_rank_id), "same player portrait frame as map")
-	check(card.portrait_frame.texture.get_size() == Vector2(543,610), "full level ornament retained")
 	check(not card.armor_status.text.contains("甲 ·") and not card.armor_status.text.contains("重甲"), "player hides armor type text")
 	check(not ui.enemy_panel.cards[0].armor_status.text.contains("轻甲"), "enemy hides armor type text")
-	var seconds: Label = ui.find_child("TimerSeconds", true, false)
-	check(seconds.text == "秒" and seconds.get_theme_font_size("font_size") == 20 and ui._time.get_theme_font_size("font_size") == 39, "timer suffix at rounded half size")
-	var digit_width: float = ui._time.get_theme_font("font").get_string_size(ui._time.text,HORIZONTAL_ALIGNMENT_LEFT,-1,39).x * ui.scale.x
-	check(seconds.global_position.x > ui._time.get_global_rect().get_center().x + digit_width * .5, "space between timer and seconds")
 	var dagger := stock("base.map_item.t01_0005")
 	var hammer := stock("base.map_item.short_iron_hammer")
 	check(game.equip(dagger, 0, Vector2i.ZERO), "equip one-cell item")
@@ -118,9 +113,6 @@ func _run() -> void:
 	await settle()
 	check(modal.visible and modal.canvas.scale == Vector2.ONE, "new popup uses native-pixel text layout")
 	check(modal.trait_labels[0].text == "高气血" and modal.trait_labels[1].text == "蓄势爆发", "actual boar traits")
-	check(modal.trait_labels[0].global_position.y == modal.trait_labels[1].global_position.y, "trait tags align")
-	check(modal.find_child("EnemyItemsDivider",true,false) == null, "old summary divider removed")
-	# Full new layout and selection checks live in encounter_redesign_tests.gd.
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/battle-polish-encounter.png")

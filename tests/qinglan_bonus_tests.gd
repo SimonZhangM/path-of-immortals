@@ -66,6 +66,7 @@ func run() -> void:
 	game.party = [owner]
 	game.enemies = [target]
 	game._durable_loadout = created.state
+	game._durable_snapshot = created.state.snapshot()
 	game.storage = created.state.storage
 	game.simulation = BattleSimulation.new([owner],[target],registry)
 	game.simulation.start()

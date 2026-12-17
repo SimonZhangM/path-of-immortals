@@ -11,6 +11,7 @@ var profile: Dictionary = {}
 var pricing := MapTradePricing.new()
 var monthly_material_quantity := 50
 var material_ids: Array[String] = []
+var book_products: Dictionary = {}
 
 func load_catalog(path: String, state: MapLoadoutState) -> String:
 	if not FileAccess.file_exists(path): return "商铺商品配置不存在。"
@@ -96,19 +97,38 @@ func configure(raw: Variant, state: MapLoadoutState, trade_rules: Variant = null
 			if raw.get("provisional")!=true or not WorldCalendar.integer_between(row.preview_buy_price,1,MapTradePricing.MAX_BASE_PRICE) or not MapTradePricing.valid_factor(raw.get("preview_buy_factor_bps")): return "暂定商品价格无效。"
 		ids[row.item_id] = true
 		if state.records[row.item_id].category in Stock.MATERIAL_CATEGORIES: candidate_material_ids.append(row.item_id)
+	var groups := {}
+	var books := {}
+	if raw.has("monthly_books"):
+		if not raw.has("monthly_stock") or not categories.has("material") or not candidate_material_ids.is_empty(): return "功法货架需替换原材料栏。"
+		groups = Stock.book_groups(raw.monthly_books, state.registry.library.books)
+		if groups.is_empty(): return "七系功法货架配置无效。"
+		for group: Array in groups.values():
+			for id: String in group:
+				if state.records.get(id, {}).get("category") != "book" or ids.has(id): return "功法书缺失或重复。"
+				books[id] = {"item_id":id, "category":"book", "fixed_buy_price":int(raw.monthly_books.price)}
 	definition = raw.duplicate(true)
+	definition.erase("book_groups")
+	if not groups.is_empty(): definition.book_groups = groups
+	book_products = books
 	profile = candidate_profile.duplicate(true)
 	pricing = candidate_pricing
 	monthly_material_quantity = int(trade_rules.get("monthly_material_quantity", 50))
 	material_ids = candidate_material_ids
 	return ""
 
-func categories() -> Array:
-	return profile.get("categories",[]).duplicate(true)
+func categories(selling := false) -> Array:
+	var result: Array = profile.get("categories",[]).duplicate(true)
+	if not selling and not book_products.is_empty():
+		for tab: Dictionary in result:
+			if tab.id == "material":
+				tab.merge({"id":"book", "label":"功法", "inventory_categories":["book"]}, true)
+	return result
 
 # Scope is independent of stocked products, and is not permission to sell an
 # equipped/favorite/quest item. Actual sale protection belongs to the transaction.
 func category_for(record: Dictionary) -> String:
+	if book_products.has(record.get("id", "")): return "book"
 	return _category_for_profile(profile,record)
 
 static func _category_for_profile(scope: Dictionary, record: Dictionary) -> String:
@@ -136,10 +156,12 @@ func buy_quote(item_id: String, quantity := 1) -> Dictionary:
 		"total":MapTradePricing._round_ratio(original*quantity*factor,MapTradePricing.BPS,true)}
 
 func products(category := "all", state: MapLoadoutState = null) -> Array:
-	return definition.get("products",[]).filter(func(row): return (category=="all" or row.category==category) and (state==null or (state.ordinary_acquisition_allowed(row.item_id) and available_quantity(state, row.item_id)>0))).duplicate(true)
+	var rows: Array = definition.get("products",[])
+	if category in ["all", "book"] and not book_products.is_empty(): rows = rows + book_products.values()
+	return rows.filter(func(row): return (category=="all" or row.category==category) and (state==null or (state.ordinary_acquisition_allowed(row.item_id) and available_quantity(state, row.item_id)>0))).duplicate(true)
 
 func monthly_item(item_id: String) -> bool:
-	return product(item_id).get("category", "") in definition.get("monthly_stock", {}).get("categories", [])
+	return book_products.has(item_id) or product(item_id).get("category", "") in definition.get("monthly_stock", {}).get("categories", [])
 
 func monthly_material(item_id: String) -> bool:
 	return item_id in material_ids
@@ -161,12 +183,12 @@ func available_quantity(state: MapLoadoutState, item_id: String) -> int:
 func purchase_realm_allowed(state: MapLoadoutState, item_id: String) -> bool:
 	var required: String = product(item_id).get("required_purchase_realm", "")
 	if required.is_empty(): return true
-	return int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", -1)) >= int(state.registry.get_cultivation(required).order)
+	return int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", -1)) >= int(state.registry.get_cultivation(required).get("order", 0))
 
 func ensure_stock(state: MapLoadoutState, save_path: String) -> String:
 	if not uses_monthly_stock(): return ""
 	var current: Dictionary = state.shop_stocks.get(definition.id, {})
-	if current.get("month", -1) == Stock.month(state.calendar) and (material_ids.is_empty() or current.has("material_purchases")): return ""
+	if current.get("month", -1) == Stock.month(state.calendar) and (material_ids.is_empty() or current.has("material_purchases")) and not _needs_books(current): return ""
 	var next := state.snapshot()
 	if not next.has("shop_stocks"): next.shop_stocks = {}
 	next.shop_stocks[definition.id] = _current_stock(state)
@@ -178,19 +200,25 @@ func ensure_stock(state: MapLoadoutState, save_path: String) -> String:
 	if error.is_empty(): error = state.restore(candidate.snapshot())
 	return error
 
+func _needs_books(stock: Dictionary) -> bool:
+	# Pre-book saves can already contain this month's equipment and sales.
+	return not book_products.is_empty() and not stock.get("items", []).any(func(id): return book_products.has(id))
+
 func _current_stock(state: MapLoadoutState) -> Dictionary:
 	var current: Dictionary = state.shop_stocks.get(definition.id, {})
 	if current.get("month", -1) == Stock.month(state.calendar):
 		var migrated := current.duplicate(true)
 		if not migrated.has("material_purchases"): migrated.material_purchases = {}
+		if _needs_books(migrated): Stock.append_books(migrated, definition, state.calendar)
 		return migrated
-	var rank := int(state.registry.get_cultivation(state.cultivation_rank_id).order)
+	var rank := int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", 0))
 	var seed_value := hash("%s:%d:%d" % [definition.id, Stock.month(state.calendar), int(state.calendar.start_day)])
 	var eligible := definition.duplicate(true)
 	eligible.products=eligible.products.filter(func(row): return state.ordinary_acquisition_allowed(row.item_id) and purchase_realm_allowed(state,row.item_id))
 	return Stock.generate(eligible, state.records, rank, state.calendar, seed_value)
 
 func product(item_id: String) -> Dictionary:
+	if book_products.has(item_id): return book_products[item_id].duplicate()
 	for row: Dictionary in definition.get("products",[]):
 		if row.item_id == item_id: return row.duplicate()
 	return {}
@@ -198,6 +226,7 @@ func product(item_id: String) -> Dictionary:
 # Scope is independent of stock and of price readiness.
 # Only loose, carried units are counted; board placements and warehouses stay out.
 func _sale_allowed(state: MapLoadoutState, item_id: String) -> bool:
+	if book_products.has(item_id): return false
 	var record: Dictionary = state.records.get(item_id,{})
 	if category_for(record).is_empty(): return false
 	if record.get("favorite",false): return false
@@ -278,7 +307,11 @@ func purchase(state: MapLoadoutState, item_id: String, quantity: int, save_path:
 		next.shop_stocks[definition.id] = _current_stock(state)
 		var purchases: Dictionary = next.shop_stocks[definition.id].material_purchases
 		purchases[item_id] = int(purchases.get(item_id, 0)) + quantity
-	if monthly_item(item_id): next.shop_stocks[definition.id].sold.append(item_id)
+	if monthly_item(item_id):
+		if not next.has("shop_stocks"): next.shop_stocks = {}
+		if not next.shop_stocks.has(definition.id): next.shop_stocks[definition.id] = _current_stock(state)
+		if not next.shop_stocks[definition.id].sold.has(item_id):
+			next.shop_stocks[definition.id].sold.append(item_id)
 	for index in quantity:
 		var id := "purchase.%d.%d" % [int(next.purchase_serial),index]
 		if next.owned_units.has(id): return "交易流水冲突，未扣款。"

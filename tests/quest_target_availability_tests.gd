@@ -33,11 +33,18 @@ func run() -> void:
 	for unit: String in fixture.owned_units.keys():
 		if fixture.owned_units[unit] in ["base.material.shanlang_fang","base.material.cslz_tusk"]: fixture.owned_units.erase(unit)
 	check(state.restore(fixture).is_empty(),"accepted tracked bounty fixture")
-	check(map.quest_tracker_controller.markers.get_child_count()==4,"all four live bounty targets marked")
+	check(map.quest_tracker_controller.markers.get_child_count()==5,"three fang and two tusk targets marked")
+	for suffix in ["n12","n30"]:
+		var tusk_point := RiverQuest.RIVER+".point."+str(suffix)
+		var encounter: String = map.event_registry.by_point[tusk_point]
+		check(marked(tusk_point) and available(tusk_point),"live tusk target "+suffix)
+		check(map.event_state.resolve_encounter(encounter,"victory") and not marked(tusk_point),"depleted tusk source hidden")
+		map.event_state.encounters[encounter].remaining_days=0
+		check(map.event_state.respawn_encounter(encounter) and marked(tusk_point),"tusk source reappears")
 	var point_id:=RiverQuest.RIVER+".point.n27"
 	var event_id: String=map.event_registry.by_point[point_id]
 	check(map.event_state.resolve_encounter(event_id,"victory"),"defeat wolf through event state")
-	check(not marked(point_id) and map.quest_tracker_controller.markers.get_child_count()==3,"victory immediately hides only depleted target")
+	check(not marked(point_id) and map.quest_tracker_controller.markers.get_child_count()==4,"victory immediately hides only depleted target")
 	check(map.sign_motion.signs[point_id].finished,"hidden target matches inactive road sign")
 	map.event_state.encounters[event_id].remaining_days=0
 	check(map.event_state.respawn_encounter(event_id),"respawn wolf")

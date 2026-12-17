@@ -1,0 +1,37 @@
+{
+  "id": "base.organ.xianlinglingdiao_tafenghouzu",
+  "name": "踏风后足",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-xianlinglingdiao-tafenghouzu.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "借风",
+    "delay_agility": {
+      "source": "base.organ.xianlinglingdiao_hongshengtongling",
+      "amount": 4,
+      "cap": 8
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.fur",
+    "base.material_type.animal_tissue"
+  ]
+}

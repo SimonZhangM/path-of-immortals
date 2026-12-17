@@ -74,6 +74,7 @@ func run() -> void:
 	final_run.save_path=path
 	final_run.set_paused(true)
 	check(final_run.phase=="succeeded" and state.growth.realm==1,"retry publishes durable success")
+	check(state.growth.get("experience",0)==before.growth.get("experience",0)+100 and map.player_status.experience==state.growth.experience,"first Qi experience published exactly once after retry")
 	check(final_run.elapsed_usec()==int(before.growth.breakthrough_attempt.elapsed_usec)+500000,"retry does not replay simulation")
 	var cost := CultivationGrowth.cents(state.registry.get_item(GUIDE).stamina_cost)
 	check(int(state.growth.resources.stamina)==int(before.growth.resources.stamina)-cost+int(state.growth.breakthrough_attempt.result.gains.stamina)*100,"final resource cost and promotion applied once")
@@ -83,6 +84,7 @@ func run() -> void:
 	check(state.snapshot()==before and FileAccess.get_sha256(path)==saved,"completed result cannot settle twice")
 	# Timeout is also durable before it is exposed, including failed-write retry.
 	var timeout := seed_attempt(1000,299800000)
+	var prior_experience := int(state.growth.get("experience",0))
 	timeout.set_paused(false)
 	saved=FileAccess.get_sha256(path)
 	timeout.save_path=directory+"missing/timeout.json"
@@ -90,6 +92,7 @@ func run() -> void:
 	check(timeout.phase=="paused" and FileAccess.get_sha256(path)==saved,"failed timeout persistence preserves file")
 	timeout.save_path=path; timeout.set_paused(false)
 	check(timeout.phase=="failed" and timeout.elapsed_usec()==300000000 and timeout.progress()==0,"timeout retry retains exact deadline")
+	check(state.growth.get("experience",0)==prior_experience,"timeout grants no experience")
 	check(int(disk_state().growth.breakthrough_attempt.result.progress)==1000,"timeout reload retains earned result display")
 	# Default shared training keeps its original per-step transaction policy.
 	restore_fixture(); equip_guide()

@@ -94,8 +94,11 @@ func run() -> void:
 	rng.seed = 171115
 	for material in [HERB,ORE]:
 		check(options.load_options(MapGatheringOptions.path_for_record(source.records[material])).is_empty(), "matching collection profile loads")
+		var legacy_event := event_for(material)
+		var legacy_offer := {"id":legacy_event.reward_prefix+".1","item_id":material,"quantity":3,"method_id":options.methods[2].id,"days":3}
+		check(MapGatheringRewards.validate_offers({legacy_event.id:legacy_offer},source.records), "pre-multiplier harvest stays valid")
 		for tool in ["",LOW_H if material==HERB else LOW_M,HIGH_H if material==HERB else HIGH_M]:
-			var multiplier := 1 if tool.is_empty() else (2 if tool in [LOW_H,LOW_M] else 6)
+			var multiplier := 2 * (1 if tool.is_empty() else (2 if tool in [LOW_H,LOW_M] else 6))
 			for index in 3:
 				state = fixture([] if tool.is_empty() else [tool])
 				var event := event_for(material)
@@ -187,7 +190,7 @@ func run() -> void:
 	dialog.bind_herb(state.records[HERB],state)
 	dialog.select_method(2)
 	check(dialog.value_labels[3].text.contains("护根灵铲"), "fourth forecast row shows selected advanced tool")
-	check(dialog.yield_labels[2].text.contains("18～24") and dialog.value_labels[1].text.contains("0或6"), "card and breakdown show same sixfold forecast")
+	check(dialog.yield_labels[2].text.contains("36～48") and dialog.value_labels[1].text.contains("0或12"), "card and breakdown show same doubled base with sixfold tool bonus")
 	dialog.queue_free()
 	await process_frame
 	print("GATHERING TOOLS: %d checks, %d failures" % [checks,failures])

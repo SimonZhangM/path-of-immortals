@@ -267,6 +267,7 @@ func _init() -> void:
 	add_child(alchemy_picker)
 	alchemy_picker.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	alchemy_panel.recipe_selection_requested.connect(func():
+		if state == null: return
 		alchemy_recipe_selection_requested.emit()
 		alchemy_picker.set_recipes(preload("res://scripts/map/map_alchemy.gd").owned_recipes(state))
 		alchemy_picker.present(str(alchemy_panel.recipe.get("id","")))
@@ -386,8 +387,9 @@ func _coin(parent: Node, path: String, minimum: Vector2) -> void:
 
 func _trimmed(path: String) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load(path)
-	atlas.region = METRICS.inspect(atlas.atlas).visible_rect
+	atlas.atlas = load(path) as Texture2D
+	if atlas.atlas != null:
+		atlas.region = METRICS.inspect(atlas.atlas).visible_rect
 	return atlas
 
 func _match_purchase_art() -> void:
@@ -461,6 +463,7 @@ func _show_price(label: Label, value: String, original := -1) -> void:
 func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, status: MapPlayerStatus = null) -> void:
 	_cancel_quick_purchase()
 	_cancel_enhanced_sale()
+	if is_instance_valid(alchemy_picker): alchemy_picker.hide()
 	# Yunshu is meeting the player in town; Gu keeps trade available at the counter.
 	var substitute: bool = event.id=="base.map_event.qingshizhen.sect" and MountainSideQuests.xie_away(loadout)
 	if substitute:
@@ -482,6 +485,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	conversation_tab.visible = has_talk_slot
 	conversation_tab.disabled = not has_conversation
 	conversation_tab.modulate.a = 1.0 if has_conversation else 0.5
+	conversation_tab.mouse_default_cursor_shape = CURSOR_ARROW if conversation_tab.disabled else CURSOR_POINTING_HAND
 	buy_tab.position = Vector2(828 if has_talk_slot else 624,233)-FRAME.position
 	buy_tab.size.x = 185 if has_talk_slot else 192
 	sell_button.position = Vector2(1025 if has_talk_slot else 828,233)-FRAME.position
@@ -499,21 +503,23 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	alchemy_panel.execution_available = catalog.definition.profile=="base.shop_profile.alchemy"
 	alchemy_picker.configure(loadout)
 	pill_function = ""
-	if is_instance_valid(pill_function_filter): pill_function_filter.queue_free()
-	pill_function_filter = OptionButton.new()
-	pill_function_filter.name = "PillFunctionFilter"
-	pill_function_filter.add_item("全部功效")
-	for label: String in preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.values(): pill_function_filter.add_item(label)
-	pill_function_filter.add_theme_font_override("font",_kai)
-	pill_function_filter.add_theme_font_size_override("font_size",21)
-	_place(pill_function_filter,Rect2(935,318,210,38))
-	pill_function_filter.item_selected.connect(func(index: int):
-		if busy or crafting: return
-		_cancel_quick_purchase()
-		_cancel_enhanced_sale()
-		pill_function = "" if index==0 else preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.keys()[index-1]
-		page=0
-		_refresh_page())
+	if not is_instance_valid(pill_function_filter):
+		pill_function_filter = OptionButton.new()
+		pill_function_filter.name = "PillFunctionFilter"
+		pill_function_filter.add_item("全部功效")
+		for label: String in preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.values(): pill_function_filter.add_item(label)
+		pill_function_filter.add_theme_font_override("font",_kai)
+		pill_function_filter.add_theme_font_size_override("font_size",21)
+		_place(pill_function_filter,Rect2(935,318,210,38))
+		pill_function_filter.item_selected.connect(func(index: int):
+			if busy or crafting: return
+			_cancel_quick_purchase()
+			_cancel_enhanced_sale()
+			pill_function = "" if index==0 else preload("res://scripts/map/map_alchemy.gd").FUNCTIONS.keys()[index-1]
+			page=0
+			_refresh_page())
+	else:
+		pill_function_filter.select(0)
 	shop.pricing.changed.connect(_on_pricing_changed)
 	state.changed.connect(_on_inventory_changed)
 	var atlas := AtlasTexture.new()
@@ -561,16 +567,8 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	apprentice_badge.tooltip_text = benefit.get("tooltip","")
 	apprentice_badge.set_meta("unlock_error","")
 	message.text = ""
-	for filter: Button in filters.values(): filter.free()
-	filters.clear()
-	var categories := shop.categories()
-	for index in categories.size():
-		var key: String = categories[index].id
-		var filter := _button(categories[index].label,Rect2(625+index*136,310,136,52),24)
-		_style_tab(filter,false)
-		filter.pressed.connect(func(): set_category(key))
-		filters[key] = filter
-	category = categories[0].id
+	_build_filters(false)
+	category = filters.keys()[0] if not filters.is_empty() else ""
 	page = 0
 	selected_id = ""
 	selected_storage_id = ""
@@ -586,7 +584,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 		conversation_view.name = "ShopConversation"
 		add_child(conversation_view)
 		conversation_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		conversation_view.cancelled.connect(func(): cancelled.emit())
+		conversation_view.cancelled.connect(func(): if not busy: cancelled.emit())
 		conversation_view.dialogue_requested.connect(func(action,topic):
 			if action!="after_treatment": dialogue_requested.emit(action,topic)
 		)
@@ -613,10 +611,24 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 			conversation_view._style_tab(craft,false)
 		set_conversation()
 
+func _build_filters(for_sale: bool) -> void:
+	for filter: Button in filters.values(): filter.free()
+	filters.clear()
+	var categories := shop.categories(for_sale)
+	for index in categories.size():
+		var key: String = categories[index].id
+		var filter := _button(categories[index].label,Rect2(625+index*136,310,136,52),24)
+		_style_tab(filter,false)
+		filter.pressed.connect(func(): set_category(key))
+		filters[key] = filter
+	if not filters.has(category) and not categories.is_empty(): category = categories.back().id
+
 func set_conversation() -> void:
 	if busy or conversation_view==null: return
 	_cancel_quick_purchase()
 	_cancel_enhanced_sale()
+	if is_instance_valid(alchemy_picker): alchemy_picker.hide()
+	alchemy_panel.clear_error()
 	conversing = true
 	crafting = false
 	selling = false
@@ -629,6 +641,8 @@ func set_selling(value: bool) -> void:
 	if busy or (not conversing and not crafting and selling==value): return
 	_cancel_quick_purchase()
 	_cancel_enhanced_sale()
+	if is_instance_valid(alchemy_picker): alchemy_picker.hide()
+	alchemy_panel.clear_error()
 	conversing = false
 	if conversation_view!=null: conversation_view.hide()
 	canvas.show()
@@ -636,6 +650,9 @@ func set_selling(value: bool) -> void:
 	_style_tab(conversation_tab,false)
 	crafting = false
 	selling = value
+	pill_function = ""
+	if is_instance_valid(pill_function_filter): pill_function_filter.select(0)
+	if not shop.book_products.is_empty(): _build_filters(selling)
 	page = 0
 	selected_id = ""
 	selected_storage_id = ""
@@ -648,6 +665,7 @@ func set_crafting() -> void:
 	if busy or crafting or not shop.definition.get("crafting_tab",false): return
 	_cancel_quick_purchase()
 	_cancel_enhanced_sale()
+	alchemy_panel.clear_error()
 	conversing = false
 	if conversation_view!=null: conversation_view.hide()
 	canvas.show()
@@ -668,10 +686,12 @@ func _refresh_trade_art() -> void:
 	if crafting and shop!=null and shop.definition.profile=="base.shop_profile.alchemy" and not alchemy_panel.result.is_empty():
 		var key := "crafting_success_background" if alchemy_panel.result.quantity>0 else "crafting_failure_background"
 		background_path = _presentation.get(key,background_path)
-	var background := AtlasTexture.new()
-	background.atlas = load(background_path)
-	background.region = FRAME
-	backing.texture = background
+	var bg_tex := load(background_path) as Texture2D
+	if bg_tex != null:
+		var background := AtlasTexture.new()
+		background.atlas = bg_tex
+		background.region = FRAME
+		backing.texture = background
 	var prefix := "res://assets/tanchuang-huifu-cangku" if selling else "res://assets/tanchuang-baoxiang-dakai"
 	buy_button.texture_normal = _trimmed(prefix+"1.webp")
 	buy_button.texture_hover = _trimmed(prefix+"2.webp")
@@ -788,7 +808,8 @@ func _refresh_page(auto_select := true) -> void:
 				label.add_theme_color_override("font_color",Color.WHITE)
 				label.add_theme_color_override("font_outline_color",Color.BLACK)
 				label.add_theme_constant_override("outline_size",2)
-		var item_name := _label(slot_contents[index],record.name,Rect2(3,109,112,26),20,true)
+		var name_size := 18 if record.category == "book" and String(record.name).length() >= 6 else 20
+		var item_name := _label(slot_contents[index],record.name,Rect2(3,109,112,26),name_size,true)
 		item_name.add_theme_font_override("font",_song)
 		item_name.add_theme_color_override("font_color",Color.WHITE)
 		var price_row := HBoxContainer.new()
@@ -829,8 +850,14 @@ func _refresh_selection() -> void:
 	if selected_id.is_empty():
 		refresh_checkout()
 		return
-	var record: Dictionary = state.selection_record(selected_storage_id) if selling else state.records[selected_id]
+	var record: Dictionary = state.selection_record(selected_storage_id) if selling else state.records.get(selected_id, {})
+	if record.is_empty():
+		refresh_checkout()
+		return
 	var item := state.registry.item_for_entry(record)
+	if item == null:
+		refresh_checkout()
+		return
 	var heading := HBoxContainer.new()
 	heading.add_theme_constant_override("separation",9)
 	details.add_child(heading)
@@ -846,7 +873,7 @@ func _refresh_selection() -> void:
 	tags.add_theme_constant_override("v_separation",4)
 	text.add_child(tags)
 	var categories := ItemTooltip.classification_tags(item)
-	categories.push_front(record.quality)
+	if not record.quality.is_empty(): categories.push_front(record.quality)
 	for tag: String in categories:
 		var chip := ItemTooltip.chip(tag,ItemTooltip.CLASSIFICATION_COLOR)
 		chip.add_theme_font_override("font",ItemTooltip.summary_body_font())
@@ -861,6 +888,8 @@ func _refresh_selection() -> void:
 		stock_label.name = "MonthlyMaterialStock"
 		stock_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stock_label.add_theme_color_override("font_color", GOLD)
+	elif record.category == "book":
+		_label(details, "本月限购1本 · 每月1日补货", Rect2(), 17).add_theme_color_override("font_color", GOLD)
 	elif shop.monthly_item(selected_id):
 		_label(details, "本月限购1件 · 每月1日换货", Rect2(), 17).add_theme_color_override("font_color", GOLD)
 	var flavor: String = item.combat.get("flavor_description","")
@@ -899,7 +928,7 @@ func refresh_checkout() -> void:
 	var price := _unit_price(selected_id)
 	var quote := {} if selling else shop.buy_quote(selected_id,quantity)
 	var discounted: bool = quote.get("discounted",false)
-	var total: int = price*quantity if selling else int(quote.get("total",-1))
+	var total: int = (price*quantity if price>=0 else -1) if selling else int(quote.get("total",-1))
 	_show_price(price_label,str(price) if price>=0 else ("待定" if not selected_id.is_empty() else "—"),int(quote.original_unit) if discounted else -1)
 	_show_price(total_label,str(total) if total>=0 else "—",int(quote.original_total) if discounted else -1)
 	quantity_label.text = str(quantity)
@@ -924,9 +953,16 @@ func set_busy(value: bool) -> void:
 	alchemy_panel.busy = value
 	alchemy_panel.refresh()
 	leave_button.disabled = value
+	conversation_tab.disabled = value or not _presentation.has("conversation_background")
+	conversation_tab.mouse_default_cursor_shape = CURSOR_ARROW if conversation_tab.disabled else CURSOR_POINTING_HAND
 	buy_tab.disabled = value
 	sell_button.disabled = value
 	craft_tab.disabled = value
+	if is_instance_valid(conversation_view):
+		if is_instance_valid(conversation_view.leave_button): conversation_view.leave_button.disabled = value
+		for tab_name: String in ["ShopBuyTab", "ShopSellTab", "ShopCraftTab"]:
+			var tab := conversation_view.canvas.get_node_or_null(tab_name) as BaseButton
+			if tab != null: tab.disabled = value
 	refresh_checkout()
 
 func _refresh_buy_color() -> void:
@@ -955,7 +991,7 @@ func handle_modal_input(event: InputEvent) -> bool:
 	return false
 
 func handle_quick_purchase_input(event: InputEvent) -> bool:
-	if not is_visible_in_tree() or busy or selling or crafting or conversing: return false
+	if not is_visible_in_tree() or busy or selling or crafting or conversing or purchase_confirmation.visible or sale_confirmation.visible: return false
 	if not event is InputEventMouseButton or event.button_index!=MOUSE_BUTTON_RIGHT: return false
 	for index in _visible_products.size():
 		var slot := slots[index]
@@ -1013,6 +1049,7 @@ func _confirm_quick_purchase() -> void:
 func _request_sale() -> void:
 	if busy or crafting or not selling or buy_button.disabled or selected_id.is_empty(): return
 	var record: Dictionary = state.selection_record(selected_storage_id)
+	if record.is_empty(): return
 	var level := EquipmentEnhancement.level(record)
 	if level<=0:
 		sale_requested.emit(selected_id,quantity)
@@ -1044,3 +1081,9 @@ func _confirm_enhanced_sale() -> void:
 		return
 	# Clear the request before dispatch: repeated confirmation cannot sell twice.
 	sale_requested.emit(pending.item_id,int(pending.quantity))
+
+func _exit_tree() -> void:
+	if shop != null and shop.pricing.changed.is_connected(_on_pricing_changed):
+		shop.pricing.changed.disconnect(_on_pricing_changed)
+	if state != null and state.changed.is_connected(_on_inventory_changed):
+		state.changed.disconnect(_on_inventory_changed)

@@ -1,9 +1,11 @@
 {
   "quest_id": "quest.prologue.zhenwaixunhu",
+  "choice_accept": "接下巡护",
+  "choice_defer": "稍后再来",
   "board_id": "base.notice_board.qingshizhen",
   "title": "镇外巡护",
   "required_victories": 3,
-  "monthly_reward": 12,
+  "monthly_reward": 20,
   "map_id": "base.map.quyu.qingshihewan",
   "accepted_location": "青石镇·客栈前街口",
   "presentation": {
@@ -123,7 +125,7 @@
   "scenes": {
     "notice": {
       "lines": [
-        "要接这个月的巡护？青石河湾有几段路闹山兽，你挑三处，各清一回。月底前回来找我，镇里给十二枚灵石。"
+        "要接巡护？青石河湾有几段路闹山兽，你挑三处，各清一回。酬劳二十枚灵石，当月来领，过了月可就领不着了。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"
@@ -131,7 +133,7 @@
     },
     "accepting": {
       "lines": [
-        "好，我给你记上。从现在起算，同一处只算一回。这单每人一月只领一回，换了月，就得来找我重新领了。路上当心。"
+        "好，我替你记上。从这会儿起，同一处只记一回。这趟差事每人每月只领一回，过了月，得再来找我。路上当心。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"
@@ -149,13 +151,14 @@
       "lines": [
         "我看看，给你记了{count}处，还差{remaining}处。换段路看看，挑应付得来的。"
       ],
+      "no_victories": "这月还得清三处。河湾哪段路你有把握，就从哪儿起。别忘了这月回来领酬。",
       "line_speakers": [
         "base.npc.zhoubinghe"
       ]
     },
     "delivery": {
       "lines": [
-        "三处都清过了？好，这个月的巡护我给你记齐了。十二枚灵石，你点点。辛苦了。"
+        "三处都清过了？好，这个月的巡护我给你记齐了。二十枚灵石，你点点。辛苦了。"
       ],
       "line_speakers": [
         "base.npc.zhoubinghe"

@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.hepandaotian.chest_n01",
+  "type": "chest",
+  "point_id": "base.map.quyu.hepandaotian.point.n01",
+  "trigger": "arrival",
+  "title": "河心白礁",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "reward_id": "base.map_reward.hepandaotian.chest_n01",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-hepandaotian-hexinbaijiao1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-hepandaotian-hexinbaijiao0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-hepandaotian-hexinbaijiao2.png"
+  },
+  "observation": {
+    "location_name": "河心白礁",
+    "location_description": "河心几块白石露出水面，细浪从石缝间穿过。",
+    "chest_name": "旧木箱",
+    "description": "石缝里卡着一只包铁木箱，箱盖上还挂着水草。",
+    "result_description": "你掀开箱盖，两格各放着一件物品，箱底还有些灵石。物品可任选一件。"
+  }
+}

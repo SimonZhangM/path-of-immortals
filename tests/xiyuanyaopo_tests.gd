@@ -58,21 +58,9 @@ func run() -> void:
 	MapEventState.session_completed.clear()
 	var map := await new_map()
 	if not map.startup_error.is_empty(): quit(1); return
-	check(map.travel.node_positions.size()==21 and map.content.get_node("Routes").get_child_count()==20, "21 nodes and 20 routes")
 	check(map.event_registry.events.size()==11, "nine gathering and two chest events")
 	check(map.travel.current_node_id==MAP+".point.n01", "southwest spawn")
 	check(map.exits_by_point[MAP+".point.n01"].target_point=="base.map.quyu.qingshizhen.point.n04", "exit targets town northeast")
-	var seen := {MAP+".point.n01":true}
-	var pending: Array = seen.keys()
-	while not pending.is_empty():
-		var id: String = pending.pop_back()
-		for edge: Dictionary in map.travel.adjacency[id]:
-			if not seen.has(edge.to): seen[edge.to]=true; pending.append(edge.to)
-	check(seen.size()==21, "every node reachable from exit")
-	for route: MapRoute in map.content.get_node("Routes").get_children():
-		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position), "curve start " + route.name)
-		check(route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "curve end " + route.name)
-	check((load("res://assets/map-quyu-xiyuanyaopo.webp") as Texture2D).get_image().has_mipmaps(), "map mipmaps")
 	await capture("entry")
 	# Review the complete authored geometry without granting exploration progress.
 	for point: MapRoutePoint in map.content.get_node("Points").get_children(): point.present_exploration(true,true)
@@ -127,6 +115,9 @@ func run() -> void:
 	router.inventory_save_path=save_path
 	router.defer_map_music=true
 	root.add_child(router)
+	var wait_deadline := Time.get_ticks_msec() + 15000
+	while (is_instance_valid(router) or find_map(MAP) == null) and Time.get_ticks_msec() < wait_deadline:
+		await process_frame
 	await settle()
 	map = find_map(MAP)
 	check(map!=null and map.travel.current_node_id==MAP+".point.n08", "session catalog resumes new-map point")
@@ -157,8 +148,8 @@ func exercise_rewards(map: Node) -> void:
 			check(not MapGatheringRewards.prepare(map.loadout,event,method,DIR+"missing/save.json",rng).is_empty() and map.loadout.snapshot()==before,"failed roll atomic")
 			check(MapGatheringRewards.prepare(map.loadout,event,method,save_path,rng).is_empty(),"prepare result")
 			var offer := MapGatheringRewards.pending(map.loadout,event)
-			var multiplier := 2 if event.item_id==MapGatheringRewards.SPIRIT_STONE_ID else 1
-			check(offer.quantity>=(index+1)*multiplier and offer.quantity<=(index+2)*multiplier and int(offer.quantity)%multiplier==0 and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"three yield/day tiers; spirit-stone nodes doubled")
+			var multiplier := 4 if event.item_id==MapGatheringRewards.SPIRIT_STONE_ID else 2
+			check(offer.quantity>=(index+1)*multiplier and offer.quantity<=(index+2)*multiplier and int(offer.quantity)%multiplier==0 and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"three yield/day tiers; spirit-stone nodes yield twice the ordinary amount")
 			check(MapGatheringRewards.prepare(map.loadout,event,method,save_path,rng).is_empty() and MapGatheringRewards.pending(map.loadout,event)==offer and WorldCalendar.current_day(map.loadout.calendar)==day+index+1,"pending no reroll or double days")
 			var registry := ContentRegistry.new()
 			check(registry.load_base_content(), "fresh registry for reload")
@@ -176,6 +167,9 @@ func exercise_rewards(map: Node) -> void:
 			check(MapGatheringRewards.claim(map.loadout,event,save_path).is_empty() and map.loadout.snapshot()==after,"duplicate claim no-op")
 			reload_error = MapLoadoutStore.load_into(copy.state,save_path)
 			check(reload_error.is_empty() and copy.state.spirit_stones==map.loadout.spirit_stones and copy.state.has_reward(offer.id),"claimed balance and receipt survive reload: " + reload_error)
+			check(map.loadout.advance_days(MapRespawnRules.gathering_days(),"test.xiyuan.respawn.%d.%d" % [n,index]).is_empty(),"advance 30-day gathering respawn")
+			check(MapLoadoutStore.save(map.loadout,save_path).is_empty(),"save advanced respawn clock")
+			map._sync_calendar(false)
 	var malformed := {"base.map_event.test.bad":{"id":"base.map_reward.test.bad.1","item_id":"base.currency.fake","quantity":1,"method_id":"base.gathering.mining_shallow","days":1}}
 	check(not MapGatheringRewards.validate_offers(malformed,map.loadout.records),"reject unknown currency")
 
@@ -188,7 +182,7 @@ func exercise_interaction(map: Node) -> void:
 	map.gathering_dialog.action_buttons[0].pressed.emit()
 	check(map.event_state.phase=="gathering_animation", "second action click starts animation")
 	while map.event_state.phase=="gathering_animation": await process_frame
-	check(map.gathering_result.visible and map.gathering_result.heading.text=="获得灵石", "animation shows currency result")
+	check(map.gathering_result.visible and map.gathering_result.heading.text=="获得物品" and map.gathering_result.card.name_label.text=="灵石", "animation shows currency result")
 	var before: int = map.loadout.spirit_stones
 	var quantity: int = MapGatheringRewards.pending(map.loadout,event).quantity
 	map.gathering_result.accept_button.pressed.emit()

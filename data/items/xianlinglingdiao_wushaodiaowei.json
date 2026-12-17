@@ -1,0 +1,40 @@
+{
+  "id": "base.organ.xianlinglingdiao_wushaodiaowei",
+  "name": "乌梢貂尾",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-xianlinglingdiao-wushaodiaowei.png",
+  "cooldown": 7.2,
+  "stamina_cost": 0,
+  "spirit_cost": 2,
+  "rule_version": 1,
+  "element": "base.element.wind",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "回风扑",
+    "hit_chance": 0.95,
+    "physical_attack": false
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 13,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.fur"
+  ]
+}

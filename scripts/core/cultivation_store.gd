@@ -15,18 +15,26 @@ static func load_into(knowledge: CultivationKnowledge, library: CultivationLibra
 
 static func save(knowledge: CultivationKnowledge, path: String) -> String:
 	if path.is_empty(): return ""
+	var target := ProjectSettings.globalize_path(path)
+	var tmp := target+".tmp"
 	var file := FileAccess.open(path+".tmp",FileAccess.WRITE)
 	if file==null: return "无法写入学习存档"
-	file.store_string(JSON.stringify(knowledge.snapshot(),"\t"))
+	var stored := file.store_string(JSON.stringify(knowledge.snapshot(),"\t"))
 	file.flush()
 	var result := file.get_error()
 	file.close()
-	if result!=OK: return "学习存档写入失败，原文件保留"
-	var target := ProjectSettings.globalize_path(path)
+	if not stored or result!=OK:
+		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+		return "学习存档写入失败，原文件保留"
 	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path+".bak") and DirAccess.remove_absolute(target+".bak")!=OK: return "无法更新学习存档备份"
-		if DirAccess.rename_absolute(target,target+".bak")!=OK: return "无法备份学习存档"
-	if DirAccess.rename_absolute(target+".tmp",target)!=OK:
+		if FileAccess.file_exists(path+".bak") and DirAccess.remove_absolute(target+".bak")!=OK:
+			if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+			return "无法更新学习存档备份"
+		if DirAccess.rename_absolute(target,target+".bak")!=OK:
+			if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+			return "无法备份学习存档"
+	if DirAccess.rename_absolute(tmp,target)!=OK:
 		if FileAccess.file_exists(path+".bak"): DirAccess.rename_absolute(target+".bak",target)
+		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
 		return "学习存档保存失败"
 	return ""

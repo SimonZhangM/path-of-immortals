@@ -4,7 +4,6 @@
   "battle_speed": 1.0,
   "background_pause": true,
   "auto_save": true,
-  "auto_save_minutes": 10,
   "quick_save": true,
   "invert_zoom": false,
   "shortcut_hints": true,

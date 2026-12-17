@@ -100,6 +100,9 @@ func _refresh_owned_quantity() -> void:
 		for stored: Dictionary in model.storage.entries():
 			if stored.item_id == entry.id:
 				count += stored.units.size()
+		for placed: Dictionary in model.inventory.get_instances():
+			if placed.item_id == entry.id:
+				count += placed.units.size()
 	owned_quantity.text = "（已有：%d）" % count
 	_layout()
 

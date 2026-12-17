@@ -94,10 +94,18 @@ func preview(map: Node, resolution: Vector2i) -> void:
 	await settle()
 
 func run() -> void:
-	if not OS.get_environment("APPDATA").contains("player-level2-idle-20261201") or not OS.get_environment("LOCALAPPDATA").contains("player-level2-idle-20261201") or DisplayServer.get_name()=="headless":
-		push_error("Use isolated player-level2-idle-20261201 APPDATA/LOCALAPPDATA and -Render.")
+	var sandbox := ProjectSettings.globalize_path("res://artifacts/").simplify_path().to_lower().trim_suffix("/") + "/"
+	for key in ["APPDATA", "LOCALAPPDATA"]:
+		var path := OS.get_environment(key).replace("\\", "/").simplify_path().to_lower()
+		if not path.begins_with(sandbox):
+			push_error("Isolate " + key + " under project artifacts/ before running.")
+			quit(2)
+			return
+	if DisplayServer.get_name() == "headless":
+		push_error("Use -Render for level 2 idle comparisons.")
 		quit(2)
 		return
+	DirAccess.make_dir_recursive_absolute(OUT)
 	create_timer(55).timeout.connect(func():push_error("level2 verification timed out");quit(2))
 	config=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
 	packed=JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level2-idle-adoption-20261201/adoption.json"))
@@ -145,15 +153,7 @@ func run() -> void:
 		map.loadout.growth.realm=5
 		map.loadout.changed.emit()
 		check(player.presentation_level==2 and player.sprite_frames==frames,"higher realm without art retains level2")
-	var catalog: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
-	for scene: String in catalog.scenes.values():
-		var name:=scene.get_file().get_basename()
-		var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/"+name+".json"))
-		var factor: float=definition.get("player_display_scale_multiplier",1.0)
-		check(is_equal_approx(factor, 1.0), "region uses full player size: " + name)
-		for gender: String in COUNTS:
-			var entry: Dictionary=config.animations_by_level.level2[gender].idle
-			check(is_equal_approx(float(packed[gender].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,95.0*factor),"nine-map level2 size")
+	# The shared region multipliers are checked in player_level_animation_tests.
 	await preview(map,Vector2i(1920,1080))
 	await preview(map,Vector2i(2560,1440))
 	map.queue_free()

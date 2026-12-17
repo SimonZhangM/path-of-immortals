@@ -268,12 +268,12 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	for stage: String in OBJECTIVE_STAGES:
 		for source: Dictionary in data.objectives[stage]:
 			if seen.has(source.id): continue
+			if source.id=="practice" and not completed_goals.cultivation_full: continue
 			seen[source.id] = true
 			var objective := source.duplicate(true)
 			objective.completed = completed_goals.get(objective.id,false)
 			if objective.id=="cultivation_full" and not state.narrative.flags.get(PREPARATION_FLAG,false):
 				objective.targets = [data.objectives.homeward[1].targets[0].duplicate(true)]
-			if objective.id=="practice" and not cultivation_full(state): objective.targets = []
 			if objective.completed: objective.targets = []
 			result.objectives.append(objective)
 		if stage==result.stage_id: break

@@ -1,6 +1,7 @@
 class_name CultivationCombat
 extends RefCounted
 const Attribution = preload("res://scripts/simulation/battle_attribution.gd")
+const FOLLOWUP_STEP_USEC := 110_000
 
 var _simulation: WeakRef
 var sim: BattleSimulation:
@@ -10,6 +11,8 @@ var rules: T01CombatRules:
 var counters: Dictionary = {}
 var pending_delays: Dictionary = {}
 var pending_impacts := 0
+var thunder_pending: Dictionary = {}
+var thunder_free_at: Dictionary = {}
 
 func _init(battle: BattleSimulation) -> void:
 	_simulation = weakref(battle)
@@ -46,10 +49,11 @@ func ordered(member: PartyMemberState) -> Array:
 	entries.sort_custom(func(a: Dictionary, b: Dictionary): return a.cell.y < b.cell.y if a.cell.y != b.cell.y else a.cell.x < b.cell.x)
 	return entries
 
-func weapons(member: PartyMemberState, at: int) -> Array:
+func weapons(member: PartyMemberState, at: int, future := false) -> Array:
 	var result: Array = []
 	for entry: Dictionary in ordered(member):
-		if sim._definitions.has(entry.instance_id) and sim._definitions[entry.instance_id].category == "weapon" and not sim.timeline.blocked(entry.instance_id, at, true): result.append(entry.instance_id)
+		if not sim._definitions.has(entry.instance_id) or sim._definitions[entry.instance_id].category != "weapon": continue
+		if future or not sim.timeline.blocked(entry.instance_id, at, true): result.append(entry.instance_id)
 	return result
 
 func weapon_attack(item: ItemData) -> Dictionary:
@@ -71,16 +75,18 @@ func strongest(ids: Array) -> String:
 func cd_target(owner: PartyMemberState, caster: String, params: Dictionary, at: int, selection := "") -> String:
 	var enemy := params.has("delay_cd")
 	var target := source_for(owner) if enemy else owner
-	for entry: Dictionary in ordered(target):
+	if not selection.is_empty() and sim._owners.get(selection) != target: return ""
+	var candidates := ordered(target) if selection.is_empty() else [target.inventory.get_instance(selection)]
+	for entry: Dictionary in candidates:
+		if entry.is_empty(): continue
 		var id: String = entry.instance_id
-		if not selection.is_empty() and id != selection: continue
 		if id == caster or not sim.timeline.timers.has(id) or sim.timeline.full_cd(id) <= 0 or sim.timeline.blocked(id, at): continue
 		var item: ItemData = sim._definitions[id]
-		if item.combat.get("reject_external_cd",false): continue
+		if item.combat.get("reject_external_cd",false) or sim.timeline.remaining_at(id,at,true)>0: continue
 		if not enemy:
 			var p := data(target, item)
 			if p.has("advance_cd") or p.get("opcode") == "change_cd": continue
-			if sim.timeline.remaining(id) <= 0 or sim.timeline.remaining(id, true) > 0: continue
+			if sim.timeline.remaining_at(id,at) <= 0: continue
 			if params.get("opcode") == "dodge" and "穿刺" not in item.tags: continue
 			if params.get("name") == "清风涤尘" and not (item.category == "weapon" and "穿刺" in item.tags or item.category == "spell" and item.element == "base.element.wind"): continue
 		return id
@@ -90,16 +96,15 @@ func can_cast(id: String, at: int) -> bool:
 	var owner: PartyMemberState = sim._owners[id]
 	var p := data(owner, sim._definitions[id])
 	if p.is_empty(): return false
-	if p.opcode == "change_cd": return not cd_target(owner, id, p, at, sim.timeline.timers[id].selection).is_empty()
-	if p.opcode in ["command_weapon", "weapon_union", "weapon_barrier"]:
-		var ids := weapons(owner, at)
-		if ids.is_empty(): return false
-		var cost := rules.costs(owner, sim._definitions[id], at)
-		if p.opcode == "weapon_barrier": return true
-		if p.opcode == "command_weapon": ids = selected_weapons(owner,id,at)
-		if ids.is_empty(): return false
-		cost += participant_cost(owner, id, at)
-		return rules.can_pay(owner, cost)
+	if p.opcode == "change_cd":
+		var timer: Dictionary = sim.timeline.timers[id]
+		var selected: String = timer.selection if timer.auto or timer.request else ""
+		return not cd_target(owner, id, p, at, selected).is_empty()
+	if p.opcode == "weapon_barrier": return not weapons(owner, at).is_empty()
+	if p.opcode in ["command_weapon", "weapon_union"]:
+		var fee := _participant_quote(owner, id, at, true)
+		if fee.participants.is_empty(): return false
+		return rules.can_pay(owner, rules.costs(owner, sim._definitions[id], at) + fee.participant_total)
 	return true
 
 func activation_source(id: String, at: int, cost: Vector2) -> Dictionary:
@@ -111,6 +116,7 @@ func activation_source(id: String, at: int, cost: Vector2) -> Dictionary:
 	src = sim.record_trace.capture(src)
 	var event := src.duplicate(true)
 	event.entry = member.inventory.get_instance(id)
+	if event.spell.opcode == "tax_cast": event.target_id = source_for(member).id
 	rules.emit("item_activated", at, event)
 	return src
 
@@ -123,6 +129,12 @@ func _cast(id: String, at: int) -> void:
 	var owner: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
 	var p := data(owner, item)
+	var chosen := ""
+	if p.opcode == "change_cd":
+		var selection: String = sim.timeline.timers[id].selection
+		if sim.timeline.item_choices.has(id) and selection.is_empty(): return
+		chosen = cd_target(owner, id, p, at, selection)
+		if chosen.is_empty(): return
 	var fee := rules.pay_activation(id, at)
 	var src := activation_source(id, at, fee.cost)
 	var target := source_for(owner)
@@ -154,39 +166,124 @@ func _cast(id: String, at: int) -> void:
 			owner.weapon_enchantment = p.duplicate(true)
 			owner.weapon_enchantment.replay_sources=Attribution.sources(src)
 			rules.emit("temporary_buff", at, {"target_id": owner.id, "target_name": owner.definition.name, "label": "武器附魔", "value": p.get("ratio", 0)})
-		"weapon_barrier":
-			var weapon := strongest(weapons(owner, at))
-			add_barrier(owner, float(weapon_attack(sim._definitions[weapon]).value) * p.ratio, item.id)
-			if p.get("return_edge", false): owner.return_edge = item.id
-		"command_weapon", "weapon_union":
+		"weapon_barrier", "command_weapon":
+			_launch_weapon_spell(owner, src, fee, at)
+		"weapon_union":
 			var ids := fee.participants.keys()
 			rules.emit("replay_participants",at,{"items":ids})
 			var main := strongest(ids)
 			var parts: Array = []
-			var inherited: Array = []
 			for weapon: String in ids:
 				var def: ItemData = sim._definitions[weapon]
 				var cost: Vector2 = fee.participants[weapon]
 				rules.emit("resource_cost", at, {"stamina_cost": rules.resource_q(owner, cost.x), "spirit_cost": rules.resource_q(owner, cost.y), "replay_sources": Attribution.sources(rules.item_source(weapon))})
-				var a := weapon_attack(def)
-				var ratio := float(p.main_ratio if weapon == main else p.other_ratio) if p.opcode == "weapon_union" else 1.0
-				parts.append({"base": a.value * ratio, "element": def.element, "type": a.damage_type, "main": weapon == main, "original": a.value})
-				for effect: Dictionary in def.effects:
-					if effect.effect == "apply_status": inherited.append(effect)
+				var ratio := float(p.main_ratio if weapon == main else p.other_ratio)
+				for part: Dictionary in EquipmentMechanics.damage_parts(def, weapon_attack(def)):
+					part.base *= ratio
+					part.main = weapon == main
+					parts.append(part)
 			src.category = "weapon"
 			src.components = parts
 			src.damage_pct = p.get("weapon_pct", 0)
-			var result := rules.attack_item(owner, target, sim._definitions[main], weapon_attack(sim._definitions[main]), at, src)
-			for effect: Dictionary in inherited:
-				if result.get("talisman_blocked",false) and effect.target != "self": continue
-				if effect.gate == "hit" and result.hit or effect.gate == "hp_damage" and result.hp_loss > 0 or effect.gate == "always": rules.apply_status(owner if effect.target == "self" else target, effect.status, effect.value, owner, at)
+			var payload := {"source":src, "owner":owner, "target":target, "main":sim._definitions[main]}
+			var track: Dictionary = sim._registry.library.spell_timelines.get(item.id, {})
+			if sim is CultivationTraining or track.is_empty():
+				_resolve_union(payload, at)
+			else:
+				# Snapshot exactly the weapon instances whose costs and contributions were committed.
+				var entries: Array = []
+				for weapon: String in ids:
+					entries.append(owner.inventory.get_instance(weapon).duplicate(true))
+				payload.weapons = entries
+				payload.slot_at = at + int(track.slot_usec)
+				payload.strike_at = at + int(track.impact_usec)
+				var shared: Dictionary = sim._registry.library.spell_timelines[track.weaponSequence]
+				_queue_weapon_phase(payload, at + int(shared.impact_usec))
+				rules.emit("union_flight", at, {"entry":src.entry, "weapon_entries":entries})
 		"change_cd":
-			var chosen := cd_target(owner, id, p, at, sim.timeline.timers[id].selection)
-			sim.timeline.change_cd(chosen, roundi((p.delay_cd if p.has("delay_cd") else -p.advance_cd) * 1_000_000), at)
+			var recipient: PartyMemberState = sim._owners[chosen]
+			var entry := recipient.inventory.get_instance(chosen).duplicate(true)
+			if sim.timeline.change_cd(chosen, roundi((p.delay_cd if p.has("delay_cd") else -p.advance_cd) * 1_000_000), at):
+				rules.emit("spell_impact", at, {"target_id": recipient.id, "target_entry": entry, "enemy_item": recipient != owner})
 		_:
 			push_error("Prepared spell cannot be directly cast: " + p.opcode)
 	sim.equipment.completed(id,at,Vector2(src.stamina_cost,src.spirit_cost))
 	sim.timeline.restart(id, at)
+
+func _launch_weapon_spell(owner: PartyMemberState, src: Dictionary, fee: T01CombatRules.ActionFee, at: int) -> void:
+	var command: bool = src.spell.opcode == "command_weapon"
+	var weapon: String = fee.participants.keys()[0] if command else strongest(weapons(owner, at))
+	var payload := {"owner": owner, "target": owner, "source": src, "weapon": weapon,
+		"weapon_entry": owner.inventory.get_instance(weapon).duplicate(true)}
+	if command:
+		rules.emit("replay_participants", at, {"items": [weapon]})
+		payload.cost = fee.participants[weapon]
+	else:
+		payload.amount = float(weapon_attack(sim._definitions[weapon]).value) * src.spell.ratio
+	var track: Dictionary = sim._registry.library.spell_timelines.get(src.item_id, {})
+	# Non-combat cultivation settles the entire paid action in its original turn.
+	if sim is CultivationTraining or track.is_empty():
+		if command: _command_weapon(payload, at)
+		else: _weapon_barrier(payload)
+		return
+	if command:
+		payload.finish_at = at + int(track.command_usec)
+		sim.timeline.timers[weapon].command_id = src.record_action_id
+	_queue_weapon_phase(payload, at + int(track.impact_usec))
+	rules.emit("spell_launch", at, {"target_id": owner.id, "entry": src.entry, "weapon_entry": payload.weapon_entry})
+
+func _queue_weapon_phase(payload: Dictionary, due: int) -> void:
+	pending_impacts += 1
+	sim.set_spell_deadline(payload.source.record_action_id, due)
+	sim.queue.schedule(due, "spell_arrival", payload)
+
+func _union_phase(payload: Dictionary, at: int) -> void:
+	if at < payload.slot_at:
+		rules.emit("union_converge", at, {"weapon_entries":payload.weapons})
+		_queue_weapon_phase(payload, payload.slot_at)
+	elif at < payload.strike_at:
+		rules.emit("spell_launch", at, {"entry":payload.source.entry, "target_id":payload.target.id, "weapon_entries":payload.weapons})
+		_queue_weapon_phase(payload, payload.strike_at)
+	elif _resolve_union(payload, at):
+		rules.emit("spell_impact", at, {"target_id":payload.target.id})
+
+func _resolve_union(payload: Dictionary, at: int) -> bool:
+	var owner: PartyMemberState = payload.owner
+	var target: PartyMemberState = payload.target
+	var main: ItemData = payload.main
+	var result := rules.attack_item(owner, target, main, weapon_attack(main), at, payload.source)
+	return result.hit
+
+func _weapon_barrier(payload: Dictionary) -> void:
+	var src: Dictionary = payload.source
+	add_barrier(payload.owner, payload.amount, src.item_id)
+	if src.spell.get("return_edge", false): payload.owner.return_edge = src.item_id
+
+func _command_weapon(payload: Dictionary, at: int) -> void:
+	var weapon: String = payload.weapon
+	var remaining := sim.timeline.remaining(weapon)
+	if remaining > 0: sim.timeline.change_cd(weapon, -remaining, at)
+	rules.activate_commanded_weapon(weapon, at, payload.cost, payload.source)
+
+func _weapon_contact(payload: Dictionary, at: int) -> void:
+	var owner: PartyMemberState = payload.owner
+	var timer: Dictionary = sim.timeline.timers.get(payload.weapon, {})
+	if payload.has("finish_at"):
+		if timer.get("command_id") != payload.source.record_action_id: return
+		if at >= payload.finish_at:
+			# A newly applied root/freeze must not let the paid attack bypass control.
+			if sim.timeline.blocked(payload.weapon, at) or owner.paralyzed_until > at:
+				# Normal timeline wakes also cover early cleanses.
+				timer.waiting_command = payload
+				pending_impacts += 1
+				return
+			timer.erase("command_id")
+			_command_weapon(payload, at)
+			return
+		_queue_weapon_phase(payload, payload.finish_at)
+	else:
+		_weapon_barrier(payload)
+	rules.emit("spell_impact", at, {"target_id": owner.id, "weapon_entry": payload.weapon_entry})
 
 func arrive(payload: Dictionary, at: int) -> void:
 	pending_impacts -= 1
@@ -196,7 +293,13 @@ func arrive(payload: Dictionary, at: int) -> void:
 	# Log status spent at impact on the same row as the attack result.
 	src.record_at = at
 	sim.record_trace.resume(src)
-	if src.get("record_mode") == "counter":
+	if src.get("record_mode") == "followup":
+		_followup_attack(payload.owner, payload.target, payload.item, payload.first, at, payload.params, true)
+	elif payload.has("weapons"):
+		_union_phase(payload, at)
+	elif payload.has("weapon"):
+		_weapon_contact(payload, at)
+	elif src.get("record_mode") == "counter":
 		_counter_attack(payload.owner, payload.target, src.spell.damage, src.spell.element, src.spell, at)
 	else:
 		spell_attack(payload.owner, payload.target, payload.item, src.spell, src, at)
@@ -234,8 +337,15 @@ func instance(member: PartyMemberState, item_id: String) -> String:
 		if sim._owners[id] == member and sim._definitions[id].id == item_id: return id
 	return ""
 
+func has_reserve(member: PartyMemberState, opcode: String) -> bool:
+	match opcode:
+		"guard_critical": return not member.mountain_guard.is_empty()
+		"force_critical": return not member.mountain_strike.is_empty()
+	return false
+
 func prepared(member: PartyMemberState, opcode: String, at: int) -> String:
 	if member.hp <= 0 or member.paralyzed_until > at: return ""
+	if has_reserve(member, opcode): return ""
 	for entry: Dictionary in ordered(member):
 		var id: String = entry.instance_id
 		if not sim.timeline.timers.has(id) or sim._definitions[id].combat.get("opcode") != opcode: continue
@@ -246,6 +356,11 @@ func prepared(member: PartyMemberState, opcode: String, at: int) -> String:
 		if rules.can_pay(member, cost): return id
 	return ""
 
+func store_reserve(member: PartyMemberState, opcode: String, at: int) -> void:
+	if sim is CultivationTraining or opcode not in ["guard_critical", "force_critical"]: return
+	var id := prepared(member, opcode, at)
+	if not id.is_empty(): trigger(id, at)
+
 func trigger(id: String, at: int) -> Dictionary:
 	var p := data(sim._owners[id], sim._definitions[id])
 	sim.timeline.timers[id].triggering = true
@@ -254,7 +369,12 @@ func trigger(id: String, at: int) -> Dictionary:
 	if not allowed: return {}
 	sim.record_trace.begin(rules.record_source(sim._owners[id], rules.item_source(id)), at, "prepared")
 	p.record_source = activation_source(id, at, rules.pay_activation(id, at).cost)
-	var description: String = {"dodge": "闪避本次攻击", "force_critical": "强化本次暴击", "guard_critical": "抵挡本次暴击", "followup": "触发武器追击"}.get(p.opcode, "")
+	if p.opcode == "guard_critical":
+		# Store the paid cast, including its attribution for 蓄岳. No second payment on hit.
+		sim._owners[id].mountain_guard = p
+	elif p.opcode == "force_critical":
+		sim._owners[id].mountain_strike = p
+	var description: String = {"dodge": "闪避本次攻击", "force_critical": "破岳", "guard_critical": "守岳", "followup": "触发武器追击"}.get(p.opcode, "")
 	if not description.is_empty(): rules.emit("temporary_buff", at, {"target_id": sim._owners[id].id, "target_name": sim._owners[id].definition.name, "label": description})
 	sim.record_trace.end()
 	sim.timeline.restart(id, at)
@@ -334,7 +454,8 @@ func damage_bonus(owner: PartyMemberState, target: PartyMemberState, element: St
 			if general(owner, "metal", 1, "兵心"): value += .1
 			if attack_type == "钝击" and general(owner, "earth", 1, "重兵"): value += .1
 		if element == "wood" and general(owner, element, 5, "生杀并济") and rules.layers(owner, "生机") > 0 and (rules.layers(target, "毒蚀") > 0 or rules.layers(target, "缠绕") > 0): value += .1
-		if element == "water" and general(owner, element, 5, "玄水两仪") and rules.layers(owner, "润脉") > 0 and (rules.layers(target, "枯脉") > 0 or rules.layers(target, "寒霜") > 0): value += .1
+		if element == "water" and general(owner, element, 5, "玄水两仪"):
+			if source.get("water_balance_before", rules.layers(owner, "润脉") > 0 and (rules.layers(target, "枯脉") > 0 or rules.layers(target, "寒霜") > 0)): value += .1
 		if element == "fire" and general(owner, element, 1, "蓄炎") and source.get("flame", 0) > 0: value += .1
 	if element == "thunder" and target.definition.get("race", "") in ["ghost", "demon", "monster", "鬼", "鬼物", "妖", "妖族", "魔", "魔族"]:
 		value += .2 + (float(p.get("race_bonus", 0)) if source.get("primary", false) else 0.0)
@@ -385,6 +506,29 @@ func absorption(member: PartyMemberState) -> float:
 	if not member.thunder_shields.is_empty(): return .8 if spec(member,"thunder",4,"雷罡凝实") else .6
 	return .3
 
+func armor_counter(defender: PartyMemberState, attacker: PartyMemberState, loss: float, at: int) -> void:
+	# One contribution per completed attack, even when several damage components hit armor.
+	for entry: Dictionary in ordered(defender):
+		var id: String = entry.instance_id
+		if not sim.timeline.timers.has(id) or not sim.timeline.timers[id].enabled: continue
+		var item: ItemData = sim._definitions[id]
+		if item.combat.get("opcode") != "armor_counter": continue
+		defender.stored_armor_loss = minf(item.combat.armor_store_cap, rules.q(defender.stored_armor_loss + loss))
+		if attacker.hp <= 0: return
+		var ready := prepared(defender, "armor_counter", at)
+		if ready.is_empty(): return
+		var p := trigger(ready, at)
+		if p.is_empty(): return
+		var stored := defender.stored_armor_loss
+		defender.stored_armor_loss = 0.0
+		if p.has("armor_per_layer"):
+			var layers := floori(stored / p.armor_per_layer)
+			if layers == 0: p.statuses = []
+			else:
+				for effect: Dictionary in p.statuses: effect.count *= layers
+		counter_attack(defender, attacker, p.damage + stored * p.ratio, p.element, p, at)
+		return
+
 func counter_attack(owner: PartyMemberState, target: PartyMemberState, value: float, element: String, p: Dictionary, at: int) -> void:
 	if owner.hp<=0 or target.hp<=0: return
 	var source := rules.record_source(owner, {"label": p.get("name", "返剑"), "item_id": p.get("id", "")})
@@ -395,6 +539,9 @@ func counter_attack(owner: PartyMemberState, target: PartyMemberState, value: fl
 	else: sim.record_trace.begin(source, at, "counter")
 	var track: Dictionary = sim._registry.library.spell_timelines.get(p.get("id", ""), {})
 	if track.get("impact_usec", 0) > 0:
+		# Freeze damage and status counts before the next charge cycle can start.
+		source.spell.damage = value
+		if p.has("statuses"): source.spell.statuses = p.statuses.duplicate(true)
 		var due := at + int(track.impact_usec)
 		pending_impacts += 1
 		sim.set_spell_deadline(source.record_action_id, due)
@@ -445,16 +592,20 @@ func _shield_broken(defender: PartyMemberState, attacker: PartyMemberState, cont
 			var p := trigger(id,at)
 			if not p.is_empty(): counter_attack(defender,attacker,p.damage,"thunder",p,at)
 
-func after_primary(owner: PartyMemberState, target: PartyMemberState, item: ItemData, p: Dictionary, before: Dictionary, result: Dictionary, source: Dictionary, at: int, context: Dictionary) -> void:
-	if owner.hp<=0: return
+func after_primary(owner: PartyMemberState, target: PartyMemberState, item: ItemData, p: Dictionary, before: Dictionary, result: Dictionary, source: Dictionary, at: int, context: Dictionary) -> float:
+	if owner.hp<=0: return 0.0
+	# Count only armor actually lost to this attack's burst, never unrelated status ticks.
+	var burst_armor_loss := 0.0
 	if target.hp>0 and p.has("burst_status") and int(before[p.burst_status])>0 and (not p.get("burst_armor_only",false) or result.post_shield>0):
 		var value: float = before[p.burst_status]*p.burst_ratio
 		if p.get("burst_armor_only",false):
 			var adjusted := rules.adjusted_damage(owner,target,value,"法术型",item.element,at,{"kind":"derived","damage_pct":p.get("burst_pct",0)},false)
-			var actual := rules.q(minf(target.armor,adjusted))
-			target.armor=rules.q(target.armor-actual)
-			rules.emit("armor_only",at,{"value":actual,"target_name":target.definition.name,"label":"熔爆"})
-		else: rules.damage(owner,target,value,"法术型",item.element,at,{"kind":"derived","label":p.name,"damage_pct":p.get("burst_pct",0)},false,context)
+			burst_armor_loss = rules.q(minf(target.armor,adjusted))
+			target.armor=rules.q(target.armor-burst_armor_loss)
+			rules.emit("armor_only",at,{"value":burst_armor_loss,"target_name":target.definition.name,"label":"熔爆"})
+		else:
+			var burst := rules.damage(owner,target,value,"法术型",item.element,at,{"kind":"derived","label":p.name,"damage_pct":p.get("burst_pct",0)},false,context)
+			burst_armor_loss = burst.get("armor_loss", 0.0)
 	if item.element=="base.element.fire" and result.armor_loss>0 and before["破甲"]>0 and spec(owner,"fire",1,"熔痕") and target.combat_statuses.has("破甲"):
 		var previous: int = target.combat_statuses["破甲"].next
 		target.combat_statuses["破甲"].next=at+10_000_000
@@ -488,20 +639,115 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 		rules.restore(owner,"spirit",portion*share,at,-1.0,source)
 		rules.restore(owner,"stamina",portion*(1-share),at,-1.0,source)
 	if result.hp_loss>0 and before["流血"]>0 and spec(owner,"metal",5,"血势不绝"): rules.apply_status(target,"流血",1,owner,at)
-	if item.element=="base.element.thunder" and result.effective>0: lightning(owner,target,p,at,context)
+	if item.element=="base.element.thunder" and result.effective>0: lightning(owner,target,item.id,p,at)
+	return burst_armor_loss
 
 func _record_refresh(target: PartyMemberState, status: String, previous: int, until: int, at: int) -> void:
 	if until <= previous: return
 	rules.emit("status_applied", at, {"target_id": target.id, "target_name": target.definition.name, "status": status, "layers_before": rules.layers(target, status), "layers": rules.layers(target, status), "value": 0, "previous_expiry": previous, "expires": until})
 
-func lightning(owner: PartyMemberState, target: PartyMemberState, p: Dictionary, at: int, context: Dictionary) -> void:
-	var strikes := 0
-	if rules.layers(target,"雷印")>=10:
-		strikes=2 if rules.layers(target,"雷印")>=20 and spec(owner,"thunder",5,"双霆引印") else 1
-	var new_chain := 0
+# Each target has a FIFO of eligible reactions. Reserve only the opportunity:
+# the real pool remains visible until contact, and may still be dispelled.
+func lightning(owner: PartyMemberState, target: PartyMemberState, item_id: String, p: Dictionary, at: int) -> void:
+	if owner.hp <= 0 or target.hp <= 0: return
+	var total_marks := rules.layers(target, "雷印")
+	var total_links := rules.layers(target, "连环")
+	if total_marks < 10 and total_links == 0: return
+	var marks := total_marks
+	var links := total_links
+	var line: Array = thunder_pending.get_or_add(target.id, [])
+	var ordinal := int(counters.get(owner.id + ":chain", 0))
+	var no_cost := spec(owner, "thunder", 5, "连霆不绝")
+	for pending: Dictionary in line:
+		if pending.effect == CultivationLibrary.THUNDER_STRIKE:
+			if _has_thunder_layers(pending, total_marks - marks): marks -= 10
+		else:
+			if not _has_thunder_layers(pending, total_links - links): continue
+			ordinal += 1
+			if not no_cost or ordinal % 5 != 0: links -= 1
+	var strikes := 2 if marks >= 20 and spec(owner, "thunder", 5, "双霆引印") else int(marks >= 10)
+	var extra: bool = p.get("extra_chain", false)
+	var effects := []
 	for i in strikes:
-		if owner.hp<=0 or target.hp<=0 or rules.layers(target,"雷印")<10: break
-		sim.record_trace.begin(sim.record_trace.capture(rules.record_source(owner, Attribution.status_context(target,"雷印",10).merged({"label":"雷击"}))), at, "derived")
+		effects.append(CultivationLibrary.THUNDER_STRIKE)
+	var chains := int(strikes == 0) + int(extra)
+	for i in chains:
+		if links <= 0: break
+		effects.append(CultivationLibrary.THUNDER_CHAIN)
+		ordinal += 1
+		if not no_cost or ordinal % 5 != 0: links -= 1
+	if effects.is_empty(): return
+
+	var parent := sim.record_trace.current().duplicate(true)
+	var track: Dictionary = sim._registry.library.spell_timelines.get(item_id, {})
+	var due := maxi(at + int(track.get("duration_usec", 0)), thunder_free_at.get(target.id, 0))
+	var group := {"new_links": 0}
+	for i in effects.size():
+		var effect: String = effects[i]
+		var status := "雷印" if effect == CultivationLibrary.THUNDER_STRIKE else "连环"
+		var pool: Dictionary = target.combat_statuses[status]
+		var job := {"owner":owner, "target":target, "p":p, "parent":parent, "effect":effect,
+			"status":status, "last_serial":pool.batches.back().serial, "extra":extra and i >= strikes and (strikes > 0 or i == 1),
+			"group":group, "last":i == effects.size() - 1}
+		line.append(job)
+		pending_impacts += 1
+		sim.queue.schedule(due, "thunder_launch", {"target":target.id})
+		if line.size() == 1: sim.set_spell_deadline("thunder:" + target.id, due)
+		job.launch = due
+		due += int(sim._registry.library.derived_timelines[effect].duration_usec)
+	thunder_free_at[target.id] = due
+
+func _has_thunder_layers(job: Dictionary, reserved := 0) -> bool:
+	# Dispelled batches cannot claim new marks on a subsequent attack.
+	var needed := reserved + (10 if job.status == "雷印" else 1)
+	for batch: Dictionary in job.target.combat_statuses.get(job.status, {}).get("batches", []):
+		if batch.serial > job.last_serial: break
+		needed -= int(batch.count)
+		if needed <= 0: return true
+	return false
+
+func thunder_step(target_id: String, at: int, launch: bool) -> void:
+	var line: Array = thunder_pending[target_id]
+	var job: Dictionary = line.front()
+	var owner: PartyMemberState = job.owner
+	var target: PartyMemberState = job.target
+	var key := "thunder:" + target_id
+	var valid := owner.hp > 0 and target.hp > 0 and _has_thunder_layers(job)
+	if launch and valid:
+		var track: Dictionary = sim._registry.library.derived_timelines[job.effect]
+		var contact := at + int(track.contact_usec)
+		sim.record_trace.resume(job.parent)
+		rules.emit("thunder_launch", at, {"target_id":target_id, "effect":job.effect})
+		sim.record_trace.end()
+		sim.set_spell_deadline(key, contact)
+		sim.queue.schedule(contact, "thunder_contact", {"target":target_id})
+		return
+	line.pop_front()
+	pending_impacts -= 1
+	sim.set_spell_deadline(key, -1 if line.is_empty() else line.front().launch)
+	if valid:
+		_thunder_hit(job, at)
+	elif not launch:
+		# The original pool was removed between the first cel and contact.
+		sim.record_trace.resume(job.parent)
+		rules.emit("thunder_cancel", at, {"target_id":target_id, "launch_usec":job.launch})
+		sim.record_trace.end()
+	if job.last and job.group.new_links > 0 and target.hp > 0:
+		sim.record_trace.resume(job.parent)
+		rules.apply_status(target, "连环", job.group.new_links, owner, at)
+		sim.record_trace.end()
+
+func _thunder_hit(job: Dictionary, at: int) -> void:
+	var owner: PartyMemberState = job.owner
+	var target: PartyMemberState = job.target
+	var p: Dictionary = job.p
+	var context := {"special":has_special(target)}
+	var strike: bool = job.effect == CultivationLibrary.THUNDER_STRIKE
+	sim.record_trace.resume(job.parent)
+	var details := Attribution.status_context(target, job.status, 10 if strike else -1)
+	details.label = "雷击" if strike else "连环"
+	sim.record_trace.begin(sim.record_trace.capture(rules.record_source(owner,details)),at,"derived")
+	if strike:
 		rules.consume(target,"雷印",10)
 		var highest := 0.0
 		for entry: Dictionary in owner.inventory.get_instances():
@@ -511,24 +757,20 @@ func lightning(owner: PartyMemberState, target: PartyMemberState, p: Dictionary,
 				highest=maxf(highest,float(candidate.damage)*(1+float(candidate.get("damage_pct",0))))
 			elif def.category in ["weapon","artifact"]: highest=maxf(highest,float(weapon_attack(def).get("value",0)))
 		var add := bonus(owner,"thunder",2,"震印",.1)+bonus(owner,"thunder",4,"雷印震威",.2)+float(p.get("strike_bonus",0))
-		rules.damage(owner,target,highest*1.5,"法术型","base.element.thunder",at,{"kind":"derived","label":"雷击","damage_pct":add},false,context)
+		rules.damage(owner,target,highest*1.5,"法术型","base.element.thunder",at,{"kind":"derived","label":"雷击","derived_effect":job.effect,"damage_pct":add},false,context)
 		rules.paralyze(target,at)
 		if spec(owner,"thunder",1,"留印"): rules.apply_status(target,"雷印",3,owner,at)
-		if spec(owner,"thunder",3,"雷击成环"): new_chain+=2
-		sim.record_trace.end()
-	var chains := (1 if strikes>0 else 2) if p.get("extra_chain",false) else (0 if strikes>0 else 1)
-	for i in chains:
-		if owner.hp<=0 or target.hp<=0 or rules.layers(target,"连环")<=0: break
-		sim.record_trace.begin(sim.record_trace.capture(rules.record_source(owner, Attribution.status_context(target,"连环").merged({"label":"连环"}))), at, "derived")
+		if spec(owner,"thunder",3,"雷击成环"): job.group.new_links += 2
+	else:
 		var n := rules.layers(target,"连环")
 		var ordinal := count(owner,"chain")
 		if not (spec(owner,"thunder",5,"连霆不绝") and ordinal%5==0): rules.consume(target,"连环",1)
 		var add := bonus(owner,"thunder",2,"连霆",.1)+bonus(owner,"thunder",4,"连霆增势",.2)
-		if p.get("extra_chain",false) and (strikes>0 or i==1): add+=float(p.get("chain_bonus",0))
-		rules.damage(owner,target,n*2,"法术型","base.element.thunder",at,{"kind":"derived","label":"连环","damage_pct":add},false,context)
+		if job.extra: add+=float(p.get("chain_bonus",0))
+		rules.damage(owner,target,n*2,"法术型","base.element.thunder",at,{"kind":"derived","label":"连环","derived_effect":job.effect,"damage_pct":add},false,context)
 		if spec(owner,"thunder",3,"连环回蕴"): rules.apply_status(owner,"雷蕴",1,owner,at)
-		sim.record_trace.end()
-	if new_chain>0 and target.hp>0: rules.apply_status(target,"连环",new_chain,owner,at)
+	sim.record_trace.end()
+	sim.record_trace.end()
 
 func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: float, at: int) -> void:
 	var id := prepared(owner,"followup",at)
@@ -539,7 +781,12 @@ func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData,
 	if guaranteed and p.is_empty(): return
 	var source := sim.record_trace.capture(rules.record_source(owner, {"item_id": item.id, "label": "追风式" if guaranteed else "失衡追击"}))
 	sim.record_trace.begin(source, at, "followup")
-	_followup_attack(owner, target, item, first, at, p, guaranteed)
+	if guaranteed:
+		# Pay once at the original contact. Roll the independent hit at the second contact.
+		_queue_weapon_phase({"owner":owner, "target":target, "item":item, "first":first,
+			"params":p, "source":sim.record_trace.current().duplicate(true)}, at + FOLLOWUP_STEP_USEC)
+	else:
+		_followup_attack(owner, target, item, first, at, p, false)
 	sim.record_trace.end()
 
 func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: float, at: int, p: Dictionary, guaranteed: bool) -> void:
@@ -553,7 +800,7 @@ func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: I
 	var ratio := .5+float(p.get("followup_bonus",0))+(float(p.get("pierce_bonus",0)) if pierce else 0.0)
 	if spec(owner,"wind",5,"逐影连锋"): ratio+=.5 if pierce else .25
 	if not guaranteed: rules.half_consume(target,"失衡")
-	rules.damage(owner,target,first*ratio,weapon_attack(item).damage_type,item.element,at,{"kind":"followup","adjusted":true,"label":"追风式" if guaranteed else "失衡追击"},false,{"special":has_special(target)})
+	rules.damage(owner,target,first*ratio,weapon_attack(item).damage_type,item.element,at,{"kind":"followup","adjusted":true,"rapid_followup":guaranteed,"label":"追风式" if guaranteed else "失衡追击"},false,{"special":has_special(target)})
 	if spec(owner,"wind",3,"乘隙化影"): rules.apply_status(owner,"轻灵",2,owner,at)
 
 func initial_delay(source: PartyMemberState, status: String) -> int:
@@ -682,23 +929,30 @@ func flush_delays(member: PartyMemberState, at: int) -> void:
 		if not sim.timeline.change_cd(id,2_000_000,at): break
 		pending_delays[member.id]-=1
 
+static func has_base_fee(item: ItemData) -> bool:
+	return item.stamina_cost > 0 or item.spirit_cost > 0 or item.combat.get("hp_cost", 0) > 0
+
 func tax_attempt(id: String, at: int) -> bool:
 	var member: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
-	if item.stamina_cost<=0 and item.spirit_cost<=0: return true
+	if not has_base_fee(item): return true
 	var enemy := source_for(member)
 	var tax := prepared(enemy,"tax_cast",at)
 	if tax.is_empty(): return true
-	var fee := quote_participants(id, at)
+	var union: bool = data(member, item).get("opcode") == "weapon_union"
+	var fee: T01CombatRules.ActionFee = null if union else quote_participants(id, at)
 	var p := trigger(tax,at)
 	if p.is_empty(): return true
 	var extra := Vector2(item.stamina_cost,item.spirit_cost)*float(p.surcharge)
+	if union: fee = quote_participants(id, at, extra)
 	fee = rules.quote_fee(id, at, extra, fee)
+	fee.hp_cost = rules.resource_q(member, fee.hp_cost * (1.0 + float(p.surcharge)))
 	var total := fee.cost + fee.participant_total
-	var enough := rules.can_pay(member, total)
+	var enough := member.hp > fee.hp_cost and rules.can_pay(member, total) and (not union or not fee.participants.is_empty())
 	# New injury is applied after the fee snapshot and cannot affect this cast.
 	if enough: sim.state.item_runtime[id].fee_override = fee
 	sim.record_trace.resume(p.record_source)
+	rules.emit("cast_tax_applied", at, rules.item_source(id))
 	rules.apply_status(member,"重伤",p.injury,enemy,at)
 	if not enough:
 		sim.timeline.activation_failed(id,at,"cast_tax")
@@ -710,33 +964,69 @@ func tax_attempt(id: String, at: int) -> bool:
 func injury_event(source: PartyMemberState, at: int) -> void:
 	if spec(source,"earth",3,"伤深养韧") and count(source,"injury")%4==0: rules.apply_status(source,"坚韧",1,source,at)
 
-func selected_weapons(owner: PartyMemberState, caster: String, at: int) -> Array:
-	var ids := weapons(owner,at)
+func selected_weapons(owner: PartyMemberState, caster: String, at: int, future := false) -> Array:
 	var selected: String = sim.timeline.timers[caster].selection
-	if not selected.is_empty(): return [selected] if selected in ids else []
-	return [ids[0]] if not ids.is_empty() else []
+	for id: String in weapons(owner, at, future):
+		if not selected.is_empty() and selected != id: continue
+		var item: ItemData = sim._definitions[id]
+		# The spell checks combined affordability at the discounted rate.
+		if not future and item.combat.get("reject_external_cd", false) and sim.timeline.remaining_at(id, at) > 0: continue
+		if sim.timeline.timers[id].has("command_id") or sim.timeline.timers[id].get("block_next", false): continue
+		if not owner.can_use_item(item) or not sim.item_rules.available(id): continue
+		if not BattleItemRules.conditions_met(owner, item) or not sim.equipment.can_activate(id, at): continue
+		if not weapon_attack(item).is_empty(): return [id]
+	return []
 
-func quote_participants(id: String, at: int) -> T01CombatRules.ActionFee:
-	var owner: PartyMemberState = sim._owners[id]
-	var fee := _participant_quote(owner, id, at, true)
-	if not fee.participants.is_empty() and rules.active_injury(owner, at) > 0:
-		var uninjured := participant_cost(owner, id, at, false)
-		if fee.participant_total.x > uninjured.x or fee.participant_total.y > uninjured.y:
-			fee.injury_source = status_source(owner, "重伤")
-	return fee
+func quote_participants(id: String, at: int, surcharge := Vector2.ZERO) -> T01CombatRules.ActionFee:
+	return _participant_quote(sim._owners[id], id, at, true, surcharge)
 
-func participant_cost(owner: PartyMemberState, id: String, at: int, include_injury := true) -> Vector2:
-	return _participant_quote(owner, id, at, include_injury).participant_total
+func has_future_weapon_cast(owner: PartyMemberState, id: String, at: int) -> bool:
+	# Entry delays, control and injury expire. A spell fee alone cannot fund a strike.
+	var fee := _participant_quote(owner, id, at, false, Vector2.ZERO, true)
+	if fee.participants.is_empty(): return false
+	# A union reserves the spell cost before accepting its first participant.
+	if sim._definitions[id].combat.opcode == "weapon_union": return true
+	var spell_cost := rules.costs(owner, sim._definitions[id], at, 1.0, Vector2.ZERO, false)
+	if rules.can_pay(owner, spell_cost + fee.participant_total): return true
+	# A costly weapon still entering the board may hide a cheaper, usable target.
+	var current := _participant_quote(owner, id, at, false)
+	return not current.participants.is_empty() and rules.can_pay(owner, spell_cost + current.participant_total)
 
-func _participant_quote(owner: PartyMemberState, id: String, at: int, include_injury: bool) -> T01CombatRules.ActionFee:
+func _participant_quote(owner: PartyMemberState, id: String, at: int, include_injury: bool, surcharge := Vector2.ZERO, future := false) -> T01CombatRules.ActionFee:
 	var fee := T01CombatRules.ActionFee.new()
-	var opcode: String = data(owner, sim._definitions[id]).get("opcode", "")
+	var params := data(owner, sim._definitions[id])
+	var opcode: String = params.get("opcode", "")
 	if opcode not in ["command_weapon", "weapon_union"]: return fee
-	fee.participant_scale = 0.5 if opcode == "weapon_union" else 1.0
-	var ids := selected_weapons(owner,id,at) if opcode=="command_weapon" else weapons(owner,at)
-	for weapon: String in ids:
-		var cost := rules.costs(owner,sim._definitions[weapon],at,fee.participant_scale,Vector2.ZERO,include_injury)
+	var union := opcode == "weapon_union"
+	fee.participant_scale = 0.5 if union else float(params.weapon_cost_scale)
+	var ids := weapons(owner, at, future) if union else selected_weapons(owner, id, at, future)
+	var reserved := Vector2.ZERO
+	var ranked := ids.duplicate()
+	var power := {}
+	if union:
+		# Keep the board order as an explicit tie-breaker. Godot sorts are unstable.
+		reserved = rules.costs(owner, sim._definitions[id], at, 1.0, surcharge, include_injury)
+		var order := {}
+		for index in ids.size():
+			var key: String = ids[index]
+			power[key] = float(weapon_attack(sim._definitions[key]).get("value", -1))
+			order[key] = index
+		ranked.sort_custom(func(a, b): return order[a] < order[b] if power[a] == power[b] else power[a] > power[b])
+	var injured := include_injury and rules.active_injury(owner, at) > 0
+	var selected := {}
+	for weapon: String in ranked:
+		if union and power[weapon] < 0: continue
+		var item: ItemData = sim._definitions[weapon]
+		var cost := rules.costs(owner, item, at, fee.participant_scale, Vector2.ZERO, include_injury)
 		var rounded := Vector2(rules.q(cost.x), rules.q(cost.y))
-		fee.participants[weapon] = rounded
+		if union and not rules.can_pay(owner, reserved + fee.participant_total + rounded): continue
+		selected[weapon] = rounded
 		fee.participant_total += rounded
+		if injured and fee.injury_source == null:
+			var base := rules.costs(owner, item, at, fee.participant_scale, Vector2.ZERO, false)
+			if rounded.x > rules.q(base.x) + 0.00001 or rounded.y > rules.q(base.y) + 0.00001:
+				fee.injury_source = status_source(owner, "重伤")
+	# Preserve the existing component resolution, replay and training award order.
+	for weapon: String in ids:
+		if selected.has(weapon): fee.participants[weapon] = selected[weapon]
 	return fee

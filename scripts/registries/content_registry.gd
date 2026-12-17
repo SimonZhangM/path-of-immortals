@@ -75,6 +75,14 @@ func load_base_content() -> bool:
 		if (not board.pending_art or not board.texture_path.is_empty()) and not _board_texture_exists(board.texture_path):
 			errors.append("Missing board texture: " + board.texture_path)
 	for item: ItemData in _items.values():
+		for key in ["combo_accuracy", "combo_advance", "delay_agility"]:
+			if not item.combat.has(key): continue
+			var link: Dictionary = item.combat[key]
+			var source: ItemData = _items.get(link.source)
+			if source == null or (key == "delay_agility" and not source.effects.any(func(e: Dictionary): return e.effect == "delay_cooldown")) or (key != "delay_agility" and source.combat.get("multi_hit", {}).get("count") != 2):
+				errors.append("Invalid passive source: " + item.id)
+			if key == "combo_advance" and (not _items.has(link.target) or _items[link.target].cooldown_usec <= 0):
+				errors.append("Invalid cooldown target: " + item.id)
 		for effect: Dictionary in item.effects:
 			if effect.effect == "prime_item_attack" and (not _items.has(effect.target_item) or not _items[effect.target_item].effects.any(func(e: Dictionary): return e.effect == "damage")):
 				errors.append("Unknown/non-attacking enhancement target: " + item.id)
@@ -232,7 +240,7 @@ func register_cultivation(raw: Dictionary) -> bool:
 func register_board(raw: Dictionary) -> bool:
 	var error := _validate_identity(raw)
 	if error.is_empty() and not BoardLayout.validate(raw):
-		error = "board requires source dimensions and five increasing grid lines per axis"
+		error = "board requires source dimensions and at least two increasing grid lines per axis"
 	if not error.is_empty():
 		return _reject(raw, error)
 	_boards[raw["id"]] = BoardLayout.new(raw)

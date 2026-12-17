@@ -16,10 +16,12 @@ func _draw() -> void:
 	elif symbol == "half_play":
 		var caption := "0.5"
 		var font := get_theme_font("font")
-		var font_size := 8
+		var font_size := 9
 		var width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 		var ink := CooldownRing.ink_vertical_bounds(font, caption, font_size)
-		var baseline := 8.5 - (ink.x + ink.y) * 0.5
+		# Convert the 2px lift to the button's 25-unit drawing grid.
+		var pixels_per_unit := size.y / 25.0 * get_global_transform_with_canvas().y.length()
+		var baseline := 8.5 - 2.0 / pixels_per_unit - (ink.x + ink.y) * 0.5
 		draw_string(font, Vector2(center.x - width * 0.5, baseline), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color)
 		_draw_play_triangle(Vector2(center.x, 17.0), 0.5, color)
 	elif symbol == "double":

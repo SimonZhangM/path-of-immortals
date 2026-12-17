@@ -85,7 +85,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		if not _awaiting_layout and tooltip.get_global_rect().has_point(event.position):
-			if event.button_index == MOUSE_BUTTON_LEFT and is_instance_valid(tooltip.details_button) and tooltip.details_button.get_global_rect().has_point(event.position): return
+			if event.button_index == MOUSE_BUTTON_LEFT:
+				for button in [tooltip.details_button, tooltip.admission_button]:
+					if is_instance_valid(button) and button.get_global_rect().has_point(event.position): return
 			# Prevent the battle/map outside-right-click handler closing its panel.
 			get_viewport().set_input_as_handled()
 		elif event.pressed:
@@ -143,12 +145,14 @@ func show_item(control: Control, key: String) -> void:
 		_show(control, key)
 
 func _show(control: Control, key: String) -> void:
+	if not is_inside_tree() or not is_instance_valid(control) or not control.has_meta(SOURCE_META): return
 	var built: Variant = control.get_meta(SOURCE_META).builder.call(key)
 	if not built is ItemTooltip: return
 	if is_instance_valid(tooltip): dismiss(false)
 	# _input runs in reverse tree order. A newly loaded scene must not process
 	# a click inside this overlay as an outside click on its storage panel.
-	get_parent().move_child(self, get_parent().get_child_count() - 1)
+	if get_parent() != null:
+		get_parent().move_child(self, get_parent().get_child_count() - 1)
 	tooltip = built
 	tooltip.technique_requested.connect(func(book_id: String):
 		dismiss()

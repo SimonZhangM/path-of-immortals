@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const Harvest = preload("res://scripts/map/map_encounter_harvest.gd")
 const OUT := "res://artifacts/herb-expansion-20261128/"
@@ -22,7 +22,7 @@ func run() -> void:
 	var shop:=MapShop.new()
 	check(shop.load_catalog("res://data/shops/qingshizhen_herbalist.json",state).is_empty(),"herbalist registration")
 	var specs: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/herb-expansion-20261128.json"))
-	check(shop.products("herb",state).size()==12,"12 herbs offered")
+	check(shop.products("herb",state).size()==14,"14 herbs offered")
 	for spec: Dictionary in specs.items:
 		var item: ItemData=state.registry.get_item(spec.id)
 		check(item!=null and item.category=="plant" and item.quality==spec.quality,"registered "+spec.name)

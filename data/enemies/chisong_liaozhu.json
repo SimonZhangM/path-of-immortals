@@ -3,7 +3,7 @@
   "name": "赤鬃獠猪",
   "progression_rewards": {
     "cultivation": 5,
-    "experience": 2
+    "experience": 5
   },
   "cultivation_rank": "base.cultivation.mortal",
   "max_hp": 48,

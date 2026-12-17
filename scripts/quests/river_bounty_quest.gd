@@ -10,7 +10,7 @@ static func enabled() -> bool:
 	return data.get("enabled", true)
 
 static func initial() -> Dictionary:
-	return {"active":"","line":0,"location":{},"choice_pending":false,"reward_pending":false,"accepted_location":"","accepted_at":0,"updated_at":0,"informed":false,"delivery_revealed":false,"completed":false}
+	return {"active":"","line":0,"location":{},"notice_deferred":false,"choice_pending":false,"reward_pending":false,"accepted_location":"","accepted_at":0,"updated_at":0,"informed":false,"delivery_revealed":false,"completed":false}
 
 static func story(state: MapLoadoutState) -> Dictionary:
 	return state.quests[ID]
@@ -40,13 +40,23 @@ static func ready(state: MapLoadoutState) -> bool:
 
 static func refresh_objectives(state: MapLoadoutState) -> void:
 	if not enabled(): return
-	if accepted(state) and story(state).informed and ready(state): story(state).delivery_revealed = true
+	var saved := story(state)
+	if not accepted(state) or not saved.informed or saved.completed: return
+	if ready(state): saved.delivery_revealed = true
+	elif saved.active=="delivery":
+		# A damaged or edited legacy hand-in must not trap the player in a reward modal.
+		saved.active = "reminder"
+		saved.line = 0
+		saved.reward_pending = false
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID or not boards.has(data.get("board_id","")): return "河湾除患配置无效。"
 	if enabled() and ID not in boards[data.board_id].commissions: return "公告板未登记河湾除患。"
 	for location: Dictionary in [board(),data.mayor]:
 		if not MapLoadoutState.valid_map_location(location): return "河湾除患地点无效。"
+	for key in ["both_short","need_tusk","need_fangs","all_ready"]:
+		if not data.scenes.reminder.get(key) is String or data.scenes.reminder[key].is_empty(): return "河湾除患凭证提醒缺失。"
+	if "{missing}" not in data.scenes.reminder.need_fangs: return "山狼尖牙缺额占位符缺失。"
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "河湾除患对白配置无效。"
 		for i in scene.lines.size():
@@ -62,6 +72,8 @@ static func valid(raw: Variant) -> bool:
 		if not raw.get(key) is bool: return false
 	if raw.accepted_location.is_empty() and (raw.informed or raw.delivery_revealed or raw.completed or raw.accepted_at!=0): return false
 	if (raw.completed or raw.delivery_revealed) and not raw.informed: return false
+	if not raw.get("notice_deferred",false) is bool: return false
+	if raw.get("notice_deferred",false) and not raw.accepted_location.is_empty(): return false
 	if raw.active.is_empty(): return raw.line==0 and raw.location.is_empty() and not raw.reward_pending and not raw.choice_pending
 	if raw.completed or not data.scenes.has(raw.active): return false
 	if raw.line>=data.scenes[raw.active].lines.size(): return false
@@ -80,15 +92,17 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
+	result.notice_deferred = raw.get("notice_deferred",false) or raw.active=="decline"
 	for key in ["line","accepted_at","updated_at"]: result[key] = int(result[key])
 	return result
 
-static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
+static func arrival(state: MapLoadoutState, map_id: String, point_id: String, include_deferred := false) -> String:
 	if not enabled(): return ""
 	var location := {"map_id":map_id,"point_id":point_id}
 	var saved := story(state)
 	if not saved.active.is_empty(): return saved.active if saved.location==location else ""
 	if saved.completed: return ""
+	if not accepted(state) and saved.get("notice_deferred",false) and not include_deferred: return ""
 	if not accepted(state): return "notice" if available(state) and location==board() else ""
 	if location!=data.mayor: return ""
 	if not saved.informed: return "details"
@@ -96,9 +110,9 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 
 static func interaction(state: MapLoadoutState, map_id: String, point_id: String) -> String:
 	if not enabled(): return ""
-	var scene := arrival(state,map_id,point_id)
+	var scene := arrival(state,map_id,point_id,true)
 	if not scene.is_empty(): return scene
-	if accepted(state) and story(state).informed and not story(state).completed and {"map_id":map_id,"point_id":point_id}==data.mayor: return "reminder"
+	if story(state).active.is_empty() and accepted(state) and story(state).informed and not story(state).completed and {"map_id":map_id,"point_id":point_id}==data.mayor: return "reminder"
 	return ""
 
 static func marker_points(state: MapLoadoutState, map_id: String) -> Array[String]:
@@ -107,11 +121,20 @@ static func marker_points(state: MapLoadoutState, map_id: String) -> Array[Strin
 	if not story(state).active.is_empty() and story(state).location not in locations:
 		locations.append(story(state).location)
 	for location: Dictionary in locations:
-		if location.map_id==map_id and location.point_id not in points and not arrival(state,map_id,location.point_id).is_empty(): points.append(location.point_id)
+		if location.map_id==map_id and location.point_id not in points and not arrival(state,map_id,location.point_id,true).is_empty(): points.append(location.point_id)
 	return points
 
-static func event(scene: String) -> Dictionary:
+static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 	var result: Dictionary = data.scenes[scene].duplicate(true)
+	if scene=="reminder" and state!=null:
+		var carried := state.carried_owned().values()
+		var fangs := carried.count(data.materials[0].item_id)
+		var tusks := carried.count(data.materials[1].item_id)
+		var missing := maxi(0,int(data.materials[0].quantity)-fangs)
+		if tusks>=int(data.materials[1].quantity):
+			result.lines[0] = result.all_ready if missing==0 else result.need_fangs.replace("{missing}", "一" if missing==1 else "两")
+		elif missing==0: result.lines[0] = result.need_tusk
+		elif fangs>0: result.lines[0] = result.both_short
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	return result
 
@@ -142,6 +165,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		"choose_yes","choose_later":
 			if not saved.choice_pending: return ""
 			saved.choice_pending = false
+			saved.notice_deferred = action=="choose_later"
 			saved.active = "accepting" if action=="choose_yes" else "decline"
 			saved.line = 0
 			if action=="choose_yes":

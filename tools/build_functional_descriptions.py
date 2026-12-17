@@ -43,20 +43,23 @@ def build():
         return {'version': 1, 'items': existing}
     enemy_ids = {entry['item_id'] for path in (ROOT / 'data/enemies').glob('*.json')
                  for entry in read(path).get('loadout', [])}
-    if '--enemy-only' in sys.argv:
+    scoped = [arg.split('=', 1)[1] for arg in sys.argv if arg.startswith('--enemy=')]
+    if scoped:
+        enemy_ids = {e['item_id'] for slug in scoped for e in read(f'data/enemies/{slug}.json')['loadout']}
+    if '--enemy-only' in sys.argv or scoped:
         # Refresh published enemy wording without adding draft/unpublished parts
         # or rebuilding unrelated player equipment and enhancement descriptions.
         existing = read(TARGET)['items']
         for path in (ROOT / 'data/items').glob('*.json'):
             raw = read(path)
-            if raw['id'] in enemy_ids and raw['id'] in existing:
+            if raw['id'] in enemy_ids and (raw['id'] in existing or (scoped and not raw.get('combat', {}).get('authored_description'))):
                 existing[raw['id']] = {'0': '\n'.join(proposed(norm(raw))[0])}
         return {'version': 1, 'items': existing}
     for path in (ROOT / 'data/items').glob('*.json'):
         raw = read(path)
-        if raw['id'] in enemy_ids:
+        if raw['id'] in enemy_ids and not raw.get('combat', {}).get('authored_description'):
             items[raw['id']] = {'0': '\n'.join(proposed(norm(raw))[0])}
-    assert len(items) == 220 and sum(len(v) for v in items.values()) == 526
+    assert len(items) == 243 and sum(len(v) for v in items.values()) == 549
     assert 'base.weapon.dog_claw' not in items
     assert all('不扩大所选功法' not in text and '收益沿用目标资格' not in text
                for versions in items.values() for text in versions.values())
@@ -68,4 +71,4 @@ if __name__ == '__main__':
         assert read(TARGET) == result, 'Functional descriptions are stale; rebuild them.'
     else:
         TARGET.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print('FUNCTIONAL DESCRIPTIONS: 220 items / 526 versions' + (' verified' if '--check' in sys.argv else ' compiled'))
+    print(f"FUNCTIONAL DESCRIPTIONS: {len(result['items'])} items / {sum(map(len, result['items'].values()))} versions" + (' verified' if '--check' in sys.argv else ' compiled'))

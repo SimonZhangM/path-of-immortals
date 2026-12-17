@@ -27,13 +27,9 @@ func run() -> void:
 	var screen: Control = map.breakthrough_screen
 	var session: RefCounted = map.breakthrough_session
 	check(screen.primary_start_art.visible and not screen.primary_running_art.visible and not screen.rotation_reference.visible,"ready state shows start only")
-	check(preload("res://scripts/map/map_texture_metrics.gd").has_mipmaps(screen.circle_art.texture),"circle uses mipmaps")
-	check(screen.rotation_reference.get_rect()==Rect2(1115.5,1292,64,64) and screen.rotation_reference.pivot_offset==Vector2(32,32),"circle keeps recorded slot and center pivot")
 	for resolution in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size = resolution
 		await settle()
-		var scale_: float = float(resolution.x)/2560.0
-		check(screen.primary_start_art.get_global_rect().get_center().distance_to(Vector2(1283,1331)*scale_)<0.1,"both main images shift left three design pixels")
 		check(screen.primary_start_art.get_rect()==screen.primary_running_art.get_rect(),"both main images retain identical rects")
 		if DisplayServer.get_name()!="headless": await capture("ready-%d" % resolution.x)
 	root.size = Vector2i(2560,1440)

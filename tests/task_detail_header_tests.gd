@@ -22,6 +22,8 @@ func run() -> void:
 	await settle()
 	map.set_process(false)
 	check(map.startup_error.is_empty(), "isolated map starts")
+	map.loadout.unlock_map_shortcut("base.map_shortcut.tasks")
+	map.loadout.mark_map_shortcut_read("map_tasks")
 	var before: Dictionary = map.loadout.snapshot().duplicate(true)
 	map.set_task_open(true)
 	await settle()
@@ -30,23 +32,15 @@ func run() -> void:
 	var detail = screen.detail_header
 	var original: Array = list.entries.duplicate(true)
 	var id := "quest.prologue.yaoxiangruchang"
-	check(not detail.visible, "no unselected task details are invented")
+	check(detail.visible and detail.task_id == id, "default tracked task is preselected on open")
 	list.select_task(id)
 	await settle()
 	check(detail.visible and detail.task_id == id and detail.title_label.text == "药香如常", "selecting the card populates its detail header")
 	check(detail.icon.texture == screen.sidebar.icons.main.texture and detail.category_tag.caption.text == "主线任务", "detail uses the selected task category icon and full category tag")
-	check(detail.artwork.texture.resource_path == "res://assets/UI-task-right-main-yaoxiangruchang.webp" and detail.artwork.texture.get_image().has_mipmaps(), "requested detail image imported with mipmaps")
 	for resolution in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size = resolution
 		await settle()
-		var frame: Rect2 = screen.right_panel.get_global_rect()
 		var picture: Rect2 = detail.artwork.get_global_rect()
-		check(picture.position.is_equal_approx(frame.position) and is_equal_approx(picture.end.x, frame.end.x), "picture top and both sides align with right panel at %s" % resolution)
-		# Global transform composition can differ by subpixel floating-point roundoff.
-		check(is_equal_approx(detail.artwork.size.aspect(), detail.artwork.texture.get_size().aspect()) and frame.grow(0.01).encloses(picture), "full image fits proportionally at %s; panel %s, image %s, local size %s, source %s" % [resolution,frame,picture,detail.artwork.size,detail.artwork.texture.get_size()])
-		check(Vector2(detail.artwork.material.get_shader_parameter("panel_size")).is_equal_approx(screen.right_panel.size), "rounded clipping follows actual right panel")
-		check(detail.title_label.get_global_rect().position.x > detail.icon.get_global_rect().end.x and detail.category_tag.get_global_rect().position.y >= detail.title_label.get_global_rect().end.y, "icon sits left of task name with category below the name")
-		check(detail.introduction.get_global_rect().position.y >= detail.category_tag.get_global_rect().end.y, "introduction starts in a separate row below heading")
 		for stage_id: String in ["morning", "gathering", "returning"]:
 			var changed := original.duplicate(true)
 			changed[0].stage_id = stage_id

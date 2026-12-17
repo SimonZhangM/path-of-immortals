@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.hepandaotian.chest_n02",
+  "type": "chest",
+  "point_id": "base.map.quyu.hepandaotian.point.n02",
+  "trigger": "arrival",
+  "title": "林隙石台",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "reward_id": "base.map_reward.hepandaotian.chest_n02",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-hepandaotian-linxishitai1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-hepandaotian-linxishitai0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-hepandaotian-linxishitai2.png"
+  },
+  "observation": {
+    "location_name": "林隙石台",
+    "location_description": "林间有块平整的岩石，几株野花从树根旁探出头来。",
+    "chest_name": "旧木箱",
+    "description": "拨开垂下的枝叶，一只小木箱紧挨着树根。",
+    "result_description": "你掀开箱盖，两格各放着一件物品，箱底还有些灵石。物品可任选一件。"
+  }
+}

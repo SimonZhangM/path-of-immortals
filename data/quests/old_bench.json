@@ -1,5 +1,7 @@
 {
   "quest_id": "quest.prologue.shuxiajiudeng",
+  "choice_accept": "去铁匠铺取件",
+  "choice_defer": "稍后再来",
   "tree": {
     "map_id": "base.map.quyu.qingshizhen",
     "point_id": "base.map.quyu.qingshizhen.point.n11"
@@ -230,7 +232,7 @@
         "韩师傅，工具还您。凳子修好了，周伯说铁件正合适。",
         "（韩师傅收好工具，笑着点了点头。）",
         "稳当了就成。那地方天天有人坐，早该拾掇了。",
-        "方才试过了，两头都不晃。",
+        "修好后我坐上去试过，两头都不晃。",
         "这点报酬拿着，替我省了一趟路。",
         "那我收下了。您忙着。"
       ],

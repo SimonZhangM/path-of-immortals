@@ -9,8 +9,13 @@ static var active_path := ""
 static var resume_requested := false
 static var resume_error := ""
 
+static func _safe_int(value: Variant, fallback: int) -> int:
+	if value is int: return value
+	if value is float and is_finite(value): return int(value)
+	return fallback
+
 static func has_save(path: String) -> bool:
-	if path.is_empty() or path == PREVIEW_PATH: return false
+	if path.is_empty() or Slots.same_path(path, PREVIEW_PATH): return false
 	# Match the store's interrupted-rename recovery, never prefer an older backup
 	# over an existing main file, and never treat a creation draft as a game save.
 	var source := path if FileAccess.file_exists(path) else path + ".bak"
@@ -41,7 +46,9 @@ static func resume_path(legacy_path: String) -> String:
 			var source_file: String = candidate if FileAccess.file_exists(candidate) else candidate+".bak"
 			var metadata: Variant = Files.read(source_file).get("save_info",{})
 			var info: Dictionary = metadata if metadata is Dictionary else {}
-			var timestamp := int(info.get("saved_at_unix_ms",int(info.get("saved_at_unix",FileAccess.get_modified_time(source_file)))*1000))
+			var fallback_unix := int(FileAccess.get_modified_time(source_file))
+			var saved_unix := _safe_int(info.get("saved_at_unix", fallback_unix), fallback_unix)
+			var timestamp := _safe_int(info.get("saved_at_unix_ms", saved_unix * 1000), saved_unix * 1000)
 			if timestamp>latest_time:
 				latest = candidate
 				latest_time = timestamp
@@ -91,33 +98,15 @@ static func _initial_timestamp(raw: Dictionary, path: String) -> int:
 	return int(FileAccess.get_modified_time(path)) * 1000 if not path.is_empty() else 0
 
 static func remember(path: String) -> Error:
-	if path.is_empty() or path == PREVIEW_PATH or Slots.is_working(path): return OK
+	if path.is_empty() or Slots.same_path(path, PREVIEW_PATH) or Slots.is_working(path): return OK
 	if not has_save(path): return ERR_INVALID_DATA
-	if index_path == INDEX_PATH:
+	if Slots.same_path(index_path, INDEX_PATH):
 		var absolute := ProjectSettings.globalize_path(path).replace("\\", "/")
 		var user_directory := ProjectSettings.globalize_path("user://").replace("\\", "/").trim_suffix("/") + "/"
 		# Standalone project fixtures/previews must not change the real resume target.
 		if not absolute.begins_with(user_directory): return OK
-	if FileAccess.file_exists(index_path) and resume_path("") == path: return OK
-	var file := FileAccess.open(index_path + ".tmp", FileAccess.WRITE)
-	if file == null: return FileAccess.get_open_error()
-	var stored := file.store_string(JSON.stringify({"version": 1, "path": path}, "\t"))
-	file.flush()
-	var error := file.get_error()
-	file.close()
-	if not stored and error == OK: return ERR_FILE_CANT_WRITE
-	if error != OK: return error
-	var target := ProjectSettings.globalize_path(index_path)
-	if FileAccess.file_exists(index_path):
-		if FileAccess.file_exists(index_path + ".bak"):
-			error = DirAccess.remove_absolute(target + ".bak")
-			if error != OK: return error
-		error = DirAccess.rename_absolute(target, target + ".bak")
-		if error != OK: return error
-	error = DirAccess.rename_absolute(target + ".tmp", target)
-	if error != OK and FileAccess.file_exists(index_path + ".bak"):
-		DirAccess.rename_absolute(target + ".bak", target)
-	return error
+	if FileAccess.file_exists(index_path) and Slots.same_path(resume_path(""), path): return OK
+	return Files.write(index_path, {"version": 1, "path": path})
 
 static func begin_resume(path: String) -> bool:
 	if not has_save(path): return false

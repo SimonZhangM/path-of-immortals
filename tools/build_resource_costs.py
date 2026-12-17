@@ -2,8 +2,11 @@
 import copy
 import json
 import math
+import sys
 from pathlib import Path
 from equipment_resource_costs import apply_record, apply_recipe, KEYS, PATH
+
+EQUIPMENT_CATEGORIES = ('weapon', 'armor', 'artifact')
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -57,23 +60,35 @@ def main():
     catalog = read('data/maps/inventory_items.json')
     config = read('data/equipment/enhancement_recipes.json')
     recipes = config['recipes']
+    equipment_ids = {row['id'] for row in catalog if row.get('category') in EQUIPMENT_CATEGORIES and row['id'] in recipes}
     if not PATH.exists():
         entries = {}
         for row in catalog:
-            if row['id'] not in recipes:
+            if row['id'] not in equipment_ids:
                 continue
             stages = [effective(row, recipes[row['id']], i) for i in range(3)]
             priced = [price(r) for r in stages]
             entries[row['id']] = dict(name=row['name'], category=row['category'], quality=row['quality'],
                 basis=priced[0][1], before=[{k:r.get(k,0) for k in KEYS} for r in stages], stages=[p[0] for p in priced])
-        assert len(entries) == len(recipes)
+        assert len(entries) == len(equipment_ids)
         write(PATH, dict(version=1, status='confirmed', date='2026-11-18', items=entries))
     entries = read(PATH)['items']
-    assert set(entries) == set(recipes)
-    for row in catalog:
+    assert set(entries) == equipment_ids, f'Equipment cost table mismatch: {set(entries) ^ equipment_ids}'
+    expected_catalog = copy.deepcopy(catalog)
+    expected_config = copy.deepcopy(config)
+    for row in expected_catalog:
         apply_record(row)
-    for ident, recipe in recipes.items():
-        apply_recipe(ident, recipe)
+    for ident, recipe in expected_config['recipes'].items():
+        if ident in entries:
+            apply_recipe(ident, recipe)
+    if '--check' in sys.argv:
+        assert catalog == expected_catalog, 'inventory_items.json resource costs are stale'
+        assert config == expected_config, 'enhancement_recipes.json resource costs are stale'
+        print(f'RESOURCE COSTS: {len(entries)} items verified')
+        return
+    catalog = expected_catalog
+    config = expected_config
+    recipes = config['recipes']
     expansion = read('data/equipment/expansion_recipes.json')
     for ident in expansion['recipes']:
         expansion['recipes'][ident] = copy.deepcopy(recipes[ident])

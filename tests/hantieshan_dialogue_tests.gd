@@ -157,7 +157,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 			read(wall,lib,"chat")
 		DialogueJournal.select(wall,lib,"chat",0,{})
 		var opening: String = DialogueJournal.view(wall,lib,{}).rows[-1].text
-		check((opening=="你看过哪一段？慢慢说，我听着。") == visited,"report and record use distinct truthful openings")
+		check((opening=="说起王畿西南，我倒惦记着沿海那道长墙。") == visited,"report and record use distinct truthful openings")
 		wall.flags[H+"seawall_visited"] = true
 		wall.flags[H+"seawall_report_ready"] = true
 		finish(wall,lib)
@@ -171,6 +171,7 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	read(state.narrative,lib,"chat")
 	DialogueJournal.select(state.narrative,lib,"chat",0,{})
 	for i in lib.segments[P+"story.military"].lines.size()-2: DialogueJournal.advance(state.narrative,lib,0)
+	QuestState.sync_flags(state)
 	var before := state.snapshot()
 	check(not NpcDialogueActions.command(state,lib,"advance",BAD_PATH).is_empty() and state.snapshot()==before,"failed final-line save does not disclose military past")
 	var path := "res://artifacts/han-dialogue-%d.json" % Time.get_ticks_usec()
@@ -189,6 +190,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(not NpcDialogueLibrary.new().configure(raw).is_empty(),"invalid resource-greeting predicate refused before play")
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
@@ -220,7 +223,7 @@ func run() -> void:
 	map.shop_dialog.set_selling(false)
 	map.shop_dialog.set_selling(true)
 	map.shop_dialog.set_crafting()
-	check(map.shop_dialog.crafting_panel.get_child_count()==0,"crafting remains reserved")
+	check(map.shop_dialog.crafting_panel.visible and map.shop_dialog.crafting_panel.get_child_count()>0,"enhancement panel is operational")
 	map.shop_dialog.set_conversation()
 	check(map.loadout.snapshot()==before and dialog.topic_buttons[0].visible,"four-page switches preserve dialogue")
 	if DisplayServer.get_name()!="headless": await capture_gate("hantieshan-shop")

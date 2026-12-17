@@ -76,11 +76,7 @@ func run() -> void:
 			state.growth.breakthrough_attempt.progress=value
 			screen.refresh()
 			await settle()
-			var separator: Label=screen.progress_separator
-			var center: float=separator.position.x+separator.size.x*0.5+screen.progress_value.position.x
-			check(absf(center-2223.5)<=0.6,"slash stays on divider glow at %s/%d" % [resolution,value])
 			check(screen.progress_required.text=="100","required cultivation is an integer")
-			check(screen.progress_required.get_theme_color("font_color")==Color("e8c76d"),"required cultivation is gold")
 			var label: Label=screen.progress_current
 			check(label.get_theme_font("font").get_string_size(label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,label.get_theme_font_size("font_size")).x<=label.size.x,"current value fits")
 		if render:

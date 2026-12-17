@@ -43,6 +43,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,2)
 	await switch_to("qingshizhen",2)
 	check(map.startup_error.is_empty(),"real town starts")
 	if not map.startup_error.is_empty(): quit(1); return
@@ -55,6 +56,7 @@ func run() -> void:
 	var fixture := state.snapshot()
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
+	fixture.quests[HerbQuest.ID].accepted_location = RiverQuest.TOWN
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
 	check(state.restore(fixture).is_empty(),"main two completed fixture")
@@ -68,6 +70,7 @@ func run() -> void:
 	check(entry(Q.YUNSHU).category=="character" and entry(Q.YUNSHU).people.size()==1,"character category and only Yunshu listed")
 	var before := state.snapshot()
 	check(not Q.command(state,directory+"missing/fail.json",Q.YUNSHU,"agree").is_empty() and state.snapshot()==before,"failed acceptance does not leave counter or advance")
+	await settle()
 	await shot("yunshu-invitation-choice")
 	await click(map.mountain_side_controller.choices.get_child(1))
 	check(Q.story(state,Q.YUNSHU).deferred and not Q.xie_away(state),"later choice saves and keeps counter staffed")
@@ -77,17 +80,31 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,path).is_empty(),"save deferred cursor")
 	var loaded := MapLoadoutStore.candidate(state)
 	check(loaded.error.is_empty() and Q.story(loaded.state,Q.YUNSHU).deferred,"deferred cursor roundtrip")
-	check(map._try_start_event(map.travel.current_node_id,"click",true),"click resumes invitation")
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"click opens revisit menu")
 	await settle()
+	check(map.mountain_side_controller.revisit_options and Q.story(state,Q.YUNSHU).deferred,"still deferred")
+	check(map.mountain_side_controller.choices.get_child(0).text=="进铺办事" and map.mountain_side_controller.choices.get_child(1).text=="继续邀约","correct options")
+	await click(map.mountain_side_controller.choices.get_child(0))
+	await settle()
+	check(map.event_state.phase=="shop" and Q.story(state,Q.YUNSHU).deferred,"ordinary shop preserves invitation")
+	map._close_shop()
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"reopen options after shop")
+	await settle()
+	await click(map.mountain_side_controller.choices.get_child(1))
+	await settle()
+	check(not map.mountain_side_controller.revisit_options and Q.choosing(state,Q.YUNSHU) and Q.story(state,Q.YUNSHU).line==19 and not Q.outing_away(state,Q.YUNSHU),"revisit restores original choice")
 	await click(map.mountain_side_controller.choices.get_child(0))
 	check(Q.outing_away(state,Q.YUNSHU),"mouse accepts Yunshu invitation")
 	check(Q.xie_away(state),"confirm begins temporary absence")
+	if not Q.xie_away(state):quit(1);return
 	finish_outing_scene(Q.YUNSHU,"invite")
 	check(QuestTracking.targets(entry(Q.YUNSHU))[0].point_id.ends_with("n11"),"Yunshu target is ancient tree")
 	check(Q.story(state,Q.YUNSHU).active.is_empty() and state.map_location.point_id.ends_with("n01"),"no automatic walking")
 	check(not Q.scene_ready(state,Q.NAME,"help"),"second Yunshu outing cannot start during tree trip")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"counter remains available")
-	check(map.event_state.phase=="shop" and not map.shop_dialog.conversation_tab.visible,"Gu covers trade and Yunshu chat is hidden")
+	check(map.event_state.phase=="shop" and map.shop_dialog.conversation_tab.visible and map.shop_dialog.conversation_tab.disabled,"Gu covers trade and chat slot is disabled")
+	check(map.shop_dialog!=null and map.shop_dialog.buy_tab.visible and map.shop_dialog.sell_button.visible and map.shop_dialog.craft_tab.visible,"three business tabs")
+	check(map.shop_dialog!=null and map.shop_dialog.conversation_view==null and map.shop_dialog.conversation_tab.mouse_default_cursor_shape==Control.CURSOR_ARROW,"absent Yunshu cannot chat")
 	map._close_shop()
 	arrive(11)
 	image_is(Q.YUNSHU,"map-event-z10-2")
@@ -109,6 +126,8 @@ func run() -> void:
 	check(not Q.scene_ready(state,Q.YUNSHU,"invite"),"completed invitation never repeats")
 	# Main four remains independent. Preserve old scene IDs for in-progress saves.
 	fixture = state.snapshot()
+	fixture.growth.realm = 1
+	fixture.growth.layer = 1
 	fixture.quests[HomecomingQuest.ID].accepted_location = HomecomingQuest.data.shop.map_id
 	fixture.quests[HomecomingQuest.ID].letter_received = true
 	fixture.quests[HomecomingQuest.ID].home_reunited = true
@@ -131,12 +150,24 @@ func run() -> void:
 	check(Q.story(state,Q.QINGHE).active=="invite" and "clinic" in D.story(state).done,"clinic completes before invitation chains")
 	image_is(Q.QINGHE,"map-event-z9-1")
 	until_choice(Q.QINGHE)
+	await settle()
 	await shot("qinghe-invitation-choice")
 	await click(map.mountain_side_controller.choices.get_child(1))
 	finish_deferral()
 	check(D.farewells_done(D.story(state)) and not Q.outing_away(state,Q.QINGHE),"declining never blocks mountain road")
-	check(map._try_start_event(map.travel.current_node_id,"click",true),"Qinghe invitation can resume")
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"click opens revisit menu")
 	await settle()
+	check(map.mountain_side_controller.revisit_options and Q.story(state,Q.QINGHE).deferred,"still deferred")
+	check(map.mountain_side_controller.choices.get_child(0).text=="诊治与闲聊" and map.mountain_side_controller.choices.get_child(1).text=="继续邀约","correct options")
+	await click(map.mountain_side_controller.choices.get_child(0))
+	await settle()
+	check(map.event_state.phase=="clinic" and Q.story(state,Q.QINGHE).deferred,"ordinary clinic preserves invitation")
+	map._close_clinic()
+	check(map._try_start_event(map.travel.current_node_id,"click",true),"reopen options after clinic")
+	await settle()
+	await click(map.mountain_side_controller.choices.get_child(1))
+	await settle()
+	check(not map.mountain_side_controller.revisit_options and Q.choosing(state,Q.QINGHE) and Q.story(state,Q.QINGHE).line==3 and not Q.outing_away(state,Q.QINGHE),"revisit restores original choice")
 	await click(map.mountain_side_controller.choices.get_child(0))
 	check(Q.outing_away(state,Q.QINGHE),"mouse accepts Qinghe invitation")
 	if not Q.outing_away(state,Q.QINGHE): map.deactivate_location(); map.free(); quit(1); return
@@ -195,6 +226,19 @@ func run() -> void:
 	check(state.restore(fixture).is_empty(),"reset isolated branch")
 	state.set_map_location(map.definition.id,"base.map.quyu.qingshizhen.point.n01")
 	check(Q.command(state,path,Q.YUNSHU,"begin","invite").is_empty() and Q.story(state,Q.YUNSHU).variant=="late","late Yunshu does not introduce herself again")
+	var registered := fixture.duplicate(true)
+	registered.quests[D.ID].done.append_array(["reunion","root_test","trial_intro","trial_battle","trial_passed","registration"])
+	registered.map_location = D.data.locations.registration.duplicate()
+	var returned := "base.story.qinglan.first_town_return"
+	check(state.restore(registered).is_empty() and not state.narrative.flags.get(returned,false),"registration inside sect does not count as a town visit")
+	registered.map_location = D.data.locations.outpost.duplicate()
+	check(state.restore(registered).is_empty() and state.narrative.flags.get(returned,false),"registered town save records first return")
+	check(Q.command(state,path,Q.YUNSHU,"begin","invite").is_empty() and Q.story(state,Q.YUNSHU).variant=="joined","membership takes priority over an earlier outpost visit")
+	for i in 2: check(Q.command(state,path,Q.YUNSHU,"advance").is_empty(),"advance to introduction")
+	var knows := "base.story.xieyunshu.knows_joined"
+	check(not state.narrative.flags.get(knows,false),"membership not yet acknowledged")
+	check(not Q.command(state,directory+"missing/intro.json",Q.YUNSHU,"advance").is_empty() and not state.narrative.flags.get(knows,false),"failed save preserves introduction")
+	check(Q.command(state,path,Q.YUNSHU,"advance").is_empty() and state.narrative.flags.get(knows,false),"acknowledge membership after line three")
 	var blocked := fixture.duplicate(true)
 	blocked.quests[Q.NAME].accepted_location = Q.data.quests[Q.NAME].accepted_location
 	blocked.quests[Q.NAME].done = ["intro","help"]

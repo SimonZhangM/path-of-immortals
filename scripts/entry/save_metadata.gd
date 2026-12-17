@@ -3,6 +3,7 @@ extends RefCounted
 const Files = preload("res://scripts/entry/save_file.gd")
 const Slots = preload("res://scripts/entry/save_slot_policy.gd")
 static var active_path := ""
+static var session_id := 0
 static var started_ms := 0
 static var base_ms := 0
 static var complete_history := false
@@ -11,16 +12,22 @@ static var loading := false
 static var _pause_started_ms := 0
 static var _paused_total_ms := 0
 
+static func _safe_int(value: Variant, fallback: int) -> int:
+	if value is int: return value
+	if value is float and is_finite(value): return int(value)
+	return fallback
+
 static func start(path: String) -> void:
-	if path.is_empty() or path == "user://entry_flow_preview.json" or path == active_path: return
+	if path.is_empty() or Slots.same_path(path, "user://entry_flow_preview.json") or Slots.same_path(path, active_path): return
 	if Slots.is_snapshot(path): return
-	if not Files.read(path).has("board_id"): return
-	stop()
 	var raw := Files.read(path)
+	if not raw.has("board_id"): return
+	stop()
 	var info: Dictionary = raw.get("save_info",{}) if raw.get("save_info",{}) is Dictionary else {}
 	active_path = path
-	base_ms = maxi(0,int(info.get("playtime_ms",0)))
+	base_ms = maxi(0, _safe_int(info.get("playtime_ms", 0), 0))
 	complete_history = bool(info.get("playtime_complete",false))
+	session_id += 1
 	started_ms = Time.get_ticks_msec()
 	_pause_started_ms = started_ms
 	_paused_total_ms = 0
@@ -48,7 +55,7 @@ static func _update_pause(was_running: bool) -> void:
 		_pause_started_ms = now
 
 static func current_playtime_ms(path: String) -> int:
-	if path.is_empty() or path != active_path: return -1
+	if path.is_empty() or not Slots.same_path(path, active_path): return -1
 	var end_ms := Time.get_ticks_msec() if is_counting_time() else _pause_started_ms
 	return base_ms + maxi(0, end_ms - started_ms - _paused_total_ms)
 
@@ -62,13 +69,14 @@ static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dicti
 	# Working sessions and later manual/quick/automatic copies must not inherit it.
 	info.erase("new_character_start")
 	info.version = 1
-	info.saved_at_unix = int(Time.get_unix_time_from_system())
-	info.saved_at_unix_ms = int(Time.get_unix_time_from_system()*1000.0)
+	var now_unix := Time.get_unix_time_from_system()
+	info.saved_at_unix = int(now_unix)
+	info.saved_at_unix_ms = int(now_unix * 1000.0)
 	info.timezone_bias = int(Time.get_time_zone_from_system().bias)
 	info.chapter_id = str(info.get("chapter_id","prologue"))
 	if Slots.is_working(path): info.save_kind = "session"
-	if path == active_path and not active_path.is_empty():
-		info.playtime_ms = current_playtime_ms(path)
+	if not active_path.is_empty() and Slots.same_path(source, active_path):
+		info.playtime_ms = current_playtime_ms(source)
 		info.playtime_complete = complete_history
 	elif previous.is_empty():
 		info.playtime_ms = 0
@@ -92,3 +100,6 @@ static func stop() -> void:
 	loading = false
 	started_ms = 0
 	base_ms = 0
+	complete_history = false
+	_pause_started_ms = 0
+	_paused_total_ms = 0

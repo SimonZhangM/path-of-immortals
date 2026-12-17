@@ -81,7 +81,7 @@
         "mother": "引气入体后，你想起沈砚舟在医馆说过的话。去青岚宗求学的念头渐渐清晰，先和娘说说这个打算。",
         "farewells": "娘赞成你先去青岚宗学些本事，也看看山外的生活。回青石镇，把这个打算告诉叶伯和清禾，再去山下驻点问清入宗的规矩。",
         "farewells_token": "谢云舒已交来沈砚舟留下的信牌，也讲明了入宗的规矩。出发前，还有故人未曾道别，先去当面说说吧。",
-        "outpost": "叶伯鼓励你去试试，清禾也说起了自己日后上山求学的念头。去宗门铺找谢云舒，问问该怎样前往、怎样应试。",
+        "outpost": "叶伯鼓励你去试试，清禾也说起了自己日后上山求学的念头。去山下驻点问问，路该怎么走，入门又要考些什么。",
         "road": "谢云舒交来沈砚舟留下的牌子，说持它可请山门弟子通报。那只是寻人的凭信，考核还得自己过。收拾妥当，便沿山路去青岚宗吧。",
         "gate": "已抵达青岚山门。将沈砚舟留下的信牌交给值守弟子，说明来意，等候通报。",
         "gate_passed": "值守弟子已核对信牌并通报，准许你入内寻找沈砚舟。由山门进入青岚宗；入门考核与正式登记仍在后面。",
@@ -162,7 +162,7 @@
       "detail_image": "res://assets/UI-task-right-zhi-shuxiajiudeng.webp",
       "stage_id": "collect",
       "introductions": {
-        "collect": "又走到古树下，正碰见周秉和查看那张晃动的长凳。凳面还好，只是凳脚松了。他已经托韩师傅做了加固铁件，请你去铁匠铺取来。",
+        "collect": "走到古树下，正碰见周秉和查看那张晃动的长凳。凳面还好，只是凳脚松了。他已经托韩师傅做了加固铁件，请你去铁匠铺取来，再借一套工具。",
         "repair": "韩师傅备好了铁件和工具。带回古树下，和周秉和一起把长凳修稳，让歇脚的人坐得踏实些。",
         "returning": "长凳已经稳当了。把借来的工具送回铁匠铺，顺便告诉韩师傅，铁件装上正合适。",
         "completed": "长凳已修稳，借来的工具也已归还。往后走累了，树下又多了一处踏实的歇脚地方。"
@@ -183,7 +183,7 @@
         "inspect": "草坡上，一大一小两只鹿依偎着站在一起。通往古树方向的窄径上，小蹄印走到半途，却又折了回来。树下似乎有什么让它们不敢靠近，过去看看。",
         "battle": "古树的老根间藏着一个草窝，干草压出了一大一小两个卧痕。一只碧叶藤灵占住窝口，稍有东西靠近，藤须便向外抽打。先让它离开，给山鹿留出回窝的路。",
         "cleared": "窝口的藤须已经退去，里面的干草仍好好留着。挪开横着的枯枝，清出入口，给两只鹿留好回窝的路。",
-        "completed": "古树下的草窝已不再受藤灵侵扰，入口也清理好了。你收起在树下拾得的一片古树灵叶，沿石径继续上山。"
+        "completed": "古树下的草窝已不再受藤灵侵扰，入口也清理好了。你收起枯枝下的古树灵叶，沿着石径离开。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -211,12 +211,12 @@
       "id": "quest.prologue.shanmenwaidebaofu",
       "category": "side",
       "title": "山门外的包袱",
-      "summary": "替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。",
+      "summary": "杜伯托你去山下码头打听明川的近况。",
       "image": "res://assets/UI-task-mid-zhi-shanmenwaidebaofu.webp",
       "detail_image": "res://assets/UI-task-right-zhi-shanmenwaidebaofu.webp",
       "stage_id": "active",
       "introductions": {
-        "active": "替杜伯问问孩子的近况，把家中的东西和叮嘱带到山上。",
+        "active": "杜伯托你去山下码头打听明川的近况。",
         "completed": "包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。"
       },
       "accepted_at": null,
@@ -227,13 +227,13 @@
       "id": "quest.prologue.jielaidexianming",
       "category": "side",
       "title": "借来的仙名",
-      "summary": "问不清巷中引荐的来由，找云舒一同去看看。",
+      "summary": "巷里有人收钱，说能替人引荐入宗。",
       "image": "res://assets/UI-task-mid-zhi-jielaidexianming.webp",
       "detail_image": "res://assets/UI-task-right-zhi-jielaidexianming.webp",
       "stage_id": "active",
       "introductions": {
-        "active": "问不清巷中引荐的来由，找云舒一同去看看。",
-        "completed": "行远收回钱款，留下了六块灵石谢意。你请云舒吃过桂花酥，宗内牵线人的名字仍未问出。"
+        "active": "巷里有人收钱，说能替人引荐入宗。",
+        "completed": "行远拿回了钱，留下茶钱道谢。你和云舒分吃了桂花酥。引路人背后是否另有其人，一时还说不准。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -249,7 +249,7 @@
       "stage_id": "active",
       "introductions": {
         "active": "记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。",
-        "completed": "登岸、避潮、归泊三处记录已整理成册，今后的山海留痕从这里继续。"
+        "completed": "登岸、避潮、归泊三处记录已编成首卷。新发现的刻痕，往后再记进《山海留痕》。乘船资格已记下，暂未开放乘船。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -311,9 +311,26 @@
       "detail_image": "res://assets/UI-task-right-commission-hewanchuhuan.webp",
       "stage_id": "patrolling",
       "introductions": {
-        "patrolling": "接取后，在青石河湾战胜三处不同的普通遭遇。返回客栈前街口领取十二灵石。本月仅可完成一次；跨月后重新接取。",
-        "returning": "本月三处巡护已经完成，回到青石镇客栈前街口领取十二灵石。",
-        "completed": "本月巡护报酬已领取。下月可再到客栈前街口查看新告示。"
+        "patrolling": "接取后，在青石河湾战胜三处不同的普通遭遇。须在当月回客栈前街口领取二十枚灵石。跨月后进度清零，需重新接取。",
+        "returning": "三处巡护已完成。请在本月内回客栈前街口找周镇长领酬。过了月，这二十枚灵石便不能补领。",
+        "completed": "本月巡护报酬已领取。下月可再到客栈前街口找周镇长重新接取。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.prologue.huaqianmaigu",
+      "category": "side",
+      "title": "花钱买谷",
+      "summary": "帮罗秋娘瞧瞧，哪位客人拿花买了谷，又把谷穗扔在篱笆外头。",
+      "image": "res://assets/UI-task-mid-zhi-huaqianmaigu.png",
+      "detail_image": "res://assets/UI-task-right-zhi-huaqianmaigu.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "罗秋娘晒在院里的种谷接连少了两穗，每回都有人留下一朵凝露花。怪就怪在，两穗谷子都在篱外捡着了，连一粒也没少。顺着菜圃外的小路，去田畔听听动静。",
+        "observed": "一只尾尖缺了个小角的灰喜鹊，衔着凝露花往小院飞去。它窝里那两撮红绒，会不会和谷秆上的两道勒痕有关？回去问问罗婶。",
+        "completed": "灰喜鹊衔走了红绒。罗婶把篱缝里和竹匾里的两朵凝露花送给了你，又往空匾里撒了几粒米，说是给客人找的零钱。"
       },
       "accepted_at": null,
       "updated_at": null,

@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n33",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n33",
+  "trigger": "arrival",
+  "title": "浅水孤礁",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-08-N33.png"
+  },
+  "description": "浅水里泛起几串气泡，礁石旁的水草猛地往下一沉。",
+  "enemy_id": "base.enemy.libeilingxie",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

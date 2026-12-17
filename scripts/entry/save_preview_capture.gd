@@ -42,21 +42,26 @@ func on_snapshot_written(path: String, raw: Dictionary) -> void:
 		var focus: Vector2 = map.player.position
 		var frame: Texture2D = map.player.sprite_frames.get_frame_texture(map.player.animation, map.player.frame)
 		if frame != null:
-			var body := frame.get_image().get_used_rect()
-			var center_offset: Vector2 = Vector2(body.get_center()) - frame.get_size()*0.5 + map.player.offset
-			if map.player.flip_h: center_offset.x = -center_offset.x
-			focus += center_offset * map.player.scale
+			var frame_image := frame.get_image()
+			if frame_image != null:
+				var body := frame_image.get_used_rect()
+				var center_offset: Vector2 = Vector2(body.get_center()) - frame.get_size()*0.5 + map.player.offset
+				if map.player.flip_h: center_offset.x = -center_offset.x
+				focus += center_offset * map.player.scale
 		var origin := focus - region_size*0.5
-		origin = origin.clamp(Vector2.ZERO, source_size - region_size)
+		origin = origin.clamp(Vector2.ZERO, (source_size - region_size).max(Vector2.ZERO))
 		frozen.scale = Vector2.ONE * SIZE.x / region_size.x
 		frozen.position = -origin * frozen.scale
+		var hash_value := FileAccess.get_sha256(path)
+		if hash_value.is_empty():
+			frozen.queue_free()
+			return
 		var viewport := SubViewport.new()
 		viewport.size = SIZE
 		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		viewport.transparent_bg = false
 		add_child(viewport)
 		viewport.add_child(frozen)
-		var hash_value := FileAccess.get_sha256(path)
 		var image_path := PreviewFiles.image_path(path, hash_value)
 		_pending_images[image_path] = int(_pending_images.get(image_path, 0)) + 1
 		pending += 1
@@ -73,18 +78,43 @@ func _restore_drawers(source: Node, target: Node) -> void:
 	for i in source.get_child_count(): _restore_drawers(source.get_child(i), target.get_child(i))
 
 func _finish(viewport: SubViewport, path: String, hash_value: String) -> void:
-	await get_tree().process_frame
-	await RenderingServer.frame_post_draw
+	var tree := get_tree()
+	if tree != null:
+		await tree.process_frame
+		await RenderingServer.frame_post_draw
 	var image_path := PreviewFiles.image_path(path, hash_value)
-	_pending_images[image_path] -= 1
-	if _pending_images[image_path] == 0: _pending_images.erase(image_path)
+	if _pending_images.has(image_path):
+		_pending_images[image_path] = int(_pending_images[image_path]) - 1
+		if int(_pending_images[image_path]) <= 0: _pending_images.erase(image_path)
 	if hash_value in PreviewFiles.retained_hashes(path):
-		var error := viewport.get_texture().get_image().save_webp(image_path, true, 0.85)
+		var texture: ViewportTexture = viewport.get_texture() if is_instance_valid(viewport) else null
+		var image: Image = texture.get_image() if texture != null else null
+		var error := ERR_UNAVAILABLE
+		if image != null:
+			var target := ProjectSettings.globalize_path(image_path)
+			var tmp := target.trim_suffix(".webp") + ".tmp.webp"
+			var backup := target.trim_suffix(".webp") + ".bak.webp"
+			error = image.save_webp(tmp, true, 0.85)
+			if error == OK:
+				var had_target := FileAccess.file_exists(target)
+				if had_target:
+					if FileAccess.file_exists(backup): DirAccess.remove_absolute(backup)
+					error = DirAccess.rename_absolute(target, backup)
+				if error == OK:
+					error = DirAccess.rename_absolute(tmp, target)
+					if error != OK and had_target and FileAccess.file_exists(backup):
+						DirAccess.rename_absolute(backup, target)
+				if error == OK and FileAccess.file_exists(backup):
+					DirAccess.remove_absolute(backup)
+				if error != OK and FileAccess.file_exists(tmp):
+					DirAccess.remove_absolute(tmp)
+			elif FileAccess.file_exists(tmp):
+				DirAccess.remove_absolute(tmp)
 		if error == OK:
 			PreviewFiles.prune(path)
 			preview_ready.emit(path)
 		else:
 			push_warning("存档已保存，位置截图写入失败：" + error_string(error))
 			preview_failed.emit(path)
-	viewport.queue_free()
-	pending -= 1
+	if is_instance_valid(viewport): viewport.queue_free()
+	pending = maxi(0, pending - 1)

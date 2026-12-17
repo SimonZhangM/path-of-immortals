@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)

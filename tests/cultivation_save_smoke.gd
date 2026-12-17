@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const Files = preload("res://scripts/entry/save_file.gd")
 const BOOK := "base.cultivation_book.wood_04"

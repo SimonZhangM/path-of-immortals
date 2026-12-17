@@ -23,7 +23,7 @@
     },
     {
       "id": "life",
-      "label": "入门这两年",
+      "label": "刚入门那阵",
       "initial": [
         "base.dialogue.tangyinghe.life.01",
         "base.dialogue.tangyinghe.life.02"
@@ -150,7 +150,7 @@
         },
         {
           "speaker": "npc",
-          "text": "刚来时哪有。别人问上两句，我只会说‘稍等，我去问问’。"
+          "text": "刚来时哪有。别人问上两句，我只会说“稍等，我去问问”。"
         },
         {
           "speaker": "npc",
@@ -479,7 +479,7 @@
     },
     "base.dialogue.tangyinghe.chat.01": {
       "topic": "chat",
-      "label": "压在账本下的画",
+      "label": "账本下的纸角",
       "lines": [
         {
           "speaker": "player",
@@ -487,7 +487,7 @@
         },
         {
           "speaker": "player",
-          "text": "这是你画的？"
+          "text": "这只小兽是你画的？"
         },
         {
           "speaker": "npc",
@@ -541,7 +541,7 @@
         },
         {
           "speaker": "npc",
-          "text": "每种都画清楚，再写上它们叫什么、在哪里见过，有哪些习性。翻到哪一页，就能认出那一页画的是什么。"
+          "text": "每种都画清楚，再写上名字、在哪儿见过和有哪些习性。让人随手翻开一页，就能认出这是什么灵兽、爱待在哪儿。"
         },
         {
           "speaker": "player",
@@ -673,7 +673,7 @@
         },
         {
           "speaker": "npc",
-          "text": "万一人家记岔了呢？我再画得像模像样，别人更要信了。"
+          "text": "万一传话的人把圆耳朵说成了尖耳朵呢？我照着写进书里，别人拿去认兽，不就认岔了？"
         },
         {
           "speaker": "npc",
@@ -807,7 +807,8 @@
       "base.dialogue.tangyinghe.greeting.daily.02",
       "base.dialogue.tangyinghe.greeting.daily.03",
       "base.dialogue.tangyinghe.greeting.daily.04",
-      "base.dialogue.tangyinghe.greeting.daily.05"
+      "base.dialogue.tangyinghe.greeting.daily.05",
+      "base.dialogue.tangyinghe.greeting.daily.03_drawing"
     ],
     "close": [],
     "phases": [],
@@ -832,8 +833,11 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "等我把这笔记完……好了，你说。"
+            "text": "这行账我先勾上，免得回头又算一遍。你说吧。"
           }
+        ],
+        "excludes_done": [
+          "base.dialogue.tangyinghe.chat.01"
         ]
       },
       "base.dialogue.tangyinghe.greeting.daily.04": {
@@ -848,11 +852,22 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "画稿？收在底下了。你要看，我拿出来。"
+            "text": "画稿？收在底下了。你要看，我拿出来给你瞧瞧。🙂"
           }
         ],
         "requires_done": [
           "base.dialogue.tangyinghe.chat.02"
+        ]
+      },
+      "base.dialogue.tangyinghe.greeting.daily.03_drawing": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "等等，刚画到耳朵尖呢……好啦，你说。🙂"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.tangyinghe.chat.01"
         ]
       }
     }

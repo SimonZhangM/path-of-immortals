@@ -85,6 +85,7 @@ func run() -> void:
 	map._cancel_rest()
 	map.deactivate_location()
 	map.queue_free()
+	current_scene = null
 	await settle()
 	print("QINGLAN HOME: %d checks; %d failures" % [checks,failures])
 	quit(1 if failures else 0)

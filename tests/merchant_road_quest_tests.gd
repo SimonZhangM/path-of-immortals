@@ -25,10 +25,12 @@ func run() -> void:
 	root.content_scale_size=Vector2i.ZERO; root.size=Vector2i(1920,1080)
 	render=DisplayServer.get_name()!="headless"
 	check(Merchant.configuration_error().is_empty(),"merchant configuration valid")
+	seed_quest_save(path,RiverQuest.RIVER,15)
 	await switch_to("qingshihewan",15)
 	var fixture:=state.snapshot()
 	for goal:Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id]=goal.required
 	fixture.quests[QuestState.ID].story=QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
+	fixture.quests[HerbQuest.ID].accepted_location=RiverQuest.TOWN
 	fixture.quests[RiverQuest.ID].done=["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
 	fixture.quests[RiverQuest.ID].accepted_location=RiverQuest.RIVER
 	fixture.quests[Merchant.ID]={"accepted_at":1,"updated_at":1,"accepted_location":RiverQuest.TOWN}
@@ -101,10 +103,10 @@ func run() -> void:
 	map._accept_reward()
 	check(state.snapshot()==before and map.reward_dialog.visible,"failed reward save retains pending dialogue and currency")
 	map.inventory_save_path=path; map._accept_reward()
-	check(Merchant.story(state).stage=="completed" and state.spirit_stones==coins+20,"shop reward completes quest once")
+	check(Merchant.story(state).stage=="completed" and state.spirit_stones==coins+50,"shop reward completes quest once")
 	check(state.narrative.flags.get(Merchant.RESCUE_FLAG,false) and not Merchant.shop_away(state),"formal rescue unlocks ordinary shop")
 	check(map.content.get_node("Points/N16/Sign").visible,"ordinary shop sign restored")
-	check(Merchant.command(state,path,"accept").is_empty() and state.spirit_stones==coins+20,"repeat reward cannot pay twice")
+	check(Merchant.command(state,path,"accept").is_empty() and state.spirit_stones==coins+50,"repeat reward cannot pay twice")
 	check(Merchant.arrival(state,RiverQuest.TOWN,Merchant.data.shop.point_id).is_empty(),"completed shop scene does not replay")
 	map.set_task_open(true); map.task_screen.task_list.select_task(Merchant.ID)
 	check(map.task_screen.detail_header.artwork.texture.resource_path=="res://assets/UI-task-right-zhi-shanglujinghun.webp","task detail uses supplied WebP")

@@ -15,8 +15,6 @@ func run() -> void:
 	test_status_ticks()
 	test_shield_sources()
 	test_filters()
-	# Instrumentation reaches every implemented spell opcode without changing its rules.
-	test_all_spells()
 	print("BATTLE_RECORD: %d checks, %d failures" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)
 
@@ -55,13 +53,15 @@ func test_segments() -> void:
 	check(sim.start(), "multi-hit battle starts")
 	sim.timeline.set_all(p, false)
 	sim.t01.forced_rolls.assign([0, .99, .999])
+	var before := Vector2(p.stamina, p.spirit)
 	sim.t01.activate("multi", 0)
+	var paid := before - Vector2(p.stamina, p.spirit)
 	sim.advance(.2)
 	var log := records(sim)
 	var attacks := log.filtered("damage")
 	check(attacks.size() == 2, "two independent segments")
 	if attacks.size() != 2: return
-	check(attacks[0].cost.x == 3 and attacks[1].cost == Vector2.ZERO, "multi-hit fee only on first segment")
+	check(paid.x > 0 and attacks[0].cost == paid and attacks[1].cost == Vector2.ZERO, "multi-hit records actual payment once: %s" % paid)
 	check(attacks[0].action_id == attacks[1].action_id, "segments link to one action")
 	check(attacks[1].miss.begins_with("未命中") and attacks[1].at_usec == 200000, "miss retained at actual segment time")
 

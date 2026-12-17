@@ -31,6 +31,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,"base.map.quyu.diecuifeng",9)
 	await switch_to("diecuifeng",9)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Deer.configuration_error().is_empty(),"quest data valid: "+Deer.configuration_error())

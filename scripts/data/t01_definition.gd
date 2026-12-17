@@ -110,10 +110,20 @@ static func runtime_error(raw: Dictionary) -> String:
 		if not periodic is Dictionary or not ContentRegistry._positive_number(periodic.get("interval")) or periodic.interval > 86400 or not periodic.get("resources") is Dictionary or periodic.resources.is_empty(): return "invalid periodic restoration"
 		for key: Variant in periodic.resources:
 			if key not in ["hp", "stamina", "spirit"] or not ContentRegistry._positive_number(periodic.resources[key]): return "invalid periodic resource"
+	if combat.get("clapper_cue", false):
+		var rule: Dictionary = combat.get("equipment_rules", {})
+		if rule.get("op") != "attack_bonus" or rule.get("condition") != "every_n" or rule.get("count") != 3: return "clapper cue requires third strike"
 	if combat.has("multi_hit"):
 		var combo: Variant = combat.multi_hit
 		if not combo is Dictionary or not ContentRegistry._positive_integer(combo.get("count")) or combo.count > 10 or not ContentRegistry._positive_number(combo.get("interval")) or combo.interval > 60: return "invalid multi-hit attack"
 		if not raw.effects.any(func(e: Dictionary): return e.get("effect") == "damage"): return "multi-hit requires damage"
+	for key in ["combo_accuracy", "combo_advance", "delay_agility"]:
+		if not combat.has(key): continue
+		var link: Variant = combat[key]
+		if not link is Dictionary or not link.get("source") is String: return "invalid linked item"
+		if key == "combo_accuracy" and (not ContentRegistry._positive_number(link.get("bonus")) or link.bonus > 1): return "invalid followup accuracy"
+		if key == "combo_advance" and (not link.get("target") is String or not ContentRegistry._positive_number(link.get("seconds")) or link.seconds > 86400): return "invalid cooldown advance"
+		if key == "delay_agility" and (not ContentRegistry._positive_integer(link.get("amount")) or not ContentRegistry._positive_integer(link.get("cap")) or link.amount > link.cap): return "invalid agility grant"
 	if combat.has("low_hp_physical_buff"):
 		var buff: Variant = combat.low_hp_physical_buff
 		if not buff is Dictionary or not ContentRegistry._positive_integer(buff.get("numerator")) or not ContentRegistry._positive_integer(buff.get("denominator")) or buff.numerator > buff.denominator or not ContentRegistry._positive_number(buff.get("duration")) or not ContentRegistry._positive_number(buff.get("bonus")) or buff.bonus > 1: return "invalid low-HP physical buff"

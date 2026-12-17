@@ -15,9 +15,11 @@ func check(value: bool, message: String) -> void:
 
 func settle() -> void:
 	for frame in 4: await process_frame
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
 
 func capture(filename: String) -> void:
+	if DisplayServer.get_name() == "headless": return
 	check(root.get_texture().get_image().save_png(OUTPUT + filename + ".png") == OK, "save preview " + filename)
 
 func mouse(control: Control, button: MouseButton) -> void:

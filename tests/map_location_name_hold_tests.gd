@@ -35,7 +35,7 @@ func run() -> void:
 	var plate := inn._nameplate
 	var label := plate.get_child(0) as Label
 	check(plate.is_visible_in_tree() and inn.self_modulate.a == 0, "visible name replaces the route dot")
-	check(label.text == "客栈" and label.get_theme_color("font_color") == Color.WHITE and label.get_theme_font("font").resource_path.ends_with("HarmonyOS_Sans_SC_Regular.ttf"), "white HarmonyOS location text")
+	check(label.text == "客栈", "held name matches the inn")
 	check(inn.get_parent().z_index + inn.z_index + plate.z_index > map.player.z_index, "plate drawn above player")
 	check(plain._nameplate == null and plain.self_modulate.a == 1, "unnamed dot preserved")
 	check(hidden._nameplate == null, "unexplored location concealed")

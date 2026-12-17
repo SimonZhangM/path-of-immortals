@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 const Model = preload("res://scripts/map/map_enhancement_model.gd")
 const Transaction = preload("res://scripts/map/map_enhancement_transaction.gd")
 const Warehouse = preload("res://scripts/map/map_warehouse_transfer.gd")
@@ -23,6 +23,8 @@ func fixture(id: String, level := 0, material := "") -> MapLoadoutState:
 func batch() -> void:
 	var enabled := 0
 	var deferred := 0
+	var full := OS.get_environment("POI_CATALOG_FULL") == "1" or OS.get_environment("EXPANSION_ONLY") == "1" or OS.get_environment("ADDITIONS_ONLY") == "1"
+	var exercised := {}
 	for id: String in EquipmentEnhancement.config().recipes:
 		# Consumable batches have separate no-auxiliary transaction coverage.
 		if EquipmentEnhancement.recipe(id).get("mode")=="consumable_batch": continue
@@ -39,7 +41,13 @@ func batch() -> void:
 			check(state.snapshot() == before, "deferred recipe never consumes " + id)
 			continue
 		enabled += 1
-		if baseline.records[id].get("category", "") == "artifact":
+		var record: Dictionary = baseline.records[id]
+		# Check every recipe. Repeat the two disk-backed transactions only when
+		# the service, material rules or quest restrictions differ.
+		var key := str([record.category, record.get("quality",""), record.get("key_item",false), recipe.material_options])
+		if not full and exercised.has(key): continue
+		exercised[key] = true
+		if record.category == "artifact":
 			var state := fixture(id)
 			var before := state.snapshot()
 			check(not Transaction.execute(state,"enhance.test.0",["enhance.test.1","enhance.test.2"],recipe.material_options[0].material_id,0,"").is_empty(), "artifact service unavailable " + id)
@@ -62,7 +70,8 @@ func batch() -> void:
 			if not error.is_empty(): continue
 			check(state.unit_enhancements.get("enhance.test.0") == level+1, "retained main identity " + id)
 			check(state.spirit_stones == 1000-int(recipe.stages[level].fee), "exact fee " + id)
-			check(auxiliaries.all(func(uid): return not state.snapshot().owned_units.has(uid)), "exact auxiliary consumption " + id)
+			var owned: Dictionary = state.snapshot().owned_units
+			check(auxiliaries.all(func(uid): return not owned.has(uid)), "exact auxiliary consumption " + id)
 			var entry := state._unit("enhance.test.0",id)
 			var effective := state.registry.item_for_entry(entry)
 			var expected := EquipmentEnhancement.record(state.records[id],level+1)
@@ -78,6 +87,8 @@ func batch() -> void:
 			var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
 			var reload_error := MapLoadoutStore.load_into(copy,PATH)
 			check(reload_error.is_empty() and copy.unit_enhancements == state.unit_enhancements, "save reload " + id + ": " + reload_error)
+			check(copy.records[id].get("base_damage",0) == baseline.records[id].get("base_damage",0), "reload preserves base damage " + id)
+	print("ENHANCEMENT: ", exercised.size(), " transaction groups, ", enabled, " enabled recipes")
 	check(enabled == (10 if OS.get_environment("ADDITIONS_ONLY")=="1" else 51 if OS.get_environment("EXPANSION_ONLY")=="1" else 153) and deferred == 0, "available / deferred counts")
 
 func invalid_and_lifecycle() -> void:
@@ -185,11 +196,12 @@ func simulate() -> void:
 		else:
 			var events := sim.drain_events()
 			if id.ends_with("warm_jade"):
-				check(events.any(func(e):return e.kind=="restore" and e.get("item_id","")==id and e.resource=="hp" and e.value==4), "actual warm jade upgraded healing")
+				check(events.any(func(e):return e.kind=="restore" and e.get("item_id","")==id and e.resource=="hp" and e.value==6), "actual warm jade upgraded healing")
 			elif id == DAGGER:
 				check(sim._definitions["sim.enhanced"].effects[0].value==5 and enemy.hp<100000, "actual upgraded weapon attack")
 
 func run() -> void:
+	DirAccess.make_dir_recursive_absolute(PATH.get_base_dir())
 	create_timer(55).timeout.connect(func(): quit(2))
 	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
 	check(registry.load_base_content(), "base content")

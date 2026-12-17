@@ -3,6 +3,7 @@ extends Control
 ## Story receipts use the main confirmation only; do not append deferral links below it.
 
 signal accept_requested
+signal cancel_requested
 
 const DESIGN_SIZE := Vector2(540, 540)
 const CONTENT_WIDTH := 480.0
@@ -18,6 +19,7 @@ var card: VBoxContainer
 var accept_button: TextureButton
 var close_button: Button
 var close_as_accept := false
+var close_as_cancel := false
 var error_label: Label
 var pick_sound: AudioStreamPlayer
 var change_cards: Array[Control] = []
@@ -113,11 +115,12 @@ func _label(text: String, rect: Rect2, font_size: int, color: Color, parent: Con
 	(canvas if parent == null else parent).add_child(label)
 	return label
 
-func present(record: Dictionary, _category_name: String, handover := false, dim_background := true, closing_accepts := false) -> void:
+func present(record: Dictionary, _category_name: String, handover := false, dim_background := true, closing_accepts := false, closing_cancels := false) -> void:
 	_clear_changes()
 	accept_button.set_meta(UiButtonAudio.SILENT_CLICK, false)
 	close_as_accept = closing_accepts
-	close_button.visible = close_as_accept
+	close_as_cancel = closing_cancels and not closing_accepts
+	close_button.visible = close_as_accept or close_as_cancel
 	shade.visible = dim_background
 	heading.text = "交出" if handover else "获得物品"
 	accept_button.get_node("AcceptCaption").text = "确认" if handover else "收下"
@@ -150,6 +153,7 @@ func present_changes(changes: Array, silent_confirmation := false) -> void:
 		card.queue_free()
 		card = null
 	close_as_accept = true
+	close_as_cancel = false
 	close_button.show()
 	shade.show()
 	heading.text = "获得物品"
@@ -181,7 +185,11 @@ func _layout() -> void:
 	close_button.position = backing.position+Vector2(backing.size.x-52,20)
 
 func request_close() -> void:
-	if visible and close_as_accept and not accept_button.disabled:
+	if not visible or accept_button.disabled:
+		return
+	if close_as_cancel:
+		cancel_requested.emit()
+	elif close_as_accept:
 		accept_requested.emit()
 
 func _gui_input(_event: InputEvent) -> void:

@@ -7,7 +7,7 @@ signal settings_changed
 const DEFAULTS_PATH := "res://data/settings/defaults.json"
 const AUDIO_BUSES := {"volume_master": "Master", "volume_music": "Music", "volume_effects": "Effects"}
 const PAGE_KEYS := {
-	"game": ["dialogue_speed", "dialogue_auto", "battle_speed", "background_pause", "auto_save", "auto_save_minutes", "quick_save"],
+	"game": ["dialogue_speed", "dialogue_auto", "battle_speed", "background_pause", "auto_save", "quick_save"],
 	"controls": ["bindings", "invert_zoom", "shortcut_hints"],
 	"display": ["display_mode", "resolution", "fps_limit"],
 	"audio": ["volume_master", "volume_music", "volume_effects", "background_mute"],
@@ -45,7 +45,6 @@ static func _ensure_defaults() -> void:
 	_defaults["resolution"] = Vector2i(2560, 1440)
 	for action: String in _defaults.get("bindings", {}):
 		_defaults.bindings[action] = int(_defaults.bindings[action])
-	_defaults["auto_save_minutes"] = int(_defaults.get("auto_save_minutes", 10))
 	_defaults["fps_limit"] = int(_defaults.get("fps_limit", 60))
 	_values = _defaults.duplicate(true)
 
@@ -137,7 +136,6 @@ func validate_values(draft: Dictionary) -> String:
 	if combined.dialogue_speed not in ["slow", "medium", "fast", "instant"]: return "对话速度无效。"
 	if combined.cursor_size not in ["normal", "large"]: return "指针大小无效。"
 	if not _number(combined.battle_speed) or float(combined.battle_speed) not in [0.5, 1.0, 2.0]: return "战斗倍速无效。"
-	if not _number(combined.auto_save_minutes) or float(combined.auto_save_minutes) not in [5.0, 10.0, 15.0, 30.0]: return "自动保存间隔无效。"
 	if not _number(combined.fps_limit) or float(combined.fps_limit) not in [30.0, 60.0]: return "帧率上限只支持30或60帧。"
 	for key: String in AUDIO_BUSES:
 		if not _number(combined[key]) or not is_finite(float(combined[key])) or float(combined[key]) < 0.0 or float(combined[key]) > 1.0:
@@ -153,7 +151,7 @@ static func _number(item: Variant) -> bool:
 static func validate_bindings(bindings: Variant) -> String:
 	if not bindings is Dictionary or bindings.size() != ACTION_NAMES.size(): return "按键列表不完整。"
 	for action: String in ACTION_NAMES:
-		if not bindings.has(action) or not _number(bindings[action]): return "按键值无效。"
+		if not bindings.has(action) or not _number(bindings[action]) or not is_finite(float(bindings[action])): return "按键值无效。"
 		var key := int(bindings[action])
 		if float(bindings[action]) != float(key) or key <= 0 or key == KEY_ESCAPE or key in [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META] or OS.get_keycode_string(key).is_empty():
 			return "请选择一个有效按键，Esc保留用于返回。"
@@ -170,7 +168,6 @@ func apply_values(draft: Dictionary) -> String:
 	if not error.is_empty(): return error
 	var updated := values_snapshot()
 	for key: Variant in draft: updated[key] = draft[key].duplicate(true) if draft[key] is Dictionary or draft[key] is Array else draft[key]
-	updated.auto_save_minutes = int(updated.auto_save_minutes)
 	updated.fps_limit = int(updated.fps_limit)
 	if updated.display_mode == "borderless": updated.resolution = native_resolution()
 	var display_changed: bool = updated.display_mode != _values.display_mode or updated.resolution != _values.resolution
@@ -221,7 +218,8 @@ func _apply_audio(values: Dictionary) -> void:
 	ensure_audio_buses()
 	for key: String in AUDIO_BUSES:
 		var index := AudioServer.get_bus_index(AUDIO_BUSES[key])
-		AudioServer.set_bus_volume_linear(index, float(_base_gain.get(key, 1.0)) * float(values[key]))
+		if index >= 0:
+			AudioServer.set_bus_volume_linear(index, float(_base_gain.get(key, 1.0)) * float(values[key]))
 
 func _notification(what: int) -> void:
 	if not is_inside_tree() or _base_gain.is_empty(): return
@@ -235,13 +233,15 @@ func set_application_focus(focused: bool) -> void:
 	_update_focus_effects()
 
 func _update_focus_effects() -> void:
+	var tree := get_tree() if is_inside_tree() else null
 	var should_pause: bool = not _focused and bool(value("background_pause", true))
-	if should_pause and not _owns_pause and not get_tree().paused:
-		_owns_pause = true
-		get_tree().paused = true
-	elif not should_pause and _owns_pause:
-		_owns_pause = false
-		get_tree().paused = false
+	if tree != null:
+		if should_pause and not _owns_pause and not tree.paused:
+			_owns_pause = true
+			tree.paused = true
+		elif not should_pause and _owns_pause:
+			_owns_pause = false
+			tree.paused = false
 	var should_mute: bool = not _focused and bool(value("background_mute", true))
 	if should_mute and not _owns_mute and not AudioServer.is_bus_mute(0):
 		_owns_mute = true
@@ -251,5 +251,7 @@ func _update_focus_effects() -> void:
 		AudioServer.set_bus_mute(0, false)
 
 func _exit_tree() -> void:
-	if _owns_pause and get_tree() != null: get_tree().paused = false
+	if _owns_pause and is_inside_tree(): get_tree().paused = false
+	_owns_pause = false
 	if _owns_mute: AudioServer.set_bus_mute(0, false)
+	_owns_mute = false

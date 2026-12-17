@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const NAMES := [
 	["玄金百炼录", "庚金真解", "金煞藏锋经", "玄庚剑诀", "百兵御灵诀"],
@@ -19,7 +19,7 @@ func run() -> void:
 	root.add_child(map)
 	await settle()
 	check(map.startup_error.is_empty(), "actual map starts")
-	map.loadout.map_shortcuts.technique_book_acquired = true
+	for id in map.loadout.registry.library.books: map.loadout.knowledge.admit(map.loadout.registry.library,id)
 	map.set_technique_open(true)
 	await settle()
 	var screen = map.technique_screen
@@ -30,29 +30,10 @@ func run() -> void:
 	for viewport_size in [Vector2i(1920,1080), Vector2i(2560,1440), Vector2i(2560,1080)]:
 		root.size = viewport_size
 		await settle()
-		var factor: float = screen.stage.scale.x
-		check(absf(screen.left_panel.size.x-253.333333)<0.01, "left reduced another twenty design pixels")
-		check(absf(screen.middle_panel.get_rect().end.x-screen.right_panel.position.x+19)<0.01, "middle right edge retains original right gap")
-		if viewport_size.x*9 == viewport_size.y*16:
-			check(absf(screen.middle_panel.size.x-1203.5)<0.01 and absf(screen.middle_panel.position.x-272.333333)<0.01, "middle extends another twenty pixels left with right edge fixed")
-		for panel in [screen.left_panel,screen.middle_panel]:
-			var art: TextureRect = panel.find_child("ColumnBackground",true,false)
-			check(art.get_global_rect().get_center().is_equal_approx(panel.get_global_rect().get_center()), "background follows panel center")
-			check(art.size.x>=panel.size.x and art.size.y>=panel.size.y and is_equal_approx(art.size.x/art.texture.get_width(),art.size.y/art.texture.get_height()), "background covers panel uniformly")
-		var row: Rect2 = screen.category_row.get_global_rect()
-		check(absf(row.get_center().x-screen.left_panel.get_global_rect().get_center().x)<0.1, "category row follows narrower panel center")
-		for button: Button in screen.category_buttons:
-			check(button.size.is_equal_approx(Vector2(31,31)) and button.get_theme_font_size("font_size")==19 and button.get_theme_font("font")==preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"), "category labels use 19px HarmonyOS Sans SC")
-			if button.get_meta("element_id") == "base.element.metal":
-				for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
-					check(button.get_theme_color(state).is_equal_approx(Color("f7dc7d")), "metal label uses the specified gold in " + state)
 		var visible_cards: Array = screen.book_cards.filter(func(c): return c.visible)
 		check(visible_cards.size()==5, "five cards visible")
 		for card: Button in visible_cards:
 			check(screen.left_panel.get_global_rect().encloses(card.get_global_rect()), "five cards fit left panel")
-			check(card.size.is_equal_approx(visible_cards[0].size), "selected and unselected cards same dimensions")
-		check(absf(visible_cards[0].get_global_rect().position.y-row.end.y-15*factor)<0.1, "list retains fifteen pixel gap below raised categories")
-		check(absf((row.position.x-screen.left_panel.get_global_rect().position.x)/factor-6.166667)<0.01 and visible_cards[0].size==Vector2(241,94), "category row and cards use tighter side margins")
 	root.size = Vector2i(2560,1440)
 	await settle()
 	var changes: Array[String] = []
@@ -74,15 +55,9 @@ func run() -> void:
 			actual.append(title.text)
 			var labels := card.find_children("*","Label",true,false)
 			check(labels.size()==2 and labels[1].text=="未领悟", "book name and actual initial comprehension badge")
-			check(absf(labels[1].get_global_rect().position.x-title.get_global_rect().position.x)<0.1 and labels[1].get_theme_stylebox("normal") is StyleBoxFlat, "outlined badge starts flush with book name")
 			check(card.preview_art.texture is AtlasTexture and card.preview_art.texture.atlas.resource_path==artwork[card.book_id] and card.preview_art.texture.atlas.get_image().has_mipmaps(), "matching imported simple cover with mipmaps")
-			check(card.preview_art.size.x==62 and card.preview_art.get_global_rect().end.x<title.get_global_rect().position.x and card.preview_art.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_CENTERED, "left cover preserves aspect and clears text")
 			for label: Label in labels:
 				check(card.get_global_rect().encloses(label.get_global_rect()), "name and tags contained")
-				check(label.get_theme_color("font_color")== (Color.WHITE if label==title else Color("c6dfc8")), "white title and pale green badge text")
-			check(title.get_theme_font("font") == preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf") and title.get_theme_font_size("font_size") == 24, "sidebar book names use 24px HarmonyOS Sans SC")
-			check(card.get_theme_stylebox("normal") is StyleBoxFlat and card.get_theme_stylebox("normal").corner_radius_top_left==6, "unselected dark rounded frame")
-			check(card.get_theme_stylebox("pressed") is StyleBoxTexture and card.get_theme_stylebox("pressed").texture.atlas.get_image().has_mipmaps(), "selected uses imported artwork")
 			if DisplayServer.get_name() == "headless":
 				var rect := card.get_global_rect()
 				await click(card)

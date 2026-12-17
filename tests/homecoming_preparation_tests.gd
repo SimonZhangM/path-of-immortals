@@ -1,5 +1,14 @@
 extends "res://tests/breakthrough_audio_tests.gd"
 
+func capture_practice_goals(label: String) -> void:
+	map.set_task_open(true)
+	map.task_screen.task_list.select_task(HomecomingQuest.ID)
+	await settle()
+	var scroll: ScrollContainer = map.task_screen.detail_body.objective_scroll
+	scroll.scroll_vertical = ceili(scroll.get_v_scroll_bar().max_value)
+	await capture(label)
+	map.set_task_open(false)
+
 func run() -> void:
 	if not await prepare_audio_fixture("res://artifacts/homecoming-preparation-20261106"): quit(1); return
 	root.content_scale_size=Vector2i.ZERO
@@ -38,10 +47,7 @@ func run() -> void:
 	check(state.narrative.flags.get(HomecomingQuest.PREPARATION_FLAG,false) and HomecomingQuest.story(state).active.is_empty(),"teaching finishes with one-time receipt")
 	check(state.carried_owned()==owned and state.growth.progress==0,"teaching grants no extra gifts or cultivation")
 	check(HomecomingQuest.arrival(state,HomecomingQuest.data.home.map_id,HomecomingQuest.data.home.point_id).is_empty(),"returning home does not repeat teaching")
-	map.set_task_open(true)
-	map.task_screen.task_list.select_task(HomecomingQuest.ID)
-	if DisplayServer.get_name()!="headless": await capture("two-practice-objectives")
-	map.set_task_open(false)
+	if DisplayServer.get_name()!="headless": await capture_practice_goals("cultivation-before-breakthrough")
 	var completed := state.snapshot()
 	# Finishing the original gift scene chains to teaching without changing its reward cursor.
 	state.narrative.flags.erase(HomecomingQuest.PREPARATION_FLAG)
@@ -61,6 +67,9 @@ func run() -> void:
 	state.growth.progress=CultivationGrowth.target(state.growth)
 	QuestState.sync_flags(state)
 	check(DialogueJournal.next_segment(state.narrative,library,"chat",state.map_visited)=="base.dialogue.mother.practice_ready","full cultivation receives readiness advice")
+	if DisplayServer.get_name()!="headless":
+		state.changed.emit()
+		await capture_practice_goals("breakthrough-ready")
 	state.growth.breakthrough_attempt={"version":2,"id":"base.breakthrough.first_qi","phase":"paused","progress":0,"elapsed_usec":Run.new().limit_usec()-1000000}
 	flow=new_run()
 	flow.set_paused(false); flow.advance(1.0)

@@ -197,7 +197,8 @@ func select_category(id: String) -> void:
 	atlas.region = FRAME
 	_background_view.texture = atlas
 	_background_view.material = chronicle_page.background_material if id == "memories" else null
-	for control: Control in aid_controls: control.visible = id == "mutual_aid"
+	for control: Control in aid_controls:
+		control.visible = id == "mutual_aid" and (control != aid_error or not aid_error.text.is_empty())
 	gift_heading.visible = id == "mutual_aid"
 	delivery_button.visible = id == "mutual_aid"
 	category_selected.emit(id)
@@ -319,6 +320,7 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 		var button := _button("", rect, 24)
 		button.add_theme_stylebox_override("hover_pressed", StyleBoxEmpty.new())
 		button.disabled = entry.completed
+		button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
 		button.pressed.connect(func(): reward_selected.emit(i))
 		_aid(button)
 		reward_buttons.append(button)
@@ -334,9 +336,37 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 			if not effects.is_empty(): caption = {"hp":"恢复气血", "stamina":"恢复体力", "spirit":"恢复灵力"}.get(effects[0].get("resource", ""), "战斗中回复")
 		_aid_text(caption, _rect(slot.caption_rect), 21)
 	_aid_text(entry.thanks, Rect2(695, 759, 700, 44), 22)
-	aid_error = _aid_text("", _rect(layout.aid_error_rect), 18, true)
+	aid_error = _aid_text("", _rect(layout.aid_error_rect), 17, false)
+	aid_error.name = "AidErrorLabel"
+	aid_error.z_index = 12
+	aid_error.autowrap_mode = TextServer.AUTOWRAP_OFF
+	aid_error.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	aid_error.add_theme_color_override("font_color", Color("ef8e85"))
+	var err_box := StyleBoxFlat.new()
+	err_box.bg_color = Color(0.05, 0.08, 0.11, 0.94)
+	err_box.border_color = Color(0.937, 0.557, 0.522, 0.78)
+	err_box.set_border_width_all(1)
+	err_box.set_corner_radius_all(6)
+	err_box.content_margin_left = 10
+	err_box.content_margin_right = 10
+	aid_error.add_theme_stylebox_override("normal", err_box)
+	aid_error.hide()
 	gift_heading.text = "本月已取走所选谢礼" if entry.completed else layout.gift_heading
 	set_delivery_state(entry.eligible, entry.completed)
+
+func show_aid_error(text: String) -> void:
+	if not is_instance_valid(aid_error): return
+	if text.is_empty():
+		aid_error.text = ""
+		aid_error.hide()
+		return
+	var font_size := 17
+	var available := aid_error.size.x - 22.0
+	while font_size > 13 and _kai.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size).x > available:
+		font_size -= 1
+	aid_error.add_theme_font_size_override("font_size", font_size)
+	aid_error.text = text
+	aid_error.visible = selected_category == "mutual_aid"
 
 func _layout() -> void:
 	if canvas == null: return

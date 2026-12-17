@@ -54,6 +54,7 @@ func run() -> void:
 	var events := sim.drain_events()
 	var recovery: Dictionary = events.filter(func(e): return e.kind == "restore")[0]
 	check(recovery.value == 1 and recovery.target_id == owner.id and recovery.instance_id == "restore.heart", "actual partial recovery and exact attribution")
+	check(owner.stamina == owner.maximum("stamina"), "actual recovery precedes flight")
 	game.presentation_events.emit(events)
 	check(heard == ["restore"] and ui._restore_flights.size() == 1, "one sound and stamina icon")
 	var flight = ui._restore_flights[0]
@@ -62,16 +63,30 @@ func run() -> void:
 	check(flight.texture.resource_path == "res://assets/UI-player-status-stamina.webp" and flight.destination == card.stat_bars.stamina, "specified stamina artwork and resource bar")
 	sim.clock.speed_multiplier = 5
 	sim.clock.paused = true
-	ui._advance_restore_flights(0.75)
-	check(is_equal_approx(flight.elapsed, 0.75) and sim.state.time_usec == 0, "presentation timing ignores pause and speed")
+	var half: float = flight.duration * 0.5
+	ui._advance_restore_flights(half)
+	check(is_equal_approx(flight.elapsed, half) and sim.state.time_usec == 0, "presentation timing ignores pause and speed")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/restore-feedback-flight.png")
-	flight.advance(0.75)
+	flight.advance(half)
 	var destination: Vector2 = ui.get_global_transform_with_canvas().affine_inverse() * (card.stat_bars.stamina.get_global_transform_with_canvas() * (card.stat_bars.stamina.size * 0.5))
-	check((flight.position + flight.size * 0.5).is_equal_approx(destination) and flight.modulate.a == 0, "lands exactly at bar center at 1.5s")
+	check((flight.position + flight.size * 0.5).is_equal_approx(destination) and flight.modulate.a == 0, "lands exactly at bar center at its own deadline")
 	ui._advance_restore_flights(0)
 	check(ui._restore_flights.is_empty(), "finished flight removed")
+	for distance in [60.0, 280.0, 560.0, 1120.0]:
+		var sample = ui.RestoreFlight.new()
+		ui.add_child(sample)
+		sample.configure(flight.texture, destination + Vector2.DOWN * distance, card.stat_bars.stamina)
+		ui._restore_flights.append(sample)
+		check(is_equal_approx(sample.duration, clampf(distance / 560.0, .30, 1.5)), "duration from start distance "+str(distance))
+	for until in [.30, .50, 1.0, 1.5]:
+		var first = ui._restore_flights[0]
+		var count: int = ui._restore_flights.size()
+		ui._advance_restore_flights(until - first.elapsed)
+		check(ui._restore_flights.size() == count - 1 and first.is_queued_for_deletion(), "only the arriving icon is removed")
+		check((first.position + first.size * .5).is_equal_approx(destination), "live target at "+str(until))
+	check(owner.stamina == owner.maximum("stamina"), "no additional gain at arrival")
 	# Resize while in flight: global canvas transforms still land at the bar center.
 	ui._show_restore(recovery)
 	root.size = Vector2i(2560, 1440)

@@ -27,8 +27,12 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
+	seed_quest_save(path,"base.map.quyu.qingshizhen",11)
 	await switch_to("qingshizhen",11)
 	var fixture:=state.snapshot()
+	fixture.growth.realm=1
+	fixture.growth.layer=1
+	fixture.narrative.flags[HomecomingQuest.FIRST_QI_FLAG]=true
 	fixture.narrative.flags[HomecomingQuest.COMPLETED_FLAG]=true
 	fixture.quests[Departure.ID]=Departure.initial()
 	fixture.quests[Departure.ID].accepted_location=Departure.data.accepted_location
@@ -37,6 +41,7 @@ func run() -> void:
 	fixture.quest_tracking.ids=[Departure.ID]
 	for order: Array in [["clinic","pharmacy"],["pharmacy","clinic"]]:
 		check(state.restore(fixture).is_empty(),"reset parallel farewell fixture")
+		check(not task_entry().people.has(Departure.data.people.outpost),"unknown guide is not shown before introductions")
 		check(objective_ids()==["pharmacy","clinic"],"both farewells shown in parallel, Xie hidden")
 		check(Departure.arrival(state,RiverQuest.TOWN,Departure.data.locations.outpost.point_id).is_empty(),"Xie cannot start before either farewell")
 		check(not Outings.available(state,Outings.QINGHE),"outing locked before farewells")
@@ -60,6 +65,12 @@ func run() -> void:
 		check(Departure.story(state).token_received and task_entry().stage_id=="road","main route progresses normally")
 		var loaded: MapLoadoutState=MapLoadoutStore.candidate(state).state
 		check(MapLoadoutStore.load_into(loaded,path).is_empty() and Outings.available(loaded,Outings.QINGHE),"unlock persists on reload")
+	var with_token:=fixture.duplicate(true)
+	with_token.quests[Departure.ID].done.append("outpost")
+	with_token.quests[Departure.ID].token_received=true
+	check(state.restore(with_token).is_empty(),"early token save restores")
+	var rows: Array=task_entry().objectives
+	check(rows.size()==4 and rows[3].id=="outpost" and rows[3].completed and task_entry().people.has(Departure.data.people.outpost),"old token shows receipt and known guide alongside incomplete farewells")
 	# Existing early outpost cursors stay readable, without authorizing new ones.
 	var old:=fixture.duplicate(true)
 	old.quests[Departure.ID].merge({"active":"outpost_new","line":1,"location":Departure.data.locations.outpost.duplicate(true)},true)

@@ -17,6 +17,12 @@ func quantities_by_item() -> Dictionary:
 	return counts
 
 func put(entry: Dictionary, first_in_stack := false) -> void:
+	if entry.is_empty():
+		return
+	var raw_units: Variant = entry.get("units")
+	var item_id := str(entry.get("item_id", ""))
+	if item_id.is_empty() or not raw_units is Array or raw_units.is_empty():
+		return
 	var copy := entry.duplicate(true)
 	copy.erase("cell")
 	# Each returned bottle keeps its stable identity when merged.
@@ -28,12 +34,14 @@ func put(entry: Dictionary, first_in_stack := false) -> void:
 				_entries[id].units.append_array(copy.units)
 			revision += 1
 			return
-	_entries[copy["instance_id"]] = copy
+	var key := _unique_key(str(copy.units[0].get("id", copy.get("instance_id", ""))))
+	copy["instance_id"] = key
+	_entries[key] = copy
 	revision += 1
 
 func peek_one(id: String) -> Dictionary:
 	var entry := get_entry(id)
-	if entry.is_empty():
+	if entry.is_empty() or not entry.get("units") is Array or entry["units"].is_empty():
 		return {}
 	var unit: Dictionary = entry["units"][0]
 	entry["units"] = [unit]
@@ -41,17 +49,11 @@ func peek_one(id: String) -> Dictionary:
 	return entry
 
 func take_one(id: String) -> Dictionary:
-	var entry := peek_one(id)
-	if not entry.is_empty():
-		_entries[id]["units"].pop_front()
-		if _entries[id]["units"].is_empty():
-			_entries.erase(id)
-		revision += 1
-	return entry
+	return take_units(id, 1)
 
 func peek_units(id: String, count: int) -> Dictionary:
 	var entry := get_entry(id)
-	if entry.is_empty() or count < 1 or count > entry.units.size():
+	if entry.is_empty() or not entry.get("units") is Array or count < 1 or count > entry.units.size():
 		return {}
 	entry.units = entry.units.slice(0, count)
 	entry.instance_id = entry.units[0].id
@@ -60,6 +62,19 @@ func peek_units(id: String, count: int) -> Dictionary:
 func take_units(id: String, count: int) -> Dictionary:
 	var entry := peek_units(id, count)
 	if not entry.is_empty():
-		for index in count:
-			take_one(id)
+		var remaining: Array = _entries[id]["units"].slice(count)
+		if remaining.is_empty():
+			_entries.erase(id)
+		else:
+			_entries[id]["units"] = remaining
+		revision += 1
 	return entry
+
+func _unique_key(preferred: String) -> String:
+	var base := preferred if not preferred.is_empty() else "storage_entry"
+	if not _entries.has(base):
+		return base
+	var suffix := 2
+	while _entries.has("%s#%d" % [base, suffix]):
+		suffix += 1
+	return "%s#%d" % [base, suffix]

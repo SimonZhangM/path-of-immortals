@@ -145,7 +145,7 @@ func _activate_trait(key: String, at_usec: int) -> void:
 	if trait_data["effect"] == "damage":
 		target = state.target_for(side)
 		if t01 != null:
-			t01.damage(state.teams[side][0], target, trait_data.value, "法术型", "base.element.none", at_usec, source, false, {"special": not target.thunder_shields.is_empty()})
+			t01.damage(state.teams[side][0], target, trait_data.value, "法术型", "base.element.none", at_usec, source, false, {"special": cultivation.has_special(target)})
 		else:
 			result = _effects.apply({"trigger": "on_activate", "effect": "damage", "value": trait_data["value"]}, state, target, at_usec, source)
 	elif trait_data["effect"] == "restore_armor":
@@ -179,6 +179,8 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		return
 	_definitions[id] = item
 	_owners[id] = member
+	# Also index a prepared spell restored from a paused board adjustment.
+	if timeline != null and item.combat.get("opcode") == "tax_cast": timeline.index_tax(member, id)
 	if item_rules != null: item_rules.attach(id)
 	if item.armor_capacity > 0:
 		member.armor_capacity_sources[id] = item.armor_capacity
@@ -274,7 +276,10 @@ func detach(id: String) -> void:
 	_definitions.erase(id)
 	_owners.erase(id)
 	state.item_runtime.erase(id)
-	if timeline != null: timeline.timers.erase(id)
+	if timeline != null:
+		if timeline.timers.get(id, {}).has("waiting_command"): cultivation.pending_impacts -= 1
+		timeline.forget_item(id)
+		timeline.timers.erase(id)
 	state.revision += 1
 
 func start() -> bool:
@@ -491,6 +496,8 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			item_rules.followup(event.payload, at_usec)
 		elif event.kind == "spell_arrival":
 			cultivation.arrive(event.payload, at_usec)
+		elif event.kind in ["thunder_launch", "thunder_contact"]:
+			cultivation.thunder_step(event.payload.target, at_usec, event.kind == "thunder_launch")
 		elif event.kind == "equipment_flight":
 			equipment.flight_event(event.payload,at_usec)
 		else:
@@ -787,7 +794,10 @@ func _finish(result: String, at_usec: int) -> void:
 	queue.clear()
 	_spell_deadlines.clear()
 	_next_spell_deadline = -1
-	if cultivation != null: cultivation.pending_impacts = 0
+	if cultivation != null:
+		cultivation.pending_impacts = 0
+		cultivation.thunder_pending.clear()
+		cultivation.thunder_free_at.clear()
 	_scheduled_toxins.clear()
 	_pending_restores = 0
 	if equipment != null: equipment.flights.clear()
@@ -796,6 +806,9 @@ func _finish(result: String, at_usec: int) -> void:
 		talismans.shared_ready.clear()
 	if timeline != null:
 		timeline.controls.clear()
+		for timer: Dictionary in timeline.timers.values():
+			timer.erase("command_id")
+			timer.erase("waiting_command")
 	if t01 != null:
 		for team: Array in state.teams:
 			var member: PartyMemberState = team[0]
@@ -807,6 +820,9 @@ func _finish(result: String, at_usec: int) -> void:
 			member.barrier_sources.clear()
 			member.sword_screen.clear()
 			member.weapon_enchantment.clear()
+			member.mountain_guard.clear()
+			member.mountain_strike.clear()
+			member.stored_armor_loss = 0.0
 			member.return_edge=""
 			member.paralyzed_until = 0
 			member.frozen_until = 0

@@ -12,7 +12,12 @@ const STREAMS := {
 	"hit": preload("res://assets/sword_slashing.ogg"),
 	"pierce": preload("res://assets/sfx-chuanci.wav"),
 	"throwable": preload("res://assets/sfx-anqi.wav"),
-	"blunt": preload("res://assets/sfx-dunji.ogg"),
+	"blunt": preload("res://assets/sfx-dunji-v1.wav"),
+	"clapper": preload("res://assets/sfx-dunji-v1.wav"),
+	"clapper_heavy": preload("res://assets/sfx-dunji-v1.wav"),
+	"chase_hit": preload("res://assets/sfx-chase-hit.wav"),
+	"chase_pierce": preload("res://assets/sfx-chase-pierce.wav"),
+	"chase_blunt": preload("res://assets/sfx-chase-blunt.wav"),
 	DEFAULT_SPELL_HIT: preload("res://assets/sfx-magic.ogg"),
 	"restore": preload("res://assets/sfx-restore.ogg")
 }
@@ -25,8 +30,10 @@ var _source_map_id := ""
 func configure(manager: GameManager, defer_music: bool = false, source_map_id: String = "") -> void:
 	configure_effects()
 	_source_map_id = source_map_id
-	var tracks: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/battle_music.json"))
-	_battle_track = load(tracks.maps.get(source_map_id, tracks.default)) as AudioStreamMP3
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/battle_music.json"))
+	var tracks: Dictionary = parsed if parsed is Dictionary else {}
+	var track_path := str(tracks.get("maps", {}).get(source_map_id, tracks.get("default", "")))
+	_battle_track = load(track_path) as AudioStreamMP3 if not track_path.is_empty() else null
 	manager.inventory_interaction.connect(play)
 	music = MusicPlayer.new()
 	music.bus = "Music"
@@ -46,16 +53,21 @@ func configure_effects() -> void:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Effects"
 		player.stream = STREAMS[kind]
-		player.volume_db = -8 if kind in ["hit", "pierce", "throwable", "blunt", "magic", "restore"] else -4
-		player.max_polyphony = 8 if kind in ["hit", "pierce", "throwable", "blunt", "magic", "restore"] else 3
+		var combat_sound: bool = kind.begins_with("chase_") or kind in ["hit", "pierce", "throwable", "blunt", "magic", "restore"]
+		player.volume_db = -8 if combat_sound else -4
+		if kind == "clapper" or kind == "clapper_heavy":
+			player.pitch_scale = 0.76 if kind == "clapper_heavy" else 1.14
+			player.volume_db = -6 if kind == "clapper_heavy" else -9
+		player.max_polyphony = 8 if combat_sound else 3
 		add_child(player)
 		players[kind] = player
 
 func start_music() -> void:
 	_victory_started = false
-	var presentation := get_node("/root/MapPresentation")
-	if not _source_map_id.is_empty() and presentation.map_id == _source_map_id and presentation.music_state in ["playing", "resuming"]:
+	var presentation := get_node_or_null("/root/MapPresentation") if is_inside_tree() else null
+	if presentation != null and not _source_map_id.is_empty() and presentation.map_id == _source_map_id and presentation.music_state in ["playing", "resuming"]:
 		presentation.suspend_for_overlay()
+	if _battle_track == null or not is_instance_valid(music): return
 	var track := _battle_track.duplicate() as AudioStreamMP3
 	track.loop = true
 	track.loop_offset = 0.0
@@ -64,7 +76,7 @@ func start_music() -> void:
 	music.start_playback()
 
 func play_victory() -> void:
-	if _victory_started: return
+	if _victory_started or not is_instance_valid(music): return
 	_victory_started = true
 	music.stop()
 	var track := preload("res://assets/victory-song2.mp3").duplicate() as AudioStreamMP3
@@ -74,8 +86,8 @@ func play_victory() -> void:
 	music.start_playback()
 
 func _on_music_finished() -> void:
-	var presentation := get_node("/root/MapPresentation")
-	if not _victory_started or _source_map_id.is_empty() or presentation.transitioning:
+	var presentation := get_node_or_null("/root/MapPresentation") if is_inside_tree() else null
+	if presentation == null or not _victory_started or _source_map_id.is_empty() or presentation.transitioning:
 		return
 	if presentation.map_id == _source_map_id:
 		presentation.enter_map({"id": _source_map_id, "music": presentation.playlist})
@@ -89,13 +101,9 @@ static func impact_kind(event: Dictionary, registry: ContentRegistry) -> String:
 	var item := registry.get_item(event.get("item_id", ""))
 	if item != null and item.category == "throwable": return "throwable"
 	if item != null and item.category == "spell": return DEFAULT_SPELL_HIT
-	var damage_type: String = event.get("damage_type", "")
-	# Attached elemental packets may precede the physical packet of the same hit.
-	if item != null and item.category == "weapon":
-		for effect: Dictionary in item.effects_for("on_activate"):
-			if effect.effect == "damage":
-				damage_type = effect.get("damage_type", damage_type)
-				break
+	# An attached packet may arrive before the source's own damage.
+	var damage_type := item.activation_damage_type() if item != null else ""
+	if damage_type.is_empty(): damage_type = event.get("damage_type", "")
 	return {"穿刺": "pierce", "钝击": "blunt", "法术型": DEFAULT_SPELL_HIT}.get(damage_type, "hit")
 
 func stop_all() -> void:

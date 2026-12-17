@@ -164,6 +164,13 @@ def proposed(c):
             add('特性', f'进场时额外增加{v}点原型固定防御，卸下后移除（仅旧固定防御模式有效）')
         else:
             raise ValueError(f"Unformatted effect {c['id']}: {effect}")
+    if c.get('combo_accuracy'):
+        add('增益', f"折穗双蹬的首蹬命中时，同轮后蹬命中率提高{n(c['combo_accuracy']['bonus']*100)}个百分点")
+    if c.get('combo_advance'):
+        add('增益', f"同轮双蹬都命中时，金纹蝗翅剩余冷却缩短{n(c['combo_advance']['seconds'])}秒，每轮金翅冷却限一次")
+    if c.get('delay_agility'):
+        link = c['delay_agility']
+        add('增益', f"扰铃成功延后对手出招时，自身获得{n(link['amount'])}层轻灵，最多补至{n(link['cap'])}层")
     if c.get('periodic_restore'):
         p = c['periodic_restore']
         parts = '、'.join(f'{n(v)}点{RES[k]}' for k, v in sorted(p['resources'].items()))
@@ -288,7 +295,7 @@ def proposed(c):
         add('防护', '开战或战内首次上阵时，立即按当时冷却结束的护甲提供量结算一次，包含已生效的联动加成；此后正常按冷却结算。同一件物品每场战斗仅提前提供一次')
     elif op == 'opening_armor':
         add('恢复', f"战前已上阵时，开战为自身恢复{n(q['power'])}点护甲；同件开场效果只取最高值，战内换入不补发")
-        add('特性', '此后每件独立周期提供护甲，满甲不储存溢出量')
+        if periodic_defense: add('特性', '此后每件独立周期提供护甲，满甲不储存溢出量')
     elif op == 'missing':
         add('特性', f"自身{RES[q['resource']]}未满时才触发并扣费")
         if not c.get('waste_on_insufficient'):
@@ -424,10 +431,10 @@ def main():
                     row['pending_stages'].append(level)
             row['pending_proposal'] = proposals.get(item_id) if row['pending_stages'] else None
             rows.append(row)
-    assert len(players) == 153 and len(owners) == 67 and not prototypes
+    assert len(players) == 153 and len(owners) == 90 and not prototypes
     enhanced_count = sum(sum(bool(s['confirmed']) for s in recipes.get(r['id'], {}).get('stages', [])) for r in players)
-    assert len({r['id'] for r in rows}) == 220
-    assert sum(len(r['variants']) for r in rows) == 220 + enhanced_count
+    assert len({r['id'] for r in rows}) == 243
+    assert sum(len(r['variants']) for r in rows) == 243 + enhanced_count
     assert sum(r['drop_only'] for r in rows) == 3
     assert sum(r['training_only'] for r in rows) == 7
     assert checked_versions == 153 + enhanced_count
@@ -454,7 +461,7 @@ def main():
     source_paths.update({'docs/sources/low-grade-additions-20261118.json', 'data/equipment/addition_recipes.json',
                          'tools/build_low_grade_additions.py', 'tools/equipment_review_revisions.py'})
     manifest = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sorted(source_paths)}
-    result = {'date': '2026-11-18', 'status': '功能说明已同步游戏', 'material_status': '内部材质已接运行，游戏不展示', 'counts': {'player': 153, 'enemy': 67, 'prototype': 0,
+    result = {'date': '2026-11-18', 'status': '功能说明已同步游戏', 'material_status': '内部材质已接运行，游戏不展示', 'counts': {'player': 153, 'enemy': len(owners), 'prototype': 0,
               'confirmed_enhanced_versions': enhanced_count, 'total_definitions': len(rows), 'total_versions': len(rows)+enhanced_count},
               'source_sha256': manifest, 'items': rows}
     OUT.mkdir(parents=True, exist_ok=True)
@@ -464,7 +471,7 @@ def main():
     (OUT / 'validation.json').write_text(json.dumps({'coverage': result['counts'], 'training_only': 7,
         'drop_only': 3, 'pending_player_items': sum(bool(r['pending_stages']) for r in rows),
         'runtime_vs_catalog_and_recipes_versions': checked_versions,
-        'runtime_vs_enemy_definitions': 67,
+        'runtime_vs_enemy_definitions': len(owners),
         'internal_material_tags_definitions': len(rows),
         'defense_wording_versions': defense_versions,
         'cooldown_last_versions_checked': sum(len(r['variants']) for r in rows),
@@ -539,12 +546,12 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 | 范围 | 种数 | 收录口径 |
 | --- | ---: | --- |
 | 我方器物 | 153 | 武器49、防具54、法器50；不含阵盘，当前没有符箓定义 |
-| 敌方组件 | 67 | 67种专用阵盘组件；旧通用爪子已删除；含3种仅掉落无战斗效果组件 |
+| 敌方组件 | 90 | 90种专用阵盘组件；旧通用爪子已删除；含3种仅掉落无战斗效果组件 |
 | 已确认强化版本 | {enhanced_count} | 沿实际已接强化配方逐版本导出 |
 
-共220个稳定ID、{version_count}份现行版本说明。7件修炼相关器物保留在我方法器内并标明场景。17份敌人定义全部扫描；敌人使用者列去重，同名不同ID分别列出。敌方掉落后的灵材条目不替代战斗组件定义。普通丹药、投掷物、食品、关键工具、功法书／法术不属于本次我方器物范围；敌方山灵果因实际装配而收录。
+共{definition_count}个稳定ID、{version_count}份现行版本说明。7件修炼相关器物保留在我方法器内并标明场景。已扫描敌人定义；敌人使用者列去重，同名不同ID分别列出。敌方掉落后的灵材条目不替代战斗组件定义。普通丹药、投掷物、食品、关键工具、功法书／法术不属于本次我方器物范围；敌方山灵果因实际装配而收录。
 
-本轮220种均有内部材质标签，强化继承；防具按主材确定甲型，武器保持独立攻击类别。下方“内部材质”仅供开发审阅，游戏不展示。[材质规则](item-art-style-guide.md#材质与甲型分类2026-11-18已确认)；旧物品标签来源及本轮七件数据分别见sources中的材质记录和low-grade-additions-20261118.json。
+本轮{definition_count}种均有内部材质标签，强化继承；防具按主材确定甲型，武器保持独立攻击类别。下方“内部材质”仅供开发审阅，游戏不展示。[材质规则](item-art-style-guide.md#材质与甲型分类2026-11-18已确认)；旧物品标签来源及本轮七件数据分别见sources中的材质记录和low-grade-additions-20261118.json。
 
 ## 统一表达
 
@@ -567,7 +574,7 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 4. **事件器具**区分独立受击准备、同名共享间隔、每战次数与实练计数；药络护腕满甲也占机会，醒息铃满体也消耗第4次机会，其余相应恢复监听通常须有缺口才占机会。
 5. **落烬盏**仍保留数据、暂不上架，待符箓内容开放。**山灵果**为敌方实装消耗件，每战1次，不能遗漏其消耗份数。
 6. **旧原型已删除**：玄火剑、青锋剑、赤霄剑、旧铁甲、玄铁甲、青鳞甲移出正式数据和本表，正式战斗不再依赖其注册。历史逻辑测试的固定数据仅存在tests/fixtures/legacy_equipment，由测试显式加载，不进入游戏。
-7. 所有数值均以当前运行定义及已确认强化为依据。源文件哈希保存在records.json／validation.json；定稿与实际游戏输出逐版本并排保留，526版本一致核对。
+7. 所有数值均以当前运行定义及已确认强化为依据。源文件哈希保存在records.json／validation.json；定稿与实际游戏输出逐版本并排保留，{version_count}版本一致核对。
 
 ## 防具系列联动（本件基础说明之外）
 
@@ -593,7 +600,7 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 
 def build_markdown(rows):
     version_count = sum(len(r['variants']) for r in rows)
-    parts = [INTRO.format(enhanced_count=version_count-len(rows), version_count=version_count)]
+    parts = [INTRO.format(definition_count=len(rows), enhanced_count=version_count-len(rows), version_count=version_count)]
     group = ''
     for i, row in enumerate(rows, 1):
         heading = row['group'] + ' · ' + row['category']
@@ -657,7 +664,7 @@ def build_html(rows):
     doc = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>可上阵物品 · 功能说明审阅</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f3f3;color:#1c2f32;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}header,main{max-width:1180px;margin:auto;padding:28px}h1{font-size:30px;line-height:1.3;margin:8px 0}header p{max-width:880px}.eyebrow{font-size:13px;color:#5a676c}nav{position:sticky;top:0;background:#f1f3f3ed;backdrop-filter:blur(8px);z-index:2;border-block:1px solid #cdd5d7;padding:14px}nav>div{max-width:1124px;margin:auto;display:flex;gap:10px;flex-wrap:wrap}input,select{border:1px solid #aebbbc;border-radius:6px;background:white;font:inherit;padding:8px}input{flex:1;min-width:200px}#count{padding:8px;color:#536366}main{padding-top:4px}article{background:white;border:1px solid #d5dede;border-radius:12px;padding:24px;margin-block:20px;break-inside:avoid}h2{font-size:24px;margin:2px 0}h3{font-size:17px;border-bottom:1px solid #dfe6e5;padding-bottom:8px}h4{margin:0 0 8px;font-size:14px;color:#607270}.meta,small,.owners{font-size:13px;color:#63716d}code{font-size:12px;color:#5b6c72;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.compare p{margin:5px 0}.compare b{font-weight:650}details{background:#f6f7f7;padding:14px;border-radius:6px}summary{cursor:pointer}pre{white-space:pre-wrap;font:14px/1.8 inherit;overflow-wrap:anywhere}.notes{font-size:13px;color:#636664;background:#f9f7ef;padding:12px;margin-block:14px;border-left:3px solid #d6c899}.pending{font-size:13px;color:#7a6449}a{color:#255d62}.legend{border-left:3px solid #718b86;padding:3px 18px;background:#e7edeb}button{font:inherit;border:1px solid #aebbbc;border-radius:6px;padding:8px 14px;background:white;cursor:pointer}[hidden]{display:none!important}@media(max-width:700px){.compare{grid-template-columns:1fr}header,main{padding:16px}article{padding:18px}}@media print{nav{display:none}article{box-shadow:none}details{display:none}body{background:white}.compare{grid-template-columns:1fr}}
-</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方146件、敌方67种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>防护：每次触发为自身提供护甲／灵盾……<br>上限：护甲／灵盾上限增加……<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。防具按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
+</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方153件、敌方90种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>防护：每次触发为自身提供护甲／灵盾……<br>上限：护甲／灵盾上限增加……<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。防具按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
 <nav><div><input id="search" aria-label="搜索名称、使用者、关键词或ID" placeholder="搜索名称、使用者、关键词或ID"><select id="group" aria-label="阵营"><option value="">全部阵营</option><option>我方</option><option>敌方</option></select><select id="cat" aria-label="类别"><option value="">全部类别</option><option>武器</option><option>防具</option><option>法器</option><option>敌方组件</option></select><select id="stage" aria-label="强化阶段"><option value="0">基础</option><option value="1">强化1</option><option value="2">强化2</option><option value="all">全部版本</option></select><button id="reset">重置</button><span id="count"></span></div></nav><main>'''
     script = '''</main><script>
 const byId=id=>document.getElementById(id); const controls=['search','group','cat','stage'];
@@ -665,8 +672,7 @@ function filter(){const term=byId('search').value.trim().toLowerCase(),g=byId('g
 document.querySelectorAll('article').forEach(a=>{let stages=0;a.querySelectorAll('.version').forEach(v=>{v.hidden=s!=='all'&&v.dataset.stage!==s;if(!v.hidden)stages++});a.hidden=!!((g&&a.dataset.group!==g)||(c&&a.dataset.cat!==c)||(term&&!a.dataset.search.toLowerCase().includes(term))||!stages);if(!a.hidden)count++});byId('count').textContent=count+'件';}
 controls.forEach(id=>byId(id).addEventListener('input',filter));byId('reset').onclick=()=>{byId('search').value='';byId('group').value='';byId('cat').value='';byId('stage').value='0';filter()};filter();
 </script></html>'''
-    doc = doc.replace('我方146件', '我方153件')
-    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', '新增7件、4套联动及现有物品审查修订已接入。220种／526版本完整分行格式与游戏同步，现有配色保持。')
+    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', '新增7件、4套联动及现有物品审查修订已接入。243种／549版本完整分行格式与游戏同步，现有配色保持。')
     doc = doc.replace('ENHANCED_COUNT', str(sum(len(r['variants'])-1 for r in rows))).replace('VERSION_COUNT', str(sum(len(r['variants']) for r in rows)))
     (OUT / 'index.html').write_text(doc + ''.join(cards) + script, encoding='utf-8')
 

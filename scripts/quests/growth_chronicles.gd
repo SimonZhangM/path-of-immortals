@@ -7,17 +7,27 @@ static func catalog() -> Array:
 	if _catalog.is_empty(): _catalog = JSON.parse_string(FileAccess.get_file_as_string(DATA))
 	return _catalog
 
-static func entries(quests: Dictionary, narrative: Dictionary) -> Array:
+static func entries(quests: Dictionary, narrative: Dictionary, granted_rewards: Dictionary = {}) -> Array:
 	var result: Array = []
 	for record: Dictionary in catalog():
 		if not _eligible(record, quests, narrative): continue
 		var entry := record.duplicate(true)
+		entry.summary = _summary(record, granted_rewards)
 		var receipt: Dictionary = narrative.get("chronicles", {}).get(record.id, {})
 		if not receipt.is_empty():
 			entry.completed_age = int(receipt.age)
 			entry.completed_day = int(receipt.completed_day)
 		result.append(entry)
 	return result
+
+static func _summary(record: Dictionary, granted_rewards: Dictionary) -> String:
+	var gifts: Variant = record.get("summary_with_gifts")
+	if not gifts is Dictionary: return record.summary
+	var receipts: Variant = gifts.get("requires_receipts", [])
+	var text: Variant = gifts.get("text")
+	if not receipts is Array or receipts.is_empty() or not granted_rewards.has_all(receipts):
+		return record.summary
+	return text if text is String and not text.strip_edges().is_empty() else record.summary
 
 static func _eligible(record: Dictionary, quests: Dictionary, narrative: Dictionary) -> bool:
 	if record.get("requires", []).is_empty(): return false

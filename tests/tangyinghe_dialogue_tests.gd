@@ -15,6 +15,43 @@ func read_topic(n: Dictionary, lib: NpcDialogueLibrary, topic: String, day := 0)
 	check(DialogueJournal.select(n,lib,topic,day,{}).is_empty(),"select "+topic)
 	finish(n,lib,day)
 
+func drawing_checks(state: MapLoadoutState, lib: NpcDialogueLibrary) -> void:
+	var probe: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var cargo := NpcDialogueLibrary.new()
+	check(cargo.load_file("res://data/dialogues/liangshoucheng.json").is_empty(), "load cargo dialogue")
+	DialogueJournal.visit(probe.narrative,cargo,0)
+	finish(probe.narrative,cargo)
+	for i in 2: read_topic(probe.narrative,cargo,"chat")
+	check(not probe.narrative.npcs.has(NPC) and not probe.narrative.flags.has(F+"name_known"), "cargo story cannot introduce Tang")
+	DialogueJournal.visit(probe.narrative,lib,0)
+	finish(probe.narrative,lib)
+	var record: Dictionary = probe.narrative.npcs[NPC]
+	record.greeting = DialogueGreetings.initial()
+	DialogueGreetings.start(record,P+"greeting.daily.03")
+	var path := save_path+".drawing"
+	var before := probe.snapshot()
+	check(not NpcDialogueActions.command(probe,lib,"visit",path+"/blocked").is_empty() and before==probe.snapshot(), "failed return preserves old active greeting")
+	check("勾上" in DialogueJournal.view(probe.narrative,lib,{}).rows[0].text, "stored greeting does not reveal artwork")
+	for index in 2:
+		var sid := P+"chat.0"+str(index+1)
+		var label := "账本下的纸角" if index==0 else "想编的一本书"
+		check(DialogueJournal.view(probe.narrative,lib,{}).topics[2].label==label, "next button reflects current knowledge")
+		DialogueJournal.select(probe.narrative,lib,"chat",0,{})
+		for i in 9: DialogueJournal.advance(probe.narrative,lib,0)
+		check(DialogueJournal.view(probe.narrative,lib,{}).topics[2].label==label, "half-read title stays put")
+		var greetings: Dictionary = lib.definition.greetings.entries
+		check(DialogueConditions.eligible(probe.narrative,greetings[P+"greeting.daily.03"],NPC)==(index==0), "account greeting before drawing")
+		check(DialogueConditions.eligible(probe.narrative,greetings[P+"greeting.daily.03_drawing"],NPC)==(index==1), "drawing greeting only after chat one")
+		check(not DialogueConditions.eligible(probe.narrative,greetings[P+"greeting.daily.05"],NPC), "portfolio waits for chat two")
+		check(MapLoadoutStore.save(probe,path).is_empty(), "save partial chat")
+		before = probe.snapshot()
+		var stamp := FileAccess.get_sha256(path)
+		check(not NpcDialogueActions.command(probe,lib,"advance",path+"/blocked").is_empty(), "final save fails")
+		check(not sid in probe.narrative.npcs[NPC].done and probe.snapshot()==before and FileAccess.get_sha256(path)==stamp, "no early greeting or history")
+		check(NpcDialogueActions.command(probe,lib,"advance",path).is_empty() and MapLoadoutStore.load_into(probe,path).is_empty() and sid in probe.narrative.npcs[NPC].done, "retry last line and reload")
+	check(DialogueConditions.eligible(probe.narrative,lib.definition.greetings.entries[P+"greeting.daily.05"],NPC), "completed book greeting")
+	check(DialogueJournal.view(probe.narrative,lib,{}).topics[2].label=="灵兽与画册", "archive uses full title")
+
 func model_checks(lib: NpcDialogueLibrary) -> void:
 	check(lib.segments.size()==13 and lib.topics.size()==3,"welcome plus six initial and six revisit segments")
 	var n := DialogueJournal.initial()
@@ -63,6 +100,9 @@ func model_checks(lib: NpcDialogueLibrary) -> void:
 	check(n.npcs[NPC].visits.chat.unlocked==2,"period restarts after finishing pair")
 	for day in [990,1080]:
 		DialogueJournal.visit(n,lib,day)
+		if day==990:
+			check(DialogueJournal.next_segment(n,lib,"chat",{})==P+"visit.03", "batch two opens with hearsay and evidence")
+			check("圆耳朵" in lib.segments[P+"visit.03"].lines[3].text, "why reports need verification")
 		read_topic(n,lib,"chat",day)
 		read_topic(n,lib,"chat",day)
 	check(n.npcs[NPC].done.size()==13,"all six visits can finish")
@@ -113,6 +153,7 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	place(map,SHOP_POINT)
+	drawing_checks(map.loadout,lib)
 	var before: Dictionary=map.loadout.snapshot()
 	check(map._try_start_event(SHOP_POINT,"click",true),"N05 opens real service")
 	await settle()
@@ -152,10 +193,11 @@ func run() -> void:
 	await click(dialog.topic_buttons[1])
 	dialog.request_continue()
 	await settle()
-	check(dialog._view.rows[-1].text=="我今年才来的。","resume advances to player answer")
+	check(map.loadout.narrative.npcs[NPC].variants[P+"life.01"]=="arrival_unknown", "no recorded enrollment day in legacy fixture")
+	check(dialog._view.rows[-1].text=="我是在沈砚舟师兄引荐之后入门的。","resume does not invent an enrollment year")
 	dialog.request_continue()
 	await settle()
-	check(dialog._view.rows[-1].text=="哦，那我入门比你早两年。","real UI compares only after answer")
+	check(dialog._view.rows[-1].text=="原来是沈师兄引荐的。论入门先后，你还得叫我一声师姐呢。","real UI responds to referral when the date is unknown")
 	await capture("02-arrival-exchange-1080p")
 	await finish_ui(dialog)
 	await click(dialog.topic_buttons[2])

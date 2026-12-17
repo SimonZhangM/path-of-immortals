@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const FORGE := "base.map_event.qingshizhen.blacksmith"
 const Stock = preload("res://scripts/map/map_shop_stock.gd")
@@ -31,7 +31,7 @@ func run() -> void:
 	check(shop.definition.products.all(func(p): return p.category != "throwable" and p.category != "ore"), "no old tabs or throwing stock")
 	check(shop.definition.products.filter(func(p): return p.category == "armor").all(func(p): return state.records[p.item_id].armor_type == "重甲"), "only heavy armor stocked")
 	check(shop.product("base.map_item.t01_0067").is_empty(), "spirit armor t01_0067 removed from blacksmith")
-	check(shop.products("material",state).size() == 5, "two existing ores plus three new basic materials")
+	check(shop.products("material",state).size() == 7, "five original materials plus both grades of jade")
 	for rank in [0,1]:
 		var rank_state: MapLoadoutState = MapLoadoutStore.candidate(state).state
 		rank_state.cultivation_rank_id = "base.cultivation.mortal" if rank == 0 else "base.cultivation.qi_refining"
@@ -78,7 +78,8 @@ func run() -> void:
 	check(shop.ensure_stock(copy, "").is_empty() and copy.shop_stocks[shop.definition.id].month==old_month+1 and copy.shop_stocks[shop.definition.id].sold.is_empty(), "next month resets shelf and purchases")
 	# Render a filled first page without mouse automation.
 	state.restore(before)
-	var dialog: MapShopDialog = map.shop_dialog
+	# Let the town scene own the dialog dependency and release it on teardown.
+	var dialog = map.shop_dialog
 	dialog.present(map.event_registry.events[FORGE], shop, state, map.player_status)
 	dialog.set_selling(false)
 	check(dialog.category=="weapon" and dialog._visible_products.size()==8 and dialog.plus_button.disabled, "weapons default and quantity capped")
@@ -88,7 +89,7 @@ func run() -> void:
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
 			root.get_texture().get_image().save_png(OUTPUT+category+"-1920.png")
-	check(dialog._visible_products.size()==5, "material page renders all five materials")
+	check(dialog._visible_products.size()==7, "material page renders all seven materials")
 	verify_clj_5_03_regressions(map, state)
 	map.queue_free()
 	await settle()

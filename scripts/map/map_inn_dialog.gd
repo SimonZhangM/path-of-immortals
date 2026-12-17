@@ -80,8 +80,10 @@ func set_mode(value: String) -> void:
 	_style_tab(lodging_tab,mode=="lodging")
 	var key := "background" if mode=="conversation" else mode+"_background"
 	var path: String = _presentation.get(key,"")
-	if not path.is_empty():
-		var atlas := AtlasTexture.new()
-		atlas.atlas = load(path)
-		atlas.region = FRAME
-		backing.texture = atlas
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var bg_tex := load(path) as Texture2D
+		if bg_tex != null:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = bg_tex
+			atlas.region = FRAME
+			backing.texture = atlas

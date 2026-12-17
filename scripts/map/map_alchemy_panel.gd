@@ -18,6 +18,7 @@ const FURNACE_RECT := Rect2(606,362,582,416)
 const TWO_MATERIAL_FURNACE := preload("res://assets/tanchuang-tongyong-liandanfang-liandan-2cailiao.webp")
 const THREE_MATERIAL_FURNACE := preload("res://assets/tanchuang-tongyong-liandanfang-liandan-3cailiao.webp")
 const Metrics = preload("res://scripts/map/map_texture_metrics.gd")
+static var _quality_suffix_regex: RegEx
 
 var state: MapLoadoutState
 var recipe: Dictionary = {}
@@ -57,6 +58,7 @@ var result_chance: Label
 var result_batches: Label
 var again_button: TextureButton
 var again_label: Label
+var error_label: Label
 var _font := SystemFont.new()
 
 func _init() -> void:
@@ -165,6 +167,19 @@ func _init() -> void:
 	)
 	for child: Control in get_children(): form_controls.append(child)
 	_build_result()
+	error_label = _label("",Rect2(623,732,562,34),18,true)
+	error_label.name = "AlchemyErrorLabel"
+	error_label.z_index = 5
+	error_label.add_theme_color_override("font_color",SHORT)
+	var error_box := StyleBoxFlat.new()
+	error_box.bg_color = Color(0.05,0.08,0.11,0.92)
+	error_box.border_color = Color(SHORT.r,SHORT.g,SHORT.b,0.75)
+	error_box.set_border_width_all(1)
+	error_box.set_corner_radius_all(6)
+	error_box.content_margin_left = 10
+	error_box.content_margin_right = 10
+	error_label.add_theme_stylebox_override("normal",error_box)
+	error_label.hide()
 	refresh()
 
 func configure(loadout: MapLoadoutState) -> void:
@@ -174,7 +189,17 @@ func configure(loadout: MapLoadoutState) -> void:
 	execution_available = false
 	busy = false
 	result = {}
+	clear_error()
 	_rebuild_recipe()
+
+func show_error(text: String) -> void:
+	error_label.text = text
+	error_label.visible = result.is_empty() and not text.is_empty()
+	if error_label.visible: _fit_label_width(error_label,18)
+
+func clear_error() -> void:
+	error_label.text = ""
+	error_label.hide()
 
 # Contract for the later recipe picker. Optional cost/chance stay blank until
 # authored; missing values never silently become free crafting or 100% success.
@@ -185,6 +210,7 @@ func set_recipe(value: Dictionary) -> String:
 	recipe = value.duplicate(true)
 	batches = 1
 	result = {}
+	clear_error()
 	_rebuild_recipe()
 	presentation_changed.emit()
 	return ""
@@ -201,6 +227,7 @@ static func validate_recipe(value: Dictionary, loadout: MapLoadoutState) -> Stri
 			if row.item_id in ids or not ContentRegistry._positive_integer(row.get("quantity")): return "丹方材料数量无效或重复。"
 			ids.append(row.item_id)
 		if value.has("stone_cost") and not WorldCalendar.integer_between(value.stone_cost,0,1000000): return "单次消耗无效。"
+		if value.has("days") and not WorldCalendar.integer_between(value.days,1,1000): return "单次耗时无效。"
 		if value.has("success_percent") and (not (value.success_percent is int or value.success_percent is float) or not is_finite(float(value.success_percent)) or value.success_percent<0 or value.success_percent>100): return "成功几率无效。"
 	return ""
 
@@ -264,10 +291,11 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 	if produced_quantity<0: return "产出数量无效。"
 	if completed_batches==-1: completed_batches = batches
 	if completed_batches<1 or completed_batches>batches: return "完成批次无效。"
+	var record: Dictionary = state.records.get(recipe.get("output_item_id",""),{})
+	if record.is_empty(): return "丹方产物无效。"
 	result = {"quantity":produced_quantity,"completed":completed_batches,"requested":batches,"recipe":recipe.duplicate(true)}
-	busy = false
+	clear_error()
 	_clear(result_pill)
-	var record: Dictionary = state.records[recipe.output_item_id]
 	var art := MapItemArtwork.new()
 	art.configure(record)
 	result_pill.add_child(art)
@@ -277,9 +305,10 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 	result_quantity.text = str(produced_quantity)
 	result_body.text = "炼制成功！\n共获得 %s ×%d。" % [record.name,produced_quantity] if produced_quantity>0 else "炼制失败！\n本次炼制未产出任何丹药。"
 	_fit_label_width(result_body,24)
-	var quality_suffix := RegEx.new()
-	quality_suffix.compile("[（(][^（）()]*品[）)]$")
-	result_recipe.text = quality_suffix.sub(str(recipe.name).strip_edges(),"").strip_edges()
+	if _quality_suffix_regex == null:
+		_quality_suffix_regex = RegEx.new()
+		_quality_suffix_regex.compile("[（(][^（）()]*品[）)]$")
+	result_recipe.text = _quality_suffix_regex.sub(str(recipe.get("name","")).strip_edges(),"").strip_edges()
 	result_chance.text = "成丹率：%s%%" % str(recipe.success_percent) if recipe.has("success_percent") else "成丹率：—"
 	var chance_color := Color.WHITE
 	if recipe.has("success_percent"):
@@ -294,6 +323,7 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 func return_to_preparation() -> void:
 	if busy or result.is_empty(): return
 	result = {}
+	clear_error()
 	refresh()
 	presentation_changed.emit()
 
@@ -320,11 +350,13 @@ func _rebuild_recipe() -> void:
 	effect_scroll.scroll_vertical = 0
 	recipe_label.text = recipe.get("name","")
 	furnace.texture = TWO_MATERIAL_FURNACE if recipe.get("materials",[]).size()==2 else THREE_MATERIAL_FURNACE
-	if not recipe.is_empty():
-		var positions: Array = [0,2] if recipe.materials.size()==2 else [0,1,2]
-		for index in recipe.materials.size():
+	if not recipe.is_empty() and state != null:
+		var materials: Array = recipe.get("materials",[])
+		var positions: Array = [0,2] if materials.size()==2 else [0,1,2]
+		for index in mini(materials.size(),positions.size()):
 			var slot: int = positions[index]
-			var record: Dictionary = state.records[recipe.materials[index].item_id]
+			var record: Dictionary = state.records.get(materials[index].get("item_id",""),{})
+			if record.is_empty(): continue
 			material_ids[slot] = record.id
 			material_names[slot].text = record.name
 			var art := MapItemArtwork.new()
@@ -332,25 +364,26 @@ func _rebuild_recipe() -> void:
 			material_holders[slot].add_child(art)
 			art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 			art.center_visible_at(material_holders[slot].size*0.5)
-		var pill: Dictionary = state.records[recipe.output_item_id]
-		var thumb := MapItemThumbnail.create(pill_holder,pill,PILL_EDGE,-1,0.85)
-		thumb.pivot_offset = Vector2.ONE*PILL_EDGE*0.5
-		thumb.scale = Vector2.ONE*sqrt(0.9)
-		pill_name.text = pill.name
-		var item := state.registry.item_for_entry(pill)
-		var tags := ItemTooltip.classification_tags(item).filter(func(tag): return tag!="丹药" and not str(tag).begins_with("占格"))
-		tags.push_front(pill.quality)
-		for tag: String in tags:
-			var chip := ItemTooltip.chip(tag,ItemTooltip.CLASSIFICATION_COLOR)
-			chip.add_theme_font_override("font",ItemTooltip.summary_body_font())
-			chip.add_theme_font_size_override("font_size",13)
-			pill_tags.add_child(chip)
-		effects.text = ItemTooltip._colored(ItemTooltip.effect_text(item),ItemTooltip.highlighted_keywords(),17)
+		var pill: Dictionary = state.records.get(recipe.get("output_item_id",""),{})
+		if not pill.is_empty():
+			var thumb := MapItemThumbnail.create(pill_holder,pill,PILL_EDGE,-1,0.85)
+			thumb.pivot_offset = Vector2.ONE*PILL_EDGE*0.5
+			thumb.scale = Vector2.ONE*sqrt(0.9)
+			pill_name.text = pill.name
+			var item := state.registry.item_for_entry(pill) if state.registry != null else null
+			var tags: Array = ItemTooltip.classification_tags(item).filter(func(tag): return tag!="丹药" and not str(tag).begins_with("占格")) if item != null else []
+			tags.push_front(pill.quality)
+			for tag: String in tags:
+				var chip := ItemTooltip.chip(tag,ItemTooltip.CLASSIFICATION_COLOR)
+				chip.add_theme_font_override("font",ItemTooltip.summary_body_font())
+				chip.add_theme_font_size_override("font_size",13)
+				pill_tags.add_child(chip)
+			effects.text = ItemTooltip._colored(ItemTooltip.effect_text(item),ItemTooltip.highlighted_keywords(),17) if item != null else ""
 	refresh()
 
 func bag_count(item_id: String) -> int:
 	var count := 0
-	if state!=null:
+	if state!=null and state.storage!=null:
 		for entry: Dictionary in state.storage.entries():
 			if entry.item_id==item_id: count += entry.units.size()
 	return count
@@ -358,6 +391,7 @@ func bag_count(item_id: String) -> int:
 func change_batches(delta: int) -> void:
 	if busy or recipe.is_empty() or not result.is_empty(): return
 	batches = clampi(batches+delta,1,MapShop.MAX_QUANTITY)
+	clear_error()
 	refresh()
 
 func refresh() -> void:
@@ -368,25 +402,32 @@ func refresh() -> void:
 	batch_duration.text = "%d炉 · 共%d日" % [batches, batches * int(recipe.days)] if recipe.has("days") else "—"
 	_fit_label_width(batch_duration,19)
 	unit_cost.text = str(int(recipe.stone_cost)) if recipe.has("stone_cost") else "—"
-	total_cost.text = str(int(recipe.stone_cost)*batches) if recipe.has("stone_cost") else "—"
+	var total_fee := int(recipe.stone_cost)*batches if recipe.has("stone_cost") else 0
+	total_cost.text = str(total_fee) if recipe.has("stone_cost") else "—"
+	total_cost.add_theme_color_override("font_color",SHORT if recipe.has("stone_cost") and state!=null and state.spirit_stones<total_fee else Color("f8ecc8"))
+	var materials: Array = recipe.get("materials",[])
 	for slot in 3:
 		material_counts[slot].visible = not material_ids[slot].is_empty()
-		if material_ids[slot].is_empty(): continue
-		var row_index := slot if recipe.materials.size()==3 else (0 if slot==0 else 1)
-		var required := int(recipe.materials[row_index].quantity)*batches
+		if material_ids[slot].is_empty() or materials.is_empty(): continue
+		var row_index := slot if materials.size()==3 else (0 if slot==0 else 1)
+		if row_index < 0 or row_index >= materials.size(): continue
+		var required := int(materials[row_index].get("quantity",0))*batches
 		var owned := bag_count(material_ids[slot])
 		material_counts[slot].get_child(0).text = "需求%d" % required
 		var held_label: Label = material_counts[slot].get_child(2)
 		held_label.text = str(owned)
 		held_label.add_theme_color_override("font_color",ENOUGH if owned>=required else SHORT)
 	start_button.disabled = not can_craft()
-	if recipe.has("required_realm_order"):
-		start_button.tooltip_text = preload("res://scripts/map/map_alchemy.gd").unavailable_reason(state,recipe,batches)
+	start_button.self_modulate = Color(0.62,0.62,0.62,0.72) if start_button.disabled else Color.WHITE
+	start_label.modulate.a = 0.65 if start_button.disabled else 1.0
+	start_button.mouse_default_cursor_shape = CURSOR_ARROW if start_button.disabled else CURSOR_POINTING_HAND
+	start_button.tooltip_text = preload("res://scripts/map/map_alchemy.gd").unavailable_reason(state,recipe,batches) if recipe.has("required_realm_order") else ""
 	_refresh_start_color()
 	for control in form_controls:
 		control.visible = result.is_empty()
 	for slot in 3: material_counts[slot].visible = result.is_empty() and not material_ids[slot].is_empty()
 	for control in result_controls: control.visible = not result.is_empty()
+	error_label.visible = result.is_empty() and not error_label.text.is_empty()
 	again_button.disabled = busy
 	_refresh_again_color()
 
@@ -463,15 +504,19 @@ func _button(text: String, rect: Rect2, font_size: int) -> Button:
 
 func _trimmed(path: String) -> AtlasTexture:
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load(path)
-	atlas.region = Metrics.inspect(atlas.atlas).visible_rect
+	if ResourceLoader.exists(path):
+		atlas.atlas = load(path) as Texture2D
+	if atlas.atlas != null:
+		atlas.region = Metrics.inspect(atlas.atlas).visible_rect
 	return atlas
 
 func _match_button_art(button: TextureButton, rect: Rect2) -> void:
 	var hover := button.texture_hover as AtlasTexture
 	var idle := button.texture_normal as AtlasTexture
+	if hover == null or idle == null or hover.atlas == null or idle.atlas == null: return
 	var hover_body := Metrics.solid_rect(hover.atlas)
 	var idle_body := Metrics.solid_rect(idle.atlas)
+	if hover_body.size.x <= 0.0 or hover_body.size.y <= 0.0 or hover.get_width() <= 0 or hover.get_height() <= 0: return
 	var ratio := idle_body.size/hover_body.size
 	idle.region = Rect2(idle_body.position-(hover_body.position-hover.region.position)*ratio,hover.region.size*ratio)
 	var factor := minf(rect.size.x/hover.get_width(),rect.size.y/hover.get_height())

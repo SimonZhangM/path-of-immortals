@@ -77,7 +77,7 @@ func _init() -> void:
 	stage.add_child(map_window)
 	map_window.gui_input.connect(_map_input)
 	map_window.set_meta("cursor_hover", _map_cursor_state)
-	map_image = _image("res://assets/map-worldmap.webp", map_window)
+	map_image = _image("res://assets/map-worldmap.png", map_window)
 	var source := map_image.texture.get_size()
 	var minimum := maxf(map_window.size.x/source.x,map_window.size.y/source.y)
 	zoom_levels.append(minimum)
@@ -112,8 +112,17 @@ func _init() -> void:
 
 func _ready() -> void:
 	var settings := get_node_or_null("/root/GameSettings")
-	if settings != null: settings.settings_changed.connect(_refresh_shortcut_hints)
+	if settings != null and not settings.settings_changed.is_connected(_refresh_shortcut_hints):
+		settings.settings_changed.connect(_refresh_shortcut_hints)
 	_refresh_shortcut_hints()
+
+func _exit_tree() -> void:
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null and settings.settings_changed.is_connected(_refresh_shortcut_hints):
+		settings.settings_changed.disconnect(_refresh_shortcut_hints)
+
+func _cursor_manager() -> Node:
+	return get_node_or_null("/root/CursorManager") if is_inside_tree() else null
 
 func _refresh_shortcut_hints() -> void:
 	if not is_instance_valid(close_keys): return
@@ -132,11 +141,17 @@ func _image(path: String, parent: Control) -> TextureRect:
 
 func _trimmed_image(path: String, parent: Control, width: float) -> TextureRect:
 	var image := _image(path,parent)
+	if image.texture == null:
+		image.size = Vector2(width, width)
+		return image
 	var atlas := AtlasTexture.new()
 	atlas.atlas = image.texture
-	atlas.region = atlas.atlas.get_image().get_used_rect()
+	var img := atlas.atlas.get_image()
+	var used: Rect2i = img.get_used_rect() if img != null else Rect2i()
+	atlas.region = Rect2(used) if used.size.x > 0 and used.size.y > 0 else Rect2(Vector2.ZERO, atlas.atlas.get_size())
 	image.texture = atlas
-	image.size = Vector2(width,width*atlas.region.size.y/atlas.region.size.x)
+	var denom := maxf(atlas.region.size.x, 1.0)
+	image.size = Vector2(width, width * maxf(atlas.region.size.y, 1.0) / denom)
 	return image
 
 func _build_zoom_control() -> void:
@@ -235,6 +250,10 @@ func present(map_id: String = "", visited: Dictionary = {}) -> void:
 	_end_drag()
 	_refresh_shortcut_hints()
 	_visited = visited.duplicate(true)
+	for marker: TextureRect in quest_markers.values():
+		map_window.remove_child(marker)
+		marker.queue_free()
+	quest_markers.clear()
 	player_world_position = world_position_for(map_id)
 	player_location_id = catalog.location_for_map(map_id)
 	for location_id: String in landmark_markers:
@@ -341,8 +360,10 @@ func _slider_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			_star_dragging = event.pressed
-			if event.pressed: get_node("/root/CursorManager").begin_drag(self, false)
-			else: get_node("/root/CursorManager").end_drag(self)
+			var cursor := _cursor_manager()
+			if cursor != null:
+				if event.pressed: cursor.begin_drag(self, false)
+				else: cursor.end_drag(self)
 			if event.pressed:
 				_star_grab_offset = event.position.y-scroll_star.get_rect().get_center().y if scroll_star.get_rect().grow(5).has_point(event.position) else 0.0
 				_set_slider_y(event.position.y-_star_grab_offset)
@@ -425,7 +446,8 @@ func _map_input(event: InputEvent) -> void:
 		if not dragging:
 			if event.position.distance_to(_press_pointer)*stage.scale.x <= CLICK_SLOP_PIXELS: return
 			dragging = true
-			if _cursor_can_pan(): get_node("/root/CursorManager").begin_drag(self, false)
+			var cursor := _cursor_manager()
+			if _cursor_can_pan() and cursor != null: cursor.begin_drag(self, false)
 			map_window.mouse_default_cursor_shape = CURSOR_DRAG
 			map_window.tooltip_text = ""
 		map_image.position += event.position-_last_pointer
@@ -441,7 +463,8 @@ func _notification(what: int) -> void:
 
 func _end_drag() -> void:
 	dragging = false
-	if is_inside_tree(): get_node("/root/CursorManager").end_drag(self)
+	var cursor := _cursor_manager()
+	if cursor != null: cursor.end_drag(self)
 	_pointer_down = false
 	_pressed_location = ""
 	_star_dragging = false

@@ -1,14 +1,12 @@
-extends "res://scripts/map/map_quest_story_controller.gd"
+extends "res://scripts/map/map_quest_offer_controller.gd"
 ## Shared notice location selects between the one-time bounty and monthly patrol.
 const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
-const ChoiceStyle = preload("res://scripts/map/map_task_choice_style.gd")
 const MENU_ID := "base.map_event.quest.hewanchuhuan.board_selection"
-var choice_dialog: MapExitDialog
 var notice_choices: HBoxContainer
 var _offers: Array = []
 
 func _event(scene: String) -> Dictionary:
-	return Patrol.event(scene,map.loadout) if model==Patrol else super._event(scene)
+	return model.event(scene,map.loadout)
 
 func _menu_event() -> Dictionary:
 	var event := RiverBountyQuest.event("notice")
@@ -56,7 +54,8 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 		var scene: String = candidate.interaction(map.loadout,map.definition.id,point_id) if clicked else candidate.arrival(map.loadout,map.definition.id,point_id)
 		if scene=="reminder" and not OldBenchQuest.arrival(map.loadout,map.definition.id,point_id).is_empty(): continue
 		if scene.is_empty(): continue
-		if not candidate.story(map.loadout).active.is_empty():
+		var has_active: bool = not candidate.story(map.loadout).active.is_empty() and (candidate!=Patrol or candidate.story(map.loadout).cycle==Patrol.month(map.loadout))
+		if has_active:
 			model = candidate
 			begin(scene)
 			return true
@@ -72,7 +71,7 @@ func _show_notice_choices() -> void:
 	var event := _menu_event()
 	map.event_state.active_id = MENU_ID
 	map.event_state._active_snapshot = event
-	map.event_state.phase = "dialogue"
+	map.event_state.phase = "dialogue_paused"
 	map.travel.paused = true
 	map._end_drag()
 	map._clear_hover()
@@ -89,10 +88,18 @@ func _show_notice_choices() -> void:
 	var leave := Button.new()
 	leave.text = "先离开"
 	ChoiceStyle.apply(leave)
-	leave.pressed.connect(finish)
+	leave.pressed.connect(_leave_board)
 	notice_choices.add_child(leave)
 	notice_choices.show()
 	_layout_choices.call_deferred()
+
+func _leave_board() -> void:
+	if not notice_choices.visible: return
+	var error := Patrol.leave_board(map.loadout,map.inventory_save_path)
+	if not error.is_empty():
+		map.dialogue.set_line_text(_menu_event().lines[0]+"\n"+error,false)
+		return
+	finish()
 
 func select_notice(index: int) -> void:
 	if not notice_choices.visible or index<0 or index>=_offers.size(): return
@@ -115,33 +122,27 @@ func present() -> void:
 	if saved.reward_pending:
 		map._ensure_event_views()
 		map.reward_dialog.present(model.reward_record(map.loadout),"委托报酬",false,false)
+		map.reward_dialog.card.loadout = map.loadout
+		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		if model==RiverBountyQuest:
 			map.reward_dialog.heading.text = "交付凭证"
 			map.reward_dialog.accept_button.get_node("AcceptCaption").text = "确认交付"
-	if saved.choice_pending:
-		if choice_dialog==null:
-			choice_dialog = MapExitDialog.new()
-			map.add_child(choice_dialog)
-			choice_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			choice_dialog.confirmed.connect(func(): choose(true))
-			choice_dialog.cancelled.connect(func(): choose(false))
-		choice_dialog.present_confirmation("接下本月镇外巡护？" if model==Patrol else "接下清理河湾兽患的悬赏？")
-
-func choose(value: bool) -> void:
-	choice_dialog.set_busy(true)
-	var error: String = model.command(map.loadout,map.inventory_save_path,"choose_yes" if value else "choose_later")
-	if not error.is_empty():
-		choice_dialog.error_label.text = error
-		choice_dialog.set_busy(false)
-		return
-	choice_dialog.hide()
-	present()
+	if saved.choice_pending: _show_offer()
 
 func handle_choice_input(event: InputEvent) -> bool:
-	if is_instance_valid(notice_choices) and notice_choices.visible and event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE:
-		finish()
-		return true
-	return choice_dialog.handle_confirmation_input(event) if is_instance_valid(choice_dialog) and choice_dialog.visible else false
+	if is_instance_valid(notice_choices) and notice_choices.visible:
+		var cancel_key: bool = event is InputEventKey and event.pressed and event.keycode==KEY_ESCAPE
+		var cancel_mouse: bool = event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT and event.pressed
+		if cancel_key or cancel_mouse:
+			if not (event is InputEventKey and event.echo): _leave_board()
+			if map.is_inside_tree(): map.get_viewport().set_input_as_handled()
+			return true
+		if event is InputEventKey:
+			if event.keycode not in [KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN] and map.is_inside_tree():
+				map.get_viewport().set_input_as_handled()
+			return true
+		return false
+	return super.handle_choice_input(event)
 
 func advance() -> void:
 	if is_instance_valid(notice_choices) and notice_choices.visible: return
@@ -150,6 +151,5 @@ func advance() -> void:
 
 func finish() -> void:
 	set_process(false)
-	if is_instance_valid(choice_dialog): choice_dialog.hide()
 	if is_instance_valid(notice_choices): notice_choices.hide()
 	super.finish()

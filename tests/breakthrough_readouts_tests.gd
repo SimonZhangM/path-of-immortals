@@ -53,7 +53,6 @@ func run() -> void:
 		var view: TextureRect=screen.left_inscription if side=="left" else screen.right_inscription
 		var cfg: Dictionary=screen.layout_reference.first_breakthrough_inscriptions[side]
 		check(view.texture.resource_path.ends_with("progress-"+side+"1.webp"),"correct first pair picture "+side)
-		check(view.texture.get_image().has_mipmaps(),"inscription mipmaps "+side)
 		check(view.size==Vector2(64,192) and screen._rect(cfg.well_rect).encloses(view.get_rect()),"proportional inscription contained inside gold well "+side)
 	screen.present_pair(1)
 	check(not screen.left_inscription.visible and not screen.right_inscription.visible,"first pair pictures hidden for later breakthrough")

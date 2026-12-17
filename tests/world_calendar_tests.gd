@@ -71,7 +71,7 @@ func arithmetic() -> void:
 		var broken:=before.duplicate(true)
 		broken.merge(mutation,true)
 		check(not WorldCalendar.valid_record(broken),"invalid calendar rejected")
-	check(WorldCalendar.month_day(12,30)=="腊月三十" and WorldCalendar.month_day(2,21)=="二月廿一","traditional month/day notation")
+	check(WorldCalendar.month_day(12,30)=="腊月三十" and WorldCalendar.month_day(2,21)=="杏月廿一","traditional month/day notation")
 	for number: int in {10:"十",110:"一百一十",1010:"一千零一十",101010:"十万一千零一十"}:
 		check(WorldCalendar.chinese_number(number)=={10:"十",110:"一百一十",1010:"一千零一十",101010:"十万一千零一十"}[number],"complete cycle number: %d" % number)
 
@@ -105,7 +105,9 @@ func rest_and_gather(map: Node) -> void:
 			await map.gathering_animation.finished
 		check(map.event_state.phase=="gathering_reward","gathering result created")
 		check(WorldCalendar.current_day(map.loadout.calendar)==day_before+int(forecast.days),"herb/mining spends selected duration")
+		map.inventory_save_path="res://artifacts/nonexistent-calendar-directory/save.json"
 		map._cancel_gathering()
+		map.inventory_save_path=save_path
 		await open_at(map,suffix)
 		check(map.event_state.phase=="gathering_reward" and WorldCalendar.current_day(map.loadout.calendar)==day_before+int(forecast.days),"reopen pending result never charges twice")
 		map._accept_gathering()
@@ -118,6 +120,7 @@ func chest_cycle(map: Node) -> void:
 	var base_id: String=event.source_reward_id
 	map.chest_dialog.select_choice(0)
 	map._accept_chest()
+	map._accept_reward()
 	check(map.loadout.has_reward(base_id),"first chest receipt retained")
 	var first_owned: Array=map.loadout.snapshot().owned_units.keys()
 	check(map.loadout.chest_cooldowns[base_id].remaining_days==40,"forty-day deadline created")
@@ -132,6 +135,7 @@ func chest_cycle(map: Node) -> void:
 	check(second.reward_id==base_id+".cycle.2","new opening gets new receipt")
 	map.chest_dialog.select_choice(1)
 	map._accept_chest()
+	map._accept_reward()
 	check(map.loadout.has_reward(second.reward_id),"second opening can grant item")
 	check(first_owned.all(func(id): return map.loadout.snapshot().owned_units.has(id)),"refresh preserves all previous inventory units")
 	check(map.loadout.chest_cooldowns[base_id].cycle==2 and map.loadout.chest_cooldowns[base_id].remaining_days==40,"second opening resets deadline once")
@@ -208,7 +212,7 @@ func run() -> void:
 		await map._complete_exit()
 		await settle()
 		map=current_scene
-		check(map.loadout.calendar==date_before and map.player_status.age==16,"date and age retained across maps")
+		check(WorldCalendar.current_day(map.loadout.calendar)==WorldCalendar.current_day(date_before)+1 and map.player_status.age==16,"cross-map transfer advances travel day and keeps age")
 		verify_readout(map)
 	else:
 		verify_readout(map)

@@ -1,0 +1,88 @@
+{
+  "id": "base.enemy.shouheweng",
+  "name": "守禾翁",
+  "art_profile": "base.enemy.shouheweng",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "中期",
+  "max_hp": 78,
+  "max_stamina": 42,
+  "max_spirit": 16,
+  "innate_armor_type": "轻甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "progression_rewards": {
+    "cultivation": 28,
+    "experience": 9
+  },
+  "loadout": [
+    {
+      "item_id": "base.organ.shouheweng_bangxinmu",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.shouheweng_chennianlingdao",
+      "cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.shouheweng_fanqingcaosheng",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.shouheweng_jiusuoyi",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.shouheweng_shouhecaoxin",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.shouheweng_jiudouli",
+      "cell": [
+        3,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.shouheweng_bangxinmu",
+      "chance": 0.25
+    },
+    {
+      "item_id": "base.material.shouheweng_chennianlingdao",
+      "chance": 0.25
+    },
+    {
+      "item_id": "base.material.shouheweng_shouhecaoxin",
+      "chance": 0.25
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气中期",
+    "category_label": "草木灵物首领",
+    "description": "昔日农人扎的看田草翁，笠下只有两粒青谷微微发亮。每第三梆力道倍增，气血不多时还会用草绳重编蓑衣。",
+    "traits": [
+      "三梆重击",
+      "旧蓑抽青"
+    ],
+    "battle_background": "res://assets/battle-hepandaotian-shouheweng.png"
+  },
+  "element": "base.element.wood"
+}

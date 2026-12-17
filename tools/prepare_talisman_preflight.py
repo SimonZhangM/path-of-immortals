@@ -81,13 +81,13 @@ def main():
     old = [
         ('zhenweifu','振威符','damage_bonus',.2,'60秒内直接攻击伤害提高20%。'),
         ('huxingfu','护行符','damage_reduction',.2,'60秒内受到的直接攻击伤害减少20%。'),
-        ('bifengfu','避锋符','avoid_attack',2,'抵挡接下来2次本应命中的直接攻击及其命中附效，无额外时限。'),
+        ('bifengfu','避锋符','avoid_attack',2,'10秒内抵挡接下来2次本应命中的直接攻击及其命中附效。'),
         ('qingshenfu','轻身符','stamina_reduction',.25,'60秒内战斗发动的体力消耗减少25%。'),
         ('jielingfu','节灵符','spirit_reduction',.25,'60秒内战斗发动的灵力消耗减少25%。')]
     for code,name,kind,value,label in old:
         record=existing['base.map_item.talisman_'+code]
         effect=dict(op='sustained_buff',kind=kind)
-        effect.update(dict(charges=2) if kind=='avoid_attack' else dict(value=value,duration=60))
+        effect.update(dict(charges=2,duration=10) if kind=='avoid_attack' else dict(value=value,duration=60))
         add(code,name,'良品','sustained',2,10,'none',label,effect,record['flavor_description'],
             '基础效果、价格、原图及稳定ID保持；改为启动耗2灵力、本体与入场CD为0。',True)
     add('zhaoyingfu','照影符','凡品','sustained',1,4,'wind','30秒内自主武器命中提高10个百分点。',

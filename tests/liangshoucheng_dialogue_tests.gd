@@ -78,7 +78,7 @@ func run() -> void:
 	check(map._try_start_event(POINT,"click",true), "N17 opens conversation")
 	var dialog: MapClinicDialog = map.clinic_dialog
 	check(dialog.library.definition.id==NPC and not dialog.empty_conversation.visible, "real dialogue replaces placeholder")
-	check(dialog.illustration.texture.get_size()==Vector2(1024,1536), "adopted art retained")
+	check(dialog.illustration.texture.resource_path=="res://assets/tanchuang-qinglanzong-huozhan-boss.webp" and dialog.illustration.texture.get_size()==Vector2(716,1075), "adopted art retained")
 	check(dialog.inner_frame.get_global_rect()==dialog.backing.get_global_rect(), "shared frame retained")
 	check(not dialog.treatment_tab.visible and not dialog.conversation_tab.visible, "chat only")
 	await capture("01-introduction")

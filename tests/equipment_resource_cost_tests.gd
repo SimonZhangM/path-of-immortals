@@ -59,7 +59,7 @@ func run() -> void:
 			check(sim.t01.costs(p, item, 0) == expected, "approved example fees")
 			var before := Vector2(p.stamina, p.spirit)
 			check(sim.t01.can_activate(p, item, 0), "affordable action")
-			sim.t01._activate("main", 0)
+			sim.t01.activate("main", 0)
 			check(Vector2(p.stamina, p.spirit) == before - expected, "real payment once")
 			sim = fixture(sample[0], stage)
 			check(sim.start(), "insufficient fixture starts")
@@ -76,7 +76,7 @@ func run() -> void:
 	var split_item: ItemData = split._definitions.main
 	var total: float = split_item.combat.equipment_rules.power + split_item.combat.equipment_rules.secondary
 	var before := Vector2(p.stamina, p.spirit)
-	split.t01._activate("main", 0)
+	split.t01.activate("main", 0)
 	check(Vector2(p.stamina, p.spirit) == before - Vector2(ceilf(total/5), 1), "split pays one combined fee")
 	# Existing weapon-count surcharge survives the data update.
 	var sim := fixture("base.map_item.t01_0028", 1)
@@ -101,6 +101,7 @@ func run() -> void:
 		p = sim.state.teams[0][0]
 		check(p.stamina >= 0 and p.spirit >= 0, "training stays nonnegative")
 	var result := {"checks":checks,"failures":failures}
+	DirAccess.make_dir_recursive_absolute("res://artifacts/equipment-resource-costs-20261118")
 	var file := FileAccess.open("res://artifacts/equipment-resource-costs-20261118/result.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(result,"\t")); file.close()
 	print("RESOURCE COSTS: %d checks, %d failures" % [checks,failures])

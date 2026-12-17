@@ -45,7 +45,7 @@ class BindingText extends Control:
 		draw_string(font,at+Vector2(0,baseline),value,align,width,pixels,color)
 
 	func _draw() -> void:
-		if changes.is_empty(): return
+		if changes.is_empty() or surface == null or font == null: return
 		for row: String in page.get("rows",{}):
 			var template: String = page.rows[row]
 			if template.format(changes) == template: continue
@@ -104,7 +104,8 @@ func _ready() -> void:
 	canvas.add_child(binding_text)
 	binding_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	binding_text.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	pages = JSON.parse_string(FileAccess.get_file_as_string(PAGE_DATA)).pages
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PAGE_DATA))
+	pages = parsed.get("pages", []) if parsed is Dictionary else []
 	var start_index := 0
 	for i in pages.size():
 		var tab := _hotspot(pages[i].title,Rect2(32,110+67*i,287,54))

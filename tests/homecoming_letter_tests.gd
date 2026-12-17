@@ -20,7 +20,7 @@ func run() -> void:
 	await switch_to("qingshizhen",30)
 	var original_player := MapPlayer.new()
 	var player_config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
-	check(original_player.configure(player_config).is_empty(),"baseline map player configured")
+	check(original_player.configure(player_config,map.player.presentation_gender,map.player.presentation_level).is_empty(),"baseline map player configured")
 	check(map.player._action_scales==original_player._action_scales,"town retains its original actor scale")
 	var fixture := state.snapshot()
 	for target: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[target.id] = target.required
@@ -29,6 +29,8 @@ func run() -> void:
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
 	check(state.restore(fixture).is_empty(),"ready for letter fixture")
 	arrive(14)
+	while HomecomingQuest.story(state).active=="merchant_intro": map._advance_dialogue()
+	if HomecomingQuest.story(state).active=="bridge": map._advance_dialogue()
 	check(HomecomingQuest.story(state).active=="intro" and HomecomingQuest.story(state).line==0,"opening observation begins")
 	check(map.quest_tracker_controller.markers.get_child_count()==0,"opening has no target location marker")
 	check(state.carried_owned().values().count(LETTER)==0,"letter not granted on opening")
@@ -77,8 +79,9 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,path).is_empty(),"save letter inventory")
 	await switch_to("baishacun",6)
 	check(state.carried_owned().values().count(LETTER)==1,"letter persists across maps")
+	var village_multiplier := float(map.definition.get("player_display_scale_multiplier",1.0))
 	for action: String in original_player._action_scales:
-		check(is_equal_approx(map.player._action_scales[action],original_player._action_scales[action]*2.0/3.0),"village actor reduced by one third "+action)
+		check(is_equal_approx(map.player._action_scales[action],original_player._action_scales[action]*village_multiplier),"village actor matches configured scale "+action)
 		check(map.player._action_offsets[action]==original_player._action_offsets[action],"same source foot anchor "+action)
 		map.player.play(action)
 		check(is_equal_approx(map.player.scale.x,map.player._action_scales[action]),"animation change retains village scale "+action)

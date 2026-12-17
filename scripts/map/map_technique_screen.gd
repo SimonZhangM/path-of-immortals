@@ -73,6 +73,7 @@ func _init() -> void:
 	for panel in [left_panel, middle_panel, right_panel]:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	left_panel.anchor_right = 0.0
+	left_panel.offset_bottom = Inventory.SIDEBAR_HEIGHT - Inventory.BODY_HEIGHT
 	right_panel.anchor_left = 1.0
 	_build_progress_heading()
 	_build_spell_detail()
@@ -99,12 +100,10 @@ func _refresh_learning() -> void:
 	var knowledge := practice_view.knowledge
 	for card in book_cards:
 		card.refresh_learning(knowledge)
-	var current := knowledge.primary_book_id == selected_book_id
-	var reason := ""
-	if learning_state != null:
-		reason = CultivationGrowth.book_error(learning_state.growth, practice_view.library, knowledge, selected_book_id)
+	var current := not selected_book_id.is_empty() and knowledge.primary_book_id == selected_book_id
 	_show_primary_button(current)
-	primary_button.disabled = learning_state == null or current or not reason.is_empty()
+	# A current book can always be deselected, even at its practice cap.
+	primary_button.disabled = learning_state == null or (not current and not CultivationGrowth.book_error(learning_state.growth, practice_view.library, knowledge, selected_book_id).is_empty())
 	primary_hint.text = ""  # 按钮置灰即可，不再在左栏底部显示不可设为主修的原因
 
 func _show_primary_button(current: bool) -> void:
@@ -113,12 +112,14 @@ func _show_primary_button(current: bool) -> void:
 		primary_button.texture_normal = texture
 		primary_button.texture_disabled = texture
 		if is_node_ready(): _layout_primary_button()
-	primary_caption.text = "已设为主修" if current else "设为主修功法"
+	primary_caption.text = "正在修行" if current else "开始修行"
+	primary_caption.add_theme_color_override("font_color", Color.BLACK if current else Color.WHITE)
 	primary_button.accessibility_name = primary_caption.text
 
 func _set_primary_book() -> void:
-	if learning_state == null: return
-	var error := MapLoadoutStore.set_primary_book(learning_state, selected_book_id, save_path)
+	if learning_state == null or selected_book_id.is_empty(): return
+	var target := "" if learning_state.knowledge.primary_book_id == selected_book_id else selected_book_id
+	var error := MapLoadoutStore.set_primary_book(learning_state, target, save_path)
 	_refresh_learning()
 	if not error.is_empty(): primary_hint.text = error
 
@@ -224,9 +225,7 @@ func _build_sidebar() -> void:
 	return_slot.size = Vector2(LEFT_WIDTH, Inventory.BODY_HEIGHT)
 	body.add_child(return_slot)
 	return_button = BattleActionButton.new()
-	return_button.name = "ReturnToMap"
-	return_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
-	return_slot.add_child(return_button)
+	Inventory.build_sidebar_footer(return_slot, left_panel, return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
 	primary_button = TextureButton.new()
 	primary_button.name = "SetPrimaryBook"
@@ -243,7 +242,6 @@ func _build_sidebar() -> void:
 	primary_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	primary_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	primary_caption.add_theme_font_override("font", spell_detail.labels.LearningButtonCaption.get_theme_font("font"))
-	primary_caption.add_theme_color_override("font_color", Color.WHITE)
 	primary_button.add_child(primary_caption)
 	primary_caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_show_primary_button(false)
@@ -272,7 +270,13 @@ func _build_sidebar() -> void:
 	book_list.add_theme_constant_override("separation", 10)
 	body.add_child(book_list)
 
-func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = null, realm := -1, spirit_stones := 0) -> void:
+func refresh_admitted_books() -> void:
+	var books := learning_state.registry.library.books if learning_state.can_preview_all_techniques() else learning_state.admitted_technique_books()
+	if practice_view.library != null and books.size() == book_cards.size() and book_cards.all(func(card): return books.has(card.book_id)):
+		return
+	configure(learning_state.registry.library, learning_state.knowledge, -1, 0, books.keys())
+
+func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = null, realm := -1, spirit_stones := 0, admitted_ids: Variant = null) -> void:
 	if practice_view.knowledge != knowledge:
 		enhancement_detail.preview_choices.clear()
 	practice_view.library = library
@@ -284,13 +288,14 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 		book_list.remove_child(card)
 		card.queue_free()
 	book_cards.clear()
-	if not library.books.has(selected_book_id): selected_book_id = ""
-	var ids := library.books.keys()
+	var ids: Array = library.books.keys() if admitted_ids == null else admitted_ids
+	if selected_book_id not in ids: selected_book_id = ""
 	ids.sort()
 	# Category filtering never changes the single globally selected book.
 	var group := ButtonGroup.new()
 	for category: Button in category_buttons:
 		var element_id := String(category.get_meta("element_id"))
+		var first_index := book_cards.size()
 		for id: String in ids:
 			var book: Dictionary = library.books[id]
 			if "base.element." + String(book.element) != element_id: continue
@@ -308,6 +313,7 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 					progress_art.show_book(id)
 					overview.show_book(id)
 					book_selected.emit(id))
+		category.disabled = first_index == book_cards.size()
 	_show_category()
 	progress_art.show_book(selected_book_id)
 	overview.show_book(selected_book_id)
@@ -479,7 +485,6 @@ func _layout() -> void:
 	body.position = Vector2(Inventory.BODY_SIDE_MARGIN - extra_width * 0.5, 146)
 	body.size = Vector2(Inventory.BODY_WIDTH + extra_width, Inventory.BODY_HEIGHT)
 	return_slot.position = Vector2.ZERO
-	Inventory.layout_sidebar_return_like_bag(return_button, return_slot.size)
 	_layout_primary_button()
 	title_art.position = Vector2((LEFT_WIDTH - title_art.size.x) * 0.5, 15)
 	# Fit the narrower sidebar while retaining balanced insets.
@@ -493,16 +498,9 @@ func _layout_primary_button() -> void:
 	var factor: float = 0.9 * spell_detail.canvas_scale_for(right_panel.size)
 	primary_button.size = spell_detail.button_art.size * factor
 	primary_caption.add_theme_font_size_override("font_size", roundi(spell_detail.labels.LearningButtonCaption.get_meta("source_font_size") * factor))
-	# The return control letterboxes its trimmed artwork. Measure the opaque frame inside it.
-	var atlas := return_button.artwork as AtlasTexture
-	var fit := minf(return_button.size.x / atlas.region.size.x, return_button.size.y / atlas.region.size.y)
-	var origin := return_button.position + (return_button.size - atlas.region.size * fit) * 0.5
-	var frame := TextureMetrics.solid_rect(atlas.atlas)
-	var return_top := origin.y + (frame.position.y - atlas.region.position.y) * fit
-	var return_bottom := origin.y + (frame.end.y - atlas.region.position.y) * fit
-	var gap := return_slot.size.y - Inventory.BOARD_PANEL_BORDER_WIDTH - return_bottom
+	# Keep both primary-book states inside the shorter frame, above its diamond.
 	var primary_atlas := primary_button.texture_normal as AtlasTexture
 	var bottom_ratio := (TextureMetrics.solid_rect(primary_atlas.atlas).end.y - primary_atlas.region.position.y) / primary_atlas.region.size.y
-	primary_button.position = Vector2((LEFT_WIDTH - primary_button.size.x) * 0.5, return_top - gap - primary_button.size.y * bottom_ratio)
+	primary_button.position = Vector2((LEFT_WIDTH - primary_button.size.x) * 0.5, left_panel.size.y - 16.0 - primary_button.size.y * bottom_ratio)
 	primary_hint.size = Vector2(LEFT_WIDTH - 16, 48)
 	primary_hint.position = Vector2(8, primary_button.position.y - primary_hint.size.y - 3)

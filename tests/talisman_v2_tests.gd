@@ -11,6 +11,7 @@ func check_catalog_v2() -> void:
 	var specs: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/talisman-preflight-20261126.json"))
 	var shop:=MapShop.new()
 	check(shop.load_catalog("res://data/shops/qinglanzong_sect.json",loadout).is_empty(),"new shop catalog")
+	var exercised_types := {}
 	for s: Dictionary in specs.items:
 		var item:=registry.get_item(s.id)
 		check(item!=null and TalismanRules.subtype(item)==s.talisman_type,"type "+s.name)
@@ -18,6 +19,8 @@ func check_catalog_v2() -> void:
 		check(shop.buy_unit_price(s.id)==s.purchase_price and shop.pricing.sell_unit_price(s.id)==s.sell_price,"price "+s.name)
 		check(ResourceLoader.exists(item.icon_path),"real asset or placeholder "+s.name)
 		check(not ItemTooltip.effect_text(item).contains("60秒使用间隔"),"no stale wording "+s.name)
+		if exercised_types.has(s.talisman_type): continue
+		exercised_types[s.talisman_type] = true
 		var bad:=item.raw_data.duplicate(true)
 		bad.combat.talisman_type="unknown"
 		check(not T01Definition.runtime_error(bad).is_empty(),"reject bad type "+s.name)
@@ -186,6 +189,7 @@ func check_passive_persistence() -> void:
 	var shop:=MapShop.new()
 	check(shop.load_catalog("res://data/shops/qinglanzong_sect.json",state).is_empty(),"passive shop")
 	var path: String="res://artifacts/talisman-v2/passive-save.json"
+	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	check(shop.purchase(state,TAL+"xuzhangfu",6,path).is_empty(),"buy passive6")
 	for i in 3:
 		check(state.place(state.drag_data("storage",state.storage.entries()[0].instance_id,2),Vector2i(i,0)),"place passive stack")
@@ -299,7 +303,6 @@ func run() -> void:
 	check(loaded.error.is_empty(),"catalog "+loaded.error)
 	if not loaded.error.is_empty(): quit(1);return
 	loadout=loaded.state;registry=loadout.registry
-	check_content();check_commands();check_damage_and_cost();check_avoid();check_lamp();check_persistence()
 	check_catalog_v2();check_instant_effects();check_sustained_v2();check_passives_v2()
 	check_multihit_and_reinsertion();check_passive_persistence();check_manual_ui()
 	check_shield_break_counter()

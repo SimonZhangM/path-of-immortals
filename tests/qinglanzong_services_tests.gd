@@ -29,7 +29,6 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(map.event_registry.events.has(REST_EVENT) and map.shops.has(SHOP_EVENT) and map.event_registry.events.values().filter(func(e): return e.type=="location_view").size()==7,"two new service events alongside seven peak views")
-	check(map.travel.node_positions.size()>=30 and map.content.get_node("Routes").get_child_count()>=32,"map nodes and routes retained")
 	check(map.sign_motion.signs[REST].category=="rest","new N32 sign uses common outdoor rest profile")
 	var raw: Dictionary=map.loadout.snapshot()
 	var saved := Departure.initial()
@@ -49,7 +48,7 @@ func run() -> void:
 	map.travel.advance(10.0)
 	await settle()
 	check(map.event_state.phase=="rest" and map.rest_dialog.visible,"first arrival opens common rest dialog")
-	var rest: MapRestDialog=map.rest_dialog
+	var rest=map.rest_dialog
 	check(rest.percentage.text=="100%" and rest.days.text=="1" and rest.location_kind.text=="室外休息点","full outdoor recovery and existing duration")
 	check(rest.illustration.texture!=null and rest.title_icon.visible and rest.rest_icon.visible,"three approved art slots populated")
 	check(rest.food_button.visible,"existing optional food slot available")
@@ -91,14 +90,14 @@ func run() -> void:
 	check(map.loadout.restore(shop_ready).is_empty(),"unlock sect shop after residence")
 	place(map,SHOP_POINT)
 	check(map._try_start_event(SHOP_POINT,"click",true),"sect shop opens common trading dialog")
-	var dialog: MapShopDialog=map.shop_dialog
+	var dialog=map.shop_dialog
 	var shop: MapShop=map.shops[SHOP_EVENT]
 	check(dialog.visible and dialog.title_label.text=="宗门商铺" and dialog.illustration.texture!=null,"shop displays with approved portrait")
 	check(dialog.conversation_tab.visible and dialog.conversation_view.library.definition.id=="base.npc.tangyinghe","approved Tang dialogue has independent NPC identity")
 	dialog.set_selling(false)
 	var town := MapShop.new()
 	check(town.load_catalog("res://data/shops/qingshizhen_sect.json",map.loadout).is_empty(),"town reference catalog remains valid")
-	check(town.definition.id!=shop.definition.id and town.definition.products==shop.definition.products,"same temporary goods with independent stable stock identity")
+	check(town.definition.id!=shop.definition.id and town.products("material").is_empty() and shop.products("book").is_empty(),"town books and mountain materials have independent stock")
 	check(town.ensure_stock(map.loadout,save_path).is_empty(),"independent town stock fixture")
 	var town_stock: Dictionary=map.loadout.shop_stocks[town.definition.id].duplicate(true)
 	dialog.set_category("material")
@@ -108,7 +107,9 @@ func run() -> void:
 	var price: int=shop.buy_unit_price(item)
 	var wallet: int=map.loadout.spirit_stones
 	var quantity_before: int=shop.available_quantity(map.loadout,item)
-	check(price==town.buy_unit_price(item) and not dialog.buy_button.disabled,"shared price and valid order")
+	var forge := MapShop.new()
+	check(forge.load_catalog("res://data/shops/qingshizhen_blacksmith.json",map.loadout).is_empty(),"town forge reference")
+	check(price>0 and price==forge.buy_unit_price(item) and not dialog.buy_button.disabled,"shared jade price and valid order")
 	await capture("shop-pending-portrait-1920")
 	await click(dialog.buy_button)
 	check(map.loadout.spirit_stones==wallet-price and shop.available_quantity(map.loadout,item)==quantity_before-1,"real shop purchase debits currency and stock")
@@ -152,6 +153,7 @@ func run() -> void:
 	FileAccess.open(output+"/validation.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"rest_percent":100,"rest_days":1,"shop_products":shop.definition.products.size(),"pending_rest_images":0,"pending_shop_portrait":false},"\t"))
 	map.deactivate_location()
 	map.queue_free()
+	current_scene = null
 	await settle()
 	print("QINGLAN SERVICES: ",checks," checks; ",failures," failures")
 	quit(1 if failures else 0)

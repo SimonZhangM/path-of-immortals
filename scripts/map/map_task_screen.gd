@@ -61,6 +61,7 @@ func _init() -> void:
 		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		panel.anchor_right = 0.0
 	right_panel.anchor_right = 1.0
+	left_panel.offset_bottom = Inventory.SIDEBAR_HEIGHT - Inventory.BODY_HEIGHT
 	_build_sidebar_background()
 	middle_background_art = _build_column_background(middle_panel, "res://assets/UI-task-mid-bg.webp")
 	right_background_art = _build_column_background(right_panel, "res://assets/UI-task-right-bg.webp")
@@ -111,11 +112,8 @@ func _build_sidebar() -> void:
 	left_panel.resized.connect(func(): sidebar.size = left_panel.size)
 	sidebar.category_changed.connect(func(id: String): category_changed.emit(id))
 	return_button = BattleActionButton.new()
-	return_button.name = "ReturnToMap"
-	return_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
-	layer.add_child(return_button)
+	Inventory.build_sidebar_footer(layer, left_panel, return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
-	left_panel.resized.connect(func(): Inventory.layout_sidebar_return_like_bag(return_button, left_panel.size))
 
 func _build_column_background(panel: PanelContainer, texture_path: String) -> TextureRect:
 	var layer := Node2D.new()
@@ -212,13 +210,23 @@ func _restore_selection() -> void:
 	_refresh_task_detail()
 
 func _refresh_task_detail() -> void:
-	for entry: Dictionary in task_list.ordered_entries():
+	var visible_entries: Array = task_list.ordered_entries()
+	for entry: Dictionary in visible_entries:
 		if str(entry.id) == task_list.selected_task_id:
-			detail_body.show_entry(entry)
-			detail_header.show_entry(entry, sidebar.icons[entry.category].texture, task_list.definitions.category_tags)
+			_show_task_detail(entry)
 			return
+	if not visible_entries.is_empty():
+		# Switching to a non-empty category previews its first task without altering saved view memory.
+		task_list.select_task(str(visible_entries[0].id), false)
+		_show_task_detail(visible_entries[0])
+		return
 	detail_header.clear_entry()
 	detail_body.clear_entry()
+
+func _show_task_detail(entry: Dictionary) -> void:
+	detail_body.show_entry(entry)
+	var category_icon: Texture2D = sidebar.icons[entry.category].texture if sidebar.icons.has(entry.category) else null
+	detail_header.show_entry(entry, category_icon, task_list.definitions.category_tags)
 
 func _panel(node_name: String, radius: float) -> PanelContainer:
 	var panel := PanelContainer.new()

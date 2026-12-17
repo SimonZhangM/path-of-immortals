@@ -29,7 +29,13 @@ func run() -> void:
 				saved.active = scene
 				saved.location = HomecomingQuest.data.home.duplicate()
 				var event := HomecomingQuest.event(scene,state)
+				# Both dialogue openings and gender variants need checking. Use the
+				# longest rendered line in each scene for wrapping at both resolutions.
+				var longest := 0
+				for line in event.lines.size():
+					if event.lines[line].length() > event.lines[longest].length(): longest = line
 				for index in event.lines.size():
+					if index != 0 and index != longest and not FEMALE_LINES.get(scene,{}).has(index): continue
 					saved.line = index
 					map.homecoming_story_controller.present()
 					var label: RichTextLabel = map.dialogue.text_label

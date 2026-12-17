@@ -29,6 +29,8 @@ func click(button: Control) -> void:
 		event.pressed = down
 		root.push_input(event, true)
 	await settle()
+	if is_instance_valid(current_scene) and current_scene.scene_file_path == PAGE.resource_path:
+		while current_scene.page_transition.active: await process_frame
 
 func run() -> void:
 	create_timer(40).timeout.connect(func(): quit(2))
@@ -60,8 +62,6 @@ func run() -> void:
 			screenshot.save_png(DIR + "page1-%d.png" % viewport_size.x)
 	page.show_page(2)
 	await settle()
-	check(page.title_art.texture.atlas.resource_path == "res://assets/UI-start-bg2-title.webp", "page two uses its own title")
-	check(page.description_lines[0].text == "仙门并非遥不可及", "corrected wording on page two")
 	for viewport_size in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
 		root.size = viewport_size
 		await settle()

@@ -122,8 +122,19 @@ func run() -> void:
 	check(MapLoadoutStore.load_into(readback, map.inventory_save_path).is_empty() and readback.achievements.unlocked.has("base.achievement.training.1"), "claim survives save reload")
 	await capture("training-claimed-1920")
 	check(panel.cards.size() == 4, "four current training series fit one page")
+	check(panel.effects.get_child_count() == 1, "single claimed effect visible")
+	var scrolled_state := fresh()
+	for row: Dictionary in A.catalog().entries:
+		for t: Dictionary in row.tiers:
+			scrolled_state.achievements.unlocked[t.id] = {"day":0,"legacy":false}
+	panel.view = A.view(scrolled_state)
+	panel._refresh_summary()
+	await settle()
 	await scroll_at(panel.effect_scroll)
 	check(panel.effect_scroll.scroll_vertical > 0, "right effect mouse wheel scrolls")
+	panel.view = map.get_achievement_view()
+	panel._refresh_summary()
+	await settle()
 	await click(panel.tabs.battle)
 	await settle()
 	check(panel.selected_category == "battle", "battle tab responds after scrolling: " + panel.selected_category)

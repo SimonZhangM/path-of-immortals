@@ -140,8 +140,9 @@ func render_checks() -> void:
 		map._clamp_position()
 		check(controller.tracker.cards.size()==1 and controller.tracker.visible, "one visible tracked task")
 		check(controller.markers.get_child_count()==1, "one exit marker")
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png(output+"/slope-exit-%d.png"%dimensions.x)
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png(output+"/slope-exit-%d.png"%dimensions.x)
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -166,9 +167,9 @@ func run() -> void:
 	await settle()
 	var controller = map.quest_tracker_controller
 	check(map.loadout.quest_tracking.ids==[MAIN] and not controller.tracker.visible, "new game defaults to main with panel closed")
-	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n14", "morning marker is explicitly at herbalist")
+	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_quyu_qingshizhen_point_n14", "morning marker is explicitly at herbalist")
 	travel_stage()
-	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_qingshizhen_point_n04", "after dialogue arrow moves to slope exit")
+	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).name=="base_map_quyu_qingshizhen_point_n04", "after dialogue arrow moves to slope exit")
 	var art: TextureRect = controller.markers.get_child(0).get_child(0)
 	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp", "exact requested pointer artwork")
 	var entry: Dictionary = QuestTracking.entries(map.loadout)[0]

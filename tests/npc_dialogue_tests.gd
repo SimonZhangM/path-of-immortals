@@ -84,9 +84,10 @@ func model_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	var fixture: Dictionary = previous.duplicate(true)
 	fixture.narrative = narrative
 	check(map.loadout.restore(fixture).is_empty(),"journal enters shared state")
-	check(MapLoadoutStore.save(map.loadout,"res://artifacts/dialogue-test.json").is_empty(),"isolated journal save")
+	var checkpoint := "res://artifacts/dialogue-test-%d.json" % OS.get_process_id()
+	check(MapLoadoutStore.save(map.loadout,checkpoint).is_empty(),"isolated journal save")
 	var restored: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
-	check(MapLoadoutStore.load_into(restored,"res://artifacts/dialogue-test.json").is_empty() and restored.narrative==narrative,"reload preserves archive partial lines and clue")
+	check(MapLoadoutStore.load_into(restored,checkpoint).is_empty() and restored.narrative==map.loadout.narrative and restored.narrative.npcs==narrative.npcs,"reload preserves archive partial lines and clue")
 	var before: Dictionary = map.loadout.snapshot()
 	check(not NpcDialogueActions.command(map.loadout,library,"select","res://artifacts/no-dialogue-directory/save.json","family").is_empty(),"save failure reported")
 	check(map.loadout.snapshot()==before,"save failure leaves all progress untouched")
@@ -106,7 +107,7 @@ func model_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	NpcDialogueActions.set_story_flag(map.loadout,"base.story.test.important_change","")
 	check(int(map.loadout.narrative.story_revision)==revision+1,"same story fact cannot repeatedly unlock visits")
 	fixture.erase("narrative")
-	check(map.loadout.restore(fixture).is_empty() and map.loadout.narrative==DialogueJournal.initial(),"legacy save gets default identity and no false dialogue progress")
+	check(map.loadout.restore(fixture).is_empty() and map.loadout.narrative.npcs.is_empty() and DialogueJournal.full_name(map.loadout.narrative)==DialogueJournal.full_name(DialogueJournal.initial()),"legacy save gets default identity and no false dialogue progress")
 	map.loadout.restore(previous)
 	for segment: Dictionary in library.segments.values():
 		for line: Dictionary in segment.lines:
@@ -127,6 +128,7 @@ func model_checks(map: Node, library: NpcDialogueLibrary) -> void:
 			bubble.free()
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -141,9 +143,11 @@ func run() -> void:
 	map.travel.current_node_id = CLINIC_POINT
 	map.travel.map_position = map.travel.node_positions[CLINIC_POINT]
 	map.travel.stop_at_current_node()
+	map.travel.node_arrived.emit(CLINIC_POINT)
 	await open_clinic(map)
 	var dialog: MapClinicDialog = map.clinic_dialog
-	check(dialog.library.segments.size()==22,"all 22 authored segments loaded")
+	var expected_segments: int = JSON.parse_string(FileAccess.get_file_as_string("res://data/dialogues/suqinghe.json")).segments.size()
+	check(dialog.library.segments.size()==expected_segments,"all authored segments loaded")
 	if DisplayServer.get_name()=="headless":
 		model_checks(map,dialog.library)
 		await click(dialog.continue_button)

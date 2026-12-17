@@ -44,6 +44,10 @@ func run() -> void:
 		finish()
 		return
 	loadout = created.state
+	if OS.get_environment("THUNDER_TIMING_ONLY") == "1":
+		test_thunder_weapon()
+		finish()
+		return
 	var original_assets := {}
 	var owned: Array = loadout.snapshot().owned_units.values()
 	for record: Dictionary in loadout.records.values():
@@ -78,6 +82,7 @@ func run() -> void:
 	test_attack_boundaries()
 	test_stacks_and_control()
 	test_reactive_and_barrier()
+	test_thunder_weapon()
 	for automatic in [false, true]: test_pearl_stop_and_restart(automatic)
 	test_pearl_capacity_change()
 	test_assets()
@@ -478,6 +483,8 @@ func test_reactive_and_barrier() -> void:
 	cold.t01.forced_rolls.assign([0.0])
 	cold.t01.activate("test.item",0)
 	check(enemy.frozen_until == 500_000,"water hit applies frost before consuming one and freezing")
+
+func test_thunder_weapon() -> void:
 	var lightning := item_named("雷纹剑")
 	if lightning == null:
 		for record: Dictionary in loadout.records.values():
@@ -485,16 +492,26 @@ func test_reactive_and_barrier() -> void:
 				lightning = registry.get_item(record.id)
 				break
 	var thunder := make_battle(lightning.id)
-	owner = thunder.state.teams[0][0]
-	enemy = thunder.state.teams[1][0]
+	var owner: PartyMemberState = thunder.state.teams[0][0]
+	var enemy: PartyMemberState = thunder.state.teams[1][0]
+	check(thunder.start(),"start thunder weapon")
+	thunder.timeline.set_all(owner,false)
+	thunder.timeline.set_all(enemy,false)
 	thunder.t01.apply_status(enemy,"雷印",10,owner,0)
 	thunder.t01.apply_status(enemy,"连环",5,owner,0)
 	thunder.t01.forced_rolls.assign([0.0,0.5])
 	thunder.t01.attack_item(owner,enemy,lightning,lightning.effects[0],0,{"kind":"active"})
-	check(thunder.t01.layers(enemy,"雷印") == 0 and thunder.t01.layers(enemy,"连环") == 5 and enemy.paralyzed_until == 1_000_000,"thunder strike consumes10, paralyzes, preempts chain")
+	thunder.advance(.099999)
+	check(thunder.t01.layers(enemy,"雷印")==10 and enemy.paralyzed_until==0,"weapon waits for strike contact")
 	thunder.t01.forced_rolls.assign([0.0,0.5])
-	thunder.t01.attack_item(owner,enemy,lightning,lightning.effects[0],0,{"kind":"active"})
-	check(thunder.t01.layers(enemy,"连环") == 4,"without marks chain consumes one")
+	thunder.t01.attack_item(owner,enemy,lightning,lightning.effects[0],99_999,{"kind":"active"})
+	thunder.advance(.000001)
+	check(thunder.t01.layers(enemy,"雷印") == 0 and thunder.t01.layers(enemy,"连环") == 5 and enemy.paralyzed_until == 1_100_000,"thunder strike consumes10, paralyzes, preempts chain")
+	thunder.advance(.566666)
+	check(thunder.t01.layers(enemy,"连环")==5,"next weapon cannot reuse reserved marks or spend chain early")
+	thunder.advance(.000001)
+	var cues := thunder.drain_events().filter(func(event): return event.kind=="thunder_launch")
+	check(cues.size()==2 and cues[0].at_usec==0 and cues[1].at_usec==500_000 and cues[1].side==0 and thunder.t01.layers(enemy,"连环")==4,"serialized strike and chain for overlapping weapon attacks")
 
 func test_pearl_stop_and_restart(automatic: bool) -> void:
 	var sim := make_battle("base.map_item.t01_0096", [["blade", "base.map_item.qingshi_short_sword", Vector2i(2,0)]])
@@ -512,17 +529,22 @@ func test_pearl_stop_and_restart(automatic: bool) -> void:
 	var cap := sim.t01.barrier_capacity(player)
 	sim.cultivation.add_barrier(player, cap - 6, "setup")
 	check(sim.start(), "start pearl encounter")
-	if automatic: check(sim.timeline.change_cd("blade", 2_500_000, 0), "align blade and spell at eight seconds")
+	if automatic: check(sim.timeline.change_cd("blade", 3_033_335, 0), "blade ready one microsecond after shield contact")
 	sim.t01.forced_rolls.assign([0.0,.99])
 	sim.advance(8)
 	var pearl: Dictionary = sim.state.item_runtime["test.item"]
 	if automatic:
-		check(sim.state.item_runtime.spell.activation_count == 1 and sim.state.item_runtime.blade.activation_count == 1, "automatic fill and spend resolve in one pass")
+		sim.advance(.533334)
+		check(player.barrier == cap and sim.state.item_runtime.blade.activation_count == 0, "automatic shield contact precedes blade")
+		sim.advance(.000001)
+		check(sim.state.item_runtime.spell.activation_count == 1 and sim.state.item_runtime.blade.activation_count == 1, "automatic fill and spend resolve once")
 		sim.timeline.set_mode("spell",false)
 		sim.timeline.set_mode("blade",false)
 	else:
-		check(sim.timeline.request("spell") and player.barrier == cap, "weapon barrier fills the remaining six")
-		check(pearl.get("barrier_stopped",false) and pearl.next_activation_usec == 0, "full shield stops earlier pearl at the cast timestamp")
+		check(sim.timeline.request("spell") and player.barrier == cap - 6, "no barrier during flight")
+		sim.advance(.533334)
+		check(player.barrier == cap, "weapon barrier fills the remaining six")
+		check(pearl.get("barrier_stopped",false) and pearl.next_activation_usec == 0, "full shield stops earlier pearl at contact")
 		check(sim.timeline.request("blade"), "trigger return edge manually")
 	check(player.barrier == cap - 3, "return edge spends half its own six shield")
 	var spirit := player.spirit

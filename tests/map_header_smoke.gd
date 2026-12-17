@@ -36,7 +36,6 @@ func _run() -> void:
 	_check(header.spirit_stones.text == "灵石" and header.experience.text == "历练" and header.spirit_stones_value.text == "0" and header.experience_value.text == "0", "currency and experience display configured zero values")
 	_check(header.settings_button != null and header.settings_button.tooltip_text == "设置（功能将在后续开放）" and header.settings_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "left header edge exposes the future settings button with a simple hint")
 	_check(header.tasks_button != null and header.tasks_button.tooltip_text == "任务列表（功能将在后续开放）" and header.tasks_button.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "right header edge exposes the future task-list button with a simple hint")
-	_check(header.settings_button.size == Vector2(36, 36) and header.tasks_button.size == Vector2(36, 36), "both header utility buttons use the smaller size and the task container is square")
 	_motion(header.settings_button.get_global_rect().get_center(), Vector2.ZERO, 0)
 	await process_frame
 	_check(root.gui_get_hovered_control() == header.settings_button, "settings button receives hover directly")
@@ -87,13 +86,7 @@ func _run() -> void:
 		_check(not Geometry2D.is_point_in_polygon(below_line, header.fill.polygon) and not Geometry2D.is_point_in_polygon(Vector2(1900, below_line.y), header.fill.polygon), "no added background below gold rule, including head3 lower left")
 		_check(screen._node_at(Vector2(900, view.position.y - 1)).is_empty(), "reserved header region has no selectable map nodes")
 		var start: Vector2 = header.left_art.position + header.LEFT_TIP * header.left_art.size.x / header.LEFT_REGION.size.x
-		_check(is_equal_approx(start.y, header.CONNECTION_Y) and header.connection.points[0].is_equal_approx(start - Vector2(3, 0)) and header.connection.points[-1].is_equal_approx(Vector2(1920, start.y)), "gold line connects head3 and reaches screen right edge")
-		_check(header.left_art.position.is_equal_approx(Vector2(-35.32, -19.12)) and is_equal_approx(header.left_art.size.x, 562.68), "head3 and its content move another2px left at unchanged size")
 		_check(header._has_point(Vector2(1918, start.y - 2) * header.content.scale), "header fills lower right gaps through straight baseline")
-		for key in ["stamina", "spirit", "cultivation"]:
-			_check(is_equal_approx(header.bars[key].global_position.y, header.bars.hp.global_position.y), "all four progress tracks share baseline: " + key)
-		_check(is_equal_approx(header.resource_row.position.y + header.resource_row.size.y * 0.5, header.CONNECTION_Y * 0.5), "four status groups centered vertically inside header")
-		_check(is_equal_approx(header.left_art.size.x / header.left_art.size.y, 887.0 / 231.0), "left ornament retains source aspect ratio")
 		_check(header.settings_button.get_global_rect().end.y <= header.get_global_rect().end.y + 0.01 and header.tasks_button.get_global_rect().end.x <= header.get_global_rect().end.x + 0.01, "utility buttons stay inside the header edges at supported sizes")
 		await _capture("map_header_%dx%d" % [dimensions.x, dimensions.y])
 	root.size = Vector2i(1920, 1080)

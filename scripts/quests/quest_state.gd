@@ -114,7 +114,15 @@ static func record(state: MapLoadoutState, target_id: String, quantity := 1) -> 
 	state.revision += 1
 	sync_flags(state)
 
+static func _record_town_return(state: MapLoadoutState) -> void:
+	if state.map_location.get("map_id","")!=RiverQuest.TOWN: return
+	if "registration" in QinglanDepartureQuest.story(state).done:
+		DialogueConditions.apply_facts(state.narrative,["base.story.qinglan.first_town_return"])
+
 static func arrived(state: MapLoadoutState, map_id: String) -> void:
+	_record_town_return(state)
+	# set_map_location keeps the previous node only for moves within a region.
+	if state.map_previous_location.is_empty(): MountainSideQuests.entered_region(state,map_id)
 	if map_id!=QuestStory.data.slope_map: QuestStory.clear_harvest_remarks(QuestStory.story(state).pending)
 	if state.quests[ID].counts.talk>0 and map_id==definition.map_id: record(state,"visit")
 
@@ -123,6 +131,12 @@ static func gathered(state: MapLoadoutState, offer: Dictionary) -> void:
 	for target: Dictionary in definition.objectives:
 		if target.get("item_id","")==offer.item_id: record(state,target.id,int(offer.quantity))
 	QuestStory.gathered(state,offer)
+
+static func carried_item_count(state: MapLoadoutState, item_id: String) -> int:
+	var total := 0
+	for entry: Dictionary in state.storage.entries():
+		if entry.item_id == item_id: total += entry.units.size()
+	return total
 
 static func delivery_units(state: MapLoadoutState) -> Array[String]:
 	var result: Array[String] = []
@@ -147,6 +161,7 @@ static func sync_flags(state: MapLoadoutState) -> void:
 	RiverBountyQuest.refresh_objectives(state)
 	HomecomingQuest.sync_practice_flags(state)
 	QinglanDepartureQuest.sync_membership_flags(state)
+	_record_town_return(state)
 	if MerchantRoadQuest.pharmacy_departed(state):
 		state.narrative.flags["base.story.qinglanchujie.pharmacy_done"] = true
 	state.narrative.flags["base.story.chaoshengguichu.guidance_standalone"] = true
@@ -216,6 +231,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if row.requirements.size()==1:
 			row.merge(row.requirements[0],true)
 			row.erase("requirements")
+		if row.get("id","")=="deliver" and quest.counts.deliver==0 and result.stage_id=="returning" and delivery_units(state).is_empty():
+			var kuaiye := carried_item_count(state,"base.material.kuaiye")
+			var xilutai := carried_item_count(state,"base.material.xilutai")
+			row.text = "%s（需携带苦艾叶 %d/%d、溪露苔 %d/%d）" % [str(row.text),kuaiye,required_quantity("kuaiye"),xilutai,required_quantity("xilutai")]
 		result.objectives.append(row)
 	result.has_locked_next = result.stage_id!="returning"
 	result.rewards = definition.rewards.duplicate(true)

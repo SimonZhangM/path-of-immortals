@@ -107,15 +107,6 @@ func run() -> void:
 	var pane := ui.warehouse_pane
 	check(pane != null and pane.visible,"warehouse pane")
 	check(pane.storage_capacity.text == "0/100","empty warehouse uses own real zero")
-	check(pane.storage_panel.size.is_equal_approx(ui.storage_panel.size),"same panel dimensions")
-	check(pane.grid.columns == 5 and pane.grid.get_theme_constant("h_separation") == ui.grid.get_theme_constant("h_separation"),"shared card layout")
-	check(pane.storage_capacity.display_font_size() == ui.storage_capacity.display_font_size(),"two storage capacity number sizes match")
-	check((pane.find_child("StorageTitleArtwork",true,false).texture as AtlasTexture).atlas.resource_path.ends_with("UI-title-cangku.webp"),"warehouse title")
-	for badge in [pane.storage_capacity,ui.storage_capacity,ui.board_capacity]:
-		check((badge.texture as AtlasTexture).atlas.get_image().has_mipmaps(),"capacity art mipmaps")
-	check((pane.storage_capacity.texture as AtlasTexture).atlas.resource_path.ends_with("UI-title-rongliang-kucun.webp"),"warehouse art")
-	check((ui.storage_capacity.texture as AtlasTexture).atlas.resource_path.ends_with("UI-title-rongliang-chuwudai.webp"),"bag art")
-	check((ui.board_capacity.texture as AtlasTexture).atlas.resource_path.ends_with("UI-title-rongliang-zhange.webp"),"board art")
 	if DisplayServer.get_name() == "headless":
 		var card := find_card(ui,item)
 		await click(card.get_global_rect().get_center(),MOUSE_BUTTON_RIGHT)

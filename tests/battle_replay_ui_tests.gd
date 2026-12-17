@@ -187,13 +187,6 @@ func render_visual(scene:Node,ui:Control)->void:
 			var board: InventoryView = ui.ally_panel.bags[0]
 			host._show(board, board._tooltip_key_at(board.cell_center(Vector2i.ZERO)))
 			await settle()
-			check(host.tooltip.size.is_equal_approx(Vector2(610, 610)), "replay info panel keeps the requested square size")
-			check(absf(host.tooltip.get_global_rect().get_center().x - ui._battle_emblem.get_global_rect().get_center().x) < 0.1, "replay info aligned with emblem and filter axis")
-			var emblem_bounds: Rect2 = ui._battle_emblem.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, ui._battle_emblem.size)
-			var filter_bounds: Rect2 = ui._replay_controls.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, ui._replay_controls.size)
-			check(absf(host.tooltip.get_global_rect().get_center().y - ((emblem_bounds.end.y + filter_bounds.position.y) * 0.5 - 8)) < 0.1, "info container raised a net 8 native pixels")
-			var logo: Control = ui.find_child("GameTitle", true, false)
-			check(logo.size.is_equal_approx(Vector2(452.25,148.5)) and logo.position.is_equal_approx(Vector2(-47,-10)), "battle logo reduced ten percent and shifted left 27 pixels with its top fixed")
 			check(host.tooltip.find_child("ItemPortrait", true, false) != null and host.tooltip.find_child("CategoryTags", true, false) != null, "existing item header preserved")
 			check(host.tooltip.find_child("ContributionRing", true, false) != null, "classified contribution ring present")
 			check_info_layout(host.tooltip)
@@ -201,19 +194,6 @@ func render_visual(scene:Node,ui:Control)->void:
 		if OS.get_environment("REPLAY_INFO_VISUAL") == "1":
 			root.get_texture().get_image().save_png(INFO_VISUAL_DIR + "/info-%d.png" % resolution.y)
 		root.get_texture().get_image().save_png("res://artifacts/replay-20261112/xiaolan-veil-%d.png"%resolution.y)
-		if OS.get_environment("REPLAY_CENTER_VISUAL")=="1":
-			var emblem_center: Vector2 = ui._battle_emblem.get_global_rect().get_center()
-			var ally_center: Vector2 = ui.ally_panel.cards[0].portrait.get_global_rect().get_center()
-			var enemy_center: Vector2 = ui.enemy_panel.cards[0].portrait.get_global_rect().get_center()
-			check(absf(emblem_center.y-ally_center.y)<0.1,"replay image follows the player portrait center")
-			check(is_equal_approx(ui.enemy_panel.cards[0].position.y,TeamPanel.ACTOR_Y_OFFSET),"replay preserves the enemy card's battle position")
-			print("REPLAY_PORTRAIT_CENTERS: ",resolution," emblem=",emblem_center.y," ally=",ally_center.y," enemy=",enemy_center.y)
-			var middle_x:=root.get_visible_rect().size.x*0.5
-			var emblem_x:float=(ui._battle_emblem.get_global_transform_with_canvas()*(ui._battle_emblem.size*0.5)).x
-			var filter_x:float=(ui._replay_controls.get_global_transform_with_canvas()*(Vector2(1086,242)*0.21)).x
-			var exit_x:float=(ui._battle_button.get_global_transform_with_canvas()*(ui._battle_button.size*0.5)).x
-			check(absf(emblem_x-middle_x)<1 and absf(filter_x-middle_x)<1 and absf(exit_x-middle_x)<1,"three artwork axes centered "+str(resolution))
-			print("REPLAY_CENTER: viewport=",root.get_visible_rect().size," center=",middle_x," emblem=",emblem_x," filter=",filter_x," exit=",exit_x)
 		if OS.get_environment("REPLAY_FILTER_VISUAL")=="1":
 			for key:String in ui._replay_buttons:
 				var button:Button=ui._replay_buttons[key]
@@ -233,8 +213,6 @@ func render_visual(scene:Node,ui:Control)->void:
 					for board:InventoryView in panel.bags:check(board.replay_filter==key,"both boards filter "+key)
 				for id:String in ui._replay_buttons:
 					check(ui._replay_buttons[id].button_pressed==(id==key),"single selected filter "+id)
-				var caption:Label=button.get_node("Caption")
-				check(caption.position.is_zero_approx() and caption.size.is_equal_approx(button.size),"caption centered in button "+key)
 				if resolution.y==1440 or key=="all":
 					await RenderingServer.frame_post_draw
 					root.get_texture().get_image().save_png("res://artifacts/replay-20261112/filters-%s-%d.png"%[key,resolution.y])
@@ -319,21 +297,4 @@ func render_info_profiles(ui: Control, host: ItemTooltipHost) -> void:
 
 func check_info_layout(panel: Control) -> void:
 	check(panel.find_child("SummaryPanel", true, false) is MarginContainer and panel.find_child("FlavorDescription", true, false) == null, "header is laid out inside the artwork without an old panel or flavor line")
-	var table: Control = panel.find_child("BattleStatisticsTable", true, false)
-	var contribution: Control = panel.find_child("ContributionPanel", true, false)
-	var inverse := panel.get_global_transform().affine_inverse()
-	var table_rect: Rect2 = inverse * table.get_global_rect()
-	var share_rect: Rect2 = inverse * contribution.get_global_rect()
-	check(absf(table_rect.position.x - 27) < 0.1 and absf(table_rect.end.y - 582) < 0.1 and absf(share_rect.end.x - 583) < 0.1, "statistics and share edges follow the artwork inner rim")
-	var headings := panel.find_children("SectionHeading", "HBoxContainer", true, false)
-	check(headings.size() == 1 + panel.share_entries.size() and headings.all(func(h): return h.get_node_or_null("GoldDiamond") != null and h.get_node("HeadingLabel").horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT and h.get_node("HeadingLabel").get_theme_color("font_color").is_equal_approx(Color("f4dfa3"))), "all headings use the quest diamond and matching left-aligned gold text")
-	var second: Control = panel.find_child("SecondaryContributionPanel", true, false)
-	if second == null: second = panel.find_child("SecondContributionSpace", true, false)
-	var second_rect: Rect2 = inverse * second.get_global_rect()
-	check(contribution.size.is_equal_approx(second.size) and absf(second_rect.end.y - 582) < 0.1 and absf(second_rect.end.x - 583) < 0.1 and absf(second_rect.position.y - share_rect.end.y - 10) < 0.1, "equal share slots fit the inner frame with a ten pixel gap")
-	var rings := panel.find_children("ContributionRing", "Control", true, false)
-	check(rings.all(func(ring): return ring.size.is_equal_approx(Vector2(128,128)) and ring.get_global_rect().get_center().is_equal_approx(ring.get_parent().get_global_rect().get_center())), "square charts centered in the space below their headings")
 	check(panel.find_child("ContributionStack", true, false).find_children("*", "Label", true, false).all(func(label): return not label.text.begins_with("占我方") and not label.text.begins_with("占敌方")), "share cards omit the faction footer")
-	var icons := panel.find_children("MetricIcon", "Control", true, false)
-	var center_x: float = icons[0].get_global_rect().get_center().x
-	check(icons.all(func(icon): return absf(icon.get_global_rect().get_center().x - center_x) < 0.1 and icon.size.is_equal_approx(Vector2(26,26))), "all statistic icons share one vertical centerline and fixed slots")

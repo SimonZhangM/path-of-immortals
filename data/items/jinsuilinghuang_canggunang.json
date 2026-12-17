@@ -1,0 +1,38 @@
+{
+  "id": "base.organ.jinsuilinghuang_canggunang",
+  "name": "藏谷囊",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    1,
+    1
+  ],
+  "icon": "res://assets/item-enemy-jinsuilinghuang-canggunang.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "吞谷",
+    "periodic_restore": {
+      "interval": 10,
+      "resources": {
+        "stamina": 3,
+        "spirit": 2
+      }
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.membrane"
+  ]
+}

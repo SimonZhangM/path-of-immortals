@@ -29,13 +29,13 @@
       "level": 3,
       "spell": {
         "name": "御兵术",
-        "description": "：调用一把已完成入阵的武器额外攻击，不改变其正常冷却；另付该武器正常费用。 冷却8秒；本术消耗3灵力。",
+        "description": "：令一把已入阵的可用武器立即结束冷却并攻击，随后重新冷却。本次武器消耗减半。 冷却8秒；本术消耗3灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-04-yubingshu.webp"
       },
       "choices": [
         {
           "name": "疾御",
-          "description": "（减耗提速）：本术冷却、灵力费用各－25%。",
+          "description": "（减耗提速）：本术冷却－25%，发动武器基础消耗－50%。",
           "effect": "减耗提速",
           "icon": "res://assets/UI-metal-baibingyulingjue-effect-05-jiyu.webp"
         },
@@ -63,7 +63,7 @@
         },
         {
           "name": "返锋",
-          "description": "（耗盾增伤）：下一次武器发动时，消耗本术剩余灵盾的50%，按1∶1增加该次武器基础伤害，仅一次。",
+          "description": "（耗盾增伤）：下一次武器发动时，消耗本术剩余灵盾的50%，等量加到武器基础伤害上。多段共加一次。",
           "effect": "耗盾增伤",
           "icon": "res://assets/UI-metal-baibingyulingjue-effect-09-fanfeng.webp"
         }
@@ -73,7 +73,7 @@
       "level": 7,
       "spell": {
         "name": "百兵归元",
-        "description": "：一次多武器合击：最强武器贡献100%，其余各50%，保留各自类型；各武器另付正常费用的50%。 冷却6秒；本术消耗6灵力。",
+        "description": "：按攻击从高到低选兵，各付50%费用，付不起则跳过。只合计武器自身伤害，最强者贡献100%，其余各50%。 冷却6秒；本术消耗6灵力。",
         "icon": "res://assets/UI-metal-baibingyulingjue-effect-10-baibingguiyuan.webp"
       },
       "choices": [

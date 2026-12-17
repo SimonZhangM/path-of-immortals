@@ -135,7 +135,7 @@ func injured_return_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	before = map.loadout.snapshot()
 	check(MapLoadoutStore.save(map.loadout,path).is_empty() and MapLoadoutStore.load_into(map.loadout,path).is_empty() and map.loadout.snapshot()==before,"reunion branch and first unread line survive save and reload")
 	complete(map,library)
-	check(DialogueJournal.view(map.loadout.narrative,library,{}).rows[-1].text.contains("你倒两杯"),"reunion retains her medical life and mutual care")
+	check(DialogueJournal.view(map.loadout.narrative,library,{}).rows[-1].text.contains("我去倒茶"),"reunion retains her medical life and mutual care")
 	command(map,library,"visit")
 	check(greeting(map).active==GREETING+"sect","completed reunion still enables ordinary sect visit phase")
 	# No requirement to listen to the elder topic before discussing medicine.

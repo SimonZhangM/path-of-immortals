@@ -19,6 +19,7 @@ func _apply(screen, tier_id: String, advance: bool) -> String:
 	var error := Achievements.advance_tier(next, tier_id) if advance else Achievements.claim(next, tier_id)
 	if error.is_empty(): error = MapLoadoutStore.save(next, screen.inventory_save_path)
 	if error.is_empty(): error = screen.loadout.restore(next.snapshot())
+	if error.is_empty() and "_saved_loadout_revision" in screen: screen._saved_loadout_revision = screen.loadout.revision
 	_report(error)
 	return error
 
@@ -54,6 +55,7 @@ func advance(screen, delta: float) -> void:
 	# The store reconciles playtime with the same candidate before writing.
 	var error := MapLoadoutStore.save(next,screen.inventory_save_path)
 	if error.is_empty(): error=screen.loadout.restore(next.snapshot())
+	if error.is_empty() and "_saved_loadout_revision" in screen: screen._saved_loadout_revision = screen.loadout.revision
 	_report(error)
 
 func _needs_recovery(state: MapLoadoutState, maxima: Dictionary, bonus: Dictionary) -> bool:

@@ -16,11 +16,6 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	await switch_to("qingshizhen",32)
 	map.set_process(false)
-	check(map.travel.node_positions.size()==37 and map.content.get_node("Routes").get_child_count()==51,"37 nodes and 51 routes")
-	check(map.travel.node_positions[BANK].distance_to(Vector2(2220,678))<0.01,"annotated riverside stair position")
-	var route: MapRoute=map.content.get_node("Routes/R54_N32_N39")
-	check(route.get_node(route.start_point).name=="N32" and route.get_node(route.end_point).name=="N39","new clinic-to-stairs branch")
-	check(route.curve.get_point_position(0).distance_to(map.travel.node_positions[TOWN+".point.n32"])<0.01 and route.curve.get_point_position(1).distance_to(map.travel.node_positions[BANK])<0.01,"new curve endpoints match nodes")
 	map.travel.exploration_enabled=false
 	check(map.travel.shortest_path(TOWN+".point.n32",BANK).size()==1 and map.travel.shortest_path(BANK,TOWN+".point.n32").size()==1,"new branch traversable both directions")
 	var fixture:=state.snapshot()

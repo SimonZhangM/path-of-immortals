@@ -21,6 +21,7 @@ static func valid_bonus(raw: Variant) -> bool:
 	return raw.size()==4 and raw.get("source_id") is String and raw.source_id.begins_with("base.lodging.") and WorldCalendar.integer_between(raw.get("percent"),1,1000000) and WorldCalendar.integer_between(raw.get("start_day"),0,WorldCalendar.MAX_DAY) and WorldCalendar.integer_between(raw.get("expires_day"),1,WorldCalendar.MAX_DAY) and raw.expires_day>raw.start_day
 
 static func preview(state: MapLoadoutState, config: Dictionary, room_id: String) -> Dictionary:
+	if state == null: return {"error":"当前不能住宿。"}
 	var error := configuration_error(config)
 	if not error.is_empty(): return {"error":error}
 	var room := {}
@@ -33,6 +34,7 @@ static func preview(state: MapLoadoutState, config: Dictionary, room_id: String)
 	return {"error":error,"room":room,"start_day":start_day,"expires_day":start_day+int(room.bonus_days)}
 
 static func stay(state: MapLoadoutState, status: MapPlayerStatus, config: Dictionary, room_id: String, path: String) -> Dictionary:
+	if state == null or status == null: return {"error":"当前不能住宿。"}
 	var quote := preview(state,config,room_id)
 	if not quote.error.is_empty(): return quote
 	var recovery := status.preview_rest(100,int(config.duration_days),room_id)
@@ -45,7 +47,7 @@ static func stay(state: MapLoadoutState, status: MapPlayerStatus, config: Dictio
 	if not error.is_empty(): return {"error":error}
 	# One current lodging effect: later stays replace both strength and expiry.
 	candidate.lodging_bonus = {"source_id":room_id,"percent":int(quote.room.bonus_percent),"start_day":quote.start_day,"expires_day":quote.expires_day}
-	if not candidate.growth.is_empty():
+	if not candidate.growth.is_empty() and candidate.growth.get("resources") is Dictionary:
 		for key: String in recovery.result.after: candidate.growth.resources[key]=CultivationGrowth.cents(recovery.result.after[key])
 	error = MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return {"error":error}
@@ -53,6 +55,8 @@ static func stay(state: MapLoadoutState, status: MapPlayerStatus, config: Dictio
 	if not error.is_empty(): return {"error":error}
 	status.apply_rest(recovery.result)
 	status.apply_calendar(state.calendar)
+	status.food_modifiers = MapFood.modifiers(state)
 	status.cultivation_bonus_percent = state.cultivation_bonus_percent()
 	status.changed.emit()
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "inn_lodging")
 	return quote

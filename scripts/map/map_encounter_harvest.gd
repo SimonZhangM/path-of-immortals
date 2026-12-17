@@ -35,4 +35,6 @@ static func resolve(state: MapLoadoutState, event: Dictionary) -> Dictionary:
 static func claim(state: MapLoadoutState, event: Dictionary, offered: Dictionary, path: String) -> String:
 	if reward(state, event) != offered: return "本轮灵果已领取或守护者已经返回。"
 	# Reuse the existing atomic receipt and capacity checks; no time or tool multiplier.
-	return MapLoadoutStore.claim_reward(state, offered, path)
+	var error := MapLoadoutStore.claim_reward(state, offered, path)
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "encounter_harvest")
+	return error

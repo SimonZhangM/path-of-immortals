@@ -188,8 +188,8 @@ func can_activate(id: String, at: int) -> bool:
 	var item: ItemData = sim._definitions[id]
 	var q := config(item)
 	if item.combat.get("training_only",false) and not sim is CultivationTraining: return false
-	if q.is_empty() and not item.combat.get("training_only",false): return true
 	if owner.hp<=float(item.combat.get("hp_cost",0)): return false
+	if q.is_empty() and not item.combat.get("training_only",false): return true
 	if q.get("op")=="listener": return false
 	if q.get("once",false) and shared[group_key(id)].used: return false
 	if q.get("op")=="cleanse":
@@ -211,10 +211,10 @@ func can_activate(id: String, at: int) -> bool:
 func has_action(item: ItemData) -> bool:
 	return config(item).get("op")=="cleanse"
 
-func begin_action(id: String, at: int) -> void:
+func begin_action(id: String, at: int, quoted_hp := -1.0) -> void:
 	var item: ItemData = sim._definitions[id]
 	var owner: PartyMemberState = sim._owners[id]
-	var fee: float = item.combat.get("hp_cost",0)
+	var fee: float = quoted_hp if quoted_hp >= 0 else item.combat.get("hp_cost",0)
 	if fee>0:
 		owner.hp=sim.t01.resource_q(owner,owner.hp-fee)
 		sim.t01.emit("resource_cost",at,sim.t01.item_source(id).merged({"hp_cost":fee}))
@@ -239,12 +239,27 @@ func completed(id: String, at: int, cost: Vector2) -> void:
 			if owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): return
 		dispatch(owner,"practice",at,{})
 
+# Only intrinsic damage belongs here. Reading the parts of a weapon for a joint
+# attack must not advance its attack counters or spend its charged effects.
+static func damage_parts(item: ItemData, attack: Dictionary, base_bonus := 0.0) -> Array:
+	var rule := config(item)
+	if rule.get("op") != "split_attack":
+		return [{"base":float(attack.value) + base_bonus, "original":float(attack.value), "element":item.element, "type":attack.damage_type, "main":true}]
+	var water := float(rule.power)
+	var fire := float(rule.secondary)
+	# Apply 返锋 once to the original base, then split before element and armor modifiers.
+	var total := water + fire + base_bonus
+	var water_base := total * water / (water + fire) if water + fire > 0.0 else 0.0
+	return [
+		{"base":water_base, "original":water, "element":"base.element.water", "type":attack.damage_type, "main":true},
+		{"base":total - water_base, "original":fire, "element":"base.element.fire", "type":attack.damage_type, "main":true},
+	]
+
 func modify_attack(id: String, attack: Dictionary, source: Dictionary, target: PartyMemberState, at: int) -> void:
 	var q := config(sim._definitions[id])
 	var history: Dictionary = sim.item_rules.unit(id)
 	if q.get("op")=="split_attack":
-		source.components=[]
-		for part in [[q.power,"water"],[q.secondary,"fire"]]: source.components.append({"base":part[0],"original":part[0],"element":"base.element."+part[1],"type":attack.damage_type,"main":true})
+		source.components = damage_parts(sim._definitions[id], attack)
 	if q.get("op")!="attack_bonus": return
 	var factor := 0.0
 	match q.condition:

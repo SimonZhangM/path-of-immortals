@@ -1675,12 +1675,13 @@
       "branches": {
         "疾御": {
           "cd_pct": -0.25,
-          "cost_pct": -0.25
+          "weapon_cost_scale": 0.25
         },
         "重御": {
           "weapon_pct": 0.5
         }
-      }
+      },
+      "weapon_cost_scale": 0.5
     },
     {
       "id": "base.spell.metal_07",
@@ -3017,32 +3018,33 @@
       "icon": "",
       "opcode": "armor_counter",
       "prepared": true,
-      "damage": 0,
+      "damage": 20,
       "cooldown": 10,
       "spirit_cost": 6,
       "branches": {
         "借力": {
-          "ratio": 1
+          "ratio": 1.5
         },
         "镇敌": {
-          "ratio": 0.25,
+          "armor_per_layer": 10,
           "statuses": [
             {
               "status": "疲惫",
-              "count": 2,
+              "count": 1,
               "gate": "hit",
               "target": "enemy"
             },
             {
               "status": "重伤",
-              "count": 2,
+              "count": 1,
               "gate": "hit",
               "target": "enemy"
             }
           ]
         }
       },
-      "ratio": 0.5,
+      "ratio": 1,
+      "armor_store_cap": 50,
       "size": [
         2,
         1

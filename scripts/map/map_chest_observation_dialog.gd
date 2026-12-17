@@ -171,6 +171,9 @@ func set_busy(value: bool) -> void:
 	_busy = value
 	open_button.disabled = value
 	later_button.disabled = value
+	var cursor := CURSOR_ARROW if value else CURSOR_POINTING_HAND
+	open_button.mouse_default_cursor_shape = cursor
+	later_button.mouse_default_cursor_shape = cursor
 	_set_hover(open_button.is_hovered())
 
 func request_open() -> void:

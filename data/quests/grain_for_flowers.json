@@ -1,0 +1,273 @@
+{
+  "speakers": {
+    "base.npc.luoqiuniang.unknown": {
+      "name": "妇人",
+      "portrait": "res://assets/ui-portrait-npc-luoqiuniang.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.luoqiuniang": {
+      "name": "罗秋娘",
+      "portrait": "res://assets/ui-portrait-npc-luoqiuniang.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  },
+  "quests": {
+    "quest.prologue.huaqianmaigu": {
+      "title": "花钱买谷",
+      "summary": "帮罗秋娘瞧瞧，哪位客人拿花买了谷，又把谷穗扔在篱笆外头。",
+      "accepted_location": "青禾原·花篱小院",
+      "gate": "river_closing",
+      "final": "trade",
+      "item_id": "base.material.ningluhua",
+      "item_reward": {
+        "id": "base.map_reward.huaqianmaigu.ningluhua",
+        "item_id": "base.material.ningluhua",
+        "quantity": 2
+      },
+      "people": [
+        {
+          "id": "base.npc.luoqiuniang",
+          "name": "罗秋娘",
+          "portrait": "res://assets/ui-portrait-npc-luoqiuniang.png",
+          "portrait_region": [
+            0,
+            0,
+            502,
+            502
+          ],
+          "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "item",
+          "item_id": "base.material.ningluhua",
+          "name": "凝露花",
+          "quantity": 2
+        }
+      ],
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingheyuan",
+            "point_id": "base.map.quyu.qingheyuan.point.n11"
+          },
+          "requires": [],
+          "illustration": {
+            "image": "res://assets/map-event-z11-1.png"
+          },
+          "lines": [
+            "哎，脚底下！别踩了我的钱！",
+            "（赶忙收住脚。鞋尖前躺着一朵淡蓝的小花，花心还托着一滴露水。）",
+            "您说这朵凝露花？",
+            "对，一穗谷子的钱。劳你帮我捡一下，我这腰好容易才直起来。",
+            "（把花递过去。她往竹匾里一搁，正好跟另一朵凑成一对。）",
+            "昨儿少一穗，留一朵。今儿又少一穗，瞧，钱都滚到院门口来了。",
+            "谁买的？",
+            "我要是瞧见了，倒想问问，买都买了，怎么又扔了？",
+            "（她从围裙兜里掏出两穗沉甸甸的稻子，挨着花摆进匾里。两根谷秆上，各有一道浅浅的勒痕。）",
+            "都在篱笆外头捡的，一粒没动。这些是我给几户人家挑的稻种，再往草里扔几回，我可找不齐了。",
+            "（菜圃那头传来几声脆响。侧耳再听，像是鸟叫。）",
+            "您听，菜圃那头是不是有动静？",
+            "绕过菜圃就是田畔那片草丛，年年都开这种花。能帮我去瞧瞧么？我得先把这几匾种谷收了。",
+            "我叫罗秋娘。回来要是没瞧见我，站在院门口喊声罗婶，我就听见了。",
+            "好，罗婶。您忙您的。"
+          ],
+          "line_speakers": [
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang.unknown",
+            "base.npc.luoqiuniang.unknown",
+            "base.map_player.chen_yu"
+          ],
+          "choice_line": 12,
+          "choice_accept": "我去瞧瞧",
+          "choice_defer": "改日再来",
+          "defer_lines": [
+            "成，我先把匾搬进屋里。"
+          ],
+          "defer_speakers": [
+            "base.npc.luoqiuniang.unknown"
+          ],
+          "hide_objective": true,
+          "variants": {
+            "again": {
+              "prompt": "还惦记着我那位拿花付账的客人呀？"
+            }
+          }
+        },
+        "observe": {
+          "location": {
+            "map_id": "base.map.quyu.qingheyuan",
+            "point_id": "base.map.quyu.qingheyuan.point.n17"
+          },
+          "requires": [
+            "invite"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z11-2.png"
+          },
+          "lines": [
+            "（刚在田畔草丛边站定，一截细草就落在了肩上。抬头一看，树杈间架着个浅浅的鸟窝。）",
+            "（一只灰喜鹊踩住窝沿，低头把草丝往里掖。它一挪脚，底下露出两小撮红绒。）",
+            "这窝里还铺了褥子？",
+            "（灰喜鹊跳到低枝上，从枝杈间衔起一朵淡蓝的小花。它展翅飞过菜圃，长尾一翘，露出尾尖上的小缺口。）",
+            "凝露花……往罗婶家去了。",
+            "两撮红绒……那两根谷秆上，恰好也各有一道印子。回去问问罗婶。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ],
+          "objective": "去田畔草丛看看",
+          "story_target": true,
+          "resume_gathering": true
+        },
+        "trade": {
+          "location": {
+            "map_id": "base.map.quyu.qingheyuan",
+            "point_id": "base.map.quyu.qingheyuan.point.n11"
+          },
+          "requires": [
+            "observe"
+          ],
+          "illustration": {
+            "image": "res://assets/map-event-z11-3.png"
+          },
+          "objective": "回花篱小院，和罗秋娘一起试试这位客人想买什么",
+          "lines": [
+            "（罗婶朝你招了招手，示意你放轻脚步，又往竹篱上一指。）",
+            "你回来得巧。瞧，篱笆上那位也带着钱呢。",
+            "（竹篱上停着一只灰喜鹊，嘴里衔着朵凝露花。看那尾尖上的小缺口，正是田畔那只。）",
+            "罗婶，您捡回来的那两穗谷子，秆上是不是系过红绒？",
+            "系过呀！哪一穗熟得早，我就拿红绒线绕个圈，做个记号。咦，你怎么知道的？",
+            "捡回来时，两穗上的红绒都没了。我还当是自个儿没系牢呢。",
+            "我在田边瞧见两撮，就铺在它窝里。",
+            "合着它叼走一整穗谷子，就为了拆我那截线？",
+            "咱们试试？您给我一穗没系线的谷子，再给我一撮红绒。",
+            "（罗婶把两样东西搁在你手边，又把空匾往篱边挪了挪。灰喜鹊歪头瞧了瞧，把嘴里的花往竹篱缝里一塞。）",
+            "（灰喜鹊衔着红绒飞回了田边。篱缝里那朵凝露花还在风里轻轻打着颤。）",
+            "罗婶，我看它是想腾出嘴来叼红绒，才把花搁下的。",
+            "那可说不准。你上街买东西，不也得先把钱搁下么？🤭",
+            "（罗婶从篱缝里取下那朵凝露花，又从竹匾里拣了一朵，一并递给你。）",
+            "这两朵都给你。一朵谢你帮我找着了主顾，另一朵嘛，谢你收脚收得快！",
+            "多谢罗婶。原来我差点儿把自己的工钱给踩了。",
+            "险些就只剩一半喽！往后我把碎绒搁在篱笆上，随它来取，省得我满地找稻种了。",
+            "（罗婶收好谷穗，转身从米缸里抓了几粒米，往空匾里一撒。）",
+            "咦？您怎么还给它添米呀？",
+            "找零呀。一朵凝露花，哪能只卖它这么点儿绒？"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang"
+          ],
+          "choice_line": 9,
+          "choice_accept": "先摆谷穗",
+          "choice_defer": "先摆红绒",
+          "choice_keys": [
+            "grain",
+            "wool"
+          ],
+          "transfer": {
+            "kind": "grant_item",
+            "quantity": 2,
+            "line": 19,
+            "allow_deferral": false,
+            "category": "药材"
+          },
+          "variants": {
+            "grain": {
+              "lines": [
+                "（你把谷穗搁进匾里。灰喜鹊跳下来，一只脚踩住穗头，沿着谷秆啄了两下，又把它翻了个面。）",
+                "跟我挑种子一个样，还得翻面。",
+                "（你刚把红绒搁在匾沿上，它就松了脚，探身把红绒衔了起来。）"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.luoqiuniang",
+                "base.map_player.chen_yu"
+              ]
+            },
+            "wool": {
+              "lines": [
+                "（红绒刚一沾匾，灰喜鹊就扑了下来。你手里的谷穗还没来得及放，它已经衔着红绒站上了匾沿。）",
+                "得，谷子收起来吧。人家挑完了！"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.luoqiuniang"
+              ]
+            }
+          }
+        },
+        "revisit": {
+          "location": {
+            "map_id": "base.map.quyu.qingheyuan",
+            "point_id": "base.map.quyu.qingheyuan.point.n11"
+          },
+          "requires": [
+            "trade"
+          ],
+          "optional": true,
+          "on_return_flag": "base.story.huaqianmaigu.returned_to_qingheyuan",
+          "lines": [
+            "（竹篱上搭着几缕红绒。篱边多了个小竹篮，里头已经攒了三四朵凝露花。）",
+            "罗婶，近来生意如何？",
+            "好着呢！这回它还带了个伴儿来。",
+            "一个挑绒，一个吃米。你说，我这零钱还找得过来么？😄"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.luoqiuniang",
+            "base.npc.luoqiuniang"
+          ]
+        }
+      }
+    }
+  }
+}

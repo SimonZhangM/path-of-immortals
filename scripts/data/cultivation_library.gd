@@ -7,6 +7,9 @@ var book_items: Dictionary = {}
 var spells: Dictionary = {}
 var spell_items: Dictionary = {}
 var spell_timelines: Dictionary = {}
+const THUNDER_STRIKE := "base.vfx.thunder.strike"
+const THUNDER_CHAIN := "base.vfx.thunder.chain"
+var derived_timelines: Dictionary = {}
 var spell_presentations: Dictionary = {}
 var error := ""
 
@@ -65,8 +68,29 @@ func load_catalog(registry: ContentRegistry) -> bool:
 		if not _valid_timeline(row):
 			error = "Invalid spell timeline: " + str(row)
 			return false
-		row.impact_usec = roundi(row.impactMs * 1000.0)
-		spell_timelines[row.id] = row
+		var impact: Dictionary = row.sequences.impact
+		row.duration_usec = roundi(impact.frameCount * 1_000_000.0 / impact.fps)
+		if row.has("contactFrame"):
+			row.contact_usec = ceili((row.contactFrame - 1) * 1_000_000.0 / impact.fps)
+		if row.id in [THUNDER_STRIKE, THUNDER_CHAIN]:
+			derived_timelines[row.id] = row
+		else:
+			row.impact_usec = roundi(row.impactMs * 1000.0)
+			if row.get("subject") == "weapon":
+				row.impact_usec = ceili(row.impactMs * 1000.0)
+				if row.has("commandMs"): row.command_usec = ceili(row.commandMs * 1000.0)
+			if row.has("weaponSequence"): row.slot_usec = ceili(row.slotMs * 1000.0)
+			spell_timelines[row.id] = row
+	# Resolve shared weapon artwork after all rows load, regardless of file order.
+	for row: Dictionary in spell_timelines.values():
+		if not row.has("weaponSequence"): continue
+		var shared: Dictionary = spell_timelines.get(row.weaponSequence, {})
+		if shared.get("subject") != "weapon" or shared.get("command_usec", -1) != row.slot_usec:
+			error = "Invalid weapon sequence for " + row.id
+			return false
+	if not derived_timelines.has_all([THUNDER_STRIKE, THUNDER_CHAIN]):
+		error = "Missing thunder reaction timeline"
+		return false
 	# Reading volumes have a physical identity, but no invented cultivation rules.
 	var reading: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/reading_books.json"))
 	if not reading is Dictionary or reading.get("version")!=1 or not reading.get("items") is Array:
@@ -81,16 +105,43 @@ func load_catalog(registry: ContentRegistry) -> bool:
 	return true
 
 func _valid_timeline(row: Variant) -> bool:
-	if not row is Dictionary or not spells.has(row.get("id")) or spell_timelines.has(row.id): return false
+	if not row is Dictionary or not row.get("id") is String: return false
+	var derived: bool = row.id in [THUNDER_STRIKE, THUNDER_CHAIN]
+	if not derived and not spells.has(row.id): return false
+	if spell_timelines.has(row.id) or derived_timelines.has(row.id): return false
 	if not row.get("sequences") is Dictionary: return false
+	if row.has("weaponSequence") and (derived or spells[row.id].opcode != "weapon_union"): return false
 	var phases := ["impact"]
-	if row.get("impactMs") == 0:
+	var tax: bool = not derived and spells[row.id].opcode == "tax_cast"
+	if tax and not ContentRegistry._positive_integer(row.get("contactFrame")): return false
+	if not tax and not derived and row.has("contactFrame"): return false
+	if derived:
+		if row.get("subject") != "enemy" or row.get("impactMs") != 0 or row.sequences.size() != 1: return false
+		if not ContentRegistry._positive_integer(row.get("contactFrame")): return false
+	elif row.get("subject") == "item":
+		if spells[row.id].opcode != "change_cd" or row.get("impactMs") != 0: return false
+		if row.sequences.size() != 2 or not ContentRegistry._positive_number(row.get("referenceCellWidth")): return false
+		phases.append("enemyImpact")
+	elif row.get("impactMs") == 0:
 		if row.get("subject") not in ["caster", "enemy"]: return false
-		var opcodes := ["status", "heal"] if row.subject == "caster" else ["attack"]
+		var opcodes := ["status", "heal", "sword_screen", "enchant", "guard_critical", "force_critical", "dodge", "followup"] if row.subject == "caster" else ["attack", "tax_cast"]
 		if spells[row.id].opcode not in opcodes or row.sequences.size() != 1: return false
 	else:
-		if row.has("subject") and row.subject != "enemy": return false
-		if spells[row.id].opcode not in ["attack", "thunder_counter"] or not ContentRegistry._positive_number(row.get("impactMs")): return false
+		if not ContentRegistry._positive_number(row.get("impactMs")): return false
+		if row.get("subject") == "weapon":
+			if spells[row.id].opcode not in ["command_weapon", "weapon_barrier"]: return false
+			if spells[row.id].opcode == "weapon_barrier":
+				var shield: Variant = row.sequences.get("casterShield")
+				if not shield is Dictionary or not row.has("targetPortraitAnchor"): return false
+				if not ContentRegistry._positive_number(shield.get("portraitRatio")): return false
+				if typeof(shield.get("angleDegrees")) not in [TYPE_INT, TYPE_FLOAT]: return false
+				phases.append("casterShield")
+			elif not ContentRegistry._positive_number(row.get("commandMs")): return false
+		elif spells[row.id].opcode == "weapon_union":
+			if row.get("subject") != "enemy" or not row.get("weaponSequence") is String: return false
+			if not ContentRegistry._positive_number(row.get("slotMs")) or row.slotMs >= row.impactMs: return false
+			if not row.sequences.has("miss") or row.sequences.size() != 3: return false
+		elif row.get("subject", "enemy") != "enemy" or spells[row.id].opcode not in ["attack", "thunder_counter", "armor_counter"]: return false
 		if row.impactMs < 0.001 or row.impactMs > 1_000_000_000: return false
 		if typeof(row.get("arcHeight")) not in [TYPE_INT, TYPE_FLOAT]: return false
 		if row.get("subject") == "enemy" and (row.arcHeight != 0 or row.has("originAboveTop")): return false
@@ -100,11 +151,20 @@ func _valid_timeline(row: Variant) -> bool:
 	if row.sequences.has("release"):
 		if row.get("origin") != "casterPortrait": return false
 		phases.append("release")
+	if row.sequences.has("targetCue"):
+		if "projectile" not in phases or row.get("subject") == "weapon" or row.has("slotMs"): return false
+		phases.append("targetCue")
 	if row.sequences.has("miss"):
 		if "projectile" not in phases: return false
 		phases.append("miss")
 	if row.has("targetAnchor") and (row.targetAnchor != "nameplate_top_center" or row.has("targetPortraitAnchor")): return false
 	if row.has("referencePortraitWidth") and not ContentRegistry._positive_number(row.referencePortraitWidth): return false
+	if row.has("sideNumbers") and typeof(row.sideNumbers) != TYPE_BOOL: return false
+	if row.has("mirrorForEnemy"):
+		if typeof(row.mirrorForEnemy) != TYPE_BOOL: return false
+		if row.get("subject") != "enemy":
+			if row.get("origin") != "casterPortrait" or not row.sequences.projectile is Dictionary: return false
+			if row.sequences.projectile.get("alignToPath", true): return false
 	if row.has("targetPortraitAnchor"):
 		if not row.targetPortraitAnchor is Array or row.targetPortraitAnchor.size() != 2: return false
 		for coord in row.targetPortraitAnchor:
@@ -117,7 +177,7 @@ func _valid_timeline(row: Variant) -> bool:
 	for phase in phases:
 		var seq: Variant = row.sequences.get(phase)
 		if not seq is Dictionary: return false
-		if seq.has("inheritFlightAngle") and (phase != "impact" or typeof(seq.inheritFlightAngle) != TYPE_BOOL or not row.sequences.has("projectile")): return false
+		if seq.has("inheritFlightAngle") and (phase not in ["impact", "targetCue"] or typeof(seq.inheritFlightAngle) != TYPE_BOOL or not row.sequences.has("projectile")): return false
 		if seq.has("alignToPath") and (phase != "projectile" or typeof(seq.alignToPath) != TYPE_BOOL): return false
 		if seq.has("followArc") and (phase != "projectile" or typeof(seq.followArc) != TYPE_BOOL or (seq.followArc and not seq.get("alignToPath", true))): return false
 		var dimensions := [seq.get("frameWidth", seq.get("cellSize")), seq.get("frameHeight", seq.get("cellSize"))]
@@ -127,6 +187,22 @@ func _valid_timeline(row: Variant) -> bool:
 		for key in ["frameCount", "fps", "rows", "columns", "sourceExtent"]:
 			if not ContentRegistry._positive_integer(seq.get(key)): return false
 		if seq.frameCount > seq.columns * seq.rows: return false
+		if phase == "targetCue":
+			if not ContentRegistry._nonnegative_integer(seq.get("delayMs")) or row.sequences.projectile.has("fitToEndpoints"): return false
+			if not is_equal_approx(seq.delayMs + seq.frameCount * 1000.0 / seq.fps, row.impactMs): return false
+		if seq.has("overlay"):
+			if seq.overlay != "lotus_dew" or phase != "impact" or row.get("subject") != "caster": return false
+			if seq.frameCount != 36 or seq.fps != 30: return false
+		if seq.has("holdRange"):
+			if phase != "weaponBind" or not seq.holdRange is Array or seq.holdRange.size() != 2: return false
+			for index in seq.holdRange:
+				if not ContentRegistry._nonnegative_integer(index): return false
+			if seq.holdRange[0] >= seq.holdRange[1] or seq.holdRange[1] >= seq.frameCount: return false
+		if seq.has("blendProjectileMs"):
+			if phase != "impact" or "projectile" not in phases or row.has("volley") or row.sequences.has("release"): return false
+			if not ContentRegistry._positive_integer(seq.blendProjectileMs) or seq.blendProjectileMs > seq.frameCount * 1000.0 / seq.fps: return false
+			if not row.sequences.projectile is Dictionary or row.sequences.projectile.has("fitToEndpoints"): return false
+		if (derived or tax) and row.contactFrame > seq.frameCount: return false
 		if seq.has("windupFrames") and (phase != "projectile" or not ContentRegistry._nonnegative_integer(seq.windupFrames) or seq.windupFrames >= seq.frameCount): return false
 		for key in (["launchAnchor", "anchor"] if phase == "projectile" else ["anchor"]):
 			if not seq.get(key) is Array or seq[key].size() != 2: return false
@@ -138,11 +214,43 @@ func _valid_timeline(row: Variant) -> bool:
 			if seq.fitToEndpoints != true or phase != "projectile" or row.get("origin") != "casterPortrait": return false
 			if seq.anchor[0] <= seq.launchAnchor[0] or seq.anchor[1] != seq.launchAnchor[1]: return false
 			if row.impactMs >= seq.frameCount * 1000.0 / seq.fps: return false
+	if row.get("subject") == "weapon":
+		var flight: Dictionary = row.sequences.projectile
+		var spin: Dictionary = row.sequences.impact
+		if not is_equal_approx(row.impactMs, flight.frameCount * 1000.0 / flight.fps): return false
+		if row.sequences.size() != phases.size(): return false
+		if row.has("commandMs") and not is_equal_approx(row.commandMs, row.impactMs + spin.frameCount * 1000.0 / spin.fps): return false
+	if row.has("weaponSequence"):
+		var summon: Dictionary = row.sequences.projectile
+		if not is_equal_approx(row.impactMs, row.slotMs + summon.frameCount * 1000.0 / summon.fps): return false
+	if row.has("volley") and not _valid_volley(row): return false
 	if row.has("boardFrost"):
 		var frost: Variant = row.boardFrost
 		if not frost is Dictionary or row.get("subject") != "enemy": return false
 		if not ResourceLoader.exists("res://" + str(frost.get("sheet", "")), "Texture2D"): return false
 	return true
+
+static func _valid_volley(row: Dictionary) -> bool:
+	var v: Variant = row.volley
+	if not v is Dictionary or not row.sequences.has("projectile") or row.sequences.size() != 2: return false
+	if not ResourceLoader.exists("res://" + str(v.get("sheet", "")), "Texture2D"): return false
+	for key in ["columns", "rows", "sourceLength"]:
+		if not ContentRegistry._positive_integer(v.get(key)): return false
+	if not v.get("anchor") is Array or v.anchor.size() != 2: return false
+	for coord in v.anchor:
+		if not ContentRegistry._nonnegative_integer(coord): return false
+	var flight: Dictionary = row.sequences.projectile
+	var burst: Dictionary = row.sequences.impact
+	var last := int(flight.frameCount + burst.frameCount) - 1
+	if v.columns * v.rows < last + 1 or flight.fps != burst.fps: return false
+	if not is_equal_approx(float(row.impactMs), flight.frameCount * 1000.0 / flight.fps): return false
+	if not v.get("shots") is Array or v.shots.is_empty(): return false
+	for shot in v.shots:
+		if not shot is Dictionary or not ContentRegistry._positive_number(shot.get("length")): return false
+		if typeof(shot.get("offset")) not in [TYPE_FLOAT, TYPE_INT] or not is_finite(shot.offset): return false
+		if not ContentRegistry._nonnegative_integer(shot.get("launch")) or shot.launch >= flight.frameCount: return false
+		if not ContentRegistry._positive_integer(shot.get("contact")) or shot.contact < flight.frameCount or shot.contact >= last: return false
+	return v.shots[0].launch == 0 and v.shots[0].contact == flight.frameCount
 
 static func _valid_presentation(book: Dictionary, presentation: Variant, icon: Variant) -> bool:
 	if not presentation is Dictionary or presentation.get("name") != book.name: return false
@@ -215,16 +323,21 @@ func branch_unavailable_reason(book_id: String, stage: int, choice: String) -> S
 static func validate_spell(raw: Dictionary, branch := false) -> bool:
 	# A learned branch changes effects, never the spell's fixed board footprint.
 	if branch and (raw.has("size") or raw.has("cells")): return false
-	var allowed := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct book_id branches burst_armor_only burst_pct burst_ratio burst_status cd_pct cells chain_bonus cooldown core_references cost_pct counter counter_bonus damage damage_layers damage_pct defense_damage deferred delay_cd dispel_bonus drain_return drain_spirit element extra_chain followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus icon id injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale name opcode other_ratio paralysis_extension pierce_bonus poison_entangle prepared race_bonus ratio reduction refresh_fire return_edge return_resources root shield source spirit_cost statuses strike_bonus surcharge tenacity weapon_pct wither_resource".split(" ")
+	var allowed := "absorption advance_cd agility armor_bonus armor_per_layer armor_store_cap armor_only bleed blunt_critical blunt_pct book_id branches burst_armor_only burst_pct burst_ratio burst_status cd_pct cells chain_bonus cooldown core_references cost_pct counter counter_bonus damage damage_layers damage_pct defense_damage deferred delay_cd dispel_bonus drain_return drain_spirit element extra_chain followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus icon id injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale name opcode other_ratio paralysis_extension pierce_bonus poison_entangle prepared race_bonus ratio reduction refresh_fire return_edge return_resources root shield source spirit_cost statuses strike_bonus surcharge tenacity weapon_cost_scale weapon_pct wither_resource".split(" ")
 	for key: String in raw:
 		if key not in allowed and key != "size": return false
 		if raw[key] is float and not is_finite(raw[key]): return false
-	var numeric := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct burst_pct burst_ratio cd_pct cells chain_bonus cooldown cost_pct counter counter_bonus damage damage_pct defense_damage delay_cd dispel_bonus drain_return drain_spirit followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale other_ratio paralysis_extension pierce_bonus poison_entangle race_bonus ratio reduction root shield spirit_cost strike_bonus surcharge tenacity weapon_pct".split(" ")
+	var numeric := "absorption advance_cd agility armor_bonus armor_only bleed blunt_critical blunt_pct burst_pct burst_ratio cd_pct cells chain_bonus cooldown cost_pct counter counter_bonus damage damage_pct defense_damage delay_cd dispel_bonus drain_return drain_spirit followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale other_ratio paralysis_extension pierce_bonus poison_entangle race_bonus ratio reduction root shield spirit_cost strike_bonus surcharge tenacity weapon_cost_scale weapon_pct".split(" ")
 	for key: String in numeric:
 		if raw.has(key) and (not (raw[key] is float or raw[key] is int) or not is_finite(float(raw[key]))): return false
 		if raw.has(key) and key not in ["cd_pct","cost_pct","damage_pct","heal_pct"] and raw[key] < 0: return false
 	if raw.get("cd_pct",0) <= -1 or raw.get("cost_pct",0) < -1: return false
 	if raw.get("absorption",0) > 1: return false
+	if raw.get("weapon_cost_scale", 1) > 1: return false
+	if raw.get("opcode") == "command_weapon" and not raw.has("weapon_cost_scale"): return false
+	if raw.get("opcode") == "armor_counter" and (not raw.has("armor_store_cap") or not raw.has("ratio")): return false
+	for field in ["armor_store_cap", "armor_per_layer"]:
+		if raw.has(field) and not ContentRegistry._positive_integer(raw[field]): return false
 	for key: String in ["prepared","return_edge","extra_chain","burst_armor_only","refresh_fire","return_resources"]:
 		if raw.has(key) and not raw[key] is bool: return false
 	if raw.has("opcode") and raw.opcode not in OPCODES: return false

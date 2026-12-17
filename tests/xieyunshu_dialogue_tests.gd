@@ -192,6 +192,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 		check(state.narrative.npcs["base.npc."+other]==others["base.npc."+other],"separate journal "+other)
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	create_timer(45).timeout.connect(func():quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size=Vector2i.ZERO

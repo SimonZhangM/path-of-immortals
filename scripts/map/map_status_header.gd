@@ -2,6 +2,7 @@ class_name MapStatusHeader
 extends Control
 
 const BASE_WIDTH := 1920.0
+const PORTRAIT_FRAME_TOP := -1.0 # Shared canvas includes transparent padding above the rim.
 const DEFAULT_TITLE_IMAGE := "res://assets/map-title-qshw-complete.webp"
 const MAP_TITLE_OFFSET_Y := -6.0
 const MAP_TITLE_OFFSET_X := 3.0
@@ -366,7 +367,29 @@ func _fit_portrait_frame_top() -> void:
 	# Reserve the full shared canvas, so changing realm never shifts the face.
 	var top_in_group := portrait_frame.position.y
 	_portrait_group.position = _portrait_group_origin
-	_portrait_group.position.y = maxf(_portrait_group_origin.y, 2.0 - top_in_group * _portrait_group.scale.y)
+	_portrait_group.position.y = maxf(_portrait_group_origin.y, PORTRAIT_FRAME_TOP - top_in_group * _portrait_group.scale.y)
+
+# Reuse the default plaque's frame until a regional calligraphy texture is supplied.
+func set_plaque_text(title: String) -> void:
+	var inset := StyleBoxFlat.new()
+	inset.bg_color = Color("10283d")
+	inset.border_color = Color("a78344")
+	inset.set_border_width_all(1)
+	inset.set_corner_radius_all(5)
+	var font := SystemFont.new()
+	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var caption := Label.new()
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	caption.add_theme_stylebox_override("normal", inset)
+	caption.add_theme_font_override("font", font)
+	caption.add_theme_font_size_override("font_size", 34)
+	caption.add_theme_color_override("font_color", Color("ffda86"))
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	caption.text = "\n".join(title.split(""))
+	caption.position = _map_title_art_rect.position + Vector2(6, 68)
+	caption.size = Vector2(_map_title_art_rect.size.x - 12, 160)
+	map_title.add_child(caption)
 
 func get_map_title_art_rect() -> Rect2:
 	return map_title.get_global_transform() * _map_title_art_rect

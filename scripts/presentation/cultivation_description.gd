@@ -8,7 +8,7 @@ static func mastery_caption(stage: int, admitted := false) -> String:
 static func tooltip_context(knowledge: CultivationKnowledge, book_id: String, item: ItemData = null) -> Dictionary:
 	if item != null and item.category == "spell":
 		return {"effect_description":spell(CultivationLibrary.resolve_spell(item.combat, knowledge)), "spell_knowledge":knowledge}
-	return {"book_level": knowledge.level(book_id), "book_practice": knowledge.practice_value(book_id), "mastery_caption": mastery_caption(knowledge.level(book_id), knowledge.is_admitted(book_id))}
+	return {"book_admitted": knowledge.is_admitted(book_id), "book_level": knowledge.level(book_id), "book_practice": knowledge.practice_value(book_id), "mastery_caption": mastery_caption(knowledge.level(book_id), knowledge.is_admitted(book_id))}
 
 static func number(value: float) -> String:
 	return EffectSystem.number_text(value)
@@ -43,7 +43,11 @@ static func spell(p: Dictionary) -> String:
 	if not presentation.is_empty(): lines.append("《%s》第%d重。" % [presentation.book_name, int(p.learned_at_book_level)])
 	var selected := str(p.get("selected_branch", ""))
 	if not selected.is_empty(): lines.append("已选强化【%s】：%s" % [selected, presentation.get("branch_descriptions", {}).get(selected, "已按本术强化更新下列效果。")])
-	if p.get("prepared", false):
+	if p.opcode == "guard_critical":
+		lines.append("储备式：开启后每次冷却%s秒，生成守岳时消耗%s灵力。最多一份，已有守岳时冷却结束便等候，用掉后立即补充。" % [number(p.cooldown),number(p.spirit_cost)])
+	elif p.opcode == "force_critical":
+		lines.append("储备式：冷却%s秒，生成破岳时消耗%s灵力并重新冷却。最多一份，冷却结束仍有破岳时等候，用掉后灵力足够即可补充。" % [number(p.cooldown),number(p.spirit_cost)])
+	elif p.get("prepared", false):
 		lines.append("预备式：上阵并开启后，冷却%s秒进入待发；触发时消耗%s灵力。" % [number(p.cooldown*(1+float(p.get("cd_pct",0)))),number(p.spirit_cost*(1+float(p.get("cost_pct",0))))])
 	else:
 		lines.append("冷却%s秒，施放时消耗%s灵力。" % [number(p.cooldown*(1+float(p.get("cd_pct",0)))),number(p.spirit_cost*(1+float(p.get("cost_pct",0))))])
@@ -54,19 +58,23 @@ static func spell(p: Dictionary) -> String:
 				lines.append("本术命中率额外＋%s个百分点。" % number(p.hit_bonus*100))
 		"sword_screen": lines.append("生成%s点剑幕，吸收%s%%伤害；替换其他特殊盾。%s" % [number(p.shield),number(p.absorption*100),"击破时返剑反击%s基础伤害。" % number(p.counter) if p.get("counter",0)>0 else ""])
 		"enchant": lines.append("下一次武器发动附加其基础攻击%s%%的金属性法术伤害，只保留一份。" % number(p.ratio*100))
-		"weapon_barrier": lines.append("以最强武器基础攻击的%s%%生成普通灵盾。%s" % [number(p.ratio*100),"下一次武器发动消耗本术剩余灵盾的一半，等量增加本体基础伤害。" if p.get("return_edge",false) else ""])
-		"command_weapon": lines.append("驱使一件可用武器攻击一次，并支付该武器的攻击消耗；不改变武器自身的冷却。")
-		"weapon_union": lines.append("驱使可用武器合击一次：主兵发挥%s%%威力，其他武器发挥%s%%威力；各消耗平时所需体力与灵力的一半，不改变武器自身的冷却。" % [number(p.main_ratio*100),number(p.other_ratio*100)])
+		"weapon_barrier": lines.append("以最强武器基础攻击的%s%%生成普通灵盾。%s" % [number(p.ratio*100),"下一次武器发动消耗本术剩余灵盾的一半，等量加到基础伤害上，再按原属性比例分配。" if p.get("return_edge",false) else ""])
+		"command_weapon": lines.append("令一件已入阵的可用武器立即结束冷却，攻击一次后重新冷却。本次武器消耗为正常费用的%s%%。" % number(p.weapon_cost_scale * 100))
+		"weapon_union": lines.append("预留本术费用后，按攻击从高到低选兵，各付一半费用，付不起则跳过。合击只计武器自身伤害，最强者贡献%s%%，其余各%s%%。保留武器冷却、附灵、附炎与返锋。" % [number(p.main_ratio*100),number(p.other_ratio*100)])
 		"heal": lines.append("恢复%s点气血。" % number(p.heal*(1+float(p.get("heal_pct",0)))))
-		"guard_critical": lines.append("遇到原本会暴击的武器攻击时压为普通命中，各直接伤害部分减少%s%%，不判定或消耗坚韧。" % number(p.reduction*100))
-		"force_critical": lines.append("下一次真实武器攻击命中必暴；钝击本体增加%s%%，钝击暴击倍率%s。" % [number(p.blunt_pct*100),number(p.blunt_critical)])
-		"tax_cast": lines.append("敌方下一次需耗体灵的发动，非零基础费用各增加%s%%，并施加%d层重伤；敌方付不起加重后的费用时，取消该次发动、重开冷却，重伤仍会施加。" % [number(p.surcharge*100),int(p.injury)])
-		"armor_counter": lines.append("受击实际损失护甲、且整次攻击结束后仍存活时，按本次实际扣甲的%s%%反震。" % number(p.ratio*100))
+		"guard_critical": lines.append("抵御下一次命中的物理或法术直接攻击。暴击转为普通命中，非暴击才使各项直接伤害降低%s%%。不消耗坚韧，持续跳伤和派生伤害不消耗守岳。" % number(p.reduction*100))
+		"force_critical": lines.append("下一次合格主动武器命中必暴，打空或被闪避时保留。钝击本体增加%s%%，钝击暴击倍率%s。" % [number(p.blunt_pct*100),number(p.blunt_critical)])
+		"tax_cast": lines.append("敌方原本无法发动时保留镇脉。下一次合格发动的气血、体力、灵力非零基础费用各增加%s%%，并施加%d层重伤。付不起增耗则截断并重开冷却，仍施加重伤。截断或多付费用即解除，无需命中。" % [number(p.surcharge*100),int(p.injury)])
+		"armor_counter":
+			lines.append("冷却期间累计受击损失的护甲。待发后再次损甲并存活，计入本次损甲，发动反震并清空蓄震。造成%s点基础土伤，追加累计损甲的%s%%，最多追加%s点。" % [number(p.damage),number(p.ratio*100),number(p.armor_store_cap*p.ratio)])
 		"dodge": lines.append("下一次受到可闪避的攻击时，必定闪避。")
 		"followup": lines.append("下一次武器原始攻击命中后必定追击1次，基础伤害取首击过盾甲前武器本体伤害的%s%%；另判命中，不复制独立附伤。" % number((.5+float(p.get("followup_bonus",0)))*100))
 		"thunder_counter": lines.append("自身存活时，雷盾被攻击击破并成功麻痹攻击者，立即反击%s点基础雷伤；每次来袭攻击最多触发1次，反击另判命中。" % number(p.damage))
 		"change_cd": lines.append("使可影响目标的当前冷却%s%s秒。" % ["延长" if p.has("delay_cd") else "提前",number(p.get("delay_cd",p.get("advance_cd",0)))])
 	for entry: Dictionary in p.get("statuses",[]):
+		if p.has("armor_per_layer"):
+			lines.append("反击命中时，累计损甲每满%d点施加%d层%s，最多%d层。" % [p.armor_per_layer,entry.count,entry.status,floori(p.armor_store_cap/p.armor_per_layer)*entry.count])
+			continue
 		lines.append("%s向%s施加%d层%s。" % [{"always":"发动时","hit":"命中后","hp_damage":"实际伤血后","armor_damage":"实际伤甲后"}[entry.gate],"自身" if entry.target=="self" else "目标",int(entry.count),entry.status])
 	if p.has("damage_pct"): lines.append("本术主体伤害修正%s%s%%，与适用修正同基础相加。" % ["＋" if p.damage_pct>=0 else "",number(p.damage_pct*100)])
 	if p.has("armor_only"): lines.append("盾后伤害另产生%s%%仅扣护甲伤害，超额作废。" % number(p.armor_only*100))
@@ -93,7 +101,7 @@ static func spell(p: Dictionary) -> String:
 	if p.has("missing_scale"): lines.append("资源完全缺失时，本术该项增伤上限%s%%。" % number(p.missing_scale*100))
 	if p.has("damage_layers"): lines.append("读取攻击前目标已有的%s，每层使本体伤害增加%s%%，上限%s%%；本术不施加这些状态。" % ["／".join(p.damage_layers),number(p.layer_ratio*100),number(p.layer_cap*100)])
 	if p.get("refresh_fire",false): lines.append("命中后刷新目标已有灼烧。")
-	if p.get("tenacity",0)>0: lines.append("守岳触发后获得%d层坚韧。" % int(p.tenacity))
+	if p.get("tenacity",0)>0: lines.append("守岳抵御的攻击结算后获得%d层坚韧。" % int(p.tenacity))
 	if p.opcode=="force_critical" and p.get("injury",0)>0: lines.append("本次武器攻击造成有效伤害后施加%d层重伤。" % int(p.injury))
 	if p.get("agility",0)>0: lines.append("成功闪避后获得%d层轻灵。" % int(p.agility))
 	if p.opcode!="change_cd" and p.get("advance_cd",0)>0: lines.append("触发时使合格对象当前冷却提前%s秒。" % number(p.advance_cd))

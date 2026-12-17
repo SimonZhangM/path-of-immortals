@@ -222,7 +222,7 @@ func _settle_step(next: MapLoadoutState, advanced_usec: int) -> String:
 	if int(attempt.progress)>=target() and bool(rule.complete_on_target):
 		var before := CultivationGrowth.maxima(g)
 		var chance := success_chance()
-		g.realm=1; g.layer=1; g.progress=0
+		CultivationGrowth.advance_realm(g)
 		g.breakthrough_serial=int(g.breakthrough_serial)+1
 		var after := CultivationGrowth.maxima(g)
 		attempt.result={"progress":target(),"target":target(),"chance":chance,

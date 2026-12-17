@@ -52,6 +52,7 @@ static func _validate_location_view(raw: Dictionary) -> String:
 		if not ContentRegistry._positive_integer(value): return "地点场景尺寸无效。"
 	var source_size := Vector2(p.source_size[0],p.source_size[1])
 	if (load(p.background) as Texture2D).get_size()!=source_size: return "地点场景底图尺寸不匹配。"
+	if p.has("native_content_rect") and not _location_rect_valid(p.native_content_rect,source_size): return "地点场景原图可见范围无效。"
 	for key in ["title_rect","description_rect","return_rect"]:
 		if not _location_rect_valid(p.get(key),source_size): return "地点场景布局无效："+key
 	for key in ["title_font_size","description_font_size"]:
@@ -96,6 +97,7 @@ static func _location_rect_valid(values: Variant, source_size: Vector2) -> bool:
 	return rect.size.x>0 and rect.size.y>0 and rect.position.x>=0 and rect.position.y>=0 and rect.end.x<=source_size.x and rect.end.y<=source_size.y
 
 static func is_unlocked(state: MapLoadoutState, event: Dictionary) -> bool:
+	if not RiverQuest.point_allowed(state,event.get("point_id","")): return false
 	if not QinglanDepartureQuest.service_allowed(state,event.get("point_id","")): return false
 	if event.get("id","")=="base.map_event.qingshizhen.shop" and MerchantRoadQuest.shop_away(state): return false
 	return event.get("enabled",true) and event.get("requires_story_flags",[]).all(func(flag): return state.narrative.flags.get(flag,false))
@@ -116,6 +118,7 @@ static func encounter_at(point_id: String) -> Dictionary:
 static func story_allowed(state: MapLoadoutState, point_id: String) -> bool:
 	var encounter := encounter_at(point_id)
 	if encounter.is_empty() or not encounter.get("enabled",true): return true
+	if not is_unlocked(state,encounter) or encounter.get("pending_enemy",false): return true
 	if encounter.get("trigger_order","encounter_first")=="story_first": return true
 	return int(state.encounter_cooldowns.get(encounter.id,0))>WorldCalendar.current_day(state.calendar)
 
@@ -281,7 +284,8 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			continue
 		if raw.type == "chest":
 			if raw.get("quality_mode", "fixed") not in ["fixed", "player_realm"]: return "宝箱品级模式无效。"
-			if raw.has("pool_id") and (not raw.pool_id is String or MapChestRewards.pool_definition(raw.pool_id).is_empty()): return "宝箱指定奖池无效。"
+			var pool_error := MapChestRewards.pool_config_error(raw)
+			if not pool_error.is_empty(): return pool_error
 			if raw.get("quality") not in ["下品", "凡品", "良品"] or not raw.get("reward_id") is String or not raw.reward_id.begins_with("base.map_reward."):
 				return "宝箱品级或奖励标识无效。"
 			if not raw.presentation is Dictionary: return "宝箱展示配置无效。"

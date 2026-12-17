@@ -2,7 +2,8 @@
   "base.cultivation_book.wood_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wood-baishouyulinglu-title.webp",
-    "label": "res://assets/UI-wood-baishouyulinglu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-mu.png",
+    "label_parts": ["木系技艺", "辨兽育兽", "契伴协同"],
     "book": "res://assets/UI-wood-baishouyulinglu-book.webp",
     "calligraphy": "res://assets/UI-wood-baishouyulinglu-calligraphy.webp",
     "poem": "林深各有语，不向众生喧。\n识得山中性，同行万里云。",
@@ -12,7 +13,8 @@
   "base.cultivation_book.wood_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wood-qingmuzhenjie-title.webp",
-    "label": "res://assets/UI-wood-qingmuzhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-mu.png",
+    "label_parts": ["木系总纲", "木法攻守", "生杀并济"],
     "book": "res://assets/UI-wood-qingmuzhenjie-book.webp",
     "calligraphy": "res://assets/UI-wood-qingmuzhenjie-calligraphy.webp",
     "poem": "草木不言枯荣理，\n一枝深处有春秋。",
@@ -22,7 +24,8 @@
   "base.cultivation_book.wood_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wood-kurongshengmiejing-title.webp",
-    "label": "res://assets/UI-wood-kurongshengmiejing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-mu.png",
+    "label_parts": ["木系状态", "生机长养", "毒缠联动"],
     "book": "res://assets/UI-wood-kurongshengmiejing-book.webp",
     "calligraphy": "res://assets/UI-wood-kurongshengmiejing-calligraphy.webp",
     "poem": "一枝含露，一叶辞秋。\n枯荣相望，生灭同流。",
@@ -32,7 +35,8 @@
   "base.cultivation_book.wood_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wood-wanmushengshajue-title.webp",
-    "label": "res://assets/UI-wood-wanmushengshajue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-mu.png",
+    "label_parts": ["木系战斗", "凝木攻伐", "毒蚀夺生"],
     "book": "res://assets/UI-wood-wanmushengshajue-book.webp",
     "calligraphy": "res://assets/UI-wood-wanmushengshajue-calligraphy.webp",
     "poem": "莫道青枝只报春，\n万林锋起亦惊尘。",
@@ -42,7 +46,8 @@
   "base.cultivation_book.wood_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wood-qingluohuashengjue-title.webp",
-    "label": "res://assets/UI-wood-qingluohuashengjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-mu.png",
+    "label_parts": ["木系战斗", "毒藤耗敌", "回春辅战"],
     "book": "res://assets/UI-wood-qingluohuashengjue-book.webp",
     "calligraphy": "res://assets/UI-wood-qingluohuashengjue-calligraphy.webp",
     "poem": "生生不息，藤缠八荒。\n以柔济刚，化生万物。",
@@ -52,7 +57,8 @@
   "base.cultivation_book.metal_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-metal-xuanjinbailianlu-title.webp",
-    "label": "res://assets/UI-metal-xuanjinbailianlu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-jin.png",
+    "label_parts": ["金系技艺", "器具炼制", "精工节材"],
     "book": "res://assets/UI-metal-xuanjinbailianlu-book.webp",
     "calligraphy": "res://assets/UI-metal-xuanjinbailianlu-calligraphy.webp",
     "poem": "顽铁经炉火，寒锋出百锤。\n方寸藏机巧，千磨始见真。",
@@ -62,7 +68,8 @@
   "base.cultivation_book.metal_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-metal-gengjinzhenjie-title.webp",
-    "label": "res://assets/UI-metal-gengjinzhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-jin.png",
+    "label_parts": ["金系总纲", "金法增威", "兵法相济"],
     "book": "res://assets/UI-metal-gengjinzhenjie-book.webp",
     "calligraphy": "res://assets/UI-metal-gengjinzhenjie-calligraphy.webp",
     "poem": "金性藏锋非独刚，\n百兵得法各生芒。",
@@ -72,7 +79,8 @@
   "base.cultivation_book.metal_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-metal-jinshacangfengjing-title.webp",
-    "label": "res://assets/UI-metal-jinshacangfengjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-jin.png",
+    "label_parts": ["金系状态", "反锋还击", "伤痕耗敌"],
     "book": "res://assets/UI-metal-jinshacangfengjing-book.webp",
     "calligraphy": "res://assets/UI-metal-jinshacangfengjing-calligraphy.webp",
     "poem": "寒锋不露，来势自偿；\n一痕未尽，余痛犹长。",
@@ -82,7 +90,8 @@
   "base.cultivation_book.metal_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-metal-xuangengjianjue-title.webp",
-    "label": "res://assets/UI-metal-xuangengjianjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-jin.png",
+    "label_parts": ["金系战斗", "剑光攻伐", "剑幕护身"],
     "book": "res://assets/UI-metal-xuangengjianjue-book.webp",
     "calligraphy": "res://assets/UI-metal-xuangengjianjue-calligraphy.webp",
     "poem": "一线寒光开暮色，\n千重剑雨敛归锋。",
@@ -92,7 +101,8 @@
   "base.cultivation_book.metal_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-metal-baibingyulingjue-title.webp",
-    "label": "res://assets/UI-metal-baibingyulingjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-jin.png",
+    "label_parts": ["金系战斗", "御使实兵", "多兵合击"],
     "book": "res://assets/UI-metal-baibingyulingjue-book.webp",
     "calligraphy": "res://assets/UI-metal-baibingyulingjue-calligraphy.webp",
     "poem": "不拘一剑名，各取百兵长。\n一念通金铁，诸锋应我声。",
@@ -102,7 +112,8 @@
   "base.cultivation_book.water_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-water-lingmoxuanfulu-title.webp",
-    "label": "res://assets/UI-water-lingmoxuanfulu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-shui.png",
+    "label_parts": ["水系技艺", "灵墨制符", "精篆备符"],
     "book": "res://assets/UI-water-lingmoxuanfulu-book.webp",
     "calligraphy": "res://assets/UI-water-lingmoxuanfulu-calligraphy.webp",
     "poem": "一砚收江色，落毫寂无声。\n寸笺藏万象，未动已含灵。",
@@ -112,7 +123,8 @@
   "base.cultivation_book.water_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-water-xuanshuizhenjie-title.webp",
-    "label": "res://assets/UI-water-xuanshuizhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-shui.png",
+    "label_parts": ["水系总纲", "水法增威", "回灵回体"],
     "book": "res://assets/UI-water-xuanshuizhenjie-book.webp",
     "calligraphy": "res://assets/UI-water-xuanshuizhenjie-calligraphy.webp",
     "poem": "水行有势，静亦藏锋。\n一脉不竭，百川自通。",
@@ -122,7 +134,8 @@
   "base.cultivation_book.water_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-water-hanmailiuzhuanjing-title.webp",
-    "label": "res://assets/UI-water-hanmailiuzhuanjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-shui.png",
+    "label_parts": ["水系状态", "润脉续航", "枯脉凝霜"],
     "book": "res://assets/UI-water-hanmailiuzhuanjing-book.webp",
     "calligraphy": "res://assets/UI-water-hanmailiuzhuanjing-calligraphy.webp",
     "poem": "清泉循脉续，寒意逐流深。\n盈枯各有路，冰水本同心。",
@@ -132,7 +145,8 @@
   "base.cultivation_book.water_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-water-hanyueningbingjue-title.webp",
-    "label": "res://assets/UI-water-hanyueningbingjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-shui.png",
+    "label_parts": ["水系战斗", "凝冰强攻", "破坚覆霜"],
     "book": "res://assets/UI-water-hanyueningbingjue-book.webp",
     "calligraphy": "res://assets/UI-water-hanyueningbingjue-calligraphy.webp",
     "poem": "月落寒江凝作刃，\n潮翻霜雪尽成锋。",
@@ -142,7 +156,8 @@
   "base.cultivation_book.water_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-water-canglanranlingjue-title.webp",
-    "label": "res://assets/UI-water-canglanranlingjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-shui.png",
+    "label_parts": ["水系战斗", "削灵耗体", "枯竭增伤"],
     "book": "res://assets/UI-water-canglanranlingjue-book.webp",
     "calligraphy": "res://assets/UI-water-canglanranlingjue-calligraphy.webp",
     "poem": "潮声未歇，灵泉先涸。\n待到归墟，一水断流。",
@@ -152,7 +167,8 @@
   "base.cultivation_book.fire_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-fire-chiludanjing-title.webp",
-    "label": "res://assets/UI-fire-chiludanjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-huo.png",
+    "label_parts": ["火系技艺", "药性调和", "丹药炼制"],
     "book": "res://assets/UI-fire-chiludanjing-book.webp",
     "calligraphy": "res://assets/UI-fire-chiludanjing-calligraphy.webp",
     "poem": "炉底三分火，丹中百草春。\n炎心须守静，方得一丸真。",
@@ -162,7 +178,8 @@
   "base.cultivation_book.fire_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-fire-lihuozhenjie-title.webp",
-    "label": "res://assets/UI-fire-lihuozhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-huo.png",
+    "label_parts": ["火系总纲", "火法增威", "附炎协攻"],
     "book": "res://assets/UI-fire-lihuozhenjie-book.webp",
     "calligraphy": "res://assets/UI-fire-lihuozhenjie-calligraphy.webp",
     "poem": "火有明灭，势有藏扬。\n得其真性，寸焰成阳。",
@@ -172,7 +189,8 @@
   "base.cultivation_book.fire_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-fire-yanshaliuhuojing-title.webp",
-    "label": "res://assets/UI-fire-yanshaliuhuojing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-huo.png",
+    "label_parts": ["火系状态", "附炎灼烧", "破甲绕防"],
     "book": "res://assets/UI-fire-yanshaliuhuojing-book.webp",
     "calligraphy": "res://assets/UI-fire-yanshaliuhuojing-calligraphy.webp",
     "poem": "焰过犹留种，甲深未隔炎。\n余烬微微动，星星不肯眠。",
@@ -182,7 +200,8 @@
   "base.cultivation_book.fire_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-fire-chiyangzhenhuojue-title.webp",
-    "label": "res://assets/UI-fire-chiyangzhenhuojue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-huo.png",
+    "label_parts": ["火系战斗", "正面爆发", "灼烧爆燃"],
     "book": "res://assets/UI-fire-chiyangzhenhuojue-book.webp",
     "calligraphy": "res://assets/UI-fire-chiyangzhenhuojue-calligraphy.webp",
     "poem": "一线赤锋分夜色，\n长天烈日坠掌中。",
@@ -192,7 +211,8 @@
   "base.cultivation_book.fire_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-fire-lihuoliaoyuanjue-title.webp",
-    "label": "res://assets/UI-fire-lihuoliaoyuanjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-huo.png",
+    "label_parts": ["火系战斗", "蓄炎铺势", "借痕增威"],
     "book": "res://assets/UI-fire-lihuoliaoyuanjue-book.webp",
     "calligraphy": "res://assets/UI-fire-lihuoliaoyuanjue-calligraphy.webp",
     "poem": "一星藏草底，未必照人衣。\n待得原野赤，方知寸焰威。",
@@ -202,7 +222,8 @@
   "base.cultivation_book.earth_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-earth-kunyuandimailu-title.webp",
-    "label": "res://assets/UI-earth-kunyuandimailu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-tu.png",
+    "label_parts": ["土系技艺", "勘脉寻矿", "辨材精采"],
     "book": "res://assets/UI-earth-kunyuandimailu-book.webp",
     "calligraphy": "res://assets/UI-earth-kunyuandimailu-calligraphy.webp",
     "poem": "山藏千岁骨，石有未言珍。\n循得深根脉，方知大地心。",
@@ -212,7 +233,8 @@
   "base.cultivation_book.earth_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-earth-houtuzhenjie-title.webp",
-    "label": "res://assets/UI-earth-houtuzhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-tu.png",
+    "label_parts": ["土系总纲", "土法增威", "钝兵协攻"],
     "book": "res://assets/UI-earth-houtuzhenjie-book.webp",
     "calligraphy": "res://assets/UI-earth-houtuzhenjie-calligraphy.webp",
     "poem": "山岳无言藏厚力，\n千钧有势落尘中。",
@@ -222,7 +244,8 @@
   "base.cultivation_book.earth_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-earth-zhenyuechenyuanjing-title.webp",
-    "label": "res://assets/UI-earth-zhenyuechenyuanjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-tu.png",
+    "label_parts": ["土系状态", "坚韧抗暴", "疲惫重伤"],
     "book": "res://assets/UI-earth-zhenyuechenyuanjing-book.webp",
     "calligraphy": "res://assets/UI-earth-zhenyuechenyuanjing-calligraphy.webp",
     "poem": "岳立任风急，根深不易倾。\n待他筋力尽，沉势自成城。",
@@ -232,7 +255,8 @@
   "base.cultivation_book.earth_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-earth-hanyueliedijue-title.webp",
-    "label": "res://assets/UI-earth-hanyueliedijue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-tu.png",
+    "label_parts": ["土系战斗", "山岳重击", "武器牵制"],
     "book": "res://assets/UI-earth-hanyueliedijue-book.webp",
     "calligraphy": "res://assets/UI-earth-hanyueliedijue-calligraphy.webp",
     "poem": "一锤惊石骨，一印压山河。\n地脉翻深响，群峰应势折。",
@@ -242,7 +266,8 @@
   "base.cultivation_book.earth_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-earth-budongxuanyuejue-title.webp",
-    "label": "res://assets/UI-earth-budongxuanyuejue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-tu.png",
+    "label_parts": ["土系战斗", "待发抗暴", "重击反震"],
     "book": "res://assets/UI-earth-budongxuanyuejue-book.webp",
     "calligraphy": "res://assets/UI-earth-budongxuanyuejue-calligraphy.webp",
     "poem": "不争先手胜，静候百锋来。\n千钧藏未发，一震动尘埃。",
@@ -252,7 +277,8 @@
   "base.cultivation_book.wind_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wind-tingfengxunjilu-title.webp",
-    "label": "res://assets/UI-wind-tingfengxunjilu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-feng.png",
+    "label_parts": ["风系技艺", "探索追踪", "隐路避险"],
     "book": "res://assets/UI-wind-tingfengxunjilu-book.webp",
     "calligraphy": "res://assets/UI-wind-tingfengxunjilu-calligraphy.webp",
     "poem": "风过草先语，人行叶有痕。\n不须问远客，山径自开门。",
@@ -262,7 +288,8 @@
   "base.cultivation_book.wind_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wind-yufengzhenjie-title.webp",
-    "label": "res://assets/UI-wind-yufengzhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-feng.png",
+    "label_parts": ["风系总纲", "风法命中", "闪避追击"],
     "book": "res://assets/UI-wind-yufengzhenjie-book.webp",
     "calligraphy": "res://assets/UI-wind-yufengzhenjie-calligraphy.webp",
     "poem": "不借千钧力，偏寻一线隙。\n风行无定处，进退有先机。",
@@ -272,7 +299,8 @@
   "base.cultivation_book.wind_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wind-liufengwuxiangjing-title.webp",
-    "label": "res://assets/UI-wind-liufengwuxiangjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-feng.png",
+    "label_parts": ["风系状态", "轻灵闪避", "失衡驱散"],
     "book": "res://assets/UI-wind-liufengwuxiangjing-book.webp",
     "calligraphy": "res://assets/UI-wind-liufengwuxiangjing-calligraphy.webp",
     "poem": "来时不见影，过处已无尘。\n才从锋外过，又向隙中寻。",
@@ -282,7 +310,8 @@
   "base.cultivation_book.wind_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wind-qingmingpokongjue-title.webp",
-    "label": "res://assets/UI-wind-qingmingpokongjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-feng.png",
+    "label_parts": ["风系战斗", "风矢强攻", "失衡增威"],
     "book": "res://assets/UI-wind-qingmingpokongjue-book.webp",
     "calligraphy": "res://assets/UI-wind-qingmingpokongjue-calligraphy.webp",
     "poem": "一矢穿云惊宿雾，\n长风逐隙入青冥。",
@@ -292,7 +321,8 @@
   "base.cultivation_book.wind_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-wind-tingfengwuyingjue-title.webp",
-    "label": "res://assets/UI-wind-tingfengwuyingjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-feng.png",
+    "label_parts": ["风系战斗", "闪避追击", "冷却干预"],
     "book": "res://assets/UI-wind-tingfengwuyingjue-book.webp",
     "calligraphy": "res://assets/UI-wind-tingfengwuyingjue-calligraphy.webp",
     "poem": "兵未至，身先远；\n风再回，锋已随。",
@@ -302,7 +332,8 @@
   "base.cultivation_book.thunder_01": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-thunder-xuanshuzhenlu-title.webp",
-    "label": "res://assets/UI-thunder-xuanshuzhenlu-label.webp",
+    "label": "res://assets/UI-gongfa-bar-lei.png",
+    "label_parts": ["雷系技艺", "阵眼布设", "器具协同"],
     "book": "res://assets/UI-thunder-xuanshuzhenlu-book.webp",
     "calligraphy": "res://assets/UI-thunder-xuanshuzhenlu-calligraphy.webp",
     "poem": "数点分虚实，诸纹引去来。\n一枢牵众势，静处有风雷。",
@@ -312,7 +343,8 @@
   "base.cultivation_book.thunder_02": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-thunder-tianleizhenjie-title.webp",
-    "label": "res://assets/UI-thunder-tianleizhenjie-label.webp",
+    "label": "res://assets/UI-gongfa-bar-lei.png",
+    "label_parts": ["雷系总纲", "雷法增威", "雷盾反制"],
     "book": "res://assets/UI-thunder-tianleizhenjie-book.webp",
     "calligraphy": "res://assets/UI-thunder-tianleizhenjie-calligraphy.webp",
     "poem": "未鸣先蓄势，既动便惊空。\n掌里雷光敛，攻守一脉通。",
@@ -322,7 +354,8 @@
   "base.cultivation_book.thunder_03": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-thunder-leichiyintingjing-title.webp",
-    "label": "res://assets/UI-thunder-leichiyintingjing-label.webp",
+    "label": "res://assets/UI-gongfa-bar-lei.png",
+    "label_parts": ["雷系状态", "雷蕴成盾", "雷印连环"],
     "book": "res://assets/UI-thunder-leichiyintingjing-book.webp",
     "calligraphy": "res://assets/UI-thunder-leichiyintingjing-calligraphy.webp",
     "poem": "池深藏未响，印落候天声。\n一电牵余电，千钧次第鸣。",
@@ -332,7 +365,8 @@
   "base.cultivation_book.thunder_04": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-thunder-jiuxiaotingguangjue-title.webp",
-    "label": "res://assets/UI-thunder-jiuxiaotingguangjue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-lei.png",
+    "label_parts": ["雷系战斗", "霆光攻伐", "引雷连击"],
     "book": "res://assets/UI-thunder-jiuxiaotingguangjue-book.webp",
     "calligraphy": "res://assets/UI-thunder-jiuxiaotingguangjue-calligraphy.webp",
     "poem": "指端才有电，云外已生雷。\n万籁收声处，九霄一霆来。",
@@ -342,7 +376,8 @@
   "base.cultivation_book.thunder_05": {
     "source_document": "output/imagegen/七系功法_35本四栏文案.md",
     "title": "res://assets/UI-thunder-leigangzhenyujue-title.webp",
-    "label": "res://assets/UI-thunder-leigangzhenyujue-label.webp",
+    "label": "res://assets/UI-gongfa-bar-lei.png",
+    "label_parts": ["雷系战斗", "雷盾反击", "麻痹延长"],
     "book": "res://assets/UI-thunder-leigangzhenyujue-book.webp",
     "calligraphy": "res://assets/UI-thunder-leigangzhenyujue-calligraphy.webp",
     "poem": "雷敛周身静，锋来霹雳还。\n一声惊未定，余电已成关。",

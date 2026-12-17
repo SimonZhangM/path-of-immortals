@@ -42,18 +42,29 @@ func click(control: Control) -> void:
 		await process_frame
 func capture(name_: String) -> void:
 	await settle()
+	if DisplayServer.get_name()=="headless": return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(directory+name_+".png")
 func run() -> void:
 	create_timer(90).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
+	root.get_node("GameSettings").apply_values({"background_pause":false,"auto_save":false,"quick_save":false})
+	root.get_node("SavePlaytime").set_process(false)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	DirAccess.make_dir_recursive_absolute(directory)
 	var real_paths := [Slots.AUTO_PATH,"user://manual_save_02.json","user://save_slots.json",Session.INDEX_PATH]
 	var before := []
 	for path in real_paths: before.append(FileAccess.get_sha256(path))
-	var raw := Files.read(Slots.AUTO_PATH)
+	var seed_registry := ContentRegistry.new()
+	check(seed_registry.load_base_content(),"load isolated save content")
+	var made := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"林溪","gender":"female","root_selection":{"elements":["water"]}},seed_registry)
+	check(made.error.is_empty(),"create isolated save character")
+	if not made.error.is_empty(): quit(1); return
+	var seed_state: MapLoadoutState = made.state
+	QuestStory.story(seed_state).wake_pending = false
+	seed_state.set_map_location("base.map.quyu.qingshizhen","base.map.quyu.qingshizhen.point.n01")
+	var raw: Dictionary = seed_state.snapshot()
 	Slots.auto_path = directory+"auto.json"
 	Session.index_path = directory+"session.json"
 	Session.clear_selection()
@@ -64,7 +75,7 @@ func run() -> void:
 	catalog.manual_directory = directory
 	raw.save_info = {"save_kind":"auto","playtime_ms":1234000,"playtime_complete":true}
 	Files.write(Slots.auto_path,raw)
-	var manual := directory+"manual_save_02.json"
+	var manual := directory+"manual_save_03.json"
 	var copy := raw.duplicate(true)
 	copy.save_info.save_kind = "manual"
 	copy.spirit_stones = 4321
@@ -78,6 +89,7 @@ func run() -> void:
 	root.add_child(map)
 	current_scene = map
 	check(map.startup_error.is_empty(),"isolated map starts")
+	check(map.inventory_save_path==Slots.working_path(),"live gameplay adopts isolated working file")
 	var controller = load("res://scripts/map/map_save_browser_controller.gd").new()
 	controller.map = map
 	controller.catalog_override = catalog
@@ -92,11 +104,12 @@ func run() -> void:
 	var browser = controller.browser
 	check(browser.back_button.text=="存储" and browser.load_button.text=="读取","game mode action labels")
 	check(browser.back_button.get_theme_font_size("font_size")==24 and browser.load_button.get_theme_font_size("font_size")==24,"both action fonts reduced two points")
-	check(not browser.row_buttons[0].disabled and browser.selected_index==1,"auto row selectable and manual selected initially")
-	check(not map.status_header.visible,"game header hidden behind browser return navigation")
-	await click(browser.row_buttons[0])
-	check(browser.selected_index==0 and browser.back_button.disabled and not browser.load_button.disabled,"auto can be read but not manually overwritten")
+	# Rows: 0=quick (empty), 1=auto, 2=manual, 3=empty manual slot.
+	check(not browser.row_buttons[1].disabled and browser.selected_index==2,"auto row selectable and manual selected initially")
+	check(browser.z_index==200 and browser.close_button.visible,"in-game browser sits above map with close control")
 	await click(browser.row_buttons[1])
+	check(browser.selected_index==1 and browser.back_button.disabled and not browser.load_button.disabled,"auto can be read but not manually overwritten")
+	await click(browser.row_buttons[2])
 	var snapshot = map.loadout.snapshot().duplicate(true)
 	map._process(20.0)
 	check(map.loadout.snapshot()==snapshot,"modal does not advance gameplay")
@@ -106,14 +119,14 @@ func run() -> void:
 	root.push_input(key,true)
 	check(not map.is_world_map_open(),"modal blocks world-map shortcut")
 	var auto_hash := FileAccess.get_sha256(Slots.auto_path)
-	check(not Ops.store_manual(catalog,map.loadout,Slots.auto_path,Slots.auto_path).is_empty(),"backend rejects manual overwrite of automatic slot")
+	check(not Ops.store_manual(catalog,map.loadout,map.inventory_save_path,Slots.auto_path).is_empty(),"backend rejects manual overwrite of automatic slot")
 	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"auto protected")
 	map.loadout.spirit_stones = 5678
 	await click(browser.back_button)
 	await click(browser.overwrite_dialog.confirm_button)
 	check(Files.read(manual).spirit_stones==5678 and Files.read(manual).save_info.save_kind=="manual","explicit manual overwrite stores live state")
 	check(Files.read(manual).save_info.playtime_ms>=1234000,"manual snapshot records current accumulated playtime")
-	check(map.inventory_save_path==Slots.auto_path and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"manual saving does not change automatic target or file")
+	check(map.inventory_save_path==Slots.working_path() and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"manual saving does not change working target or automatic file")
 	var fresh_index: int = browser.entries.size()-1
 	var fresh_path: String = browser.entries[fresh_index].path
 	await click(browser.row_buttons[fresh_index])
@@ -126,14 +139,14 @@ func run() -> void:
 	await capture("game-2560")
 	root.size = Vector2i(1920,1080)
 	await settle()
-	await click(browser.menu_back_button)
-	check(not map.is_save_browser_open() and map.is_system_menu_open(),"top return closes to system menu")
+	await click(browser.close_button)
+	check(not map.is_save_browser_open() and map.is_system_menu_open(),"close returns to system menu")
 	await click(map.system_menu_controller.menu.buttons.resume)
 	await click(map.status_header.settings_button)
 	await click(map.system_menu_controller.menu.buttons.saves)
 	browser = controller.browser
 	await settle()
-	await click(browser.row_buttons[1])
+	await click(browser.row_buttons[2])
 	# Persist a different outgoing value: loading must restore the selected manual value.
 	map.loadout.spirit_stones = 9999
 	var manual_hash := FileAccess.get_sha256(manual)
@@ -142,7 +155,7 @@ func run() -> void:
 	await settle()
 	var loaded = current_scene
 	check(loaded.get("loadout")!=null and loaded.startup_error.is_empty(),"game-mode reading reaches actual restored map")
-	check(loaded.loadout.spirit_stones==5678 and loaded.inventory_save_path==Slots.auto_path,"selected manual restored into automatic slot")
+	check(loaded.loadout.spirit_stones==5678 and loaded.inventory_save_path==Slots.working_path(),"selected manual restored into working slot")
 	check(FileAccess.get_sha256(manual)==manual_hash,"loading does not modify manual snapshot")
 	Meta.stop()
 	loaded.deactivate_location()
@@ -168,14 +181,15 @@ func run() -> void:
 	await settle()
 	Files.write(manual,Files.read(manual))
 	check(FileAccess.file_exists(manual+".bak"),"deletion fixture has recovery backup")
-	await click(browser.row_buttons[1])
+	# Menu rows: 0=quick (empty), 1=auto, 2=manual (slot 3), 3=fresh manual (slot 4).
+	await click(browser.row_buttons[2])
 	await click(browser.back_button)
 	await click(browser.delete_dialog.confirm_button)
 	check(not FileAccess.file_exists(manual) and not FileAccess.file_exists(manual+".bak") and not Session.has_save(manual),"delete removes main and backup with no resurrection")
-	check(catalog.entries().size()==2 and catalog.entries()[1].slot==3,"other slot identity survives deletion")
+	check(catalog.entries().size()==2 and catalog.entries()[1].slot==4,"other slot identity survives deletion")
 	check(not Ops.delete_slot(catalog,directory+"unregistered.json").is_empty(),"unknown files cannot be deleted")
 	Session.remember(Slots.auto_path)
-	await click(browser.row_buttons[0])
+	await click(browser.row_buttons[1])
 	await click(browser.back_button)
 	await click(browser.delete_dialog.confirm_button)
 	check(not Session.has_save(Slots.auto_path) and Session.resume_path(Slots.auto_path).is_empty(),"deleting latest auto disables continue")

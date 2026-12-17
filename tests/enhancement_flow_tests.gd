@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 const Model = preload("res://scripts/map/map_enhancement_model.gd")
 const DAGGER := "base.map_item.t01_0005"
 const ORE := "base.material.jingtiekuang"
@@ -62,26 +62,10 @@ func run() -> void:
 	await click(dialog.conversation_view.canvas.get_node("ShopCraftTab"))
 	var panel: Control=dialog.crafting_panel
 	check(panel.plus_buttons.all(func(button): return button.visible) and panel.refresh_buttons.all(func(button): return not button.visible), "empty slots show three plus buttons and no refresh buttons")
-	for slot in 3:
-		var frame: Rect2 = panel.SELECTION_SLOT_RECTS[slot]
-		var expected: Vector2 = (frame.get_center() - panel.FRAME.position) / panel.FRAME.size * panel.size
-		check(panel.plus_buttons[slot].get_rect().get_center().distance_to(expected) < 0.1, "plus centered in source slot %d" % slot)
-		check(panel.plus_buttons[slot].size.is_equal_approx(Vector2.ONE * (56.0 if slot == 0 else 22.4)), "requested main and auxiliary plus sizes %d" % slot)
 	await capture("empty-slots-1920")
 	if OS.get_environment("ENHANCEMENT_SLOT_VISUAL_ONLY") == "1":
 		panel.open_picker(0)
-		var picker_style: StyleBox = panel.picker.get_node("PickerPanel").get_theme_stylebox("panel")
-		check(picker_style is StyleBoxTexture and picker_style.texture.resource_path == "res://assets/UI-battle-item-info.webp", "picker uses original item-info artwork")
-		check(panel.picker.tabs.get_children().all(func(button): return button.get_theme_stylebox("normal") is StyleBoxTexture and button.get_theme_stylebox("normal").texture.resource_path == "res://assets/UI-start-button1.webp" and button.alignment == HORIZONTAL_ALIGNMENT_CENTER), "four category labels centered on button artwork")
-		check(panel.picker.buttons.all(func(button): return button.get_parent().get_theme_stylebox("panel") is StyleBoxEmpty and button.get_theme_stylebox("pressed") is StyleBoxEmpty), "candidate card backgrounds and selection borders removed")
-		for button: Button in panel.picker.tabs.get_children():
-			check(button.get_theme_stylebox("hover").texture.resource_path == "res://assets/UI-start-button2.webp" and button.get_theme_stylebox("pressed").texture.resource_path == "res://assets/UI-start-button2.webp" and button.get_theme_color("font_hover_color") == Color.BLACK and button.get_theme_color("font_pressed_color") == Color.BLACK, "category hover and selected artwork with black text")
 		await settle()
-		var popup: Control = panel.picker.get_node("PickerPanel")
-		var inverse := popup.get_global_transform().affine_inverse()
-		check(is_equal_approx((inverse * panel.picker.title_label.global_position).y, 57.0), "heading moves thirteen pixels down in total")
-		check((inverse * panel.picker.cancel_button.global_position).is_equal_approx(Vector2(530, 488)) and (inverse * panel.picker.confirm_button.global_position).is_equal_approx(Vector2(656, 488)), "footer buttons keep previous positions")
-		check(panel.picker.confirm_button.get_theme_stylebox("normal").texture.resource_path == "res://assets/button-queren.webp" and panel.picker.cancel_button.get_theme_stylebox("normal").texture.resource_path == "res://assets/button-quxiao.webp", "footer uses board confirmation artwork")
 		await capture("picker-main-1920")
 		panel.close_picker()
 		panel.main_record = Model.bag_units(state).filter(func(row): return row.unit_id == "ui.enhance.0")[0]

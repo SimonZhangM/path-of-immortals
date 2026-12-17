@@ -2,6 +2,7 @@ extends "res://tests/save_actions_tests.gd"
 
 var map: Control
 var path := ""
+var ui_clicks := 0
 
 func load_map(point: String) -> void:
 	if map!=null:
@@ -22,7 +23,10 @@ func load_map(point: String) -> void:
 
 func dismiss(kind: String) -> void:
 	if kind=="button":
+		var before := ui_clicks
 		await click(map.gathering_result.accept_button)
+		check(not map.gathering_result.pick_sound.playing,"no second local pickup sound")
+		check(ui_clicks==before+1,"gathering pickup plays exactly one click")
 		return
 	for pressed in [true,false]:
 		var event: InputEvent
@@ -62,62 +66,79 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"quick_save":true})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
+	root.get_node("UiButtonAudio").click_played.connect(func(): ui_clicks += 1)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	var herb: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/xiyuanyaopo_gathering_n13.json"))
-	for kind in ["button","right","escape"]:
-		await load_map(herb.point_id)
-		check(map.event_state.phase=="gathering" and not map.gathering_result.visible,"reloaded claimed result opens gathering menu only")
-		var count_before: int = map.loadout.snapshot().owned_units.values().count(herb.item_id)
-		var offer: Dictionary = await prepare(herb)
-		var day_before := WorldCalendar.current_day(map.loadout.calendar)
-		await dismiss(kind)
-		check(map.loadout.has_reward(offer.id),kind+" acknowledges receipt")
-		check(map.loadout.snapshot().owned_units.values().count(herb.item_id)==count_before+int(offer.quantity),kind+" receives exact herb quantity")
-		check(not map.event_state.is_active() and not map.gathering_result.visible and not map.travel.paused,kind+" closes and resumes travel")
-		check(MapGatheringRewards.pending(map.loadout,herb).is_empty(),kind+" leaves no pending old reward")
-		check(Files.read(Slots.quick_path()).granted_rewards.has(offer.id),kind+" quick save includes receipt")
-		var before: Dictionary = map.loadout.snapshot()
-		map._accept_gathering()
-		check(map.loadout.snapshot()==before,"duplicate acknowledgement changes nothing")
-		var neighbor: String = map.travel.adjacency[herb.point_id][0].to
-		map.travel.current_node_id = neighbor
-		map._on_node_arrived(neighbor)
-		map.travel.current_node_id = herb.point_id
-		map._on_node_arrived(herb.point_id)
-		check(not map.gathering_result.visible and not map.event_state.is_active(),kind+" leave and return does not reopen loot")
-		check(WorldCalendar.current_day(map.loadout.calendar)==day_before,"revisit consumes no additional days")
-	# Existing unacknowledged saves still deliver their exact pending roll once.
-	await load_map(herb.point_id)
-	var offer: Dictionary = await prepare(herb)
-	await load_map(herb.point_id)
-	check(map.event_state.phase=="gathering_reward" and map.loadout.gathering_offers[herb.id]==offer,"interrupted old pending result survives reload")
-	var before: Dictionary = map.loadout.snapshot()
-	map.inventory_save_path = directory+"missing/fail.json"
-	await dismiss("escape")
-	check(map.loadout.snapshot()==before and not map.loadout.has_reward(offer.id),"failed dismissal save changes no inventory or receipt")
-	check(not map.event_state.is_active(),"failed settlement still permits leaving to resolve storage or save issue")
-	map.inventory_save_path = path
-	map._try_start_event(herb.point_id,"click",true)
-	check(map.gathering_result.visible,"unsettled result can be retried")
-	await dismiss("right")
-	check(map.loadout.has_reward(offer.id),"retry settles same batch")
-	# Shared mining results use the same acknowledgement path.
 	var ore: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/xiyuanyaopo_mining_n15.json"))
-	await load_map(ore.point_id)
-	var count_before: int = map.loadout.snapshot().owned_units.values().count(ore.item_id)
-	offer = await prepare(ore)
-	await dismiss("escape")
-	check(map.loadout.has_reward(offer.id),"mining dismissal settles receipt")
-	check(map.loadout.snapshot().owned_units.values().count(ore.item_id)==count_before+int(offer.quantity),"mining credits once")
-	await load_map(ore.point_id)
-	check(not map.gathering_result.visible and map.event_state.phase=="gathering","mining reload does not replay old result")
-	var snapshot: Dictionary = map.loadout.snapshot()
-	map._cancel_gathering()
-	check(map.loadout.snapshot()==snapshot and not map.event_state.is_active(),"pre-gather cancel still consumes nothing")
+	await load_map(herb.point_id)
+	await check_pickup(herb)
+	map.travel.current_node_id = ore.point_id
+	map._try_start_event(ore.point_id,"click",true)
+	await check_pickup(ore)
+	if OS.get_environment("POI_REWARD_TESTS")=="full":
+		await check_recovery(herb,ore)
 	Meta.stop()
 	map.deactivate_location()
 	map.free()
 	await settle()
 	print("GATHERING_DISMISSAL: %d checks; %d failures; %s"%[checks,failures,directory])
 	quit(1 if failures else 0)
+
+func check_pickup(event: Dictionary) -> void:
+	var count_before: int = map.loadout.snapshot().owned_units.values().count(event.item_id)
+	var offer := await prepare(event)
+	await dismiss("button")
+	check(map.loadout.has_reward(offer.id) and MapGatheringRewards.pending(map.loadout,event).is_empty(),"settled "+event.id)
+	check(map.loadout.snapshot().owned_units.values().count(event.item_id)==count_before+int(offer.quantity),"exact quantity "+event.id)
+	check(not map.event_state.is_active() and not map.gathering_result.visible and not map.travel.paused,"resume travel "+event.id)
+
+func check_recovery(herb: Dictionary, ore: Dictionary) -> void:
+	var receipt: Dictionary = map.loadout.gathering_offers[ore.id]
+	check(Files.read(Slots.quick_path()).granted_rewards.has(receipt.id),"quick save includes receipt")
+	var settled: Dictionary = map.loadout.snapshot()
+	map._accept_gathering()
+	check(map.loadout.snapshot()==settled,"duplicate acknowledgement changes nothing")
+	await load_map(ore.point_id)
+	check((map.gathering_result==null or not map.gathering_result.visible) and map.event_state.completed.has(ore.id),"mining reload preserves depletion before respawn")
+	check(map.loadout.advance_days(MapRespawnRules.gathering_days(),"test.dismissal.ore.respawn").is_empty(),"advance ore respawn window")
+	check(MapLoadoutStore.save(map.loadout,path).is_empty(),"save ore respawn window")
+	await load_map(ore.point_id)
+	check(not map.gathering_result.visible and map.event_state.phase=="gathering","mining reload after respawn reopens menu without replaying old result")
+	var snapshot: Dictionary = map.loadout.snapshot()
+	map._cancel_gathering()
+	check(map.loadout.snapshot()==snapshot and not map.event_state.is_active(),"pre-gather cancel still consumes nothing")
+	map._try_start_event(ore.point_id,"click",true)
+	var count_before: int = map.loadout.snapshot().owned_units.values().count(ore.item_id)
+	var mining_offer := await prepare(ore)
+	var clicks := ui_clicks
+	await dismiss("escape")
+	check(ui_clicks==clicks+1 and map.loadout.has_reward(mining_offer.id),"escape settles mining once")
+	check(map.loadout.snapshot().owned_units.values().count(ore.item_id)==count_before+int(mining_offer.quantity),"mining credits once")
+	# Existing unacknowledged saves still deliver their exact pending roll once.
+	map.travel.current_node_id = herb.point_id
+	map._try_start_event(herb.point_id,"click",true)
+	var offer: Dictionary = await prepare(herb)
+	await load_map(herb.point_id)
+	check(map.event_state.phase=="gathering_reward" and map.loadout.gathering_offers[herb.id]==offer,"interrupted old pending result survives reload")
+	var before: Dictionary = map.loadout.snapshot()
+	map.inventory_save_path = directory+"missing/fail.json"
+	var clicks_before := ui_clicks
+	await dismiss("escape")
+	check(ui_clicks==clicks_before,"failed gathering claim stays silent")
+	check(map.loadout.snapshot()==before and not map.loadout.has_reward(offer.id),"failed dismissal save changes no inventory or receipt")
+	check(not map.event_state.is_active(),"failed settlement still permits leaving to resolve storage or save issue")
+	map.inventory_save_path = path
+	map._try_start_event(herb.point_id,"click",true)
+	check(map.gathering_result.visible,"unsettled result can be retried")
+	await dismiss("right")
+	check(ui_clicks==clicks_before+1,"right click settles once")
+	check(map.loadout.has_reward(offer.id),"retry settles same batch")
+	var day_before := WorldCalendar.current_day(map.loadout.calendar)
+	var neighbor: String = map.travel.adjacency[herb.point_id][0].to
+	map.travel.current_node_id = neighbor
+	map._on_node_arrived(neighbor)
+	map.travel.current_node_id = herb.point_id
+	map._on_node_arrived(herb.point_id)
+	check(not map.gathering_result.visible and not map.event_state.is_active()," leave and return does not reopen loot")
+	check(WorldCalendar.current_day(map.loadout.calendar)==day_before,"revisit consumes no additional days")

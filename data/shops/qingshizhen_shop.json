@@ -2,7 +2,7 @@
   "id": "base.shop.qingshizhen.general",
   "profile": "base.shop_profile.general",
   "title": "青石商铺",
-  "description": "云游四方，汇聚天地奇珍。青石商铺，愿与道友结善缘。",
+  "description": "刀剑护具、行旅杂物一应俱全。钱掌柜守着青石商铺，货色实在，童叟无欺。",
   "products": [
     {
       "item_id": "base.map_item.qingbing_yaochan",

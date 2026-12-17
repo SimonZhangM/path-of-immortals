@@ -66,6 +66,7 @@ var _continue_press_position := Vector2.ZERO
 var _greeting_id := ""
 var _topics_opened := false
 var playback := Playback.new()
+var feedback_audio := GameAudio.new()
 var _displayed_speeches: Dictionary = {}
 var _latest_row_counts: Dictionary = {}
 
@@ -171,6 +172,8 @@ func _init() -> void:
 		button.pressed.connect(_activate_topic.bind(index))
 		topic_buttons[index] = button
 	resized.connect(_layout)
+	add_child(feedback_audio)
+	feedback_audio.configure_effects()
 
 func _place(control: Control, rect: Rect2) -> void:
 	canvas.add_child(control)
@@ -263,15 +266,23 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	title_icon.visible = hall_layout or (sect_layout and _presentation.has("title_icon"))
 	inner_frame.visible = expanded_layout
 	if title_icon.visible:
-		var logo := AtlasTexture.new()
-		logo.atlas = load(_presentation.title_icon)
-		logo.region = METRICS.solid_rect(logo.atlas).grow(1).intersection(Rect2(Vector2.ZERO,logo.atlas.get_size()))
-		title_icon.texture = logo
+		var logo_path := str(_presentation.get("title_icon",""))
+		if not logo_path.is_empty() and ResourceLoader.exists(logo_path):
+			var logo_tex := load(logo_path) as Texture2D
+			if logo_tex != null:
+				var logo := AtlasTexture.new()
+				logo.atlas = logo_tex
+				logo.region = METRICS.solid_rect(logo.atlas).grow(1).intersection(Rect2(Vector2.ZERO,logo.atlas.get_size()))
+				title_icon.texture = logo
 	if expanded_layout:
-		var inner := AtlasTexture.new()
-		inner.atlas = load(_presentation.inner_frame)
-		inner.region = FRAME
-		inner_frame.texture = inner
+		var inner_path := str(_presentation.get("inner_frame",""))
+		if not inner_path.is_empty() and ResourceLoader.exists(inner_path):
+			var inner_tex := load(inner_path) as Texture2D
+			if inner_tex != null:
+				var inner := AtlasTexture.new()
+				inner.atlas = inner_tex
+				inner.region = FRAME
+				inner_frame.texture = inner
 	description_label.position = Vector2(624,204 if hall_layout else (197 if common_shop_layout else 181))-FRAME.position
 	leave_button.position = Vector2(1218,121 if hall_layout or sect_layout else 107)-FRAME.position
 	leave_button.size = Vector2(171,57)
@@ -312,14 +323,18 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 		fade.set_shader_parameter("draw_width",illustration.size.x)
 		illustration.material = fade
 	elif not _presentation.frame.is_empty():
-		var frame_texture := AtlasTexture.new()
-		frame_texture.atlas = load(_presentation.frame)
-		frame_texture.region = METRICS.inspect(frame_texture.atlas).visible_rect
-		var rect := Rect2(Vector2(349,451)-frame_texture.get_size()*0.5,frame_texture.get_size())
-		illustration = _image(rect.grow(-5),load(_presentation.illustration))
-		illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		illustration.clip_contents = true
-		picture_frame = _image(rect,frame_texture)
+		var frame_path := str(_presentation.frame)
+		var frame_src := load(frame_path) as Texture2D if ResourceLoader.exists(frame_path) else null
+		if frame_src != null:
+			var frame_texture := AtlasTexture.new()
+			frame_texture.atlas = frame_src
+			frame_texture.region = METRICS.inspect(frame_texture.atlas).visible_rect
+			var rect := Rect2(Vector2(349,451)-frame_texture.get_size()*0.5,frame_texture.get_size())
+			var ill_path := str(_presentation.get("illustration",""))
+			illustration = _image(rect.grow(-5),load(ill_path) as Texture2D if not ill_path.is_empty() and ResourceLoader.exists(ill_path) else null)
+			illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			illustration.clip_contents = true
+			picture_frame = _image(rect,frame_texture)
 	elif simple_chat and not _presentation.illustration.is_empty():
 		# These halls use the complete square portrait, without inventing a full-body scene.
 		illustration = _image(Rect2(98,200,502,502),load(_presentation.illustration))
@@ -336,12 +351,23 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	description_label.size.y = 72 if hall_layout else (32 if common_shop_layout else 40)
 	leave_button.text = event.leave_label
 	set_mode("conversation")
+	sync_busy()
 	show()
 	_layout()
 	refresh_dialogue()
 
+func is_busy() -> bool:
+	return treatment_content.busy
+
+func sync_busy() -> void:
+	var locked := is_busy()
+	leave_button.disabled = locked
+	conversation_tab.disabled = locked
+	treatment_tab.disabled = locked
+	herb_quest_button.disabled = locked
+
 func set_mode(value: String) -> void:
-	if value not in ["conversation","treatment"]: return
+	if is_busy() or value not in ["conversation","treatment"]: return
 	_continue_pointer_down = false
 	playback.suspend()
 	mode = value
@@ -359,12 +385,14 @@ func set_mode(value: String) -> void:
 	_refresh_continue_hint()
 	_style_tab(treatment_tab,mode=="treatment")
 	_style_tab(conversation_tab,mode=="conversation")
-	var atlas := AtlasTexture.new()
 	var path: String = _presentation.get("treatment_background",_presentation.get("background","")) if mode=="treatment" else _presentation.get("background","")
-	if not path.is_empty():
-		atlas.atlas = load(path)
-		atlas.region = FRAME
-		backing.texture = atlas
+	if not path.is_empty() and ResourceLoader.exists(path):
+		var bg_tex := load(path) as Texture2D
+		if bg_tex != null:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = bg_tex
+			atlas.region = FRAME
+			backing.texture = atlas
 	if mode=="conversation" and visible: dialogue_requested.emit("after_treatment","")
 
 func _topic_style(selected: bool, left_margin: float = 72.5) -> StyleBoxFlat:
@@ -398,7 +426,7 @@ func refresh_dialogue(error := "") -> void:
 	if _loadout==null or _status==null: return
 	var journal_error := ""
 	if _loadout.narrative.npcs.has(library.definition.id): journal_error = library.journal_error(_loadout.narrative.npcs[library.definition.id])
-	_view = DialogueJournal.view(_loadout.narrative,library,_loadout.map_visited) if journal_error.is_empty() else {"rows":[],"topics":[],"can_continue":false,"selected":"welcome"}
+	_view = DialogueJournal.view(_loadout.narrative,library,_loadout.map_visited,WorldCalendar.current_day(_loadout.calendar)) if journal_error.is_empty() else {"rows":[],"topics":[],"can_continue":false,"selected":"welcome"}
 	var greeting_id := ""
 	if _view.selected in ["welcome","greeting"] and not _view.rows.is_empty():
 		greeting_id = _view.rows[0].segment_id
@@ -498,8 +526,14 @@ func _activate_topic(index: int) -> void:
 		dialogue_requested.emit("select",topic_id)
 
 func _scroll_to_latest(version: int) -> void:
-	await get_tree().process_frame
-	if version==_render_version: dialogue_scroll.scroll_vertical = int(dialogue_scroll.get_v_scroll_bar().max_value)
+	if not is_inside_tree(): return
+	var cb := _apply_scroll_to_latest.bind(version)
+	if not get_tree().process_frame.is_connected(cb):
+		get_tree().process_frame.connect(cb, CONNECT_ONE_SHOT)
+
+func _apply_scroll_to_latest(version: int) -> void:
+	if is_instance_valid(dialogue_scroll) and version==_render_version:
+		dialogue_scroll.scroll_vertical = int(dialogue_scroll.get_v_scroll_bar().max_value)
 
 func _refresh_continue_hint() -> void:
 	var reading: bool = _view.get("can_continue",false)
@@ -567,7 +601,7 @@ func handle_continue_input(event: InputEvent) -> bool:
 				var step := -1 if code==KEY_LEFT else 1
 				_select_topic_card(indices[posmod(current+step,indices.size())])
 			return true
-		if code==KEY_SPACE or event.is_action("dialogue_continue"):
+		if event.is_action("dialogue_continue"):
 			if event.pressed and not event.echo:
 				if not indices.is_empty():
 					_activate_topic(_topic_cursor if _topic_cursor in indices else indices[0])

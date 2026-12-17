@@ -76,14 +76,17 @@ static func battle_record(game: GameManager, item: ItemData) -> Dictionary:
 func attach_board_badge(level: int) -> void:
 	board_badge = EnhancementBadge.create(level, 20)
 	if board_badge != null:
-		add_sibling(board_badge)
+		if get_parent() != null: add_sibling(board_badge)
+		else:
+			board_badge.free()
+			board_badge = null
 
 func remove_from_board() -> void:
 	if board_badge != null:
 		board_badge.hide()
 		board_badge.queue_free()
 		board_badge = null
-	get_parent().remove_child(self)
+	if get_parent() != null: get_parent().remove_child(self)
 	queue_free()
 
 func set_board_opacity(opacity: float) -> void:

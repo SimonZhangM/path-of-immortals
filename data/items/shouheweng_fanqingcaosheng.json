@@ -1,0 +1,44 @@
+{
+  "id": "base.organ.shouheweng_fanqingcaosheng",
+  "name": "返青草绳",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-shouheweng-fanqingcaosheng.png",
+  "cooldown": 10.0,
+  "stamina_cost": 0,
+  "spirit_cost": 4,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "旧蓑抽青",
+    "requires_missing_armor": true,
+    "activation_threshold": {
+      "resource": "hp",
+      "numerator": 2,
+      "denominator": 5
+    },
+    "battle_use_limit": 1
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 14
+    }
+  ],
+  "material_tags": [
+    "base.material_type.fiber"
+  ]
+}

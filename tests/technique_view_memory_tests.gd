@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const Memory := preload("res://scripts/map/map_technique_view_memory.gd")
 const BOOK := "base.cultivation_book.wood_03"

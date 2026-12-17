@@ -38,7 +38,8 @@ for (const item of checkedItems) {
           assert.equal(png.readUInt32BE(16), cols * seq.frameWidth, 'sheet width must match frame width');
           assert.equal(png.readUInt32BE(20), rows * seq.frameHeight, 'sheet height must match frame height');
         }
-        const animation = phase === 'projectile' ? '飞行' : item.sequences.projectile ? '命中' : '原地施法';
+        const animation = phase === 'enemyImpact' ? '敌方阵盘'
+          : phase === 'projectile' ? '飞行' : item.sequences.projectile ? '命中' : '原地施法';
         effect.reset(animation); effect.fit();
         assert.ok(effect.bounds.width > 0 && effect.bounds.height > 0);
         effect.advance(((animation === '原地施法' ? seq.delayMs : 0) + seq.durationMs / seq.frameCount / 2) / 1000);

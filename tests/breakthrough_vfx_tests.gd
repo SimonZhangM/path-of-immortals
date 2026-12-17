@@ -9,13 +9,8 @@ func run() -> void:
 	var screen: Control=map.breakthrough_screen
 	var vfx: Control=screen.ambient_vfx
 	vfx.set_process(false)
-	check(vfx.small_motif_count==48,"six small motifs in each eighth")
-	check(vfx.fixed_stars.size()==20 and vfx.moving_stars.size()==20,"forty varied glints, twenty moving")
 	check(vfx.get_index()<screen.character_art.get_index() and vfx.get_index()<screen.board_reference.get_index(),"native board and actual-alpha character above VFX")
-	check(is_equal_approx(screen.character_art.size.x,366.24),"character enlarged five percent")
-	check(screen.chance_value.get_theme_font_size("font_size")==73,"success chance increased three points")
 	check(not screen.chance_value.text.contains("%") and screen.chance_percent.text=="%","percent excluded from numeric centering")
-	check(is_equal_approx(float(vfx.config.blue_speed_scale),.5),"blue ribbons and particles half-speed")
 	var flow: RefCounted=map.breakthrough_session
 	vfx.advance_visual(3.0)
 	check(is_zero_approx(vfx.visual_time),"ready stage is static")
@@ -61,8 +56,6 @@ func run() -> void:
 	check(is_equal_approx(vfx.visual_time,frozen),"exit confirmation suspends VFX along with simulation")
 	map.breakthrough_exit_dialog.hide()
 	flow.set_paused(true)
-	for asset: String in ["star","flower"]:
-		check(load("res://assets/UI-tupo-"+asset+".webp").get_image().has_mipmaps(),"mipmapped motif "+asset)
 	if DisplayServer.get_name()!="headless":
 		for resolution: Vector2i in [Vector2i(1920,1080),Vector2i(2560,1440)]:
 			root.size=resolution

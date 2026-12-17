@@ -53,14 +53,3 @@ static func layout(row: HBoxContainer, map: Control) -> void:
 	elif map.event_state.phase == "reward":
 		top = map.size.y * 0.73
 	row.position = Vector2((map.size.x - row.size.x * factor) * 0.5, maxf(100 * factor, top))
-
-static func apply_confirmation(dialog: Control) -> void:
-	for button: TextureButton in [dialog.confirm_button, dialog.cancel_button]:
-		button.texture_normal = ART
-		button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		var width := button.custom_minimum_size.x
-		button.custom_minimum_size = Vector2(width, width * ART.get_height() / ART.get_width())
-		var caption: Label = button.get_node("Caption")
-		caption.add_theme_font_override("font", FONT)
-		caption.offset_top = -5
-		caption.offset_bottom = -5

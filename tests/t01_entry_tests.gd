@@ -80,6 +80,7 @@ func run() -> void:
 	check(manager.startup_error.is_empty() and manager.simulation.t01 != null, "F6 loads shared rules and saved map layout")
 	check(manager.party[0].spirit == 50 and manager.party[0].definition.max_stamina == 50 and manager.party[0].stamina == 55, "approved spirit50; original stamina50 plus board5 unchanged")
 	manager.set_adjustment(true)
+	ui.storage_panel.catalog.set_filter("collection", "consumable")
 	ui.storage_panel.catalog.set_filter("category", "pill")
 	await settle()
 	var stock_id := "owned.base.map_item.hemostatic_pill.0"

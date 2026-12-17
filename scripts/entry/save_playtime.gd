@@ -1,12 +1,8 @@
 extends Node
 const Metadata = preload("res://scripts/entry/save_metadata.gd")
-const Slots = preload("res://scripts/entry/save_slot_policy.gd")
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
-const Schedule = preload("res://scripts/entry/save_checkpoint_schedule.gd")
-const Settings = preload("res://scripts/settings/game_settings.gd")
 var elapsed := 0.0
-var schedule := Schedule.new()
-var session_started := -1
+var session_id := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -19,34 +15,29 @@ func _connect_settings() -> void:
 	_sync_preferences()
 
 func _sync_preferences() -> void:
-	schedule.configure_preferences(bool(Settings.value("auto_save",true)),float(Settings.value("auto_save_minutes",10))*60.0)
 	Checkpoints.sync_preferences()
 
 func _process(delta: float) -> void:
 	if Metadata.loading: return
 	if Metadata.active_path.is_empty():
 		elapsed = 0.0
-		schedule = Schedule.new()
-		session_started = -1
+		session_id = -1
 		Checkpoints.cancel_pending_quick()
 		return
-	if session_started!=Metadata.started_ms:
+	if session_id!=Metadata.session_id:
 		elapsed = 0.0
-		schedule = Schedule.new()
-		session_started = Metadata.started_ms
+		session_id = Metadata.session_id
+		_sync_preferences()
 		Checkpoints.cancel_pending_quick()
-	_sync_preferences()
 	if not Metadata.is_counting_time(): return
-	var scene := get_tree().current_scene
-	var paused := get_tree().paused
-	if scene!=null and scene.has_method("is_system_menu_open"):
-		paused = paused or scene.is_system_menu_open() or scene.is_save_browser_open()
-	var safe: bool = scene!=null and scene.has_method("can_save_timed_checkpoint") and scene.can_save_timed_checkpoint()
-	Checkpoints.retry_pending(0.0 if paused else delta,Metadata.active_path,safe and not paused)
-	if Slots.is_working(Metadata.active_path) and schedule.advance(delta,paused,safe):
-		var checkpoint_error: String = Checkpoints.write(scene.loadout,scene.inventory_save_path,"auto","timer")
-		schedule.complete(checkpoint_error.is_empty())
-		if not checkpoint_error.is_empty(): push_warning(checkpoint_error)
+	if not Checkpoints.pending_quick.is_empty():
+		var scene := get_tree().current_scene
+		var paused := get_tree().paused
+		if scene!=null:
+			if scene.has_method("is_system_menu_open") and scene.is_system_menu_open(): paused = true
+			if scene.has_method("is_save_browser_open") and scene.is_save_browser_open(): paused = true
+		var safe: bool = scene!=null and scene.has_method("can_save_timed_checkpoint") and scene.can_save_timed_checkpoint()
+		Checkpoints.retry_pending(0.0 if paused else delta,Metadata.active_path,safe and not paused)
 	elapsed += delta
 	if elapsed >= 30.0:
 		elapsed = 0.0

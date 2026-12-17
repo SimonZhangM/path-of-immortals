@@ -125,7 +125,6 @@ func render_results() -> void:
 			var result: Control=screen.result_view
 			check(result.get_global_rect().encloses(result.confirm_button.get_global_rect()),"confirmation fits at "+str(width))
 			check(result.get_global_rect().encloses(result.summary.get_global_rect()),"result text fits at "+str(width))
-			check(result.current_value.get_theme_font_size("font_size")==32,"result text uses readable 32px design font")
 			if label=="failure":
 				check(result.notice.get_rect()==Rect2(1830,990,545,105),"failure notice stays in its gold container")
 			await capture(label+"-result-"+str(width))

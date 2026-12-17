@@ -53,6 +53,7 @@ func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: flo
 		if expected:
 			var displayed := str(ceili(values[key])) if key == "hp" else EffectSystem.number_text(values[key])
 			check(effect.damage_labels[key].text == "-" + displayed, "displayed loss for " + key)
+			check(effect.damage_labels[key].get_theme_font_size("font_size") == 30, "same loss font for " + key)
 	return effect
 
 func check_misses(game: GameManager, ui: Control) -> void:
@@ -78,6 +79,7 @@ func check_misses(game: GameManager, ui: Control) -> void:
 		var effect: HitFeedback = target_card.hit_effects.back()
 		var label := effect._numbers.get_child(0) as Label
 		check(effect._numbers.get_child_count() == 1 and label.text == "miss", "only lowercase miss is shown")
+		check(label.get_child_count() == 0, "ordinary misses have no talisman moons")
 		check(label.get_theme_color("font_color") == Color.WHITE, "miss text is white")
 		check(not effect.show_slash and effect.damage_labels.is_empty(), "no slash or damage value for a miss")
 	check(sounds.is_empty(), "misses do not play impact audio")
@@ -94,6 +96,77 @@ func check_misses(game: GameManager, ui: Control) -> void:
 		check(effect._numbers.position.y > origin.y and effect._numbers.modulate.a < 1, "miss drifts and fades like damage")
 		effect._process(0.5)
 		check(effect.is_queued_for_deletion(), "miss popup is removed after the usual lifetime")
+
+func check_bifeng(game: GameManager, ui: Control) -> void:
+	var sounds: Array[String] = []
+	ui.game_audio.sound_played.connect(func(kind: String): sounds.append(kind))
+	var sim := game.simulation
+	var id := "base.map_item.talisman_bifengfu"
+	for panel in [ui.ally_panel, ui.enemy_panel]:
+		clear_hits(ui)
+		var target: PartyMemberState = panel.members[0]
+		var card: PartyMemberCard = panel.cards[0]
+		target.temporary_effects[id] = {"talisman":true, "family":id, "name":"避锋符", "kind":"avoid_attack", "charges":2, "until":sim.state.time_usec+10000000}
+		for remaining in [1,0]:
+			check(sim.talismans.block(target, sim.state.time_usec), "guard actually spent a charge")
+			game.presentation_events.emit(sim.drain_events())
+			check(target.temporary_effects.get(id,{}).get("charges",0) == remaining, "charge count after block")
+			var hit: HitFeedback = card.hit_effects.back()
+			var label: Label = hit._numbers.get_child(0)
+			check(label.text == "miss" and label.get_child_count() == 1 and label.get_child(0) is HitFeedback.BifengMoons, "one moon pair on the original miss label")
+			check(not hit.show_slash and hit.impact_sprite == null and hit.element_impact == null, "block has no attack animation")
+		check(not target.temporary_effects.has(id) and not sim.talismans.block(target, sim.state.time_usec), "spent guard is gone")
+		check(card.hit_effects.size() == 2, "one popup per block")
+		var dx := card.hit_effects[1]._numbers.position.x - card.hit_effects[0]._numbers.position.x
+		check(absf(dx) >= 120, "simultaneous moon pairs leave room for each other")
+	check(sounds.is_empty(), "guard does not add a hit sound")
+	clear_hits(ui)
+
+func check_resource_numbers(game: GameManager, ui: Control) -> void:
+	clear_hits(ui)
+	for side in 2:
+		var target: PartyMemberState = game.enemies[0] if side == 0 else game.party[0]
+		var source: PartyMemberState = game.party[0] if side == 0 else game.enemies[0]
+		var card: PartyMemberCard = ui.enemy_panel.cards[0] if side == 0 else ui.ally_panel.cards[0]
+		var hit := actual_hit(game, ui, side, 50, 0, 0, 18)
+		target.spirit = 20
+		target.stamina = 20
+		game.simulation.cultivation.resource_tick(target, "枯脉", {}, 6, source, 0)
+		game.presentation_events.emit(game.simulation.drain_events())
+		card.show_drain("spirit", 0)
+		check(card.hit_effects.size() == 3, "one HP, one spirit and one stamina loss on victim only")
+		if card.hit_effects.size() != 3: continue
+		for index in [1, 2]:
+			var effect := card.hit_effects[index]
+			effect.set_process(false)
+			var key: String = ["hp","spirit","stamina"][index]
+			check(not effect.show_slash and effect.damage_labels.has(key), "silent drain without slash: " + key)
+			if not effect.damage_labels.has(key): continue
+			var label: Label = effect.damage_labels[key]
+			check(label.text == "-" + EffectSystem.number_text(20 - target.get(key)), "actual loss: " + key)
+	await settle()
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		var shot := root.get_texture().get_image()
+		var portrait: Control = ui.ally_panel.cards[0].portrait
+		var center := portrait.get_global_transform_with_canvas() * (portrait.size * 0.5)
+		shot.get_region(Rect2i(Vector2i(center)-Vector2i(242,211),Vector2i(484,422))).save_png(OUT + "/resource-numbers-20261212.png")
+
+func check_side_numbers(ui: Control) -> void:
+	clear_hits(ui)
+	var card: PartyMemberCard = ui.enemy_panel.cards[0]
+	card.show_hit(10.0, 0.0, 0.0, false, true)
+	card.show_drain("spirit", 6.0)
+	card.show_miss()
+	var effects := card.hit_effects
+	check(effects[0].slot_index == 2 and effects[1].slot_index == 1, "hit and accompanying drain leave the spell center clear")
+	check(effects[2].slot_index == 0, "third event uses the remaining column")
+	effects[1].queue_free()
+	card.show_hit(7.0)
+	check(card.hit_effects.back().slot_index == 1, "reuse the free column, not a live number")
+	clear_hits(ui)
+	card.show_hit(8.0)
+	check(card.hit_effects[0].slot_index == 0, "ordinary first hit remains centered")
 
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
@@ -125,9 +198,6 @@ func run() -> void:
 		for side in 2:
 			var effect := actual_hit(game,ui,side,50,3.5,2.5,20)
 			await settle()
-			check(effect.damage_labels.armor.get_theme_color("font_color") == Color.WHITE, "white armor number")
-			check(effect.damage_labels.shield.get_theme_color("font_color") == ui.ally_panel.cards[0].barrier_status.bar.tint, "shield number matches shield bar")
-			check(effect.damage_label.get_theme_color("font_color") == HitFeedback.HP_COLOR, "HP color preserved")
 			var labels: Array = effect.damage_labels.values()
 			for i in labels.size():
 				for j in range(i+1,labels.size()):
@@ -146,8 +216,11 @@ func run() -> void:
 	zero.configure(0)
 	check(zero.damage_labels.size() == 1 and zero.damage_label.text == "-0", "all-zero hit retains existing feedback")
 	zero.queue_free()
+	await check_resource_numbers(game, ui)
+	check_side_numbers(ui)
 	clear_hits(ui)
 	await check_misses(game, ui)
+	check_bifeng(game, ui)
 	scene.queue_free()
 	await settle()
 	print("DEFENSE HIT FEEDBACK: %d checks, %d failures" % [checks, failures])

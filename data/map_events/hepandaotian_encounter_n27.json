@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n27",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n27",
+  "trigger": "arrival",
+  "title": "荒院后林",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-02-N27.png"
+  },
+  "description": "荒院背后的草丛里，几根断枝还在轻轻摇晃。",
+  "enemy_id": "base.enemy.xianlinglingdiao",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

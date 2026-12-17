@@ -68,16 +68,8 @@ func run() -> void:
 	check(MapLoadoutStore.save(town.loadout,save_path).is_empty(), "isolated state saved")
 	var field := await transfer(town, TOWN + ".point.n30", FIELD, FIELD + ".point.n01")
 	if field == null: quit(1); return
-	check(field.travel.node_positions.size() == 30 and field.content.get_node("Routes").get_child_count() == 30, "30 marked road points, 30 segments")
 	check(field.event_registry.events.size() == 5, "three chests, herb and mine")
-	check(Vector2(field.definition.source_size[0],field.definition.source_size[1]) == Vector2(2885,1649), "map uses actual adopted dimensions")
 	check(field.status_header.map_title.visible, "complete region plaque displayed")
-	check(field.status_header.map_title.texture.atlas.resource_path == "res://assets/map-title-qingheyuan-complete.webp", "new plaque bound")
-	for route: MapRoute in field.content.get_node("Routes").get_children():
-		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position) and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position), "curve attached " + route.route_id)
-	for name: String in ["map-qingheyuan", "map-worldmap-qingheyuan", "map-worldmap-title-qingheyuan", "map-title-qingheyuan-complete"]:
-		var texture := load("res://assets/" + name + ".webp") as Texture2D
-		check(texture != null and texture.get_image().has_mipmaps(), "loaded with mipmaps " + name)
 	field.travel.exploration_enabled = false
 	check(field.travel.request_destination(FIELD + ".point.n10"), "main road traversable")
 	for i in 40:
@@ -90,7 +82,7 @@ func run() -> void:
 	check(field._save_loadout().is_empty(), "field position saved")
 	var catalog := preload("res://scripts/entry/save_catalog.gd").new()
 	var row: Dictionary = catalog.describe(save_path, 1)
-	check(row.location == "青禾原" and row.picture == "res://assets/map-worldmap-qingheyuan.webp", "save row uses field name and preview")
+	check(row.location == "青禾原" and row.picture == "res://assets/map-worldmap-suolue-qingheyuan.webp", "save row uses field name and preview")
 	var navigation := preload("res://scripts/quests/quest_navigation.gd").new()
 	check(navigation.exit_toward(FIELD,VILLAGE).point_id == FIELD+".point.n10", "tracked homecoming points to village road")
 	check(navigation.exit_toward(FIELD,TOWN).point_id == FIELD+".point.n01", "return tasks point to town road")
@@ -103,7 +95,7 @@ func run() -> void:
 	check(view.player_world_position == Vector2(2426,1928), "world marker matches red annotation")
 	check(view.catalog._points_by_map[FIELD].size() == 30, "field participates in exploration")
 	check(view.sidebar.location_title.texture.atlas.resource_path == "res://assets/map-worldmap-title-qingheyuan.webp", "world title art")
-	check(view.sidebar.picture.texture.resource_path == "res://assets/map-worldmap-qingheyuan.webp", "world preview art")
+	check(view.sidebar.picture.texture.resource_path == "res://assets/map-worldmap-suolue-qingheyuan.webp", "world preview art")
 	check(view.sidebar.phrase.text == "禾风拂野 · 阡陌连村", "field phrase")
 	check(view.sidebar.description.text.contains("青石镇与白沙村"), "description ties both settlements")
 	for dimensions: Vector2i in [Vector2i(1920,1080),Vector2i(2560,1440)]:

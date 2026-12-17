@@ -1,0 +1,47 @@
+{
+  "id": "base.organ.shouheweng_bangxinmu",
+  "name": "梆心木",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-shouheweng-bangxinmu.png",
+  "cooldown": 4.0,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "巡田梆",
+    "clapper_cue": true,
+    "equipment_rules": {
+      "op": "attack_bonus",
+      "condition": "every_n",
+      "count": 3,
+      "ratio": 1.0
+    },
+    "hit_chance": 0.9,
+    "physical_attack": true
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 11,
+      "damage_type": "钝击"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.wood"
+  ]
+}

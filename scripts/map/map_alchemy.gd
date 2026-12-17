@@ -2,15 +2,27 @@ extends RefCounted
 ## Authored recipes and atomic borrowed-furnace production. UI never rolls yields.
 const PATH := "res://data/alchemy/recipes.json"
 const FUNCTIONS := {"recovery":"回复调养","support":"增益辅助","cleanse":"净化解厄"}
+static var _recipes_cache: Array = []
 
 static func recipes() -> Array:
-	var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	return raw if raw is Array else []
+	if _recipes_cache.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		if raw is Array: _recipes_cache = raw
+	return _recipes_cache.duplicate(true)
 
 static func recipe(id: String) -> Dictionary:
-	for row: Dictionary in recipes():
-		if row.id == id: return row
+	if _recipes_cache.is_empty(): recipes()
+	for row: Dictionary in _recipes_cache:
+		if row.id == id: return row.duplicate(true)
 	return {}
+
+static func _required_realm_name(state: MapLoadoutState, order: int) -> String:
+	if state == null or state.registry == null: return ""
+	var realms: Array = CultivationGrowth.rules().get("realms", [])
+	if order >= 0 and order < realms.size():
+		var rank := state.registry.get_cultivation("base.cultivation." + str(realms[order].id))
+		if not rank.is_empty(): return str(rank.name)
+	return ""
 
 static func function_key(record: Dictionary, records: Dictionary = {}) -> String:
 	if record.get("category") == "pill_recipe":
@@ -18,16 +30,18 @@ static func function_key(record: Dictionary, records: Dictionary = {}) -> String
 	return str(record.get("pill_function",""))
 
 static func bag_count(state: MapLoadoutState, id: String) -> int:
+	if state == null or state.storage == null: return 0
 	var count := 0
 	for row: Dictionary in state.storage.entries():
 		if row.item_id == id: count += row.units.size()
 	return count
 
 static func owned_recipes(state: MapLoadoutState) -> Array:
+	if state == null: return []
 	var result := []
 	for row: Dictionary in recipes():
 		if bag_count(state,row.id) == 0: continue
-		row.category = FUNCTIONS.get(function_key(state.records[row.output_item_id]),"")
+		row.category = FUNCTIONS.get(function_key(state.records.get(row.output_item_id,{})),"")
 		row.yield_min = row.base_yield
 		row.yield_max = row.base_yield
 		result.append(row)
@@ -44,7 +58,8 @@ static func validation_error(records: Dictionary) -> String:
 		ids[row.id] = true
 		var product: Dictionary = records.get(row.get("output_item_id",""),{})
 		if product.get("category") != "pill" or not FUNCTIONS.has(product.get("pill_function","")): return "丹方成品或功能分类无效。"
-		if records[row.id].recipe_output_item_id != row.output_item_id or records[row.id].quality != product.quality: return "丹方与成品不一致。"
+		var recipe_record: Dictionary = records.get(row.id,{})
+		if recipe_record.get("recipe_output_item_id","") != row.output_item_id or recipe_record.get("quality","") != product.get("quality",""): return "丹方与成品不一致。"
 		if not row.get("description") is String or row.description.strip_edges().is_empty(): return "丹方缺少说明。"
 		for key in ["base_yield","stone_cost","days"]:
 			if not WorldCalendar.integer_between(row.get(key),1,1000): return "丹方数值无效："+key
@@ -60,14 +75,19 @@ static func validation_error(records: Dictionary) -> String:
 static func unavailable_reason(state: MapLoadoutState, row: Dictionary, batches: int) -> String:
 	if state == null or state.inventory.locked: return "当前不能炼丹。"
 	if row.is_empty() or batches < 1 or batches > MapShop.MAX_QUANTITY: return "丹方或炼制次数无效。"
-	if bag_count(state,row.id) < 1: return "请先将这张丹方放入储物袋。"
-	if int(state.registry.get_cultivation(state.cultivation_rank_id).order) < int(row.required_realm_order): return "炼气期起才可借炉炼制此丹。"
-	if state.spirit_stones < int(row.stone_cost)*batches: return "灵石不足，无法支付炉资。"
-	for part: Dictionary in row.materials:
-		if bag_count(state,part.item_id)<int(part.quantity)*batches: return "材料不足："+str(state.records[part.item_id].name)
+	if bag_count(state,str(row.get("id",""))) < 1: return "请先将这张丹方放入储物袋。"
+	var required_order := int(row.get("required_realm_order",0))
+	var rank: Dictionary = state.registry.get_cultivation(state.cultivation_rank_id) if state.registry != null else {}
+	if int(rank.get("order",-1)) < required_order:
+		var realm_name := _required_realm_name(state, required_order)
+		return ("%s期起才可借炉炼制此丹。" % realm_name) if not realm_name.is_empty() else "修为不足，尚不可借炉炼制此丹。"
+	if state.spirit_stones < int(row.get("stone_cost",0))*batches: return "灵石不足，无法支付炉资。"
+	for part: Dictionary in row.get("materials",[]):
+		var item_id := str(part.get("item_id",""))
+		if bag_count(state,item_id)<int(part.get("quantity",0))*batches: return "材料不足："+str(state.records.get(item_id,{}).get("name",item_id))
 	if state.purchase_serial >= 1000000000: return "生产流水已达上限。"
 	var trial_calendar := state.calendar.duplicate(true)
-	return WorldCalendar.advance(trial_calendar,int(row.days)*batches,"alchemy_preview")
+	return WorldCalendar.advance(trial_calendar,int(row.get("days",0))*batches,"alchemy_preview")
 
 static func execute(state: MapLoadoutState, id: String, batches: int, save_path: String) -> Dictionary:
 	var row := recipe(id)
@@ -86,12 +106,15 @@ static func execute(state: MapLoadoutState, id: String, batches: int, save_path:
 			if entry.item_id != part.item_id: continue
 			for unit: Dictionary in entry.units:
 				if remaining == 0: break
-				next.owned_units.erase(unit.id)
+				if not next.owned_units.erase(unit.id): continue
 				next.unit_enhancements.erase(unit.id)
 				remaining -= 1
+			if remaining == 0: break
+		if remaining > 0: return {"error":"材料扣除异常，未扣款。"}
 	var rng := RandomNumberGenerator.new()
-	# Stable retry after capacity/write failure; a successful commit advances serial.
+	# Stable retry after write failure; a successful commit advances serial.
 	rng.seed = hash("alchemy:%s:%d:%d" % [id,int(next.purchase_serial),WorldCalendar.current_day(state.calendar)])
+	var extra_chance := MapLoadoutState.Achievements.alchemy_extra_chance(candidate.achievements,0.0)
 	var produced := 0
 	var successes := 0
 	var yields: Array[int] = []
@@ -100,19 +123,18 @@ static func execute(state: MapLoadoutState, id: String, batches: int, save_path:
 		if rng.randf() < float(row.success_percent)/100.0:
 			successes += 1
 			amount = int(row.base_yield)
-			if rng.randf() < MapLoadoutState.Achievements.alchemy_extra_chance(candidate.achievements,0.0): amount += 1
+			if rng.randf() < extra_chance: amount += 1
 		produced += amount
 		yields.append(amount)
 	for index in produced:
 		var unit_id := "alchemy.%d.%d" % [int(next.purchase_serial),index]
 		if next.owned_units.has(unit_id): return {"error":"生产流水冲突。"}
 		next.owned_units[unit_id] = row.output_item_id
-	# Compare the finished inventory to the bag at the start of the order.
+	# Validate the updated ledger; produced pills always enter the carried bag.
 	error = candidate.restore(next,true)
 	if not error.is_empty(): return {"error":error}
-	for index in yields.size():
-		if yields[index] > 0:
-			MapLoadoutState.Achievements.record_alchemy(candidate, yields[index], "%d.%d" % [int(next.purchase_serial),index], row.output_item_id)
+	if produced > 0:
+		MapLoadoutState.Achievements.record_alchemy(candidate, produced, str(int(next.purchase_serial)), row.output_item_id)
 	error = candidate.advance_days(int(row.days)*batches,"alchemy:"+id)
 	if error.is_empty(): error = MapLoadoutStore.save(candidate,save_path)
 	if not error.is_empty(): return {"error":error}

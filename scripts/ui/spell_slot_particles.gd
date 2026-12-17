@@ -37,6 +37,7 @@ class Palette:
 
 static var _halo: GradientTexture2D
 static var _palettes: Dictionary[String, Palette] = {}
+static var _silver := Palette.new(Color("f8fbff"), Color("a6b5c8"), Color("656e80"), Color("c3cbd7"))
 static var _rim_indices := PackedInt32Array()
 static var _rim_uvs := PackedVector2Array()
 static var _rim_normals := PackedVector2Array()
@@ -90,11 +91,11 @@ static func _paint_band(canvas: Control, rect: Rect2, strength: float, band: Gra
 	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _rim_indices, points,
 		PackedColorArray([Color(1, 1, 1, strength)]), _rim_uvs, PackedInt32Array(), PackedFloat32Array(), band.get_rid())
 
-static func paint(canvas: Control, rect: Rect2, element: String, time: float, burst_start: float = -1.0) -> void:
+static func paint(canvas: Control, rect: Rect2, element: String, time: float, burst_start: float = -1.0, silver := false) -> void:
 	var releasing := burst_start >= 0.0
 	var progress := clampf((time - burst_start) / BURST_SECONDS, 0.0, 1.0) if releasing else 0.0
 	var rim_strength := 1.0 - smoothstep(0.30, 0.92, progress) if releasing else 0.87 + 0.09 * sin(time * 3.0)
-	var palette := _palette(element)
+	var palette := _silver if silver else _palette(element)
 	_paint_band(canvas, rect, rim_strength, palette.band)
 	var glint_points: Array = ELEMENT_GLINTS.get(element, GLINT_POINTS)
 

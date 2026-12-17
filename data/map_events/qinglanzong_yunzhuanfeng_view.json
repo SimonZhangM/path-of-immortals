@@ -6,60 +6,61 @@
   "title": "青岚宗·云篆峰",
   "description": "符箓传承之峰，以笔引灵，以篆载法。",
   "presentation": {
-    "background": "res://assets/map-qinglanzong-yunzhuanfeng-fengkou.webp",
+    "background": "res://assets/map-quyu-qinglanzong-yunzhuanfeng.png",
+    "native_content_rect": [97, 79, 1774, 1047],
     "source_size": [
       1963,
       1233
     ],
     "title_rect": [
-      310,
-      146,
-      425,
-      55
+      379,
+      184,
+      382,
+      50
     ],
-    "title_font_size": 35,
+    "title_font_size": 32,
     "description_rect": [
-      294,
-      209,
-      449,
-      32
+      364,
+      241,
+      404,
+      29
     ],
-    "description_font_size": 21,
+    "description_font_size": 19,
     "return_rect": [
-      1465,
-      140,
-      307,
-      60
+      1419,
+      177,
+      277,
+      55
     ],
     "markers": [
       {
         "id": "base.location_marker.yunzhuanfeng.inheritance",
         "text": "传承殿",
         "icon": "res://assets/UI-map-qinglanzong-changqingfeng-chuanchengwailang.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          1034.15,
-          367.45,
-          231.7,
-          79.1
+          1015.735,
+          385.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          1034.15,
-          367.45,
-          231.7,
-          79.1
+          1015.735,
+          385.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          1106.15,
-          387.05,
-          145,
-          41.65
+          1080.535,
+          403.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          1049.65,
-          384.7,
-          46,
-          46
+          1029.685,
+          400.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "殿前的紫色幡布被风吹得翻卷，露出一行行曲折的纹样。你正仰头辨认，几名弟子已从阶上走过，低声念着什么，你没能听清。"
@@ -72,30 +73,30 @@
         "id": "base.location_marker.yunzhuanfeng.workshop",
         "text": "制符坊",
         "icon": "res://assets/UI-map-qinglanzong-yunzhuanfeng-zhifufang.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          1009.15,
-          817.45,
-          231.7,
-          79.1
+          781.735,
+          640.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          1009.15,
-          817.45,
-          231.7,
-          79.1
+          781.735,
+          640.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          1081.15,
-          837.05,
-          145,
-          41.65
+          846.535,
+          658.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          1024.65,
-          834.7,
-          46,
-          46
+          795.685,
+          655.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "坊内安静得能听见纸张挪动的声音。一人伏案运笔，画到中途忽然停住，把纸推到一旁，又重新铺开一张。你看着那张被弃下的纸，没瞧出哪里出了错。"
@@ -108,30 +109,30 @@
         "id": "base.location_marker.yunzhuanfeng.display",
         "text": "成符展架",
         "icon": "res://assets/UI-map-qinglanzong-yunzhuanfeng-chengfuzhanjia.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          789.15,
-          653.45,
-          231.7,
-          79.1
+          1045.735,
+          798.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          789.15,
-          653.45,
-          231.7,
-          79.1
+          1045.735,
+          798.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          861.15,
-          673.05,
-          145,
-          41.65
+          1110.535,
+          816.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          804.65,
-          670.7,
-          46,
-          46
+          1059.685,
+          813.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "架上的符纸被细夹固定着，朱色线条有疏有密。你侧过身比较相邻两张，发现末尾只差了小小一笔，身旁的弟子却看得十分认真。"
@@ -144,30 +145,30 @@
         "id": "base.location_marker.yunzhuanfeng.quiet_pavilion",
         "text": "静思亭",
         "icon": "res://assets/UI-map-qinglanzong-changqingfeng-xiuxi.webp",
-        "font_size": 30,
+        "font_size": 27,
         "plate_rect": [
-          1177.15,
-          941.45,
-          231.7,
-          79.1
+          1159.735,
+          902.405,
+          208.53,
+          71.19
         ],
         "button_rect": [
-          1177.15,
-          941.45,
-          231.7,
-          79.1
+          1159.735,
+          902.405,
+          208.53,
+          71.19
         ],
         "text_rect": [
-          1249.15,
-          961.05,
-          145,
-          41.65
+          1224.535,
+          920.045,
+          130.5,
+          37.485
         ],
         "icon_rect": [
-          1192.65,
-          958.7,
-          46,
-          46
+          1173.685,
+          917.93,
+          41.4,
+          41.4
         ],
         "inspect": {
           "description": "亭中一人闭着眼，手指却还在膝上轻轻划动。你放慢脚步从亭边走过，远处的人声渐渐听不清了，只剩风掠过幡布的轻响。"
@@ -181,32 +182,32 @@
         "text": "制符弟子",
         "plate_image": "res://assets/UI-zongmen-biaoqianpai-3.webp",
         "plate_rect": [
-          809.36,
-          760.24,
-          63.28,
-          163.52
+          691.524,
+          730.416,
+          56.952,
+          147.168
         ],
         "plate_rotation": 90,
         "button_rect": [
-          809.36,
-          760.24,
-          63.28,
-          163.52
+          691.524,
+          730.416,
+          56.952,
+          147.168
         ],
         "icon": "res://assets/UI-map-qinglanzong-changqingfeng-male.webp",
         "icon_pending": false,
-        "font_size": 24,
+        "font_size": 22,
         "text_rect": [
-          822.0,
-          816.64,
-          34,
-          99.96
+          702.9,
+          781.176,
+          30.6,
+          89.964
         ],
         "icon_rect": [
-          822.44,
-          773.04,
-          36,
-          36
+          703.296,
+          741.936,
+          32.4,
+          32.4
         ],
         "inspect": {
           "description": "你问起案边那张被搁下的符纸，制符弟子指了指末尾：“这笔转折最容易走偏。”他把纸移近些让你看，又笑道：“我也练了好几回。”"

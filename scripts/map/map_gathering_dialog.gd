@@ -11,6 +11,10 @@ const HERB_FRAME := Rect2(730,198,267,286)
 const HERB_IMAGE_BOTTOM := 413.0
 const HERB_NAME_BOTTOM := 449.0
 const FORECAST_FRAME := Rect2(1049,198,268,286)
+# The herb and mining backgrounds share the same lowered text bands.
+const SUMMARY_TEXT_OFFSET_Y := 7.0
+const YIELD_FORMAT := "获得 %d～%d %s"
+const METHOD_DETAIL_SIZE := 19
 const METHOD_TIME_BOTTOM := CARD_TOP + 185.0
 const INK := Color("fbf4bf")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
@@ -41,6 +45,7 @@ var _geometry: Array[Control] = []
 var _font: SystemFont
 var _title_font: SystemFont
 var _kai_font: SystemFont
+var _method_detail_font := FontVariation.new()
 var _idle_textures: Array[Texture2D] = []
 var _selected_textures: Array[Texture2D] = []
 var _busy := false
@@ -78,6 +83,7 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	_title_font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
 	_kai_font = SystemFont.new()
 	_kai_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	_method_detail_font.base_font = _kai_font
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.02,0.03,0.65)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -106,16 +112,16 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	later_button = _hit_button("Later", Rect2(1216,110,204,58))
 	later_button.pressed.connect(cancel)
 	later_caption = _label("稍后再说", Rect2(1216,110,178,58), 27, INK, true, true)
-	_label("预计收获", Rect2(FORECAST_FRAME.get_center().x-42,213,84,36), 20, INK, true, true)
+	_label("预计收获", Rect2(FORECAST_FRAME.get_center().x-42,213+SUMMARY_TEXT_OFFSET_Y,84,36), 20, INK, true, true)
 	var names := ["基础收获", "随机额外", options.activity+"方式", "实用工具"]
 	for row in 4:
-		var y := 257.5 + row * 41.0
+		var y := 257.5 + SUMMARY_TEXT_OFFSET_Y + row * 41.0
 		_label(names[row], Rect2(1105,y,92,35), 18, INK, false, true).name = "ForecastCaption%d" % row
 		var value := _rich_label("—", Rect2(1191,y,98,35), 19, Color("8be2bb"))
 		value.add_theme_font_override("normal_font", _kai_font)
 		value_labels.append(value)
-	# Center the note in the free band below the last row (y416) and above y484.
-	method_note = _label("", Rect2(FORECAST_FRAME.get_center().x-118,422,236,56), 18, INK, true)
+	# Center the note in the free band below the last row.
+	method_note = _label("", Rect2(FORECAST_FRAME.get_center().x-118,422+SUMMARY_TEXT_OFFSET_Y,236,56), 18, INK, true)
 	method_note.add_theme_font_override("font", _kai_font)
 	method_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	method_note.clip_text = true
@@ -124,9 +130,10 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	herb_slot.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	_place(herb_slot, HERB_FRAME)
 	var herb_center := HERB_FRAME.get_center().x
-	herb_name = _label("", Rect2(herb_center-117.5,(HERB_IMAGE_BOTTOM+HERB_NAME_BOTTOM)*0.5-17.5+options.item_name_offset_y,235,35), 26, INK, true)
+	var name_y := (HERB_IMAGE_BOTTOM+HERB_NAME_BOTTOM)*0.5-17.5+SUMMARY_TEXT_OFFSET_Y+options.item_name_offset_y
+	herb_name = _label("", Rect2(herb_center-117.5,name_y,235,35), 26, INK, true)
 	herb_name.remove_theme_font_override("font")
-	var tag_y := (HERB_NAME_BOTTOM+HERB_FRAME.end.y)*0.5-11.5+options.item_tags_offset_y
+	var tag_y := (HERB_NAME_BOTTOM+HERB_FRAME.end.y)*0.5-11.5+SUMMARY_TEXT_OFFSET_Y+options.item_tags_offset_y
 	herb_grade = _herb_tag("", Rect2(herb_center-52.5,tag_y,49,23))
 	herb_category = _herb_tag("药材", Rect2(herb_center+3.5,tag_y,49,23))
 	error_label = _label("", Rect2(herb_center-131,383,262,26), 14, Color("ffb9a8"), true)
@@ -264,11 +271,11 @@ func _build_method(index: int) -> void:
 	selection_frames.append(highlight)
 	_label(method.name, Rect2(rect.position.x+8,rect.position.y+52+options.method_name_offset_y,rect.size.x-16,39), 26, Color(method.color), true, true).name = "MethodName%d" % index
 	var forecast := options.forecast(index)
-	var gain := _label("获得 %d～%d %s" % [forecast.total_min,forecast.total_max,options.unit], Rect2(rect.position.x+76,rect.position.y+101,rect.size.x-85,38), 19)
+	var gain := _label(YIELD_FORMAT % [forecast.total_min,forecast.total_max,options.unit], Rect2(rect.position.x+76,rect.position.y+101,rect.size.x-85,38), METHOD_DETAIL_SIZE)
 	yield_labels.append(gain)
-	var time := _label("耗时 %d 天" % forecast.days, Rect2(rect.position.x+76,rect.position.y+146,rect.size.x-85,37), 19)
-	gain.add_theme_font_override("font", _kai_font)
-	time.add_theme_font_override("font", _kai_font)
+	var time := _label("耗时 %d 天" % forecast.days, Rect2(rect.position.x+76,rect.position.y+146,rect.size.x-85,37), METHOD_DETAIL_SIZE)
+	gain.add_theme_font_override("font", _method_detail_font)
+	time.add_theme_font_override("font", _method_detail_font)
 	var action: BaseButton
 	if options.text_buttons:
 		var button := Button.new()
@@ -343,7 +350,7 @@ func _refresh_selection() -> void:
 	var tool_name: String = tool.get("name", "无工具")
 	for index in action_buttons.size():
 		var gain := _forecast(index)
-		yield_labels[index].text = "获得 %d～%d %s" % [gain.total_min,gain.total_max,options.unit]
+		yield_labels[index].text = YIELD_FORMAT % [gain.total_min,gain.total_max,options.unit]
 		selection_frames[index].visible = index == selected_index
 		# Selection determines the art; pointer hover does not change it.
 		if options.text_buttons:
@@ -364,15 +371,22 @@ func _refresh_selection() -> void:
 	method_note.text = _location.get("notes", {}).get(forecast.method_id, "")
 	_fit_prose(method_note,18,14,_frame_scale())
 	var values := ["%d[color=#ffffff]%s[/color]" % [forecast.base,options.unit], "%d～%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit], forecast.name, tool_name]
-	if forecast.multiplier > 1:
+	var method: Dictionary = options.methods[selected_index]
+	if forecast.multiplier > 1 and int(method.extra_max) - int(method.extra_min) == 1:
 		values[1] = "%d或%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit]
 	for index in value_labels.size(): value_labels[index].text = "[right]%s[/right]" % values[index]
 
 func set_busy(value: bool) -> void:
 	_busy = value
+	var cursor := CURSOR_ARROW if value else CURSOR_POINTING_HAND
 	later_button.disabled = value
-	for button in method_cards: button.disabled = value
-	for button in action_buttons: button.disabled = value
+	later_button.mouse_default_cursor_shape = cursor
+	for button in method_cards:
+		button.disabled = value
+		button.mouse_default_cursor_shape = cursor
+	for button in action_buttons:
+		button.disabled = value
+		button.mouse_default_cursor_shape = cursor
 
 func cancel() -> void:
 	if _busy or not visible: return
@@ -384,13 +398,18 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed and not contains_frame_point(event.position): cancel()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+	elif event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		cancel()
 		get_viewport().set_input_as_handled()
 
 func _layout() -> void:
 	if canvas == null: return
 	var factor := _frame_scale()
+	# Split the extra width of ～ between the two spaces, keeping both numeric columns aligned.
+	var detail_size := maxi(1, roundi(METHOD_DETAIL_SIZE * factor))
+	var full_width := _kai_font.get_string_size("～", HORIZONTAL_ALIGNMENT_LEFT, -1, detail_size).x
+	var half_width := _kai_font.get_string_size("~", HORIZONTAL_ALIGNMENT_LEFT, -1, detail_size).x
+	_method_detail_font.spacing_space = -roundi(maxf(0.0, full_width - half_width) * 0.5)
 	canvas.size = (FRAME.size * factor).round()
 	canvas.position = ((size - canvas.size) * 0.5).round()
 	# Native pixel layout and integer font sizes avoid a scaled text surface at 2K.

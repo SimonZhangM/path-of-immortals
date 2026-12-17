@@ -68,7 +68,8 @@ func run() -> void:
 		var before_stamina := player.stamina
 		sim.t01.forced_rolls = [.9999, .0]
 		sim.equipment.dispatch(player, "attacked", at, {"enemy": enemy})
-		check(is_equal_approx(before_hp - enemy.hp, float([10, 13, 17][stage])), "shield direct noncritical damage despite evasion")
+		var expected_damage := float([10, 13, 17][stage]) * EffectSystem.armor_multiplier("钝击", enemy.armor_type)
+		check(is_equal_approx(before_hp - enemy.hp, expected_damage), "shield direct noncritical damage despite evasion")
 		check(sim.t01.forced_rolls.size() == 2, "shield consumes neither hit nor critical random rolls")
 		check(player.stamina == before_stamina - [2,3,4][stage], "shield stage fee paid once")
 		check(not sim.state.item_runtime.main.prepared, "shield restarts cooldown")
@@ -85,11 +86,11 @@ func run() -> void:
 		player.hp = 400
 		var before_spirit := player.spirit
 		check(sim.t01.can_activate(player, bottle, 0) and sim.equipment.can_activate("main", 0), "bottle can heal above two thirds")
-		sim.t01._activate("main", 0)
+		sim.t01.activate("main", 0)
 		check(player.hp == 400 + [6, 8, 10][stage], "bottle heals above two thirds")
 		check(player.spirit == before_spirit - [1,2,2][stage], "bottle stage fee")
 		player.hp = 499
-		sim.t01._activate("main", 0)
+		sim.t01.activate("main", 0)
 		check(player.hp == 500, "bottle reaches full hp without overflow")
 		check(not sim.equipment.can_activate("main", 0), "full bottle does not activate")
 		var full_spirit := player.spirit
@@ -112,9 +113,10 @@ func run() -> void:
 	var capped_player: PartyMemberState = capped_sim.state.teams[0][0]
 	capped_player.definition.max_stamina = 7
 	capped_player.stamina = 0
-	capped_sim.t01._activate("main", 0)
+	capped_sim.t01.activate("main", 0)
 	check(capped_player.stamina == 4, "other resource caps still floor 7*2/3 to 4")
 	var result := {"checks": checks, "failures": failures}
+	DirAccess.make_dir_recursive_absolute("res://artifacts/equipment-revision-20261118")
 	var file := FileAccess.open("res://artifacts/equipment-revision-20261118/runtime-result.json", FileAccess.WRITE)
 	file.store_string(JSON.stringify(result, "\t"))
 	file.close()

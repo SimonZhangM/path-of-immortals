@@ -7,23 +7,29 @@ var model: GDScript = preload("res://scripts/quests/quest_story.gd")
 var waiting_idle := false
 var retry_begin := ""
 var signs: RefCounted
+var recovery_dialog: MapExitDialog
 
 func _event(scene: String) -> Dictionary:
-	if model in [HomecomingQuest,MerchantRoadQuest]:
+	if model in [HomecomingQuest,MerchantRoadQuest,QinglanDepartureQuest]:
 		return model.event(scene,map.loadout)
 	return model.event(scene)
 
 func _ready() -> void:
-	map.startup_error = model.configuration_error()
 	if not map.startup_error.is_empty():
+		set_process(false)
+		return
+	var cfg_error: String = model.configuration_error()
+	if not cfg_error.is_empty():
+		map.startup_error = cfg_error
 		set_process(false)
 		return
 	var registry := MapEventRegistry.new()
 	for scene: String in model.data.scenes:
 		var event: Dictionary = _event(scene)
 		registry.events[event.id] = event
-	map.startup_error = map.dialogue.prepare(registry)
-	if not map.startup_error.is_empty():
+	var dialogue_error: String = map.dialogue.prepare(registry)
+	if not dialogue_error.is_empty():
+		map.startup_error = dialogue_error
 		set_process(false)
 		return
 	if model in [QuestStory,FishingNetQuest,MerchantRoadQuest]:
@@ -81,6 +87,16 @@ func _process(_delta: float) -> void:
 func _idle_finished() -> void:
 	if not waiting_idle: return
 	waiting_idle = false
+	if not is_instance_valid(map) or not map._location_active or not map.is_visible_in_tree() or not map.startup_error.is_empty() or MapPresentation.transitioning:
+		return
+	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open():
+		if map.event_state.active_id == model.PREFIX + "wake" and map.event_state.phase == "quest_idle":
+			map.event_state.active_id = ""
+			map.event_state.phase = ""
+			map.event_state._active_snapshot = {}
+			map.travel.paused = false
+		set_process(true)
+		return
 	begin("wake")
 
 func owns_dialogue() -> bool:
@@ -106,6 +122,10 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 
 func begin(scene: String) -> void:
 	if model==QuestStory and scene!="wake" and scene!=QuestStory.arrival(map.loadout,map.definition.id,map.travel.current_node_id): return
+	if model==FishingNetQuest and scene=="returning" and FishingNetQuest.net_unit(map.loadout).is_empty() and not FishingNetQuest.story(map.loadout).net_returned:
+		occupy(scene)
+		_show_recovery("请将渔网放回行囊，再交给许伯。")
+		return
 	occupy(scene)
 	var error: String = model.command(map.loadout,map.inventory_save_path,"begin",scene)
 	retry_begin = scene if not error.is_empty() else ""
@@ -115,15 +135,35 @@ func begin(scene: String) -> void:
 		return
 	present()
 
+func _show_recovery(message: String) -> void:
+	if recovery_dialog==null:
+		recovery_dialog = MapExitDialog.new()
+		map.add_child(recovery_dialog)
+		recovery_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		recovery_dialog.confirmed.connect(_confirm_recovery)
+	recovery_dialog.present_notice(message)
+
+func _confirm_recovery() -> void:
+	if is_instance_valid(recovery_dialog): recovery_dialog.hide()
+	finish()
+
+func handle_recovery_input(event: InputEvent) -> bool:
+	if is_instance_valid(recovery_dialog) and recovery_dialog.visible:
+		return recovery_dialog.handle_confirmation_input(event)
+	return false
+
 func advance() -> void:
 	if waiting_idle: return
+	if is_instance_valid(recovery_dialog) and recovery_dialog.visible: return
+	if model.story(map.loadout).get("reward_pending", false): return
 	if not retry_begin.is_empty():
 		begin(retry_begin)
 		return
 	var previous: String = model.story(map.loadout).active
 	var error: String = model.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
-		map.dialogue.set_line_text(DialogueJournal.render_event_line(_event(previous),int(model.story(map.loadout).line),map.loadout.narrative)+"\n"+error,false)
+		if not previous.is_empty() and model.data.scenes.has(previous):
+			map.dialogue.set_line_text(DialogueJournal.render_event_line(_event(previous),int(model.story(map.loadout).line),map.loadout.narrative)+"\n"+error,false)
 		return
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()
@@ -144,11 +184,17 @@ func present() -> void:
 			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 			map.reward_dialog.card.loadout = map.loadout
 			map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
+			if handover and FishingNetQuest.net_unit(map.loadout).is_empty():
+				map.reward_dialog.error_label.text = "请将渔网放回行囊，再交给许伯。"
+				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回取网"
 		else:
 			map.dialogue.dismiss()
 			map.reward_dialog.present(record,"灵石")
 			if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty():
 				map.reward_dialog.error_label.text = "行囊中需要苦艾叶、溪露苔各三株。备齐后再来找叶伯。"
+				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
+			elif model==HerbQuest and not HerbQuest.ready(map.loadout):
+				map.reward_dialog.error_label.text = "行囊中需要止血草%d株，请备齐后继续交付。" % HerbQuest.required_quantity()
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
 	else:
 		var event: Dictionary = _event(saved.active)
@@ -157,7 +203,13 @@ func present() -> void:
 func accept_reward() -> void:
 	if not model.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
 	map.reward_dialog.accept_button.disabled = true
-	var action := "return_for_medicine" if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty() else "accept"
+	var action := "accept"
+	if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty():
+		action = "return_for_medicine"
+	elif model==HerbQuest and not HerbQuest.ready(map.loadout):
+		action = "return_for_medicine"
+	elif model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout) and FishingNetQuest.net_unit(map.loadout).is_empty():
+		action = "return_for_net"
 	var error: String = model.command(map.loadout,map.inventory_save_path,action)
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
@@ -169,6 +221,7 @@ func accept_reward() -> void:
 	else: present()
 
 func finish() -> void:
+	if is_instance_valid(recovery_dialog): recovery_dialog.hide()
 	map.dialogue.dismiss()
 	map.event_state.active_id = ""
 	map.event_state.phase = ""

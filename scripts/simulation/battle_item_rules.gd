@@ -90,4 +90,41 @@ func has_future_recovery() -> bool:
 
 func followup(payload: Dictionary, at: int) -> void:
 	if payload.owner.hp <= 0 or payload.target.hp <= 0: return
-	sim.t01.attack_item(payload.owner, payload.target, payload.item, payload.attack, at, payload.source.duplicate(true))
+	var source: Dictionary = payload.source.duplicate(true)
+	var owner: PartyMemberState = payload.owner
+	var item: ItemData = payload.item
+	if payload.get("first_hit", false):
+		var accuracy := linked_rule(owner, item, "combo_accuracy", at)
+		if not accuracy.is_empty(): source.followup_accuracy = accuracy.rule.bonus
+	var result := sim.t01.attack_item(owner, payload.target, item, payload.attack, at, source)
+	if not payload.get("first_hit", false) or not result.hit or owner.hp <= 0 or payload.target.hp <= 0: return
+	var advance := linked_rule(owner, item, "combo_advance", at)
+	if advance.is_empty(): return
+	for entry: Dictionary in sim.cultivation.ordered(owner):
+		var id: String = entry.instance_id
+		if sim._definitions[id].id != advance.rule.target or not sim.equipment.active(id, at): continue
+		var record := unit(id)
+		if record.get("combo_advanced", false) or sim.timeline.speed(id, at) <= 0: return
+		sim.timeline.settle(id, at)
+		if sim.timeline.timers[id].cd <= 0: return
+		sim.record_trace.begin(sim.t01.record_source(owner, sim.t01.item_source(advance.id)), at, "passive")
+		if sim.timeline.change_cd(id, -roundi(advance.rule.seconds * 1_000_000), at):
+			record.combo_advanced = true
+		sim.record_trace.end()
+		return
+
+# Resolve a passive only on its triggering event, in stable board order.
+func linked_rule(owner: PartyMemberState, item: ItemData, key: String, at: int) -> Dictionary:
+	for entry: Dictionary in sim.cultivation.ordered(owner):
+		var id: String = entry.instance_id
+		var rule: Dictionary = sim._definitions[id].combat.get(key, {})
+		if rule.get("source") == item.id and sim.equipment.active(id, at):
+			return {"id": id, "rule": rule}
+	return {}
+
+func after_delay(owner: PartyMemberState, item: ItemData, at: int) -> void:
+	var link := linked_rule(owner, item, "delay_agility", at)
+	if link.is_empty(): return
+	var count := mini(link.rule.amount, int(link.rule.cap) - T01CombatRules.layers(owner, "轻灵"))
+	if count > 0:
+		sim.t01.apply_status(owner, "轻灵", count, owner, at, false, -1, sim.t01.item_source(link.id))

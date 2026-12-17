@@ -28,9 +28,15 @@ func run() -> void:
 	var five := ["", "下品", "凡品", "上品", "灵品", "玄品"]
 	var eight := ["", "下品", "下品", "凡品", "凡品", "上品", "上品", "灵品", "灵品"]
 	var examples: Array[Dictionary] = []
+	# The card mapping is shared by all books in each progression. Keep each
+	# book's own unlocks and stage awards, build all card rows only on request.
+	var full := OS.get_environment("POI_CATALOG_FULL") == "1"
+	var examples_by_curve := {}
 	for id: String in registry.library.books:
 		var book: Dictionary = registry.library.books[id]
 		var item := registry.get_item(id)
+		var sample := id in ["base.cultivation_book.wood_02", "base.cultivation_book.wood_04"]
+		if sample: examples_by_curve[int(book.max_level)] = true
 		check(state.knowledge.level(id) == 0 and state.knowledge.practice_value(id) == 0, "all books begin at zero")
 		check(not state.inventory.add_item("forbidden." + id, id, Vector2i.ZERO), "no original book may deploy")
 		check(not state.inventory.add_item("rotated." + id, id, Vector2i.ZERO, true), "rotating cannot bypass prohibition")
@@ -39,16 +45,18 @@ func run() -> void:
 		check(knowledge.acquire(registry.library, id) and knowledge.learned_spells(registry.library).is_empty(), "ownership is not learning")
 		for stage in range(int(book.max_level) + 1):
 			if stage > 0: check(knowledge.record_achievement(registry.library, id, stage, 5), "sequential stage award")
+			if book.max_level == 8:
+				check(knowledge.learned_spells(registry.library).size() == ceili(stage / 2.0), "odd stages automatically unlock spells; even stages add none")
+			if not full and not sample: continue
 			var expected: String = (eight if book.max_level == 8 else five)[stage]
 			check(MapItemQuality.book_background_quality(book.max_level, stage) == expected, "authored mastery mapping")
 			state.knowledge = knowledge
 			var row: Dictionary = state.storage_records().filter(func(record): return record.id == id)[0]
 			check(row.book_level == stage and row.quality.is_empty(), "mastery distinct from trade rarity")
 			check(row.card_frame == ("" if expected.is_empty() else MapItemQuality.background_path(expected)), "unselected branch stage already changes card")
-			if book.max_level == 8:
-				check(knowledge.learned_spells(registry.library).size() == ceili(stage / 2.0), "odd stages automatically unlock spells; even stages add none")
-			if id in ["base.cultivation_book.wood_02", "base.cultivation_book.wood_04"]: examples.append(row)
+			if sample: examples.append(row)
 		check(item.category == "book", "registered identity unchanged")
+	check(examples_by_curve.has(5) and examples_by_curve.has(8), "both mastery curves sampled")
 	state.knowledge = CultivationKnowledge.new()
 	var id := "base.cultivation_book.wood_04"
 	var row: Dictionary = state.storage_records().filter(func(record): return record.id == id)[0]

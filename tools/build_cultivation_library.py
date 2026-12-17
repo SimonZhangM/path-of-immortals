@@ -25,7 +25,7 @@ S(24,6,4,B('骤雨',cd_pct=-.25),B('聚锋',defense_damage=12)),
 S(0,8,4,B('护主',shield=50),B('返剑',counter=15),opcode='sword_screen',shield=30,absorption=.4),
 S(60,10,10,B('破军',damage_pct=.4),B('留煞',damage_pct=-.2,statuses=[H('锋痕',6),H('流血',3,'hp_damage')])),
 S(0,6,2,B('锐灵',ratio=.75),B('血锋',bleed=2),opcode='enchant',ratio=.5),
-S(0,8,3,B('疾御',cd_pct=-.25,cost_pct=-.25),B('重御',weapon_pct=.5),opcode='command_weapon'),
+S(0,8,3,B('疾御',cd_pct=-.25,weapon_cost_scale=.25),B('重御',weapon_pct=.5),opcode='command_weapon',weapon_cost_scale=.5),
 S(0,8,3,B('固元',ratio=1.5),B('返锋',return_edge=True),opcode='weapon_barrier',ratio=1),
 S(0,6,6,B('主兵',main_ratio=2),B('群兵',other_ratio=1),opcode='weapon_union',main_ratio=1,other_ratio=.5)],
 'wood':[
@@ -63,7 +63,7 @@ S(60,10,10,B('倾岳',damage_pct=.4),B('伤崩',burst_pct=.5),burst_status='重�
 S(0,8,3,B('镇身',reduction=.4),B('蓄岳',tenacity=4),opcode='guard_critical',prepared=True,reduction=.2),
 S(0,10,4,B('崩击',blunt_critical=1.75),B('震伤',injury=3),opcode='force_critical',prepared=True,blunt_pct=.2,blunt_critical=1.5),
 S(0,10,5,B('沉耗',surcharge=1),B('伤元',surcharge=.25,injury=6),opcode='tax_cast',prepared=True,surcharge=.5,injury=3),
-S(0,10,6,B('借力',ratio=1),B('镇敌',ratio=.25,statuses=[H('疲惫',2),H('重伤',2)]),opcode='armor_counter',prepared=True,ratio=.5)],
+S(20,10,6,B('借力',ratio=1.5),B('镇敌',armor_per_layer=10,statuses=[H('疲惫',1),H('重伤',1)]),opcode='armor_counter',prepared=True,ratio=1,armor_store_cap=50)],
 'wind':[
 S(10,4,2,B('疾羽',cd_pct=-.25),B('透风',damage_pct=.25),hit_bonus=.15),
 S(26,6,4,B('贯云',damage_pct=.3),B('破隙',burst_status='失衡',burst_ratio=2)),

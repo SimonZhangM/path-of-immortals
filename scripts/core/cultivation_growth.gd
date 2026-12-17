@@ -157,6 +157,14 @@ static func realm_progress(growth: Dictionary) -> Dictionary:
 		if step < 9: thresholds.append(required)
 	return {"current": current, "required": required, "thresholds": thresholds}
 
+# Both breakthrough flows commit this transition with their successful attempt.
+static func advance_realm(growth: Dictionary) -> void:
+	growth.realm = int(growth.realm) + 1
+	growth.layer = 1
+	growth.progress = 0
+	var reward := int(rules().realms[int(growth.realm)].get("entry_experience", 0))
+	if reward > 0: growth.experience = int(growth.get("experience", 0)) + reward
+
 # Returns the amount actually credited, including steps crossed this command.
 static func award(growth: Dictionary, amount: int) -> int:
 	var left := maxi(0, amount)
@@ -168,6 +176,8 @@ static func award(growth: Dictionary, amount: int) -> int:
 		if int(growth.progress) < target(growth) or int(growth.realm) == 0 or int(growth.layer) == 10: break
 		growth.layer = int(growth.layer)+1
 		growth.progress = 0
+		var reward := int(rules().realms[int(growth.realm)].get("layer_experience", 0))
+		if reward > 0: growth.experience = int(growth.get("experience", 0)) + reward
 	var after := maxima(growth)
 	for key: String in growth.resources:
 		growth.resources[key] = int(growth.resources[key]) + (int(after[key])-int(before[key]))*100
@@ -182,7 +192,7 @@ static func book_target(library: CultivationLibrary, knowledge: CultivationKnowl
 
 static func book_error(growth: Dictionary, library: CultivationLibrary, knowledge: CultivationKnowledge, book_id: String) -> String:
 	if not library.books.has(book_id): return "未知功法"
-	if not knowledge.is_admitted(book_id): return "尚未入门，需前往青岚宗对应山峰领悟"
+	if not knowledge.is_admitted(book_id): return "尚未领悟，请在储物袋中右键点击功法书"
 	var book: Dictionary = library.books[book_id]
 	if str(book.element).trim_prefix("base.element.") not in growth.roots: return "缺少对应灵根"
 	var next := knowledge.level(book_id)+1

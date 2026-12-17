@@ -70,8 +70,9 @@ func run() -> void:
 		var entry: Dictionary = QuestTracking.entries(map.loadout)[0]
 		check(not map.quest_tracker_controller._available_markers(entry).any(func(target: Dictionary): return target.point_id==event.point_id),"locate shares filtered targets")
 	check(map.quest_tracker_controller.markers.get_child_count()==2,"only two unharvested alternatives remain")
-	# Existing session respawn policy stays authoritative; do not add save flags.
-	MapEventState.session_completed.clear()
+	# Persisted 30-day gathering respawn makes unfinished targets eligible again on schedule.
+	check(map.loadout.advance_days(MapRespawnRules.gathering_days(),"test.marker.respawn").is_empty(),"advance gathering respawn window")
+	map._sync_calendar(false)
 	map.quest_tracker_controller.refresh()
 	check(map.quest_tracker_controller.markers.get_child_count()==4,"respawned unfinished targets become eligible again")
 	raw = map.loadout.snapshot()

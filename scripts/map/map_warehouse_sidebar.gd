@@ -225,14 +225,20 @@ func _present_history(state: MapLoadoutState, rows: Array[Dictionary]) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation",4)
 		history_rows.add_child(row)
-		if not receipt.all_items: _thumbnail(row,state.records[receipt.item_id],25)
+		var item_record: Dictionary = state.records.get(receipt.get("item_id", ""), {})
+		var level := int(receipt.get("enhancement_level", 0))
+		if not receipt.all_items and not item_record.is_empty():
+			_thumbnail(row, EquipmentEnhancement.record(item_record, level), 25)
 		var target := "储物袋" if receipt.withdraw else "仓库"
 		var caption := "全物品转入" + target if receipt.all_items else ("仓库 》储物袋" if receipt.withdraw else "储物袋 》仓库")
 		var description := _label(row,caption,13,MUTED)
 		description.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		description.custom_minimum_size.y = 40
-		row.tooltip_text = ("全物品" if receipt.all_items else String(state.records[receipt.item_id].name)) + "（%d件）转入%s" % [receipt.units.size(),target]
+		var item_caption := "全物品" if receipt.all_items else String(item_record.get("name", receipt.get("item_id", "")))
+		if not receipt.all_items and level > 0:
+			item_caption += "（强化+%d）" % level
+		row.tooltip_text = item_caption + "（%d件）转入%s" % [receipt.units.size(),target]
 		var undo := _button(row,"撤销",37)
 		undo.name = "Undo_%d" % receipt.operation_id
 		undo.add_theme_font_size_override("font_size",13)

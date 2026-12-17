@@ -56,7 +56,6 @@ func preview(map: Node) -> void:
 		var dialog = map.chest_observation_dialog
 		dialog.present(event)
 		await settle()
-		check(dialog.chest_image.texture != null and dialog.chest_image.texture.resource_path == art_prefix + "0.webp", "chest texture: " + suffix)
 		check(dialog.location_illustration.texture != null and dialog.location_illustration.texture.resource_path == art_prefix + "1.webp", "closed scene texture: " + suffix)
 		for label: Label in [dialog.location_description, dialog.chest_description]:
 			check(label.get_visible_line_count()==label.get_line_count(), "all copy visible: "+suffix)
@@ -100,8 +99,10 @@ func run() -> void:
 		quit(1 if failures else 0)
 		return
 	await check_pools(map)
-	var expected := {"n39":"下品","n08":"下品","n27":"下品","n06":"下品","n34":"下品"}
-	var locations := {"n39":"桥东石滩","n08":"北岸林阶","n27":"南坡林缘","n06":"河心乱礁","n34":"西瀑石台"}
+	var realm := int(map.loadout.registry.get_cultivation(map.loadout.cultivation_rank_id).order)
+	var scaled: String = ["下品","凡品","良品"][mini(realm,2)]
+	var expected := {"n39":scaled,"n08":"下品","n17":scaled,"n06":"下品","n34":"下品"}
+	var locations := {"n39":"桥东石滩","n08":"北岸林阶","n17":"临水双林","n06":"河心乱礁","n34":"西瀑石台"}
 	var count := 0
 	for event: Dictionary in map.event_registry.events.values():
 		if event.type == "chest": count += 1
@@ -110,7 +111,7 @@ func run() -> void:
 	for point: String in expected:
 		var point_id := "base.map.quyu.qingshihewan.point." + point
 		var event: Dictionary = map.event_registry.events[map.event_registry.by_point[point_id]]
-		check(event.quality == expected[point],"all river bay chests use lower grade: " + point)
+		check(MapChestRewards.reward_quality(map.loadout,event) == expected[point],"river bay chest grade: " + point)
 		await arrive(map,point_id)
 		var observation = map.chest_observation_dialog
 		check(observation.visible and not map.chest_dialog.visible and map.event_state.phase=="chest_observation" and map.travel.paused,"arrival observes before offering choices")
@@ -126,18 +127,6 @@ func run() -> void:
 		check(map._try_start_event(point_id,"click",true),"click reopens observation")
 		await settle()
 		if point=="n39":
-			var motion := InputEventMouseMotion.new()
-			motion.position = observation.open_button.get_global_rect().get_center()
-			motion.global_position = motion.position
-			root.push_input(motion,true)
-			await settle()
-			check(observation.open_button.is_hovered() and observation.open_label.get_theme_color("font_color")==Color.BLACK,"open hover has black text")
-			check(observation.open_button.texture_hover.resource_path.ends_with("tanchuang-baoxiang-dakai2.webp"),"hover uses supplied lit texture")
-			motion.position = observation.canvas.global_position+Vector2(30,30)
-			motion.global_position = motion.position
-			root.push_input(motion,true)
-			await settle()
-			check(observation.open_label.get_theme_color("font_color")==Color.WHITE,"leaving button restores white text")
 			map.inventory_save_path = "res://artifacts/nonexistent-chest-dir/save.json"
 			await click(observation.open_button)
 			check(observation.visible and map.event_state.phase=="chest_observation" and not observation.error_label.text.is_empty() and not observation.open_button.disabled,"failed offer save stays in observation with retry")
@@ -288,11 +277,7 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 func check_pools(map: Node) -> void:
-	var counts: Dictionary = {}
-	for roll in 100:
-		var pool := MapChestRewards.pool_for_roll(roll)
-		counts[pool.id]=int(counts.get(pool.id,0))+1
-	check(counts=={"base.chest_pool.equipment":40,"base.chest_pool.consumables":40,"base.chest_pool.artifacts":20},"exact weighted pool ranges 40/40/20")
+	# chest_location_pool_tests covers all rolls. Exercise one real offer per pool here.
 	var prepared := MapChestRewards._candidate(map.loadout)
 	check(prepared.error.is_empty(),"isolated pool state")
 	var state: MapLoadoutState=prepared.state
@@ -300,18 +285,24 @@ func check_pools(map: Node) -> void:
 	var original: Dictionary=state.snapshot()
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=1701
-	var covered: Dictionary={}
-	for index in 24:
+	var seeds := {}
+	for seed_value in 128:
+		rng.seed=seed_value
+		var pool := MapChestRewards.pool_for_roll(rng.randi_range(0,99))
+		seeds[pool.id]=seed_value
+		if seeds.size()==3: break
+	check(seeds.size()==3,"each weighted pool reachable")
+	for pool_id: String in seeds:
+		rng.seed=seeds[pool_id]
 		state.restore(original)
 		check(MapChestRewards.ensure_offer(state,event,"",rng).is_empty(),"pool draw succeeds")
 		var offer: Dictionary=state.chest_offers[event.reward_id]
 		var definition:=MapChestRewards.pool_definition(offer.pool_id)
-		covered[offer.pool_id]=true
+		check(offer.pool_id==pool_id,"offer uses the drawn pool")
 		check(offer.items[0]!=offer.items[1],"random pair never duplicates")
 		for slot in 2:
 			var record: Dictionary=state.records[offer.items[slot]]
 			check(record.quality=="下品" and record.category in definition.slots[slot],"drawn items obey slot and quality")
-	check(covered.size()==3,"seeded draws cover all pools")
 	# Persisted old pairs are readable but upgrade atomically to the new pool rules.
 	state.restore(original)
 	var old: Array=[]

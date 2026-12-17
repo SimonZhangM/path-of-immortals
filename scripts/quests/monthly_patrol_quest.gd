@@ -6,7 +6,7 @@ const RECEIPT := "base.map_reward.zhenwaixunhu.month."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/monthly_patrol.json"))
 
 static func initial() -> Dictionary:
-	return {"cycle":-1,"accepted_at":0,"updated_at":0,"accepted_location":"","victories":[],"active":"","line":0,"location":{},"choice_pending":false,"reward_pending":false,"completed":false}
+	return {"cycle":-1,"accepted_at":0,"updated_at":0,"accepted_location":"","victories":[],"active":"","line":0,"location":{},"notice_deferred":false,"choice_pending":false,"reward_pending":false,"completed":false}
 
 static func month(state: MapLoadoutState) -> int:
 	return WorldCalendar.current_day(state.calendar)/30
@@ -21,16 +21,25 @@ static func accepted(state: MapLoadoutState) -> bool:
 	var saved := story(state)
 	return saved.cycle==month(state) and not saved.accepted_location.is_empty()
 
+static func _can_take_patrol(state: MapLoadoutState) -> bool:
+	return int(state.growth.get("realm",0)) >= 1
+
 static func available(state: MapLoadoutState) -> bool:
-	return state.quests[QuestState.ID].counts.deliver>0 and not state.has_reward(RECEIPT+str(month(state)))
+	# Existing saves can finish a patrol accepted before the first breakthrough.
+	if accepted(state):
+		if story(state).completed: return false
+	elif not _can_take_patrol(state): return false
+	return not state.has_reward(RECEIPT+str(month(state)))
 
 static func ready(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).victories.size()>=int(data.required_victories)
 
 static func sync_month(state: MapLoadoutState) -> void:
 	var saved := story(state)
-	# An unopened offer may have cycle -1; accepted/declined offers bind to a month.
-	if saved.cycle>=0 and saved.cycle!=month(state): state.quests[ID] = initial()
+	if saved.cycle < 0: return
+	# Drop an old unaccepted prompt so it cannot resume or suppress the first Qi offer.
+	if saved.cycle != month(state) or (saved.accepted_location.is_empty() and not _can_take_patrol(state)):
+		state.quests[ID] = initial()
 
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary: return false
@@ -51,6 +60,9 @@ static func valid(raw: Variant) -> bool:
 	if raw.accepted_location.is_empty() and (not raw.victories.is_empty() or raw.completed): return false
 	if not raw.accepted_location.is_empty() and raw.cycle<0: return false
 	if raw.completed and raw.victories.size()<int(data.required_victories): return false
+	if not raw.get("notice_deferred",false) is bool: return false
+	if raw.get("notice_deferred",false) and not raw.accepted_location.is_empty(): return false
+	if raw.get("notice_deferred",false) and raw.cycle<0: return false
 	if raw.active.is_empty(): return raw.line==0 and raw.location.is_empty() and not raw.choice_pending and not raw.reward_pending
 	if raw.completed or raw.cycle<0 or not data.scenes.has(raw.active) or raw.location!=board(): return false
 	if raw.line>=data.scenes[raw.active].lines.size(): return false
@@ -61,7 +73,11 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var saved := raw.duplicate(true)
+	saved.notice_deferred = raw.get("notice_deferred",false) or raw.active=="decline"
 	for key in ["cycle","accepted_at","updated_at","line"]: saved[key] = int(saved[key])
+	if saved.active=="delivery" and saved.victories.size()<int(data.required_victories):
+		saved.active = "reminder"
+		saved.line = 0
 	return saved
 
 static func configuration_error() -> String:
@@ -75,32 +91,37 @@ static func configuration_error() -> String:
 		events[row.event_id] = true
 		points[row.point_id] = true
 	if points.size()<int(data.required_victories): return "巡护地点不足。"
+	if not data.scenes.reminder.get("no_victories") is String or data.scenes.reminder.no_victories.is_empty(): return "巡护起步提醒缺失。"
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "巡护对白配置无效。"
 		for speaker: String in scene.line_speakers:
 			if not data.speakers.has(speaker): return "巡护说话人无效。"
 	return ""
 
-static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
-	var saved := story(state)
-	if not saved.active.is_empty(): return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
+static func arrival(state: MapLoadoutState, map_id: String, point_id: String, include_deferred := false) -> String:
 	if {"map_id":map_id,"point_id":point_id}!=board() or not available(state): return ""
+	var saved := story(state)
+	# Travel can advance the date on a staged map before the next restore.
+	var current: bool = saved.cycle==month(state)
+	if current and not saved.active.is_empty(): return saved.active
+	if current and not accepted(state) and saved.get("notice_deferred",false) and not include_deferred: return ""
 	if not accepted(state): return "notice"
 	return "delivery" if ready(state) else ""
 
 static func interaction(state: MapLoadoutState, map_id: String, point_id: String) -> String:
-	var scene := arrival(state,map_id,point_id)
+	var scene := arrival(state,map_id,point_id,true)
 	if not scene.is_empty(): return scene
 	return "reminder" if accepted(state) and not story(state).completed and {"map_id":map_id,"point_id":point_id}==board() else ""
 
 static func marker_points(state: MapLoadoutState, map_id: String) -> Array[String]:
 	var result: Array[String] = []
-	if map_id==board().map_id and not arrival(state,map_id,board().point_id).is_empty(): result.append(board().point_id)
+	if map_id==board().map_id and not arrival(state,map_id,board().point_id,true).is_empty(): result.append(board().point_id)
 	return result
 
 static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 	var result: Dictionary = data.scenes[scene].duplicate(true)
 	var count: int = story(state).victories.size() if state!=null else 0
+	if scene=="reminder" and count==0: result.lines[0] = result.no_victories
 	for i in result.lines.size(): result.lines[i] = result.lines[i].replace("{count}",str(count)).replace("{remaining}",str(maxi(0,int(data.required_victories)-count)))
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	return result
@@ -127,6 +148,32 @@ static func _finish(saved: Dictionary) -> void:
 	saved.choice_pending = false
 	saved.reward_pending = false
 
+# Persist both unaccepted notices in a single transaction. Never postpone work in progress.
+static func leave_board(state: MapLoadoutState, path: String) -> String:
+	var prepared := MapLoadoutStore.candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	sync_month(next)
+	var location := board()
+	if next.map_location!=location: return "请回客栈前街口。"
+	var bounty := RiverBountyQuest.story(next)
+	var patrol := story(next)
+	if not bounty.active.is_empty() or not patrol.active.is_empty(): return "请先完成当前对白。"
+	var changed := false
+	if not bounty.notice_deferred and RiverBountyQuest.interaction(next,location.map_id,location.point_id)=="notice":
+		bounty.notice_deferred = true
+		changed = true
+	if not patrol.notice_deferred and interaction(next,location.map_id,location.point_id)=="notice":
+		patrol.cycle = month(next)
+		patrol.notice_deferred = true
+		changed = true
+	if not changed: return ""
+	var error := MapLoadoutStore.save(next,path)
+	if not error.is_empty(): return error
+	error = state.restore(next.snapshot())
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state,path,"commission_leave")
+	return error
+
 static func command(state: MapLoadoutState, path: String, action: String, scene := "") -> String:
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
@@ -143,6 +190,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		"choose_yes","choose_later":
 			if not saved.choice_pending: return ""
 			saved.choice_pending = false
+			saved.notice_deferred = action=="choose_later"
 			saved.active = "accepting" if action=="choose_yes" else "decline"
 			saved.line = 0
 			if action=="choose_yes":
@@ -191,5 +239,8 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if not ready(state) and not saved.completed: result.objectives.resize(1)
 	result.rewards = [{"kind":"spirit_stones","name":"灵石","quantity":int(data.monthly_reward),"icon":"res://assets/UI-player-status-coin.webp"}]
 	result.people = [{"name":"周秉和","portrait":data.speakers["base.npc.zhoubinghe"].portrait}]
-	result.location = {"name":"青石河湾","image":"res://assets/gamemap-qingshihewan.webp"}
+	if result.stage_id=="patrolling":
+		result.location = {"name":"青石河湾","image":"res://assets/gamemap-qingshihewan.webp"}
+	else:
+		result.location = {"name":data.accepted_location,"image":"res://assets/map-quyu-qingshizhen.webp"}
 	return result

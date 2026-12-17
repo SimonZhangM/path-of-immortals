@@ -47,6 +47,9 @@ func check_content() -> void:
 	var raw:=registry.get_item(TAL+"bifengfu").raw_data.duplicate(true)
 	raw.effects[0].charges=0
 	check(not T01Definition.runtime_error(raw).is_empty(),"invalid charges rejected")
+	var raw_dur:=registry.get_item(TAL+"bifengfu").raw_data.duplicate(true)
+	raw_dur.effects[0].duration=0
+	check(not T01Definition.runtime_error(raw_dur).is_empty(),"invalid duration rejected")
 	var mortal:=actor();mortal.set_cultivation_rank("base.cultivation.mortal")
 	check(not mortal.can_use_item(registry.get_item(TAL+"bifengfu")),"mortal cannot equip/use")
 
@@ -106,7 +109,7 @@ func check_damage_and_cost() -> void:
 	check(sim.t01.costs(p,ItemData.new(raw),0,.5)==Vector2(.4,.4),"combined half-fee then25 quantizes once")
 	check(sim.t01.costs(p,ItemData.new(raw),0,1,Vector2.ONE)==Vector2(1.5,1.5),"surcharge included before discount")
 	p.stamina=100;p.spirit=100
-	sim.t01._activate("keep",0)
+	sim.t01.activate("keep",0)
 	check(is_equal_approx(p.stamina,100-sim.t01.costs(p,sim._definitions.keep,0).x) and p.spirit==100,"real payment; no spirit restoration")
 
 func check_avoid() -> void:
@@ -139,6 +142,15 @@ func check_avoid() -> void:
 		sim.cultivation._counter_attack(p,e,10,"metal",{"damage":10,"statuses":[{"status":"破甲","target":"enemy","gate":"hit","count":2}]},0)
 		if int(e.temporary_effects.get(TAL+"bifengfu",{}).get("charges",0))<2: break
 	check(e.combat_statuses==before,"counter blocked without attached status")
+	# Base bifengfu expires at 10.0s even with remaining charges and frees the sustained slot.
+	var exp_sim:=fixture(["bifengfu","huxingfu"])
+	var ep: PartyMemberState=exp_sim.state.teams[0][0]
+	check(exp_sim.timeline.request("t0"),"timed base bifengfu activates")
+	step(exp_sim,9.9)
+	check(TalismanRules.active(ep.temporary_effects[TAL+"bifengfu"],exp_sim.state.time_usec) and not exp_sim.timeline.request("t1"),"base bifengfu still active at 9.9s")
+	step(exp_sim,.1)
+	check(not TalismanRules.active(ep.temporary_effects[TAL+"bifengfu"],exp_sim.state.time_usec) and not exp_sim.talismans.block(ep,exp_sim.state.time_usec),"base bifengfu expires at 10.0s")
+	check(exp_sim.timeline.request("t1"),"expired bifengfu frees sustained slot")
 
 func check_lamp() -> void:
 	var sim:=fixture(["chiyanfu","jingtingfu","chiyanfu"])

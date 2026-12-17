@@ -59,13 +59,19 @@ func _record_result() -> void:
 				manager.loot_summary = reward_error + " 点击离开重试。"
 				return
 			_progression_recorded = true
-		if event_id==QinglanDepartureQuest.data.battle.id:
-			# The quest records the result. The training dummy stays at the node after every bout.
+		if event_id in [QinglanDepartureQuest.data.battle.id, DeerRestQuest.data.battle.id, MerchantRoadQuest.data.battle.id]:
+			# Quest battles persist their own progress and must not pollute ordinary encounter session records.
 			_recorded = events.active_id==event_id and events.cancel_encounter()
-			if manager.simulation.state.finish_reason=="timeout":
+			if event_id==QinglanDepartureQuest.data.battle.id and manager.simulation.state.finish_reason=="timeout":
 				manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_timeout_summary if _trial_replay() else QinglanDepartureQuest.data.trial_rules.timeout_summary
 		else:
 			_recorded = events.resolve_encounter(event_id, manager.simulation.state.result)
+
+func _sync_gained_storage(state: MapLoadoutState) -> void:
+	for entry: Dictionary in state.storage.entries():
+		var gained: Array = entry.units.filter(func(unit: Dictionary): return not manager._durable_snapshot.owned_units.has(unit.id))
+		if not gained.is_empty():
+			manager.storage.put({"instance_id": gained[0].id, "item_id": entry.item_id, "units": gained})
 
 func _trial_replay() -> bool:
 	return manager._durable_loadout!=null and "trial_passed" in QinglanDepartureQuest.story(manager._durable_loadout).done
@@ -75,6 +81,7 @@ func _training_reward_summary(credited_cents: int) -> String:
 	return "本次练功获得修为 %s 点。" % amount
 
 func _award_training_retreat() -> String:
+	manager.loot_practice_caption = ""
 	var dummy := manager.enemies[0]
 	var points := QinglanDepartureQuest.training_reward("retreat",dummy.hp,dummy.maximum("hp"))
 	if points==0:
@@ -86,10 +93,20 @@ func _award_training_retreat() -> String:
 	var next: MapLoadoutState = prepared.state
 	for key: String in player_status.resources: next.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 	var credited := CultivationGrowth.award(next.growth,CultivationGrowth.cents(points))
+	var book_practice := 0
+	if credited > 0 and not next.knowledge.primary_book_id.is_empty():
+		var primary := next.knowledge.primary_book_id
+		var previous_level := next.knowledge.level(primary)
+		book_practice = CultivationGrowth.award_book(next.growth, next.registry.library, next.knowledge, primary, credited)
+		if next.knowledge.level(primary) > previous_level: next.sync_learned_spells(primary, previous_level)
 	var error := MapLoadoutStore.save(next,save_path)
 	if not error.is_empty(): return error
+	_sync_gained_storage(next)
 	manager._durable_snapshot = next.snapshot()
 	player_status.apply_growth(next.growth)
+	if book_practice > 0:
+		var book_name: String = next.registry.library.books[next.knowledge.primary_book_id].name
+		manager.loot_practice_caption = "《%s》修炼度 +%s" % [book_name, CultivationGrowth.display(book_practice / 100.0)]
 	manager.loot_summary = _training_reward_summary(credited)
 	return ""
 
@@ -117,10 +134,9 @@ func _award_victory() -> String:
 	var training_credited := 0
 	var respawn_days := int(events.registry.events[event_id].get("respawn_days",0))
 	if error.is_empty() and respawn_days>0:
-		var deadline := WorldCalendar.current_day(state.calendar)+respawn_days
-		if deadline>WorldCalendar.MAX_DAY: return "怪物重生日期超出历法范围。"
 		# Defeat deadline and loot receipt commit together; battle seconds cost no days.
-		state.encounter_cooldowns[event_id] = deadline
+		# Clamp at MAX_DAY so victories near the calendar ceiling still settle cleanly.
+		state.encounter_cooldowns[event_id] = mini(WorldCalendar.MAX_DAY, WorldCalendar.current_day(state.calendar)+respawn_days)
 	if error.is_empty() and not state.growth.is_empty() and player_status!=null:
 		for key: String in player_status.resources: state.growth.resources[key]=CultivationGrowth.cents(player_status.resources[key])
 		var rewards: Dictionary=enemy.get("progression_rewards",{})
@@ -144,9 +160,7 @@ func _award_victory() -> String:
 		error = MapLoadoutStore.save(state, save_path)
 	if not error.is_empty(): return error
 	# Publish ownership only after the inventory and first-victory receipt save.
-	for entry: Dictionary in state.storage.entries():
-		var gained: Array = entry.units.filter(func(unit: Dictionary): return not manager._durable_snapshot.owned_units.has(unit.id))
-		if not gained.is_empty(): manager.storage.put({"instance_id": gained[0].id, "item_id": entry.item_id, "units": gained})
+	_sync_gained_storage(state)
 	manager._durable_snapshot = state.snapshot()
 	manager.loot_practice_caption = ""
 	if book_practice > 0:
@@ -205,7 +219,7 @@ func return_to_map() -> String:
 		var ui := battle.get_node("MainUI")
 		await MapPresentation.change_battle_scene(battle, retained_map, ui, retained_map, false, ui.game_audio)
 		retained_map = null
-		battle.queue_free()
+		if is_instance_valid(battle): battle.queue_free()
 		return ""
 	var scene := load(map_scene_path) as PackedScene
 	if scene == null:
@@ -231,12 +245,13 @@ func return_to_map() -> String:
 	var battle := get_parent()
 	var ui := battle.get_node("MainUI")
 	await MapPresentation.change_battle_scene(battle, destination, ui, destination, false, ui.game_audio)
-	get_parent().queue_free()
+	if is_instance_valid(battle): battle.queue_free()
 	return ""
 
 func _exit_tree() -> void:
 	# If the battle is abandoned by a scene replacement, its hidden map has no
 	# future owner. Never delete the map that has just become current again.
-	if is_instance_valid(retained_map) and get_tree().current_scene != retained_map:
+	var tree := get_tree() if is_inside_tree() else null
+	if is_instance_valid(retained_map) and (tree == null or tree.current_scene != retained_map):
 		retained_map.queue_free()
 	retained_map = null

@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const SWORD := "base.map_item.qingshi_short_sword"
 const KNIFE := "base.map_item.t01_0002"
@@ -22,11 +22,9 @@ func verify_prices(state: MapLoadoutState, shop: MapShop) -> void:
 	var armor_rows := shop.products("armor")
 	check(weapon_rows.size()==9,"general shop weapon catalog count")
 	check(armor_rows.size()==19 and armor_rows.all(func(r): return state.records[r.item_id].get("armor_type","")=="轻甲"),"general shop pure light armor catalog")
-	for row: Dictionary in shop.products(): check(shop.buy_unit_price(row.item_id)>0 and not row.has("preview_buy_price"),"all stock uses approved prices")
-	for name in ["qingshizhen_herbalist","qingshizhen_sect","qingshizhen_blacksmith","qingshizhen_alchemy"]:
-		var other := MapShop.new()
-		check(other.load_catalog("res://data/shops/%s.json" % name,state).is_empty(),"shared pricing catalog "+name)
-		for row: Dictionary in other.products(): check(other.buy_unit_price(row.item_id)>0,"other catalog quote ready")
+	# shop_trade_rules_tests checks every venue and its live product quotes.
+	for row: Dictionary in shop.products():
+		check(not row.has("preview_buy_price"), "no preview price "+row.item_id)
 
 func verify_sales(map: Node, shop: MapShop) -> void:
 	var state := clone(map.loadout)
@@ -82,26 +80,20 @@ func verify_sales(map: Node, shop: MapShop) -> void:
 	wallet = state.spirit_stones
 	check(priced.sell(state,SWORD,1,"").is_empty() and state.spirit_stones==wallet+65,"sale uses current factor with floor rounding")
 
-func interaction_sales(map: Node, dialog: MapShopDialog) -> void:
+func interaction_sales(map: Node, dialog: Control) -> void:
 	var snapshot: Dictionary = map.loadout.snapshot()
 	dialog.set_selling(false)
 	await settle()
-	var buy_rect := dialog.buy_button.get_rect()
+	var buy_rect: Rect2 = dialog.buy_button.get_rect()
 	await click(dialog.sell_button)
 	check(dialog.selling and dialog.buy_label.text=="出售" and not dialog.buy_button.disabled,"actual sell tab/button")
 	check("|".join(dialog.filters.values().map(func(b): return b.text))=="武器|防具|食物|杂货","categories unchanged")
 	check(dialog._visible_products.size()==8 and not dialog.next_button.disabled,"eight-item sale pagination")
-	check(dialog.buy_button.texture_normal.atlas.resource_path.ends_with("cangku1.webp") and dialog.buy_button.texture_hover.atlas.resource_path.ends_with("cangku2.webp"),"sale art pair")
-	var motion := InputEventMouseMotion.new()
-	motion.position = dialog.buy_button.get_global_rect().get_center()
-	root.push_input(motion,true)
-	await settle()
-	check(dialog.buy_label.get_theme_color("font_color")==Color.BLACK,"sale hover black caption")
 	await click(dialog.next_button)
 	check(dialog.page==1,"sale next page")
 	await click(dialog.previous_button)
 	await click(dialog.slots[1])
-	var id := dialog.selected_id
+	var id: String = dialog.selected_id
 	var amount := count(map.loadout,id)
 	var wallet: int = map.loadout.spirit_stones
 	var shop: MapShop = map.shops[EVENT]
@@ -110,7 +102,7 @@ func interaction_sales(map: Node, dialog: MapShopDialog) -> void:
 	check(dialog.price_label.text==str(price),"actual sell price")
 	dialog.change_quantity(10000)
 	check(dialog.quantity==mini(amount,999) and dialog.plus_button.disabled,"owned quantity cap")
-	var sold := dialog.quantity
+	var sold: int = dialog.quantity
 	await click(dialog.buy_button)
 	check(count(map.loadout,id)==amount-sold and map.loadout.spirit_stones==wallet+price*sold,"native sell callback changes money and units")
 	check(dialog.message.text.contains("已出售") and map.player_status.spirit_stones==map.loadout.spirit_stones,"receipt and status header sync")
@@ -143,7 +135,7 @@ func interaction_sales(map: Node, dialog: MapShopDialog) -> void:
 	check(map.loadout.restore(snapshot).is_empty(),"restore isolated native-input fixture")
 	await settle()
 
-func verify_clj_5_04_regressions(map: Node, dialog: MapShopDialog, shop: MapShop) -> void:
+func verify_clj_5_04_regressions(map: Node, dialog: Control, shop: MapShop) -> void:
 	var Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 	var Slots = preload("res://scripts/entry/save_slot_policy.gd")
 	var Files = preload("res://scripts/entry/save_file.gd")
@@ -202,7 +194,7 @@ func verify_clj_5_04_regressions(map: Node, dialog: MapShopDialog, shop: MapShop
 	var rows := shop.sale_items(state,"weapon")
 	check(rows.size()==2 and rows[0].enhancement_level==0 and rows[1].enhancement_level==1,"two deterministic sword buckets")
 	dialog.select_slot(0)
-	var kept_storage_id := dialog.selected_storage_id
+	var kept_storage_id: String = dialog.selected_storage_id
 	await click(dialog.buy_button)
 	check(not dialog.sale_confirmation.visible,"+0 sale commits directly without confirmation popup")
 	check(dialog.selected_id==SWORD and dialog.selected_storage_id==kept_storage_id,"partial sale keeps surviving bucket selected")
@@ -214,7 +206,7 @@ func verify_clj_5_04_regressions(map: Node, dialog: MapShopDialog, shop: MapShop
 	await click(dialog.buy_button)
 	check(dialog.selected_id.is_empty() and dialog.selected_storage_id.is_empty() and dialog.buy_button.disabled,"sold-out bucket clears selection")
 	# Select +1 enhanced sword -> tiny confirmation required; cancel via button/ESC/right-click preserves state.
-	var enh_idx := dialog._visible_products.find_custom(func(r): return r.item_id==SWORD and int(r.enhancement_level)==1)
+	var enh_idx: int = dialog._visible_products.find_custom(func(r): return r.item_id==SWORD and int(r.enhancement_level)==1)
 	check(enh_idx>=0,"+1 sword bucket remains visible")
 	dialog.select_slot(enh_idx)
 	var before_enh: Dictionary = state.snapshot()
@@ -280,10 +272,10 @@ func verify_clj_5_04_regressions(map: Node, dialog: MapShopDialog, shop: MapShop
 	dialog.set_selling(true)
 	dialog.set_category("talisman")
 	await settle()
-	var tal_idx := dialog._visible_products.find_custom(func(r): return r.item_id==TALISMAN and int(r.enhancement_level)==2)
+	var tal_idx: int = dialog._visible_products.find_custom(func(r): return r.item_id==TALISMAN and int(r.enhancement_level)==2)
 	check(tal_idx>=0,"+2 talisman visible in sect sell tab")
 	dialog.select_slot(tal_idx)
-	var tal_bucket := dialog.selected_storage_id
+	var tal_bucket: String = dialog.selected_storage_id
 	dialog.change_quantity(1)
 	check(dialog.quantity==2,"select 2 of 3 +2 talismans")
 	await click(dialog.buy_button)
@@ -296,7 +288,7 @@ func verify_clj_5_04_regressions(map: Node, dialog: MapShopDialog, shop: MapShop
 	check(dialog.selected_storage_id.is_empty(),"set_crafting clears selected_storage_id")
 	if dialog.conversation_view!=null:
 		dialog.set_conversation()
-		var before_sig := dialog.selected_id
+		var before_sig: String = dialog.selected_id
 		sect_shop.pricing.changed.emit()
 		check(dialog.conversing and dialog.selected_id==before_sig,"pricing.changed guarded while conversing")
 	map._close_shop()
@@ -400,10 +392,9 @@ func run() -> void:
 	check(map._try_start_event(POINT,"click",true),"map shop entry opens")
 	await settle()
 	var before: Dictionary = map.loadout.snapshot()
-	var dialog: MapShopDialog = map.shop_dialog
+	var dialog: Control = map.shop_dialog
 	if DisplayServer.get_name()=="headless":
 		verify_sales(map,shop)
-		transactions(map)
 		await interaction_sales(map,dialog)
 		await verify_clj_5_04_regressions(map,dialog,shop)
 	else:

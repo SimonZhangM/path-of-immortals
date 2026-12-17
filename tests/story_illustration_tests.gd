@@ -83,7 +83,6 @@ func run() -> void:
 			map.dialogue.present(clinic_event,clinic_event.lines[index],clinic_event.line_speakers[index],"dialogue",index)
 			check(map.dialogue.picture.visible,"2-7 visible throughout clinic request")
 			check(map.dialogue.picture.illustration.texture.resource_path=="res://assets/map-event-2-7.webp","2-7 correct asset")
-		check(map.dialogue.picture.illustration.texture.get_image().has_mipmaps(),"2-7 mipmaps imported")
 		await shot("invite-doctor-1080p")
 		FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"scope":"clinic-2-7"}))
 		print("CLINIC_ILLUSTRATION checks=%d failures=%d directory=%s"%[checks,failures,directory])

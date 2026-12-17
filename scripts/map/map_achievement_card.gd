@@ -173,7 +173,7 @@ func finish_claim() -> void:
 	ready_button.disabled = true
 	completed_image.modulate.a = 0
 	completed_image.show()
-	_tween = create_tween()
+	_tween = create_tween().set_ignore_time_scale(true)
 	_tween.tween_property(ready_group, "modulate:a", 0.0, 0.25)
 	_tween.tween_callback(ready_group.hide)
 	_tween.tween_property(completed_image, "modulate:a", 1.0, 0.3)

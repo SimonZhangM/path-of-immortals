@@ -5,6 +5,7 @@ signal fight_requested
 signal retreat_requested
 signal intimidate_requested
 
+const INFO_INNER_TOP := 230.0 # Lower edge of the inner gold line on both dialog backgrounds.
 const INFO_CONTENT := Rect2(689,240,660,202)
 const INFO_TEXT_X := 860.0
 const INFO_TEXT_WIDTH := 489.0
@@ -181,7 +182,8 @@ func _build_action(index: int) -> void:
 	card.focus_mode = FOCUS_NONE
 	card.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	var cursor_provider := func(_point: Vector2) -> int:
-		return GameCursorManager.State.INTERACT if _action_enabled(index) else GameCursorManager.State.FORBIDDEN
+		if not _action_enabled(index): return GameCursorManager.State.FORBIDDEN
+		return GameCursorManager.State.NORMAL if _busy else GameCursorManager.State.INTERACT
 	card.set_meta("cursor_hover", cursor_provider)
 	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 		card.add_theme_stylebox_override(state, StyleBoxEmpty.new())
@@ -362,11 +364,12 @@ func _refresh_selection() -> void:
 func set_busy(value: bool) -> void:
 	_busy = value
 	later_button.disabled = value
+	later_button.mouse_default_cursor_shape = CURSOR_ARROW if value else CURSOR_POINTING_HAND
 	for index in action_buttons.size():
 		var available := _action_enabled(index)
 		action_cards[index].disabled = value or not available
 		action_buttons[index].disabled = value or not available
-		action_cards[index].mouse_default_cursor_shape = CURSOR_POINTING_HAND if available else CURSOR_ARROW
+		action_cards[index].mouse_default_cursor_shape = CURSOR_POINTING_HAND if (not value and available) else CURSOR_ARROW
 		action_buttons[index].mouse_default_cursor_shape = action_cards[index].mouse_default_cursor_shape
 		disabled_masks[index].visible = not available and not (_training and index==2)
 		if not available and selected_index == index: selected_index = -1
@@ -396,8 +399,7 @@ func _layout() -> void:
 	_layout_information(factor)
 
 func _layout_information(factor: float) -> void:
-	# Measure the three blocks before distributing the remaining space into four
-	# equal gutters. Wrapped tags/prose remain inside the painted information rim.
+	# Reserve the name row before laying out wrapped tags and prose.
 	var text_width := roundf(INFO_TEXT_WIDTH*factor)
 	var cursor := Vector2.ZERO
 	var tag_height := 0.0
@@ -419,13 +421,16 @@ func _layout_information(factor: float) -> void:
 	var block_count := 1+int(tag_height>0)+int(prose_height>0)
 	var gap := maxf(0,(available_height-name_height-tag_height-prose_height)/(block_count+1))
 	var origin := (Vector2(INFO_TEXT_X,INFO_CONTENT.position.y)-FRAME.position)*factor
-	var y := gap
-	enemy_name.position = (origin+Vector2(0,y)).round()
+	var y := name_height+2*gap
+	var tag_origin := (origin+Vector2(0,y)).round()
 	enemy_name.size = Vector2(text_width,name_height)
-	y += name_height+gap
+	enemy_name.position = (origin+Vector2(0,gap)).round()
 	if tag_height > 0:
+		var inner_top := roundf((INFO_INNER_TOP-FRAME.position.y)*factor)
+		enemy_name.position.y = roundf((inner_top+tag_origin.y-name_height)*0.5)
+		center_visible_text(enemy_name)
 		for label: Label in tag_positions:
-			label.position = (origin+Vector2(0,y)+tag_positions[label]).round()
+			label.position = tag_origin+tag_positions[label]
 		y += tag_height+gap
 	enemy_description.position = (origin+Vector2(0,y)).round()
 	enemy_description.size = Vector2(text_width,prose_height)

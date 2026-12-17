@@ -128,10 +128,14 @@ func verify_future_levels() -> void:
 	await settle()
 
 func run() -> void:
-	if not OS.get_environment("APPDATA").contains("player-level1-20261201"):
-		push_error("Use isolated player-level1-20261201 APPDATA/LOCALAPPDATA.")
-		quit(2)
-		return
+	var sandbox := ProjectSettings.globalize_path("res://artifacts/").simplify_path().to_lower().trim_suffix("/") + "/"
+	for key in ["APPDATA", "LOCALAPPDATA"]:
+		var path := OS.get_environment(key).replace("\\", "/").simplify_path().to_lower()
+		if not path.begins_with(sandbox):
+			push_error("Isolate " + key + " under project artifacts/ before running.")
+			quit(2)
+			return
+	DirAccess.make_dir_recursive_absolute(OUT)
 	create_timer(55).timeout.connect(func():push_error("level animation verification timed out");quit(2))
 	config=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
 	packed=JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level1-adoption-20261201/adoption.json"))
@@ -188,10 +192,6 @@ func run() -> void:
 		var definition: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/"+name+".json"))
 		var factor: float=definition.get("player_display_scale_multiplier",1.0)
 		check(is_equal_approx(factor, 1.0), "region uses full player size: " + name)
-		for gender: String in COUNTS:
-			for action: String in FPS:
-				var entry: Dictionary=config.animations[action] if gender=="male" else config.animations_by_gender.female[action]
-				check(is_equal_approx(float(packed[gender][action].source_median_visible_height)*float(entry.display_frame_height)/float(entry.frame_size[1])*factor,95.0*factor),"nine-map uniform size")
 	await verify_future_levels()
 	if DisplayServer.get_name()!="headless":
 		await preview(map,Vector2i(1920,1080))

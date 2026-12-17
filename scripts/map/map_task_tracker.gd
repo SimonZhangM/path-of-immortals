@@ -147,12 +147,23 @@ func _button(text: String, dimensions: Vector2) -> Button:
 	button.add_theme_font_size_override("font_size",20)
 	for kind in ["normal","hover","pressed","disabled"]:
 		var box := StyleBoxFlat.new()
-		box.bg_color = Color("102532",0.94) if kind=="normal" else Color("1d3440",0.96)
-		box.border_color = Color("52616a") if kind=="normal" else Inventory.MAIN_PANEL_BORDER_COLOR
+		if kind=="disabled":
+			box.bg_color = Color("0c1c26",0.85)
+			box.border_color = Color("3b4952")
+		else:
+			box.bg_color = Color("102532",0.94) if kind=="normal" else Color("1d3440",0.96)
+			box.border_color = Color("52616a") if kind=="normal" else Inventory.MAIN_PANEL_BORDER_COLOR
 		box.set_border_width_all(1)
 		box.set_corner_radius_all(5)
 		button.add_theme_stylebox_override(kind,box)
 	return button
+
+func set_list_available(enabled: bool) -> void:
+	if list_button==null: return
+	list_button.disabled = not enabled
+	list_button.modulate = Color.WHITE if enabled else Color(0.55,0.55,0.55)
+	list_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND if enabled else CURSOR_ARROW
+	list_button.tooltip_text = "" if enabled else "接取任务后解锁任务列表"
 
 func _icon(path: String, dimensions: Vector2) -> TextureRect:
 	var icon := TextureRect.new()

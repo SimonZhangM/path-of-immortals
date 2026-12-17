@@ -120,15 +120,18 @@ func _build_legend(heading_font: Font, regular: Font) -> void:
 			backdrop.position = Vector2(entry.icon_center[0],entry.icon_center[1])-position-backdrop.size*0.5
 			add_child(backdrop)
 		var texture := AtlasTexture.new()
-		texture.atlas = load(entry.icon_texture)
-		texture.region = texture.atlas.get_image().get_used_rect()
+		var loaded_icon := load(entry.icon_texture) as Texture2D
+		texture.atlas = loaded_icon
+		var icon_img: Image = loaded_icon.get_image() if loaded_icon != null else null
+		var icon_used: Rect2i = icon_img.get_used_rect() if icon_img != null else Rect2i()
+		texture.region = Rect2(icon_used) if icon_used.size.x > 0 and icon_used.size.y > 0 else (Rect2(Vector2.ZERO, loaded_icon.get_size()) if loaded_icon != null else Rect2(0, 0, 1, 1))
 		var icon := TextureRect.new()
 		icon.name = "LegendIcon_"+entry.id
 		icon.texture = texture
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = MOUSE_FILTER_IGNORE
-		icon.size = texture.region.size*(float(entry.icon_width)/texture.region.size.x)
+		icon.size = texture.region.size*(float(entry.icon_width)/maxf(texture.region.size.x,1.0))
 		icon.position = Vector2(entry.icon_center[0],entry.icon_center[1])-position-icon.size*0.5
 		add_child(icon)
 		var label := _label("Legend_"+entry.id,_frame_rect(entry.label_rect),regular,22,INK)
@@ -171,18 +174,31 @@ func display(location: Dictionary, region: Dictionary, counts: Dictionary) -> vo
 	percentage.text = "%.1f%%" % (counts.ratio*100.0) if counts.total > 0 else "—"
 
 func _display_title(path: String) -> void:
-	location_name.visible = path.is_empty()
-	location_title.visible = not path.is_empty()
 	if path.is_empty():
+		location_name.visible = true
+		location_title.visible = false
 		location_title.texture = null
 		return
 	if not _titles.has(path):
-		var atlas := AtlasTexture.new()
-		atlas.atlas = load(path)
-		atlas.region = atlas.atlas.get_image().get_used_rect()
-		_titles[path] = atlas
+		var loaded: Texture2D = load(path) as Texture2D if ResourceLoader.exists(path, "Texture2D") else null
+		var img: Image = loaded.get_image() if loaded != null else null
+		var used: Rect2i = img.get_used_rect() if img != null else Rect2i()
+		if loaded == null or used.size.x <= 0 or used.size.y <= 0:
+			_titles[path] = null
+		else:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = loaded
+			atlas.region = Rect2(used)
+			_titles[path] = atlas
 	var texture: AtlasTexture = _titles[path]
+	if texture == null:
+		location_name.visible = true
+		location_title.visible = false
+		location_title.texture = null
+		return
+	location_name.visible = false
+	location_title.visible = true
 	location_title.texture = texture
-	var factor := minf(64.0/texture.region.size.y,330.0/texture.region.size.x)
+	var factor := minf(64.0/maxf(texture.region.size.y,1.0),330.0/maxf(texture.region.size.x,1.0))
 	location_title.size = texture.region.size*factor
 	location_title.position = location_name.get_rect().get_center()-location_title.size*0.5

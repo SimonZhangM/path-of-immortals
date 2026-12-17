@@ -12,10 +12,12 @@ signal map_shortcuts_changed
 
 const MapShortcuts = preload("res://scripts/map/map_shortcut_state.gd")
 const BAG_CAPACITY_VERSION := 2
+const BOOK_ADMISSION_COST := 200
 var map_shortcuts: Dictionary = {}
 var is_test_save := false
 var new_game_version := 0 # Explicit formal creation; old developer saves keep their prior defaults.
 var test_allow_overcapacity_running := false
+var test_preview_all_techniques := false
 
 func _init() -> void:
 	changed.connect(sync_map_shortcuts)
@@ -23,9 +25,22 @@ func _init() -> void:
 func sync_map_shortcuts() -> void:
 	if MapShortcuts.sync(self): map_shortcuts_changed.emit()
 
+func admitted_technique_books() -> Dictionary:
+	return knowledge.admitted_books(registry.library)
+
+func can_preview_all_techniques() -> bool:
+	return is_test_save and test_preview_all_techniques
+
+func book_admission_error(book_id: String) -> String:
+	if inventory.locked: return "当前不能领悟功法。"
+	if not registry.library.books.has(book_id) or book_id not in carried_owned().values(): return "储物袋中没有该功法书。"
+	if knowledge.is_admitted(book_id): return "该功法已领悟。"
+	if int(growth.get("experience",0)) < BOOK_ADMISSION_COST: return "历练不足。"
+	return ""
+
 func map_shortcut_available(action: String) -> bool:
 	if action=="map_breakthrough": return preload("res://scripts/map/map_breakthrough_access.gd").can_open(self)
-	if action=="map_techniques": return MapShortcuts.technique_book_acquired(self)
+	if action=="map_techniques": return can_preview_all_techniques() or not admitted_technique_books().is_empty()
 	var entry := MapShortcuts.entry_for_action(action)
 	return entry.is_empty() or entry.id in map_shortcuts.get("unlocked",[])
 
@@ -317,6 +332,7 @@ func reward_candidate(reward: Dictionary) -> Dictionary:
 	candidate.board = board
 	candidate.records = records.duplicate(true)
 	candidate.storage_capacity_rules = storage_capacity_rules.duplicate(true)
+	candidate.warehouse_rules = warehouse_rules.duplicate(true)
 	candidate._seed_owned = _seed_owned.duplicate()
 	candidate.formation_icons = formation_icons.duplicate()
 	var error := candidate.restore(snapshot())
@@ -382,8 +398,10 @@ func record_for_entry(entry: Dictionary) -> Dictionary:
 
 func selection_record(selection: String) -> Dictionary:
 	if records.has(selection): return records[selection].duplicate(true)
+	var stored := storage.get_entry(selection)
+	if not stored.is_empty(): return record_for_entry(stored)
 	var item_id: String = _owned.get(selection, "")
-	if item_id.is_empty(): return {}
+	if item_id.is_empty() or not records.has(item_id): return {}
 	return EquipmentEnhancement.record(records[item_id], int(unit_enhancements.get(selection, 0)))
 
 func storage_records() -> Array:
@@ -580,7 +598,7 @@ func select_board(item_id: String) -> String:
 
 func drag_data(source: String, id: String, quantity: int = 1) -> Dictionary:
 	var entry := storage.get_entry(id) if source == "storage" else inventory.get_instance(id)
-	if entry.is_empty() or (source == "storage" and not registry.get_item(entry.item_id).key_equipment_allowed()):
+	if entry.is_empty() or (source == "storage" and (records[entry.item_id].category == "book" or not registry.get_item(entry.item_id).key_equipment_allowed())):
 		return {}
 	return {"kind": "map_loadout", "owner": get_instance_id(), "revision": revision, "source": source, "id": id, "quantity": quantity}
 
@@ -604,7 +622,7 @@ func placement_kind(data: Variant, cell: Vector2i) -> String:
 		return "place" if inventory.can_move(data.id, cell) else "invalid"
 	var item := registry.get_item(entry.item_id)
 	if item.is_consumable():
-		var matching := inventory.matching_stack(item.id)
+		var matching := inventory.matching_stack(item.id, EquipmentEnhancement.level(entry))
 		if entry.units.size() > 10:
 			return "invalid"
 		if not matching.is_empty():
@@ -647,7 +665,7 @@ func equip_random(id: String, quantity: int = 1) -> bool:
 	var entry := drag_entry(data)
 	if entry.is_empty():
 		return false
-	if not inventory.matching_stack(entry.item_id).is_empty():
+	if not inventory.matching_stack(entry.item_id, EquipmentEnhancement.level(entry)).is_empty():
 		return place(data, Vector2i.ZERO)
 	var cells := inventory.available_cells(entry.item_id)
 	if cells.is_empty():
@@ -679,6 +697,7 @@ func snapshot() -> Dictionary:
 	if new_game_version > 0: result.new_game_version = new_game_version
 	result.achievements=achievements.duplicate(true)
 	if is_test_save and test_allow_overcapacity_running: result.test_allow_overcapacity_running = true
+	if can_preview_all_techniques(): result.test_preview_all_techniques = true
 	result.version = 2
 	if not growth.is_empty():
 		result.growth = growth.duplicate(true)
@@ -733,7 +752,8 @@ func cultivation_bonus_percent() -> int:
 	return lodging + int(Achievements.bonuses(achievements).cultivation_bp) / 100
 
 func cultivation_bonus_days() -> int:
-	return maxi(0,int(lodging_bonus.expires_day)-WorldCalendar.current_day(calendar)) if not lodging_bonus.is_empty() else 0
+	var today := WorldCalendar.current_day(calendar)
+	return maxi(0,int(lodging_bonus.expires_day)-today) if not lodging_bonus.is_empty() and today>=int(lodging_bonus.start_day) else 0
 
 func advance_days(days: int, source_id: String) -> String:
 	var error := WorldCalendar.advance(calendar,days,source_id)
@@ -813,6 +833,7 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	if raw.has("is_test_save") and not raw.is_test_save is bool: return "测试存档标记无效。"
 	if not WorldCalendar.integer_between(raw.get("new_game_version", 0), 0, 1): return "正式创角版本无效。"
 	if not raw.get("test_allow_overcapacity_running", false) is bool: return "测试存档跑步设置无效。"
+	if not raw.get("test_preview_all_techniques", false) is bool: return "测试存档功法预览设置无效。"
 	var saved_stones: Variant = raw.get("spirit_stones", int(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json")).spirit_stones))
 	var saved_serial: Variant = raw.get("purchase_serial", 0)
 	var balance := read_stones(saved_stones)
@@ -1009,6 +1030,7 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	var saved_playtime: Variant = saved_info.get("playtime_ms",0)
 	Achievements.reconcile(self,int(saved_playtime) if Achievements.integer(saved_playtime) else 0,not raw.has("achievements"))
 	test_allow_overcapacity_running = saved_test and raw.get("test_allow_overcapacity_running", false)
+	test_preview_all_techniques = saved_test and raw.get("test_preview_all_techniques", false)
 	if quests[QuestState.ID].counts.deliver>0: quest_tracking.ids.erase(QuestState.ID)
 	bag_capacity = int(saved_capacity)
 	spirit_stones = balance
@@ -1030,6 +1052,8 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	for offer: Dictionary in gathering_offers.values():
 		offer.quantity = int(offer.quantity)
 		offer.days = int(offer.days)
+		for key: String in ["yield_multiplier", "base_quantity", "tool_bonus_percent", "ready_day"]:
+			if offer.has(key): offer[key] = int(offer[key])
 	map_visited = explored.duplicate(true)
 	map_location = normalized_map_location(location)
 	map_previous_location = normalized_map_location(previous_location)
@@ -1072,7 +1096,7 @@ func _validate_formation_layout(raw: Variant) -> Dictionary:
 				return {"error": "阵型叠内单位无效。"}
 			used[unit_id] = true
 		var item := registry.get_item(entry.item_id)
-		if item != null and item.category == "book": continue
+		if item != null and (item.category not in InventoryState.EQUIPPABLE_CATEGORIES or not item.key_equipment_allowed()): continue
 		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": unit_ids.duplicate()})
 	_sort_placements(placements)
 	return {"error": "", "layout": {"placements": placements}}
@@ -1107,10 +1131,24 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 				continue
 			return {"error": "修为不足，暂不可使用此物。"}
 		var item := registry.get_item(entry.item_id)
+		if item == null:
+			return {"error": "行囊存档物品未知。"}
 		var footprint := Rect2i(Vector2i(int(cell[0]), int(cell[1])), item.grid_size)
+		var level_source: Dictionary = unit_enhancements if levels == null else levels
+		var expected_level := int(level_source.get(unit_ids[0], 0))
+		var filtered_ids: Array = []
 		var units: Array = []
+		var mixed_levels := false
 		for unit_id: String in unit_ids:
+			if int(level_source.get(unit_id, 0)) != expected_level:
+				mixed_levels = true
+				if not return_unusable:
+					return {"error": "行囊叠内强化阶段不一致。"}
+				continue
+			filtered_ids.append(unit_id)
 			units.append(_unit(unit_id, entry.item_id, levels).units[0])
+		if mixed_levels:
+			push_warning("旧阵型叠内存在不同强化阶段单位，已将异阶单位保留在储物袋：" + entry.item_id)
 		if restored.put({"instance_id": entry.instance_id, "item_id": entry.item_id, "units": units}, footprint.position).is_empty():
 			var oversized := item.rule_version == 1 and item.is_consumable() and units.size() > 10
 			if return_unusable and (oversized or not restored.equipment_allowed(item)):
@@ -1124,9 +1162,9 @@ func _validate_layout(raw: Variant, available_owned: Variant = null, return_unus
 			if previous.intersects(footprint):
 				return {"error": "行囊存档物品越界或重叠。"}
 		footprints.append(footprint)
-		for unit_id: String in unit_ids:
+		for unit_id: String in filtered_ids:
 			used[unit_id] = true
-		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": unit_ids.duplicate()})
+		placements.append({"instance_id": entry.instance_id, "item_id": entry.item_id, "cell": [int(cell[0]), int(cell[1])], "unit_ids": filtered_ids.duplicate()})
 	var remaining := SharedStorage.new()
 	for id: String in owned:
 		if not used.has(id):
@@ -1190,17 +1228,22 @@ func delete_formation(id: String) -> String:
 	return "该阵型已不存在。"
 
 func apply_formation(id: String) -> String:
+	if inventory.locked:
+		return "当前不能应用阵型。"
 	var entry := find_formation(id)
 	if entry.is_empty():
 		return "该阵型已不存在。"
 	var saved := _validate_formation_layout(entry.layout)
 	if not saved.error.is_empty():
 		return saved.error
+	var carried := carried_owned()
 	var placements: Array = []
 	for placement: Dictionary in saved.layout.placements:
 		# Ownership includes equipped items. Missing units leave holes; never substitute copies.
-		placement.unit_ids = placement.unit_ids.filter(func(unit_id): return carried_owned().get(unit_id) == placement.item_id)
-		if not placement.unit_ids.is_empty():
+		var owned_ids: Array = placement.unit_ids.filter(func(unit_id): return carried.get(unit_id) == placement.item_id)
+		if not owned_ids.is_empty():
+			var target_level := int(unit_enhancements.get(owned_ids[0], 0))
+			placement.unit_ids = owned_ids.filter(func(unit_id): return int(unit_enhancements.get(unit_id, 0)) == target_level)
 			placement.instance_id = placement.unit_ids[0]
 			if not can_use_item(placement.item_id):
 				return "阵型含有超出当前境界的物品，原布局保持不变。"

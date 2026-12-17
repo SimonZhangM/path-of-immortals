@@ -128,9 +128,9 @@ func run() -> void:
 		if id=="base.spell.earth_05":
 			var spirit := manager.party[0].spirit
 			manager._process(11.5)
-			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==0 and manager.party[0].spirit==spirit,"ready guard waits for the dummy's critical without payment")
+			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==1 and not manager.party[0].mountain_guard.is_empty() and is_equal_approx(spirit-manager.party[0].spirit,3.0),"ready guard stored for three spirit")
 			manager._process(0.5)
-			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==1 and is_equal_approx(spirit-manager.party[0].spirit,3.0),"dummy's critical triggers guard once at twelve seconds for three spirit")
+			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==1 and manager.party[0].mountain_guard.is_empty() and is_equal_approx(spirit-manager.party[0].spirit,3.0),"dummy's critical spends guard without a second payment")
 		else:
 			manager._process(13)
 		check(manager.simulation.configuration_error.is_empty(),"preview settlement "+id)

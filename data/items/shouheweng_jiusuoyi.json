@@ -1,0 +1,37 @@
+{
+  "id": "base.organ.shouheweng_jiusuoyi",
+  "name": "旧蓑衣",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-shouheweng-jiusuoyi.png",
+  "cooldown": 5.0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 24,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "披蓑"
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 1
+    }
+  ],
+  "material_tags": [
+    "base.material_type.fiber"
+  ]
+}

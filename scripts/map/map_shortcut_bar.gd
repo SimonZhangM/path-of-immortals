@@ -90,7 +90,8 @@ func refresh(record: Dictionary) -> void:
 		_visible_ids=ids
 		dismiss_hint()
 		_layout()
-	if collapsed!=bool(record.get("collapsed",false)): set_collapsed(record.collapsed,false)
+	var next_collapsed := bool(record.get("collapsed",false))
+	if collapsed!=next_collapsed: set_collapsed(next_collapsed,false)
 
 func set_collapsed(value: bool, animate: bool) -> void:
 	collapsed=value
@@ -162,7 +163,7 @@ func dismiss_hint() -> void:
 	if tooltip!=null: tooltip.hide()
 
 func _show_hint() -> void:
-	if not _interactive or _hovered.is_empty() or collapsed or _animating or not is_visible_in_tree(): return
+	if not _interactive or _hovered.is_empty() or not buttons.has(_hovered) or collapsed or _animating or not is_visible_in_tree(): return
 	var button: Control=buttons[_hovered]
 	if not button.is_visible_in_tree(): return
 	tooltip.present(button.get_meta("entry"))
@@ -171,4 +172,4 @@ func _show_hint() -> void:
 	tooltip.position = Vector2(
 		center.x + float(State.config.icon_diameter) * 0.5 * _factor() + 10 * factor,
 		center.y - tooltip.POINTER_CENTER.y * factor)
-	tooltip.position.y = clampf(tooltip.position.y, 4 * factor, size.y - (tooltip.size.y + 4) * factor)
+	tooltip.position.y = clampf(tooltip.position.y, 4 * factor, maxf(4 * factor, size.y - (tooltip.size.y + 4) * factor))

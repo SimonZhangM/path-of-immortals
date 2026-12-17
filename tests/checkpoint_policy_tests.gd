@@ -1,6 +1,5 @@
 extends "res://tests/save_actions_tests.gd"
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
-const Schedule = preload("res://scripts/entry/save_checkpoint_schedule.gd")
 
 func place(map, point: String) -> void:
 	map.travel.current_node_id = point
@@ -25,7 +24,7 @@ func run() -> void:
 	var made := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"沈平","gender":"male","root_selection":{"elements":["water"]}}, registry)
 	check(made.error.is_empty(), "build isolated character and equipment")
 	var raw := Meta.stamp(made.state.snapshot(), "")
-	# The town-to-river exit opens after accepting the clinic errand.
+	# The town exit toward the paddies opens after accepting the clinic errand.
 	for goal: Dictionary in QuestState.definition.objectives:
 		raw.quests[QuestState.ID].counts[goal.id] = goal.required
 	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
@@ -49,16 +48,6 @@ func run() -> void:
 	Files.write(catalog.index_path,{"version":1,"paths":[Slots.auto_path,manual]})
 	check(catalog.entries()[0].slot==2 and catalog.entries()[1].slot==3,"legacy auto becomes 02 and existing manual becomes 03 without rewriting")
 	check(catalog.next_manual_slot().slot==4,"new manual starts after reserved system slots")
-	var schedule := Schedule.new()
-	check(not schedule.advance(599,false,true),"no auto before 600 seconds")
-	check(not schedule.advance(30,true,true) and schedule.elapsed==599,"pause does not count time")
-	check(not schedule.advance(1,false,false) and schedule.pending,"due during unsafe state waits")
-	check(not schedule.advance(1200,false,false),"long unsafe period queues only one save")
-	check(schedule.advance(0,false,true),"safe state releases pending save")
-	schedule.complete(false)
-	check(not schedule.advance(1,false,true) and schedule.advance(4,false,true),"failed write retries with backoff")
-	schedule.complete(true)
-	check(not schedule.advance(0,false,true) and schedule.elapsed==0,"successful save resets interval")
 	var clock = root.get_node("SavePlaytime")
 	clock.set_process(false)
 	var auto_hash := FileAccess.get_sha256(Slots.auto_path)
@@ -71,7 +60,7 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty() and map.inventory_save_path==Slots.working_path(),"loaded snapshot adopted into private session")
 	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash and not Session.has_save(Slots.quick_path()),"loading creates no checkpoint and preserves loaded snapshot")
-	check(map.can_save_timed_checkpoint(),"free map allows timed checkpoint")
+	check(map.can_save_timed_checkpoint(),"free map permits pending quick retries")
 	map.loadout.spirit_stones = 100000
 	check(MapLoadoutStore.save(map.loadout,map.inventory_save_path).is_empty(),"transaction session writable")
 	check(not MapLoadoutStore.save(map.loadout,Slots.auto_path).is_empty(),"ordinary writes cannot change auto snapshot")
@@ -81,24 +70,21 @@ func run() -> void:
 		map.event_state.active_id = "test.blocker"
 		map.event_state.phase = phase
 		clock._process(2)
-		check(not map.can_save_timed_checkpoint() and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"auto delayed during "+phase)
+		check(not map.can_save_timed_checkpoint() and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"02 unchanged during "+phase)
 	map.event_state.active_id = ""
 	map.event_state.phase = ""
 	map._open_system_menu()
 	clock._process(2)
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"pending auto waits while system menu open")
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"02 unchanged while system menu open")
 	map.system_menu_controller.close()
 	clock._process(0)
-	check(Files.read(Slots.auto_path).spirit_stones==100000 and not clock.schedule.pending,"pending auto saves final free-state snapshot once")
-	auto_hash = FileAccess.get_sha256(Slots.auto_path)
-	clock._process(0)
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"pending save not repeated")
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"returning to free movement leaves 02 untouched")
 	# Real purchase/sale completions update quick only, including exact currency.
 	var shop: MapShop = map.shops.values()[0]
 	var item_id: String = shop.products()[0].item_id
 	check(shop.purchase(map.loadout,item_id,1,map.inventory_save_path).is_empty(),"real purchase succeeds")
 	check(Files.read(Slots.quick_path()).spirit_stones==map.loadout.spirit_stones and Files.read(Slots.quick_path()).save_info.checkpoint_reason=="trade_buy","purchase commits quick after transaction")
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"trade does not overwrite timed auto")
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"trade does not overwrite arrival")
 	var quick_hash := FileAccess.get_sha256(Slots.quick_path())
 	check(not shop.purchase(map.loadout,item_id,0,map.inventory_save_path).is_empty() and FileAccess.get_sha256(Slots.quick_path())==quick_hash,"failed transaction does not overwrite quick")
 	check(shop.sell(map.loadout,item_id,1,map.inventory_save_path).is_empty(),"real sale succeeds")
@@ -145,7 +131,12 @@ func run() -> void:
 	# Actual map transition produces a quick checkpoint at the destination node.
 	place(map,"base.map.quyu.qingshizhen.point.n25")
 	check(map._try_open_exit(map.travel.current_node_id),"map exit opens")
-	var elapsed_before: float = clock.schedule.elapsed
+	await map._complete_exit()
+	await settle()
+	map = current_scene
+	check(map.travel.current_node_id=="base.map.quyu.hepandaotian.point.n08","town enters the northeast field road")
+	place(map,"base.map.quyu.hepandaotian.point.n07")
+	check(map._try_open_exit(map.travel.current_node_id),"field exit opens")
 	await map._complete_exit()
 	await settle()
 	map = current_scene
@@ -154,9 +145,10 @@ func run() -> void:
 		quit(1)
 		return
 	check(Files.read(Slots.quick_path()).map_location==map.loadout.map_location and Files.read(Slots.quick_path()).save_info.checkpoint_reason=="map_arrival","quick records destination after valid transition")
-	check(clock.schedule.elapsed==elapsed_before,"map switch does not reset auto interval")
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"map switch preserves timed auto")
-	check(Session.resume_path(Slots.auto_path)==Slots.quick_path(),"continue chooses newer quick")
+	var arrived_auto := Files.read(Slots.auto_path)
+	check(arrived_auto.map_location == map.loadout.map_location and arrived_auto.save_info.save_kind == "auto" and arrived_auto.save_info.checkpoint_reason == "map_arrival","02 records cross-map arrival")
+	auto_hash = FileAccess.get_sha256(Slots.auto_path)
+	check(Session.resume_path(Slots.auto_path)==Slots.quick_path(),"continue prefers quick for matching arrival times")
 	# The prebattle checkpoint freezes until the settled return is committed.
 	place(map,"base.map.quyu.qingshihewan.point.n30")
 	map.event_state.completed.erase("base.map_event.qingshihewan.cliff_encounter")
@@ -187,9 +179,8 @@ func run() -> void:
 		return
 	check(Files.read(Slots.quick_path()).save_info.checkpoint_reason=="before_battle","battle entry saves quick")
 	quick_hash = FileAccess.get_sha256(Slots.quick_path())
-	clock.schedule.elapsed = 599.0
 	clock._process(2)
-	check(clock.schedule.pending and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"timer counts battle but defers auto")
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"battle keeps the arrival snapshot")
 	var manager = battle.get_node("GameManager")
 	manager.set_process(false)
 	manager.start_battle()
@@ -211,9 +202,8 @@ func run() -> void:
 		check(returned.get(field)==working.get(field),"return checkpoint matches committed " + field)
 	quick_hash = FileAccess.get_sha256(Slots.quick_path())
 	clock._process(0)
-	check(not clock.schedule.pending and FileAccess.get_sha256(Slots.auto_path)!=auto_hash,"deferred timer saves settled state after battle return")
-	# Load the older quick snapshot through the real UI router, preserving both.
-	auto_hash = FileAccess.get_sha256(Slots.auto_path)
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"battle return does not overwrite 02")
+	# Load the quick snapshot through the real UI router, preserving both.
 	map._open_save_browser()
 	controller = map.save_browser_controller
 	controller.browser.catalog = catalog

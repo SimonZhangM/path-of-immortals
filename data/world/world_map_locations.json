@@ -12,7 +12,7 @@
       "marker_width": 40,
       "map_definition": "res://data/maps/qinglanzong.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-qinglanzong.webp",
+      "picture": "res://assets/map-worldmap-suolue-qinglanzong.webp",
       "phrase": "青岚入云 · 松瀑环殿",
       "description": "循青岚山道入山，蓝瓦金檐隐现层峰之间。石阶与长桥串起庭院，古木荫下松风徐来，清瀑穿崖而落，宗门弟子往来其间。",
       "title_image": "res://assets/map-worldmap-title-qinglanzong.webp"
@@ -21,7 +21,7 @@
       "name": "青禾原", "map_id": "base.map.quyu.qingheyuan", "position": [2426, 1928], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/qingheyuan.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-qingheyuan.webp",
+      "picture": "res://assets/map-worldmap-suolue-qingheyuan.webp",
       "title_image": "res://assets/map-worldmap-title-qingheyuan.webp",
       "phrase": "禾风拂野 · 阡陌连村",
       "description": "青禾铺野，土路穿过田垄与竹篱，几户农舍散落树荫之间。此地连着青石镇与白沙村，风送稻香，往来行人循阡陌而过。"
@@ -30,7 +30,7 @@
       "name": "白沙村", "map_id": "base.map.quyu.baishacun", "position": [2511, 2061], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/baishacun.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-baishacun.webp",
+      "picture": "res://assets/map-worldmap-suolue-baishacun.webp",
       "title_image": "res://assets/map-worldmap-title-baishacun.webp",
       "phrase": "白沙映潮 · 渔火归家",
       "description": "村舍依着海崖与白沙而建，竹篱间晒着鱼干，渔人沿木栈桥归家。潮声穿过小路，炊烟从屋瓦间缓缓升起。"
@@ -39,25 +39,34 @@
       "name": "无名旧祠", "map_id": "base.map.quyu.wumingjiuci", "position": [2000, 1728], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/wumingjiuci.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-wumingjiuci.webp",
+      "picture": "res://assets/map-worldmap-suolue-wumingjiuci.webp",
       "title_image": "res://assets/map-worldmap-title-wumingjiuci.webp",
       "phrase": "苔深掩径 · 古祠生寒",
       "description": "荒草侵阶，残瓦积尘，久无人续的香火只余一庭寂静。风过朽梁，暗处窸窣作响，似有旧事尚未随岁月散尽。"
     },
     "base.world_location.qingshihewan": {
-      "name": "青石河湾", "map_id": "base.map.quyu.qingshihewan", "position": [2047, 1751], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
+      "name": "青石河湾", "map_id": "base.map.quyu.qingshihewan", "position": [2090, 1749], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/qingshihewan.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-qingshihewan.webp",
+      "picture": "res://assets/map-worldmap-suolue-qingshihewan.webp",
       "title_image": "res://assets/map-worldmap-title-qingshihewan.webp",
       "phrase": "碧水回环 · 林深藏机",
       "description": "溪水绕过青石，林影落入浅湾，岸畔药草随风轻摇。过了桥，旧径渐入山深处，草木间的兽迹与遗落之物，正等来人细察。"
+    },
+    "base.world_location.hepandaotian": {
+      "name": "河畔稻田", "map_id": "base.map.quyu.hepandaotian", "position": [2196, 1832], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
+      "map_definition": "res://data/maps/hepandaotian.json",
+      "region_id": "base.world_region.qinglanshanlu",
+      "picture": "res://assets/map-worldmap-suolue-hepandaotian.png",
+      "title_image": "res://assets/map-worldmap-title-hepandaotian.png",
+      "phrase": "古树荫浓 · 禾浪临川",
+      "description": "从青石河湾往镇上走，过了林子便是成片的稻田。路边的老树下正好歇脚。河风吹过田埂，西边荒院里传来一声木梆响。"
     },
     "base.world_location.qingshizhen": {
       "name": "青石镇", "map_id": "base.map.quyu.qingshizhen", "position": [2381, 1776], "marker_texture": "res://assets/UI-map-size1.webp", "marker_width": 40,
       "map_definition": "res://data/maps/qingshizhen.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-qingshizhen.webp",
+      "picture": "res://assets/map-worldmap-suolue-qingshizhen.webp",
       "title_image": "res://assets/map-worldmap-title-qingshizhen.webp",
       "phrase": "石桥烟火 · 山外仙缘",
       "description": "青石铺街，溪水绕屋，炉火与药香伴着市声悠悠散开。有人在此安居，也有人自此辞家，循着山路去寻仙缘。"
@@ -66,7 +75,7 @@
       "name": "叠翠峰", "map_id": "base.map.quyu.diecuifeng", "position": [2591, 1613], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/diecuifeng.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-diecuifeng.webp",
+      "picture": "res://assets/map-worldmap-suolue-diecuifeng.webp",
       "title_image": "res://assets/map-worldmap-title-diecuifeng.webp",
       "phrase": "层峦叠翠 · 古木鸣泉",
       "description": "层峦叠翠，古木盘根，清泉穿石汇入碧潭。山径绕过花林与幽谷，林间偶有灵兽出没，循路渐近青岚山门。"
@@ -74,7 +83,7 @@
     "base.world_location.qinglanshandao": {
       "name": "青岚山道", "map_id": "base.map.quyu.qinglanshandao", "position": [2748, 1628], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/qinglanshandao.json",
-      "picture": "res://assets/map-worldmap-qinglanshandao.webp",
+      "picture": "res://assets/map-worldmap-suolue-qinglanshandao.webp",
       "region_id": "base.world_region.qinglanshanlu",
       "title_image": "res://assets/map-worldmap-title-qinglanshandao.webp",
       "phrase": "石径临海 · 云开山门",
@@ -84,7 +93,7 @@
       "name": "溪源药坡", "map_id": "base.map.quyu.xiyuanyaopo", "position": [2569, 1746], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/xiyuanyaopo.json",
       "region_id": "base.world_region.qinglanshanlu",
-      "picture": "res://assets/map-worldmap-xiyuanyaopo.webp",
+      "picture": "res://assets/map-worldmap-suolue-xiyuanyaopo.webp",
       "title_image": "res://assets/map-worldmap-title-xiyuanyaopo.webp",
       "phrase": "溪声引路 · 草木含灵",
       "description": "细溪穿石而下，草木逐坡而生，晨露润着药叶，崖隙偶露矿光。采药人沿溪寻香，也在层岩之间寻觅山野的馈赠。"

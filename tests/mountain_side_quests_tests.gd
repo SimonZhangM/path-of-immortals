@@ -14,6 +14,11 @@ func finish_side(id: String, accept := true) -> void:
 func isolated_command(id: String, action: String, key := "", save_path := "") -> String:
 	return Q.command(state,path if save_path.is_empty() else save_path,id,action,key)
 
+func side_entry(id: String) -> Dictionary:
+	for entry: Dictionary in QuestTracking.entries(state):
+		if entry.id==id: return entry
+	return {}
+
 func run() -> void:
 	create_timer(240).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/mountain-sides-20261119/run-%d/"%Time.get_ticks_usec()
@@ -29,6 +34,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,RiverQuest.TOWN,8)
 	await switch_to("qingshizhen",8)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Q.configuration_error().is_empty(),"all dialogue and transfer data valid")
@@ -67,6 +73,7 @@ func run() -> void:
 	check(Q.story(state,Q.PARCEL).line==1,"saved son cursor resumes")
 	await shot("parcel-son")
 	finish_side(Q.PARCEL)
+	check(side_entry(Q.PARCEL).summary==Q.data.quests[Q.PARCEL].report_summary,"report before receiving parcel")
 	await switch_to("qingshizhen",8)
 	finish_side(Q.PARCEL,false)
 	check(Q.story(state,Q.PARCEL).reward_pending,"parcel waits for actual receipt")
@@ -75,6 +82,24 @@ func run() -> void:
 	check(state.snapshot()==before,"save failure preserves inventory and cursor")
 	map._accept_reward()
 	check(not Q.parcel_unit(state).is_empty() and "parcel" in Q.story(state,Q.PARCEL).done,"parcel actually granted")
+	check(side_entry(Q.PARCEL).summary==Q.data.quests[Q.PARCEL].parcel_summary,"parcel delivery after receipt")
+	# Simulate an older save with the parcel displaced before the first visit.
+	var parcel_id := Q.parcel_unit(state)
+	var warehouse: String = state.warehouse_rules.keys()[0]
+	var displaced := state.snapshot()
+	displaced.warehouses = {warehouse:{parcel_id:Q.data.quests[Q.PARCEL].item_id}}
+	check(state.restore(displaced)=="" and MapLoadoutStore.save(state,path)=="","save displaced parcel")
+	await switch_to("qinglanshandao",25)
+	var written: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path)).quests[Q.PARCEL]
+	check(written.active=="deliver" and written.line==0 and not written.reward_pending and written.transfers==["parcel"],"first visit saves only cursor")
+	check(map.dialogue.text_label.get_parsed_text()==Q.MISSING_PARCEL and not map.dialogue.picture.visible,"first visit shows no handover")
+	var stamp := FileAccess.get_sha256(path)
+	var blocked := state.snapshot()
+	map._advance_dialogue()
+	await settle()
+	check(not map.event_state.is_active() and not map.travel.paused and blocked==state.snapshot() and stamp==FileAccess.get_sha256(path),"dismiss without changes")
+	check(state.transfer_warehouse(warehouse,Q.data.quests[Q.PARCEL].item_id,true)=="" and Q.parcel_unit(state)==parcel_id,"return same unit")
+	check(MapLoadoutStore.save(state,path)=="","save recovery")
 	await switch_to("qinglanshandao",25)
 	finish_side(Q.PARCEL,false)
 	check(not Q.completed(state,Q.PARCEL),"no completion before handover")
@@ -92,25 +117,27 @@ func run() -> void:
 	await switch_to("qingshizhen",34)
 	check(Q.story(state,Q.NAME).active=="intro","alley starts after token")
 	finish_side(Q.NAME)
+	check(side_entry(Q.NAME).people.any(func(person): return person.name=="青年"), "journal does not reveal the young man before his introduction")
 	arrive(1)
 	check(Q.story(state,Q.NAME).active=="help","outpost help precedes shop")
 	await shot("yunshu-help")
 	finish_side(Q.NAME)
 	check(Q.xie_away(state),"Yunshu absent until snack ending")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"shop stays available while Gu watches")
-	check(map.shop_dialog.conversation_view==null and not map.shop_dialog.conversation_tab.visible,"no duplicate Yunshu counter conversation")
+	check(map.shop_dialog.conversation_view==null and map.shop_dialog.conversation_tab.visible and map.shop_dialog.conversation_tab.disabled,"no duplicate Yunshu counter conversation")
 	await shot("gu-counter")
 	map._close_shop()
 	arrive(34)
 	finish_side(Q.NAME,false)
 	var coins := state.spirit_stones
 	check(Q.story(state,Q.NAME).reward_pending,"gratitude has its own receipt")
-	check(Q.reward_record(state,Q.NAME).quantity==2,"gratitude preview shows two coins")
+	check(Q.reward_record(state,Q.NAME).quantity==6,"gratitude preview shows six coins")
 	map._accept_reward()
-	check(state.spirit_stones==coins+2,"gratitude grants exactly two coins")
+	check(state.spirit_stones==coins+6,"gratitude grants exactly six coins")
 	var after_reward := state.snapshot()
 	check(isolated_command(Q.NAME,"accept").is_empty() and state.snapshot()==after_reward,"repeat gift does not mint coins")
 	finish_side(Q.NAME)
+	check(side_entry(Q.NAME).people.any(func(person): return person.name=="陆行远"), "journal names him after confrontation")
 	arrive(9)
 	finish_side(Q.NAME,false)
 	check(Q.transfer_kind(state,Q.NAME)=="spend_coins","snacks have separate payment")
@@ -125,7 +152,7 @@ func run() -> void:
 	map.mountain_side_controller.present()
 	await shot("snack-payment")
 	map._accept_reward()
-	check(state.spirit_stones==coins+1,"snack consumes exactly one coin")
+	check(state.spirit_stones==coins+5,"snack consumes exactly one coin")
 	await switch_to("qingshizhen",9)
 	check(not Q.story(state,Q.NAME).reward_pending,"reload after payment does not charge twice")
 	finish_side(Q.NAME)
@@ -154,6 +181,7 @@ func run() -> void:
 	var journal := {}
 	for entry: Dictionary in QuestTracking.entries(state):
 		if entry.id==Q.JOURNAL: journal = entry
+	check(journal.objectives.map(func(row): return row.id)==["landing","tide","return","explore"] and not journal.objectives[-1].completed, "volume order and open exploration")
 	check(not journal.is_empty() and journal.stage_id=="ongoing","long-term task stays open")
 	check("已记录3处，已解读3处" in journal.introductions.ongoing,"journal preserves decoded counts")
 	check(not "%" in journal.introductions.ongoing,"no invented world total")

@@ -44,6 +44,7 @@
     "favorite": "收藏",
     "equipment": "器物",
     "cultivation": "功法",
+    "board": "阵盘",
     "consumable": "消耗",
     "material": "灵材",
     "key": "关键",
@@ -63,12 +64,14 @@
       "weapon",
       "armor",
       "artifact",
-      "board",
       "talisman"
     ],
     "cultivation": [
       "book",
       "spell"
+    ],
+    "board": [
+      "board"
     ],
     "consumable": [
       "pill",

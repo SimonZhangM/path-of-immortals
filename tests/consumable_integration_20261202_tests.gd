@@ -57,7 +57,7 @@ func test_batches() -> void:
 	check(shop.buy_unit_price(TAL+"chiyanfu")==6 and shop.pricing.sell_unit_price(TAL+"chiyanfu")==2,"base trade prices unchanged")
 	var rows:=Model.grouped_candidates(Model.bag_units(loadout,false,"sect"))
 	check(rows.size()==3,"picker has three stage groups rather than 30 cards")
-	check(not EquipmentEnhancement.available(TAL+"bifengfu",1),"avoid talisman explicitly not enhanced")
+	check(EquipmentEnhancement.available(TAL+"bifengfu",1) and EquipmentEnhancement.available(TAL+"bifengfu",2),"avoid talisman now supports two-stage enhancement")
 
 func test_batch_achievement() -> void:
 	batch_fixture()
@@ -84,14 +84,14 @@ func test_batch_achievement() -> void:
 func test_enhanced_effects() -> void:
 	var count:=0
 	for id: String in loadout.records:
-		if loadout.records[id].category != "talisman" or id==TAL+"bifengfu": continue
+		if loadout.records[id].category != "talisman": continue
 		count+=1
 		for level in [1,2]:
 			var item:=registry.get_item(id,level)
 			check(item!=null and int(item.combat.enhancement_level)==level,"enhanced definition resolves "+id)
 			check(item.cooldown_usec==0 and item.spirit_cost==registry.get_item(id).spirit_cost,"zero CD and unchanged mana "+id)
 			check(TalismanRules.valid_effect(item.effects[0]),"enhanced action validates "+id)
-	check(count==28,"28 enhanced talismans")
+	check(count==29,"29 enhanced talismans")
 	var sim:=staged(["chiyanfu","chiyanfu"],[2,0])
 	var p: PartyMemberState=sim.state.teams[0][0]; var e: PartyMemberState=sim.state.teams[1][0]
 	e.armor=0;e.barrier=0;var hp:=e.hp
@@ -130,6 +130,33 @@ func test_enhanced_effects() -> void:
 	sim.talismans.begin_weapon(p,sim._definitions.keep,e,source)
 	sim.talismans.after_attack(p,e,source,{"hit":false,"hp_loss":0.0},0,false)
 	check(p.stamina==109 and count_papers(p,"t0")==1 and count_papers(p,"t1")==2,"enhanced refund cannot exceed original payment")
+	# Bifengfu 3-stage duration & charge progression: 10s/2 -> 20s/2 -> 20s/3.
+	sim=staged(["bifengfu"],[0]);p=sim.state.teams[0][0]
+	check(sim.timeline.request("t0"),"bifengfu s0 casts")
+	var bf0: Dictionary=SpecialStatuses.snapshot(p,sim)["避锋符"]
+	check(bf0.until==10_000_000 and bf0.current=="剩余2次" and bf0.description.contains("10秒内") and bf0.description.contains("2次"),"bifengfu s0 10s/2")
+	step(sim,10.0)
+	check(not sim.talismans.block(p,sim.state.time_usec),"bifengfu s0 expires at 10s")
+	sim=staged(["bifengfu"],[1]);p=sim.state.teams[0][0]
+	check(sim.timeline.request("t0"),"bifengfu s1 casts")
+	var bf1: Dictionary=SpecialStatuses.snapshot(p,sim)["避锋符"]
+	check(bf1.until==20_000_000 and bf1.current=="剩余2次" and bf1.description.contains("20秒内") and bf1.description.contains("2次"),"bifengfu s1 20s/2")
+	step(sim,15.0)
+	check(sim.talismans.block(p,sim.state.time_usec) and sim.talismans.block(p,sim.state.time_usec) and not sim.talismans.block(p,sim.state.time_usec),"bifengfu s1 still blocks 2 hits at 15s")
+	sim=staged(["bifengfu"],[1]);p=sim.state.teams[0][0]
+	check(sim.timeline.request("t0"),"bifengfu s1 timer test casts")
+	step(sim,20.0)
+	check(not sim.talismans.block(p,sim.state.time_usec),"bifengfu s1 expires at 20s")
+	sim=staged(["bifengfu"],[2]);p=sim.state.teams[0][0]
+	check(sim.timeline.request("t0"),"bifengfu s2 casts")
+	var bf2: Dictionary=SpecialStatuses.snapshot(p,sim)["避锋符"]
+	check(bf2.until==20_000_000 and bf2.current=="剩余3次" and bf2.description.contains("20秒内") and bf2.description.contains("3次"),"bifengfu s2 20s/3")
+	step(sim,15.0)
+	check(sim.talismans.block(p,sim.state.time_usec) and sim.talismans.block(p,sim.state.time_usec) and sim.talismans.block(p,sim.state.time_usec) and not sim.talismans.block(p,sim.state.time_usec),"bifengfu s2 blocks 3 hits within 20s")
+	sim=staged(["bifengfu"],[2]);p=sim.state.teams[0][0]
+	check(sim.timeline.request("t0"),"bifengfu s2 timer test casts")
+	step(sim,20.0)
+	check(not sim.talismans.block(p,sim.state.time_usec),"bifengfu s2 expires at 20s")
 
 func test_enhanced_persistence() -> void:
 	batch_fixture()

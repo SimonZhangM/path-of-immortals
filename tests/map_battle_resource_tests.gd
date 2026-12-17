@@ -74,7 +74,7 @@ func run() -> void:
 	map = await return_from(battle)
 	check(map.player_status == status,"return reuses current model")
 	check_resources(map,{"hp":28.3,"stamina":11.2,"spirit":7.8},"victory return")
-	check(status.cultivation_progress == 32 and status.spirit_stones == 123 and status.experience == 47,"victory adds configured progression and preserves spirit stones")
+	check(status.cultivation_progress == 32 and status.spirit_stones == 123 and status.experience == 50,"victory adds configured progression and preserves spirit stones")
 	# The normal map-exit command must carry the same state too.
 	map.travel.current_node_id = "base.map.quyu.qingshihewan.point.east_exit"
 	map.travel.mode = "idle"
@@ -82,7 +82,7 @@ func run() -> void:
 	await map._complete_exit()
 	await settle()
 	map = current_scene
-	check(map.player_status == status and map.scene_file_path.ends_with("qingshizhen.tscn"),"map transition retains state")
+	check(map.player_status == status and map.scene_file_path.ends_with("hepandaotian.tscn"),"map transition retains state")
 	check_resources(map,{"hp":28.3,"stamina":11.2,"spirit":7.8},"other map")
 	check(map._try_open_exit(map.travel.current_node_id),"return exit opens")
 	await map._complete_exit()
@@ -116,7 +116,7 @@ func run() -> void:
 		map = await return_from(battle)
 		check_resources(map,expected,outcome + " return")
 	check(status.resources.hp == 1 and status.resources.stamina == 9.1 and status.resources.spirit == 3.2,"defeat restores only one HP, retains final stamina/spirit")
-	check(status.cultivation_progress == 32 and status.experience == 47,"progress survives all returns; retreat, draw and defeat add nothing")
+	check(status.cultivation_progress == 32 and status.experience == 50,"progress survives all returns; retreat, draw and defeat add nothing")
 	map.queue_free()
 	await settle()
 	print("MAP/BATTLE RESOURCE HANDOFF: %d checks, %d failures" % [checks,failures])

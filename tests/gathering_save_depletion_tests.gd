@@ -82,7 +82,7 @@ func run() -> void:
 	await load_snapshot(raw)
 	var harvested: Array[Dictionary]=[]
 	for event: Dictionary in map.event_registry.events.values():
-		if event.type!="gathering": continue
+		if event.type!="gathering" or not MapEventRegistry.is_unlocked(map.loadout, event): continue
 		var depleted:=MapGatheringRewards.depleted(map.loadout,event)
 		check(map.event_state.completed.has(event.id)==depleted,"saved depletion: "+event.id)
 		check(sign_for(event.point_id).visible!=depleted,"sign matches receipt: "+event.id)

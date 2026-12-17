@@ -1,6 +1,6 @@
 extends Node
 ## Default click feedback for native buttons, including dynamically created dialogs.
-## The chest collection and its receipt share one pickup sound instead.
+## Gathering and chest claims request one click on success. Receipt buttons use the default click.
 signal click_played
 
 const SILENT_CLICK := &"silent_ui_click"
@@ -33,7 +33,7 @@ func _on_button_pressed(button: BaseButton) -> void:
 func play_click() -> void:
 	# Native pressed excludes disabled controls and cancelled pointer presses.
 	# Don't recheck disabled here: the action may already have disabled itself.
-	player.play()
+	if is_instance_valid(player): player.play()
 	click_played.emit()
 
 func _exit_tree() -> void:

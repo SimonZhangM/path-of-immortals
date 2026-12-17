@@ -35,6 +35,13 @@ func run() -> void:
 	await settle()
 	map.set_process(false)
 	check(map.startup_error.is_empty(),"isolated map starts")
+	var state: MapLoadoutState = map.loadout
+	state.unlock_map_shortcut("base.map_shortcut.tasks")
+	state.visit_map_point("base.map.quyu.qingshihewan", "base.map.quyu.qingshihewan.point.n01")
+	state.knowledge.admit(state.registry.library, state.registry.library.books.keys()[0])
+	state.changed.emit()
+	for action in ["map_inventory", "map_techniques", "map_tasks", "map_world_map"]:
+		state.mark_map_shortcut_read(action)
 	var before: Dictionary = map.loadout.snapshot()
 	var keys := [KEY_I,KEY_G,KEY_R,KEY_M]
 	# Every ordered pair, using actual input dispatch rather than direct page calls.
@@ -102,7 +109,7 @@ func run() -> void:
 		motion.position = button.get_global_rect().get_center()
 		root.push_input(motion,true)
 		await settle()
-		check(button.is_hovered() and button.get_draw_mode()==BaseButton.DRAW_HOVER,"native hover uses highlighted state")
+		check(button.is_hovered() and button.get_draw_mode()==(BaseButton.DRAW_DISABLED if button.disabled else BaseButton.DRAW_HOVER),"native hover uses highlighted state")
 		await capture("footer-hover-"+button.name)
 		# Tracking/navigation click behavior is covered by task_tracker_tests.gd.
 	await key(KEY_ESCAPE)

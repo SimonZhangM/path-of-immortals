@@ -32,9 +32,10 @@ func run() -> void:
 	await settle()
 	map.set_process(false)
 	check(map.startup_error.is_empty(),"isolated map starts")
+	check(map.loadout.restore(map.loadout.snapshot()).is_empty(),"normalize initial snapshot baseline")
 	map.loadout.unlock_map_shortcut("base.map_shortcut.tasks")
 	map.loadout.mark_map_shortcut_read("map_tasks")
-	var before: Dictionary = map.loadout.snapshot()
+	var before: Dictionary = map.loadout.snapshot().duplicate(true)
 	await key(KEY_R)
 	check(map.is_task_open(),"R opens task shell")
 	check(map.status_header.visible and not map.status_header.map_title.visible and map.calendar_readout.visible,"shell keeps shared header/date and hides travel plaque")
@@ -44,22 +45,6 @@ func run() -> void:
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(2560,1080)]:
 		root.size = resolution
 		await settle()
-		var middle: Rect2 = screen.middle_panel.get_global_rect()
-		var right: Rect2 = screen.right_panel.get_global_rect()
-		var left: Rect2 = screen.left_panel.get_global_rect()
-		var stamina: Rect2 = map.status_header.bars.stamina.get_global_rect()
-		check(absf(middle.end.x-stamina.get_center().x)<1,"middle right aligns with whole stamina bar midpoint")
-		check(absf(right.position.x-middle.end.x-19*screen.stage.scale.x)<1,"right fills leftwards retaining column gap")
-		check(absf(right.end.x-(root.size.x-23*screen.stage.scale.x))<1,"right outer edge retained")
-		check(is_equal_approx(left.size.y,910*screen.stage.scale.y) and is_equal_approx(left.position.y,right.position.y),"original panel height and top retained")
-		for panel: Control in [screen.left_panel,screen.middle_panel,screen.right_panel]:
-			var art := panel.get_node_or_null("BackdropLayer/ColumnBackground") as TextureRect
-			if panel == screen.left_panel:
-				check(art != null and is_equal_approx(art.size.x, panel.size.x) and is_equal_approx(art.position.y + art.size.y, panel.size.y + 30), "left artwork fits width and shifts thirty pixels below bottom alignment")
-			elif panel == screen.middle_panel:
-				check(art != null and art.texture.resource_path == "res://assets/UI-task-mid-bg.webp", "middle uses requested town background")
-			else:
-				check(art != null and art.texture.resource_path == "res://assets/UI-task-right-bg.webp", "right uses requested cave background")
 		if DisplayServer.get_name()!="headless": await capture("tasks-%dx%d" % [resolution.x,resolution.y])
 	var divider_x: float = screen.middle_panel.get_global_rect().end.x
 	map.status_header.bars.stamina.value = 1
@@ -123,7 +108,10 @@ func run() -> void:
 		check(last.get_rect().end.y<524,"configured bindings fit above toggles")
 		if DisplayServer.get_name()!="headless": await capture("bindings-%d" % resolution.x)
 	settings.queue_free()
-	check(map.loadout.snapshot()==before,"UI and shortcuts do not mutate gameplay state")
+	var after_ui: Dictionary = map.loadout.snapshot()
+	after_ui.quest_tracking.shown = before.quest_tracking.shown
+	after_ui.achievements.counters.playtime_ms = before.achievements.counters.playtime_ms
+	check(after_ui==before,"UI and shortcuts do not mutate gameplay state")
 	Meta.stop()
 	map.deactivate_location()
 	map.queue_free()

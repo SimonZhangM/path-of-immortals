@@ -18,7 +18,7 @@ func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
 	root.size = Vector2i(1920,1080)
-	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var scene = preload("res://scenes/main/main.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
 	game.use_saved_loadout = false
 	root.add_child(scene)
@@ -111,12 +111,122 @@ func run() -> void:
 	heard.clear()
 	game.presentation_events.emit(sim.drain_events())
 	check(heard == ["pierce"], "actual damage dispatch deduplicates attached packets")
-	for row in [["base.map_item.t01_0111","穿刺","throwable"],["base.map_item.short_iron_hammer","钝击","blunt"],["base.spell.metal_01","法术型","magic"]]:
+	var impacts: Array[HitFeedback] = ui.enemy_panel.cards[0].hit_effects
+	var first := impacts[-2]
+	var second := impacts[-1]
+	check(first.impact_sprite != null and second.impact_sprite == null, "one piercing sprite for both damage packets")
+	check(not first.show_slash and not second.show_slash, "no old flash under piercing packets")
+	check(first.slot_index != second.slot_index and first.damage_label != null and second.damage_label != null, "both losses remain visible")
+	check(first.impact_sprite.texture == HitFeedback.PIERCE_SHEET and first.impact_sprite.position == first.size * 0.5, "production atlas centered")
+	for i in 7:
+		first._process(i / 30.0 + 0.00001 - first.elapsed)
+		check(first.impact_sprite.frame == i and first.impact_sprite.visible, "pierce cel %d" % i)
+	first._process(HitFeedback.SLASH_DURATION - first.elapsed)
+	check(not first.impact_sprite.visible and not first.is_queued_for_deletion(), "pierce finishes before number")
+	var reverse := {"item_id":"base.map_item.hunting_bow","instance_id":"test.reverse"}
+	sim.t01.damage(game.enemies[0],owner,3,"穿刺","base.element.none",0,reverse,true,{})
+	game.presentation_events.emit(sim.drain_events())
+	var incoming: HitFeedback = ui.ally_panel.cards[0].hit_effects.back()
+	check(incoming.impact_sprite != null and cos(incoming.impact_sprite.rotation) < 0 and incoming.slot_index == 2, "enemy thrust from the right")
+	for row in [["base.map_item.t01_0111","穿刺","throwable",HitFeedback.PIERCE_SHEET],
+			["base.map_item.short_iron_hammer","钝击","blunt",HitFeedback.BLUNT_SHEET],
+			["base.spell.metal_01","法术型","magic",null]]:
 		source.item_id = row[0]
 		sim.t01.damage(owner,game.enemies[0],3,row[1],"base.element.none",0,source,true,{})
 		heard.clear()
 		game.presentation_events.emit(sim.drain_events())
 		check(heard == [row[2]], "actual impact dispatch " + row[2])
+		var fx_hit: HitFeedback = ui.enemy_panel.cards[0].hit_effects.back()
+		var sheet := fx_hit.impact_sprite.texture if fx_hit.impact_sprite != null else null
+		check(sheet == row[3], "correct impact sheet for " + row[0])
+	# Slash: mixed packets share an arc. Keep the second number and mirror enemy arcs.
+	var blade := {"item_id":"base.map_item.qingshi_short_sword","instance_id":"test.sword"}
+	for effect in ui.enemy_panel.cards[0].hit_effects:
+		if is_instance_valid(effect): effect.queue_free()
+	sim.t01.damage(owner,game.enemies[0],2,"法术型","base.element.fire",0,blade,true,{})
+	sim.t01.damage(owner,game.enemies[0],4,"斩击","base.element.none",0,blade,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	impacts = ui.enemy_panel.cards[0].hit_effects
+	check(impacts.size() == 2 and heard == ["hit"], "two losses, one slash sound")
+	var cut := impacts[0]
+	check(cut.impact_sprite.texture == HitFeedback.SLASH_SHEET and not cut.show_slash, "slash sheet replaces diagonal flash")
+	check(cut.slot_index == 2 and impacts[1].slot_index == 1, "slash leaves center clear")
+	check(impacts[1].impact_sprite == null and not impacts[1].show_slash, "attached damage has no duplicate visual")
+	check(not cut.impact_sprite.flip_h and is_equal_approx(cut.impact_sprite.rotation,deg_to_rad(-13.0)), "approved slash orientation")
+	for i in 7:
+		cut._process(i / 30.0 + 0.00001 - cut.elapsed)
+		check(cut.impact_sprite.visible and cut.impact_sprite.frame == i, "slash cel %d" % i)
+	cut._process(HitFeedback.SLASH_DURATION - cut.elapsed)
+	check(not cut.impact_sprite.visible and not cut.is_queued_for_deletion(), "slash ends before number")
+	var dart := {"item_id":"base.map_item.t01_0112","instance_id":"test.dart"}
+	sim.t01.damage(game.enemies[0],owner,3,"斩击","base.element.none",0,dart,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	var mirrored: HitFeedback = ui.ally_panel.cards[0].hit_effects.back()
+	check(mirrored.impact_sprite.texture == HitFeedback.SLASH_SHEET and heard == ["throwable"], "cutting throwable retains audio")
+	check(mirrored.impact_sprite.flip_h and is_equal_approx(mirrored.impact_sprite.rotation,deg_to_rad(13.0)) and mirrored.slot_index == 1, "mirrored slash and number")
+	# Blunt hits pin the base of the stroke below the cell midpoint.
+	for effect in ui.enemy_panel.cards[0].hit_effects + ui.ally_panel.cards[0].hit_effects:
+		if is_instance_valid(effect): effect.queue_free()
+	var hammer := {"item_id":"base.map_item.short_iron_hammer","instance_id":"test.hammer"}
+	sim.t01.damage(owner,game.enemies[0],2,"法术型","base.element.fire",0,hammer,true,{})
+	sim.t01.damage(owner,game.enemies[0],6,"钝击","base.element.none",0,hammer,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	impacts = ui.enemy_panel.cards[0].hit_effects
+	check(impacts.size() == 2 and heard == ["blunt"], "two losses, one blunt cue")
+	var slam := impacts[0]
+	var sprite := slam.impact_sprite
+	check(sprite.texture == HitFeedback.BLUNT_SHEET and not slam.show_slash, "blunt replaces old flash")
+	check(not sprite.flip_h and sprite.rotation == 0 and sprite.offset == Vector2(0,-128), "blunt v2 orientation and pin")
+	check(sprite.position == slam.size * 0.5 and is_equal_approx(sprite.scale.x * 364.0,slam.size.x * 0.47), "approved blunt scale and position")
+	check(slam.slot_index == 2 and impacts[1].slot_index == 1, "blunt contact remains clear")
+	check(impacts[1].impact_sprite == null and not impacts[1].show_slash, "no second impact for attached damage")
+	for i in 7:
+		slam._process(i / 30.0 + 0.00001 - slam.elapsed)
+		check(sprite.visible and sprite.frame == i, "blunt cel %d" % i)
+	slam._process(HitFeedback.SLASH_DURATION - slam.elapsed)
+	check(not sprite.visible and not slam.is_queued_for_deletion(), "blunt ends before number")
+	var ball := {"item_id":"base.map_item.t01_0113","instance_id":"test.ball"}
+	sim.t01.damage(game.enemies[0],owner,3,"钝击","base.element.none",0,ball,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	var thrown: HitFeedback = ui.ally_panel.cards[0].hit_effects.back()
+	check(thrown.impact_sprite.texture == HitFeedback.BLUNT_SHEET and heard == ["throwable"], "blunt throwable retains audio")
+	check(thrown.impact_sprite.flip_h and thrown.impact_sprite.offset == sprite.offset and thrown.slot_index == 1, "mirrored blunt preserves pin and swaps number side")
+	# The source determines the element, even when attached damage settles first.
+	check(cut.element_impact == null and slam.element_impact == null, "a fire packet alone grants no affinity")
+	for effect in ui.enemy_panel.cards[0].hit_effects:
+		if is_instance_valid(effect): effect.queue_free()
+	var spear := {"item_id":"base.map_item.t01_0054","instance_id":"test.spear"}
+	sim.t01.damage(owner,game.enemies[0],2,"法术型","base.element.water",0,spear,true,{})
+	sim.t01.damage(owner,game.enemies[0],3,"穿刺","base.element.fire",0,spear,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	impacts = ui.enemy_panel.cards[0].hit_effects
+	check(impacts.size()==2 and heard==["pierce"], "one thrust sound, both losses")
+	var thrust := impacts[0]
+	check(thrust.element_impact.element=="base.element.fire" and thrust.element_impact.auxiliary, "confirmed fire source")
+	check(thrust.impact_sprite.texture==HitFeedback.PIERCE_SHEET and thrust.element_impact.get_index()<thrust.impact_sprite.get_index(), "flames under thrust")
+	check(impacts[1].element_impact==null and not impacts[1].show_slash, "no second set of sparks")
+	thrust._process(0.23)
+	check(not thrust.impact_sprite.visible and thrust.element_impact.visible, "embers outlast spear")
+	thrust._process(0.07)
+	check(not thrust.element_impact.visible and thrust.damage_label.visible, "embers finish before label")
+	var sand := {"item_id":"base.map_item.t01_0115","instance_id":"test.sand"}
+	sim.t01.damage(game.enemies[0],owner,3,"法术型","base.element.fire",0,sand,true,{})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	var grain: HitFeedback = ui.ally_panel.cards[0].hit_effects.back()
+	check(grain.element_impact.element=="base.element.fire" and not grain.element_impact.auxiliary, "standalone fire")
+	check(not grain.show_slash and grain.impact_sprite==null and heard==["throwable"], "no duplicate flash or sound")
+	check(grain.element_impact.scale.x < 0, "reverse fire is mirrored")
+	check(HitFeedback.ElementImpact.for_item(game.registry.get_item("base.map_item.t01_0043"))=="", "unassigned thunder spear stays physical")
+	check(HitFeedback.ElementImpact.for_item(game.registry.get_item("base.spell.fire_01"))=="", "spell excluded")
+	check_element_combinations(ui.enemy_panel.cards[0])
+	check_water_fire_slash(game, ui)
+	check_ordinary_magic(game, ui)
 	# Miss and UI reset must not produce failure/lingering effects.
 	sim._definitions["test.hammer"].combat.hit_chance = -100.0
 	sim.t01.activate("test.hammer",0)
@@ -125,6 +235,8 @@ func run() -> void:
 	heard.clear()
 	game.presentation_events.emit(missed)
 	check(heard.is_empty() and not bag._weapon_feedback["test.hammer"].failed, "miss has activation ghost but no hit sound")
+	var miss: HitFeedback = ui.enemy_panel.cards[0].hit_effects.back()
+	check(miss.impact_sprite == null and miss.element_impact == null and not miss.show_slash, "no impact animation on miss")
 	bag.show_cooldown_badges = false
 	check(bag._weapon_feedback.is_empty(), "review removes effect")
 	bag.show_cooldown_badges = true
@@ -135,3 +247,91 @@ func run() -> void:
 	await settle()
 	print("PASS: ", checks, " weapon audio/effect checks; static renders, no mouse or saves")
 	quit()
+
+func check_ordinary_magic(game: GameManager, ui: Control) -> void:
+	# The first packet is attached fire, even for an otherwise physical strike.
+	for row in [
+		["base.map_item.t01_0087", "法术型", "magic"],
+		["base.map_item.talisman_chiyanfu", "法术型", "magic"],
+		["base.map_item.throwable_shuangxizhu", "法术型", "throwable"],
+		["base.organ.qingfenglingtang_jinfeng", "法术型", "magic"],
+		["base.map_item.talisman_guanjiafu", "穿刺", "pierce"],
+		["base.organ.yanbilingyuan_lianbizhongchui", "钝击", "blunt"],
+		["base.organ.cishu_claw", "斩击", "hit"]
+	]:
+		var enemy: bool = row[0].begins_with("base.organ.")
+		var card: PartyMemberCard = (ui.ally_panel if enemy else ui.enemy_panel).cards[0]
+		var fire := {"kind":"damage", "item_id":row[0], "instance_id":"test.attached", "at_usec":500000,
+			"side":int(enemy), "owner_id":game.enemies[0].id if enemy else game.party[0].id,
+			"target_id":game.party[0].id if enemy else game.enemies[0].id,
+			"element":"base.element.fire", "damage_type":"法术型", "value":3.0}
+		var main := fire.merged({"damage_type":row[1], "element":"base.element.none", "value":12.0}, true)
+		var pair: Array[Dictionary] = [fire, main]
+		heard.clear()
+		ui._present_events(pair)
+		var first := card.hit_effects[-2]
+		var second := card.hit_effects[-1]
+		check(heard == [row[2]], "primary attack sound " + row[0])
+		check(first.impact_sprite != null and first.impact_sprite.texture == HitFeedback.IMPACT_SHEETS[row[1]], "primary contact " + row[0])
+		check(second.impact_sprite == null and not first.show_slash and not second.show_slash, "one contact, no diagonal flash")
+		check(first.damage_label.text == "-3" and second.damage_label.text == "-12", "both amounts retained")
+		if row[1] == "法术型":
+			var star := first.impact_sprite
+			check(star.position == first.size * 0.5 and star.scale.is_equal_approx(Vector2.ONE * (first.size.x / 540.0)), "approved star placement")
+			first._process(0.2)
+			check(star.visible and star.frame == 6, "last painted cel")
+			first._process(0.03)
+			check(not star.visible and first.damage_label.visible, "star ends before the number")
+
+func check_water_fire_slash(game: GameManager, ui: Control) -> void:
+	var id := "base.map_item.expansion_liangyifenren"
+	var item := game.registry.get_item(id)
+	var water := {"kind":"damage", "item_id":id, "instance_id":"test.dual", "at_usec":6500000,
+		"record_action_id":21, "owner_id":game.party[0].id, "side":0, "target_id":game.enemies[0].id,
+		"element":"base.element.water", "primary":true, "damage_type":"斩击", "value":8.0}
+	var fire := water.duplicate()
+	fire.element = "base.element.fire"
+	var pair: Array[Dictionary] = [fire, water]
+	check(not HitFeedback.ElementImpact.supports("water_fire_slash"), "paired style is not an eighth element")
+	for level in 3:
+		check(HitFeedback.ElementImpact.water_fire_slash(EquipmentEnhancement.item(item, level), water, pair), "paired slash at level %d" % level)
+	check(not HitFeedback.ElementImpact.water_fire_slash(item, water, [water]), "single component has no pair")
+	for field in ["at_usec", "record_action_id", "target_id", "instance_id", "owner_id", "item_id", "damage_type", "primary"]:
+		var other := fire.duplicate()
+		other.erase(field)
+		check(not HitFeedback.ElementImpact.water_fire_slash(item, water, [water, other]), "unrelated fire component excluded by " + field)
+	check(not HitFeedback.ElementImpact.water_fire_slash(game.registry.get_item("base.map_item.qingshi_short_sword"), water, pair), "other swords keep their own effects")
+	for side in 2:
+		for part in pair:
+			part.side = side
+			part.owner_id = game.party[0].id if side == 0 else game.enemies[0].id
+			part.target_id = game.enemies[0].id if side == 0 else game.party[0].id
+		heard.clear()
+		ui._present_events(pair)
+		var card: PartyMemberCard = (ui.enemy_panel if side == 0 else ui.ally_panel).cards[0]
+		var cut := card.hit_effects[-2]
+		var other := card.hit_effects[-1]
+		check(heard == ["hit"] and cut.impact_sprite.texture == HitFeedback.SLASH_SHEET, "one slash and sound")
+		check(cut.element_impact.element=="base.element.water" and cut.secondary_impact.element=="base.element.fire", "water and fire under one blade")
+		check(cut.element_impact.get_index()<cut.impact_sprite.get_index() and cut.secondary_impact.get_index()<cut.impact_sprite.get_index(), "blade on top")
+		check((cut.element_impact.position.x<cut.secondary_impact.position.x)==(side==0), "mirror split offsets")
+		check(other.impact_sprite==null and other.element_impact==null and other.secondary_impact==null and other.damage_label!=null, "second amount only")
+		cut._process(0.30)
+		check(not cut.element_impact.visible and not cut.secondary_impact.visible and cut.damage_label.visible, "both layers finish together")
+
+func check_element_combinations(card: PartyMemberCard) -> void:
+	# Exercise the same portrait path without giving any real equipment a new affinity.
+	for other in card.hit_effects:
+		if is_instance_valid(other): other.queue_free()
+	for name in ["metal","wood","water","fire","earth","wind","thunder"]:
+		var element: String = "base.element." + name
+		check(HitFeedback.ElementImpact.supports(element), "registered " + element)
+		for kind: String in HitFeedback.IMPACT_SHEETS:
+			card.show_hit(3,0,0,false,true,kind,Vector2(1,-0.5),element)
+			var hit: HitFeedback = card.hit_effects.back()
+			check(hit.impact_sprite.texture == HitFeedback.IMPACT_SHEETS[kind] and not hit.show_slash, "preserve " + kind)
+			check(hit.element_impact.element == element and hit.element_impact.auxiliary, kind + " with " + element)
+			hit._process(0.30)
+			check(not hit.element_impact.visible and not hit.impact_sprite.visible and hit.damage_label.visible, "clean finish")
+			hit.queue_free()
+	check(not HitFeedback.ElementImpact.supports("base.element.none"), "neutral has no auxiliary layer")

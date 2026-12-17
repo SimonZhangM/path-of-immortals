@@ -89,7 +89,8 @@ static func pharmacy_departed(state: MapLoadoutState) -> bool:
 
 static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 	var result:Dictionary=data.scenes[scene].duplicate(true)
-	if state!=null and result.has("after_farewell_lines") and pharmacy_departed(state):
+	# A legacy membership flag changes this introduction only, not the pharmacy receipt.
+	if state!=null and result.has("after_farewell_lines") and (pharmacy_departed(state) or state.narrative.flags.get(QinglanDepartureQuest.JOINED_FLAG,false)):
 		result.lines = result.after_farewell_lines.duplicate()
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	return result
@@ -100,7 +101,7 @@ static func record_victory(state: MapLoadoutState, event_id: String) -> void:
 	story(state).stage="rescued"
 	story(state).updated_at=WorldCalendar.current_day(state.calendar)
 	# This is the same local beast as the ordinary road encounter; avoid a second immediate fight.
-	state.encounter_cooldowns[data.ordinary_encounter_id]=WorldCalendar.current_day(state.calendar)+int(data.ordinary_respawn_days)
+	state.encounter_cooldowns[data.ordinary_encounter_id]=mini(WorldCalendar.MAX_DAY,WorldCalendar.current_day(state.calendar)+int(data.ordinary_respawn_days))
 
 static func _finish(saved: Dictionary) -> void:
 	saved.active=""; saved.line=0; saved.location={}; saved.reward_pending=false

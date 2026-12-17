@@ -5,6 +5,8 @@ signal confirmed(room_id: String)
 const ORIGIN := Vector2(624,309)
 const INK := Color("f8ecc8")
 const GREEN := Color("86e79a")
+const GOLD := Color("f3d58c")
+const ERROR_COLOR := Color("ef8e85")
 var room_buttons: Array[Button] = []
 var room_image: TextureRect
 var room_description: Label
@@ -84,7 +86,9 @@ func _init() -> void:
 		if not busy and not confirm_button.disabled: confirmed.emit(selected_room)
 	)
 	message = _label("",Rect2(1047,765,350,24),17)
-	message.add_theme_color_override("font_color",Color("f3d58c"))
+	message.autowrap_mode = TextServer.AUTOWRAP_OFF
+	message.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+	message.add_theme_color_override("font_color",GOLD)
 
 func _place(control: Control, rect: Rect2) -> void:
 	add_child(control)
@@ -103,35 +107,70 @@ func _label(text: String, rect: Rect2, font_size: int, alignment := HORIZONTAL_A
 	_place(label,rect)
 	return label
 
+func _enter_tree() -> void:
+	if _state!=null and not _state.changed.is_connected(_on_state_changed): _state.changed.connect(_on_state_changed)
+
+func _exit_tree() -> void:
+	if _state!=null and _state.changed.is_connected(_on_state_changed): _state.changed.disconnect(_on_state_changed)
+
 func configure(config: Dictionary, state: MapLoadoutState) -> void:
-	if _state!=null and _state.changed.is_connected(refresh): _state.changed.disconnect(refresh)
+	if _state!=null and _state.changed.is_connected(_on_state_changed): _state.changed.disconnect(_on_state_changed)
 	_config = config
 	_state = state
-	if _state!=null: _state.changed.connect(refresh)
-	selected_room = str(config.get("rooms",[{}])[0].get("id",""))
+	if _state!=null and not _state.changed.is_connected(_on_state_changed): _state.changed.connect(_on_state_changed)
+	var rooms: Array = config.get("rooms", [])
+	selected_room = str(rooms[0].get("id","")) if not rooms.is_empty() and rooms[0] is Dictionary else ""
 	busy = false
 	refresh()
+
+func _on_state_changed() -> void:
+	if is_visible_in_tree(): refresh()
 
 func select_room(id: String) -> void:
 	if busy: return
 	selected_room = id
 	refresh()
 
-func refresh(notice := "") -> void:
+func _default_hint() -> String:
+	var days := _state.cultivation_bonus_days() if _state != null else 0
+	if days > 0:
+		return "当前：修为+%d%%（剩%d天），住宿将替换" % [int(_state.lodging_bonus.get("percent", 0)), days]
+	return "住宿后时间推进至次日"
+
+func _set_message(text: String, color: Color) -> void:
+	var font_size := 17
+	var available := message.size.x - 4.0
+	while font_size > 13 and _kai.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size).x > available:
+		font_size -= 1
+	message.add_theme_font_size_override("font_size", font_size)
+	message.add_theme_color_override("font_color", color)
+	message.text = text
+
+func refresh(notice := "", is_error := false) -> void:
 	if _state==null or _config.is_empty():
 		confirm_button.disabled = true
+		confirm_button.mouse_default_cursor_shape = CURSOR_ARROW
+		confirm_button.modulate = Color(0.6,0.6,0.6,1)
+		_hover(false)
 		return
 	var quote := MapInnLodging.preview(_state,_config,selected_room)
 	if not quote.has("room"):
-		message.text = quote.error
+		_set_message(quote.error, ERROR_COLOR)
 		confirm_button.disabled = true
+		confirm_button.mouse_default_cursor_shape = CURSOR_ARROW
+		confirm_button.modulate = Color(0.6,0.6,0.6,1)
+		_hover(false)
 		return
 	var room: Dictionary = quote.room
 	for index in room_buttons.size():
-		var option: Dictionary = _config.rooms[index]
 		var button := room_buttons[index]
+		var has_option: bool = index < _config.rooms.size()
+		button.visible = has_option
+		if not has_option: continue
+		var option: Dictionary = _config.rooms[index]
 		button.text = option.name
 		button.disabled = busy
+		button.mouse_default_cursor_shape = CURSOR_ARROW if busy else CURSOR_POINTING_HAND
 		var active: bool = selected_room==option.id
 		var text_color := Color("fff4c9") if active else Color("e5dcc5")
 		for key in ["font_color","font_hover_color","font_pressed_color","font_hover_pressed_color","font_focus_color","font_disabled_color"]:
@@ -146,14 +185,21 @@ func refresh(notice := "") -> void:
 		style.shadow_size = 5 if active else 0
 		for key in ["normal","hover","pressed","hover_pressed","focus","disabled"]:
 			button.add_theme_stylebox_override(key,style)
-	room_image.texture = load(room.image)
+	var img_path := str(room.get("image",""))
+	room_image.texture = load(img_path) as Texture2D if not img_path.is_empty() and ResourceLoader.exists(img_path) else null
 	room_title.text = room.name
 	room_description.text = room.description
 	bonus_label.text = "修为收益 +%d%% · 持续%d天" % [room.bonus_percent,room.bonus_days]
 	fee_label.text = "费用：%d灵石" % int(room.fee)
 	confirm_button.disabled = busy or not quote.error.is_empty()
+	confirm_button.mouse_default_cursor_shape = CURSOR_ARROW if confirm_button.disabled else CURSOR_POINTING_HAND
 	confirm_button.modulate = Color(0.6,0.6,0.6,1) if confirm_button.disabled else Color.WHITE
-	message.text = quote.error if not quote.error.is_empty() else (notice if not notice.is_empty() else "住宿后时间推进至次日")
+	if not notice.is_empty():
+		_set_message(notice, ERROR_COLOR if is_error else GREEN)
+	elif not quote.error.is_empty():
+		_set_message(quote.error, ERROR_COLOR)
+	else:
+		_set_message(_default_hint(), GOLD)
 	_hover(confirm_button.is_hovered())
 
 func set_busy(value: bool) -> void:

@@ -13,11 +13,16 @@ func bind_battle(game: GameManager, board_view: InventoryView) -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 
 func drag_data() -> Dictionary:
-	if entry.category == "book": return {}
-	var storage_id: String = entry.get("storage_id", "")
-	if not manager.can_edit_inventory() or not identified or manager.storage.get_entry(storage_id).is_empty():
+	var category := String(entry.get("category", ""))
+	if category != "board" and category not in InventoryState.EQUIPPABLE_CATEGORIES:
 		return {}
-	return {"kind": "battle_board" if entry.category == "board" else "storage", "storage_id": storage_id, "quantity": selected_quantity(), "epoch": manager.interaction_epoch}
+	var storage_id: String = entry.get("storage_id", "")
+	if manager == null or manager.party.is_empty() or manager.party[0].inventory.locked or not manager.can_edit_inventory() or not identified or manager.storage.get_entry(storage_id).is_empty():
+		return {}
+	var item := manager.registry.get_item(entry.id)
+	if item == null or (category != "board" and not item.key_equipment_allowed()):
+		return {}
+	return {"kind": "battle_board" if category == "board" else "storage", "storage_id": storage_id, "quantity": selected_quantity(), "epoch": manager.interaction_epoch}
 
 func _gui_input(event: InputEvent) -> void:
 	if _handle_selection_input(event): return
@@ -66,7 +71,8 @@ func _begin_drag(data: Dictionary) -> void:
 		force_drag(data, holder)
 	else:
 		force_drag(data, battle_board.make_drag_preview(item, units))
-	get_node("/root/CursorManager").begin_drag(self)
+	var cursor := get_node_or_null("/root/CursorManager")
+	if cursor != null: cursor.begin_drag(self)
 	modulate.a = 0.4
 
 func _notification(what: int) -> void:

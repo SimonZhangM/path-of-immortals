@@ -37,7 +37,9 @@ func run() -> void:
 	fixture.quest_tracking = {"ids":[RiverQuest.ID],"shown":true}
 	check(state.restore(fixture).is_empty(),"main two final-line fixture")
 	check(not HomecomingQuest.available(state),"final dialogue must finish before pharmacy unlock")
-	check(RiverQuest.command(state,path,"advance").is_empty(),"finish main two through real command")
+	check(RiverQuest.command(state,path,"advance").is_empty(),"advance main two final line through real command")
+	if RiverQuest.story(state).reward_pending:
+		check(RiverQuest.command(state,path,"accept").is_empty(),"accept main two closing travel funds through real command")
 	check(HomecomingQuest.available(state) and not HomecomingQuest.accepted(state),"main three offered but not accepted")
 	check(QuestTracking.ordered(state.quest_tracking,QuestTracking.entries(state)).is_empty(),"completion does not start a tracked task")
 	check(not QuestTracking.entries(state).any(func(entry): return entry.id==HomecomingQuest.ID),"unaccepted main three absent from panel")

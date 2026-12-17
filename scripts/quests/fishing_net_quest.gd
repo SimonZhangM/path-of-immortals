@@ -65,7 +65,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	var location := {"map_id":map_id,"point_id":point_id}
 	var saved := story(state)
 	if not saved.active.is_empty(): return saved.active if saved.location==location else ""
-	if not HomecomingQuest.story(state).home_reunited: return ""
+	if not accepted(state) and not HomecomingQuest.story(state).home_reunited: return ""
 	if location==data.dock:
 		if not accepted(state): return "intro"
 		if saved.net_received and not saved.completed: return "returning"
@@ -75,8 +75,10 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 static func interaction(state: MapLoadoutState, map_id: String, point_id: String) -> String:
 	var scene := arrival(state,map_id,point_id)
 	if not scene.is_empty(): return scene
-	if {"map_id":map_id,"point_id":point_id}==data.dock and accepted(state):
-		return "after" if story(state).completed else "reminder"
+	var saved := story(state)
+	if saved.active.is_empty() and {"map_id":map_id,"point_id":point_id}==data.dock and accepted(state):
+		if saved.completed: return "after"
+		if not saved.net_received: return "reminder"
 	return ""
 
 static func event(scene: String) -> Dictionary:
@@ -86,6 +88,12 @@ static func event(scene: String) -> Dictionary:
 
 static func handing_over(state: MapLoadoutState) -> bool:
 	return story(state).active=="returning" and not story(state).net_returned
+
+static func net_unit(state: MapLoadoutState) -> String:
+	for entry: Dictionary in state.storage.entries():
+		if entry.item_id==data.item_id and not entry.units.is_empty():
+			return str(entry.units[0].id)
+	return ""
 
 static func reward_record(state: MapLoadoutState) -> Dictionary:
 	var coins: bool = story(state).active=="returning" and story(state).net_returned
@@ -109,8 +117,12 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 		"begin":
 			if not saved.active.is_empty(): return "" if saved.active==scene else "请先完成当前对白。"
 			if next.map_location.is_empty() or scene.is_empty() or interaction(next,next.map_location.map_id,next.map_location.point_id)!=scene: return "当前地点或进度不能开始这段对白。"
+			if scene=="returning" and not saved.net_returned and net_unit(next).is_empty(): return "请将渔网放回行囊，再交给许伯。"
 			saved.active = scene
 			saved.location = next.map_location.duplicate(true)
+		"return_for_net":
+			if not saved.reward_pending or not handing_over(next) or not net_unit(next).is_empty(): return "当前归还无需返回取网。"
+			_finish(saved)
 		"advance":
 			if saved.active.is_empty() or saved.reward_pending: return ""
 			if saved.active=="returning" and saved.line==0 and not saved.net_returned:
@@ -131,11 +143,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.net_received = true
 				_finish(saved)
 			elif not saved.net_returned:
-				var unit_id := ""
-				for entry: Dictionary in next.storage.entries():
-					if entry.item_id==data.item_id and not entry.units.is_empty():
-						unit_id = str(entry.units[0].id)
-						break
+				var unit_id := net_unit(next)
 				if unit_id.is_empty(): return "请将渔网放回行囊，再交给许伯。"
 				var snapshot := next.snapshot()
 				snapshot.owned_units.erase(unit_id)
@@ -172,5 +180,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.net_received
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩","image":"res://assets/map-quyu-baishacun.webp"}
+	result.location = {"name":"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩","image":"res://assets/map-quyu-baishacun.png"}
 	return result

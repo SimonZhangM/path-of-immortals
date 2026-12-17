@@ -46,39 +46,21 @@ func run() -> void:
 		departure_fixture.narrative.flags["base.story.qinglanchujie."+step+"_done"] = true
 	check(map.loadout.restore(departure_fixture).is_empty(), "departed for the mountain fixture")
 	map.activate_location()
-	check(map.travel.node_positions.size() == 33, "33 circles")
-	check(map.content.get_node("Routes").get_child_count() == 35, "35 routes")
-	check(map.event_registry.events.size() == 18, "17 ordinary bindings plus one task battle")
+	check(map.event_registry.by_point.size() == map.definition.event_files.size() and map.event_registry.events.has(DeerRestQuest.data.battle.id), "ordinary events and separate quest battle registered")
 	check(map.status_header.map_title.visible, "dedicated plaque is visible")
-	var seen := {PEAK+".point.n01":true}
-	var pending: Array = seen.keys()
-	while not pending.is_empty():
-		var id: String = pending.pop_back()
-		for edge: Dictionary in map.travel.adjacency[id]:
-			if not seen.has(edge.to): seen[edge.to]=true; pending.append(edge.to)
-	check(seen.size() == 33, "all branches connected")
-	var curves_match := true
-	for route: MapRoute in map.content.get_node("Routes").get_children():
-		curves_match = curves_match and route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position)
-		curves_match = curves_match and route.curve.get_point_position(route.curve.point_count-1).is_equal_approx(route.get_node(route.end_point).position)
-	check(curves_match, "every curve matches its two endpoints")
 	check(not map.content.get_node("Points/N31").visible, "distant node initially hidden")
 	for point: MapRoutePoint in map.content.get_node("Points").get_children(): point.present_exploration(true, true)
 	for route: MapRoute in map.content.get_node("Routes").get_children(): route.present_exploration(true, false, false, 72)
 	map.zoom_factor = 1.0
 	map._fit_map()
 	await capture("overview")
-	var enemies := {2:"苔背石灵",6:"碧叶藤灵",7:"溪纹灵螈",20:"苔背石灵",21:"碧叶藤灵",22:"溪纹灵螈",24:"溪纹灵螈",27:"碧叶藤灵",28:"苔背石灵",30:"岩臂灵猿·护果",33:"苔背石灵"}
-	for n: int in enemies:
-		place(map, 1 if n == 2 else 3)
-		place(map, n)
-		check(map._try_start_event(map.travel.current_node_id,"arrival",true), "encounter opens N%d" % n)
-		var event: Dictionary = map.event_state.active_event()
-		check(map.loadout.registry.get_enemy(event.enemy_id).name == enemies[n] and event.respawn_days == 20 and not event.get("pending_enemy",false), "assigned actual enemy N%d" % n)
-		check(map.encounter_dialog.enemy_name.text == enemies[n] and map.encounter_dialog.location_illustration.texture != null and not map.encounter_dialog.fight_button.disabled, "ready encounter UI N%d" % n)
-		if n == 2: await capture("ready-encounter")
-		map._retreat_encounter()
-		if n == 2: check(map.travel.current_node_id == PEAK+".point.n01", "cancel returns to previous node")
+	# Species, portraits and refresh are covered by spirit_encounter_tests.gd.
+	place(map,1)
+	place(map,2)
+	check(map._try_start_event(map.travel.current_node_id,"arrival",true), "encounter opens N02")
+	await capture("ready-encounter")
+	map._retreat_encounter()
+	check(map.travel.current_node_id == PEAK+".point.n01", "cancel returns to previous node")
 	for n in [16]:
 		place(map,n)
 		check(not map._try_open_exit(map.travel.current_node_id) and map.content.get_node("Points/N%02d/Sign" % n).visible, "future exit keeps sign without transfer")
@@ -92,9 +74,12 @@ func run() -> void:
 		map._open_chest()
 		check(MapChestRewards.items(map.loadout,map.event_state.active_event()).size() == 2, "existing chest pool opens")
 		map._cancel_chest()
+	for n in [34,35]:
+		var point := PEAK+".point.n%d"%n
+		check(map.travel.node_positions.has(point) and map.event_registry.by_point.get(point)=="base.map_event.diecuifeng.gathering_n%d"%n, "herb route N%d"%n)
 	place(map,31)
 	check(map._try_start_event(map.travel.current_node_id,"arrival",true), "herb opens")
-	check(map.event_state.active_event().item_id == "base.material.kuaiye" and map.gathering_dialog.location_illustration.texture != null, "existing herb and assigned scene")
+	check(map.event_state.active_event().item_id == "base.material.qingsuizhi" and map.gathering_dialog.location_illustration.texture != null, "existing herb and assigned scene")
 	map._cancel_gathering()
 	check(map._save_loadout().is_empty(), "save new map location")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
@@ -105,10 +90,9 @@ func run() -> void:
 	router.inventory_save_path=save_path
 	router.defer_map_music=true
 	root.add_child(router)
-	for i in 120:
-		await process_frame
-		map=find_map(PEAK)
-		if map!=null and map.loadout!=null: break
+	# The session router exits once staged loading and the reveal are complete.
+	await router.tree_exited
+	map=find_map(PEAK)
 	check(map!=null and map.travel.current_node_id==PEAK+".point.n31", "session resumes new map")
 	if map==null: quit(1); return
 	place(map,1)

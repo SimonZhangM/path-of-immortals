@@ -63,6 +63,46 @@ func receipt(id: String, label: String) -> void:
 	var before := state.narrative.duplicate(true)
 	check(MapLoadoutStore.load_into(state, OUT + "working.json").is_empty() and state.narrative == before, label + " persists through JSON save/load")
 
+func shows_both_gifts() -> bool:
+	var text: String = C.entries(state.quests,state.narrative,state.granted_rewards)[0].summary
+	return "晓岚" in text and "引气诀" in text
+
+func legacy_parcels() -> void:
+	var path := OUT+"parcels.json"
+	var book:Dictionary=RiverQuest.data.scenes.gift_book.reward
+	var board:Dictionary=RiverQuest.data.scenes.gift_board.reward
+	check(state.add_reward(book)=="" and state.add_reward(board)=="","both grants")
+	check(not C.entries(state.quests,state.narrative,state.granted_rewards).any(func(x):return x.id=="base.chronicle.river_aid"),"no closing")
+	for pending in ["gift_book","gift_board"]:
+		var raw:=initial.duplicate(true)
+		var river:=RiverQuest.initial()
+		river.accepted_location=RiverQuest.RIVER
+		river.done=requirements(RiverQuest.data.scenes,"closing",[])
+		river.done.append_array(["gift_board","closing"])
+		river.parcels[pending]=RiverQuest.data.scenes[pending].reward
+		raw.quests[RiverQuest.ID]=river
+		if not install(raw,"legacy "+pending):continue
+		check(state.add_reward(book if pending=="gift_board" else board)=="","other grant")
+		check(MapLoadoutStore.save(state,path)=="" and MapLoadoutStore.load_into(state,path)=="","reload")
+		check(not shows_both_gifts(),"packed gift is not received")
+		var before:=state.snapshot()
+		var stamp:=FileAccess.get_sha256(path)
+		check(RiverQuest.command(state,OUT+"absent/blocked.json","claim_parcels")!="" and state.snapshot()==before and FileAccess.get_sha256(path)==stamp and not shows_both_gifts(),"failed claim unchanged")
+		check(RiverQuest.command(state,path,"claim_parcels")=="" and MapLoadoutStore.load_into(state,path)=="" and shows_both_gifts(),"claim")
+		check(not state.narrative.get("chronicles",{}).has("base.chronicle.river_aid") and RiverQuest.story(state).parcels.is_empty(),"no date added")
+		before=state.snapshot()
+		check(RiverQuest.command(state,path,"claim_parcels")=="" and before==state.snapshot(),"no repeat")
+		var plain: Dictionary = C.entries(state.quests,state.narrative)[0]
+		check(not "晓岚" in plain.summary and not plain.has("completed_age"), "projection never modifies the catalog or invents an age")
+		var rule: Dictionary = plain.summary_with_gifts
+		check(rule.requires_receipts==[book.id,board.id], "summary uses actual quest receipt IDs")
+	for malformed in [null, {}, {"text":"gift"}, {"requires_receipts":[],"text":"gift"},
+			{"requires_receipts":"invalid","text":"gift"}, {"requires_receipts":[book.id,board.id]},
+			{"requires_receipts":[book.id,board.id],"text":" "}]:
+		var entry := {"summary":"base","summary_with_gifts":malformed}
+		check(C._summary(entry,state.granted_rewards)=="base", "incomplete gift configuration uses base summary")
+	check(state.restore(initial).is_empty(), "reset after legacy parcel fixtures")
+
 func run() -> void:
 	root.get_node("SavePlaytime").set_process(false)
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -77,6 +117,7 @@ func run() -> void:
 	check(created.error.is_empty() and MapLoadoutStore.load_into(state, "").is_empty(), "isolated state starts")
 	WorldCalendar.advance(state.calendar, 365, "test.fixture")
 	initial = state.snapshot()
+	legacy_parcels()
 	# River's final real command, including failed atomic persistence.
 	var raw := initial.duplicate(true)
 	var river := RiverQuest.initial()
@@ -84,15 +125,28 @@ func run() -> void:
 	river.done = requirements(RiverQuest.data.scenes, "closing")
 	river.accepted_location = RiverQuest.RIVER
 	river.active = "closing"
-	river.line = scene.lines.size() - 1
+	river.line = int(scene.reward_after_line)
+	river.done.append("gift_board")
 	river.location = {"map_id": scene.map_id, "point_id": scene.point_id}
 	raw.quests[RiverQuest.ID] = river
 	raw.map_location = river.location.duplicate()
 	if install(raw, "river"):
+		for key: String in ["gift_book","gift_board"]:
+			check(state.add_reward(RiverQuest.data.scenes[key].reward)=="","gift "+key)
 		var before := state.snapshot()
 		check(not RiverQuest.command(state, OUT + "absent/blocked.json", "advance").is_empty(), "failed completion save reported")
 		check(state.snapshot() == before, "failed completion leaves live story and age receipt unchanged")
-		check(RiverQuest.command(state, OUT + "working.json", "advance").is_empty(), "river final line completes")
+		var path := OUT + "working.json"
+		check(RiverQuest.command(state,path,"advance")=="" and RiverQuest.story(state).reward_pending,"wait for travel funds")
+		check(RiverQuest.command(state,path,"accept")=="" and state.has_reward(scene.reward.id),"confirm funds")
+		for i in range(int(scene.reward_after_line)+1,scene.lines.size()):
+			check(not state.narrative.get("chronicles",{}).has("base.chronicle.river_aid"),"not before closing")
+			if i==scene.lines.size()-1:
+				before=state.snapshot()
+				var stamp:=FileAccess.get_sha256(path)
+				check(RiverQuest.command(state,OUT+"absent/blocked.json","advance")!="" and before==state.snapshot() and stamp==FileAccess.get_sha256(path),"closing failed no date")
+			check(RiverQuest.command(state,path,"advance")=="","river line")
+		check(RiverQuest.done(state,"closing") and "晓岚" in C.entries(state.quests,state.narrative,state.granted_rewards)[0].summary,"actual gifts visible")
 		receipt("base.chronicle.river_aid", "river")
 	var after_river := state.snapshot()
 	# Homecoming rejoicing uses the same transaction as its completion flag.

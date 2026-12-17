@@ -70,7 +70,7 @@ func run() -> void:
 	check(state.restore(ready).is_empty(),"isolated first quest completed fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	var river := RiverQuest.RIVER
-	check(map.travel.blocked_routes.size()==2,"two river branch routes closed")
+	check(map.travel.blocked_routes.size()==3 and map.travel.blocked_routes.has(river+".route.r50"),"rice field exit cannot bypass the closed south branch")
 	check(not map.travel.request_destination(river+".point.n14"),"north branch cannot be walked")
 	check(not map.travel.request_destination(river+".point.n16"),"south branch cannot be walked")
 	check(map.travel.request_destination(river+".point.n37"),"bridge remains accessible")
@@ -99,7 +99,7 @@ func run() -> void:
 	map._advance_dialogue()
 	check(map.dialogue.speaker_name.text=="沈砚舟" and RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).people[0].name=="沈砚舟","sixth line and journal identify Shen after the introduction")
 	finish_scene("injured")
-	check(map.travel.blocked_routes.size()==2,"gate remains until loan receipt accepted")
+	check(map.travel.blocked_routes.has_all(RiverQuest.data.river_gate_routes),"gate remains until loan receipt accepted")
 	var jade_before := RiverQuest.item_count(state,"base.map_item.warm_jade")
 	check(map.dialogue.visible and map.dialogue.picture.visible and not map.reward_dialog.shade.visible,"loan reward overlays intact dialogue and illustration without screen shade")
 	check(map.dialogue.background.visible and map.dialogue.text_label.visible and map.dialogue.portrait.visible,"loan overlay retains actual dialogue bubble, words and portrait")
@@ -114,7 +114,7 @@ func run() -> void:
 	check(map.dialogue.visible and map.reward_dialog.visible and not map.reward_dialog.shade.visible,"pending loan restores both layers")
 	await click(map.reward_dialog.accept_button)
 	check(RiverQuest.story(state).active=="injured" and RiverQuest.story(state).line==19 and map.dialogue.visible,"receiving loan immediately continues the same dialogue")
-	check(not RiverQuest.done(state,"injured") and map.travel.blocked_routes.size()==2,"remaining dialogue precedes path unlock")
+	check(not RiverQuest.done(state,"injured") and map.travel.blocked_routes.has_all(RiverQuest.data.river_gate_routes),"remaining dialogue precedes path unlock")
 	await switch_to("qingshihewan",20)
 	check(RiverQuest.story(state).line==19 and (map.reward_dialog==null or not map.reward_dialog.visible),"post-receipt reload resumes conversation without giving loan twice")
 	finish_scene("injured")
@@ -127,13 +127,30 @@ func run() -> void:
 	var before_entry: Dictionary = QuestTracking.entries(state).filter(func(row): return row.id==RiverQuest.ID)[0]
 	check(not before_entry.objectives.any(func(row): return "旧祠" in row.text),"temple destination unknown before detour")
 	check(before_entry.objectives.filter(func(row): return row.id=="root")[0].targets[0].point_id==river+".point.n03","root search initially points to the pictured fork")
-	arrive(3)
+	# An explored route may already lead through the fork towards the herb.
+	for number in [3,5,4,30]: map._visit_exploration(river+".point.n%02d"%number)
+	map.travel.current_node_id = river+".point.n30"
+	map.travel.map_position = map.travel.node_positions[map.travel.current_node_id]
+	var herb_target := {"objectives":[{"completed":false,"targets":[{"map_id":river,"point_id":river+".point.n04"}]}]}
+	check(not map.quest_tracker_controller._available_markers(herb_target).is_empty(),"herb guidance before detour")
+	check(map.travel.request_destination(river+".point.n04"),"can plan a route through the fork before the detour")
+	map.travel.advance(100)
 	check(RiverQuest.story(state).active=="detour","pictured N03 fork triggers beast detour")
+	check(map.travel.mode=="idle" and map.travel.destination_id==river+".point.n03","old route stops at the fork")
+	check(map.travel.hidden_points.has(river+".point.n30"),"the southeast branch closes as the monologue begins")
 	map._advance_dialogue()
 	await switch_to("qingshihewan",3)
 	check(RiverQuest.story(state).line==1,"detour dialogue resumes from saved line")
 	await shot("detour-at-n03")
 	finish_scene("detour")
+	for point: MapRoutePoint in map.content.get_node("Points").get_children():
+		check(point.visible==(point.name in [&"N03",&"N02",&"N31",&"N05"]),"detour node visibility after reload: "+point.name)
+	for route: MapRoute in map.content.get_node("Routes").get_children():
+		check(route.visible==(route.route_id in [river+".route.r02",river+".route.r36",river+".route.r03"]),"detour route visibility: "+route.name)
+	for neighbour in ["n02","n31","n05"]:
+		check(map.travel.shortest_path(river+".point.n03",river+".point."+neighbour).size()==1,"direct detour neighbour: "+neighbour)
+	check(not map.travel.request_destination(river+".point.n30") and not map.travel.request_destination(river+".point.n04"),"detour blocks southeast and beyond camp")
+	check(map.quest_tracker_controller._available_markers(herb_target).is_empty(),"no marker above hidden herb")
 	var discovered: Dictionary = QuestTracking.entries(state).filter(func(row): return row.id==RiverQuest.ID)[0]
 	check(discovered.stage_id=="detour" and discovered.objectives.back().text=="前往无名旧祠","discovering shrine appends independent travel objective")
 	check(discovered.objectives.back().targets[0].point_id==river+".point.n02","new shrine objective points to actual entrance")
@@ -260,6 +277,8 @@ func run() -> void:
 		check(old_mirror.restore(snapshot).is_empty() and MapLoadoutStore.save(old_mirror,old_path).is_empty() and MapLoadoutStore.load_into(old_mirror,old_path).is_empty(),"legacy mirror cursor survives disk")
 		check(RiverQuest.picture_page(RiverQuest.story(old_mirror))==(0 if cursor==5 else 1) and RiverQuest.command(old_mirror,old_path,"advance").is_empty() and RiverQuest.story(old_mirror).line==(6 if cursor==5 else 8),"legacy cursor maps to its page and following line")
 	finish_scene("mirror")
+	# This fixture jumps straight to the gate, skipping the walk during which the illustration fades.
+	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
 	check(state.narrative.flags.get("base.story.hewanfengxian.broken_mirror",false),"mirror possession recorded once as story fact")
 	arrive(1)
 	finish_scene("beasts_gone")
@@ -269,6 +288,8 @@ func run() -> void:
 	state = map.loadout
 	await settle()
 	check(map.definition.id==RiverQuest.RIVER and map.travel.current_node_id==RiverQuest.RIVER+".point.n02","actual original gate transitions back to river N02")
+	check(map.content.get_node("Points/N30").visible and not map.travel.shortest_path(river+".point.n02",river+".point.n30").is_empty(),"return from shrine restores the southeast branch")
+	check(map.content.get_node("Points/N04").visible and not map.quest_tracker_controller._available_markers(herb_target).is_empty(),"return restores explored herb and guidance")
 	finish_scene("fox_release")
 	check(RiverQuest.done(state,"fox_release"),"release occurs at river/shrine connection")
 	check(not map._try_start_event(map.travel.current_node_id,"click",true),"release not repeated")

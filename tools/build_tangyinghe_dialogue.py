@@ -27,7 +27,7 @@ def build():
 
     segments = {PREFIX + 'welcome': {'topic': 'welcome', 'label': '初次相识',
                                     'lines': lines('首次相识'), 'set_facts': [FACT + 'name_known']}}
-    topic_specs = [('shop', '商铺里的事', '商铺'), ('life', '入门这两年', '入门'), ('chat', '灵兽与画册', '画册')]
+    topic_specs = [('shop', '商铺里的事', '商铺'), ('life', '刚入门那阵', '入门'), ('chat', '灵兽与画册', '画册')]
     topics = []
     for topic, label, heading in topic_specs:
         ids = []
@@ -64,17 +64,20 @@ def build():
         segments[sid] = {'topic': 'chat', 'label': title.split('｜')[1], 'lines': lines(title),
                          'requires_done': [PREFIX + s for s in prerequisites[index]]}
         topics[2]['revisits'].append(sid)
-    greeting_texts = [
-        '来了？想看点什么，还是找我说说话？', '随便看看。价钱和用处，有哪样不明白就问。',
-        '等我把这笔记完……好了，你说。', '我在呢。这回想找什么？',
-        '画稿？收在底下了。你要看，我拿出来。',
-    ]
+    greeting_texts = re.findall(r'^- (?:读完画册0[12]后：)?“(.+?)”$', sections['日常招呼候选'], re.M)
+    assert len(greeting_texts) == 6
     greetings = {'low_ratio': 0.5, 'close_interval': 0, 'ordinary': [], 'close': [], 'phases': [], 'entries': {}}
     for index, body in enumerate(greeting_texts, 1):
         sid = PREFIX + f'greeting.daily.{index:02}'
+        if index == 6:
+            sid = PREFIX + 'greeting.daily.03_drawing'
         greetings['ordinary'].append(sid)
         greetings['entries'][sid] = {'lines': [{'speaker': 'npc', 'text': body}]}
-        if index == 5:
+        if index == 3:
+            greetings['entries'][sid]['excludes_done'] = [PREFIX + 'chat.01']
+        elif index == 6:
+            greetings['entries'][sid]['requires_done'] = [PREFIX + 'chat.01']
+        elif index == 5:
             greetings['entries'][sid]['requires_done'] = [PREFIX + 'chat.02']
     image_path = ROOT / 'assets/ui-portrait-npc-tangyinghe.webp'
     with Image.open(image_path) as portrait:

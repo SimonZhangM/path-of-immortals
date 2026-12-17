@@ -35,16 +35,9 @@ func run() -> void:
 	for word: String in Special.definitions():
 		check(grid.slots.has(word) and enemy_grid.slots.has(word), "both sides have " + word)
 		check(not grid.slots[word].visible and not enemy_grid.slots[word].visible, "inactive status hidden: " + word)
-	for number in range(14, 25):
-		var path := "res://assets/UI-battle-icon-%02d.webp" % number
-		var texture: Texture2D = load(path)
-		var side := 320 if number < 20 else 315
-		check(texture != null and texture.get_size() == Vector2(side, side), "asset size " + str(number))
-		check(FileAccess.get_file_as_string(path + ".import").contains("mipmaps/generate=true"), "mipmap import " + str(number))
-		if DisplayServer.get_name() != "headless": check(texture.get_image().has_mipmaps(), "runtime mipmaps " + str(number))
 	for key: String in ["hp_spent", "stamina_spent", "spirit_spent"]:
 		check(ReplayFormat.icon(key) != null, "resource cost art loaded: " + key)
-	for key: String in ["attack_hits", "attack_crits", "attack_misses", "attack_immune", "generated_thunder_shield", "absorbed_thunder_shield"]:
+	for key: String in ["attack_hits", "attack_crits", "attack_misses", "attack_immune", "generated_thunder_shield", "absorbed_thunder_shield", "generated_sword_screen", "absorbed_sword_screen"]:
 		check(ResourceLoader.exists(Details.icon_path(key)), "replay path loaded: " + key)
 	# Use existing simulation authorities, without manufacturing combat-status pools.
 	owner.cleanse_toxin(0, 4_000_000)
@@ -53,13 +46,14 @@ func run() -> void:
 	check(sim.timeline.apply_control(owner, "root", "weapons", 2_000_000, enemy.id, 0), "root applies")
 	check(sim.t01.apply_status(owner, "雷蕴", 10, owner, 0), "thunder buff produces a real shield")
 	grid.refresh(owner)
-	for word: String in Special.definitions():
+	var applied := ["免疫", "麻痹", "冻结", "定身", "雷盾"]
+	for word: String in applied:
 		check(grid.slots[word].visible, "actual status appears: " + word)
 		check(not enemy_grid.slots[word].visible, "no cross-team leak: " + word)
-	check(grid.counts["雷盾"].text == str(owner.thunder_shields.size()), "shield badge is actual layer count")
+	check(not grid.slots["剑幕"].visible and grid.counts["雷盾"].text == EffectSystem.number_text(owner.thunder_shields[0]), "badge shows remaining thunder points")
 	for word: String in ["免疫", "麻痹", "冻结", "定身"]:
 		check(not grid.counts[word].visible, "timed controls do not invent layers: " + word)
-	for word: String in Special.definitions():
+	for word: String in applied:
 		var tip: BattleStatusTooltip = grid.slots[word]._make_custom_tooltip("")
 		check(not tip._current.text.contains("未生效") and not tip._capacity.visible, "special tooltip uses actual state without false capacity: " + word)
 		if word == "免疫": check(tip._current.text.contains("毒蚀"), "immunity scope is explicit")
@@ -95,6 +89,7 @@ func run() -> void:
 	enemy_grid.refresh(enemy)
 	check(owner.thunder_shields.is_empty() and not grid.slots["雷盾"].visible, "real damage depletes shield icon")
 	check(enemy_grid.slots["麻痹"].visible, "shield break shows attacker paralysis")
+	check_shields(sim, grid, owner, enemy)
 	# Stale control entries do not outlive their authoritative deadline.
 	sim.timeline.apply_control(owner, "root", "weapons", 1_000_000, enemy.id, 4_000_000)
 	sim.t01.freeze(owner, 1_000_000, 4_000_000)
@@ -129,3 +124,52 @@ func run() -> void:
 	await settle()
 	print("SPECIAL STATUS ICONS: %d checks, %d failures; no mouse checks" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_shields(sim: BattleSimulation, grid: BattleStatusIcons, owner: PartyMemberState, enemy: PartyMemberState) -> void:
+	var hp := owner.hp
+	owner.barrier = 20
+	owner.armor = 100
+	var armor_sources := owner.armor_type_sources
+	owner.armor_type_sources = {"test":"轻甲"} # Neutral multiplier for the companion's spell damage.
+	owner.sword_screen = {"value": 30.0, "absorption": 0.4, "counter": 0.0}
+	grid.refresh(owner)
+	check(grid.slots["剑幕"].visible and grid.counts["剑幕"].text == "30", "screen badge at creation")
+	owner.weapon_enchantment = {"ratio": 0.5}
+	grid.refresh(owner)
+	check(grid.slots["附灵"].visible and grid.slots["剑幕"].visible and not grid.counts["附灵"].visible, "one pending enchantment coexists with screen, no counter")
+	owner.weapon_enchantment = {"ratio": 0.75}
+	grid.refresh(owner)
+	var enchant_tip: BattleStatusTooltip = grid.slots["附灵"]._make_custom_tooltip("")
+	check(enchant_tip._current.text.contains("75%") and not enchant_tip._timing.visible, "live enchantment ratio without expiry")
+	enchant_tip.free()
+	owner.weapon_enchantment.clear()
+	grid.refresh(owner)
+	check(not grid.slots["附灵"].visible and grid.slots["剑幕"].visible, "spending enchantment does not hide screen")
+	var tip: BattleStatusTooltip = grid.slots["剑幕"]._make_custom_tooltip("")
+	check(tip._current.text.contains("盾量 30") and not tip._capacity.visible, "screen tooltip uses live amount")
+	tip.free()
+	var key := BattleSimulation.trait_key(1, 0, 0)
+	sim.state.trait_runtime[key] = {"trait":{"id":"test.trait.hit","effect":"damage","value":10.0,"cooldown":10}, "side":1, "order":5, "owner_id":enemy.id, "owner_name":enemy.definition.name, "activation_count":0}
+	sim._activate_trait(key, 4_000_000)
+	grid.refresh(owner)
+	owner.armor_type_sources = armor_sources
+	check(grid.counts["剑幕"].text == "26" and owner.barrier == 20 and owner.armor == 94, "companion trait uses sword screen before armor")
+	hit_shield(sim, enemy, owner, 70)
+	grid.refresh(owner)
+	check(not grid.slots["剑幕"].visible and owner.armor == 50 and owner.barrier == 20, "broken screen sends excess to armor only")
+	hit_shield(sim, enemy, owner, 10)
+	check(owner.barrier == 17 and owner.armor == 43, "ordinary shield returns on next hit")
+	owner.thunder_shields.assign([3.0, 20.0])
+	hit_shield(sim, enemy, owner, 2)
+	grid.refresh(owner)
+	check(grid.counts["雷盾"].text == "21.8" and owner.thunder_shields.size() == 2, "two thunder layers share one allowance and show exact sum")
+	check(Special.snapshot(owner, sim)["雷盾"].current.contains("1.8 / 20"), "tooltip still shows individual values")
+	hit_shield(sim, enemy, owner, 10)
+	grid.refresh(owner)
+	check(grid.counts["雷盾"].text == "15.8" and owner.thunder_shields.size() == 1, "oldest thunder layer depleted first")
+	hit_shield(sim, enemy, owner, 30)
+	grid.refresh(owner)
+	check(not grid.slots["雷盾"].visible and owner.barrier == 17 and owner.armor == 24 and owner.hp == hp, "last thunder layer depleted, excess to armor without a second shield")
+
+func hit_shield(sim: BattleSimulation, enemy: PartyMemberState, owner: PartyMemberState, amount: float) -> void:
+	sim.t01.damage(enemy, owner, amount, "法术型", "base.element.none", 4_000_000, {"adjusted": true}, false, {"special":sim.cultivation.has_special(owner)})

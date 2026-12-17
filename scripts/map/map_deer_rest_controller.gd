@@ -4,6 +4,7 @@ const ChoiceStyle = preload("res://scripts/map/map_task_choice_style.gd")
 var choices: HBoxContainer
 var fight_button: Button
 var leave_button: Button
+var _retry_battle_choice := false
 
 func _ready() -> void:
 	super._ready()
@@ -28,10 +29,13 @@ func refresh_signs() -> void:
 	signs.show_task_at(DeerRestQuest.marker_points(map.loadout,map.definition.id),"side")
 
 func present() -> void:
+	_retry_battle_choice = false
 	var saved := DeerRestQuest.story(map.loadout)
 	if saved.active.is_empty(): return
 	if saved.reward_pending:
 		occupy(saved.active,"reward")
+		map.event_state.line_index = int(saved.line)
+		map._saved_loadout_revision = map.loadout.revision
 		map._ensure_event_views()
 		map.dialogue.dismiss()
 		choices.hide()
@@ -43,17 +47,18 @@ func present() -> void:
 	occupy(saved.active,"dialogue_paused" if saved.choice_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
 	map._saved_loadout_revision = map.loadout.revision
-	map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],map.event_state.phase,int(saved.line))
+	map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],map.event_state.phase,int(saved.line))
 	choices.visible = saved.choice_pending
 	fight_button.disabled = false
 	leave_button.disabled = false
 	if choices.visible: _layout_choices.call_deferred()
 
 func advance() -> void:
-	if DeerRestQuest.story(map.loadout).choice_pending or map.event_state.phase=="encounter": return
+	if _retry_battle_choice or DeerRestQuest.story(map.loadout).choice_pending or map.event_state.phase=="encounter": return
 	super.advance()
 
 func finish() -> void:
+	_retry_battle_choice = false
 	choices.hide()
 	super.finish()
 
@@ -69,17 +74,9 @@ func accept_reward() -> void:
 	map.reward_dialog.hide()
 	finish()
 
-func choose(action: String) -> void:
-	if not choices.visible or fight_button.disabled: return
-	var error := DeerRestQuest.command(map.loadout,map.inventory_save_path,action)
-	if not error.is_empty():
-		map.dialogue.set_line_text(error,false)
-		return
-	choices.hide()
-	if action=="leave":
-		present()
-		return
+func _launch_battle() -> void:
 	fight_button.disabled = true
+	leave_button.disabled = true
 	map.dialogue.dismiss()
 	map._ensure_event_views()
 	map.event_state.active_id = DeerRestQuest.data.battle.id
@@ -88,10 +85,43 @@ func choose(action: String) -> void:
 	map.travel.paused = true
 	map._start_encounter_battle.call_deferred(true)
 
+func choose(action: String) -> void:
+	if not choices.visible or fight_button.disabled: return
+	if _retry_battle_choice:
+		_retry_battle_choice = false
+		choices.hide()
+		if action=="fight" and DeerRestQuest.battle_ready(map.loadout):
+			_launch_battle()
+		else:
+			finish()
+		return
+	var error := DeerRestQuest.command(map.loadout,map.inventory_save_path,action)
+	if not error.is_empty():
+		var saved := DeerRestQuest.story(map.loadout)
+		if not saved.active.is_empty() and DeerRestQuest.data.scenes.has(saved.active):
+			var event := DeerRestQuest.event(saved.active)
+			map.dialogue.set_line_text(DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative)+"\n"+error,false)
+		else:
+			map.dialogue.set_line_text(error,false)
+		return
+	choices.hide()
+	if action=="leave":
+		present()
+		return
+	map._saved_loadout_revision = map.loadout.revision
+	_launch_battle()
+
 func battle_error(message: String) -> void:
-	# Restore the same choice view after load/save failure, without a second modal.
-	begin("decision")
-	map.dialogue.set_line_text(message,false)
+	# Restore the decision prompt and choices in memory so disk failures stay recoverable.
+	_retry_battle_choice = true
+	var event := DeerRestQuest.event("decision")
+	occupy("decision","dialogue_paused")
+	map.event_state.line_index = 0
+	map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+message,event.line_speakers[0],"dialogue_paused",0)
+	fight_button.disabled = false
+	leave_button.disabled = false
+	choices.show()
+	_layout_choices.call_deferred()
 
 func handle_choice_input(event: InputEvent) -> bool:
 	if choices==null or not choices.visible: return false

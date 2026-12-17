@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n35",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n35",
+  "trigger": "arrival",
+  "title": "东岸乱石",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-10-N35.png"
+  },
+  "description": "东岸的乱石间咔嗒一响，一颗小石子滚进了河里。",
+  "enemy_id": "base.enemy.libeilingxie",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

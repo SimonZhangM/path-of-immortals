@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.hepandaotian.chest_n04",
+  "type": "chest",
+  "point_id": "base.map.quyu.hepandaotian.point.n04",
+  "trigger": "arrival",
+  "title": "西滩花丛",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "reward_id": "base.map_reward.hepandaotian.chest_n04",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-hepandaotian-xitanhuacong1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-hepandaotian-xitanhuacong0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-hepandaotian-xitanhuacong2.png"
+  },
+  "observation": {
+    "location_name": "西滩花丛",
+    "location_description": "西边的小路转向河滩，岸边一丛花枝斜伸到水面上。",
+    "chest_name": "旧木箱",
+    "description": "花丛深处露出半截铜扣，底下藏着一只旧木箱。",
+    "result_description": "你掀开箱盖，两格各放着一件物品，箱底还有些灵石。物品可任选一件。"
+  }
+}

@@ -48,12 +48,13 @@ func configure(game: GameManager, entry: Dictionary) -> void:
 	title.add_theme_color_override("font_color", Color("9dc9f0"))
 	art.add_child(title)
 	icon = TextureRect.new()
-	if not item.icon_path.is_empty():
+	if not item.icon_path.is_empty() and ResourceLoader.exists(item.icon_path, "Texture2D"):
 		var source: Texture2D = load(item.icon_path)
-		var cropped := AtlasTexture.new()
-		cropped.atlas = source
-		cropped.region = source.get_image().get_used_rect()
-		icon.texture = cropped
+		if source != null:
+			var cropped := AtlasTexture.new()
+			cropped.atlas = source
+			cropped.region = MapItemArtwork.TextureMetrics.inspect(source).used_rect
+			icon.texture = cropped
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	art.add_child(icon)
@@ -77,7 +78,7 @@ func configure(game: GameManager, entry: Dictionary) -> void:
 	tags.alignment = BoxContainer.ALIGNMENT_CENTER
 	tags.add_theme_constant_override("separation", 7)
 	layout.add_child(tags)
-	tags.add_child(ItemTooltip.chip(StoragePanel.CATEGORIES[item.category] if _identified() else "？"))
+	tags.add_child(ItemTooltip.chip(StoragePanel.CATEGORIES.get(item.category, item.category) if _identified() else "？"))
 	tags.add_child(ItemTooltip.chip(item.quality, Color("c6acdf")))
 	_ignore(layout)
 	if item.is_consumable() and item.rule_version == 1 and entry.units.size() > 1:
@@ -111,7 +112,7 @@ func _layout_art() -> void:
 	_tags.position = Vector2((_art.size.x - _tags.size.x) * 0.5, _art.size.y - _tags.size.y)
 
 func _ready() -> void:
-	ItemTooltipHost.bind(self, func(_point: Vector2): return item.id, build_item_tooltip)
+	ItemTooltipHost.bind(self, func(_point: Vector2): return storage_id if not storage_id.is_empty() else item.id, build_item_tooltip)
 
 func _get_tooltip(_point: Vector2) -> String:
 	return ""
@@ -169,7 +170,9 @@ func _get_drag_data(_point: Vector2) -> Variant:
 		return null
 	_native_drag_active = true
 	set_drag_preview(preview)
-	get_node("/root/CursorManager").begin_drag(self)
+	var cursor := get_node_or_null("/root/CursorManager")
+	if cursor != null:
+		cursor.begin_drag(self)
 	return data
 
 func _make_drag_preview() -> Control:
@@ -184,7 +187,9 @@ func _begin_drag(data: Dictionary) -> void:
 	if preview != null:
 		_native_drag_active = true
 		force_drag(data, preview)
-		get_node("/root/CursorManager").begin_drag(self)
+		var cursor := get_node_or_null("/root/CursorManager")
+		if cursor != null:
+			cursor.begin_drag(self)
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_DRAG_END and _native_drag_active:

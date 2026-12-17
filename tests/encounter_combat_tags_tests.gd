@@ -35,12 +35,12 @@ func run() -> void:
 		enemy.equip_definition_loadout()
 		var tags := EnemyPresentation.combat_tags(enemy)
 		audit.append({"id":id,"name":definition.name,"armor":tags.armor,"attacks":tags.attacks,"missing":tags.missing})
-		check(tags.missing.is_empty() and not tags.attacks.is_empty(), "explicit combat classes: "+id)
+		check(tags.missing.is_empty() and (not tags.attacks.is_empty() or id == "base.enemy.shilianmukui"), "explicit combat classes: "+id)
 		check(tags.attacks.size()<=4, "supported unique attack count: "+id)
 		var shown_event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/wumingjiuci_encounter_n10.json")) if id=="base.enemy.heiwei_cishu" else event
 		dialog.present(shown_event,enemy)
 		await settle()
-		check(dialog.armor_label.text==definition.innate_armor_type, "armor tag from actual definition: "+id)
+		check(dialog.armor_label.text==tags.armor, "armor tag from actual definition: "+id)
 		var displayed: Array = dialog.attack_labels.filter(func(label: Label):return label.visible).map(func(label: Label):return label.text)
 		check(displayed==tags.attacks, "attack tags from equipped item effects: "+id)
 		var active_tags: Array = dialog._tag_labels.filter(func(label: Label): return label.visible)
@@ -50,7 +50,9 @@ func run() -> void:
 			check(label.position.y+label.size.y<=dialog.enemy_description.position.y, "tag clears prose: "+id+label.text)
 		check(dialog.enemy_description.get_minimum_size().y<=dialog.enemy_description.size.y, "description fits: "+id)
 		check(dialog.enemy_description.position.y+dialog.enemy_description.size.y<=dialog.loot_heading.position.y, "description clears loot: "+id)
-		check(dialog.enemy_description.size.y<=dialog.enemy_description.get_meta("source_rect").size.y*(dialog.canvas.size.y/MapEncounterDialog.FRAME.size.y)+1, "description stays inside authored frame: "+id)
+		var factor := dialog.canvas.size.y / MapEncounterDialog.FRAME.size.y
+		var info_bottom := roundf((MapEncounterDialog.INFO_CONTENT.end.y - MapEncounterDialog.FRAME.position.y) * factor)
+		check(dialog.enemy_description.position.y + dialog.enemy_description.size.y <= info_bottom + 1, "description stays inside authored frame: "+id)
 		if id in ["base.enemy.xiwenlingyuan","base.enemy.heiwei_cishu"]:
 			await capture(id.get_slice(".",2)+"-2k")
 		if id=="base.enemy.xiwenlingyuan":
@@ -59,7 +61,7 @@ func run() -> void:
 			check(dialog.enemy_description.get_minimum_size().y<=dialog.enemy_description.size.y, "creek description fits 1080p")
 			await capture("xiwenlingyuan-1080p")
 			root.size=Vector2i(2560,1440)
-	check(audit.size()==15, "all fifteen formal enemy definitions audited")
+	check(audit.size()==20, "all twenty formal enemy definitions audited")
 	var dog := PartyMemberState.new(registry.get_enemy("base.enemy.wild_dog"),registry)
 	dog.inventory.add_item("test.claw","base.weapon.dog_claw",Vector2i.ZERO)
 	var missing := EnemyPresentation.combat_tags(dog)

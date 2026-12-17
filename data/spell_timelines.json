@@ -6,21 +6,23 @@
     "previewDisplacement": [1098.991, -333.265],
     "arcHeight": 28,
     "impactMs": 400,
+    "sideNumbers": true,
     "sequences": {
-      "projectile": { "sheet": "assets/battle-vfx-fire-chiyanren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 256, "launchAnchor": [130, 128], "anchor": [204, 128], "sourceExtent": 190, "displayExtent": 96 },
-      "impact": { "sheet": "assets/battle-vfx-fire-chiyanren-impact.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 20, "cellSize": 256, "anchor": [92, 159], "sourceExtent": 177, "displayExtent": 96 }
+      "projectile": { "sheet": "assets/battle-vfx-fire-chiyanren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 256, "followArc": true, "launchAnchor": [130, 128], "anchor": [204, 128], "sourceExtent": 190, "displayExtent": 96 },
+      "impact": { "sheet": "assets/battle-vfx-fire-chiyanren-impact.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 20, "cellSize": 256, "blendProjectileMs": 80, "anchor": [92, 159], "sourceExtent": 177, "displayExtent": 96 }
     }
   },
   {
     "id": "base.spell.fire_02",
     "name": "炎龙枪",
+    "sideNumbers": true,
     "folder": "火系/赤阳真火诀",
     "previewDisplacement": [1098.991, -333.265],
     "arcHeight": 0,
     "impactMs": 333.333,
     "sequences": {
       "projectile": { "sheet": "assets/battle-vfx-fire-yanlongqiang-projectile.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 30, "frameWidth": 384, "frameHeight": 192, "launchAnchor": [190, 96], "anchor": [360, 96], "sourceExtent": 341, "displayExtent": 192 },
-      "impact": { "sheet": "assets/battle-vfx-fire-yanlongqiang-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 25, "cellSize": 256, "anchor": [128, 128], "sourceExtent": 221, "displayExtent": 144 }
+      "impact": { "sheet": "assets/battle-vfx-fire-yanlongqiang-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 25, "cellSize": 256, "blendProjectileMs": 60, "anchor": [128, 128], "sourceExtent": 221, "displayExtent": 144 }
     }
   },
   {
@@ -46,7 +48,7 @@
     "impactMs": 533.333,
     "sequences": {
       "projectile": { "sheet": "assets/battle-vfx-fire-chiyangtianhuo-projectile.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 30, "frameWidth": 416, "frameHeight": 240, "followArc": true, "launchAnchor": [388, 138], "anchor": [388, 138], "sourceExtent": 366, "displayExtent": 247.5 },
-      "impact": { "sheet": "assets/battle-vfx-fire-chiyangtianhuo-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 512, "frameHeight": 320, "anchor": [256, 256], "sourceExtent": 450, "displayExtent": 337.5 }
+      "impact": { "sheet": "assets/battle-vfx-fire-chiyangtianhuo-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 512, "frameHeight": 320, "blendProjectileMs": 65, "anchor": [256, 256], "sourceExtent": 450, "displayExtent": 337.5 }
     }
   },
   {
@@ -155,6 +157,7 @@
   {
     "id": "base.spell.water_05",
     "name": "燃灵指",
+    "sideNumbers": true,
     "folder": "水系/沧澜燃灵诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "previewDisplacement": [1098.991, -333.265],
@@ -211,6 +214,7 @@
   {
     "id": "base.spell.wood_01",
     "name": "青木刺",
+    "sideNumbers": true,
     "folder": "木系/万木生杀诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
@@ -231,9 +235,10 @@
     "previewDisplacement": [1113.991, -344.515],
     "arcHeight": 28,
     "impactMs": 400,
+    "sideNumbers": true,
     "sequences": {
-      "projectile": { "sheet": "assets/battle-vfx-wood-qingtengren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 384, "launchAnchor": [198, 182], "anchor": [345, 216], "sourceExtent": 310, "displayExtent": 89.28 },
-      "impact": { "sheet": "assets/battle-vfx-wood-qingtengren-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 320, "anchor": [214, 193], "inheritFlightAngle": true, "sourceExtent": 155, "displayExtent": 89.28 }
+      "projectile": { "sheet": "assets/battle-vfx-wood-qingtengren-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 416, "launchAnchor": [208, 208], "anchor": [313, 208], "sourceExtent": 302, "displayExtent": 126.84, "delayMs": 0 },
+      "impact": { "sheet": "assets/battle-vfx-wood-qingtengren-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 20, "frameWidth": 560, "frameHeight": 448, "anchor": [276, 224], "inheritFlightAngle": true, "sourceExtent": 422, "displayExtent": 177.24, "delayMs": 400 }
     }
   },
   {
@@ -260,9 +265,10 @@
     "previewDisplacement": [0, 0],
     "arcHeight": 0,
     "impactMs": 900,
+    "sideNumbers": true,
     "sequences": {
-      "projectile": { "sheet": "assets/battle-vfx-wood-wanmusenluo-windup.png", "columns": 9, "rows": 3, "frameCount": 27, "fps": 30, "cellSize": 384, "alignToPath": false, "launchAnchor": [192, 213], "anchor": [192, 213], "sourceExtent": 107, "displayExtent": 135.4669 },
-      "impact": { "sheet": "assets/battle-vfx-wood-wanmusenluo-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 384, "anchor": [192, 213], "sourceExtent": 107, "displayExtent": 135.4669 }
+      "projectile": { "sheet": "assets/battle-vfx-wood-wanmusenluo-windup.png", "columns": 9, "rows": 3, "frameCount": 27, "fps": 30, "frameWidth": 448, "frameHeight": 512, "alignToPath": false, "launchAnchor": [224, 278], "anchor": [224, 278], "sourceExtent": 200, "displayExtent": 135.4669 },
+      "impact": { "sheet": "assets/battle-vfx-wood-wanmusenluo-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 448, "frameHeight": 512, "anchor": [224, 278], "sourceExtent": 200, "displayExtent": 135.4669 }
     }
   },
   {
@@ -276,13 +282,14 @@
     "arcHeight": 0,
     "impactMs": 266.6666666666667,
     "sequences": {
-      "projectile": { "sheet": "assets/battle-vfx-wood-fulingteng-windup.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 288, "alignToPath": false, "launchAnchor": [144, 144], "anchor": [144, 144], "sourceExtent": 166, "displayExtent": 138 },
-      "impact": { "sheet": "assets/battle-vfx-wood-fulingteng-impact.png", "columns": 5, "rows": 4, "frameCount": 19, "fps": 30, "cellSize": 288, "anchor": [144, 144], "sourceExtent": 166, "displayExtent": 138 }
+      "projectile": { "sheet": "assets/battle-vfx-wood-fulingteng-windup.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 384, "alignToPath": false, "launchAnchor": [192, 192], "anchor": [192, 192], "sourceExtent": 237, "displayExtent": 235 },
+      "impact": { "sheet": "assets/battle-vfx-wood-fulingteng-impact.png", "columns": 6, "rows": 4, "frameCount": 22, "fps": 30, "cellSize": 384, "anchor": [192, 192], "sourceExtent": 237, "displayExtent": 235 }
     }
   },
   {
     "id": "base.spell.wood_06",
     "name": "蚀脉荆",
+    "sideNumbers": true,
     "folder": "木系/青萝化生诀",
     "subject": "enemy",
     "targetPortraitAnchor": [0.5, 0.5],
@@ -304,7 +311,7 @@
     "referencePortraitWidth": 276,
     "impactMs": 0,
     "sequences": {
-      "impact": { "sheet": "assets/battle-vfx-wood-huichunshu-cast.png", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 255, "displayExtent": 184 }
+      "impact": { "sheet": "assets/battle-vfx-wood-huichunshu-cast.png", "overlay": "lotus_dew", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 255, "displayExtent": 184 }
     }
   },
   {
@@ -324,8 +331,144 @@
     }
   },
   {
+    "id": "base.spell.metal_01",
+    "name": "庚锋剑",
+    "folder": "金系/玄庚剑诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 333.3333333333333,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-metal-gengfengjian-projectile.png", "columns": 5, "rows": 2, "frameCount": 10, "fps": 30, "frameWidth": 576, "frameHeight": 192, "windupFrames": 2, "launchAnchor": [339, 96], "anchor": [508, 96], "sourceExtent": 338, "displayExtent": 152 },
+      "impact": { "sheet": "assets/battle-vfx-metal-gengfengjian-impact.png", "columns": 5, "rows": 3, "frameCount": 14, "fps": 30, "frameWidth": 768, "frameHeight": 320, "anchor": [516, 160], "inheritFlightAngle": true, "sourceExtent": 400, "displayExtent": 180 }
+    }
+  },
+  {
+    "id": "base.spell.metal_02",
+    "name": "分光剑雨",
+    "folder": "金系/玄庚剑诀",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 200,
+    "impactMs": 500,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-metal-fenguangjianyu-projectile.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "frameWidth": 1280, "frameHeight": 1152, "alignToPath": false, "launchAnchor": [1060, 296], "anchor": [1060, 296], "sourceExtent": 414, "displayExtent": 276 },
+      "impact": { "sheet": "assets/battle-vfx-metal-fenguangjianyu-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "frameWidth": 1280, "frameHeight": 768, "anchor": [950, 365], "sourceExtent": 414, "displayExtent": 276 }
+    },
+    "volley": {
+      "sheet": "assets/battle-vfx-metal-fenguangjianyu-layers.png",
+      "columns": 5,
+      "rows": 6,
+      "anchor": [512, 112],
+      "sourceLength": 330,
+      "shots": [
+        { "launch": 0, "contact": 15, "offset": 0, "length": 178 },
+        { "launch": 2, "contact": 16, "offset": -41.4, "length": 134 },
+        { "launch": 4, "contact": 17, "offset": 41.4, "length": 134 },
+        { "launch": 6, "contact": 18, "offset": -82.8, "length": 134 },
+        { "launch": 8, "contact": 19, "offset": 82.8, "length": 134 }
+      ]
+    }
+  },
+  {
+    "id": "base.spell.metal_03",
+    "name": "回锋剑幕",
+    "folder": "金系/玄庚剑诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-metal-huifengjianmu-cast.png", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 512, "anchor": [256, 256], "sourceExtent": 460, "displayExtent": 345, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.metal_04",
+    "name": "玄庚归一剑",
+    "folder": "金系/玄庚剑诀",
+    "subject": "enemy",
+    "mirrorForEnemy": true,
+    "targetPortraitAnchor": [0.5,0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0,0],
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-metal-xuangengguiyijian-projectile.png", "columns": 3, "rows": 6, "frameCount": 18, "fps": 30, "frameWidth": 1440, "frameHeight": 848, "alignToPath": false, "launchAnchor": [1368,704], "anchor": [1368,704], "sourceExtent": 392, "displayExtent": 294, "delayMs": 0},
+      "impact": {"sheet": "assets/battle-vfx-metal-xuangengguiyijian-impact.png", "columns": 5, "rows": 6, "frameCount": 27, "fps": 30, "frameWidth": 712, "frameHeight": 680, "anchor": [396,372], "sourceExtent": 392, "displayExtent": 294, "delayMs": 600},
+      "miss": {"sheet": "assets/battle-vfx-metal-xuangengguiyijian-miss.png", "columns": 3, "rows": 3, "frameCount": 9, "fps": 30, "frameWidth": 1000, "frameHeight": 720, "anchor": [412,353], "sourceExtent": 392, "displayExtent": 294, "delayMs": 600}
+    }
+  },
+  {
+    "id": "base.spell.metal_05",
+    "name": "附灵术",
+    "folder": "金系/百兵御灵诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5146145549384888, 0.5327730472829514],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-metal-fulingshu-cast.png", "columns": 6, "rows": 5, "frameCount": 27, "fps": 30, "cellSize": 384, "anchor": [192, 192], "sourceExtent": 300, "displayExtent": 220.8, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.metal_06",
+    "referencePortraitWidth": 342.124684675277,
+    "name": "御兵术",
+    "folder": "金系/百兵御灵诀",
+    "previewDisplacement": [377.3561,105.6082],
+    "arcHeight": 48,
+    "impactMs": 533.3333333333334,
+    "commandMs": 933.3333333333334,
+    "subject": "weapon",
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-metal-yubingshu-projectile.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 30, "frameWidth": 512, "frameHeight": 256, "anchor": [320,128], "sourceExtent": 280, "displayExtent": 190.4, "windupFrames": 4, "launchAnchor": [320,128], "followArc": true},
+      "impact": {"sheet": "assets/battle-vfx-metal-yubingshu-converge-cw.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 512, "frameHeight": 416, "anchor": [320,208], "sourceExtent": 320, "displayExtent": 217.6, "inheritFlightAngle": true}
+    }
+  },
+  {
+    "id": "base.spell.metal_07",
+    "referencePortraitWidth": 342.124684675277,
+    "name": "兵甲化元",
+    "folder": "金系/百兵御灵诀",
+    "previewDisplacement": [377.3561,105.6082],
+    "arcHeight": 48,
+    "impactMs": 533.3333333333334,
+    "targetPortraitAnchor": [0.82,0.48538544506151116],
+    "subject": "weapon",
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-metal-yubingshu-projectile.png", "columns": 4, "rows": 4, "frameCount": 16, "fps": 30, "frameWidth": 512, "frameHeight": 256, "anchor": [320,128], "sourceExtent": 280, "displayExtent": 190.4, "windupFrames": 4, "launchAnchor": [320,128], "followArc": true},
+      "impact": {"sheet": "assets/battle-vfx-metal-yubingshu-converge-cw.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 512, "frameHeight": 416, "anchor": [320,208], "sourceExtent": 320, "displayExtent": 217.6, "inheritFlightAngle": true},
+      "casterShield": {"sheet": "assets/battle-vfx-metal-bingjiahuayuan-shield.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [256,256], "sourceExtent": 428, "displayExtent": 359.25, "portraitRatio": 1.05, "previewOffset": [-194.5,-558.1], "angleDegrees": -7}
+    }
+  },
+  {
+    "id": "base.spell.metal_08",
+    "name": "百兵归元",
+    "folder": "金系/百兵御灵诀",
+    "previewDisplacement": [0,0],
+    "arcHeight": 0,
+    "impactMs": 1200,
+    "subject": "enemy",
+    "referencePortraitWidth": 342.124684675277,
+    "slotMs": 933.3333333333334,
+    "weaponSequence": "base.spell.metal_06",
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-metal-baibingguiyuan-summon.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 672, "anchor": [336,336], "sourceExtent": 540, "displayExtent": 540, "launchAnchor": [336,336], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-metal-baibingguiyuan-impact.png", "columns": 5, "rows": 2, "frameCount": 9, "fps": 30, "cellSize": 672, "anchor": [336,336], "sourceExtent": 540, "displayExtent": 540},
+      "miss": {"sheet": "assets/battle-vfx-metal-baibingguiyuan-miss.png", "columns": 5, "rows": 2, "frameCount": 9, "fps": 30, "cellSize": 672, "anchor": [336,336], "sourceExtent": 540, "displayExtent": 540}
+    }
+  },
+  {
     "id": "base.spell.thunder_01",
     "name": "雷光指",
+    "sideNumbers": true,
     "folder": "雷系/九霄霆光诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
@@ -352,6 +495,40 @@
     }
   },
   {
+    "id": "base.spell.thunder_03", "name": "连霆术", "folder": "雷系/九霄霆光诀",
+    "subject": "enemy", "targetPortraitAnchor": [0.5, 0.5], "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0], "arcHeight": 0, "impactMs": 500,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-thunder-liantingshu-windup.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 384, "anchor": [192,192], "sourceExtent": 260, "displayExtent": 359, "delayMs": 0, "launchAnchor": [192,192], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-thunder-liantingshu-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 384, "anchor": [192,192], "sourceExtent": 260, "displayExtent": 359, "delayMs": 500}
+    }
+  },
+  {
+    "id": "base.spell.thunder_04", "name": "九霄雷落", "folder": "雷系/九霄霆光诀",
+    "subject": "enemy", "targetPortraitAnchor": [0.5, 0.5], "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0], "arcHeight": 0, "impactMs": 700,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-thunder-jiuxiaoleiluo-windup.png", "columns": 7, "rows": 3, "frameCount": 21, "fps": 30, "cellSize": 576, "anchor": [288,333], "sourceExtent": 264, "displayExtent": 276, "delayMs": 0, "launchAnchor": [288,333], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-thunder-jiuxiaoleiluo-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 576, "anchor": [288,333], "sourceExtent": 264, "displayExtent": 276, "delayMs": 700}
+    }
+  },
+  {
+    "id": "base.vfx.thunder.strike", "name": "引雷", "folder": "雷系/通用派生", "contactFrame": 4,
+    "subject": "enemy", "targetPortraitAnchor": [0.5, 0.5], "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0], "arcHeight": 0, "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-thunder-yinlei-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 384, "anchor": [192,288], "sourceExtent": 190, "displayExtent": 263, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.vfx.thunder.chain", "name": "连环", "folder": "雷系/通用派生", "contactFrame": 6,
+    "subject": "enemy", "targetPortraitAnchor": [0.5, 0.5], "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0], "arcHeight": 0, "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-thunder-lianhuan-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "cellSize": 384, "anchor": [192,192], "sourceExtent": 280, "displayExtent": 337, "delayMs": 0}
+    }
+  },
+  {
     "id": "base.spell.thunder_05",
     "name": "雷罡护体",
     "folder": "雷系/雷罡镇狱诀",
@@ -360,7 +537,7 @@
     "referencePortraitWidth": 276,
     "impactMs": 0,
     "sequences": {
-      "impact": {"sheet": "assets/battle-vfx-thunder-leiganghuti-cast.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [256, 256], "sourceExtent": 413, "displayExtent": 256.06, "delayMs": 0}
+      "impact": {"sheet": "assets/battle-vfx-thunder-leiganghuti-cast.png", "columns": 5, "rows": 4, "frameCount": 20, "fps": 20, "cellSize": 320, "anchor": [160, 160], "sourceExtent": 232, "displayExtent": 218.08, "delayMs": 0}
     }
   },
   {
@@ -406,6 +583,263 @@
       "projectile": {"sheet": "assets/battle-vfx-thunder-leiyusuo-windup.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 512, "anchor": [256,256], "launchAnchor": [256,256], "alignToPath": false, "sourceExtent": 324, "displayExtent": 317.9},
       "impact": {"sheet": "assets/battle-vfx-thunder-leiyusuo-impact.png", "columns": 6, "rows": 5, "frameCount": 27, "fps": 30, "cellSize": 512, "anchor": [256,256], "sourceExtent": 324, "displayExtent": 317.9},
       "miss": {"sheet": "assets/battle-vfx-thunder-leiyusuo-miss.png", "columns": 4, "rows": 2, "frameCount": 8, "fps": 30, "cellSize": 512, "anchor": [256,256], "sourceExtent": 324, "displayExtent": 317.9}
+    }
+  },
+  {
+    "id": "base.spell.earth_01",
+    "name": "岩罡锤",
+    "folder": "土系/撼岳裂地诀",
+    "targetPortraitAnchor": [
+      0.5,
+      0.5
+    ],
+    "previewDisplacement": [
+      1098.991,
+      -333.265
+    ],
+    "referencePortraitWidth": 276,
+    "arcHeight": 143,
+    "impactMs": 600,
+    "sideNumbers": true,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-earth-yangangchui-projectile.png", "columns": 4, "rows": 5, "frameCount": 18, "fps": 30, "frameWidth": 896, "frameHeight": 576, "anchor": [404,381], "sourceExtent": 280, "displayExtent": 166, "windupFrames": 4, "alignToPath": false, "launchAnchor": [315,286]},
+      "impact": {"sheet": "assets/battle-vfx-earth-yangangchui-impact.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 640, "frameHeight": 576, "anchor": [326,284], "sourceExtent": 280, "displayExtent": 166},
+      "miss": {"sheet": "assets/battle-vfx-earth-yangangchui-miss.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 640, "frameHeight": 576, "anchor": [326,284], "sourceExtent": 280, "displayExtent": 166}
+    }
+  },
+  {
+    "id": "base.spell.earth_02",
+    "name": "坠岳印",
+    "folder": "土系/撼岳裂地诀",
+    "subject": "enemy",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [
+      0.5,
+      0.5
+    ],
+    "previewDisplacement": [0,0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-earth-zhuiyueyin-projectile.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 640, "frameHeight": 672, "anchor": [320,480], "launchAnchor": [320,480], "alignToPath": false, "sourceExtent": 480, "displayExtent": 276},
+      "impact": {"sheet": "assets/battle-vfx-earth-zhuiyueyin-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 640, "frameHeight": 672, "anchor": [320,480], "sourceExtent": 480, "displayExtent": 276},
+      "miss": {"sheet": "assets/battle-vfx-earth-zhuiyueyin-miss.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 640, "frameHeight": 672, "anchor": [320,480], "sourceExtent": 480, "displayExtent": 276}
+    }
+  },
+  {
+    "id": "base.spell.earth_03",
+    "name": "地脉震",
+    "folder": "土系/撼岳裂地诀",
+    "subject": "enemy",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 300,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-earth-dimaizhen-windup.png", "columns": 3, "rows": 3, "frameCount": 9, "fps": 30, "cellSize": 640, "anchor": [320, 320], "sourceExtent": 400, "displayExtent": 276, "launchAnchor": [320, 320], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-earth-dimaizhen-impact.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "cellSize": 640, "anchor": [320, 320], "sourceExtent": 400, "displayExtent": 276},
+      "miss": {"sheet": "assets/battle-vfx-earth-dimaizhen-miss.png", "columns": 3, "rows": 2, "frameCount": 6, "fps": 30, "cellSize": 640, "anchor": [320, 320], "sourceExtent": 400, "displayExtent": 276},
+      "weaponBind": {"sheet": "assets/battle-vfx-earth-dimaizhen-weapon-bind.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "cellSize": 192, "anchor": [96, 96], "sourceExtent": 160, "displayExtent": 126, "footprintRatio": 1.04, "holdRange": [6, 25]}
+    }
+  },
+  {
+    "id": "base.spell.earth_04",
+    "name": "山河崩",
+    "folder": "土系/撼岳裂地诀",
+    "subject": "enemy",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "projectile": {"sheet": "assets/battle-vfx-earth-shanhebeng-windup.png", "columns": 4, "rows": 5, "frameCount": 18, "fps": 30, "frameWidth": 768, "frameHeight": 640, "anchor": [384, 320], "sourceExtent": 400, "displayExtent": 276, "launchAnchor": [384, 320], "alignToPath": false},
+      "impact": {"sheet": "assets/battle-vfx-earth-shanhebeng-impact.png", "columns": 5, "rows": 6, "frameCount": 27, "fps": 30, "frameWidth": 768, "frameHeight": 640, "anchor": [384, 320], "sourceExtent": 400, "displayExtent": 276},
+      "miss": {"sheet": "assets/battle-vfx-earth-shanhebeng-miss.png", "columns": 3, "rows": 3, "frameCount": 9, "fps": 30, "frameWidth": 768, "frameHeight": 640, "anchor": [384, 320], "sourceExtent": 400, "displayExtent": 276}
+    }
+  },
+  {
+    "id": "base.spell.earth_05",
+    "name": "守岳式",
+    "folder": "土系/不动玄岳诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-earth-shouyueshi-cast.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [256, 256], "sourceExtent": 400, "displayExtent": 276, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.earth_06",
+    "name": "破岳式",
+    "folder": "土系/不动玄岳诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-earth-poyueshi-cast.png", "columns": 6, "rows": 5, "frameCount": 27, "fps": 30, "cellSize": 512, "anchor": [256, 256], "sourceExtent": 400, "displayExtent": 276, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.earth_07",
+    "name": "镇脉诀",
+    "folder": "土系/不动玄岳诀",
+    "subject": "enemy",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 0,
+    "contactFrame": 13,
+    "sequences": {
+      "impact": {"sheet": "assets/battle-vfx-earth-zhenmaijue-impact.png", "columns": 6, "rows": 6, "frameCount": 36, "fps": 30, "cellSize": 512, "anchor": [256, 366], "sourceExtent": 284, "displayExtent": 276, "delayMs": 0}
+    }
+  },
+  {
+    "id": "base.spell.earth_08",
+    "name": "玄岳反震",
+    "folder": "土系/不动玄岳诀",
+    "origin": "casterPortrait",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1044, 2.376],
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "release": { "sheet": "assets/battle-vfx-earth-xuanyuefanzhen-release.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "cellSize": 512, "anchor": [256, 248], "sourceExtent": 438, "displayExtent": 210.4, "delayMs": 0 },
+      "projectile": { "sheet": "assets/battle-vfx-earth-xuanyuefanzhen-projectile.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "cellSize": 512, "anchor": [461, 251], "sourceExtent": 431, "displayExtent": 242.4, "delayMs": 0, "launchAnchor": [165, 274], "windupFrames": 6, "alignToPath": false },
+      "impact": { "sheet": "assets/battle-vfx-earth-xuanyuefanzhen-impact.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "cellSize": 512, "anchor": [211, 256], "sourceExtent": 200, "displayExtent": 259.2, "delayMs": 600 }
+    },
+    "mirrorForEnemy": true
+  },
+  {
+    "id": "base.spell.wind_01",
+    "name": "风羽矢",
+    "folder": "风系/青冥破空诀",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wind-fengyushi-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 416, "frameHeight": 192, "windupFrames": 3, "launchAnchor": [199, 96], "anchor": [350, 96], "sourceExtent": 304, "displayExtent": 152, "delayMs": 0 },
+      "impact": { "sheet": "assets/battle-vfx-wind-fengyushi-impact.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "frameWidth": 800, "frameHeight": 480, "anchor": [340, 240], "inheritFlightAngle": true, "sourceExtent": 386, "displayExtent": 193, "delayMs": 400 }
+    }
+  },
+  {
+    "id": "base.spell.wind_02",
+    "name": "穿云枪",
+    "folder": "风系/青冥破空诀",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wind-chuanyunqiang-projectile.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 320, "frameHeight": 144, "windupFrames": 3, "launchAnchor": [160, 72], "anchor": [280, 72], "sourceExtent": 240, "displayExtent": 192, "delayMs": 0 },
+      "impact": { "sheet": "assets/battle-vfx-wind-chuanyunqiang-impact.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 576, "frameHeight": 448, "anchor": [280, 224], "inheritFlightAngle": true, "sourceExtent": 310, "displayExtent": 248, "delayMs": 400 }
+    }
+  },
+  {
+    "id": "base.spell.wind_03",
+    "name": "裂空罡风",
+    "folder": "风系/青冥破空诀",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -333.265],
+    "arcHeight": 0,
+    "impactMs": 500,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wind-liekonggangfeng-projectile.png", "columns": 5, "rows": 3, "frameCount": 15, "fps": 30, "frameWidth": 384, "frameHeight": 320, "windupFrames": 4, "launchAnchor": [192, 160], "anchor": [192, 160], "sourceExtent": 220, "displayExtent": 154.4, "delayMs": 0 },
+      "impact": { "sheet": "assets/battle-vfx-wind-liekonggangfeng-impact.png", "columns": 7, "rows": 3, "frameCount": 21, "fps": 30, "frameWidth": 576, "frameHeight": 576, "anchor": [304, 288], "inheritFlightAngle": true, "sourceExtent": 360, "displayExtent": 253.6, "delayMs": 500 }
+    }
+  },
+  {
+    "id": "base.spell.wind_04",
+    "name": "青冥贯日",
+    "folder": "风系/青冥破空诀",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [1098.991, -412.471],
+    "arcHeight": 0,
+    "impactMs": 600,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wind-qingmingguanri-projectile.png", "columns": 6, "rows": 3, "frameCount": 18, "fps": 30, "frameWidth": 448, "frameHeight": 192, "windupFrames": 6, "launchAnchor": [240, 98], "anchor": [404, 96], "sourceExtent": 325, "displayExtent": 273, "delayMs": 0 },
+      "targetCue": { "sheet": "assets/battle-vfx-wind-qingmingguanri-target-cue.png", "columns": 3, "rows": 1, "frameCount": 3, "fps": 30, "frameWidth": 320, "frameHeight": 320, "anchor": [160, 160], "inheritFlightAngle": true, "sourceExtent": 325, "displayExtent": 273, "delayMs": 500 },
+      "impact": { "sheet": "assets/battle-vfx-wind-qingmingguanri-impact.png", "columns": 3, "rows": 8, "frameCount": 24, "fps": 30, "frameWidth": 1088, "frameHeight": 512, "anchor": [432, 256], "inheritFlightAngle": true, "sourceExtent": 325, "displayExtent": 273, "delayMs": 600 }
+    }
+  },
+  {
+    "id": "base.spell.wind_05",
+    "name": "听风步",
+    "folder": "风系/听风无影诀",
+    "subject": "caster",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-wind-tingfengbu-cast.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 384, "frameHeight": 320, "anchor": [192, 160], "sourceExtent": 276, "displayExtent": 276, "delayMs": 0 }
+    }
+  },
+  {
+    "id": "base.spell.wind_06",
+    "name": "追风式",
+    "folder": "风系/听风无影诀",
+    "subject": "caster",
+    "targetPortraitAnchor": [0.5, 0.5],
+    "referencePortraitWidth": 276,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-wind-zhuifengshi-cast.png", "columns": 6, "rows": 4, "frameCount": 24, "fps": 30, "frameWidth": 384, "frameHeight": 320, "anchor": [192, 160], "sourceExtent": 276, "displayExtent": 276, "delayMs": 0 }
+    }
+  },
+  {
+    "id": "base.spell.wind_07",
+    "name": "回风引",
+    "folder": "风系/听风无影诀",
+    "subject": "item",
+    "referenceCellWidth": 100,
+    "previewDisplacement": [0, 0],
+    "arcHeight": 0,
+    "impactMs": 0,
+    "sequences": {
+      "impact": { "sheet": "assets/battle-vfx-wind-huifengyin-impact.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "frameWidth": 320, "frameHeight": 320, "anchor": [160, 160], "sourceExtent": 320, "displayExtent": 160, "delayMs": 0 },
+      "enemyImpact": { "sheet": "assets/battle-vfx-wind-huifengyin-enemy-impact.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "frameWidth": 320, "frameHeight": 320, "anchor": [160, 160], "sourceExtent": 320, "displayExtent": 160, "delayMs": 0 }
+    }
+  },
+  {
+    "id": "base.spell.wind_08",
+    "name": "清风涤尘",
+    "folder": "风系/听风无影诀",
+    "subject": "enemy",
+    "sideNumbers": true,
+    "targetPortraitAnchor": [0.5, 0.5],
+    "previewDisplacement": [0, 0],
+    "referencePortraitWidth": 276,
+    "arcHeight": 0,
+    "impactMs": 400,
+    "sequences": {
+      "projectile": { "sheet": "assets/battle-vfx-wind-qingfengdichen-windup.png", "columns": 4, "rows": 3, "frameCount": 12, "fps": 30, "frameWidth": 512, "frameHeight": 512, "anchor": [256, 256], "sourceExtent": 455, "displayExtent": 345, "delayMs": 0, "launchAnchor": [256, 256], "alignToPath": false },
+      "impact": { "sheet": "assets/battle-vfx-wind-qingfengdichen-impact.png", "columns": 6, "rows": 5, "frameCount": 30, "fps": 30, "frameWidth": 512, "frameHeight": 512, "anchor": [256, 256], "sourceExtent": 455, "displayExtent": 345, "delayMs": 400 }
     }
   }
 ]

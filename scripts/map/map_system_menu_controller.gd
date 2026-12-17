@@ -78,6 +78,7 @@ func _act(action: String) -> void:
 			settings.closed.connect(_close_settings)
 			menu.hide()
 		"help":
+			if is_instance_valid(help_manual): return
 			help_manual = preload("res://scripts/map/map_help_manual.gd").new()
 			help_manual.initial_page = _help_page_for_context()
 			help_manual.z_index = menu.z_index+10
@@ -93,16 +94,19 @@ func _help_page_for_context() -> String:
 	return "map"
 
 func _close_help() -> void:
+	if not is_instance_valid(help_manual): return
 	help_manual.hide()
 	help_manual.queue_free()
 	help_manual = null
-	menu.show()
+	if is_instance_valid(menu): menu.show()
+	map.player.pause()
+	map._update_optional_view_visibility()
 
 func _close_settings() -> void:
 	if not is_instance_valid(settings): return
 	settings.queue_free()
 	settings = null
-	menu.show()
+	if is_instance_valid(menu): menu.show()
 	map.player.pause()
 	map._update_optional_view_visibility()
 
@@ -115,8 +119,8 @@ func _leave(action: String) -> void:
 		menu.message.text = "保存失败，仍留在游戏中。\n"+error
 		menu.busy = false
 		return
-	preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
 	if action=="quit":
+		preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
 		Metadata.stop()
 		# Keep the complete frame until the window closes, including the shortcut rail.
 		get_tree().quit()
@@ -126,7 +130,15 @@ func _leave(action: String) -> void:
 	transition.name = "MenuBlackTransition"
 	get_tree().root.add_child(transition)
 	await transition.cover()
+	if not is_instance_valid(self) or not is_instance_valid(map) or not is_inside_tree():
+		Metadata.set_loading(false)
+		if is_instance_valid(transition): transition.queue_free()
+		return
 	await MapPresentation.fade_out(false,0.2)
+	if not is_instance_valid(self) or not is_instance_valid(map) or not is_inside_tree():
+		Metadata.set_loading(false)
+		if is_instance_valid(transition): transition.queue_free()
+		return
 	# The busy modal already pauses gameplay and blocks input during the music fade.
 	# Deactivate only when removing the scene, so no UI layer disappears early.
 	map.deactivate_location()
@@ -135,10 +147,12 @@ func _leave(action: String) -> void:
 		Metadata.set_loading(false)
 		map.activate_location()
 		MapPresentation.enter_map(map.definition,0.2)
-		menu.busy = false
-		menu.message.text = "主菜单打开失败，请重试。"
+		if is_instance_valid(menu):
+			menu.busy = false
+			menu.message.text = "主菜单打开失败，请重试。"
 		await transition.reveal()
 	else:
+		preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
 		Metadata.stop()
 		# The controller is removed with its map; the root-owned transition finishes itself.
 		transition.reveal_after_scene()

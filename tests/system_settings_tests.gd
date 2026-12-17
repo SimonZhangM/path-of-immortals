@@ -69,7 +69,7 @@ func run() -> void:
 	check(map.travel.map_position==prior_position,"settings pauses travel")
 	var center: Vector2 = panel.canvas.get_global_rect().get_center()
 	check(center.is_equal_approx(Vector2(root.size)*0.5),"settings canvas centered on viewport")
-	check(panel.pages.size()==5 and panel.widgets.size()==18 and panel._key_buttons.size()==panel._config.bindings.size(),"five pages and nineteen settings including configured key mapping")
+	check(panel.pages.size()==5 and panel.widgets.size()==17 and panel._key_buttons.size()==panel._config.bindings.size(),"five pages and eighteen settings including configured key mapping")
 	check(panel.reset_button.get_theme_stylebox("normal").texture.resource_path.ends_with("UI-start-button3.webp"),"default button uses requested button3")
 	check(panel.reset_button.get_theme_stylebox("hover").texture.resource_path.ends_with("UI-start-button2.webp"),"hover uses requested button2")
 	for resolution in [Vector2i(2560,1440),Vector2i(1920,1080)]:
@@ -94,7 +94,7 @@ func run() -> void:
 		panel.select_page("game")
 		await settle()
 		await click(panel.widgets.auto_save)
-		check(not panel.draft.auto_save and panel.widgets.auto_save_minutes.disabled,"auto off disables interval in draft")
+		check(not panel.draft.auto_save,"auto off in draft")
 		check(Settings.value("auto_save",false),"draft does not change live autosave")
 		await press_key(KEY_ESCAPE)
 		check(not is_instance_valid(map.system_menu_controller.settings) and map.system_menu_controller.menu.visible,"Escape cancels child and returns parent")

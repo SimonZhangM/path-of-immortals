@@ -151,17 +151,26 @@ func _ready_impl() -> void:
 			if remember_error != OK:
 				push_warning("无法记录最后使用的存档：%s" % error_string(remember_error))
 
-func initialize_staged() -> void:
+func initialize_staged(with_chapter := false) -> void:
 	var op := RuntimeTrace.begin("map.initialize_staged", {"scene": scene_file_path})
-	await _initialize_staged_impl()
+	await _initialize_staged_impl(with_chapter)
 	RuntimeTrace.end(op, startup_error)
 
-func _initialize_staged_impl() -> void:
+func _initialize_staged_impl(with_chapter: bool) -> void:
 	var transferring := not transfer_snapshot.is_empty()
 	startup_progress.emit(0.0)
 	_startup_registry = ContentRegistry.new()
 	var registry_started := Time.get_ticks_usec()
-	if not _startup_registry.load_base_content():
+	var registry_ok: bool
+	# During the chapter only, let the private registry read and validate its data
+	# off the video thread. Join before any state restoration or scene work.
+	var worker := Thread.new()
+	if with_chapter and worker.start(_startup_registry.load_base_content) == OK:
+		while worker.is_alive(): await get_tree().process_frame
+		registry_ok = worker.wait_to_finish()
+	else:
+		registry_ok = _startup_registry.load_base_content()
+	if not registry_ok:
 		startup_error = "地图玩家状态配置无效：" + "; ".join(_startup_registry.errors)
 		return
 	startup_timings.registry = (Time.get_ticks_usec()-registry_started)/1000.0
@@ -170,12 +179,18 @@ func _initialize_staged_impl() -> void:
 	var resources := preload("res://scripts/map/map_startup_resources.gd").new()
 	resources.progress_changed.connect(func(value: float): startup_progress.emit(lerpf(0.12, 0.42, value)))
 	var resources_started := Time.get_ticks_usec()
-	await resources.prepare(get_tree(), definition)
+	await resources.prepare(get_tree(), definition, with_chapter)
 	startup_timings.resources = (Time.get_ticks_usec()-resources_started)/1000.0
 	# Scene-tree construction stays on the main thread, with a rendered frame
 	# between stages so the loading page continues to receive input and animate.
-	var steps: Array[Callable] = [_setup_player, _setup_events, _setup_status_header, _setup_initial_inventory,
-			_restore_saved_location, _setup_exploration]
+	var steps: Array[Callable] = [_setup_player, _setup_events, _setup_status_header]
+	if with_chapter:
+		steps.append(_setup_inventory.bind(_startup_registry, true))
+		steps.append(_setup_inventory_controllers)
+	else:
+		steps.append(_setup_initial_inventory)
+	steps.append(_restore_saved_location)
+	steps.append(_setup_exploration)
 	var completed := 0
 	for step: Callable in steps:
 		if not startup_error.is_empty(): return
@@ -215,6 +230,13 @@ func _adopt_autosave() -> void:
 func _restore_saved_location() -> void:
 	# Explicit transition/battle-return arrivals always take precedence.
 	if not arrival_point_id.is_empty() or loadout.map_location.get("map_id", "") != definition.id: return
+	if QinglanDepartureQuest.story(loadout).active=="reunion" and definition.id==QinglanDepartureQuest.data.route_triggers.reunion.map_id:
+		var snapshot_load := MapLoadoutStore.SaveSlots.is_snapshot(inventory_save_path)
+		var before_resume: Dictionary = QinglanDepartureQuest.story(loadout).route_resume.duplicate(true)
+		startup_error=QinglanDepartureQuest.restore_reunion_trip(loadout,"" if snapshot_load else inventory_save_path,travel.adjacency)
+		if not startup_error.is_empty(): return
+		if not snapshot_load and QinglanDepartureQuest.story(loadout).route_resume != before_resume:
+			_saved_loadout_revision = loadout.revision
 	var point_id: String = loadout.map_location.get("point_id", "")
 	if not travel.node_positions.has(point_id): return
 	travel.current_node_id = point_id
@@ -256,12 +278,12 @@ func deactivate_location() -> void:
 	_location_active = false
 	_sync_shortcut_visibility()
 
-func commit_arrival() -> String:
+func commit_arrival(crossed_map := false) -> String:
 	# A successful write freezes the preview synchronously. Update the staged
 	# map's signs and quest markers while its event records are still private.
 	_sync_calendar(false)
 	quest_tracker_controller.refresh()
-	var error := Checkpoints.commit_arrival(loadout, inventory_save_path)
+	var error := Checkpoints.commit_arrival(loadout, inventory_save_path, crossed_map)
 	if error.is_empty():
 		_saved_loadout_revision = loadout.revision
 		MapEventState.session_completed = event_state.completed
@@ -301,6 +323,8 @@ func _setup_status_header() -> void:
 		status_header.free()
 		status_header = null
 		return
+	if definition.get("use_text_title", false) and not definition.has("title_image"):
+		status_header.set_plaque_text(definition.name)
 	calendar_readout = status_header.calendar_readout
 	add_child(status_header)
 	status_header.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
@@ -337,7 +361,7 @@ func _cancel_recenter() -> void:
 func _refresh_travel_capacity() -> void:
 	travel.set_running_allowed(not loadout.storage_blocks_running())
 
-func _setup_inventory(registry: ContentRegistry) -> void:
+func _setup_inventory(registry: ContentRegistry, defer_controllers := false) -> void:
 	var phase_started := Time.get_ticks_usec()
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
 	_inventory_ui_config = config
@@ -448,7 +472,10 @@ func _setup_inventory(registry: ContentRegistry) -> void:
 	_sync_completed_signs()
 	ItemTooltipHost.for_control(self).technique_requested.connect(_open_book_details)
 	startup_timings.inventory_status = (Time.get_ticks_usec()-phase_started)/1000.0
-	phase_started = Time.get_ticks_usec()
+	if not defer_controllers: _setup_inventory_controllers()
+
+func _setup_inventory_controllers() -> void:
+	var phase_started := Time.get_ticks_usec()
 	quest_tracker_controller = preload("res://scripts/map/map_quest_tracking_controller.gd").new()
 	quest_tracker_controller.map = self
 	add_child(quest_tracker_controller)
@@ -545,6 +572,7 @@ func _ensure_inventory_view() -> void:
 	add_child(inventory_screen)
 	inventory_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	inventory_screen.close_requested.connect(func(): set_inventory_open(false))
+	inventory_screen.book_admission_requested.connect(_admit_book)
 	inventory_screen.warehouse_transfer_requested.connect(_transfer_warehouse)
 	inventory_screen.warehouse_bulk_transfer_requested.connect(func(id: String, withdraw: bool): _transfer_warehouse(id,"",withdraw,true))
 	inventory_screen.warehouse_quantity_transfer_requested.connect(func(id: String, item_id: String, withdraw: bool, quantity: int): _transfer_warehouse(id,item_id,withdraw,false,quantity))
@@ -553,13 +581,15 @@ func _ensure_inventory_view() -> void:
 	inventory_screen.visibility_changed.connect(_update_optional_view_visibility)
 
 func _ensure_technique_view() -> void:
-	if technique_screen != null: return
+	if technique_screen != null:
+		technique_screen.refresh_admitted_books()
+		return
 	var registry := loadout.registry
 	technique_screen = preload("res://scripts/map/map_technique_screen.gd").new()
 	var technique_memory := preload("res://scripts/map/map_technique_view_memory.gd")
 	technique_screen.selected_book_id = technique_memory.read_book(inventory_save_path, registry.library)
-	technique_screen.configure(registry.library, loadout.knowledge)
 	technique_screen.bind_learning(loadout,inventory_save_path)
+	technique_screen.refresh_admitted_books()
 	technique_screen.book_selected.connect(func(book_id: String):
 		if technique_memory.save_book(inventory_save_path, registry.library, book_id) != OK:
 			push_warning("功法浏览记录保存失败，本次选择仍保留，重启后可能无法恢复。"))
@@ -663,7 +693,7 @@ func _transfer_warehouse(id: String, item_id: String, withdraw: bool, all_items:
 
 func _undo_warehouse(operation_id: int) -> void:
 	if not is_inventory_open() or inventory_screen.warehouse_id.is_empty(): return
-	_finish_warehouse_command(warehouse_transfers.revert(loadout,operation_id,inventory_save_path))
+	_finish_warehouse_command(warehouse_transfers.revert(loadout,operation_id,inventory_save_path,inventory_screen.warehouse_id))
 
 func _finish_warehouse_command(error: String) -> void:
 	if error.is_empty():
@@ -886,15 +916,29 @@ func _ensure_task_view() -> void:
 		task_screen.bind_header(status_header)
 		task_screen.bind_loadout(loadout)
 		task_screen.bind_memory(inventory_save_path)
+		task_screen.detail_body.map_targets_checker = quest_tracker_controller.has_targets
 		task_screen.detail_body.track_requested.connect(quest_tracker_controller.toggle_task)
 		task_screen.detail_body.map_requested.connect(quest_tracker_controller.locate_selected)
 		task_screen.visibility_changed.connect(_update_optional_view_visibility)
 
+func _admit_book(book_id: String) -> void:
+	if not is_inventory_open() or not inventory_screen.is_admission_open(): return
+	var dialog = inventory_screen.admission_dialog
+	if dialog.book_id != book_id: return
+	var error := MapLoadoutStore.admit_book(loadout, book_id, inventory_save_path)
+	if error.is_empty():
+		dialog.hide()
+	else:
+		dialog.panel.error_label.text = error
+		dialog.panel.error_label.show()
+		dialog.set_enabled(loadout.book_admission_error(book_id).is_empty())
+
 func _open_book_details(book_id: String) -> void:
+	if is_inventory_open() and inventory_screen.is_admission_open(): return
 	if not _shortcut_available("map_techniques"): return
 	if _breakthrough_adjusting: return
 	if is_character_open() or is_task_open() or is_breakthrough_open(): return
-	if not is_visible_in_tree() or not loadout.registry.library.books.has(book_id): return
+	if not is_visible_in_tree() or not loadout.registry.library.books.has(book_id) or not loadout.knowledge.is_admitted(book_id): return
 	if is_inventory_open():
 		if not _prepare_inventory_close(): return
 		if not inventory_screen.warehouse_id.is_empty(): _close_home_warehouse()
@@ -1102,6 +1146,11 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory")): inventory_screen.item_document.hide()
 			get_viewport().set_input_as_handled()
 		return
+	if not Engine.is_editor_hint() and is_inventory_open() and inventory_screen.is_admission_open():
+		if event is InputEventKey:
+			if event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory")): inventory_screen.admission_dialog.hide()
+			get_viewport().set_input_as_handled()
+		return
 	if not Engine.is_editor_hint() and is_save_browser_open():
 		if event is InputEventKey:
 			if event.is_action_pressed("ui_cancel") and not event.echo: save_browser_controller.close()
@@ -1128,11 +1177,19 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if event_state != null and event_state.phase == "service_panel":
+		if mutual_aid_controller != null and mutual_aid_controller.is_receipt_open():
+			var dismiss_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode in [KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER, KEY_SPACE]
+			var dismiss_mouse: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not preload("res://scripts/map/map_large_dialog.gd").frame_contains(mutual_aid_controller.receipt, event.position)
+			if dismiss_key or dismiss_mouse:
+				mutual_aid_controller.dismiss_receipt()
+				get_viewport().set_input_as_handled()
+			elif event is InputEventKey or (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT):
+				get_viewport().set_input_as_handled()
+			return
 		var close_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE
 		var close_mouse: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not service_panel.contains_frame_point(event.position)
 		if close_key or close_mouse:
-			if mutual_aid_controller == null or not mutual_aid_controller.dismiss_receipt():
-				_close_service_panel()
+			_close_service_panel()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
 			get_viewport().set_input_as_handled()
@@ -1152,13 +1209,14 @@ func _input(event: InputEvent) -> void:
 	if qinglan_departure_controller!=null and qinglan_departure_controller.handle_choice_input(event): return
 	if river_bounty_controller!=null and river_bounty_controller.handle_choice_input(event): return
 	if old_bench_story_controller!=null and old_bench_story_controller.handle_choice_input(event): return
+	if fishing_net_story_controller!=null and fishing_net_story_controller.handle_recovery_input(event): return
 	if _breakthrough_result_tween!=null:
 		get_viewport().set_input_as_handled()
 		return
 	if is_breakthrough_open() and breakthrough_screen.handle_completion_illustration_input(event): return
 	if river_story_controller!=null and river_story_controller.handle_notice_input(event): return
 	if is_instance_valid(breakthrough_exit_dialog) and breakthrough_exit_dialog.handle_confirmation_input(event): return
-	if is_instance_valid(reward_dialog) and reward_dialog.visible and reward_dialog.close_as_accept:
+	if is_instance_valid(reward_dialog) and reward_dialog.visible and (reward_dialog.close_as_accept or reward_dialog.close_as_cancel):
 		var close_key: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_ESCAPE
 		var close_mouse: bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_RIGHT and not preload("res://scripts/map/map_large_dialog.gd").frame_contains(reward_dialog,event.position)
 		if close_key or close_mouse:
@@ -1166,7 +1224,7 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 	if not Engine.is_editor_hint() and event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("map_task_tracker"):
-		if quest_tracker_controller!=null and quest_tracker_controller.available():
+		if quest_tracker_controller!=null and quest_tracker_controller.can_toggle():
 			quest_tracker_controller.toggle_shown()
 			get_viewport().set_input_as_handled()
 			return
@@ -1229,8 +1287,9 @@ func _input(event: InputEvent) -> void:
 	if not Engine.is_editor_hint() and event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("map_world_map") and not (event_state!=null and event_state.is_active()):
 		if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit: return
 		set_world_map_open(true)
-		get_viewport().set_input_as_handled()
-		return
+		if is_world_map_open():
+			get_viewport().set_input_as_handled()
+			return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "gathering_animation":
 		# The short committed action cannot be skipped or submit another gather.
 		if event is InputEventKey or event is InputEventMouse:
@@ -1260,7 +1319,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and not inn_dialog.contains_frame_point(event.position): _close_inn()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
-			if event.pressed and event.keycode == KEY_ESCAPE: _close_inn()
+			if event.pressed and not event.echo and event.keycode == KEY_ESCAPE: _close_inn()
 			get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "clinic":
@@ -1271,7 +1330,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and not clinic_dialog.contains_frame_point(event.position): _close_clinic()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
-			if event.pressed and event.keycode == KEY_ESCAPE: _close_clinic()
+			if event.pressed and not event.echo and event.keycode == KEY_ESCAPE: _close_clinic()
 			get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "shop":
@@ -1290,7 +1349,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and not shop_dialog.contains_frame_point(event.position): _close_shop()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
-			if event.pressed and event.keycode == KEY_ESCAPE: _close_shop()
+			if event.pressed and not event.echo and event.keycode == KEY_ESCAPE: _close_shop()
 			get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and is_inventory_open() and not inventory_screen.warehouse_id.is_empty():
@@ -1321,7 +1380,14 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "rest" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed and not rest_dialog.contains_frame_point(event.position): _cancel_rest()
+		if rest_dialog.food_choice.visible:
+			if event.pressed and not preload("res://scripts/map/map_large_dialog.gd").frame_contains(rest_dialog.food_choice, event.position): rest_dialog.food_choice.close()
+		elif event.pressed and not rest_dialog.contains_frame_point(event.position):
+			_cancel_rest()
+		get_viewport().set_input_as_handled()
+		return
+	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "chest_reward" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if event.pressed and not preload("res://scripts/map/map_large_dialog.gd").frame_contains(reward_dialog, event.position): _accept_reward()
 		get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase in ["chest_observation", "chest"] and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
@@ -1347,7 +1413,8 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if quick_save:
 			var error := Checkpoints.quick_save_now(loadout, inventory_save_path)
-			status_header.show_save_notice("已保存至 01 快速档" if error.is_empty() else error, not error.is_empty())
+			if status_header != null:
+				status_header.show_save_notice("已保存至 01 快速档" if error.is_empty() else error, not error.is_empty())
 		else:
 			_ensure_save_browser_controller().quick_load()
 		return
@@ -1358,7 +1425,16 @@ func _input(event: InputEvent) -> void:
 		return
 	if event_state != null and event_state.is_active():
 		if event_state.phase == "chest_reward":
-			if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]: _accept_reward()
+			if event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_ESCAPE]: _accept_reward()
+			get_viewport().set_input_as_handled()
+			return
+		if event_state.phase == "gathering":
+			if event.keycode == KEY_ESCAPE: _cancel_gathering()
+			get_viewport().set_input_as_handled()
+			return
+		if event_state.phase == "gathering_reward":
+			if event.keycode == KEY_ESCAPE: _cancel_gathering()
+			elif event.keycode in [KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]: _accept_gathering()
 			get_viewport().set_input_as_handled()
 			return
 		if event_state.phase == "rest":
@@ -1473,6 +1549,7 @@ func _ensure_event_views() -> void:
 	add_child(reward_dialog)
 	reward_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	reward_dialog.accept_requested.connect(_accept_reward)
+	reward_dialog.cancel_requested.connect(_cancel_harvest_reward)
 	chest_dialog = load("res://scripts/map/map_chest_dialog.gd").new()
 	add_child(chest_dialog)
 	chest_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -1593,7 +1670,7 @@ func _sync_completed_signs(animate: bool = false) -> void:
 
 func _sync_story_locked_signs() -> void:
 	for event: Dictionary in event_registry.events.values():
-		if event.get("enabled",true) and event.get("requires_story_flags",[]).is_empty() and event.id!="base.map_event.qingshizhen.shop" and definition.id!=QinglanDepartureQuest.data.map_access.map_id: continue
+		if event.get("enabled",true) and event.get("requires_story_flags",[]).is_empty() and event.id!="base.map_event.qingshizhen.shop" and definition.id not in [QinglanDepartureQuest.data.map_access.map_id,RiverQuest.RIVER]: continue
 		var point_id: String = event.point_id
 		var locked := not MapEventRegistry.is_unlocked(loadout,event)
 		if _story_locked_signs.get(point_id,false)==locked: continue
@@ -1608,6 +1685,7 @@ func _sync_story_locked_signs() -> void:
 
 func _on_encounter_changed(event_id: String, animate_signs: bool = true) -> void:
 	var point_id: String = event_registry.events[event_id].point_id
+	if event_registry.by_point.get(point_id, "") != event_id: return
 	if not MapEventRegistry.is_unlocked(loadout,event_registry.events[event_id]):
 		if sign_motion != null: sign_motion.complete(point_id,false)
 		else:
@@ -1663,11 +1741,13 @@ func _advance_dialogue() -> void:
 	if event_state.phase=="dialogue" and event_state.line_index+1==event.get("lines",[]).size():
 		var flags: Array = event.get("story_flags_on_complete",[])
 		if not flags.is_empty():
+			var before_revision := loadout.revision
 			var error := NpcDialogueActions.set_story_flags(loadout,flags,inventory_save_path)
 			if not error.is_empty():
 				dialogue.set_line_text(event_state.current_line()+"\n"+error,false)
 				return
-			_saved_loadout_revision = loadout.revision
+			if loadout.revision != before_revision:
+				_saved_loadout_revision = loadout.revision
 	var completed_id := event_state.advance()
 	_present_event_progress(completed_id)
 
@@ -1692,7 +1772,7 @@ func _present_event_progress(completed_id: String = "") -> void:
 			add_child(mutual_aid_controller)
 			mutual_aid_controller.setup(self, service_panel)
 		service_panel.present(event_state.active_event())
-		service_panel.set_chronicle_entries(preload("res://scripts/map/tudimiao_chronicle_view.gd").entries(loadout.quests, loadout.narrative))
+		service_panel.set_chronicle_entries(preload("res://scripts/map/tudimiao_chronicle_view.gd").entries(loadout.quests, loadout.narrative, loadout.granted_rewards))
 		mutual_aid_controller.open()
 		player.pause()
 		return
@@ -1772,7 +1852,10 @@ func _present_event_progress(completed_id: String = "") -> void:
 		dialogue.dismiss()
 		reward_dialog.hide()
 		var event := event_state.active_event()
+		var before_revision := loadout.revision
 		var error := MapChestRewards.ensure_offer(loadout,event,inventory_save_path,_chest_rng)
+		if error.is_empty() and loadout.revision != before_revision:
+			_saved_loadout_revision = loadout.revision
 		_show_chest_choices(event, error)
 	elif event_state.phase == "encounter":
 		dialogue.dismiss()
@@ -1788,11 +1871,12 @@ func _present_event_progress(completed_id: String = "") -> void:
 		encounter_dialog.present(event, enemy, BattleLoot.intimidation_wins(loadout.battle_rewards, event.enemy_id))
 	elif event_state.phase == "reward":
 		dialogue.dismiss()
-		var reward: Dictionary = event_state.active_event().reward
+		var active := event_state.active_event()
+		var reward: Dictionary = active.reward
 		var record: Dictionary = loadout.records[reward.item_id].duplicate(true)
 		record.quantity = reward.quantity
 		record.identified = loadout.can_use_item(reward.item_id)
-		reward_dialog.present(record, inventory_catalog.category_names.get(record.category, "法器"))
+		reward_dialog.present(record, inventory_catalog.category_names.get(record.category, "法器"), false, true, false, active.has("harvest_source_event_id"))
 	else:
 		reward_dialog.hide()
 		dialogue.present(event_state.active_event(), event_state.current_line(), event_state.current_speaker_id(), event_state.phase)
@@ -1854,6 +1938,16 @@ func _accept_reward() -> void:
 	reward_dialog.pick_sound.play()
 	_present_event_progress(event_state.accept_reward())
 
+func _cancel_harvest_reward() -> void:
+	if event_state == null or event_state.phase != "reward" or reward_dialog.accept_button.disabled: return
+	if not event_state.cancel_harvest(): return
+	reward_dialog.hide()
+	travel.stop_at_current_node()
+	travel.paused = false
+	player.present(travel)
+	_end_drag()
+	_clear_hover()
+
 func _setup_exploration() -> void:
 	_exploration_presented = false
 	_exploration_visit_ids.clear()
@@ -1902,12 +1996,16 @@ func _visit_exploration(point_id: String) -> void:
 
 func _on_node_arrived(point_id: String) -> void:
 	RuntimeTrace.event("map.arrival", {"map": definition.id, "node": point_id})
+	if _location_active and qinglan_departure_controller!=null and QinglanDepartureQuest.can_finish_crossing(loadout,definition.id,travel.last_arrival):
+		travel.stop_at_current_node()
+		qinglan_departure_controller.begin("garden_return")
+		if not qinglan_departure_controller.retry_begin.is_empty(): return
 	if _location_active and qinglan_departure_controller!=null: qinglan_departure_controller.record_arrival(point_id)
 	if _location_active and old_bench_story_controller!=null: old_bench_story_controller.record_arrival(point_id)
 	# Capture discovery before recording this arrival; the existing visit ledger persists it.
 	var first_visit: bool = point_id not in loadout.map_visited.get(definition.id, [])
 	if _location_active: loadout.set_map_location(definition.id, point_id)
-	if _location_active and river_story_controller!=null and not QinglanDepartureQuest.access_stage(loadout,definition.id).is_empty():
+	if _location_active and river_story_controller!=null and (RiverQuest.detour_active(loadout,definition.id) or not QinglanDepartureQuest.access_stage(loadout,definition.id).is_empty()):
 		river_story_controller.refresh()
 	# A legacy save on the garden bank gets one exit; close it upon returning.
 	if _location_active and river_story_controller!=null and definition.id==QinglanDepartureQuest.data.locations.garden_return.map_id and point_id==QinglanDepartureQuest.data.locations.garden_return.point_id and "garden_return" in QinglanDepartureQuest.story(loadout).done:
@@ -1917,6 +2015,8 @@ func _on_node_arrived(point_id: String) -> void:
 	if merchant_story_controller!=null and merchant_story_controller.try_arrival(point_id): return
 	if exits_by_point.has(point_id) and exits_by_point[point_id].get("trigger", "arrival") == "arrival" and not event_state.is_active():
 		travel.stop_at_current_node()
+		if _try_start_story_event(point_id, "arrival", true):
+			return
 		if _try_open_exit(point_id):
 			return
 	_try_start_event(point_id, "arrival", true, first_visit)
@@ -1931,6 +2031,7 @@ func _close_location_view() -> void:
 
 func _close_service_panel() -> void:
 	if not event_state.close_service_panel(): return
+	if mutual_aid_controller != null: mutual_aid_controller.dismiss_receipt()
 	service_panel.hide()
 	travel.paused = false
 	player.play()
@@ -1938,6 +2039,7 @@ func _close_service_panel() -> void:
 	_clear_hover()
 
 func _close_achievement_panel() -> void:
+	if achievement_panel != null and achievement_panel.busy: return
 	if not event_state.close_achievement_panel(): return
 	achievement_panel.hide()
 	travel.paused = false
@@ -1991,37 +2093,43 @@ func _enhance_shop_item(main_id: String, auxiliaries: Array, material_id: String
 	shop_dialog.set_busy(true)
 	var error := preload("res://scripts/map/map_enhancement_transaction.gd").execute(loadout, main_id, auxiliaries, material_id, expected_level, inventory_save_path, shop.definition.get("enhancement_service","blacksmith"),quantity)
 	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	else: shop_dialog.trade_audio.play("invalid")
 	await shop_dialog.crafting_panel.show_result(error)
-	shop_dialog.set_busy(false)
+	if is_instance_valid(shop_dialog): shop_dialog.set_busy(false)
 
 func _craft_alchemy(recipe_id: String, batches: int) -> void:
 	if event_state.phase != "shop" or not shop_dialog.visible or shop_dialog.busy or not shop_dialog.crafting: return
 	var shop: MapShop = shops.get(event_state.active_id)
 	if shop == null or shop.definition.profile != "base.shop_profile.alchemy": return
+	shop_dialog.alchemy_panel.clear_error()
 	shop_dialog.set_busy(true)
 	var result := preload("res://scripts/map/map_alchemy.gd").execute(loadout,recipe_id,batches,inventory_save_path)
 	if result.error.is_empty():
 		_saved_loadout_revision = loadout.revision
 		shop_dialog.alchemy_panel.show_result(result.produced,result.batches)
 	shop_dialog.set_busy(false)
-	shop_dialog.refresh_checkout()
-	if not result.error.is_empty(): shop_dialog.warn_purchase(result.error)
+	if not result.error.is_empty():
+		shop_dialog.alchemy_panel.show_error(result.error)
+		shop_dialog.trade_audio.play("invalid")
 
 func _purchase_shop_item(item_id: String, quantity: int) -> void:
 	if event_state.phase != "shop" or not shop_dialog.visible or shop_dialog.busy or shop_dialog.selling or shop_dialog.crafting or shop_dialog.conversing: return
+	var shop: MapShop = shops.get(event_state.active_id)
+	if shop == null: return
 	shop_dialog.set_busy(true)
-	var shop: MapShop = shops[event_state.active_id]
 	var error := shop.purchase(loadout,item_id,quantity,inventory_save_path)
 	if error.is_empty(): _saved_loadout_revision = loadout.revision
 	shop_dialog.set_busy(false)
 	shop_dialog.refresh_checkout()
-	shop_dialog.message.text = error if not error.is_empty() else "已购买 %s ×%d，已放入储物袋。" % [loadout.records[item_id].name,quantity]
+	var item_name := str(loadout.records.get(item_id, {}).get("name", item_id))
+	shop_dialog.message.text = error if not error.is_empty() else "已购买 %s ×%d，已放入储物袋。" % [item_name,quantity]
 	if not error.is_empty(): shop_dialog.warn_purchase(error)
 
 func _sell_shop_item(item_id: String, quantity: int) -> void:
 	if event_state.phase != "shop" or not shop_dialog.visible or shop_dialog.busy or not shop_dialog.selling or shop_dialog.crafting or shop_dialog.conversing: return
+	var shop: MapShop = shops.get(event_state.active_id)
+	if shop == null: return
 	shop_dialog.set_busy(true)
-	var shop: MapShop = shops[event_state.active_id]
 	var before := loadout.spirit_stones
 	var error := shop.sell(loadout,item_id,quantity,inventory_save_path,shop_dialog.selected_storage_id)
 	if error.is_empty():
@@ -2032,7 +2140,8 @@ func _sell_shop_item(item_id: String, quantity: int) -> void:
 		shop_dialog._refresh_page(false)
 		shop_dialog.warn_purchase(error)
 	else:
-		shop_dialog.message.text = "已出售 %s ×%d，获得%d灵石。" % [loadout.records[item_id].name,quantity,loadout.spirit_stones-before]
+		var item_name := str(loadout.records.get(item_id, {}).get("name", item_id))
+		shop_dialog.message.text = "已出售 %s ×%d，获得%d灵石。" % [item_name,quantity,loadout.spirit_stones-before]
 
 func _close_shop() -> void:
 	if event_state.phase != "shop" or shop_dialog.busy: return
@@ -2045,7 +2154,7 @@ func _close_shop() -> void:
 	_clear_hover()
 
 func _close_clinic() -> void:
-	if not event_state.close_clinic(): return
+	if clinic_dialog.is_busy() or not event_state.close_clinic(): return
 	travel.stop_at_current_node()
 	clinic_dialog.hide()
 	travel.paused = false
@@ -2068,12 +2177,13 @@ func _confirm_inn_lodging(room_id: String) -> void:
 	inn_dialog.sync_busy()
 	var result := MapInnLodging.stay(loadout,player_status,event_state.active_event().get("lodging",{}),room_id,inventory_save_path)
 	if result.error.is_empty(): _saved_loadout_revision = loadout.revision
+	else: inn_dialog.food_view.trade_audio.play("invalid")
 	inn_dialog.lodging_content.set_busy(false)
 	inn_dialog.sync_busy()
-	inn_dialog.lodging_content.refresh(result.error if not result.error.is_empty() else "已歇息一晚，三项状态已恢复。")
+	inn_dialog.lodging_content.refresh(result.error if not result.error.is_empty() else "已歇息一晚，三项状态已恢复。", not result.error.is_empty())
 
 func _purchase_inn_food(item_id: String, quantity: int) -> void:
-	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="food" or inn_dialog.is_busy(): return
+	if event_state.phase!="inn" or not inn_dialog.visible or inn_dialog.mode!="food" or inn_dialog.is_busy() or inn_dialog.food_shop == null: return
 	var view := inn_dialog.food_view
 	view.set_busy(true)
 	inn_dialog.sync_busy()
@@ -2081,7 +2191,8 @@ func _purchase_inn_food(item_id: String, quantity: int) -> void:
 	if error.is_empty(): _saved_loadout_revision = loadout.revision
 	view.set_busy(false)
 	inn_dialog.sync_busy()
-	view.message.text = error if not error.is_empty() else "已购买 %s ×%d，已放入储物袋。" % [loadout.records[item_id].name,quantity]
+	var item_name := str(loadout.records.get(item_id,{}).get("name",item_id))
+	view.message.text = error if not error.is_empty() else "已购买 %s ×%d，已放入储物袋。" % [item_name,quantity]
 	if not error.is_empty(): view.warn_purchase(error)
 
 func _inn_dialogue_command(action: String, topic: String) -> void:
@@ -2093,19 +2204,22 @@ func _inn_dialogue_command(action: String, topic: String) -> void:
 	inn_dialog.refresh_dialogue(error)
 
 func _begin_herb_delivery() -> void:
-	if event_state.phase!="clinic" or not HerbQuest.clinic_available(loadout): return
+	if event_state.phase!="clinic" or clinic_dialog.is_busy() or not HerbQuest.clinic_available(loadout): return
 	var error := HerbQuest.delivery_error(loadout)
 	if not error.is_empty():
+		if clinic_dialog.mode!="conversation": clinic_dialog.set_mode("conversation")
 		clinic_dialog.dialogue_note.text = error
 		return
 	_close_clinic()
+	if event_state.phase=="clinic": return
 	herb_story_controller.begin("delivery" if HerbQuest.ready(loadout) else "missing")
 
 func _clinic_dialogue_command(action: String, topic: String) -> void:
 	if event_state.phase!="clinic" or clinic_dialog.library==null: return
 	var context := {"resources":player_status.resources,"maxima":player_status.maxima}
+	var before_revision := loadout.revision
 	var error := NpcDialogueActions.command(loadout,clinic_dialog.library,action,inventory_save_path,topic,context)
-	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	if error.is_empty() and loadout.revision != before_revision: _saved_loadout_revision = loadout.revision
 	clinic_dialog.refresh_dialogue(error)
 
 func _shop_dialogue_command(action: String, topic: String) -> void:
@@ -2133,11 +2247,16 @@ func _shop_benefit_tooltip_shown() -> void:
 	shop_dialog.apprentice_badge.set_meta("unlock_error",error)
 
 func _confirm_clinic_treatment() -> void:
-	if event_state.phase!="clinic" or not clinic_dialog.visible or clinic_dialog.mode!="treatment": return
+	if event_state.phase!="clinic" or not clinic_dialog.visible or clinic_dialog.mode!="treatment" or clinic_dialog.is_busy(): return
+	clinic_dialog.treatment_content.set_busy(true)
+	clinic_dialog.sync_busy()
 	var event := event_state.active_event()
 	var result := MapClinicTreatment.treat(loadout,player_status,event.get("treatment",{}),inventory_save_path,clinic_dialog.library)
 	if result.error.is_empty(): _saved_loadout_revision = loadout.revision
-	clinic_dialog.treatment_content.refresh(result.error if not result.error.is_empty() else "诊治完成，气血已恢复。")
+	else: clinic_dialog.feedback_audio.play("invalid")
+	clinic_dialog.treatment_content.set_busy(false)
+	clinic_dialog.sync_busy()
+	clinic_dialog.treatment_content.refresh(result.error if not result.error.is_empty() else "诊治完成，气血已恢复。", not result.error.is_empty())
 
 func _request_cultivation(mode_id: String, duration_days: int) -> void:
 	if event_state.phase != "cultivation" or not cultivation_dialog.visible: return
@@ -2256,22 +2375,22 @@ func _begin_gathering(forecast: Dictionary) -> void:
 		gathering_dialog.error_label.text = animation_error
 		gathering_dialog.set_busy(false)
 		return
+	var before_revision := loadout.revision
 	var error := MapGatheringRewards.prepare(loadout,event_state.active_event(),forecast.get("method_id",""),inventory_save_path,_gathering_rng)
 	if not error.is_empty():
 		gathering_dialog.error_label.text = error
 		gathering_dialog.set_busy(false)
 		return
-	_saved_loadout_revision = loadout.revision
+	if loadout.revision != before_revision:
+		_saved_loadout_revision = loadout.revision
 	event_state.phase = "gathering_animation"
 	gathering_dialog.hide()
-	# Keep the world avatar stationary while the centered tool animation plays.
+	# Keep the idle avatar visible at the gathering node beneath the centered tool.
 	player.present(travel)
-	player.hide()
 	gathering_animation.play_prepared()
 
 func _finish_gathering_animation() -> void:
 	if event_state.phase != "gathering_animation": return
-	player.show()
 	_show_gathering_result()
 
 func _show_gathering_result() -> void:
@@ -2282,6 +2401,8 @@ func _show_gathering_result() -> void:
 	var record := MapGatheringRewards.record_for(loadout.records, offer.item_id).duplicate(true)
 	record.quantity = offer.quantity
 	gathering_result.present_herb(record,loadout)
+	# All acknowledgement paths play one click only after the claim succeeds.
+	gathering_result.accept_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 
 func _accept_gathering() -> void:
 	if event_state.phase != "gathering_reward" or gathering_result.accept_button.disabled: return
@@ -2293,7 +2414,7 @@ func _accept_gathering() -> void:
 		gathering_result.accept_button.disabled = false
 		return
 	_saved_loadout_revision = loadout.revision
-	gathering_result.pick_sound.play()
+	UiButtonAudio.play_click()
 	_present_event_progress(event_state.close_gathering(loadout.gathering_offers[event.id].id))
 	# close_gathering marks this node exhausted after the inventory signal.
 	if quest_tracker_controller!=null: quest_tracker_controller.refresh()
@@ -2324,11 +2445,14 @@ func _open_chest() -> void:
 	if event_state.phase != "chest_observation": return
 	chest_observation_dialog.set_busy(true)
 	var event := event_state.active_event()
+	var before_revision := loadout.revision
 	var error := MapChestRewards.ensure_offer(loadout,event,inventory_save_path,_chest_rng)
 	if not error.is_empty():
 		chest_observation_dialog.error_label.text = error
 		chest_observation_dialog.set_busy(false)
 		return
+	if loadout.revision != before_revision:
+		_saved_loadout_revision = loadout.revision
 	if event_state.open_chest():
 		_show_chest_choices(event)
 
@@ -2337,7 +2461,6 @@ func _open_chest() -> void:
 func _show_chest_choices(event: Dictionary, error := "") -> void:
 	var records: Array[Dictionary] = []
 	if error.is_empty():
-		_saved_loadout_revision = loadout.revision
 		for id: String in MapChestRewards.items(loadout,event):
 			var record: Dictionary = loadout.records[id].duplicate(true)
 			record.quantity = 1
@@ -2355,12 +2478,12 @@ func _accept_chest() -> void:
 		chest_dialog.set_busy(false)
 		return
 	_saved_loadout_revision = loadout.revision
-	chest_dialog.pick_sound.play()
+	UiButtonAudio.play_click()
 	var received := MapChestRewards.receipt_records(loadout,event_state.active_event(),chest_dialog.selected_index)
 	chest_dialog.hide()
 	chest_observation_dialog.hide()
 	event_state.phase = "chest_reward"
-	reward_dialog.present_changes(received, true)
+	reward_dialog.present_changes(received)
 	reward_dialog.close_as_accept = false
 	reward_dialog.close_button.hide()
 	for tile in reward_dialog.change_cards: tile.loadout = loadout
@@ -2379,7 +2502,7 @@ func _cancel_chest() -> void:
 	_clear_hover()
 
 func _encounter_retreat_point() -> String:
-	if event_state.active_id==QinglanDepartureQuest.data.battle.id:
+	if event_state != null and event_state.active_id==QinglanDepartureQuest.data.battle.id:
 		return travel.current_node_id
 	var candidates: Array = travel.adjacency.get(travel.current_node_id,[]).filter(
 		func(edge: Dictionary): return travel.edge_allowed(edge))
@@ -2426,6 +2549,7 @@ func _retreat_encounter() -> void:
 			_encounter_error(error)
 			return
 		loadout.restore(candidate.snapshot())
+		_saved_loadout_revision = loadout.revision
 		_place_after_encounter(retreat_point)
 		Checkpoints.after_action(loadout,inventory_save_path,"encounter_retreat")
 	travel.stop_at_current_node()
@@ -2519,7 +2643,9 @@ func _start_encounter_battle(direct_story := false) -> void:
 		return
 	# Board artwork is initialized during binding/resizing, even while disabled.
 	return_flow.retained_map = self
-	encounter_dialog.hide()
+	# Keep the locked dialog under the same fade as the map until the full-black swap.
+	if encounter_dialog.visible:
+		hidden.connect(encounter_dialog.hide, CONNECT_ONE_SHOT)
 	await MapPresentation.change_battle_scene(self, battle, self, battle_ui, true, battle_ui.game_audio)
 	# The transition hides and disables this map. Reuse it after settlement.
 
@@ -2557,10 +2683,13 @@ func _exit_lock_hint(config: Dictionary) -> String:
 			return config.locked_hint
 	return ""
 
+func _point_accessible(point_id: String) -> bool:
+	return not travel.hidden_points.has(point_id) and RiverQuest.point_allowed(loadout,point_id) and QinglanDepartureQuest.point_allowed(loadout,definition.id,point_id)
+
 func _try_open_exit(point_id: String) -> bool:
-	if is_world_map_open(): return false
-	if not QinglanDepartureQuest.point_allowed(loadout,definition.id,point_id): return false
-	if exit_dialog == null or is_exit_open() or is_inventory_open() or is_technique_open() or event_state.is_active() or travel.mode != "idle" or point_id != travel.current_node_id or not exits_by_point.has(point_id):
+	if is_world_map_open() or MapPresentation.transitioning: return false
+	if not _point_accessible(point_id): return false
+	if exit_dialog == null or is_exit_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open() or event_state.is_active() or _has_visible_modal_dialog() or travel.mode != "idle" or point_id != travel.current_node_id or not exits_by_point.has(point_id):
 		return false
 	if river_story_controller!=null and river_story_controller.try_exit(point_id): return true
 	if qinglan_departure_controller!=null and qinglan_departure_controller.try_exit(point_id): return true
@@ -2594,7 +2723,14 @@ func _confirm_exit() -> void:
 	_complete_exit.call_deferred()
 
 func _complete_exit() -> void:
+	if MapPresentation.transitioning: return
 	if _active_exit.is_empty() or not is_exit_open() or travel.current_node_id != _active_exit.point_id:
+		if exit_dialog != null:
+			exit_dialog.set_busy(false)
+			if is_exit_open() and (_active_exit.is_empty() or travel.current_node_id != _active_exit.point_id):
+				exit_dialog.hide()
+				_active_exit.clear()
+				travel.paused = false
 		return
 	var lock_hint := _exit_lock_hint(_active_exit)
 	if not lock_hint.is_empty():
@@ -2618,29 +2754,34 @@ func _complete_exit() -> void:
 		return
 	RuntimeTrace.event("map.transfer", {"from_map": definition.id, "from_node": travel.current_node_id, "target_scene": _active_exit.scene, "target_node": _active_exit.target_point})
 	error = await preload("res://scripts/map/map_transfer.gd").run(self,_active_exit.duplicate(true))
-	if not error.is_empty():
+	if not error.is_empty() and is_instance_valid(exit_dialog):
 		exit_dialog.error_label.text = error
 		exit_dialog.set_busy(false)
 
+func _try_start_story_event(point_id: String, trigger: String, stationary: bool) -> bool:
+	if is_world_map_open(): return false
+	if not _point_accessible(point_id): return false
+	if not stationary or point_id!=travel.current_node_id: return false
+	if mountain_side_controller!=null and mountain_side_controller.try_outing_arrival(point_id,trigger=="click"): return true
+	if deer_rest_controller!=null and deer_rest_controller.try_arrival(point_id,trigger=="click"): return true
+	if merchant_story_controller!=null and merchant_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if not MapEventRegistry.story_allowed(loadout,point_id): return false
+	if qinglan_departure_controller!=null and qinglan_departure_controller.try_arrival(point_id,trigger=="click"): return true
+	if quest_story_controller!=null and quest_story_controller.try_arrival(point_id): return true
+	if river_story_controller!=null and river_story_controller.try_arrival(point_id,trigger=="click",trigger=="arrival"): return true
+	if mountain_side_controller!=null and mountain_side_controller.try_outing_arrival(point_id,trigger=="click",true): return true
+	if herb_story_controller!=null and herb_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if homecoming_story_controller!=null and homecoming_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if mountain_side_controller!=null and mountain_side_controller.try_arrival(point_id,trigger=="click"): return true
+	if fishing_net_story_controller!=null and fishing_net_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if river_bounty_controller!=null and river_bounty_controller.try_arrival(point_id,trigger=="click"): return true
+	if old_bench_story_controller!=null and old_bench_story_controller.try_arrival(point_id,trigger=="click"): return true
+	return false
+
 func _try_start_event(point_id: String, trigger: String, stationary: bool, first_visit := false) -> bool:
 	if is_world_map_open(): return false
-	if travel.hidden_points.has(point_id): return false
-	if not QinglanDepartureQuest.point_allowed(loadout,definition.id,point_id): return false
-	if stationary and point_id==travel.current_node_id and mountain_side_controller!=null and mountain_side_controller.try_outing_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and deer_rest_controller!=null and deer_rest_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and merchant_story_controller!=null and merchant_story_controller.try_arrival(point_id,trigger=="click"): return true
-	if not MapEventRegistry.story_allowed(loadout,point_id):
-		return _start_registered_event(point_id,trigger,stationary,first_visit)
-	if stationary and point_id==travel.current_node_id and qinglan_departure_controller!=null and qinglan_departure_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and quest_story_controller!=null and quest_story_controller.try_arrival(point_id): return true
-	if stationary and point_id==travel.current_node_id and river_story_controller!=null and river_story_controller.try_arrival(point_id,trigger=="click",trigger=="arrival"): return true
-	if stationary and point_id==travel.current_node_id and mountain_side_controller!=null and mountain_side_controller.try_outing_arrival(point_id,trigger=="click",true): return true
-	if stationary and point_id==travel.current_node_id and herb_story_controller!=null and herb_story_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and homecoming_story_controller!=null and homecoming_story_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and mountain_side_controller!=null and mountain_side_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and fishing_net_story_controller!=null and fishing_net_story_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and river_bounty_controller!=null and river_bounty_controller.try_arrival(point_id,trigger=="click"): return true
-	if stationary and point_id==travel.current_node_id and old_bench_story_controller!=null and old_bench_story_controller.try_arrival(point_id,trigger=="click"): return true
+	if not _point_accessible(point_id): return false
+	if _try_start_story_event(point_id,trigger,stationary): return true
 	return _start_registered_event(point_id,trigger,stationary,first_visit)
 
 func _start_registered_event(point_id: String, trigger: String, stationary: bool, first_visit := false) -> bool:
@@ -2750,21 +2891,31 @@ func can_recover_achievements() -> bool:
 		if window.visible: return false
 	return true
 
-func can_save_timed_checkpoint() -> bool:
+func _region_view_active() -> bool:
 	if Engine.is_editor_hint() or not _location_active or not startup_error.is_empty() or loadout==null: return false
 	if MapPresentation.transitioning or not is_visible_in_tree() or not can_process(): return false
 	if is_system_menu_open() or is_save_browser_open() or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open(): return false
-	if event_state==null or event_state.is_active() or travel==null or travel.paused: return false
-	return true
+	return event_state != null and travel != null
 
-func can_use_region_header_action() -> bool:
-	if not can_save_timed_checkpoint(): return false
-	var focus := get_viewport().gui_get_focus_owner()
-	if focus is LineEdit or focus is TextEdit: return false
+func _has_visible_modal_dialog(ignore_dialogue := false) -> bool:
 	# Some view-only dialogs have no active event phase.
 	for view in [dialogue,reward_dialog,chest_dialog,chest_observation_dialog,gathering_dialog,gathering_result,gathering_animation,rest_dialog,cultivation_dialog,cultivation_progress_dialog,shop_dialog,clinic_dialog,inn_dialog,encounter_dialog]:
-		if is_instance_valid(view) and view.is_visible_in_tree(): return false
-	return true
+		if ignore_dialogue and view == dialogue: continue
+		if is_instance_valid(view) and view.is_visible_in_tree(): return true
+	return false
+
+func can_save_timed_checkpoint() -> bool:
+	return _region_view_active() and not event_state.is_active() and not travel.paused and not _has_visible_modal_dialog()
+
+func can_use_region_header_action(allow_quest_dialogue := false) -> bool:
+	if not _region_view_active(): return false
+	# Only the tracker fold control may operate over a quest conversation.
+	var quest_dialogue := allow_quest_dialogue and event_state.active_id.begins_with("base.map_event.quest.") \
+		and is_instance_valid(dialogue) and dialogue.is_visible_in_tree() and is_story_dialogue_open()
+	if not quest_dialogue and (event_state.is_active() or travel.paused): return false
+	var focus := get_viewport().gui_get_focus_owner()
+	if focus is LineEdit or focus is TextEdit: return false
+	return not _has_visible_modal_dialog(quest_dialogue)
 
 func _select_destination(pointer: Vector2) -> void:
 	if is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return

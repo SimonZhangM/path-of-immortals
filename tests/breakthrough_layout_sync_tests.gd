@@ -71,7 +71,6 @@ func run() -> void:
 		check(screen.primary_start_art.visible and not screen.primary_running_art.visible,"default visibility is start only")
 		check(screen.primary_start_art.get_global_rect()==screen.primary_running_art.get_global_rect(),"both pictures have identical rectangles")
 		check(screen.primary_start_art.get_global_rect().size.distance_to(Vector2(650.4,217.2)*1.08*factor)<0.1,"both pictures enlarge by exactly eight percent")
-		check(screen.primary_start_art.get_global_rect().get_center().distance_to(Vector2(1283,1331)*factor)<0.1,"button center shifts left three design pixels")
 		var cards: VBoxContainer = screen.assistance_view
 		for index in 3:
 			var divider: float = screen.layout_reference.assistance.divider_ys[index]

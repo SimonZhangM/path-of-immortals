@@ -17,6 +17,7 @@ TALISMANS = {
     '蚀元符': {'statuses.枯脉': [5,6], 'statuses.重伤': [2,3]},
     '清厄符': {'statuses.毒蚀': [4,5], 'statuses.流血': [4,5], 'statuses.枯脉': [4,5]},
     '振威符': {'value': [.24,.28]}, '护行符': {'value': [.24,.28]},
+    '避锋符': {'duration': [20,20], 'charges': [2,3]},
     '轻身符': {'value': [.30,.35]}, '节灵符': {'value': [.30,.35]},
     '照影符': {'value': [.13,.16]}, '燃刃符': {'amount': [6,7]}, '锐意符': {'value': [.45,.50]},
     '固垣符': {'ratio': [.60,.70], 'per_event_cap': [7,8]},
@@ -42,6 +43,7 @@ def effect_text(name, e):
     if name=='蚀元符': return '减益：对敌方施加'+ '、'.join(f'{v}层{k}' for k,v in e['statuses'].items())+'。'
     if name=='振威符': return f"增益：60秒内，直接攻击伤害提高{pct('value')}%。"
     if name=='护行符': return f"增益：60秒内，受到的直接攻击伤害减少{pct('value')}%。"
+    if name=='避锋符': return f"增益：{number(e['duration'])}秒内，抵挡接下来{e['charges']}次本应命中的直接攻击及其命中附效。"
     if name in ['轻身符','节灵符']: return f"增益：60秒内，战斗发动的{'体力' if name=='轻身符' else '灵力'}消耗减少{pct('value')}%。"+('自身启动费用不享受本次减免。' if name=='节灵符' else '不提高移动速度。')
     if name=='照影符': return f"增益：30秒内，自主武器命中提高{pct('value')}个百分点。"
     if name=='燃刃符': return f"增益：30秒内，每3秒获得{e['amount']}层附炎，使用时立即获得，共10次。"
@@ -87,7 +89,7 @@ def main():
         for path,values in fields.items():
             base=e
             for key in path.split('.'): base=base[key]
-            label={'amount':'效果量','value':'效果比例','ratio':'产甲加成','per_event_cap':'单次上限','per_card_cap':'退款上限','stamina':'回复体力','spirit':'回复灵力'}.get(path,path.split('.')[-1]+'层数')
+            label={'amount':'效果量','value':'效果比例','ratio':'产甲加成','per_event_cap':'单次上限','per_card_cap':'退款上限','stamina':'回复体力','spirit':'回复灵力','duration':'持续秒数','charges':'抵挡次数'}.get(path,path.split('.')[-1]+'层数')
             displays.append(dict(key='effects.0.'+path,label=label,base=base,percent=path in ('value','ratio')))
         for stage in range(2):
             effective=deepcopy(e); attrs={}
@@ -131,6 +133,6 @@ def main():
     write('data/maps/inventory_items.json',list(by_id.values()));write('data/equipment/enhancement_recipes.json',config)
     write('data/shops/item_base_prices.json',prices);write('data/equipment/material_catalog.json',material_catalog)
     write('docs/sources/talisman-preflight-20261126.json',specs)
-    print('Compiled 28 two-stage talisman recipes and 9 throwables; updated 14 throwable base prices. No crafting, art or saves.')
+    print('Compiled 29 two-stage talisman recipes and 9 throwables; updated 14 throwable base prices. No crafting, art or saves.')
 
 if __name__=='__main__':main()

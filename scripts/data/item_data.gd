@@ -63,8 +63,16 @@ func is_consumable() -> bool:
 func effects_for(trigger: String) -> Array:
 	return effects.filter(func(effect: Dictionary): return effect["trigger"] == trigger)
 
+func activation_damage_type() -> String:
+	for effect: Dictionary in effects:
+		if effect.trigger != "on_activate": continue
+		if effect.effect == "damage": return effect.get("damage_type", "")
+		if effect.effect == "talisman_action" and effect.has("attack_type"):
+			return effect.attack_type
+	return ""
+
 func is_key_item() -> bool:
-	return category == "key" or combat.get("key_item", false) or "关键物品" in tags
+	return category == "key" or raw_data.get("key_item", false) or combat.get("key_item", false) or "关键物品" in tags
 
 func key_equipment_allowed() -> bool:
-	return not is_key_item() or combat.get("allow_key_equipment", false)
+	return not is_key_item() or raw_data.get("allow_key_equipment", false) or combat.get("allow_key_equipment", false)

@@ -15,6 +15,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name() != "headless"
+	seed_quest_save(path,RiverQuest.TOWN,9)
 	await switch_to("qingshizhen",9)
 	check(Q.configuration_error().is_empty(), "all scene and branch configuration valid")
 	var base := state.snapshot()
@@ -59,16 +60,21 @@ func run() -> void:
 		map.mountain_side_controller.present()
 		var event := Q.current_event(state,Q.NAME)
 		check(event.lines == (scene.shortfall_lines if coins == 0 else scene.lines), "reload keeps selected dialogue")
+		for index in [7,11]:
+			check(DialogueJournal.render_event_line(event,index,{"identity":{"surname":"欧阳","given_name":"岚","gender":"female"}})==scene.female_lines[str(index)], "female lines for either payer")
+			check(DialogueJournal.render_event_line(event,index,{"identity":{"surname":"欧阳","given_name":"岚","gender":"male"}})==scene.lines[index], "male lines for either payer")
 		if coins == 0:
 			check(event.lines.has("云舒……我身上没有灵石了。") and event.lines.has("啊？一块都没有？"), "poverty and surprise dialogue included")
 			check(event.lines.has("不过说好了，下次你可要补上！"), "next treat promise included")
-			check(not event.lines.has("（在摊前付了钱，将包好的桂花酥递给云舒。）"), "sponsored branch never claims player paid")
+			check("付过钱" not in str(event.lines), "sponsored branch never claims player paid")
 			map._advance_dialogue()
 			map._advance_dialogue()
 			await shot("xie-surprised")
 		finish_side(Q.NAME)
 		check(Q.completed(state,Q.NAME) and not Q.xie_away(state), "either branch completes and Xie returns")
 		check(state.spirit_stones == maxi(coins-1,0), "completion adds no debt or delayed deduction")
+		var stories := preload("res://scripts/quests/growth_chronicles.gd").entries(state.quests,state.narrative,state.granted_rewards)
+		check(stories.any(func(row): return row.id=="base.chronicle.borrowed_name" and "分吃了一包桂花酥" in row.summary), "both payments share the same chronicle")
 		var complete := state.snapshot()
 		check(Q.command(state,path,Q.NAME,"accept").is_empty() and state.snapshot() == complete, "completed payment remains idempotent")
 		check(MapLoadoutStore.load_into(state,path).is_empty() and Q.completed(state,Q.NAME), "completed branch survives reload")

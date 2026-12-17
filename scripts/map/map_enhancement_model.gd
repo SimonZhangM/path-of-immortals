@@ -38,7 +38,7 @@ static func matches(main: Dictionary, auxiliary: Dictionary) -> bool:
 
 static func bag_units(state: MapLoadoutState, auxiliary := false, service := "blacksmith") -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if state == null or state.inventory.locked: return result
+	if state == null or state.inventory == null or state.inventory.locked or state.storage == null: return result
 	for entry: Dictionary in state.storage.entries():
 		var base: Dictionary = state.records.get(entry.item_id, {})
 		if base.get("category", "") not in categories_for(service): continue
@@ -58,7 +58,7 @@ static func bag_units(state: MapLoadoutState, auxiliary := false, service := "bl
 
 static func count_material(state: MapLoadoutState, item_id: String) -> int:
 	var count := 0
-	if state == null: return count
+	if state == null or state.storage == null: return count
 	for entry: Dictionary in state.storage.entries():
 		if entry.item_id == item_id: count += entry.units.size()
 	return count
@@ -76,6 +76,7 @@ static func matching_auxiliaries(state: MapLoadoutState, main: Dictionary, servi
 
 static func batch_units(state: MapLoadoutState, record: Dictionary) -> Array[String]:
 	var result: Array[String] = []
+	if state == null or state.storage == null: return result
 	for entry: Dictionary in state.storage.entries():
 		if entry.item_id != record.get("id"): continue
 		for unit: Dictionary in entry.units:
@@ -149,17 +150,19 @@ func preview(record: Dictionary, selected_material := "") -> Dictionary:
 	var result := {"rows":[], "material_id":"", "material_count":null, "fee":null, "confirmed":false}
 	if record.is_empty(): return result
 	var level := int(record.get("enhancement_level", 0))
-	var recipe: Dictionary = recipes.get(record.id, {})
+	var recipe: Dictionary = recipes.get(record.get("id", ""), {})
 	var stages: Array = recipe.get("stages", [])
-	var next: Dictionary = stages[level] if level < stages.size() else {}
+	var next: Dictionary = stages[level] if level >= 0 and level < stages.size() else {}
 	var current: Dictionary = stages[level-1] if level > 0 and level <= stages.size() else {}
 	for attribute: Dictionary in recipe.get("display_attributes", []):
 		var before: Variant = current.get("attributes", {}).get(attribute.key, attribute.base)
 		var after: Variant = next.get("attributes", {}).get(attribute.key)
 		var percent: bool = attribute.get("percent",false)
-		result.rows.append({"label":attribute.label, "before":number(float(before)*100 if percent and before != null else before, "%" if percent else ""), "after":number(float(after)*100 if percent and after != null else after, "%" if percent else "") if after != null else ("已满阶" if level == 2 else "待定")})
-	if float(record.get("cooldown", 0)) > 0:
-		result.rows.append({"label":"冷却", "before":number(cooldown_at(record, level), "秒"), "after":number(cooldown_at(record, level+1), "秒") if level < 2 else "已满阶"})
+		var unit: String = "%" if percent else str(attribute.get("unit",""))
+		result.rows.append({"key":attribute.key, "label":attribute.label, "before":number(float(before)*100 if percent and before != null else before, unit), "after":number(float(after)*100 if percent and after != null else after, unit) if after != null else ("已满阶" if level == 2 else "待定")})
+	var has_cooldown_preview: bool = not recipe.is_empty() and (next.get("confirmed", false) or (level >= 2 and current.get("confirmed", false)))
+	if has_cooldown_preview and float(record.get("cooldown", 0)) > 0:
+		result.rows.append({"key":"cooldown", "label":"冷却", "before":number(cooldown_at(record, level), "秒"), "after":number(cooldown_at(record, level+1), "秒") if level < 2 else "已满阶"})
 	var options: Array = recipe.get("material_options", []).filter(func(option): return not option.has("stage") or int(option.stage)==level)
 	if selected_material.is_empty() and not options.is_empty(): selected_material = options[0].material_id
 	for option: Dictionary in options:
@@ -167,12 +170,15 @@ func preview(record: Dictionary, selected_material := "") -> Dictionary:
 			result.material_id = selected_material
 			result.material_count = option.count_each_stage
 	result.fee = next.get("fee")
-	if level >= 2: result.material_count = null
+	if level >= 2:
+		result.material_id = ""
+		result.material_count = null
 	result.confirmed = next.get("confirmed", false) and not result.material_id.is_empty()
 	return result
 
 func material_candidates(state: MapLoadoutState, record: Dictionary) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
+	if state == null or record.is_empty() or int(record.get("enhancement_level", 0)) >= 2: return rows
 	for option: Dictionary in recipes.get(record.get("id", ""), {}).get("material_options", []):
 		if option.has("stage") and int(option.stage) != int(record.get("enhancement_level",0)): continue
 		var material: Dictionary = state.records.get(option.material_id, {}).duplicate(true)

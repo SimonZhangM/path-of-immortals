@@ -1,6 +1,9 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-xiyuanyaopo.webp" id="bg"]
+[ext_resource type="Shader" path="res://scripts/map/xiyuanyaopo_river.gdshader" id="river"]
+[ext_resource type="Texture2D" path="res://assets/map-xiyuanyaopo-flow.png" id="flow"]
+[ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
@@ -184,10 +187,16 @@ _data = {
 }
 point_count = 6
 
+[sub_resource type="ShaderMaterial" id="StreamWater"]
+shader = ExtResource("river")
+shader_parameter/field = ExtResource("flow")
+shader_parameter/randoms = ExtResource("ripples")
+
 [node name="XiyuanyaopoLayout" type="Node2D"]
 texture_filter = 2
 
 [node name="Background" type="Sprite2D" parent="."]
+material = SubResource("StreamWater")
 texture = ExtResource("bg")
 centered = false
 metadata/_edit_lock_ = true

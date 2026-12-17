@@ -31,8 +31,8 @@ func run() -> void:
 	# The modal checks below exercise all four panels, including progression-gated ones.
 	var state: MapLoadoutState = map.loadout
 	state.quests[QuestState.ID].counts.talk = 1
-	state.visit_map_point("base.map.quyu.xiyuanyaopo", "base.map.quyu.xiyuanyaopo.point.n01")
-	state.knowledge.acquire(state.registry.library, state.registry.library.books.keys()[0])
+	state.visit_map_point("base.map.quyu.qingshihewan", "base.map.quyu.qingshihewan.point.n01")
+	state.knowledge.admit(state.registry.library, state.registry.library.books.keys()[0])
 	state.changed.emit()
 	for action in ["map_inventory", "map_techniques", "map_tasks", "map_world_map"]:
 		check(state.map_shortcut_available(action), "fixture opens " + action)

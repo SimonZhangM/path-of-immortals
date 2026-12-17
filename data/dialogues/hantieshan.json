@@ -189,11 +189,11 @@
         },
         {
           "speaker": "player",
-          "text": "也是找钱掌柜？"
+          "text": "您平时都托谁捎？"
         },
         {
           "speaker": "npc",
-          "text": "有时找他。陆丹师也常托他办这类事。"
+          "text": "有时托青石商铺的钱掌柜。陆丹师也常找他捎东西。"
         },
         {
           "speaker": "npc",
@@ -359,11 +359,11 @@
         },
         {
           "speaker": "player",
-          "text": "所以不是各打各的，只在最后帮一把。"
+          "text": "记下了。真撑不住时，我会早些开口。"
         },
         {
           "speaker": "npc",
-          "text": "嗯。真要一起走，彼此能做到什么，心里都得有数。"
+          "text": "嗯。真要并肩走，彼此能扛多少，心里都得有数。"
         }
       ],
       "any_of": [
@@ -385,7 +385,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，往边上站点。"
+          "text": "{player.familiar_name}，往边上站点。"
         },
         {
           "speaker": "player",
@@ -464,11 +464,11 @@
         },
         {
           "speaker": "player",
-          "text": "钱掌柜是哪一种？"
+          "text": "那谁的话最难记？"
         },
         {
           "speaker": "npc",
-          "text": "他说得多，我得挑要紧的听。"
+          "text": "青石商铺的钱掌柜。他话多，我得挑要紧的听。"
         },
         {
           "speaker": "player",
@@ -502,7 +502,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，把那边的护手递我一下。"
+          "text": "{player.familiar_name}，把那边的护手递我一下。"
         },
         {
           "speaker": "player",
@@ -568,7 +568,7 @@
         },
         {
           "speaker": "player",
-          "text": "在药铺天天扎药包，打个结我还是会的。"
+          "text": "跟叶伯在药铺扎惯了药包，打个结我还是会的。"
         },
         {
           "speaker": "npc",
@@ -778,7 +778,7 @@
         },
         {
           "speaker": "npc",
-          "text": "远。王畿大着呢，到了王城，不等于把别处也看过了。"
+          "text": "远。王畿大着呢，光去过一趟王城，可算不得把那一片都看全了。"
         },
         {
           "speaker": "player",
@@ -801,6 +801,11 @@
         {
           "requires_flags": [
             "base.story.hechuan.region_known"
+          ]
+        },
+        {
+          "requires_flags": [
+            "base.story.hechuan.region_visited"
           ]
         },
         {
@@ -851,7 +856,7 @@
             },
             {
               "speaker": "npc",
-              "text": "远。王畿大着呢，到了王城，不等于把别处也看过了。"
+              "text": "远。王畿大着呢，光去过一趟王城，可算不得把那一片都看全了。"
             },
             {
               "speaker": "player",
@@ -899,7 +904,7 @@
             },
             {
               "speaker": "npc",
-              "text": "远。王畿大着呢，到了王城，不等于把别处也看过了。"
+              "text": "远。王畿大着呢，光去过一趟王城，可算不得把那一片都看全了。"
             },
             {
               "speaker": "player",
@@ -1110,15 +1115,15 @@
           "lines": [
             {
               "speaker": "npc",
-              "text": "你看过哪一段？慢慢说，我听着。"
+              "text": "说起王畿西南，我倒惦记着沿海那道长墙。"
             },
             {
               "speaker": "player",
-              "text": "韩师傅，您也熟悉那一带？"
+              "text": "那道海防长墙？我去过。韩师傅，您对那儿很熟？"
             },
             {
               "speaker": "npc",
-              "text": "知道。那道墙，我带人修过。"
+              "text": "熟。那道墙，我带人修过。"
             },
             {
               "speaker": "player",
@@ -1150,7 +1155,7 @@
             },
             {
               "speaker": "npc",
-              "text": "好。讲你自己看见的就行，拿不准的不用猜。"
+              "text": "你看过哪一段？慢慢说，我听着。拿不准的，不用猜。"
             }
           ]
         }
@@ -1262,7 +1267,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "辰宇，来了。正好歇歇手，你说。"
+            "text": "{player.familiar_name}，来了。正好歇歇手，你说。"
           }
         ],
         "requires_done": [

@@ -37,8 +37,7 @@ func check_overfull_bag(empty: MapLoadoutState, row: Dictionary) -> void:
 			var loaded: MapLoadoutState = MapLoadoutStore.candidate(empty).state
 			var load_error := MapLoadoutStore.load_into(loaded, OUT+"overfull.json")
 			check(load_error.is_empty(), "overfull bag reloads: "+load_error)
-			# JSON decodes numbers as floats, including the shortcut record version.
-			check(JSON.parse_string(JSON.stringify(loaded.snapshot()))==JSON.parse_string(JSON.stringify(stocked.snapshot())), "overfull result and ledger reload together")
+			check(loaded.snapshot()==stocked.snapshot(), "overfull result and ledger reload together")
 
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -112,6 +111,14 @@ func run() -> void:
 	var loaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	check(MapLoadoutStore.load_into(loaded,OUT+"crafted.json").is_empty(),"craft load")
 	check(loaded.calendar==working.calendar and loaded.achievements==working.achievements and loaded.snapshot().owned_units==working.snapshot().owned_units,"craft survives reload")
+	var order_receipt := "alchemy:%d" % int(working.purchase_serial)
+	var alchemy_receipt_keys: Array = working.achievements.receipts.keys().filter(func(k): return str(k).begins_with("alchemy:"))
+	check(alchemy_receipt_keys==[order_receipt],"successful batch records a single order-level achievement receipt")
+	var legacy_receipts_snap := working.snapshot()
+	legacy_receipts_snap.achievements.receipts["alchemy:999999.0"] = true
+	legacy_receipts_snap.achievements.receipts["alchemy:999999.1"] = true
+	var legacy_loaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	check(legacy_loaded.restore(legacy_receipts_snap).is_empty(),"legacy per-furnace alchemy receipts remain valid on restore")
 	var no_recipe := funded(state,row,1)
 	var next := no_recipe.snapshot()
 	for id: String in next.owned_units.keys():
@@ -138,5 +145,105 @@ func run() -> void:
 	for id in ["base.material.jinwenjue","base.material.houtuling"]:
 		check(herbshop.buy_unit_price(id)==6 and herbshop.available_quantity(state,id)==50,"new herb price stock "+id)
 		check(id not in herbshop.definition.purchase_discount.item_ids,"new herb not apprenticeship discounted")
+	# Claimed 丹火日熟 extra-pill bonus (non-recursive +1, counted in alchemy_pills) vs unclaimed 0%.
+	var bonus_state := funded(state,row,50)
+	bonus_state.achievements.counters.alchemy_pills = 5000
+	check(is_equal_approx(MapLoadoutState.Achievements.alchemy_extra_chance(bonus_state.achievements,0.0),0.0),"unclaimed alchemy tiers grant 0% extra chance")
+	for tier_idx in range(1,5):
+		check(MapLoadoutState.Achievements.claim(bonus_state,"base.achievement.alchemy.%d"%tier_idx).is_empty(),"claim alchemy tier "+str(tier_idx))
+	check(is_equal_approx(MapLoadoutState.Achievements.alchemy_extra_chance(bonus_state.achievements,0.0),0.10),"all four claimed tiers grant 10% extra chance")
+	var bonus_res := Alchemy.execute(bonus_state,row.id,50,OUT+"bonus.json")
+	check(bonus_res.error.is_empty(),"claimed bonus craft succeeds: "+bonus_res.error)
+	var extra_hits := 0
+	var max_furnace := 0
+	for y: int in bonus_res.yields:
+		if y > max_furnace: max_furnace = y
+		if y == int(row.base_yield)+1: extra_hits += 1
+	check(extra_hits>0 and max_furnace==int(row.base_yield)+1,"claimed bonus yields non-recursive +1 on successful furnaces")
+	check(bonus_res.produced==bonus_res.successes*int(row.base_yield)+extra_hits,"total produced includes bonus pills")
+	check(int(bonus_state.achievements.counters.alchemy_pills)==5000+bonus_res.produced,"alchemy_pills counter credits actual produced including bonus")
+	var bonus_keys: Array = bonus_state.achievements.receipts.keys().filter(func(k): return str(k).begins_with("alchemy:"))
+	check(bonus_keys.size()==1,"50-batch order still records exactly one order-level receipt")
+	# All-failed furnace must not credit brewed_kinds or alchemy_pills, while still charging all costs.
+	var fail_state := funded(state,row,1)
+	var fail_day := WorldCalendar.current_day(fail_state.calendar)
+	var fail_serial := -1
+	for ser in range(1,500):
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("alchemy:%s:%d:%d" % [row.id,ser+1,fail_day])
+		if rng.randf() >= float(row.success_percent)/100.0:
+			fail_serial = ser
+			break
+	check(fail_serial>0,"found deterministic failure seed")
+	fail_state.purchase_serial = fail_serial
+	var fail_res := Alchemy.execute(fail_state,row.id,1,"")
+	check(fail_res.error.is_empty() and fail_res.produced==0 and fail_res.successes==0,"failed furnace executes cleanly")
+	check(fail_state.achievements.sets.brewed_kinds.is_empty() and int(fail_state.achievements.counters.alchemy_pills)==0,"failed furnace credits neither brewed_kinds nor alchemy_pills")
+	check(fail_state.spirit_stones==100000-int(row.stone_cost) and WorldCalendar.current_day(fail_state.calendar)==fail_day+int(row.days) and Alchemy.bag_count(fail_state,row.materials[0].item_id)==0,"failed furnace still consumes stones days and materials")
+	# Alternate recipe + standard recipe stack to the same pill ID and deduplicate brewed_kinds.
+	var alt_state: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	alt_state.spirit_stones = 100000
+	alt_state.cultivation_rank_id = "base.cultivation.qi_refining"
+	alt_state.growth = CultivationGrowth.initial(1)
+	var reg_row := Alchemy.recipe("base.pill_recipe.t01_0105")
+	var alt_row := Alchemy.recipe("base.pill_recipe.t01_0105_alternate")
+	for r_item in [reg_row,alt_row]:
+		grant(alt_state,r_item.id,1)
+		for part: Dictionary in r_item.materials: grant(alt_state,part.item_id,int(part.quantity)*10)
+	var r_reg := Alchemy.execute(alt_state,reg_row.id,10,"")
+	var r_alt := Alchemy.execute(alt_state,alt_row.id,10,"")
+	check(r_reg.error.is_empty() and r_reg.produced>0 and r_alt.error.is_empty() and r_alt.produced>0,"regular and alternate recipes both produce")
+	check(alt_state.achievements.sets.brewed_kinds.keys()==["base.map_item.t01_0105"] and count(alt_state,"base.map_item.t01_0105")==r_reg.produced+r_alt.produced,"alternate recipe stacks and deduplicates brewed_kinds")
+	# Warehouse isolation: recipes or materials in warehouse cannot be used and are untouched.
+	var wh_base: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var wh_clean := wh_base.snapshot()
+	wh_clean.owned_units = {}; wh_clean.placements = []; wh_clean.unit_enhancements = {}
+	check(wh_base.restore(wh_clean).is_empty(),"warehouse fixture clean base")
+	var wh_state := funded(wh_base,row,2)
+	var wh_id: String = wh_state.warehouse_rules.keys()[0]
+	check(wh_state.transfer_warehouse(wh_id,row.id,false,false,1).is_empty(),"deposit recipe to warehouse")
+	check(Alchemy.owned_recipes(wh_state).is_empty() and Alchemy.execute(wh_state,row.id,1,"").error=="请先将这张丹方放入储物袋。","warehouse recipe blocked")
+	check(wh_state.transfer_warehouse(wh_id,row.id,true,false,1).is_empty(),"withdraw recipe from warehouse")
+	var mat0: String = row.materials[0].item_id
+	var req0: int = int(row.materials[0].quantity)
+	check(wh_state.transfer_warehouse(wh_id,mat0,false,false,req0+1).is_empty(),"deposit excess+1 material to warehouse")
+	check(Alchemy.execute(wh_state,row.id,1,"").error.begins_with("材料不足："),"warehouse materials do not satisfy bag requirement")
+	check(wh_state.transfer_warehouse(wh_id,mat0,true,false,1).is_empty(),"withdraw one unit so bag has exact requirement")
+	check(Alchemy.execute(wh_state,row.id,1,"").error.is_empty() and wh_state.warehouses.get(wh_id,{}).size()==req0,"bag-only craft leaves warehouse materials untouched")
+	# Working save + quick-save checkpoint + quick-save-only failure + snapshot slot rejection.
+	var Checkpoints := preload("res://scripts/entry/save_checkpoints.gd")
+	var Slots := preload("res://scripts/entry/save_slot_policy.gd")
+	var ck_state := funded(state,row,3)
+	var work_path := Slots.working_path()
+	var quick_path := Slots.quick_path()
+	check(MapLoadoutStore.save(ck_state,work_path).is_empty(),"seed isolated working save")
+	var before_snap := ck_state.snapshot()
+	var snap_reject := Alchemy.execute(ck_state,row.id,1,quick_path)
+	check(not snap_reject.error.is_empty() and ck_state.snapshot()==before_snap,"snapshot save target rejected atomically")
+	Checkpoints.cancel_pending_quick()
+	check(Alchemy.execute(ck_state,row.id,1,work_path).error.is_empty() and FileAccess.file_exists(quick_path),"working craft writes quick checkpoint")
+	var quick_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(quick_path))
+	check(quick_raw.get("save_info",{}).get("checkpoint_reason","")=="alchemy" and Checkpoints.pending_quick.is_empty(),"quick checkpoint records alchemy reason")
+	var quick_abs := ProjectSettings.globalize_path(quick_path)
+	DirAccess.remove_absolute(quick_abs)
+	DirAccess.make_dir_recursive_absolute(quick_abs)
+	check(Alchemy.execute(ck_state,row.id,1,work_path).error.is_empty(),"quick-save-only failure does not fail committed craft")
+	check(not Checkpoints.pending_quick.is_empty() and Checkpoints.pending_quick.save_info.checkpoint_reason=="alchemy","quick-save-only failure queues pending_quick with alchemy reason")
+	DirAccess.remove_absolute(quick_abs)
+	Checkpoints.cancel_pending_quick()
+	# WorldCalendar.MAX_DAY overflow rejected atomically.
+	var maxday_state := funded(state,row,2)
+	var maxday_snap := maxday_state.snapshot()
+	maxday_snap.calendar.elapsed_days = WorldCalendar.MAX_DAY - int(maxday_snap.calendar.start_day) - 1
+	check(maxday_state.restore(maxday_snap).is_empty(),"seed near MAX_DAY")
+	var maxday_before := maxday_state.snapshot()
+	check(not Alchemy.execute(maxday_state,row.id,2,"").error.is_empty() and maxday_state.snapshot()==maxday_before,"MAX_DAY overflow rejected atomically")
+	# Dynamic required realm error copy (order 1 -> 炼气期起, order 2 -> 筑基期起).
+	var high_copy := high.duplicate(true)
+	high_state.cultivation_rank_id = "base.cultivation.mortal"
+	check(Alchemy.unavailable_reason(high_state,high_copy,1)=="炼气期起才可借炉炼制此丹。","order 1 realm prompt uses 炼气期")
+	high_copy.required_realm_order = 2
+	high_state.cultivation_rank_id = "base.cultivation.qi_refining"
+	check(Alchemy.unavailable_reason(high_state,high_copy,1)=="筑基期起才可借炉炼制此丹。","order 2 realm prompt uses 筑基期 dynamically")
 	print("ALCHEMY PRODUCTION: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

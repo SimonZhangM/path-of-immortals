@@ -23,10 +23,10 @@ func actor(id: String) -> PartyMemberState:
 	member.inventory=InventoryState.new(registry,Vector2i(10,10))
 	return member
 
-func battle(spell_id := "", choice := "") -> BattleSimulation:
+func battle(spell_id := "", choice := "", weapon_id := "base.map_item.qingshi_short_sword") -> BattleSimulation:
 	var p := actor("test.actor.player")
 	var e := actor("test.actor.enemy")
-	p.inventory.add_item("weapon","base.map_item.qingshi_short_sword",Vector2i(0,3))
+	p.inventory.add_item("weapon",weapon_id,Vector2i(0,3))
 	e.inventory.add_item("enemy_weapon","base.map_item.qingshi_short_sword",Vector2i(0,3))
 	if not spell_id.is_empty():
 		var definition: Dictionary = registry.library.spells[spell_id]
@@ -43,6 +43,11 @@ func run() -> void:
 	var catalog := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(catalog.error.is_empty(),"assets loaded")
 	if not catalog.error.is_empty(): finish(); return
+	if OS.get_environment("THUNDER_TIMING_ONLY") == "1":
+		test_thunder_timing()
+		test_thunder_lethal()
+		finish()
+		return
 	if OS.get_environment("LEIGUANGZHI_ONLY") == "1":
 		test_thunder_lethal()
 		finish()
@@ -50,6 +55,7 @@ func run() -> void:
 	test_knowledge()
 	test_review_revisions()
 	test_all_spells()
+	test_cooldown_target()
 	test_cleansing_wind(0, false, true, 8)
 	test_cleansing_wind(3, false, true, 5)
 	test_cleansing_wind(8, false, true, 0)
@@ -64,8 +70,16 @@ func run() -> void:
 	test_boundaries()
 	test_shared_resource_order()
 	test_taxed_weapon_union()
+	test_union_timing()
+	test_union_budget()
+	test_command_draw()
+	test_intrinsic_union()
+	test_return_edge_split()
+	test_water_balance_snapshot()
+	test_melt_counter()
 	test_fatigue_damage()
 	test_shield_order()
+	test_thunder_timing()
 	test_thunder_lethal()
 	test_branch_health_damage()
 	test_book_rules()
@@ -108,16 +122,22 @@ func test_all_spells() -> void:
 			if spell.opcode=="change_cd": sim.timeline.change_cd("weapon",30_000_000,0)
 			var old_spirit := p.spirit
 			sim.advance(float(sim.timeline.full_cd("spell"))/1_000_000)
-			if spell.prepared:
+			if spell.opcode == "guard_critical":
+				check(sim.state.item_runtime.spell.activation_count == 1 and not p.mountain_guard.is_empty() and p.spirit == old_spirit - spell.spirit_cost,"guard prepays once "+choice)
+			elif spell.opcode == "force_critical":
+				check(sim.state.item_runtime.spell.activation_count == 1 and not p.mountain_strike.is_empty() and p.spirit == old_spirit - spell.spirit_cost,"strike prepays once "+choice)
+			elif spell.prepared:
 				check(sim.state.item_runtime.spell.activation_count==0 and p.spirit==old_spirit,"prepared waits without fee "+id+choice)
 				check(sim.cultivation.prepared(p,spell.opcode,sim.state.time_usec)=="spell","prepared is eligible "+id)
 			else:
 				sim.drain_events()
-				check(sim.timeline.request("spell"),"manual cast "+id+choice)
+				var target := ("enemy_weapon" if spell.has("delay_cd") else "weapon") if spell.opcode=="change_cd" else ""
+				check(sim.timeline.request("spell",target),"manual cast "+id+choice)
 				check(sim.state.item_runtime.spell.activation_count==1,"one activation "+id+choice)
 				if registry.library.spell_timelines.get(id, {}).get("sequences", {}).has("projectile"):
 					check(e.hp == e.maximum("hp"), "target unharmed during flight " + id + choice)
-					sim.advance(float(registry.library.spell_timelines[id].impactMs) / 1000)
+					var track: Dictionary = registry.library.spell_timelines[id]
+					sim.advance(float(track.get("command_usec", track.impact_usec)) / 1_000_000)
 				# Payment precedes recovery. Net spirit may stay full (燃灵指·回流).
 				# Derive the fee from content and branch rules, not the cost implementation.
 				var expected_fee := floorf(float(definition.spirit_cost)*(1.0+float(spell.get("cost_pct",0)))*10.0+.5)/10.0
@@ -214,6 +234,9 @@ func test_cleansing_wind(lightness: int, capped: bool, hit: bool, surviving_new_
 	sim.t01.forced_rolls.assign([0.0 if hit else 1.0])
 	if selected.is_empty(): sim.timeline.set_mode("cleanse", true)
 	else: check(sim.timeline.request("cleanse", selected), "cast with explicitly selected target")
+	sim.advance(0.399999)
+	check(sim.timeline.remaining("spear") == 3_600_001 and sim.timeline.remaining("bow") == 1_100_001, "Chengfeng waits until contact")
+	sim.advance(0.000001)
 	var events := sim.drain_events()
 	var applied := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "驱散")
 	var accepted := hit and not capped
@@ -223,8 +246,8 @@ func test_cleansing_wind(lightness: int, capped: bool, hit: bool, surviving_new_
 		check(applied[0].value == 8 and applied[0].replay_added_layers == surviving_new_layers and sim.t01.layers(enemy, "驱散") == surviving_new_layers, "accepted and surviving dispel layers " + scenario)
 		check(sim.t01.layers(enemy, "轻灵") == maxi(0, lightness - 8), "opposing layers cancelled " + scenario)
 	if capped: check(events.any(func(e): return e.kind == "status_failed" and e.get("reason") == "已达层数上限"), "full pool rejects application")
-	check(sim.timeline.remaining("spear") == (2_000_000 if accepted and selected.is_empty() else 4_000_000), "automatic target cooldown " + scenario)
-	check(sim.timeline.remaining("bow") == (0 if accepted and selected == "bow" else 1_500_000), "selected target cooldown floors at zero " + scenario)
+	check(sim.timeline.remaining("spear") == (1_600_000 if accepted and selected.is_empty() else 3_600_000), "automatic target cooldown " + scenario)
+	check(sim.timeline.remaining("bow") == (0 if accepted and selected == "bow" else 1_100_000), "selected target cooldown floors at zero " + scenario)
 	if selected == "bow" and lightness == 0:
 		sim.advance(8.0)
 		at = sim.state.time_usec
@@ -232,7 +255,8 @@ func test_cleansing_wind(lightness: int, capped: bool, hit: bool, surviving_new_
 		sim.timeline.change_cd("bow", 1_500_000, at)
 		sim.t01.forced_rolls.assign([0.0])
 		sim.timeline.set_mode("cleanse", true)
-		check(sim.state.item_runtime.cleanse.activation_count == 2 and sim.timeline.remaining("spear") == 2_000_000 and sim.timeline.remaining("bow") == 1_500_000, "next automatic cast uses board order after a targeted manual cast")
+		sim.advance(0.4)
+		check(sim.state.item_runtime.cleanse.activation_count == 2 and sim.timeline.remaining("spear") == 1_600_000 and sim.timeline.remaining("bow") == 1_100_000, "next automatic cast uses board order after a targeted manual cast")
 
 func test_modes_controls() -> void:
 	var sim := battle("base.spell.metal_01")
@@ -276,21 +300,17 @@ func test_special() -> void:
 	sim.cultivation.add_barrier(p,20,"other")
 	sim.advance(8)
 	check(sim.timeline.request("spell"),"cast weapon barrier")
+	sim.advance(0.533333)
+	check(p.barrier == 20 and p.return_edge.is_empty(), "shield and return edge wait for contact")
+	sim.advance(0.000001)
 	var attributed := sim.cultivation.barrier_from(p,"base.spell.metal_07")
+	check(attributed > 0 and p.return_edge == "base.spell.metal_07", "shield and return edge at contact")
 	var old := p.barrier
 	sim.t01.forced_rolls.assign([0.0,.99])
 	check(sim.timeline.request("weapon"),"use return edge")
 	check(is_equal_approx(old-p.barrier,sim.t01.q(attributed*.5)),"return edge spends own source only")
 	check(is_equal_approx(sim.cultivation.barrier_from(p,"other"),20),"other shield untouched")
 	check(p.return_edge.is_empty(),"return edge single use")
-	var thunder := battle("base.spell.thunder_03")
-	p=thunder.state.teams[0][0]; e=thunder.state.teams[1][0]
-	thunder.advance(8)
-	thunder.t01.apply_status(e,"雷印",10,p,8_000_000)
-	thunder.t01.apply_status(e,"连环",5,p,8_000_000)
-	thunder.t01.forced_rolls.assign([0.0])
-	thunder.timeline.request("spell")
-	check(thunder.t01.layers(e,"雷印")==0 and thunder.t01.layers(e,"连环")==4,"chain spell one strike plus extra chain")
 	var extra := battle("base.spell.water_02","裂冰")
 	p=extra.state.teams[0][0]; e=extra.state.teams[1][0]
 	e.armor_capacity_sources.test=100; e.armor=100
@@ -339,6 +359,29 @@ func test_prepared() -> void:
 		check(tax.t01.layers(e,"重伤")==3,"tax applies injury whether payment succeeds or fails")
 		check(tax.timeline.remaining("enemy_weapon")==5_500_000,"taxed weapon restarts full CD")
 		check(tax.state.item_runtime.spell.activation_count==1 and is_equal_approx(spirit_before-p.spirit,5),"tax pays its own fee once")
+
+func test_cooldown_target() -> void:
+	for branch: String in ["", "顺风", "逆风"]:
+		var sim := battle("base.spell.wind_07", branch)
+		var enemy := branch == "逆风"
+		var target := "enemy_weapon" if enemy else "weapon"
+		var before: float = sim.state.teams[0][0].spirit
+		sim.timeline.change_cd(target, 30_000_000, 0)
+		sim.timeline.set_mode("spell", true)
+		sim.advance(8.0)
+		check(sim.state.item_runtime.spell.manual_spell_ready, "first cast awaits a choice " + branch)
+		check(not sim.timeline.request("spell") and not sim.timeline.request("spell", "spell"), "cannot default or self-target")
+		check(not sim.timeline.request("spell", "weapon" if enemy else "enemy_weapon"), "wrong board rejected")
+		check(sim.state.teams[0][0].spirit == before, "no fee without a target")
+		var remaining := sim.timeline.remaining(target)
+		var delta := 2_000_000 if enemy else (-4_000_000 if branch == "顺风" else -2_000_000)
+		check(sim.timeline.request("spell", target), "explicit first choice " + branch)
+		check(sim.timeline.remaining(target) == remaining + delta, "exact cooldown adjustment")
+		sim.advance(8.0)
+		check(sim.timeline.remaining(target) == remaining + delta * 2 - 8_000_000, "auto repeats same target " + branch)
+		check(sim.state.teams[0][0].spirit == before - 8, "two casts paid")
+		var hits := sim.drain_events().filter(func(e): return e.kind == "spell_impact")
+		check(hits.size() == 2 and hits.all(func(e): return e.target_entry.instance_id == target and e.enemy_item == enemy), "both impacts use chosen instance")
 
 func finish() -> void:
 	print("CULTIVATION CHECKS %d; FAILURES %d" % [checks,failures.size()])
@@ -392,25 +435,17 @@ func test_boundaries() -> void:
 	equal.state.teams[0][0].paralyzed_until=5_500_000
 	equal.timeline.set_mode("weapon",true); equal.advance(5.5)
 	check(equal.state.item_runtime.weapon.activation_count==1,"paralysis expires before simultaneous activation")
-	var command := battle("base.spell.metal_06","疾御")
-	p=command.state.teams[0][0]
-	command.advance(6)
-	command.timeline.change_cd("weapon",3_000_000,command.state.time_usec)
-	var old_cd := command.timeline.remaining("weapon")
-	var old_spirit := p.spirit
-	command.t01.forced_rolls.assign([0.0,.99])
-	check(command.timeline.request("spell","weapon"),"manual command chooses eligible weapon")
-	check(command.timeline.remaining("weapon")==old_cd and command.state.item_runtime.weapon.activation_count==0,"external command preserves weapon cycle")
-	check(is_equal_approx(old_spirit-p.spirit,2.3),"fast command pays 3 times 75 percent rounded to one decimal")
+	test_command_weapon()
+	test_weapon_shield_target()
 	var union := battle("base.spell.metal_08","主兵")
 	p=union.state.teams[0][0]
 	p.inventory.add_item("second","base.map_item.qingshi_short_sword",Vector2i(1,3)); union.attach(p,0,"second",false); union.timeline.set_mode("second",false)
 	union.advance(6)
-	old_cd=union.timeline.remaining("weapon")
+	var old_cd := union.timeline.remaining("weapon")
 	# Two weapons: each 2 * 1.25 * .5 = 1.25 -> 1.3, total 2.6.
 	p.stamina=2.5
-	old_spirit=p.spirit
-	check(not union.timeline.request("spell") and p.stamina==2.5 and p.spirit==old_spirit and union.state.item_runtime.spell.activation_count==0,"union cannot round the combined 2.5 instead of each participant fee")
+	var old_spirit := p.spirit
+	check(union.cultivation.quote_participants("spell",union.state.time_usec).participants.keys()==["weapon"] and p.stamina==2.5 and p.spirit==old_spirit and union.state.item_runtime.spell.activation_count==0,"two 1.3 fees exceed 2.5, quote only the first equal sword without charging")
 	p.stamina=2.6
 	union.t01.forced_rolls.assign([0.0,.99])
 	check(union.timeline.request("spell") and p.stamina==0,"union charges two separately rounded half fees once")
@@ -439,8 +474,7 @@ func test_boundaries() -> void:
 	guard.t01.forced_rolls.assign([0.0,.01])
 	guard.timeline.request("enemy_weapon")
 	check(guard.t01.layers(p,"坚韧")==14,"guard bypasses tenacity consume then grants4")
-	# Sword 6 * (unarmored slash 1.2 - guard .2) = 6, with no critical multiplier.
-	check(is_equal_approx(p.maximum("hp")-p.hp,6.0),"guard suppresses critical and applies20 percent reduction: "+str(p.maximum("hp")-p.hp))
+	check(is_equal_approx(p.maximum("hp")-p.hp,7.2),"guard cancels crit without a second reduction")
 	var disabled := battle("base.spell.wind_05")
 	p=disabled.state.teams[0][0]
 	disabled.timeline.set_enabled("spell",false); disabled.advance(8)
@@ -449,6 +483,99 @@ func test_boundaries() -> void:
 	check(disabled.cultivation.prepared(p,"dodge",8_000_000).is_empty(),"prepared short of resource remains waiting")
 	p.spirit=3
 	check(disabled.cultivation.prepared(p,"dodge",8_000_000)=="spell","resource restored reopens eligible trigger")
+
+func test_command_weapon() -> void:
+	var normal_damage := 0.0
+	for branch: String in ["", "疾御", "重御"]:
+		var sim := battle("base.spell.metal_06", branch, "base.map_item.t01_0042")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var enemy: PartyMemberState = sim.state.teams[1][0]
+		var seconds := 6 if branch == "疾御" else 8
+		check(sim.timeline.full_cd("spell") == seconds * 1_000_000, "command cooldown " + branch)
+		sim.advance(seconds)
+		var at := sim.state.time_usec
+		var prior := sim.timeline.remaining("weapon")
+		var cost := 1.0 if branch == "疾御" else 2.0 # 青木枪 normally costs 4.
+		p.stamina = cost - 0.1
+		p.spirit = 3
+		check(prior > 0 and not sim.timeline.request("spell","weapon") and p.spirit == 3 and sim.timeline.remaining("weapon") == prior, "command cannot partially pay " + branch)
+		p.stamina = cost
+		var hp := enemy.hp
+		sim.t01.forced_rolls.assign([0.0,.99])
+		check(sim.timeline.request("spell","weapon"), "command ready with discounted fees " + branch)
+		check(p.spirit == 0 and p.stamina == 0, "command exact costs " + branch)
+		sim.advance(.933333)
+		check(enemy.hp == hp and sim.state.item_runtime.weapon.activation_count == 0, "no attack before spin finishes " + branch)
+		sim.advance(.000001)
+		check(sim.timeline.remaining("weapon") == sim.timeline.full_cd("weapon") and not sim.timeline.timers.weapon.auto, "restart weapon and retain mode " + branch)
+		check(sim.state.item_runtime.weapon.activation_count == 1, "weapon activated once " + branch)
+		check(sim.t01.layers(enemy, "缠绕") == 2, "weapon hit effect applied once " + branch)
+		if branch == "": normal_damage = hp - enemy.hp
+		# The weapon bonus adds to armor-type modifiers on the same base.
+		var base := float(sim.cultivation.weapon_attack(sim._definitions.weapon).value)
+		var expected := normal_damage + (0.5 * base if branch == "重御" else 0.0)
+		check(expected > 0 and is_equal_approx(hp - enemy.hp, expected), "command damage %s got %s expected %s" % [branch, hp - enemy.hp, expected])
+		p.stamina = 10
+		sim.timeline.set_mode("weapon", true)
+		sim.advance(3)
+		check(sim.state.item_runtime.weapon.activation_count == 1, "old cooldown invalidated " + branch)
+	var rooted := battle("base.spell.metal_06")
+	rooted.advance(8)
+	rooted.timeline.apply_control(rooted.state.teams[0][0], "root", "weapons", 1_000_000, "test", rooted.state.time_usec)
+	check(not rooted.timeline.request("spell", "weapon"), "rooted weapon cannot be commanded")
+	var bow := battle("base.spell.metal_06", "疾御", "base.map_item.expansion_huixiangong")
+	bow.advance(6)
+	check(not bow.timeline.request("spell", "weapon"), "external cooldown immunity while recharging")
+	bow.advance(1)
+	check(bow.timeline.request("spell", "weapon"), "ready weapon needs no external cooldown change")
+	var pair := battle("base.spell.metal_06")
+	var owner: PartyMemberState = pair.state.teams[0][0]
+	check(owner.inventory.add_item("selected", "base.map_item.t01_0042", Vector2i(3,3)), "second command target")
+	pair.attach(owner, 0, "selected", false)
+	pair.timeline.set_mode("selected", false)
+	pair.advance(8)
+	owner.weapon_enchantment = {"ratio": 0.5}
+	pair.t01.forced_rolls.assign([0.0,.99])
+	check(pair.timeline.request("spell", "selected") and not owner.weapon_enchantment.is_empty(), "enchantment reserved until attack")
+	pair.advance(.933334)
+	check(owner.weapon_enchantment.is_empty(), "selected weapon uses enchantment")
+	check(pair.state.item_runtime.selected.activation_count == 1 and pair.state.item_runtime.weapon.activation_count == 0, "only selected weapon activated")
+	check(pair.timeline.remaining("weapon") == 0, "other ready weapon retains its cooldown")
+	var race := battle("base.spell.metal_06")
+	race.advance(8)
+	race.timeline.change_cd("weapon", 200000, race.state.time_usec)
+	check(race.timeline.request("spell", "weapon"), "reserve weapon")
+	race.timeline.set_mode("weapon", true)
+	race.advance(.933333)
+	check(race.state.item_runtime.weapon.activation_count == 0, "natural expiry cannot steal command")
+	race.advance(.000001)
+	check(race.state.item_runtime.weapon.activation_count == 1, "release a single attack after convergence")
+	var held := battle("base.spell.metal_06")
+	var caster: PartyMemberState = held.state.teams[0][0]
+	held.advance(8)
+	check(held.timeline.request("spell", "weapon"), "command before control")
+	held.timeline.apply_control(caster, "root", "weapons", 2_000_000, "test", held.state.time_usec)
+	held.advance(1)
+	check(held.state.item_runtime.weapon.activation_count == 0 and held.cultivation.pending_impacts == 1, "root holds prepaid attack")
+	held.timeline.clear_control(caster, "weapons", ["root"], held.state.time_usec)
+	held.advance(.000001)
+	check(held.state.item_runtime.weapon.activation_count == 1 and held.cultivation.pending_impacts == 0, "cleanse releases only one attack")
+
+func test_weapon_shield_target() -> void:
+	var sim := battle("base.spell.metal_07", "固元")
+	var owner: PartyMemberState = sim.state.teams[0][0]
+	check(owner.inventory.add_item("strong", "base.map_item.t01_0042", Vector2i(3,3)), "second shield source")
+	sim.attach(owner, 0, "strong", false)
+	sim.timeline.set_mode("strong", false)
+	sim.advance(8)
+	var amount := float(sim.cultivation.weapon_attack(sim._definitions.strong).value) * 1.5
+	var remaining := sim.timeline.remaining("strong")
+	check(sim.timeline.request("spell"), "cast enhanced shield")
+	var launches := sim.drain_events().filter(func(e): return e.kind == "spell_launch")
+	check(launches.size() == 1 and launches[0].weapon_entry.instance_id == "strong", "target strongest occupied slot")
+	sim.advance(.533334)
+	check(owner.barrier == amount and sim.timeline.remaining("strong") == maxi(0, remaining - 533334), "enhanced shield without CD change")
+	check(sim.state.item_runtime.strong.activation_count == 0 and sim.state.item_runtime.weapon.activation_count == 0, "no command by shield")
 
 func test_shared_resource_order() -> void:
 	var sword := "base.map_item.qingshi_short_sword"
@@ -486,8 +613,204 @@ func test_shared_resource_order() -> void:
 		var missed := sim.drain_events().filter(func(event): return event.kind == "item_activation_failed" and event.instance_id == "sword" and event.reason == "insufficient_resources" and event.at_usec == 5_500_000)
 		check(missed.size() == int(not sword_first), "failed weapon rotation reported exactly once")
 
+func test_union_timing() -> void:
+	for count: int in [1, 2, 4, 8]:
+		var sim := battle("base.spell.metal_08", "群兵")
+		var owner: PartyMemberState = sim.state.teams[0][0]
+		var enemy: PartyMemberState = sim.state.teams[1][0]
+		var ids := ["weapon"]
+		for k in range(1,count):
+			var id := "blade%d" % k
+			check(owner.inventory.add_item(id, "base.map_item.qingshi_short_sword", Vector2i(k,3)), "same type weapon instance")
+			sim.attach(owner, 0, id, false)
+			ids.append(id)
+		check(owner.inventory.add_item("helmet","base.map_item.old_iron_helmet",Vector2i(3,0)), "helmet on mixed board")
+		sim.attach(owner,0,"helmet",false)
+		sim.timeline.set_all(owner,false)
+		sim.advance(6)
+		sim.timeline.change_cd("weapon", 3000000, sim.state.time_usec)
+		check(owner.inventory.add_item("entering","base.map_item.t01_0002",Vector2i(4,0)), "weapon entering")
+		sim.attach(owner,0,"entering",true)
+		sim.timeline.set_mode("entering",false)
+		var miss := count == 2
+		sim.t01.forced_rolls.assign([1.0 if miss else 0.0, .99])
+		sim.drain_events()
+		var health := enemy.hp
+		check(sim.timeline.request("spell"),"union ready")
+		sim.advance(1.199999)
+		var events := sim.drain_events()
+		check(enemy.hp == health and sim.cultivation.pending_impacts == 1, "no early strike")
+		var phases := events.filter(func(e): return e.has("weapon_entries"))
+		check(phases.size()==3,"launch, converge, light")
+		for e in phases:
+			check(e.weapon_entries.map(func(entry): return entry.instance_id) == ids, "all and only eligible weapons " + e.kind)
+			check(e.at_usec=={"union_flight":6000000,"union_converge":6533334,"spell_launch":6933334}[e.kind], "phase time")
+		sim.advance(.000001)
+		events = sim.drain_events()
+		check(events.filter(func(e): return e.kind=="attack_started" and e.at_usec==7200000).size()==1,"one attack at contact")
+		check(events.filter(func(e): return e.kind=="spell_impact").size()==int(not miss) and (enemy.hp==health)==miss, "impact only on hit")
+		check(events.filter(func(e): return e.kind=="miss").size()==int(miss),"one miss branch")
+		check(sim.timeline.remaining("weapon")==1800000 and sim.cultivation.pending_impacts==0, "no weapon CD change or pending strike")
+
+func test_union_budget() -> void:
+	var pair := battle("base.spell.metal_08")
+	var owner: PartyMemberState = pair.state.teams[0][0]
+	check(owner.inventory.add_item("upgraded","base.map_item.qingshi_short_sword",Vector2i(1,3)), "add second sword")
+	owner.inventory._instances.upgraded.units[0].enhancement_level = 2
+	pair.attach(owner,0,"upgraded",false)
+	pair.timeline.set_mode("upgraded",false)
+	pair.advance(6)
+	owner.stamina = 1.3
+	check(pair.cultivation.quote_participants("spell",pair.state.time_usec).participants.keys()==["upgraded"], "enhanced attack overrides board order")
+	# In board order: weak stamina weapon, spirit weapon, strongest stamina weapon.
+	for row in [[3.0, 6.0, ["strong"]], [1.5, 7.0, ["weapon","magic"]], [1.5, 6.0, ["weapon"]], [0.0, 7.0, ["magic"]], [1.4, 6.9, []], [9.0, 5.9, []]]:
+		var sim := battle("base.spell.metal_08")
+		var payer: PartyMemberState = sim.state.teams[0][0]
+		var expected: Array = row[2]
+		check(payer.inventory.add_item("magic","base.map_item.expansion_yulingjian",Vector2i(2,3)), "equip spirit weapon")
+		check(payer.inventory.add_item("strong","base.map_item.t01_0042",Vector2i(5,3)), "equip strongest last")
+		for id: String in ["magic","strong"]: sim.attach(payer,0,id,false)
+		sim.timeline.set_all(payer,false)
+		sim.advance(6)
+		sim.drain_events()
+		payer.stamina = row[0]
+		payer.spirit = row[1]
+		var at := sim.state.time_usec
+		var fee := sim.cultivation.quote_participants("spell",at)
+		check(fee.participants.keys()==expected, "budget selects "+str(expected)+" got "+str(fee.participants))
+		check(sim.timeline.has_future_action("spell",at)==(not expected.is_empty()), "no stalemate from unfunded union")
+		check(sim.timeline.request("spell")== (not expected.is_empty()), "only launch a funded strike")
+		if expected.is_empty():
+			check(payer.stamina==row[0] and payer.spirit==row[1] and sim.state.item_runtime.spell.activation_count==0, "no partial charge")
+			continue
+		check(payer.stamina==0 and payer.spirit==0, "exact participant fees after reserving spell cost")
+		sim.advance(1.0)
+		var events := sim.drain_events()
+		var phases := events.filter(func(e): return e.has("weapon_entries"))
+		check(phases.size()==3 and events.any(func(e): return e.kind=="replay_participants" and e.items==expected), "same funded replay and spell")
+		for e in phases:
+			check(e.weapon_entries.map(func(entry): return entry.instance_id)==expected, "only paid weapons in "+e.kind)
+
+func test_command_draw() -> void:
+	var p := actor("test.actor.player")
+	var e := actor("test.actor.enemy")
+	learn(p,"base.cultivation_book.metal_05",3)
+	check(p.inventory.add_item("spell","base.spell.metal_06",Vector2i.ZERO),"equip only command")
+	check(e.inventory.add_item("enemy_weapon","base.map_item.qingshi_short_sword",Vector2i.ZERO),"one final enemy attack")
+	e.stamina = 2
+	var sim := BattleSimulation.new([p],[e],registry)
+	check(sim.start(),"command-only battle starts")
+	sim.advance(30)
+	check(sim.state.result=="draw" and sim.state.time_usec==5_500_000,"command with no weapon cannot prevent a draw")
+	var waiting := battle("base.spell.metal_06")
+	p = waiting.state.teams[0][0]
+	waiting.advance(8)
+	waiting.timeline.apply_control(p,"root","weapons",1_000_000,"test",waiting.state.time_usec)
+	p.spirit = 3
+	p.stamina = 1
+	check(waiting.timeline.has_future_action("spell",waiting.state.time_usec),"temporary root does not erase a funded command")
+	p.stamina = .9
+	check(not waiting.timeline.has_future_action("spell",waiting.state.time_usec),"future command includes the discounted weapon fee")
+	waiting.advance(1)
+	check(p.inventory.add_item("entering","base.map_item.t01_0042",Vector2i(3,0)),"place a more expensive weapon first")
+	waiting.attach(p,0,"entering",true)
+	p.stamina=1.3
+	check(waiting.timeline.has_future_action("spell",waiting.state.time_usec) and waiting.timeline.request("spell"),"a cheaper available target can still act during entry")
+
+func test_intrinsic_union() -> void:
+	for missed: bool in [false,true]:
+		var sim := battle("base.spell.metal_08","","base.map_item.t01_0030")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		add_spell(sim,p,"base.spell.wind_06","follow",Vector2i(4,0))
+		sim.advance(12)
+		p.weapon_enchantment = {"ratio":.5, "bleed":2}
+		p.return_edge = "base.spell.metal_07"
+		sim.cultivation.add_barrier(p,8,p.return_edge)
+		sim.t01.apply_status(p,"附炎",4,p,sim.state.time_usec)
+		sim.t01.apply_status(e,"锋痕",3,p,sim.state.time_usec)
+		sim.t01.forced_rolls.assign([1.0 if missed else 0.0, .99, 0.0])
+		var hp := e.hp
+		check(sim.timeline.request("spell"),"union with stored attacks")
+		sim.advance(1.32)
+		check(is_equal_approx(hp-e.hp,0.0 if missed else 10.8),"only intrinsic water damage on hit")
+		check(e.frozen_until==0 and sim.t01.layers(e,"寒霜")==0 and sim.t01.layers(e,"流血")==0,"no weapon frost or enchanted bleed")
+		check(p.barrier==8 and not p.return_edge.is_empty() and not p.weapon_enchantment.is_empty(),"union preserves return edge and enchantment")
+		check(sim.t01.layers(p,"附炎")==4 and sim.t01.layers(e,"锋痕")==3 and sim.state.item_runtime.follow.activation_count==0,"no flame, marks or followup spent")
+		sim.t01.forced_rolls.assign([0.0,.99,0.0])
+		sim.drain_events()
+		check(sim.timeline.request("weapon"),"normal attack after union")
+		var hits := sim.drain_events().filter(func(ev): return ev.kind=="damage")
+		check(hits.any(func(ev): return ev.get("flame_packet",false)) and hits.any(func(ev): return ev.get("replay_status","")=="兵刃附魔"),"stored flame and metal packets reach the next attack")
+		check(p.weapon_enchantment.is_empty() and sim.t01.layers(p,"附炎")==0 and p.barrier==4 and p.return_edge.is_empty(),"normal attack spends the reserves once")
+		check(sim.state.item_runtime.follow.activation_count==1 and sim.t01.layers(e,"锋痕")==0 and e.frozen_until>sim.state.time_usec,"normal weapon reactions still work")
+	for branch: String in ["","主兵","群兵"]:
+		var sim := battle("base.spell.metal_08",branch,"base.map_item.expansion_liangyifenren")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		check(p.inventory.add_item("other","base.map_item.t01_0030",Vector2i(4,3)),"secondary frost sword")
+		sim.attach(p,0,"other",false)
+		sim.timeline.set_mode("other",false)
+		sim.advance(8)
+		sim.t01.apply_status(e,"缠绕",1,p,sim.state.time_usec)
+		sim.t01.forced_rolls.assign([0.0,.99])
+		check(sim.timeline.request("spell"),"split union "+branch)
+		sim.advance(1.2)
+		var hits := sim.drain_events().filter(func(ev): return ev.kind=="damage")
+		var lead := 19.2 if branch=="主兵" else 9.6
+		var other := 10.8 if branch=="群兵" else 5.4
+		check(hits.size()==3 and hits[0].element=="base.element.water" and hits[1].element=="base.element.fire","one water/fire pair "+branch)
+		check(hits.size()==3 and hits[0].value==lead and hits[1].value==lead and hits[2].value==other,"per-weapon weights "+branch)
+		check(sim.t01.layers(e,"缠绕")==1 and sim.t01.layers(e,"寒霜")==0,"no status reaction or secondary effect")
+
+func test_return_edge_split() -> void:
+	var sim := battle("base.spell.metal_07","返锋","base.map_item.expansion_liangyifenren")
+	var p: PartyMemberState = sim.state.teams[0][0]
+	sim.advance(8)
+	check(sim.timeline.request("spell"),"prepare split edge")
+	sim.advance(.54)
+	check(p.barrier==16,"full split weapon base shield")
+	sim.t01.forced_rolls.assign([0.0,.99])
+	check(sim.timeline.request("weapon"),"split attack with edge")
+	var hits := sim.drain_events().filter(func(ev): return ev.kind=="damage")
+	check(p.barrier==8 and p.return_edge.is_empty(),"spend exactly eight shield")
+	check(hits.size()==2 and hits[0].value==14.4 and hits[1].value==14.4,"(16+8) split in half before the 1.2 multiplier")
+
+func test_water_balance_snapshot() -> void:
+	for frost: bool in [true,false]:
+		var sim := battle("base.spell.water_02" if frost else "base.spell.water_01","" if frost else "覆霜")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		learn(p,"base.cultivation_book.water_02",5,"玄水两仪")
+		sim.advance(6)
+		sim.t01.apply_status(p,"润脉",1,p,sim.state.time_usec)
+		if frost: sim.t01.apply_status(e,"寒霜",1,p,sim.state.time_usec)
+		var hp := e.hp
+		sim.t01.forced_rolls.assign([0.0,.99])
+		check(sim.timeline.request("spell"),"water balance hit")
+		sim.advance(.47)
+		check(is_equal_approx(hp-e.hp,34.3 if frost else 14.5),"water balance uses only prior frost")
+		check(sim.t01.layers(e,"寒霜")==(0 if frost else 2),"unchanged freeze consumption")
+
+func test_melt_counter() -> void:
+	for armor: float in [100.0,24.0]:
+		var sim := battle("base.spell.fire_06")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		add_spell(sim,e,"base.spell.earth_08","counter",Vector2i.ZERO)
+		sim.advance(10)
+		e.armor_capacity_sources.test=100
+		e.armor=armor
+		sim.t01.apply_status(e,"破甲",10,p,sim.state.time_usec)
+		sim.t01.forced_rolls.assign([0.0,.99])
+		check(sim.timeline.request("spell"),"melt on stored counter")
+		var pending := sim.queue._heap.filter(func(ev): return ev.kind=="spell_arrival")
+		var loss := minf(armor,27.1)
+		check(is_equal_approx(armor-e.armor,loss),"melt cannot exceed remaining armor")
+		check(pending.size()==1 and is_equal_approx(pending[0].payload.source.spell.damage,20+loss),"only real melt armor loss counts, once")
+
 func test_taxed_weapon_union() -> void:
-	for spirit: float in [9.4, 9.5]:
+	for spirit: float in [8.9, 9.4, 9.5]:
 		var sim := battle("base.spell.earth_07")
 		var collector: PartyMemberState = sim.state.teams[0][0]
 		var payer: PartyMemberState = sim.state.teams[1][0]
@@ -496,7 +819,8 @@ func test_taxed_weapon_union() -> void:
 		sim.attach(payer, 1, "second", false)
 		sim.timeline.set_mode("second", false)
 		sim.advance(10)
-		var affordable := spirit == 9.5
+		var affordable := spirit >= 9.0
+		var both := spirit == 9.5
 		payer.spirit = spirit
 		var stamina := payer.stamina
 		var tax_spirit := collector.spirit
@@ -506,7 +830,12 @@ func test_taxed_weapon_union() -> void:
 		var events := sim.drain_events()
 		var interrupts := events.filter(func(event): return event.kind == "cast_interrupted" and event.item_id == "base.spell.metal_08")
 		check(interrupts.size() == int(not affordable) and sim.state.item_runtime.union.activation_count == int(affordable), "taxed union resolves once at the full threshold")
-		check(payer.spirit == (0.0 if affordable else spirit) and is_equal_approx(stamina - payer.stamina, 3.2 if affordable else 0.0), "union pays the taxed spell and both separately rounded participant fees")
+		check(is_equal_approx(payer.spirit, 0.0 if both else (0.4 if affordable else spirit)) and is_equal_approx(stamina - payer.stamina, 3.2 if both else (1.3 if affordable else 0.0)), "reserve taxed spell fee before choosing weapons")
+		if affordable:
+			var ids := ["second","enemy_weapon"] if both else ["enemy_weapon"]
+			check(events.any(func(e): return e.kind=="replay_participants" and e.items==ids), "taxed list excludes unfunded weapons")
+		check(collector.hp == hp, "taxed union waits for contact")
+		sim.advance(1.2)
 		check((collector.hp < hp) == affordable and sim.state.item_runtime.enemy_weapon.activation_count == 0 and sim.state.item_runtime.second.activation_count == 0, "only the funded union delivers its combined attack")
 		check(tax_spirit - collector.spirit == 5 and sim.state.item_runtime.spell.activation_count == 1 and sim.t01.layers(payer, "重伤") == 3, "collector pays once on either outcome")
 
@@ -631,6 +960,63 @@ func test_shield_order() -> void:
 	var kill_events := kill.drain_events()
 	check(kill.state.result == "victory" and kill_events.back().kind == "finished" and kill_events.any(func(event): return event.kind == "status_applied" and event.target_id == p.id and event.status == "生机" and event.value == 2), "lethal hit grants self feedback before terminal cleanup")
 
+func test_thunder_timing() -> void:
+	for sky in [false, true]:
+		var spell := "base.spell.thunder_04" if sky else "base.spell.thunder_03"
+		for branch: String in (["","镇邪","引劫"] if sky else ["","疾霆","重链"]):
+			var sim := battle(spell,branch)
+			var p: PartyMemberState = sim.state.teams[0][0]
+			var e: PartyMemberState = sim.state.teams[1][0]
+			var hp := e.hp
+			var miss := branch in ["疾霆","镇邪"]
+			var marks := 0 if branch=="重链" else 10
+			sim.advance(10 if sky else (6 if branch=="疾霆" else 8))
+			if marks: sim.t01.apply_status(e,"雷印",marks,p,sim.state.time_usec)
+			sim.t01.apply_status(e,"连环",5,p,sim.state.time_usec)
+			sim.t01.forced_rolls.assign([.999999 if miss else 0.0])
+			check(sim.timeline.request("spell"),"cast "+spell+branch)
+			sim.advance(.699999 if sky else .499999)
+			check(e.hp==hp and sim.t01.layers(e,"雷印")==marks,"no early damage "+branch)
+			sim.advance(.000001)
+			if miss:
+				sim.advance(2)
+				check(e.hp==hp and not sim.drain_events().any(func(event): return event.kind in ["thunder_launch","spell_impact","status_consumed"]), "dodge cancels burst and reactions "+branch)
+				continue
+			check(e.hp<hp and sim.t01.layers(e,"雷印")==marks and sim.t01.layers(e,"连环")==5,"only primary lands "+branch)
+			hp=e.hp
+			sim.advance(.8 if sky else .5)
+			sim.advance(.099999 if marks else .166666)
+			check(e.hp==hp and sim.t01.layers(e,"雷印")==marks and sim.t01.layers(e,"连环")==5,"no early debit "+branch)
+			sim.advance(.000001)
+			check(e.hp<hp and sim.t01.layers(e,"雷印")==0 and sim.t01.layers(e,"连环")== (5 if marks else 4),"first reaction at contact "+branch)
+			sim.advance(1)
+			var hits := sim.drain_events().filter(func(event): return event.kind=="damage" and event.has("derived_effect"))
+			check(hits.size()==(1 if sky else 2) and sim.t01.layers(e,"连环")== (5 if sky else (4 if marks else 3)), "reaction count and costs "+branch)
+			# This equal-rank fixture also receives the +20% elemental counter.
+			if branch=="重链": check(hits.size()==2 and hits[0].value==12 and hits[1].value==13.6,"bonus only on second chain")
+			if branch=="引劫": check(hits.size()==1 and hits[0].value==153,"enhanced thunder strike")
+	var canceled := battle("base.spell.thunder_03")
+	var owner: PartyMemberState = canceled.state.teams[0][0]
+	var target: PartyMemberState = canceled.state.teams[1][0]
+	canceled.advance(8)
+	canceled.t01.apply_status(target,"雷印",10,owner,8_000_000)
+	canceled.t01.forced_rolls.assign([0.0])
+	canceled.timeline.request("spell")
+	canceled.advance(.6)
+	canceled.t01.consume(target,"雷印",10)
+	canceled.t01.apply_status(target,"雷印",10,owner,8_600_000)
+	canceled.advance(1)
+	check(canceled.t01.layers(target,"雷印")==10 and canceled.cultivation.pending_impacts==0 and not canceled.drain_events().any(func(event): return event.kind=="thunder_launch"),"new marks cannot replace dispelled marks")
+	canceled.advance(6.4)
+	canceled.t01.forced_rolls.assign([0.0])
+	check(canceled.timeline.request("spell"),"cast again on the replacement marks")
+	canceled.advance(1)
+	canceled.t01.consume(target,"雷印",10)
+	var hp_before := target.hp
+	canceled.advance(.1)
+	var events := canceled.drain_events()
+	check(target.hp==hp_before and events.any(func(event): return event.kind=="thunder_cancel" and event.launch_usec==17_000_000),"dispel during windup interrupts the strike")
+
 func test_thunder_lethal() -> void:
 	var thunder := battle("base.spell.thunder_01")
 	var p: PartyMemberState = thunder.state.teams[0][0]
@@ -641,6 +1027,10 @@ func test_thunder_lethal() -> void:
 	thunder.advance(0.299999)
 	check(e.hp == 25 and thunder.t01.layers(e,"雷印") == 20 and not thunder.state.is_finished(), "existing marks cannot trigger before arrival")
 	thunder.advance(0.000001)
+	thunder.advance(0.599999)
+	check(e.hp>0 and e.hp<25 and thunder.t01.layers(e,"雷印")==20, "double lightning reserves without spending")
+	thunder.advance(.000001)
+	check(thunder.cultivation.pending_impacts==0 and thunder.cultivation.thunder_pending.is_empty(),"victory cancels remaining strike")
 	var spent_marks := thunder.drain_events().filter(func(event): return event.kind == "status_consumed" and event.target_id == e.id and event.status == "雷印")
 	check(thunder.state.result == "victory" and e.hp == 0 and spent_marks.size() == 1 and spent_marks[0].value == 10, "double lightning first strike kills, no second10 consumed")
 

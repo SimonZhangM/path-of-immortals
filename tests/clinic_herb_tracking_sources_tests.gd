@@ -66,7 +66,8 @@ func run() -> void:
 	controller.refresh()
 	check(points().is_empty(),"all local sources inactive hides all pointers")
 	controller.locate(entry())
-	check(not map.is_world_map_open(),"inactive dynamic local sources do not open world map")
+	check(map.is_world_map_open(),"exhausted local sources guide to remote region on world map")
+	map.set_world_map_open(false)
 	for point_id: String in sources: map.event_state.completed.erase(map.event_registry.by_point[point_id])
 	map.event_registry.events[disabled].enabled=true
 	map._sync_story_locked_signs()

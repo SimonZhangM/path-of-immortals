@@ -16,6 +16,7 @@ var location_body: Control
 var footer: HBoxContainer
 var footer_buttons: Array[TextureButton] = []
 var state: MapLoadoutState
+var map_targets_checker: Callable
 var _entry: Dictionary = {}
 var _objective_scroll_revision := 0
 var _kai := SystemFont.new()
@@ -102,7 +103,8 @@ func _build_footer() -> void:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		button.add_child(label)
 		label.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		button.mouse_entered.connect(func(): label.add_theme_color_override("font_color",Color("241c0e")))
+		button.mouse_entered.connect(func():
+			if not button.disabled: label.add_theme_color_override("font_color",Color("241c0e")))
 		button.mouse_exited.connect(func(): label.add_theme_color_override("font_color",Color("f4e6bd")))
 		if footer_buttons.size()==1:
 			button.pressed.connect(func(): track_requested.emit(str(_entry.get("id",""))))
@@ -150,7 +152,11 @@ func show_entry(entry: Dictionary) -> void:
 func _scroll_objectives_to_bottom(revision: int) -> void:
 	if not is_inside_tree(): return
 	# Container layout must publish its scroll range before choosing the bottom.
-	await get_tree().process_frame
+	var cb := _apply_scroll_objectives.bind(revision)
+	if not get_tree().process_frame.is_connected(cb):
+		get_tree().process_frame.connect(cb, CONNECT_ONE_SHOT)
+
+func _apply_scroll_objectives(revision: int) -> void:
 	if revision!=_objective_scroll_revision or not is_visible_in_tree(): return
 	var bar := objective_scroll.get_v_scroll_bar()
 	objective_scroll.scroll_vertical = maxi(0,ceili(bar.max_value-bar.page))
@@ -199,7 +205,7 @@ func _objective_content(line: HBoxContainer, row: Dictionary) -> void:
 	label.size_flags_horizontal = SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_child(label)
-	if row.show_count and not row.get("inline_count",false):
+	if row.get("show_count",false) and not row.get("inline_count",false):
 		var count := _label("%d/%d" % [row.current,row.required],27,Color("8acb82") if row.completed else Color("b6c6d0"),HARMONY)
 		count.name = "ProgressCount"
 		count.custom_minimum_size.x = 60
@@ -291,6 +297,7 @@ func _tile(parent: HBoxContainer, data: Dictionary, portrait: bool) -> void:
 func _reward_tooltip(item_id: String) -> Object:
 	if state==null: return null
 	var item := state.registry.get_item(item_id)
+	if item==null: return null
 	var tooltip := ItemTooltip.new()
 	tooltip.configure(item,CultivationDescription.tooltip_context(state.knowledge,item_id,item),-1,0,state.can_use_item(item_id))
 	return tooltip
@@ -358,10 +365,14 @@ func _refresh_tracking() -> void:
 	var button := footer_buttons[0]
 	button.get_node("Caption").text = "正在追踪" if locked_main else ("取消追踪" if tracked else "追踪任务")
 	button.disabled = complete or locked_main
-	button.modulate = Color(0.45,0.45,0.45) if button.disabled else Color.WHITE
 	button.tooltip_text = "任务已完成" if complete else ("当前追踪的主线任务不能取消追踪" if locked_main else "")
-	footer_buttons[1].disabled = QuestTracking.targets(_entry).is_empty()
-	footer_buttons[1].modulate = Color(0.45,0.45,0.45) if footer_buttons[1].disabled else Color.WHITE
+	var has_targets: bool = map_targets_checker.call(_entry) if map_targets_checker.is_valid() else not QuestTracking.targets(_entry).is_empty()
+	footer_buttons[1].disabled = not has_targets
+	for footer_button: TextureButton in footer_buttons:
+		footer_button.modulate = Color(0.45,0.45,0.45) if footer_button.disabled else Color.WHITE
+		footer_button.mouse_default_cursor_shape = CURSOR_ARROW if footer_button.disabled else CURSOR_POINTING_HAND
+		var caption := footer_button.get_node("Caption") as Label
+		caption.add_theme_color_override("font_color",Color("241c0e") if (not footer_button.disabled and footer_button.is_hovered()) else Color("f4e6bd"))
 
 func set_tracking_error(error: String) -> void:
 	_refresh_tracking()

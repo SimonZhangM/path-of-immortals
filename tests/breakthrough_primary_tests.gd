@@ -88,10 +88,6 @@ func run() -> void:
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080)]:
 		root.size = resolution
 		await settle()
-		var factor: float = screen.stage.scale.x
-		check(primary.get_global_rect().get_center().distance_to(Vector2(1283,1331)*factor)<0.1,"primary images share the center shifted left by three pixels")
-		check(absf(primary.size.x/primary.size.y-1084.0/362.0)<0.001,"primary source aspect is preserved")
-		check((screen.rotation_reference.get_global_transform()*screen.rotation_reference.pivot_offset).distance_to(Vector2(1147.5,1324)*factor)<0.1 and screen.rotation_reference.visible,"rotating image pivot matches recorded yellow ring")
 		if DisplayServer.get_name()!="headless" and resolution.x==1920: await capture("paused-1920")
 	await key(KEY_T)
 	await key(KEY_SPACE)

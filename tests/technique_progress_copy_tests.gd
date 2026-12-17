@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const BOOK := "base.cultivation_book.water_04"
 
@@ -14,9 +14,9 @@ func run() -> void:
 	check(map.startup_error.is_empty(), "Qingshihewan map starts")
 	if not map.startup_error.is_empty(): quit(1); return
 	var state: MapLoadoutState = map.loadout
-	# Model a player who has found a book but has yet to train it.
-	state.map_shortcuts.technique_book_acquired = true
+	# Admitted at zero progress.
 	state.knowledge = CultivationKnowledge.new()
+	state.knowledge.admit(state.registry.library,BOOK)
 	var learning_before := state.knowledge.snapshot()
 	var stones_before := state.spirit_stones
 	var owned_before := state.carried_owned().duplicate(true)

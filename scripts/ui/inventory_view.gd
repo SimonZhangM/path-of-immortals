@@ -16,6 +16,7 @@ var _spell_bursts: Dictionary[String, float] = {}
 var _spell_fx_time := 0.0
 var _weapon_feedback: Dictionary = {}
 var _weapon_binds: Dictionary = {}
+var _tax_rings: Dictionary = {}
 
 var _hover_dimensions := Vector2i.ONE
 var manager: GameManager
@@ -226,12 +227,23 @@ func _refresh_artworks() -> void:
 		var footprint := board_layout.footprint_rect(instance.cell, Vector2i(1,2) if instance.get("vertical_book",false) else item.grid_size, size)
 		var enlargement := pulse_scale(_pulses[id].elapsed / PULSE_DURATION) if _pulses.has(id) else 1.0
 		_artworks[id].place_on_board(footprint, enlargement)
+		if _tax_rings.has(id):
+			var ring: Sprite2D = _tax_rings[id].sprite
+			var frame := floori((now - int(_tax_rings[id].at)) * 30.0 / 1_000_000)
+			if frame < 0 or frame >= 24 or not show_cooldown_badges or replay_mode or sim.state.phase != GameState.Phase.BATTLE:
+				_remove_tax_ring(id)
+			else:
+				ring.frame = frame
+				ring.position = footprint.get_center()
+				ring.scale = footprint.size * 1.08 / 190.0
 		if not bind.is_empty() and item.category == "weapon" and sim.timeline.timers.has(id):
-			_place_weapon_bind(id, footprint, bind, now - int(root_control.applied_at))
+			_place_weapon_bind(id, footprint, bind, now - int(root_control.applied_at), int(root_control.until) - now)
 		if _weapon_feedback.has(id):
 			_weapon_feedback[id].layout_from(_artworks[id], footprint)
 			_artworks[id].position.x += _weapon_feedback[id].shake_x()
 		_artworks[id].set_board_opacity(0.25 if _native_drag_active and _drag_instance == id else 1.0)
+	for id in _tax_rings.keys():
+		if not visible_ids.has(id): _remove_tax_ring(id)
 	for id in _weapon_binds.keys():
 		if bind.is_empty() or not visible_ids.has(id) or not sim.timeline.timers.has(id):
 			_weapon_binds[id].hide()
@@ -246,7 +258,7 @@ func _refresh_artworks() -> void:
 			move_child(_frost_layer, -1)
 		_refresh_frost(member)
 
-func _place_weapon_bind(id: String, footprint: Rect2, seq: Dictionary, elapsed: int) -> void:
+func _place_weapon_bind(id: String, footprint: Rect2, seq: Dictionary, elapsed: int, remaining: int) -> void:
 	var sprite: Sprite2D = _weapon_binds.get(id)
 	if sprite == null:
 		sprite = Sprite2D.new()
@@ -260,13 +272,58 @@ func _place_weapon_bind(id: String, footprint: Rect2, seq: Dictionary, elapsed: 
 		sprite.hframes = int(seq.columns)
 		sprite.vframes = int(seq.rows)
 		sprite.offset = -Vector2(seq.anchor[0], seq.anchor[1])
-	sprite.frame = clampi(floori(elapsed * float(seq.fps) / 1_000_000), 0, int(seq.frameCount) - 1)
+	sprite.frame = _weapon_bind_frame(seq, elapsed, remaining)
 	sprite.position = footprint.get_center()
 	sprite.scale = Vector2.ONE * minf(footprint.size.x, footprint.size.y) * float(seq.footprintRatio) / float(seq.sourceExtent)
+
+static func _weapon_bind_frame(seq: Dictionary, elapsed: int, remaining: int) -> int:
+	var count := int(seq.frameCount)
+	var fps := int(seq.fps)
+	var frame := floori(elapsed * float(fps) / 1_000_000)
+	# Only stretch the half-open hold interval. Preserve both closing and breaking at native speed.
+	var extra := (elapsed + remaining) * fps - count * 1_000_000
+	if extra > 0 and seq.has("holdRange"):
+		var start := int(seq.holdRange[0])
+		var end := int(seq.holdRange[1])
+		var into_hold := elapsed * fps - start * 1_000_000
+		var hold_length := (end - start) * 1_000_000 + extra
+		if into_hold >= hold_length:
+			frame = count - ceili(remaining * float(fps) / 1_000_000)
+		elif into_hold >= 0:
+			frame = start + floori(float(into_hold) * (end - start) / hold_length)
+	return clampi(frame, 0, count - 1)
+
+func _remove_tax_ring(id: String) -> void:
+	_tax_rings[id].sprite.hide()
+	_tax_rings[id].sprite.queue_free()
+	_tax_rings.erase(id)
 
 func _on_presentation_events(events: Array[Dictionary]) -> void:
 	var owner: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
 	for event in events:
+		if event.kind == "cast_tax_applied":
+			if not show_cooldown_badges or replay_mode or event.owner_id != owner.id or event.side != int(enemy_side): continue
+			var key: String = event.instance_id
+			if inventory.get_instance(key).get("item_id") != event.item_id: continue
+			if _tax_rings.has(key): _remove_tax_ring(key)
+			var ring := Sprite2D.new()
+			ring.texture = preload("res://assets/battle-vfx-earth-zhenmaijue-ring.png")
+			ring.hframes = 6
+			ring.vframes = 4
+			ring.z_index = 5
+			add_child(ring)
+			_tax_rings[key] = {"at":event.at_usec, "sprite":ring}
+			_refresh_artworks()
+			continue
+		if event.kind == "spell_launch" and event.has("weapon_entries") and event.owner_id == owner.id and event.side == (1 if enemy_side else 0):
+			if show_cooldown_badges and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
+				for weapon: Dictionary in event.weapon_entries:
+					var current := inventory.get_instance(weapon.instance_id)
+					if current.is_empty() or current.item_id != weapon.item_id: continue
+					if manager.registry.item_for_entry(current).category == "weapon":
+						_spell_bursts[weapon.instance_id] = _spell_fx_time
+				queue_redraw()
+			continue
 		if event["kind"] not in ["item_activated", "item_activation_failed"] or event["owner_id"] != owner.id or event["side"] != (1 if enemy_side else 0):
 			continue
 		var entry: Dictionary = event["entry"]
@@ -278,6 +335,8 @@ func _on_presentation_events(events: Array[Dictionary]) -> void:
 			continue
 		if item.category == "weapon":
 			if not show_cooldown_badges: continue
+			if event.kind == "item_activated" and event.has("commanded_by") and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
+				_spell_bursts[id] = _spell_fx_time
 			if _weapon_feedback.has(id): _weapon_feedback[id].queue_free()
 			var effect = WEAPON_FEEDBACK.new()
 			effect.failed = event.kind == "item_activation_failed"
@@ -327,6 +386,7 @@ func reset_interaction() -> void:
 	queue_redraw()
 
 func _clear_weapon_feedback() -> void:
+	for id in _tax_rings.keys(): _remove_tax_ring(id)
 	for effect in _weapon_feedback.values(): effect.queue_free()
 	_weapon_feedback.clear()
 
@@ -419,11 +479,19 @@ func _draw() -> void:
 				pulse["overlay"].modulate.a = 0.26 * sin(PI * t)
 		if ghost:
 			continue
-		if item.category == "spell" and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
-			var waiting: bool = manager.simulation.state.item_runtime.get(id, {}).get("manual_spell_ready", false)
+		if item.category in ["spell", "weapon"] and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
+			var waiting: bool = item.category == "spell" and manager.simulation.state.item_runtime.get(id, {}).get("manual_spell_ready", false)
 			if _spell_bursts.has(id) or waiting:
-				# Draw below the CD badge, along the same inset as the actual spell artwork.
-				SpellSlotParticles.paint(self, rect.grow(1), item.element, _spell_fx_time, _spell_bursts.get(id, -1.0))
+				var element := "base.element.metal" if item.category == "weapon" else item.element
+				var silver: bool = manager.simulation.state.item_runtime.get(id, {}).get("enemy_item", false)
+				SpellSlotParticles.paint(self, rect.grow(1), element, _spell_fx_time, _spell_bursts.get(id, -1.0), silver)
+		if item.combat.get("clapper_cue", false) and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
+			var count := int(manager.simulation.item_rules.unit(id).get("counter", 0))
+			for i in 2:
+				var center := rect.position + Vector2(rect.size.x * 0.5 + (i - 0.5) * 12, 10)
+				var axis := Vector2(2, -3)
+				draw_line(center - axis, center + axis, Color("21190f"), 8, true)
+				draw_line(center - axis, center + axis, Color("ffe595") if count > i else Color("79684a"), 5, true)
 		if remaining > 0:
 			CooldownRing.paint_entry(self, rect, remaining, manager.simulation.insertion_cooldown_usec, CooldownRing.tint(manager.registry, item.element))
 		if remaining == 0 and manager.simulation.state.item_runtime.get(id,{}).get("barrier_stopped",false):
@@ -524,9 +592,12 @@ func _get_drag_data(point: Vector2) -> Variant:
 	if data.is_empty():
 		return null
 	_native_drag_active = true
-	var item := manager.registry.get_item(inventory.get_instance(data["instance_id"])["item_id"])
-	set_drag_preview(make_drag_preview(item, inventory.get_instance(data["instance_id"])))
-	get_node("/root/CursorManager").begin_drag(self)
+	var entry := inventory.get_instance(data["instance_id"])
+	var item := manager.registry.item_for_entry(entry)
+	set_drag_preview(make_drag_preview(item, entry))
+	var cursor := get_node_or_null("/root/CursorManager")
+	if cursor != null:
+		cursor.begin_drag(self)
 	return data
 
 func _can_drop_data(point: Vector2, data: Variant) -> bool:
@@ -544,7 +615,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		_hover_item = manager.registry.item_for_entry(entry)
 		_hover_dimensions = Vector2i(1,2) if entry.get("vertical_book",false) else _hover_item.grid_size
 		_hover_cell = nearest_footprint_cell(point, _hover_dimensions)
-		var stack := inventory.matching_stack(_hover_item.id)
+		var stack := inventory.matching_stack(_hover_item.id, EquipmentEnhancement.level(entry))
 		if not stack.is_empty():
 			_hover_cell = inventory.get_instance(stack)["cell"]
 		_hover_valid = manager.can_equip(data["storage_id"], member_index, _hover_cell, int(data.get("quantity", 1)))

@@ -167,6 +167,7 @@ func treatment_checks(map: Node, dialog: MapClinicDialog) -> void:
 	complete(map,library)
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -181,6 +182,7 @@ func run() -> void:
 	map.travel.current_node_id = CLINIC_POINT
 	map.travel.map_position = map.travel.node_positions[CLINIC_POINT]
 	map.travel.stop_at_current_node()
+	map.travel.node_arrived.emit(CLINIC_POINT)
 	await open_clinic(map)
 	var dialog: MapClinicDialog = map.clinic_dialog
 	check(dialog.library.definition.greetings.entries.size()==16,"all sixteen greetings loaded")

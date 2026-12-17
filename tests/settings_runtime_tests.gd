@@ -21,13 +21,13 @@ func _run() -> void:
 		service.name = "SettingsRuntimeTestService"
 		root.add_child(service)
 	var original := Settings.values_snapshot()
-	check(Settings.value("auto_save_minutes") == 10 and Settings.value("fps_limit") == 60, "confirmed initial values")
+	check(Settings.value("auto_save") == true and Settings.value("fps_limit") == 60, "confirmed initial values")
 	check(Settings.value("volume_master") == 1.0 and Settings.value("volume_music") == 1.0 and Settings.value("volume_effects") == 1.0, "initial audio preserves full source loudness")
 	var detached := Settings.values_snapshot()
 	detached.bindings.map_inventory = KEY_X
 	check(Settings.value("bindings").map_inventory == KEY_I, "snapshot cannot mutate committed bindings")
 	var cursor_defaults: Dictionary = service.defaults_for_page("other")
-	check(service.defaults_for_page("game").size() == 7 and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 3 and service.defaults_for_page("audio").size() == 4 and cursor_defaults == {"custom_cursor": true, "cursor_size": "normal"}, "page defaults cover exact supported settings")
+	check(service.defaults_for_page("game").size() == 6 and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 3 and service.defaults_for_page("audio").size() == 4 and cursor_defaults == {"custom_cursor": true, "cursor_size": "normal"}, "page defaults cover exact supported settings")
 	check(InputMap.has_action("dialogue_continue") and InputMap.action_get_events("dialogue_continue").size() == 1, "dialogue action installed with one key")
 	var changed_count := [0]
 	service.settings_changed.connect(func(): changed_count[0] += 1)
@@ -63,8 +63,7 @@ func _run() -> void:
 	check(not service.apply_values({"fps_limit": 120}).is_empty() and Engine.max_fps == 60, "render cap cannot exceed 60")
 	check(service.apply_values({"fps_limit": 30}).is_empty() and Engine.max_fps == 30, "render cap applies through Engine.max_fps")
 	check(not service.apply_values({"volume_music": -0.1}).is_empty(), "invalid volume rejected")
-	check(not service.apply_values({"auto_save_minutes": 11}).is_empty(), "unlisted save interval rejected")
-	check(service.apply_values({"auto_save_minutes": 15, "auto_save": false, "quick_save": false}).is_empty() and Settings.value("auto_save_minutes") == 15 and not Settings.value("quick_save"), "save preferences are independent committed values")
+	check(service.apply_values({"auto_save": false, "quick_save": false}).is_empty() and not Settings.value("auto_save") and not Settings.value("quick_save"), "save preferences are independent committed values")
 	var entry := EntryMusic.new()
 	root.add_child(entry)
 	await process_frame

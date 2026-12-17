@@ -15,6 +15,7 @@ const BADGE_PAD_X := 2.0
 const SpecialStatuses = preload("res://scripts/presentation/battle_special_status_view.gd")
 # The battle layout is scaled by 4/3 at native 2K: 0.375 becomes 0.5px.
 const OUTLINE_RADIUS := 0.375
+var visibility_revision := 0
 var show_all_for_testing := false
 var element_buffs_only := false
 var show_frames := true
@@ -28,6 +29,7 @@ var _display_order: Array[String] = []
 
 class StatusSlot extends Control:
 	var word: String
+	var is_buff: bool
 	var owner_grid: WeakRef
 	var badge_backing: Panel
 	func _make_custom_tooltip(_text: String) -> Object:
@@ -71,6 +73,7 @@ func configure() -> void:
 		if element_buffs_only and not T01Definition.is_buff(word): continue
 		var slot := StatusSlot.new()
 		slot.word = word
+		slot.is_buff = definition.kind == "buff"
 		slot.owner_grid = weakref(self)
 		slot.tooltip_text = word
 		slot.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -165,6 +168,10 @@ func configure() -> void:
 		counts[word] = number
 		_display_order.append(word)
 
+func icon_texture(word: String) -> Texture2D:
+	if not slots.has(word): return null
+	return (slots[word].get_node("Icon") as TextureRect).texture
+
 func recovery_origin(word: String) -> Vector2:
 	if not is_inside_tree() or not slots.has(word): return Vector2.INF
 	var icon: TextureRect = slots[word].get_node("Icon")
@@ -189,15 +196,26 @@ func refresh(current_member: PartyMemberState) -> void:
 			text = str(special.get(word, {}).get("badge", ""))
 		var slot: StatusSlot = slots[word]
 		var number: Label = counts[word]
+		if slot.visible != shown: visibility_revision += 1
 		slot.visible = shown
 		number.visible = not text.is_empty()
 		if number.text != text:
 			number.text = text
-			for edge: Label in number.get_children(): edge.text = text
+			var font := number.get_theme_font("font")
+			var font_size := LAYER_FONT_SIZE
+			var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+			# Fractional shield and armor totals share the same badge size.
+			var fit_total := word in ["剑幕", "雷盾", "蓄震"]
+			if fit_total:
+				while width > FRAME_SIDE - 2 * (FRAME_INSET + BADGE_PAD_X) and font_size > 8:
+					font_size -= 1
+					width = ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+				number.add_theme_font_size_override("font_size",font_size)
+			for edge: Label in number.get_children():
+				edge.text = text
+				if fit_total: edge.add_theme_font_size_override("font_size",font_size)
 			if slot.badge_backing:
 				slot.badge_backing.visible = number.visible
-				var font := number.get_theme_font("font")
-				var width := ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LAYER_FONT_SIZE).x)
 				slot.badge_backing.offset_left = slot.badge_backing.offset_right - width - 2.0 * BADGE_PAD_X
 		any_visible = any_visible or shown
 	# The simulation inserts a status once, keeps its key when stacking, and

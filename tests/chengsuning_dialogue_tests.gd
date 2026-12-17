@@ -105,7 +105,7 @@ func run() -> void:
 	check(map._try_start_event(POINT,"click",true), "N02 opens adopted interface")
 	var dialog: MapClinicDialog = map.clinic_dialog
 	check(dialog.library.definition.id==NPC and not dialog.empty_conversation.visible, "placeholder replaced by independent dialogue")
-	check(dialog.illustration.texture.get_size()==Vector2(1024,1536), "indoor art preserved")
+	check(dialog.illustration.texture.resource_path=="res://assets/tanchuang-qinglanzong-waimenzongyuan-boss.webp" and dialog.illustration.texture.get_size()==Vector2(716,1075), "indoor art preserved")
 	check((dialog.title_icon.texture as AtlasTexture).atlas.get_size()==Vector2(376,376), "gate logo preserved")
 	check(dialog.inner_frame.get_global_rect()==dialog.backing.get_global_rect(), "shared frame preserved")
 	check(not dialog.treatment_tab.visible and not dialog.conversation_tab.visible, "chat-only service")

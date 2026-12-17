@@ -8,9 +8,11 @@ static var _mipmap_status: Dictionary = {}
 static var _alignment_overrides: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/item_art_alignment.json"))
 
 static func artwork_scale(texture: Texture2D) -> float:
+	if texture == null: return 1.0
 	return float(_alignment_overrides.get(texture.resource_path, {}).get("artwork_scale", 1.0))
 
 static func alignment_center(texture: Texture2D, context: String = "") -> Vector2:
+	if texture == null: return Vector2.ZERO
 	var center := Rect2(inspect(texture).visible_rect).get_center()
 	var authored: Dictionary = _alignment_overrides.get(texture.resource_path, {})
 	if authored.get("optical_centroid", false) or (context == "tooltip" and authored.get("tooltip_optical_centroid", false)):
@@ -32,13 +34,14 @@ static func alignment_center(texture: Texture2D, context: String = "") -> Vector
 	return center
 
 static func alignment_offset(texture: Texture2D, context: String) -> Vector2:
+	if texture == null: return Vector2.ZERO
 	var authored: Dictionary = _alignment_overrides.get(texture.resource_path, {})
 	var offset: Array = authored.get(context + "_offset", [0, 0])
 	return Vector2(offset[0], offset[1])
 
 static func inspect(texture: Texture2D) -> Dictionary:
 	if texture == null:
-		return {"has_mipmaps": false, "used_rect": Rect2i()}
+		return {"has_mipmaps": false, "used_rect": Rect2i(), "visible_rect": Rect2i()}
 	if not _metrics.has(texture):
 		var image := texture.get_image()
 		_metrics[texture] = {

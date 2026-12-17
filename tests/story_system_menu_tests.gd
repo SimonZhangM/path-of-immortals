@@ -30,7 +30,7 @@ func run() -> void:
 	root.size = Vector2i(1920, 1080)
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(), "starter registry")
-	var made := Factory.create({"full_name": "菜单验证", "surname": "", "given_name": "", "gender": "female", "root_selection": {"elements": ["wood", "water"]}}, registry)
+	var made := Factory.create({"full_name": "菜单验", "surname": "", "given_name": "", "gender": "female", "root_selection": {"elements": ["wood", "water"]}}, registry)
 	check(made.error.is_empty(), "new character fixture")
 	var start_path := directory + "initial.json"
 	check(MapLoadoutStore.save(made.state, start_path).is_empty(), "isolated starting save")
@@ -134,13 +134,21 @@ func run() -> void:
 	if not RiverBountyQuest.story(map.loadout).choice_pending: quit(1); return
 	await settle()
 	var before_choice: Dictionary = RiverBountyQuest.story(map.loadout).duplicate(true)
+	var offer: HBoxContainer = map.river_bounty_controller.choices
+	check(offer.get_child(0).has_focus() and offer.get_child(0).text=="接下悬赏","first answer focused by default")
+	await key(KEY_RIGHT)
+	check(offer.get_child(1).has_focus() and RiverBountyQuest.story(map.loadout)==before_choice,"right selects later without committing")
 	await key(KEY_ESCAPE)
 	check(map.is_system_menu_open() and RiverBountyQuest.story(map.loadout) == before_choice, "choice Escape opens menu without declining")
 	await key(KEY_SPACE)
 	check(RiverBountyQuest.story(map.loadout) == before_choice, "menu cannot accept underlying choice")
 	await key(KEY_ESCAPE)
-	check(map.river_bounty_controller.choice_dialog.visible and RiverBountyQuest.story(map.loadout) == before_choice, "menu closes back to untouched choice")
-	map.river_bounty_controller.choose(false)
+	check(map.river_bounty_controller.choices.visible and RiverBountyQuest.story(map.loadout) == before_choice, "menu closes back to untouched choice")
+	check(offer.get_child(1).has_focus(),"menu restores focused answer")
+	await key(KEY_LEFT)
+	check(offer.get_child(0).has_focus(),"left selects accept")
+	await key(KEY_RIGHT)
+	await key(KEY_SPACE)
 	check(RiverBountyQuest.story(map.loadout).active == "decline", "choice remains functional afterward")
 	# Cold-map restore of the manual snapshot resumes the paused story line.
 	Meta.stop()

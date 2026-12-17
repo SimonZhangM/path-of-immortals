@@ -76,7 +76,11 @@ func _init() -> void:
 	hide()
 
 func set_categories(categories: Array) -> void:
-	for child in tabs.get_children(): child.free()
+	for child in tabs.get_children():
+		tabs.remove_child(child)
+		child.queue_free()
+	if category != "all" and category not in categories:
+		category = "all"
 	var names := {"all":"全部", "weapon":"武器", "armor":"防具", "throwable":"暗器", "artifact":"法器", "talisman":"符箓"}
 	for key: String in ["all"]+categories:
 		var filter := _button(names.get(key,key))
@@ -109,12 +113,15 @@ func present(rows: Array[Dictionary], title: String, allow_categories: bool) -> 
 func _rebuild() -> void:
 	for filter: Button in tabs.get_children():
 		filter.set_pressed_no_signal(filter.get_meta("category") == category)
+	if not selected.is_empty() and category != "all" and selected.get("category", "") != category:
+		selected = {}
 	buttons.clear()
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
 	for record: Dictionary in candidates:
-		if category != "all" and record.category != category: continue
+		if category != "all" and record.get("category", "") != category: continue
+		var unit_id := str(record.get("unit_id", record.get("id", "")))
 		var holder := PanelContainer.new()
 		holder.custom_minimum_size = Vector2(165, 166)
 		grid.add_child(holder)
@@ -125,16 +132,18 @@ func _rebuild() -> void:
 		holder.add_child(content)
 		var thumbnail := MapItemThumbnail.create(content, record, 94, -1, 0.85)
 		thumbnail.size_flags_horizontal = SIZE_SHRINK_CENTER
-		var item_name := _label(record.name, 20)
+		var item_name := _label(str(record.get("name", "")), 20)
 		content.add_child(item_name)
-		var caption := "需求%d / %d" % [record.material_count, record.owned_count] if record.has("material_count") else preload("res://scripts/map/map_enhancement_model.gd").stage_name(int(record.get("enhancement_level", 0)))
-		if record.has("batch_owned"): caption += " · %d张" % record.batch_owned
+		var need_count := int(record.get("material_count", 0))
+		var owned_count := int(record.get("owned_count", 0))
+		var caption := "需求%d / %d" % [need_count, owned_count] if record.has("material_count") else preload("res://scripts/map/map_enhancement_model.gd").stage_name(int(record.get("enhancement_level", 0)))
+		if record.has("batch_owned"): caption += " · %d张" % int(record.batch_owned)
 		var detail := _label(caption, 17)
-		if record.has("material_count"): detail.add_theme_color_override("font_color", Color("86e79a") if record.owned_count >= record.material_count else Color("ef8e85"))
+		if record.has("material_count"): detail.add_theme_color_override("font_color", Color("86e79a") if owned_count >= need_count else Color("ef8e85"))
 		content.add_child(detail)
 		var button := _button("")
 		button.name = "SelectUnit%d" % buttons.size()
-		button.set_meta("unit_id", record.unit_id)
+		button.set_meta("unit_id", unit_id)
 		button.toggle_mode = true
 		button.focus_mode = FOCUS_NONE
 		for key in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
@@ -142,7 +151,7 @@ func _rebuild() -> void:
 		button.custom_minimum_size = Vector2.ZERO
 		holder.add_child(button)
 		button.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-		button.set_pressed_no_signal(selected.get("unit_id", "") == record.unit_id)
+		button.set_pressed_no_signal(selected.get("unit_id", "") == unit_id)
 		item_name.add_theme_color_override("font_color", Color("f3d58c") if button.button_pressed else Color("f8ecc8"))
 		button.toggled.connect(func(value: bool): item_name.add_theme_color_override("font_color", Color("f3d58c") if value else Color("f8ecc8")))
 		button.pressed.connect(func():
@@ -150,6 +159,8 @@ func _rebuild() -> void:
 			for other: Button in buttons: other.button_pressed = other == button
 			confirm_button.disabled = false)
 		buttons.append(button)
+	if not selected.is_empty() and not buttons.any(func(button): return button.get_meta("unit_id") == selected.get("unit_id", "")):
+		selected = {}
 	empty_label.visible = buttons.is_empty()
 	confirm_button.disabled = selected.is_empty()
 

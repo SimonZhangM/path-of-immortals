@@ -50,6 +50,7 @@ func _has_point(point: Vector2) -> bool:
 
 func _hover_to(value: float) -> void:
 	if _hover_tween!=null: _hover_tween.kill()
+	if not is_inside_tree(): return
 	_hover_tween=create_tween()
 	_hover_tween.tween_method(func(amount: float):
 		hover_amount=amount

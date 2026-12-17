@@ -65,7 +65,13 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(post.slice(0,6)==post.slice(6,12) and post.slice(0,6).all(func(id): return ".after." in id),"six post-rescue daily greetings rotate without repeating thanks")
 	var state: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	state.narrative = n.duplicate(true)
-	check(MapLoadoutStore.save(state,save_path).is_empty() and MapLoadoutStore.load_into(state,save_path).is_empty() and state.narrative==n,"all new journal fields and partial history reload")
+	# A standalone journal lacks the world flags populated on restore.
+	QuestState.sync_flags(state)
+	var expected:Dictionary=state.narrative.duplicate(true)
+	check(expected.npcs==n.npcs and expected.clues==n.clues and expected.flags[NAME] and expected.flags[RESCUE],"normalization preserves dialogue facts and history")
+	check(MapLoadoutStore.save(state,save_path).is_empty() and MapLoadoutStore.load_into(state,save_path).is_empty() and state.narrative==expected,"all new journal fields and partial history reload")
+	for field in state.narrative:
+		if state.narrative[field]!=expected.get(field):print("DIFF ",field)
 	var before := state.snapshot()
 	check(not NpcDialogueActions.command(state,lib,"select",BAD_PATH,"tianhe").is_empty() and state.snapshot()==before,"no publish on failed dialogue save")
 	state.narrative = DialogueJournal.initial()
@@ -130,6 +136,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 			task.flags[RESCUE] = true
 			task.flags[NAME] = true
 			read(task,lib,"tianhe")
+			check(not task.clues.has("base.clue.tianhe.zhou_contact") and DialogueJournal.next_segment(task,lib,"tianhe",{})==P+"tianhe.03","hometown precedes contact without shipping prerequisite")
+			read(task,lib,"tianhe")
 		task.flags[TASK] = true
 		check(not task.flags.has(KNOWN) and DialogueJournal.next_segment(task,lib,"tianhe",{})==P+"tianhe.04","assignment unlocks inquiry without NPC telepathy or old-topic prerequisite")
 		DialogueJournal.select(task,lib,"tianhe",0,{})
@@ -153,8 +161,18 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	invalid.portrait_region = [700,900,300,300]
 	check(not NpcDialogueLibrary.new().configure(invalid).is_empty(),"out-of-image portrait rejected")
 
+func open_counter(map: Node) -> MapClinicDialog:
+	map.travel.current_node_id = POINT
+	map.travel.map_position = map.travel.node_positions[POINT]
+	map.travel.stop_at_current_node()
+	check(map._try_start_event(POINT,"click",true),"start N16")
+	await settle()
+	return map.shop_dialog.conversation_view
+
 func run() -> void:
-	create_timer(40).timeout.connect(func(): quit(2))
+	create_timer(65).timeout.connect(func(): quit(2))
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -166,13 +184,29 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town starts with merchant content")
 	if not map.startup_error.is_empty(): quit(1); return
-	var talk := await open_person(map,POINT)
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(),"load ordinary player content")
+	var created := preload("res://scripts/entry/new_game_state.gd").create({"full_name":"林溪","gender":"female","root_selection":{"elements":["water"]}},registry)
+	check(created.error.is_empty(),"create ordinary shop customer: "+created.error)
+	if not created.error.is_empty(): quit(1); return
+	var raw: Dictionary = created.state.snapshot()
+	raw.quests[QuestState.ID].counts.talk = 1
+	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
+	raw.map_location = MerchantRoadQuest.data.shop.duplicate()
+	check(map.loadout.restore(raw).is_empty(),"shop visit after morning")
+	var talk := await open_counter(map)
+	if talk==null: quit(1); return
 	var lib: NpcDialogueLibrary = talk.library
 	check(lib!=null and lib.definition.id==QIAN,"actual N16 opens independent merchant journal")
 	if lib==null: quit(1); return
 	if DisplayServer.get_name()=="headless": model_checks(map,lib)
 	else: await capture_gate("qianwanshun-first-welcome")
+	check(not MerchantRoadQuest.accepted(map.loadout) and talk._view.selected=="welcome" and talk._view.topics.is_empty(),"first shop visit starts before the rescue quest or topic selection")
 	await finish_greeting(talk)
+	var welcome: Array = talk._view.rows
+	var introduction := welcome.find_custom(func(row): return row.speaker=="npc" and "钱万顺" in row.text)
+	check(introduction>0 and welcome[introduction-1].speaker=="player" and welcome.slice(0,introduction).all(func(row): return "钱掌柜" not in row.text),"merchant introduces himself in reply before the player can address him by surname")
+	check(not map.loadout.narrative.flags.get(NAME,false),"the shopkeeper introducing himself does not identify the player")
 	check_closed(talk)
 	if DisplayServer.get_name()=="headless": await click(talk.continue_button)
 	else: talk.request_continue()
@@ -180,7 +214,7 @@ func run() -> void:
 	map.inventory_save_path = save_path
 	await click(talk.topic_buttons[0])
 	var before: Dictionary = map.loadout.narrative.duplicate(true)
-	await click(talk.canvas.get_node("ShopBuyTab"))
+	await click(map.shop_dialog.buy_tab)
 	await click(map.shop_dialog.conversation_tab)
 	check(map.loadout.narrative==before,"trading tabs retain conversation cursor")
 	map.inventory_save_path = BAD_PATH
@@ -193,14 +227,19 @@ func run() -> void:
 	talk.cancelled.emit()
 	await settle()
 	check(NpcDialogueActions.set_story_flag(map.loadout,RESCUE,save_path).is_empty(),"isolated test rescue flag")
-	talk = await open_person(map,POINT)
+	talk = await open_counter(map)
 	check(talk._view.rows[0].segment_id==P+"greeting.name","UI rescue visit starts missing name")
 	await finish_greeting(talk)
 	check_closed(talk)
 	if DisplayServer.get_name()!="headless": await capture_gate("qianwanshun-rescue-thanks")
 	talk.request_continue()
 	await click(talk.topic_buttons[1])
+	for line in 10: talk.request_continue()
+	check(P+"tianhe.01" in map.loadout.narrative.npcs[QIAN].done,"home story on first pick")
+	await settle()
+	await click(talk.topic_buttons[1])
 	for line in 4: talk.request_continue()
+	check(talk._view.rows[-1].segment_id==P+"tianhe.03","contact on second pick")
 	if DisplayServer.get_name()!="headless": await capture_gate("qianwanshun-wanbao")
 	var restored: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	check(MapLoadoutStore.load_into(restored,save_path).is_empty() and restored.narrative==map.loadout.narrative,"actual three-part interaction survives reload")

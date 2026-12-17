@@ -27,6 +27,7 @@ func configure(config: Dictionary) -> void:
 	book_elements = config.get("book_elements", {}).duplicate()
 
 func subcategories() -> Array:
+	if collection == "board": return []
 	if collection == "cultivation": return ["book", "spell"] + book_elements.keys()
 	if collection == "equipment": return category_groups.get(collection, []).duplicate() + ["recovery"]
 	if collection == "all":
@@ -216,9 +217,9 @@ func set_level_descending(value: bool) -> void:
 	sort_key = "enhancement_level"
 	changed.emit()
 
-func reset_filters() -> void:
+func reset_filters(initial_collection := "all") -> void:
 	pill_function = ""
-	collection = "all"
+	collection = initial_collection if collection_names.has(initial_collection) else "all"
 	category = "all"
 	quality = ""
 	enhancement_filter = -1
@@ -236,7 +237,11 @@ func qualities() -> Array[String]:
 	for entry in _entries:
 		if not entry.quality.is_empty() and entry.quality not in values:
 			values.append(entry.quality)
-	values.sort()
+	values.sort_custom(func(a: String, b: String) -> bool:
+		var a_level := MapItemQuality.level(a)
+		var b_level := MapItemQuality.level(b)
+		return a_level < b_level if a_level != b_level else a < b
+	)
 	return values
 
 func enhancement_levels() -> Array[int]:
@@ -294,7 +299,13 @@ func visible_entries() -> Array[Dictionary]:
 			if a_level != b_level:
 				return a_level > b_level if level_descending else a_level < b_level
 		if a.acquired_at == b.acquired_at:
-			return String(a.id) < String(b.id)
+			if String(a.id) != String(b.id):
+				return String(a.id) < String(b.id)
+			var a_enh: int = a.get("enhancement_level", 0)
+			var b_enh: int = b.get("enhancement_level", 0)
+			if a_enh != b_enh:
+				return a_enh > b_enh
+			return String(a.get("storage_id", "")) < String(b.get("storage_id", ""))
 		return a.acquired_at > b.acquired_at if newest_first else a.acquired_at < b.acquired_at
 	)
 	return result

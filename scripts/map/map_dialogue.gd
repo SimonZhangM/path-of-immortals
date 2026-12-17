@@ -8,6 +8,8 @@ const STORY_PORTRAIT_FRAME := preload("res://assets/UI-portrait-putongren.webp")
 const Settings = preload("res://scripts/settings/game_settings.gd")
 const Illustration = preload("res://scripts/dialogue/dialogue_illustration.gd")
 const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
+const MARKER_BREATH_SECONDS := 2.6
+const MARKER_MIN_ALPHA := 0.40
 var player_status: MapPlayerStatus
 var playback := Playback.new()
 var _phase := ""
@@ -20,6 +22,7 @@ var _body_mask: ShaderMaterial
 var text_label: RichTextLabel
 var speaker_name: Label
 var next_marker: TextureRect
+var _marker_elapsed := 0.0
 var picture: MapEventPicture
 var root_display: Control
 var _art: Dictionary = {}
@@ -66,10 +69,11 @@ func _init() -> void:
 	var font := SystemFont.new()
 	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "Kaiti SC", "serif"])
 	text_label.add_theme_font_override("normal_font", font)
-	var bold_font := SystemFont.new()
-	bold_font.font_names = font.font_names
-	bold_font.font_weight = 700
-	text_label.add_theme_font_override("bold_font", bold_font)
+	# MapDialogueText uses the bold span exclusively for recognized place names.
+	var location_font := SystemFont.new()
+	location_font.font_names = PackedStringArray(["SimSun", "宋体", "Songti SC", "Noto Serif SC", "serif"])
+	location_font.font_weight = 700
+	text_label.add_theme_font_override("bold_font", location_font)
 	add_child(text_label)
 	speaker_name = Label.new()
 	speaker_name.name = "SpeakerName"
@@ -80,6 +84,9 @@ func _init() -> void:
 	speaker_name.add_theme_color_override("font_color", Color.WHITE)
 	add_child(speaker_name)
 	next_marker = _image("NextMarker")
+	next_marker.hidden.connect(func():
+		_marker_elapsed = 0.0
+		next_marker.self_modulate.a = 1.0)
 	resized.connect(_layout)
 
 func _image(node_name: String) -> TextureRect:
@@ -193,8 +200,9 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	elif not show_picture or not show_dialogue: _follow_picture_opacity = false
 	_set_body_alpha(picture.modulate.a if _follow_picture_opacity else 1.0)
 	if show_picture:
-		picture.configure(_textures[event.id].illustration_frame, _textures[event.id].illustration_images[maxi(0,page)], art.image_slot)
-		root_display.present(art.get("root_display",{}),line_index,picture.illustration.texture.get_size())
+		var target_image: Texture2D = _textures[event.id].illustration_images[maxi(0,page)]
+		picture.configure(_textures[event.id].illustration_frame, target_image, art.image_slot)
+		root_display.present(art.get("root_display",{}),line_index,target_image.get_size())
 	else:
 		root_display.dismiss()
 		picture.dismiss()
@@ -224,6 +232,11 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree() or _phase!="dialogue" or get_tree().paused:
 		playback.suspend()
 		return
+	if next_marker.visible:
+		# Leave modulate for the shared illustration/dialogue fade.
+		_marker_elapsed = fmod(_marker_elapsed + delta, MARKER_BREATH_SECONDS)
+		var pulse := 0.5 + 0.5 * cos(TAU * _marker_elapsed / MARKER_BREATH_SECONDS)
+		next_marker.self_modulate.a = lerpf(MARKER_MIN_ALPHA, 1.0, pulse)
 	if playback.advance(delta,str(Settings.value("dialogue_speed","medium")),bool(Settings.value("dialogue_auto",false))):
 		advance_requested.emit()
 

@@ -68,7 +68,6 @@ func run() -> void:
 		banner.present(rank)
 		var texture := banner.artwork.texture as AtlasTexture
 		check(texture.atlas.resource_path == banner.paths[rank], "correct banner for " + rank)
-		check(texture.atlas.get_image().has_mipmaps(), "banner mipmaps " + rank)
 	banner.reset()
 	game.start_battle()
 	game.simulation._finish("victory", 0)
@@ -93,7 +92,6 @@ func run() -> void:
 	check(reward.accept_button.get_node("AcceptCaption").text == "离开", "reward exit caption")
 	check(reward.scroll.get_v_scroll_bar().max_value > reward.scroll.size.y, "second row scrollable")
 	check(reward.review_button.position.x < reward.accept_button.position.x, "review left and confirm right")
-	check(is_equal_approx(reward.grid.get_child(0).size.x, 152), "reward card uses current 152px size")
 	await screenshot("victory-rewards")
 	click(reward.scroll.get_global_rect().get_center(), MOUSE_BUTTON_WHEEL_DOWN)
 	await settle()

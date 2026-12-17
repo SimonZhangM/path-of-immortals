@@ -56,11 +56,13 @@ func _place_quantity(width: float) -> void:
 	quantity_label.position = square.size-Vector2(width+5,35)
 
 func _ready() -> void:
+	if entry.get("id","") == MapGatheringRewards.SPIRIT_STONE_ID: return
 	ItemTooltipHost.bind(self,func(_point: Vector2): return entry.get("id",""),build_item_tooltip)
 
 func build_item_tooltip(_for_text: String) -> Object:
 	if loadout==null: return null
-	var item := loadout.registry.get_item(entry.id)
+	var item := loadout.registry.item_for_entry(entry)
+	if item == null: return null
 	var tooltip := ItemTooltip.new()
 	tooltip.configure(item,CultivationDescription.tooltip_context(loadout.knowledge,entry.id,item),-1,0,loadout.can_use_item(entry.id))
 	return tooltip

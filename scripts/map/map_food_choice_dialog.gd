@@ -37,17 +37,28 @@ func _init() -> void:
 	center.add_child(grid)
 	empty_label = _label("储物袋内暂无菜品",Rect2(30,151,480,65),23,Color("ded6bb"))
 	confirmed.connect(func():
-		ItemTooltipHost.for_control(self).dismiss()
+		_dismiss_tooltip()
 		hide()
 		food_chosen.emit(selected_id)
 	)
 	cancelled.connect(close)
 
+func _dismiss_tooltip() -> void:
+	if is_inside_tree() and get_viewport() != null:
+		ItemTooltipHost.for_control(self).dismiss()
+
 func present_food(state: MapLoadoutState, current: String) -> void:
-	ItemTooltipHost.for_control(self).dismiss()
+	_dismiss_tooltip()
 	selected_id = current
-	for card in cards: card.free()
+	for card in cards:
+		grid.remove_child(card)
+		card.queue_free()
 	cards.clear()
+	if state == null:
+		selected_id = ""
+		empty_label.show()
+		present("菜品选择")
+		return
 	for record: Dictionary in state.storage_records():
 		if record.category!="food": continue
 		var card := MapInventoryItemCard.new()
@@ -69,9 +80,9 @@ func present_food(state: MapLoadoutState, current: String) -> void:
 	present("菜品选择")
 
 func select_food(id: String) -> void:
-	selected_id = id
-	for card in cards: card.set_selected(card.entry.id==id)
+	selected_id = "" if selected_id == id else id
+	for card in cards: card.set_selected(card.entry.id==selected_id)
 
 func close() -> void:
-	if is_inside_tree(): ItemTooltipHost.for_control(self).dismiss()
+	_dismiss_tooltip()
 	hide()

@@ -173,9 +173,9 @@
       0.8038277511961722
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "调用一把已完成入阵的武器额外攻击，不改变其正常",
+    "summary": "令一把武器立即结束冷却并攻击，本次武器消耗减半。",
     "branch_descriptions": {
-      "疾御": "本术冷却、灵力费用各－25%。",
+      "疾御": "本术冷却－25%，发动武器基础消耗－50%。",
       "重御": "被调用武器本次本体伤害＋50%。"
     }
   },
@@ -206,7 +206,7 @@
     "summary": "取最强武器的基础攻击与强化之和，按100%生成灵盾。",
     "branch_descriptions": {
       "固元": "转盾比例提高至150%。",
-      "返锋": "下一次武器发动时，消耗本术剩余灵盾的50%，按1∶1增加该次武器基础伤害，仅一次。"
+      "返锋": "下一次武器发动时，消耗本术剩余灵盾的50%，等量加到武器基础伤害上。多段共加一次。"
     }
   },
   "base.spell.metal_08": {
@@ -233,7 +233,7 @@
       0.7643742953776775
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "一次多武器合击：最强武器贡献100%，其余各50%，保留各自类型；各武器另付正常费用的50%。",
+    "summary": "按攻击从高到低选兵，各付50%费用，付不起则跳过。只合计武器自身伤害，最强者贡献100%，其余各50%。",
     "branch_descriptions": {
       "主兵": "最强武器贡献200%，其余各50%。",
       "群兵": "最强及其余武器均贡献100%。"
@@ -1103,10 +1103,10 @@
       0.8054226475279107
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "待发后抵消下一次合格暴击，本次直接伤害包减伤20%。",
+    "summary": "冷却完成储存一份守岳，已有时等候。下次直接受击，暴击转普通，非暴击减伤20%。",
     "branch_descriptions": {
-      "镇身": "本术减伤提高至40%。",
-      "蓄岳": "原攻击结算后，自身获得4层坚韧。"
+      "镇身": "非暴击减伤提高至40%。",
+      "蓄岳": "守岳抵御的攻击结算后，获得4层坚韧。"
     }
   },
   "base.spell.earth_06": {
@@ -1133,7 +1133,7 @@
       0.8054226475279107
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "待发后令下一次合格武器攻击保证暴击；钝击武器本体额外增伤20%。",
+    "summary": "冷却完成储存一份破岳，已有时等候。下次合格武器命中必暴，钝击本体额外增伤20%，打空保留。",
     "branch_descriptions": {
       "崩击": "钝击武器本次暴击倍率由1.5提高至1.75。",
       "震伤": "本次武器实际扣盾、甲或血，施加3层重伤。"
@@ -1163,7 +1163,7 @@
       0.8054226475279107
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "待发后令敌方下一次合格发动的非零资源费用＋50%，并施加3层重伤；资源不足可截断发动。",
+    "summary": "敌方原本付得起时，气血、体力、灵力的非零基础费用各＋50%，附加3层重伤。增耗或截断后解除。",
     "branch_descriptions": {
       "沉耗": "该次费用增幅提高至＋100%。",
       "伤元": "费用增幅改为＋25%，施加重伤提高至6层。"
@@ -1193,10 +1193,10 @@
       0.7463359639233371
     ],
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
-    "summary": "待发后受到攻击、护甲实际受损且结算后仍存活，按本次损甲量的50%反击土伤。",
+    "summary": "冷却期间累计受击损甲。待发后再损甲且存活，计入本击并清空蓄震，反击20点土伤，另加累计损甲量，最多追加50点。",
     "branch_descriptions": {
-      "借力": "损甲转伤比例提高至100%。",
-      "镇敌": "转伤比例改为25%，反击命中施加2层疲惫、2层重伤。"
+      "借力": "累计损甲转伤比例提高至150%，最多追加75点。",
+      "镇敌": "反击命中时，累计损甲每满10点施加1层疲惫和1层重伤，各最多5层。"
     }
   },
   "base.spell.wind_01": {

@@ -4,6 +4,7 @@ extends Control
 var pill_function_picker: OptionButton
 
 signal close_requested
+signal book_admission_requested(book_id: String)
 signal warehouse_transfer_requested(id: String, item_id: String, withdraw: bool)
 signal warehouse_bulk_transfer_requested(id: String, withdraw: bool)
 signal warehouse_selection_changed
@@ -12,6 +13,8 @@ signal warehouse_undo_requested(operation_id: int)
 
 # Reuse the bag and layout for home storage; its other two columns are reserved.
 var item_document: Control
+const BookAdmissionDialog = preload("res://scripts/map/map_book_admission_dialog.gd")
+var admission_dialog: BookAdmissionDialog
 var document_host: MapInventoryScreen
 var warehouse_id := ""
 var warehouse_pane: MapInventoryScreen
@@ -31,6 +34,8 @@ const MAIN_PANEL_BACKGROUND_COLOR := Color("061725")
 const MAIN_PANEL_BORDER_WIDTH := 3.0
 const BOARD_PANEL_BORDER_WIDTH := 2.0
 const BODY_HEIGHT := 910.0
+# The bag's lower divider sits on the centerline of its 2px bottom rim.
+const SIDEBAR_HEIGHT := 839.1165 + BOARD_PANEL_BORDER_WIDTH * 0.5
 const BODY_WIDTH := 1874.0
 const BODY_SIDE_MARGIN := 23.0
 const BODY_COLUMN_GAP := 19
@@ -81,6 +86,7 @@ var sidebar_formations: Control
 var faction_slot: Control
 var board_bonus_values: Dictionary = {}
 var cultivation_bonus_value: Label
+var cultivation_bonus_label: Control
 var experience_bonus_value: Label
 var buff_bonus_values: Dictionary = {}
 const ATTRIBUTE_TEXT_COLOR := Color("fbf4bf")
@@ -116,7 +122,8 @@ var _formation_preview: Control
 var _formation_status: Label
 var storage_panel: PanelContainer
 var board_art: TextureRect
-var return_button: Button
+var return_button: BattleActionButton
+var sidebar_return_rule: TextureRect
 var storage_capacity: BoardCapacityArtwork
 var storage_heading: HBoxContainer
 var quality_picker: OptionButton
@@ -209,7 +216,9 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 		loadout.changed.connect(_restore_formation_view)
 		loadout.formations_changed.connect(_restore_formation_view)
 		visibility_changed.connect(func():
-			if not visible: _restore_formation_view()
+			if not visible:
+				if admission_dialog != null: admission_dialog.hide()
+				_restore_formation_view()
 		)
 		var sounds := {}
 		for kind in ["pick", "place", "invalid"]:
@@ -221,6 +230,21 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 			add_child(player)
 			sounds[kind] = player
 		loadout.interaction.connect(func(kind: String): sounds[kind].play())
+
+func is_admission_open() -> bool:
+	return admission_dialog != null and admission_dialog.is_visible_in_tree()
+
+func _open_admission(book_id: String) -> void:
+	if loadout == null or not is_visible_in_tree() or not warehouse_id.is_empty() or is_admission_open(): return
+	if not loadout.registry.library.books.has(book_id) or loadout.knowledge.is_admitted(book_id) or loadout.inventory.locked: return
+	ItemTooltipHost.for_control(self).dismiss()
+	if admission_dialog == null:
+		admission_dialog = BookAdmissionDialog.new()
+		add_child(admission_dialog)
+		admission_dialog.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		admission_dialog.confirmed.connect(book_admission_requested.emit)
+	admission_dialog.move_to_front()
+	admission_dialog.present(book_id, loadout.book_admission_error(book_id).is_empty())
 
 func _open_item_document(item_id: String) -> void:
 	if document_host != null:
@@ -244,6 +268,7 @@ func is_board_change_dialog_open() -> bool:
 	return board_change_dialog != null and board_change_dialog.visible
 
 func set_warehouse(id: String = "") -> void:
+	if admission_dialog != null: admission_dialog.hide()
 	if item_document != null: item_document.hide()
 	_restore_formation_view()
 	cancel_item_drag()
@@ -366,6 +391,7 @@ func _refresh_warehouse_records() -> void:
 	if is_warehouse_pane: catalog.replace_entries(loadout.warehouse_records(warehouse_id))
 
 func _configure_card_transfer(card: MapInventoryItemCard) -> void:
+	if not card.admission_requested.is_connected(_open_admission): card.admission_requested.connect(_open_admission)
 	if not card.document_requested.is_connected(_open_item_document): card.document_requested.connect(_open_item_document)
 	if not card.selection_changed.is_connected(_card_selection_changed): card.selection_changed.connect(_card_selection_changed)
 	card.equipment_actions_enabled = warehouse_id.is_empty()
@@ -653,7 +679,8 @@ func _build_sidebar(board: BoardLayout) -> void:
 	body.add_child(left_column)
 	sidebar = _panel(left_column, "InformationPanel")
 	sidebar.add_theme_stylebox_override("panel", _box(Color.TRANSPARENT, Color.TRANSPARENT, 18, 22))
-	sidebar.custom_minimum_size.x = 208
+	sidebar.custom_minimum_size = Vector2(208, SIDEBAR_HEIGHT)
+	sidebar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	# A non-Control holder keeps the background out of PanelContainer layout.
 	var art_layer := Node2D.new()
 	art_layer.name = "SidebarBackground"
@@ -671,9 +698,6 @@ func _build_sidebar(board: BoardLayout) -> void:
 	art_layer.add_child(sidebar_art)
 	sidebar.resized.connect(_layout_sidebar_art)
 	var column := _column(sidebar, 18)
-	var image_button := BattleActionButton.new()
-	image_button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
-	return_button = image_button
 	var return_slot := Control.new()
 	return_slot.custom_minimum_size.y = 56
 	column.add_child(return_slot)
@@ -693,8 +717,8 @@ func _build_sidebar(board: BoardLayout) -> void:
 	var return_layer := Node2D.new()
 	return_layer.name = "SidebarReturnButton"
 	sidebar.add_child(return_layer)
-	return_layer.add_child(return_button)
-	return_button.name = "ReturnToMap"
+	return_button = BattleActionButton.new()
+	sidebar_return_rule = build_sidebar_footer(return_layer, sidebar, return_button)
 	return_button.pressed.connect(func(): close_requested.emit())
 	warehouse_sidebar = preload("res://scripts/map/map_warehouse_sidebar.gd").new()
 	warehouse_sidebar.hide()
@@ -811,38 +835,20 @@ func _build_sidebar(board: BoardLayout) -> void:
 	sidebar_formations.new_formation_requested.connect(_open_formation_dialog)
 	sidebar_formations.action_requested.connect(_sidebar_formation_action)
 	quick_art.item_rect_changed.connect(_layout_sidebar_formations, CONNECT_DEFERRED)
-	bottom_rule.item_rect_changed.connect(_layout_sidebar_formations, CONNECT_DEFERRED)
 	_add_panel_border(sidebar, 18.0, 2.0)
 	sidebar.move_child(return_layer, -1)
 	_layout_sidebar_art()
 	_layout_sidebar_formations.call_deferred()
 
 func _layout_sidebar_formations() -> void:
-	if sidebar_formations == null or return_button == null:
-		return
-	layout_sidebar_return(return_button, sidebar.size)
-	if not warehouse_id.is_empty():
-		layout_sidebar_return_like_bag(return_button, sidebar.size)
+	if sidebar_formations == null or not warehouse_id.is_empty():
 		return
 	var quick_art := sidebar.find_child("QuickFormationTitleArtwork", true, false) as TextureRect
-	var rule := sidebar.find_child("AttributeBottomRule", true, false) as TextureRect
-	var status_art := sidebar.find_child("SevenStatusBackground", true, false) as TextureRect
 	var inverse := sidebar.get_global_transform().affine_inverse()
 	var top := (inverse * quick_art.get_global_rect().end).y + 8
-	var rule_center := (inverse * rule.get_global_rect().get_center()).y
-	# Ignore the status texture's transparent export padding when measuring its edge.
-	var status_bottom := (inverse * status_art.global_position).y + status_art.size.y * 1417.0 / 1440.0
-	sidebar_formations.return_gap = rule_center - status_bottom
 	sidebar_formations.position = Vector2(0, top)
-	# The return artwork has 42 source pixels of transparent padding above its frame.
-	var return_visible_top := return_button.position.y + return_button.size.y * 42.0 / 324.0
-	sidebar_formations.size = Vector2(sidebar.size.x, maxf(0, return_visible_top - top))
+	sidebar_formations.size = Vector2(sidebar.size.x, maxf(0, sidebar_return_rule.position.y - top))
 	sidebar_formations._layout()
-	# Keep the divider and formation controls anchored. Center the button's
-	# painted frame (42..290 in the trimmed texture) in the remaining band.
-	var divider_y: float = top + sidebar_formations.return_rule.get_rect().get_center().y
-	var bottom_border_y := sidebar.size.y - 1.0 # center of the 2px outline
-	return_button.position.y = (divider_y + bottom_border_y) * 0.5 - return_button.size.y * 166.0 / 324.0
 
 func _layout_attribute_rows(properties: Control, art: TextureRect) -> void:
 	var art_scale := 196.0 / 1019.0
@@ -875,6 +881,7 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 	label_group.attribute_name = caption_text
 	label_group.meaning = meaning
 	label_group.tooltip_text = meaning
+	if key == "cultivation": cultivation_bonus_label = label_group
 	label_slot.add_child(label_group)
 	label_group.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label_group.offset_left = 5
@@ -916,6 +923,13 @@ func _refresh_buff_bonuses() -> void:
 	if cultivation_bonus_value!=null:
 		var percent := loadout.cultivation_bonus_percent() if loadout!=null else 0
 		_set_bonus(cultivation_bonus_value, percent, "%")
+		if cultivation_bonus_label != null:
+			var base_meaning := "修为收益的额外加成，住宿加成也适用于战斗胜利修为。"
+			var days := loadout.cultivation_bonus_days() if loadout != null else 0
+			if days > 0:
+				base_meaning += "\n当前客栈住宿加成：+%d%%（剩余%d天）。" % [int(loadout.lodging_bonus.get("percent", 0)), days]
+			cultivation_bonus_label.meaning = base_meaning
+			cultivation_bonus_label.tooltip_text = base_meaning
 	var rank := {}
 	var board := loadout.board if loadout != null else _bonus_board
 	for key in board_bonus_values:
@@ -934,7 +948,8 @@ func _set_bonus(label: Label, value: float, suffix := "") -> void:
 func _layout_sidebar_art() -> void:
 	if sidebar_art == null or sidebar_art.texture == null:
 		return
-	sidebar_art.size = sidebar.size
+	# Crop the original landscape at the bottom rim without rescaling the mountains.
+	sidebar_art.size = Vector2(sidebar.size.x, BODY_HEIGHT)
 	sidebar_art.position = Vector2.ZERO
 	_layout_panel_art(sidebar_art, sidebar, 18.0)
 	_layout_sidebar_formations.call_deferred()
@@ -943,18 +958,28 @@ static func sidebar_heading_size() -> Vector2:
 	var reference := load("res://assets/UI-chuwudai-left-shuxingjiacheng.webp") as Texture2D
 	return Vector2(196, 196.0 * reference.get_height() / reference.get_width())
 
-static func layout_sidebar_return(button: Control, panel_size: Vector2) -> void:
-	# Bottom-aligned default used by sidebars without a footer divider.
+static func build_sidebar_footer(parent: Node, panel: Control, button: BattleActionButton) -> TextureRect:
+	var rule := TextureRect.new()
+	rule.name = "SidebarReturnRule"
+	rule.texture = BattleActionButton.trimmed_art("res://assets/UI-chuwudai-left-fengexian.webp")
+	rule.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rule.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rule.z_index = 2
+	parent.add_child(rule)
+	rule.size = rule.texture.get_size() * (164.0 * 1.1 / rule.texture.get_width())
+	button.name = "ReturnToMap"
+	button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
+	parent.add_child(button)
 	button.size = Vector2(164 * 1.44, 56 * 1.2)
-	button.position = Vector2((panel_size.x - button.size.x) * 0.5, panel_size.y - button.size.y + button.size.y * 34.0 / 324.0)
-
-static func layout_sidebar_return_like_bag(button: Control, panel_size: Vector2) -> void:
-	layout_sidebar_return(button, panel_size)
-	# Match the bag's footer band without adding formation controls to other pages.
-	# Status panel padding + 9px separation + half of the 12px divider slot.
-	var return_gap := 23.0 * 196.0 / 1019.0 + 9.0 + 6.0
-	var divider_y := button.position.y + button.size.y * 42.0 / 324.0 - return_gap
-	button.position.y = (divider_y + panel_size.y - 1.0) * 0.5 - button.size.y * 166.0 / 324.0
+	# The visible gold stroke ends at row 285, before the dark lip and padding.
+	button.position.y = BODY_HEIGHT - 1.0 - button.size.y * 285.0 / 324.0
+	var place := func():
+		rule.position = Vector2(panel.size.x * 0.5, panel.size.y - BOARD_PANEL_BORDER_WIDTH * 0.5) - rule.size * 0.5
+		button.position.x = (panel.size.x - button.size.x) * 0.5
+	panel.resized.connect(place)
+	place.call()
+	return rule
 
 func _layout_panel_art(art: TextureRect, panel: Control, radius: float) -> void:
 	var material := art.material as ShaderMaterial
@@ -1392,9 +1417,24 @@ func _open_formation_dialog(id: String = "") -> void:
 			return
 		formation_name_input.text = entry.name
 		_select_formation_icon(-1)
+		var matched := -1
 		for index in _formation_dialog_options.size():
 			if _formation_dialog_options[index].icon == entry.icon:
-				_select_formation_icon(index)
+				matched = index
+				break
+		if matched < 0:
+			var expected_sidebar := ""
+			for option: Dictionary in config.get("formation_icons", []):
+				if option.get("icon", "") == entry.icon:
+					expected_sidebar = String(option.get("sidebar_icon", ""))
+					break
+			if not expected_sidebar.is_empty():
+				for index in _formation_dialog_options.size():
+					if _formation_dialog_options[index].get("sidebar_icon", "") == expected_sidebar:
+						matched = index
+						break
+		if matched >= 0:
+			_select_formation_icon(matched)
 	formation_dialog.visible = true
 	formation_name_input.grab_focus()
 	_update_formation_create_enabled()
@@ -1405,7 +1445,7 @@ func _close_formation_dialog() -> void:
 
 func _update_formation_create_enabled() -> void:
 	if formation_create_button != null:
-		formation_create_button.disabled = _selected_formation_icon < 0 or formation_name_input == null or formation_name_input.text.strip_edges().is_empty()
+		formation_create_button.disabled = _selected_formation_icon < 0 or _selected_formation_icon >= _formation_dialog_options.size() or formation_name_input == null or formation_name_input.text.strip_edges().is_empty()
 
 func _create_custom_formation() -> void:
 	if formation_create_button.disabled:
@@ -1508,8 +1548,11 @@ func _apply_formation(id: String) -> void:
 		error = _persist_formation_change(before)
 	if not error.is_empty():
 		_open_formation_dialog(id)
-		formation_message.text = "无法恢复阵型：" + error
-		formation_message.visible = true
+		if is_formation_dialog_open():
+			formation_message.text = "无法恢复阵型：" + error
+			formation_message.visible = true
+		else:
+			_show_formation_status("无法恢复阵型：" + error)
 
 func is_formation_dialog_open() -> bool:
 	return formation_dialog != null and formation_dialog.visible
@@ -1703,6 +1746,14 @@ func _build_storage() -> void:
 	empty_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_caption = _label(empty_state, "获得的物品会显示在这里", 14, MUTED)
 	empty_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if not is_warehouse_pane:
+		visibility_changed.connect(func():
+			if is_visible_in_tree():
+				catalog.reset_filters("equipment")
+				scroll.scroll_vertical = 0
+		)
+		if is_visible_in_tree(): catalog.reset_filters("equipment")
+
 func _storage_capacity_model() -> MapLoadoutState:
 	return loadout
 
@@ -1860,6 +1911,7 @@ func _layout() -> void:
 	_layout_warehouse_panel.call_deferred()
 
 func _input(event: InputEvent) -> void:
+	if is_admission_open(): return
 	if visible and is_formation_dialog_open() and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		_close_formation_dialog()
 		get_viewport().set_input_as_handled()

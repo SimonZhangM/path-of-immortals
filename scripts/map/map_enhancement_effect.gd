@@ -34,9 +34,17 @@ func play(sources: Array[Rect2], destination: Rect2) -> void:
 	input_rects = sources.duplicate()
 	output_rect = destination
 	elapsed = 0.0
+	if not is_inside_tree():
+		revealed.emit()
+		finished.emit()
+		return
 	running = true
 	show()
 	_tween = create_tween()
+	if _tween == null:
+		revealed.emit()
+		cancel()
+		return
 	_tween.tween_property(self, "elapsed", REVEAL_TIME, REVEAL_TIME)
 	_tween.tween_callback(revealed.emit)
 	_tween.tween_property(self, "elapsed", DURATION, DURATION - REVEAL_TIME)
@@ -101,7 +109,8 @@ func _draw_success(progress: float) -> void:
 	for ring in 2:
 		var travel := clampf((progress - float(ring) * 0.16) / 0.84, 0.0, 1.0)
 		var radius := output_rect.size.x * lerpf(0.36, 0.73, travel)
-		draw_arc(center, radius, 0.0, TAU, 80, Color(GOLD, sin(travel * PI) * fade * 0.7), 1.8, true)
+		if radius > 0.0:
+			draw_arc(center, radius, 0.0, TAU, 80, Color(GOLD, sin(travel * PI) * fade * 0.7), 1.8, true)
 	for particle in 20:
 		var angle := TAU * float(particle) / 20.0 + 0.18
 		var distance := lerpf(output_rect.size.x * 0.25, output_rect.size.x * 0.78, progress)
@@ -110,6 +119,7 @@ func _draw_success(progress: float) -> void:
 		_draw_spark(point, 1.7 + float(particle % 3) * 0.45, sin(fade * PI * 0.7) * fade)
 
 func _draw_glow(center: Vector2, radius: float, strength: float) -> void:
+	if radius <= 0.0 or strength <= 0.0: return
 	for layer in range(10, 0, -1):
 		var fraction := float(layer) / 10.0
 		draw_circle(center, radius * fraction, Color(GOLD, strength * (1.0 - fraction * 0.75) * 0.08))

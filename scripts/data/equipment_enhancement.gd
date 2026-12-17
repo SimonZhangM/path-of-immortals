@@ -5,7 +5,9 @@ const PATH := "res://data/equipment/enhancement_recipes.json"
 static var _config: Dictionary = {}
 
 static func config() -> Dictionary:
-	if _config.is_empty(): _config = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	if _config.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+		if raw is Dictionary: _config = raw
 	return _config
 
 static func recipe(id: String) -> Dictionary:
@@ -14,7 +16,7 @@ static func recipe(id: String) -> Dictionary:
 static func level(entry: Dictionary) -> int:
 	if entry.has("enhancement_level"): return int(entry.enhancement_level)
 	var units: Array = entry.get("units", [])
-	return int(units[0].get("enhancement_level", 0)) if not units.is_empty() else 0
+	return int(units[0].get("enhancement_level", 0)) if not units.is_empty() and units[0] is Dictionary else 0
 
 static func available(id: String, stage: int) -> bool:
 	var stages: Array = recipe(id).get("stages", [])
@@ -22,16 +24,26 @@ static func available(id: String, stage: int) -> bool:
 
 static func record(base: Dictionary, stage: int) -> Dictionary:
 	var result := base.duplicate(true)
+	if not available(str(base.get("id", "")), stage):
+		result.enhancement_level = 0
+		return result
 	result.enhancement_level = stage
-	if not available(str(base.get("id", "")), stage): return result
-	var authored: Dictionary = recipe(base.id).stages[stage-1].attributes
+	var authored: Dictionary = recipe(str(base.get("id", ""))).stages[stage-1].get("attributes", {})
 	for key: String in authored:
 		var parts := key.split(".")
-		if parts.size() == 3 and parts[0] == "effects":
-			result.effects[int(parts[1])][parts[2]] = authored[key]
-		elif parts.size() == 4 and parts[0] == "effects" and parts[2] == "statuses":
-			result.effects[int(parts[1])].statuses[parts[3]] = authored[key]
-		elif parts.size()==2 and parts[0]=="equipment_rules": result.equipment_rules[parts[1]]=authored[key]
+		if parts.size() == 3 and parts[0] == "effects" and parts[1].is_valid_int():
+			var idx := int(parts[1])
+			var effects: Array = result.get("effects", [])
+			if idx >= 0 and idx < effects.size() and effects[idx] is Dictionary:
+				effects[idx][parts[2]] = authored[key]
+		elif parts.size() == 4 and parts[0] == "effects" and parts[2] == "statuses" and parts[1].is_valid_int():
+			var idx := int(parts[1])
+			var effects: Array = result.get("effects", [])
+			if idx >= 0 and idx < effects.size() and effects[idx] is Dictionary and effects[idx].get("statuses") is Dictionary:
+				effects[idx].statuses[parts[3]] = authored[key]
+		elif parts.size()==2 and parts[0]=="equipment_rules":
+			if result.get("equipment_rules") is Dictionary:
+				result.equipment_rules[parts[1]] = authored[key]
 		else: result[key] = authored[key]
 	if result.has("quest_until_realm"):
 		result.description = result.quest_description if result.get("key_item", false) else result.unlocked_description
@@ -84,7 +96,7 @@ static func validation_error(records: Dictionary) -> String:
 					if talisman:
 						if parts.size() == 4:
 							if parts[2] != "statuses" or not effect.get("statuses",{}).has(parts[3]) or not ContentRegistry._positive_integer(value): return "强化状态路径无效：" + id
-						elif parts[2] not in ["amount", "value", "ratio", "per_event_cap", "per_card_cap", "stamina", "spirit"] or not effect.has(parts[2]): return "未支持的符箓强化字段：" + key
+						elif parts[2] not in ["amount", "value", "ratio", "per_event_cap", "per_card_cap", "stamina", "spirit", "duration", "charges"] or not effect.has(parts[2]): return "未支持的符箓强化字段：" + key
 					elif parts.size() != 3 or parts[2] != "value": return "强化效果路径无效：" + id
 				elif parts.size()==2 and parts[0]=="equipment_rules":
 					if not records[id].get("equipment_rules",{}).has(parts[1]) or records[id].equipment_rules[parts[1]] is bool: return "强化能力路径无效："+id

@@ -10,8 +10,12 @@ static func quick_path() -> String:
 static func working_path() -> String:
 	return auto_path.get_base_dir().path_join("live_session.json")
 
+static func normalized_path(path: String) -> String:
+	if path.is_empty(): return ""
+	return ProjectSettings.globalize_path(path).replace("\\","/").simplify_path()
+
 static func same_path(first: String, second: String) -> bool:
-	return not first.is_empty() and not second.is_empty() and ProjectSettings.globalize_path(first)==ProjectSettings.globalize_path(second)
+	return not first.is_empty() and not second.is_empty() and normalized_path(first)==normalized_path(second)
 
 static func is_quick(path: String) -> bool:
 	return same_path(path,quick_path())
@@ -31,5 +35,6 @@ static func is_auto(path: String) -> bool:
 static func is_manual(path: String) -> bool:
 	if path.is_empty() or is_system(path) or is_working(path): return false
 	var source := path if FileAccess.file_exists(path) else path+".bak"
+	if not FileAccess.file_exists(source): return false
 	var info: Variant = Files.read(source).get("save_info",{})
 	return info is Dictionary and info.get("save_kind","")=="manual"

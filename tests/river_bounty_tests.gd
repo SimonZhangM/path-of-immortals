@@ -18,7 +18,8 @@ func town_fixture() -> Dictionary:
 	var fixture := state.snapshot()
 	# Keep this original-bounty suite isolated; the shared chooser is covered by prologue_economy_tests.
 	var patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
-	fixture.granted_rewards[patrol.RECEIPT+str(patrol.month(state))] = {"item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":12}
+	if not fixture.has("granted_rewards"): fixture.granted_rewards = {}
+	fixture.granted_rewards[patrol.RECEIPT+str(patrol.month(state))] = {"item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":int(patrol.data.monthly_reward)}
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
@@ -41,7 +42,8 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
-	await switch_to("qingshizhen",37)
+	# Load the isolated bounty fixture before entering the shared patrol street.
+	await switch_to("qingshizhen",17)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Bounty.configuration_error().is_empty(),"commission data valid")
 	var fixture := town_fixture()
@@ -94,15 +96,18 @@ func run() -> void:
 	await create_timer(0.4).timeout
 	await shot("01-notice")
 	finish_bounty()
-	check(map.river_bounty_controller.choice_dialog.visible,"announcement waits for accept or decline")
+	var row: HBoxContainer = map.river_bounty_controller.choices
+	check(row.visible and row.get_child_count()==2,"announcement waits for accept or decline")
 	await settle()
-	await click(map.river_bounty_controller.choice_dialog.cancel_button)
+	check(row.get_global_rect().end.y<map.dialogue.background.get_global_rect().position.y,"no-picture choices stay above dialogue")
+	await shot("01-street-choice")
+	await click(map.river_bounty_controller.choices.get_child(1))
 	finish_bounty()
 	check(not Bounty.accepted(state) and not map.travel.paused,"decline leaves task available and free movement: "+str(Bounty.story(state))+" event="+str(map.event_state.active_id))
 	map._try_start_event(Bounty.board().point_id,"click",true)
 	check(Bounty.story(state).active=="notice","occupied board click reopens offer")
 	finish_bounty()
-	await click(map.river_bounty_controller.choice_dialog.confirm_button)
+	await click(map.river_bounty_controller.choices.get_child(0))
 	finish_bounty()
 	check(Bounty.accepted(state) and Bounty.story(state).informed and commission_entry().category=="commission","street acceptance also completes mayor briefing")
 	# Keep exercising the tree briefing for saves accepted before the street rewrite.
@@ -139,16 +144,18 @@ func run() -> void:
 	await shot("03-delivery")
 	var before := state.snapshot()
 	check(not Bounty.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==before,"failed save neither consumes proof nor pays reward")
+	check(map.travel.paused and Bounty.story(state).reward_pending,"failed save keeps valid delivery pending")
+	check(map.reward_dialog.canvas.get_children().filter(func(child): return child is BaseButton and child.visible).size()==1,"delivery has no secondary deferral action")
 	# Materials moved away while delivery is pending must be rechecked.
 	var missing := before.duplicate(true)
 	for id: String in missing.owned_units.keys():
 		if missing.owned_units[id]=="base.material.cslz_tusk": missing.owned_units.erase(id)
 	check(state.restore(missing).is_empty(),"inventory changed fixture")
 	var empty_before := state.snapshot()
-	check(not Bounty.command(state,path,"accept").is_empty() and state.snapshot()==empty_before,"missing materials fail without partial deduction")
+	check(Bounty.story(state).active=="reminder" and not Bounty.story(state).reward_pending, "damaged delivery returns to reminder")
+	var hash_before := FileAccess.get_sha256(path)
+	check(Bounty.command(state,path,"accept").is_empty() and state.snapshot()==empty_before and FileAccess.get_sha256(path)==hash_before, "stale confirmation cannot consume materials or pay")
 	check(commission_entry().objectives[2].current==0 and not commission_entry().objectives[3].completed,"counts follow live inventory")
-	check(map.reward_dialog.canvas.get_children().filter(func(child): return child is BaseButton and child.visible).size()==1,"delivery has no secondary deferral action")
-	check(map.travel.paused and Bounty.story(state).reward_pending,"failed delivery remains pending without partial changes")
 	# A legacy accepted bench keeps its progress even before the new prerequisite.
 	var legacy := state.snapshot()
 	legacy.quests[Bench.ID].accepted_location = Bench.data.accepted_location

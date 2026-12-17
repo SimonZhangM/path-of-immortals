@@ -2,7 +2,9 @@ class_name ItemTooltip
 extends PanelContainer
 
 signal technique_requested(book_id: String)
+signal admission_requested(book_id: String)
 var details_button: TextureButton
+var admission_button: TextureButton
 var effect_content_builder: Callable
 var inventory_readout := false
 static var _quantity_pattern: RegEx
@@ -241,7 +243,7 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 	if item.category in ["plant", "beast", "mineral", "exotic", "material"]:
 		tags = tags.filter(func(tag): return tag not in ["无甲", "轻甲", "重甲", "灵甲"] and not EffectSystem.ARMOR_MULTIPLIERS.has(tag))
 	var footprint := Vector2i(1,2) if vertical_book else item.grid_size
-	if item.category not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "key", "misc", "pill_recipe"]:
+	if item.category in InventoryState.EQUIPPABLE_CATEGORIES:
 		tags.append("占格 %d×%d" % [footprint.x, footprint.y])
 	var enhancement := int(item.combat.get("enhancement_level", 0))
 	if enhancement in [1, 2]: tags.append("强化一次" if enhancement == 1 else "强化二次")
@@ -252,7 +254,9 @@ static func effect_text(item: ItemData) -> String:
 	if item.category in ["pill", "throwable"] and item.rule_version == 1:
 		return preload("res://scripts/ui/consumable_description.gd").describe(item)
 	if _functional_descriptions.is_empty():
-		_functional_descriptions = JSON.parse_string(FileAccess.get_file_as_string(FUNCTIONAL_DESCRIPTIONS_PATH)).get("items", {})
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(FUNCTIONAL_DESCRIPTIONS_PATH))
+		if parsed is Dictionary:
+			_functional_descriptions = parsed.get("items", {})
 	var versions: Dictionary = _functional_descriptions.get(item.id, {})
 	var stage := str(int(item.combat.get("enhancement_level", 0)))
 	if versions.has(stage): return str(versions[stage])
@@ -606,6 +610,7 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		var label := chip(tag, CLASSIFICATION_COLOR, UI_SCALE)
 		label.add_theme_font_size_override("font_size", _px(15))
 		chips.add_child(label)
+	var admitted: bool = _entry.get("book_admitted", int(_entry.get("book_level",0)) > 0 or float(_entry.get("book_practice",0)) > 0)
 	var flavor := str(item.combat.get("flavor_description", "")).strip_edges() if identified else ""
 	if not flavor.is_empty():
 		var flavor_line := Label.new()
@@ -615,7 +620,7 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		flavor_line.add_theme_font_size_override("font_size", _px(15))
 		flavor_line.add_theme_color_override("font_color", Color("a7b8c5"))
 		flavor_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if item.category == "book" and not item.combat.get("reading_only",false):
+		if item.category == "book" and not item.combat.get("reading_only",false) and admitted:
 			var flavor_row := HBoxContainer.new()
 			flavor_row.add_theme_constant_override("separation", _px(10))
 			heading.add_child(flavor_row)
@@ -644,7 +649,8 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		_ignore(self)
 		return
 	if item.category == "book" and identified and not item.combat.get("reading_only",false):
-		_add_book_practice(content, item, _entry)
+		if admitted: _add_book_practice(content, item, _entry)
+		else: _add_book_admission(content, item.id)
 		var lower_divider := HSeparator.new()
 		lower_divider.name = "BookPracticeDivider"
 		lower_divider.add_theme_stylebox_override("separator", line.duplicate())
@@ -688,10 +694,60 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		inset.hide()
 	_ignore(self)
 	if details_button != null: details_button.mouse_filter = MOUSE_FILTER_STOP
+	if admission_button != null: admission_button.mouse_filter = MOUSE_FILTER_STOP
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	for body_line: RichTextLabel in body_rows.get_children():
 		body_line.mouse_filter = Control.MOUSE_FILTER_PASS
 		body_line.mouse_default_cursor_shape = Control.CURSOR_ARROW
+
+func _add_book_admission(parent: VBoxContainer, book_id: String) -> void:
+	var row := HBoxContainer.new()
+	row.name = "BookAdmission"
+	row.add_theme_constant_override("separation", _px(10))
+	parent.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = BattleActionButton.trimmed_art("res://assets/ui-mianban-character-right-lock.webp")
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	icon.custom_minimum_size = Vector2.ONE * _px(26)
+	icon.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(icon)
+	var hint := Label.new()
+	hint.text = "该本功法未领悟，领悟需要%d点历练值。" % MapLoadoutState.BOOK_ADMISSION_COST
+	hint.add_theme_font_size_override("font_size", _px(18))
+	hint.add_theme_color_override("font_color", Color("ebcc80"))
+	hint.size_flags_horizontal = SIZE_EXPAND_FILL
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	row.add_child(hint)
+	# Only the carried book in the travel bag can request admission.
+	if not admission_requested.has_connections(): return
+	admission_button = TextureButton.new()
+	admission_button.name = "AdmitBook"
+	admission_button.texture_normal = BattleActionButton.trimmed_art("res://assets/tanchuang-baoxiang-dakai1.webp")
+	admission_button.texture_hover = BattleActionButton.trimmed_art("res://assets/tanchuang-baoxiang-dakai2.webp")
+	admission_button.texture_pressed = admission_button.texture_hover
+	admission_button.ignore_texture_size = true
+	admission_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	admission_button.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var art_size := admission_button.texture_normal.get_size()
+	admission_button.custom_minimum_size = art_size * (_px(32) / art_size.y)
+	admission_button.size_flags_vertical = SIZE_SHRINK_CENTER
+	admission_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	admission_button.focus_mode = FOCUS_NONE
+	row.add_child(admission_button)
+	var caption := Label.new()
+	caption.text = "领悟"
+	caption.add_theme_font_override("font", _flavor_font)
+	caption.add_theme_font_size_override("font_size", _px(20))
+	caption.add_theme_color_override("font_color", Color.WHITE)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	admission_button.add_child(caption)
+	caption.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	admission_button.mouse_entered.connect(func(): caption.add_theme_color_override("font_color",Color.BLACK))
+	admission_button.mouse_exited.connect(func(): caption.add_theme_color_override("font_color",Color.WHITE))
+	admission_button.pressed.connect(func(): admission_requested.emit(book_id))
 
 func _add_book_practice(parent: VBoxContainer, item: ItemData, context: Dictionary) -> void:
 	if _practice_display.is_empty():

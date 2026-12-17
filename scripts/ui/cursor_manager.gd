@@ -22,7 +22,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 100
 	_build_resources()
-	get_node("/root/GameSettings").settings_changed.connect(_settings_changed)
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null and not settings.settings_changed.is_connected(_settings_changed):
+		settings.settings_changed.connect(_settings_changed)
 	get_tree().node_added.connect(_bind_control)
 	_bind_tree(get_tree().root)
 	_settings_changed()
@@ -39,6 +41,9 @@ func _build_resources() -> void:
 				push_warning("Cursor texture unavailable: " + str(entry.texture))
 				return
 			var image := texture.get_image()
+			if image == null or image.is_empty() or image.get_width() <= 0:
+				push_warning("Cursor image invalid: " + str(entry.texture))
+				return
 			if image.is_compressed(): image.decompress()
 			var scale_factor := float(side) / image.get_width()
 			image.resize(side, side, Image.INTERPOLATE_LANCZOS)
@@ -48,22 +53,42 @@ func _build_resources() -> void:
 		_hotspots[label] = hotspots
 
 func texture_for(state: State, size_key := "normal") -> Texture2D:
-	return _textures[size_key][state] if _textures.has(size_key) else null
+	if not _textures.has(size_key): return null
+	var list: Array = _textures[size_key]
+	var idx := int(state)
+	return list[idx] if idx >= 0 and idx < list.size() else null
 
 func hotspot_for(state: State, size_key := "normal") -> Vector2:
-	return _hotspots[size_key][state] if _hotspots.has(size_key) else Vector2.ZERO
+	if not _hotspots.has(size_key): return Vector2.ZERO
+	var list: Array = _hotspots[size_key]
+	var idx := int(state)
+	return list[idx] if idx >= 0 and idx < list.size() else Vector2.ZERO
 
 func _bind_tree(node: Node) -> void:
 	_bind_control(node)
 	for child in node.get_children(): _bind_tree(child)
 
+func _has_popup(popup: PopupMenu) -> bool:
+	for ref in _popups:
+		if ref.get_ref() == popup: return true
+	return false
+
+func _on_slider_drag_started(slider: Slider) -> void:
+	begin_drag(slider, false)
+
+func _on_slider_drag_ended(_changed: bool, slider: Slider) -> void:
+	end_drag(slider)
+
 func _bind_control(node: Node) -> void:
 	if node is PopupMenu:
-		_popups.append(weakref(node))
-		node.about_to_popup.connect(cancel_drag)
+		if not _has_popup(node): _popups.append(weakref(node))
+		if not node.about_to_popup.is_connected(cancel_drag):
+			node.about_to_popup.connect(cancel_drag)
 	elif node is Slider:
-		node.drag_started.connect(func(): begin_drag(node, false))
-		node.drag_ended.connect(func(_changed: bool): end_drag(node))
+		var started := _on_slider_drag_started.bind(node)
+		var ended := _on_slider_drag_ended.bind(node)
+		if not node.drag_started.is_connected(started): node.drag_started.connect(started)
+		if not node.drag_ended.is_connected(ended): node.drag_ended.connect(ended)
 
 func _settings_changed() -> void:
 	set_cursor_size(str(Settings.value("cursor_size", "normal")))
@@ -96,6 +121,10 @@ func end_drag(owner: Control) -> void:
 
 func cancel_drag() -> void:
 	var owner: Object = _drag_owner.get_ref() if _drag_owner != null else null
+	if not is_inside_tree():
+		_drag_owner = null
+		_native_drag = false
+		return
 	if _native_drag and get_viewport().gui_is_dragging():
 		get_viewport().gui_cancel_drag()
 	elif is_instance_valid(owner) and owner.has_method("cursor_cancel_drag"):
@@ -142,7 +171,7 @@ func refresh_state() -> void:
 		if _drag_owner != null:
 			next = State.DRAGGING
 			var source := _drag_owner.get_ref() as Control
-			if source.has_method("cursor_drag_state"):
+			if is_instance_valid(source) and source.has_method("cursor_drag_state"):
 				next = int(source.call("cursor_drag_state")) as State
 			elif _native_drag and drop_state_for(hovered, get_viewport().gui_get_drag_data()) == 0:
 				next = State.FORBIDDEN

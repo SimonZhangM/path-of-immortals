@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n30",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n30",
+  "trigger": "arrival",
+  "title": "青禾埂",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-05-N30.png"
+  },
+  "description": "风已经停了，田埂边的青苗却还在一片片伏下。",
+  "enemy_id": "base.enemy.jinsuilinghuang",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

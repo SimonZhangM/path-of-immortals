@@ -24,6 +24,14 @@
     "description": "冻结期间全盘计时暂停，相关反应与追击仍按既有规则结算；结束后继续原进度。"
   },
   {
+    "name": "镇脉",
+    "kind": "debuff",
+    "icon": "res://assets/UI-battle-icon-29.webp",
+    "frame": { "base": "221611", "glow": "70452a", "shape": "moss" },
+    "color_from": "重伤",
+    "description": "下次合格发动时，气血、体力、灵力中原有的费用分别增加，并受到重伤。未触发时保留，触发后消失。"
+  },
+  {
     "name": "定身",
     "kind": "debuff",
     "icon": "res://assets/UI-battle-icon-23.webp",
@@ -37,7 +45,47 @@
     "icon": "res://assets/UI-battle-icon-24.webp",
     "frame": { "base": "191221", "glow": "4c355e", "shape": "sides" },
     "color_from": "雷蕴",
-    "description": "雷蕴转化的特殊护盾，按层承伤并优先于普通灵盾。被攻击击破时触发麻痹，吸收率与麻痹时长受已学功法影响。"
+    "description": "雷蕴转化的高级灵盾。按层依次吸收伤害，基础吸收率60%，每层被击破时触发麻痹。剩余伤害进入护甲，同一击不再消耗普通灵盾。"
+  },
+  {
+    "name": "剑幕",
+    "kind": "buff",
+    "icon": "res://assets/UI-battle-icon-25.webp",
+    "frame": { "base": "111b30", "glow": "365885", "shape": "sides" },
+    "color_from": "反锋",
+    "description": "回锋剑幕生成的高级灵盾。吸收40%的伤害，最多吸收当前盾值。剩余伤害进入护甲，同一击不再消耗普通灵盾。剑幕与雷盾相互替换。"
+  },
+  {
+    "name": "蓄震",
+    "kind": "buff",
+    "icon": "res://assets/UI-battle-icon-30.webp",
+    "frame": { "base": "122023", "glow": "325451", "shape": "sides" },
+    "color_from": "坚韧",
+    "description": "玄岳反震累计受敌方攻击实际损失的护甲，最多50点。发动反震时计入本次损甲，随后清空。"
+  },
+  {
+    "name": "守岳",
+    "kind": "buff",
+    "icon": "res://assets/UI-battle-icon-27.webp",
+    "frame": { "base": "221711", "glow": "694829", "shape": "sides" },
+    "color_from": "坚韧",
+    "description": "抵御下一次命中的物理或法术直接攻击。暴击转为普通命中，非暴击才减伤。仅存一份，持续跳伤和派生伤害不消耗。"
+  },
+  {
+    "name": "破岳",
+    "kind": "buff",
+    "icon": "res://assets/UI-battle-icon-28.webp",
+    "frame": { "base": "241910", "glow": "79481b", "shape": "embers" },
+    "color_from": "坚韧",
+    "description": "下一次合格主动武器攻击命中必暴，钝击本体额外增伤20%。最多储备一份，未命中或被闪避时保留。"
+  },
+  {
+    "name": "附灵",
+    "kind": "buff",
+    "icon": "res://assets/UI-battle-icon-26.webp",
+    "frame": { "base": "111b30", "glow": "365885", "shape": "sweep" },
+    "color_from": "反锋",
+    "description": "下一次武器攻击附加金属性伤害，按该武器的基础攻击与强化之和计算。重复施放只保留一份。"
   },
   {
     "name": "振威符",
@@ -61,7 +109,7 @@
     "icon": "res://assets/item-talisman-lp-bifengfu.webp",
     "frame": { "base": "151922", "glow": "46576c", "shape": "sweep" },
     "color_from": "反锋",
-    "description": "抵挡接下来2次本应命中的直接攻击及其命中附效，无额外时限。占用一个持续型符箓名额，战后清除。"
+    "description": "10秒内抵挡接下来2次本应命中的直接攻击及其命中附效。占用一个持续型符箓名额，战后清除。"
   },
   {
     "name": "轻身符",

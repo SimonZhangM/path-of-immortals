@@ -42,13 +42,13 @@
 
 「寒月凝冰诀-第七重-寒月天河」展示数股白沫从月下加速落入姓名牌上沿的水花。查看角色卡上的实际位置，可打开[木傀命中近景](../../output/vfx/canglan-spells/water_04-v7/hanyuetianhe-battle-impact.webp)及[姓名牌上沿标记](../../output/vfx/canglan-spells/water_04-v1/nameplate-top-center.png)。
 
-「赤阳天火」读取游戏正式图集。火球从阵盘上方的画外沿浅弧飞入，抵达木傀胸口中线时向两侧铺开火浪。「飞行原位」可单独看火球与尾焰，「命中」可单独看燃烧与收尾。[木傀战场实机动图](../../output/vfx/canglan-spells/fire_04-v1/chiyangtianhuo-preview.webp)
+「赤阳天火」读取游戏正式图集。火球从阵盘上方的画外沿浅弧飞入，抵达木傀胸口中线时向两侧铺开火浪。「飞行原位」可单独看火球与尾焰，「命中」可单独看燃烧与收尾。[木傀战场实机动图](../../output/vfx/canglan-spells/review-20261212/fire_04.webp)
 
 「烈阳印」读取游戏正式图集。圆印保持正向沿浅弧飞行 12 帧，命中时播放 8 帧爆开和 16 帧环形燃烧与消散。打开卡片选择「飞行原位」可检查固定印心，选择「命中」可看整圈火舌的变化。[木傀战场实机连播](../../output/vfx/canglan-spells/fire_03-v1/lieyangyin-preview.webp) · [实机命中近景](../../output/vfx/canglan-spells/fire_03-v1/lieyangyin-impact-ring-preview.webp)
 
 接入游戏前，默认预览展示试作。正式接入或调整游戏内动效时，同步更新预览，以实际战斗中的素材、大小、起止位置、轨迹和播放时序为准。详见[法术特效逐帧对齐规范](../../docs/reference-combat-vfx-study.md#法术特效逐帧对齐规范)。
 
-赤焰刃和炎龙枪卡片均从游戏 `assets` 读取正式图集。以木傀战场为例，月牙沿浅弧飞行 400 毫秒，长枪沿直线飞行 333.333 毫秒，抵达目标时衔接各自的火团。选择「飞行原位」可固定弹体检查逐帧对齐。[进入苍澜界原创法术](http://127.0.0.1:8765/?library=canglan) · [赤焰刃实机动图](../../output/vfx/canglan-spells/fire_01-v1/battle-preview.webp) · [炎龙枪实机动图](../../output/vfx/canglan-spells/fire_02-v1/yanlongqiang-battle.webp) · [游戏与预览共用配置](../../data/spell_timelines.json)
+赤焰刃和炎龙枪卡片均从游戏 `assets` 读取正式图集。月牙沿浅弧飞行 400 毫秒，长枪沿直线飞行 333.333 毫秒。选择「完整演示」看弹体最后一帧如何接上命中火光，「飞行原位」仍可单独看弹体。[进入苍澜界原创法术](http://127.0.0.1:8765/?library=canglan) · [赤焰刃实机动图](../../output/vfx/canglan-spells/review-20261212/fire_01.webp) · [炎龙枪实机动图](../../output/vfx/canglan-spells/review-20261212/fire_02.webp) · [游戏与预览共用配置](../../data/spell_timelines.json)
 
 ## 口袋修仙法术
 

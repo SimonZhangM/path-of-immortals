@@ -1,8 +1,14 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const PASSIVE := "base.cultivation_book.metal_01"
 const SPELL_BOOK := "base.cultivation_book.metal_05"
 const BATTLE_EVENT := "base.map_event.qingshihewan.cliff_encounter"
+
+func capture_button(screen: Control, label: String) -> void:
+	if DisplayServer.get_name() == "headless": return
+	await RenderingServer.frame_post_draw
+	var area := Rect2i(screen.primary_button.get_global_rect()).grow(6)
+	check(root.get_texture().get_image().get_region(area).save_png("res://artifacts/primary-book-"+label+".png")==OK, label)
 
 func run() -> void:
 	AudioServer.set_bus_mute(0, true)
@@ -19,7 +25,12 @@ func run() -> void:
 	check(map.startup_error.is_empty(), "map opens")
 	var state: MapLoadoutState = map.loadout
 	var library := state.registry.library
-	state.growth.roots = ["metal"]
+	var fixture := state.snapshot()
+	fixture.growth = CultivationGrowth.initial(1)
+	fixture.growth.roots = ["metal"]
+	fixture.learning = CultivationKnowledge.new().snapshot()
+	fixture.owned_units["test.primary.passive"] = PASSIVE
+	check(state.restore(fixture).is_empty(), "one carried metal book at qi refining")
 	state.knowledge.acquire(library, PASSIVE)
 	check(not state.knowledge.is_admitted(PASSIVE), "owning a book does not buy admission")
 	check(not MapLoadoutStore.set_primary_book(state, PASSIVE, path).is_empty(), "unadmitted book cannot become primary")
@@ -27,20 +38,32 @@ func run() -> void:
 	check(legacy.restore({"version":1, "learned":{}, "practice":{PASSIVE:1.5}}, library, 1) and legacy.is_admitted(PASSIVE) and legacy.primary_book_id.is_empty(), "legacy progress retains admission without inventing a primary")
 	check(not legacy.restore({"version":1, "learned":{}, "primary_book_id":SPELL_BOOK}, library, 1), "invalid primary rejected")
 	state.knowledge.admit(library, PASSIVE)
-	state.knowledge.admit(library, SPELL_BOOK)
-	state.storage.put(state._unit("test.primary.passive", PASSIVE))
 	map.set_technique_open(true)
 	var screen: MapTechniqueScreen = map.technique_screen
 	check(screen != null and screen.visible, "normal technique entry")
 	if screen == null: quit(1); return
 	screen.focus_book(PASSIVE)
 	await settle()
-	check(not screen.primary_button.disabled, "admitted passive book is selectable")
+	check(screen.book_cards.size()==1 and not screen.primary_button.disabled, "only admitted book is selectable")
+	var starting_art := screen.primary_button.texture_normal
+	check(screen.primary_caption.text=="开始修行" and screen.primary_caption.get_theme_color("font_color")==Color.WHITE, "inactive white caption")
+	await capture_button(screen, "start")
 	await click(screen.primary_button)
-	check(state.knowledge.primary_book_id == PASSIVE and screen.primary_button.disabled, "primary button click commits selection")
+	check(state.knowledge.primary_book_id == PASSIVE and not screen.primary_button.disabled, "active single book can be cancelled")
+	check(screen.primary_caption.text=="正在修行" and screen.primary_caption.get_theme_color("font_color")==Color.BLACK and screen.primary_button.texture_normal!=starting_art, "gold button with black caption")
+	await capture_button(screen, "active")
 	var card = screen.book_cards.filter(func(c): return c.book_id == PASSIVE)[0]
 	check(card.primary_tag.visible and card.status.text == "已入门", "zero-stage primary has both badges")
 	check(screen.spell_detail.visible or screen.enhancement_detail.visible, "passive book has progress display")
+	await click(screen.primary_button)
+	check(state.knowledge.primary_book_id.is_empty() and not card.primary_tag.visible and state.knowledge.is_admitted(PASSIVE), "single book cancellation preserves admission")
+	check(screen.primary_caption.text=="开始修行" and screen.primary_caption.get_theme_color("font_color")==Color.WHITE and screen.primary_button.texture_normal==starting_art, "original art restored")
+	check(JSON.parse_string(FileAccess.get_file_as_string(path)).learning.primary_book_id=="", "cancel saved")
+	await capture_button(screen, "cancelled")
+	await click(screen.primary_button)
+	state.knowledge.admit(library, SPELL_BOOK)
+	screen.refresh_admitted_books()
+	card = screen.book_cards.filter(func(c): return c.book_id == PASSIVE)[0]
 	screen.focus_book(SPELL_BOOK)
 	check(state.knowledge.primary_book_id == PASSIVE and card.primary_tag.visible, "browsing another book preserves primary")
 	var saved := FileAccess.get_file_as_bytes(path)
@@ -58,15 +81,15 @@ func run() -> void:
 	screen.focus_book(PASSIVE)
 	await click(screen.primary_button)
 	const GENERAL := "base.cultivation_book.water_02"
-	screen.focus_book(GENERAL)
-	check(screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "unadmitted book is disabled without a hint caption")
+	check(not screen.focus_book(GENERAL), "unadmitted book is hidden")
 	state.knowledge.admit(library, GENERAL)
+	screen.refresh_admitted_books()
 	screen.focus_book(GENERAL)
 	check(screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "wrong root is disabled without a hint caption")
 	var realm: int = state.growth.realm
 	state.growth.realm = 0
 	screen.focus_book(PASSIVE)
-	check(screen.primary_button.disabled and screen.primary_caption.text == "已设为主修" and screen.primary_hint.text.is_empty(), "capped primary still displays its badge without a hint caption")
+	check(not screen.primary_button.disabled and screen.primary_caption.text == "正在修行" and screen.primary_hint.text.is_empty(), "capped primary can still be cancelled")
 	state.growth.realm = realm
 	state.knowledge.record_achievement(library, GENERAL, 1, realm)
 	var branch: String = library.books[GENERAL].branches["1"][1]

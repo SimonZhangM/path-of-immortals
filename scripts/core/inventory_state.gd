@@ -2,6 +2,7 @@ class_name InventoryState
 extends RefCounted
 
 # Standalone legacy fixtures use four cells; live actors pass their board dimensions.
+const EQUIPPABLE_CATEGORIES := ["weapon", "armor", "artifact", "pill", "talisman", "throwable", "spell", "item"]
 var grid_size: Vector2i
 var locked: bool = false
 var revision: int = 0
@@ -44,7 +45,6 @@ func instance_size(instance_id: String) -> Vector2i:
 func item_at(cell: Vector2i) -> String:
 	for instance_id in _instances:
 		var instance: Dictionary = _instances[instance_id]
-		var item := _registry.get_item(instance["item_id"])
 		if Rect2i(instance["cell"], instance_size(instance_id)).has_point(cell):
 			return instance_id
 	return ""
@@ -82,13 +82,13 @@ func occupied_cells() -> int:
 		count += dimensions.x * dimensions.y
 	return count
 
-func matching_stack(item_id: String) -> String:
+func matching_stack(item_id: String, enhancement_level: int = 0) -> String:
+	var item := _registry.get_item(item_id)
 	# Talismans may occupy separate stacks; their same-family lock is character-owned.
-	if _registry.get_item(item_id).category == "talisman": return ""
-	if not _registry.get_item(item_id).is_consumable():
+	if item == null or item.category == "talisman" or not item.is_consumable():
 		return ""
 	for id in _instances:
-		if _instances[id]["item_id"] == item_id:
+		if _instances[id]["item_id"] == item_id and EquipmentEnhancement.level(_instances[id]) == enhancement_level:
 			return id
 	return ""
 
@@ -105,26 +105,31 @@ func available_cells(item_id: String) -> Array[Vector2i]:
 func put(entry: Dictionary, cell: Vector2i) -> String:
 	if locked or entry.is_empty():
 		return ""
-	var matching := matching_stack(entry["item_id"])
-	var item := _registry.get_item(entry.item_id)
+	var units: Variant = entry.get("units")
+	if not units is Array or units.is_empty():
+		return ""
+	var item_id := str(entry.get("item_id", ""))
+	var item := _registry.get_item(item_id)
 	if item == null:
 		return ""
+	var matching := matching_stack(item_id, EquipmentEnhancement.level(entry))
 	if item.rule_version == 1 and item.is_consumable():
 		var current: int = 0 if matching.is_empty() else _instances[matching].units.size()
-		if current + entry.units.size() > 10:
+		if current + units.size() > 10:
 			return ""
 	if not matching.is_empty():
-		_instances[matching]["units"].append_array(entry["units"].duplicate(true))
+		_instances[matching]["units"].append_array(units.duplicate(true))
 		revision += 1
 		return matching
-	if not add_item(entry["instance_id"], entry["item_id"], cell, entry.get("vertical_book",false)):
+	var entry_id := str(entry.get("instance_id", ""))
+	if not add_item(entry_id, item_id, cell, entry.get("vertical_book", false)):
 		return ""
-	_instances[entry["instance_id"]]["units"] = entry["units"].duplicate(true)
-	return entry["instance_id"]
+	_instances[entry_id]["units"] = units.duplicate(true)
+	return entry_id
 
 func equipment_allowed(item: ItemData, ignore_id: String = "") -> bool:
-	if not item.key_equipment_allowed(): return false
-	if item.category in ["plant", "beast", "mineral", "board", "food", "book", "key", "misc", "pill_recipe"]: return false
+	if item == null or not item.key_equipment_allowed(): return false
+	if item.category not in EQUIPPABLE_CATEGORIES: return false
 	if item.rule_version != 1:
 		return true
 	for entry: Dictionary in _instances.values():
@@ -140,10 +145,14 @@ func equipment_allowed(item: ItemData, ignore_id: String = "") -> bool:
 # Storage-to-board replacement counts distinct items, not occupied cells.
 # A partially opened stack cannot be displaced because it cannot fully return.
 func replacement_target(entry: Dictionary, cell: Vector2i) -> String:
-	if locked or entry.is_empty() or _instances.has(entry.instance_id):
+	if locked or entry.is_empty():
 		return ""
-	var item := _registry.get_item(entry.item_id)
-	if item == null or not matching_stack(item.id).is_empty():
+	var entry_id := str(entry.get("instance_id", ""))
+	var units: Variant = entry.get("units")
+	if entry_id.is_empty() or _instances.has(entry_id) or not units is Array or units.is_empty():
+		return ""
+	var item := _registry.get_item(str(entry.get("item_id", "")))
+	if item == null or not matching_stack(item.id, EquipmentEnhancement.level(entry)).is_empty():
 		return ""
 	var dimensions := Vector2i(1, 2) if entry.get("vertical_book", false) else item.grid_size
 	var target := Rect2i(cell, dimensions)
@@ -157,7 +166,7 @@ func replacement_target(entry: Dictionary, cell: Vector2i) -> String:
 			displaced = id
 	if displaced.is_empty() or returnable_count(displaced) != _instances[displaced].units.size() or not equipment_allowed(item, displaced):
 		return ""
-	if item.rule_version == 1 and item.is_consumable() and entry.units.size() > 10:
+	if item.rule_version == 1 and item.is_consumable() and units.size() > 10:
 		return ""
 	return displaced
 
@@ -186,6 +195,8 @@ func returnable_count(id: String) -> int:
 	if entry.is_empty():
 		return 0
 	var item := _registry.get_item(entry["item_id"])
+	if item == null:
+		return 0
 	var count := 0
 	for unit in entry["units"]:
 		if not item.is_consumable() or int(unit["uses_left"]) == item.uses_per_unit:
@@ -215,8 +226,10 @@ func use_consumable(id: String) -> bool:
 	if not _instances.has(id):
 		return false
 	var units: Array = _instances[id]["units"]
-	units[0]["uses_left"] -= 1
-	var consumed: bool = units[0]["uses_left"] == 0
+	if units.is_empty() or int(units[0].get("uses_left", 0)) <= 0:
+		return false
+	units[0]["uses_left"] = int(units[0]["uses_left"]) - 1
+	var consumed: bool = int(units[0]["uses_left"]) <= 0
 	if consumed:
 		units.pop_front()
 	if units.is_empty():
@@ -232,7 +245,6 @@ func _fits(cell: Vector2i, dimensions: Vector2i, ignore_id: String) -> bool:
 		if instance_id == ignore_id:
 			continue
 		var instance: Dictionary = _instances[instance_id]
-		var item := _registry.get_item(instance["item_id"])
 		if target.intersects(Rect2i(instance["cell"], instance_size(instance_id))):
 			return false
 	return true

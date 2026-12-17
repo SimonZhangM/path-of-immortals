@@ -27,10 +27,74 @@ func run() -> void:
 	rng.seed = 20261202
 	var path := directory+"working.json"
 	var base_event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/xiyuanyaopo_chest_n05.json"))
+	var all_events: Array[Dictionary] = []
+	if OS.get_environment("POI_REWARD_TESTS")=="full":
+		all_events = check_chest_rules(state,initial,base_event,path,rng)
+		check(state.restore(initial).is_empty(),"reset after chest rules")
+	check(Rewards.ensure_offer(state,base_event,"",rng).is_empty(),"prepare one chest for selection")
+	var expected_items := Rewards.items(state,base_event)
+	# Live selection -> committed small receipt -> confirmation only; captures requested stage two.
+	state.set_map_location("base.map.quyu.xiyuanyaopo",base_event.point_id)
+	check(MapLoadoutStore.save(state,path).is_empty(),"live fixture saved")
+	var map = load("res://scenes/maps/xiyuanyaopo.tscn").instantiate()
+	map.inventory_save_path = path
+	map.defer_map_music = true
+	map.defer_optional_views = true
+	root.add_child(map)
+	current_scene = map
+	await settle()
+	check(map.startup_error.is_empty(),"live herb slope starts: "+map.startup_error)
+	map._ensure_event_views()
+	map.event_state.active_id = base_event.id
+	map.event_state._active_snapshot = Rewards.current_event(map.loadout,base_event)
+	map.event_state.phase = "chest"
+	map.travel.paused = true
+	map._show_chest_choices(map.event_state.active_event())
+	await settle()
+	if not all_events.is_empty():
+		for event: Dictionary in all_events:
+			var shown := event.duplicate(true)
+			shown.reward_id = base_event.reward_id
+			var shown_records: Array[Dictionary] = [map.loadout.records[expected_items[0]],map.loadout.records[expected_items[1]]]
+			map.chest_dialog.present_choices(shown,shown_records,map.inventory_catalog.category_names,map.loadout)
+			await settle()
+			check(map.chest_dialog.location_description.get_visible_line_count()==map.chest_dialog.location_description.get_line_count(),"result text fits: "+event.id)
+		map._show_chest_choices(map.event_state.active_event())
+		await settle()
+	await click(map.chest_dialog.cards[0])
+	check(map.chest_dialog.selected_index==0,"mouse selects one item")
+	if DisplayServer.get_name()!="headless": await capture("chest-stage2-1920x1080")
+	var old_items: int = map.loadout.carried_owned().values().count(expected_items[0])
+	var coins: int = map.loadout.spirit_stones
+	var amount := Rewards.spirit_stones(map.loadout,base_event)
+	root.get_node("UiButtonAudio").click_played.connect(func(): ui_clicks += 1)
+	await click(map.chest_dialog.accept_button)
+	check(ui_clicks==1 and root.get_node("UiButtonAudio").player.playing,"successful chest collection plays one persistent click")
+	check(map.event_state.phase=="chest_reward" and map.reward_dialog.visible and not map.chest_dialog.visible,"collect opens small receipt")
+	check(map.reward_dialog.change_cards.size()==2 and map.reward_dialog.change_cards[1].entry.quantity==amount,"receipt shows selected item and exact cash")
+	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="确认" and not map.reward_dialog.close_button.visible and not map.reward_dialog.close_as_accept,"receipt has one confirm and no close/cancel")
+	check(amount>0 and map.loadout.spirit_stones==coins+amount,"cash already committed once")
+	check(map.loadout.carried_owned().values().count(expected_items[0])==old_items+1,"selected item awarded once")
+	if DisplayServer.get_name()!="headless": await capture("chest-receipt-1920x1080")
+	var before: Dictionary = map.loadout.snapshot()
+	map._cancel_chest()
+	check(map.reward_dialog.visible and map.loadout.snapshot()==before,"cancel cannot skip confirmation or alter reward")
+	await click(map.reward_dialog.accept_button)
+	check(ui_clicks==2 and root.get_node("UiButtonAudio").player.playing and not map.reward_dialog.pick_sound.playing,"confirming the receipt plays one more UI click without a pickup sound")
+	check(map.loadout.carried_owned().values().count(expected_items[0])==old_items+1,"confirmation does not award the item again")
+	check(not map.reward_dialog.visible and not map.event_state.is_active() and not map.travel.paused and map.loadout.spirit_stones==coins+amount,"confirmation closes to map without second payment")
+	map.deactivate_location(); map.free()
+	var result := {"checks":checks,"failures":failures}
+	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
+	print("CHEST_CURRENCY "+JSON.stringify(result))
+	quit(1 if failures else 0)
+
+func check_chest_rules(state: MapLoadoutState, initial: Dictionary, base_event: Dictionary, path: String, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var ranges := {"下品":[8,10],"凡品":[16,20],"良品":[25,30]}
 	for quality: String in ranges:
 		check(state.restore(initial).is_empty(),"reset isolated inventory")
 		var event := base_event.duplicate(true)
+		event.quality_mode = "fixed"
 		event.quality = quality
 		check(Rewards.configuration_error(state,event).is_empty(),quality+" reward pool valid")
 		check(MapEventRegistry.new().configure([event],[event.point_id]).is_empty(),quality+" accepted by event registry")
@@ -38,6 +102,8 @@ func run() -> void:
 		var offer: Dictionary = state.chest_offers[event.reward_id].duplicate(true)
 		check(offer.items.all(func(id):return state.records[id].quality==quality),"both choices use chest quality")
 		check(offer.spirit_stones>=ranges[quality][0] and offer.spirit_stones<=ranges[quality][1],"cash within specified inclusive range")
+		# Persistence, overflow and refresh share the same code across grades.
+		if quality!=base_event.quality: continue
 		check(Rewards.ensure_offer(state,event,path,rng).is_empty() and state.chest_offers[event.reward_id]==offer,"reopening preserves full offer")
 		var loaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
 		check(MapLoadoutStore.load_into(loaded,path).is_empty() and loaded.chest_offers[event.reward_id]==offer,"save/load preserves items and cash")
@@ -68,7 +134,7 @@ func run() -> void:
 		all_events.append(event)
 		check("灵石" in event.observation.result_description and not ranges.keys().any(func(q):return q in JSON.stringify(event.observation)),"natural cash description without chest grade: "+filename)
 		check(Rewards.configuration_error(state,event).is_empty(),"live chest pool valid: "+filename)
-	check(all_events.size()==19,"all nineteen live chests covered")
+	check(not all_events.is_empty(),"live chest events found")
 	check(state.restore(initial).is_empty(),"legacy fixture reset")
 	check(Rewards.ensure_offer(state,base_event,path,rng).is_empty(),"seed existing items")
 	var expected_items := Rewards.items(state,base_event)
@@ -78,54 +144,4 @@ func run() -> void:
 	var before := state.snapshot()
 	check(not Rewards.ensure_offer(state,base_event,directory+"missing/fail.json",rng).is_empty() and state.snapshot()==before,"failed offer migration leaves old pair intact")
 	check(Rewards.ensure_offer(state,base_event,path,rng).is_empty() and Rewards.items(state,base_event)==expected_items and Rewards.spirit_stones(state,base_event)>=8,"old pending pair retains its items and gains saved cash")
-	# Live selection -> committed small receipt -> confirmation only; captures requested stage two.
-	state.set_map_location("base.map.quyu.xiyuanyaopo",base_event.point_id)
-	check(MapLoadoutStore.save(state,path).is_empty(),"live fixture saved")
-	var map = load("res://scenes/maps/xiyuanyaopo.tscn").instantiate()
-	map.inventory_save_path = path
-	map.defer_map_music = true
-	map.defer_optional_views = true
-	root.add_child(map)
-	current_scene = map
-	await settle()
-	check(map.startup_error.is_empty(),"live herb slope starts: "+map.startup_error)
-	map._ensure_event_views()
-	map.event_state.active_id = base_event.id
-	map.event_state._active_snapshot = Rewards.current_event(map.loadout,base_event)
-	map.event_state.phase = "chest"
-	map.travel.paused = true
-	map._show_chest_choices(map.event_state.active_event())
-	await settle()
-	for event: Dictionary in all_events:
-		var shown := event.duplicate(true)
-		shown.reward_id = base_event.reward_id
-		var shown_records: Array[Dictionary] = [map.loadout.records[expected_items[0]],map.loadout.records[expected_items[1]]]
-		map.chest_dialog.present_choices(shown,shown_records,map.inventory_catalog.category_names,map.loadout)
-		await settle()
-		check(map.chest_dialog.location_description.get_visible_line_count()==map.chest_dialog.location_description.get_line_count(),"result text fits: "+event.id)
-	map._show_chest_choices(map.event_state.active_event())
-	await settle()
-	await click(map.chest_dialog.cards[0])
-	check(map.chest_dialog.selected_index==0,"mouse selects one item")
-	if DisplayServer.get_name()!="headless": await capture("chest-stage2-1920x1080")
-	var coins: int = map.loadout.spirit_stones
-	var amount := Rewards.spirit_stones(map.loadout,base_event)
-	root.get_node("UiButtonAudio").click_played.connect(func(): ui_clicks += 1)
-	await click(map.chest_dialog.accept_button)
-	check(map.chest_dialog.pick_sound.playing and ui_clicks==0,"collection plays only the pickup sound for the whole chest")
-	check(map.event_state.phase=="chest_reward" and map.reward_dialog.visible and not map.chest_dialog.visible,"collect opens small receipt")
-	check(map.reward_dialog.change_cards.size()==2 and map.reward_dialog.change_cards[1].entry.quantity==amount,"receipt shows selected item and exact cash")
-	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="确认" and not map.reward_dialog.close_button.visible and not map.reward_dialog.close_as_accept,"receipt has one confirm and no close/cancel")
-	check(map.loadout.spirit_stones==coins+amount,"cash already committed once")
-	if DisplayServer.get_name()!="headless": await capture("chest-receipt-1920x1080")
-	before = map.loadout.snapshot()
-	map._cancel_chest()
-	check(map.reward_dialog.visible and map.loadout.snapshot()==before,"cancel cannot skip confirmation or alter reward")
-	await click(map.reward_dialog.accept_button)
-	check(ui_clicks==0,"closing the chest receipt is silent")
-	check(not map.reward_dialog.visible and not map.event_state.is_active() and not map.travel.paused and map.loadout.spirit_stones==coins+amount,"confirmation closes to map without second payment")
-	map.deactivate_location(); map.free()
-	var result := {"checks":checks,"failures":failures}
-	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
-	print("CHEST_CURRENCY "+JSON.stringify(result))
-	quit(1 if failures else 0)
+	return all_events

@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const CLINIC_POINT := "base.map.quyu.qingshizhen.point.n32"
 const CLINIC_EVENT := "base.map_event.qingshizhen.clinic"
@@ -30,7 +30,7 @@ func run() -> void:
 	map.travel.stop_at_current_node()
 	map.travel.node_arrived.emit(CLINIC_POINT)
 	check(not map.event_state.is_active() and not map.clinic_dialog.visible,"passing clinic never opens popup")
-	map.player_status.resources.hp -= 10
+	map.player_status.set_resource("hp", map.player_status.maxima.hp - 10)
 	var before: Dictionary = map.loadout.snapshot()
 	var resources: Dictionary = map.player_status.resources.duplicate(true)
 	await open_clinic(map)

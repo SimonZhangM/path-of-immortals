@@ -59,8 +59,23 @@ func _initialize() -> void:
 		_check(not registry.configure(definitions, [POINT]).is_empty(), "invalid content rejected")
 		_check(registry.events.size() == 1 and registry.events.has(event.id), "failed reload preserves prior complete registry")
 	_check_illustrated_event()
+	_check_story_allowed_gates()
 	print("MAP EVENT RESULT: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _check_story_allowed_gates() -> void:
+	var registry := ContentRegistry.new()
+	_check(registry.load_base_content(), "base content loads for story_allowed checks")
+	var state: MapLoadoutState = MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag")).state
+	_check(MapEventRegistry.story_allowed(state, "base.map.quyu.diecuifeng.point.n11"), "locked encounter allows story controllers")
+	var pending_point := "base.map.quyu.diecuifeng.point.test_pending"
+	MapEventRegistry.encounter_catalog[pending_point] = {"id": "base.map_event.test.pending", "type": "encounter", "point_id": pending_point, "enabled": true, "pending_enemy": true}
+	_check(MapEventRegistry.story_allowed(state, pending_point), "pending_enemy encounter allows story controllers")
+	MapEventRegistry.encounter_catalog.erase(pending_point)
+	state.narrative.flags["base.story.lumianchu.vine_driven"] = true
+	_check(not MapEventRegistry.story_allowed(state, "base.map.quyu.diecuifeng.point.n11"), "unlocked live encounter_first encounter blocks downstream story")
+	state.encounter_cooldowns["base.map_event.diecuifeng.encounter_n11"] = WorldCalendar.current_day(state.calendar) + 5
+	_check(MapEventRegistry.story_allowed(state, "base.map.quyu.diecuifeng.point.n11"), "cooldown encounter allows story controllers")
 
 func _check_illustrated_event() -> void:
 	var registry := MapEventRegistry.new()

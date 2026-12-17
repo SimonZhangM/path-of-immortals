@@ -1,4 +1,20 @@
 extends SceneTree
+
+class GridPreview extends Control:
+	var layout: BoardLayout
+	var texture: Texture2D
+	func _draw() -> void:
+		draw_texture_rect(texture,layout.art_rect(size),false)
+		for x in layout.x_lines:
+			draw_line(layout.source_to_view(Vector2(x,layout.y_lines[0]),size),layout.source_to_view(Vector2(x,layout.y_lines[-1]),size),Color(0.2,1,0.8,.7),1.5)
+		for y in layout.y_lines:
+			draw_line(layout.source_to_view(Vector2(layout.x_lines[0],y),size),layout.source_to_view(Vector2(layout.x_lines[-1],y),size),Color(0.2,1,0.8,.7),1.5)
+		for y in layout.grid_size.y:
+			for x in layout.grid_size.x:
+				var center := layout.footprint_rect(Vector2i(x,y),Vector2i.ONE,size).get_center()
+				draw_line(center-Vector2(5,0),center+Vector2(5,0),Color.CYAN,1)
+				draw_line(center-Vector2(0,5),center+Vector2(0,5),Color.CYAN,1)
+
 var checks := 0
 var failures := 0
 const SAVE := "res://artifacts/qinglan-board-test.json"
@@ -36,18 +52,22 @@ func run() -> void:
 	var once := model.snapshot()
 	check(model.restore(once).is_empty() and model.snapshot()==once,"grant and restore idempotent")
 	model.cultivation_rank_id = "base.cultivation.mortal"
+	model.growth = model._growth_for_rank(model.cultivation_rank_id)
 	check(model.select_board("base.map_item.qinglan_board_2") != "","realm gate enforced")
 	check(model.select_board("base.map_item.qinglan_board_1").is_empty(),"mortal can use first")
 	model.cultivation_rank_id = "base.cultivation.nascent_soul"
+	model.growth = model._growth_for_rank(model.cultivation_rank_id)
 	check(model.select_board("base.map_item.qinglan_board_6") != "","nascent cannot use sixth")
 	check(model.select_board("base.map_item.qinglan_board_5").is_empty(),"select fifth")
 	var forbidden := model.snapshot()
 	forbidden.board_id = "base.board.qinglan_6"
 	check(not model.restore(forbidden).is_empty() and model.board.id == "base.board.qinglan_5", "saved board cannot bypass realm gate")
 	model.cultivation_rank_id = "base.cultivation.spirit_transformation"
+	model.growth = model._growth_for_rank(model.cultivation_rank_id)
 	check(model.select_board("base.map_item.qinglan_board_6").is_empty(), "spirit transformation can use sixth")
 	model.select_board("base.map_item.qinglan_board_5")
 	model.cultivation_rank_id = "base.cultivation.nascent_soul"
+	model.growth = model._growth_for_rank(model.cultivation_rank_id)
 	var candidates := []
 	for row: Dictionary in model.storage.entries():
 		var item := registry.get_item(row.item_id)
@@ -78,18 +98,18 @@ func run() -> void:
 	var catalog := MapInventoryCatalog.new()
 	catalog.configure(config)
 	catalog.replace_entries(model.storage_records())
-	catalog.set_filter("category","board")
 	var ui := MapInventoryScreen.new()
 	ui.configure(catalog,config,model.board,model)
 	root.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.show()
+	catalog.set_filter("collection","board")
 	await settle()
 	check(ui.formation_panel==null and ui.formation_dialog==null,"formation UI removed")
 	check(ui.buff_bonus_values.keys()==["armor","shield"],"seven buffs removed only")
 	check(ui.grid.columns==5,"five columns")
 	check(absf(ui.storage_panel.size.x-MapInventoryScreen.STORAGE_WIDTH)<2,"storage width "+str(ui.storage_panel.size.x))
-	check(absf(ui.board_panel.size.x-ui.board_panel.size.y)<2,"board panel scales proportionally")
+	check(absf(ui.board_panel.size.x-MapInventoryScreen.MIDDLE_WIDTH)<2 and absf(ui.board_panel.size.y-MapInventoryScreen.BODY_HEIGHT)<2,"board panel matches authored middle dimensions")
 	check(absf(ui.storage_panel.position.x-ui.board_panel.get_parent().position.x-ui.board_panel.size.x-19)<2,"preserve inter-panel gap")
 	check(ui.grid.get_child_count()==7,"six Qinglan boards plus original bag")
 	check(absf(ui.grid.get_child(0).size.x-(910-44-75)/6.0)<1,"card width unchanged: "+str(ui.grid.get_child(0).size.x))
@@ -118,7 +138,7 @@ func run() -> void:
 		background.size = Vector2(2560,1440)
 		root.add_child(background)
 		for n in range(1,7):
-			var preview := preload("res://tests/board_alignment_preview.gd").GridPreview.new()
+			var preview := GridPreview.new()
 			preview.layout = registry.get_board("base.board.qinglan_%d"%n)
 			preview.texture = load(preview.layout.texture_path)
 			preview.position = Vector2(((n-1)%3)*850+60, floori((n-1)/3.0)*720+50)

@@ -20,8 +20,11 @@ func _ready() -> void:
 		_watch_sign(child)
 	child_entered_tree.connect(_watch_sign)
 
+func _is_sign_node(child: Node) -> bool:
+	return child is Sprite2D and (child.name in [&"Sign", &"QuestSign"] or bool(child.get_meta("quest_sign", false)))
+
 func _watch_sign(child: Node) -> void:
-	if child is Sprite2D and child.name in [&"Sign", &"QuestSign"] and not child.visibility_changed.is_connected(_refresh_held_name):
+	if _is_sign_node(child) and not child.visibility_changed.is_connected(_refresh_held_name):
 		child.visibility_changed.connect(_refresh_held_name, CONNECT_DEFERRED)
 		child.tree_exited.connect(_refresh_held_name, CONNECT_DEFERRED)
 		if _location_names_requested: _refresh_held_name.call_deferred()
@@ -32,9 +35,12 @@ func _refresh_held_name() -> void:
 func show_location_name(enabled: bool) -> void:
 	_location_names_requested = enabled
 	if enabled:
-		var sign := get_node_or_null("Sign") as Sprite2D
-		var quest_sign := get_node_or_null("QuestSign") as Sprite2D
-		enabled = (sign != null and sign.is_visible_in_tree()) or (quest_sign != null and quest_sign.is_visible_in_tree())
+		var any_visible := false
+		for child in get_children():
+			if _is_sign_node(child) and (child as Sprite2D).is_visible_in_tree():
+				any_visible = true
+				break
+		enabled = any_visible
 	var caption := location_note.strip_edges()
 	if caption.is_empty(): return
 	if enabled and _nameplate == null:
@@ -65,7 +71,9 @@ func show_location_name(enabled: bool) -> void:
 		_nameplate.size = Vector2(maxf(NAMEPLATE_REGION.size.x, label.get_minimum_size().x + 46), NAMEPLATE_REGION.size.y)
 		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		# Use map units for legibility across the different route-dot scales.
-		_nameplate.scale = Vector2.ONE * 0.54 / scale
+		var sx := scale.x if absf(scale.x) > 0.001 else 0.001
+		var sy := scale.y if absf(scale.y) > 0.001 else 0.001
+		_nameplate.scale = Vector2(0.54 / sx, 0.54 / sy)
 		_nameplate.position = get_rect().get_center() - _nameplate.size * _nameplate.scale * 0.5
 	if _nameplate != null:
 		_nameplate.visible = enabled

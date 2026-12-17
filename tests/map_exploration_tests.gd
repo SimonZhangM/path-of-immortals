@@ -69,8 +69,16 @@ func run() -> void:
 	map.travel.advance(100)
 	await settle()
 	check(map.exploration.visited.has(PREFIX + "n15"), "arrival promotes node before event logic")
+	var accessible: Dictionary = map.travel.accessible_graph()
+	for edge: Dictionary in accessible[PREFIX + "n15"]:
+		check(map.exploration.revealed.has(edge.to), "arrival expands each accessible adjacent node")
+	check(not map.travel.request_destination(PREFIX + "n14"), "gated river road stays blocked before injured scene")
+	var raw_river: Dictionary = map.loadout.snapshot()
+	raw_river.quests[RiverQuest.ID].done = ["traces", "injured"]
+	check(map.loadout.restore(raw_river).is_empty(), "unlock river road gate for exploration continuation")
+	map.river_story_controller.refresh()
 	for edge: Dictionary in map.travel.adjacency[PREFIX + "n15"]:
-		check(map.exploration.revealed.has(edge.to), "arrival expands each adjacent node")
+		check(map.exploration.revealed.has(edge.to), "unlocked arrival expands each adjacent node")
 	verify_presentation(map)
 	await capture(map, "expanded")
 	check(map.travel.request_destination(PREFIX + "n14"), "road node reachable")

@@ -49,6 +49,7 @@ func sell_unit_price(item_id: String) -> int:
 	return maxi(1, _round_ratio(int(_base_prices[item_id])*_sell_bps,BPS,false))
 
 static func _round_ratio(numerator: int, denominator: int, upward: bool) -> int:
+	if denominator <= 0: return 0
 	# Integer arithmetic avoids floating-point overcharging at exact boundaries.
 	@warning_ignore("integer_division")
 	return (numerator+denominator-1)/denominator if upward else numerator/denominator

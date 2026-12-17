@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.hepandaotian.rest_n25",
+  "type": "rest",
+  "point_id": "base.map.quyu.hepandaotian.point.n25",
+  "trigger": "arrival",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-hepandaotian-gushuyinxia.png",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan-mid.webp"
+  },
+  "title": "古树荫下",
+  "rest_kind": "outdoor",
+  "description": "老树的枝叶遮住了日头。树根旁有块平整的草地，坐下便能听见远处的水声。",
+  "note": "暂歇片刻，\n调息养神。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

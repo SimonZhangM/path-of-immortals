@@ -55,8 +55,9 @@ func capture(page: Control, label: String) -> void:
 			and is_equal_approx(page.primary_button.size.x, 621 * factor), "both primary buttons shrink ten percent")
 		check(is_equal_approx(page.primary_button.position.y - page.continue_button.get_global_rect().end.y, 17.0175 * factor), "primary gap halved")
 		check(is_equal_approx(page.logo.position.y,75 * factor) and is_equal_approx(page.tagline.position.y,517 * factor), "latest title group positioning")
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://artifacts/start-menu/resume-%s-%d.png" % [label,viewport.x])
+		if DisplayServer.get_name() != "headless":
+			await RenderingServer.frame_post_draw
+			root.get_texture().get_image().save_png("res://artifacts/start-menu/resume-%s-%d.png" % [label,viewport.x])
 
 func wait_for_failed_load(page: Control) -> void:
 	while page._navigating or root.has_node("GameLoadingOverlay"): await process_frame

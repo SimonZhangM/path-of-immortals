@@ -387,7 +387,7 @@ func breakthrough() -> bool:
 	g.breakthrough_serial=int(g.breakthrough_serial)+1
 	if success:
 		var before := CultivationGrowth.maxima(g)
-		g.realm=int(g.realm)+1; g.layer=1; g.progress=0
+		CultivationGrowth.advance_realm(g)
 		var after := CultivationGrowth.maxima(g)
 		for key: String in g.resources: g.resources[key]=int(g.resources[key])+(int(after[key])-int(before[key]))*100
 	else: g.progress=needed-CultivationGrowth.cents(needed/100.0*0.2)

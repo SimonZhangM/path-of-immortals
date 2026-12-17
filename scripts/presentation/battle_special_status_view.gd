@@ -22,6 +22,10 @@ static func snapshot(member: PartyMemberState, simulation: BattleSimulation) -> 
 		if until > now:
 			result[word] = {"until": until, "badge": "", "current": "毒蚀免疫生效中" if word == "免疫" else "生效中", "sources": []}
 	if simulation != null and simulation.timeline != null:
+		var tax := simulation.timeline.pending_tax(member)
+		if not tax.is_empty():
+			var pct := EffectSystem.number_text(float(tax.spell.surcharge) * 100.0)
+			result["镇脉"] = {"until":0, "badge":"", "current":"待触发 · 基础费用＋%s%%，附加%d层重伤" % [pct, int(tax.spell.injury)], "sources":[tax.source]}
 		for control: Dictionary in simulation.timeline.controls.values():
 			if control.member != member or int(control.until) <= now: continue
 			var word: String = {"freeze": "冻结", "root": "定身"}.get(control.kind, "")
@@ -30,15 +34,35 @@ static func snapshot(member: PartyMemberState, simulation: BattleSimulation) -> 
 			previous.until = maxi(int(previous.until), int(control.until))
 			if control.get("source", "") not in previous.sources: previous.sources.append(control.get("source", ""))
 			result[word] = previous
+	if member.stored_armor_loss > 0:
+		var stored := EffectSystem.number_text(member.stored_armor_loss)
+		result["蓄震"] = {"until":0, "badge":stored, "current":"累计损甲 " + stored, "sources":[member.id]}
+	if not member.mountain_guard.is_empty():
+		var reduction := EffectSystem.number_text(float(member.mountain_guard.reduction) * 100.0)
+		result["守岳"] = {"until":0, "badge":"", "current":"待用 · 普通命中减伤 " + reduction + "%", "sources":[member.id]}
+	if not member.mountain_strike.is_empty():
+		result["破岳"] = {"until":0, "badge":"", "current":"待用 · 下次武器命中必暴", "sources":[member.id]}
+	if not member.weapon_enchantment.is_empty():
+		var ratio := EffectSystem.number_text(float(member.weapon_enchantment.ratio) * 100.0)
+		result["附灵"] = {"until": 0, "badge": "", "current": "待用 · 附伤 " + ratio + "%", "sources": [member.id]}
+	if member.sword_screen.get("value", 0.0) > 0:
+		var value := EffectSystem.number_text(member.sword_screen.value)
+		result["剑幕"] = {"until": 0, "badge": value, "current": "盾量 " + value, "sources": [member.id]}
+		return result
 	var shields: Array[String] = []
+	var total := 0.0
 	var sources: Array[String] = []
 	for index in member.thunder_shields.size():
 		if member.thunder_shields[index] <= 0: continue
+		total += member.thunder_shields[index]
 		shields.append(EffectSystem.number_text(member.thunder_shields[index]))
 		if index < member.thunder_shield_origins.size():
 			for origin: Dictionary in member.thunder_shield_origins[index].get("replay_sources", []):
 				var id: String = origin.get("owner_id", "")
 				if not id.is_empty() and id not in sources: sources.append(id)
 	if not shields.is_empty():
-		result["雷盾"] = {"until": 0, "badge": str(shields.size()), "current": "%d层 · 盾量 %s" % [shields.size(), " / ".join(shields)], "sources": sources}
+		var value := EffectSystem.number_text(total)
+		var current := "%d层 · 盾量 %s" % [shields.size(), value]
+		if shields.size() > 1: current += "\n各层 " + " / ".join(shields)
+		result["雷盾"] = {"until": 0, "badge": value, "current": current, "sources": sources}
 	return result

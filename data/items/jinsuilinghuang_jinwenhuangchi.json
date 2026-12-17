@@ -1,0 +1,43 @@
+{
+  "id": "base.organ.jinsuilinghuang_jinwenhuangchi",
+  "name": "金纹蝗翅",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-jinsuilinghuang-jinwenhuangchi.png",
+  "cooldown": 6.8,
+  "stamina_cost": 0,
+  "spirit_cost": 2,
+  "rule_version": 1,
+  "element": "base.element.metal",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "振翅飞芒",
+    "resource_bonuses": {
+      "spirit": 2
+    },
+    "hit_chance": 0.95,
+    "physical_attack": false
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 9,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.membrane"
+  ]
+}

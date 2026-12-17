@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n31",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n31",
+  "trigger": "arrival",
+  "title": "禾浪小径",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-06-N31.png"
+  },
+  "description": "金黄的稻浪间掠过一道影子，几穗稻谷落在了脚边。",
+  "enemy_id": "base.enemy.jinsuilinghuang",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

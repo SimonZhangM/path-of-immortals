@@ -85,7 +85,7 @@ func run() -> void:
 	state.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	check(WORLD in state.map_shortcuts.unlocked and WORLD in state.map_shortcuts.unread,"first departure unlocks map and notifies")
 	var book_id: String=state.registry.library.books.keys()[0]
-	state.knowledge.acquire(state.registry.library,book_id)
+	state.knowledge.admit(state.registry.library,book_id)
 	state.changed.emit()
 	check(BOOKS in state.map_shortcuts.unlocked and BOOKS in state.map_shortcuts.unread,"first book unlocks techniques")
 	state.mark_map_shortcut_read("map_world_map")
@@ -106,7 +106,7 @@ func run() -> void:
 	state.changed.emit()
 	check(TASKS in state.map_shortcuts.unread,"new accepted side quest notifies independently of task presentation")
 	state.mark_map_shortcut_read("map_techniques")
-	state.knowledge.acquire(state.registry.library,state.registry.library.books.keys()[1])
+	state.knowledge.admit(state.registry.library,state.registry.library.books.keys()[1])
 	state.changed.emit()
 	check(BOOKS in state.map_shortcuts.unread,"another new book relights technique notification")
 	var saved := state.snapshot()

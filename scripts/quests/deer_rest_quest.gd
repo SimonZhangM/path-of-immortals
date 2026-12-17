@@ -204,5 +204,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = stage_index<2
 	result.people = []
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"叠翠峰·盘根石径","image":"res://assets/map-worldmap-diecuifeng.webp"}
+	result.location = {"name":"叠翠峰·盘根石径","image":"res://assets/map-worldmap-suolue-diecuifeng.webp"}
 	return result

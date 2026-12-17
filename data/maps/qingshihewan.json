@@ -5,7 +5,7 @@
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
-  "background": "res://assets/map-quyu-qingheshiwan.webp",
+  "background": "res://assets/map-quyu-qingheshiwan.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
     2765,
@@ -24,9 +24,9 @@
     },
     {
       "point_id": "base.map.quyu.qingshihewan.point.east_exit",
-      "title": "前往 青石镇",
-      "scene": "res://scenes/maps/qingshizhen.tscn",
-      "target_point": "base.map.quyu.qingshizhen.point.n25",
+      "title": "前往 河畔稻田",
+      "scene": "res://scenes/maps/hepandaotian.tscn",
+      "target_point": "base.map.quyu.hepandaotian.point.n07",
       "target_facing": "right"
     }
   ],

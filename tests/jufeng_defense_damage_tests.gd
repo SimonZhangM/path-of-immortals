@@ -16,17 +16,22 @@ func cast_once(choice: String, armor: float, barrier: float, special := "", miss
 	sim.t01.forced_rolls.assign([1.0 if miss else 0.0])
 	sim.drain_events()
 	check(sim.timeline.request("spell"), "剑雨可从阵盘施放 " + choice)
+	sim.advance(0.499999)
+	check(target.hp == hp and target.armor == armor and target.barrier == barrier and sim.t01.forced_rolls.size() == 1, "剑雨触及前未判定或扣盾甲")
+	sim.advance(0.000001)
 	var extra: Dictionary = {}
 	var attacks := 0
 	var falls := 0
 	var charged := 0.0
+	var absorbed := 0.0
 	for event: Dictionary in sim.drain_events():
 		if event.kind == "attack_started": attacks += 1
 		if event.kind == "fallen": falls += 1
 		if event.kind == "item_activated" and event.item_id == SWORD_RAIN: charged += event.spirit_cost
+		if event.kind == "damage" and event.target_id == target.id: absorbed += event.shield_absorbed
 		if event.kind == "damage" and event.get("defense_only", false): extra = event
 	check(attacks == 1 and charged == 4.0, "只发动一次，按原费用支付")
-	return {"hp": target.hp, "armor": target.armor, "barrier": target.barrier, "extra": extra, "falls": falls}
+	return {"hp": target.hp, "armor": target.armor, "barrier": target.barrier, "extra": extra, "falls": falls, "absorbed": absorbed}
 
 func verify_case(label: String, armor: float, barrier: float, special: String, expected_shield: float, expected_armor: float, miss := false, hp := 1000.0) -> void:
 	var original := cast_once("", armor, barrier, special, miss, hp)
@@ -36,7 +41,10 @@ func verify_case(label: String, armor: float, barrier: float, special: String, e
 	check(is_equal_approx(original.armor - focused.armor, expected_armor), label + " 实际扣甲")
 	check(is_equal_approx(extra.get("shield_absorbed", 0.0), expected_shield), label + " 实际吸盾")
 	check(is_equal_approx(extra.get("armor_absorbed", 0.0), expected_armor) and extra.get("value", 0.0) == 0.0, label + " 战报仅记录实际盾甲")
-	check(is_equal_approx(original.barrier - focused.barrier, expected_shield if special.is_empty() else 0.0), label + " 普通灵盾优先级")
+	# End-of-battle cleanup clears shields, so check the absorbed amounts on lethal hits too.
+	check(is_equal_approx(focused.absorbed - original.absorbed, expected_shield), label + " 当次实际吸盾差额")
+	if original.falls == 0:
+		check(is_equal_approx(original.barrier - focused.barrier, expected_shield if special.is_empty() else 0.0), label + " 普通灵盾优先级")
 	check(original.falls == focused.falls, label + " 倒下只结算一次")
 
 func verify_break_interrupt() -> void:
@@ -50,6 +58,7 @@ func verify_break_interrupt() -> void:
 	var hp_before := defender.hp
 	sim.t01.forced_rolls.assign([0.0, 0.0])
 	check(sim.timeline.request("spell"), "带聚锋的一轮攻击")
+	sim.advance(0.5)
 	check(defender.sword_screen.is_empty() and caster.hp == 0, "追加额度可击破剑幕并触发返剑")
 	check(defender.hp == hp_before and defender.armor == 16, "返剑击倒施术者时取消本轮剩余盾后伤害")
 

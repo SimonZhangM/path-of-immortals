@@ -71,19 +71,19 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "哟，来客人了！"
+          "text": "哟，里边请！想挑点什么？"
+        },
+        {
+          "speaker": "player",
+          "text": "我先随便看看。您是这儿的掌柜吗？"
         },
         {
           "speaker": "npc",
-          "text": "随便看看。刀剑、护具这类东西，店里都备着些。"
+          "text": "是啊，我叫钱万顺。你跟街坊们一样，叫我钱掌柜就成。"
         },
         {
           "speaker": "npc",
-          "text": "我这铺子虽不大，东西可都是仔细挑过的。"
-        },
-        {
-          "speaker": "npc",
-          "text": "买不买都不要紧，先瞧瞧嘛。😄"
+          "text": "你慢慢瞧，喜欢哪件，喊我一声，我拿下来给你细看。😄"
         }
       ],
       "retire_flags": [
@@ -96,11 +96,11 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "来我这儿挑东西，先说打算拿来做什么，我也好帮你找。"
+          "text": "怎么，看上这把剑了？"
         },
         {
           "speaker": "player",
-          "text": "随便看看。钱掌柜，您这儿的东西，都是从外地进的吗？"
+          "text": "我瞧这几把剑的样式都不大一样。钱掌柜，您这儿的货都是从外地进的吗？"
         },
         {
           "speaker": "npc",
@@ -150,11 +150,11 @@
         },
         {
           "speaker": "player",
-          "text": "您平日也走那条商道？"
+          "text": "您接货也走河湾那条近路吗？"
         },
         {
           "speaker": "npc",
-          "text": "走啊，怎么不走？"
+          "text": "我多半走大路。虽说绕了点儿，车走得稳当。"
         },
         {
           "speaker": "npc",
@@ -211,7 +211,7 @@
         },
         {
           "speaker": "npc",
-          "text": "我以前也把“小心”挂在嘴边，这回才知道，嘴上说得熟，不等于事事都安排妥当。"
+          "text": "我以前也总把“小心”挂在嘴边，这回才算明白，嘴上说得再熟，临到头没安排妥当照样吃亏。"
         },
         {
           "speaker": "player",
@@ -258,7 +258,7 @@
             },
             {
               "speaker": "npc",
-              "text": "我以前也把“小心”挂在嘴边，这回才知道，嘴上说得熟，不等于事事都安排妥当。"
+              "text": "我以前也总把“小心”挂在嘴边，这回才算明白，嘴上说得再熟，临到头没安排妥当照样吃亏。"
             },
             {
               "speaker": "player",
@@ -274,11 +274,11 @@
             },
             {
               "speaker": "player",
-              "text": "钱掌柜，您平日接货也走河湾那边？"
+              "text": "那走大路多花的车马钱，您也舍得了？"
             },
             {
               "speaker": "npc",
-              "text": "有时走。生意一多，总免不了来回奔波。这次吃了亏，往后就得把同行的人和路程安排得更稳妥些。"
+              "text": "哈哈，我平日接货就走大路，这笔钱早算进账里了。偏这回贪近，想少走几步。"
             }
           ]
         }
@@ -302,7 +302,7 @@
         },
         {
           "speaker": "player",
-          "text": "天河商域？我听说那里商贾云集，什么东西都能买到。"
+          "text": "天河那边的铺子，真是什么东西都买得到吗？"
         },
         {
           "speaker": "npc",
@@ -331,6 +331,99 @@
         {
           "speaker": "npc",
           "text": "再说了，走过那么多地方，总得找个能安安稳稳睡觉的地方，不是？"
+        }
+      ],
+      "variants": [
+        {
+          "id": "heard_tianhe",
+          "any_of": [
+            {
+              "requires_done": [
+                "base.dialogue.qianwanshun.tianhe.03"
+              ]
+            },
+            {
+              "requires_done": [
+                "base.dialogue.qianwanshun.tianhe.04"
+              ]
+            },
+            {
+              "requires_done": [
+                "base.dialogue.qianwanshun.tianhe.05"
+              ]
+            },
+            {
+              "requires_done": [
+                "base.dialogue.qianwanshun.visit.03"
+              ]
+            },
+            {
+              "requires_done": [
+                "base.dialogue.qianwanshun.chat.return_complete"
+              ]
+            },
+            {
+              "requires_flags": [
+                "base.story.qianwanshun.zhou_introduced"
+              ]
+            },
+            {
+              "requires_flags": [
+                "base.story.qianwanshun.knows_inquiry"
+              ]
+            },
+            {
+              "requires_flags": [
+                "base.story.qianwanshun.referral_ready"
+              ]
+            }
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "钱掌柜，提起天河，您头一个想起什么？"
+            },
+            {
+              "speaker": "npc",
+              "text": "我家门前那条街。"
+            },
+            {
+              "speaker": "npc",
+              "text": "我老家就在天河商域。小时候一推开门，满街都是叫卖声。"
+            },
+            {
+              "speaker": "player",
+              "text": "那您从小就会做买卖了？"
+            },
+            {
+              "speaker": "npc",
+              "text": "哈哈，我那会儿只会花钱买糖吃！"
+            },
+            {
+              "speaker": "npc",
+              "text": "那条街可热闹了。货船一靠岸，码头上的人就挑着担子往街上来。"
+            },
+            {
+              "speaker": "npc",
+              "text": "在天河商域，别的东西不敢说，商铺、货栈和各家的招牌，你沿街走上一整日，都未必看得完。"
+            },
+            {
+              "speaker": "player",
+              "text": "那您怎么跑到青石镇来了？"
+            },
+            {
+              "speaker": "npc",
+              "text": "地方大，生意大，竞争也大呀。"
+            },
+            {
+              "speaker": "npc",
+              "text": "青石镇虽小，南来北往的行人不少，附近又有青岚宗。生意不算特别红火，但日子踏实。"
+            },
+            {
+              "speaker": "npc",
+              "text": "再说了，走过那么多地方，总得找个能安安稳稳睡觉的地方，不是？"
+            }
+          ]
         }
       ]
     },
@@ -380,15 +473,15 @@
         },
         {
           "speaker": "player",
-          "text": "您连这些都熟悉？"
+          "text": "那要是您经手的货，也能一笔笔查回来吗？"
         },
         {
           "speaker": "npc",
-          "text": "熟悉是熟悉，却也不敢说样样都查得清。"
+          "text": "我可不敢打这个包票。"
         },
         {
           "speaker": "npc",
-          "text": "我年轻时在商盟里跑过几年货，最怕的就是账面上一切对得上，到了地方却发现货不对板。"
+          "text": "从前跟着商队跑，最怕的就是账面上样样对得上，到了地方才发现货不对板。"
         },
         {
           "speaker": "npc",
@@ -480,6 +573,9 @@
       "requires_flags": [
         "base.story.qingshihewan.rescue_completed"
       ],
+      "requires_done": [
+        "base.dialogue.qianwanshun.tianhe.01"
+      ],
       "retire_flags": [
         "base.story.qianwanshun.referral_ready"
       ],
@@ -512,7 +608,7 @@
         },
         {
           "speaker": "npc",
-          "text": "你手里已经查实的线索有哪些？先从确定的说起，拿不准的，咱们另放一边。"
+          "text": "你手里眼下有哪些准信？先拣落了实的说，拿不准的咱们另搁一边。"
         },
         {
           "speaker": "player",
@@ -568,7 +664,7 @@
         },
         {
           "speaker": "npc",
-          "text": "万宝商盟在那边的一处分号，有位周管事，跟我是旧识。他熟悉本号经手的货账，也知道各样货该找谁问。"
+          "text": "万宝商盟在那边有处分号。周管事是我老相识，经他手的货，他心里有数。"
         },
         {
           "speaker": "npc",
@@ -580,7 +676,7 @@
         },
         {
           "speaker": "npc",
-          "text": "本号经手过没有，可以请他先核一核。至于哪些账能给外人看，还得按商号的规矩办。"
+          "text": "你问那批货经过他们分号没有，他能替你翻翻账。至于账本能不能给人看，还得照他们的规矩来。"
         },
         {
           "speaker": "npc",
@@ -629,7 +725,7 @@
             },
             {
               "speaker": "npc",
-              "text": "本号经手过没有，可以请他先核一核。至于哪些账能给外人看，还得按商号的规矩办。"
+              "text": "你问那批货经过他们分号没有，他能替你翻翻账。至于账本能不能给人看，还得照他们的规矩来。"
             },
             {
               "speaker": "npc",
@@ -845,7 +941,7 @@
         },
         {
           "speaker": "npc",
-          "text": "这世上的好风景呀，站在旁边看是一回事，真走进去，又是另一回事。"
+          "text": "这世上的好风景呀，站在岸边看是热闹，真扛着货走进去，又是另一番滋味了。"
         }
       ]
     },
@@ -974,7 +1070,7 @@
         },
         {
           "speaker": "npc",
-          "text": "是这么回事。能把话说实在，把答应的事办妥，就已经难得了。"
+          "text": "是这个理。话不掺水，答应的事不落空，就已经难得了。"
         },
         {
           "speaker": "npc",
@@ -1215,15 +1311,15 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "对了，还没问过，你叫什么名字？"
+            "text": "在河湾听你一说“叶伯”，我就猜着了。你就是{player.full_name}吧？"
           },
           {
             "speaker": "player",
-            "text": "我叫{player.full_name}，在叶伯的药铺帮工。"
+            "text": "是我。钱掌柜，您怎么知道我的名字？"
           },
           {
             "speaker": "npc",
-            "text": "原来是叶掌柜铺里的。好，我记住了。"
+            "text": "我去取药，叶掌柜常提起你，说你学认药的时候，心细得很。"
           }
         ]
       },
@@ -1232,7 +1328,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "哎哟，你来了！快进来坐！"
+            "text": "来，先喝口茶，听我说几句。"
           },
           {
             "speaker": "npc",

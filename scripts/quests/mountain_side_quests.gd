@@ -7,17 +7,20 @@ const MARKS := "quest.prologue.chaohenjiuji"
 const JOURNAL := "quest.exploration.shanhailiuhen"
 const QINGHE := "quest.character.banriqingxian"
 const YUNSHU := "quest.character.gushujiyuan"
+const GRAIN := "quest.prologue.huaqianmaigu"
 const CHARACTERS := [QINGHE,YUNSHU]
-const IDS := [PARCEL,NAME,MARKS,QINGHE,YUNSHU]
+const REVISIT := {QINGHE:"clinic_choice",YUNSHU:"counter_choice"}
+const IDS := [PARCEL,NAME,MARKS,QINGHE,YUNSHU,GRAIN]
 const PREFIX := "base.map_event.quest.mountain_sides."
 const XU_KNOWN := "base.story.xuchanghai.name_known"
 static var data: Dictionary = _load_data()
 
 static func _load_data() -> Dictionary:
 	var result: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/mountain_side_stories.json"))
-	var outings: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/character_outings.json"))
-	result.quests.merge(outings.quests)
-	result.speakers.merge(outings.speakers)
+	for file in ["character_outings","grain_for_flowers"]:
+		var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/"+file+".json"))
+		result.quests.merge(extra.quests)
+		result.speakers.merge(extra.speakers)
 	return result
 
 static func initial() -> Dictionary:
@@ -51,9 +54,16 @@ static func valid(id: String, raw: Variant) -> bool:
 	var def: Dictionary = data.quests[id]
 	var variant: Variant = raw.get("variant", "")
 	if not variant is String or not raw.get("deferred",false) is bool or not raw.get("outing_started",false) is bool: return false
-	if id not in CHARACTERS and (not variant.is_empty() or raw.get("deferred",false) or raw.get("outing_started",false)): return false
+	if id not in CHARACTERS and id!=GRAIN and (not variant.is_empty() or raw.get("deferred",false) or raw.get("outing_started",false)): return false
 	if not variant.is_empty() and not def.scenes.get(raw.active,{}).get("variants",{}).has(variant): return false
 	if raw.get("deferred",false) and (raw.active!="invite" or raw.get("outing_started",false)): return false
+	if id==GRAIN:
+		if raw.get("outing_started",false): return false
+		if raw.get("deferred",false) and raw.line!=def.scenes.invite.choice_line: return false
+		if raw.active=="trade":
+			var has_chosen: bool = raw.line>def.scenes.trade.choice_line
+			if has_chosen==variant.is_empty(): return false
+			if raw.active in raw.transfers: return false
 	if id in CHARACTERS:
 		if not raw.done.is_empty() and not raw.get("outing_started",false): return false
 		if raw.get("outing_started",false) and raw.accepted_location.is_empty(): return false
@@ -94,11 +104,12 @@ static func valid(id: String, raw: Variant) -> bool:
 	var scene: Dictionary = def.scenes[raw.active]
 	if raw.location!=scene.location and raw.location not in scene.get("legacy_locations", []): return false
 	if raw.unmet and not scene.has("unmet_lines"): return false
-	var count: int = event(id,raw.active,raw.unmet,raw.active in sponsored,variant).lines.size()
+	var current := event(id,raw.active,raw.unmet,raw.active in sponsored,variant)
+	var count: int = current.lines.size()
 	if raw.line>=count: return false
 	for req: String in scene.requires:
 		if req not in raw.done: return false
-	var transfer: Dictionary = scene.get("transfer",{})
+	var transfer: Dictionary = current.get("transfer",{})
 	if raw.reward_pending and (transfer.is_empty() or raw.line!=transfer.line or raw.active in raw.transfers): return false
 	if not transfer.is_empty() and raw.line>transfer.line and raw.active not in raw.transfers: return false
 	return true
@@ -106,6 +117,11 @@ static func valid(id: String, raw: Variant) -> bool:
 static func configuration_error() -> String:
 	for id: String in IDS:
 		var def: Dictionary = data.quests[id]
+		if REVISIT.has(id) and def.has(REVISIT[id]):
+			var options: Variant = def[REVISIT[id]]
+			if not options is Dictionary: return "重访选项配置无效。"
+			for field in ["prompt","visit","resume"]:
+				if not options.get(field) is String or options[field].strip_edges().is_empty(): return "重访选项缺少文字。"
 		if not def.scenes.has(def.final): return "支线缺少结尾。"
 		if def.has("completion_reward"):
 			var reward: Dictionary = def.completion_reward
@@ -115,14 +131,25 @@ static func configuration_error() -> String:
 			if scene.has("continues_to"):
 				if not def.scenes.has(scene.continues_to) or def.scenes[scene.continues_to].location!=scene.location or key not in def.scenes[scene.continues_to].requires: return "连续剧情配置无效。"
 			if scene.has("choice_line") and not WorldCalendar.integer_between(scene.choice_line,0,scene.lines.size()-2): return "邀约选择位置无效。"
+			if scene.has("choice_keys"):
+				if not scene.has("choice_line") or scene.choice_keys.size()!=2 or scene.choice_keys[0]==scene.choice_keys[1]: return "支线选择配置无效。"
+				if scene.get("transfer",{}).get("line",-1)<=scene.choice_line: return "试买谢礼应在选择之后。"
+				for option: String in scene.choice_keys:
+					var branch: Dictionary = scene.get("variants",{}).get(option,{})
+					if branch.get("lines",[]).is_empty() or branch.lines.size()!=branch.get("line_speakers",[]).size(): return "支线选择缺少对应对白。"
 			for variant: String in scene.get("variants",{}):
 				var alternate := event(id,key,false,false,variant)
-				if alternate.lines.size()!=scene.lines.size() or alternate.line_speakers.size()!=scene.lines.size(): return "人物对白版本长度无效。"
+				if not scene.has("choice_keys") and alternate.lines.size()!=scene.lines.size(): return "人物对白版本长度无效。"
+				if alternate.line_speakers.size()!=alternate.lines.size(): return "人物对白与说话人数量不匹配。"
+				for i in alternate.lines.size():
+					if alternate.lines[i].is_empty() or not data.speakers.has(alternate.line_speakers[i]): return "支线分支说话人无效。"
 			if not MapLoadoutState.valid_map_location(scene.location) or scene.location.is_empty(): return "支线地点无效。"
 			for req: String in scene.requires:
 				if not def.scenes.has(req): return "支线前置无效。"
 			for variant: bool in [false,true] if scene.has("unmet_lines") else [false]:
 				var ev := event(id,key,variant)
+				var female_error := DialogueJournal.female_lines_error(ev)
+				if not female_error.is_empty(): return female_error
 				if ev.lines.is_empty() or ev.lines.size()!=ev.line_speakers.size(): return "支线对白数量不匹配。"
 				for i in ev.lines.size():
 					if ev.lines[i].is_empty() or not data.speakers.has(ev.line_speakers[i]): return "支线说话人无效。"
@@ -139,6 +166,7 @@ static func configuration_error() -> String:
 	return ""
 
 static func accepted(state: MapLoadoutState, id: String) -> bool:
+	if id==GRAIN: return "invite" in story(state,id).done
 	return not story(state,id).accepted_location.is_empty()
 
 static func completed(state: MapLoadoutState, id: String) -> bool:
@@ -177,22 +205,34 @@ static func outing_blocked(state: MapLoadoutState, id: String) -> bool:
 
 static func choosing(state: MapLoadoutState, id: String) -> bool:
 	var saved := story(state,id)
+	if id==GRAIN:
+		return not saved.deferred and saved.line==data.quests[id].scenes.get(saved.active,{}).get("choice_line",-1)
 	return id in CHARACTERS and saved.active=="invite" and saved.line==data.quests[id].scenes.invite.choice_line and not saved.outing_started
 
 static func _variant(state: MapLoadoutState, id: String, key: String) -> String:
 	var variants: Dictionary = data.quests[id].scenes[key].get("variants",{})
 	var done: Array = QinglanDepartureQuest.story(state).done
+	if id==QINGHE and key=="return" and "registration" in done and variants.has("joined"):
+		return "joined"
 	if variants.has("returned") and "gate" in done:
 		if variants.has("gate_visit") and "residence" not in done: return "gate_visit"
 		return "returned"
 	if id==YUNSHU and key=="invite":
+		if "registration" in done and variants.has("joined"): return "joined"
 		if "outpost" in done: return "late"
 		if not state.narrative.flags.get(QinglanDepartureQuest.NAME_FLAG,false): return "unmet"
 	return ""
 
+static func entered_region(state: MapLoadoutState, map_id: String) -> void:
+	var revisit: Dictionary = data.quests[GRAIN].scenes.revisit
+	if map_id==revisit.location.map_id and completed(state,GRAIN):
+		DialogueConditions.apply_facts(state.narrative,[revisit.on_return_flag])
+
 static func scene_ready(state: MapLoadoutState, id: String, key: String) -> bool:
 	var saved := story(state,id)
 	if key in saved.done or not available(state,id): return false
+	var scene: Dictionary = data.quests[id].scenes[key]
+	if scene.has("on_return_flag") and not state.narrative.flags.get(scene.on_return_flag,false): return false
 	if id in CHARACTERS and not saved.outing_started and outing_blocked(state,id): return false
 	if id==NAME and key=="help" and (outing_away(state,YUNSHU) or outing_away(state,QINGHE)): return false
 	if data.quests[id].scenes[key].get("completion_receipt",false) and state.has_reward(data.quests[id].completion_reward.id): return false
@@ -227,7 +267,17 @@ static func marker_points(state: MapLoadoutState, map_id: String) -> Array[Strin
 
 static func event(id: String, key: String, unmet := false, sponsored := false, variant := "") -> Dictionary:
 	var result: Dictionary = data.quests[id].scenes[key].duplicate(true)
-	if not variant.is_empty(): result.merge(result.variants[variant],true)
+	if not variant.is_empty():
+		var alternate: Dictionary = result.variants[variant]
+		if result.has("choice_keys"):
+			# Both trials share the ending. The receipt follows the last spoken line.
+			var at := int(result.choice_line)+1
+			for field in ["lines","line_speakers"]:
+				result[field] = result[field].slice(0,at)+alternate[field]+result[field].slice(at)
+			result.transfer.line += alternate.lines.size()
+		elif alternate.has("prompt"):
+			result.lines[result.choice_line] = alternate.prompt
+		else: result.merge(alternate,true)
 	if sponsored:
 		result.lines = result.shortfall_lines
 		result.line_speakers = result.shortfall_speakers
@@ -242,6 +292,13 @@ static func event(id: String, key: String, unmet := false, sponsored := false, v
 static func current_event(state: MapLoadoutState, id: String) -> Dictionary:
 	var saved := story(state,id)
 	return event(id,saved.active,saved.unmet,saved.active in saved.sponsored_transfers,saved.variant)
+
+const MISSING_PARCEL := "请将家中的包袱放回行囊，再交给明川。"
+
+static func missing_parcel(state: MapLoadoutState, id: String) -> bool:
+	if id!=PARCEL: return false
+	var saved := story(state,id)
+	return saved.active=="deliver" and "deliver" not in saved.transfers and parcel_unit(state).is_empty()
 
 static func parcel_unit(state: MapLoadoutState) -> String:
 	for entry: Dictionary in state.storage.entries():
@@ -297,29 +354,35 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 		if not saved.active.is_empty():
 			if saved.active!=key or saved.location!=next.map_location: return "请先完成当前对白。"
 			if not saved.deferred: return ""
-			if outing_blocked(next,id): return "先完成当前的同行，再来相约。"
+			if id in CHARACTERS and outing_blocked(next,id): return "先完成当前的同行，再来相约。"
 			saved.deferred = false
-			saved.variant = _variant(next,id,key)
+			if id==GRAIN: saved.variant = "again"
 		if not def.scenes.has(key) or next.map_location!=def.scenes[key].location or not scene_ready(next,id,key): return "当前地点或进度不能开始这段对白。"
 		saved.active = key
 		saved.location = next.map_location.duplicate(true)
 		saved.unmet = def.scenes[key].has("unmet_lines") and not xu_known(next)
-		saved.variant = _variant(next,id,key)
+		if saved.variant.is_empty(): saved.variant = _variant(next,id,key)
 		if saved.accepted_location.is_empty():
 			saved.accepted_location = def.accepted_location
 			saved.accepted_at = WorldCalendar.current_day(next.calendar)
+	elif action=="choose":
+		if not choosing(next,id) or saved.location!=next.map_location or key not in def.scenes[saved.active].get("choice_keys",[]): return "当前没有这项选择。"
+		saved.variant = key
+		saved.line += 1
 	elif action in ["agree","defer"]:
-		if not choosing(next,id) or saved.location!=next.map_location: return "当前没有待回应的邀约。"
+		if not choosing(next,id) or saved.active!="invite" or saved.location!=next.map_location: return "当前没有待回应的邀约。"
 		if action=="defer": saved.deferred = true
 		else:
-			if outing_blocked(next,id): return "先完成当前的同行，再来相约。"
-			saved.outing_started = true
+			if id in CHARACTERS:
+				if outing_blocked(next,id): return "先完成当前的同行，再来相约。"
+				saved.outing_started = true
+			else: saved.accepted_at = WorldCalendar.current_day(next.calendar)
 			saved.deferred = false
 			saved.line += 1
 	elif action in ["advance","accept"]:
 		if saved.active.is_empty(): return ""
 		if next.map_location!=saved.location: return "请回到交谈地点继续。"
-		var scene: Dictionary = def.scenes[saved.active]
+		var scene: Dictionary = current_event(next,id)
 		var transfer: Dictionary = scene.get("transfer",{})
 		if action=="advance":
 			if saved.deferred or choosing(next,id): return "请先回应邀约。"
@@ -328,7 +391,7 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 			if not transfer.is_empty() and saved.line==transfer.line and saved.active not in saved.transfers:
 				saved.reward_pending = true
 			else:
-				if saved.line+1<current_event(next,id).lines.size(): saved.line += 1
+				if saved.line+1<scene.lines.size(): saved.line += 1
 				else: _finish(next,id)
 		else:
 			if not saved.reward_pending: return ""
@@ -338,7 +401,7 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 					if not error.is_empty(): return error
 				"take_item":
 					var unit := parcel_unit(next)
-					if unit.is_empty(): return "请将家中的包袱放回行囊，再交给明川。"
+					if unit.is_empty(): return MISSING_PARCEL
 					var snapshot := next.snapshot()
 					snapshot.owned_units.erase(unit)
 					var error := next.restore(snapshot)
@@ -378,6 +441,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	var def: Dictionary = data.quests[id]
 	result.merge(saved,true)
 	result.people = def.people.duplicate(true)
+	if id==NAME and "confront" not in saved.done and not state.narrative.flags.get("base.story.luxingyuan.name_known",false):
+		for person: Dictionary in result.people:
+			if person.get("id","")=="base.npc.luxingyuan":
+				person.name = data.speakers["base.npc.luxingyuan.unknown"].name
 	result.rewards = def.rewards.duplicate(true)
 	result.objectives = []
 	result.has_locked_next = false
@@ -385,7 +452,9 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		result.stage_id = "ongoing"
 		result.rewards = []
 		var interpreted := 0
-		for mark: String in saved.records:
+		# Keep the first volume in the same order after JSON key sorting.
+		for mark: String in def.marks:
+			if not saved.records.has(mark): continue
 			var record: Dictionary = def.marks[mark]
 			var decoded: bool = saved.records[mark].status=="interpreted"
 			if decoded: interpreted += 1
@@ -399,27 +468,43 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		result.stage_id = "completed" if completed(state,id) else "active"
 		for key: String in def.scenes:
 			var scene: Dictionary = def.scenes[key]
-			if scene.get("optional",false): continue
+			if scene.get("optional",false) or scene.get("hide_objective",false): continue
 			if scene.get("completion_receipt",false) and (not completed(state,id) or state.has_reward(def.completion_reward.id)): continue
 			if key not in saved.done and not scene_ready(state,id,key):
 				result.has_locked_next = true
 				continue
 			var row := {"id":key,"text":scene.objective,"completed":key in saved.done,"show_count":false,"targets":[scene.location.duplicate(true)]}
+			if scene.get("story_target",false): row.targets[0].story_target = true
 			if id==MARKS and key=="intro" and saved.records.size()==3: row.illustration = def.record_art.notes
 			if id==MARKS and key=="compile" and key in saved.done: row.illustration = def.record_art.journal
 			result.objectives.append(row)
-		if not completed(state,id):
+		if id in [PARCEL,NAME,MARKS,QINGHE] and result.stage_id=="completed":
+			result.summary = def.get("completed_summary",result.introductions.get("completed",def.get("completed_text",def.summary)))
+		if id==GRAIN:
+			if "observe" in saved.done: result.introductions.active = result.introductions.observed
+		elif not completed(state,id):
 			var pending: Array[String] = []
 			for row: Dictionary in result.objectives:
 				if not row.completed: pending.append(row.text)
-			result.introductions.active = def.summary+"\n\n当前："+"；".join(pending)
+			var intro: String = def.summary
+			if id==PARCEL and "meet" in saved.done:
+				intro = def.get("parcel_summary" if "parcel" in saved.transfers else "report_summary",def.summary)
+				result.summary = intro
+			if id==NAME and "confront" in saved.done:
+				intro = def.get("snacks_summary",def.summary)
+				result.summary = intro
 			if id==QINGHE and "gate" in QinglanDepartureQuest.story(state).done:
-				result.summary = def.returned_summary
-				result.introductions.active = def.returned_summary+"\n\n当前："+"；".join(pending)
-	var map_id := "base.map.quyu.qingshizhen" if id in CHARACTERS else "base.map.quyu.qinglanshandao"
+				intro = def.returned_summary
+				result.summary = intro
+			result.introductions.active = intro if pending.is_empty() else intro+"\n\n当前："+"；".join(pending)
+	var map_id := "base.map.quyu.qingshizhen" if id in CHARACTERS or id==NAME else "base.map.quyu.qinglanshandao"
+	if id==GRAIN: map_id = def.scenes.invite.location.map_id
 	for row: Dictionary in result.objectives:
 		if not row.completed and not row.targets.is_empty():
 			map_id = row.targets[0].map_id
 			break
-	result.location = {"name":{"base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道"}[map_id],"image":"res://assets/map-quyu-"+map_id.trim_prefix("base.map.quyu.")+".webp"}
+	var map_names := {"base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道","base.map.quyu.qingshihewan":"青石河湾","base.map.quyu.qinglanzong":"青岚宗","base.map.quyu.diecuifeng":"叠翠峰","base.map.quyu.qingheyuan":"青禾原"}
+	var region := map_id.trim_prefix("base.map.quyu.")
+	var suffix := ".png" if region in ["baishacun", "qingheyuan"] else ".webp"
+	result.location = {"name":map_names.get(map_id,map_id),"image":"res://assets/map-quyu-"+region+suffix}
 	return result

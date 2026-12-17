@@ -12,6 +12,7 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
+	seed_quest_save(path,RiverQuest.TOWN,34)
 	await switch_to("qingshizhen",34)
 	var fixture:=state.snapshot()
 	var saved: Dictionary=fixture.quests[Q.NAME]
@@ -32,7 +33,7 @@ func run() -> void:
 	map.reward_dialog.request_close()
 	check(Q.story(state,Q.NAME).reward_pending and state.spirit_stones==5,"close cannot skip or claim thanks")
 	await click(map.reward_dialog.accept_button)
-	check(state.spirit_stones==7 and not Q.story(state,Q.NAME).reward_pending,"click accepts exactly two stones")
+	check(state.spirit_stones==11 and not Q.story(state,Q.NAME).reward_pending,"click accepts exactly six stones")
 	check("confront" in Q.story(state,Q.NAME).transfers,"receipt transaction recorded")
 	var coins:=state.spirit_stones
 	check(isolated_command(Q.NAME,"accept").is_empty() and state.spirit_stones==coins,"repeat receipt cannot duplicate gift")
@@ -42,7 +43,7 @@ func run() -> void:
 		var scene: Dictionary=Q.data.quests[Q.NAME].scenes.snacks
 		var event:=Q.event(Q.NAME,"snacks",false,sponsored)
 		var start:=int(event.illustration.start_line)
-		check(event.lines[start]=="（拆开纸包，挑了一块完整的递过来。）" and event.line_speakers[start]=="base.npc.xieyunshu","branch picture tied to exact Xie line")
+		check(start==(25 if sponsored else 16) and event.lines[start]=="（云舒拆开纸包，挑了一块完整的递过来。）" and event.line_speakers[start]=="base.map_player.chen_yu","branch picture tied to exact observed action")
 		var snack:=state.snapshot()
 		snack.map_location=scene.location.duplicate(true)
 		var row:=Q.initial()

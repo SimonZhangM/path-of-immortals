@@ -243,10 +243,14 @@ func refresh() -> void:
 			phase_label.add_theme_font_size_override("font_size", font_size)
 			if phase_label.get_minimum_size().x <= float(layout.detail_phase_rect[2]) - 16.0: break
 		phase_label.size = _rect(layout.detail_phase_rect).size
+		var gains: Array = record.get("gains", [])
+		var icons: Array = record.get("gain_icons", [])
+		gains_separator.visible = gains.size() > 1
 		for i in gain_labels.size():
-			gain_labels[i].text = record.gains[i]
-			var icons: Array = record.get("gain_icons", [])
-			var path: String = icons[i] if i < icons.size() else ""
+			var has_gain := i < gains.size()
+			gain_groups[i].visible = has_gain
+			gain_labels[i].text = str(gains[i]) if has_gain else ""
+			var path: String = icons[i] if has_gain and i < icons.size() else ""
 			_set_icon(gain_icons[i], path)
 		_fit_text(summary_label, record.summary, "detail_summary_rect", 18)
 		_fit_text(memo_label, record.memo, "memo_rect", 19)

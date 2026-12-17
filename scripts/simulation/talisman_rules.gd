@@ -7,7 +7,7 @@ const SUSTAINED := ["sustained_buff", "sustained_accuracy", "status_pulses", "su
 const PASSIVE := ["passive_barrier_on_break", "passive_refund_on_miss", "passive_resource_after_heal", "passive_burn_on_hit", "passive_stamina_on_hp_hit"]
 var _simulation: WeakRef
 var sim: BattleSimulation:
-	get: return _simulation.get_ref()
+	get: return _simulation.get_ref() as BattleSimulation if _simulation != null else null
 var shared_ready: Dictionary = {}
 var actions: Dictionary = {}
 var serial := 0
@@ -17,7 +17,7 @@ func _init(battle: BattleSimulation) -> void:
 	_simulation = weakref(battle)
 
 static func subtype(item: ItemData) -> String:
-	return item.combat.get("talisman_type", "")
+	return item.combat.get("talisman_type", "") if item != null else ""
 
 static func valid_effect(e: Dictionary) -> bool:
 	if e.get("trigger") != "on_activate" or e.get("effect") != "talisman_action": return false
@@ -37,7 +37,7 @@ static func valid_effect(e: Dictionary) -> bool:
 		"provide_armor": return e.has("amount") and e.get("cap") == "current_armor_capacity"
 		"apply_status": return e.has("amount") and e.has("status") and e.get("target") in ["enemy", "self"]
 		"apply_statuses", "cleanse_layers": return e.has("statuses")
-		"sustained_buff": return e.get("kind") in KINDS and (e.has("charges") if e.kind == "avoid_attack" else e.has("duration") and e.has("value") and e.value < 1)
+		"sustained_buff": return e.get("kind") in KINDS and (e.has("charges") and e.has("duration") if e.kind == "avoid_attack" else e.has("duration") and e.has("value") and e.value < 1)
 		"sustained_accuracy", "sustained_critical_chance": return e.has("duration") and e.has("value") and e.value <= 1 and e.get("scope") in ["autonomous_weapons", "autonomous_crit_eligible_weapons"]
 		"sustained_armor_gain": return e.has("duration") and e.has("ratio") and e.has("per_event_cap") and e.get("scope") == "equipment_armor_gain"
 		"status_pulses": return e.has("duration") and e.has("interval") and ContentRegistry._positive_integer(e.get("count")) and e.has("status") and ContentRegistry._positive_integer(e.get("amount")) and e.get("first_delay") == 0 and (e.count - 1) * e.interval < e.duration
@@ -49,9 +49,15 @@ static func valid_effect(e: Dictionary) -> bool:
 	return false
 
 static func active(effect: Dictionary, at: int) -> bool:
-	return effect.get("talisman", false) and (int(effect.get("charges", 0)) > 0 or int(effect.get("until", 0)) > at)
+	if not effect.get("talisman", false): return false
+	var has_charges := effect.has("charges")
+	var until := int(effect.get("until", 0))
+	if has_charges and until > 0: return int(effect.get("charges", 0)) > 0 and until > at
+	if has_charges: return int(effect.get("charges", 0)) > 0
+	return until > at
 
 static func bonus(member: PartyMemberState, kind: String, at: int) -> float:
+	if member == null: return 0.0
 	var value := 0.0
 	for effect: Dictionary in member.temporary_effects.values():
 		if active(effect, at) and effect.get("kind") == kind: value += float(effect.get("value", 0))
@@ -61,16 +67,18 @@ static func direct(source: Dictionary) -> bool:
 	return source.get("kind", "active") in ["active", "counter", "followup", "derived"] and not source.get("periodic", false)
 
 func remaining(member: PartyMemberState, item: ItemData, at: int) -> int:
+	if member == null or item == null: return 0
 	return maxi(0, int(shared_ready.get(member.id, 0)) - at) if subtype(item) == "instant" else 0
 
 func sustained_limit(member: PartyMemberState, at: int) -> int:
+	if member == null: return 0
 	var limit := 1
 	for effect: Dictionary in member.temporary_effects.values():
 		if int(effect.get("until", 0)) > at: limit += int(effect.get("talisman_slot_bonus", 0))
 	return maxi(0, limit)
 
 func can_use(member: PartyMemberState, item: ItemData, at: int) -> bool:
-	if sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or member.hp <= 0: return false
+	if sim == null or sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or member == null or item == null or member.hp <= 0: return false
 	if subtype(item) == "passive" or int(member.cultivation.get("order", 0)) < 1 or not member.can_use_item(item): return false
 	var fee := sim.t01.costs(member, item, at)
 	if not sim.t01.can_pay(member, fee) or remaining(member,item,at) > 0: return false
@@ -81,8 +89,9 @@ func can_use(member: PartyMemberState, item: ItemData, at: int) -> bool:
 			if effect.family == item.id: return false
 			count += 1
 		return count < sustained_limit(member, at)
+	if item.effects.is_empty(): return false
 	var e: Dictionary = item.effects[0]
-	var target: PartyMemberState = sim.state.target_for(0 if member == sim.state.teams[0][0] else 1)
+	var target: PartyMemberState = sim.state.target_for(0 if member in sim.state.teams[0] else 1)
 	match e.op:
 		"provide_armor": return member.armor < member.maximum("armor")
 		"cleanse_layers":
@@ -101,6 +110,7 @@ func status_room(target: PartyMemberState, owner: PartyMemberState, status: Stri
 	return target != null and target.hp > 0 and sim.t01.layers(target,status) < sim.t01.capacity(target if T01Definition.is_buff(status) else owner,status) and not (status == "毒蚀" and target.toxin_immune_until_usec > sim.state.time_usec)
 
 func activate(member: PartyMemberState, item: ItemData, effect: Dictionary, at: int, source: Dictionary) -> void:
+	if sim == null or member == null or item == null: return
 	if subtype(item) == "sustained":
 		var record := effect.duplicate(true)
 		record.effect_description = item.combat.get("description","").split("\n消耗：")[0]
@@ -118,41 +128,50 @@ func activate(member: PartyMemberState, item: ItemData, effect: Dictionary, at: 
 		return
 	shared_ready[member.id] = at + 2_000_000
 	sim.queue.schedule(at+2_000_000,"t01_wake",{},-2)
-	var target: PartyMemberState = sim.state.target_for(0 if member == sim.state.teams[0][0] else 1)
+	var target: PartyMemberState = sim.state.target_for(0 if member in sim.state.teams[0] else 1)
 	match effect.op:
 		"damage", "damage_with_status", "damage_then_reduce_armor":
+			if target == null: return
 			var result := sim.t01.attack_item(member,target,item,{"value":effect.amount,"damage_type":effect.attack_type},at,source)
 			if effect.op == "damage_with_status" and result.hit and not result.get("talisman_blocked",false): sim.t01.apply_status(target,effect.status,effect.layers,member,at,false,-1,source)
 			if effect.op == "damage_then_reduce_armor" and result.armor_loss > 0: reduce_armor(target,effect.armor_loss,at,source)
-		"reduce_armor": reduce_armor(target,effect.amount,at,source)
+		"reduce_armor":
+			if target != null: reduce_armor(target,effect.amount,at,source)
 		"provide_armor": sim.t01.restore(member,"armor",effect.amount,at,-1,source)
 		"cleanse_layers":
 			for status: String in effect.statuses:
 				var removed := mini(sim.t01.layers(member,status),int(effect.statuses[status]))
 				sim.t01.consume(member,status,removed)
 				if removed > 0: sim.t01.emit("status_removed",at,source.merged({"target_id":member.id,"target_name":member.definition.name,"status":status,"value":removed,"removal":"净化"}))
-		"apply_status": sim.t01.apply_status(member if effect.target == "self" else target,effect.status,effect.amount,member,at,false,-1,source)
+		"apply_status":
+			var dst: PartyMemberState = member if effect.target == "self" else target
+			if dst != null: sim.t01.apply_status(dst,effect.status,effect.amount,member,at,false,-1,source)
 		"apply_statuses":
-			for status: String in effect.statuses: sim.t01.apply_status(target,status,effect.statuses[status],member,at,false,-1,source)
+			if target != null:
+				for status: String in effect.statuses: sim.t01.apply_status(target,status,effect.statuses[status],member,at,false,-1,source)
 
 func reduce_armor(target: PartyMemberState, amount: float, at: int, source: Dictionary) -> void:
+	if sim == null or target == null: return
 	var actual := minf(amount,target.armor)
 	target.armor = sim.t01.q(target.armor-actual)
 	sim.t01.emit("armor_reduced",at,source.merged({"target_id":target.id,"target_name":target.definition.name,"value":actual}))
 
 func pulse(payload: Dictionary, at: int) -> void:
-	var member: PartyMemberState = payload.member
-	var effect: Dictionary = member.temporary_effects.get(payload.item_id,{})
-	if member.hp <= 0 or not active(effect,at) or effect.get("token") != payload.token: return
-	sim.t01.apply_status(member,effect.status,effect.amount,member,at,false,-1,payload.source)
+	if sim == null: return
+	var member: PartyMemberState = payload.get("member")
+	if member == null: return
+	var effect: Dictionary = member.temporary_effects.get(payload.get("item_id",""),{})
+	if member.hp <= 0 or not active(effect,at) or effect.get("token") != payload.get("token"): return
+	sim.t01.apply_status(member,effect.status,effect.amount,member,at,false,-1,payload.get("source",{}))
 
 func block(target: PartyMemberState, at: int) -> bool:
+	if sim == null or target == null: return false
 	for id: String in target.temporary_effects:
 		var effect: Dictionary = target.temporary_effects[id]
-		if active(effect,at) and effect.kind == "avoid_attack":
-			effect.charges -= 1
+		if active(effect,at) and effect.get("kind","") == "avoid_attack":
+			effect.charges = int(effect.get("charges",0)) - 1
 			sim.t01.emit("miss",at,{"target_id":target.id,"target_name":target.definition.name,"reason":"避锋符抵挡","talisman_blocked":true})
-			if effect.charges == 0: target.temporary_effects.erase(id)
+			if effect.charges <= 0: target.temporary_effects.erase(id)
 			return true
 	return false
 
@@ -160,6 +179,7 @@ func damage_modifier(owner: PartyMemberState, target: PartyMemberState, source: 
 	return bonus(owner,"damage_bonus",at)-bonus(target,"damage_reduction",at) if direct(source) else 0.0
 
 func armor_gain(member: PartyMemberState, amount: float, source: Dictionary, at: int) -> float:
+	if sim == null or member == null: return amount
 	var item: ItemData = sim._registry.get_item(source.get("item_id",""))
 	if item == null or item.category not in ["armor", "artifact"]: return amount
 	for effect: Dictionary in member.temporary_effects.values():
@@ -167,12 +187,13 @@ func armor_gain(member: PartyMemberState, amount: float, source: Dictionary, at:
 	return amount
 
 func begin_weapon(owner: PartyMemberState, item: ItemData, target: PartyMemberState, source: Dictionary) -> void:
-	if item.category != "weapon": return
+	if sim == null or item == null or item.category != "weapon": return
 	serial += 1
 	source.talisman_action = serial
-	actions[serial] = {"left":int(item.combat.get("multi_hit",{}).get("count",1)),"hit":false,"blocked":false,"hp":0.0,"burn":sim.t01.layers(target,"灼烧") > 0,"refund":float(source.get("stamina_cost",0)),"source":source.duplicate(true)}
+	actions[serial] = {"left":int(item.combat.get("multi_hit",{}).get("count",1)),"hit":false,"blocked":false,"hp":0.0,"burn":target != null and sim.t01.layers(target,"灼烧") > 0,"refund":float(source.get("stamina_cost",0)),"source":source.duplicate(true)}
 
 func after_attack(owner: PartyMemberState, target: PartyMemberState, source: Dictionary, result: Dictionary, at: int, shield_broken: bool) -> void:
+	if sim == null or owner == null or target == null: return
 	# A counter can end the duel inside this attack, before the victory event.
 	if shield_broken and owner.hp > 0 and target.hp > 0 and result.hit and source.get("kind","active") == "active":
 		dispatch(target,"ordinary_barrier_broken",at,{})
@@ -190,26 +211,29 @@ func after_attack(owner: PartyMemberState, target: PartyMemberState, source: Dic
 	if action.hit and action.burn: dispatch(owner,"weapon_hit_preexisting_burn",at,action.merged({"target":target}))
 
 func healed(owner: PartyMemberState, at: int, source: Dictionary) -> void:
+	if sim == null or owner == null: return
 	if source.get("periodic",false) or source.get("owner_id",owner.id) != owner.id or not source.has("item_id"): return
 	dispatch(owner,"direct_item_heal_positive",at,{})
 
 func dispatch(owner: PartyMemberState, event: String, at: int, details: Dictionary) -> void:
-	if dispatching or sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or owner.hp <= 0 or int(owner.cultivation.get("order",0)) < 1: return
+	if dispatching or sim == null or sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or owner == null or owner.hp <= 0 or int(owner.cultivation.get("order",0)) < 1: return
 	# Snapshot once. Each stack may spend one paper; later stacks recheck benefit.
 	var candidates: Array = []
 	for entry: Dictionary in sim.cultivation.ordered(owner):
 		var id: String = entry.instance_id
 		if not sim._definitions.has(id): continue
 		var item: ItemData = sim._definitions[id]
-		if item.category == "talisman" and subtype(item) == "passive" and item.effects[0].event == event: candidates.append(id)
+		if item.category == "talisman" and subtype(item) == "passive" and not item.effects.is_empty() and item.effects[0].get("event","") == event: candidates.append(id)
 	dispatching = true
 	for id: String in candidates:
 		if owner.hp <= 0 or not sim.timeline.timers.has(id) or sim.timeline.blocked(id,at) or owner.paralyzed_until > at: continue
 		var item: ItemData = sim._definitions[id]
 		var e: Dictionary = item.effects[0]
 		var target: PartyMemberState = details.get("target")
-		var stamina_cap := floorf(owner.maximum("stamina")*2.0/3.0)
-		var spirit_cap := floorf(owner.maximum("spirit")*2.0/3.0)
+		var cap_num := float(e.get("cap_numerator",2))
+		var cap_den := maxf(1.0,float(e.get("cap_denominator",3)))
+		var stamina_cap := floorf(owner.maximum("stamina")*cap_num/cap_den)
+		var spirit_cap := floorf(owner.maximum("spirit")*cap_num/cap_den)
 		var value := 0.0
 		match e.op:
 			"passive_barrier_on_break": value = minf(e.amount,sim.t01.barrier_capacity(owner)-owner.barrier)
@@ -220,7 +244,7 @@ func dispatch(owner: PartyMemberState, event: String, at: int, details: Dictiona
 		if value <= 0: continue
 		var source := sim.t01.item_source(id).merged({"kind":"passive","category":"talisman","stamina_cost":0,"spirit_cost":0})
 		sim.record_trace.begin(sim.t01.record_source(owner,source),at,"equipment_event")
-		sim.state.item_runtime[id].activation_count += 1
+		if sim.state.item_runtime.has(id): sim.state.item_runtime[id].activation_count += 1
 		sim.item_rules.activated(id)
 		sim.t01.emit("item_activated",at,source)
 		match e.op:

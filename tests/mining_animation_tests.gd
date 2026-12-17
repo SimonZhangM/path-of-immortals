@@ -67,7 +67,9 @@ func run() -> void:
 		var started := Time.get_ticks_msec()
 		var already_played: float = (map.gathering_animation.sprite.frame + map.gathering_animation.sprite.frame_progress) / animation_fps()
 		check(map.event_state.phase == "gathering_animation" and map.travel.paused, "confirmed mine enters locked playback")
-		check(not map.player.visible and not map.gathering_dialog.visible and not map.gathering_result.visible, "only centered tool animation shown before reward")
+		var node_position: Vector2 = map.travel.node_positions[event.point_id]
+		check(map.player.is_visible_in_tree() and map.player.position.is_equal_approx(node_position) and map.player.animation == &"idle", "idle player visible at gathering node during playback")
+		check(map.gathering_animation.visible and not map.gathering_dialog.visible and not map.gathering_result.visible, "centered tool plays before reward")
 		check_layout(map)
 		check_no_shade(map)
 		var view: MapGatheringAnimation = map.gathering_animation
@@ -96,7 +98,8 @@ func run() -> void:
 		var elapsed := already_played + (Time.get_ticks_msec() - started) / 1000.0
 		# Frame durations above are authoritative. Wall time here also includes
 		# synchronous snapshot/restore assertions and is diagnostic only.
-		check(view.sprite.frame == count - 1 and not view.visible and map.player.visible and map.gathering_result.visible, "inclusive last frame then result and original actor restored")
+		check(view.sprite.frame == count - 1 and not view.visible and map.gathering_result.visible, "inclusive last frame then result")
+		check(map.player.is_visible_in_tree() and map.player.position.is_equal_approx(node_position), "player remains at the gathering node after playback")
 		check(map.loadout.snapshot() == committed, "animation completion makes no extra state change")
 		print("%s TIMING: %d days, %d frames, %.3f seconds" % [animation_label(), forecast.days, count, elapsed])
 		var invalid: Dictionary = committed.duplicate(true)
@@ -115,7 +118,11 @@ func run() -> void:
 	var saved: Dictionary = map.loadout.snapshot()
 	await dispose_map(map)
 	map = await new_map()
-	await arrive(map, "base.map.quyu.qingshihewan.point." + animation_nodes()[0])
+	var interrupted_point: String = "base.map.quyu.qingshihewan.point." + animation_nodes()[0]
+	await arrive(map, interrupted_point)
+	if not map.gathering_result.visible:
+		check(map._try_start_event(interrupted_point, "click", true), "click resumes pending interrupted harvest")
+		await settle()
 	check(map.event_state.phase == "gathering_reward" and not map.gathering_animation.visible and map.player.visible, "interrupted pending offer resumes directly at result")
 	check(map.loadout.gathering_offers == saved.gathering_offers and map.loadout.calendar == saved.calendar, "restart preserves result and date")
 	await dispose_map(map)
@@ -124,7 +131,6 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 func render_previews(map: Node, options: MapGatheringOptions) -> void:
-	map.player.hide()
 	var cases: Array = []
 	cases.append([Vector2i(2560, 1440), 1.25, animation_nodes()[0]])
 	cases.append([Vector2i(1920, 1080), 1.75, animation_nodes()[-1]])
@@ -149,7 +155,7 @@ func render_previews(map: Node, options: MapGatheringOptions) -> void:
 		await settle()
 		check_layout(map)
 		check_no_shade(map)
-		check(map.content.position == camera_position and map.player.position == player_position, "animation does not move camera or map player")
+		check(map.content.position == camera_position and map.player.is_visible_in_tree() and map.player.position == player_position, "animation keeps camera still and map player visible at node")
 		check(map.map_to_screen(player_position).distance_to(map.size * 0.5) > 50, "preview node is not the viewport center")
 		# Presentation-only pan, no mouse path or gameplay transaction is exercised.
 		map.content.position += Vector2(-74, 23)

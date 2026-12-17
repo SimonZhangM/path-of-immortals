@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.hepandaotian.encounter_n29",
+  "type": "encounter",
+  "point_id": "base.map.quyu.hepandaotian.point.n29",
+  "trigger": "arrival",
+  "title": "古树北径",
+  "presentation": {
+    "illustration": "res://assets/battle-hepandaotian-04-N29.png"
+  },
+  "description": "头顶的枝叶间传来一声铃响，转眼又静了下来。",
+  "enemy_id": "base.enemy.xianlinglingdiao",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

@@ -1,8 +1,31 @@
-extends "res://tests/equipment_revision_tests.gd"
+extends SceneTree
 const A = preload("res://scripts/core/game_achievements.gd")
 const Controller = preload("res://scripts/map/map_achievement_controller.gd")
 const OUT := "res://artifacts/achievements-20261127/tests/"
+var checks := 0
+var failures := 0
+var registry := ContentRegistry.new()
 var state: MapLoadoutState
+
+func _initialize() -> void: run.call_deferred()
+
+func check(ok: bool, label: String) -> void:
+	checks += 1
+	if not ok:
+		failures += 1
+		push_error(label)
+
+func actor() -> PartyMemberState:
+	var raw := registry.get_character("base.character.chen_yu").duplicate(true)
+	raw.max_hp = 500
+	raw.max_stamina = 300
+	raw.max_spirit = 300
+	raw.cultivation_rank = "base.cultivation.qi_refining"
+	var member := PartyMemberState.new(raw, registry)
+	member.board = null
+	member.reset_resources()
+	member.inventory = InventoryState.new(registry, Vector2i(8, 8))
+	return member
 
 func fresh() -> MapLoadoutState:
 	registry=ContentRegistry.new()

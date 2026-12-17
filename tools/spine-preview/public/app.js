@@ -45,7 +45,14 @@ async function openOriginal(view) {
 function release(view) { renderer.release(view.images); for (const image of view.images.values()) image.close?.(); view.images.clear(); view.effect = null; }
 function fillAnimations(select, item, value) {
   select.replaceChildren();
-  for (const name of item.animations.length ? item.animations : ['静态姿势']) { const option = new Option(name, item.animations.length ? name : ''); select.add(option); }
+  for (const name of item.animations.length ? item.animations : ['静态姿势']) {
+    let caption = item.sequences?.casterShield && name === '命中' ? '武器收束' : name;
+    if (item.sequences?.enemyImpact && name === '原地施法') caption = '己方阵盘';
+    if (name === '武器藤扣' && item.id === 'canglan/base.spell.earth_03') caption = '武器石扣';
+    select.add(new Option(caption, item.animations.length ? name : ''));
+  }
+  if (item.sequences?.casterShield) select.add(new Option('护身灵盾', '护身灵盾'));
+  if (item.sequences?.enemyImpact) select.add(new Option('敌方阵盘 · 逆风', '敌方阵盘'));
   if (value !== undefined) select.value = value;
   select.disabled = !item.animations.length;
 }
@@ -55,6 +62,10 @@ function animationPages(item, animation) {
   if (item.format === 'sequence') {
     for (const phase of sequencePhases(animation, item.sequences)) {
       const seq = item.sequences[phase];
+      if (seq.originals) {
+        for (const original of seq.originals) pages.add(original);
+        continue;
+      }
       for (let frame = 0; frame < seq.frameCount; frame++) pages.add(seq.frames[frame] || seq.sheet);
     }
   } else {

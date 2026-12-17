@@ -5,7 +5,8 @@ class InsetButtonStyle extends StyleBox:
 
 	func _draw(canvas_item: RID, rect: Rect2) -> void:
 		var inner := rect.grow(-6.0)
-		var radius := 20.0
+		if inner.size.x <= 0.0 or inner.size.y <= 0.0: return
+		var radius := minf(20.0, minf(inner.size.x, inner.size.y) * 0.5)
 		var corners := [Vector2(inner.end.x,inner.position.y),inner.end,Vector2(inner.position.x,inner.end.y),inner.position]
 		var angles := [PI,-PI/2.0,0.0,PI/2.0]
 		var outline := PackedVector2Array()
@@ -30,7 +31,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_config = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/system_menu.json"))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/system_menu.json"))
+	_config = parsed if parsed is Dictionary else {}
 	var shade := ColorRect.new()
 	shade.color = Color(0,0,0,0.6)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,12 +42,12 @@ func _ready() -> void:
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(canvas)
 	var art := TextureRect.new()
-	art.texture = load(_config.texture)
+	art.texture = load(str(_config.get("texture", ""))) as Texture2D
 	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.size = art.texture.get_size()
+	canvas.size = art.texture.get_size() if art.texture != null else Vector2(1024, 1536)
 	canvas.add_child(art)
 	art.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for spec in _config.buttons:
+	for spec in _config.get("buttons", []):
 		var button := Button.new()
 		button.name = spec.id
 		button.position = Vector2(spec.rect[0],spec.rect[1])
@@ -77,6 +79,7 @@ func _ready() -> void:
 	_layout()
 
 func _layout() -> void:
-	var ratio := float(_config.scale_at_1440)*minf(size.x/2560.0,size.y/1440.0)
+	if canvas == null or _config.is_empty(): return
+	var ratio := float(_config.get("scale_at_1440", 1.0))*minf(size.x/2560.0,size.y/1440.0)
 	canvas.scale = Vector2.ONE*ratio
 	canvas.position = (size-canvas.size*ratio)*0.5

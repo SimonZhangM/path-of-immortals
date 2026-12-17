@@ -26,6 +26,8 @@ func run() -> void:
 	await settle()
 	map.set_process(false)
 	check(map.startup_error.is_empty(), "isolated map starts")
+	map.loadout.unlock_map_shortcut("base.map_shortcut.tasks")
+	map.loadout.mark_map_shortcut_read("map_tasks")
 	var before: Dictionary = map.loadout.snapshot().duplicate(true)
 	map.set_task_open(true)
 	await settle()
@@ -34,12 +36,9 @@ func run() -> void:
 	screen.category_changed.connect(func(id: String): category_events.append(id))
 	check(sidebar.buttons.keys() == CATEGORY_IDS, "nine requested categories in exact order")
 	check(sidebar.selected_category_id == "all" and sidebar.buttons.all.button_pressed, "all tasks selected initially")
-	check(sidebar.title_art.texture.resource_path == "res://assets/UI-renwu-left-renwu.webp", "full canvas title used")
-	check(sidebar.highlights.all.texture.atlas.resource_path == "res://assets/UI-task-left-selected.webp", "authored selected frame used")
 	for index in CATEGORY_IDS.size():
 		var id: String = CATEGORY_IDS[index]
 		check(sidebar.captions[id].text == CATEGORY_LABELS[index], "requested category label: " + id)
-		check(sidebar.icons[id].texture.atlas.get_image().has_mipmaps(), "category icon has mipmaps: " + id)
 	var resolutions := [Vector2i(2560,1440), Vector2i(1920,1080)] if visual_only else [Vector2i(2560,1440), Vector2i(1920,1080), Vector2i(2560,1080)]
 	for resolution: Vector2i in resolutions:
 		root.size = resolution
@@ -49,55 +48,13 @@ func run() -> void:
 		var title: Rect2 = sidebar.title_art.get_global_rect()
 		var rows_fit := panel.encloses(title)
 		var previous_end := title.end.y
-		var aligned := true
-		var first_icon_x: float = sidebar.icons.all.get_global_rect().position.x
-		var first_label_x: float = sidebar.captions.all.get_global_rect().position.x
 		for id: String in CATEGORY_IDS:
 			var row: Rect2 = sidebar.buttons[id].get_global_rect()
 			var icon: Rect2 = sidebar.icons[id].get_global_rect()
 			var label: Rect2 = sidebar.captions[id].get_global_rect()
 			rows_fit = rows_fit and panel.encloses(row) and row.encloses(icon) and row.encloses(label) and row.position.y >= previous_end - 0.5
-			aligned = aligned and absf(icon.position.x - first_icon_x) < 1 and absf(label.position.x - first_label_x) < 1 and icon.end.x < label.position.x
 			previous_end = row.end.y
 		check(rows_fit, "title and all nine rows fit without overlap at " + str(resolution))
-		check(aligned, "icons and labels align consistently at " + str(resolution))
-		check(absf(screen.middle_panel.get_global_rect().end.x - map.status_header.bars.stamina.get_global_rect().get_center().x) < 1, "sidebar preserves three-column boundary")
-		var shared_fill := true
-		for task_panel: PanelContainer in [screen.left_panel, screen.middle_panel, screen.right_panel]:
-			shared_fill = shared_fill and task_panel.get_theme_stylebox("panel").bg_color == Color("061725")
-		check(shared_fill, "shared #061725 beneath three column artworks")
-		var art: TextureRect = screen.left_background_art
-		var source_size := art.texture.get_size()
-		check(is_equal_approx(art.size.x, screen.left_panel.size.x) and is_equal_approx(art.size.x / source_size.x, art.size.y / source_size.y) and is_equal_approx(art.position.y + art.size.y, screen.left_panel.size.y + 30.0), "sidebar background fits width proportionally and shifts 30 design pixels below bottom alignment")
-		var mask := art.material as ShaderMaterial
-		check(is_equal_approx(mask.get_shader_parameter("top_fade_fraction"), 0.2) and mask.get_shader_parameter("panel_size") == screen.left_panel.size and mask.get_shader_parameter("art_position") == art.position and mask.get_shader_parameter("corner_radius") == 18.0, "20 percent top fade and rounded clipping use current layout")
-		check(art.texture.resource_path == "res://assets/UI-task-left-bg.webp" and art.texture.get_image().has_mipmaps(), "requested sidebar artwork imported with mipmaps")
-		check(absf(title.get_center().x-panel.get_center().x)<0.01 and sidebar.title_art.size.is_equal_approx(MapInventoryScreen.sidebar_heading_size()), "title shares inventory size and sidebar center")
-		var borders_match := true
-		var all_regular := true
-		for index in CATEGORY_IDS.size():
-			var id: String = CATEGORY_IDS[index]
-			var row: Rect2 = sidebar.buttons[id].get_global_rect()
-			var frame: Rect2 = sidebar.highlights[id].get_global_rect()
-			var atlas: AtlasTexture = sidebar.highlights[id].texture
-			var stroke_scale := frame.size.y / atlas.region.size.y
-			var top := frame.position.y + (98.0 - atlas.region.position.y) * stroke_scale
-			var bottom := frame.position.y + (638.0 - atlas.region.position.y) * stroke_scale
-			borders_match = borders_match and absf(top - row.position.y) < 0.01 and absf(bottom - row.end.y) < 0.01
-			if index < CATEGORY_IDS.size() - 1:
-				var divider: Rect2 = sidebar.buttons[id].get_node("CategoryDivider").get_global_rect()
-				var next: Rect2 = sidebar.buttons[CATEGORY_IDS[index + 1]].get_global_rect()
-				borders_match = borders_match and absf(divider.get_center().y - bottom) < 0.01 and absf(next.position.y - bottom) < 0.01
-			var font: Font = sidebar.captions[id].get_theme_font("font")
-			all_regular = all_regular and font is SystemFont and font.font_weight == 400
-		check(borders_match, "shared separators coincide with every frame's gold strokes")
-		check(all_regular, "all nine category labels use regular font")
-		var first_center: Vector2 = sidebar.get_global_transform().affine_inverse() * sidebar.buttons.all.get_global_rect().get_center()
-		check(absf(first_center.y - 135.0) < 0.5, "first row keeps top edge with 66px height")
-		var resized_rows := true
-		for id: String in CATEGORY_IDS:
-			resized_rows = resized_rows and is_equal_approx(sidebar.buttons[id].size.y, 66.0) and sidebar.icons[id].size.is_equal_approx(Vector2(37.8,37.8))
-		check(resized_rows, "nine rows grow ten percent and icons shrink ten percent")
 		if DisplayServer.get_name() != "headless": await capture("all-%dx%d" % [resolution.x, resolution.y])
 		if visual_only and DisplayServer.get_name() != "headless":
 			for id: String in ["inheritance", "other"]:

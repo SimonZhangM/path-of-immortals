@@ -1,0 +1,38 @@
+{
+  "id": "base.organ.libeilingxie_liwenxiejia",
+  "name": "砾纹蟹甲",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-libeilingxie-liwenxiejia.png",
+  "cooldown": 7.0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 20,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "嵌砾"
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 2
+    }
+  ],
+  "material_tags": [
+    "base.material_type.shell",
+    "base.material_type.stone"
+  ]
+}

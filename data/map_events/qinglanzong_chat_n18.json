@@ -4,7 +4,7 @@
   "point_id": "base.map.quyu.qinglanzong.point.n18",
   "trigger": "click",
   "title": "任务堂",
-  "description": "各类委托在此汇集，可向方知礼询问委托与宗门贡献的相关事务。",
+  "description": "方知礼 · 任务堂管事　委托的规矩、宗门贡献的用处，都可问他。",
   "leave_label": "离开任务堂",
   "presentation": {
     "background": "res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp",

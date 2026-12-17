@@ -21,6 +21,17 @@ func shot(label: String) -> void:
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png("res://artifacts/battle-map-" + label + ".png")
 
+func check_entry_fade(map) -> void:
+	var synchronized := true
+	var saw_fade := false
+	while current_scene == map:
+		saw_fade = saw_fade or (presentation._cover.modulate.a > 0.0 and presentation._cover.modulate.a < 1.0)
+		for view in [map.content, map.status_header, map.shortcut_bar, map.encounter_dialog]:
+			if not view.is_visible_in_tree(): synchronized = false
+		await process_frame
+	check(saw_fade and synchronized, "encounter, map, header and shortcuts stay together throughout fade-out")
+	check(not map.visible and not map.encounter_dialog.visible, "encounter closes when the retained map hides")
+
 func _run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, false)
@@ -44,28 +55,26 @@ func _run() -> void:
 	map._confirm_encounter()
 	while not presentation.transitioning: await process_frame
 	var start := Time.get_ticks_msec()
-	check(not map.encounter_dialog.visible, "fade uses actual map, not encounter popup")
-	await create_timer(0.7).timeout
+	var fade_seconds: float = presentation.BATTLE_FADE
 	check(current_scene == map and presentation._cover.material == null, "uniform full-screen fade rather than directional wipe")
-	check(presentation._cover.modulate.a > 0.2 and presentation._cover.modulate.a < 0.8, "fade-out is visibly gradual")
 	check(presentation.music_state == "pausing", "map audio fades with first half")
 	# Do not synchronously read back/encode a 2K screenshot inside timed fades.
 	# That stalls the main thread; capture final layouts after timing assertions.
-	while current_scene == map: await process_frame
+	await check_entry_fade(map)
 	var battle := current_scene
 	var manager: GameManager = battle.get_node("GameManager")
 	var ui = battle.get_node("MainUI")
 	print("MIDPOINT SECONDS: ", (Time.get_ticks_msec() - start) / 1000.0)
-	check(absf((Time.get_ticks_msec() - start) / 1000.0 - 1.0) < 0.25, "scene swaps at 1s black midpoint")
+	check(absf((Time.get_ticks_msec() - start) / 1000.0 - fade_seconds) < 0.25, "scene swaps at black midpoint")
 	check(presentation.music.stream_paused, "map music paused at black")
 	check(ui.game_audio.music.playing and ui.game_audio.music.volume_linear < 0.1, "battle music starts at zero gain")
-	await create_timer(0.6).timeout
+	await create_timer(fade_seconds * 0.5).timeout
 	check(ui.game_audio.music.volume_linear > 0.05 and ui.game_audio.music.volume_linear < 0.5, "battle music fades in while revealing")
 	check(manager.simulation.state.time_usec == 0, "no combat time elapses during reveal")
 	while presentation.transitioning: await process_frame
 	manager.set_process(false)
 	print("TRANSITION SECONDS: ", (Time.get_ticks_msec() - start) / 1000.0)
-	check(absf((Time.get_ticks_msec() - start) / 1000.0 - 2.0) < 0.3, "total battle transition 2s")
+	check(absf((Time.get_ticks_msec() - start) / 1000.0 - 2.0 * fade_seconds) < 0.3, "battle transition includes both fades")
 	check(is_equal_approx(ui.game_audio.music.volume_linear, db_to_linear(-6)), "battle music reaches full gain at reveal end")
 	check(manager.party[0].definition.id == snapshot.character.id and manager.party[0].definition.portrait == snapshot.character.portrait, "current player identity and portrait passed through")
 	check(manager.party[0].hp == 41 and manager.party[0].stamina == 37, "current resources preserved, no fake companion bonuses")
@@ -155,7 +164,7 @@ func _run() -> void:
 	while presentation.transitioning: await process_frame
 	var error: String = result.error
 	check(error.is_empty() and current_scene.has_method("_try_start_event"), "return transition succeeds")
-	check(absf((Time.get_ticks_msec() - start) / 1000.0 - 2.0) < 0.5, "return also 1+1s")
+	check(absf((Time.get_ticks_msec() - start) / 1000.0 - 2.0 * fade_seconds) < 0.5, "return uses the same fade duration")
 	check(not presentation.music.stream_paused and presentation.music_state == "playing", "map resumes at full gain after return")
 	check(presentation.music.get_playback_position() >= offset, "map resumes rather than restarts")
 	# A nonempty real roster is also respected; it does not restore both old test allies.

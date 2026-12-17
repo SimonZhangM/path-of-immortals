@@ -23,9 +23,12 @@ func _ready() -> void:
 		if available(): locate(entry))
 	map.status_header.tasks_button.pressed.connect(toggle_shown)
 	map.loadout.changed.connect(refresh)
+	map.loadout.map_shortcuts_changed.connect(refresh)
 	map.event_state.encounter_changed.connect(func(_event_id: String): refresh())
 	map.resized.connect(_layout)
-	map.get_node("/root/GameSettings").settings_changed.connect(_hint)
+	var settings := map.get_node_or_null("/root/GameSettings")
+	if settings != null and not settings.settings_changed.is_connected(_hint):
+		settings.settings_changed.connect(_hint)
 	_hint()
 	_shown = bool(map.loadout.quest_tracking.shown)
 	tracker.visible = _shown
@@ -39,6 +42,9 @@ func _hint() -> void:
 func available() -> bool:
 	return map.can_use_region_header_action()
 
+func can_toggle() -> bool:
+	return map.can_use_region_header_action(true)
+
 func _sync_visibility() -> void:
 	var shown := bool(map.loadout.quest_tracking.shown)
 	if shown == _shown: return
@@ -48,7 +54,7 @@ func _sync_visibility() -> void:
 	var current := tracker.modulate.a
 	tracker.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if shown else Control.MOUSE_BEHAVIOR_DISABLED
 	tracker.show()
-	_reveal_tween = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_reveal_tween = create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	_reveal_tween.tween_method(_set_reveal, current, target, 0.15 * absf(target - current))
 	if not shown: _reveal_tween.tween_callback(tracker.hide)
 
@@ -57,11 +63,12 @@ func _set_reveal(amount: float) -> void:
 	_layout()
 
 func set_shown(shown: bool) -> void:
-	if not available() or map.loadout.quest_tracking.shown==shown: return
+	if not can_toggle() or map.loadout.quest_tracking.shown==shown: return
 	var next: Dictionary = map.loadout.quest_tracking.duplicate(true)
 	next.shown = shown
 	last_error = QuestTracking.commit(map.loadout,next,map.inventory_save_path)
-	if not last_error.is_empty(): push_warning(last_error)
+	if last_error.is_empty(): map._saved_loadout_revision = map.loadout.revision
+	else: push_warning(last_error)
 	_sync_visibility()
 
 func toggle_shown() -> void:
@@ -71,12 +78,15 @@ func toggle_task(id: String) -> void:
 	if not map.is_task_open(): return
 	var result := QuestTracking.toggle(map.loadout.quest_tracking,id,QuestTracking.entries(map.loadout))
 	last_error = result.error
-	if last_error.is_empty(): last_error = QuestTracking.commit(map.loadout,result.tracking,map.inventory_save_path)
+	if last_error.is_empty():
+		last_error = QuestTracking.commit(map.loadout,result.tracking,map.inventory_save_path)
+		if last_error.is_empty(): map._saved_loadout_revision = map.loadout.revision
 	map.task_screen.detail_body.set_tracking_error(last_error)
 
 func refresh() -> void:
 	var entries := QuestTracking.ordered(map.loadout.quest_tracking,QuestTracking.entries(map.loadout))
 	tracker.display(entries)
+	tracker.set_list_available(map._shortcut_available("map_tasks"))
 	_sync_visibility()
 	var targets := []
 	for entry: Dictionary in entries: targets.append_array(_available_markers(entry))
@@ -95,6 +105,8 @@ func _available_markers(entry: Dictionary) -> Array:
 	# Authored story destinations and transit guidance are independent of the
 	# ordinary service/event at that point and retain their existing behavior.
 	return targets.filter(func(target: Dictionary):
+		if not RiverQuest.point_allowed(map.loadout,target.point_id): return false
+		if target.get("story_target",false): return true
 		var event_id: String = map.event_state.registry.by_point.get(target.point_id,"")
 		var event: Dictionary = map.event_state.registry.events.get(event_id,{})
 		return event.get("type","") not in ["encounter","gathering","chest"] or map.event_state.target_available(target.point_id))
@@ -131,7 +143,7 @@ func _refresh_markers(targets: Array) -> void:
 		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		anchor.add_child(art)
-		var tween := art.create_tween().set_loops()
+		var tween := art.create_tween().set_ignore_time_scale(true).set_loops()
 		tween.tween_property(art,"position:y",art.position.y-7,0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 		tween.tween_property(art,"position:y",art.position.y,0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
@@ -144,6 +156,21 @@ func point_at_marker(pointer: Vector2) -> String:
 		if art.is_visible_in_tree() and Rect2(Vector2.ZERO,art.size).has_point(art.get_global_transform_with_canvas().affine_inverse()*canvas_point):
 			return str(anchor.get_meta("point_id"))
 	return ""
+
+func has_targets(entry: Dictionary) -> bool:
+	var events: Dictionary = map.event_state.registry.events if map.event_state!=null else {}
+	return not navigation.targets_for(entry,map.definition.id,events).is_empty()
+
+func _center_on_nearest(candidates: Array) -> void:
+	candidates.sort_custom(func(a: Dictionary,b: Dictionary):
+		return map.player.position.distance_squared_to(map.travel.node_positions[a.point_id])<map.player.position.distance_squared_to(map.travel.node_positions[b.point_id]))
+	var point: Vector2 = map.travel.node_positions[candidates[0].point_id]
+	var area: Rect2 = map.map_viewport.get_rect()
+	if _shown and tracker.visible:
+		area.size.x = maxf(1,tracker.position.x-area.position.x-12*tracker.scale.x)
+	map.content.position = area.get_center()-map.map_viewport.position-point*map.content.scale
+	map._clamp_position()
+	map._end_drag()
 
 func locate_selected(id: String) -> void:
 	if not map.is_task_open(): return
@@ -160,18 +187,34 @@ func locate(entry: Dictionary) -> void:
 	if map.is_task_open(): map.set_task_open(false)
 	if not local.is_empty():
 		# Several valid gathering nodes: center on the nearest without walking.
-		local.sort_custom(func(a: Dictionary,b: Dictionary):
-			return map.player.position.distance_squared_to(map.travel.node_positions[a.point_id])<map.player.position.distance_squared_to(map.travel.node_positions[b.point_id]))
-		var point: Vector2 = map.travel.node_positions[local[0].point_id]
-		var area: Rect2 = map.map_viewport.get_rect()
-		if tracker.visible:
-			area.size.x = maxf(1,tracker.position.x-area.position.x-12*tracker.scale.x)
-		map.content.position = area.get_center()-map.map_viewport.position-point*map.content.scale
-		map._clamp_position()
-		map._end_drag()
+		_center_on_nearest(local)
+		return
+	var local_all := []
+	var remote_targets := []
+	var has_suppressed_local := false
+	for target: Dictionary in targets:
+		if target.map_id==map.definition.id:
+			if not bool(target.get("point_marker",true)) or not RiverQuest.point_allowed(map.loadout,target.point_id):
+				has_suppressed_local = true
+			elif map.travel.node_positions.has(target.point_id):
+				local_all.append(target)
+		else:
+			remote_targets.append(target)
+	# If local resource targets are all on cooldown, guide to remote regions first,
+	# or center on the nearest local node instead of closing silently.
+	if not has_suppressed_local and not remote_targets.is_empty():
+		map.set_world_map_open(true)
+		if map.is_world_map_open(): map.world_map.show_quest_targets(remote_targets)
+		return
+	if not local_all.is_empty():
+		_center_on_nearest(local_all)
 		return
 	# An explicitly suppressed local target must not redirect to the world map.
-	for target: Dictionary in targets:
-		if target.map_id==map.definition.id: return
+	if has_suppressed_local: return
 	map.set_world_map_open(true)
 	if map.is_world_map_open(): map.world_map.show_quest_targets(targets)
+
+func _exit_tree() -> void:
+	var settings := get_node_or_null("/root/GameSettings")
+	if settings != null and settings.settings_changed.is_connected(_hint):
+		settings.settings_changed.disconnect(_hint)

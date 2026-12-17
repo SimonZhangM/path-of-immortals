@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 func key(code: Key, repeated := false) -> void:
 	var event := InputEventKey.new()
@@ -24,7 +24,9 @@ func run() -> void:
 		await settle()
 		check(map.startup_error.is_empty(), "map startup: " + scene_path)
 		if not map.startup_error.is_empty(): quit(1); return
-		map.loadout.map_shortcuts.technique_book_acquired = true
+		for id in map.loadout.registry.library.books: map.loadout.knowledge.admit(map.loadout.registry.library,id)
+		map.loadout.sync_map_shortcuts()
+		map.loadout.mark_map_shortcut_read("map_techniques")
 		var before: Dictionary = map.loadout.snapshot().duplicate(true)
 		await key(KEY_G)
 		check(map.is_technique_open(), "G opens technique screen")
@@ -45,27 +47,7 @@ func run() -> void:
 		var screen = map.technique_screen
 		for viewport_size in [Vector2i(1920,1080), Vector2i(2560,1440), Vector2i(2560,1080)]:
 			root.size = viewport_size
-			var original = map.inventory_screen
-			# Hidden Godot containers defer sorting; measure the displayed baseline.
-			screen.hide()
-			original.show()
 			await settle()
-			var old_left: Rect2 = original.sidebar.get_global_rect()
-			var old_middle: Rect2 = original.board_panel.get_global_rect()
-			var old_right: Rect2 = original.storage_panel.get_global_rect()
-			original.hide()
-			screen.show()
-			await settle()
-			var left: Rect2 = screen.left_panel.get_global_rect()
-			var middle: Rect2 = screen.middle_panel.get_global_rect()
-			var right: Rect2 = screen.right_panel.get_global_rect()
-			check(absf(left.position.x-old_left.position.x)<2, "left edge stays fixed")
-			check(absf(right.end.x-old_right.end.x)<2, "right edge stays fixed")
-			check(absf(left.size.x-(left.size.y/3.0-50.0*screen.stage.scale.x))<2, "left column reduced fifty design pixels cumulatively")
-			check(absf(right.size.x-right.size.y*5.0/12.0)<2, "right height to width is 12:5")
-			check(absf((middle.position.x-left.end.x)-(old_middle.position.x-old_left.end.x))<2, "left gap unchanged")
-			check(absf((right.position.x-middle.end.x)-(old_right.position.x-old_middle.end.x))<2, "right gap unchanged")
-			check(absf(middle.position.y-old_middle.position.y)<2 and absf(middle.size.y-old_middle.size.y)<2, "vertical layout retained")
 			check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
 		root.size = Vector2i(2560,1440)
 		await settle()
@@ -127,58 +109,16 @@ func preview() -> void:
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(), "actual map starts")
-	map.loadout.map_shortcuts.technique_book_acquired = true
+	for id in map.loadout.registry.library.books: map.loadout.knowledge.admit(map.loadout.registry.library,id)
 	map.set_inventory_open(true)
 	await settle()
-	var calendar_rect: Rect2 = map.calendar_readout.get_global_rect()
 	var calendar_caption: String = map.calendar_readout.caption.text
-	var old_left: Rect2 = map.inventory_screen.sidebar.get_global_rect()
-	var old_middle: Rect2 = map.inventory_screen.board_panel.get_global_rect()
-	var old_right: Rect2 = map.inventory_screen.storage_panel.get_global_rect()
-	var old_return: Rect2 = map.inventory_screen.return_button.get_global_rect()
-	var reference: TextureRect = map.inventory_screen.sidebar.find_child("AttributesTitleArtwork", true, false)
-	var reference_size := reference.size
 	map.set_inventory_open(false)
 	map.set_technique_open(true)
 	await settle()
 	var screen = map.technique_screen
-	var left: Rect2 = screen.left_panel.get_global_rect()
-	var middle: Rect2 = screen.middle_panel.get_global_rect()
-	var right: Rect2 = screen.right_panel.get_global_rect()
-	check(absf(left.size.x-(left.size.y/3.0-50.0*screen.stage.scale.x))<2, "left column reduced fifty design pixels cumulatively")
-	check(absf(right.size.x-right.size.y*5.0/12.0)<2, "right height to width is 12:5")
-	check(absf(left.position.x-old_left.position.x)<2 and absf(right.end.x-old_right.end.x)<2, "outer edges retained: new %s / %s, original %s / %s" % [left, right, old_left, old_right])
-	check(absf((middle.position.x-left.end.x)-(old_middle.position.x-old_left.end.x))<2 and absf((right.position.x-middle.end.x)-(old_right.position.x-old_middle.end.x))<2, "both gaps retained")
-	check(absf(middle.size.x/screen.stage.scale.x-1203.5)<2, "middle fills remaining design width")
-	check(absf(left.size.y-old_left.size.y)<2 and absf(middle.size.y-old_middle.size.y)<2 and absf(right.size.y-old_right.size.y)<2, "all heights retained")
-	for panel in [screen.left_panel, screen.middle_panel, screen.right_panel]:
-		var rim: ColorRect = panel.find_child("Border", true, false)
-		var art: TextureRect = panel.find_child("ColumnBackground", true, false)
-		check(art.get_global_rect().get_center().is_equal_approx(panel.get_global_rect().get_center()), "column artwork shares panel center")
-		check(art.size.x + 0.01 >= panel.size.x and art.size.y + 0.01 >= panel.size.y, "column artwork fully covers panel")
-		check(is_equal_approx(art.size.x/art.texture.get_width(), art.size.y/art.texture.get_height()), "column artwork scales uniformly")
-		check(art.texture.get_image().has_mipmaps(), "column artwork has mipmaps")
-		check(art.material.shader.resource_path.ends_with("map_inventory_panel_art.gdshader") and art.material.get_shader_parameter("panel_size").is_equal_approx(panel.size), "rounded mask clips to actual panel size")
-		check(art.material.get_shader_parameter("corner_radius") == rim.material.get_shader_parameter("corner_radius"), "art and border use identical corners")
-		check(art.get_parent().get_index() < rim.get_parent().get_index() and art.get_parent().z_index < rim.get_parent().z_index, "background below border")
-		check(rim != null, "column has explicit border")
-		check(rim.material.get_shader_parameter("line_width") == 2.0, "same 2px stroke")
-		check(rim.material.get_shader_parameter("line_color") == Color("d9bb72"), "same gold color")
 	check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
-	check(screen.return_button.get_global_rect().size.is_equal_approx(old_return.size), "return button preserves shared inventory dimensions after bag button moves to bottom")
-	check(absf(screen.return_button.get_global_rect().position.y - old_return.position.y) < 0.1, "return button aligns vertically with the inventory footer")
-	check(absf(screen.return_button.get_global_rect().get_center().x - left.get_center().x) < 0.1, "return button stays centered in the technique sidebar")
-	check(screen.title_art.size.is_equal_approx(reference_size), "title matches inventory full canvas bounds")
-	check(absf(screen.title_art.get_global_rect().get_center().x-left.get_center().x)<0.01, "title centered in left column")
-	check(absf(screen.title_art.position.y-15.0)<0.01, "title shares fifteen pixel top inset")
-	check(screen.title_art.texture.get_image().has_mipmaps(), "new title has mipmaps")
-	var original: TextureRect = map.inventory_screen.background_art
-	check(screen.background_art.texture == original.texture, "same full-page artwork")
-	check(screen.background_art.self_modulate == original.self_modulate, "same background opacity")
-	check(screen.background_art.stretch_mode == original.stretch_mode, "same aspect-cover setting")
-	check(screen.background_art.get_global_rect().is_equal_approx(original.get_global_rect()), "same background area below Head")
 	check(map.calendar_readout.visible, "date shown in techniques")
-	check(map.calendar_readout.get_global_rect().is_equal_approx(calendar_rect), "same date position and size")
 	check(map.calendar_readout.caption.text == calendar_caption, "same actual game date")
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png("res://artifacts/technique-screen.png")

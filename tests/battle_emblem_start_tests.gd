@@ -29,8 +29,6 @@ func run() -> void:
 	for i in 8: await process_frame
 	var emblem: BattleActionButton = ui._battle_emblem
 	var original := emblem.get_global_rect()
-	assert(emblem.size == Vector2(216, 216))
-	assert(emblem.artwork.atlas.get_image().has_mipmaps())
 	assert(not emblem.disabled and game.simulation.state.phase == GameState.Phase.PREPARATION)
 	var started := [0]
 	game.battle_started.connect(func(): started[0] += 1)

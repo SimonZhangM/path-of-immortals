@@ -7,7 +7,6 @@ var selected_index := -1
 var cards: Array[Control] = []
 var accept_button: TextureButton
 var review_button: Button
-var pick_sound: AudioStreamPlayer
 var warning: RichTextLabel
 var _model: MapLoadoutState
 
@@ -28,12 +27,6 @@ func _init() -> void:
 	warning.add_theme_color_override("default_color",INK)
 	warning.set_meta("source_font_size",18)
 	_place(warning,Rect2(941,685,471,32))
-	pick_sound=AudioStreamPlayer.new()
-	preload("res://scripts/settings/game_settings.gd").ensure_audio_buses()
-	pick_sound.bus="Effects"
-	pick_sound.stream=GameAudio.STREAMS.pick
-	pick_sound.volume_db=-4
-	add_child(pick_sound)
 	set_busy(false)
 
 func present_choices(event: Dictionary, records: Array[Dictionary], categories: Dictionary, model: MapLoadoutState, error := "") -> void:
@@ -73,7 +66,11 @@ func set_busy(value: bool) -> void:
 	_busy=value
 	open_button.disabled=value or selected_index<0
 	later_button.disabled=value
-	for card in cards: card.busy=value
+	open_button.mouse_default_cursor_shape=CURSOR_ARROW if open_button.disabled else CURSOR_POINTING_HAND
+	later_button.mouse_default_cursor_shape=CURSOR_ARROW if value else CURSOR_POINTING_HAND
+	for card in cards:
+		card.busy=value
+		card.mouse_default_cursor_shape=CURSOR_ARROW if value else CURSOR_POINTING_HAND
 	_set_hover(open_button.is_hovered())
 
 func _set_hover(hovered: bool) -> void:

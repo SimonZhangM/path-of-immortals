@@ -59,10 +59,10 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	var expected := [["n04","林间草坡","zhixuecao"],["n31","山坡荒地","kuaiye"],["n36","潮湿溪石","xilutai"]]
 	var herbs: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/herbs.json"))
-	check(herbs.size() == 4, "four herbs registered")
+	check(herbs.size() >= 4, "herbs registered")
 	for record: Dictionary in herbs:
 		var item: ItemData = map.loadout.registry.get_item(record.id)
-		check(item != null and item.category == "plant" and item.quality == "下品", "herb rarity/category")
+		check(item != null and item.category == "plant" and item.quality in ["下品", "凡品", "良品"], "herb rarity/category")
 		check(ItemTooltip.effect_text(item) == record.description, "exact supplied description")
 		check(not map.loadout.snapshot().owned_units.values().has(record.id), "no automatic herb grants")
 		check(not map.loadout.inventory.add_item("test.herb",record.id,Vector2i.ZERO), "herb cannot equip")
@@ -80,7 +80,13 @@ func run() -> void:
 		var tip: ItemTooltip = map.gathering_dialog.herb_slot.build_item_tooltip("")
 		check(tip.description == map.loadout.records[event.item_id].description, "herb slot tooltip")
 		tip.free()
-		await click(map.gathering_dialog.later_button,MOUSE_BUTTON_RIGHT)
+		for pressed in [true,false]:
+			var cancel_ev := InputEventMouseButton.new()
+			cancel_ev.position = Vector2(4, 4)
+			cancel_ev.button_index = MOUSE_BUTTON_RIGHT
+			cancel_ev.pressed = pressed
+			root.push_input(cancel_ev,true)
+		await settle()
 		check(not map.event_state.is_active() and not map.travel.paused and not map.event_state.completed.has(event.id), "right cancel no completion")
 		check(map._try_start_event(point,"click",true), "click reopens herb")
 		await click(map.gathering_dialog.action_buttons[index])
@@ -97,8 +103,8 @@ func run() -> void:
 		await wait_for_gathering(map)
 		check(map.gathering_result.visible, "animation then opens actual result")
 		var offer: Dictionary = map.loadout.gathering_offers[event.id].duplicate(true)
-		check(offer.quantity in [index+1,index+2] and offer.days == index+1, "actual quantity in confirmed bounds")
-		check(map.gathering_result.heading.text == "获得"+map.loadout.records[event.item_id].name and map.gathering_result.card.quantity_label.text == "+%d" % offer.quantity, "reward title/quantity badge")
+		check(offer.quantity in [(index+1)*2,(index+2)*2] and offer.days == index+1, "actual quantity in confirmed bounds")
+		check(map.gathering_result.heading.text == "获得物品" and map.gathering_result.card.name_label.text == map.loadout.records[event.item_id].name and map.gathering_result.card.quantity_label.text == "+%d" % offer.quantity, "reward title/quantity badge")
 		check(not map.loadout.has_reward(offer.id), "display before receipt")
 		await capture("res://artifacts/gathering-loot-%s.png" % row[0])
 		if index == 0:

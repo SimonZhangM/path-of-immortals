@@ -20,6 +20,16 @@ func run() -> void:
 	current_scene = map
 	var state: MapLoadoutState = map.loadout
 	var fixture := state.snapshot()
+	# Trim ordinary loose stock within home warehouse capacity (100) so bulk deposit tests real ordinary transfer.
+	var placed_units := {}
+	for p: Dictionary in fixture.get("placements", []):
+		for uid: String in p.get("unit_ids", []): placed_units[uid] = true
+	var ordinary_kept := 0
+	for uid: String in fixture.owned_units.keys():
+		var item_id: String = fixture.owned_units[uid]
+		if placed_units.has(uid) or state.is_key_item(item_id) or item_id == GUIDE: continue
+		ordinary_kept += 1
+		if ordinary_kept > 20: fixture.owned_units.erase(uid)
 	for id: String in state.records:
 		if state.is_key_item(id) or id == GUIDE:
 			fixture.owned_units["test.key." + id] = id
@@ -54,7 +64,8 @@ func run() -> void:
 	handover.quests[RiverQuest.ID].active = "return_jade"
 	handover.quests[RiverQuest.ID].line = RiverQuest.data.scenes.return_jade.lines.size() - 1
 	handover.quests[RiverQuest.ID].reward_pending = true
-	handover.quests[RiverQuest.ID].location = {"map_id":RiverQuest.RIVER,"point_id":RiverQuest.data.scenes.return_jade.point_id}
+	handover.map_location = {"map_id":RiverQuest.RIVER,"point_id":RiverQuest.data.scenes.return_jade.point_id}
+	handover.quests[RiverQuest.ID].location = handover.map_location.duplicate(true)
 	check(state.restore(handover).is_empty(), "real handover fixture")
 	var before_handover := state.snapshot()
 	check(not RiverQuest.command(state, output + "/missing/save.json", "accept").is_empty(), "failed handover save rejected")
@@ -112,7 +123,7 @@ func run() -> void:
 		check(screen.is_item_document_open(), "real right-click opens letter")
 		if screen.is_item_document_open():
 			var reader: Control = screen.item_document
-			check(reader.body.text.begins_with("婉清：") and reader.page_label.text == "1 / 2", "first page uses approved letter")
+			check(reader.body.text.begins_with("晚晴：") and reader.page_label.text == "1 / 2", "first page uses approved letter")
 			check(is_equal_approx(reader.page_label.get_rect().get_center().x, reader.action.get_rect().get_center().x), "page center follows button")
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw

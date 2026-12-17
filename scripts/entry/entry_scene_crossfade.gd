@@ -15,8 +15,19 @@ func begin(destination: String, source: Control) -> void:
 		return
 	var focused := get_viewport().gui_get_focus_owner()
 	if focused != null: focused.release_focus()
-	await RenderingServer.frame_post_draw
-	var texture := ImageTexture.create_from_image(get_viewport().get_texture().get_image())
+	if DisplayServer.get_name() == "headless": await get_tree().process_frame
+	else: await RenderingServer.frame_post_draw
+	if not is_inside_tree():
+		_fail(source)
+		return
+	var image: Image = null
+	if DisplayServer.get_name() != "headless":
+		var viewport_texture := get_viewport().get_texture()
+		if viewport_texture != null: image = viewport_texture.get_image()
+	if image == null or image.is_empty():
+		image = Image.create(1, 1, false, Image.FORMAT_RGBA8)
+		image.fill(Color.BLACK)
+	var texture := ImageTexture.create_from_image(image)
 	snapshot = TextureRect.new()
 	snapshot.texture = texture
 	snapshot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -29,14 +40,18 @@ func begin(destination: String, source: Control) -> void:
 		_fail(source)
 		return
 	await get_tree().scene_changed
+	if not is_inside_tree():
+		active = false
+		return
 	_started = Time.get_ticks_usec()
 	_fading = true
 
 func _fail(source: Control) -> void:
 	if is_instance_valid(source):
 		source._navigating = false
-		source.error_label.text = "页面打开失败，请检查场景文件。"
-		source.error_label.show()
+		if is_instance_valid(source.error_label):
+			source.error_label.text = "页面打开失败，请检查场景文件。"
+			source.error_label.show()
 	active = false
 	queue_free()
 
@@ -52,6 +67,11 @@ func _process(_delta: float) -> void:
 		_advance_elapsed(float(Time.get_ticks_usec() - _started) / 1000000.0)
 
 func _advance_elapsed(seconds: float) -> void:
+	if snapshot == null:
+		active = false
+		_fading = false
+		queue_free()
+		return
 	progress = clampf(seconds / DURATION, 0.0, 1.0)
 	snapshot.modulate.a = 1.0 - smoothstep(0.0, 1.0, progress)
 	if progress >= 1.0:

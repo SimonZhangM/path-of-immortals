@@ -17,6 +17,7 @@ static func configuration_error(config: Variant) -> String:
 	return ""
 
 static func preview(state: MapLoadoutState, status: MapPlayerStatus, config: Dictionary) -> Dictionary:
+	if state == null or status == null: return {"error":"当前不能诊治。"}
 	if MountainSideQuests.outing_away(state,MountainSideQuests.QINGHE): return {"error":"清禾正在与你出游，回馆后再诊治。"}
 	if RiverQuest.doctor_away(state): return {"error":"清禾正在出诊，暂时不在医馆。"}
 	var error := configuration_error(config)
@@ -47,7 +48,7 @@ static func treat(state: MapLoadoutState, status: MapPlayerStatus, config: Dicti
 	if config.has("dialogue_unlock_flag"):
 		candidate.narrative.flags[config.dialogue_unlock_flag] = true
 	candidate.spirit_stones -= int(result.fee)
-	if not candidate.growth.is_empty(): candidate.growth.resources.hp=CultivationGrowth.cents(float(result.after))
+	if not candidate.growth.is_empty() and candidate.growth.get("resources") is Dictionary: candidate.growth.resources.hp=CultivationGrowth.cents(float(result.after))
 	var error := MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return {"error":error}
 	error = state.restore(candidate.snapshot())
@@ -55,4 +56,5 @@ static func treat(state: MapLoadoutState, status: MapPlayerStatus, config: Dicti
 	# Follow the existing map resource lifecycle: publish recovery only after
 	# currency is safely saved, without touching stamina, spirit or calendar.
 	status.set_resource("hp",float(result.after))
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "clinic_treatment")
 	return result

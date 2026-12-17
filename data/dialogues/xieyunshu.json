@@ -77,7 +77,7 @@
         },
         {
           "speaker": "player",
-          "text": "我叫张辰宇，在镇上的药材铺做学徒，先来看看。"
+          "text": "我叫{player.full_name}，在镇上的药材铺做学徒，先来看看。"
         },
         {
           "speaker": "npc",
@@ -94,6 +94,36 @@
       ],
       "set_facts": [
         "base.story.xieyunshu.name_known"
+      ],
+      "variants": [
+        {
+          "id": "after_pharmacy",
+          "requires_flags": [
+            "base.story.qinglanchujie.pharmacy_done"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "来看看宗里的低阶法器和丹药？"
+            },
+            {
+              "speaker": "npc",
+              "text": "我叫谢云舒，是青岚宗的外门弟子，跟顾师兄来镇上当值。你想找什么，先跟我说说。"
+            },
+            {
+              "speaker": "player",
+              "text": "我叫{player.full_name}，先前在镇上的药材铺学过识药，先来看看。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那你认药应该比我熟。正好，你看不明白的器具可以问我，我有拿不准的药材，也能问问你。"
+            },
+            {
+              "speaker": "npc",
+              "text": "不过先看你的，我可不能一见面就把客人拉来帮忙。😄"
+            }
+          ]
+        }
       ]
     },
     "base.dialogue.xieyunshu.shop.01": {
@@ -102,7 +132,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，你会不会觉得，我在这儿卖东西，跟普通商铺的掌柜也没什么两样？"
+          "text": "{player.familiar_name}，你会不会觉得，我在这儿卖东西，跟普通商铺的掌柜也没什么两样？"
         },
         {
           "speaker": "player",
@@ -192,7 +222,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不能。纹样不同，不等于作用不同。"
+          "text": "那可说不准。多一道花纹，不见得就更好使。"
         },
         {
           "speaker": "npc",
@@ -235,7 +265,7 @@
         },
         {
           "speaker": "npc",
-          "text": "可我那时候觉得有意思呀。一件东西摆到眼前，就像有人从很远的地方，带了一小块见闻过来。"
+          "text": "可我那时候觉得有意思呀。一件稀罕物摆到眼前，就像把远方的一角光景，直接带到我跟前了。🙂"
         },
         {
           "speaker": "player",
@@ -273,7 +303,7 @@
         },
         {
           "speaker": "npc",
-          "text": "那我们先把还要看的地方列出来。只有文字转述，我可不能当作亲眼看过了。"
+          "text": "那咱们先把还要细看的地方理出来。光听转述哪作数，做买卖讲究眼见为实。"
         },
         {
           "speaker": "npc",
@@ -352,7 +382,7 @@
         },
         {
           "speaker": "npc",
-          "text": "嗯！查东西就得这样。猜测可以有，可不能拿猜测当凭据。"
+          "text": "嗯，先别急着猜。把两件货摆一块儿瞧，我心里才有底。"
         }
       ],
       "requires_flags": [
@@ -438,7 +468,7 @@
             },
             {
               "speaker": "npc",
-              "text": "嗯！查东西就得这样。猜测可以有，可不能拿猜测当凭据。"
+              "text": "嗯，先别急着猜。把实物和图样摆在一块儿对过，我心里才有底。"
             }
           ]
         }
@@ -524,11 +554,11 @@
         },
         {
           "speaker": "npc",
-          "text": "现在忙起来，倒常常顾不上想那么多。功法要练，宗门安排的事务也得做。"
+          "text": "现在？功课要练，这一架子的货也等着我点呢。"
         },
         {
           "speaker": "npc",
-          "text": "我现在来商铺帮忙，就是外门事务的一部分。"
+          "text": "就说这柜台吧，也是宗里派给我的差事。"
         },
         {
           "speaker": "player",
@@ -597,7 +627,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不过会游水和会用水法，可不是一回事。刚开始修炼时，我还以为自己会容易些，结果照样得一点点练。"
+          "text": "不过会游水归会游水，真练起水法来可难多了。刚开始我还以为能占点便宜，结果照样得一点点练。🙂"
         },
         {
           "speaker": "player",
@@ -666,11 +696,11 @@
         },
         {
           "speaker": "npc",
-          "text": "现在忙起来，倒常常顾不上想那么多。功法要练，宗门安排的事务也得做。"
+          "text": "现在？功课要练，这一架子的货也等着我点呢。"
         },
         {
           "speaker": "npc",
-          "text": "我现在来商铺帮忙，就是外门事务的一部分。"
+          "text": "就说这柜台吧，也是宗里派给我的差事。"
         },
         {
           "speaker": "player",
@@ -742,7 +772,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不过会游水和会用水法，可不是一回事。刚开始修炼时，我还以为自己会容易些，结果照样得一点点练。"
+          "text": "不过会游水归会游水，真练起水法来可难多了。刚开始我还以为能占点便宜，结果照样得一点点练。🙂"
         },
         {
           "speaker": "player",
@@ -806,7 +836,7 @@
         },
         {
           "speaker": "player",
-          "text": "我们不是一样大吗？"
+          "text": "咱俩看着差不多大，也得叫师姐？"
         },
         {
           "speaker": "npc",
@@ -822,7 +852,7 @@
         },
         {
           "speaker": "npc",
-          "text": "说正事，刚入宗不清楚的地方可以问我。我知道的就告诉你，不知道的，咱们再去找人问。"
+          "text": "说正事，宗里有什么不明白的，尽管问我。我知道的就告诉你，不知道的，咱们再去找人问。"
         },
         {
           "speaker": "player",
@@ -830,7 +860,7 @@
         },
         {
           "speaker": "npc",
-          "text": "……改得倒快。算了，听着也习惯。"
+          "text": "……改得倒快。好啦，叫云舒也成。😄"
         }
       ],
       "requires_flags": [
@@ -848,7 +878,7 @@
           "lines": [
             {
               "speaker": "npc",
-              "text": "那往后见了我，是不是该换个称呼了？😄"
+              "text": "咱俩如今是同门了。你见了我，是不是该换个称呼呀？😄"
             },
             {
               "speaker": "player",
@@ -860,7 +890,7 @@
             },
             {
               "speaker": "player",
-              "text": "我们不是一样大吗？"
+              "text": "咱俩看着差不多大，也得叫师姐？"
             },
             {
               "speaker": "npc",
@@ -876,7 +906,7 @@
             },
             {
               "speaker": "npc",
-              "text": "说正事，刚入宗不清楚的地方可以问我。我知道的就告诉你，不知道的，咱们再去找人问。"
+              "text": "说正事，宗里有什么不明白的，尽管问我。我知道的就告诉你，不知道的，咱们再去找人问。"
             },
             {
               "speaker": "player",
@@ -884,7 +914,7 @@
             },
             {
               "speaker": "npc",
-              "text": "……改得倒快。算了，听着也习惯。"
+              "text": "……改得倒快。好啦，叫云舒也成。😄"
             }
           ]
         }
@@ -896,7 +926,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，我最近练一门水系法术，总有个地方不顺。"
+          "text": "{player.familiar_name}，我最近练一门水系法术，总有个地方不顺。"
         },
         {
           "speaker": "player",
@@ -970,7 +1000,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，宗门外有只小猫，尾巴尖是灰的。我路过的时候，它总躲在石头后面看。"
+          "text": "{player.familiar_name}，宗门外有只小猫，尾巴尖是灰的。我路过的时候，它总躲在石头后面看。"
         },
         {
           "speaker": "player",
@@ -1106,7 +1136,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇！你吃过天河商域那边的桂花酥吗？"
+          "text": "{player.familiar_name}！你吃过天河商域那边的桂花酥吗？"
         },
         {
           "speaker": "player",
@@ -1176,7 +1206,7 @@
         },
         {
           "speaker": "npc",
-          "text": "“你记得，不等于下一个接手的人也记得。”"
+          "text": "“你自己心里有数不算数，换个人接班，他可看不见你脑子里记的账。”"
         },
         {
           "speaker": "npc",
@@ -1222,7 +1252,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，河湾那边，有没有离路近些、能安稳坐一会儿的临水地方？"
+          "text": "{player.familiar_name}，河湾那边，有没有离路近些、能安稳坐一会儿的临水地方？"
         },
         {
           "speaker": "player",
@@ -1264,7 +1294,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，你看看，我画的这个能认出来吗？"
+          "text": "{player.familiar_name}，你看看，我画的这个能认出来吗？"
         },
         {
           "speaker": "player",
@@ -1293,7 +1323,7 @@
         },
         {
           "speaker": "player",
-          "text": "看得准，画下来也未必让人看得准。"
+          "text": "自己看得清，画在纸上，旁人也未必认得出。"
         },
         {
           "speaker": "npc",
@@ -1307,7 +1337,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，我跟你说，那只小猫又来了！"
+          "text": "{player.familiar_name}，我跟你说，那只小猫又来了！"
         },
         {
           "speaker": "player",
@@ -1599,7 +1629,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "辰宇，清禾姐看过我记的那份行商图草稿。"
+          "text": "{player.familiar_name}，清禾姐看过我记的那份行商图草稿。"
         },
         {
           "speaker": "player",
@@ -1648,7 +1678,7 @@
           "lines": [
             {
               "speaker": "npc",
-              "text": "辰宇，清禾姐看过我记的那份行商图草稿。"
+              "text": "{player.familiar_name}，清禾姐看过我记的那份行商图草稿。"
             },
             {
               "speaker": "player",
@@ -1729,6 +1759,9 @@
           "base.story.qinglan.joined",
           "base.story.qinglan.first_town_return",
           "base.story.xieyunshu.name_known"
+        ],
+        "excludes_flags": [
+          "base.story.xieyunshu.knows_joined"
         ]
       },
       {
@@ -1786,7 +1819,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "辰宇，来了？今天看货，还是聊点别的？"
+            "text": "{player.familiar_name}，来了？今天看货，还是聊点别的？"
           }
         ],
         "requires_flags": [
@@ -1808,7 +1841,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "等我把这一笔记完……好了，你说。"
+            "text": "稍等一下，我把这瓶丹药摆回架上……好了，找我什么事？🙂"
           }
         ],
         "requires_flags": [
@@ -1819,7 +1852,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "辰宇！这回想听宗门里的事，还是天河那边的见闻？"
+            "text": "{player.familiar_name}！这回想听宗门里的事，还是天河那边的见闻？"
           }
         ],
         "requires_flags": [
@@ -1849,11 +1882,11 @@
           },
           {
             "speaker": "player",
-            "text": "我叫张辰宇，也入了青岚宗。先前在镇上的药材铺做学徒，今日来看看。"
+            "text": "我叫{player.full_name}，也入了青岚宗。先前在镇上的药材铺做学徒，今日来看看。"
           },
           {
             "speaker": "npc",
-            "text": "原来是同门。那你认药应该比我熟，你看不明白的器具可以问我，我有拿不准的药材，也能问问你。"
+            "text": "原来是同门。{player.surname}{player.junior_title}，器具上有不懂的，尽管问我。我有认不准的药材，也来问你。"
           },
           {
             "speaker": "npc",
@@ -1870,11 +1903,11 @@
         "lines": [
           {
             "speaker": "player",
-            "text": "云舒，我从宗里回镇了。"
+            "text": "云舒，我在宗里录了籍，回来瞧瞧你。"
           },
           {
             "speaker": "npc",
-            "text": "辰宇，回镇上啦？正好碰上我当值，进来坐会儿。"
+            "text": "哟，{player.surname}{player.junior_title}，回镇上啦？进来坐会儿。😄"
           }
         ],
         "archive_topic": "chat",
@@ -1915,7 +1948,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "辰宇，修炼起来，和先前想的有什么不一样？"
+            "text": "{player.familiar_name}，修炼起来，和先前想的有什么不一样？"
           }
         ],
         "archive_topic": "chat"

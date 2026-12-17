@@ -10,6 +10,7 @@
   "action_label": "开始休息",
   "recovery_percent": 100,
   "duration_days": 1,
+  "allow_food": true,
   "warehouse_id": "base.warehouse.qinglanzong.home",
   "presentation": {
     "background": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",

@@ -1,0 +1,47 @@
+{
+  "id": "base.organ.jinsuilinghuang_tanzujin",
+  "name": "弹足筋",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-jinsuilinghuang-tanzujin.png",
+  "cooldown": 3.6,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "折穗双蹬",
+    "multi_hit": {
+      "count": 2,
+      "interval": 0.25
+    },
+    "resource_bonuses": {
+      "stamina": 4
+    },
+    "hit_chance": 0.9,
+    "physical_attack": true
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 5,
+      "damage_type": "钝击"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.animal_tissue"
+  ]
+}

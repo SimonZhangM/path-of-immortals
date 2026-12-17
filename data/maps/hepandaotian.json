@@ -1,0 +1,57 @@
+{
+  "id": "base.map.quyu.hepandaotian",
+  "name": "河畔稻田",
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72
+  },
+  "music": [
+    "res://assets/bgm-qingshihewan-1.mp3"
+  ],
+  "background": "res://assets/map-quyu-hepandaotian.png",
+  "marker": "res://assets/map-dot.webp",
+  "source_size": [
+    2896,
+    1629
+  ],
+  "layout_scene": "res://scenes/maps/hepandaotian_layout.tscn",
+  "sign_motion": "res://data/ui/map_sign_motion.json",
+  "start_point": "base.map.quyu.hepandaotian.point.n07",
+  "show_map_title": true,
+  "title_image": "res://assets/map-title-hepandaotian-complete.png",
+  "exits": [
+    {
+      "point_id": "base.map.quyu.hepandaotian.point.n07",
+      "title": "前往 青石河湾",
+      "scene": "res://scenes/maps/qingshihewan.tscn",
+      "target_point": "base.map.quyu.qingshihewan.point.east_exit",
+      "target_facing": "left"
+    },
+    {
+      "point_id": "base.map.quyu.hepandaotian.point.n08",
+      "title": "前往 青石镇",
+      "scene": "res://scenes/maps/qingshizhen.tscn",
+      "target_point": "base.map.quyu.qingshizhen.point.n25",
+      "target_facing": "right"
+    }
+  ],
+  "event_files": [
+    "res://data/map_events/hepandaotian_chest_n01.json",
+    "res://data/map_events/hepandaotian_chest_n02.json",
+    "res://data/map_events/hepandaotian_gathering_n03.json",
+    "res://data/map_events/hepandaotian_chest_n04.json",
+    "res://data/map_events/hepandaotian_mining_n05.json",
+    "res://data/map_events/hepandaotian_gathering_n06.json",
+    "res://data/map_events/hepandaotian_rest_n25.json",
+    "res://data/map_events/hepandaotian_encounter_n26.json",
+    "res://data/map_events/hepandaotian_encounter_n27.json",
+    "res://data/map_events/hepandaotian_encounter_n28.json",
+    "res://data/map_events/hepandaotian_encounter_n29.json",
+    "res://data/map_events/hepandaotian_encounter_n30.json",
+    "res://data/map_events/hepandaotian_encounter_n31.json",
+    "res://data/map_events/hepandaotian_encounter_n32.json",
+    "res://data/map_events/hepandaotian_encounter_n33.json",
+    "res://data/map_events/hepandaotian_encounter_n34.json",
+    "res://data/map_events/hepandaotian_encounter_n35.json"
+  ]
+}

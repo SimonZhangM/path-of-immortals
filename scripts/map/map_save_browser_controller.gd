@@ -7,12 +7,13 @@ const Loading = preload("res://scripts/entry/game_loading_overlay.gd")
 var map
 var browser: Control
 var catalog_override: RefCounted
+var _loading := false
 
 func is_open() -> bool:
 	return is_instance_valid(browser) and browser.visible
 
 func open() -> void:
-	if is_open() or map.loadout==null or not map.startup_error.is_empty() or MapPresentation.transitioning: return
+	if _loading or is_open() or map.loadout==null or not map.startup_error.is_empty() or MapPresentation.transitioning: return
 	if map.is_exit_open(): return
 	if not map.is_system_menu_open():
 		if map.is_world_map_open() or map.is_inventory_open() or map.is_technique_open() or map.is_character_open() or map.is_task_open() or map.is_breakthrough_open(): return
@@ -40,7 +41,7 @@ func open() -> void:
 	map._update_optional_view_visibility()
 
 func close() -> void:
-	if not is_instance_valid(browser) or browser.busy: return
+	if _loading or not is_instance_valid(browser) or browser.busy or browser._confirmation_open(): return
 	browser.queue_free()
 	browser = null
 	if map.is_system_menu_open():
@@ -63,39 +64,44 @@ func delete_slot(path: String) -> void:
 	if not error.is_empty(): browser.show_error(error)
 
 func load_slot(path: String) -> void:
-	if not is_open() or browser.busy: return
+	if _loading or not is_open() or browser.busy: return
 	browser.busy = true
 	var error := await _load_snapshot(path)
-	if not error.is_empty():
+	if not error.is_empty() and is_instance_valid(browser):
 		browser.busy = false
 		browser.refresh()
 		browser.show_error(error)
 
 func quick_load() -> void:
-	if not Session.Slots.is_working(map.inventory_save_path): return
+	if _loading or not Session.Slots.is_working(map.inventory_save_path): return
 	var path := Session.Slots.quick_path()
 	if not FileAccess.file_exists(path) and not FileAccess.file_exists(path + ".bak"):
-		map.status_header.show_save_notice("尚无快速存档", true)
+		if map.status_header != null: map.status_header.show_save_notice("尚无快速存档", true)
 		return
 	var error := await _load_snapshot(path)
-	if not error.is_empty(): map.status_header.show_save_notice(error, true)
+	if not error.is_empty() and is_instance_valid(map) and map.status_header != null:
+		map.status_header.show_save_notice(error, true)
 
 func _load_snapshot(path: String) -> String:
+	if _loading: return ""
 	if not Session.has_save(path):
 		return "该存档已不可读取，当前游戏保持。"
 	# Never overwrite the selected autosave with the state the player is leaving.
-	if path!=map.inventory_save_path:
+	if not Session.Slots.same_path(path, map.inventory_save_path):
 		var error: String = MapLoadoutStore.save(map.loadout,map.inventory_save_path)
 		if not error.is_empty(): return error
 	var previous_path := Session.active_path
 	if not Session.begin_resume(path):
 		return "该存档已不可读取，当前游戏保持。"
+	_loading = true
 	Metadata.set_loading(true)
 	map.deactivate_location()
 	var tree := get_tree()
 	var overlay := Loading.show_for(tree, null, true)
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() == "headless": await tree.process_frame
+	else: await RenderingServer.frame_post_draw
 	var result := _open_session_scene(tree)
+	_loading = false
 	if result!=OK:
 		overlay.queue_free()
 		Session.clear_selection()

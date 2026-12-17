@@ -83,7 +83,9 @@ func run() -> void:
 	click(controller.fight_button)
 	check(controller._trial_starting and controller.choices.visible,"click starts fade without hiding buttons")
 	controller.start_trial()
-	await create_timer(0.08).timeout
+	await process_frame
+	await process_frame
+	await create_timer(0.12).timeout
 	check(controller.choices.modulate.a>0 and controller.choices.modulate.a<1,"buttons fade progressively")
 	check(absf(controller.choices.modulate.a-map.dialogue.picture.modulate.a)<0.05,"buttons and picture fade together")
 	check(controller.choices.position.is_equal_approx(initial_position),"buttons stay in place while fading")
@@ -125,5 +127,6 @@ func run() -> void:
 	print("QINGLAN FEEDBACK: %d checks; %d failures"%[checks,failures])
 	map.deactivate_location()
 	map.queue_free()
+	current_scene = null
 	await settle()
 	quit(1 if failures else 0)

@@ -39,6 +39,7 @@ var _is_companion := false
 var nameplate: TextureRect
 var name_label: Label
 var hit_effects: Array[HitFeedback] = []
+var _number_layout := HitFeedback.NumberLayout.new()
 var portrait_vertical_offset := 0.0
 
 func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) -> void:
@@ -387,13 +388,60 @@ func fit_primary_width(width: float) -> void:
 	_content.custom_minimum_size.x = width
 	_content.set_deferred("size", Vector2(width, BASE_SIZE.y))
 
-func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true) -> void:
+func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true, side_numbers := false, impact_kind := "", direction := Vector2.ZERO, element := "") -> HitFeedback:
 	var effect := _add_hit_feedback()
-	effect.configure(amount, hit_effects.size() - 1, armor_loss, shield_loss, with_slash)
+	var prefer_left := (impact_kind == "穿刺" and direction.x > 0) or (impact_kind in ["斩击", "钝击"] and direction.x < 0)
+	var slot := _hit_slot(effect, side_numbers, prefer_left)
+	effect.configure(amount, slot, armor_loss, shield_loss, with_slash)
+	if not impact_kind.is_empty():
+		effect.show_impact(impact_kind, direction)
+	if not element.is_empty():
+		effect.show_element(element, impact_kind, direction)
+	return effect
 
-func show_miss() -> void:
+func place_loss(effect: HitFeedback) -> void:
+	var to_local_space := effect.get_global_transform().affine_inverse()
+	var blocked: Array[Rect2] = []
+	# The status grid is inside resources. Reserve its whole column, including
+	# the next row when a status is added by this same event batch.
+	for region: Control in [name_label, resources, defense_resources]:
+		if region == null or not region.visible: continue
+		var rect := to_local_space * region.get_global_transform() * Rect2(Vector2.ZERO, region.size)
+		if region == resources: rect.size.y = maxf(rect.size.y, effect.size.y)
+		blocked.append(rect)
+	effect.place_loss(_number_layout, hit_effects, blocked)
+
+func show_status_loss(icon: Texture2D, hp: float, armor := 0.0, shield := 0.0) -> void:
+	if hp <= 0 and armor <= 0 and shield <= 0: return
 	var effect := _add_hit_feedback()
-	effect.configure_miss(hit_effects.size() - 1)
+	effect.configure(hp, _hit_slot(effect), armor, shield, false, icon)
+	place_loss(effect)
+
+func show_drain(resource: String, amount: float, icon: Texture2D = null) -> void:
+	if amount <= 0 or resource not in ["stamina", "spirit"] or not stat_bars.has(resource):
+		return
+	var effect := _add_hit_feedback()
+	effect.configure_drain(resource, amount, stat_bars[resource].tint, _hit_slot(effect), icon)
+	if icon != null: place_loss(effect)
+
+func show_miss(side_numbers := false, talisman_blocked := false) -> void:
+	var effect := _add_hit_feedback()
+	effect.configure_miss(_hit_slot(effect, side_numbers), talisman_blocked)
+
+func _hit_slot(effect: HitFeedback, side_numbers := false, prefer_left := false) -> int:
+	# Keep the contact point clear for small bursts. Never reuse an occupied
+	# column when another hit, miss or resource loss follows in the same batch.
+	var occupied := {}
+	for other in hit_effects:
+		if other != effect: occupied[other.slot_index] = true
+	# A simultaneous resource loss can take the opposite side of a side hit.
+	if prefer_left and not occupied.has(1): return 1
+	if side_numbers or ((occupied.has(2) or occupied.has(1)) and not occupied.has(0)):
+		if not occupied.has(2): return 2
+		if not occupied.has(1): return 1
+	var slot := 0
+	while occupied.has(slot): slot += 1
+	return slot
 
 func _add_hit_feedback() -> HitFeedback:
 	hit_effects = hit_effects.filter(func(effect): return is_instance_valid(effect) and not effect.is_queued_for_deletion())

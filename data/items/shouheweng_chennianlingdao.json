@@ -1,0 +1,44 @@
+{
+  "id": "base.organ.shouheweng_chennianlingdao",
+  "name": "陈年灵稻",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-shouheweng-chennianlingdao.png",
+  "cooldown": 7.5,
+  "stamina_cost": 0,
+  "spirit_cost": 3,
+  "rule_version": 1,
+  "element": "base.element.wood",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "飞穗成雨",
+    "multi_hit": {
+      "count": 2,
+      "interval": 0.3
+    },
+    "hit_chance": 0.95,
+    "physical_attack": false
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 7,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.plant_tissue"
+  ]
+}

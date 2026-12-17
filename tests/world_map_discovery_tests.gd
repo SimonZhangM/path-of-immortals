@@ -100,6 +100,9 @@ func run() -> void:
 	map.quest_story_controller.set_process(false)
 	map.river_story_controller.set_process(false)
 	check(map.location_save_error.is_empty() and disk().map_visited.keys() == [TOWN], "initial entry persists town only")
+	map.loadout.unlock_map_shortcut("base.map_shortcut.world")
+	map.loadout.mark_map_shortcut_read("map_world_map")
+	check(map._save_loadout().is_empty(), "world shortcut fixture persists before browsing")
 	map.set_world_map_open(true)
 	await settle()
 	var view: Control = map.world_map
@@ -140,6 +143,9 @@ func run() -> void:
 	check(view.selected_location_id == town, "previously entered town stays selectable")
 	view.show_quest_targets([{"map_id": SLOPE}], false)
 	check(view.quest_markers.has(slope) and view.quest_markers[slope].visible, "visited task target remains available")
+	view.present(SLOPE, destination.loadout.map_visited)
+	check(view.quest_markers.is_empty(), "direct world-map present clears stale quest markers")
+	view.show_quest_targets([{"map_id": SLOPE}], false)
 	for dimensions: Vector2i in [Vector2i(1920,1080), Vector2i(2560,1440)]:
 		root.size = dimensions
 		await settle()

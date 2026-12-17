@@ -79,7 +79,6 @@ func run() -> void:
 		check(root.has_node("GameLoadingOverlay") and not map._location_active, "load takes input before drawing")
 		check(Session.resume_requested and Session.active_path == (manual if via_browser else Slots.quick_path()), "correct target staged during loading")
 		var frozen := Meta.current_playtime_ms(working)
-		var schedule = playtime.schedule
 		var retry_seconds := Checkpoints.retry_seconds
 		settings.set_application_focus(false)
 		OS.delay_msec(12)
@@ -87,7 +86,7 @@ func run() -> void:
 		OS.delay_msec(8)
 		playtime._process(0.1)
 		check(frozen >= 0 and Meta.current_playtime_ms(working) == frozen, "loading excludes both background and focused waiting time")
-		check(playtime.schedule == schedule and Checkpoints.retry_seconds == retry_seconds, "loading holds the existing checkpoint schedule and retry delay")
+		check(Checkpoints.retry_seconds == retry_seconds, "loading holds the quick retry delay")
 		while root.has_node("GameLoadingOverlay"): await process_frame
 		check(current_scene == map and map._location_active and controller.attempts == (2 if via_browser else 1), "scene switch returned an error and restored this map")
 		check(Session.active_path == working and not Session.resume_requested and Meta.active_path == working and Meta.started_ms == start_ms, "failed switch preserves original session identity and clock")

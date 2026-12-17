@@ -14,10 +14,12 @@ func run() -> void:
 	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
+	seed_quest_save(path,RiverQuest.RIVER,21)
 	await switch_to("qingshihewan",21)
 	var fixture := state.snapshot()
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
+	fixture.quests[HerbQuest.ID].accepted_location = RiverQuest.TOWN
 	fixture.quests[Merchant.ID] = Merchant.initial()
 	var saved: Dictionary = fixture.quests[RiverQuest.ID]
 	saved.done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor"]
@@ -35,6 +37,13 @@ func run() -> void:
 	check(RiverQuest.command(state,path,"advance").is_empty(),"river rescue completion saves")
 	check(RiverQuest.done(state,"pickup") and not RiverQuest.done(state,"clinic_arrival") and not RiverQuest.done(state,"closing"),"closure begins before town clinic and main quest completion")
 	check(not Merchant.accepted(state) and Merchant.shop_away(state),"shop closed before merchant quest acceptance")
+	var merchant := NpcDialogueLibrary.new()
+	check(merchant.load_file("res://data/dialogues/qianwanshun.json").is_empty(),"merchant dialogue loads")
+	var disk_before := FileAccess.get_sha256(path)
+	before = state.snapshot()
+	for action: String in ["visit","select","advance"]:
+		var error := NpcDialogueActions.command(state,merchant,action,path,"chat")
+		check(error.contains("还没回铺") and state.snapshot()==before and FileAccess.get_sha256(path)==disk_before,"closed shop refuses "+action+" without progress")
 	check(not MapEventRegistry.is_unlocked(state,shop),"ordinary shop event locked")
 	await switch_to("qingshizhen",17)
 	check(not map.content.get_node("Points/N16/Sign").visible,"return to town already hides closed shop sign")

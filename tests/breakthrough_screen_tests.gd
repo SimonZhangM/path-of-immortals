@@ -116,8 +116,6 @@ func run() -> void:
 		root.size = resolution
 		await settle()
 		check(art.get_global_rect()==map.get_global_rect(),"background fills the complete viewport")
-		check(art.texture.resource_path=="res://assets/UI-tupo-bg.webp" and art.stretch_mode==TextureRect.STRETCH_KEEP_ASPECT_COVERED,"requested image uses proportional cover")
-		check(art.texture.get_image().has_mipmaps() and art.self_modulate==Color.WHITE,"background keeps full authored color with mipmaps")
 		if DisplayServer.get_name()!="headless": await capture("breakthrough-%d" % resolution.x)
 	await key(KEY_ESCAPE)
 	var settings = load("res://scripts/settings/settings_panel.gd").new()

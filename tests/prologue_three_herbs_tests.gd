@@ -123,7 +123,7 @@ func run() -> void:
 	var selected := QuestState.delivery_units(state)
 	var owned_count: int = state.snapshot().owned_units.size()
 	check(QuestStory.command(state,save_path,"accept").is_empty(),"confirm exact delivery")
-	check(state.spirit_stones==money+20 and state.snapshot().owned_units.size()==owned_count-6,"six herbs consumed and twenty stones awarded")
+	check(state.spirit_stones==money+int(QuestState.definition.rewards[0].quantity) and state.snapshot().owned_units.size()==owned_count-6,"six herbs consumed and delivery reward paid")
 	for unit_id: String in selected:
 		check(not state.snapshot().owned_units.has(unit_id),"selected delivery unit removed")
 	check(RiverQuest.bag_count(state,"base.material.kuaiye")>=1 and RiverQuest.bag_count(state,"base.material.xilutai")>=1,"extra herbs retained")

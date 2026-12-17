@@ -1,6 +1,9 @@
-[gd_scene load_steps=39 format=3]
+[gd_scene load_steps=43 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/map-quyu-baishacun.webp" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/map-quyu-baishacun.png" id="bg"]
+[ext_resource type="Shader" path="res://scripts/map/baishacun_sea.gdshader" id="sea"]
+[ext_resource type="Texture2D" path="res://assets/map-baishacun-coast.png" id="coast"]
+[ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
@@ -214,10 +217,17 @@ _data = {
 }
 point_count = 6
 
+[sub_resource type="ShaderMaterial" id="SeaWater"]
+shader = ExtResource("sea")
+shader_parameter/coast = ExtResource("coast")
+shader_parameter/randoms = ExtResource("ripples")
+
 [node name="BaishacunLayout" type="Node2D"]
 texture_filter = 4
 
 [node name="Background" type="Sprite2D" parent="."]
+material = SubResource("SeaWater")
+scale = Vector2(0.9974883387, 0.9980867347)
 texture = ExtResource("bg")
 centered = false
 metadata/_edit_lock_ = true

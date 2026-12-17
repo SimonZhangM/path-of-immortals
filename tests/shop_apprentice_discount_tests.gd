@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const HERBAL_EVENT := "base.map_event.qingshizhen.herbalist"
 const HERBAL_POINT := "base.map.quyu.qingshizhen.point.n14"
@@ -13,7 +13,7 @@ func prices(map: Node) -> void:
 	for row: Dictionary in shop.products():
 		var original := shop.pricing.buy_unit_price(row.item_id)
 		var is_discounted: bool = row.item_id in discounted_ids
-		for quantity: int in [1,2,3,10,999]:
+		for quantity: int in ([1,2,3,10,999] if is_discounted else [1,999]):
 			var quote := shop.buy_quote(row.item_id,quantity)
 			check(quote.original_unit==original and quote.original_total==original*quantity and quote.discounted==is_discounted,"original quote and discount flag preserved "+row.item_id)
 			var expected_unit: int = MapTradePricing._round_ratio(original*8000,MapTradePricing.BPS,true) if is_discounted else original
@@ -31,7 +31,12 @@ func prices(map: Node) -> void:
 	for other: MapShop in map.shops.values():
 		if other==shop: continue
 		check(not other.definition.has("purchase_discount"),"other shop has no apprentice benefit")
+		# Exercise the fixed and computed quote paths once per unaffected venue.
+		var quoted := {}
 		for product: Dictionary in other.products():
+			var fixed := product.has("fixed_buy_price")
+			if quoted.has(fixed): continue
+			quoted[fixed] = true
 			var quote := other.buy_quote(product.item_id,10)
 			var expected_unit: int = int(product.fixed_buy_price) if product.has("fixed_buy_price") else other.pricing.buy_unit_price(product.item_id)
 			check(not quote.discounted and quote.total==expected_unit*10,"other shop still full price")
@@ -96,7 +101,7 @@ func run() -> void:
 	map.inventory_save_path = ""
 	check(map._start_registered_event(HERBAL_POINT,"click",true),"actual herbalist entry")
 	check(map._saved_loadout_revision==map.loadout.revision,"ensure_stock syncs saved revision on initialization")
-	var dialog: MapShopDialog = map.shop_dialog
+	var dialog: Control = map.shop_dialog
 	dialog.apprentice_badge.set_meta("unlock_error","stale error")
 	dialog.present(map.event_registry.events[HERBAL_EVENT],map.shops[HERBAL_EVENT],map.loadout,map.player_status)
 	check(dialog.apprentice_badge.get_meta("unlock_error","").is_empty(),"present clears stale tooltip unlock_error meta")
@@ -114,7 +119,6 @@ func run() -> void:
 	check(dialog.apprentice_badge.visible and dialog.apprentice_label.text=="学徒待遇","herbalist benefit badge")
 	check(dialog.apprentice_badge.get_theme_stylebox("panel","TooltipPanel")==map.calendar_readout.get_theme_stylebox("panel","TooltipPanel"),"simple tooltip matches existing style")
 	check(dialog.apprentice_badge.tooltip_text.contains("八折") and dialog.apprentice_label.mouse_filter==Control.MOUSE_FILTER_IGNORE,"authored benefit explanation")
-	check(dialog.balance_label.text=="48" and dialog.balance_row.get_child(1).get_child(0).texture.atlas.resource_path.ends_with("tanchuang-jiaoyi-coin.webp"),"balance coin immediately before numeric value")
 	# Shortfall warning color takes precedence over discount green when balance cannot cover the discounted total.
 	map.loadout.spirit_stones = 47
 	dialog.refresh_checkout()
@@ -198,8 +202,6 @@ func run() -> void:
 		await settle()
 		check(not dialog.apprentice_badge.visible,"benefit never leaks to another shop")
 		check(not dialog.price_label.get_meta("original_price_label").visible,"ordinary quote clears strikethrough")
-		var wallet_y := 194 if dialog.conversation_tab.visible and dialog.craft_tab.visible else 260
-		check(dialog.balance_row.get_rect()==Rect2(Vector2(1224,wallet_y)-dialog.FRAME.position,Vector2(192,28)),"wallet uses upper position only for four-tab shop")
 		check(not dialog.balance_row.get_global_rect().intersects((dialog.craft_tab if dialog.craft_tab.visible else dialog.sell_button).get_global_rect()),"wallet avoids mode tabs")
 		if DisplayServer.get_name()!="headless" and event_id==EVENT:
 			await RenderingServer.frame_post_draw

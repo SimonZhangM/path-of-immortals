@@ -3,12 +3,25 @@ extends RefCounted
 signal progress_changed(value: float)
 var retained: Array[Resource] = []
 
-func prepare(tree: SceneTree, definition: Dictionary) -> void:
+func prepare(tree: SceneTree, definition: Dictionary, with_chapter := false) -> void:
 	progress_changed.emit(0.0)
 	var paths: Dictionary = {}
 	for path: String in MapStatusHeader.startup_textures(definition.get("title_image", "")): paths[path] = true
 	# Dynamic player/dialogue textures are not PackedScene dependencies.
-	_collect_textures(JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json")), paths)
+	var player: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
+	if with_chapter:
+		# New characters always start at mortal. Avoid uploading later realm sheets
+		# while the player is watching the chapter.
+		player.erase("animations_by_level")
+		# These controllers prepare dialogue art synchronously in _setup_inventory.
+		# Retain the same resources up front to avoid a long mid-video stall.
+		for model: GDScript in [QuestStory, RiverQuest, HerbQuest, HomecomingQuest, QinglanDepartureQuest,
+				RiverBountyQuest, OldBenchQuest, FishingNetQuest, MerchantRoadQuest]:
+			_collect_textures(model.data.scenes, paths)
+			_collect_textures(model.data.get("speakers", {}), paths)
+	var sheets: Dictionary = {}
+	_collect_textures(player, sheets)
+	paths.merge(sheets)
 	for file: String in definition.get("event_files", []):
 		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(file))
 		if raw is Dictionary and raw.get("type") == "dialogue": _collect_textures(raw, paths)
@@ -21,11 +34,19 @@ func prepare(tree: SceneTree, definition: Dictionary) -> void:
 				_collect_textures(MountainSideQuests.event(id,key),paths)
 	var pending: Array[String] = []
 	var request_budget := Time.get_ticks_usec()
+	var batch_size := 0
 	for path: String in paths:
 		if ResourceLoader.exists(path, "Texture2D") and ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
 			pending.append(path)
-		if Time.get_ticks_usec()-request_budget > 6000:
+			batch_size += 1
+			# Idle, walk and run atlases can each contain tens of megapixels.
+			# Avoid uploading both genders' entire set in the same video frame.
+			if with_chapter and sheets.has(path):
+				while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+					await tree.process_frame
+		if Time.get_ticks_usec()-request_budget > 6000 or (with_chapter and batch_size >= 4):
 			await tree.process_frame
+			batch_size = 0
 			request_budget = Time.get_ticks_usec()
 	var requested := pending.size()
 	if requested == 0:

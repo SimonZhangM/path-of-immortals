@@ -53,14 +53,15 @@ func begin(next_background: Texture2D, shade_parameters: Dictionary, shade_visib
 		page_direction: int, switch_page: Callable) -> bool:
 	if active: return false
 	_old_background.texture = _background.texture
-	_old_shade.material = _shade.material.duplicate(true)
+	_old_shade.material = _shade.material.duplicate(true) if _shade.material != null else null
 	_old_shade.visible = _shade.visible
 	_old_layer.modulate = Color.WHITE
 	_old_layer.show()
 	_background.texture = next_background
 	_shade.visible = shade_visible
-	for key: String in shade_parameters:
-		_shade.material.set_shader_parameter(key, shade_parameters[key])
+	if _shade.material != null:
+		for key: String in shade_parameters:
+			_shade.material.set_shader_parameter(key, shade_parameters[key])
 	direction = 1 if page_direction > 0 else -1
 	_midpoint = switch_page
 	_switched = false
@@ -91,7 +92,7 @@ func _advance_elapsed(seconds: float) -> void:
 	if progress >= 0.5 and not _switched:
 		_content.modulate.a = 0.0
 		_switched = true
-		_midpoint.call()
+		if _midpoint.is_valid(): _midpoint.call()
 	_apply_pose()
 	if progress < 1.0: return
 	active = false

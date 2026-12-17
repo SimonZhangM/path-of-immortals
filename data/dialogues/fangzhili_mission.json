@@ -68,7 +68,7 @@
         },
         {
           "speaker": "npc",
-          "text": "那就慢慢看。我叫方知礼，任务堂这些委托由我经手。"
+          "text": "我叫方知礼，是任务堂的管事。送到堂里的委托，都由我经手。"
         },
         {
           "speaker": "player",
@@ -84,15 +84,15 @@
         },
         {
           "speaker": "npc",
-          "text": "不会。接之前多问两句，省得出了门又折回来。"
+          "text": "不会。你在这儿多问两句，往后兴许就能少跑一趟。"
         },
         {
           "speaker": "player",
-          "text": "（他将手边的笔搁下，把案前压着的一张委托书转向你。）"
+          "text": "（他搁下笔，用镇纸压好刚补过字的那张委托书。）"
         },
         {
           "speaker": "npc",
-          "text": "想先听哪一桩？"
+          "text": "想先问问委托的规矩，还是想知道宗门贡献怎么用？随便聊聊也成。"
         }
       ],
       "set_facts": [
@@ -105,11 +105,11 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "这里一般都受理哪些委托？"
+          "text": "方管事，这些差事都是谁托来的？"
         },
         {
           "speaker": "npc",
-          "text": "按来处，大致分三类：宗门委托、青石镇委托，还有其他委托。"
+          "text": "大致分三类。宗里各峰各堂的公事，山下青石镇递上来的请托，还有同门或旁人托办的私事。"
         },
         {
           "speaker": "npc",
@@ -121,7 +121,7 @@
         },
         {
           "speaker": "npc",
-          "text": "嗯。镇上遇到需要宗门帮手的事，就把请求送来，我们在这里受理。你要接，也是来任务堂。"
+          "text": "嗯。镇上遇着难处，会捎信来。我们问清原委，才把告示挂出去。日后你要接这样的差事，也得在任务堂登记。"
         },
         {
           "speaker": "player",
@@ -133,7 +133,7 @@
         },
         {
           "speaker": "player",
-          "text": "那其他委托呢？"
+          "text": "那同门自己有事，也能来托人吗？"
         },
         {
           "speaker": "npc",
@@ -141,7 +141,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不论哪一类，告示上都会写明托付的事。你先看看有没有合适的。"
+          "text": "不论哪一类，托人办什么事，都得在告示上写明白。日后你碰上中意的，先掂量掂量自己办不办得来。"
         }
       ]
     },
@@ -175,11 +175,11 @@
         },
         {
           "speaker": "player",
-          "text": "那我先把要求看仔细。"
+          "text": "那我往后得先看清楚人家要我做什么。"
         },
         {
           "speaker": "npc",
-          "text": "遇到拿不准的就拿来问我。山外的情形要是和说好的不同，也别硬撑着往前走。"
+          "text": "遇到拿不准的就问我。山外的情形要是和说好的不同，也别硬撑着往前走。"
         }
       ],
       "requires_done": [
@@ -306,7 +306,7 @@
         },
         {
           "speaker": "npc",
-          "text": "嗯。哪份写得不明白，就拿来问我。"
+          "text": "嗯。往后要是见报酬写得含糊，先问个明白，别白跑一趟。"
         }
       ]
     },
@@ -369,7 +369,7 @@
         },
         {
           "speaker": "npc",
-          "text": "那就先挑几件合手的差事。你擅长什么、哪些地方走得熟，做过几回，自己心里就有数了。"
+          "text": "等你要接差事了，先挑合手的。你擅长什么、哪些地方走得熟，做过几回，自己心里就有数了。"
         },
         {
           "speaker": "player",
@@ -489,7 +489,7 @@
     },
     "base.dialogue.fangzhili_mission.chat.03": {
       "topic": "chat",
-      "label": "你也接过委托吗",
+      "label": "头回替人善后",
       "lines": [
         {
           "speaker": "player",
@@ -534,6 +534,56 @@
       ],
       "requires_done": [
         "base.dialogue.fangzhili_mission.chat.02"
+      ],
+      "variants": [
+        {
+          "id": "delivery",
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "你在任务堂这么久，遇上过最让人头疼的差事是什么？"
+            },
+            {
+              "speaker": "npc",
+              "text": "刚接手那年，有个新入门的师弟，头一回下山替人送药。"
+            },
+            {
+              "speaker": "player",
+              "text": "路上出岔子了？"
+            },
+            {
+              "speaker": "npc",
+              "text": "他走得急，只看了告示上的地名，没看清收药人的姓氏。"
+            },
+            {
+              "speaker": "player",
+              "text": "……那把药送错人了？"
+            },
+            {
+              "speaker": "npc",
+              "text": "送进了同村另一户人家。他回来交了差，隔天托事的找上门，我才知道药送岔了。"
+            },
+            {
+              "speaker": "player",
+              "text": "后来怎么收场的？"
+            },
+            {
+              "speaker": "npc",
+              "text": "我陪他连夜下山，把药追回来，送到该收药的人手里，又给两家赔了礼。"
+            },
+            {
+              "speaker": "player",
+              "text": "难怪你总叮嘱人，出门前把告示看仔细。"
+            },
+            {
+              "speaker": "npc",
+              "text": "多问一句能省两趟腿。往后你接差事，可别让我也陪着连夜跑山路。"
+            }
+          ],
+          "set_facts": [
+            "base.story.fangzhili_mission.delivery_heard"
+          ]
+        }
       ]
     }
   },
@@ -545,7 +595,8 @@
       "base.dialogue.fangzhili_mission.greeting.daily.01",
       "base.dialogue.fangzhili_mission.greeting.daily.02",
       "base.dialogue.fangzhili_mission.greeting.daily.03",
-      "base.dialogue.fangzhili_mission.greeting.daily.04"
+      "base.dialogue.fangzhili_mission.greeting.daily.04",
+      "base.dialogue.fangzhili_mission.greeting.daily.04_delivery"
     ],
     "close": [],
     "phases": [],
@@ -554,7 +605,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "来了？先看看，想问什么再叫我。"
+            "text": "来了？坐会儿，今儿想问点什么？"
           }
         ]
       },
@@ -583,6 +634,23 @@
         ],
         "requires_done": [
           "base.dialogue.fangzhili_mission.chat.03"
+        ],
+        "excludes_flags": [
+          "base.story.fangzhili_mission.delivery_heard"
+        ]
+      },
+      "base.dialogue.fangzhili_mission.greeting.daily.04_delivery": {
+        "lines": [
+          {
+            "speaker": "npc",
+            "text": "接差事前先把人名、地名看仔细。嗯……你知道我为什么总念叨这句。"
+          }
+        ],
+        "requires_done": [
+          "base.dialogue.fangzhili_mission.chat.03"
+        ],
+        "requires_flags": [
+          "base.story.fangzhili_mission.delivery_heard"
         ]
       }
     }

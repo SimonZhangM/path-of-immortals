@@ -98,7 +98,7 @@ static func start(npc: Dictionary, id: String) -> void:
 	greeting.last = id
 	greeting.seen = 1
 
-static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: Dictionary) -> void:
+static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: Dictionary, day := -1) -> void:
 	var config: Dictionary = library.definition.get("greetings",{})
 	if config.is_empty(): return
 	var npc: Dictionary = narrative.npcs[library.definition.id]
@@ -112,15 +112,15 @@ static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: 
 	if not DialogueJournal.welcome_finished(narrative,library): return
 	var resources: Dictionary = context.get("resources",{})
 	var maxima: Dictionary = context.get("maxima",{})
-	if _try_once(narrative,library,context,true,previous_id,previous_seen): return
+	if _try_once(narrative,library,context,true,previous_id,previous_seen,day): return
 	for pair in [["hp","injured"],["stamina","tired"]]:
 		if not config.has(pair[1]): continue
-		if not DialogueConditions.eligible(narrative,config.entries[config[pair[1]]],library.definition.id): continue
+		if not DialogueConditions.eligible(narrative,config.entries[config[pair[1]]],library.definition.id,day): continue
 		var maximum := float(maxima.get(pair[0],0))
 		if maximum>0 and float(resources.get(pair[0],maximum))<maximum*float(config.low_ratio):
 			start(npc,config[pair[1]])
 			return
-	if _try_once(narrative,library,context,false,previous_id,previous_seen): return
+	if _try_once(narrative,library,context,false,previous_id,previous_seen,day): return
 	var phase: Dictionary = {}
 	for candidate: Dictionary in config.phases:
 		if candidate.get("requires_done",[]).all(func(id): return id in npc.done) and candidate.get("requires_clues",[]).all(func(id): return narrative.clues.has(id)):
@@ -145,7 +145,7 @@ static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: 
 	var eligible: Array[int] = []
 	for step in pool.size():
 		var index := (int(greeting[index_key])+step)%pool.size()
-		if DialogueConditions.eligible(narrative,config.entries[pool[index]],library.definition.id): eligible.append(index)
+		if DialogueConditions.eligible(narrative,config.entries[pool[index]],library.definition.id,day): eligible.append(index)
 	if eligible.is_empty(): return
 	var index: int = eligible[0]
 	if pool[index]==greeting.last and eligible.size()>1: index = eligible[1]
@@ -153,13 +153,13 @@ static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: 
 	greeting[index_key] = (index+1)%pool.size()
 	start(npc,pool[index])
 
-static func _try_once(narrative: Dictionary, library: NpcDialogueLibrary, context: Dictionary, resource_only: bool, previous_id: String, previous_seen: int) -> bool:
+static func _try_once(narrative: Dictionary, library: NpcDialogueLibrary, context: Dictionary, resource_only: bool, previous_id: String, previous_seen: int, day := -1) -> bool:
 	var config: Dictionary = library.definition.greetings
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	var greeting: Dictionary = npc.greeting
 	for entry: Dictionary in config.get("once",[]):
 		if entry.has("low_resource")!=resource_only or entry.entry in greeting.get("once_done",[]): continue
-		if not DialogueConditions.eligible(narrative,entry,library.definition.id): continue
+		if not DialogueConditions.eligible(narrative,entry,library.definition.id,day): continue
 		if resource_only:
 			var maximum := float(context.get("maxima",{}).get(entry.low_resource,0))
 			if maximum<=0 or float(context.get("resources",{}).get(entry.low_resource,maximum))>=maximum*float(config.low_ratio): continue
@@ -178,7 +178,7 @@ static func queue_treatment(narrative: Dictionary, library: NpcDialogueLibrary) 
 
 static func after_treatment(narrative: Dictionary, library: NpcDialogueLibrary) -> void:
 	var npc: Dictionary = narrative.npcs.get(library.definition.id,{})
-	if npc.is_empty() or not npc.has("greeting") or library.definition.welcome not in npc.done: return
+	if npc.is_empty() or not npc.has("greeting") or not DialogueJournal.welcome_finished(narrative,library): return
 	var greeting: Dictionary = npc.greeting
 	if not greeting.pending_treatment: return
 	greeting.pending_treatment = false
@@ -189,15 +189,16 @@ static func reading(npc: Dictionary, library: NpcDialogueLibrary) -> bool:
 	var greeting: Dictionary = npc.get("greeting",{})
 	return not greeting.get("active","").is_empty() and int(greeting.seen)<library.definition.greetings.entries[greeting.active].lines.size()
 
-static func advance(narrative: Dictionary, library: NpcDialogueLibrary) -> bool:
+static func advance(narrative: Dictionary, library: NpcDialogueLibrary, day := -1) -> bool:
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	var greeting: Dictionary = npc.get("greeting",{})
-	if greeting.get("pending_treatment",false) and library.definition.welcome in npc.done:
+	if greeting.get("pending_treatment",false) and DialogueJournal.welcome_finished(narrative,library):
 		after_treatment(narrative,library)
 		return true
 	if greeting.get("active","").is_empty(): return false
-	if not reading(npc,library) and not followup(narrative,library).is_empty():
-		start(npc,followup(narrative,library))
+	var next_followup := followup(narrative,library,day)
+	if not reading(npc,library) and not next_followup.is_empty():
+		start(npc,next_followup)
 	elif reading(npc,library): greeting.seen = int(greeting.seen)+1
 	_finish_once(narrative,library)
 	return true
@@ -215,7 +216,7 @@ static func _finish_once(narrative: Dictionary, library: NpcDialogueLibrary) -> 
 		DialogueConditions.apply_flags(narrative,library.definition.greetings.entries[greeting.active].get("set_flags",[]))
 		DialogueConditions.apply_facts(narrative,library.definition.greetings.entries[greeting.active].get("set_facts",[]))
 
-static func apply_view(result: Dictionary, narrative: Dictionary, library: NpcDialogueLibrary) -> void:
+static func apply_view(result: Dictionary, narrative: Dictionary, library: NpcDialogueLibrary, day := -1) -> void:
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	var greeting: Dictionary = npc.get("greeting",{})
 	var history: Array = []
@@ -232,13 +233,14 @@ static func apply_view(result: Dictionary, narrative: Dictionary, library: NpcDi
 		for line: Dictionary in library.definition.greetings.entries[greeting.active].lines.slice(0,int(greeting.seen)):
 			result.rows.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative,line.get("text_female","")),"segment_id":greeting.active})
 		result.can_continue = reading(npc,library)
-	if greeting.get("pending_treatment",false) and library.definition.welcome in npc.done: result.can_continue = true
-	if not followup(narrative,library).is_empty(): result.can_continue = true
-	if reading(npc,library) or greeting.get("pending_treatment",false) or not followup(narrative,library).is_empty(): result.topics = []
+	if greeting.get("pending_treatment",false) and DialogueJournal.welcome_finished(narrative,library): result.can_continue = true
+	var has_followup := not followup(narrative,library,day).is_empty()
+	if has_followup: result.can_continue = true
+	if reading(npc,library) or greeting.get("pending_treatment",false) or has_followup: result.topics = []
 
 # Explicitly authored once-only sequences (for example a missing introduction
 # followed by thanks) continue on a fresh click, before the topic gate opens.
-static func followup(narrative: Dictionary, library: NpcDialogueLibrary) -> String:
+static func followup(narrative: Dictionary, library: NpcDialogueLibrary, day := -1) -> String:
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	var greeting: Dictionary = npc.get("greeting",{})
 	var active: String = greeting.get("active","")
@@ -246,5 +248,5 @@ static func followup(narrative: Dictionary, library: NpcDialogueLibrary) -> Stri
 	var id: String = library.definition.get("greetings",{}).get("entries",{}).get(active,{}).get("followup","")
 	if id.is_empty() or id in greeting.get("once_done",[]): return ""
 	for entry: Dictionary in library.definition.greetings.get("once",[]):
-		if entry.entry==id and DialogueConditions.eligible(narrative,entry,library.definition.id): return id
+		if entry.entry==id and DialogueConditions.eligible(narrative,entry,library.definition.id,day): return id
 	return ""

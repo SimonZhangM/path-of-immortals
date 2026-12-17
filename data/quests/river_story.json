@@ -965,7 +965,7 @@
         "还有这个，叫“晓岚”，是我们青岚宗的入门阵盘，也给你。",
         "这就是阵盘？我该怎么用？",
         "把合用的器具放上去，阵纹就接通了。往后练功，花出去的体力和灵力能借它积成修为。",
-        "河湾的瀑下静台清静，可以去熟悉阵盘，把基础功夫练稳。《引气诀》里拿不准的地方，先找人讲明白，别急着独自尝试引气。",
+        "头一回引气，可别一个人试。我有时静不下心，就去河湾瀑布下那方石台坐坐。说来也怪，水声那么响，听着听着，心反倒静了。",
         "多谢你还替我想着这些。只是……这阵盘是不是很贵重？",
         "别拘着。这就是个很普通的入门阵盘，连凡人也能驱使，算不得什么贵重东西。你救了我，留着它好好用便是。",
         "多谢你。书我先读，阵盘怎么使，我也慢慢学。"
@@ -1002,8 +1002,22 @@
   },
   "river_gate_routes": [
     "base.map.quyu.qingshihewan.route.r14",
-    "base.map.quyu.qingshihewan.route.r15"
+    "base.map.quyu.qingshihewan.route.r15",
+    "base.map.quyu.qingshihewan.route.r50"
   ],
+  "detour_access": {
+    "points": [
+      "base.map.quyu.qingshihewan.point.n03",
+      "base.map.quyu.qingshihewan.point.n02",
+      "base.map.quyu.qingshihewan.point.n31",
+      "base.map.quyu.qingshihewan.point.n05"
+    ],
+    "routes": [
+      "base.map.quyu.qingshihewan.route.r02",
+      "base.map.quyu.qingshihewan.route.r36",
+      "base.map.quyu.qingshihewan.route.r03"
+    ]
+  },
   "shrine_hidden_point": "base.map.quyu.wumingjiuci.point.n04",
   "shrine_hidden_routes": [
     "base.map.quyu.wumingjiuci.route.r03",

@@ -79,6 +79,8 @@
     },
     {
       "id": "qi_refining",
+      "entry_experience": 100,
+      "layer_experience": 25,
       "base": [
         100,
         80,

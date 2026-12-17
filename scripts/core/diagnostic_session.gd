@@ -123,7 +123,10 @@ func snapshot() -> Dictionary:
 	return result
 
 func close() -> void:
-	if not _thread.is_started(): return
+	_mutex.lock()
+	var already_stopped := _stop
+	_mutex.unlock()
+	if already_stopped or not _thread.is_started(): return
 	record("session.end", {"normal_tree_shutdown": true})
 	_mutex.lock()
 	_stop = true
@@ -190,14 +193,20 @@ func _write_state(status: String) -> void:
 	if not write_json(path, state): io_failed = true
 
 static func write_json(path: String, value: Dictionary) -> bool:
-	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
+	var tmp := path + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null: return false
 	file.store_string(JSON.stringify(value))
 	file.flush()
 	var ok := file.get_error() == OK
 	file.close()
-	if not ok: return false
-	return DirAccess.rename_absolute(path + ".tmp", path) == OK
+	if not ok:
+		DirAccess.remove_absolute(tmp)
+		return false
+	if DirAccess.rename_absolute(tmp, path) != OK:
+		DirAccess.remove_absolute(tmp)
+		return false
+	return true
 
 func _recover_and_prune() -> void:
 	var sessions: Array = []
@@ -205,7 +214,9 @@ func _recover_and_prune() -> void:
 	for filename in DirAccess.get_files_at(directory):
 		if not filename.ends_with(".state.json"): continue
 		var path := directory.path_join(filename)
-		var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		var raw_text := FileAccess.get_file_as_string(path)
+		if raw_text.is_empty(): continue
+		var data: Variant = JSON.parse_string(raw_text)
 		if not data is Dictionary: continue
 		var active: bool = data.get("status") == "running" and int(data.get("pid", 0)) > 0 and OS.is_process_running(int(data.get("pid", 0)))
 		if data.get("status") == "running" and not active:

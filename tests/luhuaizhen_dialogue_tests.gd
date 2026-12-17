@@ -137,6 +137,10 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(rescued.npcs[LU].greeting.active==P+"greeting.rescue","both rescue and knowledge required")
 	var state: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	state.narrative = late.duplicate(true)
+	var unsynced := state.narrative.duplicate(true)
+	QuestState.sync_flags(state)
+	check(state.narrative.npcs==unsynced.npcs and state.narrative.flags.merged(unsynced.flags,true)==state.narrative.flags,"sync only supplements flags, journal intact")
+	late = state.narrative.duplicate(true)
 	var path := "res://artifacts/lu-dialogue-%d.json" % Time.get_ticks_usec()
 	check(MapLoadoutStore.save(state,path).is_empty() and MapLoadoutStore.load_into(state,path).is_empty() and state.narrative==late,"partial and retired history survive save/reload")
 	var before := state.snapshot()
@@ -167,6 +171,8 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 		check(not NpcDialogueLibrary.new().configure(raw).is_empty(),"invalid alternative condition rejected")
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
+	root.get_node("GameSettings").set_application_focus(true)
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
@@ -198,7 +204,7 @@ func run() -> void:
 	map.shop_dialog.set_selling(false)
 	map.shop_dialog.set_selling(true)
 	map.shop_dialog.set_crafting()
-	check(map.shop_dialog.crafting_panel.get_child_count()==0,"crafting remains reserved")
+	check(map.shop_dialog.alchemy_panel.visible and not map.shop_dialog.crafting_panel.visible,"alchemy and enhancement services stay separate")
 	map.shop_dialog.set_conversation()
 	check(map.loadout.snapshot()==before and dialog.topic_buttons[0].visible,"four-page switching preserves read state")
 	if DisplayServer.get_name()!="headless": await capture_gate("luhuaizhen-alchemy")

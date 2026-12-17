@@ -59,8 +59,11 @@ func run() -> void:
 	var model: MapLoadoutState=created.state
 	model.spirit_stones=321
 	model.set_map_location("base.map.quyu.qingshizhen","base.map.quyu.qingshizhen.point.n31")
+	check(not registry.library.books.is_empty() and model.knowledge.admit(registry.library, str(registry.library.books.keys()[0])), "fixture admits a real technique book")
+	model.sync_map_shortcuts()
+	model.mark_map_shortcut_read("map_inventory")
+	model.mark_map_shortcut_read("map_techniques")
 	var fixture := model.snapshot()
-	fixture.map_shortcuts.unlocked.append("base.map_shortcut.techniques")
 	for mode: String in ["direct","resume"]:
 		var path := output+mode+".json"
 		write_json(path,fixture)
@@ -73,8 +76,9 @@ func run() -> void:
 		if mode=="direct":
 			var unseen := "res://assets/item-faqi-xp-daoyinshi.webp"
 			check(ResourceLoader.exists(unseen) and not ResourceLoader.has_cached(unseen),"unshown item artwork not eagerly loaded")
-			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(output+"ready.png")
+			if DisplayServer.get_name() != "headless":
+				await RenderingServer.frame_post_draw
+				root.get_texture().get_image().save_png(output+"ready.png")
 			var t := Time.get_ticks_usec()
 			map.set_inventory_open(true)
 			await settle()

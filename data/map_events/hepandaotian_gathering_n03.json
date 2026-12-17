@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.hepandaotian.gathering_n03",
+  "type": "gathering",
+  "point_id": "base.map.quyu.hepandaotian.point.n03",
+  "trigger": "arrival",
+  "title": "林下白穗",
+  "presentation": {
+    "description": "林子里漏下几缕日光，一簇簇白穗花在树根旁轻轻摇晃。",
+    "notes": {
+      "base.gathering.quick": "摘取近旁花穗，\n避开未开的花苞。",
+      "base.gathering.careful": "拨开灰绿细叶，\n挑取完整花穗。",
+      "base.gathering.deep": "沿树根细细寻觅，\n多采几株白穗花。"
+    },
+    "illustration": "res://assets/tanchuang-caiyao-hepandaotian-linxiabaisui.png"
+  },
+  "item_id": "base.material.baisuihua",
+  "reward_prefix": "base.map_reward.hepandaotian.gathering_n03"
+}

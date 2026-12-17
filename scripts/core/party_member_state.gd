@@ -23,6 +23,9 @@ var barrier := 0.0
 var barrier_sources: Array = []
 var sword_screen: Dictionary = {}
 var weapon_enchantment: Dictionary = {}
+var mountain_guard: Dictionary = {}
+var mountain_strike: Dictionary = {}
+var stored_armor_loss := 0.0
 var return_edge := ""
 var thunder_shields: Array[float] = []
 var thunder_shield_origins: Array[Dictionary] = []
@@ -146,6 +149,9 @@ func reset_resources() -> void:
 	barrier_sources.clear()
 	sword_screen.clear()
 	weapon_enchantment.clear()
+	mountain_guard.clear()
+	mountain_strike.clear()
+	stored_armor_loss = 0.0
 	return_edge = ""
 	thunder_shields.clear()
 	thunder_shield_origins.clear()

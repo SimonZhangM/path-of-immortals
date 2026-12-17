@@ -15,6 +15,8 @@ func setup(owner_map: Node, view: Control) -> void:
 	panel.entry_requested.connect(select_entry)
 	panel.reward_selected.connect(select_reward)
 	panel.delivery_requested.connect(deliver)
+	panel.category_selected.connect(func(category_id: String):
+		if category_id != "mutual_aid": dismiss_receipt())
 	map.loadout.changed.connect(refresh)
 
 func open() -> void:
@@ -43,13 +45,13 @@ func select_reward(value: int) -> void:
 	refresh()
 
 func deliver() -> void:
-	if busy or not panel.visible or panel.selected_category != "mutual_aid": return
+	if busy or not panel.visible or panel.selected_category != "mutual_aid" or is_receipt_open(): return
 	busy = true
 	var result := Aid.deliver(map.loadout, map.inventory_save_path, index, choice, batch)
 	busy = false
 	refresh()
 	if not result.error.is_empty():
-		panel.aid_error.text = result.error
+		panel.show_aid_error(result.error)
 		return
 	map._saved_loadout_revision = map.loadout.revision
 	if receipt == null:
@@ -58,8 +60,12 @@ func deliver() -> void:
 		receipt.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		receipt.accept_requested.connect(func(): receipt.hide())
 	receipt.present_changes(result.changes)
+	for tile in receipt.change_cards: tile.loadout = map.loadout
+
+func is_receipt_open() -> bool:
+	return receipt != null and receipt.visible
 
 func dismiss_receipt() -> bool:
-	if receipt == null or not receipt.visible: return false
+	if not is_receipt_open(): return false
 	receipt.hide()
 	return true

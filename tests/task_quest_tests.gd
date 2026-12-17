@@ -79,7 +79,7 @@ func run() -> void:
 		check(body.people_slots.get_child(0).get_child(0).size.is_equal_approx(Vector2(118,118)),"square portrait slot")
 		check(is_equal_approx(body.people_slots.get_child(0).get_global_rect().get_center().x,body.frames.people.get_global_rect().get_center().x),"one portrait centered")
 		check(body.people_slots.get_child(0).get_child(0).get_node("PortraitBorder").get_theme_stylebox("panel").border_color==screen.Inventory.MAIN_PANEL_BORDER_COLOR,"portrait rim matches right panel")
-		check(body.reward_slots.get_child(0).get_child(0).get_node("RewardQuantity").text=="+20","actual reward plus quantity badge")
+		check(body.reward_slots.get_child(0).get_child(0).get_node("RewardQuantity").text=="+%d"%int(QuestState.definition.rewards[0].quantity),"actual reward plus quantity badge")
 		check(body.objective_rows.get_child(0) is HSeparator,"permanent first divider")
 		await capture("initial-%dx%d" % [resolution.x,resolution.y])
 	if "--visual-only" in OS.get_cmdline_user_args():
@@ -165,11 +165,12 @@ func run() -> void:
 	var money := state.spirit_stones
 	var owned_count: int = state.snapshot().owned_units.size()
 	check(QuestStory.command(state,save_path,"accept").is_empty(),"receive return payment")
-	check(state.quests[QuestState.ID].counts.deliver==1 and state.spirit_stones==money+20,"delivery completes with exact authored payment")
+	var payment := int(QuestState.definition.rewards[0].quantity)
+	check(state.quests[QuestState.ID].counts.deliver==1 and state.spirit_stones==money+payment,"delivery completes with exact authored payment")
 	check(state.quest_tracking.ids.is_empty(),"real delivery automatically removes tracked quest")
 	check(state.snapshot().owned_units.size()==owned_count-6,"only three of each herb consumed; extras retained")
 	before = state.snapshot()
-	check(QuestStory.command(state,save_path,"accept").is_empty() and state.spirit_stones==money+20,"completion cannot pay twice")
+	check(QuestStory.command(state,save_path,"accept").is_empty() and state.spirit_stones==money+payment,"completion cannot pay twice")
 	var restored := MapLoadoutStore.candidate(state).state as MapLoadoutState
 	var reload_error := MapLoadoutStore.load_into(restored,save_path)
 	check(reload_error.is_empty() and restored.quests==state.quests and restored.spirit_stones==state.spirit_stones,"quest and payment persist across reload: %s; %s vs %s" % [reload_error,restored.quests,state.quests])
@@ -197,10 +198,6 @@ func preview_slots(screen: Control) -> void:
 		{"kind":"item","name":"苦艾叶","item_id":"base.material.kuaiye","quantity":1}]
 	body.show_entry(preview)
 	await settle()
-	var first: Rect2 = body.people_slots.get_child(0).get_global_rect()
-	var second: Rect2 = body.people_slots.get_child(1).get_global_rect()
-	check(absf((first.position.x+second.end.x)*0.5-body.frames.people.get_global_rect().get_center().x)<1.0,"two portraits centered as a group")
-	check(is_equal_approx(body.people_slots.get_child(1).position.x-body.people_slots.get_child(0).get_rect().end.x,19),"portrait gap matches source reference")
 	for tile: Control in body.reward_slots.get_children():
 		check(body.frames.rewards.get_global_rect().encloses(tile.get_global_rect()),"future resource/item tile stays within frame")
 		check(tile.get_child(0).get_node("RewardQuantity").text.begins_with("+"),"resource and item quantities share plus badge")

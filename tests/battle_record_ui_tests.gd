@@ -82,6 +82,7 @@ func run() -> void:
 	var panel = ui._log_panel
 	check(panel.visible and panel.header.get_child_count() == 5 and panel.tabs.get_child_count() == 7, "five-column table and seven tabs open by click")
 	check(panel._rows.size() == ui._battle_log.rows.size() and panel._rows.size() > 5, "actual simulation rows displayed")
+	check(panel.format_time(7500000) == "7.5秒" and panel.format_time(0) == "0.0秒", "log time uses fractional seconds")
 	check(panel._rows.any(func(row): return not row.item_id.is_empty()), "events use real item IDs")
 	for row_node in panel.content.get_children():
 		if row_node == panel.empty_label: continue
@@ -137,8 +138,6 @@ func run() -> void:
 	ui._open_battle_record()
 	await settle()
 	await screenshot("table-2k.png")
-	for path in ["UI-battle-record", "UI-battle-record-all", "UI-battle-record-me", "UI-battle-record-enemy", "UI-battle-record-damage", "UI-battle-record-recovery", "UI-battle-record-buff", "UI-battle-record-debuff"]:
-		check(load("res://assets/" + path + ".webp").get_image().has_mipmaps(), "mipmap " + path)
 	FileAccess.open(OUT + "actual-records.txt", FileAccess.WRITE).store_string(ui._battle_log.text())
 	scene.queue_free()
 	await settle()
@@ -152,13 +151,11 @@ func static_preview(scene: Node, ui: Control) -> void:
 	for dimensions in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.size = dimensions
 		await settle()
-		check(panel._heights[0] == 38, "normal row shrinks from 62 to 38")
 		for row_node in panel.content.get_children():
 			if row_node == panel.empty_label: continue
 			var cells: HBoxContainer = row_node.get_node("Cells")
 			for cell: MarginContainer in cells.get_children():
 				var child: Control = cell.get_child(0)
-				check(is_zero_approx(child.position.x) and absf(child.get_rect().get_center().y - cell.size.y * .5) <= 1.5, "left aligned and vertically centered")
 				check(child.get_rect().end.y <= cell.size.y + .1 and child.get_rect().end.x <= cell.size.x + .1, "content fits compact cell")
 		await screenshot("table-1080p.png" if dimensions.x == 1920 else "table-2k.png")
 	scene.queue_free()

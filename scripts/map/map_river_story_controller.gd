@@ -11,13 +11,23 @@ var _claim_scheduled := false
 var completion_notice: Control
 
 func _ready() -> void:
-	map.startup_error = RiverQuest.configuration_error()
-	if not map.startup_error.is_empty(): return
+	if not map.startup_error.is_empty():
+		set_process(false)
+		return
+	var cfg_error := RiverQuest.configuration_error()
+	if not cfg_error.is_empty():
+		map.startup_error = cfg_error
+		set_process(false)
+		return
 	var registry := MapEventRegistry.new()
 	for id: String in RiverQuest.data.scenes:
 		var event := RiverQuest.event(id,map.loadout)
 		registry.events[event.id] = event
-	map.startup_error = map.dialogue.prepare(registry)
+	var dialogue_error: String = map.dialogue.prepare(registry)
+	if not dialogue_error.is_empty():
+		map.startup_error = dialogue_error
+		set_process(false)
+		return
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
 	signs.configure(map.content.get_node("Points"), map.sign_motion)
 	choices = ChoiceStyle.create_row(map.dialogue)
@@ -34,7 +44,7 @@ func _ready() -> void:
 	refresh()
 
 func refresh() -> void:
-	var gates := RiverQuest.gates(map.loadout,map.definition.id)
+	var gates := RiverQuest.gates(map.loadout,map.definition.id,map.travel.adjacency,map.travel.current_node_id)
 	var sect_gates := QinglanDepartureQuest.access_gates(map.loadout,map.definition.id,map.travel.adjacency,map.travel.current_node_id)
 	gates.routes.merge(sect_gates.routes,true)
 	gates.points.merge(sect_gates.points,true)
@@ -49,13 +59,19 @@ func refresh() -> void:
 		_gate_signature = signature
 		map.travel.blocked_routes = gates.routes
 		map.travel.hidden_points = gates.points
+		if RiverQuest.detour_active(map.loadout,map.definition.id) and (gates.points.has(map.travel.destination_id) or gates.points.has(map.travel.pending_destination_id)):
+			map.travel.stop_at_current_node()
 		map._exploration_presented = false
 		if map.exploration!=null: map._visit_exploration(map.travel.current_node_id)
 	var points: Array[String] = []
 	var optional_points: Array[String] = []
-	if map.definition.id==RiverQuest.RIVER and RiverQuest.enabled(map.loadout):
-		if not RiverQuest.done(map.loadout,"injured") or RiverQuest.allowed(map.loadout,"medicine") or RiverQuest.allowed(map.loadout,"return_jade") or RiverQuest.allowed(map.loadout,"pickup"):
+	if map.definition.id==RiverQuest.RIVER:
+		if RiverQuest.enabled(map.loadout) and (not RiverQuest.done(map.loadout,"injured") or RiverQuest.allowed(map.loadout,"medicine") or RiverQuest.allowed(map.loadout,"return_jade") or RiverQuest.allowed(map.loadout,"pickup")):
 			points.append(RiverQuest.data.scenes.injured.point_id)
+		if RiverQuest.allowed(map.loadout,"fox_release"):
+			var release_point: String = RiverQuest.data.scenes.fox_release.point_id
+			if release_point not in points: points.append(release_point)
+			optional_points.append(release_point)
 	elif map.definition.id==RiverQuest.TOWN:
 		for id in ["invite_doctor","clinic_arrival","gift_book","gift_board","closing"]:
 			if RiverQuest.allowed(map.loadout,id): points.append(RiverQuest.data.scenes[id].point_id)
@@ -79,7 +95,8 @@ func _claim_parcels() -> void:
 	_claiming = true
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"claim_parcels")
 	_claiming = false
-	if not error.is_empty(): push_warning(error)
+	if error.is_empty(): map._saved_loadout_revision = map.loadout.revision
+	else: push_warning(error)
 	if not map.event_state.is_active(): set_process(true)
 
 func _process(_delta: float) -> void:
@@ -105,6 +122,7 @@ func try_arrival(point: String, manual := false, arrived := false) -> bool:
 	return true
 
 func try_exit(point: String) -> bool:
+	if map.event_state.is_active(): return owns_dialogue()
 	if not MapEventRegistry.story_allowed(map.loadout,point): return false
 	if not RiverQuest.exit_blocked(map.loadout,map.definition.id): return false
 	if point!=RiverQuest.data.scenes.blocked_exit.point_id: return false
@@ -136,15 +154,16 @@ func advance() -> void:
 		begin(retry_begin)
 		return
 	var saved := RiverQuest.story(map.loadout)
-	if saved.active.is_empty() or RiverQuest.data.scenes[saved.active].has("choices"): return
+	if saved.active.is_empty() or saved.reward_pending or RiverQuest.data.scenes[saved.active].has("choices"): return
 	var previous: String = saved.active
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
+		var event := RiverQuest.event(previous,map.loadout)
+		var line_idx := int(saved.line)
 		if RiverQuest.picture_page(saved)>=0:
-			var event := RiverQuest.event(previous,map.loadout)
-			map.dialogue.present(event,error,event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
+			map.dialogue.present(event,error,event.line_speakers[line_idx],"dialogue_paused",line_idx)
 		else:
-			map.dialogue.set_line_text(str(RiverQuest.event(previous,map.loadout).lines[saved.line])+"\n"+error,false)
+			map.dialogue.set_line_text(DialogueJournal.render_event_line(event,line_idx,map.loadout.narrative)+"\n"+error,false)
 		return
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()
@@ -182,9 +201,12 @@ func present() -> void:
 			map.dialogue.next_marker.hide()
 
 func choose(id: String) -> void:
+	var saved := RiverQuest.story(map.loadout)
+	if saved.active!="fox_choice": return
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"choose",id)
 	if not error.is_empty():
-		map.dialogue.set_line_text(error,false)
+		var event := RiverQuest.event(saved.active,map.loadout)
+		map.dialogue.set_line_text(DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative)+"\n"+error,false)
 		return
 	present()
 

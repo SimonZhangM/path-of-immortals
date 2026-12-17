@@ -36,6 +36,12 @@ def build_action_atlas(source,output,gender,level,action,fps,foot_x=None):
     all_files=[source/'transparent_frames'/item['file'] for item in meta['transparent_frames']]
     assert all(sha(p)==item['sha256'] for p,item in zip(all_files,meta['transparent_frames']))
     playback=meta.get('playback_source_indices',list(range(1,len(all_files)+1)))
+    close_idle = (gender, level, action) == ('female', 1, 'idle')
+    if close_idle:
+        # Source frames 102 and 103 hold the same pose. Move that hold to
+        # the seam so both closing poses (104, 105) still play at 30 fps.
+        assert playback == list(range(1, 106))
+        playback = playback[:102] + [104, 105, 1]
     files=[all_files[i-1] for i in playback]
     images=[Image.open(p).convert('RGBA') for p in files]
     bounds=[visible_box(im,1) for im in images]
@@ -64,12 +70,15 @@ def build_action_atlas(source,output,gender,level,action,fps,foot_x=None):
             lookup[key]=len(unique)+1
             unique.append(im)
         order.append(lookup[key])
-    columns=min(range(1,len(unique)+1),key=lambda c:(max(c*w,math.ceil(len(unique)/c)*h),c*math.ceil(len(unique)/c)))
+    # A 676 px stride shifts sampled feet between rows when Godot halves the
+    # atlas for mipmaps. Pad between rows, keeping the original crop and pivot.
+    row_stride = math.ceil(h / 32) * 32 if close_idle else h
+    columns=min(range(1,len(unique)+1),key=lambda c:(max(c*w,math.ceil(len(unique)/c)*row_stride),c*math.ceil(len(unique)/c)))
     rows=math.ceil(len(unique)/columns)
-    atlas=Image.new('RGBA',(columns*w,rows*h));regions=[]
+    atlas=Image.new('RGBA',(columns*w,rows*row_stride));regions=[]
     assert max(atlas.size)<=8192
     for i,im in enumerate(unique):
-        x,y=i%columns*w,i//columns*h
+        x,y=i%columns*w,i//columns*row_stride
         atlas.paste(im.crop(crop),(x,y));regions.append([x,y,w,h])
     count=len(files);name=f'UI-player-{gender}-level{level}-{action}-{count}'
     png=output/(name+'.png');texture=ROOT/'assets'/(name+'.webp')

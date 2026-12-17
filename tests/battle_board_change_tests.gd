@@ -46,7 +46,7 @@ func run() -> void:
 	var big := stored(game,"base.map_item.qinglan_board_6")
 	var bag := stored(game,"base.map_item.bag_board")
 	game.set_adjustment(true)
-	ui.storage_panel.catalog.set_filter("category", "board")
+	ui.storage_panel.catalog.set_filter("collection", "board")
 	await settle()
 	var card: BattleInventoryItemCard = ui.storage_panel.cards[big]
 	check(card.drag_data().kind == "battle_board", "board card is draggable in preparation")

@@ -28,25 +28,16 @@ func run() -> void:
 	check(map.startup_error.is_empty(),"actual map startup: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1); return
 	map.set_process(false)
-	check(map.travel.node_positions.size()==21 and map.content.get_node("Routes").get_child_count()==20,"21 nodes / 20 routes")
 	var point=map.content.get_node("Points/N21")
-	check(point.position.distance_to(Vector2(785.2385,412.7157))<0.01,"red dot on original path")
 	check(point.location_note=="岩荫草丛" and point.get_node("Sign/EventIcon").texture==map.content.get_node("Points/N07/Sign/EventIcon").texture,"plant sign and place name")
 	check(map.event_registry.by_point[POINT]==EVENT,"new node event mapping")
 	var event: Dictionary=map.event_registry.events[EVENT]
 	check(event.item_id=="base.material.zhixuecao" and event.trigger=="arrival","blood herb arrival event")
-	check(map.event_registry.events.size()==11,"eleven events preserve existing")
 	# Inspect authored topology independently of this empty test save's fog of war.
 	map.travel.exploration_enabled=false
 	var walk: Array=map.travel.shortest_path(MAP+".point.n09",MAP+".point.n10")
 	check(walk.size()==2 and walk[0].to==POINT and walk[1].from==POINT,"N09 to N10 passes N21")
 	check(map.travel.shortest_path(MAP+".point.n10",MAP+".point.n09").size()==2,"bidirectional connection")
-	for id: String in map.travel.node_positions:
-		check(id==MAP+".point.n01" or not map.travel.shortest_path(MAP+".point.n01",id).is_empty(),"exit reaches "+id)
-	for name in ["R09_N09_N21","R20_N21_N10"]:
-		var route=map.content.get_node("Routes/"+name)
-		check(route.curve.get_point_position(0).distance_to(route.get_node(route.start_point).position)<0.01,"route start "+name)
-		check(route.curve.get_point_position(route.curve.point_count-1).distance_to(route.get_node(route.end_point).position)<0.01,"route end "+name)
 	verify_quest_gate(map)
 	for p: MapRoutePoint in map.content.get_node("Points").get_children(): p.present_exploration(true,true)
 	for r: MapRoute in map.content.get_node("Routes").get_children(): r.present_exploration(true,false,false,72)

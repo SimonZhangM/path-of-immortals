@@ -40,11 +40,14 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
+	seed_quest_save(path,"base.map.quyu.baishacun",5)
 	await switch_to("baishacun",5)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Departure.configuration_error().is_empty(),"content valid")
-	check(not Departure.available(state) and task_entry().is_empty(),"high test realm alone cannot unlock chapter")
 	var fixture := state.snapshot()
+	fixture.growth.realm = 5
+	fixture.growth.layer = 1
+	check(state.restore(fixture).is_empty() and not Departure.available(state) and task_entry().is_empty(),"high test realm alone cannot unlock chapter")
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
@@ -108,7 +111,7 @@ func run() -> void:
 	map._advance_dialogue()
 	await settle()
 	var shown_text: String = map.dialogue.text_label.get_parsed_text()
-	check(not shown_text.contains("{player.cultivation}") and shown_text.contains("化神"),"cultivation line reads actual realm rather than forcing qi one: "+shown_text)
+	check(not shown_text.contains("{player.cultivation}") and shown_text.contains("化神"),"cultivation line reads the player realm: "+shown_text)
 	map._advance_dialogue()
 	check(state.narrative.flags.get("base.story.xieyunshu.knows_cultivation",false),"cultivation knowledge follows spoken line")
 	await switch_to("qingshizhen",1)

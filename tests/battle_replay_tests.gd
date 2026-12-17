@@ -189,11 +189,12 @@ func test_command_costs()->void:
 		var p:PartyMemberState=sim.state.teams[0][0]
 		sim.t01.forced_rolls.assign([0,.99,.99,.99])
 		sim.cultivation.cast("spell",0)
+		sim.advance(.933334 if spell=="base.spell.metal_06" else 1.2)
 		var a:=metrics(sim,"spell")
 		var w:=metrics(sim,"weapon")
 		check(a.get("damage_total",0)>0 and w.get("damage_total",0)==0,"command damage belongs to spell "+spell)
 		check(a.get("spirit_spent",0)>0 and w.get("stamina_spent",0)>0,"separate actual fees "+spell)
-		check(w.get("rotation",0)==0 and a.rotation==1,"command not weapon cycle "+spell)
+		check(w.get("rotation",0)==(1 if spell=="base.spell.metal_06" else 0) and a.rotation==1,"only command restarts a weapon cycle "+spell)
 		check(sim.replay.item("spell").participants==["weapon"],"participants retained "+spell)
 
 func test_derived_and_passive()->void:

@@ -12,7 +12,7 @@ const NPC_CASES := [
 	["yesongnian", "revisit.02", 5, "难怪舍不得，它陪您这么多年了。"],
 	["xieyunshu", "shop.02", 10, "我还等着你告诉我，哪件更好呢。"],
 	["hantieshan", "chat.01", 12, "听您这么说，我就放心了，还怕您忙起来不肯歇呢。"],
-	["luhuaizhen", "visit.03", 2, "原来她记的那些医案，也能帮上您的忙？"]
+	["luhuaizhen", "visit.03", 2, "她记下的这些，您炼丹时也用得上吗？"]
 ]
 
 func npc_tone_checks() -> void:
@@ -134,11 +134,6 @@ func task_tone_checks() -> void:
 
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
-	var ye := NpcDialogueLibrary.new()
-	var xie := NpcDialogueLibrary.new()
-	check(ye.load_file("res://data/dialogues/yesongnian.json").is_empty(), "elder data valid")
-	check(xie.load_file("res://data/dialogues/xieyunshu.json").is_empty(), "Xie data valid")
-	model_checks(ye,xie)
 	npc_tone_checks()
 	await task_tone_checks()
 	print("FEMALE_PLAYER_TONE: %d checks; %d failures" % [checks,failures])

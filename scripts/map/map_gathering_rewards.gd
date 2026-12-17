@@ -2,6 +2,10 @@ class_name MapGatheringRewards
 extends RefCounted
 
 const SPIRIT_STONE_ID := "base.currency.spirit_stones"
+const LEGACY_DOUBLE_YIELD_MINES := [
+	"base.map_event.xiyuanyaopo.mining_n10",
+	"base.map_event.xiyuanyaopo.mining_n17",
+]
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
 
@@ -51,15 +55,18 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 		for i in options.methods.size():
 			if options.methods[i].id == offer.get("method_id"): index = i
 		if index < 0: return false
-		var forecast := options.forecast(index)
-		# Old pending results retain their recorded amount; new rolls carry the
-		# configured node multiplier so doubled yields survive save validation.
+		# Validate pending and claimed rolls against their original yield, including
+		# pre-multiplier saves and the two mines' previous double-yield receipts.
+		var multiplier := 1
 		if offer.has("yield_multiplier"):
-			forecast = options.forecast(index, event_id)
-			if not ContentRegistry._positive_integer(offer.yield_multiplier) or offer.yield_multiplier != forecast.yield_multiplier: return false
-			if int(offer.quantity) % int(offer.yield_multiplier) != 0: return false
+			if not ContentRegistry._positive_integer(offer.yield_multiplier): return false
+			multiplier = int(offer.yield_multiplier)
+			if multiplier != options.yield_multiplier_for(event_id):
+				if multiplier != 2 or offer.item_id != SPIRIT_STONE_ID or event_id not in LEGACY_DOUBLE_YIELD_MINES: return false
+			if int(offer.quantity) % multiplier != 0: return false
 			if offer.has("base_quantity"):
-				if not ContentRegistry._positive_integer(offer.base_quantity) or int(offer.base_quantity) % int(offer.yield_multiplier) != 0: return false
+				if not ContentRegistry._positive_integer(offer.base_quantity) or int(offer.base_quantity) % multiplier != 0: return false
+		var forecast := options.forecast_with_multiplier(index, multiplier)
 		if offer.get("days") != forecast.days or not Tools.valid_offer(offer, forecast, records, record): return false
 	return true
 
@@ -95,13 +102,17 @@ static func prepare(state: MapLoadoutState, event: Dictionary, method_id: String
 	for i in options.methods.size():
 		if options.methods[i].id == method_id: index = i
 	if index < 0: return "采集方式无效。"
-	var forecast := options.forecast(index)
+	# Roll once in unscaled units so only the forecast's discrete outcomes can occur.
+	var forecast := options.forecast_with_multiplier(index, 1)
+	var delay := MapRespawnRules.gathering_days()
+	if delay <= 0 or WorldCalendar.current_day(state.calendar) + int(forecast.days) + delay > WorldCalendar.MAX_DAY:
+		return "采集恢复日期超出历法范围。"
 	var number := 1
 	while state.has_reward("%s.%d" % [event.reward_prefix, number]): number += 1
 	var offer := {"id": "%s.%d" % [event.reward_prefix,number], "item_id": event.item_id,
 		"quantity": forecast.base + rng.randi_range(forecast.extra_min,forecast.extra_max),
 		"method_id": method_id, "days": forecast.days}
-	var yield_multiplier := int(options.event_yield_multipliers.get(event.id, 1))
+	var yield_multiplier := options.yield_multiplier_for(event.id)
 	if yield_multiplier > 1:
 		offer.yield_multiplier = yield_multiplier
 		offer.quantity *= yield_multiplier
@@ -112,18 +123,12 @@ static func prepare(state: MapLoadoutState, event: Dictionary, method_id: String
 		offer.base_quantity = offer.quantity
 		offer.quantity *= 1 + int(tool.bonus_percent) / 100
 	if QuestState.stage(state.quests)=="gathering": offer.quest_id = QuestState.ID
-	var candidate := MapLoadoutState.new()
-	candidate.registry = state.registry
-	candidate.board = state.board
-	candidate.records = state.records
-	candidate._seed_owned = state._seed_owned
-	candidate.cultivation_rank_id = state.cultivation_rank_id
-	candidate.formation_icons = state.formation_icons
 	var next := state.snapshot()
 	next.gathering_offers = state.gathering_offers.duplicate(true)
 	next.gathering_offers[event.id] = offer
-	error = candidate.restore(next)
-	if not error.is_empty(): return error
+	var prepared := MapLoadoutStore.candidate_from_snapshot(state, next)
+	if not prepared.error.is_empty(): return prepared.error
+	var candidate: MapLoadoutState = prepared.state
 	# Producing a result completes the activity; reopening/claiming it costs no time.
 	error = candidate.advance_days(int(forecast.days),offer.id)
 	if not error.is_empty(): return error

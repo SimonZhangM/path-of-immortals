@@ -1,0 +1,84 @@
+{
+  "id": "base.enemy.xianlinglingdiao",
+  "name": "衔铃灵貂",
+  "art_profile": "base.enemy.xianlinglingdiao",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 50,
+  "max_stamina": 16,
+  "max_spirit": 10,
+  "innate_armor_type": "无甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "progression_rewards": {
+    "cultivation": 12,
+    "experience": 5
+  },
+  "loadout": [
+    {
+      "item_id": "base.organ.xianlinglingdiao_lingdiaoqianzhua",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_wushaodiaowei",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_hongshengtongling",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_shuanghoudiaorong",
+      "cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_tingfengxu",
+      "cell": [
+        2,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_tafenghouzu",
+      "cell": [
+        0,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.xianlinglingdiao_shuanghoudiaorong",
+      "chance": 0.25
+    },
+    {
+      "item_id": "base.material.xianlinglingdiao_tingfengxu",
+      "chance": 0.25
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "走兽灵兽",
+    "description": "栗毛白喉，乌黑的尾尖从枝间一晃而过。颈间铜铃一响，扰乱对手出招的节奏，自己也趁势闪身。",
+    "traits": [
+      "迅爪",
+      "扰铃借风"
+    ],
+    "battle_background": "res://assets/battle-hepandaotian-xianlinglingdiao.png"
+  },
+  "element": "base.element.wind"
+}

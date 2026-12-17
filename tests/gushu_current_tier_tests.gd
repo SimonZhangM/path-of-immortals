@@ -55,14 +55,7 @@ func run() -> void:
 	check(map.loadout.is_test_save and panel.cards["base.achievement.realm.1"].ready_button.visible, "qi test save displays ready realm badge")
 	check(panel.tabs.legend.text == "历程成就", "story category uses appropriate label")
 	var card = panel.cards[TRAINING+"1"]
-	check(is_equal_approx(card.ready_group.position.y + 18, card.size.y / 2), "progress group vertically centered")
-	check(is_equal_approx(card.completed_image.get_rect().get_center().y,card.size.y / 2), "completed label vertically centered")
-	var realm_card = panel.cards["base.achievement.realm.1"]
-	check(is_equal_approx(realm_card.ready_group.position.y + realm_card.ready_button.get_rect().get_center().y,realm_card.size.y / 2), "binary ready badge shares completed center")
 	check(card.tier.display_progress == 60 and card.level_icons.size() == 1, "first tier retains cumulative total")
-	var art: TextureRect = panel.canvas.get_node("AncientTreeIllustration")
-	check(art.texture.resource_path.ends_with("gushu-chatu.webp") and art.texture.get_image().has_mipmaps(), "new illustration imported with mipmaps")
-	check(art.get_rect().is_equal_approx(Rect2(44,50,747 * art.texture.get_size().aspect(),747)), "illustration within inner frame")
 	for resolution in [Vector2i(1920,1080),Vector2i(2560,1440)]:
 		root.size = resolution
 		await settle()

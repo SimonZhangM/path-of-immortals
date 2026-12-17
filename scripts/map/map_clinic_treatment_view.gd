@@ -8,6 +8,9 @@ const METRICS = preload("res://scripts/map/map_texture_metrics.gd")
 const SimpleTooltip := preload("res://scripts/ui/simple_tooltip.gd")
 const INK := Color("f8ecc8")
 const RECOVERY := Color("86e79a")
+const GOLD := Color("f3d58c")
+const ERROR_COLOR := Color("ef8e85")
+var busy := false
 var confirm_button: TextureButton
 var confirm_label: Label
 var current_label: RichTextLabel
@@ -136,12 +139,12 @@ func _init() -> void:
 	confirm_button.mouse_entered.connect(func(): _hover(true))
 	confirm_button.mouse_exited.connect(func(): _hover(false))
 	confirm_button.pressed.connect(func():
-		if not confirm_button.disabled: confirmed.emit()
+		if not busy and not confirm_button.disabled: confirmed.emit()
 	)
 	message = _label("",Rect2(1136,468,208,37),16,_kai)
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.add_theme_color_override("font_color",Color("f3d58c"))
+	message.add_theme_color_override("font_color",GOLD)
 
 func _place(control: Control, rect: Rect2) -> void:
 	add_child(control)
@@ -162,9 +165,11 @@ func _label(text: String, rect: Rect2, font_size: int, font: Font) -> Label:
 func _image(path: String, rect: Rect2) -> TextureRect:
 	var image := TextureRect.new()
 	var atlas := AtlasTexture.new()
-	atlas.atlas = load(path)
-	atlas.region = METRICS.inspect(atlas.atlas).visible_rect
-	image.texture = atlas
+	if ResourceLoader.exists(path):
+		atlas.atlas = load(path) as Texture2D
+	if atlas.atlas != null:
+		atlas.region = METRICS.inspect(atlas.atlas).visible_rect
+		image.texture = atlas
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.mouse_filter = MOUSE_FILTER_IGNORE
 	_place(image,rect)
@@ -181,31 +186,59 @@ func _value(rect: Rect2) -> RichTextLabel:
 	_place(label,rect)
 	return label
 
+func _enter_tree() -> void:
+	if _state!=null and not _state.changed.is_connected(_on_state_changed): _state.changed.connect(_on_state_changed)
+	if _status!=null and not _status.changed.is_connected(_on_state_changed): _status.changed.connect(_on_state_changed)
+
+func _exit_tree() -> void:
+	if _state!=null and _state.changed.is_connected(_on_state_changed): _state.changed.disconnect(_on_state_changed)
+	if _status!=null and _status.changed.is_connected(_on_state_changed): _status.changed.disconnect(_on_state_changed)
+
 func configure(config: Dictionary, state: MapLoadoutState, status: MapPlayerStatus) -> void:
-	if _state!=null and _state.changed.is_connected(refresh): _state.changed.disconnect(refresh)
-	if _status!=null and _status.changed.is_connected(refresh): _status.changed.disconnect(refresh)
+	if _state!=null and _state.changed.is_connected(_on_state_changed): _state.changed.disconnect(_on_state_changed)
+	if _status!=null and _status.changed.is_connected(_on_state_changed): _status.changed.disconnect(_on_state_changed)
 	_config = config
 	_state = state
 	_status = status
-	if _state!=null: _state.changed.connect(refresh)
-	if _status!=null: _status.changed.connect(refresh)
+	if _state!=null and not _state.changed.is_connected(_on_state_changed): _state.changed.connect(_on_state_changed)
+	if _status!=null and not _status.changed.is_connected(_on_state_changed): _status.changed.connect(_on_state_changed)
 	for field in ["tagline","payment_note","recovery_note","description","motto"]:
 		get(field).text = str(config.get(field,""))
 	care_badge.visible = config.get("waive_consultation",false)
 	care_label.text = str(config.get("care_label",""))
 	care_badge.tooltip_text = str(config.get("care_tooltip",""))
+	busy = false
 	refresh()
 
-func refresh(notice := "") -> void:
+func _on_state_changed() -> void:
+	if is_visible_in_tree(): refresh()
+
+func set_busy(value: bool) -> void:
+	busy = value
+	refresh()
+
+func _set_message(text: String, color: Color) -> void:
+	var font_size := 16
+	var flags: int = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND | TextServer.BREAK_TRIM_EDGE_SPACES
+	while font_size > 11 and _kai.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, message.size.x - 4.0, font_size, -1, flags).y > message.size.y:
+		font_size -= 1
+	message.add_theme_font_size_override("font_size", font_size)
+	message.add_theme_color_override("font_color", color)
+	message.text = text
+
+func refresh(notice := "", is_error := false) -> void:
 	if _state==null or _status==null or _config.is_empty():
 		confirm_button.disabled = true
+		confirm_button.mouse_default_cursor_shape = CURSOR_ARROW
+		_hover(false)
 		return
 	var preview := MapClinicTreatment.preview(_state,_status,_config)
 	if not preview.has("current"):
-		message.text = preview.error
+		_set_message(preview.error, ERROR_COLOR)
 		message.show()
 		payment_notes.hide()
 		confirm_button.disabled = true
+		confirm_button.mouse_default_cursor_shape = CURSOR_ARROW
 		_hover(false)
 		return
 	var maximum := EffectSystem.number_text(preview.maximum)
@@ -214,15 +247,21 @@ func refresh(notice := "") -> void:
 	after_label.text = "[center][color=#86e79a]%s[/color] / %s[/center]" % [maximum,maximum]
 	gain_label.text = "+"+EffectSystem.number_text(preview.gain)
 	fee_label.text = str(preview.fee)
-	consultation_label.visible = _config.waive_consultation
+	var waived: bool = _config.get("waive_consultation", false)
+	consultation_label.visible = waived
 	consultation_label.text = "[s]%d[/s]" % preview.consultation_fee
-	consultation_due.text = "免收" if _config.waive_consultation else str(preview.consultation_fee)
-	consultation_due.add_theme_color_override("font_color",RECOVERY if _config.waive_consultation else INK)
+	consultation_due.text = "免收" if waived else str(preview.consultation_fee)
+	consultation_due.add_theme_color_override("font_color",RECOVERY if waived else INK)
 	supplies_label.text = str(preview.supplies_fee)
-	confirm_button.disabled = not preview.error.is_empty()
+	confirm_button.disabled = busy or not preview.error.is_empty()
 	confirm_label.text = "无需诊治" if preview.gain<=0 else "确认诊治"
 	confirm_button.mouse_default_cursor_shape = CURSOR_ARROW if confirm_button.disabled else CURSOR_POINTING_HAND
-	message.text = preview.error if not preview.error.is_empty() else notice
+	if not notice.is_empty():
+		_set_message(notice, ERROR_COLOR if is_error else RECOVERY)
+	elif not preview.error.is_empty():
+		_set_message(preview.error, GOLD if preview.gain <= 0 else ERROR_COLOR)
+	else:
+		message.text = ""
 	message.visible = not message.text.is_empty()
 	payment_notes.visible = message.text.is_empty()
 	_hover(confirm_button.is_hovered())

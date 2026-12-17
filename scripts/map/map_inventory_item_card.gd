@@ -3,6 +3,7 @@ extends Control
 
 signal selection_changed
 signal document_requested(item_id: String)
+signal admission_requested(book_id: String)
 
 const DESIGN_WIDTH := 190.0
 const STORAGE_PREVIEW_WIDTH := 240.0
@@ -29,7 +30,10 @@ var footprint_cells: Array[Rect2] = []
 var footprint_marker: Control
 var loadout: MapLoadoutState
 var target_board: MapLoadoutBoard
-var equipment_actions_enabled := true
+var equipment_actions_enabled := true:
+	set(value):
+		equipment_actions_enabled = value
+		_sync_quantity_picker_visibility()
 var _drag_active := false
 var identified := true
 var quantity_picker: SpinBox
@@ -46,7 +50,17 @@ var transfer_request: Callable
 func configure_transfer(provider: Callable, request: Callable) -> void:
 	transfer_drag_provider = provider
 	transfer_request = request
-	if quantity_picker != null: quantity_picker.visible = not provider.is_valid()
+	_sync_quantity_picker_visibility()
+
+func _sync_quantity_picker_visibility() -> void:
+	if quantity_picker != null:
+		quantity_picker.visible = equipment_actions_enabled and not transfer_drag_provider.is_valid()
+
+func _equipment_action_allowed() -> bool:
+	if loadout == null or not equipment_actions_enabled or loadout.inventory.locked:
+		return false
+	var category := String(entry.get("category", ""))
+	return category == "board" or category in InventoryState.EQUIPPABLE_CATEGORIES
 
 func _ready() -> void:
 	ItemTooltipHost.bind(self, func(_point: Vector2): return entry.get("id", ""), build_item_tooltip)
@@ -62,12 +76,12 @@ func set_selected(value: bool) -> void:
 
 func _storage_drag_data() -> Dictionary:
 	if transfer_drag_provider.is_valid(): return transfer_drag_provider.call(entry.get("storage_id", entry.id))
-	if entry.category == "book": return {}
-	return loadout.drag_data("storage", entry.get("storage_id", ""), selected_quantity()) if loadout != null and equipment_actions_enabled else {}
+	if not _equipment_action_allowed(): return {}
+	return loadout.drag_data("storage", entry.get("storage_id", ""), selected_quantity())
 
 func cursor_hover_state(_point: Vector2) -> int:
 	if square_layout or transfer_drag_provider.is_valid(): return GameCursorManager.State.INTERACT
-	if loadout != null and equipment_actions_enabled and entry.category != "book" and loadout.can_use_item(entry.id) and not _storage_drag_data().is_empty():
+	if _equipment_action_allowed() and loadout.can_use_item(entry.id) and not _storage_drag_data().is_empty():
 		return GameCursorManager.State.INTERACT
 	return GameCursorManager.State.NORMAL
 
@@ -135,15 +149,19 @@ func _gui_input(event: InputEvent) -> void:
 		transfer_request.call(entry.get("storage_id", entry.id))
 		accept_event()
 		return
-	if loadout == null or not equipment_actions_enabled or not event is InputEventMouseButton or not event.pressed:
+	if entry.category == "book" and equipment_actions_enabled and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
+		admission_requested.emit(entry.id)
+		accept_event()
 		return
-	if entry.category == "book": return
+	if not _equipment_action_allowed() or not event is InputEventMouseButton or not event.pressed:
+		return
 	# Let wheel events reach the enclosing storage ScrollContainer.
 	if event.button_index not in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return
 	if entry.category == "board":
 		if event.button_index == MOUSE_BUTTON_RIGHT:
-			target_board.request_board_change(loadout.drag_data("storage", entry.get("storage_id", "")))
+			if is_instance_valid(target_board):
+				target_board.request_board_change(loadout.drag_data("storage", entry.get("storage_id", "")))
 		elif event.button_index == MOUSE_BUTTON_LEFT:
 			_begin_drag.call_deferred(loadout.drag_data("storage", entry.get("storage_id", "")))
 		accept_event()
@@ -161,6 +179,8 @@ func build_item_tooltip(_for_text: String) -> Object:
 	var tooltip := ItemTooltip.new()
 	var item := loadout.registry.item_for_entry(entry)
 	tooltip.inventory_readout = target_board != null and equipment_actions_enabled
+	if item.category == "book" and tooltip.inventory_readout and not loadout.inventory.locked:
+		tooltip.admission_requested.connect(admission_requested.emit)
 	tooltip.configure(item, CultivationDescription.tooltip_context(loadout.knowledge, entry.id, item), -1, 0, loadout.can_use_item(entry.id))
 	return tooltip
 
@@ -175,16 +195,21 @@ func _begin_drag(data: Dictionary) -> void:
 		ItemTooltipHost.for_control(self).dismiss()
 		loadout.interaction.emit("pick")
 		force_drag(data,preview)
-		get_node("/root/CursorManager").begin_drag(self)
+		var cursor := get_node_or_null("/root/CursorManager")
+		if cursor != null: cursor.begin_drag(self)
 		modulate.a = 0.4
 		return
-	if entry.category == "book" or not equipment_actions_enabled or not is_visible_in_tree() or not loadout.valid_drag(data) or not loadout.can_use_item(entry.id) or get_viewport().gui_is_dragging():
+	if not _equipment_action_allowed() or not is_instance_valid(target_board) or not is_visible_in_tree() or not loadout.valid_drag(data) or not loadout.can_use_item(entry.id) or get_viewport().gui_is_dragging():
+		return
+	var board_preview := target_board.make_preview(data)
+	if board_preview == null:
 		return
 	_drag_active = true
 	ItemTooltipHost.for_control(self).dismiss()
 	loadout.interaction.emit("pick")
-	force_drag(data, target_board.make_preview(data))
-	get_node("/root/CursorManager").begin_drag(self)
+	force_drag(data, board_preview)
+	var cursor := get_node_or_null("/root/CursorManager")
+	if cursor != null: cursor.begin_drag(self)
 	modulate.a = 0.4
 
 func _notification(what: int) -> void:
@@ -379,7 +404,7 @@ func _finish_contents() -> void:
 		for column in columns:
 			# Relative to the card's top-right. Additional columns extend left.
 			footprint_cells.append(Rect2(-32 - (columns - column - 1) * 13, 21 + row * 13, 10, 10))
-	if frame != null and entry.get("category", "") not in ["plant", "beast", "mineral", "exotic", "material", "board", "food", "book", "key", "misc"]:
+	if frame != null and entry.get("category", "") in InventoryState.EQUIPPABLE_CATEGORIES:
 		footprint_marker = Control.new()
 		footprint_marker.name = "FootprintMarker"
 		footprint_marker.mouse_filter = MOUSE_FILTER_IGNORE
@@ -388,19 +413,20 @@ func _finish_contents() -> void:
 		footprint_marker.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 		footprint_marker.draw.connect(_draw_footprint)
 	set_identified(entry.get("identified", true))
-	if entry.category in ["pill", "throwable"] and int(entry.quantity) > 1:
+	if entry.category in ["pill", "throwable", "talisman"] and int(entry.quantity) > 1:
 		quantity_picker = SpinBox.new()
 		quantity_picker.name = "DeployQuantity"
 		quantity_picker.min_value = 1
 		quantity_picker.max_value = mini(10, int(entry.quantity))
 		quantity_picker.value = 1
 		quantity_picker.prefix = "上阵"
-		quantity_picker.position = Vector2(7, 7) if square_layout else Vector2(25, 214)
+		quantity_picker.position = Vector2(40 if enhancement_badge != null else 7, 7) if square_layout else Vector2(25, 214)
 		quantity_picker.size = Vector2(108, 28) if square_layout else Vector2(135, 30)
 		if square_layout:
 			quantity_picker.z_index = 2
 			quantity_picker.add_theme_font_size_override("font_size", 14)
 		canvas.add_child(quantity_picker)
+		_sync_quantity_picker_visibility()
 	resized.connect(_layout)
 	_layout()
 

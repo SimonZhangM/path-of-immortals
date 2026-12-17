@@ -126,5 +126,37 @@
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
     "board_layout": "base.board.shilianmukui"
+  },
+  {
+    "id": "base.enemy.jinsuilinghuang",
+    "name": "金穗灵蝗",
+    "portrait": "res://assets/ui-portrait-enemy-jinsuilinghuang.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.jinsuilinghuang"
+  },
+  {
+    "id": "base.enemy.xianlinglingdiao",
+    "name": "衔铃灵貂",
+    "portrait": "res://assets/ui-portrait-enemy-xianlinglingdiao.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.xianlinglingdiao"
+  },
+  {
+    "id": "base.enemy.libeilingxie",
+    "name": "砾背灵蟹",
+    "portrait": "res://assets/ui-portrait-enemy-libeilingxie.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.libeilingxie"
+  },
+  {
+    "id": "base.enemy.shouheweng",
+    "name": "守禾翁",
+    "portrait": "res://assets/ui-portrait-enemy-shouheweng.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
+    "board_layout": "base.board.shouheweng"
   }
 ]

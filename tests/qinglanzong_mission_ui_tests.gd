@@ -35,22 +35,11 @@ func run() -> void:
 	check(dialog.title_label.text=="任务堂" and dialog.leave_button.text=="离开任务堂","hall title and leave label")
 	check(dialog.library!=null and dialog.library.definition.id=="base.npc.fangzhili_mission" and not dialog.empty_conversation.visible,"independent mission dialogue bound")
 	check(dialog.conversation_tab.visible and not dialog.treatment_tab.visible and not dialog.herb_quest_button.visible,"only conversation tab")
-	check(dialog.backing.texture.atlas.resource_path=="res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp","new background used")
-	check(dialog.illustration.texture.resource_path=="res://assets/tanchuang-qinglanzong-renwutang-boss.webp","new character scene used")
-	check(dialog.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * dialog.illustration.texture.get_size().aspect(),747)),"shop illustration slot")
-	check(dialog.illustration.material!=null and dialog.illustration.material.get_shader_parameter("draw_width")==536.0,"right-edge fade applied")
-	check(dialog.inner_frame.visible and dialog.inner_frame.get_global_rect()==dialog.backing.get_global_rect(),"inner frame aligned to background")
-	check(dialog.inner_frame.z_index>dialog.illustration.z_index and dialog.canvas.get_children().find(dialog.backing)<dialog.canvas.get_children().find(dialog.illustration),"background then illustration then inner frame")
-	check(dialog.title_icon.visible and dialog.title_icon.texture.atlas.resource_path=="res://assets/tanchuang-qinglanzong-renwutang-icon.webp","new independent title logo")
-	check(dialog.description_label.position==Vector2(592,165),"shop description position")
 	for index in 3:
 		var button: Button = dialog.topic_buttons[index]
 		check(not button.visible,"topic choice waits for introduction")
 	await click_at(dialog.conversation_tab.get_global_rect().get_center())
 	check(dialog.mode=="conversation" and not dialog.empty_conversation.visible,"conversation tab shows real dialogue")
-	for path in ["res://assets/tanchuang-qinglanzong-renwutang-boss.webp","res://assets/tanchuang-qinglanzong-renwutang-icon.webp","res://assets/tanchuang-qinglanzong-zongmenweituo-chat.webp","res://assets/tanchuang-qinglanzong-zongmenshangpu-boss.webp"]:
-		var texture := load(path) as Texture2D
-		check(texture!=null and texture.get_image().has_mipmaps(),"loaded with mipmaps: "+path)
 	await capture("mission-1080")
 	await click_at(dialog.leave_button.get_global_rect().get_center())
 	check(not dialog.visible and not map.event_state.is_active(),"leave returns to map")

@@ -20,9 +20,11 @@
 
 2026-11-25强化冷却：153件统一强化1相对基础减0.5秒、强化2累计减1秒，规则源为`data/equipment/enhancement_rules.json`，由`tools/build_enhancement_recipes.py`合并历史批次后覆盖。只更新既有装备说明时用`python tools/build_functional_descriptions.py --equipment-only`（可加`--check`），保留本次范围外敌方说明；导出运行快照后以`python tools/build_equipment_description_review.py --published-only`重建已有审阅范围。近期新增试炼木傀8组件尚未纳入原220种说明／材质审阅，本次不扩展其内容。
 
+只核对指定敌人的阵盘物品时，用 `python tools/build_functional_descriptions.py --enemy=jinsuilinghuang --check`，多只敌人可重复指定 `--enemy=主档文件名去掉后缀`。去掉 `--check` 仅更新所选敌人的共用文案，手写说明部件保持原样。
+
 物品数值或强化配方修改后，运行 `python tools/build_functional_descriptions.py` 生成共用文案；`--check`只读检查发布数据是否过期。生成数据为`data/equipment/functional_descriptions.json`，表达规则共用`tools/build_equipment_description_review.py`，不要另改一套文案。
 
-需要更新审阅页时，先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tools/export_equipment_description_review.gd`，随后运行 `python tools/build_equipment_description_review.py`；生成器会逐版本校验实际游戏输出与定稿一致。直接相关检查为`tests/functional_description_tests.gd`，加`-Render`只做静态画面；旧原型／通用爪子清理用`tests/retired_equipment_tests.gd`。全部验证均使用隔离环境，不操作真实存档。
+需要更新审阅页时，先隔离APPDATA／LOCALAPPDATA，再运行 `powershell -NoProfile -ExecutionPolicy Bypass -File tests/run_t01.ps1 -Script res://tools/export_equipment_description_review.gd`，随后运行 `python tools/build_equipment_description_review.py`；生成器会逐版本校验实际游戏输出与定稿一致。直接相关检查为`tests/functional_description_tests.gd`，加`-Render`只做静态画面。全部验证均使用隔离环境，不操作真实存档。
 
 ### 独立观察书术
 
@@ -42,7 +44,7 @@
 
 阵型底图更正（2026-12-02）：在用`UI-chuwudai-left-zhenxing.webp`与.import已从Git恢复，旧带题字`-tanchuang`版本已删除；[8项专项与1080p实际弹窗验证](docs/sources/formation-background-recovery-20261202.json)。16份旧祠Atlas已清理，当前地图仍用map-quyu整图及独立地点插图；用户指定预留素材从清理候选排除。
 
-**储物袋卡片／物品说明（2026-10-11）：**图片区为正方形、名称条接在下方。单击选中，按住移动后拖拽；右键装备／换盘与左上上阵数量不变。选中卡悬停说明驻留，框外左／右键关闭；核心正文悬停某关键词才展开该词的单条释义。地图与战斗共用；规则和实现见[储物袋设计](docs/map-inventory-design.md)文首。直接交互检查：`./tests/run_t01.ps1 -Script res://tests/item_selection_tooltip_tests.gd`（headless隔离鼠标、内存库存）；静态画面：`./tests/run_t01.ps1 -Script res://tests/square_inventory_card_preview.gd -Render`。此条覆盖下方旧全词义常驻展示。
+**储物袋卡片／物品说明（2026-10-11）：**图片区为正方形、名称条接在下方。单击选中，按住移动后拖拽；右键装备／换盘与左上上阵数量不变。选中卡悬停说明驻留，框外左／右键关闭；核心正文悬停某关键词才展开该词的单条释义。地图与战斗共用；规则和实现见[储物袋设计](docs/map-inventory-design.md)文首。直接交互检查：`./tests/run_t01.ps1 -Script res://tests/item_selection_tooltip_tests.gd`（headless隔离鼠标、内存库存）。此条覆盖下方旧全词义常驻展示。
 
 **青岚宗阵盘加成（2026-10-07）：**六盘均有实际三资源上限与指定状态容量加成，数值见[核心定案01第1.34](docs/01_核心定案_七系功法与战斗规则.md)。木／风／土Buff分别对应生机／轻灵／坚韧；风Debuff的失衡、驱散各自增加施加上限。状态悬浮显示最终容量和阵盘来源。换低加成盘，自身超量Buff立即截断，敌方已有Debuff保留；后续新增按施加者新上限计算，换盘不会补满资源。
 
@@ -76,7 +78,7 @@
 
 **地图遭遇战（2026-10-05）：**截图位置已纠正为东北林道N12（2575,319），此前误绑N30已撤除。敌人默认存在，到达／途经自动打开“夹壁山径”，显示赤鬃獠猪／凡人级·首领。新battle-tanchuang-full底图中间增加左3右2的敌人道具区域：六个空槽、渐隐金色竖线及四行带图标说明。猪实际气血／体力已同步为96／98，天生轻甲、开场护甲0／上限6，无阵盘加成；对应弹窗行读取实际数据，但甲型行只显示“轻甲”、不展示护甲数值。四项说明使用20px楷体：气血96、攻击“穿刺主，钝击辅”、甲型轻甲、特点；其下另起一行“高气血·蓄势爆发”，“高”与“特”左对齐。四个标题行垂直居中，额外描述不参与居中；左竖线#aeada8；不展示体力；标题下移4px，两按钮及间距均缩小20%。穿刺／钝击、蓄势仍为展示目标，尚未新增对应器官，攻击暂沿用原爪子。“开战”保存库存后，地图画面与音乐同步1.5秒渐隐，全黑时进入战斗，战斗画面与音乐同步1.5秒渐显；遭遇框“撤退”或Esc留在该节点，可再次挑战。胜利后点击“返回地图”回到N12，路牌消失、重走不再触发，同次运行重进地图保持；战中撤退／失败／平局不消灭敌人。当前测试阶段关闭游戏后重启自动重生，未来刷新机制尚无定时规则，已留重生接口。弹框缩小20%，预览与战斗共用battle-qingshihewan-zhu，预览等比裁切、四角内凹。奖励尚未新增，详见[地图交互](docs/map-interaction-design.md)。
 
-**地图音乐与转场（2026-10-05）：**河湾循环bgm-qingshihewan-1；青石镇依次循环bgm-qingshizhen-1／2。普通进入／跨图离开音乐3秒渐入／渐出；进出战斗改为画面与音乐同步1.5秒渐隐＋1.5秒渐显，全屏均匀变黑／展开，回图音乐从暂停位置续播。地图间确认切换后，旧图3秒方向渐黑、全黑换图、新图2秒展开，合计5秒；河湾到镇两段均左→右，返回均右→左，未来方向按各出口／入口位置确定。转场期间锁定输入；战斗进出使用独立3秒全屏淡入淡出，淡入完成后才推进战斗计时。直接检查：`./tests/run_t01.ps1 -Script res://tests/map_presentation_tests.gd`，加`-Render`渲染核对。
+**地图音乐与转场（2026-10-05）：**河湾循环bgm-qingshihewan-1；青石镇依次循环bgm-qingshizhen-1／2。普通进入／跨图离开音乐3秒渐入／渐出；进出战斗改为画面与音乐同步1.5秒渐隐＋1.5秒渐显，全屏均匀变黑／展开，回图音乐从暂停位置续播。地图间确认切换后，旧图3秒方向渐黑、全黑换图、新图2秒展开，合计5秒；河湾到镇两段均左→右，返回均右→左，未来方向按各出口／入口位置确定。转场期间锁定输入；战斗进出使用独立3秒全屏淡入淡出，淡入完成后才推进战斗计时。
 
 **独立进入战斗：**打开 `scenes/main/main.tscn`，按F6运行当前场景，此独立入口默认灰脊山狼。主角阵盘与剩余储物袋读取地图I键界面最后保存的配置；初次没有存档时阵盘为空、115种物品在储物袋；旧存档保留已有单位、奖励和阵型并一次性补齐。战斗消耗持久化，重载不补回；战斗换装保存为最新配置，下次战斗沿用。队友按地图玩家快照中的 companion_ids 出战，空名单为单人。青璃、玄川、野狗与三种旧丹药由回归测试显式加载。以下为保留的战斗界面和操作说明。
 
@@ -167,7 +169,17 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 
 ## 验证
 
+单项修改优先只运行 `./tests/run_t01.ps1 -Script res://tests/map_travel_tests.gd`（将脚本名换成对应专项），运行前隔离 `APPDATA` 与 `LOCALAPPDATA`。两个入口默认输出摘要，原始日志留在 `artifacts/`，加 `-ShowLog` 可查看完整输出。
+
+`./tests/run.ps1` 在独立用户目录执行地图移动、护甲两项基础检查。`-Full` 加跑批量入口列出的其他历史专项与启动检查，范围限于脚本内清单。`-Import` 先导入资源，`-Render` 另跑画面检查，按需使用。归档脚本和已合并入口见[归档索引](tests/legacy/README.md)。
+
+区域地图增删节点或改线时，在隔离环境中运行 `./tests/run_t01.ps1 -Script res://tests/regional_routes_tests.gd`，统一核对路网连通性、探索点集合及重要岔路。涉及任务封路、实际行走或读档恢复时，再选对应专项。
+
+核对装备说明、功法卡面、装备扩充或强化配方全表时，在隔离环境中设置 `$env:POI_CATALOG_FULL = '1'`，再用 `run_t01.ps1` 运行对应的 `functional_description_tests.gd`、`book_mastery_rules_tests.gd`、`equipment_expansion_tests.gd` 或 `enhancement_execution_tests.gd`。用完执行 `Remove-Item Env:POI_CATALOG_FULL`。默认按规则选取代表样本，详见[清理记录](artifacts/tests-cleanup-20261214/report.md)。
+
 从 Git 克隆后，如需运行读取 `docs/sources/` 的专项测试、重新生成内容或校验文档体积，请先从已有工作目录或备份复制对应的本地资料。`docs/`、`art-source-backups/` 与参考工作簿由本地保管。
+
+采集与宝箱专项运行前先隔离 `APPDATA` 和 `LOCALAPPDATA`。按改动选用 `./tests/run_t01.ps1 -Script res://tests/spirit_mining_yield_tests.gd`（灵石矿产量）、`gathering_dismissal_tests.gd`（采药和挖矿收下）或 `chest_currency_tests.gd`（宝箱收取和回执）。默认执行日常检查。仅当需要核对存档兼容、写入失败、刷新或全地图宝箱文案时，在当前 PowerShell 会话设置 `$env:POI_REWARD_TESTS = 'full'` 再运行对应脚本。扩展检查已包含日常检查，结束后用 `Remove-Item Env:POI_REWARD_TESTS` 恢复默认。
 
 战斗／存档框架边界（2026-11-10）：`./tests/run_t01.ps1 -Script res://tests/framework_boundary_tests.gd`；书术资源门槛专项：`./tests/run_t01.ps1 -Script res://tests/combat_resource_boundary_tests.gd`。运行前将APPDATA及LOCALAPPDATA指向独立测试目录；测试主动制造写入失败并核对恢复，不能使用真实玩家存档目录。修复范围、六组687项通过及历史综合套件35项文案断言限制见[实施与验证](docs/archive/reports/framework-repair-2026-11-10.md#实施与验证结果)。
 
@@ -186,15 +198,11 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 
 入战等待与数值对齐：`./tests/run_t01.ps1 -Script res://tests/battle_entry_values_tests.gd`，可加`-Render`查看artifacts/battle-entry-values.png；验证禁用处理时的阵盘初始化、地图实际转场不自动开始、开始／暂停文案、分隔轴及灵材说明。使用隔离空存档路径，不操作系统鼠标。当前入战须点击“战斗开始”，覆盖早期自动开战说明。
 
-阵盘格线与兽心居中：`./tests/run_t01.ps1 -Script res://tests/board_alignment_preview.gd -Render`，仅检查各独立阵盘的图片尺寸／格位映射、兽心格内及悬浮说明／卡片居中，生成artifacts/board-alignment-heart.png。预览青色格线仅供标定，不加入游戏显示；不跑鼠标／拖拽或战斗模拟，不读取正式玩家存档。
-
-盘内互换／分类去重／铁甲说明：`./tests/run_t01.ps1 -Script res://tests/board_swap_note_tests.gd -Render`，只检查本次格位互换、双方CD保留、现有铁甲联动、标签及说明渲染；不移动系统鼠标，不默认串行执行其他历史套件。
-
 失败结算与统一物品显示：`./tests/run_t01.ps1 -Script res://tests/battle_outcome_art_tests.gd`，加`-Render`生成battle-shared-artwork.png及battle-artwork-comparison.png。检查真实撤退／敌人攻击致死、无奖励、返回节点仍有敌人与路标，以及地图／战斗共用图片表现、凡人怪物灵材默认下品灰底及显式例外；不操作鼠标。撤退现统一显示战斗失败，覆盖下方旧成功撤退独立结果说明。
 
-暂停整理与计时微调：`./tests/run_t01.ps1 -Script res://tests/battle_pause_inventory_tests.gd`；加`-Render`确认画面，截图为artifacts/battle-pause-inventory.png。仅headless验证I和容器外右键关闭，不操作系统鼠标。同一次暂停内移出再放回保留原冷却，正常道具不新增入阵CD；恢复战斗结束保留窗口，真正新加入仍走3秒。此条覆盖上文未注明该例外的操作说明。
+暂停整理与计时微调。同一次暂停内移出再放回保留原冷却，正常道具不新增入阵CD；恢复战斗结束保留窗口，真正新加入仍走3秒。此条覆盖上文未注明该例外的操作说明。
 
-2026-10-05最新微调：进出战斗及地图间切换均为1秒渐隐＋1秒渐显，音乐同步，首次进地图的音乐仍3秒渐入。青石镇N25—N24间新增N31；灵盾／护甲条要求阵盘有相关道具；单人状态组对齐阵盘，敌方头像姓名牌下移，两阵盘在2K下各离屏幕中心696px，阵盘计时字体增大1号。出口交互检查使用map_exit_dialog_tests；转场使用map_presentation_tests；地图几何／渲染使用qingshizhen_map_smoke；战斗静态使用battle_status_polish_tests。以下旧时长／左半屏居中说明以本条覆盖。
+2026-10-05最新微调：进出战斗及地图间切换均为1秒渐隐＋1秒渐显，音乐同步，首次进地图的音乐仍3秒渐入。青石镇N25—N24间新增N31；灵盾／护甲条要求阵盘有相关道具；单人状态组对齐阵盘，敌方头像姓名牌下移，两阵盘在2K下各离屏幕中心696px，阵盘计时字体增大1号。出口交互检查使用map_exit_dialog_tests；战斗静态使用battle_status_polish_tests。以下旧时长／左半屏居中说明以本条覆盖。
 
 战斗状态条与按钮微调：`./tests/run_t01.ps1 -Script res://tests/battle_status_polish_tests.gd -Render`，检查物品视觉校准、继续／暂停文字固定、图标mipmap、灵盾／护甲条及战斗记录按钮回调，生成artifacts/battle-status-polish.png；不操作鼠标。
 
@@ -216,8 +224,7 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 ./tests/run_t01.ps1 -Script res://tests/t01_entry_tests.gd
 ./tests/run_t01.ps1 -Script res://tests/t01_entry_tests.gd -Render
 ./tests/run_t01.ps1 -Script res://tests/armor_equipment_limits.gd
-./tests/run_t01.ps1 -Script res://tests/map_sign_motion_tests.gd
-./tests/run_t01.ps1 -Script res://tests/map_sign_motion_tests.gd -Render
+./tests/run_t01.ps1 -Script res://tests/quest_sign_motion_tests.gd
 ```
 
 第二批直接相关检查：
@@ -254,11 +261,10 @@ powershell -ExecutionPolicy Bypass -File .\tests\run.ps1 -Render
 
 战斗状态悬浮说明（2026-10-06）：所有21种图标可悬停查看基础效果、实际层数、施加角色和容量来源；测试预览图标无状态时明确注明未生效。直接检查：./tests/run_t01.ps1 -Script res://tests/battle_status_tooltip_tests.gd；加-Render确认说明框画面。
 
-护具冷却及上阵护甲检查（2026-11-30最新）：先隔离APPDATA／LOCALAPPDATA，再分别运行 `./tests/run_t01.ps1 -Script res://tests/armor_rebalance_tests.gd`（凡品／良品各强化阶段、事件间隔、藏锋普通命中、抱关盾及轻甲取整）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_tests.gd`（下品8件×3阶段、实物去重／联动）、`./tests/run_t01.ps1 -Script res://tests/enemy_heavy_armor_tests.gd`（正式敌人及实际启动）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_entry_tests.gd`（真实GameManager重甲／轻甲装卸）。本轮共2355项通过；后续只按改动范围选直接相关专项。旧armor_start_tests入口转接下品专项；规则见[双方现行表](docs/armor-effects-current-20261130.md)与核心01顶部。
+护具冷却及上阵护甲检查（2026-11-30最新）：先隔离APPDATA／LOCALAPPDATA，再分别运行 `./tests/run_t01.ps1 -Script res://tests/armor_rebalance_tests.gd`（凡品／良品各强化阶段、事件间隔、藏锋普通命中、抱关盾及轻甲取整）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_tests.gd`（下品8件×3阶段、实物去重／联动）、`./tests/run_t01.ps1 -Script res://tests/enemy_heavy_armor_tests.gd`（正式敌人及实际启动）、`./tests/run_t01.ps1 -Script res://tests/lower_grade_armor_entry_tests.gd`（真实GameManager重甲／轻甲装卸）。本轮共2355项通过；后续只按改动范围选直接相关专项。规则见[双方现行表](docs/armor-effects-current-20261130.md)与核心01顶部。
 
 地图／战斗资源衔接直接检查：./tests/run_t01.ps1 -Script res://tests/map_battle_resource_tests.gd；覆盖双向资源、各种战果、真实致命攻击后的战败画面与地图1点气血、跨地图、小数及地图栏读数，不操作鼠标、不使用正式存档。
 
-四怪战场接入直接检查：`./tests/run_t01.ps1 -Script res://tests/qingshihewan_battle_ready_tests.gd`；加`-Render`可查看各怪预览／战场截图（artifacts/river-ready-<enemy>-encounter或battle.png）。使用独立临时库存，验证实际弹窗指令／转场／战斗开始和首轮器官效果；不操作系统鼠标。原生2K渲染采用项目默认渲染器。
 
 
 土地庙互济（2026-11-26）：[当前规则](docs/tudimiao-mutual-aid-design.md#正式接入2026-11-26当前规则)。N27停稳点击打开，第一条默认、三项每月各一次。专项：`./tests/run_t01.ps1 -Script res://tests/tudimiao_mutual_aid_tests.gd -Render`；仅排版预览：`./tests/run_t01.ps1 -Script res://tests/tudimiao_aid_layout_preview.gd -Render`。均先隔离APPDATA／LOCALAPPDATA，不读取真实档。

@@ -329,13 +329,13 @@ func check_falcon_dispel() -> void:
 	sim.t01.forced_rolls.resize(120)
 	sim.t01.forced_rolls.fill(0.1)
 	sim.advance(10.4)
-	check(sim.t01.layers(falcon, "驱散") == 8 and falcon.combat_statuses["驱散"].expires == 14_000_000, "wind spell establishes original falcon deadline")
+	check(sim.t01.layers(falcon, "驱散") == 8 and falcon.combat_statuses["驱散"].expires == 14_400_000, "wind spell establishes falcon deadline from contact at 8.4s")
 	sim.advance(0.1)
 	check(sim.t01.layers(falcon, "驱散") == 3 and sim.t01.layers(falcon, "轻灵") == 0, "wing buff offsets five layers")
-	sim.advance(3.499999)
-	check(sim.t01.layers(falcon, "驱散") == 3, "three layers survive until just before 14s")
+	sim.advance(3.899999)
+	check(sim.t01.layers(falcon, "驱散") == 3, "three layers survive until just before 14.4s")
 	sim.advance(0.000001)
-	check(sim.t01.layers(falcon, "驱散") == 0, "falcon loses remaining dispel at exactly 14s")
+	check(sim.t01.layers(falcon, "驱散") == 0, "falcon loses remaining dispel at exactly 14.4s")
 
 func check_thunder_dispel(deferred: bool, remainder: int) -> void:
 	var sim := battle()

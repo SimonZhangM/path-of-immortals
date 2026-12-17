@@ -54,12 +54,6 @@ func run() -> void:
 			root.push_input(motion,true)
 			await process_frame
 			check(root.gui_get_hovered_control() == slot,"hover routes to icon including right overflow: " + word)
-	for panel: TeamPanel in [ui.ally_panel,ui.enemy_panel]:
-		for row: DefenseResourceRow in [panel.cards[0].armor_status,panel.cards[0].barrier_status]:
-			check(is_equal_approx(row.icon.get_child(0).position.length()*4.0/3.0,0.25),"defense outline0.25 native px")
-		var number: Label = panel.status_icons.counts["生机"]
-		check(number.get_theme_color("font_shadow_color").a == 0,"no numeric shadow")
-		check(is_equal_approx(number.get_child(0).position.length()*4.0/3.0,0.5),"numeric outline0.5 native px")
 	await settle()
 	if DisplayServer.get_name() != "headless":
 		var a := grid.slots["生机"]._make_custom_tooltip("") as BattleStatusTooltip

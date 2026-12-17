@@ -148,8 +148,11 @@ func play_after_preparation_frame(tween: Tween) -> void:
 	# Its delta reaches tweens next frame: present the initial opacity first,
 	# then start on a fresh frame instead of consuming the whole fade at once.
 	tween.pause()
+	if not is_inside_tree(): return
 	await get_tree().process_frame
+	if not is_inside_tree(): return
 	await get_tree().process_frame
+	if not is_inside_tree(): return
 	if tween.is_valid() and is_zero_approx(tween.get_total_elapsed_time()):
 		tween.play()
 

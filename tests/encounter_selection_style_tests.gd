@@ -73,15 +73,27 @@ func run() -> void:
 				check_art(dialog)
 				await move_to(dialog.action_buttons[index].get_global_rect().get_center())
 				check_art(dialog)
-			await click(dialog.action_buttons[1])
+			# Second click activates fight_requested -> set_busy(true), switching cursor from INTERACT to NORMAL (never FORBIDDEN).
+			var fight_pt := dialog.action_buttons[1].get_global_rect().get_center()
+			await move_to(fight_pt)
+			for pressed in [true, false]:
+				var ev := InputEventMouseButton.new()
+				ev.position = fight_pt
+				ev.global_position = fight_pt
+				ev.button_index = MOUSE_BUTTON_LEFT
+				ev.pressed = pressed
+				root.push_input(ev, true)
+				await settle()
+				var expected_state := GameCursorManager.State.INTERACT if pressed else GameCursorManager.State.NORMAL
+				check(root.get_node("CursorManager").current_state == expected_state, "busy transition switches action cursor to normal on release")
 			check(requests == 1, "second click still requests encounter action once")
 			check_art(dialog)
 			dialog.set_busy(true)
 			check_art(dialog)
-			await click(dialog.action_buttons[1])
-			check(requests == 1, "busy button retains interact without repeating the command")
+			await click(dialog.action_buttons[1], GameCursorManager.State.NORMAL)
+			check(requests == 1, "busy button uses normal cursor without repeating the command")
 			await move_to(dialog.action_cards[1].get_global_rect().position + Vector2(10,10))
-			check(root.get_node("CursorManager").current_state == GameCursorManager.State.INTERACT, "busy action card retains interact")
+			check(root.get_node("CursorManager").current_state == GameCursorManager.State.NORMAL, "busy action card uses normal cursor")
 			dialog.set_busy(false)
 			await click(dialog.action_buttons[2], GameCursorManager.State.FORBIDDEN)
 			check(dialog.selected_index==1 and requests==1 and dialog.disabled_masks[2].visible, "disabled intimidation cannot select or execute")

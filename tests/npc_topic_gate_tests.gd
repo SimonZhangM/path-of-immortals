@@ -6,6 +6,7 @@ func open_person(map: Node, point: String) -> MapClinicDialog:
 	map.travel.current_node_id = point
 	map.travel.map_position = map.travel.node_positions[point]
 	map.travel.stop_at_current_node()
+	map._visit_exploration(point)
 	map.content.position = map.map_viewport.size*0.5-map.travel.map_position*map.content.scale
 	map._select_destination(map.map_to_screen(map.travel.map_position))
 	await settle()
@@ -34,6 +35,7 @@ func capture_gate(label: String) -> void:
 	root.get_texture().get_image().save_png("res://artifacts/"+label+".png")
 
 func run() -> void:
+	root.get_node("GameSettings").apply_values({"dialogue_speed":"instant","dialogue_auto":false,"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
@@ -45,6 +47,10 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"town starts with shared welcome gate")
 	if not map.startup_error.is_empty(): quit(1); return
+	var raw: Dictionary = map.loadout.snapshot()
+	raw.quests[QuestState.ID].counts.talk = 1
+	raw.quests[QuestState.ID].story = QuestStory.migrated({"counts":raw.quests[QuestState.ID].counts})
+	check(map.loadout.restore(raw).is_empty(),"skip morning prologue so herbalist opens normal conversation")
 	for point: String in [CLINIC_POINT,HERB_POINT]:
 		var dialog := await open_person(map,point)
 		await finish_greeting(dialog)

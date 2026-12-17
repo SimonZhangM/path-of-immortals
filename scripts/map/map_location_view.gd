@@ -20,6 +20,7 @@ var detail_close: Button
 var _detail_content: Control
 var _geometry: Array[Control] = []
 var _source_size := Vector2.ONE
+var _native_content := Rect2()
 var _kai := SystemFont.new()
 var _description_font := FontVariation.new()
 var _glyph_bounds: Dictionary = {}
@@ -68,6 +69,7 @@ func present(event: Dictionary) -> void:
 	plates.clear()
 	var config: Dictionary = event.presentation
 	_source_size = Vector2(config.source_size[0],config.source_size[1])
+	_native_content = _rect(config.native_content_rect) if config.has("native_content_rect") else Rect2()
 	var background := _image(Rect2(Vector2.ZERO,_source_size))
 	background.texture = load(config.background)
 	_caption("title",event.title,_rect(config.title_rect),int(config.title_font_size))
@@ -204,15 +206,32 @@ func _caption(id: String, text: String, rect: Rect2, font_size: int, marker_font
 func _layout() -> void:
 	if canvas == null or _geometry.is_empty(): return
 	var factor := minf(size.x/2560.0,size.y/1440.0)
-	if is_inside_tree():
-		var pixels := get_viewport_transform().get_scale().abs()
-		factor = minf(factor,1.0/maxf(pixels.x,pixels.y))
-	canvas.size = _source_size*factor
-	canvas.position = ((size-canvas.size)*0.5).round()
-	progress_notice.position = Vector2(canvas.position.x,canvas.position.y+canvas.size.y+6*factor)
-	progress_notice.size = Vector2(canvas.size.x,44*factor)
-	progress_notice.add_theme_font_size_override("font_size",maxi(16,roundi(24*factor)))
+	var pixels := get_viewport_transform().get_scale().abs() if is_inside_tree() else Vector2.ONE
+	var native_scale := 1.0/maxf(pixels.x,pixels.y)
+	factor = minf(factor,native_scale)
 	detail_panel.layout_for(factor)
+	progress_notice.add_theme_font_size_override("font_size",maxi(16,roundi(24*factor)))
+	var notice_height := 44*factor
+	if _native_content.has_area():
+		# Keep the frame at one display pixel per texel. Only transparent padding may overflow.
+		var fit := size/_native_content.size
+		var zoom := minf(native_scale,minf(fit.x,fit.y))
+		factor = 1.0
+		canvas.size = _source_size
+		canvas.scale = Vector2.ONE*zoom
+		canvas.position = ((size*0.5-_native_content.get_center()*zoom)*pixels).round()/pixels
+		var frame := Rect2(canvas.position+_native_content.position*zoom,_native_content.size*zoom)
+		var notice_y := frame.end.y+6*zoom
+		if notice_y+notice_height>size.y:
+			notice_y = frame.end.y-64*zoom-notice_height
+		progress_notice.position = Vector2(frame.position.x,notice_y)
+		progress_notice.size = Vector2(frame.size.x,notice_height)
+	else:
+		canvas.scale = Vector2.ONE
+		canvas.size = _source_size*factor
+		canvas.position = ((size-canvas.size)*0.5).round()
+		progress_notice.position = Vector2(canvas.position.x,canvas.position.y+canvas.size.y+6*factor)
+		progress_notice.size = Vector2(canvas.size.x,notice_height)
 	for control in _geometry:
 		var rect: Rect2 = control.get_meta("source_rect")
 		control.position = (rect.position*factor).round()

@@ -38,14 +38,24 @@ def build():
             ids.append(sid)
         topics.append(dict(id=topic, label=label, fixed_label=True, initial=ids, story=[], revisits=[]))
 
+    # Saves without a variant key must continue the original fence story.
+    third = segments[PREFIX + "chat.03"]
+    delivered = "base.story.fangzhili_mission.delivery_heard"
+    third["variants"] = [dict(id="delivery", lines=third["lines"], set_facts=[delivered])]
+    third["lines"] = lines("旧档续读｜你也接过委托吗")
+    assert len(third["lines"]) == len(third["variants"][0]["lines"]) == 10
+
     greetings = dict(low_ratio=0.5, close_interval=0, ordinary=[], close=[], phases=[], entries={})
     daily = re.findall(r'^- (?:已读「[^」]+」后：)?“([^”]+)”', sections["日常招呼候选"], re.M)
-    assert len(daily) == 4
+    assert len(daily) == 5
     for index, body in enumerate(daily, 1):
         sid = PREFIX + f"greeting.daily.{index:02}"
         entry = dict(lines=[dict(speaker="npc", text=body)])
-        if index == 4:
+        if index == 5:
+            sid = PREFIX + "greeting.daily.04_delivery"
+        if index >= 4:
             entry["requires_done"] = [PREFIX + "chat.03"]
+            entry["requires_flags" if index == 5 else "excludes_flags"] = [delivered]
         greetings["ordinary"].append(sid)
         greetings["entries"][sid] = entry
     portrait = ROOT / "assets/ui-portrait-npc-fangzhili.webp"
@@ -59,6 +69,7 @@ def build():
         json.dumps(definition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     event_path = ROOT / "data/map_events/qinglanzong_chat_n18.json"
     event = json.loads(event_path.read_text(encoding="utf-8"))
+    event["description"] = "方知礼 · 任务堂管事　委托的规矩、宗门贡献的用处，都可问他。"
     event["dialogue"] = "res://data/dialogues/fangzhili_mission.json"
     event["presentation"].pop("topic_placeholders", None)
     event["presentation"]["conversation_portrait"] = definition["portrait"]

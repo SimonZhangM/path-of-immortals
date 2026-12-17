@@ -53,25 +53,32 @@ func run() -> void:
 	legacy.quests.erase(Patrol.ID)
 	check(state.restore(legacy).is_empty() and Patrol.story(state)==Patrol.initial(),"old saves get empty patrol only")
 	check(Patrol.configuration_error().is_empty(),"patrol configuration valid")
-	check(not Patrol.available(state) and patrol_entry().is_empty(),"no offer or task before first main quest")
+	check(not Patrol.available(state) and patrol_entry().is_empty(),"no patrol on a new character")
 	Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
 	check(Patrol.story(state).victories.is_empty(),"unaccepted victories do not count")
 	var fixture := fresh.duplicate(true)
 	complete_main_one(fixture)
 	fixture.quests[QuestState.ID].counts.deliver = 0
-	fixture.spirit_stones = 1000000000-19
+	fixture.spirit_stones = 1000000001-int(QuestState.definition.rewards[0].quantity)
 	for goal: Dictionary in QuestState.definition.objectives:
 		if goal.has("item_id"):
 			for i in 3: fixture.owned_units["test.economy."+goal.id+str(i)] = goal.item_id
 	check(state.restore(fixture).is_empty(),"main-one delivery fixture")
 	var before := state.snapshot()
-	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==1000000001,"twenty stones can cross the former cap")
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==1000000001,"delivery can cross the former cap")
 	check(state.restore(fixture).is_empty(),"restore unclaimed fixture")
 	state.spirit_stones = 0
-	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20 and state.quests[QuestState.ID].counts.deliver==1,"main-one delivers twenty")
-	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==20,"main-one cannot pay twice")
-	check(Patrol.available(state),"first main quest unlocks patrol")
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==12 and state.quests[QuestState.ID].counts.deliver==1,"main-one delivers twelve")
+	check(QuestState.settle_delivery(state).is_empty() and state.spirit_stones==12,"main-one cannot pay twice")
 	state.set_map_location(Patrol.board().map_id,Patrol.board().point_id)
+	var street: Dictionary = map.river_bounty_controller.signs.entries[Patrol.board().point_id]
+	state.growth.progress = CultivationGrowth.target(state.growth)
+	check(not is_instance_valid(street.overlay) or not street.overlay.visible,"no patrol marker at full mortal cultivation")
+	check(not Patrol.command(state,path,"begin","notice").is_empty(),"main-one delivery does not unlock patrol")
+	var qi := state.snapshot()
+	qi.growth.realm = 1
+	qi.growth.progress = 0
+	check(state.restore(qi).is_empty() and is_instance_valid(street.overlay) and street.overlay.visible,"first Qi layer shows the street marker")
 	check(Patrol.command(state,path,"begin","notice").is_empty(),"notice begins at board")
 	finish_patrol()
 	check(Patrol.command(state,path,"choose_later").is_empty(),"decline patrol")
@@ -100,8 +107,8 @@ func run() -> void:
 	before = state.snapshot()
 	check(not Patrol.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==before,"failed save does not issue patrol payment")
 	var coins := state.spirit_stones
-	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12,"patrol pays twelve")
-	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12 and not Patrol.available(state),"patrol cannot pay twice this month")
+	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+20,"patrol pays twenty")
+	check(Patrol.command(state,path,"accept").is_empty() and state.spirit_stones==coins+20 and not Patrol.available(state),"patrol cannot pay twice this month")
 	check(state.advance_days(30,"base.test.economy.month").is_empty(),"advance calendar")
 	check(state.restore(state.snapshot()).is_empty() and Patrol.available(state) and not Patrol.accepted(state),"next month offers a fresh unaccepted patrol")
 	check(state.restore(accepted).is_empty(),"restore unclaimed patrol fixture")
@@ -128,7 +135,7 @@ func run() -> void:
 		if Bounty.story(state).choice_pending: break
 		map._advance_dialogue()
 	await settle()
-	await click(map.river_bounty_controller.choice_dialog.cancel_button)
+	await click(map.river_bounty_controller.choices.get_child(1))
 	for i in 15:
 		if Bounty.story(state).active.is_empty(): break
 		map._advance_dialogue()
@@ -137,9 +144,9 @@ func run() -> void:
 	await settle()
 	await click(map.river_bounty_controller.notice_choices.get_child(1))
 	map._advance_dialogue()
-	check(map.river_bounty_controller.choice_dialog.visible,"patrol button opens acceptance")
+	check(map.river_bounty_controller.choices.visible,"patrol button opens acceptance")
 	await settle()
-	await click(map.river_bounty_controller.choice_dialog.confirm_button)
+	await click(map.river_bounty_controller.choices.get_child(0))
 	map._advance_dialogue()
 	check(Patrol.accepted(state) and not map.travel.paused,"patrol accepts via real interface: "+str(Patrol.story(state))+" event="+map.event_state.active_id)
 	# Main-two new currency uses the common reward card; completed old saves stay completed.
@@ -177,37 +184,43 @@ func run() -> void:
 	coins = state.spirit_stones
 	check(RiverQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins and RiverQuest.arrival(state,RiverQuest.TOWN,RiverQuest.TOWN+".point.n32").is_empty(),"completed old save does not reopen or receive new cash")
 	# Actual battle settlement is the only integration that supplies patrol victories.
-	check(state.restore(accepted).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"prepare accepted battle save")
 	map.deactivate_location(); map.free(); map = null
-	var scene = load("res://scenes/main/main.tscn").instantiate()
-	var manager: GameManager = scene.get_node("GameManager")
-	manager.loadout_save_path = path
-	var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_cliff_encounter.json"))
-	manager.enemy_id = event.enemy_id
-	root.add_child(scene)
-	manager.set_process(false)
-	check(manager.startup_error.is_empty(),"actual battle fixture starts")
-	var flow = load("res://scripts/map/map_battle_return.gd").new()
-	flow.manager = manager
-	var registry := MapEventRegistry.new()
-	check(registry.configure([event],[event.point_id]).is_empty(),"ordinary encounter configured")
-	flow.events = MapEventState.new(registry,{})
-	flow.event_id = event.id
-	flow.save_path = path
-	flow._loot_rolls = [.99,.99,.99,.99,.99]
-	for outcome in ["defeat","retreat"]:
-		manager.simulation._finish(outcome,0)
-		flow._recorded = false
-		flow._record_result()
-		check(manager._durable_snapshot.quests[Patrol.ID].victories.is_empty(),outcome+" does not count patrol")
-	manager.simulation._finish("victory",0)
-	before = manager._durable_snapshot.duplicate(true)
-	flow.save_path = directory+"missing/fail.json"
-	check(not flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID]==before.quests[Patrol.ID],"battle save failure cannot publish patrol win")
-	flow.save_path = path
-	check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"saved ordinary victory records one patrol location")
-	check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"battle receipt retry does not duplicate patrol progress")
-	flow.free(); scene.free()
+	for source in [["qingshihewan_encounter_n17","n12"],["qingshihewan_cliff_encounter","n30"]]:
+		check(state.restore(accepted).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"prepare accepted battle save")
+		var scene = load("res://scenes/main/main.tscn").instantiate()
+		var manager: GameManager = scene.get_node("GameManager")
+		manager.loadout_save_path = path
+		var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/%s.json"%source[0]))
+		manager.enemy_id = event.enemy_id
+		root.add_child(scene)
+		manager.set_process(false)
+		check(manager.startup_error.is_empty(),"actual battle fixture starts")
+		var flow = load("res://scripts/map/map_battle_return.gd").new()
+		flow.manager = manager
+		var registry := MapEventRegistry.new()
+		check(registry.configure([event],[event.point_id]).is_empty(),"ordinary encounter configured")
+		flow.events = MapEventState.new(registry,{})
+		flow.event_id = event.id
+		flow.save_path = path
+		check(event.point_id.ends_with(source[1]) and event.enemy_id=="base.enemy.chisong_liaozhu","tusk encounter source matches the quest marker")
+		flow._loot_rolls = [.99,0.0,.99,.99,.99]
+		for outcome in ["defeat","retreat"]:
+			manager.simulation._finish(outcome,0)
+			flow._recorded = false
+			flow._record_result()
+			check(manager._durable_snapshot.quests[Patrol.ID].victories.is_empty(),outcome+" does not count patrol")
+		manager.simulation._finish("victory",0)
+		before = manager._durable_snapshot.duplicate(true)
+		flow.save_path = directory+"missing/fail.json"
+		check(not flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID]==before.quests[Patrol.ID],"battle save failure cannot publish patrol win")
+		flow.save_path = path
+		check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"saved ordinary victory records one patrol location")
+		check(flow._award_victory().is_empty() and manager._durable_snapshot.quests[Patrol.ID].victories==[event.id],"battle receipt retry does not duplicate patrol progress")
+		var tusk := "base.material.cslz_tusk"
+		var old_count: int = before.owned_units.values().count(tusk)
+		check(MapLoadoutStore.load_into(state,path).is_empty() and state.snapshot().owned_units.values().count(tusk)==old_count+1,"exactly one tusk persisted at "+source[1])
+		check(Patrol.story(state).victories==[event.id] and state.encounter_cooldowns.has(event.id),"victory and cooldown share the loot save")
+		flow.free(); scene.free()
 	var result := {"checks":checks,"failures":failures,"directory":directory}
 	FileAccess.open(directory+"validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
 	print("PROLOGUE_ECONOMY "+JSON.stringify(result))

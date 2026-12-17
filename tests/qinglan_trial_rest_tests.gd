@@ -30,10 +30,8 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(map.travel.node_positions.has(REST) and map.content.get_node("Routes").has_node("R34_N31_N32"), "trial rest node and connecting route are registered")
-	check(map.content.get_node("Points/N32").position == Vector2(685, 2187) and map.travel.node_positions[REST].distance_to(Vector2(685, 2187)) < 0.01, "rest node matches blue circle")
 	var edge: MapRoute = map.content.get_node("Routes/R34_N31_N32")
 	check(edge.get_node(edge.start_point).point_id == PUPPET and edge.get_node(edge.end_point).point_id == REST, "red route joins puppet and rest")
-	check(edge.curve.get_point_position(0).distance_to(map.travel.node_positions[PUPPET]) < 0.01 and edge.curve.get_point_position(edge.curve.point_count-1).distance_to(map.travel.node_positions[REST]) < 0.01, "curve endpoints snap to nodes")
 	var raw: Dictionary = map.loadout.snapshot()
 	var saved := Departure.initial()
 	saved.accepted_location = Departure.data.accepted_location

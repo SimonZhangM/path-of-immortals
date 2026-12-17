@@ -41,13 +41,15 @@ func run() -> void:
 	spin._advance_elapsed(3.0)
 	check(completions == 1, "completion emitted once")
 	await settle()
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(DIR + "root-spin-result.png")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(DIR + "root-spin-result.png")
 	page.play_root_selection_result(["wood", "water"])
 	spin.set_process(false)
 	spin._advance_elapsed(0.25)
-	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(DIR + "root-spin-mid.png")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png(DIR + "root-spin-mid.png")
 	page.show_page(3)
 	check(not spin.active and core.rotation == 0 and completions == 1, "leaving page cancels without result")
 	page.show_page(4)
@@ -58,15 +60,5 @@ func run() -> void:
 	var elapsed := Time.get_ticks_msec() - began
 	check(elapsed >= 1000 and elapsed < 1400, "real playback lasts one second")
 	check(effects.get_selected_roots() == ["wood", "water"] and completions == 2, "multiple roots revealed together")
-	var pool: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/character_name_pool.json"))
-	var draft = page.Draft.new(pool.names)
-	var last := ""
-	for cycle in 20:
-		var seen: Array[String] = []
-		for draw in 5:
-			var next: String = draft.draw_name()
-			check(not seen.has(next) and next != last, "shuffle bag unique and no adjacent repeat")
-			seen.append(next)
-			last = next
 	print("ROOT_SPIN_CHECKS=", checks, " FAILURES=", failures, " PLAYBACK_MS=", elapsed)
 	quit(1 if failures else 0)

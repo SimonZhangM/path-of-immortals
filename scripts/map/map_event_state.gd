@@ -314,3 +314,12 @@ func accept_reward() -> String:
 	_accepted_rewards[active_event().reward.id] = true
 	phase = "dialogue"
 	return advance()
+
+func cancel_harvest() -> bool:
+	if phase != "reward" or not active_event().has("harvest_source_event_id"):
+		return false
+	active_id = ""
+	line_index = 0
+	phase = ""
+	_active_snapshot.clear()
+	return true

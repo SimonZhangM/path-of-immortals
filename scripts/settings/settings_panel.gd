@@ -28,7 +28,8 @@ var _refreshing := false
 var _key_buttons: Dictionary = {}
 
 func _ready() -> void:
-	get_node("/root/CursorManager").cancel_drag()
+	var cursor := get_node_or_null("/root/CursorManager")
+	if cursor != null: cursor.cancel_drag()
 	name = "SystemSettings"
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	z_index = 90
@@ -167,10 +168,9 @@ func _build_game() -> void:
 	_choice(_row(page,"默认战斗倍速",310),"battle_speed",[["0.5倍",0.5],["1倍",1.0],["2倍",2.0]],220)
 	_toggle(_row(page,"后台自动暂停",420),"background_pause")
 	_toggle(_row(page,"自动存档",90,824,600),"auto_save")
-	_hint(page,"按设定间隔保存进度",Vector2(824,154))
-	_choice(_row(page,"自动保存间隔",250,824,600),"auto_save_minutes",[["5分钟",5],["10分钟",10],["15分钟",15],["30分钟",30]],220)
-	_toggle(_row(page,"快速存档",410,824,600),"quick_save")
-	_hint(page,"动作完成或战斗前保存",Vector2(824,474))
+	_hint(page,"仅在跨地图抵达新区域时保存至 02 号档",Vector2(824,154))
+	_toggle(_row(page,"快速存档",250,824,600),"quick_save")
+	_hint(page,"动作完成或战斗前保存",Vector2(824,314))
 
 func _build_controls() -> void:
 	var page: Control = pages.controls
@@ -237,7 +237,8 @@ func _build_other() -> void:
 	var page: Control = pages.other
 	_heading(page,"其他设置",0,1420)
 	var row := _row(page,"当前版本",90,44,1380)
-	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
+	var config: Dictionary = parsed if parsed is Dictionary else {}
 	var version := _label(row,String(config.get("version","v0.1")).trim_prefix("版本 "),Rect2(),31)
 	version.custom_minimum_size.x = 420
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -414,7 +415,6 @@ func _refresh_values() -> void:
 	_refresh_dependencies()
 
 func _refresh_dependencies() -> void:
-	widgets.auto_save_minutes.disabled = not bool(draft.get("auto_save",true))
 	widgets.resolution.disabled = draft.get("display_mode","borderless")!="windowed"
 	widgets.cursor_size.disabled = not bool(draft.get("custom_cursor",true))
 	pages.display.get_node("ResolutionHint").visible = widgets.resolution.disabled
@@ -431,6 +431,8 @@ func select_page(page: String) -> void:
 	_refresh_values()
 
 func _reset_page() -> void:
+	capture_action = ""
+	if message != null: message.text = ""
 	var defaults: Dictionary = _service.defaults_for_page(current_page)
 	for key: String in defaults: draft[key] = defaults[key].duplicate(true) if defaults[key] is Dictionary else defaults[key]
 	_refresh_values()
@@ -473,6 +475,7 @@ func _input(event: InputEvent) -> void:
 		cancel()
 
 func apply() -> void:
+	if _finished: return
 	if not capture_action.is_empty():
 		message.text = "请先完成或取消改键。"
 		return
@@ -484,6 +487,7 @@ func apply() -> void:
 	closed.emit()
 
 func cancel() -> void:
+	if _finished: return
 	_service.cancel_preview()
 	_finished = true
 	closed.emit()
@@ -492,7 +496,7 @@ func _exit_tree() -> void:
 	if not _finished and is_instance_valid(_service): _service.cancel_preview()
 
 func _layout() -> void:
-	if canvas==null: return
+	if canvas==null or canvas.size.x<=0.0 or canvas.size.y<=0.0: return
 	# Exactly the same fitting and screen-center rule as UI-start-saveload.
 	var factor := minf(size.x*_config.viewport_fraction[0]/canvas.size.x,size.y*_config.viewport_fraction[1]/canvas.size.y)
 	canvas.scale = Vector2.ONE*factor

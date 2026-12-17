@@ -5,6 +5,7 @@ extends Path2D
 @export var route_id: String = ""
 @export_node_path("Node2D") var start_point: NodePath
 @export_node_path("Node2D") var end_point: NodePath
+@export_node_path("Path2D") var shared_start_with: NodePath
 @export_range(8.0, 40.0, 1.0) var dash_spacing: float = 18.0:
 	set(value):
 		dash_spacing = value
@@ -34,6 +35,7 @@ extends Path2D
 		shadow_width = value
 		queue_redraw()
 var _connected_curve: Curve2D
+var _shared_route: MapRoute
 var exploration_full := true
 var exploration_hint_start := false
 var exploration_hint_end := false
@@ -51,6 +53,7 @@ func present_exploration(full: bool, from_start: bool, from_end: bool, hint_leng
 	exploration_hint_length = hint_length
 	visible = shown
 	queue_redraw()
+	if is_instance_valid(_shared_route): _shared_route.queue_redraw()
 
 func display_spans() -> Array[Vector2]:
 	var length := curve.get_baked_length() if curve != null else 0.0
@@ -65,6 +68,11 @@ func display_spans() -> Array[Vector2]:
 func _ready() -> void:
 	_watch_curve()
 	sync_endpoints()
+	if not shared_start_with.is_empty():
+		_shared_route = get_node_or_null(shared_start_with) as MapRoute
+		if _shared_route != null:
+			_shared_route._shared_route = self
+			_shared_route.queue_redraw()
 	set_process(Engine.is_editor_hint())
 
 func _process(_delta: float) -> void:
@@ -96,6 +104,10 @@ func _draw() -> void:
 	if curve == null or curve.point_count < 2:
 		return
 	for span in display_spans():
+		# A full route takes precedence over a frontier hint on the same road.
+		if not exploration_full and span.x == 0 and is_instance_valid(_shared_route) and _shared_route.visible:
+			if _shared_route.exploration_full or (not shared_start_with.is_empty() and _shared_route.exploration_hint_start):
+				continue
 		_draw_span(span.x, span.y)
 
 func _draw_span(begin: float, end: float) -> void:
@@ -103,6 +115,15 @@ func _draw_span(begin: float, end: float) -> void:
 		_draw_hint(begin, end)
 		return
 	var points := curve.get_baked_points()
+	# Only trim the drawn stroke. Travel and exploration keep both full curves.
+	if not shared_start_with.is_empty() and is_instance_valid(_shared_route) and _shared_route.visible and _shared_route.exploration_full:
+		var other := _shared_route.curve.get_baked_points()
+		var last := 0
+		while last + 1 < mini(points.size(), other.size()) and points[last + 1] == other[last + 1]:
+			last += 1
+		if last > 0:
+			points = points.slice(last)
+			begin = ceilf(curve.get_closest_offset(points[0]) / dash_spacing) * dash_spacing
 	if points.size() < 2:
 		return
 	var glow := glow_color

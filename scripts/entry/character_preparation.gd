@@ -180,6 +180,7 @@ func show_page(number: int) -> void:
 	if number != current_page and root_selection_spin != null:
 		root_selection_spin.cancel()
 		_pending_root_result.clear()
+		root_panel.reset_orb_fade()
 		root_panel.set_busy(false)
 	current_page = number
 	highest_visited_page = maxi(highest_visited_page, number)
@@ -212,8 +213,10 @@ func show_page(number: int) -> void:
 			root_selection_spin = RootSelectionSpin.new()
 			add_child(root_selection_spin)
 			var pivot: Array = _page.root_selection_art.core_pivot
+			var core_size := root_selection_core.texture.get_size() if root_selection_core.texture != null else Vector2.ONE
+			if core_size.x <= 0.0 or core_size.y <= 0.0: core_size = Vector2.ONE
 			root_selection_spin.configure(root_selection_core, root_selection_effects,
-				Vector2(pivot[0], pivot[1]) / root_selection_core.texture.get_size())
+				Vector2(pivot[0], pivot[1]) / core_size)
 			root_selection_spin.finished.connect(_finish_root_selection)
 	_resize_content()
 	_button_feedback()
@@ -227,9 +230,10 @@ func play_root_selection_result(element_ids: Array) -> bool:
 	return true
 
 func _randomize_roots() -> void:
-	if page_transition.active: return
-	if current_page != 4 or root_selection_spin.active: return
+	if page_transition.active or creation_busy: return
+	if current_page != 4 or root_selection_spin == null or root_selection_spin.active: return
 	var result := root_catalog.draw()
+	if result.is_empty(): return
 	if play_root_selection_result(result.elements):
 		_pending_root_result = result
 
@@ -265,11 +269,16 @@ func _start_new_game(details: Dictionary) -> void:
 	creation_busy = true
 	var tree := get_tree()
 	var session = preload("res://scripts/entry/game_save_session.gd")
-	var cover := preload("res://scripts/entry/game_loading_overlay.gd").show_for(tree, null, true)
-	var beginner_tips: Array[String] = ["base.loading_tip.character", "base.loading_tip.inventory", "base.loading_tip.pathfinding", "base.loading_tip.map_drag", "base.loading_tip.map_zoom", "base.loading_tip.exploration", "base.loading_tip.node_interaction", "base.loading_tip.item_tooltip", "base.loading_tip.letters", "base.loading_tip.dialogue_continue", "base.loading_tip.dialogue_settings"]
-	beginner_tips.append_array(["base.loading_tip.quick_save", "base.loading_tip.quick_load", "base.loading_tip.foreground_time"])
-	cover.loading_view.choose_tip(beginner_tips)
-	await RenderingServer.frame_post_draw
+	var cover := preload("res://scripts/entry/game_loading_overlay.gd").show_for(tree, null, true, true)
+	if cover.opening != null:
+		await cover.fade_from_creation()
+	else:
+		# Preserve beginner tips if the chapter is unavailable.
+		var beginner_tips: Array[String] = ["base.loading_tip.character", "base.loading_tip.inventory", "base.loading_tip.pathfinding", "base.loading_tip.map_drag", "base.loading_tip.map_zoom", "base.loading_tip.exploration", "base.loading_tip.node_interaction", "base.loading_tip.item_tooltip", "base.loading_tip.letters", "base.loading_tip.dialogue_continue", "base.loading_tip.dialogue_settings"]
+		beginner_tips.append_array(["base.loading_tip.quick_save", "base.loading_tip.quick_load", "base.loading_tip.foreground_time"])
+		if cover.loading_view != null: cover.loading_view.choose_tip(beginner_tips)
+	if DisplayServer.get_name() == "headless": await tree.process_frame
+	else: await RenderingServer.frame_post_draw
 	if created_save_path.is_empty() or created_details != details or not session.has_save(created_save_path):
 		var registry := ContentRegistry.new()
 		if not registry.load_base_content():
@@ -301,7 +310,12 @@ func _start_new_game(details: Dictionary) -> void:
 	if not session.begin_resume(created_save_path):
 		_creation_failed(cover, "新角色存档暂不可读取，请重试。")
 		return
-	var router = load("res://scenes/maps/session_start.tscn").instantiate()
+	var router_scene := load("res://scenes/maps/session_start.tscn") as PackedScene
+	if router_scene == null:
+		_creation_failed(cover, "地图入口场景无法加载，请重试。")
+		return
+	if cover.opening != null: cover.opening.start()
+	var router = router_scene.instantiate()
 	router.inventory_save_path = created_save_path
 	get_window().title = "苍澜界"
 	tree.root.add_child(router)
@@ -309,9 +323,9 @@ func _start_new_game(details: Dictionary) -> void:
 	queue_free()
 
 func _creation_failed(cover: CanvasLayer, message: String) -> void:
-	cover.queue_free()
+	if is_instance_valid(cover): cover.queue_free()
 	creation_busy = false
-	preload("res://scripts/entry/entry_music.gd").ensure_for(get_tree())
+	if is_inside_tree(): preload("res://scripts/entry/entry_music.gd").ensure_for(get_tree())
 	if creation_error_dialog == null:
 		creation_error_dialog = MapExitDialog.new()
 		add_child(creation_error_dialog)
@@ -329,7 +343,7 @@ func _continue() -> void:
 	_turn_page(current_page + 1, true)
 
 func _turn_page(number: int, notify_continue := false) -> void:
-	if page_transition.active or number == current_page: return
+	if page_transition.active or creation_busy or number == current_page: return
 	if number < 1 or number > _config.pages.size(): return
 	# Cancel a pending roll as soon as departure starts; completed choices remain.
 	if root_selection_spin != null:
@@ -457,16 +471,20 @@ func _refresh_navigation() -> void:
 	_resize_content()
 
 func _layout_root_selection_art() -> void:
-	if not root_selection_art.visible: return
+	if not root_selection_art.visible or root_selection_art.texture == null: return
 	var layout: Dictionary = _page.root_selection_art
 	# During a dissolve the live background already belongs to the incoming page.
-	var source_size := (load(_page.background) as Texture2D).get_size()
+	var bg_texture := load(_page.background) as Texture2D
+	if bg_texture == null: return
+	var source_size := bg_texture.get_size()
+	var art_width := root_selection_art.texture.get_width()
+	if source_size.x <= 0.0 or source_size.y <= 0.0 or art_width <= 0: return
 	var cover_scale := maxf(size.x / source_size.x, size.y / source_size.y)
 	var cover_offset := (size - source_size * cover_scale) * 0.5
 	var background_anchor := Vector2(layout.background_anchor[0], layout.background_anchor[1])
 	var art_anchor := Vector2(layout.art_anchor[0], layout.art_anchor[1])
 	# Tie both light axes to the same point in the covered background image.
-	var art_scale: float = layout.width / root_selection_art.texture.get_width() * source_size.x / _config.reference_size[0] * cover_scale
+	var art_scale: float = layout.width / art_width * source_size.x / _config.reference_size[0] * cover_scale
 	root_selection_art.size = root_selection_art.texture.get_size() * art_scale
 	root_selection_art.position = cover_offset + background_anchor * cover_scale - art_anchor * art_scale
 	var base_center := root_selection_art.position + root_selection_art.size * 0.5

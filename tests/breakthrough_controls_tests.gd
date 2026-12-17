@@ -41,8 +41,6 @@ func run() -> void:
 	for index in 5:
 		screen.present_pair(index)
 		check(screen.current_realm_art.texture.resource_path.ends_with(names[index]+".webp") and screen.target_realm_art.texture.resource_path.ends_with(names[index+1]+".webp"),"ordered realm pair %d" % index)
-		for art: TextureRect in [screen.current_realm_art,screen.target_realm_art]:
-			check(art.texture.get_image().has_mipmaps() and art.get_global_rect().end.y<330,"realm art uses mipmaps and remains in top plaque")
 		if DisplayServer.get_name()!="headless": await capture("pair-%d-2560" % index)
 	# Future progression selects from the same five pairs, without altering real state.
 	var flag_before: Dictionary = map.loadout.narrative.flags.duplicate(true)

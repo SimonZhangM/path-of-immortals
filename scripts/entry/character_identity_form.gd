@@ -99,9 +99,9 @@ func build(config: Dictionary, reference: Vector2, state: Draft, font: Font, bol
 	dice_button.pressed.connect(start_roll)
 
 func resize_content(factor: float) -> void:
-	name_input.add_theme_font_size_override("font_size", roundi(_config.font_size * factor))
-	for label in labels: label.add_theme_font_size_override("font_size", roundi(_config.label_font_size * factor))
-	for label in gender_captions: label.add_theme_font_size_override("font_size", roundi(_config.font_size * factor))
+	name_input.add_theme_font_size_override("font_size", maxi(1, roundi(_config.font_size * factor)))
+	for label in labels: label.add_theme_font_size_override("font_size", maxi(1, roundi(_config.label_font_size * factor)))
+	for label in gender_captions: label.add_theme_font_size_override("font_size", maxi(1, roundi(_config.font_size * factor)))
 	gender_row.add_theme_constant_override("separation", roundi(_config.gender_gap * factor))
 
 func _select_gender(index: int) -> void:

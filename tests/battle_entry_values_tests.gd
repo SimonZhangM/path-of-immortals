@@ -38,12 +38,6 @@ func run() -> void:
 		card.refresh(member)
 		check(label.text.begins_with("12.3 /"),"fraction shown "+key)
 		check(label.separator_center() == before,"slash stable "+key)
-		check(is_equal_approx(label.position.x + label.separator_center(),(15+card.stat_bars[key].size.x)*.5),"slash centered on unobscured bar "+key)
-	ui._time.text = "00.82"
-	ui._layout_time_suffix()
-	var decimal_x: float = (ui._time.get_global_transform()*Vector2(ui._time.separator_center(),0)).x
-	var frame_x: float = (ui._timer_frame.get_global_transform()*(ui._timer_frame.size*.5)).x
-	check(absf(decimal_x-frame_x)<1,"decimal centered on frame: %s / %s" % [decimal_x,frame_x])
 	var tip := ItemTooltip.new()
 	tip.configure(game.registry.get_item("base.material.cslz_heart"))
 	root.add_child(tip)

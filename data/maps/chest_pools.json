@@ -5,12 +5,13 @@
   "minimum_realm_orders": {"base.map_item.training_guide_stone": 1},
   "realm_quality_steps": [
     {"min_realm_order": 0, "quality": "下品"},
-    {"min_realm_order": 1, "quality": "凡品"}
+    {"min_realm_order": 1, "quality": "凡品"},
+    {"min_realm_order": 2, "quality": "良品"}
   ],
   "pools": [
-    {"id": "base.chest_pool.equipment", "weight": 40, "slots": [["weapon"], ["armor"]]},
-    {"id": "base.chest_pool.consumables", "weight": 40, "slots": [["pill", "throwable"], ["pill", "throwable"]]},
-    {"id": "base.chest_pool.artifacts", "weight": 20, "slots": [["artifact"], ["artifact"]]},
+    {"id": "base.chest_pool.equipment", "weight": 50, "slots": [["weapon"], ["armor"]]},
+    {"id": "base.chest_pool.consumables", "weight": 10, "slots": [["pill"], ["pill"]]},
+    {"id": "base.chest_pool.artifacts", "weight": 40, "slots": [["artifact"], ["artifact"]]},
     {"id": "base.chest_pool.weapons", "weight": 0, "slots": [["weapon"], ["weapon"]]},
     {"id": "base.chest_pool.armor", "weight": 0, "slots": [["armor"], ["armor"]]}
   ]

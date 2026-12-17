@@ -38,9 +38,6 @@ func run() -> void:
 	var map := await boot("qinglanzong",POINT)
 	if not map.startup_error.is_empty(): quit(1); return
 	var raw: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qinglanzong_changqingfeng_view.json"))
-	var archived: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/qinglanzong-changqingfeng-recovery-deferred-20261122.json"))
-	var registry := MapEventRegistry.new()
-	check(registry.configure([archived.event],[POINT]).is_empty(),"deferred recovery config remains valid with its artwork")
 	check(map.event_registry.by_point[POINT]==EVENT,"original stable N22 binding retained")
 	check(not map._try_start_event(POINT,"click",false),"travelling cannot open peak")
 	check(map._try_start_event(POINT,"click",true),"standing at peak opens scene")

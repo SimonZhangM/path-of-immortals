@@ -17,7 +17,7 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(Departure.configuration_error().is_empty(),"route story configuration valid")
-	check(not Departure.data.locations.has("reunion") and map.travel.node_positions.size()==29,"reunion is not an added graph node")
+	check(not Departure.data.locations.has("reunion") and map.travel.node_positions.size()==31,"reunion is not an added graph node")
 	var fixture: Dictionary = map.loadout.snapshot()
 	var saved := Departure.initial()
 	saved.accepted_location = Departure.data.accepted_location
@@ -48,7 +48,7 @@ func run() -> void:
 	var actual_path: String = map.inventory_save_path
 	map.inventory_save_path = output+"/missing/fail.json"
 	var before: Dictionary = map.loadout.snapshot()
-	check(map.travel.request_destination(SECT+".point.n04"),"request multi-edge destination")
+	check(map.travel.request_destination(SECT+".point.n31"),"request multi-edge destination")
 	map.travel.advance(100)
 	check(map.travel.paused and map.travel.map_position.distance_to(expected)<0.1,"large movement step stops exactly on blue point")
 	check(map.travel.current_node_id==SECT+".point.n01" and map.travel.mode!="idle","checkpoint is mid-edge, not node arrival")
@@ -74,7 +74,7 @@ func run() -> void:
 	await settle()
 	check(Departure.story(map.loadout).line==4 and map.event_state.is_active(),"reload resumes exact dialogue line")
 	check(map.travel.map_position.distance_to(expected)<0.1 and map.travel.paused,"reload restores exact mid-route position")
-	check(map.travel.destination_id==SECT+".point.n04","reload retains original destination")
+	check(map.travel.destination_id==SECT+".point.n31","reload retains original destination")
 	await capture("reunion-resumed")
 	while Departure.story(map.loadout).line<Departure.data.scenes.reunion.lines.size()-1: map._advance_dialogue()
 	var ending: Dictionary = map.loadout.snapshot()
@@ -85,9 +85,16 @@ func run() -> void:
 	check(Departure.display_entry(map.loadout,{}).stage_id=="reunion_done" and QuestTracking.targets(Departure.display_entry(map.loadout,{}))[0].point_id==SECT+".point.n30","root test target appears after reunion")
 	for step in 3:
 		map.travel.advance(100)
-		while not Departure.story(map.loadout).active.is_empty(): map._advance_dialogue()
-	check(map.travel.current_node_id==SECT+".point.n04","continues through residence to original destination")
+		if Departure.story(map.loadout).active.begins_with("root_test"):
+			for i in 40:
+				if Departure.story(map.loadout).active.is_empty(): break
+				map._advance_dialogue()
+	check(map.travel.current_node_id==SECT+".point.n31","continues through the root stone to the permitted trial destination")
 	check(Departure.story(map.loadout).route_resume.is_empty(),"finished story clears active route recovery")
+	# Leave the trial without starting it.
+	for i in 40:
+		if Departure.story(map.loadout).active!="trial_intro": break
+		map._advance_dialogue()
 	map.travel.exploration_enabled = false
 	check(map.travel.request_destination(SECT+".point.n01"),"completed story can return through entry path")
 	map.travel.advance(100)
@@ -102,6 +109,37 @@ func run() -> void:
 		if map.travel.paused: break
 	check(map.travel.paused and map.travel.map_position.distance_to(expected)<0.1,"fine-step reverse crossing stops at same blue point")
 	check(Departure.story(map.loadout).route_resume.from==SECT+".point.n30","reverse direction persisted")
+	# A legacy reverse crossing must not publish a new position if migration fails.
+	var legacy: Dictionary = map.loadout.snapshot()
+	var chapter: Dictionary = legacy.quests[Departure.ID]
+	chapter.dialogue_revision = 4
+	chapter.location.point_id = SECT+".point.n03"
+	legacy.map_location = chapter.location.duplicate()
+	chapter.route_resume.from = chapter.location.point_id
+	chapter.route_resume.progress = Departure.data.legacy_route_triggers.reunion.progress
+	chapter.route_resume.destination = SECT+".point.n07"
+	chapter.route_resume.pending_destination = SECT+".point.n04"
+	var old_file := FileAccess.open(save_path,FileAccess.WRITE)
+	old_file.store_string(JSON.stringify(legacy))
+	old_file.close()
+	var old_hash := FileAccess.get_sha256(save_path)
+	check(map.loadout.restore(legacy).is_empty(),"load old reverse route before repair")
+	var untouched: Dictionary = map.loadout.snapshot()
+	map.arrival_point_id = ""
+	map.inventory_save_path = output+"/missing/repair.json"
+	map._restore_saved_location()
+	check(not map.startup_error.is_empty() and map.loadout.snapshot()==untouched and FileAccess.get_sha256(save_path)==old_hash,"failed migration stops startup without publishing the new point")
+	map.deactivate_location()
+	map.queue_free()
+	await settle()
+	map = await boot("qinglanzong")
+	map.activate_location()
+	await settle()
+	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	var repaired: Dictionary = disk.quests[Departure.ID]
+	check(map.startup_error.is_empty() and map.qinglan_departure_controller.route_restored and map.travel.paused,"reopening with working storage recovers the route")
+	check(disk.map_location==repaired.location and repaired.location.point_id==SECT+".point.n30" and repaired.route_resume.from==repaired.location.point_id,"migration synchronizes all three origins")
+	check(repaired.route_resume.destination==SECT+".point.n01" and repaired.route_resume.pending_destination.is_empty(),"recovery clips inaccessible targets")
 	var result := {"checks":checks,"failures":failures,"output":output,"trigger_position":[expected.x,expected.y]}
 	FileAccess.open(output+"/validation.json",FileAccess.WRITE).store_string(JSON.stringify(result,"\t"))
 	print("QINGLAN_REUNION_ROUTE "+JSON.stringify(result))

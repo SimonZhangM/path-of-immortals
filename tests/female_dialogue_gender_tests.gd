@@ -93,7 +93,7 @@ func model_checks(ye: NpcDialogueLibrary, xie: NpcDialogueLibrary) -> void:
 		check(DialogueJournal.valid_record(greeting_narrative) and xie.journal_error(greeting_narrative.npcs[XIE]).is_empty(), "greeting archive remains valid")
 	# A pre-existing gameplay variant must survive the text renderer untouched.
 	var narrative := opening(ye, "female")
-	narrative.flags["base.story.qingshihewan.rescue_completed"] = true
+	narrative.flags["base.story.qingshihewan.cultivator_rescued"] = true
 	DialogueJournal.select(narrative, ye, "medicine", 0, {})
 	finish(narrative, ye)
 	DialogueJournal.select(narrative, ye, "medicine", 0, {})

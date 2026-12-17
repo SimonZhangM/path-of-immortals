@@ -14,6 +14,8 @@ var cards: Array[PartyMemberCard] = []
 var companion_cards: Array[CompanionCard] = []
 var bags: Array[InventoryView] = []
 var combat_status: RichTextLabel
+const StatusFeedback := preload("res://scripts/ui/status_icon_feedback.gd")
+var status_feedback: StatusFeedback
 var status_icons: BattleStatusIcons
 var preview_all_status_icons := false
 var members: Array:
@@ -86,7 +88,18 @@ func rebuild() -> void:
 	status_icons.minimum_size_changed.connect(_layout_status_icons)
 	status_icons.visibility_changed.connect(_layout_status_icons)
 	status_icons.configure()
+	# Keep only readouts in front of flying recovery icons.
+	for label in card.stat_values.values(): label.z_index = 4
+	for row in [card.armor_status, card.barrier_status]:
+		for label in [row.current_label, row.slash_label, row.maximum_label]: label.z_index = 4
+	for word in status_icons.counts:
+		status_icons.counts[word].z_index = 4
+		var backing: Panel = status_icons.slots[word].badge_backing
+		if backing != null: backing.z_index = 4
 	status_icons.refresh(members[0])
+	status_feedback = StatusFeedback.new()
+	card.add_child(status_feedback)
+	status_feedback.attach(status_icons)
 	_layout_status_icons()
 	combat_status = RichTextLabel.new()
 	combat_status.name = "CombatStatus"
@@ -151,8 +164,8 @@ func _process(_delta: float) -> void:
 	if combat_status != null and not members.is_empty():
 		var member: PartyMemberState = members[0]
 		status_icons.refresh(member)
+		status_feedback.advance(_delta)
 		var parts: PackedStringArray = []
-		if not member.sword_screen.is_empty(): parts.append("剑幕 %s" % EffectSystem.number_text(member.sword_screen.value))
 		var now: int = manager.simulation.state.time_usec
 		if manager.simulation.timeline != null:
 			for control: Dictionary in manager.simulation.timeline.controls.values():
@@ -161,7 +174,10 @@ func _process(_delta: float) -> void:
 		for effect_id: String in member.temporary_effects:
 			var effect: Dictionary = member.temporary_effects[effect_id]
 			if TalismanRules.active(effect,now):
-				parts.append("%s %d次"%[effect.name,effect.charges] if effect.get("charges",0)>0 else "%s %.1fs"%[effect.name,(effect.until-now)/1000000.0])
+				var status_text := "%s %d次" % [effect.name, effect.charges] if effect.get("charges", 0) > 0 else "%s %.1fs" % [effect.name, (effect.until - now) / 1000000.0]
+				if effect.get("charges", 0) > 0 and int(effect.get("until", 0)) > now:
+					status_text = "%s %d次 %.1fs" % [effect.name, effect.charges, (effect.until - now) / 1000000.0]
+				parts.append(status_text)
 				continue
 			if effect_id in ["weakness", "toxin_immunity"]: continue
 			if member.temporary_effects[effect_id].until > now:

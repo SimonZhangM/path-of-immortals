@@ -99,6 +99,11 @@ func _ready() -> void:
 	_layout()
 	refresh()
 
+func _exit_tree() -> void:
+	if is_instance_valid(_capture):
+		if _capture.preview_ready.is_connected(_preview_updated): _capture.preview_ready.disconnect(_preview_updated)
+		if _capture.preview_failed.is_connected(_preview_updated): _capture.preview_failed.disconnect(_preview_updated)
+
 func _build_close() -> void:
 	close_button = TextureButton.new()
 	close_button.name = "CloseSaveBrowser"
@@ -278,8 +283,9 @@ func refresh() -> void:
 	selected_index = -1
 	var next := -1
 	for index in entries.size():
-		if in_game and catalog.is_system(entries[index].path) and entries[index].path!=old_path: continue
-		if next<0 or entries[index].path == old_path: next = index
+		var same_old: bool = not old_path.is_empty() and Catalog.Session.Slots.same_path(str(entries[index].path), old_path)
+		if in_game and catalog.is_system(entries[index].path) and not same_old: continue
+		if next<0 or same_old: next = index
 	if in_game and old_path.is_empty():
 		var latest_time := -1
 		for index in entries.size():
@@ -346,8 +352,10 @@ func _add_row(index: int) -> void:
 	duration.name = "Duration"
 	duration.add_theme_font_override("font",_detail_font)
 	duration.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	if in_game and catalog.is_system(record.path):
-		button.tooltip_text = "可手动存储当前进度到快速档位。" if catalog.is_quick(record.path) else "自动存档可以读取，不能手动覆盖。"
+	if record.save_kind == "auto":
+		button.tooltip_text = Catalog.AUTO_HINT
+	elif in_game and catalog.is_quick(record.path):
+		button.tooltip_text = "可手动存储当前进度到快速档位。"
 	button.pressed.connect(select.bind(index))
 
 func select(index: int) -> void:
@@ -394,7 +402,7 @@ func _location_snapshot(record: Dictionary) -> Texture2D:
 	if path.is_empty(): return _texture(record.picture)
 	if not FileAccess.file_exists(path):
 		if _capture != null and _capture.is_capturing(path):
-			return picture.texture if _picture_slot == record.path else null
+			return picture.texture if Catalog.Session.Slots.same_path(_picture_slot, str(record.path)) else null
 		return _texture(record.picture)
 	if not _images.has(path):
 		var image := Image.load_from_file(path)
@@ -404,8 +412,9 @@ func _location_snapshot(record: Dictionary) -> Texture2D:
 	return _images[path]
 
 func _preview_updated(path: String) -> void:
-	if selected_index < 0 or selected_index >= entries.size(): return
-	if entries[selected_index].path == path: picture.texture = _location_snapshot(entries[selected_index])
+	if is_queued_for_deletion() or selected_index < 0 or selected_index >= entries.size(): return
+	if Catalog.Session.Slots.same_path(str(entries[selected_index].path), path):
+		picture.texture = _location_snapshot(entries[selected_index])
 
 func _add_empty_thumbnail(parent: Control, writable := true) -> void:
 	var rect := _rect(_config.row_picture_rect).grow(-6.0)
@@ -465,7 +474,7 @@ func show_error(text: String) -> void:
 	message.visible = not text.is_empty()
 
 func _request_slot() -> void:
-	if busy or selected_index < 0: return
+	if busy or selected_index < 0 or selected_index >= entries.size() or load_button.disabled: return
 	if _confirmation_open(): return
 	var record := catalog.describe(entries[selected_index].path,entries[selected_index].slot)
 	if not record.readable:

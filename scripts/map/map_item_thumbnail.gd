@@ -52,15 +52,20 @@ static func _rectangular_background(panel: PanelContainer, record: Dictionary) -
 	paint.set_shader_parameter("line_color",Color.from_string(record.get("card_border_color",""),MapItemQuality.color(record.get("quality","下品"))))
 	backing.material = paint
 	layer.add_child(backing)
+	var panel_ref: WeakRef = weakref(panel)
+	var backing_ref: WeakRef = weakref(backing)
 	var layout_backing := func():
-		backing.size = panel.size
+		var target_panel: PanelContainer = panel_ref.get_ref()
+		var target_backing: TextureRect = backing_ref.get_ref()
+		if target_panel == null or target_backing == null or target_backing.texture == null: return
+		target_backing.size = target_panel.size
 		var region := MapInventoryItemCard.BACKGROUND_INTERIOR
-		var aspect := panel.size.x / maxf(panel.size.y,1)
+		var aspect := target_panel.size.x / maxf(target_panel.size.y,1)
 		var covered := Vector2(region.size.x,minf(region.size.y,region.size.x / aspect))
 		covered.x = covered.y * aspect
 		region.position += (region.size-covered)*0.5
 		region.size = covered
-		paint.set_shader_parameter("panel_size",panel.size)
-		paint.set_shader_parameter("source_region",Vector4(region.position.x/backing.texture.get_width(),region.position.y/backing.texture.get_height(),region.size.x/backing.texture.get_width(),region.size.y/backing.texture.get_height()))
+		paint.set_shader_parameter("panel_size",target_panel.size)
+		paint.set_shader_parameter("source_region",Vector4(region.position.x/target_backing.texture.get_width(),region.position.y/target_backing.texture.get_height(),region.size.x/target_backing.texture.get_width(),region.size.y/target_backing.texture.get_height()))
 	panel.resized.connect(layout_backing)
 	layout_backing.call_deferred()

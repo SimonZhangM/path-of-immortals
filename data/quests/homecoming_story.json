@@ -406,27 +406,27 @@
     },
     "homeward": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     },
     "chat": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     },
     "talks": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     },
     "practice": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     },
     "guidance": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     },
     "rejoice": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.webp"
+      "image": "res://assets/map-quyu-baishacun.png"
     }
   },
   "objectives": {

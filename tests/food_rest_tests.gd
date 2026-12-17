@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const FOOD_PATH := "res://data/shops/qingshizhen_inn.json"
 const REST_PATH := "res://data/map_events/qingshihewan_rest_n05.json"

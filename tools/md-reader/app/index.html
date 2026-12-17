@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src mdimage: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>XplorMD</title>
+<link rel="stylesheet" href="reader.css">
+<script defer src="vendor/marked.umd.js"></script>
+<script defer src="vendor/purify.min.js"></script>
+<script defer src="reader.js"></script>
+</head><body>
+<aside id="library">
+  <div class="brand"><i data-icon="book"></i>XplorMD</div>
+  <button id="open" title="打开文件 · Ctrl+O"><i data-icon="open"></i>打开文件<kbd>Ctrl O</kbd></button>
+  <div id="lists">
+    <details open><summary><i data-icon="star"></i>收藏<i data-icon="down"></i></summary><div id="favorites"></div></details>
+    <details open><summary><i data-icon="clock"></i>最近阅读<i data-icon="down"></i></summary><div id="recent"></div></details>
+  </div>
+  <button id="help"><i data-icon="help"></i>使用说明</button>
+</aside>
+<section id="desk">
+  <header>
+    <button id="sidebar" data-icon="side" title="收起或展开侧栏 · Ctrl+B"></button>
+    <button id="back" data-icon="back" title="后退 · Alt+←"></button>
+    <button id="forward" data-icon="next" title="前进 · Alt+→"></button>
+    <span class="sep"></span>
+    <div id="tabs" role="tablist" aria-label="打开的文档"></div>
+    <button id="favorite" data-icon="star" title="收藏 · Ctrl+D"></button>
+    <span class="space"></span>
+    <button id="reload" data-icon="reload" title="重新读取 · Ctrl+R"></button>
+    <button id="find" data-icon="search" title="页内查找 · Ctrl+F"></button>
+    <span class="sep"></span>
+    <div class="scale"><button id="smaller" data-icon="minus" title="缩小字号"></button><button id="size" title="恢复默认字号"></button><button id="bigger" data-icon="plus" title="放大字号"></button></div>
+    <button id="theme" data-icon="moon" title="切换明暗主题"></button>
+    <button id="full" data-icon="full" title="专注阅读 · F11"></button>
+    <div id="track"><div></div></div>
+  </header>
+  <div id="stage">
+    <main id="scroll" tabindex="-1"><article id="article"></article></main>
+    <div id="update" hidden role="status">
+      <i data-icon="reload"></i><span></span><button id="refresh">确认刷新</button>
+    </div>
+    <nav id="outline" aria-label="章节目录">
+      <button id="ticks" title="展开目录" aria-label="展开目录"></button>
+      <div id="panel"><div class="panelTitle">目录<button id="pin" data-icon="pin" title="固定目录"></button></div>
+      <div id="headings"></div></div>
+    </nav>
+  </div>
+  <div id="search" hidden>
+    <input type="search" id="query" placeholder="在文档中查找" aria-label="在文档中查找"><span id="count"></span>
+    <button id="prev" data-icon="up" title="上一项 · Shift+Enter"></button><button id="next" data-icon="down" title="下一项 · Enter"></button><button id="close" data-icon="x" title="关闭 · Esc"></button>
+  </div>
+</section>
+<div id="tabMenu" popover="auto" aria-label="文件操作">
+  <button id="copyPath"><i data-icon="copy"></i>复制文件地址</button>
+  <button id="locate"><i data-icon="open"></i>在文件夹中显示</button>
+  <button id="rename"><i data-icon="edit"></i>重命名</button>
+  <button id="closeDoc"><i data-icon="x"></i>关闭文档</button>
+</div>
+<dialog id="renameDialog" aria-labelledby="renameTitle">
+  <form id="renameForm">
+    <label id="renameTitle" for="fileStem">重命名文件</label>
+    <div id="oldPath"></div>
+    <div class="nameField"><input id="fileStem" autocomplete="off" spellcheck="false" required><span id="fileExt"></span></div>
+    <div id="renameError" role="alert"></div>
+    <div class="actions"><button type="button" id="cancelRename">取消</button><button id="saveRename" type="submit">确认</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden>松开以阅读 Markdown 文件</div>
+<dialog id="viewer"><div class="panelTitle"><span id="caption"></span><button id="exit" data-icon="x" title="关闭 · Esc"></button></div><div id="zoom"></div></dialog>
+</body></html>

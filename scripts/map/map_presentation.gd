@@ -13,7 +13,9 @@ var playlist: Array = []
 var track_index := 0
 var music_state := "stopped"
 var transitioning := false
+signal _fade_settled
 var _fade: Tween
+var _fade_serial := 0
 var _layer: CanvasLayer
 var _cover: ColorRect
 var _mask: ShaderMaterial
@@ -114,7 +116,11 @@ func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 	_fade.tween_callback(func(): music_state = "playing")
 
 func _play_track() -> void:
-	var stream := load(playlist[track_index]).duplicate() as AudioStream
+	if playlist.is_empty(): return
+	var loaded: Variant = load(playlist[track_index])
+	if not loaded is AudioStream: return
+	var stream := (loaded as AudioStream).duplicate() as AudioStream
+	if stream == null: return
 	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
 		stream.loop = false
 	elif stream is AudioStreamWAV:
@@ -130,8 +136,11 @@ func _next_track() -> void:
 	_play_track()
 
 func _cancel_fade() -> void:
+	_fade_serial += 1
 	if _fade != null and _fade.is_valid():
 		_fade.kill()
+	_fade = null
+	_fade_settled.emit()
 
 func suspend_for_overlay() -> Dictionary:
 	var saved := {"map_id":map_id,"stream":music.stream,"state":music_state,"paused":music.context_paused}
@@ -151,18 +160,30 @@ func resume_from_overlay(saved: Dictionary) -> void:
 
 func fade_out(pause_for_battle: bool, seconds: float = MUSIC_FADE) -> void:
 	_cancel_fade()
-	music_state = "pausing" if pause_for_battle else "leaving"
-	_fade = create_tween().set_ignore_time_scale(true)
-	_fade.tween_property(music, "music_gain", 0.0, seconds)
-	_fade.tween_callback(func():
+	if seconds <= 0.0 or not is_inside_tree():
+		music.music_gain = 0.0
 		if pause_for_battle:
 			music.set_context_paused(true)
 			music_state = "paused"
 		else:
 			music.stop()
 			music_state = "stopped"
+		return
+	music_state = "pausing" if pause_for_battle else "leaving"
+	var serial := _fade_serial
+	_fade = create_tween().set_ignore_time_scale(true)
+	_fade.tween_property(music, "music_gain", 0.0, seconds)
+	_fade.tween_callback(func():
+		if serial != _fade_serial: return
+		if pause_for_battle:
+			music.set_context_paused(true)
+			music_state = "paused"
+		else:
+			music.stop()
+			music_state = "stopped"
+		_fade_settled.emit()
 	)
-	await _fade.finished
+	await _fade_settled
 
 # The nearest normalized map edge determines movement, independent of camera zoom.
 # Exit: sweep towards that edge. Arrival: reveal away from that edge.
@@ -177,13 +198,14 @@ func _wipe(direction_value: Vector2, revealing: bool, seconds: float, gain: floa
 	_mask.set_shader_parameter("direction", direction_value)
 	_mask.set_shader_parameter("revealing", revealing)
 	_mask.set_shader_parameter("progress", 0.0)
+	var duration := maxf(seconds, 0.001)
 	var started := Time.get_ticks_usec()
 	var initial_gain := music.music_gain
 	while true:
-		var progress := clampf(float(Time.get_ticks_usec() - started) / (seconds * 1000000.0), 0.0, 1.0)
+		var progress := clampf(float(Time.get_ticks_usec() - started) / (duration * 1000000.0), 0.0, 1.0)
 		_mask.set_shader_parameter("progress", progress)
 		music.music_gain = lerpf(initial_gain, gain, progress)
-		if progress >= 1.0:
+		if progress >= 1.0 or not is_inside_tree():
 			break
 		await get_tree().process_frame
 
@@ -203,7 +225,8 @@ func cover_map(outgoing: Vector2) -> void:
 	_loading_tween.tween_property(_loading_label,"modulate:a",1.0,0.6)
 	_loading_tween.tween_property(_loading_label,"modulate:a",0.55,0.6)
 	# Present black/loading feedback before synchronous scene-tree work begins.
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() == "headless": await get_tree().process_frame
+	else: await RenderingServer.frame_post_draw
 
 func _hide_map_loading() -> void:
 	if _loading_tween != null and _loading_tween.is_valid(): _loading_tween.kill()
@@ -229,7 +252,9 @@ func cancel_map(source: Control, incoming: Vector2) -> void:
 	_hide_map_loading()
 	enter_map(source.definition,0.0)
 	music.music_gain = 0.0
+	music_state = "resuming"
 	await _wipe(incoming,true,WIPE_IN,MUSIC_VOLUME)
+	music_state = "playing" if not playlist.is_empty() else "stopped"
 	_cover.hide()
 	transitioning = false
 
@@ -267,7 +292,7 @@ func change_battle_scene(source: Node, destination: Node, source_view: CanvasIte
 		music_state = "resuming"
 	await _uniform_fade(0.0, battle_audio.music if entering_battle else music, MUSIC_VOLUME)
 	if not entering_battle:
-		music_state = "playing"
+		music_state = "playing" if not playlist.is_empty() else "stopped"
 	_cover.hide()
 	destination.process_mode = Node.PROCESS_MODE_INHERIT
 	transitioning = false
@@ -282,7 +307,7 @@ func _uniform_fade(alpha: float, player: MusicPlayer, gain: float) -> void:
 		var progress := clampf(float(Time.get_ticks_usec() - started) / (BATTLE_FADE * 1000000.0), 0.0, 1.0)
 		_cover.modulate.a = lerpf(initial_alpha, alpha, progress)
 		player.music_gain = lerpf(initial_gain, gain, progress)
-		if progress >= 1.0:
+		if progress >= 1.0 or not is_inside_tree():
 			break
 		await get_tree().process_frame
 

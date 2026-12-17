@@ -11,6 +11,9 @@ var _choice_fade: Tween
 var document: Control
 var storage_notice: Control
 
+func _event(scene: String) -> Dictionary:
+	return QinglanDepartureQuest.event(scene,map.loadout)
+
 func _ready() -> void:
 	super._ready()
 	if not map.startup_error.is_empty(): return
@@ -56,6 +59,16 @@ func _route_checkpoint_reached(checkpoint_id: String, resume: Dictionary) -> voi
 	begin("reunion")
 
 func begin(scene: String) -> void:
+	if scene=="garden_return" and QinglanDepartureQuest.story(map.loadout).active.is_empty():
+		occupy(scene)
+		var failure:=QinglanDepartureQuest.command(map.loadout,map.inventory_save_path,"garden_crossed",scene,map.travel.last_arrival)
+		retry_begin=scene if not failure.is_empty() else ""
+		if not failure.is_empty():
+			var entry:=QinglanDepartureQuest.event(scene,map.loadout)
+			map.dialogue.present(entry,"返岸进度未保存。请重试。"+failure,entry.line_speakers[0])
+			return
+		present()
+		return
 	if scene!="reunion" or route_pending.is_empty():
 		super.begin(scene)
 		return
@@ -87,7 +100,10 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 		if QinglanDepartureQuest.training_ready(map.loadout) and (clicked or not map.loadout.narrative.flags.get(QinglanDepartureQuest.TRAINING_SEEN,false)):
 			arrival_pending = false
 			map.travel.stop_at_current_node()
+			var had_training_seen: bool = map.loadout.narrative.flags.get(QinglanDepartureQuest.TRAINING_SEEN,false)
 			var error := QinglanDepartureQuest.introduce_training(map.loadout,map.inventory_save_path)
+			if error.is_empty() and not had_training_seen and map.loadout.narrative.flags.get(QinglanDepartureQuest.TRAINING_SEEN,false):
+				map._saved_loadout_revision = map.loadout.revision
 			_prepare_trial_encounter()
 			map.event_state._active_snapshot.title = QinglanDepartureQuest.data.trial_rules.training_title
 			map.event_state._active_snapshot.presentation.training_background = QinglanDepartureQuest.data.trial_rules.training_background
@@ -101,7 +117,7 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 	if saved.active=="reunion" and not saved.get("route_resume",{}).is_empty():
 		if saved.location.map_id!=map.definition.id: return false
 		if not route_restored:
-			if not map.travel.restore_route_checkpoint(QinglanDepartureQuest.current_route_resume(saved.route_resume)): return false
+			if not map.travel.restore_route_checkpoint(QinglanDepartureQuest.clamp_route_resume(map.loadout,saved.route_resume,map.travel.adjacency)): return false
 			route_restored = true
 			map.player.present(map.travel)
 			map.content.position = map.map_viewport.size*0.5-map.travel.map_position*map.content.scale
@@ -205,7 +221,7 @@ func advance() -> void:
 	if storage_notice!=null and storage_notice.visible:
 		var error := QinglanDepartureQuest.command(map.loadout,map.inventory_save_path,"advance")
 		if not error.is_empty():
-			storage_notice.error_label.text = error
+			storage_notice.show_error(error)
 			return
 		storage_notice.hide()
 		if QinglanDepartureQuest.story(map.loadout).active.is_empty(): finish()
@@ -220,6 +236,7 @@ func advance() -> void:
 		if QinglanDepartureQuest.story(map.loadout).active.is_empty(): finish()
 		else: present()
 		return
+	if QinglanDepartureQuest.story(map.loadout).reward_pending: return
 	if (choices!=null and choices.visible) or map.event_state.phase=="encounter": return
 	var previous: String = QinglanDepartureQuest.story(map.loadout).active
 	super.advance()

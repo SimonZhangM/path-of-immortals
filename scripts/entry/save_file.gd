@@ -40,24 +40,34 @@ static func _stage(path: String, value: Dictionary) -> Error:
 	return ERR_FILE_CANT_WRITE if not stored and error == OK else error
 
 static func _write_impl(path: String, value: Dictionary) -> Error:
-	var error := _stage(path, value)
-	if error != OK: return error
 	var target := ProjectSettings.globalize_path(path)
+	var tmp := target+".tmp"
+	var error := _stage(path, value)
+	if error != OK:
+		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+		return error
 	if FileAccess.file_exists(path):
 		if FileAccess.file_exists(path+".bak"):
 			error = DirAccess.remove_absolute(target+".bak")
-			if error != OK: return error
+			if error != OK:
+				if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+				return error
 		error = DirAccess.rename_absolute(target,target+".bak")
-		if error != OK: return error
-	error = DirAccess.rename_absolute(target+".tmp",target)
-	if error != OK and FileAccess.file_exists(path+".bak"):
-		DirAccess.rename_absolute(target+".bak",target)
+		if error != OK:
+			if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
+			return error
+	error = DirAccess.rename_absolute(tmp,target)
+	if error != OK:
+		if FileAccess.file_exists(path+".bak"):
+			DirAccess.rename_absolute(target+".bak",target)
+		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
 	return error
 
-## Both arrival files are prepared before either is published. Keep the old
+## Stage the working file and all enabled arrival slots before publishing. Keep the old
 ## primaries and backups recoverable through every fallible rename.
-static func write_arrival_pair(working_path: String, working: Dictionary, quick_path: String, quick: Dictionary) -> Error:
-	var records := {working_path: working, quick_path: quick}
+static func write_arrival(working_path: String, working: Dictionary, snapshots: Dictionary) -> Error:
+	var records := {working_path: working}
+	records.merge(snapshots)
 	var moves: Array[PackedStringArray] = []
 	var cleanup: Array[String] = []
 	var error := OK
@@ -90,5 +100,7 @@ static func write_arrival_pair(working_path: String, working: Dictionary, quick_
 	for path in cleanup:
 		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
 			push_warning("转场临时文件尚未清理：" + path)
-	if error == OK: SnapshotObserver.notify(quick_path, quick)
+	if error == OK:
+		for path: String in snapshots:
+			SnapshotObserver.notify(path, snapshots[path])
 	return error

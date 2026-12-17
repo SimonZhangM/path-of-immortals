@@ -31,7 +31,8 @@ func run() -> void:
 	if not result.error.is_empty(): quit(1);return
 	loadout=result.state;registry=loadout.registry
 	var manifest: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/equipment/expansion_manifest.json"))
-	var descriptions: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(ItemTooltip.FUNCTIONAL_DESCRIPTIONS_PATH)).items
+	var full := OS.get_environment("POI_CATALOG_FULL") == "1"
+	var simulated := {}
 	check(manifest.items.size()==51,"51 registered items")
 	for row: Dictionary in manifest.items:
 		var item := registry.get_item(row.id)
@@ -40,7 +41,11 @@ func run() -> void:
 		for stage in 3:
 			var effective := EquipmentEnhancement.item(item,stage)
 			check(EquipmentMechanics.validation_error(effective.combat).is_empty(),"valid effective "+row.name)
-			check(ItemTooltip.effect_text(effective)==descriptions[row.id][str(stage)],"effective description "+row.name)
+			# All stage descriptions belong to functional_description_tests.
+			# Exercise one actual battle per rule set and stage, including training.
+			var signature := str([effective.category, row.review_no.to_int()>=46, stage, effective.combat.get("equipment_rules",{})])
+			if not full and simulated.has(signature): continue
+			simulated[signature] = true
 			var sim := battle(row.id.trim_prefix(PREFIX),stage,row.review_no.to_int()>=46)
 			check(sim.start(),"starts "+row.name+" "+str(stage)+" "+sim.configuration_error)
 			check(sim._definitions["test.main"].combat.get("equipment_rules",{})==effective.combat.get("equipment_rules",{}),"effective stage rules "+row.name)
@@ -190,6 +195,7 @@ func commerce() -> void:
 	check(model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xuanshajin"]),"same quality armor type accepts different slots")
 	check(not model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xingyunhutui"]),"different armor type rejected")
 	var available := 0
+	var purchased := {}
 	var path := "res://artifacts/equipment-expansion-20261116/shop-save.json"
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	for shop_name in ["qingshizhen_blacksmith","qingshizhen_sect","qinglanzong_sect","qingshizhen_shop"]:
@@ -211,6 +217,9 @@ func commerce() -> void:
 		for row: Dictionary in shop.products():
 			if not row.item_id.begins_with(PREFIX): continue
 			available+=1
+			var group := str([shop_name,row.category,row.get("required_purchase_realm","")])
+			if OS.get_environment("POI_CATALOG_FULL") != "1" and purchased.has(group): continue
+			purchased[group] = true
 			var state: MapLoadoutState=MapLoadoutStore.candidate(loadout).state
 			state.cultivation_rank_id="base.cultivation.qi_refining"
 			state.spirit_stones=10000

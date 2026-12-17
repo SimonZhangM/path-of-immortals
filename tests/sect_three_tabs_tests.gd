@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 func capture(name: String) -> void:
 	await settle()
@@ -50,9 +50,6 @@ func run() -> void:
 	if headless: await click(talk.leave_button)
 	else: map._close_shop()
 	check(not dialog.visible and not map.travel.paused,"leave restores map")
-	for path in ["tanchuang-qingshizhen-zongmenpu","tanchuang-qingshizhen-zongmenpu2","ui-portrait-xieyunshu"]:
-		var texture: Texture2D = load("res://assets/"+path+".webp")
-		check(texture.get_image().has_mipmaps(),"mipmaps "+path)
 	map.queue_free()
 	await settle()
 	root.get_node("UiButtonAudio").player.stop()

@@ -76,8 +76,8 @@ func run() -> void:
 	fixture.quest_tracking = {"ids":[RiverQuest.ID],"shown":true}
 	check(state.restore(fixture).is_empty(),"restore first shrine entry")
 	entered = state.snapshot()
-	check(not map.quest_tracker_controller.markers.has_node("base_map_wumingjiuci_point_n05"),"no premature courtyard location marker")
-	check(map.quest_tracker_controller.markers.has_node("base_map_wumingjiuci_point_n31"),"root search retains its own marker")
+	check(not map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n05"),"no premature courtyard location marker")
+	check(map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n31"),"root search retains its own marker")
 	check(map.travel.hidden_points.has(RiverQuest.data.shrine_hidden_point),"courtyard remains locked before harvest")
 	await shot("first-entry")
 	place(22)
@@ -132,7 +132,7 @@ func run() -> void:
 	map.inventory_save_path = path
 	map._accept_gathering()
 	check(RiverQuest.done(state,"root") and RiverQuest.item_count(state,"base.material.qingtenggen")>before_count,"normal claim grants roots and completes objective")
-	check(not map.travel.hidden_points.has(RiverQuest.data.shrine_hidden_point) and map.quest_tracker_controller.markers.has_node("base_map_wumingjiuci_point_n01"),"harvest unlocks courtyard and directs to original gate first")
+	check(not map.travel.hidden_points.has(RiverQuest.data.shrine_hidden_point) and map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n01"),"harvest unlocks courtyard and directs to original gate first")
 	var claimed := state.snapshot()
 	check(MapGatheringRewards.claim(state,event,path).is_empty() and state.snapshot()==claimed,"harvest receipt cannot grant twice")
 	var legacy := entered.duplicate(true)

@@ -88,10 +88,12 @@ func run() -> void:
 	for scene in Departure.SETTLEMENT_SCENES:
 		var entry: Dictionary = Departure.data.scenes[scene]
 		for i in entry.lines.size():
-			if entry.lines[i].begins_with("（"):
+			if scene=="registration" and i==8:
+				check(entry.line_speakers[i]=="base.npc.shenyanzhou" and entry.lines[i].contains("亲哥"), "Shen introduces his brother in person")
+			elif entry.lines[i].begins_with("（"):
 				check(entry.line_speakers[i]=="base.map_player.chen_yu", "scene observation uses player speaker")
 		check(not str(entry.lines).contains("不用一直跟着我") and not str(entry.lines).contains("师弟"), "requested farewell and gender-neutral wording")
-	check(str(Departure.data.scenes.residence.lines).contains("先把根基打牢") and str(Departure.data.scenes.residence.lines).contains("每日的修炼可别落下"), "Shen gives cultivation reminders")
+	check(str(Departure.data.scenes.residence.lines).contains("吐纳接着练") and str(Departure.data.scenes.residence.lines).contains("把《引气诀》也带来"), "Shen gives cultivation reminders")
 	# Validate the three adopted textures and render the assessment introduction.
 	for file: String in ["4-9","4-10a","4-10b"]:
 		var texture := load("res://assets/map-event-"+file+".webp") as Texture2D
@@ -144,7 +146,7 @@ func run() -> void:
 	# Follow the real route to the hall, revealing the return route in the same
 	# way a player does; teleport-only fixtures leave its intervening edges hidden.
 	place(map,TRIAL)
-	for point: String in [OLD_HOUSE,HOUSE,OLD_HOUSE,SECT+".point.n04",SECT+".point.n06",HALL]: await walk_to(map,point)
+	for point: String in [OLD_HOUSE,SECT+".point.n04",SECT+".point.n06",HALL]: await walk_to(map,point)
 	check(Departure.story(map.loadout).active=="registration", "actual hall arrival starts registration")
 	check(map._try_start_event(HALL,"click",true), "actual hall interaction starts registration")
 	check(Departure.story(map.loadout).active=="registration", "correct hall dialogue")
@@ -189,7 +191,7 @@ func run() -> void:
 	check(Departure.story(map.loadout).active=="residence" and Departure.story(map.loadout).line==7, "residence resumes exact reminder after reload")
 	while Departure.story(map.loadout).line<11: map._advance_dialogue()
 	await create_timer(MapEventPicture.FADE_OUT_SECONDS+0.05).timeout
-	check(not map.dialogue.picture.visible, "Shen illustration hides once he leaves")
+	check(not map.dialogue.picture.requested_visible, "Shen illustration fades out once he leaves")
 	var settled_before: Dictionary = map.loadout.snapshot()
 	finish_story(map)
 	var entry := Departure.display_entry(map.loadout,{})

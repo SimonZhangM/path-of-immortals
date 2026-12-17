@@ -153,7 +153,7 @@
     "effects": [],
     "enhancement_material_kind": "basic",
     "enhancement_material_group": "jade",
-    "source_location": "青石镇·宗门商铺"
+    "source_location": "青石镇·铁匠铺、青岚宗·宗门商铺"
   },
   {
     "id": "base.material.lingyu",
@@ -179,6 +179,6 @@
     "effects": [],
     "enhancement_material_kind": "basic",
     "enhancement_material_group": "jade",
-    "source_location": "青石镇·宗门商铺"
+    "source_location": "青石镇·铁匠铺、青岚宗·宗门商铺"
   }
 ]

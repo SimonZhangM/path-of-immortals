@@ -46,6 +46,7 @@ func run() -> void:
 	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = ""
 	map.defer_map_music = true
+	map.defer_optional_views = true
 	root.add_child(map)
 	map.set_process(false)
 	await settle()
@@ -133,7 +134,8 @@ func run() -> void:
 	await click(dialog.leave_button)
 	check(not dialog.visible and not map.event_state.is_active(),"leave retains native behavior")
 	check(map.loadout.narrative==before,"leave does not advance dialogue")
-	map.queue_free()
+	map.deactivate_location()
+	map.free()
 	await settle()
 	root.get_node("UiButtonAudio").player.stop()
 	await create_timer(0.1).timeout

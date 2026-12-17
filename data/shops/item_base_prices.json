@@ -325,6 +325,15 @@
     "base.map_item.throwable_chizonghuoji": 12,
     "base.map_item.throwable_shuangxizhu": 10,
     "base.map_item.throwable_zhenmingdan": 10,
-    "base.map_item.throwable_shimaizhen": 12
+    "base.map_item.throwable_shimaizhen": 12,
+    "base.material.jinsuilinghuang_tanzujin": 10,
+    "base.material.jinsuilinghuang_jinwenhuangchi": 10,
+    "base.material.xianlinglingdiao_shuanghoudiaorong": 10,
+    "base.material.xianlinglingdiao_tingfengxu": 10,
+    "base.material.libeilingxie_qingshiao": 10,
+    "base.material.libeilingxie_liwenxiejia": 10,
+    "base.material.shouheweng_bangxinmu": 10,
+    "base.material.shouheweng_chennianlingdao": 10,
+    "base.material.shouheweng_shouhecaoxin": 10
   }
 }

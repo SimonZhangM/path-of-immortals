@@ -36,7 +36,7 @@ func run() -> void:
 	var page = panel.prayer_page
 	check(page != null and page.visible, "native tab click opens prayer page")
 	check(panel._background_view.texture.atlas.resource_path.ends_with("-jingxiangqiyuan.webp"), "prayer background selected")
-	check(not panel.delivery_button.visible and not panel.gift_heading.visible and not panel.empty_page.visible, "other-page overlays are hidden")
+	check(not panel.delivery_button.visible and not panel.gift_heading.visible and (panel.chronicle_page == null or not panel.chronicle_page.visible), "other-page overlays are hidden")
 	for control: Control in panel.aid_controls: check(not control.visible, "aid control hidden")
 	check(page.wishes.size() == 4 and page.selected_index == 0, "four wishes with first default")
 	check(page.incense_count == 1 and page.duration_value.text == "10天" and page.blessing_title.text == "土地微佑", "one incense preview")

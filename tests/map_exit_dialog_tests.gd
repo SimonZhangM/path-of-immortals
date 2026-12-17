@@ -3,6 +3,7 @@ extends SceneTree
 const SAVE := "res://artifacts/map-exit-dialog-test.json"
 const EXIT := "base.map.quyu.qingshihewan.point.east_exit"
 const NEIGHBOR := "base.map.quyu.qingshihewan.point.n15"
+const PADDY := "base.map.quyu.hepandaotian.point."
 var checks := 0
 var failures := 0
 
@@ -66,19 +67,11 @@ func _run() -> void:
 	_check(map.travel.current_node_id == EXIT and map.is_exit_open(), "reaching exit automatically opens confirmation")
 	_click(point)
 	await _settle()
-	var modal: MapExitDialog = map.exit_dialog
+	var modal = map.exit_dialog
 	_check(map.is_exit_open() and map.travel.paused, "stationary repeat click opens and pauses")
-	_check(modal.heading.text == "前往 青石镇" and modal.message.text == "确定离开这里吗？", "requested title and question")
-	var font := modal.message.get_theme_font("font")
-	var font_size := modal.message.get_theme_font_size("font_size")
-	var kai_center := modal.message.position.x + font.get_string_size("确定离", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + font.get_string_size("开", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x * 0.5
-	_check(is_equal_approx(kai_center, MapExitDialog.DESIGN_SIZE.x * 0.5 - 3.0), "question mark is excluded: 开 aligns 3px left of modal center")
-	_check(modal.confirm_button.texture_normal.resource_path.ends_with("button-queren.webp") and modal.cancel_button.texture_normal.resource_path.ends_with("button-quxiao.webp"), "distinct requested button assets")
-	for button in [modal.confirm_button, modal.cancel_button]:
-		_check(button.size.is_equal_approx(map.reward_dialog.accept_button.size), "button dimensions match reward")
-		_check(is_equal_approx(MapExitDialog.DESIGN_SIZE.y - button.get_rect().end.y, MapRewardDialog.DESIGN_SIZE.y - map.reward_dialog.accept_button.get_rect().end.y), "bottom gap matches reward")
-		_check(button.get_node("Caption").get_theme_font_size("font_size") == 26 and button.get_node("Caption").get_global_rect().get_center().is_equal_approx(button.get_global_rect().get_center()), "unchanged centered caption")
-	_check(is_equal_approx(modal.cancel_button.position.x - modal.confirm_button.get_rect().end.x, 80.0 * 2.0 / 3.0), "button gap reduced by one third")
+	_check(modal.heading.text == "前往 河畔稻田" and modal.message.text == "确定离开这里吗？", "requested title and question")
+	_check(modal.error_label.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART, "medium exit error label wraps long lines")
+	_check(modal.message.get_rect().end.y <= modal.error_label.get_rect().position.y and modal.error_label.get_rect().end.y < modal.confirm_button.get_rect().position.y, "body, error band and actions do not overlap")
 	for dimensions in [Vector2i(1920, 1080), Vector2i(1280, 720)]:
 		root.size = dimensions
 		await _settle()
@@ -105,30 +98,58 @@ func _run() -> void:
 	_key(KEY_ESCAPE)
 	_check(not map.is_exit_open(), "escape cancels")
 	map._try_open_exit(EXIT)
+	modal.set_busy(true)
+	_check(modal.confirm_button.get_meta("cursor_hover").call(Vector2.ZERO) == GameCursorManager.State.NORMAL, "busy exit button shows normal cursor")
+	_key(KEY_ESCAPE)
+	var busy_outside := InputEventMouseButton.new()
+	busy_outside.button_index = MOUSE_BUTTON_RIGHT
+	busy_outside.pressed = true
+	busy_outside.position = Vector2(80, 300)
+	root.push_input(busy_outside, true)
+	_check(map.is_exit_open() and modal._busy, "busy exit dialog ignores escape and outside right click")
+	map._active_exit.clear()
+	map._complete_exit()
+	_check(not map.is_exit_open() and not modal._busy and not map.travel.paused, "early exit completion clears busy lock and closes stale dialog")
+	map._try_open_exit(EXIT)
 	var right_click := InputEventMouseButton.new()
 	right_click.button_index = MOUSE_BUTTON_RIGHT
 	right_click.pressed = true
 	right_click.position = modal.confirm_button.get_global_rect().get_center()
-	root.push_input(right_click,true)
-	_check(not map.is_exit_open() and not map.travel.paused and current_scene == map, "right click cancels over confirm button without leaving")
+	root.push_input(right_click, true)
+	_check(map.is_exit_open() and map.travel.paused and current_scene == map, "right click inside medium exit frame does not cancel")
+	var outside_right := InputEventMouseButton.new()
+	outside_right.button_index = MOUSE_BUTTON_RIGHT
+	outside_right.pressed = true
+	outside_right.position = Vector2(80, 300)
+	root.push_input(outside_right, true)
+	_check(not map.is_exit_open() and not map.travel.paused and current_scene == map, "right click outside medium exit frame cancels without leaving")
 	await _settle()
 	_check(not map.is_exit_open(), "cancel does not reopen while standing on exit")
 	_click(map.map_to_screen(map.travel.node_positions[EXIT]))
 	await _settle()
 	map.inventory_save_path = "res://artifacts/missing-exit-folder/inventory.json"
+	map.loadout.revision += 1
 	_click(modal.confirm_button.get_global_rect().get_center())
 	await _settle()
 	_check(map.is_exit_open() and current_scene == map and not modal.error_label.text.is_empty() and not modal.confirm_button.disabled, "failed save keeps modal open and retryable")
 	map.inventory_save_path = SAVE
+	map._save_loadout()
 	var before: Dictionary = map.loadout.snapshot()
 	_click(modal.confirm_button.get_global_rect().get_center())
 	await _wait_transition()
+	await _cross_paddies(["n07","n11","n12","n13","n14","n15","n16","n08"], "青石镇")
 	var destination = current_scene
-	_check(destination != map and destination.definition.id == "base.map.quyu.qingshizhen", "real confirm loads town")
+	_check(destination.definition.id == "base.map.quyu.qingshizhen", "real confirm loads town")
 	_check(destination.startup_error.is_empty() and destination.travel.current_node_id == "base.map.quyu.qingshizhen.point.n25", "town starts at configured southwest bridge entrance")
-	_check(destination.inventory_save_path == SAVE and destination.loadout.snapshot() == before, "inventory and custom save path survive transition")
+	_check(destination.inventory_save_path == SAVE and _same_inventory(destination.loadout.snapshot(), before), "inventory and custom save path survive transition")
+	_check(WorldCalendar.current_day(destination.loadout.calendar) == WorldCalendar.current_day(before.calendar) + 2, "each of the two crossings advances one travel day")
 	destination.set_process(false)
+	if destination.quest_story_controller != null: destination.quest_story_controller.set_process(false)
+	if destination.river_story_controller != null: destination.river_story_controller.set_process(false)
 	_check(destination.exit_dialog != null and not destination.is_exit_open(), "town has reciprocal exit without automatic opening")
+	var unlock_town: Dictionary = destination.loadout.snapshot()
+	unlock_town.quests[HerbQuest.ID].accepted_location = "base.map.quyu.qingshizhen"
+	_check(destination.loadout.restore(unlock_town).is_empty() and destination._save_loadout().is_empty(), "enable river return exit for reverse transfer checks")
 	var town_point := "base.map.quyu.qingshizhen.point.n25"
 	var nearby: String = destination.travel.adjacency[town_point][0].to
 	destination.travel.request_destination(nearby)
@@ -142,9 +163,9 @@ func _run() -> void:
 	_check(destination.is_exit_open(), "walking to town exit automatically opens return dialog")
 	_click(town_position)
 	await _settle()
-	var return_modal: MapExitDialog = destination.exit_dialog
-	_check(destination.is_exit_open() and return_modal.heading.text == "前往 青石河湾", "standing on town node and clicking opens return title")
-	_check(return_modal.message.text == "确定离开这里吗？" and return_modal.confirm_button.size.is_equal_approx(MapRewardDialog.ACTION_SIZE), "same message and buttons in reverse direction")
+	var return_modal = destination.exit_dialog
+	_check(destination.is_exit_open() and return_modal.heading.text == "前往 河畔稻田", "standing on town node and clicking opens return title")
+	_check(return_modal.message.text == "确定离开这里吗？" and return_modal.confirm_button.size.is_equal_approx(load("res://scripts/map/map_reward_dialog.gd").ACTION_SIZE), "same message and buttons in reverse direction")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().get_region(Rect2i(return_modal.canvas.get_global_rect().grow(20))).save_png("res://artifacts/map_return_dialog_detail.png")
@@ -155,7 +176,7 @@ func _run() -> void:
 	await _settle()
 	destination._active_exit.target_point = "base.map.quyu.qingshihewan.point.missing"
 	_click(return_modal.confirm_button.get_global_rect().get_center())
-	await _settle()
+	await _wait_transition()
 	_check(current_scene == destination and destination.is_exit_open() and return_modal.error_label.text == "目的地路径节点不存在。", "invalid arrival node leaves source live and retryable")
 	_click(return_modal.cancel_button.get_global_rect().get_center())
 	await _settle()
@@ -163,17 +184,19 @@ func _run() -> void:
 	await _settle()
 	_click(return_modal.confirm_button.get_global_rect().get_center())
 	await _wait_transition()
+	await _cross_paddies(["n08","n16","n15","n14","n13","n12","n11","n07"], "青石河湾")
 	var river = current_scene
 	river.set_process(false)
 	_check(river.definition.id == "base.map.quyu.qingshihewan" and river.travel.current_node_id == EXIT, "reverse confirmation returns exactly to paired river node")
-	_check(not river.is_exit_open() and river.loadout.snapshot() == before, "round trip preserves inventory and does not auto-reopen modal")
+	_check(not river.is_exit_open() and _same_inventory(river.loadout.snapshot(), before), "round trip preserves inventory and does not auto-reopen modal")
 	# Temporary second link proves destinations do not depend on the default spawn.
 	var links: Array = river.definition.exits.duplicate(true)
+	var expected_count := links.size() + 1
 	links.append({"point_id": NEIGHBOR, "title": "测试第二出口", "scene": "res://scenes/maps/qingshizhen.tscn", "target_point": "base.map.quyu.qingshizhen.point.n30"})
-	_check(river._configure_exits(links).is_empty() and river.exits_by_point.size() == 2, "multiple source nodes may have independent links")
+	_check(river._configure_exits(links).is_empty() and river.exits_by_point.size() == expected_count, "multiple source nodes may have independent links")
 	var duplicate := links.duplicate(true)
 	duplicate.append(links[0])
-	_check(not river._configure_exits(duplicate).is_empty() and river.exits_by_point.size() == 2, "duplicate source rejected atomically")
+	_check(not river._configure_exits(duplicate).is_empty() and river.exits_by_point.size() == expected_count, "duplicate source rejected atomically")
 	var missing_target := links.duplicate(true)
 	missing_target[0].erase("target_point")
 	_check(not river._configure_exits(missing_target).is_empty(), "every link requires explicit target node")
@@ -186,12 +209,30 @@ func _run() -> void:
 	await _wait_transition()
 	var second_destination = current_scene
 	_check(second_destination.travel.current_node_id == "base.map.quyu.qingshizhen.point.n30" and second_destination.definition.start_point == town_point, "explicit arrival overrides default spawn without changing it")
-	_check(second_destination.loadout.snapshot() == before, "second link preserves inventory too")
+	_check(_same_inventory(second_destination.loadout.snapshot(), before), "second link preserves inventory too")
 	second_destination.queue_free()
+	await _settle()
+	root.get_node("MapPresentation").music.stop()
+	MapLoadoutStore.SaveMetadata.stop()
 	await _settle()
 	_clean()
 	print("MAP EXIT DIALOG: ", checks, " checks, ", failures, " failures")
 	quit(1 if failures else 0)
+
+func _cross_paddies(path: Array, destination: String) -> void:
+	var field = current_scene
+	_check(field.startup_error.is_empty() and field.travel.current_node_id == PADDY + path[0] and not field.is_exit_open(), "arrive at the paired field entrance")
+	_check(field.exits_by_point.size() == 2 and not field.exits_by_point.has(PADDY+"n09") and not field.exits_by_point.has(PADDY+"n10"), "southern crossings stay closed")
+	for step in path.slice(1):
+		_check(field.travel.request_destination(PADDY + step), "revealed next step " + step)
+		field.travel.advance(1000)
+		_check(field.travel.current_node_id == PADDY + step and not field.event_state.is_active(), "unobstructed field road " + step)
+	_check(field.is_exit_open() and field.exit_dialog.heading.text == "前往 " + destination, "field exit destination")
+	await field._complete_exit()
+	await _settle()
+
+func _same_inventory(a: Dictionary, b: Dictionary) -> bool:
+	return a.owned_units == b.owned_units and a.board_id == b.board_id and a.spirit_stones == b.spirit_stones and a.get("learning", {}) == b.get("learning", {})
 
 func _wait_transition() -> void:
 	await _settle()

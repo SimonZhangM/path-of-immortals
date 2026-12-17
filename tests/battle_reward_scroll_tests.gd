@@ -68,8 +68,6 @@ func run() -> void:
 				check(dialog.empty_label.visible, "empty rewards supported")
 				continue
 			var first = dialog.grid.get_child(0)
-			check(is_equal_approx(first.square.size.x, 152.0), "artwork size retained")
-			check(is_equal_approx(first.name_label.position.y - first.square.get_rect().end.y, 17.0), "name gap increases by 10")
 			if count == 1: await capture(dialog, "%d-one" % dimensions.x)
 			if count <= 2: continue
 			check(dialog.grid.columns == 2, "two columns")

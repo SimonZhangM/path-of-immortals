@@ -1,0 +1,10 @@
+{
+  "base.element.metal": [],
+  "base.element.wood": [],
+  "base.element.water": [],
+  "base.element.fire": ["base.map_item.t01_0054", "base.map_item.t01_0115"],
+  "base.element.earth": [],
+  "base.element.wind": [],
+  "base.element.thunder": [],
+  "water_fire_slash": ["base.map_item.expansion_liangyifenren"]
+}

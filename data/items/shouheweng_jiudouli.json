@@ -1,0 +1,38 @@
+{
+  "id": "base.organ.shouheweng_jiudouli",
+  "name": "旧斗笠",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官"
+  ],
+  "size": [
+    1,
+    1
+  ],
+  "icon": "res://assets/item-enemy-shouheweng-jiudouli.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "河畔稻田四种灵物详案 2026-12-16",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "藏谷",
+    "equipment_rules": {
+      "op": "opening_armor",
+      "power": 16
+    },
+    "resource_bonuses": {
+      "spirit": 4
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.fiber"
+  ]
+}

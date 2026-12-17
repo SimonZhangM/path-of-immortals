@@ -1,6 +1,6 @@
 [gd_scene load_steps=70 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanzong.webp" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanzong.png" id="bg"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
@@ -338,6 +338,7 @@ point_count = 10
 texture_filter = 4
 
 [node name="Background" type="Sprite2D" parent="."]
+scale = Vector2(1.3271065183, 1.3312101911)
 texture = ExtResource("bg")
 centered = false
 metadata/_edit_lock_ = true

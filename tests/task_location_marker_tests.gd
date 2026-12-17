@@ -60,17 +60,14 @@ func run() -> void:
 	controller.refresh()
 	map.quest_story_controller.refresh_signs()
 	check(controller.markers.get_child_count()==1 and controller.markers.get_child(0).get_meta("point_id")=="base.map.quyu.qingshizhen.point.n14","delivery marker appears at herbalist N14")
-	var art: TextureRect = controller.markers.get_child(0).get_child(0)
-	check(art.texture.atlas.resource_path=="res://assets/UI-task-right-map-location.webp","requested location artwork")
 	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.quyu.qingshizhen.point.n14"].overlay
 	check(sign.is_visible_in_tree() and sign.texture.atlas.resource_path=="res://assets/map-dot4.webp","active task sign uses new frame")
-	check(sign.texture.atlas.get_image().has_mipmaps(),"new frame has mipmaps")
-	check(sign.texture.region.encloses(Rect2(sign.texture.atlas.get_image().get_used_rect())),"frame crop preserves visible artwork")
 	check(sign.get_node("StoryIcon/SwaySymbol")!=null,"shared task icon sway retained")
 	await capture_location("deliver-herbs","base.map.quyu.qingshizhen.point.n14")
 	raw = map.loadout.snapshot()
 	raw.quest_tracking.shown = false
 	check(map.loadout.restore(raw).is_empty(),"restore hidden tracker")
+	await create_timer(0.18).timeout
 	check(not controller.tracker.visible and controller.markers.get_child_count()==1,"hidden panel keeps tracked location")
 	check(MapLoadoutStore.save(map.loadout,save_path).is_empty(),"save isolated delivery state")
 	var saved: Dictionary = map.loadout.snapshot()

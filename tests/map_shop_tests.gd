@@ -1,32 +1,4 @@
-extends SceneTree
-
-var checks := 0
-var failures := 0
-const POINT := "base.map.quyu.qingshizhen.point.n16"
-const EVENT := "base.map_event.qingshizhen.shop"
-const SHOP_PATH := "res://data/shops/qingshizhen_shop.json"
-
-func _initialize() -> void: run.call_deferred()
-func check(value: bool, text: String) -> void:
-	checks += 1
-	if not value:
-		failures += 1
-		push_error("FAIL: "+text)
-func settle() -> void:
-	for frame in 8: await process_frame
-func click(control: Control) -> void:
-	for pressed in [true,false]:
-		var event := InputEventMouseButton.new()
-		event.position = control.get_global_rect().get_center()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.pressed = pressed
-		root.push_input(event,true)
-	await settle()
-func count(state: MapLoadoutState, id: String) -> int:
-	var amount := 0
-	for entry: Dictionary in state.storage.entries():
-		if entry.item_id==id: amount += entry.units.size()
-	return amount
+extends "res://tests/fixtures/shop_test_base.gd"
 
 func transactions(map: Node) -> void:
 	var prepared := MapLoadoutStore.candidate(map.loadout)
@@ -69,7 +41,7 @@ func transactions(map: Node) -> void:
 	check(copy.spirit_stones==state.spirit_stones and copy.purchase_serial==state.purchase_serial,"durable candidate preserves wallet")
 
 func interaction(map: Node) -> void:
-	var dialog: MapShopDialog = map.shop_dialog
+	var dialog: Control = map.shop_dialog
 	dialog.set_selling(false)
 	await settle()
 	check(dialog.category=="weapon" and dialog.page==0 and dialog.previous_button.disabled and dialog._visible_products.size()==7,"qi-refining general weapons fit first page")
@@ -81,7 +53,7 @@ func interaction(map: Node) -> void:
 	await click(dialog.filters.grocery)
 	check(dialog.category=="grocery" and dialog._visible_products.size()==5,"grocery lists tools materials and incense")
 	await click(dialog.filters.armor)
-	var cloth_idx := dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.coarse_cloth_armor")
+	var cloth_idx: int = dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.coarse_cloth_armor")
 	if cloth_idx < 0 and not dialog.next_button.disabled:
 		await click(dialog.next_button)
 		cloth_idx = dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.coarse_cloth_armor")
@@ -89,7 +61,7 @@ func interaction(map: Node) -> void:
 		await click(dialog.slots[cloth_idx])
 		check(dialog.details.get_node("RealItemEffects").get_parsed_text().contains("联动"),"coarse cloth armor uses actual set-effect description")
 	await click(dialog.filters.grocery)
-	var xiang_idx := dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.xiang")
+	var xiang_idx: int = dialog._visible_products.find_custom(func(row): return row.item_id=="base.map_item.xiang")
 	check(xiang_idx >= 0,"incense present in grocery")
 	await click(dialog.slots[xiang_idx])
 	check(dialog.selected_id=="base.map_item.xiang","slot selects incense")
@@ -166,7 +138,7 @@ func run() -> void:
 	check(map.travel.request_destination(POINT),"route to shop")
 	map.travel.advance(1000)
 	await settle()
-	var dialog: MapShopDialog = map.shop_dialog
+	var dialog: Control = map.shop_dialog
 	check(not dialog.visible and not map.event_state.is_active() and not map.travel.paused,"arrival does not open modal shop")
 	check(map._try_start_event(POINT,"click",true),"manual click opens shop")
 	await settle()
@@ -181,12 +153,7 @@ func run() -> void:
 		var item: ItemData = map.loadout.registry.get_item(row.item_id)
 		check(not ItemTooltip.effect_text(item).is_empty(),"real effect exists: "+item.display_name)
 		check(not ItemTooltip.classification_tags(item).is_empty(),"classification exists: "+item.display_name)
-	check(dialog.title_label.text=="青石商铺" and dialog.description_label.text.contains("云游四方"),"reference title and copy")
 	check(dialog.inner_frame.visible and not dialog.picture_frame.visible,"common shop inner frame active")
-	for file in ["tanchuang-jiaoyi-coin","tanchuang-jiaoyi-jianshao","tanchuang-qingshizhen-shangpu-boss","tanchuang-tongyong-shangpu-jiaoyi","tanchuang-jiaoyi-shangpinbiankuang","tanchuang-jiaoyi-zengjia","tanchuang-tongyong-chuangjingbiankuang"]:
-		var settings := ConfigFile.new()
-		settings.load("res://assets/%s.webp.import" % file)
-		check(settings.get_value("params","mipmaps/generate",false),"mipmap "+file)
 	for label: Label in [dialog.title_label,dialog.description_label,dialog.page_label,dialog.price_label,dialog.total_label]:
 		check(label.get_visible_line_count()==label.get_line_count(),"text fits "+label.text)
 	if DisplayServer.get_name()=="headless":

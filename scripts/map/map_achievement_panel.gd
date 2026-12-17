@@ -81,7 +81,8 @@ func _init() -> void:
 	title.add_theme_color_override("font_color", MapGatheringDialog.INK)
 	_label("成就一览", _rect(layout.heading_rect), 40).name = "AchievementHeading"
 	leave_button = _button("离开古树", _rect(layout.leave_rect), 27)
-	leave_button.pressed.connect(func(): cancelled.emit())
+	leave_button.pressed.connect(func():
+		if not busy: cancelled.emit())
 	for tab: Dictionary in layout.tabs:
 		var button := _button(tab.label, _rect(tab.rect), 26)
 		button.name = "Category_" + str(tab.id)
@@ -100,6 +101,7 @@ func _init() -> void:
 	effects.add_theme_constant_override("separation", 0)
 	effect_scroll.add_child(effects)
 	error_label = _label("", Rect2(636, 809, 790, 20), 16)
+	error_label.add_theme_color_override("font_color", Color("ffb9a8"))
 	resized.connect(_layout)
 
 func present(data: Dictionary) -> void:
@@ -301,5 +303,5 @@ func _layout() -> void:
 	canvas.position = ((size - FRAME.size * canvas.scale) * 0.5).round()
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not contains_frame_point(event.position): cancelled.emit()
+	if not busy and event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT and not contains_frame_point(event.position): cancelled.emit()
 	accept_event()

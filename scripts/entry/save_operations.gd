@@ -16,16 +16,18 @@ static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_pat
 			return "新角色存档位已被占用，原存档保留。"
 	catalog.entries()
 	if not catalog.error.is_empty(): return catalog.error
-	var registered: Array = catalog.paths()
-	if path not in registered and path!=catalog.next_manual_slot().path: return "手动档位无效。"
-	var snapshot := Metadata.stamp(state.snapshot(),source_path)
+	var registered: Array[String] = catalog.paths()
+	var already_registered := _contains_path(registered,path)
+	if not already_registered and not MapLoadoutStore.SaveSlots.same_path(path,catalog.next_manual_slot().path): return "手动档位无效。"
+	var snapshot := Metadata.stamp(MapLoadoutStore.snapshot_for_save(state,source_path),source_path)
 	var quick: bool = catalog.is_quick(path) or MapLoadoutStore.SaveSlots.is_quick(path)
 	snapshot.save_info.save_kind = "quick" if quick else "manual"
 	if new_character_start: snapshot.save_info.new_character_start = true
 	if quick: snapshot.save_info.checkpoint_reason = "manual_save"
+	else: snapshot.save_info.erase("checkpoint_reason")
 	var result := Files.write(path,snapshot)
 	if result != OK: return "存储失败，原存档保留："+error_string(result)
-	if path not in registered:
+	if not already_registered:
 		result = catalog.register(path)
 		if result != OK:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
@@ -38,10 +40,15 @@ static func store_manual(catalog: RefCounted, state: MapLoadoutState, source_pat
 			push_warning("存档已保存，续玩索引暂未更新。")
 	return ""
 
+static func _contains_path(paths: Array[String], target: String) -> bool:
+	for item: String in paths:
+		if MapLoadoutStore.SaveSlots.same_path(item,target): return true
+	return false
+
 static func delete_slot(catalog: RefCounted, path: String) -> String:
 	catalog.entries()
 	if not catalog.error.is_empty(): return catalog.error
-	if path.is_empty() or path not in catalog.paths(): return "存档不在当前列表中。"
+	if path.is_empty() or not _contains_path(catalog.paths(),path): return "存档不在当前列表中。"
 	# Stage all recovery files together before deleting any. A failed rename rolls back.
 	var staged: Array[Dictionary] = []
 	var suffix := ".deleted-%d" % Time.get_ticks_usec()

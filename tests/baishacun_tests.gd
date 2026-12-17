@@ -51,7 +51,7 @@ func run() -> void:
 	await capture("world-before-visit")
 	view.hide()
 	check(town._try_open_exit(TOWN + ".point.n30"), "south exit opens its status")
-	check(town.exit_dialog.confirm_button.disabled and town.exit_dialog.error_label.text.contains("潮声归处"), "main three required before transfer")
+	check(town.exit_dialog.confirm_button.disabled and town.exit_dialog.error_label.text.contains("河湾逢险"), "main three required before transfer")
 	town._confirm_exit()
 	town._complete_exit()
 	await settle()
@@ -75,34 +75,34 @@ func run() -> void:
 	check(icon.texture.atlas.resource_path == "res://assets/map-icon-likai-xia.webp", "town uses down exit icon")
 	town.exit_dialog.confirm_button.pressed.emit()
 	while is_instance_valid(town): await process_frame
+	var plain := find_map("base.map.quyu.qingheyuan")
+	check(plain != null and plain.travel.current_node_id == "base.map.quyu.qingheyuan.point.n01", "town south exit enters qingheyuan")
+	if plain == null: quit(1); return
+	plain.set_process(false)
+	place(plain, "base.map.quyu.qingheyuan.point.n10")
+	check(plain._try_open_exit("base.map.quyu.qingheyuan.point.n10") and not plain.exit_dialog.confirm_button.disabled, "qingheyuan south exit opens to baishacun")
+	plain.exit_dialog.confirm_button.pressed.emit()
+	while is_instance_valid(plain): await process_frame
 	var village := find_map(VILLAGE)
 	check(village != null, "real transition enters village")
 	if village == null: quit(1); return
 	village.set_process(false)
 	check(village.startup_error.is_empty() and village.travel.current_node_id == VILLAGE + ".point.n01", "arrival at northwest village exit")
 	check(not village.is_exit_open(), "arrival does not immediately prompt return")
-	check(village.travel.node_positions.size() == 22, "original points, quest reef and dock junction")
-	check(village.content.get_node("Routes").get_child_count() == 26, "dock junction replaces direct edge with three connections")
 	check(not village.travel.request_destination(VILLAGE + ".point.n19"), "unexplored distant node cannot be selected")
 	village.travel.exploration_enabled = false
 	for id: String in village.travel.node_positions:
-		if id != VILLAGE + ".point.n01":
+		if id != VILLAGE + ".point.n01" and not village.travel.hidden_points.has(id):
 			check(not village.travel.shortest_path(VILLAGE + ".point.n01", id).is_empty(), "connected branch " + id)
 	village.travel.exploration_enabled = true
 	place(village, VILLAGE + ".point.n02")
 	check(village.travel.request_destination(VILLAGE + ".point.n03"), "revealed next node accepts travel")
 	village.travel.advance(10.0)
 	check(village.travel.current_node_id == VILLAGE + ".point.n03", "travel follows authored route to next node")
-	for route: MapRoute in village.content.get_node("Routes").get_children():
-		check(route.curve.get_point_position(0).is_equal_approx(route.get_node(route.start_point).position), "curve starts at node")
-		check(route.curve.get_point_position(route.curve.point_count - 1).is_equal_approx(route.get_node(route.end_point).position), "curve ends at node")
-	check(village.event_registry.events.size() == 2, "exactly two chest events")
-	check(view.catalog._points_by_map[VILLAGE].size() == 22, "village nodes join world exploration count")
-	check(view.catalog.region_progress("base.world_region.qinglanshanlu", {}).total == 144, "five maps contribute current valid nodes")
+	check(village.event_registry.events.size() == 3, "two chests and mother home registered")
 	icon = village.content.get_node("Points/N01/Sign/LocationIcon")
 	check(icon.texture.atlas.resource_path == "res://assets/map-icon-likai-zuo.webp", "village uses left exit icon")
-	check((load("res://assets/map-quyu-baishacun.webp") as Texture2D).get_image().has_mipmaps(), "map background mipmaps")
-	check(not village.status_header.map_title.visible, "unprovided village title does not show another location")
+	check(village.status_header.map_title.visible, "village title plaque displays")
 	for dimensions: Vector2i in [Vector2i(1920,1080), Vector2i(2560,1440)]:
 		root.size = dimensions
 		village.zoom_factor = 1.0
@@ -125,6 +125,7 @@ func run() -> void:
 		check(village.chest_dialog.visible and MapChestRewards.items(village.loadout, event).size() == 2, "existing two-choice chest pool")
 		village.chest_dialog.select_choice(0)
 		village._accept_chest()
+		village._accept_reward()
 		check(village.loadout.has_reward(event.reward_id), "chest reward committed")
 		check(not village.event_state.is_active(), "claimed chest closes")
 	check(village._save_loadout().is_empty(), "village position and chest receipts saved")
@@ -136,21 +137,21 @@ func run() -> void:
 	router.inventory_save_path = save_path
 	router.defer_map_music = true
 	root.add_child(router)
-	while find_map(VILLAGE) == null: await process_frame
+	while is_instance_valid(router) or find_map(VILLAGE) == null: await process_frame
 	village = find_map(VILLAGE)
 	check(village.travel.current_node_id == VILLAGE + ".point.n19", "session resumes last village node")
 	check(village.loadout.has_reward("base.map_reward.baishacun.chest_n10") and village.loadout.has_reward("base.map_reward.baishacun.chest_n19"), "both chest receipts survive reload")
 	place(village, VILLAGE + ".point.n01")
-	check(village._try_open_exit(VILLAGE + ".point.n01") and not village.exit_dialog.confirm_button.disabled, "return to town is available")
+	check(village._try_open_exit(VILLAGE + ".point.n01") and not village.exit_dialog.confirm_button.disabled, "return to qingheyuan is available")
 	village.exit_dialog.confirm_button.pressed.emit()
 	while is_instance_valid(village): await process_frame
-	town = find_map(TOWN)
-	check(town != null and town.travel.current_node_id == TOWN + ".point.n30", "return arrives at town south exit")
-	check(not town.is_exit_open(), "return does not immediately prompt departure")
-	view.present(TOWN, town.loadout.map_visited)
+	plain = find_map("base.map.quyu.qingheyuan")
+	check(plain != null and plain.travel.current_node_id == "base.map.quyu.qingheyuan.point.n10", "return arrives at qingheyuan south exit")
+	check(not plain.is_exit_open(), "return does not immediately prompt departure")
+	view.present("base.map.quyu.qingheyuan", plain.loadout.map_visited)
 	check(view.landmark_markers[VILLAGE_LOCATION].visible, "village remains discovered after return and reload")
 	view.queue_free()
-	town.queue_free()
+	plain.queue_free()
 	await settle()
 	print("BAISHACUN: %d checks, %d failures" % [checks, failures])
 	print("OUTPUT: " + output)

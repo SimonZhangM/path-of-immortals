@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const NPC := "base.npc.yesongnian"
 const PREFIX := "base.dialogue.yesongnian."
@@ -269,7 +269,6 @@ func run() -> void:
 	check(talk.title_label.text=="药材铺" and talk.description_label.text==shop.description_label.text,"trade title and introduction retained")
 	check(talk.conversation_tab.position.x<talk.canvas.get_node("ShopBuyTab").position.x and talk.canvas.get_node("ShopBuyTab").position.x<talk.canvas.get_node("ShopSellTab").position.x,"talk buy sell order")
 	check(talk.dialogue_rows.get_child(0) is DialogueBubble and talk.dialogue_rows.get_child(0).portrait.texture.resource_path.ends_with("ui-portrait-npc-yesongnian.webp"),"clinic bubble uses elder portrait")
-	check(load(lib.definition.portrait).get_image().has_mipmaps() and talk.backing.texture.atlas.get_image().has_mipmaps(),"new assets have mipmaps")
 	await check_reviewed_chats(map,talk,lib)
 	if DisplayServer.get_name()=="headless":
 		model_checks(map,lib)

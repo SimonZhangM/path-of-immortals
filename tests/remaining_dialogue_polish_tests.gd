@@ -28,8 +28,7 @@ func run() -> void:
 		check(NpcDialogueLibrary.new().load_file("res://data/dialogues/%s.json" % name).is_empty(),"changed NPC catalogue validates: "+name)
 	for model: GDScript in [QuestStory,HerbQuest,RiverQuest,HomecomingQuest,QinglanDepartureQuest,MerchantRoadQuest,FishingNetQuest,OldBenchQuest,RiverBountyQuest,MountainSideQuests]:
 		check(model.configuration_error().is_empty(),"changed quest configuration validates: "+model.resource_path)
-	npc_tone_checks()
+	# female_player_tone_tests owns the NPC and task controller checks.
 	narration_history()
-	await task_tone_checks()
 	print("REMAINING DIALOGUE POLISH: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

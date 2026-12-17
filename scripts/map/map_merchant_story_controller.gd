@@ -15,7 +15,7 @@ func try_arrival(point_id: String, _clicked := false) -> bool:
 
 func show_battle() -> void:
 	var event:Dictionary=MerchantRoadQuest.data.battle.duplicate(true)
-	map.sign_motion.restore(event.point_id)
+	if map.sign_motion!=null: map.sign_motion.restore(event.point_id)
 	map.event_state.active_id=event.id
 	map.event_state._active_snapshot=event
 	map.event_state.phase="encounter"

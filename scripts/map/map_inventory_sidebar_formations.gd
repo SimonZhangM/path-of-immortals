@@ -5,19 +5,16 @@ signal action_requested(action: String, formation_id: String)
 
 const VISIBLE_SLOTS := 5
 const ART_WIDTH := 196.0
-const RULE_WIDTH := 164.0 * 1.1
 const FRAME_REGION := Rect2(16, 30, 620, 154)
 # Main blue rim inside the cropped source image (excluding its soft outer glow).
 const SELECTED_RIM := Rect2(4, 6, 612, 140)
 
 var loadout: MapLoadoutState
-var return_rule: TextureRect
 var actions_art: TextureRect
 var scroll: ScrollContainer
 var rows: VBoxContainer
 var empty_hint: Label
 var preview_active := false
-var return_gap := 19.45
 var new_button: Button
 var selected_id := ""
 var action_buttons: Dictionary = {}
@@ -34,7 +31,6 @@ func configure(state: MapLoadoutState, icon_options: Array = []) -> void:
 	for option: Dictionary in icon_options:
 		sidebar_icon_paths[option.icon] = option.get("sidebar_icon", option.icon)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return_rule = _art(self, "SidebarReturnRule", "res://assets/UI-chuwudai-left-fengexian.webp")
 	actions_art = _art(self, "SidebarFormationActions", "res://assets/UI-chuwudai-left-5buttons.webp")
 	# Align the visible five-button group, excluding loose low-alpha export pixels.
 	(actions_art.texture as AtlasTexture).region = Rect2(22, 72, 680, 402)
@@ -72,7 +68,7 @@ func configure(state: MapLoadoutState, icon_options: Array = []) -> void:
 	rows.add_theme_constant_override("separation", 0)
 	scroll.add_child(rows)
 	empty_hint = Label.new()
-	empty_hint.text = "暂无预设，点击「新建阵型」"
+	empty_hint.text = "暂无预设，\n点击「新建阵型」"
 	empty_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	empty_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	empty_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -80,7 +76,7 @@ func configure(state: MapLoadoutState, icon_options: Array = []) -> void:
 	empty_hint.add_theme_font_override("font", preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf"))
 	empty_hint.add_theme_constant_override("outline_size", 2)
 	empty_hint.add_theme_color_override("font_outline_color", Color("152433"))
-	empty_hint.add_theme_color_override("font_color", Color("a1a8ae"))
+	empty_hint.add_theme_color_override("font_color", Color.WHITE)
 	add_child(empty_hint)
 	resized.connect(_layout)
 	if loadout != null:
@@ -229,11 +225,9 @@ func _refresh_selection() -> void:
 func _layout() -> void:
 	if actions_art == null:
 		return
-	return_rule.size = return_rule.texture.get_size() * (RULE_WIDTH / return_rule.texture.get_width())
-	return_rule.position = Vector2((size.x - return_rule.size.x) * 0.5, size.y - return_gap - return_rule.size.y * 0.5)
 	actions_art.size = actions_art.texture.get_size() * (ART_WIDTH / actions_art.texture.get_width())
 	(actions_art.material as ShaderMaterial).set_shader_parameter("art_size", actions_art.size)
-	actions_art.position = Vector2((size.x - actions_art.size.x) * 0.5, return_rule.position.y - 12 - actions_art.size.y)
+	actions_art.position = Vector2((size.x - actions_art.size.x) * 0.5, size.y - 12 - actions_art.size.y)
 	new_button.position = Vector2(2, 3) * (ART_WIDTH / 680.0)
 	new_button.size = Vector2(676, 131) * (ART_WIDTH / 680.0)
 	for action: String in action_buttons:

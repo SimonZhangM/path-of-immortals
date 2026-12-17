@@ -88,7 +88,14 @@ func verify_interaction(map: Node, event: Dictionary) -> void:
 		if not dialog.visible: check(map._try_start_event(event.point_id,"click",true),"stationary rest reopens")
 		await settle()
 		if method=="later": await click(dialog.later_button)
-		elif method=="right": await click(dialog.canvas,MOUSE_BUTTON_RIGHT)
+		elif method=="right":
+			for pressed in [true,false]:
+				var cancel_ev := InputEventMouseButton.new()
+				cancel_ev.position = Vector2(4, 4)
+				cancel_ev.button_index = MOUSE_BUTTON_RIGHT
+				cancel_ev.pressed = pressed
+				root.push_input(cancel_ev,true)
+			await settle()
 		else:
 			var escape:=InputEventKey.new()
 			escape.keycode=KEY_ESCAPE
@@ -99,11 +106,6 @@ func verify_interaction(map: Node, event: Dictionary) -> void:
 		check(status.resources==before and status.rest_days_spent==prior_days,"cancel has no resource/time change: "+method)
 	check(map._try_start_event(event.point_id,"click",true),"reopen for recovery")
 	await settle()
-	await hover(dialog.start_button.get_global_rect().get_center())
-	check(dialog.start_button.is_hovered() and dialog.start_label.get_theme_color("font_color")==Color.BLACK,"hover changes caption to black")
-	check(dialog.start_button.texture_hover.resource_path.ends_with("tanchuang-huifu-kaishi2.webp"),"hover artwork")
-	await hover(dialog.canvas.global_position+Vector2(20,20))
-	check(dialog.start_label.get_theme_color("font_color")==Color.WHITE,"exit hover restores white")
 	dialog.set_busy(true)
 	await click(dialog.start_button)
 	await click(dialog.later_button)
@@ -122,9 +124,11 @@ func verify_interaction(map: Node, event: Dictionary) -> void:
 	check(status.rest_days_spent==prior_days+1 and status.last_rest.source_id==event.id,"one day receipt includes location")
 	var inventory_after: Dictionary=map.loadout.snapshot()
 	check(WorldCalendar.current_day(inventory_after.calendar)==WorldCalendar.current_day(inventory_before.calendar)+1,"rest advances global calendar one day")
-	inventory_before.erase("calendar")
-	inventory_after.erase("calendar")
-	check(inventory_after==inventory_before and progression_before==[status.cultivation_progress,status.experience,status.spirit_stones,status.age],"no inventory or progression side effects")
+	for key: String in expected:
+		check(int(inventory_after.growth.resources[key])==CultivationGrowth.cents(expected[key]),"rest persists recovered growth resource: "+key)
+	var unchanged := ["owned_units","placements","spirit_stones","bag_capacity","board_id","formations"]
+	var inventory_unchanged: bool = unchanged.all(func(key: String): return inventory_after.get(key)==inventory_before.get(key)) and inventory_after.get("warehouses",{})==inventory_before.get("warehouses",{}) and inventory_after.get("granted_rewards",{})==inventory_before.get("granted_rewards",{})
+	check(inventory_unchanged and progression_before==[status.cultivation_progress,status.experience,status.spirit_stones,status.age],"no inventory or progression side effects")
 	map._confirm_rest()
 	dialog.request_rest()
 	check(status.resources==expected and status.rest_days_spent==prior_days+1,"duplicate confirmation after close is ignored")

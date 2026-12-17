@@ -14,6 +14,7 @@ static func available_units(state: MapLoadoutState, item_id: String) -> Array[St
 	for stack: Dictionary in state.storage.entries():
 		if stack.item_id == item_id:
 			for unit: Dictionary in stack.units: result.append(unit.id)
+	result.sort()
 	return result
 
 static func view(state: MapLoadoutState, index: int, choice: int) -> Dictionary:
@@ -63,6 +64,7 @@ static func deliver(state: MapLoadoutState, path: String, index: int, choice: in
 	if not error.is_empty(): return {"error": error}
 	error = state.restore(next.snapshot())
 	if not error.is_empty(): return {"error": error}
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "tudimiao_mutual_aid")
 	var received: Dictionary = reward.record.duplicate(true)
 	received.quantity = int(reward.quantity)
 	changes.append(received)

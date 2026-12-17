@@ -8061,6 +8061,7 @@
         "op": "sustained_buff",
         "kind": "avoid_attack",
         "charges": 2,
+        "duration": 10,
         "trigger": "on_activate",
         "effect": "talisman_action"
       }
@@ -8083,7 +8084,7 @@
     "planned_icon": "res://assets/item-talisman-lp-bifengfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "抵挡接下来2次本应命中的直接攻击及其命中附效，无额外时限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无上阵冷却。\n限制：炼气期默认同时仅1个持续型符箓生效，可受有效机制调整。\n使用：战斗中双击阵盘上的符箓。\n特性：同名不叠加，不提前刷新；战斗结束清除。",
+    "description": "增益：10秒内，抵挡接下来2次本应命中的直接攻击及其命中附效。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
     "flavor_description": "两道回纹，替执符人避开迎面锋芒。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_bifengfu"
   },

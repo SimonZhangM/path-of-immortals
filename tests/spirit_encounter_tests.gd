@@ -75,10 +75,11 @@ func run() -> void:
 	for n: int in DISTRIBUTION: fixture.encounter_cooldowns["base.map_event.diecuifeng.encounter_n%02d" % n]=today+20
 	check(map.loadout.restore(fixture).is_empty(),"fixture cooldowns accepted")
 	map._sync_calendar()
-	check(map.event_state.completed.size()>=11,"all sites cleared")
+	var standard_nodes := DISTRIBUTION.keys().filter(func(n): return n != 30)
+	check(standard_nodes.all(func(n):return map.event_state.completed.has("base.map_event.diecuifeng.encounter_n%02d" % n)) and not map.event_state.completed.has("base.map_event.diecuifeng.encounter_n30"),"all standard sites cleared while n30 stays open for post-victory harvest")
 	map.loadout.advance_days(19,"base.test.peak_wait")
 	map._sync_calendar()
-	check(DISTRIBUTION.keys().all(func(n):return map.event_state.completed.has("base.map_event.diecuifeng.encounter_n%02d" % n)),"no early respawn")
+	check(standard_nodes.all(func(n):return map.event_state.completed.has("base.map_event.diecuifeng.encounter_n%02d" % n)),"no early respawn")
 	map.loadout.advance_days(1,"base.test.peak_wait")
 	map._sync_calendar()
 	check(DISTRIBUTION.keys().all(func(n):return not map.event_state.completed.has("base.map_event.diecuifeng.encounter_n%02d" % n)),"all respawn on day20")
@@ -123,7 +124,8 @@ func run() -> void:
 		if outcome=="victory":
 			check(map.player_status.experience==before_xp+expected.progression_rewards.experience,"configured experience")
 			check(is_equal_approx(map.player_status.cultivation_progress,before_progress+expected.progression_rewards.cultivation),"configured cultivation")
-			check(map.event_state.completed.has(event.id) and map.loadout.encounter_cooldowns.has(event.id),"victory persists cooldown")
+			var expects_completed := not event.has("post_victory_harvest")
+			check(map.event_state.completed.has(event.id)==expects_completed and map.loadout.encounter_cooldowns.has(event.id),"victory persists cooldown (and keeps post-victory harvest interactive)")
 		else:
 			check(map.player_status.experience==before_xp and not map.event_state.completed.has(event.id),"non-victory preserves encounter and gives no reward")
 	var snapshot: Dictionary = map.loadout.snapshot()

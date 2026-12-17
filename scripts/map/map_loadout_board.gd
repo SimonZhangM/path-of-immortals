@@ -147,7 +147,7 @@ func build_item_tooltip(for_text: String) -> Object:
 	return tooltip
 
 func _gui_input(event: InputEvent) -> void:
-	if not event is InputEventMouseButton or not event.pressed:
+	if state == null or not event is InputEventMouseButton or not event.pressed:
 		return
 	var id := state.inventory.item_at(layout.cell_at(event.position, size))
 	if id.is_empty():
@@ -156,11 +156,12 @@ func _gui_input(event: InputEvent) -> void:
 		state.take_back(state.drag_data("board", id))
 		accept_event()
 	elif event.button_index == MOUSE_BUTTON_LEFT:
-		_begin_drag.call_deferred(state.drag_data("board", id))
+		if not state.inventory.locked:
+			_begin_drag.call_deferred(state.drag_data("board", id))
 		accept_event()
 
 func _begin_drag(data: Dictionary) -> void:
-	if not is_visible_in_tree() or not state.valid_drag(data) or get_viewport().gui_is_dragging():
+	if state == null or state.inventory.locked or not is_visible_in_tree() or not state.valid_drag(data) or get_viewport().gui_is_dragging():
 		return
 	_drag_active = true
 	state.interaction.emit("pick")
@@ -184,7 +185,9 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 	_hover_cell = nearest_cell(point, _hover_dimensions)
 	var kind := state.placement_kind(data, _hover_cell)
 	if kind == "stack":
-		_hover_cell = state.inventory.get_instance(state.inventory.matching_stack(entry.item_id)).cell
+		var match_id := state.inventory.matching_stack(entry.item_id, EquipmentEnhancement.level(entry))
+		if not match_id.is_empty():
+			_hover_cell = state.inventory.get_instance(match_id).cell
 	_hover_valid = kind != "invalid"
 	_hover_swap = kind == "swap"
 	queue_redraw()

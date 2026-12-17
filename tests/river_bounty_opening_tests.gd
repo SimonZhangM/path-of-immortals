@@ -25,6 +25,7 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,path).is_empty(),"isolated fixture saves")
 	arrive(37)
 	check(Bounty.story(state).active=="notice","street node opens mayor conversation")
+	check("折角" in Bounty.event("notice").lines[0] and Bounty.event("notice").line_speakers[0]=="base.map_player.chen_yu","opening describes the mayor turning the page from player perspective")
 	map._advance_dialogue()
 	check(map.dialogue.speaker_name.text=="周秉和","mayor speaks at street entry")
 	check(map.dialogue.portrait.texture.atlas.resource_path=="res://assets/ui-portrait-npc-zhoubinghe.webp","mayor uses established portrait")
@@ -35,6 +36,9 @@ func run() -> void:
 	finish_bounty()
 	check(not Bounty.accepted(state) and not map.travel.paused,"declining remains available without accepting")
 	arrive(37)
+	check(Bounty.story(state).notice_deferred and Bounty.story(state).active.is_empty(), "passing the street skips declined notice")
+	map._try_start_event(Bounty.board().point_id,"click",true)
+	check(Bounty.story(state).active=="notice", "manual visit reopens declined notice")
 	finish_bounty()
 	var before := state.snapshot()
 	check(not Bounty.command(state,directory+"missing/fail.json","choose_yes").is_empty() and state.snapshot()==before,"failed acceptance preserves original state")
@@ -50,7 +54,7 @@ func run() -> void:
 	check(Bounty.story(state).informed and not map.travel.paused,"street conversation completes briefing and releases walking")
 	check(commission_entry().stage_id=="gathering" and commission_entry().objectives.size()==3,"new acceptance guides directly to materials")
 	check(Bounty.marker_points(state,RiverQuest.TOWN).is_empty(),"no redundant trip to tree for briefing")
-	check(Bounty.data.rewards[0].quantity==10 and Bounty.data.materials[0].quantity==2 and Bounty.data.materials[1].quantity==1,"reward and material requirements unchanged")
+	check(Bounty.data.rewards[0].quantity==18 and Bounty.data.materials[0].quantity==2 and Bounty.data.materials[1].quantity==1,"reward and material requirements unchanged")
 	# Existing unfinished records can still finish the old tree briefing.
 	var old := state.snapshot()
 	old.quests[Bounty.ID].informed = false

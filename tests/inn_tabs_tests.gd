@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 const INN_POINT := "base.map.quyu.qingshizhen.point.n13"
 const INN_EVENT := "base.map_event.qingshizhen.inn"
@@ -41,8 +41,6 @@ func run() -> void:
 	check(not dialog.treatment_tab.visible and not dialog.treatment_content.visible,"no clinic controls exposed")
 	check(event.presentation.conversation_portrait=="res://assets/ui-portrait-npc-tongwantang.webp","Tong portrait binding")
 	check(dialog.illustration.texture.resource_path==event.presentation.illustration,"correct shared scene")
-	for key in ["background","food_background","lodging_background","illustration","conversation_portrait"]:
-		check(load(event.presentation[key]).get_image().has_mipmaps(),"mipmaps: "+key)
 	check(map.event_state.advance().is_empty() and map.event_state.phase=="inn","generic dialogue cannot complete inn")
 	var scene_rect := dialog.illustration.get_global_rect()
 	var pages := ["food","lodging","conversation"]

@@ -2,6 +2,7 @@ extends Control
 signal random_requested
 signal enter_requested
 const CONFIG := "res://data/ui/root_selection_panel.json"
+const ORB_FADE_SECONDS := 1.0
 var root_name: Label
 var phrase: Label
 var phrase_left: Label
@@ -24,6 +25,7 @@ var _has_result := false
 var _identity_complete := false
 var root_orbs: Array[TextureRect] = []
 var _orb_layer: Control
+var _orb_fade: Tween
 var _orb_textures: Dictionary = {}
 
 func build(song: Font) -> void:
@@ -81,6 +83,7 @@ func layout_in(viewport_size: Vector2, reference: Vector2) -> void:
 	position = (viewport_size - reference * factor) * 0.5 + Vector2(rect[0], rect[1]) * factor
 
 func show_result(result: Dictionary) -> void:
+	reset_orb_fade()
 	_has_result = not result.is_empty()
 	root_name.text = result.get("name", _config.empty_name)
 	_phrase_text = result.get("phrase", _config.empty_phrase)
@@ -90,7 +93,26 @@ func show_result(result: Dictionary) -> void:
 	phrase_right.text = halves[1].strip_edges() if halves.size() > 1 else ""
 	description.text = result.get("description", _config.empty_description)
 	_show_orbs(result)
+	# A spin publishes the new result while busy. Static previews stay immediate.
+	if _busy and _has_result:
+		_orb_layer.modulate.a = 0.0
+		_fade_orbs_to(1.0)
 	_update_buttons()
+
+func reset_orb_fade() -> void:
+	if _orb_fade != null: _orb_fade.kill()
+	_orb_fade = null
+	_orb_layer.modulate.a = 1.0
+
+func _fade_orbs_to(alpha: float) -> void:
+	# Rerolling during a reveal reverses from the current opacity without a flash.
+	if _orb_fade != null: _orb_fade.kill()
+	_orb_fade = null
+	if not is_inside_tree():
+		_orb_layer.modulate.a = alpha
+		return
+	_orb_fade = create_tween().set_ignore_time_scale(true)
+	_orb_fade.tween_property(_orb_layer, "modulate:a", alpha, ORB_FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 func _build_orbs() -> void:
 	_orb_layer = Control.new()
@@ -138,6 +160,8 @@ func _show_orbs(result: Dictionary) -> void:
 		orb.show()
 
 func set_busy(value: bool) -> void:
+	if value and not _busy and _has_result:
+		_fade_orbs_to(0.0)
 	_busy = value
 	_update_buttons()
 

@@ -1,4 +1,4 @@
-extends "res://tests/map_shop_tests.gd"
+extends "res://tests/fixtures/shop_test_base.gd"
 
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
@@ -18,6 +18,7 @@ func run() -> void:
 	check(events.configure([event],[event.point_id]).is_empty(),"battle event")
 	for percent in [10,20,0]:
 		var model: MapLoadoutState = game._durable_loadout
+		check(model.restore(game._durable_snapshot).is_empty(),"sync durable model before bonus iteration "+str(percent))
 		var day := WorldCalendar.current_day(model.calendar)
 		model.lodging_bonus = {"source_id":"base.lodging.qingshizhen.standard","percent":percent if percent>0 else 10,"start_day":day,"expires_day":day+10}
 		if percent==0: model.advance_days(10,"test.inn.expiry")
@@ -40,10 +41,11 @@ func run() -> void:
 		flow._record_result()
 		var expected := snappedf(before+5.0*(1.0+percent/100.0),0.1)
 		check(flow.reward_error.is_empty() and is_equal_approx(status.cultivation_progress,expected),"actual victory boost percent "+str(percent))
-		check(status.experience==experience+2,"experience never boosted")
+		check(status.experience==experience+5,"lodging does not boost boar experience")
 		flow._recorded = false
 		flow._record_result()
 		check(is_equal_approx(status.cultivation_progress,expected),"retry never repeats boosted progression")
+		check(status.experience==experience+5,"retry never repeats experience")
 		flow.free()
 	scene.queue_free()
 	await settle()

@@ -56,6 +56,7 @@
         "base.dialogue.suqinghe.visit.10"
       ],
       "story": [
+        "base.dialogue.suqinghe.story.travel_tea",
         "base.dialogue.suqinghe.story.depart",
         "base.dialogue.suqinghe.story.return",
         "base.dialogue.suqinghe.chat.treatment_fee"
@@ -152,11 +153,11 @@
         },
         {
           "speaker": "player",
-          "text": "那我回铺子时，找叶伯看看这几批药的记录。"
+          "text": "那我下回见着叶伯，问问这几批药是从哪儿收的。"
         },
         {
           "speaker": "npc",
-          "text": "好。你熟悉铺子里的事，正好能帮我核清来处。我也再把几份医案对一对。"
+          "text": "好。你问问外公，我也翻翻医案，看那几个病人用的是哪一批。"
         }
       ]
     },
@@ -212,11 +213,11 @@
         },
         {
           "speaker": "player",
-          "text": "叶伯又嫌我把药柜摆乱了？"
+          "text": "他又说起我把药柜摆乱的那回了？"
         },
         {
           "speaker": "npc",
-          "text": "这回倒不是。他说你最近认药进步很快，有些生僻的药材，看过两遍就能记住。"
+          "text": "这回是夸你呢。说有几味药，连名字都拗口，你见过两回就认得了。"
         },
         {
           "speaker": "player",
@@ -234,15 +235,15 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "最近叶伯总是翻旧账簿，也不知在查些什么。"
+          "text": "我记得有一阵，叶伯总翻那几本旧账簿。他在查什么呀？"
         },
         {
           "speaker": "npc",
-          "text": "你天天在铺子里，反倒跑来问我？"
+          "text": "你跟着外公学了那么久，怎么倒问起我来了？"
         },
         {
           "speaker": "player",
-          "text": "我问过，他只让我把每批药材的来处和日期记清楚。"
+          "text": "我问过。他只说，哪天收的药、从哪儿收的，都得记清楚。"
         },
         {
           "speaker": "npc",
@@ -254,7 +255,7 @@
         },
         {
           "speaker": "player",
-          "text": "看来我得认真帮他查查。"
+          "text": "下回见着他，我问问有没有能搭把手的。"
         }
       ],
       "variants": [
@@ -303,7 +304,7 @@
       "lines": [
         {
           "speaker": "npc",
-          "text": "先把药材的来处、采收时日记清楚，就已经帮上大忙了。"
+          "text": "你采药时，把日子和地方记在药包上，就能帮外公省不少事。"
         },
         {
           "speaker": "player",
@@ -315,7 +316,7 @@
         },
         {
           "speaker": "npc",
-          "text": "外公肯把这些交给你，是知道你做得来。"
+          "text": "从前你记的那几笔，外公一翻就找着了。"
         },
         {
           "speaker": "player",
@@ -327,7 +328,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不过，也别赶着一口气做完。你把新收的药记清楚，我得空了，帮你们核旧账。"
+          "text": "往后送药去铺里，还照从前那样记就好。旧账簿我得空了陪外公慢慢翻。"
         }
       ]
     },
@@ -493,11 +494,11 @@
     },
     "base.dialogue.suqinghe.visit.02": {
       "topic": "chat",
-      "label": "衣袖上的破口",
+      "label": "手背上的划痕",
       "lines": [
         {
           "speaker": "npc",
-          "text": "{player.familiar_name}，过来些。"
+          "text": "{player.familiar_name}，手伸过来些。"
         },
         {
           "speaker": "player",
@@ -505,23 +506,23 @@
         },
         {
           "speaker": "npc",
-          "text": "你袖口都磨破了，自己没瞧见？"
+          "text": "手背上添了道细红痕，自己没瞧见？"
         },
         {
           "speaker": "player",
-          "text": "可能是上山时被树枝勾了一下。"
+          "text": "可能是进山时被茅草拉了一下，没怎么疼。"
         },
         {
           "speaker": "npc",
-          "text": "又是树枝。上回划破手背，你也是这么说的。"
+          "text": "又是进山划的。上回蹭破皮，你也是这么说的。"
         },
         {
           "speaker": "player",
-          "text": "这回真的没受伤。"
+          "text": "真没事，连血都没出。"
         },
         {
           "speaker": "npc",
-          "text": "那就好。衣裳破了还能补，人若伤着了，可就要受罪了。"
+          "text": "（她从案边取了小盒药膏，轻轻替你抹了一点。）小伤不理会，沾了生水也容易发红。"
         },
         {
           "speaker": "player",
@@ -529,7 +530,7 @@
         },
         {
           "speaker": "npc",
-          "text": "还不是被你磨出来的。谁让你总叫人操心。"
+          "text": "还不是被你磨出来的。谁让你总叫人操心。🙂"
         }
       ]
     },
@@ -958,19 +959,19 @@
         },
         {
           "speaker": "npc",
-          "text": "现在呀……先坐下，让我好好瞧瞧。🙂"
+          "text": "现在呀，吃的不问了，山上的事也一句没说。"
         },
         {
           "speaker": "player",
-          "text": "我不是好好地站在你面前吗？"
+          "text": "才说了几句话，你就急着要听啦？"
         },
         {
           "speaker": "npc",
-          "text": "是呀，亲眼见着，才算放心了。"
+          "text": "当然。你在山上过得怎么样，我惦记着呢。"
         },
         {
           "speaker": "player",
-          "text": "那你呢？最近过得好不好？"
+          "text": "我慢慢讲给你听。你呢，最近过得好不好？"
         },
         {
           "speaker": "npc",
@@ -982,7 +983,7 @@
         },
         {
           "speaker": "npc",
-          "text": "好呀。茶壶还在老地方，你倒两杯，我们慢慢说。😊"
+          "text": "好呀。我去倒两杯茶，咱们慢慢说。😊"
         }
       ],
       "requires_flags": [
@@ -998,19 +999,19 @@
           "lines": [
             {
               "speaker": "player",
-              "text": "刚回镇上，就过来看看。"
+              "text": "刚回镇上，我就想着来看看你。"
             },
             {
               "speaker": "npc",
-              "text": "出去了一趟，倒比从前会说话了。😄"
+              "text": "还跟小时候一样，进门先说来看我。"
             },
             {
               "speaker": "player",
-              "text": "我以前不会说话？"
+              "text": "这话有什么不对？"
             },
             {
               "speaker": "npc",
-              "text": "以前呀，三句话里有两句是问有没有吃的。"
+              "text": "嘴上说来看我，眼睛却一个劲儿地往蜜饯罐子那边瞟。"
             },
             {
               "speaker": "player",
@@ -1018,15 +1019,15 @@
             },
             {
               "speaker": "npc",
-              "text": "现在呀……先坐下，让我好好瞧瞧。🙂"
+              "text": "现在呀，我倒盼你也这么好猜。哪儿疼，哪儿难受，总得我追着问。"
             },
             {
               "speaker": "player",
-              "text": "我不是好好地站在你面前吗？"
+              "text": "嗯，往后我自己说，省得你猜。"
             },
             {
               "speaker": "npc",
-              "text": "是呀，亲眼见着，才算放心了。"
+              "text": "这话我可记下了。🙂"
             },
             {
               "speaker": "player",
@@ -1042,7 +1043,7 @@
             },
             {
               "speaker": "npc",
-              "text": "好呀。茶壶还在老地方，你倒两杯，我们慢慢说。😊"
+              "text": "好呀。你歇会儿，我去倒茶，咱们慢慢说。😊"
             }
           ]
         }
@@ -1097,7 +1098,7 @@
         },
         {
           "speaker": "npc",
-          "text": "来，坐好。先让我看看伤口。"
+          "text": "往后真伤着了，可别为了省这几块灵石自己硬扛。🙂"
         }
       ]
     },
@@ -1147,7 +1148,7 @@
         },
         {
           "speaker": "npc",
-          "text": "不过他肯不肯接、材料齐不齐、什么时候能炼好，都得先说清楚。我不能还没问过他，就先答应病人。"
+          "text": "不过他手头忙不忙、料齐不齐、几时能出炉，都得先找他问准了。没得个准信，我哪敢先跟病人打包票。"
         },
         {
           "speaker": "player",
@@ -1457,7 +1458,7 @@
             },
             {
               "speaker": "npc",
-              "text": "我问她，能不能也留些地方，记一记当地的药材铺和医家。"
+              "text": "是呀，我问她能不能也留些地方，记一记当地的药材铺和医家。"
             },
             {
               "speaker": "player",
@@ -1546,7 +1547,7 @@
             },
             {
               "speaker": "npc",
-              "text": "我问她，能不能也留些地方，记一记当地的药材铺和医家。"
+              "text": "是呀，我问她能不能也留些地方，记一记当地的药材铺和医家。"
             },
             {
               "speaker": "player",
@@ -1668,6 +1669,58 @@
           ]
         }
       ]
+    },
+    "base.dialogue.suqinghe.story.travel_tea": {
+      "topic": "chat",
+      "label": "临行前的安神茶",
+      "requires_flags": [
+        "base.story.qinglanchujie.clinic_done"
+      ],
+      "retire_flags": [
+        "base.story.qinglan.joined"
+      ],
+      "lines": [
+        {
+          "speaker": "npc",
+          "text": "{player.familiar_name}，来得正好，尝尝我新配的茶。🙂"
+        },
+        {
+          "speaker": "player",
+          "text": "闻着有股清凉气，放了薄荷？"
+        },
+        {
+          "speaker": "npc",
+          "text": "鼻子倒灵。你这阵子忙着收拾上山，晚上睡得可踏实？"
+        },
+        {
+          "speaker": "player",
+          "text": "还好，就是偶尔躺下会想些山上的事。"
+        },
+        {
+          "speaker": "npc",
+          "text": "趁热喝一口。除了薄荷，还尝得出什么？"
+        },
+        {
+          "speaker": "player",
+          "text": "有菊花。清禾姐，我来喝碗茶，你也要考我呀？"
+        },
+        {
+          "speaker": "npc",
+          "text": "这回只管喝。（她把茶盏往你手边推了推。）"
+        },
+        {
+          "speaker": "player",
+          "text": "（你捧着茶盏坐了一会儿。窗外有人走过，她也没催你起身。）"
+        },
+        {
+          "speaker": "player",
+          "text": "再给我添半盏吧。"
+        },
+        {
+          "speaker": "npc",
+          "text": "壶里还有。把盏给我。"
+        }
+      ]
     }
   },
   "greetings": {
@@ -1755,7 +1808,8 @@
           }
         ],
         "excludes_flags": [
-          "base.story.qinglan.joined"
+          "base.story.qinglan.joined",
+          "base.story.qinglanchujie.pharmacy_done"
         ]
       },
       "base.dialogue.suqinghe.greeting.daily.06": {

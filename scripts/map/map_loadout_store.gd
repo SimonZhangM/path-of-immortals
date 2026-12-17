@@ -158,6 +158,7 @@ static func _restore_context(state: MapLoadoutState) -> MapLoadoutState:
 	copy.board = state.board
 	copy.records = state.records
 	copy._seed_owned = state._seed_owned
+	copy.cultivation_rank_id = state.cultivation_rank_id
 	copy.formation_icons = state.formation_icons
 	copy.storage_capacity_rules = state.storage_capacity_rules
 	copy.warehouse_rules = state.warehouse_rules
@@ -173,7 +174,8 @@ static func snapshot_for_save(state: MapLoadoutState, path: String) -> Dictionar
 	return snapshot
 
 static func save(state: MapLoadoutState, path: String, metadata_source := "") -> String:
-	var snapshot := snapshot_for_save(state, path)
+	var playtime_source := path if metadata_source.is_empty() else metadata_source
+	var snapshot := snapshot_for_save(state, playtime_source)
 	var error := _write(snapshot,path,metadata_source)
 	if error.is_empty(): state.achievements = snapshot.achievements
 	return error
@@ -195,29 +197,48 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 	file.flush()
 	var error := file.get_error()
 	file.close()
-	if not stored or error != OK:
-		return "行囊存档写入失败，原存档保留。"
 	var target := ProjectSettings.globalize_path(path)
+	var tmp := target + ".tmp"
+	if not stored or error != OK:
+		if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
+		return "行囊存档写入失败，原存档保留。"
 	var backup := target + ".bak"
 	if FileAccess.file_exists(path):
 		if FileAccess.file_exists(path + ".bak") and DirAccess.remove_absolute(backup) != OK:
+			if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
 			return "无法更新行囊备份，原存档保留。"
 		if DirAccess.rename_absolute(target, backup) != OK:
+			if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
 			return "无法备份行囊，原存档保留。"
-	if DirAccess.rename_absolute(target + ".tmp", target) != OK:
+	if DirAccess.rename_absolute(tmp, target) != OK:
 		if FileAccess.file_exists(path + ".bak"):
 			DirAccess.rename_absolute(backup, target)
+		if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
 		return "无法完成行囊保存，已保留上一份配置。"
 	return ""
 
+static func admit_book(state: MapLoadoutState, book_id: String, path: String) -> String:
+	var error := state.book_admission_error(book_id)
+	if not error.is_empty(): return error
+	var prepared := candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	if not next.knowledge.admit(next.registry.library, book_id): return next.knowledge.error
+	next.growth.experience -= MapLoadoutState.BOOK_ADMISSION_COST
+	error = save(next, path)
+	if not error.is_empty(): return error
+	return state.restore(next.snapshot())
+
 static func set_primary_book(state: MapLoadoutState, book_id: String, path: String) -> String:
-	var error := CultivationGrowth.book_error(state.growth, state.registry.library, state.knowledge, book_id)
-	if not error.is_empty() or state.knowledge.primary_book_id == book_id: return error
+	if not book_id.is_empty():
+		var reason := CultivationGrowth.book_error(state.growth, state.registry.library, state.knowledge, book_id)
+		if not reason.is_empty(): return reason
+	if state.knowledge.primary_book_id == book_id: return ""
 	var prepared := candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
 	next.knowledge.primary_book_id = book_id
-	error = save(next, path)
+	var error := save(next, path)
 	if not error.is_empty(): return error
 	return state.restore(next.snapshot())
 

@@ -314,10 +314,15 @@ func _refresh_food() -> void:
 
 func set_busy(value: bool) -> void:
 	_busy=value
+	var cursor := CURSOR_ARROW if value else CURSOR_POINTING_HAND
 	start_button.disabled=value
 	warehouse_button.disabled=value
 	later_button.disabled=value
 	food_button.disabled=value
+	start_button.mouse_default_cursor_shape=cursor
+	warehouse_button.mouse_default_cursor_shape=cursor
+	later_button.mouse_default_cursor_shape=cursor
+	food_button.mouse_default_cursor_shape=cursor
 	_set_hover(start_button.is_hovered())
 	_set_warehouse_hover(warehouse_button.is_hovered())
 

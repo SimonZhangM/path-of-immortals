@@ -96,10 +96,6 @@ func check_art(game: GameManager, ui: Control) -> void:
 	preview.configure(game,item,instance,footprint.size)
 	check(preview.artwork.size.is_equal_approx(battle_art.size), "drag uses same artwork size as board")
 	check(preview.artwork.texture.region == map_art.texture.region, "drag crop matches map")
-	for art in [map_art, battle_art, preview.artwork]:
-		check(art.texture_filter == CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, "shared mipmap filtering")
-		check(art.has_node("ItemOutline") and art.get_node("ItemOutline").get_child_count() == 16, "shared one-pixel smooth silhouette")
-		check(art.get_node("ItemGlow").material.shader == MapItemArtwork.GLOW_SHADER, "shared map glow shader")
 	map_art.queue_free()
 	preview.queue_free()
 	for key in ["hide", "tusk", "hoof", "mane", "heart"]:

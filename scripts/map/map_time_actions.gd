@@ -19,5 +19,9 @@ static func rest(state: MapLoadoutState, status: MapPlayerStatus, event: Diction
 	error = state.restore(candidate.snapshot())
 	if not error.is_empty(): return {"error":error}
 	status.apply_rest(result.result)
+	status.apply_calendar(state.calendar)
 	status.food_modifiers = MapFood.modifiers(state)
+	status.cultivation_bonus_percent = state.cultivation_bonus_percent()
+	status.changed.emit()
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(state, path, "map_rest")
 	return result

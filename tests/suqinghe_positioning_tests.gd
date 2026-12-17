@@ -35,6 +35,7 @@ func compatibility_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	for i in 7: DialogueJournal.advance(n,library,0)
 	var state: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 	state.narrative = n
+	QuestState.sync_flags(state)
 	var save_path := "res://artifacts/suqinghe-positioning-save.json"
 	check(MapLoadoutStore.save(state,save_path).is_empty(),"new branch saves mid-conversation")
 	var snapshot := state.snapshot()
@@ -43,7 +44,7 @@ func compatibility_checks(map: Node, library: NpcDialogueLibrary) -> void:
 	check(not NpcDialogueActions.command(state,library,"advance","res://artifacts/no-positioning-directory/save.json").is_empty() and state.snapshot()==before,"failed save never consumes new dialogue")
 	finish(state.narrative,library,0)
 	check(library.segment_for(state.narrative.npcs[NPC],DEPART).lines==new_lines,"saved branch stays fixed through completion")
-	check(state.narrative.flags=={READY:true},"reading does not enroll Qinghe or grant party abilities")
+	check(state.narrative.flags==before.narrative.flags and state.narrative.flags[READY],"reading does not enroll Qinghe or grant party abilities")
 	for line: Dictionary in new_lines:
 		var text := DialogueJournal.render_text(line.text,state.narrative)
 		var wrapped := DialogueBubble.wrap(text)

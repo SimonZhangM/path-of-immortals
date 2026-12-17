@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.hepandaotian.mining_n05",
+  "type": "gathering",
+  "point_id": "base.map.quyu.hepandaotian.point.n05",
+  "trigger": "arrival",
+  "title": "砾岸玉脉",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-hepandaotian-lianyumai.png",
+    "description": "水退后，河岸露出一排碎岩。石皮裂开处，隐隐透出粗灵玉的光泽。",
+    "notes": {
+      "base.gathering.mining_shallow": "轻敲松动的石皮，\n取出表层粗灵玉。",
+      "base.gathering.mining_vein": "沿着玉脉开凿，\n剥下成块的玉料。",
+      "base.gathering.mining_deep": "凿开深处的岩缝，\n取出更多粗灵玉。"
+    }
+  },
+  "item_id": "base.material.culingyu",
+  "reward_prefix": "base.map_reward.hepandaotian.mining_n05"
+}

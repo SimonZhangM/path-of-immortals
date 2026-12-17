@@ -168,16 +168,16 @@ func check_payments(scenario: String) -> void:
 	var budget: int
 	var book_gain: int
 	match scenario:
-		"command": expected=[["spell",45],["sword",12]]; budget=95; book_gain=45
+		"command": expected=[["spell",45],["sword",6]]; budget=85; book_gain=45
 		"cap": expected=[["spell",18]]; budget=1200; book_gain=18
 		"breakthrough","last_cast": expected=[["spell",600],["sword",130],["heavy",240]]; budget=0; book_gain=0
 		_: expected=[["spell",90],["sword",6],["heavy",17]]; budget=188; book_gain=90
 	check(awards==expected, "spell then each paid weapon once "+scenario+": "+str(awards))
 	if scenario=="last_cast":
 		check(site.simulation.state.finished_at_usec==6000000 and site.simulation.state.item_runtime.spell.activation_count==1,"finish after the entire linked cast even when the caster alone covers the remaining cent")
-	check(state.growth.resources.stamina==(2750 if command else 2680) and state.growth.resources.spirit==(2700 if command else 2350), "exact debits include weapon congestion and the heavy sword's spirit")
+	check(state.growth.resources.stamina==(2870 if command else 2680) and state.growth.resources.spirit==(2700 if command else 2350), "exact debits include weapon congestion and the heavy sword's spirit")
 	check(state.growth.budget==budget and CultivationGrowth.cents(state.knowledge.practice_value(METAL))==book_gain and state.knowledge.practice_value(WATER)==0, "only the spell trains the matching book; daily budget "+scenario)
-	check(site.simulation.state.item_runtime.sword.activation_count==0 and site.simulation.state.item_runtime.heavy.activation_count==0, "linked strikes do not restart autonomous weapon cycles")
+	check(site.simulation.state.item_runtime.sword.activation_count==int(command) and site.simulation.state.item_runtime.heavy.activation_count==0, "only the commanded sword starts a fresh cycle")
 	var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
 	check(disk.growth.budget==budget and disk.growth.resources.stamina==state.growth.resources.stamina and disk.growth.progress==site.cultivation_gain, "working file contains the same debits and award")
 	var total := site.cultivation_gain

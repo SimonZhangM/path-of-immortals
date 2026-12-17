@@ -37,9 +37,10 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(scene) and scene.has_method("diagnostic_context"):
 		context.merge(scene.diagnostic_context())
 	var overlay := get_tree().root.get_node_or_null("GameLoadingOverlay")
-	if overlay != null: context["loading_progress"] = overlay.progress
+	if is_instance_valid(overlay): context["loading_progress"] = overlay.get("progress")
 	var managers := get_tree().get_nodes_in_group("diagnostic_battle")
-	if not managers.is_empty(): context["battle"] = managers[0].diagnostic_context()
+	if not managers.is_empty() and is_instance_valid(managers[0]) and managers[0].has_method("diagnostic_context"):
+		context["battle"] = managers[0].diagnostic_context()
 	if path != _last_scene:
 		RuntimeTrace.event("scene.changed", {"from": _last_scene, "to": path})
 		_last_scene = path

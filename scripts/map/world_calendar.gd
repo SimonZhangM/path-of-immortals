@@ -82,6 +82,7 @@ static func date_parts(record: Dictionary) -> Dictionary:
 	return {"cycle":year/YEARS_PER_CYCLE+1,"year_index":year%YEARS_PER_CYCLE,"month":(day%DAYS_PER_YEAR)/30+1,"day":day%30+1}
 
 static func chinese_number(value: int, leading := true) -> String:
+	if value<0: return "负"+chinese_number(-value,leading)
 	var digits := ["零","一","二","三","四","五","六","七","八","九"]
 	if value<10: return digits[value]
 	if value<20: return ("" if leading else "一")+"十"+(digits[value%10] if value%10 else "")

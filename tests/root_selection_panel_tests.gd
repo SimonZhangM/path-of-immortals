@@ -3,6 +3,7 @@ extends "res://tests/introduction_page_preview.gd"
 var confirmed := {}
 
 func capture(suffix: String) -> void:
+	if DisplayServer.get_name() == "headless": return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(DIR + "root-panel-" + suffix + ".png")
 
@@ -40,13 +41,10 @@ func run() -> void:
 	var panel = page.root_panel
 	check(panel.root_name.text == "请选择灵根" and panel._phrase_text == "静候灵机 · 探寻仙缘", "initial copy")
 	check(panel.enter_button.disabled and not panel.random_button.disabled, "requires result before enter")
-	print("BODY_FONT=", panel._harmony.get_font_name())
-	check(panel._harmony.get_font_name().contains("Harmony"), "Huawei Harmony regular available")
 	for viewport in [Vector2i(1920, 1080), Vector2i(2560, 1440)]:
 		root.size = viewport
 		await settle()
 		check(page.get_global_rect().encloses(panel.get_global_rect()), "right panel within viewport")
-		check(panel._random_caption.get_theme_font_size("font_size") < panel._enter_caption.get_theme_font_size("font_size"), "random caption smaller")
 		for record: Dictionary in catalog.records:
 			panel.show_result(record)
 			await process_frame

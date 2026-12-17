@@ -36,7 +36,7 @@ func run() -> void:
 	check(Bounty.story(state).reward_pending and map.reward_dialog.visible,"street pending handover survives reload")
 	var coins:=state.spirit_stones
 	check(Bounty.command(state,path,"accept").is_empty(),"street handover commits")
-	check(Bounty.story(state).completed and state.spirit_stones==coins+10,"ten stones paid at street")
+	check(Bounty.story(state).completed and state.spirit_stones==coins+18,"eighteen stones paid at street")
 	check(Bounty.quantity(state,"base.material.shanlang_fang")==1 and Bounty.quantity(state,"base.material.cslz_tusk")==1,"exact material quantities consumed")
 	var complete:=state.snapshot()
 	check(Bounty.command(state,path,"accept").is_empty() and state.snapshot()==complete,"duplicate handover cannot pay twice")

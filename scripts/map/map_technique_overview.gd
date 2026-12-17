@@ -2,6 +2,18 @@ extends Control
 
 const Metrics := preload("res://scripts/map/map_texture_metrics.gd")
 const BOOK_OFFSET_SCREEN_X := 10.0
+const TAG_FONT_SIZE := 24
+const TAG_WIDTH_SCALE := 0.88
+# Match each frame's highlights, independently of the sidebar category colors.
+const TAG_COLORS := {
+	"res://assets/UI-gongfa-bar-jin.png": Color("ffe5a6"),
+	"res://assets/UI-gongfa-bar-mu.png": Color("b8fb94"),
+	"res://assets/UI-gongfa-bar-shui.png": Color("84e3ff"),
+	"res://assets/UI-gongfa-bar-huo.png": Color("ff9484"),
+	"res://assets/UI-gongfa-bar-tu.png": Color("f5c88c"),
+	"res://assets/UI-gongfa-bar-feng.png": Color("94fcf2"),
+	"res://assets/UI-gongfa-bar-lei.png": Color("e9bbff"),
+}
 var records: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_overviews.json"))
 var selected_book_id := ""
 var book_center_y := 0.0
@@ -12,6 +24,7 @@ var origin: Label
 var separator: HSeparator
 var copy_shade: ColorRect
 var _font: SystemFont
+var _tag_font := FontVariation.new()
 
 func _init() -> void:
 	name = "TechniqueOverview"
@@ -35,6 +48,9 @@ func _init() -> void:
 		art.mouse_filter = MOUSE_FILTER_IGNORE
 		add_child(art)
 		artwork[key] = art
+	_tag_font.base_font = _font
+	_tag_font.variation_embolden = 0.4
+	artwork.label.draw.connect(_draw_tag)
 	copy_box = VBoxContainer.new()
 	copy_box.name = "OverviewCopy"
 	copy_box.mouse_filter = MOUSE_FILTER_IGNORE
@@ -80,7 +96,29 @@ func show_book(book_id: String) -> void:
 			artwork[key].material = preload("res://scripts/map/map_calligraphy_ink.gd").material_for(source)
 	poem.text = record.poem
 	origin.text = record.origin
+	# Books can share the same frame while displaying different captions.
+	artwork.label.queue_redraw()
 	_layout()
+
+func _draw_tag() -> void:
+	var record: Dictionary = records.get(selected_book_id, {})
+	var parts: Array = record.get("label_parts", [])
+	if parts.is_empty(): return
+	var color: Color = TAG_COLORS.get(record.label, Color.WHITE)
+	var art: TextureRect = artwork.label
+	var center := art.size * 0.5
+	# Match the three caption centers of the original 金系总纲 artwork.
+	var pitch := art.size.x * 0.292
+	var ink := CooldownRing.ink_vertical_bounds(_tag_font, "".join(parts), TAG_FONT_SIZE)
+	var baseline := -(ink.x + ink.y) * 0.5
+	for i in parts.size():
+		var x := center.x + (i - 1) * pitch
+		var width := _tag_font.get_string_size(parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_FONT_SIZE).x
+		art.draw_set_transform(Vector2(x, center.y), 0, Vector2(TAG_WIDTH_SCALE, 1))
+		art.draw_string(_tag_font, Vector2(-width * 0.5, baseline), parts[i], HORIZONTAL_ALIGNMENT_LEFT, -1, TAG_FONT_SIZE, color)
+	art.draw_set_transform(Vector2.ZERO)
+	for side in [-1, 1]:
+		art.draw_circle(center + Vector2(side * pitch * 0.5, 0), 2.4, color, true, -1, true)
 
 func _layout() -> void:
 	if size.x <= 0 or size.y <= 0: return

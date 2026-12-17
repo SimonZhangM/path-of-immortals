@@ -1,5 +1,6 @@
 {
   "background": "res://assets/tanchuang-tongyong-caiyao.webp",
+  "default_yield_multiplier": 2,
   "illustration_frame": "res://assets/tanchuang-tongyong-2jibiankuang.webp",
   "location_font_size": 23,
   "item_name_offset_y": -2,

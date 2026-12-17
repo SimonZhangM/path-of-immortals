@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 	# Like battle recovery feedback, committed flights finish in presentation time.
 	for flight: Control in flights.duplicate():
 		flight.advance(delta)
-		if flight.elapsed>=Flight.DURATION:
+		if flight.elapsed>=flight.duration:
 			flights.erase(flight)
 			flight.queue_free()
 

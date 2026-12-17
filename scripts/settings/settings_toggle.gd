@@ -32,6 +32,10 @@ func set_value(value: bool) -> void:
 func _on_toggled(value: bool) -> void:
 	refresh()
 	if _motion!=null: _motion.kill()
+	_motion = null
+	if not is_inside_tree():
+		_knob_progress = 1.0 if value else 0.0
+		return
 	_motion = create_tween()
 	_motion.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_motion.tween_property(self,"_knob_progress",1.0 if value else 0.0,0.18)

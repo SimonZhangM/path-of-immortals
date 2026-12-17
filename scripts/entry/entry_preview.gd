@@ -66,6 +66,7 @@ func _ready() -> void:
 	left_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	logo = _image("CanglanLogo", _atlas(_config.logo, _config.logo_region))
 	_rect(logo, _config.logo_rect)
+	logo.add_child(preload("res://scripts/entry/start_menu_logo_flow.gd").new())
 	tagline = HBoxContainer.new()
 	tagline.name = "Tagline"
 	tagline.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -205,7 +206,7 @@ func _open_settings() -> void:
 	_set_menu_visible(false)
 	add_child(settings_panel)
 	settings_panel.closed.connect(func():
-		settings_panel.queue_free()
+		if is_instance_valid(settings_panel): settings_panel.queue_free()
 		settings_panel = null
 		_set_menu_visible(true))
 
@@ -242,12 +243,16 @@ func _close_saves() -> void:
 	transition.name = "MenuBlackTransition"
 	get_tree().root.add_child(transition)
 	await transition.cover()
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(transition): transition.queue_free()
+		return
 	if is_instance_valid(save_browser):
 		save_browser.queue_free()
 	save_browser = null
 	_set_menu_visible(true)
 	music = EntryMusic.ensure_for(get_tree())
 	await transition.reveal()
+	if not is_instance_valid(self): return
 	_navigating = false
 
 func _load_slot(path: String) -> void:
@@ -282,12 +287,17 @@ func _show_loading_cover() -> CanvasLayer:
 
 func _load_game(path: String) -> void:
 	var loading := _show_loading_cover()
-	await RenderingServer.frame_post_draw
+	if DisplayServer.get_name() == "headless": await get_tree().process_frame
+	else: await RenderingServer.frame_post_draw
+	if not is_instance_valid(self) or not is_inside_tree():
+		if is_instance_valid(loading): loading.queue_free()
+		return
 	if not SaveSession.begin_resume(path):
 		var selected_slot := is_instance_valid(save_browser)
-		loading.queue_free()
+		if is_instance_valid(loading): loading.queue_free()
 		_navigating = false
 		await _close_saves()
+		if not is_instance_valid(self): return
 		if selected_slot:
 			error_label.text = "所选存档已不可读取。"
 		elif continue_button.visible:
@@ -298,9 +308,10 @@ func _load_game(path: String) -> void:
 		return
 	var result := get_tree().change_scene_to_file(GAME_SCENE)
 	if result != OK:
-		loading.queue_free()
+		if is_instance_valid(loading): loading.queue_free()
 		_navigating = false
 		await _close_saves()
+		if not is_instance_valid(self): return
 		SaveSession.clear_selection()
 		error_label.text = "页面打开失败，请检查场景文件。"
 		error_label.show()

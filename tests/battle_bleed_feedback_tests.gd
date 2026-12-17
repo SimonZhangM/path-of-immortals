@@ -1,5 +1,5 @@
 extends "res://tests/battle_defense_hit_feedback_tests.gd"
-## Real scheduled bleeding settlement -> silent HP-only feedback on both teams.
+## Scheduled status losses on both teams, including mixed-pool fire damage.
 const BLEED_OUT := "res://artifacts/battle-bleed-feedback-20261201"
 
 func run() -> void:
@@ -52,10 +52,13 @@ func run() -> void:
 			check(card.hit_effects.size() == tick, "exactly one visual per tick on correct target")
 			var effect: HitFeedback = card.hit_effects.back()
 			effect.set_process(false)
-			check(effect.damage_labels.size() == 1 and effect.damage_label.text == "-%d" % ceili(loss), "HP-only whole-number loss text")
+			check(effect.damage_labels.size() == 1 and effect.damage_label.text == str(ceili(loss)), "HP-only whole-number loss text")
+			var row := effect.damage_label.get_parent()
+			var grid: BattleStatusIcons = ui.enemy_panel.status_icons if side == 0 else ui.ally_panel.status_icons
+			check(row is HBoxContainer and row.get_child_count() == 3 and row.get_child(0).text == "-" and row.get_child(1).texture == grid.icon_texture("流血") and row.get_child(2) == effect.damage_label, "minus, original bleeding art, number")
 			check(effect.damage_label.get_theme_color("font_color") == HitFeedback.HP_COLOR and not effect.show_slash, "red number without slash")
 			check(sounds.is_empty(), "bleeding never dispatches audio")
-			if tick == 2: check(effect.damage_label.text == "-1" and is_equal_approx(loss, 0.6) and target.hp == 0, "fractional lethal tick displays one and settles exact remaining HP")
+			if tick == 2: check(effect.damage_label.text == "1" and is_equal_approx(loss, 0.6) and target.hp == 0, "fractional lethal tick displays one and settles exact remaining HP")
 		var count_before := card.hit_effects.size()
 		game.simulation.t01.direct_hp(target,2,source,3_000_000,"流血")
 		ui._on_events(game.simulation.drain_events())
@@ -74,7 +77,44 @@ func run() -> void:
 	check(last.is_queued_for_deletion(), "silent number cleans up")
 	clear_hits(ui)
 	var direct := actual_hit(game,ui,0,30,3,2,12)
-	check(direct.show_slash and sounds.size() == 1, "ordinary damage retains impact visual and audio")
+	check(direct.show_slash and direct.status_icon == null and sounds.size() == 1, "ordinary damage retains impact visual and audio")
+	for side in 2:
+		var target: PartyMemberState = game.party[0] if side == 0 else game.enemies[0]
+		var source: PartyMemberState = game.enemies[0] if side == 0 else game.party[0]
+		var panel: TeamPanel = ui.ally_panel if side == 0 else ui.enemy_panel
+		var card: PartyMemberCard = panel.cards[0]
+		for word in ["毒蚀", "灼烧", "枯脉"]:
+			clear_hits(ui)
+			target.hp = 30
+			target.armor = 1
+			target.barrier = 1
+			target.spirit = 10
+			target.stamina = 10
+			target.combat_statuses.clear()
+			var rules := game.simulation.t01
+			check(rules.apply_status(target, word, 6, source, 4_000_000), word+" applied")
+			ui._on_events(game.simulation.drain_events())
+			check(card.hit_effects.is_empty(), "application has no damage number")
+			rules.tick_status({"member":target, "status":word}, 5_000_000)
+			ui._on_events(game.simulation.drain_events())
+			await settle()
+			check(card.hit_effects.size() == (2 if word == "枯脉" else 1), word+" actual loss groups")
+			for hit in card.hit_effects:
+				check(hit.status_icon == panel.status_icons.icon_texture(word) and not hit.show_slash and hit.impact_sprite == null, word+" silent icon")
+				if word == "灼烧": check(hit.damage_labels.size() == 3, "burn shows separate shield, armor and HP")
+				for key in hit.damage_labels:
+					var label: Label = hit.damage_labels[key]
+					var row := label.get_parent()
+					check(row is HBoxContainer and row.get_child(0).text == "-" and row.get_child(1).texture == hit.status_icon and row.get_child(2) == label, word+" icon between minus and "+key)
+					var original := 32 if key in ["armor","shield"] else 35
+					var ink := CooldownRing.ink_vertical_bounds(label.get_theme_font("font"), label.text, original)
+					var icon_mid: float = row.get_child(1).get_rect().get_center().y
+					for part: Label in [row.get_child(0), label]:
+						var font := part.get_theme_font("font")
+						var bounds := CooldownRing.ink_vertical_bounds(font, part.text, 30)
+						var center := part.position.y + font.get_ascent(30) + (bounds.x + bounds.y) * .5
+						check(absf(center - icon_mid) < .01, word+" icon and ink center: "+key)
+			check(sounds.size() == 1, "status ticks are silent")
 	scene.queue_free()
 	await settle()
 	print("BLEED FEEDBACK: %d checks, %d failures" % [checks,failures])

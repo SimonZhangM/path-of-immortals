@@ -5,7 +5,19 @@
   "crafting_tab": true,
   "crafting_label": "强化",
   "enhancement_service": "sect",
-  "description": "修士专用器具与修炼资源。",
+  "description": "出售法器、灵甲、符箓和七系功法，功法每月初一换新。",
+  "monthly_books": {
+    "price": 100,
+    "fixed": [
+      "base.cultivation_book.metal_04",
+      "base.cultivation_book.wood_04",
+      "base.cultivation_book.water_04",
+      "base.cultivation_book.fire_04",
+      "base.cultivation_book.earth_04",
+      "base.cultivation_book.wind_04",
+      "base.cultivation_book.thunder_04"
+    ]
+  },
   "products": [
     {
       "item_id": "base.map_item.warm_jade",
@@ -118,14 +130,6 @@
     {
       "item_id": "base.map_item.t01_0082",
       "category": "armor"
-    },
-    {
-      "item_id": "base.material.culingyu",
-      "category": "material"
-    },
-    {
-      "item_id": "base.material.lingyu",
-      "category": "material"
     },
     {
       "item_id": "base.map_item.expansion_yinlingfayi",

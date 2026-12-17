@@ -3,16 +3,25 @@ const indices = [0, 1, 2, 0, 2, 3];
 const color = [1, 1, 1, 1];
 
 export function sequencePhases(name, sequences) {
+  if (sequences?.board) {
+    if (name === '阵盘联动') return ['board'];
+    if (name === '三锋合击') return ['projectile', 'impact'];
+    return ['board', 'projectile', name === '闪避演示' ? 'miss' : 'impact'];
+  }
   if (name === '闪避演示') return ['projectile', 'miss'];
-  if (name === '起手碎盾') return ['release'];
+  if (name === '起手碎盾' || name === '玄甲蓄力') return ['release'];
   if (name === '阵盘冰纹') return ['frost'];
   if (name === '武器藤扣') return ['weaponBind'];
+  if (name === '护身灵盾') return ['casterShield'];
+  if (name === '敌方阵盘' && sequences?.enemyImpact) return ['enemyImpact'];
   if (name === '起手') return ['projectile'];
   if (name === '完整演示') {
     const phases = ['projectile', 'impact'];
+    if (sequences?.targetCue) phases.unshift('targetCue');
     if (sequences?.release) phases.unshift('release');
     if (sequences?.frost) phases.push('frost');
     if (sequences?.weaponBind) phases.push('weaponBind');
+    if (sequences?.casterShield) phases.push('casterShield');
     return phases;
   }
   return [name === '飞行' || name === '飞行原位' ? 'projectile' : 'impact'];
@@ -23,6 +32,7 @@ export function createSequenceEffect(item, images) {
   const rise = -(item.previewDisplacement?.[1] ?? 0);
   const arc = item.arcHeight || 0;
   const projectile = item.sequences.projectile;
+  const blendMs = item.sequences.impact?.blendProjectileMs;
   const arrivalAngle = projectile?.followArc ? Math.atan2(rise - 4 * arc, travel)
     : item.previewDisplacement && projectile?.alignToPath !== false ? Math.atan2(rise, travel) : item.angle * Math.PI / 180;
   let tracks, elapsed, duration;
@@ -70,11 +80,15 @@ export function createSequenceEffect(item, images) {
         const moving = flight && !seq.fitToEndpoints && name !== '飞行原位' && item.subject !== 'enemy';
         const atSource = moving || seq.fitToEndpoints || (phase === 'release' && full);
         const adjacent = full && (phase === 'frost' || phase === 'weaponBind');
+        // Secondary target measured from the weapon center, Y down in the recorded battle.
+        const [offsetX, offsetY] = full && seq.previewOffset ? seq.previewOffset : [0, 0];
         const sideOffset = adjacent ? (projectile.frameWidth * projectile.displayScale + seq.displayExtent) / 2 + 18 : 0;
-        return { seq, start: full || name === '原地施法' ? seq.delayMs : 0, moving,
-          origin: adjacent ? sideOffset : atSource ? -travel / 2 : full ? travel / 2 : 0,
-          originY: atSource ? -rise / 2 : full ? rise / 2 : 0,
-          angle: seq.inheritFlightAngle || seq.fitToEndpoints ? arrivalAngle : moving && item.previewDisplacement && seq.alignToPath !== false ? Math.atan2(rise, travel) : flight ? item.angle * Math.PI / 180 : 0 };
+        const start = name === '三锋合击' ? seq.delayMs - projectile.delayMs
+          : full || name === '原地施法' ? seq.delayMs : 0;
+        return { seq, start, moving,
+          origin: adjacent ? sideOffset : atSource ? -travel / 2 : full ? travel / 2 + offsetX : 0,
+          originY: atSource ? -rise / 2 : full ? rise / 2 - offsetY : 0,
+          angle: seq.inheritFlightAngle || seq.fitToEndpoints ? arrivalAngle : moving && item.previewDisplacement && seq.alignToPath !== false ? Math.atan2(rise, travel) : flight ? item.angle * Math.PI / 180 : -(seq.angleDegrees ?? 0) * Math.PI / 180 };
       });
       duration = Math.max(...tracks.map(track => track.start + track.seq.durationMs));
       elapsed = 0;
@@ -111,6 +125,14 @@ export function createSequenceEffect(item, images) {
     geometry(emit) {
       for (const track of tracks) {
         const progress = (elapsed - track.start) / track.seq.durationMs;
+        if (blendMs && track.moving && this.animation === '完整演示' && progress >= 1) {
+          const age = elapsed - item.sequences.impact.delayMs;
+          if (age >= 0 && age < blendMs) {
+            const landed = quad(track, track.seq.frameCount - 1, 1);
+            landed.color = [1, 1, 1, 1 - age / blendMs];
+            emit(landed);
+          }
+        }
         if (progress >= 0 && progress < 1) {
           const frame = track.seq.holdMs ? Math.min(track.seq.frameCount - 1, Math.floor((elapsed - track.start) * track.seq.fps / 1000))
             : Math.floor(progress * track.seq.frameCount);

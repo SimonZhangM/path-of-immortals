@@ -1,0 +1,84 @@
+{
+  "id": "base.enemy.jinsuilinghuang",
+  "name": "金穗灵蝗",
+  "art_profile": "base.enemy.jinsuilinghuang",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 46,
+  "max_stamina": 16,
+  "max_spirit": 6,
+  "innate_armor_type": "轻甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "progression_rewards": {
+    "cultivation": 10,
+    "experience": 5
+  },
+  "loadout": [
+    {
+      "item_id": "base.organ.jinsuilinghuang_tanzujin",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jinsuilinghuang_jinwenhuangchi",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.jinsuilinghuang_qingbeijia",
+      "cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jinsuilinghuang_canggunang",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jinsuilinghuang_daomangxu",
+      "cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.jinsuilinghuang_mingchijie",
+      "cell": [
+        2,
+        1
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.jinsuilinghuang_tanzujin",
+      "chance": 0.25
+    },
+    {
+      "item_id": "base.material.jinsuilinghuang_jinwenhuangchi",
+      "chance": 0.25
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "虫豸灵兽",
+    "description": "青背藏在稻浪里，两根触须细如稻芒。后足接连蹬出，若两击都中，金翅便会更快振起。",
+    "traits": [
+      "双蹬连击",
+      "鸣翅催芒"
+    ],
+    "battle_background": "res://assets/battle-hepandaotian-jinsuilinghuang.png"
+  },
+  "element": "base.element.metal"
+}

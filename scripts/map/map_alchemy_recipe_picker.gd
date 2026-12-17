@@ -127,13 +127,24 @@ func _init() -> void:
 	resized.connect(_layout)
 
 func _ready() -> void:
-	get_viewport().size_changed.connect(_layout)
+	var viewport := get_viewport()
+	if viewport != null and not viewport.size_changed.is_connected(_layout):
+		viewport.size_changed.connect(_layout)
+	if state != null and not state.changed.is_connected(_on_state_changed):
+		state.changed.connect(_on_state_changed)
+
+func _exit_tree() -> void:
+	var viewport := get_viewport()
+	if viewport != null and viewport.size_changed.is_connected(_layout):
+		viewport.size_changed.disconnect(_layout)
+	if state != null and state.changed.is_connected(_on_state_changed):
+		state.changed.disconnect(_on_state_changed)
 
 func configure(loadout: MapLoadoutState) -> void:
 	hide()
 	if state!=null and state.changed.is_connected(_on_state_changed): state.changed.disconnect(_on_state_changed)
 	state = loadout
-	state.changed.connect(_on_state_changed)
+	if state!=null and not state.changed.is_connected(_on_state_changed): state.changed.connect(_on_state_changed)
 	recipes = []
 	selected_id = ""
 	category = "全部"
@@ -208,7 +219,7 @@ func set_category(value: String) -> void:
 	_refresh()
 
 func _refresh() -> void:
-	filtered = recipes.filter(func(r): return (category=="全部" or r.get("category","")==category) and (quality.is_empty() or state.records[r.output_item_id].quality==quality))
+	filtered = recipes.filter(func(r): return (category=="全部" or r.get("category","")==category) and (quality.is_empty() or (state != null and state.records.get(r.get("output_item_id",""),{}).get("quality","")==quality)))
 	page = clampi(page,0,maxi(0,(filtered.size()-1)/6))
 	var on_page := filtered.slice(page*6,page*6+6)
 	if not on_page.any(func(r): return r.id==selected_id): selected_id = "" if on_page.is_empty() else str(on_page[0].id)
@@ -219,7 +230,9 @@ func _refresh() -> void:
 		cards[slot].disabled = row>=filtered.size()
 		card_frames[slot].visible = row<filtered.size()
 		cards[slot].add_theme_stylebox_override("normal",StyleBoxEmpty.new())
-		if row>=filtered.size(): continue
+		if row>=filtered.size():
+			cards[slot].tooltip_text = ""
+			continue
 		var recipe: Dictionary = filtered[row]
 		cards[slot].tooltip_text = recipe.get("description","")
 		_summary(contents[slot],recipe,Vector2.ZERO)
@@ -235,7 +248,9 @@ func _refresh() -> void:
 	_refresh_detail()
 
 func _summary(parent: Control, recipe: Dictionary, origin: Vector2, detail_summary := false) -> void:
-	var record: Dictionary = state.records[recipe.output_item_id]
+	if state == null: return
+	var record: Dictionary = state.records.get(recipe.get("output_item_id",""),{})
+	if record.is_empty(): return
 	var art_rect := Rect2(origin+Vector2(17.75,36.5),Vector2(126.5,115)) if detail_summary else Rect2(origin+Vector2(26,22),Vector2(110,100))
 	_art(parent,record,art_rect)
 	var text_position := Vector2(171,50) if detail_summary else Vector2(158,18)
@@ -252,16 +267,15 @@ func _summary(parent: Control, recipe: Dictionary, origin: Vector2, detail_summa
 		tag.configure(pair[0],pair[1],_font)
 		tags.add_child(tag)
 	if detail_summary: return
-	var item := state.registry.item_for_entry(record)
+	var item := state.registry.item_for_entry(record) if state.registry != null else null
 	var text: String = recipe.get("description","")
-	if text.is_empty(): text = ItemTooltip.effect_text(item)
+	if text.is_empty() and item != null: text = ItemTooltip.effect_text(item)
 	var prose := _label(parent,text,Rect2(origin+Vector2(28,130),Vector2(368,54)),24)
 	prose.add_theme_color_override("font_color",Color("fff0cf"))
 	prose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	prose.max_lines_visible = 2
 	prose.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	prose.size = Vector2(368,54)
-	parent.tooltip_text = text
 
 func _refresh_detail() -> void:
 	_clear(detail)
@@ -273,7 +287,7 @@ func _refresh_detail() -> void:
 	var recipe: Dictionary = {}
 	for row: Dictionary in filtered:
 		if row.id==selected_id: recipe = row; break
-	if recipe.is_empty(): return
+	if recipe.is_empty() or state == null: return
 	var yield_text := "—"
 	if recipe.has("yield_min"):
 		yield_text = str(int(recipe.yield_min)) if recipe.yield_min==recipe.yield_max else "%d～%d"%[recipe.yield_min,recipe.yield_max]
@@ -297,18 +311,22 @@ func _refresh_detail() -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_place(detail,scroll,Rect2(100,799,400,125))
 	var effects := Label.new()
-	effects.text = ItemTooltip.effect_text(state.registry.item_for_entry(state.records[recipe.output_item_id]))
+	var output_record: Dictionary = state.records.get(recipe.get("output_item_id",""),{})
+	var output_item := state.registry.item_for_entry(output_record) if not output_record.is_empty() and state.registry != null else null
+	effects.text = ItemTooltip.effect_text(output_item) if output_item != null else ""
 	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	effects.size_flags_horizontal = SIZE_EXPAND_FILL
 	effects.add_theme_font_override("font",ItemTooltip.summary_body_font())
 	effects.add_theme_font_size_override("font_size",22)
 	effects.mouse_filter = MOUSE_FILTER_IGNORE
 	scroll.add_child(effects)
-	var slots: Array = [1155-TWO_MATERIAL_STEP*0.5,1155+TWO_MATERIAL_STEP*0.5] if recipe.materials.size()==2 else [1158-THREE_MATERIAL_STEP,1158,1158+THREE_MATERIAL_STEP]
-	for i in recipe.materials.size():
-		var row: Dictionary = recipe.materials[i]
+	var materials: Array = recipe.get("materials",[])
+	var slots: Array = [1155-TWO_MATERIAL_STEP*0.5,1155+TWO_MATERIAL_STEP*0.5] if materials.size()==2 else [1158-THREE_MATERIAL_STEP,1158,1158+THREE_MATERIAL_STEP]
+	for i in mini(materials.size(),slots.size()):
+		var row: Dictionary = materials[i]
 		var center: float = slots[i]
-		var record: Dictionary = state.records[row.item_id]
+		var record: Dictionary = state.records.get(row.get("item_id",""),{})
+		if record.is_empty(): continue
 		var square := Control.new()
 		square.mouse_filter = MOUSE_FILTER_IGNORE
 		_place(detail,square,Rect2(center-MATERIAL_FRAME_EDGE*0.5,752,MATERIAL_FRAME_EDGE,MATERIAL_FRAME_EDGE))
@@ -316,13 +334,14 @@ func _refresh_detail() -> void:
 		MapItemThumbnail.create(square,record,MATERIAL_FRAME_EDGE,-1,0.85)
 		_label(detail,record.name,Rect2(center-60,866,120,30),22,true)
 		var counts := HBoxContainer.new()
+		counts.name = "MaterialCount%d" % i
 		counts.alignment = BoxContainer.ALIGNMENT_CENTER
 		counts.add_theme_constant_override("separation",0)
 		counts.mouse_filter = MOUSE_FILTER_IGNORE
 		_place(detail,counts,Rect2(center-60,896,120,29))
 		var owned := bag_count(row.item_id)
-		for pair in [[str(owned),AlchemyPanel.ENOUGH if owned>=int(row.quantity) else AlchemyPanel.SHORT],["/",Color.WHITE],[str(int(row.quantity)),Color.WHITE]]:
-			var label := _label(counts,pair[0],Rect2(),22)
+		for pair in [["需求%d" % int(row.quantity),Color.WHITE],["／",Color.WHITE],[str(owned),AlchemyPanel.ENOUGH if owned>=int(row.quantity) else AlchemyPanel.SHORT]]:
+			var label := _label(counts,pair[0],Rect2(),19)
 			label.add_theme_color_override("font_color",pair[1])
 
 func _info_row(parent: Control, icon: String, text: String, color: Color) -> void:
@@ -354,6 +373,7 @@ func _info_row(parent: Control, icon: String, text: String, color: Color) -> voi
 	row.add_child(label)
 
 func bag_count(item_id: String) -> int:
+	if state == null or state.storage == null: return 0
 	var count := 0
 	for entry: Dictionary in state.storage.entries():
 		if entry.item_id==item_id: count+=entry.units.size()
@@ -375,13 +395,14 @@ func _confirm() -> void:
 func handle_modal_input(event: InputEvent) -> bool:
 	if not visible: return false
 	if quality_filter.get_popup().visible: return true
+	var viewport := get_viewport()
 	if event is InputEventKey:
 		if event.pressed and not event.echo and event.keycode==KEY_ESCAPE: hide()
-		get_viewport().set_input_as_handled()
+		if viewport != null: viewport.set_input_as_handled()
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
 		var point: Vector2 = canvas.get_global_transform_with_canvas().affine_inverse()*event.position
 		if event.pressed and not Rect2(Vector2.ZERO,DESIGN_SIZE).has_point(point): hide()
-		get_viewport().set_input_as_handled()
+		if viewport != null: viewport.set_input_as_handled()
 	return true
 
 func _gui_input(_event: InputEvent) -> void:
@@ -405,8 +426,8 @@ func _art(parent: Node, record: Dictionary, rect: Rect2) -> void:
 
 func _image(parent: Node, path: String, rect: Rect2, trim := true) -> TextureRect:
 	var image := TextureRect.new()
-	var texture: Texture2D = load(path)
-	if trim:
+	var texture: Texture2D = (load(path) as Texture2D) if ResourceLoader.exists(path) else null
+	if trim and texture != null:
 		var atlas := AtlasTexture.new()
 		atlas.atlas = texture
 		atlas.region = Metrics.inspect(texture).visible_rect

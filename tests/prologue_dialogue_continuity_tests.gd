@@ -76,7 +76,7 @@ func receipts(state: MapLoadoutState) -> void:
 		check(("snacks" in Q.story(state, Q.NAME).sponsored_transfers) == (balance == 0), "Xie pays only for an empty purse")
 
 func patrol_progress(state: MapLoadoutState) -> void:
-	state.quests[QuestState.ID].counts.deliver = 1
+	state.growth = CultivationGrowth.initial(1)
 	var saved := Patrol.story(state)
 	saved.cycle = Patrol.month(state)
 	saved.accepted_location = Patrol.data.accepted_location

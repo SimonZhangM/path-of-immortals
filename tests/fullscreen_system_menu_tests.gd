@@ -66,8 +66,10 @@ func run() -> void:
 	map._location_active = true
 	map.inventory_save_path = directory+"working.json"
 	map.loadout.is_test_save = true
+	map.loadout.growth = map.loadout._growth_for_rank("base.cultivation.mortal")
+	map.loadout.cultivation_rank_id = "base.cultivation.mortal"
 	map.loadout.quests[QuestState.ID].counts.talk = 1
-	map.loadout.knowledge.acquire(map.loadout.registry.library,map.loadout.registry.library.books.keys()[0])
+	map.loadout.knowledge.admit(map.loadout.registry.library,map.loadout.registry.library.books.keys()[0])
 	map.loadout.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	map.loadout.changed.emit()
 	check(MapLoadoutStore.save(map.loadout,map.inventory_save_path).is_empty(),"isolated save ready")

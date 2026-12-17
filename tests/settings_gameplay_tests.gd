@@ -1,6 +1,5 @@
 extends "res://tests/save_actions_tests.gd"
 const Settings = preload("res://scripts/settings/game_settings.gd")
-const Schedule = preload("res://scripts/entry/save_checkpoint_schedule.gd")
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
 const CLINIC_EVENT := "base.map_event.qingshizhen.clinic"
@@ -14,13 +13,12 @@ func apply(patch: Dictionary) -> void:
 func run() -> void:
 	create_timer(60).timeout.connect(func(): quit(2))
 	settings = root.get_node("GameSettings")
-	apply({"background_pause":false,"background_mute":false,"auto_save":true,"quick_save":true,"auto_save_minutes":10})
+	apply({"background_pause":false,"background_mute":false,"auto_save":true,"quick_save":true})
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	var clock = root.get_node("SavePlaytime")
 	clock.set_process(false)
-	_test_schedule()
 	_test_playback()
 	directory = "res://artifacts/settings-gameplay/run-%d/" % Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
@@ -60,25 +58,6 @@ func run() -> void:
 		check(before[index]==after,"real save unchanged: "+real_paths[index])
 	print("SETTINGS GAMEPLAY: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
-
-func _test_schedule() -> void:
-	for minutes in [5,10,15,30]:
-		var schedule := Schedule.new()
-		schedule.configure_preferences(true,float(minutes)*60.0)
-		check(not schedule.advance(float(minutes)*60.0-1.0,false,true),"interval waits until boundary: "+str(minutes))
-		check(schedule.advance(1.0,false,true),"configured interval fires: "+str(minutes))
-	var schedule := Schedule.new()
-	schedule.advance(599,false,false)
-	schedule.configure_preferences(true,300.0)
-	check(schedule.elapsed==0.0 and not schedule.pending and not schedule.advance(1.0,false,true),"interval change restarts countdown")
-	schedule.advance(299,false,false)
-	check(schedule.pending,"unsafe phase holds due checkpoint")
-	schedule.configure_preferences(false,300.0)
-	check(not schedule.pending and schedule.elapsed==0 and not schedule.advance(9999,false,true),"disabled timer discards pending and does not count")
-	schedule.configure_preferences(true,300.0)
-	check(not schedule.advance(299,false,true),"re-enable starts full interval")
-	check(not schedule.advance(100,true,true) and schedule.elapsed==299.0,"pause does not count")
-	check(schedule.advance(1,false,true),"enabled interval resumes after pause")
 
 func _test_playback() -> void:
 	var first := Label.new()
@@ -129,24 +108,11 @@ func _test_snapshots(map: Node, clock: Node) -> void:
 	check(FileAccess.get_sha256(Slots.quick_path())==quick_hash,"disabled retry cannot overwrite old snapshot")
 	var auto_hash: String = FileAccess.get_sha256(Slots.auto_path)
 	apply({"auto_save":false})
-	check(Checkpoints.write(map.loadout,map.inventory_save_path,"auto","timer").is_empty(),"disabled auto exits cleanly")
+	check(Checkpoints.commit_arrival(map.loadout,map.inventory_save_path,true).is_empty() and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"auto disabled keeps previous 02")
+	apply({"auto_save":true})
 	clock._process(9999)
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash and clock.schedule.elapsed==0,"disabled automatic schedule does not save")
-	apply({"auto_save":true,"auto_save_minutes":5})
-	clock._process(299)
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"five-minute clock waits before deadline")
-	map.event_state.phase = "dialogue"
-	map.event_state.active_id = "test.unsafe"
-	clock._process(1)
-	check(clock.schedule.pending and FileAccess.get_sha256(Slots.auto_path)==auto_hash,"due checkpoint waits until free movement")
-	apply({"auto_save_minutes":10})
-	check(not clock.schedule.pending and clock.schedule.elapsed==0,"changing interval clears due request")
-	map.event_state.phase = ""
-	map.event_state.active_id = ""
-	clock._process(599)
-	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"new ten-minute interval starts fresh")
-	clock._process(1)
-	check(Files.read(Slots.auto_path).spirit_stones==222 and not clock.schedule.pending,"enabled timer writes final live state at deadline")
+	check(FileAccess.get_sha256(Slots.auto_path)==auto_hash,"time alone cannot update 02")
+	check(Checkpoints.commit_arrival(map.loadout,map.inventory_save_path,true).is_empty() and Files.read(Slots.auto_path).spirit_stones==222,"arrival writes 02 even when quick is off")
 
 func _test_map_dialogue() -> void:
 	apply({"dialogue_speed":"medium","dialogue_auto":false})
