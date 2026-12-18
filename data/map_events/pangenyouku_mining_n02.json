@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.pangenyouku.mining_n02",
+  "type": "gathering",
+  "point_id": "base.map.quyu.pangenyouku.point.n02",
+  "trigger": "arrival",
+  "title": "北脊灵矿",
+  "item_id": "base.currency.spirit_stones",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-pangenyouku-beijilingkuang.png",
+    "description": "北侧岩脊裂开一道细缝，零星灵石嵌在灰白石层里。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲取外露的灵石，\n省时省力。",
+      "base.gathering.mining_vein": "循着矿脉走向，\n仔细开采灵石。",
+      "base.gathering.mining_deep": "凿开深处岩层，\n搜寻更多灵石。"
+    }
+  },
+  "reward_prefix": "base.map_reward.pangenyouku.mining_n02"
+}

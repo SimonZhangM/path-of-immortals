@@ -47,6 +47,7 @@ var player_world_position := Vector2.ZERO
 var player_location_id := ""
 var catalog = preload("res://scripts/map/world_map_catalog.gd").new()
 var locations: Dictionary = catalog.locations
+var _fog := preload("res://scripts/map/world_map_fog.gd").new(catalog.data)
 var selected_location_id := ""
 var _visited: Dictionary = {}
 var sidebar: Control
@@ -78,6 +79,7 @@ func _init() -> void:
 	map_window.gui_input.connect(_map_input)
 	map_window.set_meta("cursor_hover", _map_cursor_state)
 	map_image = _image("res://assets/map-worldmap.png", map_window)
+	map_image.material = _fog
 	var source := map_image.texture.get_size()
 	var minimum := maxf(map_window.size.x/source.x,map_window.size.y/source.y)
 	zoom_levels.append(minimum)
@@ -88,6 +90,8 @@ func _init() -> void:
 	for location_id: String in locations:
 		var location: Dictionary = locations[location_id]
 		var marker := _trimmed_image(location.marker_texture,map_window,float(location.marker_width))
+		var brightness := float(location.get("marker_brightness", 1.0))
+		marker.self_modulate = Color(brightness, brightness, brightness)
 		marker.name = location.name
 		marker.hide()
 		landmark_markers[location_id] = marker
@@ -109,8 +113,10 @@ func _init() -> void:
 	_build_footer()
 	resized.connect(_layout)
 	visibility_changed.connect(_end_drag)
+	visibility_changed.connect(func(): set_process(is_visible_in_tree()))
 
 func _ready() -> void:
+	set_process(is_visible_in_tree())
 	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null and not settings.settings_changed.is_connected(_refresh_shortcut_hints):
 		settings.settings_changed.connect(_refresh_shortcut_hints)
@@ -246,7 +252,7 @@ func world_position_for(map_id: String) -> Vector2:
 			return Vector2(location.position[0],location.position[1])
 	return map_image.texture.get_size()*0.5
 
-func present(map_id: String = "", visited: Dictionary = {}) -> void:
+func present(map_id: String = "", visited: Dictionary = {}, first_arrival := false) -> void:
 	_end_drag()
 	_refresh_shortcut_hints()
 	_visited = visited.duplicate(true)
@@ -258,6 +264,8 @@ func present(map_id: String = "", visited: Dictionary = {}) -> void:
 	player_location_id = catalog.location_for_map(map_id)
 	for location_id: String in landmark_markers:
 		landmark_markers[location_id].visible = is_location_discovered(location_id)
+		landmark_markers[location_id].modulate.a = 1.0
+	_fog.present(is_location_discovered, player_location_id if first_arrival else "")
 	selected_location_id = ""
 	selection_ring.hide()
 	sidebar.hide()
@@ -274,6 +282,19 @@ func present(map_id: String = "", visited: Dictionary = {}) -> void:
 				select_location(location_id)
 				break
 	_clamp_map()
+	_sync_arrival_markers()
+
+func _process(delta: float) -> void:
+	_fog.advance(delta)
+	if location_marker.modulate.a < 1.0:
+		_sync_arrival_markers()
+
+func _sync_arrival_markers() -> void:
+	var opacity := _fog.marker_opacity()
+	if landmark_markers.has(player_location_id):
+		landmark_markers[player_location_id].modulate.a = opacity
+	location_marker.modulate.a = opacity
+	selection_ring.modulate.a = 0.75 * (opacity if selected_location_id == player_location_id else 1.0)
 
 func is_location_discovered(location_id: String) -> bool:
 	if not locations.has(location_id): return false

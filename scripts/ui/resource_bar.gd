@@ -2,6 +2,7 @@ class_name ResourceBar
 extends Range
 
 var tint := Color.WHITE
+var display_ratio := 0.0
 var _surface: ColorRect
 var _paint: ShaderMaterial
 
@@ -21,5 +22,11 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	_paint.set_shader_parameter("bar_size", size)
-	_paint.set_shader_parameter("fill_ratio", ratio)
 	_paint.set_shader_parameter("tint", tint)
+	set_display_ratio(ratio)
+
+# Presentation only. Resource changes are always committed directly to Range.
+func set_display_ratio(fraction: float) -> void:
+	display_ratio = clampf(fraction, 0.0, 1.0)
+	if _paint != null:
+		_paint.set_shader_parameter("fill_ratio", display_ratio)

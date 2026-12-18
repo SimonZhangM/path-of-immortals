@@ -7,7 +7,7 @@
   "item_id": "base.material.xilutai",
   "reward_prefix": "base.map_reward.xiyuanyaopo.gathering_n13",
   "presentation": {
-    "illustration": "res://assets/tanchuang-xyyp-caiyao-xiqiaoshitai.webp",
+    "illustration": "res://assets/tanchuang-caiyao-xiyuanyaopo-xiqiaoshitai.webp",
     "description": "溪水润泽岩面，石隙间生着湿润的溪露苔。",
     "notes": {
       "base.gathering.quick": "采下近处的溪露苔，\n省时省力。",

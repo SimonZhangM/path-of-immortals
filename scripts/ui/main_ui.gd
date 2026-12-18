@@ -123,6 +123,7 @@ func _open_book_details(book_id: String) -> void:
 	_resume_after_book_details = manager.simulation.state.phase == GameState.Phase.BATTLE and not manager.simulation.clock.paused
 	manager.pause_battle()
 	_book_details = MapTechniqueScreen.new()
+	_book_details.practice_view.experience = int(manager._durable_snapshot.get("growth", {}).get("experience", 0))
 	var preview_all := manager._durable_loadout != null and manager._durable_loadout.can_preview_all_techniques()
 	_book_details.configure(manager.registry.library, leader.knowledge, T01CombatRules.rank(leader),
 		int(manager._durable_snapshot.get("spirit_stones", 0)), null if preview_all else leader.knowledge.admitted_books(manager.registry.library).keys())

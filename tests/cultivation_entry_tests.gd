@@ -26,6 +26,8 @@ func run() -> void:
 	if not made.error.is_empty(): quit(1); return
 	var state: MapLoadoutState = made.state
 	state.growth = CultivationGrowth.initial(2)
+	state.growth.experience = 150
+	state.spirit_stones = 150
 	var legacy := state.snapshot()
 	legacy.erase("learning")
 	check(Files.write(save_path,legacy)==OK,"write inventory without embedded or external learning")
@@ -39,6 +41,13 @@ func run() -> void:
 	check(not manager.equip_known_book("base.cultivation_book.metal_04",Vector2i(2,1),true),"zero-stage original book cannot deploy")
 	check(manager.record_cultivation_achievement("base.cultivation_book.metal_04",1),"record achieved stage through durable command")
 	check(manager.record_cultivation_achievement("base.cultivation_book.metal_04",2),"record second stage")
+	check(not manager.choose_cultivation_branch("base.cultivation_book.metal_04",2,"剑锋"),"branch requires the paid spell")
+	manager.queue_free(); await settle()
+	check(MapLoadoutStore.load_into(state,save_path).is_empty(),"load achieved stages")
+	check(MapLoadoutStore.learn_combat_stage(state,"base.cultivation_book.metal_04",1,"",save_path).is_empty(),"learn from the map before entry")
+	owned_before = state.snapshot().owned_units.duplicate()
+	manager=GameManager.new(); manager.use_saved_loadout=true; manager.loadout_save_path=save_path
+	root.add_child(manager); manager.set_process(false)
 	check(manager.choose_cultivation_branch("base.cultivation_book.metal_04",2,"剑锋"),"branch persists through manager")
 	check(manager.equip_learned_spell("base.spell.metal_01",Vector2i.ZERO),"learned spell independent placement")
 	check(not manager.equip_learned_spell("base.spell.metal_01",Vector2i(1,0)),"real entry rejects duplicate spell")
@@ -46,7 +55,7 @@ func run() -> void:
 	var committed := Files.read(save_path)
 	var disk_knowledge := CultivationKnowledge.new()
 	check(committed.has("learning") and disk_knowledge.restore(committed.learning,content.library,2) and disk_knowledge.snapshot()==expected,"embedded learning restores the exact achieved stages and branch")
-	check(committed.owned_units==owned_before,"learning commits without issuing or losing units")
+	check(committed.owned_units==owned_before and committed.growth.experience==0 and committed.spirit_stones==0,"enhancement charges both without issuing or losing units")
 	check(not FileAccess.file_exists(save_path+".cultivation.json"),"current save needs no learning sidecar")
 	var saved_bytes := FileAccess.get_file_as_bytes(save_path)
 	var blocker := ProjectSettings.globalize_path(save_path+".tmp")
@@ -91,7 +100,7 @@ func run() -> void:
 	check(manager.simulation.state.item_runtime["preview.spell"].activation_count==0,"manual waits at zero in real scene")
 	check(manager.activate_manual("preview.spell"),"real manual activation command")
 	await settle()
-	check(ui.ally_panel.combat_status.text.contains("剑幕 30"),"authoritative sword screen visible")
+	check(ui.ally_panel.status_icons.slots["剑幕"].visible and ui.ally_panel.status_icons.counts["剑幕"].text=="30","authoritative sword screen visible")
 	manager.simulation.timeline.apply_control(manager.party[0],"silence","spells",3_000_000,"fixture",8_000_000)
 	manager._process(0); await settle()
 	check(ui.ally_panel.combat_status.text.contains("沉默"),"control visible with Chinese name")
@@ -133,6 +142,8 @@ func run() -> void:
 			check(manager.simulation.state.item_runtime["preview.spell"].activation_count==1 and manager.party[0].mountain_guard.is_empty() and is_equal_approx(spirit-manager.party[0].spirit,3.0),"dummy's critical spends guard without a second payment")
 		else:
 			manager._process(13)
+		if id=="base.spell.wind_07":
+			check(manager.activate_manual("preview.spell","preview.weapon"),"select a cooling weapon for the first 回风引")
 		check(manager.simulation.configuration_error.is_empty(),"preview settlement "+id)
 		check(manager.simulation.state.item_runtime["preview.spell"].activation_count>0,"preview actually activates "+id)
 		manager.queue_free(); await process_frame

@@ -959,6 +959,29 @@
         "base.map.quyu.qingshihewan.point.n02"
       ]
     },
+    "washed_path": {
+      "map_id": "base.map.quyu.qingshihewan",
+      "point_id": "base.map.quyu.qingshihewan.point.n03",
+      "route_id": "base.map.quyu.qingshihewan.route.r02",
+      "to_point": "base.map.quyu.qingshihewan.point.n02",
+      "progress": 0.491,
+      "requires": ["detour"],
+      "skip_after": ["entrance"],
+      "lines": [
+        "（前头的石阶断了一截，水从缺口直泻而下。你停下脚步，探身看了看。）",
+        "看来前阵子那几场大雨，连路都给冲塌了。",
+        "还好，这块石头能踩……那边还有一块。嘿，这可难不倒我。",
+        "（身后的林子里又传来一声低吼，比方才近了些。）",
+        "得赶紧过去，先到上头那间祠堂里躲躲。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
     "gift_board": {
       "lines": [
         "（沈砚舟又从包裹里取出一方小阵盘，放在薄册旁。）",

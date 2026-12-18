@@ -117,19 +117,28 @@ static func runtime_error(raw: Dictionary) -> String:
 		var combo: Variant = combat.multi_hit
 		if not combo is Dictionary or not ContentRegistry._positive_integer(combo.get("count")) or combo.count > 10 or not ContentRegistry._positive_number(combo.get("interval")) or combo.interval > 60: return "invalid multi-hit attack"
 		if not raw.effects.any(func(e: Dictionary): return e.get("effect") == "damage"): return "multi-hit requires damage"
+		if combo.has("armor_cost") or combo.has("followup_value"):
+			if combo.count != 2 or not ContentRegistry._positive_number(combo.get("armor_cost")) or not ContentRegistry._positive_number(combo.get("followup_value")): return "invalid armor-paid followup"
+	if combat.has("low_hp_armor"):
+		var guard: Variant = combat.low_hp_armor
+		if not guard is Dictionary or not ContentRegistry._positive_integer(guard.get("numerator")) or not ContentRegistry._positive_integer(guard.get("denominator")) or guard.numerator > guard.denominator or not ContentRegistry._positive_number(guard.get("value")): return "invalid low-HP armor"
 	for key in ["combo_accuracy", "combo_advance", "delay_agility"]:
 		if not combat.has(key): continue
 		var link: Variant = combat[key]
 		if not link is Dictionary or not link.get("source") is String: return "invalid linked item"
+		if link.has("requires") and (key != "delay_agility" or not link.requires is String or link.requires in [raw.id, link.source]): return "invalid relay"
 		if key == "combo_accuracy" and (not ContentRegistry._positive_number(link.get("bonus")) or link.bonus > 1): return "invalid followup accuracy"
 		if key == "combo_advance" and (not link.get("target") is String or not ContentRegistry._positive_number(link.get("seconds")) or link.seconds > 86400): return "invalid cooldown advance"
 		if key == "delay_agility" and (not ContentRegistry._positive_integer(link.get("amount")) or not ContentRegistry._positive_integer(link.get("cap")) or link.amount > link.cap): return "invalid agility grant"
+	if combat.has("agility_relay") and not combat.agility_relay is String: return "invalid agility relay target"
 	if combat.has("low_hp_physical_buff"):
 		var buff: Variant = combat.low_hp_physical_buff
 		if not buff is Dictionary or not ContentRegistry._positive_integer(buff.get("numerator")) or not ContentRegistry._positive_integer(buff.get("denominator")) or buff.numerator > buff.denominator or not ContentRegistry._positive_number(buff.get("duration")) or not ContentRegistry._positive_number(buff.get("bonus")) or buff.bonus > 1: return "invalid low-HP physical buff"
 	for effect: Dictionary in raw.effects:
 		if effect.get("effect") not in ["damage", "apply_status", "restore_capped", "restore_ticks", "restore_instant", "restore_armor", "cleanse_toxin", "cleanse_status", "barrier", "resistance", "cast_spell", "prime_item_attack", "delay_cooldown", "talisman_action"]:
 			return "T01 effect is not implemented: " + str(effect.get("effect"))
+		if effect.get("effect") in ["prime_item_attack", "delay_cooldown"] and effect.get("gate") == "hit":
+			if not raw.effects.any(func(e: Dictionary): return e.get("effect") == "damage"): return "hit gate requires an attack"
 		if effect.get("effect") == "damage":
 			var chance: Variant = combat.get("hit_chance")
 			if not (chance is float or chance is int) or not is_finite(chance) or chance < 0 or chance > 1 or effect.get("damage_type") not in EffectSystem.ARMOR_MULTIPLIERS:
@@ -146,8 +155,12 @@ static func valid_effect(e: Dictionary) -> bool:
 			return e.get("trigger") == "on_activate" and not status_element(e.get("status", "")).is_empty() and not is_buff(e.status) and ContentRegistry._positive_integer(e.get("value"))
 		"talisman_action": return TalismanRules.valid_effect(e)
 		"delay_cooldown":
+			if e.get("gate", "always") not in ["always", "hit"] or not e.get("rotating_only", false) is bool: return false
 			return e.get("trigger") == "on_activate" and e.get("target") == "enemy" and e.get("item_scope") in ["attack_items", "all_items"] and e.get("selection") in ["earliest_ready_one", "all"] and ContentRegistry._positive_number(e.get("seconds")) and e.seconds <= 86400
 		"prime_item_attack":
+			if e.get("gate", "always") not in ["always", "hit"]: return false
+			if e.has("attached_element") or e.has("duration"):
+				if not e.get("attached_element") is String or not ContentRegistry._positive_number(e.get("duration")) or e.duration > 86400: return false
 			return e.get("trigger") == "on_activate" and e.get("target_item") is String and e.target_item.begins_with("base.") and e.get("target_name") is String and ContentRegistry._positive_number(e.get("value"))
 		"cast_spell":
 			return e.get("trigger") == "on_activate" and e.get("opcode") in CultivationLibrary.OPCODES

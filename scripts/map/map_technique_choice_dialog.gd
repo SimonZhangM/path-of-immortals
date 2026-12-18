@@ -53,11 +53,13 @@ func _init() -> void:
 # Future caller supplies standard item-card records; no legacy test books are
 # silently exposed as learnable cultivation techniques.
 func present_techniques(records: Array[Dictionary], current: String) -> void:
-	ItemTooltipHost.for_control(self).dismiss()
+	if is_inside_tree(): ItemTooltipHost.for_control(self).dismiss()
 	multiple = false
 	error_label.hide()
 	selected_id=current if records.any(func(record): return record.id==current) else ""
-	for card in cards: card.free()
+	for card in cards:
+		if card.get_parent()==grid: grid.remove_child(card)
+		card.queue_free()
 	cards.clear()
 	for record in records:
 		var card:=MapInventoryItemCard.new()

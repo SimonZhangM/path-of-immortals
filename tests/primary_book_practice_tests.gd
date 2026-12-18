@@ -85,7 +85,7 @@ func run() -> void:
 	state.knowledge.admit(library, GENERAL)
 	screen.refresh_admitted_books()
 	screen.focus_book(GENERAL)
-	check(screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "wrong root is disabled without a hint caption")
+	check(not screen.primary_button.disabled and screen.primary_hint.text.is_empty(), "different root still permits primary practice")
 	var realm: int = state.growth.realm
 	state.growth.realm = 0
 	screen.focus_book(PASSIVE)
@@ -165,7 +165,7 @@ func run() -> void:
 	var limited: Dictionary = game._durable_snapshot.learning
 	check(limited.learned[SPELL_BOOK].level == 1 and is_equal_approx(limited.practice[SPELL_BOOK],0.27), "only the actual 0.37 is awarded across stage rollover")
 	var spell: Dictionary = library.spells.values().filter(func(s): return s.book_id == SPELL_BOOK and int(s.learned_at_book_level) == 1)[0]
-	check(game._durable_snapshot.owned_units.values().count(spell.id) == 1 and limited.practice[PASSIVE] == settled.learning.practice[PASSIVE], "one unlocked spell and no gain on former primary")
+	check(limited.learned[SPELL_BOOK].spell_ranks.is_empty() and spell.id not in game._durable_snapshot.owned_units.values() and limited.practice[PASSIVE] == settled.learning.practice[PASSIVE], "victory completes practice without granting the spell or adding to the former primary")
 	flow._battle_id = "test.primary.at-cap"
 	check(flow._award_victory().is_empty() and game._durable_snapshot.learning == limited, "zero credited cultivation at cap gives zero practice")
 	for result in ["retreat","defeat","draw"]:
@@ -270,4 +270,4 @@ func check_partial_day(map: Node, event: Dictionary) -> void:
 	check(state.restore(raw).is_empty(), "return to carried primary")
 	state.growth.roots = ["water"]
 	session.begin(event, "technique", 5, 0)
-	check(session.bind(state, map.player_status, path) and session.selected_ids.is_empty() and session.waiting_for_books and not session.select_books([PASSIVE]), "carried primary without its root is ineligible")
+	check(session.bind(state, map.player_status, path) and session.selected_ids == [PASSIVE] and not session.waiting_for_books and session.select_books([PASSIVE]), "carried primary remains selectable without its root")

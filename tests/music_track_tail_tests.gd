@@ -77,13 +77,32 @@ func run() -> void:
 	check(not battle.music.playing, "one-shot music still ends normally")
 	battle.queue_free()
 	manager.free()
-	for map_id in ["base.map.quyu.diecuifeng", "base.map.quyu.qinglanshandao", "base.map.quyu.qingshihewan", ""]:
+	var cave_track := load("res://assets/bgm-wumingguci1.mp3") as AudioStreamMP3
+	for region in ["wumingjiuci", "pangenyouku"]:
+		var region_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/%s.json" % region))
+		check(region_definition.music == ["res://assets/bgm-wumingguci1.mp3"], "shared map playlist: " + region)
+		check(presentation.validate_music(region_definition).is_empty(), "shared map playlist validates: " + region)
+		presentation.enter_map(region_definition, 0.0)
+		var stream := presentation.music.stream as AudioStreamMP3
+		check(presentation.music.playing and stream != null and stream.data == cave_track.data, "shared map track plays: " + region)
+	presentation.music.stop()
+
+	var regional_tracks := {
+		"base.map.quyu.diecuifeng": "battle.mp3",
+		"base.map.quyu.hepandaotian": "battle2.mp3",
+		"base.map.quyu.pangenyouku": "battle-bgm3.mp3",
+		"base.map.quyu.wumingjiuci": "battle-bgm3.mp3",
+		"base.map.quyu.qinglanshandao": "battle2.mp3",
+		"base.map.quyu.qingshihewan": "battle.mp3",
+		"": "battle.mp3",
+	}
+	for map_id in regional_tracks:
 		var regional_manager := GameManager.new()
 		var regional_audio := GameAudio.new()
 		root.add_child(regional_audio)
 		regional_audio.configure(regional_manager, true, map_id)
 		regional_audio.start_music()
-		var expected_path := "res://assets/battle2.mp3" if map_id in ["base.map.quyu.diecuifeng", "base.map.quyu.qinglanshandao"] else "res://assets/battle.mp3"
+		var expected_path := "res://assets/" + str(regional_tracks[map_id])
 		var expected := load(expected_path) as AudioStreamMP3
 		check(regional_audio.music.stream.data == expected.data and regional_audio.music.stream.loop, "regional battle track: " + map_id)
 		regional_audio.play_victory()

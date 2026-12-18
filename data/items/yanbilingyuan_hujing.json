@@ -1,17 +1,18 @@
 {
   "id": "base.organ.yanbilingyuan_hujing",
-  "name": "护境",
+  "name": "护境猿心",
   "type": "item",
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "身体核心"
   ],
   "size": [
     1,
     1
   ],
-  "icon": "res://assets/item-enemy-yanbilingyuan-hujing.webp",
+  "icon": "res://assets/item-enemy-yanbilingyuan-hujingyuanxin.png",
   "cooldown": 0,
   "stamina_cost": 0,
   "spirit_cost": 0,
@@ -27,10 +28,11 @@
       "denominator": 5,
       "duration": 8,
       "bonus": 0.2
-    }
+    },
+    "action_name": "护境"
   },
   "effects": [],
   "material_tags": [
-    "base.material_type.spirit_energy"
+    "base.material_type.animal_tissue"
   ]
 }

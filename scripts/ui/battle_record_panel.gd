@@ -4,6 +4,7 @@ const DESIGN_SIZE := Vector2(1120, 884)
 const FONT := preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 const FONT_SIZE := 18
 const FILTERS := [["all", "全部"], ["me", "我方"], ["enemy", "敌方"], ["damage", "伤害"], ["recovery", "治疗"], ["buff", "增益"], ["debuff", "减益"]]
+const ENEMY_FRAMES := preload("res://scripts/presentation/enemy_portrait_frames.gd")
 const PLAYER_PORTRAITS := preload("res://scripts/presentation/player_portrait_frames.gd")
 const FACE_CROP := Rect2(154, 125, 228, 228)
 const CLOSE_CENTER := Vector2(1078, 56.5)
@@ -339,6 +340,7 @@ func _portrait(actor: Dictionary) -> Control:
 	slot.mouse_filter = MOUSE_FILTER_IGNORE
 	var frame := _image(slot, load("res://assets/map-dot3.webp"))
 	frame.size = Vector2(30, 30)
+	if actor.get("side", 0) == 1: ENEMY_FRAMES.show_attribute(frame, actor, true)
 	var gender: String = actor.get("gender", "male")
 	var key: String = gender + ":" + actor.rank if actor.player else actor.portrait
 	if not _portraits.has(key):

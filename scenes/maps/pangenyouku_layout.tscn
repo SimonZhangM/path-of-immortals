@@ -1,0 +1,1259 @@
+[gd_scene load_steps=72 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/map-quyu-pangenyouku.png" id="bg"]
+[ext_resource type="Script" path="res://scripts/map/pangenyouku_effects.gd" id="cave_fx"]
+[ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
+
+[ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="point"]
+
+[ext_resource type="Script" path="res://scripts/map/map_route.gd" id="route"]
+
+[ext_resource type="Texture2D" path="res://assets/map-dot2.webp" id="hex"]
+
+[ext_resource type="Texture2D" path="res://assets/map-dot5.webp" id="square"]
+
+[ext_resource type="Texture2D" path="res://assets/map-dot3.webp" id="circle"]
+
+[ext_resource type="Texture2D" path="res://assets/map-dot1.webp" id="diamond"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-zhiwu.webp" id="plant"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-baoxiang.webp" id="chest"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-xiuxi-shiwai.webp" id="rest"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-zaoyuzhan.webp" id="enemy"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-zuo.webp" id="exit"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-you.webp" id="exit_right"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-kuangshi.webp" id="ore"]
+
+[sub_resource type="AtlasTexture" id="Atlas_hex"]
+atlas = ExtResource("hex")
+region = Rect2(31, 19, 302, 330)
+
+[sub_resource type="AtlasTexture" id="Atlas_square"]
+atlas = ExtResource("square")
+region = Rect2(37, 44, 288, 280)
+
+[sub_resource type="AtlasTexture" id="Atlas_circle"]
+atlas = ExtResource("circle")
+region = Rect2(28, 32, 316, 311)
+
+[sub_resource type="AtlasTexture" id="Atlas_diamond"]
+atlas = ExtResource("diamond")
+region = Rect2(11.0, 16.0, 346.0, 341.0)
+
+[sub_resource type="AtlasTexture" id="Atlas_plant"]
+atlas = ExtResource("plant")
+region = Rect2(12, 13, 280, 274)
+
+[sub_resource type="AtlasTexture" id="Atlas_chest"]
+atlas = ExtResource("chest")
+region = Rect2(5, 57, 289, 225)
+
+[sub_resource type="AtlasTexture" id="Atlas_rest"]
+atlas = ExtResource("rest")
+region = Rect2(22, 10, 258, 283)
+
+[sub_resource type="AtlasTexture" id="Atlas_enemy"]
+atlas = ExtResource("enemy")
+region = Rect2(23, 15, 254, 283)
+
+[sub_resource type="AtlasTexture" id="Atlas_exit"]
+atlas = ExtResource("exit")
+region = Rect2(15, 19, 270, 272)
+
+[sub_resource type="AtlasTexture" id="Atlas_ore"]
+atlas = ExtResource("ore")
+region = Rect2(19, 8, 258, 284)
+
+[sub_resource type="AtlasTexture" id="Atlas_exit_right"]
+atlas = ExtResource("exit_right")
+region = Rect2(15, 19, 270, 272)
+
+[sub_resource type="Curve2D" id="Curve_1"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 13.0371, -11.2988, 241.6211, 1510.5664, -24.6257, 18.8314, 24.6257, -18.8314, 319.8438, 1442.7734, -24.3359, 12.4577, 24.3359, -12.4577, 389.3750, 1397.5781, -29.8405, 13.6165, 29.8405, -13.6165, 465.8594, 1368.0273, -29.8405, 17.3828, 29.8405, -17.3828, 568.4180, 1315.8789, -12.7474, 8.6914, 0.0000, 0.0000, 644.9023, 1263.7305)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_2"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 0.2897, -10.4297, 644.9023, 1263.7305, 1.7383, 21.7285, -1.7383, -21.7285, 646.6406, 1201.1523, 3.7663, 20.2799, -3.7663, -20.2799, 634.4727, 1133.3594, 1.7383, 8.9811, 0.0000, 0.0000, 624.0430, 1079.4727)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_3"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -12.1680, -2.6074, 624.0430, 1079.4727, 32.4479, 3.1868, -32.4479, -3.1868, 551.0352, 1063.8281, 28.6816, -2.0280, -28.6816, 2.0280, 429.3555, 1060.3516, 16.5137, -7.2428, -16.5137, 7.2428, 378.9453, 1075.9961, 13.9062, -6.3737, -13.9062, 6.3737, 330.2734, 1103.8086, 5.7943, -1.7383, 0.0000, 0.0000, 295.5078, 1114.2383)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_4"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 7.8223, -5.7943, 624.0430, 1079.4727, -13.6165, 11.5885, 13.6165, -11.5885, 670.9766, 1044.7070, -18.2520, 12.7474, 18.2520, -12.7474, 705.7422, 1009.9414, -21.1491, 18.2520, 21.1491, -18.2520, 780.4883, 968.2227, -8.6914, 11.2988, 0.0000, 0.0000, 832.6367, 900.4297)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_5"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 6.9531, -7.8223, 832.6367, 900.4297, -9.8503, 18.5417, 9.8503, -18.5417, 874.3555, 853.4961, -1.1589, 17.3828, 1.1589, -17.3828, 891.7383, 789.1797, 6.6634, 10.4297, -6.6634, -10.4297, 881.3086, 749.1992, 14.1960, 6.6634, -14.1960, -6.6634, 851.7578, 726.6016, 13.6165, 7.2428, -13.6165, -7.2428, 796.1328, 709.2188, 4.3457, 4.3457, 0.0000, 0.0000, 770.0586, 683.1445)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve_6"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -7.2428, -9.2708, 770.0586, 683.1445, 12.4577, 19.7005, -12.4577, -19.7005, 726.6016, 627.5195, 6.9531, 21.1491, -6.9531, -21.1491, 695.3125, 564.9414, 1.7383, 10.7194, 0.0000, 0.0000, 684.8828, 500.6250)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_7"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -10.4297, 1.1589, 684.8828, 500.6250, 19.9902, -0.2897, -19.9902, 0.2897, 622.3047, 507.5781, 22.5977, 9.8503, -22.5977, -9.8503, 564.9414, 502.3633, 22.8874, 10.7194, -22.8874, -10.7194, 486.7188, 448.4766, 25.2051, 3.4766, -25.2051, -3.4766, 427.6172, 438.0469, 15.3548, 1.7383, 0.0000, 0.0000, 335.4883, 427.6172)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_8"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -10.7194, 8.6914, 335.4883, 427.6172, 17.6725, -17.6725, -17.6725, 17.6725, 271.1719, 479.7656, 12.1680, -16.2240, -12.1680, 16.2240, 229.4531, 533.6523, 4.6354, -16.2240, -4.6354, 16.2240, 198.1641, 577.1094, -3.1868, -17.3828, 3.1868, 17.3828, 201.6406, 630.9961, -2.6074, -8.4017, 0.0000, 0.0000, 217.2852, 681.4062)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_9"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 16.8034, -8.6914, 335.4883, 427.6172, -24.6257, 17.6725, 24.6257, -17.6725, 436.3086, 375.4688, -17.9622, 16.2240, 17.9622, -16.2240, 483.2422, 321.5820, -10.1400, 7.2428, 0.0000, 0.0000, 544.0820, 278.1250)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_10"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 7.8223, 5.5046, 544.0820, 278.1250, -17.0931, -17.0931, 17.0931, 17.0931, 591.0156, 311.1523, -9.2708, -11.5885, 0.0000, 0.0000, 646.6406, 380.6836)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_11"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 3.1868, 9.5605, 646.6406, 380.6836, -6.3737, -19.9902, 6.3737, 19.9902, 665.7617, 438.0469, -3.1868, -10.4297, 0.0000, 0.0000, 684.8828, 500.6250)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_12"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 17.0931, -3.7663, 684.8828, 500.6250, -31.5788, 13.3268, 31.5788, -13.3268, 787.4414, 478.0273, -22.5977, 14.4857, 22.5977, -14.4857, 874.3555, 420.6641, -18.2520, 13.9062, 18.2520, -13.9062, 923.0273, 391.1133, -18.2520, 12.7474, 18.2520, -12.7474, 983.8672, 337.2266, -15.6445, 8.4017, 15.6445, -8.4017, 1032.5391, 314.6289, -7.5326, 4.6354, 0.0000, 0.0000, 1077.7344, 286.8164)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve_13"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 2.3177, -7.5326, 1077.7344, 286.8164, -1.1589, 11.8783, 1.1589, -11.8783, 1091.6406, 241.6211, 8.4017, 7.5326, -8.4017, -7.5326, 1084.6875, 215.5469, 16.8034, 9.8503, -16.8034, -9.8503, 1041.2305, 196.4258, 9.5605, 6.6634, 0.0000, 0.0000, 983.8672, 156.4453)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_14"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.9811, 6.6634, 1077.7344, 286.8164, -18.8314, -9.8503, 18.8314, 9.8503, 1131.6211, 326.7969, -20.2799, -8.9811, 20.2799, 8.9811, 1190.7227, 345.9180, -19.9902, -8.9811, 19.9902, 8.9811, 1253.3008, 380.6836, -19.4108, -6.0840, 19.4108, 6.0840, 1310.6641, 399.8047, -18.8314, -0.5794, 18.8314, 0.5794, 1369.7656, 417.1875, -15.9342, 6.9531, 15.9342, -6.9531, 1423.6523, 403.2812, -6.9531, 4.6354, 0.0000, 0.0000, 1465.3711, 375.4688)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve_15"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 10.4297, 2.6074, 1465.3711, 375.4688, -31.2891, -10.7194, 31.2891, 10.7194, 1527.9492, 391.1133, -32.7376, -14.1960, 32.7376, 14.1960, 1653.1055, 439.7852, -29.2611, -11.2988, 29.2611, 11.2988, 1724.3750, 476.2891, -30.1302, -6.9531, 30.1302, 6.9531, 1828.6719, 507.5781, -12.7474, -1.7383, 0.0000, 0.0000, 1905.1562, 518.0078)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_16"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -1.7383, -10.1400, 1905.1562, 518.0078, 0.0000, 18.2520, 0.0000, -18.2520, 1894.7266, 457.1680, -7.2428, 16.2240, 7.2428, -16.2240, 1905.1562, 408.4961, -5.5046, 8.1120, 0.0000, 0.0000, 1938.1836, 359.8242)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_17"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 15.9342, -0.2897, 1905.1562, 518.0078, -33.0273, 4.6354, 33.0273, -4.6354, 2000.7617, 516.2695, -25.7845, 5.7943, 25.7845, -5.7943, 2103.3203, 490.1953, -18.2520, 6.6634, 18.2520, -6.6634, 2155.4688, 481.5039, -18.8314, 13.6165, 18.8314, -13.6165, 2212.8320, 450.2148, -9.2708, 8.4017, 0.0000, 0.0000, 2268.4570, 399.8047)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_18"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -8.6914, 11.2988, 1905.1562, 518.0078, 22.3079, -19.9902, -22.3079, 19.9902, 1853.0078, 585.8008, 19.4108, -20.2799, -19.4108, 20.2799, 1771.3086, 637.9492, 5.7943, -11.5885, 0.0000, 0.0000, 1736.5430, 707.4805)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_19"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -2.8971, 13.0371, 1736.5430, 707.4805, 8.4017, -22.0182, -8.4017, 22.0182, 1719.1602, 785.7031, 5.5046, -8.9811, 0.0000, 0.0000, 1686.1328, 839.5898)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_20"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -8.1120, 4.6354, 1686.1328, 839.5898, 20.5697, -8.4017, -20.5697, 8.4017, 1637.4609, 867.4023, 25.2051, -11.5885, -25.2051, 11.5885, 1562.7148, 890.0000, 15.0651, -12.4577, -15.0651, 12.4577, 1486.2305, 936.9336, 0.8691, -11.5885, -0.8691, 11.5885, 1472.3242, 964.7461, -1.4486, -6.9531, 0.0000, 0.0000, 1481.0156, 1006.4648)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_21"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -4.3457, 9.2708, 1481.0156, 1006.4648, 13.6165, -14.4857, -13.6165, 14.4857, 1454.9414, 1062.0898, 21.4388, -11.2988, -21.4388, 11.2988, 1399.3164, 1093.3789, 12.1680, -6.0840, 0.0000, 0.0000, 1326.3086, 1129.8828)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_22"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -10.7194, 6.0840, 1326.3086, 1129.8828, 13.6165, -11.2988, -13.6165, 11.2988, 1261.9922, 1166.3867, 2.0280, -11.5885, -2.0280, 11.5885, 1244.6094, 1197.6758, -7.2428, -11.2988, 7.2428, 11.2988, 1249.8242, 1235.9180, -17.9622, -8.6914, 17.9622, 8.6914, 1288.0664, 1265.4688, -17.6725, -8.4017, 17.6725, 8.4017, 1357.5977, 1288.0664, -13.0371, -9.5605, 13.0371, 9.5605, 1394.1016, 1315.8789, -6.9531, -4.9251, 0.0000, 0.0000, 1435.8203, 1345.4297)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve_23"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.6914, 7.2428, 1481.0156, 1006.4648, -19.4108, -13.9062, 19.4108, 13.9062, 1533.1641, 1049.9219, -10.7194, -6.6634, 0.0000, 0.0000, 1597.4805, 1089.9023)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_24"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 2.3177, 6.3737, 1597.4805, 1089.9023, -2.8971, -13.3268, 2.8971, 13.3268, 1611.3867, 1128.1445, -2.0280, -13.9062, 2.0280, 13.9062, 1614.8633, 1169.8633, 1.4486, -11.5885, -1.4486, 11.5885, 1623.5547, 1211.5820, 2.8971, -4.6354, 0.0000, 0.0000, 1606.1719, 1239.3945)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_25"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 11.2988, -5.5046, 1606.1719, 1239.3945, -21.1491, 10.1400, 21.1491, -10.1400, 1673.9648, 1206.3672, -9.8503, 4.6354, 0.0000, 0.0000, 1733.0664, 1178.5547)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_26"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -7.5326, 8.4017, 1606.1719, 1239.3945, 16.2240, -13.0371, -16.2240, 13.0371, 1560.9766, 1289.8047, 20.8594, -9.2708, -20.8594, 9.2708, 1508.8281, 1317.6172, 12.1680, -4.6354, 0.0000, 0.0000, 1435.8203, 1345.4297)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_27"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 15.6445, -6.3737, 1597.4805, 1089.9023, -26.9434, 11.2988, 26.9434, -11.2988, 1691.3477, 1051.6602, -31.5788, 10.7194, 31.5788, -10.7194, 1759.1406, 1022.1094, -37.3730, 11.0091, 37.3730, -11.0091, 1880.8203, 987.3438, -25.2051, 11.0091, 25.2051, -11.0091, 1983.3789, 956.0547, -9.8503, 10.7194, 9.8503, -10.7194, 2032.0508, 921.2891, -1.1589, 9.8503, 1.1589, -9.8503, 2042.4805, 891.7383, 0.5794, 4.9251, 0.0000, 0.0000, 2039.0039, 862.1875)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve_28"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -5.5046, -4.9251, 2039.0039, 862.1875, 12.4577, 7.8223, -12.4577, -7.8223, 2005.9766, 832.6367, 12.4577, 8.9811, -12.4577, -8.9811, 1964.2578, 815.2539, 18.2520, 11.0091, -18.2520, -11.0091, 1931.2305, 778.7500, 25.7845, 8.1120, -25.7845, -8.1120, 1854.7461, 749.1992, 19.7005, 6.9531, -19.7005, -6.9531, 1776.5234, 730.0781, 6.6634, 3.7663, 0.0000, 0.0000, 1736.5430, 707.4805)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve_29"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 11.5885, -3.4766, 2039.0039, 862.1875, -22.3079, 5.5046, 22.3079, -5.5046, 2108.5352, 841.3281, -22.3079, 4.3457, 22.3079, -4.3457, 2172.8516, 829.1602, -11.5885, 2.3177, 0.0000, 0.0000, 2242.3828, 815.2539)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_30"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -8.6914, -5.2148, 2242.3828, 815.2539, 9.2708, 10.4297, -9.2708, -10.4297, 2190.2344, 783.9648, -4.3457, 8.4017, 4.3457, -8.4017, 2186.7578, 752.6758, -14.1960, 7.5326, 14.1960, -7.5326, 2216.3086, 733.5547, -9.2708, 4.3457, 0.0000, 0.0000, 2271.9336, 707.4805)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_31"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 9.5605, 2.6074, 2242.3828, 815.2539, -24.6257, -8.1120, 24.6257, 8.1120, 2299.7461, 830.8984, -25.7845, -5.2148, 25.7845, 5.2148, 2390.1367, 863.9258, -20.5697, 4.0560, 20.5697, -4.0560, 2454.4531, 862.1875, -9.8503, 3.7663, 0.0000, 0.0000, 2513.5547, 839.5898)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_32"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.6914, 3.1868, 1606.1719, 1239.3945, -19.7005, -8.1120, 19.7005, 8.1120, 1658.3203, 1258.5156, -17.6725, -10.7194, 17.6725, 10.7194, 1724.3750, 1288.0664, -14.4857, -10.4297, 14.4857, 10.4297, 1764.3555, 1322.8320, -22.5977, -17.6725, 22.5977, 17.6725, 1811.2891, 1350.6445, -26.9434, -21.1491, 26.9434, 21.1491, 1899.9414, 1428.8672, -20.2799, -14.7754, 20.2799, 14.7754, 1972.9492, 1477.5391, -8.1120, -6.6634, 0.0000, 0.0000, 2021.6211, 1517.5195)
+}
+point_count = 8
+
+[sub_resource type="Curve2D" id="Curve_33"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.9811, -2.0280, 2021.6211, 1517.5195, -18.2520, 9.2708, 18.2520, -9.2708, 2075.5078, 1505.3516, -17.0931, 13.9062, 17.0931, -13.9062, 2131.1328, 1461.8945, -7.8223, 6.6634, 0.0000, 0.0000, 2178.0664, 1421.9141)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_34"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 8.6914, -8.1120, 2178.0664, 1421.9141, -14.7754, 14.4857, 14.7754, -14.4857, 2230.2148, 1373.2422, -10.4297, 17.6725, 10.4297, -17.6725, 2266.7188, 1335.0000, -4.3457, 11.2988, 0.0000, 0.0000, 2292.7930, 1267.2070)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_35"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -9.5605, -4.6354, 2178.0664, 1421.9141, 15.6445, 8.6914, -15.6445, -8.6914, 2120.7031, 1394.1016, 8.6914, 12.7474, -8.6914, -12.7474, 2084.1992, 1369.7656, 2.6074, 8.6914, 0.0000, 0.0000, 2068.5547, 1317.6172)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_36"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -4.3457, 6.9531, 2021.6211, 1517.5195, 13.9062, -10.4297, -13.9062, 10.4297, 1995.5469, 1559.2383, 17.3828, -7.8223, -17.3828, 7.8223, 1938.1836, 1580.0977, 18.5417, -7.8223, -18.5417, 7.8223, 1891.2500, 1606.1719, 10.7194, -3.4766, 0.0000, 0.0000, 1826.9336, 1627.0312)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_37"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -7.2428, 3.7663, 1826.9336, 1627.0312, 20.2799, -6.3737, -20.2799, 6.3737, 1783.4766, 1649.6289, 22.8874, -5.2148, -22.8874, 5.2148, 1705.2539, 1665.2734, 24.9154, -2.6074, -24.9154, 2.6074, 1646.1523, 1680.9180, 21.1491, 2.6074, -21.1491, -2.6074, 1555.7617, 1680.9180, 12.1680, 10.1400, -12.1680, -10.1400, 1519.2578, 1665.2734, 6.0840, 7.5326, 0.0000, 0.0000, 1482.7539, 1620.0781)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve_38"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 9.5605, -8.4017, 1482.7539, 1620.0781, -19.9902, 16.2240, 19.9902, -16.2240, 1540.1172, 1569.6680, -17.3828, 11.2988, 17.3828, -11.2988, 1602.6953, 1522.7344, -6.9531, 3.4766, 0.0000, 0.0000, 1644.4141, 1501.8750)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_39"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -12.1680, -4.0560, 1482.7539, 1620.0781, 25.4948, 8.6914, -25.4948, -8.6914, 1409.7461, 1595.7422, 20.5697, 8.1120, -20.5697, -8.1120, 1329.7852, 1567.9297, 15.0651, 9.5605, -15.0651, -9.5605, 1286.3281, 1547.0703, 16.8034, 13.9062, -16.8034, -13.9062, 1239.3945, 1510.5664, 8.9811, 7.8223, 0.0000, 0.0000, 1185.5078, 1463.6328)
+}
+point_count = 6
+
+[sub_resource type="Curve2D" id="Curve_40"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, 13.6165, -2.8971, 1185.5078, 1463.6328, -28.1022, 7.5326, 28.1022, -7.5326, 1267.2070, 1446.2500, -23.7565, 11.0091, 23.7565, -11.0091, 1354.1211, 1418.4375, -13.6165, 12.1680, 13.6165, -12.1680, 1409.7461, 1380.1953, -4.3457, 5.7943, 0.0000, 0.0000, 1435.8203, 1345.4297)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_41"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -13.9062, 0.0000, 1185.5078, 1463.6328, 28.1022, 4.6354, -28.1022, -4.6354, 1102.0703, 1463.6328, 14.1960, 4.6354, 0.0000, 0.0000, 1016.8945, 1435.8203)
+}
+point_count = 3
+
+[sub_resource type="Curve2D" id="Curve_42"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -11.8783, -4.3457, 1016.8945, 1435.8203, 26.0742, 9.5605, -26.0742, -9.5605, 945.6250, 1409.7461, 25.2051, 12.4577, -25.2051, -12.4577, 860.4492, 1378.4570, 20.2799, 10.1400, -20.2799, -10.1400, 794.3945, 1335.0000, 18.2520, 8.9811, -18.2520, -8.9811, 738.7695, 1317.6172, 15.6445, 8.9811, -15.6445, -8.9811, 684.8828, 1281.1133, 6.6634, 2.8971, 0.0000, 0.0000, 644.9023, 1263.7305)
+}
+point_count = 7
+
+[sub_resource type="Curve2D" id="Curve_43"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -2.8971, 12.1680, 1016.8945, 1435.8203, 5.7943, -17.0931, -5.7943, 17.0931, 999.5117, 1508.8281, 8.6914, -9.5605, -8.6914, 9.5605, 982.1289, 1538.3789, 17.6725, -5.7943, -17.6725, 5.7943, 947.3633, 1566.1914, 11.8783, -1.1589, 0.0000, 0.0000, 876.0938, 1573.1445)
+}
+point_count = 5
+
+[sub_resource type="Curve2D" id="Curve_44"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -8.4017, 2.0280, 876.0938, 1573.1445, 15.9342, -4.9251, -15.9342, 4.9251, 825.6836, 1585.3125, 25.2051, -3.1868, -25.2051, 3.1868, 780.4883, 1602.6953, 33.0273, 0.5794, -33.0273, -0.5794, 674.4531, 1604.4336, 26.6536, 4.0560, -26.6536, -4.0560, 582.3242, 1599.2188, 11.2988, 3.1868, 0.0000, 0.0000, 514.5312, 1580.0977)
+}
+point_count = 6
+
+[node name="PangenyoukuLayout" type="Node2D"]
+texture_filter = 4
+
+[node name="Background" type="Sprite2D" parent="."]
+texture = ExtResource("bg")
+centered = false
+script = ExtResource("cave_fx")
+metadata/_edit_lock_ = true
+
+[node name="Routes" type="Node2D" parent="."]
+
+[node name="R01_N08_N16" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_1")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r01"
+start_point = NodePath("../../Points/N08")
+end_point = NodePath("../../Points/N16")
+
+[node name="R02_N16_N31" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_2")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r02"
+start_point = NodePath("../../Points/N16")
+end_point = NodePath("../../Points/N31")
+
+[node name="R03_N31_N05" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_3")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r03"
+start_point = NodePath("../../Points/N31")
+end_point = NodePath("../../Points/N05")
+
+[node name="R04_N31_N17" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_4")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r04"
+start_point = NodePath("../../Points/N31")
+end_point = NodePath("../../Points/N17")
+
+[node name="R05_N17_N10" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_5")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r05"
+start_point = NodePath("../../Points/N17")
+end_point = NodePath("../../Points/N10")
+
+[node name="R06_N10_N19" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_6")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r06"
+start_point = NodePath("../../Points/N10")
+end_point = NodePath("../../Points/N19")
+
+[node name="R07_N19_N18" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_7")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r07"
+start_point = NodePath("../../Points/N19")
+end_point = NodePath("../../Points/N18")
+
+[node name="R08_N18_N32" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_8")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r08"
+start_point = NodePath("../../Points/N18")
+end_point = NodePath("../../Points/N32")
+
+[node name="R09_N18_N13" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_9")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r09"
+start_point = NodePath("../../Points/N18")
+end_point = NodePath("../../Points/N13")
+
+[node name="R10_N13_N33" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_10")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r10"
+start_point = NodePath("../../Points/N13")
+end_point = NodePath("../../Points/N33")
+
+[node name="R11_N33_N19" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_11")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r11"
+start_point = NodePath("../../Points/N33")
+end_point = NodePath("../../Points/N19")
+
+[node name="R12_N19_N20" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_12")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r12"
+start_point = NodePath("../../Points/N19")
+end_point = NodePath("../../Points/N20")
+
+[node name="R13_N20_N14" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_13")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r13"
+start_point = NodePath("../../Points/N20")
+end_point = NodePath("../../Points/N14")
+
+[node name="R14_N20_N02" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_14")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r14"
+start_point = NodePath("../../Points/N20")
+end_point = NodePath("../../Points/N02")
+
+[node name="R15_N02_N21" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_15")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r15"
+start_point = NodePath("../../Points/N02")
+end_point = NodePath("../../Points/N21")
+
+[node name="R16_N21_N34" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_16")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r16"
+start_point = NodePath("../../Points/N21")
+end_point = NodePath("../../Points/N34")
+
+[node name="R17_N21_N15" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_17")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r17"
+start_point = NodePath("../../Points/N21")
+end_point = NodePath("../../Points/N15")
+
+[node name="R18_N21_N35" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_18")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r18"
+start_point = NodePath("../../Points/N21")
+end_point = NodePath("../../Points/N35")
+
+[node name="R19_N35_N11" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_19")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r19"
+start_point = NodePath("../../Points/N35")
+end_point = NodePath("../../Points/N11")
+
+[node name="R20_N11_N23" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_20")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r20"
+start_point = NodePath("../../Points/N11")
+end_point = NodePath("../../Points/N23")
+
+[node name="R21_N23_N01" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_21")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r21"
+start_point = NodePath("../../Points/N23")
+end_point = NodePath("../../Points/N01")
+
+[node name="R22_N01_N26" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_22")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r22"
+start_point = NodePath("../../Points/N01")
+end_point = NodePath("../../Points/N26")
+
+[node name="R23_N23_N24" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_23")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r23"
+start_point = NodePath("../../Points/N23")
+end_point = NodePath("../../Points/N24")
+
+[node name="R24_N24_N25" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_24")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r24"
+start_point = NodePath("../../Points/N24")
+end_point = NodePath("../../Points/N25")
+
+[node name="R25_N25_N36" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_25")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r25"
+start_point = NodePath("../../Points/N25")
+end_point = NodePath("../../Points/N36")
+
+[node name="R26_N25_N26" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_26")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r26"
+start_point = NodePath("../../Points/N25")
+end_point = NodePath("../../Points/N26")
+
+[node name="R27_N24_N07" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_27")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r27"
+start_point = NodePath("../../Points/N24")
+end_point = NodePath("../../Points/N07")
+
+[node name="R28_N07_N35" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_28")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r28"
+start_point = NodePath("../../Points/N07")
+end_point = NodePath("../../Points/N35")
+
+[node name="R29_N07_N22" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_29")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r29"
+start_point = NodePath("../../Points/N07")
+end_point = NodePath("../../Points/N22")
+
+[node name="R30_N22_N03" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_30")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r30"
+start_point = NodePath("../../Points/N22")
+end_point = NodePath("../../Points/N03")
+
+[node name="R31_N22_N09" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_31")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r31"
+start_point = NodePath("../../Points/N22")
+end_point = NodePath("../../Points/N09")
+
+[node name="R32_N25_N30" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_32")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r32"
+start_point = NodePath("../../Points/N25")
+end_point = NodePath("../../Points/N30")
+
+[node name="R33_N30_N38" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_33")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r33"
+start_point = NodePath("../../Points/N30")
+end_point = NodePath("../../Points/N38")
+
+[node name="R34_N38_N04" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_34")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r34"
+start_point = NodePath("../../Points/N38")
+end_point = NodePath("../../Points/N04")
+
+[node name="R35_N38_N37" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_35")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r35"
+start_point = NodePath("../../Points/N38")
+end_point = NodePath("../../Points/N37")
+
+[node name="R36_N30_N39" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_36")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r36"
+start_point = NodePath("../../Points/N30")
+end_point = NodePath("../../Points/N39")
+
+[node name="R37_N39_N29" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_37")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r37"
+start_point = NodePath("../../Points/N39")
+end_point = NodePath("../../Points/N29")
+
+[node name="R38_N29_N06" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_38")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r38"
+start_point = NodePath("../../Points/N29")
+end_point = NodePath("../../Points/N06")
+
+[node name="R39_N29_N27" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_39")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r39"
+start_point = NodePath("../../Points/N29")
+end_point = NodePath("../../Points/N27")
+
+[node name="R40_N27_N26" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_40")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r40"
+start_point = NodePath("../../Points/N27")
+end_point = NodePath("../../Points/N26")
+
+[node name="R41_N27_N28" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_41")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r41"
+start_point = NodePath("../../Points/N27")
+end_point = NodePath("../../Points/N28")
+
+[node name="R42_N28_N16" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_42")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r42"
+start_point = NodePath("../../Points/N28")
+end_point = NodePath("../../Points/N16")
+
+[node name="R43_N28_N40" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_43")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r43"
+start_point = NodePath("../../Points/N28")
+end_point = NodePath("../../Points/N40")
+
+[node name="R44_N40_N12" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_44")
+script = ExtResource("route")
+route_id = "base.map.quyu.pangenyouku.route.r44"
+start_point = NodePath("../../Points/N40")
+end_point = NodePath("../../Points/N12")
+
+[node name="Points" type="Node2D" parent="."]
+
+[node name="N01" type="Sprite2D" parent="Points"]
+position = Vector2(1326.3086, 1129.8828)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n01"
+location_note = "根下青芝"
+
+[node name="Sign" type="Sprite2D" parent="Points/N01"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N01/Sign"]
+scale = Vector2(0.714051873, 0.714051873)
+texture = SubResource("Atlas_plant")
+
+[node name="N02" type="Sprite2D" parent="Points"]
+position = Vector2(1465.3711, 375.4688)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n02"
+location_note = "北脊灵矿"
+
+[node name="Sign" type="Sprite2D" parent="Points/N02"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N02/Sign"]
+scale = Vector2(0.628771324, 0.628771324)
+texture = SubResource("Atlas_ore")
+
+[node name="N03" type="Sprite2D" parent="Points"]
+position = Vector2(2271.9336, 707.4805)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n03"
+location_note = "东壁灵矿"
+
+[node name="Sign" type="Sprite2D" parent="Points/N03"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N03/Sign"]
+scale = Vector2(0.628771324, 0.628771324)
+texture = SubResource("Atlas_ore")
+
+[node name="N04" type="Sprite2D" parent="Points"]
+position = Vector2(2292.7930, 1267.2070)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n04"
+location_note = "晶潭灵矿"
+
+[node name="Sign" type="Sprite2D" parent="Points/N04"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N04/Sign"]
+scale = Vector2(0.628771324, 0.628771324)
+texture = SubResource("Atlas_ore")
+
+[node name="N05" type="Sprite2D" parent="Points"]
+position = Vector2(295.5078, 1114.2383)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n05"
+location_note = "藤根石缝"
+
+[node name="Sign" type="Sprite2D" parent="Points/N05"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N05/Sign"]
+scale = Vector2(0.714051873, 0.714051873)
+texture = SubResource("Atlas_plant")
+
+[node name="N06" type="Sprite2D" parent="Points"]
+position = Vector2(1644.4141, 1501.8750)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n06"
+location_note = "滴乳石隙"
+
+[node name="Sign" type="Sprite2D" parent="Points/N06"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N06/Sign"]
+scale = Vector2(0.714051873, 0.714051873)
+texture = SubResource("Atlas_plant")
+
+[node name="N07" type="Sprite2D" parent="Points"]
+position = Vector2(2039.0039, 862.1875)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n07"
+location_note = "石梁玉脉"
+
+[node name="Sign" type="Sprite2D" parent="Points/N07"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N07/Sign"]
+scale = Vector2(0.628771324, 0.628771324)
+texture = SubResource("Atlas_ore")
+
+[node name="N08" type="Sprite2D" parent="Points"]
+position = Vector2(241.6211, 1510.5664)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n08"
+location_note = "前往溪源药坡"
+
+[node name="Sign" type="Sprite2D" parent="Points/N08"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N08/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit")
+
+[node name="N09" type="Sprite2D" parent="Points"]
+position = Vector2(2513.5547, 839.5898)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n09"
+location_note = "东侧幽洞（暂未开放）"
+
+[node name="Sign" type="Sprite2D" parent="Points/N09"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N09/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit_right")
+
+[node name="N10" type="Sprite2D" parent="Points"]
+position = Vector2(770.0586, 683.1445)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n10"
+location_note = "背岩苔地"
+
+[node name="Sign" type="Sprite2D" parent="Points/N10"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.861276987, 0.861276987)
+texture = SubResource("Atlas_circle")
+
+[node name="RestIcon" type="Sprite2D" parent="Points/N10/Sign"]
+scale = Vector2(0.688291799, 0.688291799)
+texture = SubResource("Atlas_rest")
+
+[node name="N11" type="Sprite2D" parent="Points"]
+position = Vector2(1686.1328, 839.5898)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n11"
+location_note = "石梁避风处"
+
+[node name="Sign" type="Sprite2D" parent="Points/N11"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.861276987, 0.861276987)
+texture = SubResource("Atlas_circle")
+
+[node name="RestIcon" type="Sprite2D" parent="Points/N11/Sign"]
+scale = Vector2(0.688291799, 0.688291799)
+texture = SubResource("Atlas_rest")
+
+[node name="N12" type="Sprite2D" parent="Points"]
+position = Vector2(514.5312, 1580.0977)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n12"
+location_note = "水帘石隙"
+
+[node name="Sign" type="Sprite2D" parent="Points/N12"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N12/Sign"]
+scale = Vector2(0.695492023, 0.695492023)
+texture = SubResource("Atlas_chest")
+
+[node name="N13" type="Sprite2D" parent="Points"]
+position = Vector2(544.0820, 278.1250)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n13"
+location_note = "叠泉浅滩"
+
+[node name="Sign" type="Sprite2D" parent="Points/N13"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N13/Sign"]
+scale = Vector2(0.695492023, 0.695492023)
+texture = SubResource("Atlas_chest")
+
+[node name="N14" type="Sprite2D" parent="Points"]
+position = Vector2(983.8672, 156.4453)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n14"
+location_note = "北壁花丛"
+
+[node name="Sign" type="Sprite2D" parent="Points/N14"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N14/Sign"]
+scale = Vector2(0.695492023, 0.695492023)
+texture = SubResource("Atlas_chest")
+
+[node name="N15" type="Sprite2D" parent="Points"]
+position = Vector2(2268.4570, 399.8047)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n15"
+location_note = "东崖石龛"
+
+[node name="Sign" type="Sprite2D" parent="Points/N15"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N15/Sign"]
+scale = Vector2(0.695492023, 0.695492023)
+texture = SubResource("Atlas_chest")
+
+[node name="N16" type="Sprite2D" parent="Points"]
+position = Vector2(644.9023, 1263.7305)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n16"
+location_note = "水帘岔口"
+
+[node name="N17" type="Sprite2D" parent="Points"]
+position = Vector2(832.6367, 900.4297)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n17"
+location_note = "乱石堆"
+
+[node name="N18" type="Sprite2D" parent="Points"]
+position = Vector2(335.4883, 427.6172)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n18"
+location_note = "西潭石岸"
+
+[node name="N19" type="Sprite2D" parent="Points"]
+position = Vector2(684.8828, 500.6250)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n19"
+location_note = "乱石坡顶"
+
+[node name="N20" type="Sprite2D" parent="Points"]
+position = Vector2(1077.7344, 286.8164)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n20"
+location_note = "北壁岔路"
+
+[node name="N21" type="Sprite2D" parent="Points"]
+position = Vector2(1905.1562, 518.0078)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n21"
+location_note = "兽巢下方"
+
+[node name="N22" type="Sprite2D" parent="Points"]
+position = Vector2(2242.3828, 815.2539)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n22"
+location_note = "洞前岔口"
+
+[node name="N23" type="Sprite2D" parent="Points"]
+position = Vector2(1481.0156, 1006.4648)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n23"
+location_note = "苔径西口"
+
+[node name="N24" type="Sprite2D" parent="Points"]
+position = Vector2(1597.4805, 1089.9023)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n24"
+location_note = "石梁岔口"
+
+[node name="N25" type="Sprite2D" parent="Points"]
+position = Vector2(1606.1719, 1239.3945)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n25"
+location_note = "双岩间"
+
+[node name="N26" type="Sprite2D" parent="Points"]
+position = Vector2(1435.8203, 1345.4297)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n26"
+location_note = "隙下坡"
+
+[node name="N27" type="Sprite2D" parent="Points"]
+position = Vector2(1185.5078, 1463.6328)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n27"
+location_note = "南麓岔口"
+
+[node name="N28" type="Sprite2D" parent="Points"]
+position = Vector2(1016.8945, 1435.8203)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n28"
+location_note = "断岩路口"
+
+[node name="N29" type="Sprite2D" parent="Points"]
+position = Vector2(1482.7539, 1620.0781)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n29"
+location_note = "紫晶石坳"
+
+[node name="N30" type="Sprite2D" parent="Points"]
+position = Vector2(2021.6211, 1517.5195)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n30"
+location_note = "暗潭南岸"
+
+[node name="N31" type="Sprite2D" parent="Points"]
+position = Vector2(624.0430, 1079.4727)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n31"
+location_note = "碎石坡"
+
+[node name="Sign" type="Sprite2D" parent="Points/N31"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N31/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N32" type="Sprite2D" parent="Points"]
+position = Vector2(217.2852, 681.4062)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n32"
+location_note = "西崖尽头"
+
+[node name="Sign" type="Sprite2D" parent="Points/N32"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N32/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N33" type="Sprite2D" parent="Points"]
+position = Vector2(646.6406, 380.6836)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n33"
+location_note = "碧潭浅水"
+
+[node name="Sign" type="Sprite2D" parent="Points/N33"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N33/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N34" type="Sprite2D" parent="Points"]
+position = Vector2(1938.1836, 359.8242)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n34"
+location_note = "盘根兽巢"
+
+[node name="Sign" type="Sprite2D" parent="Points/N34"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N34/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N35" type="Sprite2D" parent="Points"]
+position = Vector2(1736.5430, 707.4805)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n35"
+location_note = "石梁北端"
+
+[node name="Sign" type="Sprite2D" parent="Points/N35"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N35/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N36" type="Sprite2D" parent="Points"]
+position = Vector2(1733.0664, 1178.5547)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n36"
+location_note = "苔花岩隙"
+
+[node name="Sign" type="Sprite2D" parent="Points/N36"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N36/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N37" type="Sprite2D" parent="Points"]
+position = Vector2(2068.5547, 1317.6172)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n37"
+location_note = "晶潭浅滩"
+
+[node name="Sign" type="Sprite2D" parent="Points/N37"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N37/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N38" type="Sprite2D" parent="Points"]
+position = Vector2(2178.0664, 1421.9141)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n38"
+location_note = "水边石径"
+
+[node name="Sign" type="Sprite2D" parent="Points/N38"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N38/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N39" type="Sprite2D" parent="Points"]
+position = Vector2(1826.9336, 1627.0312)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n39"
+location_note = "南壁花丛"
+
+[node name="Sign" type="Sprite2D" parent="Points/N39"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N39/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")
+
+[node name="N40" type="Sprite2D" parent="Points"]
+position = Vector2(876.0938, 1573.1445)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.pangenyouku.point.n40"
+location_note = "水帘东坡"
+
+[node name="Sign" type="Sprite2D" parent="Points/N40"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N40/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")

@@ -1,17 +1,18 @@
 {
   "id": "base.organ.xiwenlingyuan_hanjiantuxi",
-  "name": "寒涧吐息",
+  "name": "寒纹喉珠",
   "type": "item",
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "法器部件"
   ],
   "size": [
     2,
     1
   ],
-  "icon": "res://assets/item-enemy-xiwenlingyuan-hanjiantuxi.webp",
+  "icon": "res://assets/item-enemy-xiwenlingyuan-hanwenhouzhu.png",
   "cooldown": 6.6,
   "stamina_cost": 0,
   "spirit_cost": 3,
@@ -23,7 +24,8 @@
     "art_outline_px": 1,
     "waste_on_insufficient": true,
     "hit_chance": 0.95,
-    "physical_attack": false
+    "physical_attack": false,
+    "action_name": "寒涧吐息"
   },
   "effects": [
     {

@@ -1,0 +1,56 @@
+{
+  "id": "base.map.quyu.pangenyouku",
+  "name": "盘根幽窟",
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72
+  },
+  "music": [
+    "res://assets/bgm-wumingguci1.mp3"
+  ],
+  "background": "res://assets/map-quyu-pangenyouku.png",
+  "marker": "res://assets/map-dot.webp",
+  "source_size": [
+    2670,
+    1780
+  ],
+  "layout_scene": "res://scenes/maps/pangenyouku_layout.tscn",
+  "sign_motion": "res://data/ui/map_sign_motion.json",
+  "start_point": "base.map.quyu.pangenyouku.point.n08",
+  "show_map_title": true,
+  "title_image": "res://assets/map-title-pangenyouku-complete.png",
+  "exits": [
+    {
+      "point_id": "base.map.quyu.pangenyouku.point.n08",
+      "title": "前往 溪源药坡",
+      "scene": "res://scenes/maps/xiyuanyaopo.tscn",
+      "target_point": "base.map.quyu.xiyuanyaopo.point.n19",
+      "target_facing": "left"
+    }
+  ],
+  "event_files": [
+    "res://data/map_events/pangenyouku_gathering_n01.json",
+    "res://data/map_events/pangenyouku_mining_n02.json",
+    "res://data/map_events/pangenyouku_mining_n03.json",
+    "res://data/map_events/pangenyouku_mining_n04.json",
+    "res://data/map_events/pangenyouku_gathering_n05.json",
+    "res://data/map_events/pangenyouku_gathering_n06.json",
+    "res://data/map_events/pangenyouku_mining_n07.json",
+    "res://data/map_events/pangenyouku_rest_n10.json",
+    "res://data/map_events/pangenyouku_rest_n11.json",
+    "res://data/map_events/pangenyouku_chest_n12.json",
+    "res://data/map_events/pangenyouku_chest_n13.json",
+    "res://data/map_events/pangenyouku_chest_n14.json",
+    "res://data/map_events/pangenyouku_chest_n15.json",
+    "res://data/map_events/pangenyouku_encounter_n31.json",
+    "res://data/map_events/pangenyouku_encounter_n32.json",
+    "res://data/map_events/pangenyouku_encounter_n33.json",
+    "res://data/map_events/pangenyouku_encounter_n34.json",
+    "res://data/map_events/pangenyouku_encounter_n35.json",
+    "res://data/map_events/pangenyouku_encounter_n36.json",
+    "res://data/map_events/pangenyouku_encounter_n37.json",
+    "res://data/map_events/pangenyouku_encounter_n38.json",
+    "res://data/map_events/pangenyouku_encounter_n39.json",
+    "res://data/map_events/pangenyouku_encounter_n40.json"
+  ]
+}

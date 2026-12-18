@@ -717,7 +717,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	# Membership is a story receipt; no unapproved currency or equipment reward.
 	result.rewards = data.rewards.duplicate(true)
 	var location_name := "白沙村·母亲的家" if result.stage_id=="mother" else "青石镇"
-	result.location = {"name":location_name,"image":"res://assets/map-quyu-baishacun.png" if result.stage_id=="mother" else "res://assets/map-quyu-qingshizhen.webp"}
+	result.location = {"name":location_name,"image":"res://assets/map-quyu-baishacun.png" if result.stage_id=="mother" else "res://assets/map-quyu-qingshizhen.png"}
 	if result.stage_id in ["road","gate","gate_passed"]: result.location = {"name":"青岚山道·青岚山门","image":"res://assets/map-quyu-qinglanshandao.png"}
 	if result.stage_id in ["reunion_done","root_test_done","trial_preparation","trial_rest","trial_cleared","registered","settled","homeward","letters","completed"] or saved.active=="reunion": result.location = {"name":"青岚宗","image":"res://assets/map-quyu-qinglanzong.png"}
 	if result.stage_id=="trial_cleared" and "trial_passed" in saved.done: result.location.name = "青岚宗·执事堂"

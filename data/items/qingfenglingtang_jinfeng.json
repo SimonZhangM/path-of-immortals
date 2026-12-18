@@ -1,17 +1,18 @@
 {
   "id": "base.organ.qingfenglingtang_jinfeng",
-  "name": "金锋",
+  "name": "凝锋翅",
   "type": "item",
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "法器部件"
   ],
   "size": [
     2,
     1
   ],
-  "icon": "res://assets/item-enemy-qingfenglingtang-jinfeng.webp",
+  "icon": "res://assets/item-enemy-qingfenglingtang-ningfengchi.png",
   "cooldown": 8.9,
   "stamina_cost": 0,
   "spirit_cost": 3,
@@ -23,7 +24,8 @@
     "art_outline_px": 1,
     "waste_on_insufficient": true,
     "hit_chance": 0.95,
-    "physical_attack": false
+    "physical_attack": false,
+    "action_name": "金锋"
   },
   "effects": [
     {
@@ -42,6 +44,6 @@
     }
   ],
   "material_tags": [
-    "base.material_type.spirit_energy"
+    "base.material_type.shell"
   ]
 }

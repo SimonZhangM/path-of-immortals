@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.pangenyouku.encounter_n34",
+  "type": "encounter",
+  "point_id": "base.map.quyu.pangenyouku.point.n34",
+  "trigger": "arrival",
+  "title": "盘根兽巢",
+  "description": "粗根围着一方干草窝。岩獾抬起头，喉间滚过一声低吼。",
+  "presentation": {
+    "illustration": "res://assets/battle-pangenyouku-04-N34.png"
+  },
+  "enemy_id": "base.enemy.tieeyanhuan",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

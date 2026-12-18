@@ -5,6 +5,7 @@ var tracker: Control
 var markers: Node2D
 var _marker_signature := ""
 var _shown := false
+var _tracking_paused := false
 var _reveal_tween: Tween
 var last_error := ""
 var navigation = preload("res://scripts/quests/quest_navigation.gd").new()
@@ -43,9 +44,16 @@ func available() -> bool:
 	return map.can_use_region_header_action()
 
 func can_toggle() -> bool:
-	return map.can_use_region_header_action(true)
+	return not _tracking_paused and map.can_use_region_header_action(true)
 
 func _sync_visibility() -> void:
+	if _tracking_paused:
+		if not tracker.visible: return
+		if _reveal_tween != null: _reveal_tween.kill()
+		_shown = false
+		tracker.hide()
+		_set_reveal(0.0)
+		return
 	var shown := bool(map.loadout.quest_tracking.shown)
 	if shown == _shown: return
 	_shown = shown
@@ -85,6 +93,8 @@ func toggle_task(id: String) -> void:
 
 func refresh() -> void:
 	var entries := QuestTracking.ordered(map.loadout.quest_tracking,QuestTracking.entries(map.loadout))
+	_tracking_paused = not entries.is_empty() and entries[0].get("pause_tracking_on_map","")==map.definition.id
+	if _tracking_paused: entries.clear()
 	tracker.display(entries)
 	tracker.set_list_available(map._shortcut_available("map_tasks"))
 	_sync_visibility()

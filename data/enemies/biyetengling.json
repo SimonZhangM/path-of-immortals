@@ -63,23 +63,23 @@
   "loot": [
     {
       "item_id": "base.material.biyetengling_rentengxu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.biyetengling_biwenlingye",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.biyetengling_tengpi",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.biyetengling_xulubao",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.biyetengling_huichunya",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -91,5 +91,6 @@
       "周期回灵"
     ],
     "battle_background": "res://assets/battle-diecuifeng-biyetengling.webp"
-  }
+  },
+  "battle_role": "ordinary"
 }

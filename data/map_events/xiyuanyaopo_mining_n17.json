@@ -7,7 +7,7 @@
   "item_id": "base.currency.spirit_stones",
   "reward_prefix": "base.map_reward.xiyuanyaopo.mining_n17",
   "presentation": {
-    "illustration": "res://assets/tanchuang-xyyp-wakuang-dongyayalingkuang.webp",
+    "illustration": "res://assets/tanchuang-wakuang-xiyuanyaopo-dongyayalingkuang.webp",
     "description": "岩壁间露出灵石矿脉，可沿石隙逐层开采。",
     "notes": {
       "base.gathering.mining_shallow": "敲取外露的灵石，\n省时省力。",

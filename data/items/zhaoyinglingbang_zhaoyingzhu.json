@@ -1,0 +1,48 @@
+{
+  "id": "base.organ.zhaoyinglingbang_zhaoyingzhu",
+  "name": "照影珠",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-zhaoyinglingbang-zhaoyingzhu.png",
+  "cooldown": 8,
+  "stamina_cost": 0,
+  "spirit_cost": 3,
+  "rule_version": 1,
+  "element": "base.element.water",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "吐珠",
+    "hit_chance": 0.95,
+    "physical_attack": false,
+    "multi_hit": {
+      "count": 2,
+      "interval": 0.4,
+      "armor_cost": 3,
+      "followup_value": 5
+    }
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 12,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.shell",
+    "base.material_type.spirit_energy"
+  ]
+}

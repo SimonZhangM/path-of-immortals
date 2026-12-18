@@ -207,11 +207,11 @@
     },
     "returning": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-quyu-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.png"
     },
     "completed": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-quyu-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.png"
     }
   }
 }

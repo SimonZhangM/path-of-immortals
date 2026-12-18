@@ -178,6 +178,7 @@ func available_quantity(state: MapLoadoutState, item_id: String) -> int:
 	if not monthly_item(item_id): return MAX_QUANTITY
 	var stock: Dictionary = state.shop_stocks.get(definition.id, {})
 	if stock.get("month", -1) != Stock.month(state.calendar): return 0
+	if book_products.has(item_id) and item_id not in Stock.books_for_month(definition, int(stock.month)): return 0
 	return 1 if item_id in stock.get("items", []) and item_id not in stock.get("sold", []) else 0
 
 func purchase_realm_allowed(state: MapLoadoutState, item_id: String) -> bool:
@@ -201,15 +202,21 @@ func ensure_stock(state: MapLoadoutState, save_path: String) -> String:
 	return error
 
 func _needs_books(stock: Dictionary) -> bool:
-	# Pre-book saves can already contain this month's equipment and sales.
-	return not book_products.is_empty() and not stock.get("items", []).any(func(id): return book_products.has(id))
+	if book_products.is_empty(): return false
+	var stocked: Array = stock.get("items", []).filter(func(id): return id.begins_with("base.cultivation_book."))
+	return stocked != Stock.books_for_month(definition, int(stock.get("month", -1)))
 
 func _current_stock(state: MapLoadoutState) -> Dictionary:
 	var current: Dictionary = state.shop_stocks.get(definition.id, {})
 	if current.get("month", -1) == Stock.month(state.calendar):
 		var migrated := current.duplicate(true)
 		if not migrated.has("material_purchases"): migrated.material_purchases = {}
-		if _needs_books(migrated): Stock.append_books(migrated, definition, state.calendar)
+		if _needs_books(migrated):
+			# Replace only the old random book selection. Keep equipment, purchases
+			# and sold flags for titles still on this month's shelf.
+			migrated.items = migrated.items.filter(func(id): return not state.registry.library.books.has(id))
+			Stock.append_books(migrated, definition, state.calendar)
+			migrated.sold = migrated.sold.filter(func(id): return id in migrated.items)
 		return migrated
 	var rank := int(state.registry.get_cultivation(state.cultivation_rank_id).get("order", 0))
 	var seed_value := hash("%s:%d:%d" % [definition.id, Stock.month(state.calendar), int(state.calendar.start_day)])

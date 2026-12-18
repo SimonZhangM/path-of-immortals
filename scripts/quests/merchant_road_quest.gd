@@ -172,6 +172,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.objectives.resize(mini(4,stage_index+1))
 	result.people=data.people.duplicate(true)
 	result.rewards=data.rewards.duplicate(true)
-	result.location={"name":"青石镇·商铺" if stage_index>=3 else "青石河湾·翻车商道","image":"res://assets/map-quyu-qingshizhen.webp" if stage_index>=3 else "res://assets/gamemap-qingshihewan.webp"}
+	result.location={"name":"青石镇·商铺" if stage_index>=3 else "青石河湾·翻车商道","image":"res://assets/map-quyu-qingshizhen.png" if stage_index>=3 else "res://assets/gamemap-qingshihewan.webp"}
 	result.has_locked_next=stage_index<3
 	return result

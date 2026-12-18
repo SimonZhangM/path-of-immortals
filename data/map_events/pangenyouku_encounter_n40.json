@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.pangenyouku.encounter_n40",
+  "type": "encounter",
+  "point_id": "base.map.quyu.pangenyouku.point.n40",
+  "trigger": "arrival",
+  "title": "水帘东坡",
+  "description": "水帘声里夹着几下脆响，一只锹甲踩着湿石爬上东坡。",
+  "presentation": {
+    "illustration": "res://assets/battle-pangenyouku-10-N40.png"
+  },
+  "enemy_id": "base.enemy.yineqiaojia",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

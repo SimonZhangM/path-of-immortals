@@ -22,8 +22,11 @@ var _returning := false
 var _battle_id := Crypto.new().generate_random_bytes(16).hex_encode()
 var _loot_rolls: Array = []
 var reward_error := ""
+var _starting_layer := 0
 
 func _ready() -> void:
+	if player_status != null:
+		_starting_layer = int(player_status.growth.get("layer", 0))
 	manager.presentation_events.connect(_on_battle_events)
 
 func _on_battle_events(batch: Array[Dictionary]) -> void:
@@ -96,9 +99,7 @@ func _award_training_retreat() -> String:
 	var book_practice := 0
 	if credited > 0 and not next.knowledge.primary_book_id.is_empty():
 		var primary := next.knowledge.primary_book_id
-		var previous_level := next.knowledge.level(primary)
 		book_practice = CultivationGrowth.award_book(next.growth, next.registry.library, next.knowledge, primary, credited)
-		if next.knowledge.level(primary) > previous_level: next.sync_learned_spells(primary, previous_level)
 	var error := MapLoadoutStore.save(next,save_path)
 	if not error.is_empty(): return error
 	_sync_gained_storage(next)
@@ -146,9 +147,7 @@ func _award_victory() -> String:
 		elif credited < cultivation_reward: state.achievements.cultivation_remainder=0
 		if credited > 0 and not state.knowledge.primary_book_id.is_empty():
 			var primary := state.knowledge.primary_book_id
-			var previous_level := state.knowledge.level(primary)
 			book_practice = CultivationGrowth.award_book(state.growth, state.registry.library, state.knowledge, primary, credited)
-			if state.knowledge.level(primary) > previous_level: state.sync_learned_spells(primary, previous_level)
 		state.growth.experience=int(state.growth.get("experience",0))+MapLoadoutState.Achievements.experience(state,int(rewards.get("experience",0)))
 	if error.is_empty():
 		MapLoadoutState.Achievements.record_battle(state,_battle_id,manager.enemies.map(func(member): return member.definition),manager.party[0].combat_hp_loss==0,manager.simulation.state.finished_at_usec)
@@ -156,6 +155,7 @@ func _award_victory() -> String:
 		MerchantRoadQuest.record_victory(state,event_id)
 		preload("res://scripts/quests/monthly_patrol_quest.gd").record_victory(state,event_id)
 		DeerRestQuest.record_victory(state,event_id)
+		OldLampQuest.record_victory(state,event_id)
 		QinglanDepartureQuest.record_victory(state,event_id,manager.simulation.state.finished_at_usec)
 		error = MapLoadoutStore.save(state, save_path)
 	if not error.is_empty(): return error
@@ -217,6 +217,7 @@ func return_to_map() -> String:
 		_returning = true
 		var battle := get_parent()
 		var ui := battle.get_node("MainUI")
+		if _progression_recorded: retained_map.present_layer_gain(_starting_layer)
 		await MapPresentation.change_battle_scene(battle, retained_map, ui, retained_map, false, ui.game_audio)
 		retained_map = null
 		if is_instance_valid(battle): battle.queue_free()
@@ -244,6 +245,7 @@ func return_to_map() -> String:
 		return "返回地图失败，请重试。"
 	var battle := get_parent()
 	var ui := battle.get_node("MainUI")
+	if _progression_recorded: destination.present_layer_gain(_starting_layer)
 	await MapPresentation.change_battle_scene(battle, destination, ui, destination, false, ui.game_audio)
 	if is_instance_valid(battle): battle.queue_free()
 	return ""

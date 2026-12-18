@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[sub_resource type="Shader" id="Shader_inactive"]
+code = "shader_type canvas_item;
+render_mode unshaded;
+void fragment() {
+	float grey = dot(COLOR.rgb, vec3(.2126, .7152, .0722));
+	COLOR.rgb = vec3(.045 + grey * .58);
+}"
+
+[resource]
+shader = SubResource("Shader_inactive")

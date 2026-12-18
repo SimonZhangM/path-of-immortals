@@ -26,6 +26,13 @@
       "scene": "res://scenes/maps/qingshizhen.tscn",
       "target_point": "base.map.quyu.qingshizhen.point.n04",
       "target_facing": "left"
+    },
+    {
+      "point_id": "base.map.quyu.xiyuanyaopo.point.n19",
+      "title": "前往 盘根幽窟",
+      "scene": "res://scenes/maps/pangenyouku.tscn",
+      "target_point": "base.map.quyu.pangenyouku.point.n08",
+      "target_facing": "right"
     }
   ],
   "event_files": [
@@ -39,6 +46,7 @@
     "res://data/map_events/xiyuanyaopo_chest_n05.json",
     "res://data/map_events/xiyuanyaopo_chest_n16.json",
     "res://data/map_events/xiyuanyaopo_gathering_n20.json",
-    "res://data/map_events/xiyuanyaopo_gathering_n21.json"
+    "res://data/map_events/xiyuanyaopo_gathering_n21.json",
+    "res://data/map_events/xiyuanyaopo_mining_n22.json"
   ]
 }

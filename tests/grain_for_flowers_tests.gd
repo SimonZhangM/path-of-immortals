@@ -101,15 +101,22 @@ func run() -> void:
 	await take_picture("trial")
 	var trial := state.snapshot()
 	check(not isolated_command(Q.GRAIN,"defer").is_empty(),"trial is not a deferrable invitation")
+	var trade: Dictionary = Q.data.quests[Q.GRAIN].scenes.trade
+	var first := int(trade.choice_line)+1
+	check(trade.variants.grain.lines[0]!=trade.variants.wool.lines[0],"different opening actions for the two trials")
 	for index in 2:
 		if index==1:
 			check(state.restore(trial)=="" and MapLoadoutStore.save(state,path)=="","second trial fixture")
 			await switch_to("qingheyuan",11)
 		var branch: String = ["grain","wool"][index]
 		map.mountain_side_controller._on_choice_pressed(index)
-		check(Q.story(state,Q.GRAIN).variant==branch and Q.current_event(state,Q.GRAIN).lines[10].contains(["翻了个面","刚一沾匾"][index]),"distinct trial "+branch)
+		var expected: Dictionary = trade.variants[branch]
+		var event := Q.current_event(state,Q.GRAIN)
+		var after: int = first+expected.lines.size()
+		check(Q.story(state,Q.GRAIN).variant==branch and event.lines.slice(first,after)==expected.lines and event.line_speakers.slice(first,after)==expected.line_speakers,"distinct trial "+branch)
+		check(event.lines.slice(after)==trade.lines.slice(first) and event.transfer.line==event.lines.size()-1,"shared ending before receipt "+branch)
 		await switch_to("qingheyuan",11)
-		check(Q.story(state,Q.GRAIN).variant==branch and Q.story(state,Q.GRAIN).line==10,"resume trial "+branch)
+		check(Q.story(state,Q.GRAIN).variant==branch and Q.story(state,Q.GRAIN).line==first,"resume trial "+branch)
 		finish_side(Q.GRAIN,false)
 		var story := Q.story(state,Q.GRAIN)
 		check(story.reward_pending and Q.current_event(state,Q.GRAIN).lines[story.line].begins_with("找零呀") and not Q.completed(state,Q.GRAIN),"last line then receipt")

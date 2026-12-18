@@ -89,6 +89,16 @@
       "phrase": "石径临海 · 云开山门",
       "description": "石阶沿海崖盘旋，松风与潮声相和，青岚山门隐现林间。溪瀑穿过层岩，栈桥泊着小舟，来人循此道入山。"
     },
+    "base.world_location.pangenyouku": {
+      "name": "盘根幽窟", "map_id": "base.map.quyu.pangenyouku", "position": [2667, 1709], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
+      "marker_brightness": 0.66,
+      "map_definition": "res://data/maps/pangenyouku.json",
+      "region_id": "base.world_region.qinglanshanlu",
+      "picture": "res://assets/map-worldmap-suolue-pangenyouku.png",
+      "title_image": "res://assets/map-worldmap-title-pangenyouku.png",
+      "phrase": "水帘藏径 · 老根盘岩",
+      "description": "穿过药坡水帘，洞中别有天地。老树的根须沿崖壁垂落，潭水映着幽蓝的晶光。北边的石台上，断枝与粗根围成一座巨巢。"
+    },
     "base.world_location.xiyuanyaopo": {
       "name": "溪源药坡", "map_id": "base.map.quyu.xiyuanyaopo", "position": [2569, 1746], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/xiyuanyaopo.json",

@@ -277,6 +277,9 @@ static func effect_text(item: ItemData) -> String:
 		var restored: PackedStringArray = []
 		for resource: String in periodic.resources: restored.append("%d点%s" % [periodic.resources[resource], RESOURCES[resource]])
 		lines.append("每%s秒恢复%s，首次恢复在第%s秒。" % [EffectSystem.number_text(periodic.interval), "、".join(restored), EffectSystem.number_text(periodic.interval)])
+	if item.combat.has("low_hp_armor"):
+		var guard: Dictionary = item.combat.low_hp_armor
+		lines.append("受伤后存活且气血不高于%d%%时，立即回复%d点护甲，每场仅一次。" % [roundi(100.0 * guard.numerator / guard.denominator), guard.value])
 	if item.combat.has("low_hp_physical_buff"):
 		var buff: Dictionary = item.combat.low_hp_physical_buff
 		lines.append("气血首次降至%d%%及以下时，物理伤害提高%d%%，持续%s秒，每场仅一次。" % [roundi(100.0 * buff.numerator / buff.denominator), roundi(buff.bonus*100), EffectSystem.number_text(buff.duration)])
@@ -298,8 +301,17 @@ static func effect_text(item: ItemData) -> String:
 			"delay_cooldown":
 				var scope := "攻击器具" if effect.item_scope == "attack_items" else "器具"
 				var selection := "最早就绪的1件" if effect.selection == "earliest_ready_one" else "全部"
+				if effect.get("gate") == "hit":
+					active.append("命中后，使敌方冷却中的%s%s延迟%s秒。" % [selection, scope, EffectSystem.number_text(effect.seconds)])
+					continue
 				active.append("耗体%s，使敌方%s%s的当前冷却延长%s秒。" % [EffectSystem.number_text(item.stamina_cost), selection, scope, EffectSystem.number_text(effect.seconds)])
 			"prime_item_attack":
+				if effect.has("attached_element"):
+					active.append("命中后，%s衔火%d秒。下次出手附加%d点火伤，火伤不暴击，落空也消耗余火。" % [effect.target_name, effect.duration, effect.value])
+					continue
+				if effect.get("gate") == "hit":
+					active.append("命中后，%s下次出手基础伤害增加%d点。不可叠加，落空也消耗强化。" % [effect.target_name, effect.value])
+					continue
 				active.append("竖鬃蓄势：耗体%s，使下次%s的基础伤害增加%s，最多保留1次强化。" % [EffectSystem.number_text(item.stamina_cost), effect.target_name, EffectSystem.number_text(effect.value)])
 			"apply_status":
 				var target := "自身" if effect.target == "self" else "敌方"
@@ -322,6 +334,8 @@ static func effect_text(item: ItemData) -> String:
 				var cost := "耗费%s点体力，" % EffectSystem.number_text(item.stamina_cost) if item.stamina_cost > 0 else ""
 				var combo: Dictionary = item.combat.get("multi_hit", {})
 				if combo.is_empty(): active.append("%s对敌方造成%d点%s伤害。" % [cost, effect.value, damage_type])
+				elif combo.has("armor_cost"):
+					active.append("造成%d点%s伤害。出手时若有至少%d点护甲，消耗%d点护甲，在%s秒后追加%d点伤害，两次独立判定命中。" % [effect.value, damage_type, combo.armor_cost, combo.armor_cost, EffectSystem.number_text(combo.interval), combo.followup_value])
 				else: active.append("%s连续攻击%d次，每次%d点%s伤害，间隔%s秒；每轮仅扣费一次。" % [cost, combo.count, effect.value, damage_type, EffectSystem.number_text(combo.interval)])
 			"restore_armor":
 				active.append("回复%d点护甲。" % effect.value)

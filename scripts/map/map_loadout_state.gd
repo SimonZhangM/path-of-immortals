@@ -419,6 +419,7 @@ func storage_records() -> Array:
 func apply_book_presentation(record: Dictionary) -> void:
 	if record.category != "book": return
 	if record.get("reading_only",false): return
+	if registry == null or not registry.library.books.has(record.id): return
 	var stage := knowledge.level(record.id)
 	var quality := MapItemQuality.book_background_quality(int(registry.library.books[record.id].max_level), stage)
 	record.book_level = stage
@@ -428,11 +429,41 @@ func apply_book_presentation(record: Dictionary) -> void:
 	record.progress_current = knowledge.practice_value(record.id)
 	record.progress_target = CultivationGrowth.book_target(registry.library,knowledge,record.id)/100.0
 
-func sync_learned_spells(book_id := "", previous_level := 0) -> void:
+func branch_learning_error(book_id: String, stage: int, choice: String) -> String:
+	if inventory.locked: return "当前不能学习功法。"
+	var book: Dictionary = registry.library.books.get(book_id, {})
+	if book.get("max_level", 0) != 5 or stage < 1 or stage > 5: return "无效的功法重数。"
+	if not knowledge.is_admitted(book_id): return "请先领悟功法书。"
+	if int(growth.get("realm", 0)) < stage or knowledge.level(book_id) < stage: return "尚未完成第%d重修炼。" % stage
+	if not knowledge.branch(book_id, stage).is_empty(): return "该重已强化。"
+	if choice.begins_with("ui.enhancement."): return "该强化尚未开放，仅可查看。"
+	return registry.library.branch_unavailable_reason(book_id, stage, choice)
+
+func combat_learning_error(book_id: String, stage: int, choice: String) -> String:
+	if inventory.locked: return "当前不能学习功法。"
+	if not registry.library.books.has(book_id) or registry.library.books[book_id].max_level != 8 or stage < 1 or stage > 8:
+		return "无效的战斗功法重数。"
+	if not knowledge.is_admitted(book_id): return "请先领悟功法书。"
+	if int(growth.get("realm", 0)) < ceili(stage / 2.0): return "境界不足。"
+	if knowledge.level(book_id) < stage: return "尚未完成第%d重修炼。" % stage
+	if stage % 2 == 1:
+		if not choice.is_empty(): return "该重没有强化分支。"
+		if knowledge.has_spell_rank(book_id, stage): return "该法术已领悟。"
+	else:
+		if not knowledge.has_spell_rank(book_id, stage - 1): return "请先学习对应法术。"
+		if not knowledge.branch(book_id, stage).is_empty(): return "该重已强化。"
+		var reason := registry.library.branch_unavailable_reason(book_id, stage, choice)
+		if not reason.is_empty(): return reason
+	var cost := CultivationGrowth.combat_learning_cost(stage)
+	if int(growth.get("experience", 0)) < cost.experience: return "历练不足。"
+	if spirit_stones < cost.stones: return "灵石不足。"
+	return ""
+
+func sync_learned_spells(book_id := "", rank := 0) -> void:
 	var owned: Array = snapshot().owned_units.values()
 	for id in knowledge.learned_spells(registry.library):
 		var spell: Dictionary = registry.library.spells[id]
-		if not book_id.is_empty() and (spell.book_id != book_id or int(spell.learned_at_book_level) <= previous_level): continue
+		if not book_id.is_empty() and (spell.book_id != book_id or int(spell.learned_at_book_level) != rank): continue
 		if id not in owned:
 			var unit_id := "learned." + id
 			storage.put(_unit(unit_id, id))
@@ -571,7 +602,7 @@ func can_use_item(item_id: String, test_spells: bool = content_grants.get(TEST_S
 		return int(registry.get_cultivation(cultivation_rank_id).get("order", -1)) >= int(tool.required_realm_order)
 	if item != null and item.category in ["book","key"]: return true
 	if item != null and item.category == "spell":
-		return test_spells or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
+		return test_spells or knowledge.knows_spell(item.combat)
 	if item != null and item.category == "board":
 		var required := registry.get_cultivation(records[item_id].required_cultivation)
 		return int(registry.get_cultivation(cultivation_rank_id).get("order", -1)) >= int(required.order)
@@ -1016,6 +1047,9 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 		for key in ["percent","start_day","expires_day"]: lodging_bonus[key] = int(lodging_bonus[key])
 	narrative = DialogueJournal.normalized(saved_narrative)
 	quests = QuestState.normalized(saved_quests)
+	# The old encounter ledger retains victory deadlines even after respawn.
+	if not saved_quests.has(OldLampQuest.ID) and enemy_waiting.has(OldLampQuest.data.yard_event):
+		quests[OldLampQuest.ID].stage = "yard"
 	if location.get("map_id","")!=QuestStory.data.slope_map:
 		QuestStory.clear_harvest_remarks(quests[QuestState.ID].story.pending)
 	HomecomingQuest.migrate(quests[HomecomingQuest.ID],narrative)

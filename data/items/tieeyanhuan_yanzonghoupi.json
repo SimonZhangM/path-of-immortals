@@ -1,0 +1,39 @@
+{
+  "id": "base.organ.tieeyanhuan_yanzonghoupi",
+  "name": "岩鬃厚皮",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "防具部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-tieeyanhuan-yanzonghoupi.png",
+  "cooldown": 7,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 30,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "耸背"
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 5
+    }
+  ],
+  "material_tags": [
+    "base.material_type.leather",
+    "base.material_type.fur"
+  ]
+}

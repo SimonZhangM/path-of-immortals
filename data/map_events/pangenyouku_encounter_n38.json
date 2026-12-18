@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.pangenyouku.encounter_n38",
+  "type": "encounter",
+  "point_id": "base.map.quyu.pangenyouku.point.n38",
+  "trigger": "arrival",
+  "title": "水边石径",
+  "description": "水边几颗卵石滚上小径。紧接着，一对厚壳在脚边猛地合拢。",
+  "presentation": {
+    "illustration": "res://assets/battle-pangenyouku-08-N38.png"
+  },
+  "enemy_id": "base.enemy.zhaoyinglingbang",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

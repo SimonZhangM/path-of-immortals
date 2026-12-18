@@ -4,6 +4,7 @@ const Metrics := preload("res://scripts/map/map_texture_metrics.gd")
 const BOOK_OFFSET_SCREEN_X := 10.0
 const TAG_FONT_SIZE := 24
 const TAG_WIDTH_SCALE := 0.88
+const COPY_COLOR := Color("fff9eb")
 # Match each frame's highlights, independently of the sidebar category colors.
 const TAG_COLORS := {
 	"res://assets/UI-gongfa-bar-jin.png": Color("ffe5a6"),
@@ -55,11 +56,11 @@ func _init() -> void:
 	copy_box.name = "OverviewCopy"
 	copy_box.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(copy_box)
-	poem = _copy("Poem", Color("f1ead6"))
+	poem = _copy("Poem")
 	separator = HSeparator.new()
 	separator.mouse_filter = MOUSE_FILTER_IGNORE
 	copy_box.add_child(separator)
-	origin = _copy("OriginAndCore", Color("f1ead6"))
+	origin = _copy("OriginAndCore")
 	resized.connect(_layout)
 	set_notify_transform(true)
 	hide()
@@ -67,7 +68,7 @@ func _init() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSFORM_CHANGED and is_inside_tree(): _layout()
 
-func _copy(node_name: String, color: Color) -> Label:
+func _copy(node_name: String) -> Label:
 	var label := Label.new()
 	label.name = node_name
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -75,7 +76,7 @@ func _copy(node_name: String, color: Color) -> Label:
 	label.texture_filter = TEXTURE_FILTER_LINEAR
 	label.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_DISABLED
 	label.add_theme_font_override("font", _font)
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_color", COPY_COLOR)
 	label.add_theme_color_override("font_shadow_color", Color("08121ce6"))
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	copy_box.add_child(label)

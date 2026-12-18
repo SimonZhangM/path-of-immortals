@@ -5,6 +5,7 @@ var map: Control
 var signs: RefCounted
 var choices: HBoxContainer
 var retry_begin := ""
+var _pending_trip := {}
 var _gate_signature := ""
 var _claiming := false
 var _claim_scheduled := false
@@ -40,10 +41,26 @@ func _ready() -> void:
 	map.resized.connect(_layout_choices)
 	map.dialogue.resized.connect(_layout_choices)
 	map.dialogue.picture.layout_changed.connect(_layout_choices)
+	if map.definition.id==RiverQuest.RIVER:
+		map.travel.route_checkpoint_reached.connect(_on_route_checkpoint)
 	map.loadout.changed.connect(refresh)
 	refresh()
 
+func _on_route_checkpoint(id: String, trip: Dictionary) -> void:
+	if id!="washed_path" or map.event_state.is_active() or not RiverQuest.washed_path_available(map.loadout): return
+	var scene: Dictionary = RiverQuest.data.scenes.washed_path
+	if trip.from!=scene.point_id or trip.to!=scene.to_point: return
+	_pending_trip = trip
+	begin(id)
+	map.player.present(map.travel)
+
 func refresh() -> void:
+	if map.definition.id==RiverQuest.RIVER:
+		var path: Dictionary = RiverQuest.data.scenes.washed_path
+		if RiverQuest.washed_path_available(map.loadout) and map.travel.current_node_id==path.point_id:
+			map.travel.set_route_checkpoint("washed_path",path.route_id,path.progress)
+		else:
+			map.travel.remove_route_checkpoint("washed_path",path.route_id)
 	var gates := RiverQuest.gates(map.loadout,map.definition.id,map.travel.adjacency,map.travel.current_node_id)
 	var sect_gates := QinglanDepartureQuest.access_gates(map.loadout,map.definition.id,map.travel.adjacency,map.travel.current_node_id)
 	gates.routes.merge(sect_gates.routes,true)
@@ -51,6 +68,12 @@ func refresh() -> void:
 	if QinglanDepartureQuest.garden_route_closed(map.loadout,map.definition.id):
 		gates.routes[QinglanDepartureQuest.data.garden_route_id] = true
 	# Merge gates before publishing them so independent quest adapters cannot overwrite each other.
+	for point_id: String in map.event_registry.guarded_points:
+		var guard: Dictionary = map.event_registry.events[map.event_registry.guarded_points[point_id]]
+		if MapEventRegistry.Offering.passage_open(map.loadout,guard): continue
+		gates.points[point_id] = true
+		for edge: Dictionary in map.travel.adjacency[guard.point_id]:
+			if edge.to==point_id: gates.routes[edge.id] = true
 	if map.definition.id==FishingNetQuest.data.reef.map_id and not FishingNetQuest.route_open(map.loadout):
 		gates.routes[FishingNetQuest.data.route_id] = true
 		gates.points[FishingNetQuest.data.reef.point_id] = true
@@ -118,6 +141,12 @@ func try_arrival(point: String, manual := false, arrived := false) -> bool:
 		return true
 	var scene := RiverQuest.arrival(map.loadout,map.definition.id,point,manual,arrived)
 	if scene.is_empty(): return false
+	if scene=="washed_path":
+		# Restore an in-progress line at the same bend, not at the last visited node.
+		if not map.travel.restore_route_checkpoint(RiverQuest.washed_path_trip()): return false
+		map.player.present(map.travel)
+		present()
+		return true
 	begin(scene)
 	return true
 
@@ -140,12 +169,14 @@ func occupy(scene: String) -> void:
 
 func begin(scene: String) -> void:
 	occupy(scene)
-	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"begin",scene)
+	var action := "begin_route" if scene=="washed_path" else "begin"
+	var error := RiverQuest.command(map.loadout,map.inventory_save_path,action,scene,_pending_trip)
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event := RiverQuest.event(scene,map.loadout)
 		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
 		return
+	_pending_trip = {}
 	present()
 
 func advance() -> void:
@@ -257,6 +288,7 @@ func finish(previous: String) -> void:
 	map.travel.paused = false
 	map._saved_loadout_revision = map.loadout.revision
 	refresh()
+	if previous=="washed_path": return
 	if RiverQuest.training_notice_pending(map.loadout):
 		_show_completion_notice()
 		return

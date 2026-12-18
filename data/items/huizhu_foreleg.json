@@ -4,16 +4,17 @@
   "quality": "下品",
   "size": [
     1,
-    2
+    1
   ],
-  "icon": "res://assets/item-enemy-xuejuhuizhu-qianzusiche.webp",
+  "icon": "res://assets/item-enemy-xuejuhuizhu-huizhuqianzu.png",
   "cooldown": 3.5,
   "stamina_cost": 1,
   "armor_capacity": 0,
   "type": "item",
   "category": "item",
   "tags": [
-    "器官"
+    "器官",
+    "武器部件"
   ],
   "rule_version": 1,
   "element": "base.element.none",

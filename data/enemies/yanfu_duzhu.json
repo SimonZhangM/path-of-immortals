@@ -61,27 +61,27 @@
   "loot": [
     {
       "item_id": "base.material.yanfu_shell",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanfu_fang",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanfu_poison_sac",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanfu_silk_sac",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanfu_silk",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanfu_heart",
-      "chance": 0.1,
+      "chance": 0.33,
       "first_victory_guaranteed": true
     }
   ],
@@ -99,5 +99,6 @@
       "吐丝迟滞"
     ],
     "battle_background": "res://assets/battle-wumingjiuci-yanfuduzhu.webp"
-  }
+  },
+  "battle_role": "boss"
 }

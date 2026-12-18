@@ -1,11 +1,12 @@
 {
   "id": "base.organ.taibeishiling_jutu",
-  "name": "聚土",
+  "name": "石灵核",
   "type": "item",
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "身体核心"
   ],
   "size": [
     1,
@@ -22,7 +23,8 @@
     "source_location": "灵物V2完整方案；2026-11-10用户修订及掉落／阶段确认",
     "art_outline_px": 1,
     "waste_on_insufficient": true,
-    "requires_missing_armor": true
+    "requires_missing_armor": true,
+    "action_name": "聚土"
   },
   "effects": [
     {

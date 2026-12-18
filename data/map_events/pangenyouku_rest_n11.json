@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.pangenyouku.rest_n11",
+  "type": "rest",
+  "point_id": "base.map.quyu.pangenyouku.point.n11",
+  "trigger": "arrival",
+  "title": "石梁避风处",
+  "description": "石梁下有块平整石台，头顶的岩檐恰好挡住滴水。可在此歇脚。",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-pangenyouku-shiliangbifengchu.png",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-pangenyouku-shiliangbifengchu-mid.png"
+  },
+  "rest_kind": "outdoor",
+  "note": "暂歇片刻，\n调息养神。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

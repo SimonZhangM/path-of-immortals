@@ -32,4 +32,17 @@ vec3 river_sheen(vec3 body, vec2 p, float phase) {
 	return mix(body, vec3(0.86, 1.0, 1.0), 0.28 * smoothstep(0.72, 0.95, sun));
 }
 
+#define VALLEY_MIST
+#include "res://scripts/map/mountain_mist.gdshaderinc"
+
+// The narrow ribbon in the northeast follows the slope of the canopy.
+void valley_wind(vec2 px, out vec2 wind_pos, out vec2 drift, out float strength) {
+	float foreground = smoothstep(1100.0, 1400.0, px.y);
+	float east = smoothstep(2100.0, 2490.0, px.x) * (1.0 - foreground);
+	float slope = mix(0.085, 0.38, east);
+	wind_pos = vec2(px.x, px.y + slope * (px.x - 2590.0));
+	drift = vec2(1.0, -slope) * mix(34.0, 44.0, foreground);
+	strength = mix(0.85, 1.0, foreground) + 0.09 * east;
+}
+
 #include "res://scripts/map/river_bend.gdshaderinc"

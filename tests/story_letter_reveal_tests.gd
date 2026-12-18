@@ -21,6 +21,20 @@ func shot(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	check(root.get_texture().get_image().save_png(OUTPUT+label+".png")==OK,"capture "+label)
 
+func skip_page(doc: Control, key: bool, on_button := false) -> void:
+	for pressed in [true,false]:
+		if key:
+			var space := InputEventKey.new()
+			space.keycode = KEY_SPACE
+			space.pressed = pressed
+			root.push_input(space,true)
+		else:
+			var click := InputEventMouseButton.new()
+			click.position = doc.action.get_global_rect().get_center() if on_button else doc.body.get_global_rect().get_center()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = pressed
+			root.push_input(click,true)
+
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
 	var doc := Document.new()
@@ -56,6 +70,19 @@ func run() -> void:
 		tween.custom_step(0.3)
 		check(doc.can_continue() and doc.action.modulate.a==1 and doc.title.visible_characters==-1 and doc.body.visible_characters==-1,"full letter ready")
 		await shot(key+"-complete")
+		doc.hide()
+	for phase in ["paper","body","button"]:
+		doc.present(pages["2"],true)
+		var writing: Tween = doc._reveal_tween
+		writing.pause()
+		await process_frame
+		if phase=="body": writing.custom_step(1.5)
+		if phase=="button":
+			writing.custom_step(0.75+(doc.title.text.length()+doc.body.get_total_character_count())/Document.LETTER_CHARACTERS_PER_SECOND)
+		skip_page(doc,phase=="paper",phase=="button")
+		await process_frame
+		check(not writing.is_valid() and doc.can_continue() and confirmations==0,"skip without confirming "+phase)
+		check(doc.panel.modulate.a==1 and doc.title.visible_characters==-1 and doc.body.visible_characters==-1 and doc.action.modulate.a==1,"all page content visible "+phase)
 		doc.hide()
 	# Immediate item reading and the small prologue ending retain their behavior.
 	doc.present(pages["2"])

@@ -535,7 +535,7 @@
     "placement_mode": "actual_straight_inner_edges_centered_cover_ignore_corner_intrusions",
     "summary": "直接水属性攻击。",
     "branch_descriptions": {
-      "贯寒": "本体伤害＋30%，适用相克收益再＋10个百分点。",
+      "贯寒": "本体伤害＋30%，克制时护甲和气血伤害倍率各提高10个百分点。",
       "裂冰": "按实际入甲伤害另加30%护甲专属伤害，额外量不溢出扣血。"
     }
   },

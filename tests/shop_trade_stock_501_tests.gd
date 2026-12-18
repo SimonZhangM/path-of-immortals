@@ -51,7 +51,7 @@ func _test_a1_shop_and_stock(state: MapLoadoutState) -> void:
 	def_with_empty.book_groups["empty_group"] = []
 	Stock.append_books(stock, def_with_empty, state.calendar)
 	var count_once: int = stock.items.size()
-	check(count_once == 21, "A1: append_books adds 21 unique monthly books and ignores empty group")
+	check(count_once == 14, "A1: append_books adds 14 unique monthly books and ignores empty group")
 	Stock.append_books(stock, def_with_empty, state.calendar)
 	check(stock.items.size() == count_once, "A1: append_books is idempotent on repeat call")
 

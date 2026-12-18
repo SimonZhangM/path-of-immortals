@@ -128,7 +128,7 @@
     },
     {
       "id": "base.loading_tip.mining_income",
-      "text": "药坡灵石矿无需另买矿镐。",
+      "text": "灵石矿可徒手开采，带上矿镐能增产。",
       "feature": "map"
     },
     {

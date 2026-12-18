@@ -167,6 +167,10 @@ JSON → ContentRegistry → SharedStorage / InventoryState / PartyMemberState /
 
 地图玩家最新参数：行走200、跑步360原图像素/秒，显示尺寸为最初的2倍。新版idle为4帧/3fps；run为7个源姿势，按4→5→6→7→6→5→4→3→2→1→2→3组成12步循环，16fps（每轮0.75秒）；walk为5个源姿势组成8步循环，8fps。walk/run均按独立区域切分不等距图片；鼠标平时为箭头，悬停节点为链接手形，仅拖图时为移动光标。支持各动作不同的素材分辨率，切换时保持脚底对齐。
 
+### 世界地图散雾资源生成
+
+按[分区维护](docs/map-editing-guide.md#世界地图散雾分区维护)调整世界地点后，用 Node.js 22 或更新版本运行 `node tools/build_world_map_fog.cjs`，用 `node tools/build_world_map_fog.cjs --check` 只读核对。脚本生成 `data/world/world_map_fog_atlas.json`、`scripts/map/world_map_fog_layout.gdshaderinc` 及 `assets/world_map_fog/` 下的 `areas.png`、`decor.png`。Godot 重新导入变更纹理后生效，游戏运行不依赖 Node.js。
+
 ## 验证
 
 单项修改优先只运行 `./tests/run_t01.ps1 -Script res://tests/map_travel_tests.gd`（将脚本名换成对应专项），运行前隔离 `APPDATA` 与 `LOCALAPPDATA`。两个入口默认输出摘要，原始日志留在 `artifacts/`，加 `-ShowLog` 可查看完整输出。

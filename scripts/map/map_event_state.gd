@@ -29,6 +29,7 @@ var enemy_available: Callable
 var event_unlocked: Callable
 var chest_resolver: Callable
 var encounter_followup_resolver: Callable
+var offering_available: Callable
 var gathering_introduced: Callable
 var _active_snapshot: Dictionary = {}
 var _location_parent: Dictionary = {}
@@ -106,11 +107,29 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 	if event.type == "chest" and event.has("observation"):
 		phase = "chest_observation"
 	if event.type == "gathering": gathering_started.emit(event_id)
+	if phase=="encounter" and event.has("offering") and offering_available.is_valid() and offering_available.call(event.offering.item_id):
+		# Keep the resolved encounter (including its art and enemy) for the decline path.
+		_active_snapshot = MapEventRegistry.Offering.dialogue(event)
+		_active_snapshot.encounter = event
+		phase = "dialogue_paused" if _active_snapshot.choice_line==0 else "dialogue"
 	return true
 
 func active_event() -> Dictionary:
 	if not is_active(): return {}
 	return _active_snapshot.duplicate(true) if _active_snapshot.get("id") == active_id else resolved_event(active_id)
+
+func answer_offering(state: MapLoadoutState, path: String, accepting: bool) -> String:
+	if phase!="dialogue_paused" or not _active_snapshot.has("encounter"): return "当前没有待选的遭遇。"
+	if accepting:
+		var error := MapEventRegistry.Offering.give(state,_active_snapshot.encounter,path)
+		if not error.is_empty(): return error
+		phase = "dialogue"
+		line_index += 1
+	else:
+		_active_snapshot = _active_snapshot.encounter
+		phase = "encounter"
+		line_index = 0
+	return ""
 
 func current_line() -> String:
 	return active_event().lines[line_index] if is_active() and phase == "dialogue" else ""
@@ -126,6 +145,7 @@ func current_speaker_id() -> String:
 func advance() -> String:
 	if not is_active():
 		return ""
+	if phase=="dialogue_paused": return ""
 	if phase in ["reward", "encounter", "chest_observation", "chest", "gathering", "gathering_animation", "gathering_reward", "rest", "shop", "clinic", "inn", "cultivation", "location_view", "service_panel", "achievement_panel"]:
 		return ""
 	if phase == "illustration":
@@ -138,6 +158,7 @@ func advance() -> String:
 			return ""
 	if line_index + 1 < active_event().lines.size():
 		line_index += 1
+		if _active_snapshot.has("encounter") and line_index==_active_snapshot.choice_line: phase = "dialogue_paused"
 		return ""
 	var finished := active_id
 	completed[finished] = true

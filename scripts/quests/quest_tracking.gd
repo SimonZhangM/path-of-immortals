@@ -28,6 +28,8 @@ static func entries(state: MapLoadoutState) -> Array:
 		elif entry.id==HomecomingQuest.ID and HomecomingQuest.accepted(state): result.append(HomecomingQuest.display_entry(state,entry))
 		elif entry.id==QinglanDepartureQuest.ID and QinglanDepartureQuest.accepted(state): result.append(QinglanDepartureQuest.display_entry(state,entry))
 		elif entry.id==DeerRestQuest.ID and DeerRestQuest.accepted(state): result.append(DeerRestQuest.display_entry(state,entry))
+		elif entry.id==OldLampQuest.ID:
+			if OldLampQuest.accepted(state): result.append(OldLampQuest.display_entry(state,entry))
 		elif entry.id==RiverBountyQuest.ID and RiverBountyQuest.accepted(state) and (RiverBountyQuest.enabled() or RiverBountyQuest.story(state).completed): result.append(RiverBountyQuest.display_entry(state,entry))
 		elif entry.id==Patrol.ID and Patrol.accepted(state): result.append(Patrol.display_entry(state,entry))
 		elif entry.id==OldBenchQuest.ID and OldBenchQuest.accepted(state): result.append(OldBenchQuest.display_entry(state,entry))

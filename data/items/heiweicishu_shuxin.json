@@ -1,0 +1,31 @@
+{
+  "id": "base.organ.heiweicishu_shuxin",
+  "name": "祠鼠胆",
+  "type": "item",
+  "category": "item",
+  "quality": "下品",
+  "tags": [
+    "器官",
+    "身体核心"
+  ],
+  "size": [
+    1,
+    1
+  ],
+  "icon": "res://assets/item-enemy-heiweicishu-cishudan.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "野外阵盘部件分工 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.animal_tissue"
+  ]
+}

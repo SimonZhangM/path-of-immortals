@@ -11,6 +11,7 @@ const Draft = preload("res://scripts/entry/character_creation_draft.gd")
 const IdentityForm = preload("res://scripts/entry/character_identity_form.gd")
 const RootSelectionEffects = preload("res://scripts/entry/root_selection_effects.gd")
 const RootSelectionSpin = preload("res://scripts/entry/root_selection_spin.gd")
+const RootWheelParticles = preload("res://scripts/entry/root_particles/wheel.gd")
 const RootCatalog = preload("res://scripts/entry/character_root_catalog.gd")
 const RootPanel = preload("res://scripts/entry/root_selection_panel.gd")
 const PageTransition = preload("res://scripts/entry/entry_page_transition.gd")
@@ -218,6 +219,10 @@ func show_page(number: int) -> void:
 			root_selection_spin.configure(root_selection_core, root_selection_effects,
 				Vector2(pivot[0], pivot[1]) / core_size)
 			root_selection_spin.finished.connect(_finish_root_selection)
+			var particles := RootWheelParticles.new()
+			root_selection_art.add_child(particles)
+			particles.configure(effects_config, Vector2(pivot[0], pivot[1]),
+				root_selection_spin, root_selection_effects, root_panel.orb_particles)
 	_resize_content()
 	_button_feedback()
 

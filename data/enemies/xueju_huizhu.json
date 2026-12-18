@@ -49,24 +49,31 @@
         2,
         2
       ]
+    },
+    {
+      "item_id": "base.organ.xuejuhuizhu_zhuxin",
+      "cell": [
+        2,
+        1
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.huizhu_shell",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.huizhu_fang",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.huizhu_silk_sac",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.huizhu_silk",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "encounter_descriptions": [
@@ -83,5 +90,6 @@
       "粘丝迟滞"
     ],
     "battle_background": "res://assets/battle-wumingjiuci-xuejuhuizhu.webp"
-  }
+  },
+  "battle_role": "ordinary"
 }

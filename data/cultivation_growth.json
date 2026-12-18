@@ -34,6 +34,8 @@
     129600,
     777600
   ],
+  "combat_learning_experience": [100, 200, 300, 400],
+  "combat_learning_stones": [100, 200, 400, 800],
   "book_costs_8": [
     600,
     1800,

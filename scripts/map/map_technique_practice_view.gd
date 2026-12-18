@@ -7,6 +7,8 @@ var library: CultivationLibrary
 var knowledge: CultivationKnowledge
 var realm := -1
 var spirit_stones := 0
+var experience := 0
+var state: MapLoadoutState
 
 func read(book_id: String) -> Dictionary:
 	var maximum := int(library.books[book_id].max_level)

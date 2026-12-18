@@ -1,0 +1,39 @@
+{
+  "id": "base.organ.zhaoyinglingbang_jingshabangke",
+  "name": "晶砂蚌壳",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "防具部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-zhaoyinglingbang-jingshabangke.png",
+  "cooldown": 7,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 20,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "固壳"
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 3
+    }
+  ],
+  "material_tags": [
+    "base.material_type.shell",
+    "base.material_type.stone"
+  ]
+}

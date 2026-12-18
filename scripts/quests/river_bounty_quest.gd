@@ -237,6 +237,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = result.objectives.size()<4
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石河湾" if result.stage_id=="gathering" else data.accepted_location,"image":"res://assets/gamemap-qingshihewan.webp" if result.stage_id=="gathering" else "res://assets/map-quyu-qingshizhen.webp"}
+	result.location = {"name":"青石河湾" if result.stage_id=="gathering" else data.accepted_location,"image":"res://assets/gamemap-qingshihewan.webp" if result.stage_id=="gathering" else "res://assets/map-quyu-qingshizhen.png"}
 	if not saved.active.is_empty() and saved.location==legacy_mayor(): result.location.name = "青石镇·古树"
 	return result

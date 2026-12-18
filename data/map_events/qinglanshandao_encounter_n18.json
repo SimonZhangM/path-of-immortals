@@ -9,6 +9,23 @@
   "title": "藤洞前径",
   "description": "古藤垂覆洞口，岩臂灵猿立在洞前的狭径上，双臂抵地，不许来人再近一步。",
   "enemy_id": "base.enemy.yanbilingyuan_shouxue",
+  "offering": {
+    "item_id": "base.material.yanbilingyuan_shanlingguo",
+    "peace_flag": "base.story.qinglanshandao.ape_fed",
+    "guarded_point": "base.map.quyu.qinglanshandao.point.n19",
+    "passage_hint": "洞穴暂未开放。",
+    "prompt": [
+      "（你刚往前挪了半步，洞口那只巨猿便抬起头，直勾勾地盯住了你。）",
+      "这大家伙……怕是不好对付。",
+      "对了，我还有山灵果。用这个能把它引开吗？"
+    ],
+    "choices": ["给它水果", "算了，不给了"],
+    "departure": [
+      "（你朝路旁抛出一颗山灵果。巨猿一跃接住，放到鼻尖嗅了嗅，便攥着果子钻进了林子。）",
+      "咦？它拿了果子，这就走了？",
+      "我还想着，趁它捡果子的工夫赶紧溜过去呢。"
+    ]
+  },
   "battle_scene": "res://scenes/main/main.tscn",
   "enabled": true,
   "respawn_days": 20

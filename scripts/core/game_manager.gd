@@ -95,6 +95,8 @@ func _ready() -> void:
 		set_process(false)
 		return
 	var leader := PartyMemberState.new(definition, registry)
+	if player_snapshot.get("growth", {}).has("roots"):
+		leader.roots = player_snapshot.growth.roots.duplicate()
 	if not use_saved_loadout:
 		for entry: Dictionary in initial_equipment:
 			leader.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
@@ -129,6 +131,7 @@ func _ready() -> void:
 				party[0].test_spell_access = loadout.content_grants.get(MapLoadoutState.TEST_SPELL_GRANT, false)
 				party[0].board = loadout.board
 				if not loadout.growth.is_empty():
+					party[0].roots = loadout.growth.roots.duplicate()
 					party[0].cultivation_rank_id=CultivationGrowth.rank_id(loadout.growth)
 					party[0].definition.cultivation_rank=party[0].cultivation_rank_id
 					var limits:=MapLoadoutState.Achievements.maxima(loadout.growth,loadout.achievements)
@@ -580,23 +583,39 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 
-# Progression supplies achieved stages; this command deliberately does not invent
-# an XP price or claim that books have been earned through a growth system.
+# A completed practice stage never grants a spell.
 func record_cultivation_achievement(book_id: String, stage: int) -> bool:
 	if not can_adjust() or simulation.state.phase != GameState.Phase.PREPARATION: return false
 	var old := party[0].knowledge.snapshot()
-	if not party[0].knowledge.record_achievement(registry.library,book_id,stage,T01CombatRules.rank(party[0])):
+	if not party[0].knowledge.complete_stage(registry.library,book_id,stage,T01CombatRules.rank(party[0])):
 		feedback.emit(party[0].knowledge.error)
 		return false
 	return _save_knowledge(old)
 
 func choose_cultivation_branch(book_id: String, stage: int, choice: String) -> bool:
 	if not can_adjust() or simulation.state.phase != GameState.Phase.PREPARATION: return false
-	var old := party[0].knowledge.snapshot()
-	if not party[0].knowledge.choose(registry.library,book_id,stage,choice):
-		feedback.emit(party[0].knowledge.error)
-		return false
-	if not _save_knowledge(old): return false
+	if _durable_loadout != null and registry.library.books.get(book_id, {}).get("max_level", 0) == 8:
+		if stage % 2 != 0: return false
+		# Keep the battle inventory and timer identities intact when publishing.
+		var prepared := MapLoadoutStore.candidate_from_snapshot(_durable_loadout, _durable_snapshot)
+		if not prepared.error.is_empty(): return false
+		var next: MapLoadoutState = prepared.state
+		var error := MapLoadoutStore.learn_combat_stage(next, book_id, stage, choice, loadout_save_path)
+		if not error.is_empty():
+			feedback.emit(error)
+			return false
+		_durable_snapshot = next.snapshot()
+		_durable_loadout.growth = next.growth
+		_durable_loadout.spirit_stones = next.spirit_stones
+		_durable_loadout.achievements = next.achievements
+		party[0].knowledge.adopt(next.knowledge)
+		inventory_changed.emit()
+	else:
+		var old := party[0].knowledge.snapshot()
+		if not party[0].knowledge.choose(registry.library,book_id,stage,choice):
+			feedback.emit(party[0].knowledge.error)
+			return false
+		if not _save_knowledge(old): return false
 	for id: String in simulation.timeline.timers:
 		if simulation._owners[id]==party[0]: simulation.timeline.restart(id,0)
 	return true

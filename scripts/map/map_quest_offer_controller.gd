@@ -6,16 +6,7 @@ var choice_error: Label
 
 func _ensure_offer() -> void:
 	if choices!=null: return
-	choices = ChoiceStyle.create_row(map.dialogue)
-	choices.z_index = 45
-	choices.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map.add_child(choices)
-	for accepting in [true,false]:
-		var button := Button.new()
-		ChoiceStyle.apply(button)
-		button.get_theme_stylebox("focus").modulate_color = Color(1.2,1.2,1.2)
-		button.pressed.connect(choose.bind(accepting))
-		choices.add_child(button)
+	choices = ChoiceStyle.create_pair(map,choose)
 	choice_error = Label.new()
 	choice_error.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	choice_error.z_index = choices.z_index
@@ -66,21 +57,7 @@ func choose(accepting: bool) -> void:
 
 func handle_choice_input(event: InputEvent) -> bool:
 	if choices==null or not choices.visible: return handle_recovery_input(event)
-	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
-		map.get_viewport().set_input_as_handled()
-		if event.pressed: choose(false)
-		return true
-	if not event is InputEventKey: return false
-	map.get_viewport().set_input_as_handled()
-	if not event.pressed or event.echo: return true
-	# The system menu takes Escape first. Other keys must not advance dialogue.
-	var on_second: bool = choices.get_child(1).has_focus()
-	match event.keycode:
-		KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_TAB:
-			choices.get_child(0 if on_second else 1).grab_focus()
-		KEY_SPACE,KEY_ENTER,KEY_KP_ENTER: choose(not on_second)
-		KEY_ESCAPE: choose(false)
-	return true
+	return ChoiceStyle.handle_pair_input(choices,event,choose)
 
 func finish() -> void:
 	_hide_offer()

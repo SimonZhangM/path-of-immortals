@@ -12,7 +12,7 @@ var artwork: TextureRect
 var spell_icon: TextureRect
 var labels: Dictionary = {}
 var progress_bar: ProgressBar
-var condition_flags := Vector3.ZERO
+var condition_flags := Vector4.ZERO
 var _font: SystemFont
 var condition_icons: Array[TextureRect] = []
 var learning_button: Button
@@ -70,6 +70,7 @@ func _init() -> void:
 		var center: Array = layout.tick_centers[index]
 		var extent := Vector2(layout.condition_icon_size[0], layout.condition_icon_size[1])
 		condition_icons.append(_image("ConditionIcon%d" % index, layout.condition_false_texture, Rect2(Vector2(center[0], center[1]) - extent * 0.5, extent)))
+	condition_icons.append(_image("ExperienceCondition", layout.condition_false_texture, Rect2(270, 1007.7, 30.6, 30.6)))
 	_label("Practice", "", _rect(layout.progress_label_rect), 27)
 	progress_bar = ProgressBar.new()
 	progress_bar.name = "ActualPracticeProgress"
@@ -132,13 +133,14 @@ func _init() -> void:
 		_image("CoreDot%d" % index, layout.dot_texture, Rect2(30, 760.5 + index * 40.5, 21, 21))
 		_label("CorePoint%d" % index, "", Rect2(65, 749.5 + index * 40.5, 409, 43), 25)
 	_label("LearningHeading", "学习条件", Rect2(190, 912, 122, 39), 28, true, Color("e4ce8d"))
-	_label("Condition0", "", Rect2(152, 968, 326, 36), 23)
-	_label("Condition1", "消耗灵石", Rect2(152, 1005, 104, 36), 23)
+	_label("Condition0", "", Rect2(94, 968, 385, 36), 23)
+	_label("Condition1", "消耗灵石", Rect2(94, 1005, 104, 36), 23)
+	_label("ExperienceCost", "", Rect2(310, 1005, 178, 36), 23)
 	currency_icon = _image("SpiritStone", "res://assets/UI-player-status-coin.webp", Rect2(250, 1010, 18, 26))
 	currency_icon.texture = BattleActionButton.trimmed_art("res://assets/UI-player-status-coin.webp")
 	currency_icon.stretch_mode = TextureRect.STRETCH_SCALE
 	_label("LearningCost", "", Rect2(288, 1005, 100, 36), 23)
-	_label("Condition2", "", Rect2(152, 1042, 326, 36), 21)
+	_label("Condition2", "", Rect2(94, 1042, 385, 36), 21)
 	_build_learning_button()
 	body_scroll = ScrollContainer.new()
 	body_scroll.name = "FullSpellBody"
@@ -188,12 +190,12 @@ func _build_learning_button() -> void:
 	learning_button.mouse_exited.connect(func(): _button_hovered = false; _update_button_art(); _animate_button(1.0))
 	learning_button.button_down.connect(func(): _animate_button(float(layout.button_press_scale)))
 	learning_button.button_up.connect(func(): _animate_button(1.0))
-	# Visual feedback only; this button does not submit a learning transaction.
 
 func _update_button_art() -> void:
 	var hovered := _button_hovered and not learning_button.disabled
+	button_art.modulate = Color("999999") if learning_button.disabled else Color.WHITE
 	button_art.texture = learning_button_texture(hovered)
-	labels.LearningButtonCaption.add_theme_color_override("font_color", Color.BLACK if hovered else Color.WHITE)
+	labels.LearningButtonCaption.add_theme_color_override("font_color", Color("bec5cc") if learning_button.disabled else (Color.BLACK if hovered else Color.WHITE))
 	labels.LearningButtonCaption.add_theme_color_override("font_shadow_color", Color.TRANSPARENT if hovered else Color("06111bd9"))
 
 func learning_button_texture(gold: bool) -> Texture2D:
@@ -212,6 +214,7 @@ func _set_button_scale(value: float) -> void:
 	button_art.scale = Vector2.ONE * value
 	var caption: Label = labels.LearningButtonCaption
 	caption.pivot_offset = caption.size * 0.5
+	caption.position = _rect(layout.learning_button_rect).get_center() - caption.pivot_offset
 	caption.scale = caption.get_meta("native_scale", Vector2.ONE) * value
 
 func _notification(what: int) -> void:
@@ -300,7 +303,6 @@ func show_selection(book_id: String, rank: int, progress: PracticeView) -> void:
 		canvas.get_node("CoreDot%d" % index).visible = point.visible
 	labels.Condition0.text = record.learning_conditions[0]
 	labels.Condition2.text = record.learning_conditions[2]
-	labels.LearningCost.text = str(int(record.learning_cost))
 	_refresh_progress()
 	_layout()
 
@@ -359,17 +361,44 @@ func _set_spell_summary(summary: Dictionary, shown: bool) -> void:
 
 func _refresh_progress() -> void:
 	var achieved := _refresh_book_progress()
-	condition_flags = Vector3(
-		1.0 if practice_view.realm >= int(record.required_realm) else 0.0,
-		1.0 if practice_view.knowledge != null and practice_view.spirit_stones >= int(record.learning_cost) else 0.0,
-		1.0 if achieved >= int(record.rank) else 0.0)
-	for index in 3:
+	if selected_spell_id.is_empty(): return
+	var rank := int(record.rank)
+	var done := practice_view.knowledge != null and practice_view.knowledge.has_spell_rank(current_book_id, rank)
+	_refresh_combat_conditions(rank, achieved >= rank, done, "")
+
+func _refresh_combat_conditions(rank: int, ready: bool, done: bool, choice: String) -> void:
+	var cost := CultivationGrowth.combat_learning_cost(rank)
+	var enhancement := rank % 2 == 0
+	var prefix := "所需" if done else "消耗"
+	labels.Condition1.text = prefix + "灵石"
+	labels.LearningCost.text = str(cost.stones)
+	labels.ExperienceCost.text = "%s历练 %d" % [prefix, cost.experience]
+	for child: Control in [labels.Condition1, currency_icon, labels.LearningCost, labels.ExperienceCost, labels.Condition2]:
+		child.show()
+	condition_flags = Vector4(
+		1.0 if practice_view.realm >= ceili(rank / 2.0) else 0.0,
+		1.0 if done or practice_view.spirit_stones >= cost.stones else 0.0,
+		1.0 if ready else 0.0,
+		1.0 if done or practice_view.experience >= cost.experience else 0.0)
+	for index in 4:
+		condition_icons[index].visible = index != 0 or not enhancement
 		condition_icons[index].texture = load(layout.condition_true_texture if condition_flags[index] > 0.5 else layout.condition_false_texture)
-	labels.LearningButtonCaption.text = "已领悟" if achieved >= int(record.rank) else "学习法术"
+	var reason := "请在地图功法界面学习。"
+	if practice_view.state != null:
+		reason = practice_view.state.combat_learning_error(current_book_id, rank, choice)
+	learning_button.disabled = done or not reason.is_empty()
+	learning_button.mouse_default_cursor_shape = CURSOR_ARROW if learning_button.disabled else CURSOR_POINTING_HAND
+	learning_button.tooltip_text = "" if done else reason
+	var caption := "确认强化" if enhancement else "学习法术"
+	if done: caption = "已强化" if enhancement else "已领悟"
+	labels.LearningButtonCaption.text = caption
+	learning_button.accessibility_name = caption
+	_update_button_art()
 
 func _refresh_book_progress() -> int:
 	var book_progress := practice_view.read(current_book_id)
 	var achieved: int = book_progress.achieved
+	labels.ProgressCaption0.text = "已修炼" if book_progress.maximum == 8 else "已领悟"
 	var maximum: int = book_progress.maximum
 	var target: float = book_progress.target
 	var progress: float = book_progress.practice
@@ -560,5 +589,8 @@ func _center_progress_cards(transform: Transform2D) -> void:
 			var label := rows[row]
 			var horizontal := text_ink_x(label)
 			var ascent := label.get_theme_font("font").get_ascent(label.get_theme_font_size("font_size"))
-			label.position = inverse * Vector2(roundf(center.x - (horizontal.x + horizontal.y) * 0.5), roundf(top - ascent - vertical[row].x))
+			var middle := (horizontal.x + horizontal.y) * 0.5
+			if label.text == "已圆满":
+				middle = label.get_theme_font("font").get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, label.get_theme_font_size("font_size")).x * 0.5
+			label.position = inverse * Vector2(roundf(center.x - middle), roundf(top - ascent - vertical[row].x))
 			top += vertical[row].y - vertical[row].x + gap

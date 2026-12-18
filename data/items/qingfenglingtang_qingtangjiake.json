@@ -5,7 +5,8 @@
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "防具部件"
   ],
   "size": [
     1,
@@ -21,11 +22,7 @@
   "combat": {
     "source_location": "灵物V2完整方案；2026-11-10用户修订及掉落／阶段确认",
     "art_outline_px": 1,
-    "waste_on_insufficient": true,
-    "resource_bonuses": {
-      "stamina": 6,
-      "spirit": 6
-    }
+    "waste_on_insufficient": true
   },
   "effects": [
     {

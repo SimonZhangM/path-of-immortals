@@ -7,7 +7,7 @@
   },
   "cultivation_rank": "base.cultivation.mortal",
   "max_hp": 26,
-  "max_stamina": 23,
+  "max_stamina": 22,
   "innate_armor_type": "重甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -33,20 +33,34 @@
         2,
         0
       ]
+    },
+    {
+      "item_id": "base.organ.qingkeheyuan_zhenshuizhu",
+      "cell": [
+        1,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.qingkeheyuan_yuanxin",
+      "cell": [
+        2,
+        2
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.heyuan_shell",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.heyuan_beak",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.heyuan_tail",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -65,5 +79,7 @@
     "水流冲过布满青苔的乱石，几道深深的划痕延伸至岸边。你刚踏上湿滑的石滩，一只青壳河鼋便从水中爬出，横身挡住去路。",
     "前方浅湾水面异常平静，岸边却有新鲜的爬行痕迹。水下忽然泛起一圈涟漪，一只背负青壳的河鼋慢慢浮出，粗尾不停扫动。"
   ],
-  "art_profile": "base.enemy.qingke_heyuan"
+  "art_profile": "base.enemy.qingke_heyuan",
+  "battle_role": "ordinary",
+  "initialize_equipped_full": true
 }

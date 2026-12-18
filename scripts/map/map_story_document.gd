@@ -125,6 +125,16 @@ func present(document: Dictionary, animate_letter := false) -> void:
 func can_continue() -> bool:
 	return is_visible_in_tree() and can_process() and not _revealing and not action.disabled
 
+func _input(event: InputEvent) -> void:
+	if not _revealing or not is_visible_in_tree(): return
+	var space: bool = event is InputEventKey and event.pressed and not event.echo and event.keycode==KEY_SPACE
+	var click: bool = event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT
+	if not space and not click: return
+	# Consume the press before the map or the newly revealed button can confirm.
+	get_viewport().set_input_as_handled()
+	_stop_reveal()
+	_finish_reveal()
+
 func _continue_if_ready() -> void:
 	if can_continue(): continued.emit()
 
@@ -144,12 +154,16 @@ func _start_reveal() -> void:
 	_reveal_tween.tween_method(func(value: float): body.visible_characters = int(value),0.0,float(body_count),maxf(body_count/LETTER_CHARACTERS_PER_SECOND,0.01))
 	_reveal_tween.tween_callback(func(): action.disabled = false)
 	_reveal_tween.tween_property(action,"modulate:a",1.0,FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_reveal_tween.tween_callback(func():
-		title.visible_characters = -1
-		body.visible_characters = -1
-		action.disabled = false
-		_revealing = false
-		_reveal_tween = null)
+	_reveal_tween.tween_callback(_finish_reveal)
+
+func _finish_reveal() -> void:
+	panel.modulate.a = 1.0
+	title.visible_characters = -1
+	body.visible_characters = -1
+	action.modulate.a = 1.0
+	action.disabled = false
+	_revealing = false
+	_reveal_tween = null
 
 func show_error(message: String) -> void:
 	error_label.text = message

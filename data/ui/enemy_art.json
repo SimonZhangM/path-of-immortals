@@ -158,5 +158,37 @@
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
     "board_layout": "base.board.shouheweng"
+  },
+  {
+    "id": "base.enemy.yineqiaojia",
+    "name": "银颚锹甲",
+    "portrait": "res://assets/ui-portrait-enemy-yineqiaojia.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.yineqiaojia"
+  },
+  {
+    "id": "base.enemy.taiyilinge",
+    "name": "苔衣灵蛾",
+    "portrait": "res://assets/ui-portrait-enemy-taiyilinge.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.taiyilinge"
+  },
+  {
+    "id": "base.enemy.zhaoyinglingbang",
+    "name": "照影灵蚌",
+    "portrait": "res://assets/ui-portrait-enemy-zhaoyinglingbang.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.zhaoyinglingbang"
+  },
+  {
+    "id": "base.enemy.tieeyanhuan",
+    "name": "铁颚岩獾",
+    "portrait": "res://assets/ui-portrait-enemy-tieeyanhuan.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
+    "board_layout": "base.board.tieeyanhuan"
   }
 ]

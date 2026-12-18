@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded;
 #include "res://scripts/map/river_surface.gdshaderinc"
+#include "res://scripts/map/mountain_mist.gdshaderinc"
 
 // Only the two water-bearing crops of the painting are stored. The coast is
 // at the top of the atlas, with the small western stream below it.
@@ -111,5 +112,25 @@ void fragment() {
 			paint = mix(paint, vec3(0.91, 1.0, 1.0), foam + gleam * wet);
 			COLOR.rgb = mix(COLOR.rgb, paint, channel.r * depth);
 		}
+	}
+
+	vec3 bank = textureLod(valley, UV, 0.0).rgb;
+	if (bank.r > 0.001) {
+		float mist_time = fract(0.5 * TIME / PERIOD);
+		vec3 air = cloud_shape(pixel + vec2(0.08 * pixel.y, 0.0), mist_time);
+		// Distant islands and the narrow banks behind the gate are quieter.
+		float foreground = smoothstep(820.0, 1510.0, pixel.y);
+		float strength = mix(pixel.x < 940.0 ? 0.86 : 0.69, 1.0, foreground);
+		float f = fract(mist_time * 6.0 + 0.08 * sin(pixel.y * 0.028));
+		vec2 drift = vec2(38.0, -4.0) * strength;
+		vec2 a = UV + (drift * (0.5 - f) + vec2(0.0, air.z * 0.56)) * TEXTURE_PIXEL_SIZE;
+		vec2 b = a + (f < 0.5 ? -0.5 : 0.5) * drift * TEXTURE_PIXEL_SIZE;
+		// Keep the pine silhouettes stationary even as the cloud texture rolls past.
+		vec3 base = COLOR.rgb;
+		vec3 first = mix(base, textureLod(TEXTURE, a, 0.7).rgb, textureLod(valley, a, 0.0).b);
+		vec3 second = mix(base, textureLod(TEXTURE, b, 0.7).rgb, textureLod(valley, b, 0.0).b);
+		vec3 veil = mix(first, second, 0.5 + 0.5 * cos(TAU * f));
+		vec3 mist = mist_color(base, veil, air, bank.g, vec3(0.18, 0.125, 0.075), 0.73);
+		COLOR.rgb = mix(base, mist, bank.r * strength);
 	}
 }

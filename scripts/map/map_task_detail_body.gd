@@ -251,19 +251,28 @@ func _tile(parent: HBoxContainer, data: Dictionary, portrait: bool) -> void:
 	square.mouse_filter = MOUSE_FILTER_IGNORE
 	tile.add_child(square)
 	if portrait:
-		var face := _image(square,data.portrait)
-		face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		var unknown := str(data.get("portrait","")).is_empty()
+		if not unknown:
+			var face := _image(square,data.portrait)
+			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+			face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		var rim := Panel.new()
 		rim.name = "PortraitBorder"
 		rim.mouse_filter = MOUSE_FILTER_IGNORE
 		var border := StyleBoxFlat.new()
-		border.draw_center = false
+		border.draw_center = unknown
+		border.bg_color = Color("112738")
 		border.border_color = preload("res://scripts/map/map_inventory_screen.gd").MAIN_PANEL_BORDER_COLOR
 		border.set_border_width_all(2)
 		rim.add_theme_stylebox_override("panel",border)
 		square.add_child(rim)
 		rim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		if unknown:
+			var question := _label("?",72,GOLD,HARMONY)
+			question.name = "UnknownPortrait"
+			question.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			rim.add_child(question)
+			question.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	elif data.get("kind","")=="item" and state!=null and state.records.has(data.get("item_id","")):
 		MapItemThumbnail.create(square,state.records[data.item_id],118,-1,0.85)
 		if data.get("show_tooltip",true):

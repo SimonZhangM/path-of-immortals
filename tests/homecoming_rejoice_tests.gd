@@ -73,6 +73,8 @@ func run() -> void:
 	check(map._breakthrough_result_tween!=null and HomecomingQuest.story(state).active.is_empty(),"return transition precedes mother dialogue")
 	map._breakthrough_result_tween.pause()
 	map._breakthrough_result_tween.custom_step(1.001)
+	check(map.is_changing_realm() and not map.dialogue.visible,"map appearance precedes the first line")
+	if map.is_changing_realm(): map.growth_feedback.timeline.custom_step(6.0)
 	check(not map.is_breakthrough_open() and map.dialogue.visible,"confirmation automatically opens dialogue")
 	check(HomecomingQuest.story(state).active=="rejoice" and HomecomingQuest.story(state).line==0,"starts at first line without clicking home")
 	check(Checkpoints.pending_quick.save_info.checkpoint_reason=="homecoming_story" and Checkpoints.pending_quick.quests[HomecomingQuest.ID].active=="rejoice","starting rejoice queues the newer committed story snapshot")
@@ -138,6 +140,8 @@ func run() -> void:
 	# The completed shortcut cannot reopen. Earn success with the panel already open.
 	for example in [[KEY_T, false], [KEY_ESCAPE, false], [KEY_T, true], [KEY_ESCAPE, true]]:
 		var key: Key = example[0]
+		var gender := "female" if key==KEY_ESCAPE else "male"
+		baseline.narrative.identity={"full_name":"林溪","surname":"林","given_name":"溪","gender":gender}
 		check(state.restore(baseline).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"restore eligible mortal for skip path")
 		await reload_home()
 		map.set_breakthrough_open(true)
@@ -160,6 +164,12 @@ func run() -> void:
 		input.pressed=true
 		root.push_input(input,true)
 		await settle()
+		check(map.is_changing_realm() and not map.dialogue.visible,"shortcut still shows the appearance change before dialogue")
+		if map.is_changing_realm():
+			var old: MapPlayer=map.growth_feedback.old_player
+			check(old != null and old.presentation_level==1 and old.presentation_gender==gender,"old appearance matches the saved character")
+			check(map.player.presentation_level==2 and map.player.presentation_gender==gender,"new appearance matches the saved character")
+			map.growth_feedback.timeline.custom_step(6.0)
 		check(not map.is_breakthrough_open() and map.dialogue.visible and HomecomingQuest.story(state).active=="rejoice","skip starts rejoice from already-open successful panel or results")
 		check(Files.read(path).growth.breakthrough_attempt.phase=="succeeded" and not state.map_shortcut_available("map_breakthrough"),"skip retains successful receipt with completed shortcut hidden")
 	print("HOMECOMING REJOICE: %d checks, %d failures; %s"%[checks,failures,directory])

@@ -139,7 +139,7 @@ func run() -> void:
 	check(not MapGatheringRewards.prepare(state,event,"base.gathering.deep",directory+"missing/save.json",rng).is_empty() and state.snapshot()==before, "save failure changes no days, inventory or pending batch")
 	state = fixture([HIGH_M])
 	var stone := MapGatheringRewards.record_for(state.records,MapGatheringRewards.SPIRIT_STONE_ID)
-	check(Tools.best(state,stone).is_empty(), "currency mining retains its prior separate scope")
+	check(Tools.best(state,stone).get("id") == HIGH_M, "spirit stones use the best eligible carried pickaxe")
 	state = fixture(all)
 	state.storage_capacity_rules = state.storage_capacity_rules.duplicate()
 	state.storage_capacity_rules.test_capacity_override = 0

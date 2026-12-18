@@ -2,10 +2,11 @@ class_name MapGatheringRewards
 extends RefCounted
 
 const SPIRIT_STONE_ID := "base.currency.spirit_stones"
-const LEGACY_DOUBLE_YIELD_MINES := [
-	"base.map_event.xiyuanyaopo.mining_n10",
-	"base.map_event.xiyuanyaopo.mining_n17",
-]
+const WEST_SLOPE_MINE := "base.map_event.xiyuanyaopo.mining_n10"
+const LEGACY_SPIRIT_YIELDS := {
+	WEST_SLOPE_MINE: [2, 4],
+	"base.map_event.xiyuanyaopo.mining_n17": [2],
+}
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const Tools = preload("res://scripts/map/map_gathering_tools.gd")
 
@@ -55,14 +56,13 @@ static func validate_offers(raw: Variant, records: Dictionary) -> bool:
 		for i in options.methods.size():
 			if options.methods[i].id == offer.get("method_id"): index = i
 		if index < 0: return false
-		# Validate pending and claimed rolls against their original yield, including
-		# pre-multiplier saves and the two mines' previous double-yield receipts.
+		# Validate pending and claimed rolls against their original yield.
 		var multiplier := 1
 		if offer.has("yield_multiplier"):
 			if not ContentRegistry._positive_integer(offer.yield_multiplier): return false
 			multiplier = int(offer.yield_multiplier)
 			if multiplier != options.yield_multiplier_for(event_id):
-				if multiplier != 2 or offer.item_id != SPIRIT_STONE_ID or event_id not in LEGACY_DOUBLE_YIELD_MINES: return false
+				if offer.item_id != SPIRIT_STONE_ID or multiplier not in LEGACY_SPIRIT_YIELDS.get(event_id, []): return false
 			if int(offer.quantity) % multiplier != 0: return false
 			if offer.has("base_quantity"):
 				if not ContentRegistry._positive_integer(offer.base_quantity) or int(offer.base_quantity) % multiplier != 0: return false
@@ -75,9 +75,14 @@ static func pending(state: MapLoadoutState, event: Dictionary) -> Dictionary:
 	if offer.is_empty() or state.has_reward(offer.id): return {}
 	return offer.duplicate(true)
 
+# N10 changed from currency to ore. Honor its previous roll until the next harvest.
+static func _matches_harvest(event: Dictionary, offer: Dictionary) -> bool:
+	if offer.is_empty(): return false
+	return offer.item_id == event.item_id or (event.id == WEST_SLOPE_MINE and offer.item_id == SPIRIT_STONE_ID)
+
 static func depleted(state: MapLoadoutState, event: Dictionary) -> bool:
 	var offer: Dictionary = state.gathering_offers.get(event.id,{})
-	return not offer.is_empty() and offer.get("item_id") == event.get("item_id") and state.has_reward(str(offer.get("id",""))) and WorldCalendar.current_day(state.calendar) < int(offer.get("ready_day",WorldCalendar.MAX_DAY))
+	return _matches_harvest(event,offer) and state.has_reward(str(offer.get("id",""))) and WorldCalendar.current_day(state.calendar) < int(offer.get("ready_day",WorldCalendar.MAX_DAY))
 
 # Old saves have no harvest date. Start their first wait at adoption and persist
 # it through the normal save migration, never infer elapsed or offline time.
@@ -138,7 +143,7 @@ static func prepare(state: MapLoadoutState, event: Dictionary, method_id: String
 
 static func claim(state: MapLoadoutState, event: Dictionary, path: String) -> String:
 	var offer: Dictionary = state.gathering_offers.get(event.id,{})
-	if offer.is_empty() or offer.item_id != event.item_id: return "尚未产生采集结果。"
+	if not _matches_harvest(event,offer): return "尚未产生采集结果。"
 	var already_claimed := state.has_reward(offer.id)
 	if already_claimed: return ""
 	var prepared := state.reward_candidate(offer)

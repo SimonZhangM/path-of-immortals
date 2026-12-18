@@ -10,6 +10,37 @@ const ART_BOTTOM_TIP := 116.0 / 131.0
 static func create_row(dialogue: MapDialogue) -> HBoxContainer:
 	return preload("res://scripts/map/map_story_choice_row.gd").new(dialogue)
 
+static func create_pair(map: Control, choose: Callable) -> HBoxContainer:
+	var row := create_row(map.dialogue)
+	row.z_index = 45
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map.add_child(row)
+	for accepting in [true,false]:
+		var button := Button.new()
+		apply(button)
+		button.get_theme_stylebox("focus").modulate_color = Color(1.2,1.2,1.2)
+		button.pressed.connect(choose.bind(accepting))
+		row.add_child(button)
+	return row
+
+static func handle_pair_input(row: HBoxContainer, event: InputEvent, choose: Callable) -> bool:
+	if row==null or not row.visible: return false
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+		row.get_viewport().set_input_as_handled()
+		if event.pressed: choose.call(false)
+		return true
+	if not event is InputEventKey: return false
+	row.get_viewport().set_input_as_handled()
+	if not event.pressed or event.echo: return true
+	# The system menu takes Escape first. Other keys must not advance dialogue.
+	var on_second: bool = row.get_child(1).has_focus()
+	match event.keycode:
+		KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_TAB:
+			row.get_child(0 if on_second else 1).grab_focus()
+		KEY_SPACE,KEY_ENTER,KEY_KP_ENTER: choose.call(not on_second)
+		KEY_ESCAPE: choose.call(false)
+	return true
+
 static func apply(button: Button) -> void:
 	button.custom_minimum_size = DEFAULT_SIZE
 	button.alignment = HORIZONTAL_ALIGNMENT_CENTER

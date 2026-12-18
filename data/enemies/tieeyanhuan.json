@@ -1,0 +1,89 @@
+{
+  "id": "base.enemy.tieeyanhuan",
+  "name": "铁颚岩獾",
+  "art_profile": "base.enemy.tieeyanhuan",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "中期",
+  "max_hp": 94,
+  "max_stamina": 40,
+  "max_spirit": 18,
+  "innate_armor_type": "重甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.tieeyanhuan_zaoyanqianzhua",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.tieeyanhuan_suigujiuchi",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.tieeyanhuan_yanzonghoupi",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.tieeyanhuan_suihuoegu",
+      "cell": [
+        2,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.tieeyanhuan_xuhuojianang",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.tieeyanhuan_juedijiangu",
+      "cell": [
+        1,
+        3
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.tieeyanhuan_zaoyanqianzhua",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.tieeyanhuan_suigujiuchi",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.tieeyanhuan_yanzonghoupi",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气中期",
+    "category_label": "走兽灵物首领",
+    "description": "岩獾在干根间筑巢，身子低，前肩厚，背毛夹着薄石片，一侧耳缘有豁口。它惯用前爪掘开石缝，臼齿能轧碎硬骨。腭骨上生着两道燧纹，后齿相叩时，颊囊把一股热气挤过齿隙，火星贴地掠出，齿槽里还留着一线余火。",
+    "traits": [
+      "衔火重咬",
+      "负伤护巢"
+    ],
+    "battle_background": "res://assets/battle-pangenyouku-tieeyanhuan.png"
+  },
+  "element": "base.element.fire",
+  "battle_role": "boss",
+  "progression_rewards": {
+    "cultivation": 36,
+    "experience": 10
+  }
+}

@@ -44,16 +44,27 @@
         3,
         0
       ]
+    },
+    {
+      "item_id": "base.organ.qingfenglingtang_qingtangxin",
+      "cell": [
+        2,
+        1
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.qingfenglingtang_qingfenglianzhi",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.qingfenglingtang_qingtangjiake",
-      "chance": 0.25
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.qingfenglingtang_chuanyeci",
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -65,5 +76,6 @@
       "锋痕"
     ],
     "battle_background": "res://assets/battle-qinglanshandao-qingfenglingtang.webp"
-  }
+  },
+  "battle_role": "ordinary"
 }

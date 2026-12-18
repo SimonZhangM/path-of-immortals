@@ -1,0 +1,107 @@
+{
+  "source_size": [
+    3156,
+    2412
+  ],
+  "items": [
+    {
+      "id": "base.world_location.qingshihewan",
+      "position": [
+        2090,
+        1749
+      ],
+      "radius": 169,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.wumingjiuci",
+      "position": [
+        2000,
+        1728
+      ],
+      "radius": 179,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.hepandaotian",
+      "position": [
+        2196,
+        1832
+      ],
+      "radius": 168,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.qingshizhen",
+      "position": [
+        2381,
+        1776
+      ],
+      "radius": 187,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.xiyuanyaopo",
+      "position": [
+        2569,
+        1746
+      ],
+      "radius": 180,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.pangenyouku",
+      "position": [
+        2667,
+        1709
+      ],
+      "radius": 146,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.diecuifeng",
+      "position": [
+        2591,
+        1613
+      ],
+      "radius": 216,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.qinglanshandao",
+      "position": [
+        2748,
+        1628
+      ],
+      "radius": 331,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.qinglanzong",
+      "position": [
+        2737,
+        1510
+      ],
+      "radius": 350,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.qingheyuan",
+      "position": [
+        2426,
+        1928
+      ],
+      "radius": 318,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.baishacun",
+      "position": [
+        2511,
+        2061
+      ],
+      "radius": 553,
+      "seconds": 2.19
+    }
+  ]
+}

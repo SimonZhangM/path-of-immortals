@@ -153,15 +153,17 @@ func _cast(id: String, at: int) -> void:
 				rules.emit("spell_launch", at, {"target_id": target.id, "entry": src.entry})
 		"status": statuses(owner, target, p, {"hit": true}, at, src)
 		"heal":
-			rules.restore(owner, "hp", p.heal * (1 + float(p.get("heal_pct", 0)) + healing_bonus(owner, "wood")), at, -1.0, src)
+			var healing: float = p.heal * (1 + float(p.get("heal_pct", 0)) + healing_bonus(owner, "wood"))
+			rules.restore(owner, "hp", healing * owner.technique_scale(p.element), at, -1.0, src)
 			statuses(owner, target, p, {"hit": true}, at, src)
 		"sword_screen":
 			if not owner.thunder_shields.is_empty():
 				rules.paralyze_until(target, at, at + owner.thunder_shields.size() * 1_000_000)
 				rules.discard_special(owner,"thunder_shield",at)
 			rules.discard_special(owner,"sword_screen",at)
-			owner.sword_screen = {"value": float(p.shield), "counter": float(p.get("counter", 0)), "absorption": float(p.absorption), "replay_sources": Attribution.sources(src)}
-			rules.emit("shield_created", at, {"target_id": owner.id, "target_name": owner.definition.name, "resource": "sword_screen", "value": float(p.shield)})
+			var shield := rules.q(p.shield * owner.technique_scale(p.element))
+			owner.sword_screen = {"value": shield, "counter": float(p.get("counter", 0)), "absorption": float(p.absorption), "replay_sources": Attribution.sources(src)}
+			rules.emit("shield_created", at, {"target_id": owner.id, "target_name": owner.definition.name, "resource": "sword_screen", "value": shield})
 		"enchant":
 			owner.weapon_enchantment = p.duplicate(true)
 			owner.weapon_enchantment.replay_sources=Attribution.sources(src)
@@ -256,7 +258,7 @@ func _resolve_union(payload: Dictionary, at: int) -> bool:
 
 func _weapon_barrier(payload: Dictionary) -> void:
 	var src: Dictionary = payload.source
-	add_barrier(payload.owner, payload.amount, src.item_id)
+	add_barrier(payload.owner, payload.amount * payload.owner.technique_scale(src.spell.element), src.item_id)
 	if src.spell.get("return_edge", false): payload.owner.return_edge = src.item_id
 
 func _command_weapon(payload: Dictionary, at: int) -> void:
@@ -319,7 +321,7 @@ func statuses(owner: PartyMemberState, target: PartyMemberState, p: Dictionary, 
 		if entry.status == "寒霜" and p.damage > 0: continue
 		var recipient := owner if entry.target == "self" else target
 		if entry.gate == "always" or entry.gate == "hit" and result.hit or entry.gate == "hp_damage" and result.get("hp_loss", 0) > 0 or entry.gate == "armor_damage" and result.get("armor_loss", 0) > 0:
-			var accepted := rules.apply_status(recipient, entry.status, entry.count, owner, at, false, -1, feedback)
+			var accepted := rules.apply_technique_status(recipient, entry.status, entry.count, owner, at, false, -1, feedback)
 			if not accepted: continue
 			if recipient.combat_statuses.has(entry.status):
 				var pool: Dictionary = recipient.combat_statuses[entry.status]
@@ -476,7 +478,7 @@ func hit_chance(owner: PartyMemberState, target: PartyMemberState, base: float, 
 	return clampf(base + attack - evade,0,1)
 
 func dodged(member: PartyMemberState, attacker: PartyMemberState, at: int) -> void:
-	if spec(member,"wind",3,"避实成隙"): rules.apply_status(attacker,"失衡",2,member,at)
+	if spec(member,"wind",3,"避实成隙"): rules.apply_technique_status(attacker,"失衡",2,member,at)
 	if spec(member,"wind",5,"乘风留影"): member.temporary_effects.wind_accuracy = {"until":at+10_000_000}
 
 func trigger_frost(owner: PartyMemberState, target: PartyMemberState, at: int, extra: float) -> void:
@@ -486,7 +488,7 @@ func trigger_frost(owner: PartyMemberState, target: PartyMemberState, at: int, e
 	if not retained and spec(owner,"water",5,"寒潮留霜"): retained = rules.roll() < .2
 	if not retained: rules.consume(target,"寒霜",1)
 	rules.freeze(target,roundi((.5+bonus(owner,"water",4,"玄霜",.5)+extra)*1_000_000),at)
-	if spec(owner,"water",3,"霜回活水"): rules.apply_status(owner,"润脉",1,owner,at)
+	if spec(owner,"water",3,"霜回活水"): rules.apply_technique_status(owner,"润脉",1,owner,at)
 	sim.record_trace.end()
 
 func missing_resources(member: PartyMemberState) -> float:
@@ -560,7 +562,7 @@ func _counter_attack(owner: PartyMemberState, target: PartyMemberState, value: f
 		return
 	var add := float(p.get("damage_pct",0))
 	if element=="thunder" and general(owner,"thunder",1,"雷罡"): add+=.2
-	var result := rules.damage(owner,target,value,"法术型","base.element."+element,at,{"kind":"counter","label":p.get("name","返剑"),"damage_pct":add},false,{"special":has_special(target)})
+	var result := rules.damage(owner,target,value * owner.technique_scale(element),"法术型","base.element."+element,at,{"kind":"counter","direct_elemental":true,"label":p.get("name","返剑"),"damage_pct":add},false,{"special":has_special(target)})
 	if result.get("talisman_blocked",false): return
 	result.hit=true
 	statuses(owner,target,p,result,at)
@@ -580,9 +582,9 @@ func _shield_broken(defender: PartyMemberState, attacker: PartyMemberState, cont
 	rules.paralyze_until(attacker, at, at + duration)
 	# Conversion waits until the whole incoming attack has finished.
 	rules.defer_thunder+=1
-	if spec(defender,"thunder",1,"回蕴"): rules.apply_status(defender,"雷蕴",3,defender,at,true)
+	if spec(defender,"thunder",1,"回蕴"): rules.apply_technique_status(defender,"雷蕴",3,defender,at,true)
 	rules.defer_thunder-=1
-	if spec(defender,"thunder",3,"盾破留印"): rules.apply_status(attacker,"雷印",2,defender,at)
+	if spec(defender,"thunder",3,"盾破留印"): rules.apply_technique_status(attacker,"雷印",2,defender,at)
 	if not context.get("shield_counter_done",false):
 		context.shield_counter_done=true
 		if spec(defender,"thunder",5,"雷罡反震"):
@@ -597,7 +599,7 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 	# Count only armor actually lost to this attack's burst, never unrelated status ticks.
 	var burst_armor_loss := 0.0
 	if target.hp>0 and p.has("burst_status") and int(before[p.burst_status])>0 and (not p.get("burst_armor_only",false) or result.post_shield>0):
-		var value: float = before[p.burst_status]*p.burst_ratio
+		var value: float = before[p.burst_status] * p.burst_ratio * owner.technique_scale(item.element)
 		if p.get("burst_armor_only",false):
 			var adjusted := rules.adjusted_damage(owner,target,value,"法术型",item.element,at,{"kind":"derived","damage_pct":p.get("burst_pct",0)},false)
 			burst_armor_loss = rules.q(minf(target.armor,adjusted))
@@ -615,9 +617,10 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 		var drained := minf(target.spirit,p.drain_spirit)
 		target.spirit=rules.resource_q(target,target.spirit-drained)
 		if drained > 0: rules.emit("resource_drained", at, {"target_id": target.id, "target_name": target.definition.name, "resource": "spirit", "value": drained})
-		if p.has("drain_return"): rules.restore(owner,"spirit",drained*p.drain_return,at,-1.0,source)
+		if p.has("drain_return"): rules.restore(owner,"spirit",drained * p.drain_return * owner.technique_scale(item.element),at,-1.0,source)
+	# Like 回澜 below, this conversion already uses the reduced actual loss.
 	if p.has("life_per_hp") and result.hp_loss>0: rules.apply_status(owner,"生机",maxi(1,roundi(result.hp_loss*p.life_per_hp)),owner,at)
-	if p.has("poison_entangle") and before["毒蚀"]>0: rules.apply_status(target,"缠绕",p.poison_entangle,owner,at)
+	if p.has("poison_entangle") and before["毒蚀"]>0: rules.apply_technique_status(target,"缠绕",p.poison_entangle,owner,at)
 	if target.hp > 0 and p.has("root"):
 		sim.timeline.apply_control(target, "root", "weapons", roundi(p.root * 1_000_000), owner.id, at, item.id)
 	if p.get("refresh_fire",false):
@@ -638,7 +641,7 @@ func after_primary(owner: PartyMemberState, target: PartyMemberState, item: Item
 		var share := b/(a+b) if a+b>0 else .5
 		rules.restore(owner,"spirit",portion*share,at,-1.0,source)
 		rules.restore(owner,"stamina",portion*(1-share),at,-1.0,source)
-	if result.hp_loss>0 and before["流血"]>0 and spec(owner,"metal",5,"血势不绝"): rules.apply_status(target,"流血",1,owner,at)
+	if result.hp_loss>0 and before["流血"]>0 and spec(owner,"metal",5,"血势不绝"): rules.apply_technique_status(target,"流血",1,owner,at)
 	if item.element=="base.element.thunder" and result.effective>0: lightning(owner,target,item.id,p,at)
 	return burst_armor_loss
 
@@ -734,7 +737,7 @@ func thunder_step(target_id: String, at: int, launch: bool) -> void:
 		sim.record_trace.end()
 	if job.last and job.group.new_links > 0 and target.hp > 0:
 		sim.record_trace.resume(job.parent)
-		rules.apply_status(target, "连环", job.group.new_links, owner, at)
+		rules.apply_technique_status(target, "连环", job.group.new_links, owner, at)
 		sim.record_trace.end()
 
 func _thunder_hit(job: Dictionary, at: int) -> void:
@@ -759,7 +762,7 @@ func _thunder_hit(job: Dictionary, at: int) -> void:
 		var add := bonus(owner,"thunder",2,"震印",.1)+bonus(owner,"thunder",4,"雷印震威",.2)+float(p.get("strike_bonus",0))
 		rules.damage(owner,target,highest*1.5,"法术型","base.element.thunder",at,{"kind":"derived","label":"雷击","derived_effect":job.effect,"damage_pct":add},false,context)
 		rules.paralyze(target,at)
-		if spec(owner,"thunder",1,"留印"): rules.apply_status(target,"雷印",3,owner,at)
+		if spec(owner,"thunder",1,"留印"): rules.apply_technique_status(target,"雷印",3,owner,at)
 		if spec(owner,"thunder",3,"雷击成环"): job.group.new_links += 2
 	else:
 		var n := rules.layers(target,"连环")
@@ -768,11 +771,11 @@ func _thunder_hit(job: Dictionary, at: int) -> void:
 		var add := bonus(owner,"thunder",2,"连霆",.1)+bonus(owner,"thunder",4,"连霆增势",.2)
 		if job.extra: add+=float(p.get("chain_bonus",0))
 		rules.damage(owner,target,n*2,"法术型","base.element.thunder",at,{"kind":"derived","label":"连环","derived_effect":job.effect,"damage_pct":add},false,context)
-		if spec(owner,"thunder",3,"连环回蕴"): rules.apply_status(owner,"雷蕴",1,owner,at)
+		if spec(owner,"thunder",3,"连环回蕴"): rules.apply_technique_status(owner,"雷蕴",1,owner,at)
 	sim.record_trace.end()
 	sim.record_trace.end()
 
-func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: float, at: int) -> void:
+func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: Array, at: int) -> void:
 	var id := prepared(owner,"followup",at)
 	var guaranteed := not id.is_empty()
 	var chance := .35 if general(owner,"wind",1,"灵行") else .25
@@ -789,7 +792,7 @@ func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData,
 		_followup_attack(owner, target, item, first, at, p, false)
 	sim.record_trace.end()
 
-func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: float, at: int, p: Dictionary, guaranteed: bool) -> void:
+func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: Array, at: int, p: Dictionary, guaranteed: bool) -> void:
 	rules.emit("attack_started", at, {"target_id": target.id, "target_name": target.definition.name})
 	if rules.roll()>=hit_chance(owner,target,float(item.combat.get("hit_chance",.9))+float(p.get("followup_hit",0)),item.element,at,false):
 		rules.half_consume(target,"轻灵")
@@ -800,8 +803,18 @@ func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: I
 	var ratio := .5+float(p.get("followup_bonus",0))+(float(p.get("pierce_bonus",0)) if pierce else 0.0)
 	if spec(owner,"wind",5,"逐影连锋"): ratio+=.5 if pierce else .25
 	if not guaranteed: rules.half_consume(target,"失衡")
-	rules.damage(owner,target,first*ratio,weapon_attack(item).damage_type,item.element,at,{"kind":"followup","adjusted":true,"rapid_followup":guaranteed,"label":"追风式" if guaranteed else "失衡追击"},false,{"special":has_special(target)})
-	if spec(owner,"wind",3,"乘隙化影"): rules.apply_status(owner,"轻灵",2,owner,at)
+	else: ratio *= owner.technique_scale(p.element)
+	if not sim.talismans.block(target,at):
+		var source := {"kind":"followup","adjusted":true,"rapid_followup":guaranteed,"label":"追风式" if guaranteed else "失衡追击"}
+		var total := 0.0
+		for part: Dictionary in first:
+			part.value = rules.q(part.value * ratio)
+			part.source = source
+			total += part.value
+		var context := {"special":has_special(target), "allowance":rules.q(total * absorption(target)), "defer_recharge":true}
+		rules.settle_components(owner,target,first,context,at,false)
+		if target.hp > 0: rules.convert_thunder(target,at)
+	if spec(owner,"wind",3,"乘隙化影"): rules.apply_technique_status(owner,"轻灵",2,owner,at)
 
 func initial_delay(source: PartyMemberState, status: String) -> int:
 	var early := {"生机":["wood","早春"],"毒蚀":["wood","潜毒"],"润脉":["water","活泉"],"枯脉":["water","潜枯"]}
@@ -826,13 +839,13 @@ func status_tick(member: PartyMemberState, status: String, pool: Dictionary, n: 
 				if not (spec(source,"wood",5,"蚀骨难消") and ordinal%3==0): rules.consume(member,status,1)
 			var before := member.hp
 			rules.direct_hp(member,n,source,at,status,status_strength(source,status)-1.0)
-			if status=="毒蚀" and before>member.hp and spec(source,"wood",3,"以毒养生"): rules.apply_status(source,"生机",1,source,at)
-			if status=="流血" and spec(source,"metal",3,"血养锋势"): rules.apply_status(source,"反锋",1,source,at)
+			if status=="毒蚀" and before>member.hp and spec(source,"wood",3,"以毒养生"): rules.apply_technique_status(source,"生机",1,source,at)
+			if status=="流血" and spec(source,"metal",3,"血养锋势"): rules.apply_technique_status(source,"反锋",1,source,at)
 		"灼烧":
 			var add := status_strength(source,status)-1
 			var base := float(n) * (1.2 if pool.get("revival_until",0)>at else 1.0)
 			var result := rules.damage(source,member,base,"法术型","base.element.fire",at,{"kind":"dot","label":status,"damage_pct":add},false,{"special":has_special(member)})
-			if result.get("effective",0)>0 and spec(source,"fire",3,"灼势回炎") and count(source,"burn")%3==0: rules.apply_status(source,"附炎",1,source,at)
+			if result.get("effective",0)>0 and spec(source,"fire",3,"灼势回炎") and count(source,"burn")%3==0: rules.apply_technique_status(source,"附炎",1,source,at)
 		"生机":
 			rules.consume(member,status,1)
 			var value := n*(status_strength(source,status)+healing_bonus(source,"wood"))
@@ -880,7 +893,7 @@ func resource_tick(member: PartyMemberState, status: String, pool: Dictionary, n
 	if gain and spec(source,"water",3,"盈流成护"):
 		var leftover := overflow.x+overflow.y if room.x==0 and room.y==0 else transfer.x+transfer.y-second.x-second.y
 		add_barrier(member,leftover*.5,"status.resources")
-	if not gain and spec(source,"water",3,"枯极生寒") and (old.x>0 and member.spirit==0 or old.y>0 and member.stamina==0): rules.apply_status(member,"寒霜",1,source,at)
+	if not gain and spec(source,"water",3,"枯极生寒") and (old.x>0 and member.spirit==0 or old.y>0 and member.stamina==0): rules.apply_technique_status(member,"寒霜",1,source,at)
 	rules.emit("status_tick",at,{"target_name":member.definition.name,"status":status,"value":n})
 
 func dispel_tick(member: PartyMemberState, pool: Dictionary, n: int, source: PartyMemberState, at: int) -> void:
@@ -900,7 +913,7 @@ func dispel_tick(member: PartyMemberState, pool: Dictionary, n: int, source: Par
 	if member.combat_statuses.has("驱散"):
 		pool.expires=at+5_000_000
 		pool.next=pool.expires
-	if actual>0 and spec(source,"wind",3,"清风乱势"): rules.apply_status(member,"失衡",2,source,at)
+	if actual>0 and spec(source,"wind",3,"清风乱势"): rules.apply_technique_status(member,"失衡",2,source,at)
 	if spec(source,"wind",5,"风过无尘"):
 		for i in actual:
 			if count(source,"dispel")%5==0: pending_delays[source.id]=int(pending_delays.get(source.id,0))+1
@@ -953,7 +966,7 @@ func tax_attempt(id: String, at: int) -> bool:
 	if enough: sim.state.item_runtime[id].fee_override = fee
 	sim.record_trace.resume(p.record_source)
 	rules.emit("cast_tax_applied", at, rules.item_source(id))
-	rules.apply_status(member,"重伤",p.injury,enemy,at)
+	rules.apply_technique_status(member,"重伤",p.injury,enemy,at)
 	if not enough:
 		sim.timeline.activation_failed(id,at,"cast_tax")
 		sim.timeline.restart(id,at)
@@ -962,7 +975,7 @@ func tax_attempt(id: String, at: int) -> bool:
 	return enough
 
 func injury_event(source: PartyMemberState, at: int) -> void:
-	if spec(source,"earth",3,"伤深养韧") and count(source,"injury")%4==0: rules.apply_status(source,"坚韧",1,source,at)
+	if spec(source,"earth",3,"伤深养韧") and count(source,"injury")%4==0: rules.apply_technique_status(source,"坚韧",1,source,at)
 
 func selected_weapons(owner: PartyMemberState, caster: String, at: int, future := false) -> Array:
 	var selected: String = sim.timeline.timers[caster].selection

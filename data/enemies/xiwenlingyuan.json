@@ -56,15 +56,15 @@
   "loot": [
     {
       "item_id": "base.material.xiwenlingyuan_xiwenyuanwei",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.xiwenlingyuan_shuiwenyuanpi",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.xiwenlingyuan_shuixinang",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -76,5 +76,6 @@
       "润脉回灵"
     ],
     "battle_background": "res://assets/battle-diecuifeng-xiwenlingyuan.webp"
-  }
+  },
+  "battle_role": "ordinary"
 }

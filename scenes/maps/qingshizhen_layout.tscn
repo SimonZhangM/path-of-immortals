@@ -1,8 +1,11 @@
-[gd_scene load_steps=103 format=3]
+[gd_scene load_steps=108 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/map-quyu-qingshizhen.webp" id="1_bg"]
+[ext_resource type="Texture2D" path="res://assets/map-quyu-qingshizhen.png" id="1_bg"]
 [ext_resource type="Shader" path="res://scripts/map/qingshizhen_river.gdshader" id="river"]
+[ext_resource type="Script" path="res://scripts/map/qingshizhen_effects.gd" id="town_effects"]
 [ext_resource type="Texture2D" path="res://assets/map-qingshizhen-flow.png" id="flow"]
+[ext_resource type="Texture2D" path="res://assets/map-qingshizhen-mist.png" id="valley"]
+[ext_resource type="Shader" path="res://scripts/map/qingshizhen_forge.gdshader" id="forge"]
 [ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="2_dot"]
 [ext_resource type="Script" path="res://scripts/map/map_route_point.gd" id="3_point"]
@@ -475,7 +478,17 @@ point_count = 2
 [sub_resource type="ShaderMaterial" id="RiverWater"]
 shader = ExtResource("river")
 shader_parameter/field = ExtResource("flow")
+shader_parameter/valley = ExtResource("valley")
 shader_parameter/randoms = ExtResource("ripples")
+
+[sub_resource type="ShaderMaterial" id="ForgeHearth"]
+shader = ExtResource("forge")
+shader_parameter/randoms = ExtResource("ripples")
+
+[sub_resource type="ShaderMaterial" id="ForgeBrazier"]
+shader = ExtResource("forge")
+shader_parameter/randoms = ExtResource("ripples")
+shader_parameter/outside = true
 
 [node name="MapContent" type="Node2D"]
 
@@ -483,7 +496,24 @@ shader_parameter/randoms = ExtResource("ripples")
 material = SubResource("RiverWater")
 texture = ExtResource("1_bg")
 centered = false
+script = ExtResource("town_effects")
 metadata/_edit_lock_ = true
+
+[node name="ForgeHearth" type="Sprite2D" parent="Background"]
+material = SubResource("ForgeHearth")
+position = Vector2(1892, 1258)
+texture = ExtResource("1_bg")
+centered = false
+region_enabled = true
+region_rect = Rect2(1892, 1258, 162, 160)
+
+[node name="ForgeBrazier" type="Sprite2D" parent="Background"]
+material = SubResource("ForgeBrazier")
+position = Vector2(2146, 1236)
+texture = ExtResource("1_bg")
+centered = false
+region_enabled = true
+region_rect = Rect2(2146, 1236, 162, 160)
 
 [node name="Routes" type="Node2D" parent="."]
 

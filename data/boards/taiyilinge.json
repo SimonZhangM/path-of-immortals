@@ -1,0 +1,23 @@
+{
+  "id": "base.board.taiyilinge",
+  "name": "苔衣灵蛾阵盘",
+  "resource_bonuses": {},
+  "texture": "res://assets/item-zhenpan-enemy-taiyilinge.png",
+  "source_size": [
+    1448,
+    1086
+  ],
+  "x_lines": [
+    234,
+    479,
+    724,
+    969,
+    1214
+  ],
+  "y_lines": [
+    175,
+    420,
+    665,
+    910
+  ]
+}

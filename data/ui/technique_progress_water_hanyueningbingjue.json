@@ -35,7 +35,7 @@
       "choices": [
         {
           "name": "贯寒",
-          "description": "（克制增伤）：本体伤害＋30%，适用相克收益再＋10个百分点。",
+          "description": "（克制增伤）：本体伤害＋30%，克制时护甲和气血伤害倍率各提高10个百分点。",
           "effect": "克制增伤",
           "icon": "res://assets/UI-water-hanyueningbingjue-effect-05-guanhan.webp"
         },

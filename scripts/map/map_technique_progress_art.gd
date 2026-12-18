@@ -2,6 +2,7 @@ extends TextureRect
 
 signal layout_changed
 signal rank_selected(level: int)
+signal option_requested(level: int, option: int)
 
 # Source coordinates survive a replacement that removes the baked-in icons.
 var books: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_progress_books.json"))
@@ -15,6 +16,7 @@ var _font: SystemFont
 var _name_font: SystemFont
 var rank_selection: Control
 var _selected_ranks: Dictionary = {}
+var _choice_parts: Dictionary = {}
 
 func _init() -> void:
 	name = "TechniqueProgressArtwork"
@@ -62,6 +64,7 @@ func show_book(book_id: String) -> void:
 	status_icons.clear()
 	status_backplates.clear()
 	captions.clear()
+	_choice_parts.clear()
 	_build_contents()
 	_build_rank_selection()
 	_layout_contents()
@@ -75,11 +78,57 @@ func _build_rank_selection() -> void:
 	rank_selection.rank_selected.connect(func(level: int):
 		_selected_ranks[content.book_id] = level
 		rank_selected.emit(level))
+	for level: int in _choice_parts:
+		var button: Button = rank_selection.card_buttons[level-1]
+		button.gui_input.connect(_option_input.bind(level, button))
+
+func _option_input(event: InputEvent, level: int, button: Button) -> void:
+	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or event.pressed: return
+	if not Rect2(Vector2.ZERO, button.size).has_point(event.position): return
+	var point: Vector2 = button.get_global_transform() * event.position
+	for option in _choice_parts[level].size():
+		for part: Control in _choice_parts[level][option]:
+			if part.get_global_rect().has_point(point):
+				rank_selection.select_rank(level)
+				option_requested.emit(level, option)
+				return
+
+func _register_choice(level: int, start: int) -> void:
+	if not _choice_parts.has(level): _choice_parts[level] = []
+	var parts: Array[Control] = []
+	for i in range(start, get_child_count()): parts.append(get_child(i))
+	_choice_parts[level].append(parts)
+
+func icon_at(level: int, option: int) -> TextureRect:
+	var group := level - 1 if reference.get("layout_kind", "") == "five_choices" else (level - 1) >> 1
+	for icon in icons:
+		if icon.get_meta("group") == group and icon.get_meta("option") == option: return icon
+	return null
+
+func refresh_choices(knowledge: CultivationKnowledge, pages: Dictionary) -> void:
+	for level: int in _choice_parts:
+		var learned := knowledge.branch(content.book_id, level) if knowledge != null else ""
+		var choices: Array = pages.get(str(level), {}).get("choices", [])
+		for index in _choice_parts[level].size():
+			var grey: bool = not learned.is_empty() and index < choices.size() and learned != choices[index].branch_key
+			for part: Control in _choice_parts[level][index]:
+				if part.has_meta("option"):
+					part.material.set_shader_parameter("inactive", grey)
+				elif part is Label:
+					part.add_theme_color_override("font_color", Color("919ba5") if grey else part.get_meta("ink"))
+				else:
+					part.material = preload("res://scripts/map/technique_inactive.tres") if grey else null
 
 func _build_contents() -> void:
 	if reference.get("layout_kind", "") == "five_choices":
 		_build_five_column_contents()
 		return
+	var spell_slot: Array = reference.icon_templates.spell
+	var spell_card: Array = reference.selection_frames.spell_card
+	var choice_card: Array = reference.selection_frames.choice_card
+	var spell_center := (float(spell_slot[1] + spell_slot[3]) + float(spell_card[1] + spell_card[3])) * 0.5
+	const CHOICE_NAME_HEIGHT := 26.0
+	const CHOICE_EFFECT_HEIGHT := 22.0
 	for group_index in content.stages.size():
 		var stage: Dictionary = content.stages[group_index]
 		var level := int(stage.level)
@@ -90,42 +139,52 @@ func _build_contents() -> void:
 		_add_caption(str(level + 1), Rect2(Vector2(282 + offset, 160) + source_column_offset(group_index * 2 + 1, true), Vector2(62, 62)), 32, "Rank" + str(level + 1))
 		_add_icon(stage.spell, group_index, -1)
 		var spell_name := String(stage.spell.name)
-		var name_rect := Rect2(Vector2(58 + offset, 413) + spell_offset, Vector2(126, 26))
+		var name_height := 26.0
 		if spell_name.length() > 4:
 			spell_name = spell_name.substr(0, 2) + "\n" + spell_name.substr(2)
-			name_rect.position.y -= 13
-			name_rect.size.y = 52
+			name_height = 52.0
+		var name_rect := Rect2(Vector2(58 + offset, spell_center - name_height * 0.5) + spell_offset, Vector2(126, name_height))
 		_add_caption(spell_name, name_rect, 25, "SpellName")
 		for option_index in 2:
+			var first := get_child_count()
 			var choice: Dictionary = stage.choices[option_index]
-			var x := 212.0 + offset + option_index * 100
+			var slot: Array = reference.icon_templates.choice_left if option_index == 0 else reference.icon_templates.choice_right
+			var center_y := (float(slot[1] + slot[3]) + float(choice_card[1] + choice_card[3])) * 0.5
+			var top := center_y - (CHOICE_NAME_HEIGHT + CHOICE_EFFECT_HEIGHT) * 0.5
+			var origin := Vector2(float(slot[0]) + float(slot[2]) * 0.5 - 50 + offset, top) + choice_offset
 			_add_icon(choice, group_index, option_index)
-			_add_caption(choice.name, Rect2(Vector2(x, 394) + choice_offset, Vector2(100, 28)), 22, "ChoiceName")
+			_add_caption(choice.name, Rect2(origin, Vector2(100, CHOICE_NAME_HEIGHT)), 22, "ChoiceName")
 			var effect := "（" + String(choice.effect) + "）"
-			var effect_rect := Rect2(Vector2(x, 418) + choice_offset, Vector2(100, 24))
+			var effect_rect := Rect2(origin + Vector2(0, CHOICE_NAME_HEIGHT), Vector2(100, CHOICE_EFFECT_HEIGHT))
 			_add_caption(effect, effect_rect, 16, "ChoiceEffect", Color("c8d6d2"))
+			_register_choice(level + 1, first)
 
 func _build_five_column_contents() -> void:
+	var card: Array = reference.selection_frames.first_card
 	for column in content.stages.size():
 		var stage: Dictionary = content.stages[column]
 		var offset := source_column_offset(column)
 		for option in stage.choices.size():
+			var first := get_child_count()
 			var choice: Dictionary = stage.choices[option]
 			var slot: Array = reference.first_column_icon_rects[option]
 			_add_icon(choice, column, option)
-			# Match the first spell's centered name and 22 source-pixel gap.
 			# Three-choice slots need two lines for four characters at that same size.
 			var title := String(choice.name)
 			var narrow: bool = int(reference.choices_per_column) == 3
 			var two_lines := narrow and title.length() > 3
 			if two_lines: title = title.substr(0, 2) + "\n" + title.substr(2)
 			var width := 94.0 if narrow else 112.0
-			var position := Vector2(slot[0] + slot[2] * 0.5 - width * 0.5, slot[1] + slot[3] + 22) + offset
-			if choice.has("status_icons") or content.get("reserve_status_space", false):
-				position.y += float(reference.status_name_offset_y)
+			var height := 58.0 if two_lines else 26.0
+			var image_bottom := float(slot[1] + slot[3]) + offset.y
 			if choice.has("status_icons"):
-				_add_status_icons(choice.status_icons, slot, offset, column)
-			_add_caption(title, Rect2(position, Vector2(width, 58 if two_lines else 26)), 25, "SpellName")
+				image_bottom = _add_status_icons(choice.status_icons, slot, offset, column)
+			elif content.get("reserve_status_space", false):
+				image_bottom += float(reference.status_icon_top_gap + reference.status_icon_size)
+			var center_y := (image_bottom + float(card[1] + card[3]) + offset.y) * 0.5
+			var position := Vector2(slot[0] + slot[2] * 0.5 - width * 0.5 + offset.x, center_y - height * 0.5)
+			_add_caption(title, Rect2(position, Vector2(width, height)), 25, "SpellName")
+			_register_choice(int(stage.level), first)
 	# Keep rank markers anchored to their rings, independently of skill offsets.
 	for column in content.stages.size():
 		var source: Array = reference.first_rank_rect
@@ -133,7 +192,7 @@ func _build_five_column_contents() -> void:
 		var level := int(content.stages[column].level)
 		_add_caption(str(level), rect, int(reference.rank_font_size), "Rank" + str(level))
 
-func _add_status_icons(statuses: Array, slot: Array, offset: Vector2, column: int) -> void:
+func _add_status_icons(statuses: Array, slot: Array, offset: Vector2, column: int) -> float:
 	var original_side := float(reference.status_icon_size)
 	var paired := statuses.size() > 1
 	var side := original_side * float(reference.get("paired_status_icon_scale", 1.0)) if paired else original_side
@@ -142,8 +201,11 @@ func _add_status_icons(statuses: Array, slot: Array, offset: Vector2, column: in
 	var center := Vector2(slot[0] + slot[2] * 0.5, slot[1] + slot[3] + float(reference.status_icon_top_gap) + original_side * 0.5) + offset
 	var origin := center - Vector2(width, side) * 0.5
 	var backing: Dictionary = reference.get("status_backplate", {})
+	var image_bottom := origin.y + side
 	if column in PackedInt32Array(backing.get("columns", [])):
 		_add_status_backplate(backing, center, column, paired)
+		var frame: Rect2 = status_backplates.back().get_meta("source_rect")
+		image_bottom = maxf(image_bottom, frame.end.y)
 	for index in statuses.size():
 		var status: Dictionary = statuses[index]
 		var rect := Rect2(origin + Vector2(index * (side + gap), 0), Vector2.ONE * side)
@@ -164,6 +226,7 @@ func _add_status_icons(statuses: Array, slot: Array, offset: Vector2, column: in
 		icon.set_meta("source_rect", rect)
 		add_child(icon)
 		status_icons.append(icon)
+	return image_bottom
 
 func _add_status_backplate(definition: Dictionary, center: Vector2, column: int, paired: bool) -> void:
 	var backing := TextureRect.new()
@@ -220,6 +283,7 @@ func _add_caption(text: String, rect: Rect2, font_size: int, node_name: String, 
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	label.set_meta("source_rect", rect)
 	label.set_meta("kind", node_name)
+	label.set_meta("ink", color)
 	label.set_meta("source_font_size", font_size)
 	label.add_theme_constant_override("line_spacing", -2)
 	add_child(label)
@@ -265,12 +329,17 @@ func _layout_captions() -> void:
 			label.add_theme_font_size_override("font_size", native_font_size)
 			font_size_changed = true
 		var source_position := (rect.position - Vector2(crop[0], crop[1])) * factor
-		var screen_position := (screen_transform * source_position).round()
-		if not String(label.get_meta("kind")).begins_with("Rank"):
-			screen_position.y += float(reference.get("overlay_offset_screen_y", 0))
-		if label.get_meta("kind") == "ChoiceEffect": screen_position.y += 2
-		label.position = to_local * screen_position
-		label.size = (rect.size * factor * screen_scale).round()
+		var screen_position := screen_transform * source_position
+		var target_size := (rect.size * factor * screen_scale).round()
+		label.size = target_size
+		var kind: String = label.get_meta("kind")
+		var icon_shift := float(reference.get("overlay_offset_screen_y", 0))
+		if kind in ["SpellName", "ChoiceName"]:
+			# The image moves by the screen offset while the outer frame stays fixed.
+			screen_position.y += icon_shift * 0.5 + (target_size.y - label.size.y) * 0.5
+		elif kind == "ChoiceEffect":
+			screen_position.y += icon_shift * 0.5
+		label.position = to_local * screen_position.round()
 	# Font changes invalidate Label's minimum width asynchronously. Reapply
 	# bounds once it has reshaped, so shrinking a window cannot retain old widths.
 	if font_size_changed: _layout_captions.call_deferred()

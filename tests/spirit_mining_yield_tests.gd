@@ -36,7 +36,7 @@ func run() -> void:
 	check(seeds.size()==2,"both random endpoints available")
 	if seeds.size()!=2: quit(1); return
 	var events: Array[Dictionary]=[]
-	for node in [10,17]:
+	for node in [17,22]:
 		var event: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/xiyuanyaopo_mining_n%d.json"%node))
 		events.append(event)
 		check(event.item_id==MapGatheringRewards.SPIRIT_STONE_ID,"currency node N%d"%node)
@@ -64,17 +64,33 @@ func run() -> void:
 		check_persistence(state,initial,events,options,rng)
 	var ordinary:=options.forecast(2,"base.map_event.xiyuanyaopo.mining_n15")
 	check(ordinary.total_min==6 and ordinary.total_max==8,"ordinary mining doubled")
-	# Tool bonuses still apply to normal ore, never spirit-stone currency.
+	for node in ["02", "03", "04"]:
+		var cave: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/pangenyouku_mining_n%s.json" % node))
+		check(cave.item_id == MapGatheringRewards.SPIRIT_STONE_ID, "cave currency node N" + node)
+		events.append(cave)
+	var stone := MapGatheringRewards.record_for(state.records,MapGatheringRewards.SPIRIT_STONE_ID)
 	var raw:=initial.duplicate(true)
-	raw.growth=CultivationGrowth.initial(3)
 	raw.erase("learning")
-	raw.owned_units["test.spirit.tool"]="base.map_item.lieyan_linggao"
+	raw.owned_units["test.spirit.low"] = "base.map_item.wutie_kuanggao"
+	raw.owned_units["test.spirit.high"] = "base.map_item.lieyan_linggao"
+	for realm in [1, 3]:
+		raw.growth = CultivationGrowth.initial(realm)
+		var factor := 2 if realm == 1 else 6
+		var pick: String = raw.owned_units["test.spirit.low" if realm == 1 else "test.spirit.high"]
+		for event in events:
+			check(state.restore(raw).is_empty(), "reset tool fixture")
+			var rate := 4 if event.id.begins_with("base.map_event.xiyuanyaopo.") else 2
+			var gain := Tools.forecast(options, 2, state, stone, event.id)
+			check(gain.tool.get("id") == pick and gain.total_min == 3 * rate * factor and gain.total_max == 4 * rate * factor, event.title + " best usable pick")
+			rng.seed = seeds[1]
+			var before := state.snapshot()
+			check(MapGatheringRewards.prepare(state,event,gain.method_id,"",rng).is_empty(), event.title + " prepare with pick")
+			var offer := MapGatheringRewards.pending(state,event)
+			check(offer.get("tool_id") == pick and offer.get("base_quantity") == 4 * rate and offer.get("quantity") == gain.total_max, event.title + " pick applied once")
+			check(MapGatheringRewards.claim(state,event,"").is_empty() and state.spirit_stones == before.spirit_stones + gain.total_max and state.snapshot().owned_units == before.owned_units, event.title + " boosted wallet credit")
 	check(state.restore(raw).is_empty(),"advanced-tool fixture")
 	var ore:=Tools.forecast(options,2,state,state.records["base.material.cutiekuang"],"base.map_event.xiyuanyaopo.mining_n15")
 	check(ore.total_min==36 and ore.total_max==48,"ordinary ore keeps tool bonus")
-	var stone:=MapGatheringRewards.record_for(state.records,MapGatheringRewards.SPIRIT_STONE_ID)
-	var stones:=Tools.forecast(options,2,state,stone,events[0].id)
-	check(stones.total_min==12 and stones.total_max==16 and stones.tool.is_empty(),"currency does not stack tool bonus")
 	# Validate the actual labels in headless runs too.
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(1920,1080)
@@ -86,8 +102,11 @@ func run() -> void:
 		dialog.present(event.title)
 		dialog.select_method(2)
 		for i in 4: await process_frame
-		for index in 3: check(dialog.yield_labels[index].text.contains("%d～%d"%[(index+1)*4,(index+2)*4]),"actual UI yield")
-		check(dialog.value_labels[0].text.contains("12") and dialog.value_labels[1].text.contains("0或4"),"breakdown matches discrete yield")
+		var step := 6 * options.yield_multiplier_for(event.id)
+		for index in 3:
+			check(dialog.yield_labels[index].text.contains("%d～%d"%[(index+1)*step,(index+2)*step]),"actual UI yield")
+		check(dialog.value_labels[3].text.contains("裂岩灵镐"), "selected mining tool")
+		check(dialog.value_labels[0].text.contains(str(3 * step)) and dialog.value_labels[1].text.contains("0或%d" % step),"breakdown matches discrete yield")
 		if DisplayServer.get_name()!="headless":
 			await RenderingServer.frame_post_draw
 			check(root.get_texture().get_image().save_png(OUT+event.id.get_file()+".png")==OK,"preview saved")
@@ -106,13 +125,20 @@ func check_persistence(state: MapLoadoutState, initial: Dictionary, events: Arra
 	var method: String=options.methods[2].id
 	var path:=OUT+"working.json"
 	var missing:=OUT+"missing/save.json"
-	check(state.restore(initial).is_empty(),"reset persistence fixture")
+	var with_pick := initial.duplicate(true)
+	with_pick.growth = CultivationGrowth.initial(3)
+	with_pick.erase("learning")
+	with_pick.owned_units["test.spirit.high"] = "base.map_item.lieyan_linggao"
+	check(state.restore(with_pick).is_empty(),"reset persistence fixture")
 	var before:=state.snapshot()
 	check(not MapGatheringRewards.prepare(state,mine,method,missing,rng).is_empty() and state.snapshot()==before,"failed prepare atomic")
 	check(MapGatheringRewards.prepare(state,mine,method,path,rng).is_empty(),"save pending result")
 	var pending:=MapGatheringRewards.pending(state,mine)
 	check(state.restore(initial).is_empty(),"clear pending before loading")
 	check(MapLoadoutStore.load_into(state,path).is_empty() and MapGatheringRewards.pending(state,mine)==pending,"pending survives reload")
+	var removed := state.snapshot()
+	removed.owned_units.erase("test.spirit.high")
+	check(state.restore(removed).is_empty() and pending.get("quantity") in [72,96] and MapGatheringRewards.pending(state,mine)==pending,"pending bonus survives removal of pick")
 	before=state.snapshot()
 	check(MapGatheringRewards.prepare(state,mine,method,"",rng).is_empty() and state.snapshot()==before,"reopen does not reroll or charge time")
 	check(not MapGatheringRewards.claim(state,mine,missing).is_empty() and state.snapshot()==before,"failed claim atomic")
@@ -123,10 +149,11 @@ func check_persistence(state: MapLoadoutState, initial: Dictionary, events: Arra
 	invalid.yield_multiplier=3
 	check(not MapGatheringRewards.validate_offers({mine.id:invalid},state.records),"wrong multiplier rejected")
 	# Preserve pre-multiplier rolls and both historical rates on these mines.
-	for event in events:
+	var west: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/xiyuanyaopo_mining_n10.json"))
+	for event: Dictionary in [mine,west]:
 		for multiplier in [1,2,4]:
-			var legacy:=initial.duplicate(true)
-			var offer:={"id":event.reward_prefix+".1","item_id":event.item_id,"quantity":3*multiplier,"method_id":method,"days":3}
+			var legacy:=with_pick.duplicate(true)
+			var offer:={"id":event.reward_prefix+".1","item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":3*multiplier,"method_id":method,"days":3}
 			if multiplier>1: offer.yield_multiplier=multiplier
 			legacy.gathering_offers={event.id:offer}
 			check(state.restore(legacy).is_empty(),"legacy pending loads")
@@ -134,3 +161,11 @@ func check_persistence(state: MapLoadoutState, initial: Dictionary, events: Arra
 			check(MapGatheringRewards.prepare(state,event,method,"",rng).is_empty() and MapGatheringRewards.pending(state,event)==offer,"legacy pending preserved")
 			check(MapGatheringRewards.claim(state,event,"").is_empty() and state.spirit_stones==money+offer.quantity,"legacy quantity credited unchanged")
 			check(state.restore(state.snapshot()).is_empty() and MapGatheringRewards.depleted(state,event),"legacy receipt reloads depleted")
+			if event.id!=west.id: continue
+			check(state.advance_days(29,"test.west.wait").is_empty() and MapGatheringRewards.depleted(state,west),"old N10 receipt retains cooldown")
+			check(state.advance_days(1,"test.west.ready").is_empty() and MapGatheringRewards.prepare(state,west,method,"",rng).is_empty(),"N10 ready after 30 days")
+			var next:=MapGatheringRewards.pending(state,west)
+			check(next.get("item_id")=="base.material.jianshi" and next.get("quantity") in [36,48],"N10 now produces boosted ordinary ore")
+			next.yield_multiplier=4
+			next.quantity=12
+			check(not MapGatheringRewards.validate_offers({west.id:next},state.records),"N10 legacy rate is currency-only")

@@ -2,10 +2,19 @@ extends RefCounted
 ## Story-domain catalog and completion receipts. Independent of widgets and wall time.
 const DATA := "res://data/maps/tudimiao_chronicles.json"
 static var _catalog: Array = []
+static var _starting_age := -1
 
 static func catalog() -> Array:
-	if _catalog.is_empty(): _catalog = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+	if _catalog.is_empty():
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATA))
+		if parsed is Array: _catalog = parsed
 	return _catalog
+
+static func _starting_age_value() -> int:
+	if _starting_age < 0:
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
+		_starting_age = int(parsed.get("age", 0)) if parsed is Dictionary else 0
+	return _starting_age
 
 static func entries(quests: Dictionary, narrative: Dictionary, granted_rewards: Dictionary = {}) -> Array:
 	var result: Array = []
@@ -52,10 +61,10 @@ static func record_new(before_quests: Dictionary, before_narrative: Dictionary, 
 	for record: Dictionary in catalog():
 		if narrative.get("chronicles", {}).has(record.id): continue
 		if _eligible(record, before_quests, before_narrative) or not _eligible(record, quests, narrative): continue
-		var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
-		var age: int = int(config.age) + int(calendar.elapsed_days) / WorldCalendar.DAYS_PER_YEAR
+		var age: int = _starting_age_value() + int(calendar.get("elapsed_days", 0)) / WorldCalendar.DAYS_PER_YEAR
+		var current_day := WorldCalendar.current_day(calendar) if calendar.has("start_day") else int(calendar.get("elapsed_days", 0))
 		if not narrative.has("chronicles"): narrative.chronicles = {}
-		narrative.chronicles[record.id] = {"completed_day": WorldCalendar.current_day(calendar), "age": age}
+		narrative.chronicles[record.id] = {"completed_day": current_day, "age": age}
 
 static func valid_receipts(value: Variant, calendar: Dictionary = {}) -> bool:
 	if not value is Dictionary: return false
@@ -66,5 +75,8 @@ static func valid_receipts(value: Variant, calendar: Dictionary = {}) -> bool:
 		var receipt: Dictionary = value[id]
 		if not WorldCalendar.integer_between(receipt.get("completed_day"), 0, WorldCalendar.MAX_DAY): return false
 		if not WorldCalendar.integer_between(receipt.get("age"), 0, WorldCalendar.MAX_DAY): return false
-		if not calendar.is_empty() and (receipt.completed_day < calendar.start_day or receipt.completed_day > WorldCalendar.current_day(calendar)): return false
+		if not calendar.is_empty():
+			var start_day := int(calendar.get("start_day", 0))
+			var current_day := WorldCalendar.current_day(calendar) if calendar.has("start_day") else int(calendar.get("elapsed_days", 0))
+			if receipt.completed_day < start_day or receipt.completed_day > current_day: return false
 	return true

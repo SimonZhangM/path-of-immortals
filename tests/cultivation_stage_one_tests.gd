@@ -4,17 +4,20 @@ const POINT_ID := "base.map.quyu.qingshihewan.point.n32"
 const EVENT_ID := "base.map_event.qingshihewan.cultivation_n32"
 
 func run() -> void:
+	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(2560,1440)
 	var map=load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path=""
 	map.defer_map_music=true
+	map.defer_optional_views=true
 	root.add_child(map)
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(),"river startup: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1); return
+	map.loadout.narrative.flags[RiverQuest.CULTIVATION_UNLOCKED_FLAG]=true
 	var event: Dictionary=map.event_registry.events[EVENT_ID]
 	check(event.point_id==POINT_ID and map.content.get_node("Points/N32").location_note=="瀑下静台","correct waterfall node")
 	map.travel.current_node_id=POINT_ID

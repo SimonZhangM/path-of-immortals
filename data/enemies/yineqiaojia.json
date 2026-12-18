@@ -1,0 +1,75 @@
+{
+  "id": "base.enemy.yineqiaojia",
+  "name": "银颚锹甲",
+  "art_profile": "base.enemy.yineqiaojia",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 58,
+  "max_stamina": 20,
+  "max_spirit": 10,
+  "innate_armor_type": "轻甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.yineqiaojia_juyine",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.yineqiaojia_qingheiqiaojia",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.yineqiaojia_yinshanang",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.yineqiaojia_moshiwei",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.yineqiaojia_juyine",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.yineqiaojia_qingheiqiaojia",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.yineqiaojia_yinshanang",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "虫豸灵物",
+    "description": "黑青硬翅覆着银屑，张颚时才露出铜红腹节。它靠宽而扁的齿颚撬开矿皮，磨碎砂砾，受惊时把砂子往外喷。砂子擦过颚内的细齿，留下两道亮银边。",
+    "traits": [
+      "吐砂磨颚",
+      "重夹"
+    ],
+    "battle_background": "res://assets/battle-pangenyouku-yineqiaojia.png"
+  },
+  "element": "base.element.metal",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 14,
+    "experience": 6
+  }
+}

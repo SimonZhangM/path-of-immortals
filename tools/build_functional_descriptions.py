@@ -59,7 +59,7 @@ def build():
         raw = read(path)
         if raw['id'] in enemy_ids and not raw.get('combat', {}).get('authored_description'):
             items[raw['id']] = {'0': '\n'.join(proposed(norm(raw))[0])}
-    assert len(items) == 243 and sum(len(v) for v in items.values()) == 549
+    assert len(items) == 257 and sum(len(v) for v in items.values()) == 563
     assert 'base.weapon.dog_claw' not in items
     assert all('不扩大所选功法' not in text and '收益沿用目标资格' not in text
                for versions in items.values() for text in versions.values())

@@ -2,7 +2,7 @@ extends "res://tests/fixtures/shop_test_base.gd"
 
 const DIR := "res://artifacts/sect-books-20261215/"
 const SECT := "base.map_event.qingshizhen.sect"
-const BOOK := "base.cultivation_book.metal_04"
+const BOOK := "base.cultivation_book.metal_02"
 const ELEMENTS := ["metal","wood","water","fire","earth","wind","thunder"]
 
 func capture(label: String) -> void:
@@ -13,13 +13,15 @@ func capture(label: String) -> void:
 
 func check_month(shop: MapShop, state: MapLoadoutState, previous: Array) -> Array:
 	var ids := shop.products("book", state).map(func(row): return row.item_id)
-	check(ids.size() == 21, "21 books on a fresh shelf")
+	check(ids.size() == 14, "14 books on a fresh shelf")
+	var odd := int(WorldCalendar.date_parts(state.calendar).month) % 2 == 1
 	for element: String in ELEMENTS:
-		var fixed := "base.cultivation_book."+element+"_04"
+		var prefix := "base.cultivation_book."+element
 		var group := ids.filter(func(id): return state.registry.library.books[id].element == element)
-		check(group.size() == 3 and fixed in group, "one fixed plus two "+element)
+		var expected := [prefix+"_02",prefix+"_04"] if odd else [prefix+"_03",prefix+"_05"]
+		check(group == expected, "calendar pair for "+element)
 		for id: String in group:
-			check(id == fixed or id not in previous, "rotating book excluded next month "+id)
+			check(id not in previous, "rotating book excluded next month "+id)
 			check(shop.available_quantity(state,id) == 1 and shop.buy_unit_price(id) == 100, "single book price "+id)
 	return ids
 
@@ -59,8 +61,8 @@ func run() -> void:
 		check(shop.product(id).is_empty() and forge.buy_unit_price(id) == sect.buy_unit_price(id) and forge.buy_unit_price(id)>0, "jade moved "+id)
 	check(sect.products("book").is_empty() and forge.products("material",state).size() == 7, "unrelated shop unaffected")
 	var invalid := shop.definition.duplicate(true)
-	invalid.monthly_books.fixed[0] = invalid.monthly_books.fixed[1]
-	check(not MapShop.new().configure(invalid,state).is_empty(), "duplicate fixed element rejected")
+	invalid.monthly_books.odd_months[0] = invalid.monthly_books.even_months[0]
+	check(not MapShop.new().configure(invalid,state).is_empty(), "same title in both months rejected")
 	var snap := state.snapshot()
 	snap.growth = CultivationGrowth.initial(0)
 	snap.growth.experience = 199
@@ -82,7 +84,7 @@ func run() -> void:
 	state.shop_stocks[shop.definition.id] = legacy
 	check(shop.ensure_stock(state,path).is_empty() and state.shop_stocks[shop.definition.id].sold == legacy.sold, "upgrade without refreshing equipment")
 	var first := check_month(shop,state,[])
-	check(first.has(BOOK), "fixed metal book")
+	check(first.has(BOOK), "metal general book in first month")
 	if failures: quit(1); return
 	var before := state.snapshot()
 	check(not shop.purchase(state,BOOK,2,path).is_empty() and not shop.purchase(state,BOOK,1,DIR+"missing/file.json").is_empty() and before==state.snapshot(), "overbuy and write failure roll back")
@@ -99,19 +101,20 @@ func run() -> void:
 	dialog.set_category("book")
 	check(dialog.selected_id == BOOK and dialog.plus_button.disabled and dialog.total_label.text == "100", "checkout limit and price")
 	await capture("shop")
-	dialog.change_page(2)
-	check(dialog._visible_products.size() == 5, "third page")
+	dialog.change_page(1)
+	check(dialog._visible_products.size() == 6, "six books on second page")
 	dialog.set_selling(true)
 	check(dialog.category == "material", "original material buyback")
 	dialog.set_selling(false)
 	check(dialog.category == "book" and dialog.selected_id == BOOK, "purchase tab restored")
 	dialog.buy_button.pressed.emit()
 	await settle()
-	check(state.spirit_stones == 400 and count(state,BOOK)==1 and shop.products("book",state).size()==20, "one sale debited and delivered")
+	check(state.spirit_stones == 400 and count(state,BOOK)==1 and shop.products("book",state).size()==13, "one sale debited and delivered")
 	check(not shop.purchase(state,BOOK,1,path).is_empty() and state.spirit_stones==400, "no repeat")
 	check(not state.map_shortcut_available("map_techniques") and not state.knowledge.is_admitted(BOOK), "purchase alone never unlocks")
 	var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	check(MapLoadoutStore.load_into(copy,path).is_empty() and copy.shop_stocks == state.shop_stocks and count(copy,BOOK)==1, "reload sold stock and book")
+	check_rotation_upgrade(shop,copy,path+".rotation.json")
 	var old := copy.snapshot()
 	old.map_shortcuts.technique_book_acquired = true
 	old.map_shortcuts.observed.books = {BOOK:1}
@@ -216,6 +219,9 @@ func run() -> void:
 	WorldCalendar.advance(copy.calendar,1,"test.month")
 	check(shop.ensure_stock(copy,path).is_empty(), "restock on day 1")
 	var second := check_month(shop,copy,first)
+	var combat := "base.cultivation_book.metal_05"
+	check(shop.purchase(copy,combat,1,path).is_empty(), "second combat book available in even months")
+	check(MapLoadoutStore.load_into(copy,path).is_empty() and count(copy,combat)==1 and shop.available_quantity(copy,combat)==0, "even month purchase persists")
 	WorldCalendar.advance(copy.calendar,30,"test.month")
 	check(shop.ensure_stock(copy,path).is_empty(), "following month")
 	check(check_month(shop,copy,second)==first, "alternating complementary pairs")
@@ -223,3 +229,27 @@ func run() -> void:
 	await settle()
 	print("SECT BOOKS: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func check_rotation_upgrade(shop: MapShop, state: MapLoadoutState, path: String) -> void:
+	var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	var stock: Dictionary = copy.shop_stocks[shop.definition.id]
+	var equipment: Array = stock.items.filter(func(id): return not copy.registry.library.books.has(id))
+	stock.items = equipment.duplicate()
+	for element: String in ELEMENTS:
+		for suffix in ["_04","_01","_02"]:
+			stock.items.append("base.cultivation_book."+element+suffix)
+	stock.sold = [equipment[0],BOOK,"base.cultivation_book.metal_01"]
+	var before := copy.snapshot()
+	check(not shop.ensure_stock(copy,DIR+"missing/upgrade.json").is_empty() and copy.snapshot()==before,"failed migration rolls back")
+	check(shop.ensure_stock(copy,path).is_empty(),"replace legacy 21-book stock")
+	var upgraded: Dictionary = copy.shop_stocks[shop.definition.id]
+	check(upgraded.items.size()==equipment.size()+14 and upgraded.items.slice(0,equipment.size())==equipment,"preserve equipment without reroll")
+	check(upgraded.sold==[equipment[0],BOOK] and shop.available_quantity(copy,BOOK)==0 and shop.products("book",copy).size()==13,"sold title stays sold after migration")
+	check(shop.available_quantity(copy,"base.cultivation_book.metal_01")==0 and shop.available_quantity(copy,"base.cultivation_book.metal_05")==0,"no craft or off-month purchases")
+	check(MapLoadoutStore.load_into(copy,path).is_empty() and shop.ensure_stock(copy,path).is_empty() and copy.shop_stocks[shop.definition.id]==upgraded,"same month reload stable")
+	WorldCalendar.advance(copy.calendar,301,"test.skip")
+	check(shop.ensure_stock(copy,path).is_empty(),"skip to twelfth month")
+	var winter := check_month(shop,copy,[])
+	WorldCalendar.advance(copy.calendar,30,"test.new_year")
+	check(shop.ensure_stock(copy,path).is_empty(),"restock at new year")
+	check_month(shop,copy,winter)

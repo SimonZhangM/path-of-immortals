@@ -5,7 +5,8 @@
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "首领专属法术"
   ],
   "size": [
     2,
@@ -23,7 +24,8 @@
     "art_outline_px": 1,
     "waste_on_insufficient": true,
     "hit_chance": 0.95,
-    "physical_attack": false
+    "physical_attack": false,
+    "action_name": "震地"
   },
   "effects": [
     {

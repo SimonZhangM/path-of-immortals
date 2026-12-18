@@ -402,7 +402,7 @@
   "locations": {
     "intro": {
       "name": "青石镇",
-      "image": "res://assets/map-quyu-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.png"
     },
     "homeward": {
       "name": "白沙村",

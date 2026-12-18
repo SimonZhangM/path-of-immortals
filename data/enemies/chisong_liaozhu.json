@@ -52,23 +52,23 @@
   "loot": [
     {
       "item_id": "base.material.cslz_hide",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cslz_tusk",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cslz_hoof",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cslz_mane",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cslz_heart",
-      "chance": 0.1,
+      "chance": 0.33,
       "first_victory_guaranteed": true
     }
   ],
@@ -88,5 +88,6 @@
     "山坡下的泥地被翻得乱七八糟，树干上还挂着几簇粗硬的红鬃。你刚踏过碎石，一声粗重的哼鸣便从林边响起，庞大的野猪正刨地蓄势。"
   ],
   "art_profile": "base.enemy.chisong_liaozhu",
-  "battle_enabled": true
+  "battle_enabled": true,
+  "battle_role": "boss"
 }

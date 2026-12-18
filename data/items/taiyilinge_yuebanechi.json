@@ -1,0 +1,51 @@
+{
+  "id": "base.organ.taiyilinge_yuebanechi",
+  "name": "月斑蛾翅",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-taiyilinge-yuebanechi.png",
+  "cooldown": 6.5,
+  "stamina_cost": 0,
+  "spirit_cost": 3,
+  "rule_version": 1,
+  "element": "base.element.wind",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "翻翅",
+    "hit_chance": 0.95,
+    "physical_attack": false
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 12,
+      "damage_type": "法术型"
+    },
+    {
+      "trigger": "on_activate",
+      "effect": "delay_cooldown",
+      "gate": "hit",
+      "target": "enemy",
+      "item_scope": "attack_items",
+      "selection": "earliest_ready_one",
+      "seconds": 0.5,
+      "rotating_only": true
+    }
+  ],
+  "material_tags": [
+    "base.material_type.membrane"
+  ]
+}

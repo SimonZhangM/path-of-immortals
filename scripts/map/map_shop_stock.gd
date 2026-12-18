@@ -33,38 +33,30 @@ static func valid(saved: Variant, records: Dictionary) -> bool:
 
 static func book_groups(policy: Variant, books: Dictionary) -> Dictionary:
 	if not policy is Dictionary or not WorldCalendar.integer_between(policy.get("price"), 1, MapTradePricing.MAX_BASE_PRICE): return {}
-	if not policy.get("fixed") is Array or policy.fixed.size() != 7: return {}
 	var groups := {}
-	for id: Variant in policy.fixed:
-		if not id is String or not books.has(id): return {}
-		var element: String = books[id].element
-		if groups.has(element): return {}
-		groups[element] = [id]
-	var ids := books.keys()
-	ids.sort()
-	for id: String in ids:
-		if id in policy.fixed: continue
-		var element: String = books[id].element
-		if groups.has(element): groups[element].append(id)
-	for group: Array in groups.values():
-		if group.size() != 5: return {}
+	var seen := {}
+	for key in ["odd_months", "even_months"]:
+		if not policy.get(key) is Array or policy[key].size() != 14: return {}
+		var slots := {}
+		for id: Variant in policy[key]:
+			if not id is String or not books.has(id) or seen.has(id): return {}
+			var book: Dictionary = books[id]
+			var slot := "%s:%d" % [book.element, int(book.max_level)]
+			if slots.has(slot) or book.element not in CultivationGrowth.ELEMENTS or int(book.max_level) not in [5, 8]: return {}
+			slots[slot] = true
+			seen[id] = true
+		groups[key] = policy[key].duplicate()
 	return groups
 
+static func books_for_month(definition: Dictionary, month_index: int) -> Array:
+	# The calendar's absolute month index starts at zero in 正月.
+	var key := "odd_months" if month_index % 2 == 0 else "even_months"
+	return definition.get("book_groups", {}).get(key, [])
+
 static func append_books(stock: Dictionary, definition: Dictionary, calendar: Dictionary) -> void:
-	# A fixed shuffle per element and save makes the four alternatives complementary,
-	# even when the player skips months or reloads before visiting the shop.
 	if not stock.has("items"): stock.items = []
-	for group: Array in definition.get("book_groups", {}).values():
-		if group.is_empty(): continue
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash("%s:%d:%s" % [definition.id, int(calendar.start_day), group[0]])
-		var pool := group.slice(1)
-		_shuffle(pool, rng)
-		var offset := 2 * (month(calendar) % 2)
-		var picked: Array = [group[0]]
-		picked.append_array(pool.slice(offset, offset + 2))
-		for id: String in picked:
-			if not stock.items.has(id): stock.items.append(id)
+	for id: String in books_for_month(definition, month(calendar)):
+		if not stock.items.has(id): stock.items.append(id)
 
 static func _shuffle(pool: Array, rng: RandomNumberGenerator) -> void:
 	for i in range(pool.size() - 1, 0, -1):

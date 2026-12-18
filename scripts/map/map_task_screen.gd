@@ -10,6 +10,8 @@ const DetailHeader = preload("res://scripts/map/map_task_detail_header.gd")
 const ViewMemory = preload("res://scripts/map/map_task_view_memory.gd")
 var _memory_path := ""
 var _last_selection: Dictionary = {}
+var panel_corners := preload("res://scripts/map/map_panel_corners.gd").new()
+var _displayed_task_id := ""
 var stage: Control
 var body: Control
 var left_panel: PanelContainer
@@ -68,6 +70,8 @@ func _init() -> void:
 	right_background_art.self_modulate = Color.WHITE
 	_build_sidebar()
 	_build_task_list()
+	stage.add_child(panel_corners)
+	panel_corners.bind("tasks", left_panel, middle_panel, right_panel)
 	_build_task_detail()
 	resized.connect(_queue_layout)
 	visibility_changed.connect(_queue_layout)
@@ -220,10 +224,17 @@ func _refresh_task_detail() -> void:
 		task_list.select_task(str(visible_entries[0].id), false)
 		_show_task_detail(visible_entries[0])
 		return
+	_set_displayed_task("")
 	detail_header.clear_entry()
 	detail_body.clear_entry()
 
+func _set_displayed_task(id: String) -> void:
+	if id == _displayed_task_id: return
+	_displayed_task_id = id
+	panel_corners.show_task(not id.is_empty())
+
 func _show_task_detail(entry: Dictionary) -> void:
+	_set_displayed_task(entry.id)
 	detail_body.show_entry(entry)
 	var category_icon: Texture2D = sidebar.icons[entry.category].texture if sidebar.icons.has(entry.category) else null
 	detail_header.show_entry(entry, category_icon, task_list.definitions.category_tags)

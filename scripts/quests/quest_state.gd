@@ -14,16 +14,18 @@ static func initial(day: int, location := "") -> Dictionary:
 	var result := {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial()}
 	for id: String in MountainSideQuests.IDS: result[id] = MountainSideQuests.initial()
 	result[Patrol.ID] = Patrol.initial()
+	result[OldLampQuest.ID] = OldLampQuest.initial()
 	return result
 
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary or not raw.get(ID) is Dictionary: return false
 	for id: String in raw:
-		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID,Patrol.ID]+MountainSideQuests.IDS: return false
+		if id not in [ID,RiverQuest.ID,HerbQuest.ID,HomecomingQuest.ID,FishingNetQuest.ID,MerchantRoadQuest.ID,OldBenchQuest.ID,QinglanDepartureQuest.ID,RiverBountyQuest.ID,DeerRestQuest.ID,OldLampQuest.ID,Patrol.ID]+MountainSideQuests.IDS: return false
 	if raw.has(Patrol.ID) and not Patrol.valid(raw[Patrol.ID]): return false
 	for id: String in MountainSideQuests.IDS:
 		if raw.has(id) and not MountainSideQuests.valid(id,raw[id]): return false
 	if raw.has(DeerRestQuest.ID) and not DeerRestQuest.valid(raw[DeerRestQuest.ID]): return false
+	if raw.has(OldLampQuest.ID) and not OldLampQuest.valid(raw[OldLampQuest.ID]): return false
 	if raw.has(RiverBountyQuest.ID) and not RiverBountyQuest.valid(raw[RiverBountyQuest.ID]): return false
 	if raw.has(QinglanDepartureQuest.ID) and not QinglanDepartureQuest.valid(raw[QinglanDepartureQuest.ID]): return false
 	if raw.has(OldBenchQuest.ID) and not OldBenchQuest.valid(raw[OldBenchQuest.ID]): return false
@@ -47,7 +49,8 @@ static func valid(raw: Variant) -> bool:
 	if quest.counts.deliver>0 and (quest.counts.visit==0 or quest.counts.kuaiye==0 or quest.counts.xilutai==0): return false
 	if quest.has("story"):
 		if not QuestStory.valid(quest.story): return false
-		if quest.counts.deliver>0 and (not quest.story.active.is_empty() or quest.story.wake_pending): return false
+		if quest.story.active=="waterfall" and quest.story.location!={"map_id":QuestStory.data.slope_map,"point_id":QuestStory.data.waterfall_point}: return false
+		if quest.counts.deliver>0 and (quest.story.active not in ["","waterfall"] or quest.story.wake_pending): return false
 		if quest.counts.deliver>0:
 			for id: String in quest.story.pending:
 				if id not in QuestStory.HARVEST_REMARKS: return false
@@ -58,6 +61,7 @@ static func valid(raw: Variant) -> bool:
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
 	result[Patrol.ID] = Patrol.normalized(result.get(Patrol.ID,Patrol.initial()))
+	result[OldLampQuest.ID] = OldLampQuest.normalized(result.get(OldLampQuest.ID,OldLampQuest.initial()))
 	for id: String in MountainSideQuests.IDS:
 		result[id] = MountainSideQuests.normalized(result.get(id,MountainSideQuests.initial()), id)
 	for key in ["accepted_at","updated_at"]: result[ID][key] = int(result[ID][key])

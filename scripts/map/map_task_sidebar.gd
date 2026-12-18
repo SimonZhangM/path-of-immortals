@@ -3,6 +3,7 @@ extends Control
 signal category_changed(category_id: String)
 
 const TextureMetrics = preload("res://scripts/map/map_texture_metrics.gd")
+const CATEGORY_FONT = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 const ROW_HEIGHT := 66.0
 const ICON_SIZE := 37.8
 const ICON_SLOT_SIZE := 42.0
@@ -68,13 +69,11 @@ func _init() -> void:
 	category_rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	category_rows.add_theme_constant_override("separation", 0)
 	rows_margin.add_child(category_rows)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
 	for index in definition.categories.size():
-		_build_category(definition.categories[index], font, index < definition.categories.size() - 1)
+		_build_category(definition.categories[index], index < definition.categories.size() - 1)
 	_refresh_selection()
 
-func _build_category(entry: Dictionary, font: Font, has_divider: bool) -> void:
+func _build_category(entry: Dictionary, has_divider: bool) -> void:
 	var id := String(entry.id)
 	var button := Button.new()
 	button.name = "Category_" + id
@@ -120,7 +119,7 @@ func _build_category(entry: Dictionary, font: Font, has_divider: bool) -> void:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	caption.add_theme_font_override("font", font)
+	caption.add_theme_font_override("font", CATEGORY_FONT)
 	caption.add_theme_font_size_override("font_size", 26)
 	caption.add_theme_color_override("font_outline_color", Color("081621b0"))
 	caption.add_theme_constant_override("outline_size", 2)

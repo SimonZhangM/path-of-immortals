@@ -5,7 +5,8 @@
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "防具部件"
   ],
   "size": [
     1,
@@ -22,15 +23,15 @@
     "source_location": "河畔稻田四种灵物详案 2026-12-16",
     "art_outline_px": 1,
     "waste_on_insufficient": true,
-    "action_name": "藏暖",
+    "action_name": "风绒错影",
     "resource_bonuses": {
       "stamina": 4
     },
-    "periodic_restore": {
-      "interval": 10,
-      "resources": {
-        "stamina": 4
-      }
+    "delay_agility": {
+      "source": "base.organ.xianlinglingdiao_hongshengtongling",
+      "amount": 4,
+      "cap": 8,
+      "requires": "base.organ.xianlinglingdiao_tafenghouzu"
     }
   },
   "effects": [],

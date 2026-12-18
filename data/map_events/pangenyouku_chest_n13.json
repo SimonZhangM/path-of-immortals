@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.pangenyouku.chest_n13",
+  "type": "chest",
+  "point_id": "base.map.quyu.pangenyouku.point.n13",
+  "trigger": "arrival",
+  "title": "叠泉浅滩",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-pangenyouku-diequanqiantan1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-pangenyouku-diequanqiantan0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-pangenyouku-diequanqiantan2.png"
+  },
+  "observation": {
+    "location_name": "叠泉浅滩",
+    "location_description": "清泉从层叠的石池溢出，沿浅滩流向潭心。",
+    "chest_name": "旧木箱",
+    "description": "浅水里露出半截铜扣，一只木箱卡在两块石头之间。",
+    "result_description": "你掀开箱盖，两格各放着一件物品，箱底还有些灵石。物品可任选一件。"
+  },
+  "reward_id": "base.map_reward.pangenyouku.chest_n13"
+}

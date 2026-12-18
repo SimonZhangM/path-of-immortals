@@ -44,6 +44,11 @@ func run() -> void:
 		finish()
 		return
 	loadout = created.state
+	if OS.get_environment("ELEMENT_LAYERS_ONLY") == "1":
+		test_rules()
+		test_attack_boundaries()
+		finish()
+		return
 	if OS.get_environment("THUNDER_TIMING_ONLY") == "1":
 		test_thunder_weapon()
 		finish()
@@ -153,13 +158,13 @@ func test_rules() -> void:
 	rules.apply_status(b,"破甲",20,a,0)
 	hit = rules.damage(a,b,100,"钝击","base.element.fire",0,{"kind":"active"},true,{"special":false})
 	check(hit.adjusted == 130 and rules.layers(a,"附炎") == 20, "C03 golden core reads each pool capped10")
-	# One physical identity and one element, both corrections use base100.
+	# Type efficiency applies before shields. Only the HP remainder gets +20% here.
 	b.combat_statuses.clear()
 	a.combat_statuses.clear()
 	b.armor_type_sources = {"test":"轻甲"}
 	b.defense_element = "base.element.metal"
 	hit = rules.damage(a,b,100,"穿刺","base.element.fire",0,{"kind":"active"},true,{"special":false})
-	check(hit.adjusted == 140, "single base additive 120%+20% =140")
+	check(hit.adjusted == 120 and hit.hp_loss == 144, "pierce vs light at shield 120, fire vs metal at HP 144")
 	var pills := make_battle("base.map_item.hemostatic_pill")
 	var p: PartyMemberState = pills.state.teams[0][0]
 	p.hp = 100

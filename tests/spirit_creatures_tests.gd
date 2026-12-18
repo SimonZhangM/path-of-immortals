@@ -6,7 +6,7 @@ var failures := 0
 const CASES := [
 	["biyetengling",72,21,14,1,6,20,8], ["xiwenlingyuan",80,20,12,0,5,22,8],
 	["taibeishiling",92,32,28,6,4,24,8], ["lanlinglingsun",68,12,30,0,5,26,8],
-	["qingfenglingtang",68,42,24,1,4,28,8], ["yanbilingyuan_huguo",104,55,36,7,9,50,12],
+	["qingfenglingtang",68,42,24,1,5,28,8], ["yanbilingyuan_huguo",104,55,36,7,9,50,12],
 	["yanbilingyuan_shouxue",120,63,40,8,9,60,12]
 ]
 func _initialize() -> void: run.call_deferred()
@@ -59,10 +59,11 @@ func run() -> void:
 		full.advance(300)
 		check(full.state.result=="victory" and opponent.hp==0,row[0]+" actual attacks finish battle")
 		var materials: Array = member.definition.loot
-		var rolls: Array = []; rolls.resize(materials.size()); rolls.fill(0.0)
+		check(materials.size() >= 3 and materials.all(func(e: Dictionary): return e.chance == 0.33),row[0]+" drop pool")
+		var rolls: Array = []; rolls.resize(materials.size()); rolls.fill(0.329)
 		var remaining: Array = member.inventory.get_instances().map(func(e:Dictionary):return e.item_id)
 		var reward := BattleLoot.candidate(catalog.state,member.definition,"test."+row[0],rolls,remaining)
-		check(reward.error.is_empty() and reward.drops.size()==materials.size(),"all eligible 25% rolls can drop")
+		check(reward.error.is_empty() and reward.drops.size()==materials.size(),"all eligible 33% rolls can drop")
 		for drop: String in reward.drops:
 			check(registry.get_item(drop).quality=="凡品" and registry.get_item(drop).effects.is_empty(),"drop is inert mortal-quality material")
 	test_periodic()
@@ -151,8 +152,8 @@ func test_buff_and_fruit(catalog: MapLoadoutState) -> void:
 	var rolls: Array=[];rolls.resize(member.definition.loot.size());rolls.fill(0.0)
 	var reward:=BattleLoot.candidate(catalog,member.definition,"fruit.eaten",rolls,member.inventory.get_instances().map(func(e:Dictionary):return e.item_id))
 	check(reward.drops.size()==3 and not reward.drops.has("base.material.yanbilingyuan_shanlingguo"),"consumed fruit excluded from drops")
-	rolls.fill(.25)
-	check(BattleLoot.candidate(catalog,member.definition,"boundary",rolls).drops.is_empty(),"25% boundary excluded, no first-kill guarantee")
+	rolls.fill(.33)
+	check(BattleLoot.candidate(catalog,member.definition,"boundary",rolls).drops.is_empty(),"33% boundary excluded, no first-kill guarantee")
 	for suffix in ["yanyuanzhanggu","yanyuanbigu"]:
 		var item:=registry.get_item("base.organ.yanbilingyuan_"+suffix)
 		check(item.cooldown_usec==0 and item.effects.is_empty(),"bones never attack")
@@ -180,6 +181,12 @@ func test_reinsertion_and_order() -> void:
 	var shell:=instance(stone,"yanke")
 	stone.inventory.take(shell);s.detach(shell)
 	check(stone.maximum("spirit")==18 and stone.spirit==18,"removing resource capacity clamps current resource")
+	var mantis := enemy("qingfenglingtang")
+	var combat := duel(mantis)
+	var heart := instance(mantis,"qingtangxin")
+	mantis.inventory.take(heart)
+	combat.detach(heart)
+	check(mantis.maximum("stamina")==36 and mantis.maximum("spirit")==18 and mantis.maximum("armor")==7,"core and shell capacities are independent")
 	# A lethal hit cannot activate a threshold passive on the corpse.
 	var ape:=enemy("yanbilingyuan_huguo");var a:=duel(ape)
 	ape.hp=0;a._wake_items(0)

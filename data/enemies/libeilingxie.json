@@ -51,16 +51,27 @@
         1,
         2
       ]
+    },
+    {
+      "item_id": "base.organ.libeilingxie_chaoxixiexin",
+      "cell": [
+        2,
+        2
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.libeilingxie_qingshiao",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.libeilingxie_liwenxiejia",
-      "chance": 0.25
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.libeilingxie_huxinli",
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -73,5 +84,6 @@
     ],
     "battle_background": "res://assets/battle-hepandaotian-libeilingxie.png"
   },
-  "element": "base.element.water"
+  "element": "base.element.water",
+  "battle_role": "ordinary"
 }

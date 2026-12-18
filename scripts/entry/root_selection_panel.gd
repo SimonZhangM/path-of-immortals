@@ -3,6 +3,7 @@ signal random_requested
 signal enter_requested
 const CONFIG := "res://data/ui/root_selection_panel.json"
 const ORB_FADE_SECONDS := 1.0
+const OrbParticles := preload("root_particles/result.gd")
 var root_name: Label
 var phrase: Label
 var phrase_left: Label
@@ -24,6 +25,7 @@ var _busy := false
 var _has_result := false
 var _identity_complete := false
 var root_orbs: Array[TextureRect] = []
+var orb_particles: OrbParticles
 var _orb_layer: Control
 var _orb_fade: Tween
 var _orb_textures: Dictionary = {}
@@ -131,8 +133,13 @@ func _build_orbs() -> void:
 		orb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_orb_layer.add_child(orb)
 		root_orbs.append(orb)
+	orb_particles = OrbParticles.new()
+	orb_particles.name = "RootResultParticles"
+	orb_particles.orbs = root_orbs
+	_orb_layer.add_child(orb_particles)
 
 func _show_orbs(result: Dictionary) -> void:
+	orb_particles.set_orbs([])
 	for orb in root_orbs:
 		orb.hide()
 		orb.texture = null
@@ -158,6 +165,7 @@ func _show_orbs(result: Dictionary) -> void:
 		orb.anchor_bottom = center[1] + half
 		orb.texture = _orb_textures[keys[index]]
 		orb.show()
+	orb_particles.set_orbs(keys)
 
 func set_busy(value: bool) -> void:
 	if value and not _busy and _has_result:

@@ -76,6 +76,8 @@ var loadout_board: MapLoadoutBoard
 var board_change_dialog: MapExitDialog
 var _pending_board_change: Dictionary = {}
 var config: Dictionary
+const PanelCorners := preload("res://scripts/map/map_panel_corners.gd")
+var panel_corners: PanelCorners
 var stage: Control
 var background_art: TextureRect
 var body: HBoxContainer
@@ -192,6 +194,9 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 	_build_board(middle, board)
 	board_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_storage()
+	panel_corners = PanelCorners.new()
+	stage.add_child(panel_corners)
+	panel_corners.bind("bag", sidebar, board_panel, storage_panel)
 	storage_panel.item_rect_changed.connect(_layout_warehouse_panel, CONNECT_DEFERRED)
 	warehouse_selection_changed.connect(_refresh_warehouse_actions, CONNECT_DEFERRED)
 	if loadout != null:
@@ -234,6 +239,18 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 func is_admission_open() -> bool:
 	return admission_dialog != null and admission_dialog.is_visible_in_tree()
 
+func book_origin(book_id: String) -> Vector2:
+	# Publishing an admission can replace the card. Capture its visible image first.
+	var to_stage := stage.get_global_transform().affine_inverse()
+	var viewport_rect: Rect2 = grid.get_parent().get_global_rect()
+	for card in grid.get_children():
+		if not card is MapInventoryItemCard or card.entry.id != book_id: continue
+		var rect: Rect2 = card.get_global_rect()
+		rect.size.y = rect.size.x
+		var shown := viewport_rect.intersection(rect)
+		if shown.has_area(): return to_stage * shown.get_center()
+	return to_stage * viewport_rect.get_center()
+
 func _open_admission(book_id: String) -> void:
 	if loadout == null or not is_visible_in_tree() or not warehouse_id.is_empty() or is_admission_open(): return
 	if not loadout.registry.library.books.has(book_id) or loadout.knowledge.is_admitted(book_id) or loadout.inventory.locked: return
@@ -244,7 +261,9 @@ func _open_admission(book_id: String) -> void:
 		admission_dialog.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		admission_dialog.confirmed.connect(book_admission_requested.emit)
 	admission_dialog.move_to_front()
-	admission_dialog.present(book_id, loadout.book_admission_error(book_id).is_empty())
+	var element: String = loadout.registry.library.books[book_id].element
+	var matches := CultivationGrowth.has_root(loadout.growth.get("roots", []), element)
+	admission_dialog.present(book_id, loadout.book_admission_error(book_id).is_empty(), matches)
 
 func _open_item_document(item_id: String) -> void:
 	if document_host != null:
@@ -314,6 +333,10 @@ func set_warehouse(id: String = "") -> void:
 		middle.custom_minimum_size.x = BODY_WIDTH - 208.0 - grid_width - roundi(gap) * 2.0
 	_layout_warehouse_panel()
 	_refresh_warehouse_actions()
+	if id.is_empty():
+		panel_corners.bind("bag", sidebar, board_panel, storage_panel)
+	else:
+		panel_corners.bind("warehouse", sidebar, warehouse_pane.storage_panel, storage_panel)
 
 func _layout_warehouse_panel() -> void:
 	if board_panel == null or storage_panel == null: return

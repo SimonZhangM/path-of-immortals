@@ -218,18 +218,51 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 	return ""
 
 static func admit_book(state: MapLoadoutState, book_id: String, path: String) -> String:
+	if state == null: return "行囊状态无效。"
 	var error := state.book_admission_error(book_id)
 	if not error.is_empty(): return error
 	var prepared := candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
 	if not next.knowledge.admit(next.registry.library, book_id): return next.knowledge.error
-	next.growth.experience -= MapLoadoutState.BOOK_ADMISSION_COST
+	next.growth["experience"] = int(next.growth.get("experience", 0)) - MapLoadoutState.BOOK_ADMISSION_COST
+	error = save(next, path)
+	if not error.is_empty(): return error
+	return state.restore(next.snapshot())
+
+static func choose_book_branch(state: MapLoadoutState, book_id: String, stage: int, choice: String, path: String) -> String:
+	if state == null: return "行囊状态无效。"
+	var error := state.branch_learning_error(book_id, stage, choice)
+	if not error.is_empty(): return error
+	var prepared := candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	if not next.knowledge.choose(next.registry.library, book_id, stage, choice): return next.knowledge.error
+	error = save(next, path)
+	if not error.is_empty(): return error
+	return state.restore(next.snapshot())
+
+static func learn_combat_stage(state: MapLoadoutState, book_id: String, stage: int, choice: String, path: String) -> String:
+	if state == null: return "行囊状态无效。"
+	var error := state.combat_learning_error(book_id, stage, choice)
+	if not error.is_empty(): return error
+	var prepared := candidate(state)
+	if not prepared.error.is_empty(): return prepared.error
+	var next: MapLoadoutState = prepared.state
+	if stage % 2 == 1:
+		if not next.knowledge.learn_spell(next.registry.library, book_id, stage): return next.knowledge.error
+		next.sync_learned_spells(book_id, stage)
+	elif not next.knowledge.choose(next.registry.library, book_id, stage, choice):
+		return next.knowledge.error
+	var cost := CultivationGrowth.combat_learning_cost(stage)
+	next.growth["experience"] = int(next.growth.get("experience", 0)) - int(cost.experience)
+	next.spirit_stones -= int(cost.stones)
 	error = save(next, path)
 	if not error.is_empty(): return error
 	return state.restore(next.snapshot())
 
 static func set_primary_book(state: MapLoadoutState, book_id: String, path: String) -> String:
+	if state == null: return "行囊状态无效。"
 	if not book_id.is_empty():
 		var reason := CultivationGrowth.book_error(state.growth, state.registry.library, state.knowledge, book_id)
 		if not reason.is_empty(): return reason

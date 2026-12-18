@@ -1,0 +1,40 @@
+{
+  "id": "base.organ.tieeyanhuan_juedijiangu",
+  "name": "掘地肩骨",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "辅助"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-tieeyanhuan-juedijiangu.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "护巢",
+    "resource_bonuses": {
+      "stamina": 8
+    },
+    "low_hp_armor": {
+      "numerator": 2,
+      "denominator": 5,
+      "value": 5
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.bone"
+  ]
+}

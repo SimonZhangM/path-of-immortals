@@ -35,7 +35,7 @@ func run() -> void:
 	if not content.error.is_empty(): quit(1); return
 	loadout = content.state
 	loadout.growth = CultivationGrowth.initial(5)
-	var occupied := [5,5,9,9]
+	var occupied := [8,6,9,9]
 	var entry_armor := [0,0,1,3]
 	var capacities := [0,0,2,5]
 	for i in IDS.size():
@@ -148,12 +148,12 @@ func test_loot() -> void:
 	for slug: String in IDS:
 		var enemy := registry.get_enemy("base.enemy."+slug)
 		var rolls: Array = []
-		rolls.resize(enemy.loot.size()); rolls.fill(0.249)
+		rolls.resize(enemy.loot.size()); rolls.fill(0.329)
 		var all_drops := BattleLoot.candidate(state,enemy,"test.all."+slug,rolls)
 		check(all_drops.error.is_empty() and all_drops.drops.size()==enemy.loot.size(), slug+" material drops")
-		rolls.fill(0.25)
+		rolls.fill(0.33)
 		var none := BattleLoot.candidate(state,enemy,"test.none."+slug,rolls)
-		check(none.error.is_empty() and none.drops.size()==(1 if slug=="yanfu_duzhu" else 0), slug+" exact 25 percent threshold")
+		check(none.error.is_empty() and none.drops.size()==(1 if slug=="yanfu_duzhu" else 0), slug+" exact 33 percent threshold")
 		for row:Dictionary in enemy.loot:
 			check(not state.records[row.item_id].grant_on_start and state.records[row.item_id].category=="beast", "material identity and no starting grant")
 	var poison := registry.get_enemy("base.enemy.yanfu_duzhu")
@@ -164,7 +164,8 @@ func test_loot() -> void:
 	var count: int = state.snapshot().owned_units.size()
 	var repeat := BattleLoot.candidate(state,poison,"test.n04",miss)
 	check(repeat.snapshot.owned_units.size()==count, "retry does not duplicate loot")
+	miss[5]=0.33
 	var second := BattleLoot.candidate(state,poison,"test.n23",miss)
 	check(second.drops.is_empty(), "first victory shared across two sites")
-	miss[5]=0.099
-	check(BattleLoot.candidate(state,poison,"test.n23.hit",miss).drops==["base.material.yanfu_heart"], "later heart independent 10 percent")
+	miss[5]=0.329
+	check(BattleLoot.candidate(state,poison,"test.n23.hit",miss).drops==["base.material.yanfu_heart"], "later heart independent 33 percent")

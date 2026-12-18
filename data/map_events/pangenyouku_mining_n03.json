@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.pangenyouku.mining_n03",
+  "type": "gathering",
+  "point_id": "base.map.quyu.pangenyouku.point.n03",
+  "trigger": "arrival",
+  "title": "东壁灵矿",
+  "item_id": "base.currency.spirit_stones",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-pangenyouku-dongbilingkuang.png",
+    "description": "洞壁剥落了一角，几粒灵石沿着斜纹一直没入岩层深处。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲取外露的灵石，\n省时省力。",
+      "base.gathering.mining_vein": "循着矿脉走向，\n仔细开采灵石。",
+      "base.gathering.mining_deep": "凿开深处岩层，\n搜寻更多灵石。"
+    }
+  },
+  "reward_prefix": "base.map_reward.pangenyouku.mining_n03"
+}

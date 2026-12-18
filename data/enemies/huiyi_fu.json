@@ -3,7 +3,7 @@
   "name": "灰翼蝠",
   "art_profile": "base.enemy.huiyi_fu",
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 21,
+  "max_hp": 20,
   "innate_armor_type": "无甲",
   "initial_armor": 0,
   "max_stamina": 20,
@@ -42,20 +42,27 @@
         0,
         1
       ]
+    },
+    {
+      "item_id": "base.organ.huiyifu_fuxin",
+      "cell": [
+        1,
+        2
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.huifu_tooth",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.huifu_echo_sac",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.huifu_membrane",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "encounter_descriptions": [
@@ -72,5 +79,7 @@
       "震鸣干扰"
     ],
     "battle_background": "res://assets/battle-wumingjiuci-huiyifu.webp"
-  }
+  },
+  "battle_role": "ordinary",
+  "initialize_equipped_full": true
 }

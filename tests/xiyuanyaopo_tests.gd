@@ -58,7 +58,7 @@ func run() -> void:
 	MapEventState.session_completed.clear()
 	var map := await new_map()
 	if not map.startup_error.is_empty(): quit(1); return
-	check(map.event_registry.events.size()==11, "nine gathering and two chest events")
+	check(map.event_registry.events.size()==12, "ten gathering and two chest events")
 	check(map.travel.current_node_id==MAP+".point.n01", "southwest spawn")
 	check(map.exits_by_point[MAP+".point.n01"].target_point=="base.map.quyu.qingshizhen.point.n04", "exit targets town northeast")
 	await capture("entry")
@@ -69,7 +69,7 @@ func run() -> void:
 	map._fit_map()
 	await settle()
 	await capture("overview")
-	var expected := {7:"base.material.kuaiye",12:"base.material.kuaiye",13:"base.material.xilutai",18:"base.material.xilutai",10:MapGatheringRewards.SPIRIT_STONE_ID,17:MapGatheringRewards.SPIRIT_STONE_ID,15:"base.material.cutiekuang"}
+	var expected := {7:"base.material.kuaiye",12:"base.material.kuaiye",13:"base.material.xilutai",18:"base.material.xilutai",10:"base.material.jianshi",17:MapGatheringRewards.SPIRIT_STONE_ID,22:MapGatheringRewards.SPIRIT_STONE_ID,15:"base.material.cutiekuang"}
 	for n: int in expected:
 		var event := event_at(map,n)
 		check(event.item_id==expected[n], "resource mapping n%d" % n)
@@ -136,7 +136,7 @@ func run() -> void:
 func exercise_rewards(map: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed=20261025
-	for n in [10,17,15,7,13]:
+	for n in [10,17,22,15,7,13]:
 		var event := event_at(map,n)
 		var record := MapGatheringRewards.record_for(map.loadout.records,event.item_id)
 		var options := MapGatheringOptions.new()
@@ -174,7 +174,7 @@ func exercise_rewards(map: Node) -> void:
 	check(not MapGatheringRewards.validate_offers(malformed,map.loadout.records),"reject unknown currency")
 
 func exercise_interaction(map: Node) -> void:
-	var event := event_at(map,10)
+	var event := event_at(map,22)
 	place(map,event.point_id)
 	check(map._try_start_event(event.point_id,"click",true),"mining interaction reopens")
 	map.gathering_dialog.action_buttons[0].pressed.emit()
@@ -188,7 +188,7 @@ func exercise_interaction(map: Node) -> void:
 	map.gathering_result.accept_button.pressed.emit()
 	check(not map.event_state.is_active() and map.loadout.spirit_stones==before+quantity,"result button closes and credits balance")
 	await create_timer(0.4).timeout
-	check(not map.content.get_node("Points/N10/Sign").visible,"completed mine sign hidden")
+	check(not map.content.get_node("Points/N22/Sign").visible,"completed mine sign hidden")
 
 func find_map(id: String) -> Node:
 	for child: Node in root.get_children():

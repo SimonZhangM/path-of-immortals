@@ -9,11 +9,13 @@ static func read_learning(path: String) -> Dictionary:
 	return {"error":"", "learning":parser.data}
 
 static func load_into(knowledge: CultivationKnowledge, library: CultivationLibrary, realm: int, path: String) -> String:
+	if knowledge == null or library == null: return "学习账本无效"
 	var result := read_learning(path)
 	if not result.has("learning"): return result.error
 	return "" if knowledge.restore(result.learning,library,realm) else knowledge.error
 
 static func save(knowledge: CultivationKnowledge, path: String) -> String:
+	if knowledge == null: return "学习账本无效"
 	if path.is_empty(): return ""
 	var target := ProjectSettings.globalize_path(path)
 	var tmp := target+".tmp"

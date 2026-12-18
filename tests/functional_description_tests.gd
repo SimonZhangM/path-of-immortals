@@ -16,7 +16,7 @@ func run() -> void:
 	registry = loaded.state.registry
 	check(registry.get_item("base.weapon.dog_claw") == null, "generic claw removed")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ItemTooltip.FUNCTIONAL_DESCRIPTIONS_PATH)).items
-	check(catalog.size() == 243, "243 definitions")
+	check(catalog.size() == 257, "257 definitions")
 	DirAccess.make_dir_recursive_absolute(OUT)
 	# The generator already checks the complete published text. For a UI change
 	# use one real item per category and stage. Recheck every item on data changes.
@@ -47,7 +47,7 @@ func run() -> void:
 	var published := JSON.stringify(catalog)
 	for phrase in ["收益沿用目标资格","不扩大所选功法","同名只取最高","该资源上限"]:
 		check(not published.contains(phrase),"retired text "+phrase)
-	check(versions == 549, "549 versions")
+	check(versions == 563, "563 versions")
 	if DisplayServer.get_name() != "headless":
 		root.content_scale_size = Vector2i.ZERO
 		root.size = Vector2i(1920, 1080)

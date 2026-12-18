@@ -29,7 +29,7 @@ func run() -> void:
 		check(enemy.armor==expected,"only component grant at opening "+row[0])
 		var item := registry.get_item("base.organ."+row[1])
 		check(item.effects_for("on_activate")[0].value==row[2] and item.cooldown_usec==roundi(row[3]*1e6),"actual configuration "+row[0])
-		check(ItemTooltip.effect_text(item).contains("每场战斗仅提前提供一次"),"opening tooltip "+row[0])
+		check(ItemTooltip.effect_text(item).contains("每件每战一次"),"opening tooltip "+row[0])
 		var id := ""
 		for entry: Dictionary in enemy.inventory.get_instances():
 			if entry.item_id==item.id: id=entry.instance_id
@@ -55,8 +55,9 @@ func run() -> void:
 	var sim := BattleSimulation.new([owner],[target],registry)
 	check(sim.start(),"fang simulation starts")
 	var before := target.hp
+	sim.t01.forced_rolls.append_array([0.5,0.5])
 	sim.t01.attack_item(owner,target,fang,fang.effects[0],0,sim.t01.item_source("test.fang"))
-	check(is_equal_approx(before-target.hp,7),"actual neutral piercing damage is seven")
+	check(is_equal_approx(before-target.hp,7.7),"unarmored piercing damage (7 x 1.1): %s" % (before-target.hp))
 	all_enemy_startup()
 	legacy_definition_guards()
 	vine_armor_cycle()
@@ -66,6 +67,7 @@ func run() -> void:
 	quit(1 if failures else 0)
 
 func all_enemy_startup() -> void:
+	var totals := {"huiji_shanlang":[23,21], "heiwei_cishu":[20,18], "huiyi_fu":[21,20], "qingke_heyuan":[26,23], "qingling_yanzhi":[23,23]}
 	for definition: Dictionary in registry._enemies.values():
 		# Legacy test_dummy / wild_dog prototypes are not playable enemy profiles.
 		if not definition.has("presentation") or not definition.get("battle_enabled",true): continue
@@ -76,11 +78,22 @@ func all_enemy_startup() -> void:
 		check(sim.start(),"all enemies start: "+enemy.id)
 		if enemy.armor_type in ["无甲","灵甲"]: check(enemy.armor==0,"nonphysical armor starts zero: "+enemy.id)
 		if enemy.armor_type=="轻甲":
-			var expected := 1 if enemy.id in ["base.enemy.chisong_liaozhu","base.enemy.qingling_yanzhi","base.enemy.xueju_huizhu","base.enemy.biyetengling","base.enemy.qingfenglingtang"] else 0
+			var expected: int = {"base.enemy.jinsuilinghuang":4,"base.enemy.shouheweng":24,"base.enemy.lanlinglingsun":0,"base.enemy.shilianmukui":0}.get(enemy.id,1)
 			check(enemy.armor==expected,"light half grant: "+enemy.id)
 		if definition.get("initialize_equipped_full",false):
 			for key in ["hp","stamina","spirit"]:
 				check(enemy.get(key)==enemy.maximum(key),"vital resource remains full: "+enemy.id+key)
+		var slug := enemy.id.trim_prefix("base.enemy.")
+		if totals.has(slug):
+			check(enemy.hp==totals[slug][0] and enemy.stamina==totals[slug][1],"%s equipped %s/%s" % [slug,enemy.hp,enemy.stamina])
+		if definition.battle_role=="boss":
+			var cast := false
+			advance(sim,12.1)
+			for entry: Dictionary in enemy.inventory.get_instances():
+				var part := registry.get_item(entry.item_id)
+				if "首领专属法术" not in part.tags: continue
+				cast = sim.state.item_runtime[entry.instance_id].activation_count>0 and ItemTooltip.effect_text(part).contains(part.combat.action_name)
+			check(cast,"boss cast and tooltip "+slug)
 		if enemy.id=="base.enemy.biyetengling": check(enemy.maximum("armor")==9,"vine retains capacity nine")
 
 func legacy_definition_guards() -> void:
@@ -137,7 +150,8 @@ func mantis_armor_cycle() -> void:
 	var item := registry.get_item("base.organ.qingfenglingtang_qingtangjiake")
 	check(item.grid_size==Vector2i(1,2) and item.armor_capacity==7 and item.cooldown_usec==5000000,"mantis footprint/capacity/CD")
 	check(item.stamina_cost==0 and item.spirit_cost==0,"mantis periodic armor costs nothing")
-	check(item.combat.resource_bonuses.stamina==6 and item.combat.resource_bonuses.spirit==6,"mantis resource bonuses retained")
+	var heart := registry.get_item("base.organ.qingfenglingtang_qingtangxin")
+	check(not item.combat.has("resource_bonuses") and heart.combat.resource_bonuses.stamina==6 and heart.combat.resource_bonuses.spirit==6,"mantis core owns both bonuses")
 	var text := ItemTooltip.effect_text(item)
 	check(text.contains("每次触发为自身提供2点护甲") and text.contains("冷却：5秒") and text.contains("一半（四舍五入取整数）") and not text.contains("不提供护甲"),"mantis published tooltip")
 	var sim := BattleSimulation.new([actor()],[enemy],registry)

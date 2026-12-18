@@ -3,6 +3,7 @@ class_name MapRoute
 extends Path2D
 
 @export var route_id: String = ""
+@export var unopened := false
 @export_node_path("Node2D") var start_point: NodePath
 @export_node_path("Node2D") var end_point: NodePath
 @export_node_path("Path2D") var shared_start_with: NodePath
@@ -42,6 +43,9 @@ var exploration_hint_end := false
 var exploration_hint_length := 72.0
 
 func present_exploration(full: bool, from_start: bool, from_end: bool, hint_length: float) -> void:
+	if unopened:
+		hide()
+		return
 	var hint_start := from_start and not full
 	var hint_end := from_end and not full
 	var shown := full or from_start or from_end
@@ -56,6 +60,7 @@ func present_exploration(full: bool, from_start: bool, from_end: bool, hint_leng
 	if is_instance_valid(_shared_route): _shared_route.queue_redraw()
 
 func display_spans() -> Array[Vector2]:
+	if unopened: return []
 	var length := curve.get_baked_length() if curve != null else 0.0
 	if exploration_full: return [Vector2(0, length)]
 	# Even on short routes, two frontier hints must not meet in the middle.
@@ -66,6 +71,7 @@ func display_spans() -> Array[Vector2]:
 	return spans
 
 func _ready() -> void:
+	if unopened: hide()
 	_watch_curve()
 	sync_endpoints()
 	if not shared_start_with.is_empty():

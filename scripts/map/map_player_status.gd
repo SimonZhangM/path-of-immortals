@@ -196,25 +196,29 @@ func battle_snapshot() -> Dictionary:
 	return {"character": current, "resources": resources.duplicate(), "companion_ids": companion_ids.duplicate(),"growth":growth.duplicate(true)}
 
 func apply_growth(value: Dictionary) -> void:
+	if value.is_empty() or _growth_registry == null: return
+	var realm := int(value.get("realm", -1))
+	var realms: Variant = CultivationGrowth.rules().get("realms")
+	if not realms is Array or realm < 0 or realm >= realms.size(): return
 	growth = value
 	cultivation_rank_id = CultivationGrowth.rank_id(growth)
-	var layer := int(growth.layer)
+	var layer := clampi(int(growth.get("layer", 1)), 1, 10)
 	var names := ["一","二","三","四","五","六","七","八","九","十"]
-	rank_name = str(_growth_registry.get_cultivation(cultivation_rank_id).name)
-	if int(growth.realm)>0: rank_name += " · " + names[layer-1] + "层"
+	rank_name = str(_growth_registry.get_cultivation(cultivation_rank_id).get("name", ""))
+	if realm>0: rank_name += " · " + names[layer-1] + "层"
 	character_definition.cultivation_rank = cultivation_rank_id
-	character_definition.cultivation_stage = names[layer-1]+"层" if int(growth.realm)>0 else ""
+	character_definition.cultivation_stage = names[layer-1]+"层" if realm>0 else ""
 	var base := preload("res://scripts/core/game_achievements.gd").maxima(growth,achievements)
 	character_definition.achievement_bonuses = preload("res://scripts/core/game_achievements.gd").bonuses(achievements)
 	for key: String in base:
 		character_definition["max_"+key] = base[key]
 		maxima[key] = map_resource_limit(key, base[key], _active_board_bonuses, cultivation_rank_id)
-		if key == "spirit" and int(growth.realm) == 0:
+		if key == "spirit" and realm == 0:
 			growth.resources[key] = 0
 		resources[key] = minf(maxima[key],int(growth.resources.get(key,CultivationGrowth.cents(resources.get(key,maxima[key]))))/100.0)
-	cultivation_progress = int(growth.progress)/100.0
+	cultivation_progress = int(growth.get("progress", 0))/100.0
 	cultivation_required = maxi(1,CultivationGrowth.target(growth)/100)
-	lifespan = int(CultivationGrowth.rules().realms[int(growth.realm)].lifespan)
+	lifespan = int(realms[realm].lifespan)
 	experience = int(growth.get("experience",experience))
 	changed.emit()
 

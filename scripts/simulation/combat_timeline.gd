@@ -94,7 +94,10 @@ func settle(id: String, at: int) -> void:
 
 func matches(id: String, scope: String) -> bool:
 	var item: ItemData = sim._definitions[id]
-	return scope == "all" or scope == id or scope == "spells" and item.category == "spell" or scope == "items" and item.category != "spell" or scope == "weapons" and item.category == "weapon"
+	if scope == "weapons":
+		return item.category == "weapon" or ("器官" in item.tags and item.effects.any(func(e: Dictionary):
+			return e.effect == "damage" and e.get("damage_type") in ["斩击", "穿刺", "钝击"]))
+	return scope == "all" or scope == id or scope == "spells" and item.category == "spell" or scope == "items" and item.category != "spell"
 
 func blocked(id: String, at: int, listener := false) -> bool:
 	if not timers.has(id): return true

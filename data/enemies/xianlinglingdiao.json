@@ -58,16 +58,27 @@
         0,
         2
       ]
+    },
+    {
+      "item_id": "base.organ.xianlinglingdiao_fengxidiaoxin",
+      "cell": [
+        2,
+        2
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.xianlinglingdiao_shuanghoudiaorong",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.xianlinglingdiao_tingfengxu",
-      "chance": 0.25
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.xianlinglingdiao_lingdiaoqianzhua",
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -80,5 +91,6 @@
     ],
     "battle_background": "res://assets/battle-hepandaotian-xianlinglingdiao.png"
   },
-  "element": "base.element.wind"
+  "element": "base.element.wind",
+  "battle_role": "ordinary"
 }

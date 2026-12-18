@@ -1,0 +1,43 @@
+{
+  "id": "base.organ.yineqiaojia_moshiwei",
+  "name": "磨石胃",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "身体核心"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-yineqiaojia-moshiwei.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "磨砂",
+    "periodic_restore": {
+      "interval": 10,
+      "resources": {
+        "stamina": 4,
+        "spirit": 2
+      }
+    },
+    "resource_bonuses": {
+      "spirit": 2
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.animal_tissue",
+    "base.material_type.stone"
+  ]
+}

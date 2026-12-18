@@ -97,9 +97,12 @@ static func actionable_shop(state: MapLoadoutState) -> bool:
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String) -> String:
 	if not MapEventRegistry.story_allowed(state,point_id): return ""
 	var saved := story(state)
-	if state.quests[ID].counts.deliver>0: return ""
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
+	# Keep the existing scene receipt, but discovery is independent of herb delivery.
+	if map_id==data.slope_map and point_id==data.waterfall_point and unfinished(state,"waterfall") and not OldLampQuest.accepted(state):
+		return "waterfall"
+	if state.quests[ID].counts.deliver>0: return ""
 	if map_id==data.slope_map and not saved.pending.is_empty(): return saved.pending[0]
 	if map_id==data.shop.map_id and point_id==data.shop.point_id and actionable_shop(state):
 		return "morning" if state.quests[ID].counts.talk==0 else "returning"
@@ -109,7 +112,6 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 		if not target.has("item_id") or not unfinished(state,"see_"+target.id): continue
 		for location: Dictionary in target.targets:
 			if location.map_id==map_id and location.point_id==point_id: return "see_"+target.id
-	if point_id==data.waterfall_point and unfinished(state,"waterfall"): return "waterfall"
 	return ""
 
 static func gathered(state: MapLoadoutState, offer: Dictionary) -> void:

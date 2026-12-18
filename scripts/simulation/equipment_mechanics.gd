@@ -236,7 +236,7 @@ func completed(id: String, at: int, cost: Vector2) -> void:
 	if sim is CultivationTraining and cost.x+cost.y>0 and item.category in ["weapon","spell"]:
 		if item.category=="spell":
 			var p := sim.cultivation.data(owner,item)
-			if owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): return
+			if not owner.knowledge.knows_spell(p): return
 		dispatch(owner,"practice",at,{})
 
 # Only intrinsic damage belongs here. Reading the parts of a weapon for a joint
@@ -375,6 +375,7 @@ func dispatch(owner: PartyMemberState, event: String, at: int, details: Dictiona
 				# Prepared shield retaliation applies directly, without hit or critical rolls.
 				sim.t01.damage(owner,enemy,amount,"钝击","base.element.none",at,src,false,{"special":sim.cultivation.has_special(enemy)})
 			else:
+				src.direct_elemental = true
 				var chance := sim.cultivation.hit_chance(owner,enemy,.95,"base.element.none",at,false)
 				if sim.t01.roll()<chance: sim.t01.damage(owner,enemy,amount,"法术型",item.element,at,src,false,{"special":sim.cultivation.has_special(enemy)})
 				else: sim.t01.emit("miss",at,{"target_id":enemy.id})
@@ -393,7 +394,7 @@ func training_extra(id: String, normal: Vector2, at: int) -> Vector2:
 		if target.category=="weapon" and target.stamina_cost<=0 or target.category=="spell" and target.spirit_cost<=0: continue
 		if target.category=="spell":
 			var p := sim.cultivation.data(owner,target)
-			if owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): continue
+			if not owner.knowledge.knows_spell(p): continue
 		var targets := neighbors(other,at,q.direction,q.target_category)
 		targets=targets.filter(func(t): return practice_target(owner,sim._definitions[t]))
 		if targets.is_empty() or targets[0]!=id: continue
@@ -414,7 +415,7 @@ func practice_target(owner: PartyMemberState, item: ItemData) -> bool:
 	if item.category=="weapon": return item.stamina_cost>0
 	if item.category!="spell" or item.spirit_cost<=0: return false
 	var p := sim.cultivation.data(owner,item)
-	return owner.knowledge.level(p.book_id)>=int(p.learned_at_book_level)
+	return owner.knowledge.knows_spell(p)
 
 func delay_attack(id: String, attack: Dictionary, source: Dictionary, target: PartyMemberState, at: int) -> bool:
 	var q := config(sim._definitions[id])

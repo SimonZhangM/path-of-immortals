@@ -6,8 +6,8 @@
     "experience": 3
   },
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 23,
-  "max_stamina": 21,
+  "max_hp": 22,
+  "max_stamina": 20,
   "innate_armor_type": "无甲",
   "innate_armor_capacity": 0,
   "initial_armor": 0,
@@ -33,20 +33,34 @@
         1,
         1
       ]
+    },
+    {
+      "item_id": "base.organ.huijishanlang_yinxiaohougu",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.huijishanlang_langxin",
+      "cell": [
+        2,
+        1
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.shanlang_claw",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.shanlang_fang",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.shanlang_hide",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -64,5 +78,7 @@
     "山坡上几只鸟雀突然惊飞，林中随之传来急促的奔跑声。你刚转身，一道灰黑色身影便跃上路旁岩石，弓背紧盯着你。",
     "潮湿的泥地上留着凌乱的兽蹄印，旁边还有几簇沾血的灰毛。正准备查看，一头灰脊山狼从灌木后绕出，堵住了前方山路。"
   ],
-  "art_profile": "base.enemy.huiji_shanlang"
+  "art_profile": "base.enemy.huiji_shanlang",
+  "battle_role": "ordinary",
+  "initialize_equipped_full": true
 }

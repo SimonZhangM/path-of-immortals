@@ -10,6 +10,7 @@ var use_actual_resource_payments := false
 var remaining_payment_cents := -1
 
 func _record_resource_payment(owner: PartyMemberState, id: String, cost: Vector2, at: int, participant_scale := 0.0) -> void:
+	if not _definitions.has(id): return
 	if not use_actual_resource_payments:
 		if participant_scale == 0.0: return
 		var weapon: ItemData = _definitions[id]
@@ -78,7 +79,7 @@ func _activate(payload: Dictionary, at: int) -> void:
 	var extra: Vector2 = state.item_runtime[id].get("training_extra",Vector2.ZERO)
 	var element := item.element.trim_prefix("base.element.") if item.category=="spell" else "none"
 	# Test-only spells can run on the board, but cannot bypass learned-source rules.
-	if item.category=="spell" and owner.knowledge.level(p.book_id)<int(p.learned_at_book_level): element="none"
+	if item.category=="spell" and not owner.knowledge.knows_spell(p): element="none"
 	# Settle the caster first when a shared daily budget runs out during this cast.
 	paid_actions.insert(payment_index, {"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":element,"stamina":item.stamina_cost+extra.x,"spirit":spirit+extra.y,"at":at})
 

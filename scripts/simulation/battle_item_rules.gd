@@ -6,6 +6,7 @@ var _simulation: WeakRef
 var sim: BattleSimulation:
 	get: return _simulation.get_ref()
 var units: Dictionary = {}
+var armor_responses: Array[String] = []
 
 func _init(battle: BattleSimulation) -> void:
 	_simulation = weakref(battle)
@@ -19,6 +20,7 @@ func attach(id: String) -> void:
 		units[key].owner = sim._owners[id]
 		return
 	units[key] = {"id": id, "owner": sim._owners[id], "item": sim._definitions[id], "uses": 0, "triggered": false, "started": false}
+	if sim._definitions[id].combat.has("low_hp_armor"): armor_responses.append(key)
 	if sim.state.phase == GameState.Phase.BATTLE: start_unit(key, sim.state.time_usec)
 
 func unit(id: String) -> Dictionary:
@@ -83,6 +85,20 @@ func wake(at: int) -> void:
 		sim.t01.emit("item_passive", at, origin.merged({"target_id": owner.id, "target_name": owner.definition.name, "label": "物理攻击提高", "value": passive.bonus, "duration": passive.duration}))
 		sim.record_trace.end()
 
+# Resolve only after all damage components. Full armor still spends the response.
+func after_hp_loss(owner: PartyMemberState, at: int) -> void:
+	if owner.hp <= 0: return
+	for key: String in armor_responses:
+		var record: Dictionary = units[key]
+		if record.triggered or record.owner != owner or unit(record.id) != record: continue
+		var guard: Dictionary = record.item.combat.low_hp_armor
+		if owner.hp * guard.denominator > owner.maximum("hp") * guard.numerator: continue
+		record.triggered = true
+		var origin := sim.t01.record_source(owner, sim.t01.item_source(record.id))
+		sim.record_trace.begin(origin, at, "passive")
+		sim.t01.restore(owner, "armor", guard.value, at, -1.0, origin)
+		sim.record_trace.end()
+
 func has_future_recovery() -> bool:
 	for record: Dictionary in units.values():
 		if record.owner.hp > 0 and sim._owners.has(record.id) and record.item.combat.has("periodic_restore"): return true
@@ -125,6 +141,13 @@ func linked_rule(owner: PartyMemberState, item: ItemData, key: String, at: int) 
 func after_delay(owner: PartyMemberState, item: ItemData, at: int) -> void:
 	var link := linked_rule(owner, item, "delay_agility", at)
 	if link.is_empty(): return
+	if link.rule.has("requires"):
+		var ready := false
+		for entry: Dictionary in sim.cultivation.ordered(owner):
+			if entry.item_id == link.rule.requires and sim.equipment.active(entry.instance_id, at):
+				ready = true
+				break
+		if not ready: return
 	var count := mini(link.rule.amount, int(link.rule.cap) - T01CombatRules.layers(owner, "轻灵"))
 	if count > 0:
 		sim.t01.apply_status(owner, "轻灵", count, owner, at, false, -1, sim.t01.item_source(link.id))

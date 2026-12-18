@@ -3,6 +3,8 @@ extends RefCounted
 
 var events: Dictionary = {}
 var by_point: Dictionary = {}
+var guarded_points: Dictionary = {}
+const Offering = preload("res://scripts/map/map_encounter_offering.gd")
 static var encounter_catalog: Dictionary = {}
 const REST_BACKGROUNDS := {
 	"indoor": "res://assets/tanchuang-tongyong-xiuxi-indoor.webp",
@@ -97,6 +99,8 @@ static func _location_rect_valid(values: Variant, source_size: Vector2) -> bool:
 	return rect.size.x>0 and rect.size.y>0 and rect.position.x>=0 and rect.position.y>=0 and rect.end.x<=source_size.x and rect.end.y<=source_size.y
 
 static func is_unlocked(state: MapLoadoutState, event: Dictionary) -> bool:
+	if event.get("id","")==OldLampQuest.data.nest_event and OldLampQuest.nest_locked(state): return false
+	if Offering.peaceful(state,event): return false
 	if not RiverQuest.point_allowed(state,event.get("point_id","")): return false
 	if not QinglanDepartureQuest.service_allowed(state,event.get("point_id","")): return false
 	if event.get("id","")=="base.map_event.qingshizhen.shop" and MerchantRoadQuest.shop_away(state): return false
@@ -136,6 +140,7 @@ func load_files(paths: Array, point_ids: Array) -> String:
 func configure(definitions: Array, point_ids: Array) -> String:
 	var loaded: Dictionary = {}
 	var point_index: Dictionary = {}
+	var guards: Dictionary = {}
 	for raw in definitions:
 		if not raw is Dictionary or not raw.has_all(["id", "type", "point_id", "presentation"]):
 			return "地图事件字段不完整。"
@@ -305,6 +310,11 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			point_index[raw.point_id] = raw.id
 			continue
 		if raw.type == "encounter":
+			if raw.has("offering"):
+				var offer_error := Offering.validation_error(raw,point_ids)
+				if not offer_error.is_empty(): return offer_error
+				if guards.has(raw.offering.guarded_point): return "守路遭遇的入口节点重复。"
+				guards[raw.offering.guarded_point] = raw.id
 			var harvest_error := preload("res://scripts/map/map_encounter_harvest.gd").validation_error(raw)
 			if not harvest_error.is_empty(): return harvest_error
 			var encounter_error := _validate_encounter(raw)
@@ -401,6 +411,7 @@ func configure(definitions: Array, point_ids: Array) -> String:
 			return "地图事件前置条件存在循环。"
 	events = loaded
 	by_point = point_index
+	guarded_points = guards
 	return ""
 
 func _validate_cultivation(raw: Dictionary) -> String:

@@ -889,7 +889,7 @@ func _refresh_selection() -> void:
 		stock_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		stock_label.add_theme_color_override("font_color", GOLD)
 	elif record.category == "book":
-		_label(details, "本月限购1本 · 每月1日补货", Rect2(), 17).add_theme_color_override("font_color", GOLD)
+		_label(details, "本月限购1本 · 每月1日轮换", Rect2(), 17).add_theme_color_override("font_color", GOLD)
 	elif shop.monthly_item(selected_id):
 		_label(details, "本月限购1件 · 每月1日换货", Rect2(), 17).add_theme_color_override("font_color", GOLD)
 	var flavor: String = item.combat.get("flavor_description","")

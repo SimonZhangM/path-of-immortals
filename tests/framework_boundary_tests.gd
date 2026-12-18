@@ -362,6 +362,8 @@ func test_consumption_retry() -> void:
 func test_preparation_and_finished_save_order() -> void:
 	var state := make_state()
 	state.growth = CultivationGrowth.initial(2)
+	state.growth.experience = 50
+	state.spirit_stones = 50
 	var book := "base.cultivation_book.metal_04"
 	for stage in [1, 2]:
 		check(state.knowledge.record_achievement(state.registry.library, book, stage, 2), "prepare achieved stages")
@@ -389,6 +391,7 @@ func test_preparation_and_finished_save_order() -> void:
 	var saved := Files.read(path)
 	check(saved.placements.any(func(row: Dictionary): return unit_id in row.unit_ids), "knowledge save retains new placement")
 	check(saved.learning.learned[book].branches.get("2") == "剑锋" and saved.learning.learned[book].level == 3, "layout and subsequent knowledge are durable together")
+	check(saved.growth.experience == 0 and saved.spirit_stones == 0, "preparation respects the same enhancement costs")
 	check(DirAccess.make_dir_absolute(blocker) == OK and game.move_item(0, unit_id, Vector2i(1, 0)), "hold a second preparation edit")
 	check(not game._pending_consumption.is_empty() and DirAccess.remove_absolute(blocker) == OK, "unblock the pending placement immediately before start")
 	game.start_battle()

@@ -1,5 +1,8 @@
 extends SceneTree
 
+const FRAMES := preload("res://scripts/presentation/enemy_portrait_frames.gd")
+const ICONS := {"metal":"jin", "wood":"mu", "water":"shui", "fire":"huo", "earth":"tu", "wind":"feng", "thunder":"lei"}
+
 var checks := 0
 var failures: Array[String] = []
 const DIR := "res://artifacts/encounter-combat-tags-20261110/"
@@ -13,6 +16,24 @@ func capture(name: String) -> void:
 	if DisplayServer.get_name()=="headless": return
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(DIR+name+".png")
+
+func check_marker(frame: TextureRect, suffix: String) -> void:
+	var mark := frame.get_node_or_null("EnemyAttribute") as TextureRect
+	if suffix.is_empty():
+		check(mark == null or (mark.texture == null and not mark.visible), "unmarked portrait clears previous icon")
+		return
+	check(mark != null and mark.is_visible_in_tree() and mark.texture != null, "visible marker " + suffix)
+	if mark == null or mark.texture == null: return
+	check(mark.texture.resource_path == "res://assets/item-UI-yuansu-icon-%s.png" % suffix, "matching icon " + suffix)
+	check(mark.mouse_filter == Control.MOUSE_FILTER_IGNORE and FRAMES.METRICS.has_mipmaps(mark.texture), "passive mipmapped icon")
+	var ink := FRAMES.METRICS.solid_rect(mark.texture)
+	var factor := mark.size / mark.texture.get_size()
+	var diameter: float = frame.size.x * 2 * FRAMES.geometry.frame_outer_radius / FRAMES.geometry.frame_canvas_size
+	var center := mark.position + ink.get_center() * factor
+	var expected_center := (frame.size - Vector2(0, diameter)) * 0.5 + Vector2(0, 6)
+	check(center.distance_to(expected_center) < .1, "ink center sits six pixels below the outer circle apex")
+	var visible_size := ink.size * factor
+	check(absf(maxf(visible_size.x, visible_size.y) - diameter * .1368) < .1, "visible span is 13.68 percent")
 
 func run() -> void:
 	create_timer(40).timeout.connect(func():quit(2))
@@ -40,6 +61,13 @@ func run() -> void:
 		var shown_event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/wumingjiuci_encounter_n10.json")) if id=="base.enemy.heiwei_cishu" else event
 		dialog.present(shown_event,enemy)
 		await settle()
+		var code := str(definition.get("element","base.element.none")).trim_prefix("base.element.")
+		var expected: String = ICONS.get(code, "")
+		if code in ["none", ""]:
+			match definition.get("race", ""):
+				"鬼", "鬼物", "ghost": expected = "gui"
+				"魔", "魔族", "demon": expected = "mo"
+		check_marker(dialog.portrait_frame, expected)
 		check(dialog.armor_label.text==tags.armor, "armor tag from actual definition: "+id)
 		var displayed: Array = dialog.attack_labels.filter(func(label: Label):return label.visible).map(func(label: Label):return label.text)
 		check(displayed==tags.attacks, "attack tags from equipped item effects: "+id)
@@ -61,7 +89,17 @@ func run() -> void:
 			check(dialog.enemy_description.get_minimum_size().y<=dialog.enemy_description.size.y, "creek description fits 1080p")
 			await capture("xiwenlingyuan-1080p")
 			root.size=Vector2i(2560,1440)
-	check(audit.size()==20, "all twenty formal enemy definitions audited")
+	check(audit.size()==24, "all 24 formal enemy definitions audited")
+	# The same slot is reused for new enemies, including elements absent in the current roster.
+	for element: String in ICONS:
+		FRAMES.show_attribute(dialog.portrait_frame, {"element":"base.element."+element, "race":"ghost"})
+		check_marker(dialog.portrait_frame, ICONS[element])
+	FRAMES.show_attribute(dialog.portrait_frame, {"race":"魔族"})
+	check_marker(dialog.portrait_frame, "mo")
+	FRAMES.show_attribute(dialog.portrait_frame, {"race":"ghost", "element":"base.element.none"})
+	check_marker(dialog.portrait_frame, "gui")
+	FRAMES.show_attribute(dialog.portrait_frame, {})
+	check_marker(dialog.portrait_frame, "")
 	var dog := PartyMemberState.new(registry.get_enemy("base.enemy.wild_dog"),registry)
 	dog.inventory.add_item("test.claw","base.weapon.dog_claw",Vector2i.ZERO)
 	var missing := EnemyPresentation.combat_tags(dog)

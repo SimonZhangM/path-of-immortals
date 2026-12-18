@@ -5,7 +5,9 @@
   "category": "item",
   "quality": "下品",
   "tags": [
-    "器官"
+    "器官",
+    "法器部件",
+    "首领专属法术"
   ],
   "size": [
     1,
@@ -20,7 +22,8 @@
   "combat": {
     "source_location": "用户确认：赤鬃獠猪五件器官 2026-10-05",
     "hit_chance": 0.9,
-    "waste_on_insufficient": true
+    "waste_on_insufficient": true,
+    "action_name": "赤鬃催锋"
   },
   "effects": [
     {

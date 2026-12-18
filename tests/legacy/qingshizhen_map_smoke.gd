@@ -23,7 +23,7 @@ func _run() -> void:
 	_check(screen.definition.id == "base.map.quyu.qingshizhen", "town definition loads")
 	_check(points.get_child_count() == 34, "removed riverside board is excluded")
 	_check(routes.get_child_count() == 45, "board branches removed; clinic connections retained")
-	_check(screen.content.get_node("Background").texture.resource_path == "res://assets/map-quyu-qingshizhen.webp", "plain town artwork is used instead of marked reference")
+	_check(screen.content.get_node("Background").texture.resource_path == "res://assets/map-quyu-qingshizhen.png", "plain town artwork is used instead of marked reference")
 	_check(screen.content.get_node("Background").texture.get_size() == Vector2(3321, 1862), "town artwork uses updated dimensions")
 	_check(screen.travel.current_node_id == "base.map.quyu.qingshizhen.point.n25", "player starts at southwest bridge node")
 	_check(screen.player.position.distance_to(Vector2(187, 1469)*Vector2(3321.0/3317.0,1867.0/1865.0)+Vector2(0,-5)) < 1.0, "player stands at rescaled southwest bridge entry")

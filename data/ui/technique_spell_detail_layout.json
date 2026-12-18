@@ -29,15 +29,15 @@
   ],
   "tick_centers": [
     [
-      120,
+      68,
       986
     ],
     [
-      120,
+      68,
       1023
     ],
     [
-      120,
+      68,
       1060
     ]
   ],
@@ -89,7 +89,7 @@
       98
     ]
   ],
-  "note": "Original 504x1218 canvas coordinates retained after checks/button removal. Independent condition icons share the recorded centers. Button has hover/press feedback only, no learning transaction.",
+  "note": "The middle row displays both payments. Learning is writable only from the map.",
   "previous_baseline_sha256": "94540316964acb06386a831e8d53beb0dceda9be0b43256c86e0a0b6c23e8839",
   "condition_true_texture": "res://assets/UI-gongfa-right-greengou.webp",
   "condition_false_texture": "res://assets/UI-gongfa-right-redcha.webp",

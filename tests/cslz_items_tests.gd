@@ -46,18 +46,18 @@ func run() -> void:
 	var sim := fixture()
 	var enemy: PartyMemberState = sim.state.teams[1][0]
 	check(enemy.inventory.get_instances().size() == 5 and enemy.inventory.occupied_cells() == 9, "five organs fill nine cells")
-	check(enemy.maximum("armor") == 6 and enemy.armor_type == "轻甲", "hide supplies six armor without double counting")
-	check(sim.start() and enemy.armor == 0, "starts with zero armor")
+	check(enemy.maximum("armor") == 3 and enemy.armor_type == "轻甲", "hide supplies three armor without double counting")
+	check(sim.start() and enemy.armor == 1, "light hide starts with one armor")
 	sim.drain_events()
 	sim.advance(6)
-	check(enemy.armor == 2 and enemy.stamina == 87, "six seconds: hide restores two, hoof twice and tusk once cost eleven")
+	check(enemy.armor == 2 and enemy.stamina == 42, "six seconds: hide restores one, hoof twice and tusk once cost seven")
 	var events := sim.drain_events()
 	var damage: Array = events.filter(func(e: Dictionary): return e.kind == "damage")
 	check(damage.size() == 3 and is_equal_approx(sim.state.teams[0][0].hp, 9985.7), "three attacks deal 3.3+7.7+3.3 against unarmored target")
 	sim.advance(4)
 	check(is_equal_approx(sim.state.teams[0][0].hp, 9971.4), "t9 hoof3.3 and t10 primed tusk11")
 	check(enemy.pending_item_attacks.is_empty(), "enhancement consumed once")
-	check(enemy.stamina == 77, "mane2 hoof3 tusk5 exact costs")
+	check(enemy.stamina == 36, "mane1 hoof2 tusk3 exact costs")
 	sim.t01.activate(organ(sim,"mane"), sim.state.time_usec)
 	sim.t01.activate(organ(sim,"mane"), sim.state.time_usec)
 	check(enemy.pending_item_attacks.get("base.organ.cslz_tusk") == 3, "two primes retain one +3, never +6")
@@ -70,15 +70,15 @@ func run() -> void:
 		if id != organ(heart_sim,"heart"): heart_sim.timeline.set_mode(id,false)
 	heart_sim.start()
 	check(not heart_sim.timeline.timers[organ(heart_sim,"heart")].threshold_active, "heart sleeps above threshold")
-	heart_owner.stamina = 60
+	heart_owner.stamina = 28
 	heart_sim.timeline.wake(0)
 	heart_sim.advance(1.999)
-	check(heart_owner.stamina == 60, "heart waits full two seconds")
+	check(heart_owner.stamina == 28, "heart waits full two seconds")
 	heart_sim.advance(.001)
-	check(heart_owner.stamina == 62, "heart restores two without cost")
+	check(heart_owner.stamina == 30, "heart restores two without cost")
 	heart_sim.advance(4)
-	check(heart_owner.stamina == 66 and not heart_sim.timeline.timers[organ(heart_sim,"heart")].threshold_active, "heart stops after crossing two-thirds")
-	heart_owner.stamina = 60
+	check(heart_owner.stamina == 34 and not heart_sim.timeline.timers[organ(heart_sim,"heart")].threshold_active, "heart stops after crossing two-thirds")
+	heart_owner.stamina = 28
 	heart_sim.timeline.wake(heart_sim.state.time_usec)
 	check(heart_sim.timeline.remaining(organ(heart_sim,"heart")) == 2000000, "heart restarts full delay on re-entry")
 	var defs := registry.get_enemy(ENEMY)
@@ -97,10 +97,10 @@ func run() -> void:
 	check(second_state.snapshot() == owned_before, "rejected material placement preserves inventory")
 	var duplicate := BattleLoot.candidate(second_state,defs,"first",[0,0,0,0,0])
 	check(duplicate.snapshot == second_state.snapshot(), "same battle cannot reroll or grant twice")
-	var none := BattleLoot.candidate(second_state,defs,"second",[.25,.25,.25,.25,.1])
+	var none := BattleLoot.candidate(second_state,defs,"second",[.33,.33,.33,.33,.33])
 	check(none.drops.is_empty(), "later battle can drop nothing, probability boundaries excluded")
-	var all := BattleLoot.candidate(second_state,defs,"third",[.249,.249,.249,.249,.099])
-	check(all.drops.size() == 5, "four independent25% rolls and heart10%")
+	var all := BattleLoot.candidate(second_state,defs,"third",[.329,.329,.329,.329,.329])
+	check(all.drops.size() == 5, "all five materials roll independently at 33% after first victory")
 	for mask in 32:
 		var rolls: Array = []
 		var count := 0
@@ -176,6 +176,8 @@ func live_entry() -> void:
 	root.add_child(flow)
 	manager.start_battle()
 	manager.enemies[0].hp = 1
+	# Settle a real hit deterministically, including the opening light armor.
+	for i in 20: manager.simulation.t01.forced_rolls.append(0.5)
 	manager._process(6)
 	check(manager.simulation.state.result == "victory" and flow.events.completed.has(EVENT) and manager._durable_snapshot.battle_rewards.has("real-victory"), "actual finished signal saves loot before encounter completion")
 	var after_battle_registry := ContentRegistry.new()
@@ -218,7 +220,7 @@ func live_entry() -> void:
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(), "real map reloads rewarded inventory")
-	check(map._encounter_enemies[EVENT].maximum("armor") == 6 and map._encounter_enemies[EVENT].inventory.get_instances().size() == 5, "map preview builds same five organs and armor")
+	check(map._encounter_enemies[EVENT].maximum("armor") == 3 and map._encounter_enemies[EVENT].inventory.get_instances().size() == 5, "map preview builds same five organs and armor")
 	check(map.loadout.battle_rewards.size() == 3 and map.loadout.storage_records().filter(func(r: Dictionary): return r.category == "beast").size() == 5, "real map preserves receipts and material cards")
 	map.queue_free()
 	await settle()

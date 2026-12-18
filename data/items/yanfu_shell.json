@@ -13,7 +13,8 @@
   "type": "item",
   "category": "item",
   "tags": [
-    "器官"
+    "器官",
+    "防具部件"
   ],
   "rule_version": 1,
   "element": "base.element.none",

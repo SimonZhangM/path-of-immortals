@@ -43,6 +43,18 @@ func run() -> void:
 	var catalog := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(catalog.error.is_empty(),"assets loaded")
 	if not catalog.error.is_empty(): finish(); return
+	if OS.get_environment("ELEMENT_LAYERS_ONLY") == "1":
+		test_element_layers()
+		test_element_sources()
+		test_element_branches()
+		test_intrinsic_union()
+		test_return_edge_split()
+		test_shield_order()
+		test_branch_health_damage()
+		test_thunder_timing()
+		test_thunder_lethal()
+		finish()
+		return
 	if OS.get_environment("THUNDER_TIMING_ONLY") == "1":
 		test_thunder_timing()
 		test_thunder_lethal()
@@ -53,6 +65,7 @@ func run() -> void:
 		finish()
 		return
 	test_knowledge()
+	test_cross_root()
 	test_review_revisions()
 	test_all_spells()
 	test_cooldown_target()
@@ -81,6 +94,9 @@ func run() -> void:
 	test_shield_order()
 	test_thunder_timing()
 	test_thunder_lethal()
+	test_element_layers()
+	test_element_sources()
+	test_element_branches()
 	test_branch_health_damage()
 	test_book_rules()
 	test_attribution_and_weights()
@@ -155,6 +171,70 @@ func test_all_spells() -> void:
 				if spell.opcode=="weapon_barrier": check(p.barrier>0,"weapon shield present")
 			check(registry.get_item(id).icon_path.ends_with(".webp") and ResourceLoader.exists(registry.get_item(id).icon_path),"spell artwork "+id)
 
+func cast_with_roots(suffix: String, choice: String, roots: Array) -> BattleSimulation:
+	var id := "base.spell." + suffix
+	var sim := battle(id, choice)
+	var caster: PartyMemberState = sim.state.teams[0][0]
+	caster.roots = roots
+	caster.hp -= 100
+	sim.t01.forced_rolls.assign([0.0, 0.99, 0.0, 0.99])
+	sim.advance(sim.timeline.full_cd("spell") / 1000000.0)
+	check(sim.timeline.request("spell"), "cross-root cast " + id)
+	var track: Dictionary = registry.library.spell_timelines.get(id, {})
+	sim.advance(float(track.get("command_usec", track.get("impact_usec",0))) / 1000000.0)
+	return sim
+
+func test_cross_root() -> void:
+	var both := ["wood", "fire"]
+	for row in [["fire_01","烈锋"], ["wood_04","枯荣夺生"], ["fire_07","烈灼"], ["metal_08",""], ["metal_06",""]]:
+		var element: String = row[0].get_slice("_",0)
+		var full := cast_with_roots(row[0],row[1],both if element in both else ["metal"])
+		var half := cast_with_roots(row[0],row[1],[])
+		var enemy: PartyMemberState = half.state.teams[1][0]
+		var hero: PartyMemberState = half.state.teams[0][0]
+		var loss := enemy.maximum("hp") - enemy.hp
+		var baseline: float = enemy.maximum("hp") - full.state.teams[1][0].hp
+		check(loss>0 and absf(loss*2-baseline)<0.11,"damage halved once "+row[0])
+		check(hero.spirit==full.state.teams[0][0].spirit,"full cost "+row[0])
+		if row[0]=="wood_04":
+			check(half.t01.layers(hero,"生机")==roundi(loss/10.0),"actual damage converted once")
+		if row[0]=="fire_07":
+			check(half.t01.layers(enemy,"灼烧")==2,"three layers round up to two")
+			var hp := enemy.hp
+			half.advance(1.01)
+			check(is_equal_approx(hp-enemy.hp,2.4),"burn ticks at normal strength per remaining layer")
+	var heal := cast_with_roots("wood_07","长养",["fire"])
+	var player: PartyMemberState = heal.state.teams[0][0]
+	check(is_equal_approx(player.hp-(player.maximum("hp")-100),5.6) and heal.t01.layers(player,"生机")==3,"direct healing and six life stacks reduced separately")
+	var hp_before := player.hp
+	heal.advance(1.01)
+	check(is_equal_approx(player.hp-hp_before,3.0),"life ticks not reduced again")
+	var shield := cast_with_roots("metal_03","护主",[])
+	check(shield.state.teams[0][0].sword_screen.value==25.0,"strengthened screen halved")
+	var barrier := cast_with_roots("metal_07","",[])
+	var matched := cast_with_roots("metal_07","",["metal","water"])
+	check(barrier.state.teams[0][0].barrier>0 and barrier.state.teams[0][0].barrier*2==matched.state.teams[0][0].barrier,"weapon barrier halved")
+	var thunder := cast_with_roots("thunder_05","聚罡",[])
+	var owner: PartyMemberState = thunder.state.teams[0][0]
+	check(thunder.t01.layers(owner,"雷蕴")==5 and owner.thunder_shields.is_empty(),"halve before thunder conversion")
+	thunder.t01.apply_status(owner,"雷蕴",5,owner,thunder.state.time_usec)
+	check(owner.thunder_shields==[100.0],"equipment layers and converted shield unchanged")
+	var ice := cast_with_roots("water_07","积霜",["fire"])
+	check(ice.t01.layers(ice.state.teams[1][0],"寒霜")==4,"ten frost layers become five before freeze spends one")
+	var drain := cast_with_roots("water_05","回流",[])
+	var water: PartyMemberState = drain.state.teams[0][0]
+	var fee: float = registry.library.spells["base.spell.water_05"].spirit_cost
+	check(is_equal_approx(water.maximum("spirit")-water.spirit,fee-1.5),"half refund on six spirit drained")
+	for row in [["earth_07","伤元","重伤",3],["wind_05","留风","轻灵",2]]:
+		var prepared := battle("base.spell."+row[0], row[1])
+		var caster: PartyMemberState = prepared.state.teams[0][0]
+		caster.roots = ["fire"]
+		prepared.advance(10)
+		prepared.t01.forced_rolls.assign([0.0,0.99])
+		prepared.timeline.request("enemy_weapon")
+		var recipient: PartyMemberState = caster if row[2]=="轻灵" else prepared.state.teams[1][0]
+		check(prepared.t01.layers(recipient,row[2])==row[3],"prepared spell uses caster roots "+row[0])
+
 func test_review_revisions() -> void:
 	# Measure the actual timer and resource debit, not just the branch dictionary.
 	var fast := battle("base.spell.wind_01","疾羽")
@@ -184,7 +264,7 @@ func test_review_revisions() -> void:
 		sim.t01.apply_status(e,"失衡",4,p,3_000_000)
 		var hp := e.hp
 		sim.t01.forced_rolls.assign([.30,0.0])
-		sim.cultivation.followup(p,e,registry.get_item("base.map_item.qingshi_short_sword"),20,3_000_000)
+		sim.cultivation.followup(p,e,registry.get_item("base.map_item.qingshi_short_sword"),[{"value":20.0,"type":"斩击","element":"base.element.none"}],3_000_000)
 		check((e.hp<hp)==(choice=="灵行"),"灵行 still triggers pursuit at30percent roll, 风锋 does not")
 	var k := CultivationKnowledge.new()
 	var book := "base.cultivation_book.wood_02"
@@ -860,6 +940,171 @@ func test_fatigue_damage() -> void:
 		# Unarmored targets take 120% spell damage, after the base 2 per spent layer.
 		check(damage.size() == int(spent > 0) and (spent == 0 or is_equal_approx(damage[0].value, 2 * spent * 1.2)), "unarmored derived damage follows actual fatigue consumed " + scenario)
 
+func test_element_layers() -> void:
+	var sim := battle()
+	var caster: PartyMemberState = sim.state.teams[0][0]
+	var target: PartyMemberState = sim.state.teams[1][0]
+	caster.set_cultivation_rank("base.cultivation.qi_refining")
+	target.set_cultivation_rank("base.cultivation.qi_refining")
+	target.armor_type_sources = {"test":"轻甲"}
+	# Row and column order: metal, wood, water, fire, earth, wind, thunder.
+	var elements := ["metal","wood","water","fire","earth","wind","thunder"]
+	var pairs := ["0+0-0+-","-0+-0+0","0-0++0-","++-0-00","00-+0-+","--00+0+","+0+0--0"]
+	for i in elements.size():
+		for j in elements.size():
+			target.defense_element = "base.element."+elements[j]
+			var row_hit := sim.t01.damage(caster,target,10,"法术型","base.element."+elements[i],0,{},true,{})
+			check(row_hit.hp_loss == {"+":12,"-":8,"0":10}[pairs[i][j]],"element pair "+elements[i]+"/"+elements[j])
+	# Defense, ordinary shield, current armor, actual shield / armor / HP losses.
+	for row in [
+		["metal", 0, 11, 0, 11, 108], ["water", 0, 9, 0, 9, 72],
+		["metal", 0, 50, 0, 50, 65.5], ["water", 0, 50, 0, 50, 35.6],
+		["metal", 100, 50, 30, 50, 29.5], ["water", 100, 50, 30, 50, 11.6],
+		["metal", 10, 0, 10, 0, 108], ["water", 10, 0, 10, 0, 72],
+		["metal", 0, 0, 0, 0, 120], ["water", 0, 0, 0, 0, 80],
+		["metal", 0, 110, 0, 110, 0], ["water", 0, 120, 0, 90, 0],
+		["metal", 0, 1, 0, 1, 118.9], ["fire", 100, 50, 30, 50, 20],
+		["none", 0, 50, 0, 50, 50], ["wind", 0, 50, 0, 50, 50]
+	]:
+		target.defense_element = "base.element." + row[0]
+		target.barrier = row[1]
+		target.armor = row[2]
+		var hp := target.hp
+		sim.drain_events()
+		var hit := sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{"kind":"active"},true,{})
+		check(hit.adjusted == 100 and target.barrier == row[1]-row[3] and target.armor == row[2]-row[4] and is_equal_approx(hp-target.hp,row[5]), "element layers "+str(row))
+		var hits := sim.drain_events().filter(func(e): return e.kind == "damage")
+		check(hits.size() == 1 and hits[0].shield_absorbed == row[3] and hits[0].armor_absorbed == row[4] and hits[0].value == row[5] and is_equal_approx(hit.effective,row[3]+row[4]+row[5]), "actual losses "+str(row))
+	target.defense_element = "base.element.metal"
+	target.armor = 1.5
+	var rounded := sim.t01.damage(caster,target,1.4,"法术型","base.element.fire",0,{},true,{})
+	check(rounded.armor_loss == 1.5 and rounded.hp_loss == 0,"rounded armor absorbs the entire hit")
+	target.barrier = 10
+	target.thunder_shields.assign([60.0])
+	target.armor = 20
+	var special := sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{},true,{"special":true})
+	check(target.thunder_shields.is_empty() and target.barrier == 10 and special.hp_loss == 26.2, "60% thunder shield, no second shield, then counter")
+	target.barrier = 0
+	for source in [{"kind":"dot","label":"灼烧"}, {"kind":"derived","label":"锋痕"}]:
+		target.defense_element = "base.element.wood"
+		target.armor = 50
+		var element := "fire" if source.kind == "dot" else "metal"
+		var damage := sim.t01.damage(caster,target,100,"法术型","base.element."+element,0,source,false,{})
+		check(damage.hp_loss == 50 and damage.armor_loss == 50, "status damage ignores counters "+source.label)
+	for ranks in [["mortal","qi_refining",100],["qi_refining","mortal",100],["qi_refining","foundation",120],["foundation","qi_refining",120]]:
+		caster.set_cultivation_rank("base.cultivation."+ranks[0])
+		target.set_cultivation_rank("base.cultivation."+ranks[1])
+		var packet := sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{},true,{})
+		check(packet.hp_loss == ranks[2],"both parties need qi or higher "+str(ranks))
+	target.armor = 50
+	sim.drain_events()
+	sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{"replay_flat_support":{"value":10}},true,{})
+	var assists := sim.drain_events().filter(func(e): return e.kind=="replay_assist")
+	check(assists.size()==1 and is_equal_approx(assists[0].value,12),"support compares actual HP loss 65.5 vs 53.5")
+	target.armor = 0
+	var local_bonus := sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{"primary":true,"spell":{"armor_bonus":.1}},true,{})
+	check(local_bonus.hp_loss == 130,"HP-only branch adds to the same layer")
+
+func test_element_sources() -> void:
+	var caster := actor("test.element.caster")
+	caster.set_cultivation_rank("base.cultivation.foundation")
+	check(caster.inventory.add_item("sword","base.map_item.t01_0029",Vector2i.ZERO),"equip fire sword")
+	check(caster.inventory.add_item("shield","base.map_item.t01_0075",Vector2i(3,0)),"equip wooden shield")
+	var enemy := PartyMemberState.new(registry.get_enemy("base.enemy.jinsuilinghuang"),registry)
+	enemy.equip_definition_loadout()
+	var sim := BattleSimulation.new([caster],[enemy],registry)
+	check(sim.start(),"cross-realm battle starts "+sim.configuration_error)
+	sim.advance(.01)
+	check(not sim.clock.paused and sim.configuration_error.is_empty(),"cross-realm battle advances")
+	check(caster.defense_element=="base.element.wood" and enemy.defense_element=="base.element.metal","player gear vs creature element")
+	var wings := registry.get_item("base.organ.jinsuilinghuang_jinwenhuangchi")
+	caster.armor = 0
+	sim.t01.forced_rolls.assign([0.0])
+	var strike := sim.t01.attack_item(enemy,caster,wings,wings.effects[0],0,{"kind":"active"})
+	check(is_equal_approx(strike.hp_loss,10.8),"metal organ against wooden player defense")
+	enemy.armor = 4
+	var talisman := registry.get_item("base.map_item.talisman_chiyanfu")
+	sim.t01.forced_rolls.assign([0.0])
+	var hp := enemy.hp
+	sim.talismans.activate(caster,talisman,talisman.effects[0],0,{"kind":"active"})
+	check(enemy.armor == 0 and is_equal_approx(hp-enemy.hp,31.6),"fire talisman (30 - 4 / 1.1) x 1.2")
+	var other := PartyMemberState.new(registry.get_enemy("base.enemy.qingfenglingtang"),registry)
+	other.equip_definition_loadout()
+	var unmarked := BattleSimulation.new([actor("test.unmarked.caster")],[other],registry)
+	check(unmarked.start() and other.defense_element=="base.element.none","metal attack never grants innate metal defense")
+	var isolated := battle()
+	caster = isolated.state.teams[0][0]
+	enemy = isolated.state.teams[1][0]
+	caster.set_cultivation_rank("base.cultivation.qi_refining")
+	enemy.set_cultivation_rank("base.cultivation.qi_refining")
+	enemy.armor_type_sources = {"test":"轻甲"}
+	enemy.defense_element = "base.element.wood"
+	for row in [["t01_0029",10.6],["expansion_chisuideng",7.2],["throwable_chizonghuoji",43.2]]:
+		var item := registry.get_item("base.map_item."+row[0])
+		isolated.t01.forced_rolls.assign([0.0,0.99])
+		var hit := isolated.t01.attack_item(caster,enemy,item,item.effects[0],0,{"kind":"active"})
+		check(is_equal_approx(hit.hp_loss,row[1]),"intrinsic elemental damage "+item.id)
+	caster.weapon_enchantment = {"ratio":.5}
+	isolated.t01.apply_status(caster,"附炎",5,caster,0)
+	isolated.t01.forced_rolls.assign([0.0,0.99])
+	var sword := registry.get_item("base.map_item.t01_0029")
+	var mixed := isolated.t01.attack_item(caster,enemy,sword,sword.effects[0],0,{"kind":"active"})
+	check(is_equal_approx(mixed.hp_loss,19.6),"fire sword 10.6 + enchantment 4 + flame 5, statuses get no counter")
+	isolated.t01.apply_status(enemy,"破甲",10,caster,0)
+	enemy.armor = 200
+	var bypass := isolated.t01.damage(caster,enemy,100,"法术型","base.element.fire",0,{},true,{})
+	check(bypass.armor_loss==99 and bypass.hp_loss==12,"10% bypass skips armor factor")
+	enemy.armor = 11
+	var partial := isolated.t01.damage(caster,enemy,100,"法术型","base.element.fire",0,{},true,{})
+	check(partial.armor_loss==11 and partial.hp_loss==108 and partial.effective==119,"10 bypass + 80 overflow, actual losses include all 11 armor")
+	enemy.combat_statuses.clear()
+	enemy.armor = 0
+	isolated.t01.apply_status(enemy,"失衡",1,caster,0)
+	isolated.t01.forced_rolls.assign([0.0,0.99,0.0,0.0])
+	isolated.drain_events()
+	var split := registry.get_item("base.map_item.expansion_liangyifenren")
+	isolated.t01.attack_item(caster,enemy,split,split.effects[0],0,{"kind":"active"})
+	var halves := isolated.drain_events().filter(func(e): return e.kind=="damage")
+	check(halves.map(func(e): return e.value)==[7.0,10.6,3.5,5.3],"water disadvantage and fire advantage stay separate on follow-up")
+	enemy.armor = 50
+	enemy.barrier = 100
+	isolated.t01.forced_rolls.assign([0.0])
+	var spell := registry.get_item("base.spell.fire_01")
+	hp = enemy.hp
+	isolated.cultivation.spell_attack(caster,enemy,spell,{"element":"fire","damage":100}, {}, 0)
+	check(enemy.barrier==70 and enemy.armor==0 and is_equal_approx(hp-enemy.hp,29.5),"spell attack shares the same shield-first settlement")
+
+func test_element_branches() -> void:
+	var sim := battle("base.spell.water_02","贯寒")
+	var caster: PartyMemberState = sim.state.teams[0][0]
+	var target: PartyMemberState = sim.state.teams[1][0]
+	target.armor_type_sources = {"test":"轻甲"}
+	learn(caster,"base.cultivation_book.fire_02",2,"乘克")
+	learn(target,"base.cultivation_book.metal_02",2,"逆克")
+	# Fire 乘克, metal 逆克 requires an actual matching body armor.
+	for row in [["metal","none",0,12,117],["metal","none",0,50,75.8],["metal","none",100,50,36.8],["metal","metal",0,50,65.5],["water","metal",0,50,35.6]]:
+		target.defense_element = "base.element."+row[0]
+		target.body_element = "base.element."+row[1]
+		target.armor = row[3]
+		target.barrier = row[2]
+		var hit := sim.t01.damage(caster,target,100,"法术型","base.element.fire",0,{"primary":true},true,{})
+		check(hit.adjusted == 100 and hit.armor_loss == row[3] and hit.hp_loss == row[4],"counter branches on armor and HP "+str(row))
+	target.defense_element = "base.element.metal"
+	target.armor = 50
+	var guarded := sim.t01.damage(caster,target,100,"法术型","base.element.thunder",0,{},true,{})
+	check(guarded.hp_loss == 55,"inverse counter alone reduces both layers by 10 points")
+	target.defense_element = "base.element.fire"
+	target.body_element = "base.element.none"
+	var spear := registry.get_item("base.spell.water_02")
+	var params := sim.cultivation.data(caster,spear)
+	for boosted in [false,true]:
+		if boosted: learn(caster,"base.cultivation_book.water_02",2,"乘克")
+		target.armor = 20
+		sim.t01.forced_rolls.assign([0.0])
+		var strike := sim.cultivation.spell_attack(caster,target,spear,params,{},0)
+		# From 33.8, armor absorbs 20 / 1.2 or 20 / 1.3 before applying the HP rate.
+		check(is_equal_approx(strike.hp_loss,25.8 if boosted else 22.3),"贯寒 and 乘克 add points at each layer")
+
 func test_branch_health_damage() -> void:
 	for row in [["water_01", "凝锋", 27.5, 38.5], ["water_04", "断江", 28.8, 40.3],
 			["fire_01", "烈锋", 27.5, 38.5], ["wind_04", "贯日", 28.8, 40.3]]:
@@ -992,7 +1237,7 @@ func test_thunder_timing() -> void:
 			sim.advance(1)
 			var hits := sim.drain_events().filter(func(event): return event.kind=="damage" and event.has("derived_effect"))
 			check(hits.size()==(1 if sky else 2) and sim.t01.layers(e,"连环")== (5 if sky else (4 if marks else 3)), "reaction count and costs "+branch)
-			# This equal-rank fixture also receives the +20% elemental counter.
+			# The unarmored fixture has SPELL efficiency 120%. Status reactions do not counter.
 			if branch=="重链": check(hits.size()==2 and hits[0].value==12 and hits[1].value==13.6,"bonus only on second chain")
 			if branch=="引劫": check(hits.size()==1 and hits[0].value==153,"enhanced thunder strike")
 	var canceled := battle("base.spell.thunder_03")

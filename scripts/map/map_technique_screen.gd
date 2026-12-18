@@ -14,6 +14,8 @@ const PROGRESS_TITLE_WIDTH := 240.0
 const PROGRESS_TITLE_LEFT_GAP := 16.0
 const PROGRESS_HEADING_OFFSET_Y := 30.0
 const PROGRESS_TITLE_LINE_OVERLAP := 4.0
+var panel_corners := preload("res://scripts/map/map_panel_corners.gd").new()
+var element_inks: Dictionary = {}
 var stage: Control
 var body: Control
 var left_panel: PanelContainer
@@ -78,13 +80,21 @@ func _init() -> void:
 	_build_progress_heading()
 	_build_spell_detail()
 	_build_sidebar()
+	stage.add_child(panel_corners)
+	panel_corners.bind("technique", left_panel, middle_panel, right_panel)
 	resized.connect(_layout)
 	visibility_changed.connect(_reveal_selected_book)
 	visibility_changed.connect(_refresh_learning)
+	book_selected.connect(_show_book_corners)
 	book_selected.connect(func(_id: String): _refresh_learning())
+
+func _show_book_corners(id: String) -> void:
+	var school := "" if id.is_empty() else String(practice_view.library.books[id].element)
+	panel_corners.show_book(id, school, element_inks.get(school, panel_corners.JADE))
 
 func bind_learning(state: MapLoadoutState, path: String) -> void:
 	learning_state=state
+	practice_view.state = state
 	save_path = path
 	state.changed.connect(func():
 		if visible: _refresh_learning()
@@ -95,7 +105,10 @@ func _refresh_learning() -> void:
 		practice_view.knowledge = learning_state.knowledge
 		practice_view.realm = int(learning_state.growth.get("realm", 0))
 		practice_view.spirit_stones = learning_state.spirit_stones
+		practice_view.experience = int(learning_state.growth.get("experience", 0))
 	_refresh_spell_detail()
+	var pages: Dictionary = enhancement_detail.enhancements.get(selected_book_id, {}).get("ranks", {})
+	progress_art.refresh_choices(practice_view.knowledge, pages)
 	if practice_view.knowledge == null or not visible: return
 	var knowledge := practice_view.knowledge
 	for card in book_cards:
@@ -132,11 +145,38 @@ func _build_spell_detail() -> void:
 	layer.add_child(spell_detail)
 	enhancement_detail = preload("res://scripts/map/map_technique_enhancement_detail.gd").new()
 	layer.add_child(enhancement_detail)
+	spell_detail.learning_button.pressed.connect(_learn_selected.bind(spell_detail))
+	enhancement_detail.learning_button.pressed.connect(_learn_selected.bind(enhancement_detail))
 	right_panel.resized.connect(func():
 		spell_detail.size = right_panel.size
 		enhancement_detail.size = right_panel.size)
 	progress_art.rank_selected.connect(func(_rank: int): _refresh_spell_detail())
+	progress_art.option_requested.connect(func(level: int, option: int):
+		if enhancement_detail.selected_rank == level: enhancement_detail.browse_option(option))
 	progress_art.layout_changed.connect(_refresh_spell_detail)
+
+func _learn_selected(detail: Control) -> void:
+	if learning_state == null or not detail.is_visible_in_tree() or detail.learning_button.disabled: return
+	var rank: int = progress_art.rank_selection.selected_rank
+	if detail.current_book_id != selected_book_id: return
+	var choice: String = detail.selected_branch if detail == enhancement_detail else ""
+	var card: Control
+	if detail == enhancement_detail:
+		if detail.selected_rank != rank or not learning_state.knowledge.branch(selected_book_id, rank).is_empty(): return
+		for item in detail.cards:
+			if item.record.branch_key == choice: card = item
+		if not card: return
+	elif detail.selected_spell_id.is_empty(): return
+	var error: String
+	if card and not enhancement_detail.has_prerequisite:
+		error = MapLoadoutStore.choose_book_branch(learning_state, selected_book_id, rank, choice, save_path)
+	else:
+		error = MapLoadoutStore.learn_combat_stage(learning_state, selected_book_id, rank, choice, save_path)
+	if not error.is_empty():
+		_refresh_learning()
+		primary_hint.text = error
+		return
+	preload("res://scripts/presentation/cultivation_feedback/insight.gd").new().learned(self, rank, card)
 
 func _refresh_spell_detail() -> void:
 	if spell_detail == null: return
@@ -306,7 +346,8 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 			book_cards.append(card)
 			if selected_book_id.is_empty(): selected_book_id = id
 			if selected_book_id == id:
-				card.set_pressed_no_signal(true)
+				# Initialize the card's visual state before connecting book navigation.
+				card.button_pressed = true
 			card.toggled.connect(func(pressed: bool):
 				if pressed and selected_book_id != id:
 					selected_book_id = id
@@ -315,6 +356,7 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 					book_selected.emit(id))
 		category.disabled = first_index == book_cards.size()
 	_show_category()
+	_show_book_corners(selected_book_id)
 	progress_art.show_book(selected_book_id)
 	overview.show_book(selected_book_id)
 	_refresh_learning()
@@ -358,6 +400,7 @@ func _build_categories() -> void:
 		var button := Button.new()
 		var color := Color(String(category.color))
 		var element_id := String(category.element_id)
+		element_inks[element_id.get_extension()] = color
 		var text_color := Color(String(category.get("text_color", category.color)))
 		button.name = "Category_" + element_id.get_slice(".", 2)
 		button.text = category.label

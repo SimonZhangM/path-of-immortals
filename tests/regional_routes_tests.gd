@@ -55,6 +55,11 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 				todo.append(edge.to)
 	check(seen.size()==points.size(),region+" unreachable nodes: "+str(points.keys().filter(func(id):return not seen.has(id))))
 	match region:
+		"xiyuanyaopo":
+			for pair in [["n02","n22","r21"],["n14","n16","r15"],["n13","n18","r22"]]:
+				for direction in [0,1]:
+					var path := travel.shortest_path(prefix+pair[direction],prefix+pair[1-direction])
+					check(path.size()==1 and path[0].id.get_extension()==pair[2],"slope direct link from "+pair[direction])
 		"qingheyuan":
 			for pair in [["n11","n17"],["n17","n11"]]:
 				var path := travel.shortest_path(prefix+pair[0],prefix+pair[1])

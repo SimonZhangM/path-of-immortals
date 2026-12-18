@@ -1,0 +1,332 @@
+{
+  "quest_id": "quest.prologue.buyonglaijiewo",
+  "accepted_location": "河畔稻田·旧篱荒院",
+  "places": {
+    "yard": {
+      "map_id": "base.map.quyu.hepandaotian",
+      "point_id": "base.map.quyu.hepandaotian.point.n28"
+    },
+    "falls": {
+      "map_id": "base.map.quyu.xiyuanyaopo",
+      "point_id": "base.map.quyu.xiyuanyaopo.point.n19"
+    },
+    "entry": {
+      "map_id": "base.map.quyu.pangenyouku",
+      "point_id": "base.map.quyu.pangenyouku.point.n08"
+    },
+    "other": {
+      "map_id": "base.map.quyu.pangenyouku",
+      "point_id": "base.map.quyu.pangenyouku.point.n09"
+    },
+    "rocks": {
+      "map_id": "base.map.quyu.pangenyouku",
+      "point_id": "base.map.quyu.pangenyouku.point.n17"
+    },
+    "nest": {
+      "map_id": "base.map.quyu.pangenyouku",
+      "point_id": "base.map.quyu.pangenyouku.point.n34"
+    }
+  },
+  "yard_event": "base.map_event.hepandaotian.encounter_n28",
+  "nest_event": "base.map_event.pangenyouku.encounter_n34",
+  "presentation": {
+    "background": "res://assets/map-event-chatframe.webp",
+    "background_region": [
+      27,
+      126,
+      2113,
+      437
+    ],
+    "portrait": "res://assets/UI-player-male1-1.webp",
+    "portrait_region": [
+      0,
+      0,
+      502,
+      502
+    ],
+    "portrait_slot": [
+      68,
+      20,
+      374,
+      397
+    ],
+    "portrait_max_size": 374,
+    "portrait_fills_slot": true,
+    "name_rect": [
+      474,
+      54,
+      330,
+      80
+    ],
+    "next_image": "res://assets/map-event-chatframe-next.webp",
+    "next_rect": [
+      1970,
+      207,
+      52,
+      70
+    ],
+    "offset_y": 20,
+    "text_rect": [
+      512,
+      145,
+      1410,
+      205
+    ],
+    "speaker_rims": true,
+    "dismiss_together": true
+  },
+  "speakers": {
+    "base.map_player.chen_yu": {
+      "portrait": "res://assets/UI-player-male1-1.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ]
+    }
+  },
+  "letter": {
+    "title": "留给阿冬的信",
+    "body": "阿冬：\n\n昨儿我在青石镇东边的溪源药坡发现个山洞，就藏在瀑布底下。要不是风把水帘吹开了，我还真瞧不见。洞口的石头敲开来，里头全是银星子。\n\n我带上乌铁矿镐去探探。兴许能挖着点值钱的，够哥娶个媳妇了。你可别又忙着找人借桌子摆酒，我这还一镐都没下呢。\n\n你那盏铁皮灯补好了。照你说的，拿铜皮剪了条小鱼，就是尾巴有点歪。\n天黑了就先睡，别惦记我。今儿不用来接我。\n\n哥　春生",
+    "button": "收好这封信"
+  },
+  "scenes": {
+    "yard": {
+      "stage": "yard",
+      "place": "yard",
+      "lines": [
+        "（木梆声停了。檐下那截褪了色的红线还在晃，身后的屋门被风吹开了一条缝。）",
+        "请问，屋里有人吗？",
+        "（你等了一会儿，推门走了进去。灶台上积了厚厚一层灰。门后有个空灯钩，上头的墙熏得乌黑。）",
+        "这屋子……有些年头没人住了吧。",
+        "（桌上有封摊开的信，一只粗瓷碗压着纸角。你挪开碗，纸上留了一圈浅浅的黄印。）"
+      ]
+    },
+    "letter": {
+      "stage": "yard",
+      "place": "yard",
+      "lines": [
+        "留给阿冬的信"
+      ]
+    },
+    "known": {
+      "stage": "search",
+      "place": "yard",
+      "lines": [
+        "溪源药坡……我上回在瀑布边瞧见的那个洞，原来就是春生说的这处。",
+        "（你把信折好，回头朝门外望了望。满院的荒草，几乎把通往院门的石板路都遮住了。）",
+        "春生这一去……到底回来没有？",
+        "我去瀑布底下看看。兴许能找到点线索。"
+      ]
+    },
+    "unknown": {
+      "stage": "search",
+      "place": "yard",
+      "lines": [
+        "我常去溪源药坡采药，倒没留意瀑布底下还有个洞。",
+        "（你把信折好，回头朝门外望了望。满院的荒草，几乎把通往院门的石板路都遮住了。）",
+        "春生这一去……到底回来没有？",
+        "我去瀑布底下看看。兴许能找到点线索。"
+      ]
+    },
+    "inspect": {
+      "stage": "search",
+      "place": "falls",
+      "lines": [
+        "（沿着湿滑的石台绕到水帘后，你侧身往里走了几步。一块大石斜卡在两壁之间，挡住了去路。）",
+        "这边还有条缝……不成，连肩膀都挤不过去。",
+        "（你蹬住脚下的岩石，双手抵着石面，使劲推了两回。碎石子倒是滚下来几颗，那块大石却纹丝没动。）",
+        "好沉……春生是怎么过去的？难不成这石头是后来才落下来的？",
+        "（你抹去石面上的水，摸到一道斜斜的裂缝，一直延伸到石头底下。）"
+      ]
+    },
+    "blocked": {
+      "stage": "search",
+      "place": "falls",
+      "lines": [
+        "裂是裂了，可这么厚的石头……凭我这点力气，怕是砸不开。",
+        "（你甩了甩发麻的手，又往石缝里瞧了一眼。）",
+        "唉，先回去吧。等想出法子了再来。"
+      ]
+    },
+    "retry": {
+      "remark": true,
+      "lines": [
+        "还是挪不动。硬挤进去，怕是要卡在这儿了。"
+      ]
+    },
+    "exit_inside": {
+      "remark": true,
+      "lines": ["春生还没找着呢。还是回去再找找吧。"]
+    },
+    "exit_deep": {
+      "remark": true,
+      "lines": ["阿冬要是也进了洞……我还是往深处再找找吧。"]
+    },
+    "exit_fight": {
+      "remark": true,
+      "lines": ["那怪物身后好像还有什么东西，得再去瞧瞧。"]
+    },
+    "exit_return": {
+      "remark": true,
+      "lines": ["等等，还得回乱石堆去。总不能让他们就这么躺着。"]
+    },
+    "waiting": {
+      "remark": true,
+      "lines": ["那边静悄悄的……先找个地方歇歇，过些日子再来看看。"]
+    },
+    "revisit": {
+      "stage": "blocked",
+      "place": "falls",
+      "lines": [
+        "上回在这儿推了半天，手都麻了，它连晃都没晃一下。",
+        "那道裂缝还在。如今我也能用灵力了，试试从这儿把它震开。"
+      ]
+    },
+    "idea": {
+      "stage": "search",
+      "place": "falls",
+      "lines": [
+        "何必把整块石头搬走？顺着这道缝，震开一边就够我过去了。"
+      ]
+    },
+    "break": {
+      "stage": "breaking",
+      "place": "falls",
+      "lines": [
+        "（你握紧兵器，将灵力灌入其中，对准石缝猛地一击。）",
+        "（喀啦一声，石面裂开了。你退开两步，半边山石轰然碎落，露出一条窄道。）",
+        "通了！……里面有人吗？",
+        "（你侧耳听了片刻。身后的瀑布轰轰作响，洞里没有人应声。）"
+      ]
+    },
+    "enter": {
+      "stage": "open",
+      "place": "entry",
+      "lines": [
+        "（石壁上闪了一下。你凑近看，黑黝黝的石头里散着细小的银点。）",
+        "银星子……还真叫他说着了。"
+      ]
+    },
+    "rocks": {
+      "stage": "inside",
+      "place": "rocks",
+      "lines": [
+        "（前面塌了半边石壁。你绕到石堆背后，才看见两块石板之间露出一截木柄，顶上连着个乌黑的镐头。）",
+        "谁把镐落在这儿了？",
+        "（你搬开几块碎石，手上一顿。石板下压着一具尸身，一只手还紧紧握着镐柄。）",
+        "这底下……还压着个人。",
+        "（你俯下身，拂去镐柄上的泥。靠近镐头的地方，刻着两个小字。）",
+        "春生……给阿冬留信的，就是你吧？",
+        "总不能让你一直压在底下。你这把镐，借我用一用。",
+        "（你小心取下那把乌铁矿镐，沿着石板边缘刨开碎石，把遗骨移到干燥的岩壁下。）"
+      ]
+    },
+    "brother": {
+      "stage": "found",
+      "place": "rocks",
+      "lines": [
+        "家里都荒成那样了……你弟弟呢？",
+        "从洞口走到这儿，也没见着旁人。要是阿冬真的来找过你……",
+        "（你退回石道上，朝刚才发现镐柄的地方望去。隔着那两块石板，连条缝都瞧不见。）",
+        "他从这儿走过去，哪能看得见你啊。",
+        "兴许他又往里找了。进去看看。"
+      ]
+    },
+    "shadow": {
+      "stage": "deep",
+      "place": "nest",
+      "lines": [
+        "（洞里传来一声脆响，像是什么东西被咬断了。你停住脚，前头的黑影也跟着停了下来。）",
+        "……它看见我了。"
+      ]
+    },
+    "lamp": {
+      "stage": "lamp",
+      "place": "nest",
+      "illustration": {
+        "image": "res://assets/map-event-q1-4.png",
+        "start_line": 1
+      },
+      "lines": [
+        "（你拨开怪物身下的干草，只见一地被敲碎的骨头。骨渣里露出一截锈迹斑斑的提环。）",
+        "（你勾住提环，轻轻一提，带出一盏被咬扁的铁皮灯。灯罩上钉着一小块铜皮。）",
+        "……一条小鱼。",
+        "（你用指腹擦去铜片上的泥。鱼尾巴果然有点歪。）",
+        "阿冬？",
+        "（你把信重新展开，目光落在署名前的那行字上。）",
+        "天黑了就先睡，别惦记我。今儿不用来接我。",
+        "你还是提着灯来了啊……",
+        "（你提起旧灯，想起乱石堆旁那条窄窄的石道。）",
+        "你从那儿走过的时候，说不定……离你哥就差那么几步。",
+        "走吧，我带你去见你哥。"
+      ]
+    },
+    "bury": {
+      "stage": "return",
+      "place": "rocks",
+      "illustration": {
+        "image": "res://assets/map-event-q1-5.png",
+        "start_line": 1
+      },
+      "lines": [
+        "（你把能拾起的碎骨仔细收拢，带回乱石旁。用那把乌铁矿镐掘开松土，将两处遗骨葬在了一起。）",
+        "（你把旧灯扶正，放在垒好的石堆前。）",
+        "春生，你弟弟来接你了。"
+      ]
+    }
+  },
+  "objectives": [
+    {
+      "id": "search",
+      "text": "前往溪源药坡，查看瀑布下的洞口",
+      "show_count": false,
+      "place": "falls"
+    },
+    {
+      "id": "blocked",
+      "text": "到达炼气一层后，回到瀑布下的洞口",
+      "show_count": false,
+      "place": "falls",
+      "ready_text": "回到溪源药坡的瀑布下"
+    },
+    {
+      "id": "breaking",
+      "text": "击碎挡路的巨石，进入洞穴",
+      "show_count": false,
+      "place": "falls",
+      "open_text": "进入瀑布后的洞穴"
+    },
+    {
+      "id": "inside",
+      "text": "沿石道寻找春生的下落",
+      "show_count": false,
+      "place": "rocks"
+    },
+    {
+      "id": "deep",
+      "text": "到洞穴深处寻找阿冬的踪迹",
+      "show_count": false,
+      "place": "nest"
+    },
+    {
+      "id": "fight",
+      "text": "击败洞穴深处的怪物，查看巢穴",
+      "show_count": false,
+      "place": "nest"
+    },
+    {
+      "id": "return",
+      "text": "带旧灯回乱石堆，安葬遗骨",
+      "show_count": false,
+      "place": "rocks"
+    }
+  ],
+  "pick": {
+    "id": "base.map_reward.buyonglaijiewo.pick",
+    "item_id": "base.map_item.wutie_kuanggao",
+    "quantity": 1
+  },
+  "experience": 50
+}

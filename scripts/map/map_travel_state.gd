@@ -10,6 +10,8 @@ var exploration_enabled := false
 var revealed_points: Dictionary = {}
 var revealed_routes: Dictionary = {}
 var blocked_routes: Dictionary = {}
+# Authoring locks survive story gate refreshes. Values are the far endpoints.
+var unopened_routes: Dictionary = {}
 var hidden_points: Dictionary = {}
 
 # Curves and coordinates are detached content data. No Nodes or wall-clock access.
@@ -37,6 +39,7 @@ func configure(points: Dictionary, edges: Array[Dictionary], start_id: String, w
 	revealed_points.clear()
 	revealed_routes.clear()
 	adjacency.clear()
+	unopened_routes.clear()
 	route_checkpoints.clear()
 	for id in points:
 		if not points[id] is Vector2:
@@ -49,6 +52,7 @@ func configure(points: Dictionary, edges: Array[Dictionary], start_id: String, w
 		if edge_ids.has(edge.id) or not points.has(edge.from) or not points.has(edge.to) or not edge.curve is Curve2D:
 			return "地图路线ID、连接或曲线无效。"
 		edge_ids[edge.id] = true
+		if edge.get("unopened", false): unopened_routes[edge.id] = edge.to
 		var curve: Curve2D = edge.curve.duplicate()
 		if curve.point_count < 2 or curve.get_baked_length() <= 0:
 			return "地图路线长度无效。"
@@ -131,6 +135,7 @@ func request_destination(target_id: String) -> bool:
 func edge_allowed(edge: Dictionary) -> bool:
 	# A legacy save at a newly hidden point may walk outward, never back into it.
 	if hidden_points.has(edge.to): return false
+	if unopened_routes.has(edge.id) and not (edge.reverse and current_node_id == unopened_routes[edge.id]): return false
 	return not blocked_routes.has(edge.id) or hidden_points.has(edge.from) and edge.from==current_node_id
 
 static func access_gates(stage: Dictionary, graph: Dictionary, current_point: String) -> Dictionary:

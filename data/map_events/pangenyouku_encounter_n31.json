@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.pangenyouku.encounter_n31",
+  "type": "encounter",
+  "point_id": "base.map.quyu.pangenyouku.point.n31",
+  "trigger": "arrival",
+  "title": "碎石坡",
+  "description": "碎石从斜坡上滚下，一对银颚从石缝里探出来。",
+  "presentation": {
+    "illustration": "res://assets/battle-pangenyouku-01-N31.png"
+  },
+  "enemy_id": "base.enemy.yineqiaojia",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

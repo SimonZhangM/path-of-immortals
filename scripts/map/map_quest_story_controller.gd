@@ -61,6 +61,7 @@ func refresh_signs() -> void:
 func _process(_delta: float) -> void:
 	# Staged loading disables this node until the loading cover has disappeared.
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree(): return
+	if map.is_changing_realm(): return
 	if not map.startup_error.is_empty() or map.event_state.is_active(): return
 	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	set_process(false)

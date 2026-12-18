@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.pangenyouku.encounter_n32",
+  "type": "encounter",
+  "point_id": "base.map.quyu.pangenyouku.point.n32",
+  "trigger": "arrival",
+  "title": "西崖尽头",
+  "description": "藤须微颤，几片枯叶落下。贴在崖上的那一片却展开了翅膀。",
+  "presentation": {
+    "illustration": "res://assets/battle-pangenyouku-02-N32.png"
+  },
+  "enemy_id": "base.enemy.taiyilinge",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

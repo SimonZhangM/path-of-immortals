@@ -4,8 +4,8 @@
   "activity": "采矿",
   "default_yield_multiplier": 2,
   "event_yield_multipliers": {
-    "base.map_event.xiyuanyaopo.mining_n10": 4,
-    "base.map_event.xiyuanyaopo.mining_n17": 4
+    "base.map_event.xiyuanyaopo.mining_n17": 4,
+    "base.map_event.xiyuanyaopo.mining_n22": 4
   },
   "unit": "块",
   "location_font_size": 23,

@@ -1,6 +1,8 @@
-[gd_scene load_steps=58 format=3]
+[gd_scene load_steps=59 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-wumingjiuci.webp" id="bg"]
+
+[ext_resource type="Script" path="res://scripts/map/wumingjiuci_candles.gd" id="candles"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
@@ -313,6 +315,7 @@ texture_filter = 4
 [node name="Background" type="Sprite2D" parent="."]
 texture = ExtResource("bg")
 centered = false
+script = ExtResource("candles")
 metadata/_edit_lock_ = true
 
 [node name="Routes" type="Node2D" parent="."]

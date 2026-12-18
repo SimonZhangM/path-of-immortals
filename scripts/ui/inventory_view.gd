@@ -485,6 +485,19 @@ func _draw() -> void:
 				var element := "base.element.metal" if item.category == "weapon" else item.element
 				var silver: bool = manager.simulation.state.item_runtime.get(id, {}).get("enemy_item", false)
 				SpellSlotParticles.paint(self, rect.grow(1), element, _spell_fx_time, _spell_bursts.get(id, -1.0), silver)
+		if enemy_side and show_cooldown_badges and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
+			var enemy: PartyMemberState = manager.enemies[member_index]
+			var prime: Dictionary = enemy.pending_attack_origins.get(item.id, {})
+			var left := int(prime.get("until", 0)) - manager.simulation.presentation_time_usec()
+			if left > 0:
+				var center := rect.position + Vector2(rect.size.x * 0.5, 20)
+				var glow := Color("ffad57")
+				draw_line(center - Vector2(25, 0), center + Vector2(25, 0), Color("411903"), 5, true)
+				draw_line(center - Vector2(25, 0), center + Vector2(25, 0), glow, 2, true)
+				var text := "余火 %d秒" % ceili(left / 1_000_000.0)
+				var pos := center - Vector2(rect.size.x * 0.5, 3)
+				draw_string_outline(get_theme_default_font(), pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 15, 4, Color("251304"))
+				draw_string(get_theme_default_font(), pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 15, glow)
 		if item.combat.get("clapper_cue", false) and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
 			var count := int(manager.simulation.item_rules.unit(id).get("counter", 0))
 			for i in 2:

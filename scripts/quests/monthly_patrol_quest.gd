@@ -242,5 +242,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if result.stage_id=="patrolling":
 		result.location = {"name":"青石河湾","image":"res://assets/gamemap-qingshihewan.webp"}
 	else:
-		result.location = {"name":data.accepted_location,"image":"res://assets/map-quyu-qingshizhen.webp"}
+		result.location = {"name":data.accepted_location,"image":"res://assets/map-quyu-qingshizhen.png"}
 	return result

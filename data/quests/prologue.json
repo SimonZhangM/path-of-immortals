@@ -110,7 +110,7 @@
   "locations": {
     "morning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-quyu-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.png"
     },
     "gathering": {
       "name": "溪源药坡",
@@ -118,7 +118,7 @@
     },
     "returning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-quyu-qingshizhen.webp"
+      "image": "res://assets/map-quyu-qingshizhen.png"
     },
     "travel": {
       "name": "溪源药坡",

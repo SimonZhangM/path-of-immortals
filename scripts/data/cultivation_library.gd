@@ -14,16 +14,28 @@ var spell_presentations: Dictionary = {}
 var error := ""
 
 func load_catalog(registry: ContentRegistry) -> bool:
+	books.clear()
+	book_items.clear()
+	spells.clear()
+	spell_items.clear()
+	spell_timelines.clear()
+	derived_timelines.clear()
+	spell_presentations.clear()
+	error = ""
+	if registry == null:
+		error = "Invalid content registry"
+		return false
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/cultivation_library.json"))
-	if not parsed is Dictionary or parsed.get("version") != 1:
+	if not parsed is Dictionary or parsed.get("version") != 1 or not parsed.get("books") is Array or not parsed.get("spells") is Array:
 		error = "Invalid cultivation library"
 		return false
 	var presentations: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_item_presentations.json"))
 	var book_art: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_book_art.json"))
-	spell_presentations = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/spell_presentations.json"))
-	if spell_presentations.size() != parsed.spells.size():
+	var parsed_spell_presentations: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/spell_presentations.json"))
+	if not parsed_spell_presentations is Dictionary or parsed_spell_presentations.size() != parsed.spells.size():
 		error = "Incomplete spell presentations"
 		return false
+	spell_presentations = parsed_spell_presentations
 	if not presentations is Dictionary or not book_art is Dictionary or presentations.size() != parsed.books.size():
 		error = "Invalid cultivation book presentations"
 		return false
@@ -291,13 +303,15 @@ func inventory_records() -> Array[Dictionary]:
 	return result
 
 func resolved(member: PartyMemberState, id: String) -> Dictionary:
-	if not spells.has(id): return {}
+	if member == null or not spells.has(id): return {}
 	return resolve_spell(spells[id], member.knowledge)
 
 static func resolve_spell(definition: Dictionary, knowledge: CultivationKnowledge) -> Dictionary:
 	var result := definition.duplicate(true)
-	var branch := knowledge.branch(result.book_id, int(result.learned_at_book_level) + 1)
-	result.merge(result.branches.get(branch, {}), true)
+	var branch := "" if knowledge == null or not result.has("book_id") or not result.has("learned_at_book_level") else knowledge.branch(str(result.book_id), int(result.learned_at_book_level) + 1)
+	var branches: Variant = result.get("branches")
+	if branches is Dictionary:
+		result.merge(branches.get(branch, {}), true)
 	result.selected_branch = branch
 	return result
 

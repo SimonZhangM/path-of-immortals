@@ -1,6 +1,10 @@
-[gd_scene load_steps=70 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanzong.png" id="bg"]
+[ext_resource type="Shader" path="res://scripts/map/qinglanzong_water.gdshader" id="water"]
+[ext_resource type="Texture2D" path="res://assets/map-qinglanzong-water.png" id="field"]
+[ext_resource type="Texture2D" path="res://assets/map-qinglanzong-mist.png" id="valley"]
+[ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 
 [ext_resource type="Texture2D" path="res://assets/map-dot.webp" id="dot"]
 
@@ -334,10 +338,17 @@ _data = {
 }
 point_count = 10
 
+[sub_resource type="ShaderMaterial" id="MountainWater"]
+shader = ExtResource("water")
+shader_parameter/field = ExtResource("field")
+shader_parameter/valley = ExtResource("valley")
+shader_parameter/randoms = ExtResource("ripples")
+
 [node name="QinglanzongLayout" type="Node2D"]
 texture_filter = 4
 
 [node name="Background" type="Sprite2D" parent="."]
+material = SubResource("MountainWater")
 scale = Vector2(1.3271065183, 1.3312101911)
 texture = ExtResource("bg")
 centered = false

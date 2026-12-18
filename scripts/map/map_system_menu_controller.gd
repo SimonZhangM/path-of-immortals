@@ -26,6 +26,8 @@ func open() -> void:
 	if dialogue_open: panels.append(map.dialogue)
 	if dialogue_open and map.qinglan_departure_controller!=null:
 		panels.append(map.qinglan_departure_controller.document)
+	if dialogue_open and map.old_lamp_controller!=null:
+		panels.append(map.old_lamp_controller.document)
 	_map_title_was_visible = map.status_header.map_title.visible
 	_player_was_playing = map.player.is_playing()
 	for panel: Control in panels:

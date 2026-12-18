@@ -12,7 +12,6 @@ static func valid_definition(record: Dictionary) -> bool:
 	return spec.get("bonus_percent") == (100 if spec.tier == 1 else 500) and spec.get("required_realm_order") == (1 if spec.tier == 1 else 3)
 
 static func activity_for(record: Dictionary) -> String:
-	if str(record.get("id", "")).begins_with("base.currency."): return ""
 	return {"plant":"herb", "mineral":"mineral"}.get(record.get("category", ""), "")
 
 static func best(state: RefCounted, material: Dictionary) -> Dictionary:

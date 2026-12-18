@@ -1,0 +1,41 @@
+{
+  "id": "base.organ.libeilingxie_chaoxixiexin",
+  "name": "纳潮囊",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "身体核心"
+  ],
+  "size": [
+    1,
+    1
+  ],
+  "icon": "res://assets/item-enemy-libeilingxie-nachaonang.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "野外阵盘部件分工 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "resource_bonuses": {
+      "spirit": 2
+    },
+    "periodic_restore": {
+      "interval": 10,
+      "resources": {
+        "stamina": 4,
+        "spirit": 3
+      }
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.animal_tissue"
+  ]
+}

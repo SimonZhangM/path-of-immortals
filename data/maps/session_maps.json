@@ -6,6 +6,7 @@
     "base.map.quyu.hepandaotian": "res://scenes/maps/hepandaotian.tscn",
     "base.map.quyu.qingshizhen": "res://scenes/maps/qingshizhen.tscn",
     "base.map.quyu.xiyuanyaopo": "res://scenes/maps/xiyuanyaopo.tscn",
+    "base.map.quyu.pangenyouku": "res://scenes/maps/pangenyouku.tscn",
     "base.map.quyu.wumingjiuci": "res://scenes/maps/wumingjiuci.tscn",
     "base.map.quyu.baishacun": "res://scenes/maps/baishacun.tscn",
     "base.map.quyu.qingheyuan": "res://scenes/maps/qingheyuan.tscn",

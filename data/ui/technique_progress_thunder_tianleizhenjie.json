@@ -23,12 +23,12 @@
       "choices": [
         {
           "name": "乘克增威",
-          "description": "：本系攻击原有相克增伤额外＋10个百分点。",
+          "description": "：本系攻击克制目标时，护甲和气血伤害倍率各提高10个百分点。",
           "icon": "res://assets/UI-thunder-tianleizhenjie-effect-03-chengkezengwei.webp"
         },
         {
           "name": "逆克护身",
-          "description": "：穿本系属性身甲受克时，最多抵消10个百分点克制增伤，不反转为额外减伤。",
+          "description": "：穿本系属性身甲受克时，护甲和气血的克制增伤各抵消至多10个百分点。",
           "icon": "res://assets/UI-thunder-tianleizhenjie-effect-04-nikehushen.webp"
         }
       ]

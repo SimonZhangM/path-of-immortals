@@ -2,7 +2,7 @@
   "texture": "res://assets/UI-gongfa-right-bg-fashu1in2.webp",
   "three_choice_texture": "res://assets/UI-gongfa-right-bg-fashu1in3.webp",
   "source_size": [504, 1218],
-  "options_scroll_rect": [12, 594, 480, 488],
+  "options_scroll_rect": [12, 594, 480, 399],
   "standalone_options_scroll_rect": [12, 439, 480, 643],
   "condition_label_rect": [152, 1180, 326, 36],
   "condition_font_size": 23,

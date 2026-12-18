@@ -56,19 +56,19 @@
   "loot": [
     {
       "item_id": "base.material.lanlinglingsun_sunhui",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.lanlinglingsun_luefengfeiyu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.lanlinglingsun_lansunfuyu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.lanlinglingsun_guixiweiyu",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -80,5 +80,6 @@
       "体灵转换"
     ],
     "battle_background": "res://assets/battle-qinglanshandao-lanlinglingsun.webp"
-  }
+  },
+  "battle_role": "ordinary"
 }

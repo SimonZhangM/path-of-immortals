@@ -3,10 +3,10 @@
   "name": "黑尾祠鼠",
   "art_profile": "base.enemy.heiwei_cishu",
   "cultivation_rank": "base.cultivation.mortal",
-  "max_hp": 20,
+  "max_hp": 19,
   "innate_armor_type": "无甲",
   "initial_armor": 0,
-  "max_stamina": 18,
+  "max_stamina": 17,
   "max_spirit": 0,
   "innate_armor_capacity": 0,
   "battle_enabled": true,
@@ -35,20 +35,41 @@
         2,
         0
       ]
+    },
+    {
+      "item_id": "base.organ.heiweicishu_shupi",
+      "cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.heiweicishu_bianshengergu",
+      "cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.heiweicishu_shuxin",
+      "cell": [
+        1,
+        2
+      ]
     }
   ],
   "loot": [
     {
       "item_id": "base.material.cishu_tooth",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cishu_claw",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.cishu_tail",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "encounter_descriptions": [
@@ -65,5 +86,7 @@
       "多样攻击"
     ],
     "battle_background": "res://assets/battle-wumingjiuci-heiweicishu.webp"
-  }
+  },
+  "battle_role": "ordinary",
+  "initialize_equipped_full": true
 }

@@ -9,6 +9,7 @@
   "innate_armor_capacity": 0,
   "initial_armor": 0,
   "battle_enabled": true,
+  "battle_role": "training",
   "progression_rewards": {},
   "loot": [],
   "loadout": [

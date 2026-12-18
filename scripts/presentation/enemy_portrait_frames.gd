@@ -1,5 +1,8 @@
 extends RefCounted
 
+const METRICS := preload("res://scripts/map/map_texture_metrics.gd")
+const RACE_ICONS := {"鬼":"ghost", "鬼物":"ghost", "ghost":"ghost", "魔":"demon", "魔族":"demon", "demon":"demon"}
+
 # Shared normalized artwork geometry. The existing portrait rect is authoritative;
 # only the independent overlay grows, so a frame never resizes the monster itself.
 static var geometry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/enemy_portrait_geometry.json"))
@@ -26,6 +29,50 @@ static func show_definition(frame: TextureRect, definition: Dictionary) -> void:
 	var path: String = definition.get("portrait_frame", "")
 	frame.texture = load(path) as Texture2D if not path.is_empty() else null
 	frame.visible = frame.texture != null
+	show_attribute(frame, definition)
+
+# A single slot belongs to the body element. Only an explicit race can fill
+# an otherwise empty slot. Attacks, species names and ranks are not elements.
+static func show_attribute(frame: TextureRect, definition: Dictionary, compact := false) -> void:
+	var key: String = definition.get("element", "base.element.none")
+	if key in ["", "base.element.none"]:
+		key = RACE_ICONS.get(definition.get("race", ""), "")
+	var path: String = geometry.attribute_icons.get(key, "")
+	var mark := frame.get_node_or_null("EnemyAttribute") as TextureRect
+	if path.is_empty():
+		if mark != null:
+			mark.texture = null
+			mark.hide()
+		return
+	if mark == null:
+		mark = TextureRect.new()
+		mark.name = "EnemyAttribute"
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		mark.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		mark.z_index = 2
+		frame.add_child(mark)
+		frame.resized.connect(_place_attribute.bind(frame, mark, compact))
+	mark.texture = load(path) as Texture2D
+	_place_attribute(frame, mark, compact)
+
+static func _place_attribute(frame: TextureRect, mark: TextureRect, compact: bool) -> void:
+	if mark.texture == null: return
+	# Use the ring, excluding realm ornaments. Log thumbnails use a different rim.
+	var diameter: float = frame.size.x * 2.0 * geometry.frame_outer_radius / geometry.frame_canvas_size
+	var top := (frame.size - Vector2(0, diameter)) * 0.5
+	if compact:
+		var bounds := METRICS.solid_rect(frame.texture)
+		var factor := frame.size / frame.texture.get_size()
+		diameter = bounds.size.x * factor.x
+		top = Vector2(bounds.get_center().x, bounds.position.y) * factor
+	var ink := METRICS.solid_rect(mark.texture)
+	mark.visible = diameter > 0 and ink.has_area()
+	if not mark.visible: return
+	var scale_factor: float = diameter * geometry.attribute_marker_ratio / maxf(ink.size.x, ink.size.y)
+	mark.size = mark.texture.get_size() * scale_factor
+	top.y += float(geometry.attribute_marker_offset_y)
+	mark.position = top - ink.get_center() * scale_factor
 
 static func _layout(portrait: TextureRect, frame: TextureRect) -> void:
 	frame.size = Vector2.ONE * minf(portrait.size.x, portrait.size.y) * canvas_scale()

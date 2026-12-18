@@ -19,10 +19,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《撼岳裂地诀》第1重修炼完成。"
+      "《撼岳裂地诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.earth_02": {
     "book_id": "base.cultivation_book.earth_04",
@@ -46,10 +48,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《撼岳裂地诀》第3重修炼完成。"
+      "《撼岳裂地诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.earth_03": {
     "book_id": "base.cultivation_book.earth_04",
@@ -73,10 +77,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《撼岳裂地诀》第5重修炼完成。"
+      "《撼岳裂地诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.earth_04": {
     "book_id": "base.cultivation_book.earth_04",
@@ -100,10 +106,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《撼岳裂地诀》第7重修炼完成。"
+      "《撼岳裂地诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.earth_05": {
     "book_id": "base.cultivation_book.earth_05",
@@ -128,10 +136,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《不动玄岳诀》第1重修炼完成。"
+      "《不动玄岳诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.earth_06": {
     "book_id": "base.cultivation_book.earth_05",
@@ -156,10 +166,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《不动玄岳诀》第3重修炼完成。"
+      "《不动玄岳诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.earth_07": {
     "book_id": "base.cultivation_book.earth_05",
@@ -185,10 +197,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《不动玄岳诀》第5重修炼完成。"
+      "《不动玄岳诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.earth_08": {
     "book_id": "base.cultivation_book.earth_05",
@@ -213,10 +227,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《不动玄岳诀》第7重修炼完成。"
+      "《不动玄岳诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.fire_01": {
     "book_id": "base.cultivation_book.fire_04",
@@ -238,10 +254,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《赤阳真火诀》第1重修炼完成。"
+      "《赤阳真火诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.fire_02": {
     "book_id": "base.cultivation_book.fire_04",
@@ -263,10 +281,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《赤阳真火诀》第3重修炼完成。"
+      "《赤阳真火诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.fire_03": {
     "book_id": "base.cultivation_book.fire_04",
@@ -290,10 +310,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《赤阳真火诀》第5重修炼完成。"
+      "《赤阳真火诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.fire_04": {
     "book_id": "base.cultivation_book.fire_04",
@@ -315,10 +337,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《赤阳真火诀》第7重修炼完成。"
+      "《赤阳真火诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.fire_05": {
     "book_id": "base.cultivation_book.fire_05",
@@ -341,10 +365,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《离火燎原诀》第1重修炼完成。"
+      "《离火燎原诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.fire_06": {
     "book_id": "base.cultivation_book.fire_05",
@@ -368,10 +394,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《离火燎原诀》第3重修炼完成。"
+      "《离火燎原诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.fire_07": {
     "book_id": "base.cultivation_book.fire_05",
@@ -394,10 +422,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《离火燎原诀》第5重修炼完成。"
+      "《离火燎原诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.fire_08": {
     "book_id": "base.cultivation_book.fire_05",
@@ -422,10 +452,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《离火燎原诀》第7重修炼完成。"
+      "《离火燎原诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.metal_01": {
     "book_id": "base.cultivation_book.metal_04",
@@ -447,10 +479,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《玄庚剑诀》第1重修炼完成。"
+      "《玄庚剑诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.metal_02": {
     "book_id": "base.cultivation_book.metal_04",
@@ -472,10 +506,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《玄庚剑诀》第3重修炼完成。"
+      "《玄庚剑诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.metal_03": {
     "book_id": "base.cultivation_book.metal_04",
@@ -499,10 +535,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《玄庚剑诀》第5重修炼完成。"
+      "《玄庚剑诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.metal_04": {
     "book_id": "base.cultivation_book.metal_04",
@@ -524,10 +562,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《玄庚剑诀》第7重修炼完成。"
+      "《玄庚剑诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.metal_05": {
     "book_id": "base.cultivation_book.metal_05",
@@ -551,10 +591,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《百兵御灵诀》第1重修炼完成。"
+      "《百兵御灵诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.metal_06": {
     "book_id": "base.cultivation_book.metal_05",
@@ -578,10 +620,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《百兵御灵诀》第3重修炼完成。"
+      "《百兵御灵诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.metal_07": {
     "book_id": "base.cultivation_book.metal_05",
@@ -605,10 +649,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《百兵御灵诀》第5重修炼完成。"
+      "《百兵御灵诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.metal_08": {
     "book_id": "base.cultivation_book.metal_05",
@@ -632,10 +678,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《百兵御灵诀》第7重修炼完成。"
+      "《百兵御灵诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.thunder_01": {
     "book_id": "base.cultivation_book.thunder_04",
@@ -657,10 +705,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《九霄霆光诀》第1重修炼完成。"
+      "《九霄霆光诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.thunder_02": {
     "book_id": "base.cultivation_book.thunder_04",
@@ -683,10 +733,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《九霄霆光诀》第3重修炼完成。"
+      "《九霄霆光诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.thunder_03": {
     "book_id": "base.cultivation_book.thunder_04",
@@ -712,10 +764,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《九霄霆光诀》第5重修炼完成。"
+      "《九霄霆光诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.thunder_04": {
     "book_id": "base.cultivation_book.thunder_04",
@@ -737,10 +791,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《九霄霆光诀》第7重修炼完成。"
+      "《九霄霆光诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.thunder_05": {
     "book_id": "base.cultivation_book.thunder_05",
@@ -767,10 +823,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《雷罡镇狱诀》第1重修炼完成。"
+      "《雷罡镇狱诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.thunder_06": {
     "book_id": "base.cultivation_book.thunder_05",
@@ -793,10 +851,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《雷罡镇狱诀》第3重修炼完成。"
+      "《雷罡镇狱诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.thunder_07": {
     "book_id": "base.cultivation_book.thunder_05",
@@ -822,10 +882,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《雷罡镇狱诀》第5重修炼完成。"
+      "《雷罡镇狱诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.thunder_08": {
     "book_id": "base.cultivation_book.thunder_05",
@@ -850,10 +912,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《雷罡镇狱诀》第7重修炼完成。"
+      "《雷罡镇狱诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.water_01": {
     "book_id": "base.cultivation_book.water_04",
@@ -875,10 +939,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《寒月凝冰诀》第1重修炼完成。"
+      "《寒月凝冰诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.water_02": {
     "book_id": "base.cultivation_book.water_04",
@@ -900,10 +966,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《寒月凝冰诀》第3重修炼完成。"
+      "《寒月凝冰诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.water_03": {
     "book_id": "base.cultivation_book.water_04",
@@ -925,10 +993,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《寒月凝冰诀》第5重修炼完成。"
+      "《寒月凝冰诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.water_04": {
     "book_id": "base.cultivation_book.water_04",
@@ -950,10 +1020,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《寒月凝冰诀》第7重修炼完成。"
+      "《寒月凝冰诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.water_05": {
     "book_id": "base.cultivation_book.water_05",
@@ -976,10 +1048,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《沧澜燃灵诀》第1重修炼完成。"
+      "《沧澜燃灵诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.water_06": {
     "book_id": "base.cultivation_book.water_05",
@@ -1002,10 +1076,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《沧澜燃灵诀》第3重修炼完成。"
+      "《沧澜燃灵诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.water_07": {
     "book_id": "base.cultivation_book.water_05",
@@ -1030,10 +1106,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《沧澜燃灵诀》第5重修炼完成。"
+      "《沧澜燃灵诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.water_08": {
     "book_id": "base.cultivation_book.water_05",
@@ -1057,10 +1135,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《沧澜燃灵诀》第7重修炼完成。"
+      "《沧澜燃灵诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.wind_01": {
     "book_id": "base.cultivation_book.wind_04",
@@ -1084,10 +1164,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《青冥破空诀》第1重修炼完成。"
+      "《青冥破空诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.wind_02": {
     "book_id": "base.cultivation_book.wind_04",
@@ -1109,10 +1191,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《青冥破空诀》第3重修炼完成。"
+      "《青冥破空诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.wind_03": {
     "book_id": "base.cultivation_book.wind_04",
@@ -1135,10 +1219,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《青冥破空诀》第5重修炼完成。"
+      "《青冥破空诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.wind_04": {
     "book_id": "base.cultivation_book.wind_04",
@@ -1160,10 +1246,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《青冥破空诀》第7重修炼完成。"
+      "《青冥破空诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.wind_05": {
     "book_id": "base.cultivation_book.wind_05",
@@ -1187,10 +1275,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《听风无影诀》第1重修炼完成。"
+      "《听风无影诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.wind_06": {
     "book_id": "base.cultivation_book.wind_05",
@@ -1215,10 +1305,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《听风无影诀》第3重修炼完成。"
+      "《听风无影诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.wind_07": {
     "book_id": "base.cultivation_book.wind_05",
@@ -1242,10 +1334,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《听风无影诀》第5重修炼完成。"
+      "《听风无影诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.wind_08": {
     "book_id": "base.cultivation_book.wind_05",
@@ -1268,10 +1362,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《听风无影诀》第7重修炼完成。"
+      "《听风无影诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.wood_01": {
     "book_id": "base.cultivation_book.wood_04",
@@ -1293,10 +1389,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《万木生杀诀》第1重修炼完成。"
+      "《万木生杀诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.wood_02": {
     "book_id": "base.cultivation_book.wood_04",
@@ -1318,10 +1416,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《万木生杀诀》第3重修炼完成。"
+      "《万木生杀诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.wood_03": {
     "book_id": "base.cultivation_book.wood_04",
@@ -1345,10 +1445,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《万木生杀诀》第5重修炼完成。"
+      "《万木生杀诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.wood_04": {
     "book_id": "base.cultivation_book.wood_04",
@@ -1370,10 +1472,12 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《万木生杀诀》第7重修炼完成。"
+      "《万木生杀诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   },
   "base.spell.wood_05": {
     "book_id": "base.cultivation_book.wood_05",
@@ -1396,10 +1500,12 @@
     "learning_conditions": [
       "修为达到炼气期。",
       "消耗灵石（灵石图标）100。",
-      "《青萝化生诀》第1重修炼完成。"
+      "《青萝化生诀》第1重修炼完成。",
+      "消耗历练100。"
     ],
     "required_realm": 1,
-    "learning_cost": 100
+    "learning_cost": 100,
+    "learning_experience": 100
   },
   "base.spell.wood_06": {
     "book_id": "base.cultivation_book.wood_05",
@@ -1422,10 +1528,12 @@
     "learning_conditions": [
       "修为达到筑基期。",
       "消耗灵石（灵石图标）200。",
-      "《青萝化生诀》第3重修炼完成。"
+      "《青萝化生诀》第3重修炼完成。",
+      "消耗历练200。"
     ],
     "required_realm": 2,
-    "learning_cost": 200
+    "learning_cost": 200,
+    "learning_experience": 200
   },
   "base.spell.wood_07": {
     "book_id": "base.cultivation_book.wood_05",
@@ -1448,10 +1556,12 @@
     "learning_conditions": [
       "修为达到结丹期。",
       "消耗灵石（灵石图标）400。",
-      "《青萝化生诀》第5重修炼完成。"
+      "《青萝化生诀》第5重修炼完成。",
+      "消耗历练300。"
     ],
     "required_realm": 3,
-    "learning_cost": 400
+    "learning_cost": 400,
+    "learning_experience": 300
   },
   "base.spell.wood_08": {
     "book_id": "base.cultivation_book.wood_05",
@@ -1476,9 +1586,11 @@
     "learning_conditions": [
       "修为达到元婴期。",
       "消耗灵石（灵石图标）800。",
-      "《青萝化生诀》第7重修炼完成。"
+      "《青萝化生诀》第7重修炼完成。",
+      "消耗历练400。"
     ],
     "required_realm": 4,
-    "learning_cost": 800
+    "learning_cost": 800,
+    "learning_experience": 400
   }
 }

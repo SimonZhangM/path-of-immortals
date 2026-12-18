@@ -172,6 +172,28 @@
       "accepted_location": ""
     },
     {
+      "id": "quest.prologue.buyonglaijiewo",
+      "category": "encounter",
+      "title": "不用来接我",
+      "people": [{"name": "春生"}, {"name": "阿冬"}],
+      "summary": "循着一封家信，去溪源药坡寻找春生。",
+      "image": "res://assets/UI-task-mid-qiyu-buyonglaijiewo.png",
+      "detail_image": "res://assets/UI-task-right-qiyu-buyonglaijiewo.png",
+      "stage_id": "search",
+      "introductions": {
+        "search": "春生在溪源药坡的瀑布下发现了一个山洞，打算进去碰碰运气。如今屋子都荒了，他留给弟弟的信还摊在桌上。",
+        "blocked": "水帘后头果然有条石道，可一块巨石正卡在最窄的地方。石面上倒有一道裂缝，等能运使灵力了，或许能从那儿下手。",
+        "open": "巨石已经裂开，水帘后露出一条窄道。朝里喊了几声，只有瀑布的轰鸣。",
+        "inside": "水声渐远，石壁上露出零星的银光。春生信里说的，大约就是这些石头。他带着一把乌铁矿镐，进了这条石道。",
+        "deep": "乱石下那人手里的镐柄上刻着「春生」二字。家里早已没人住了，一路上也没见着他的弟弟。阿冬看过那封信吗？",
+        "return": "草窝里有一盏被咬扁的铁皮灯。擦去铜片上的泥，那条小鱼的尾巴果然有点歪。",
+        "completed": "春生在信里说，天黑了就先睡，今儿不用来接他。洞里那盏破灯上，铜皮剪的小鱼还在，尾巴果然有点歪。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
       "id": "quest.prologue.lumianchu",
       "category": "side",
       "title": "鹿眠处",
@@ -323,14 +345,14 @@
       "id": "quest.prologue.huaqianmaigu",
       "category": "side",
       "title": "花钱买谷",
-      "summary": "帮罗秋娘瞧瞧，哪位客人拿花买了谷，又把谷穗扔在篱笆外头。",
+      "summary": "一朵花买一穗谷子。帮罗秋娘找找这位拿花付账的客人。",
       "image": "res://assets/UI-task-mid-zhi-huaqianmaigu.png",
       "detail_image": "res://assets/UI-task-right-zhi-huaqianmaigu.png",
       "stage_id": "active",
       "introductions": {
-        "active": "罗秋娘晒在院里的种谷接连少了两穗，每回都有人留下一朵凝露花。怪就怪在，两穗谷子都在篱外捡着了，连一粒也没少。顺着菜圃外的小路，去田畔听听动静。",
-        "observed": "一只尾尖缺了个小角的灰喜鹊，衔着凝露花往小院飞去。它窝里那两撮红绒，会不会和谷秆上的两道勒痕有关？回去问问罗婶。",
-        "completed": "灰喜鹊衔走了红绒。罗婶把篱缝里和竹匾里的两朵凝露花送给了你，又往空匾里撒了几粒米，说是给客人找的零钱。"
+        "active": "罗秋娘晒的谷子接连少了两穗，每少一穗，院里就多一朵凝露花。可那位客人既然付了账，怎么又把谷子扔在篱笆外头了？",
+        "observed": "灰喜鹊衔着凝露花，往罗婶家飞去了。它拿来垫窝的红绒，跟谷秆上粘着的那一丝真像。那两穗谷子上，原先系过红绒线吗？",
+        "completed": "灰喜鹊看中的是系谷穗的红绒线。罗婶送了你两朵凝露花，又往匾里撒了几粒米，说是要给这位小客人找零。"
       },
       "accepted_at": null,
       "updated_at": null,

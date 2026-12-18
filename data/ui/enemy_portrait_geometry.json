@@ -4,5 +4,18 @@
   "frame_canvas_size": 627.0,
   "frame_inner_radius": 242.46847222221835,
   "frame_outer_radius": 282.57291666666055,
-  "frame_inner_overlap": 1.0
+  "frame_inner_overlap": 1.0,
+  "attribute_marker_ratio": 0.1368,
+  "attribute_marker_offset_y": 6.0,
+  "attribute_icons": {
+    "base.element.metal": "res://assets/item-UI-yuansu-icon-jin.png",
+    "base.element.wood": "res://assets/item-UI-yuansu-icon-mu.png",
+    "base.element.water": "res://assets/item-UI-yuansu-icon-shui.png",
+    "base.element.fire": "res://assets/item-UI-yuansu-icon-huo.png",
+    "base.element.earth": "res://assets/item-UI-yuansu-icon-tu.png",
+    "base.element.wind": "res://assets/item-UI-yuansu-icon-feng.png",
+    "base.element.thunder": "res://assets/item-UI-yuansu-icon-lei.png",
+    "demon": "res://assets/item-UI-yuansu-icon-mo.png",
+    "ghost": "res://assets/item-UI-yuansu-icon-gui.png"
+  }
 }

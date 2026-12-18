@@ -1,7 +1,8 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-xiyuanyaopo.webp" id="bg"]
 [ext_resource type="Shader" path="res://scripts/map/xiyuanyaopo_river.gdshader" id="river"]
+[ext_resource type="Script" path="res://scripts/map/xiyuanyaopo_crystals.gd" id="crystals"]
 [ext_resource type="Texture2D" path="res://assets/map-xiyuanyaopo-flow.png" id="flow"]
 [ext_resource type="Texture2D" path="res://assets/map-hepandaotian-ripples.png" id="ripples"]
 
@@ -22,6 +23,7 @@
 [ext_resource type="Texture2D" path="res://assets/map-icon-baoxiang.webp" id="chest"]
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-likai-you.webp" id="exit"]
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-shang.webp" id="exit_up"]
 
 [sub_resource type="AtlasTexture" id="Atlas_hex"]
 atlas = ExtResource("hex")
@@ -155,9 +157,9 @@ point_count = 10
 [sub_resource type="Curve2D" id="Curve_15"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, 8.8455, 7.713, 1988.187, 1107.9444, -20.1858, -14.9722, 20.1858, 14.9722, 2041.2598, 1154.2222, -22.2271, -16.3333, 22.2271, 16.3333, 2109.3018, 1197.7778, -22.2271, -19.0556, 22.2271, 19.0556, 2174.6221, 1252.2222, -22.0002, -12.9306, 22.0002, 12.9306, 2242.6641, 1312.1111, -22.9075, -2.7222, 22.9075, 2.7222, 2306.6235, 1329.8056, -19.0518, 6.125, 19.0518, -6.125, 2380.1089, 1328.4444, -6.8042, 5.8981, 0, 0, 2420.9341, 1293.0556)
+"points": PackedVector2Array(0, 0, 8.8455, 7.713, 1988.187, 1107.9444, -20.1858, -14.9722, 20.1858, 14.9722, 2041.2598, 1154.2222, -22.2271, -16.3333, 22.2271, 16.3333, 2109.3018, 1197.7778, -22.2271, -19.0556, 22.2271, 19.0556, 2174.6221, 1252.2222, -22.0002, -12.9306, 22.0002, 12.9306, 2242.6641, 1312.1111, -23, -3, 23, 3, 2306.6235, 1329.8056, -26, 1, 0, 0, 2383.5, 1332.5)
 }
-point_count = 8
+point_count = 7
 
 [sub_resource type="Curve2D" id="Curve_16"]
 bake_interval = 4.0
@@ -187,6 +189,20 @@ _data = {
 }
 point_count = 6
 
+[sub_resource type="Curve2D" id="Curve_21"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, 0, -19, -58, 379.6743, 1250.8611, 57, 30, 0, 0, 262, 1115)
+}
+point_count = 2
+
+[sub_resource type="Curve2D" id="Curve_22"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, 0, 36, 25, 1724.1841, 764.9444, -45, 1, 81, -2, 1817, 797, -47, 26, 46, -25, 2021, 753, -2, 58, 0, 0, 2079.3633, 646.5278)
+}
+point_count = 4
+
 [sub_resource type="ShaderMaterial" id="StreamWater"]
 shader = ExtResource("river")
 shader_parameter/field = ExtResource("flow")
@@ -199,6 +215,7 @@ texture_filter = 2
 material = SubResource("StreamWater")
 texture = ExtResource("bg")
 centered = false
+script = ExtResource("crystals")
 metadata/_edit_lock_ = true
 
 [node name="Routes" type="Node2D" parent="."]
@@ -343,6 +360,20 @@ route_id = "base.map.quyu.xiyuanyaopo.route.r19"
 start_point = NodePath("../../Points/N20")
 end_point = NodePath("../../Points/N18")
 
+[node name="R21_N02_N22" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_21")
+script = ExtResource("route")
+route_id = "base.map.quyu.xiyuanyaopo.route.r21"
+start_point = NodePath("../../Points/N02")
+end_point = NodePath("../../Points/N22")
+
+[node name="R22_N13_N18" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_22")
+script = ExtResource("route")
+route_id = "base.map.quyu.xiyuanyaopo.route.r22"
+start_point = NodePath("../../Points/N13")
+end_point = NodePath("../../Points/N18")
+
 [node name="Points" type="Node2D" parent="."]
 
 [node name="N01" type="Sprite2D" parent="Points"]
@@ -451,7 +482,7 @@ scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.xiyuanyaopo.point.n10"
-location_note = "西崖灵矿"
+location_note = "西坡坚石矿"
 
 [node name="Sign" type="Sprite2D" parent="Points/N10"]
 position = Vector2(0, -223.928571)
@@ -530,7 +561,7 @@ scale = Vector2(0.628771324, 0.628771324)
 texture = SubResource("Atlas_ore")
 
 [node name="N16" type="Sprite2D" parent="Points"]
-position = Vector2(2420.9341, 1293.0556)
+position = Vector2(2383.5, 1332.5)
 scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")
@@ -586,7 +617,16 @@ scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.xiyuanyaopo.point.n19"
-location_note = "瀑布石台"
+location_note = "瀑布石台·前往盘根幽窟"
+
+[node name="Sign" type="Sprite2D" parent="Points/N19"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N19/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = ExtResource("exit_up")
 
 [node name="N20" type="Sprite2D" parent="Points"]
 position = Vector2(2261.838215, 756.319202)
@@ -621,3 +661,20 @@ texture = SubResource("Atlas_hex")
 [node name="EventIcon" type="Sprite2D" parent="Points/N21/Sign"]
 scale = Vector2(0.714051873, 0.714051873)
 texture = SubResource("Atlas_plant")
+
+[node name="N22" type="Sprite2D" parent="Points"]
+position = Vector2(262, 1115)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.xiyuanyaopo.point.n22"
+location_note = "西麓灵矿"
+
+[node name="Sign" type="Sprite2D" parent="Points/N22"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.81168831, 0.81168831)
+texture = SubResource("Atlas_hex")
+
+[node name="EventIcon" type="Sprite2D" parent="Points/N22/Sign"]
+scale = Vector2(0.628771324, 0.628771324)
+texture = SubResource("Atlas_ore")

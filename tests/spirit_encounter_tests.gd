@@ -102,7 +102,7 @@ func run() -> void:
 		game.set_process(false)
 		check(game.startup_error.is_empty() and game.enemy_id==event.enemy_id,"battle loads selected enemy")
 		check(game.simulation.state.phase==GameState.Phase.PREPARATION,"battle waits for start")
-		check(battle.get_node("MainUI").game_audio.music.stream.data == (load("res://assets/battle2.mp3") as AudioStreamMP3).data,"peak battle uses battle2 through map entry")
+		check(battle.get_node("MainUI").game_audio.music.stream.data == (load("res://assets/battle.mp3") as AudioStreamMP3).data,"peak battle uses battle.mp3 through map entry")
 		check(battle.get_node("MainUI")._backdrop.texture.resource_path==expected.presentation.battle_background,"configured battle background bound")
 		check((load(expected.presentation.battle_background) as Texture2D).get_image().has_mipmaps(),"battle mipmaps")
 		await settle()

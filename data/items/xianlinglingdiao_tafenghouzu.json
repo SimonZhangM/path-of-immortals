@@ -23,11 +23,7 @@
     "art_outline_px": 1,
     "waste_on_insufficient": true,
     "action_name": "借风",
-    "delay_agility": {
-      "source": "base.organ.xianlinglingdiao_hongshengtongling",
-      "amount": 4,
-      "cap": 8
-    }
+    "agility_relay": "base.organ.xianlinglingdiao_shuanghoudiaorong"
   },
   "effects": [],
   "material_tags": [

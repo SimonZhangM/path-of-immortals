@@ -84,6 +84,8 @@ func load_base_content() -> bool:
 			if key == "combo_advance" and (not _items.has(link.target) or _items[link.target].cooldown_usec <= 0):
 				errors.append("Invalid cooldown target: " + item.id)
 		for effect: Dictionary in item.effects:
+			if effect.effect == "prime_item_attack" and effect.has("attached_element") and (not _elements.has(effect.attached_element) or effect.attached_element == "base.element.none"):
+				errors.append("Invalid enhancement element: " + item.id)
 			if effect.effect == "prime_item_attack" and (not _items.has(effect.target_item) or not _items[effect.target_item].effects.any(func(e: Dictionary): return e.effect == "damage")):
 				errors.append("Unknown/non-attacking enhancement target: " + item.id)
 	for enemy: Dictionary in _enemies.values():
@@ -143,6 +145,46 @@ func enemy_loadout_error(enemy: Dictionary) -> String:
 		if not is_finite(row.chance) or row.chance < 0 or row.chance > 1 or not row.get("first_victory_guaranteed", false) is bool: return "invalid loot probability/first victory flag"
 		if row.has("requires_remaining_item") and (not row.requires_remaining_item is String or not _items.has(row.requires_remaining_item)): return "unknown remaining-item loot condition"
 		seen[row.item_id] = true
+	if enemy.has("presentation") and enemy.get("battle_enabled", true) and enemy.get("battle_role") != "training":
+		if enemy.get("battle_role") not in ["ordinary", "boss"]: return "missing encounter role"
+		for row: Dictionary in enemy.loot:
+			if not is_equal_approx(row.chance, 0.33): return "invalid encounter drop rate"
+		if seen.size() < 3: return "encounter needs three distinct drops"
+		return _encounter_parts_error(inventory, enemy.battle_role == "boss")
+	return ""
+
+func _encounter_parts_error(inventory: InventoryState, boss: bool) -> String:
+	var required := ["武器部件", "防具部件", "法器部件", "身体核心"]
+	var found := {}
+	var equipped := {}
+	var exclusive := false
+	for entry: Dictionary in inventory.get_instances():
+		equipped[entry.item_id] = get_item(entry.item_id)
+	for item: ItemData in equipped.values():
+		if (item.category == "armor" or "防具部件" in item.tags) and item.element != "base.element.none":
+			return "enemy armor must be elementless"
+		var roles := 0
+		for role: String in required:
+			if role in item.tags:
+				found[role] = true
+				roles += 1
+		if roles > 1: return "encounter parts need distinct roles"
+		for effect: Dictionary in item.effects:
+			if effect.effect == "prime_item_attack" and not equipped.has(effect.target_item): return "missing enhancement target"
+		if "首领专属法术" in item.tags:
+			if not boss or "器官" not in item.tags or item.category != "item" or item.cooldown_usec <= 0 or item.effects.is_empty() or str(item.combat.get("action_name", "")).strip_edges().is_empty():
+				return "invalid boss-only spell"
+			exclusive = true
+		if item.combat.has("delay_agility"):
+			var link: Dictionary = item.combat.delay_agility
+			if not equipped.has(link.source): return "missing delay source"
+			if link.has("requires") and (not equipped.has(link.requires) or equipped[link.requires].combat.get("agility_relay") != item.id):
+				return "missing agility relay"
+		if item.combat.has("agility_relay"):
+			var target: ItemData = equipped.get(item.combat.agility_relay)
+			if target == null or target.combat.get("delay_agility", {}).get("requires") != item.id: return "missing agility receiver"
+	if found.size() != required.size(): return "missing encounter part"
+	if boss and not exclusive: return "missing boss-only spell"
 	return ""
 
 func get_element(id: String) -> Dictionary:
@@ -192,6 +234,9 @@ func item_for_entry(entry: Dictionary) -> ItemData:
 
 func get_enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {}).duplicate(true)
+
+func has_enemy(id: String) -> bool:
+	return _enemies.has(id)
 
 func get_enemy_art(id: String) -> Dictionary:
 	return _enemy_art.get(id, {}).duplicate(true)
@@ -359,6 +404,8 @@ func register_enemy(raw: Dictionary) -> bool:
 		# Runtime definitions remain self-contained and can be reused as fixtures.
 		raw.erase("art_profile")
 	var error := _validate_identity(raw)
+	if error.is_empty() and not _elements.has(raw.get("element", "base.element.none")):
+		error = "unknown enemy element"
 	if error.is_empty() and not raw.get("battle_enabled", true) is bool:
 		error = "battle_enabled must be boolean"
 	if error.is_empty() and not raw.get("immediate_retreat", false) is bool:

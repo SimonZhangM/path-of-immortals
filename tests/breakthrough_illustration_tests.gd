@@ -19,7 +19,9 @@ func run() -> void:
 	root.size=Vector2i(2560,1440)
 	state.narrative.flags[HomecomingQuest.PREPARATION_FLAG]=true
 	map.travel.current_node_id=HomecomingQuest.data.home.point_id
+	map.travel.map_position=map.travel.node_positions[map.travel.current_node_id]
 	map.travel.stop_at_current_node()
+	map.player.position=map.travel.map_position
 	var flow: RefCounted=map.breakthrough_session
 	var screen: Control=map.breakthrough_screen
 	var audio: Node=screen.get_node("BreakthroughAudio")
@@ -94,7 +96,19 @@ func run() -> void:
 	transition.custom_step(0.501)
 	check(map._breakthrough_result_tween==null and not map.is_breakthrough_open() and is_equal_approx(map.map_viewport.modulate.a,1),"both scenes finish switching after the same one second")
 	check(not audio.music.playing and not presentation.music.stream_paused,"return stops breakthrough music and restores regional music")
-	check(HomecomingQuest.story(state).active=="rejoice","mother dialogue starts after the return transition")
+	check(map.is_changing_realm() and HomecomingQuest.story(state).active.is_empty(),"hold the story while the hero changes")
+	if map.is_changing_realm():
+		var change: Tween = map.growth_feedback.timeline
+		change.pause()
+		check(map.growth_feedback.rank.ghost.text=="凡人" and map.status_header.hero_rank.text=="炼气·初","old and new realm labels are ready together")
+		change.custom_step(1.65)
+		map.homecoming_story_controller._process(0)
+		check(HomecomingQuest.story(state).active.is_empty() and not map.dialogue.visible,"no early homecoming while the appearance changes")
+		change.custom_step(1.0)
+		if DisplayServer.get_name()!="headless": await capture("realm-change")
+		change.custom_step(4.0)
+	check(map.growth_feedback==null and map.player.material==null and map.status_header.hero_rank.material==null,"temporary appearance and label effects retired")
+	check(HomecomingQuest.story(state).active=="rejoice","mother dialogue starts after the new appearance settles")
 	check(is_equal_approx(screen.modulate.a,1),"hidden breakthrough screen resets opacity for next opening")
 	# Mouse uses the same one-second dismissal in the fullscreen picture component.
 	var mouse_picture=preload("res://scripts/map/map_breakthrough_illustration.gd").new()

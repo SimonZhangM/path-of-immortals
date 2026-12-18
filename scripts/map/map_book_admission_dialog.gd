@@ -16,7 +16,6 @@ func _init() -> void:
 	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	center.add_child(panel)
 	panel.title.text = "是否领悟该本功法书"
-	panel.body.text = "该本功法需要%d点历练领悟。" % MapLoadoutState.BOOK_ADMISSION_COST
 	panel.body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	panel.body.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -32,8 +31,11 @@ func _init() -> void:
 	)
 	resized.connect(_layout)
 
-func present(id: String, enabled: bool) -> void:
+func present(id: String, enabled: bool, matching_root: bool) -> void:
 	book_id = id
+	panel.body.text = "该本功法需要%d点历练领悟。" % MapLoadoutState.BOOK_ADMISSION_COST
+	if not matching_root:
+		panel.body.text += "\n缺少对应灵根，法术伤害、增减益层数、\n恢复量和护盾值减半。"
 	panel.error_label.hide()
 	set_enabled(enabled)
 	show()

@@ -106,7 +106,7 @@ func _init() -> void:
 		var x: float=[872.0,1060.0,1244.0][index]
 		var origin := Vector2(x,MODE_CARD_TOP)
 		var button:=_choice(Rect2(origin,Vector2(149,181)))
-		button.pressed.connect(func(): select_mode(str(_event.modes[index].id)))
+		button.pressed.connect(func(): if _event.get("modes") is Array and index<_event.modes.size(): select_mode(str(_event.modes[index].id)))
 		mode_buttons.append(button)
 		mode_images.append(_image(Rect2(origin+Vector2(24,8),Vector2(101,90))))
 		mode_names.append(_label("",Rect2(origin+Vector2(1,99),Vector2(147,29)),23,HORIZONTAL_ALIGNMENT_CENTER))
@@ -119,7 +119,7 @@ func _init() -> void:
 		var button:=_choice(Rect2([872,1060,1244][index],597,149,43))
 		button.add_theme_font_override("font",_kai)
 		button.set_meta("source_font_size",25)
-		button.pressed.connect(func(): select_days(int(_event.durations[index])))
+		button.pressed.connect(func(): if _event.get("durations") is Array and index<_event.durations.size(): select_days(int(_event.durations[index])))
 		duration_buttons.append(button)
 	_label("修炼期间将消耗时间，获得相应的修炼收益。",Rect2(866,647,540,28),17,HORIZONTAL_ALIGNMENT_CENTER)
 	start_button=TextureButton.new()
@@ -205,18 +205,19 @@ func present(event: Dictionary) -> void:
 	_layout()
 
 func select_mode(id: String) -> void:
-	if not _event.modes.any(func(mode): return mode.id==id): return
+	if not _event.get("modes") is Array or not _event.modes.any(func(mode): return mode.id==id): return
 	selected_mode=id
 	notice.text=""
 	_refresh_choices()
 
 func select_days(days: int) -> void:
-	if not _event.durations.any(func(value): return int(value)==days): return
+	if not _event.get("durations") is Array or not _event.durations.any(func(value): return int(value)==days): return
 	selected_days=days
 	notice.text=""
 	_refresh_choices()
 
 func _refresh_choices() -> void:
+	if not _event.get("modes") is Array or not _event.get("durations") is Array or _event.modes.size()<3 or _event.durations.size()<3: return
 	for index in 3:
 		var mode: Dictionary=_event.modes[index]
 		var active: bool=mode.id==selected_mode
@@ -274,7 +275,7 @@ func _layout() -> void:
 		control.position=target_position if control.get_meta("subpixel_art",false) else target_position.round()
 		control.size=target_size if control.get_meta("subpixel_art",false) else target_size.round()
 		if control.get_meta("center_visible_text",false): center_visible_text(control)
-	illustration.material.set_shader_parameter("draw_width",illustration.size.x)
+	if illustration.material != null: illustration.material.set_shader_parameter("draw_width",illustration.size.x)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

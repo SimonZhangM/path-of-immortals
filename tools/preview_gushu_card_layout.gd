@@ -42,7 +42,7 @@ func render_previews() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT))
 	var backdrop := TextureRect.new()
-	backdrop.texture = load("res://assets/map-quyu-qingshizhen.webp")
+	backdrop.texture = load("res://assets/map-quyu-qingshizhen.png")
 	backdrop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	backdrop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	root.add_child(backdrop)

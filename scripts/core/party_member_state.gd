@@ -7,6 +7,8 @@ var test_spell_access := false
 var id: String
 var definition: Dictionary
 var knowledge := CultivationKnowledge.new()
+# Standalone previews without a growth record retain their full-strength baseline.
+var roots: Array
 var inventory: InventoryState
 var board: BoardLayout
 var combat_tracking := false
@@ -71,11 +73,15 @@ var defense: int:
 func _init(raw: Dictionary, registry: ContentRegistry) -> void:
 	_registry = registry
 	definition = raw.duplicate(true)
+	roots = raw.get("roots", CultivationGrowth.ELEMENTS).duplicate()
 	cultivation_rank_id = raw.get("cultivation_rank", "")
 	id = raw["id"]
 	board = registry.get_board(raw.get("board_layout", ""))
 	inventory = InventoryState.new(registry, board.grid_size if board != null else BoardLayout.plain().grid_size)
 	reset_resources()
+
+func technique_scale(element: String) -> float:
+	return 1.0 if CultivationGrowth.has_root(roots, element) else 0.5
 
 func set_cultivation_rank(rank_id: String) -> bool:
 	if _registry.get_cultivation(rank_id).is_empty():
@@ -191,7 +197,7 @@ func apply_toxin(stacks: int, at_usec: int, source: Dictionary = {}) -> bool:
 func can_use_item(item: ItemData) -> bool:
 	if item != null and not cultivation_rank_id.is_empty() and int(cultivation.get("order",0))<int(item.combat.get("required_use_realm_order",0)): return false
 	if item != null and item.category == "book": return true
-	if item != null and item.category == "spell": return test_spell_access or knowledge.level(item.combat.book_id) >= int(item.combat.learned_at_book_level)
+	if item != null and item.category == "spell": return test_spell_access or knowledge.knows_spell(item.combat)
 	# Creatures without cultivation use innate attacks, not player equipment ranks.
 	return item != null and (cultivation_rank_id.is_empty() or MapItemQuality.usable(item.quality, cultivation))
 

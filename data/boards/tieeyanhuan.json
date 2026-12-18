@@ -1,0 +1,24 @@
+{
+  "id": "base.board.tieeyanhuan",
+  "name": "铁颚岩獾阵盘",
+  "resource_bonuses": {},
+  "texture": "res://assets/item-zhenpan-enemy-tieeyanhuan-4x4.png",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "x_lines": [
+    179,
+    403,
+    627,
+    851,
+    1075
+  ],
+  "y_lines": [
+    179,
+    403,
+    627,
+    851,
+    1075
+  ]
+}

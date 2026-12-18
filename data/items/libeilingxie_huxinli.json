@@ -5,7 +5,8 @@
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "法器部件"
   ],
   "size": [
     1,
@@ -26,16 +27,6 @@
     "equipment_rules": {
       "op": "opening_armor",
       "power": 15
-    },
-    "resource_bonuses": {
-      "spirit": 2
-    },
-    "periodic_restore": {
-      "interval": 10,
-      "resources": {
-        "stamina": 4,
-        "spirit": 3
-      }
     }
   },
   "effects": [],

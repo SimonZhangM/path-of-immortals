@@ -1,0 +1,53 @@
+{
+  "id": "base.organ.tieeyanhuan_suihuoegu",
+  "name": "燧火腭骨",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件",
+    "首领专属法术"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-tieeyanhuan-suihuoegu.png",
+  "cooldown": 9,
+  "stamina_cost": 0,
+  "spirit_cost": 4,
+  "rule_version": 1,
+  "element": "base.element.fire",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "叩齿迸火",
+    "hit_chance": 0.95,
+    "physical_attack": false
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 10,
+      "damage_type": "法术型"
+    },
+    {
+      "trigger": "on_activate",
+      "effect": "prime_item_attack",
+      "gate": "hit",
+      "target_item": "base.organ.tieeyanhuan_suigujiuchi",
+      "target_name": "碎骨臼齿",
+      "value": 8,
+      "duration": 7,
+      "attached_element": "base.element.fire"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.bone",
+    "base.material_type.stone"
+  ]
+}

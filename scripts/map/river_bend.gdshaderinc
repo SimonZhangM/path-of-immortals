@@ -3,6 +3,10 @@
 uniform sampler2D field : filter_linear, repeat_disable;
 const vec2 UNPACK = vec2(256.0, 1.0) / 65535.0 * 255.0;
 
+#ifndef RIVER_TIME
+#define RIVER_TIME TIME
+#endif
+
 float transverse(vec2 uv) {
 	return dot(textureLod(field, uv, 0.0).rg, UNPACK) * 512.0;
 }
@@ -31,7 +35,7 @@ void fragment() {
 			channel.b *= river_visibility(along);
 #endif
 			float stream = dot(channel.rg, UNPACK) * 512.0;
-			float phase = fract(TIME / PERIOD);
+			float phase = fract(RIVER_TIME / PERIOD);
 			float wake = path.b;
 #ifdef WATERFALLS
 			wake = min(path.b * 2.5, 1.0);
@@ -61,4 +65,34 @@ void fragment() {
 			}
 		}
 	}
+
+#ifdef CLIFF_WATERFALLS
+	COLOR.rgb = cliff_waterfalls(COLOR.rgb, UV / TEXTURE_PIXEL_SIZE, fract(RIVER_TIME / PERIOD));
+#endif
+
+#ifdef VALLEY_MIST
+	// The town only stores the upper part of its mask. Both are in source pixels.
+	vec2 px = UV / TEXTURE_PIXEL_SIZE;
+	vec2 mask_size = vec2(textureSize(valley, 0));
+	if (px.y < mask_size.y) {
+		vec3 bank = textureLod(valley, px / mask_size, 0.0).rgb;
+		if (bank.r > 0.001) {
+			float t = fract(0.5 * RIVER_TIME / PERIOD);
+			vec2 wind_pos, drift;
+			float strength;
+			valley_wind(px, wind_pos, drift, strength);
+			vec3 air = cloud_shape(wind_pos, t);
+			float f = fract(6.0 * t + 0.07 * sin(wind_pos.y * 0.035));
+			vec2 a = UV + (drift * (0.5 - f) + vec2(0.0, air.z * 0.54)) * TEXTURE_PIXEL_SIZE;
+			vec2 b = a + (f < 0.5 ? -0.5 : 0.5) * drift * TEXTURE_PIXEL_SIZE;
+			vec2 mask_scale = TEXTURE_PIXEL_SIZE * mask_size;
+			vec3 base = COLOR.rgb;
+			vec3 first = mix(base, textureLod(TEXTURE, a, 0.7).rgb, textureLod(valley, a / mask_scale, 0.0).b);
+			vec3 second = mix(base, textureLod(TEXTURE, b, 0.7).rgb, textureLod(valley, b / mask_scale, 0.0).b);
+			vec3 veil = mix(first, second, 0.5 + 0.5 * cos(TAU * f));
+			vec3 mist = mist_color(base, veil, air, bank.g, vec3(0.20, 0.15, 0.10), 0.76);
+			COLOR.rgb = mix(base, mist, bank.r * strength);
+		}
+	}
+#endif
 }

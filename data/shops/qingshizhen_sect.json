@@ -8,14 +8,37 @@
   "description": "出售法器、灵甲、符箓和七系功法，功法每月初一换新。",
   "monthly_books": {
     "price": 100,
-    "fixed": [
+    "odd_months": [
+      "base.cultivation_book.metal_02",
       "base.cultivation_book.metal_04",
+      "base.cultivation_book.wood_02",
       "base.cultivation_book.wood_04",
+      "base.cultivation_book.water_02",
       "base.cultivation_book.water_04",
+      "base.cultivation_book.fire_02",
       "base.cultivation_book.fire_04",
+      "base.cultivation_book.earth_02",
       "base.cultivation_book.earth_04",
+      "base.cultivation_book.wind_02",
       "base.cultivation_book.wind_04",
+      "base.cultivation_book.thunder_02",
       "base.cultivation_book.thunder_04"
+    ],
+    "even_months": [
+      "base.cultivation_book.metal_03",
+      "base.cultivation_book.metal_05",
+      "base.cultivation_book.wood_03",
+      "base.cultivation_book.wood_05",
+      "base.cultivation_book.water_03",
+      "base.cultivation_book.water_05",
+      "base.cultivation_book.fire_03",
+      "base.cultivation_book.fire_05",
+      "base.cultivation_book.earth_03",
+      "base.cultivation_book.earth_05",
+      "base.cultivation_book.wind_03",
+      "base.cultivation_book.wind_05",
+      "base.cultivation_book.thunder_03",
+      "base.cultivation_book.thunder_05"
     ]
   },
   "products": [

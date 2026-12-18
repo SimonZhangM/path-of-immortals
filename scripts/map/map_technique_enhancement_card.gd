@@ -16,6 +16,8 @@ class ChoiceMarker extends Control:
 var record: Dictionary
 var config: Dictionary
 var selected := false
+var inactive := false
+var inspecting := false
 var hovered := false
 var ui_scale := 1.0
 var theme_color := Color("69dcff")
@@ -152,6 +154,7 @@ func _text(value: String, font: Font, font_size: int, color := Color("f1ead6")) 
 	label.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_DISABLED
 	label.add_theme_font_override("font", font)
 	label.add_theme_color_override("font_color", color)
+	label.set_meta("ink", color)
 	label.add_theme_color_override("font_shadow_color", Color("06111bd9"))
 	label.add_theme_constant_override("shadow_offset_y", 1)
 	label.set_meta("source_font_size", font_size)
@@ -207,9 +210,18 @@ func _trim_body_padding(label: Label, wrapper: MarginContainer) -> Vector2:
 	wrapper.add_theme_constant_override("margin_bottom", -roundi(font.get_height(font_size) - font.get_ascent(font_size) - ink.y))
 	return ink
 
-func set_selected(value: bool) -> void:
-	selected = value
-	marker.checked = value
+func set_choice(preview: String, learned: String) -> void:
+	var key: String = record.branch_key
+	selected = key == (preview if learned.is_empty() else learned)
+	inactive = not learned.is_empty() and not selected
+	inspecting = inactive and key == preview
+	icon.material.set_shader_parameter("inactive", inactive)
+	for label in labels:
+		var grey := Color("c5cbd0") if inspecting else Color("9ba2ab")
+		label.add_theme_color_override("font_color", grey if inactive else label.get_meta("ink"))
+	for dot in dots: dot.material = preload("res://scripts/map/technique_inactive.tres") if inactive else null
+	hit_button.accessibility_name = str(record.name) + ("（仅查看）" if inactive else "")
+	marker.checked = selected
 	marker.queue_redraw()
 	_skin()
 
@@ -224,6 +236,9 @@ func _skin() -> void:
 		style.bg_color = Color(Color("071521").lerp(theme_color, 0.12), 0.94) if selected else Color("071521eb")
 		style.border_color = theme_color if selected else theme_color.darkened(0.35) if hovered else theme_color.darkened(0.65)
 		style.shadow_color = Color(theme_color, 0.33) if selected else Color.TRANSPARENT
+	if inactive:
+		style.bg_color = Color("17212bee") if inspecting else Color("0c141ceb")
+		style.border_color = Color("acb9c4") if inspecting else Color("74808b") if hovered else Color("37414d")
 	style.shadow_size = roundi(6 * ui_scale) if selected else 0
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		style.set_content_margin(side, roundf(float(config.point_gap if side == SIDE_BOTTOM else config.card_padding) * ui_scale))

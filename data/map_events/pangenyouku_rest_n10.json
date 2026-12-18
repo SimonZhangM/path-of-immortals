@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.pangenyouku.rest_n10",
+  "type": "rest",
+  "point_id": "base.map.quyu.pangenyouku.point.n10",
+  "trigger": "arrival",
+  "title": "背岩苔地",
+  "description": "几块斜倚的巨岩挡住了洞口的风，背面铺着一层干软的苔藓。",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-pangenyouku-beiyantaidi.png",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-pangenyouku-beiyantaidi-mid.png"
+  },
+  "rest_kind": "outdoor",
+  "note": "暂歇片刻，\n调息养神。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

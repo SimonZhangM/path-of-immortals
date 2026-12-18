@@ -5,8 +5,8 @@ var checks := 0
 var failures := 0
 const CASES := [
 	["jinsuilinghuang",46,20,8,4,6,10,5,[30,31,32]],
-	["xianlinglingdiao",50,20,12,0,6,12,5,[26,27,29]],
-	["libeilingxie",62,30,8,20,5,15,6,[33,34,35]],
+	["xianlinglingdiao",50,20,12,0,7,12,5,[26,27,29]],
+	["libeilingxie",62,30,8,20,6,15,6,[33,34,35]],
 	["shouheweng",78,50,20,24,6,28,9,[28]]
 ]
 func _initialize() -> void: run.call_deferred()
@@ -59,10 +59,10 @@ func run() -> void:
 		full.advance(300)
 		check(full.state.result=="victory" and opponent.hp==0,row[0]+" actual attacks finish battle")
 		var materials: Array = member.definition.loot
-		var rolls: Array = []; rolls.resize(materials.size()); rolls.fill(0.0)
+		var rolls: Array = []; rolls.resize(materials.size()); rolls.fill(0.329)
 		var remaining: Array = member.inventory.get_instances().map(func(e:Dictionary):return e.item_id)
 		var reward := BattleLoot.candidate(catalog.state,member.definition,"test."+row[0],rolls,remaining)
-		check(reward.error.is_empty() and reward.drops.size()==materials.size(),"all eligible 25% rolls can drop")
+		check(reward.error.is_empty() and reward.drops.size()==materials.size(),"all eligible 33% rolls can drop")
 		for drop: String in reward.drops:
 			check(registry.get_item(drop).quality=="凡品" and registry.get_item(drop).effects.is_empty(),"drop is inert mortal-quality material")
 		for number in row[8]:
@@ -78,12 +78,41 @@ func run() -> void:
 			check(not map.try_start(point, point, true, "arrival"), "still cleared n%d" % number)
 			map.advance_encounter_days(1)
 			check(map.try_start(point, point, true, "arrival"), "respawn n%d" % number)
-		check(materials.all(func(e: Dictionary): return e.chance == .25), "loot chances")
+		check(materials.size() == 3 and materials.all(func(e: Dictionary): return e.chance == .33), "loot chances")
+	test_parts()
 	test_links()
 	test_armor()
 	if DisplayServer.get_name() != "headless": await render_boards()
 	print("HEPANDAOTIAN: %d checks, %d failed" % [checks,failures])
 	quit(int(failures>0))
+
+func test_parts() -> void:
+	for row: Array in [["xianlinglingdiao","fengxidiaoxin",4,3],["libeilingxie","chaoxixiexin",4,3]]:
+		var member := enemy(row[0])
+		var sim := duel(member)
+		sim.timeline.set_all(member,false)
+		member.spirit=0
+		member.stamina=0
+		sim.advance(10)
+		check(member.stamina==row[2] and member.spirit==row[3],"single core restore "+row[0])
+		var core := instance(member,row[1])
+		member.inventory.take(core)
+		sim.detach(core)
+		sim.advance(10)
+		check(member.stamina==row[2] and member.spirit==(6 if row[0]=="xianlinglingdiao" else 3),"only whiskers restore after core removal "+row[0])
+		if row[0]=="libeilingxie": check(member.maximum("spirit")==6 and member.maximum("armor")==20,"crab core owns spirit only")
+	var low_rate := registry.get_enemy("base.enemy.jinsuilinghuang")
+	low_rate.loot[0].chance = .25
+	check(registry.enemy_loadout_error(low_rate)=="invalid encounter drop rate","reject obsolete encounter drop rates")
+	var missing := registry.get_enemy("base.enemy.jinsuilinghuang")
+	missing.loadout.remove_at(3)
+	check(registry.enemy_loadout_error(missing)=="missing encounter part","core required")
+	var boss := registry.get_enemy("base.enemy.shouheweng")
+	boss.loadout.remove_at(1)
+	check(registry.enemy_loadout_error(boss)=="missing boss-only spell","boss-only cast required")
+	var common := registry.get_enemy("base.enemy.shouheweng")
+	common.battle_role="ordinary"
+	check(registry.enemy_loadout_error(common)=="invalid boss-only spell","ordinary enemy cannot cast boss-only spell")
 
 func test_links() -> void:
 	var bug := enemy("jinsuilinghuang")
@@ -113,6 +142,16 @@ func test_links() -> void:
 	check(duel2.start(),"bell battle starts")
 	duel2.advance(7.5)
 	check(T01CombatRules.layers(swift,"轻灵")==4 and is_equal_approx(duel2.timeline.timers.slow.cd,23300000.0), "bell delays and grants agility")
+
+	for suffix: String in ["shuanghoudiaorong","tafenghouzu"]:
+		var target := dummy()
+		target.inventory.add_item("slow","base.test.paddy_sword",Vector2i.ZERO)
+		var weakened := enemy("xianlinglingdiao")
+		weakened.inventory.take(instance(weakened,suffix))
+		var trial := BattleSimulation.new([target],[weakened],registry)
+		check(trial.start(),"partial relay starts")
+		trial.advance(7.5)
+		check(T01CombatRules.layers(weakened,"轻灵")==0 and is_equal_approx(trial.timeline.timers.slow.cd,23300000.0),"bell delay without agility: "+suffix)
 
 func test_armor() -> void:
 	var crab := enemy("libeilingxie")

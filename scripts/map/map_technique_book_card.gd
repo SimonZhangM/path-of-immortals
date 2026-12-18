@@ -6,6 +6,18 @@ var element_id := ""
 var preview_art: TextureRect
 var status: Label
 var primary_tag: Label
+var selection: ColorRect
+
+func _show_selection(active: bool) -> void:
+	if active:
+		selection = preload("res://scripts/map/map_technique_book_selection.gd").new()
+		add_child(selection)
+		move_child(selection, 0)
+		selection.configure(element_id.get_slice(".", 2))
+	elif selection != null:
+		selection.hide()
+		selection.queue_free()
+		selection = null
 
 func set_preview_texture(texture: Texture2D) -> void:
 	preview_art.texture = texture
@@ -18,10 +30,6 @@ func configure(book: Dictionary, color: Color, group: ButtonGroup, stage: int = 
 	button_group = group
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	var artwork := AtlasTexture.new()
-	artwork.atlas = load("res://assets/UI-gongfa-left-selectbook-%s.webp" % String(book.element))
-	# Visible frame bounds (alpha >0.1); exclude the source's faint outer halo.
-	artwork.region = Rect2(18, 38, 684, 257)
 	custom_minimum_size = Vector2(241, 94)
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = Color("081b28e6")
@@ -33,11 +41,10 @@ func configure(book: Dictionary, color: Color, group: ButtonGroup, stage: int = 
 	var hover := normal.duplicate() as StyleBoxFlat
 	hover.border_color = Color(color, 0.65)
 	add_theme_stylebox_override("hover", hover)
-	var selected := StyleBoxTexture.new()
-	selected.texture = artwork
-	selected.set_content_margin_all(0)
-	add_theme_stylebox_override("pressed", selected)
-	add_theme_stylebox_override("hover_pressed", selected)
+	# Keep a background while pressing a new card, before its toggle is committed.
+	add_theme_stylebox_override("pressed", normal)
+	add_theme_stylebox_override("hover_pressed", hover)
+	toggled.connect(_show_selection)
 	var focus := StyleBoxFlat.new()
 	focus.bg_color = Color.TRANSPARENT
 	focus.border_color = Color(color, 0.7)

@@ -8,6 +8,8 @@ static func mastery_caption(stage: int, admitted := false) -> String:
 static func tooltip_context(knowledge: CultivationKnowledge, book_id: String, item: ItemData = null) -> Dictionary:
 	if item != null and item.category == "spell":
 		return {"effect_description":spell(CultivationLibrary.resolve_spell(item.combat, knowledge)), "spell_knowledge":knowledge}
+	if knowledge == null:
+		return {"book_admitted": false, "book_level": 0, "book_practice": 0.0, "mastery_caption": mastery_caption(0, false)}
 	return {"book_admitted": knowledge.is_admitted(book_id), "book_level": knowledge.level(book_id), "book_practice": knowledge.practice_value(book_id), "mastery_caption": mastery_caption(knowledge.level(book_id), knowledge.is_admitted(book_id))}
 
 static func number(value: float) -> String:
@@ -25,8 +27,9 @@ static func book(p: Dictionary) -> String:
 		lines.append("【上阵生效】解锁法术须独立上阵使用，无需同时上阵原书。")
 	else:
 		lines.append("技艺分支强化专长，具体生产、探索玩法尚待接入。")
-	lines.append("功法书不能放入阵盘。须在修炼点选修、累计修炼度升重；需有对应灵根并满足境界要求。")
-	if int(p.max_level) == 8: lines.append("达到第一、三、五、七重时自动习得相应法术，法术独立上阵使用。")
+	lines.append("功法书不能放入阵盘。满足境界要求后，可在修炼点选修，累计修炼度升重。")
+	lines.append("无对应灵根也可修习，法术伤害、增减益层数、恢复量和直接生成的护盾值减半。")
+	if int(p.max_level) == 8: lines.append("达到第一、三、五、七重后可消耗历练与灵石手动学习相应法术，法术独立上阵使用。")
 	lines.append("分支确认后不能直接更换；当前不开放重选。")
 	var pending: Dictionary = p.get("deferred_branches", {})
 	if not pending.is_empty():
@@ -72,10 +75,11 @@ static func spell(p: Dictionary) -> String:
 		"thunder_counter": lines.append("自身存活时，雷盾被攻击击破并成功麻痹攻击者，立即反击%s点基础雷伤；每次来袭攻击最多触发1次，反击另判命中。" % number(p.damage))
 		"change_cd": lines.append("使可影响目标的当前冷却%s%s秒。" % ["延长" if p.has("delay_cd") else "提前",number(p.get("delay_cd",p.get("advance_cd",0)))])
 	for entry: Dictionary in p.get("statuses",[]):
-		if p.has("armor_per_layer"):
+		if p.has("armor_per_layer") and int(p.armor_per_layer) > 0:
 			lines.append("反击命中时，累计损甲每满%d点施加%d层%s，最多%d层。" % [p.armor_per_layer,entry.count,entry.status,floori(p.armor_store_cap/p.armor_per_layer)*entry.count])
 			continue
-		lines.append("%s向%s施加%d层%s。" % [{"always":"发动时","hit":"命中后","hp_damage":"实际伤血后","armor_damage":"实际伤甲后"}[entry.gate],"自身" if entry.target=="self" else "目标",int(entry.count),entry.status])
+		var gate_text: String = {"always":"发动时","hit":"命中后","hp_damage":"实际伤血后","armor_damage":"实际伤甲后"}.get(str(entry.get("gate","")),"发动时")
+		lines.append("%s向%s施加%d层%s。" % [gate_text,"自身" if entry.get("target")=="self" else "目标",int(entry.get("count",0)),str(entry.get("status",""))])
 	if p.has("damage_pct"): lines.append("本术主体伤害修正%s%s%%，与适用修正同基础相加。" % ["＋" if p.damage_pct>=0 else "",number(p.damage_pct*100)])
 	if p.has("armor_only"): lines.append("盾后伤害另产生%s%%仅扣护甲伤害，超额作废。" % number(p.armor_only*100))
 	if p.has("armor_bonus"): lines.append("气血增伤：本术实际打到气血的部分增加%s%%。" % number(p.armor_bonus*100))
@@ -110,7 +114,7 @@ static func spell(p: Dictionary) -> String:
 	if p.get("dispel_bonus",0)>0: lines.append("本次驱散额外削减%s个百分点。" % number(p.dispel_bonus*100))
 	if p.get("chain_bonus",0)>0: lines.append("本术触发的连环伤害增加%s%%。" % number(p.chain_bonus*100))
 	if p.get("strike_bonus",0)>0: lines.append("本术触发的引雷伤害增加%s%%。" % number(p.strike_bonus*100))
-	if p.get("counter_bonus",0)>0: lines.append("本术原有相克增伤额外增加%s个百分点。" % number(p.counter_bonus*100))
+	if p.get("counter_bonus",0)>0: lines.append("本术克制目标时，护甲和气血伤害倍率各提高%s个百分点。" % number(p.counter_bonus*100))
 	if p.get("race_bonus",0)>0: lines.append("对妖／魔／鬼族的本术伤害额外增加%s%%。" % number(p.race_bonus*100))
 	if p.get("paralysis_extension",0)>0: lines.append("命中后延长目标当前麻痹%s秒，不凭空施加麻痹。" % number(p.paralysis_extension))
 	if p.has("deferred"): lines.append("连携系统开放后可用；当前仅可预览，不能确认选择。")

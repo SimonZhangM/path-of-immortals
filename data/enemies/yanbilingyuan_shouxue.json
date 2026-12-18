@@ -84,19 +84,19 @@
   "loot": [
     {
       "item_id": "base.material.yanbilingyuan_yanwenyuanpi",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanbilingyuan_yanyuanzhanggu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanbilingyuan_yanyuanbigu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.yanbilingyuan_shanlingguo",
-      "chance": 0.25,
+      "chance": 0.33,
       "requires_remaining_item": "base.organ.yanbilingyuan_shanlingguo"
     }
   ],
@@ -109,5 +109,6 @@
       "护境反击"
     ],
     "battle_background": "res://assets/battle-qinglanshandao-yanbilingyuan.webp"
-  }
+  },
+  "battle_role": "boss"
 }

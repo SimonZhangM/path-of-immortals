@@ -1,17 +1,18 @@
 {
   "id": "base.organ.lanlinglingsun_zhenling",
-  "name": "振翎",
+  "name": "岚隼风囊",
   "type": "item",
   "category": "item",
   "quality": "凡品",
   "tags": [
-    "器官"
+    "器官",
+    "身体核心"
   ],
   "size": [
     1,
     1
   ],
-  "icon": "res://assets/item-enemy-lanlinglingsun-zhenling.webp",
+  "icon": "res://assets/item-enemy-lanlinglingsun-lansunfengnang.png",
   "cooldown": 10.5,
   "stamina_cost": 0,
   "spirit_cost": 1,
@@ -21,7 +22,8 @@
   "combat": {
     "source_location": "灵物V2完整方案；2026-11-10用户修订及掉落／阶段确认",
     "art_outline_px": 1,
-    "waste_on_insufficient": true
+    "waste_on_insufficient": true,
+    "action_name": "振翎"
   },
   "effects": [
     {
@@ -34,6 +36,6 @@
     }
   ],
   "material_tags": [
-    "base.material_type.feather"
+    "base.material_type.animal_tissue"
   ]
 }

@@ -63,11 +63,15 @@
   "loot": [
     {
       "item_id": "base.material.jinsuilinghuang_tanzujin",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.jinsuilinghuang_jinwenhuangchi",
-      "chance": 0.25
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.jinsuilinghuang_qingbeijia",
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -80,5 +84,6 @@
     ],
     "battle_background": "res://assets/battle-hepandaotian-jinsuilinghuang.png"
   },
-  "element": "base.element.metal"
+  "element": "base.element.metal",
+  "battle_role": "ordinary"
 }

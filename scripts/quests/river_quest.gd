@@ -42,6 +42,11 @@ static func configuration_error() -> String:
 		return "河湾避兽岔路需要四个节点和三条路线。"
 	if data.scenes.detour.point_id not in access.points or data.scenes.fox_release.point_id not in access.points:
 		return "河湾避兽范围必须保留岔路与旧祠入口。"
+	var path: Dictionary = data.scenes.get("washed_path",{})
+	if path.get("map_id")!=RIVER or path.get("point_id")!=data.scenes.detour.point_id or path.get("to_point")!=data.scenes.fox_release.point_id or path.get("route_id") not in access.routes:
+		return "河湾断路独白必须位于岔路前往旧祠的途中。"
+	if not (path.get("progress") is float or path.get("progress") is int) or not (path.progress>0 and path.progress<1):
+		return "河湾断路独白的路线位置无效。"
 	if not data.get("training_notice") is String or data.training_notice.is_empty(): return "河湾修炼场所提示未配置。"
 	for id: String in data.scenes:
 		var entry: Dictionary = data.scenes[id]
@@ -82,6 +87,7 @@ static func valid(raw: Variant) -> bool:
 		if raw.active in raw.done and not data.scenes[raw.active].get("repeat",false): return false
 		if not MapLoadoutState.valid_map_location(raw.location) or raw.location.is_empty(): return false
 		var scene: Dictionary = data.scenes[raw.active]
+		if raw.active=="washed_path" and "entrance" in raw.done: return false
 		var legacy_traces: bool = raw.active=="traces" and raw.location.point_id==data.scenes.injured.point_id
 		if raw.location.map_id!=scene.map_id or (not scene.get("any_point",false) and not legacy_traces and raw.location.point_id!=scene.point_id and raw.location.point_id not in scene.get("recovery_points",[])): return false
 		for required: String in scene.requires:
@@ -234,6 +240,15 @@ static func detour_active(state: MapLoadoutState, map_id: String) -> bool:
 	var saved := story(state)
 	return (saved.active == "detour" or "detour" in saved.done) and "entrance" not in saved.done
 
+static func washed_path_available(state: MapLoadoutState) -> bool:
+	return story(state).active.is_empty() and _stage_allowed(state,"washed_path")
+
+static func washed_path_trip() -> Dictionary:
+	# The detour has a single route to the shrine. N02 always stops travel for the exit.
+	var scene: Dictionary = data.scenes.washed_path
+	return {"route_id":scene.route_id,"from":scene.point_id,"to":scene.to_point,
+		"progress":scene.progress,"destination":scene.to_point,"pending_destination":""}
+
 static func point_allowed(state: MapLoadoutState, point_id: String) -> bool:
 	if not point_id.begins_with(RIVER + ".point."): return true
 	return not detour_active(state, RIVER) or point_id in data.detour_access.points
@@ -284,7 +299,7 @@ static func _continue_after_reward(next: MapLoadoutState) -> void:
 	else:
 		_finish(next)
 
-static func command(state: MapLoadoutState, path: String, action: String, value := "") -> String:
+static func command(state: MapLoadoutState, path: String, action: String, value := "", trip: Dictionary = {}) -> String:
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
@@ -294,6 +309,13 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 		"acknowledge_training_notice":
 			if not training_notice_pending(next): return ""
 			next.narrative.flags[CULTIVATION_UNLOCKED_FLAG] = true
+		"begin_route":
+			var crossing := washed_path_trip()
+			if value!="washed_path" or not washed_path_available(next) or next.map_location.get("point_id")!=crossing.from:
+				return "当前阶段不能触发断路独白。"
+			for key in ["route_id","from","to","progress","destination"]:
+				if trip.get(key)!=crossing[key]: return "尚未走到旧祠前的断路。"
+			_begin(next,value)
 		"begin":
 			if not data.scenes.has(value): return "河湾对白未配置。"
 			if not saved.active.is_empty(): return "" if saved.active==value else "请先完成当前对白。"
@@ -426,7 +448,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
 	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.webp" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
-		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.webp"}
+		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.png"}
 	return result
 
 static func _clinic_detail(state: MapLoadoutState, result: Dictionary) -> void:

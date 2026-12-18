@@ -145,8 +145,10 @@ func run() -> void:
 	state.restore(checkpoint)
 	var no_roots:=state.growth.duplicate(true)
 	no_roots.roots=[]
-	check(not CultivationGrowth.book_error(no_roots,state.registry.library,state.knowledge,books[0]).is_empty(),"no spiritual root rejected")
-	check(CultivationGrowth.award_book(no_roots,state.registry.library,state.knowledge,books[0],60000)==0,"root guard inside settlement")
+	check(CultivationGrowth.book_error(no_roots,state.registry.library,state.knowledge,books[0]).is_empty(),"zero roots permit study")
+	check(CultivationGrowth.award_book(no_roots,state.registry.library,state.knowledge,books[0],60000)==60000,"unmatched practice is not reduced")
+	state.restore(checkpoint)
+	state.growth.roots=[]
 	var spell_book: String="base.cultivation_book.metal_04"
 	check(state.registry.library.books[spell_book].max_level==8,"eight-stage fixture")
 	state.storage.put(state._unit("test.spellbook",spell_book))
@@ -158,7 +160,7 @@ func run() -> void:
 	unlock.advance(6)
 	check(state.knowledge.level(spell_book)==1,"first stage automatically achieved")
 	var learned:=state.knowledge.learned_spells(state.registry.library)
-	check(not learned.is_empty(),"odd stage unlocks spell")
+	check("base.spell.metal_01" not in learned and not state.can_use_item("base.spell.metal_01", false),"odd stage waits for paid learning")
 	for id: String in learned: check(state.snapshot().owned_units.values().count(id)==1,"learned spell granted exactly once")
 	check(is_equal_approx(state.knowledge.practice_value(spell_book),0.3),"extra practice carries to next stage")
 	var practice_before:=state.knowledge.snapshot()

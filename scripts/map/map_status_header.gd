@@ -1,6 +1,8 @@
 class_name MapStatusHeader
 extends Control
 
+const HeaderAmbient := preload("map_header_ambient.gd")
+const HeaderFeedback := preload("map_header_feedback.gd")
 const BASE_WIDTH := 1920.0
 const PORTRAIT_FRAME_TOP := -1.0 # Shared canvas includes transparent padding above the rim.
 const DEFAULT_TITLE_IMAGE := "res://assets/map-title-qshw-complete.webp"
@@ -74,6 +76,52 @@ var locator_button: MapHeaderUtilityButton
 var _locator_glow: Node2D
 var _save_notice: Label
 var _save_notice_tween: Tween
+var _stones_icon: TextureRect
+var _experience_icon: TextureRect
+var _ambient: HeaderAmbient
+var _feedback: HeaderFeedback
+var _effects_active := false
+var _growth_active := false
+
+func _ready() -> void:
+	set_process(false)
+	visibility_changed.connect(_sync_effects)
+	_sync_effects()
+
+# The map may spend several frames loading a save after the header is built.
+func set_effects_active(active: bool) -> void:
+	_effects_active = active
+	_sync_effects()
+
+func _sync_effects() -> void:
+	var running := _effects_active and is_visible_in_tree()
+	if running == is_processing():
+		return
+	set_process(running)
+	if not running:
+		_ambient.suspend()
+		_feedback.reset()
+		return
+	if _ambient == null:
+		_ambient = HeaderAmbient.new()
+		content.add_child(_ambient)
+		_ambient.configure(self)
+		_feedback = HeaderFeedback.new()
+		content.add_child(_feedback)
+		_feedback.configure(self, _stones_icon, _experience_icon)
+	_feedback.record(state)
+	if _growth_active:
+		_ambient.suspend()
+
+func set_growth_active(active: bool) -> void:
+	_growth_active = active
+	if active and _ambient != null:
+		_ambient.suspend()
+
+func _process(delta: float) -> void:
+	_feedback.advance(delta)
+	if not _growth_active:
+		_ambient.advance(delta)
 
 func show_save_notice(message: String, is_error := false) -> void:
 	if _save_notice == null:
@@ -276,8 +324,8 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	experience.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	spirit_stones_value = _counter_number(spirit_stones, "灵石  ")
 	experience_value = _counter_number(experience, "历练  ")
-	_counter_icon("res://assets/UI-player-status-coin.webp", Vector2(1735, counter_top))
-	_counter_icon("res://assets/UI-player-status-exp.webp", Vector2(1735, counter_top + 32))
+	_stones_icon = _counter_icon("res://assets/UI-player-status-coin.webp", Vector2(1735, counter_top))
+	_experience_icon = _counter_icon("res://assets/UI-player-status-exp.webp", Vector2(1735, counter_top + 32))
 	settings_button = MapHeaderUtilityButton.new()
 	settings_button.name = "SettingsButton"
 	settings_button.position = Vector2(14, 48)
@@ -328,6 +376,11 @@ func set_locator_glow(active: bool) -> void:
 	else:
 		animation.stop()
 
+static func rank_caption(realm_name: String, rank_id: String, layer: int) -> String:
+	if rank_id == "base.cultivation.mortal": return realm_name
+	var phase: String = ["初", "中", "后", "成"][CultivationGrowth.phase_index(layer)]
+	return "%s·%s" % [realm_name.trim_suffix("期"), phase]
+
 func refresh() -> void:
 	if _frame_rank_id != state.cultivation_rank_id or _portrait_gender != state.gender:
 		_portrait_gender = state.gender
@@ -339,11 +392,10 @@ func refresh() -> void:
 		atlas.region = Rect2(Vector2.ZERO, PLAYER_FRAMES.SOURCE_SIZE)
 		portrait_frame.texture = atlas
 		_fit_portrait_frame_top()
-	var rank_text := state.rank_name.get_slice("·", 0).strip_edges()
-	if state.cultivation_rank_id != "base.cultivation.mortal":
-		var layer := int(state.growth.get("layer", 1))
-		var phase: String = ["初", "中", "后", "成"][CultivationGrowth.phase_index(layer)]
-		rank_text = "%s·%s" % [rank_text.trim_suffix("期"), phase]
+		if _ambient != null:
+			_ambient.update_geometry(portrait_frame, int(state.growth.get("realm", 0)))
+	var rank_text := rank_caption(state.rank_name.get_slice("·", 0).strip_edges(),
+			state.cultivation_rank_id, int(state.growth.get("layer", 1)))
 	if hero_name.text != state.display_name or hero_rank.text != rank_text:
 		hero_name.text = state.display_name
 		hero_rank.text = rank_text
@@ -362,6 +414,8 @@ func refresh() -> void:
 		bars[key].step = 0.0
 		bars[key].value = current
 		values[key].text = "%s/%d" % [EffectSystem.number_text(current), maximum]
+	if _feedback != null and is_processing():
+		_feedback.record(state)
 
 func _fit_portrait_frame_top() -> void:
 	# Reserve the full shared canvas, so changing realm never shifts the face.
@@ -475,12 +529,13 @@ func _counter_number(caption: Label, previous_prefix: String) -> Label:
 	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	return number
 
-func _counter_icon(path: String, origin: Vector2) -> void:
+func _counter_icon(path: String, origin: Vector2) -> TextureRect:
 	var texture: Texture2D = load(path)
 	var icon := _image(path, texture.get_image().get_used_rect())
 	icon.position = origin
 	icon.size = Vector2(25, 25)
 	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	return icon
 
 func _identity_serif(label: Label, weight: int) -> void:
 	var font := SystemFont.new()

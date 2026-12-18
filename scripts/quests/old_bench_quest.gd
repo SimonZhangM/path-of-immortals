@@ -237,5 +237,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.repaired
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺","image":"res://assets/map-quyu-qingshizhen.webp"}
+	result.location = {"name":"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺","image":"res://assets/map-quyu-qingshizhen.png"}
 	return result

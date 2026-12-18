@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COPY = Path("output/imagegen/七系功法_56项法术文案.md")
 source = (ROOT / COPY).read_text(encoding="utf-8")
 library = json.loads((ROOT / "data/cultivation_library.json").read_text(encoding="utf-8"))
+growth = json.loads((ROOT / "data/cultivation_growth.json").read_text(encoding="utf-8"))
 target = ROOT / "data/ui/technique_spell_details.json"
 records = {}
 art = {}
@@ -30,6 +31,9 @@ for spell in library["spells"]:
     assert picture["name"] == spell["name"]
     assert (ROOT / picture["icon"].removeprefix("res://")).is_file()
     conditions = numbered(fields[4])
+    index = (rank - 1) // 2
+    assert conditions[1] == f"消耗灵石（灵石图标）{growth['combat_learning_stones'][index]}。"
+    assert conditions[3] == f"消耗历练{growth['combat_learning_experience'][index]}。"
     records[spell["id"]] = {
         "book_id": spell["book_id"], "rank": rank, "name": spell["name"],
         "icon": picture["icon"], "source_document": COPY.as_posix(),
@@ -37,7 +41,8 @@ for spell in library["spells"]:
         "poem": fields[1].strip(), "description": fields[2].strip(),
         "core_points": numbered(fields[3]), "learning_conditions": conditions,
         "required_realm": (rank + 1) // 2,
-        "learning_cost": int(re.search(r"）(\d+)", conditions[1]).group(1)),
+        "learning_cost": growth["combat_learning_stones"][index],
+        "learning_experience": growth["combat_learning_experience"][index],
     }
 assert len(records) == 56
 assert {int(r["source_section"].split("｜", 1)[0]) for r in records.values()} == set(range(1, 57))

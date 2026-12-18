@@ -8,6 +8,12 @@ const SORT_KEYS := ["accepted_at", "accepted_location", "updated_at"]
 const NORMAL_FRAME := "res://assets/UI-task-mid-taskbar1.webp"
 const SELECTED_FRAME := "res://assets/UI-task-mid-taskbar2.webp"
 const COMPLETED_STAMP := "res://assets/UI-task-right-finished1.webp"
+const THUMBNAIL_ASPECT := 460.0 / 307.0
+const CONTENT_INSET := 20
+const HEADER_ROW_TOP := 30
+const TITLE_HEIGHT := 50.0
+# Align the visible artwork with the inventory's storage-panel title.
+const TITLE_PANEL_INSET := Vector2(12, 12.75)
 var definitions: Dictionary
 var entries: Array = []
 var category_id := "all"
@@ -16,7 +22,6 @@ var sort_key := "accepted_at"
 var sort_button: OptionButton
 var rows: VBoxContainer
 var cards: Dictionary = {}
-var title_label: Label
 
 func _init() -> void:
 	name = "TaskList"
@@ -26,8 +31,8 @@ func _init() -> void:
 	var margins := MarginContainer.new()
 	margins.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for edge in ["left", "right", "top", "bottom"]:
-		margins.add_theme_constant_override("margin_" + edge, 20)
-	margins.add_theme_constant_override("margin_top", 30)
+		margins.add_theme_constant_override("margin_" + edge, CONTENT_INSET)
+	margins.add_theme_constant_override("margin_top", HEADER_ROW_TOP)
 	add_child(margins)
 	margins.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var column := VBoxContainer.new()
@@ -39,13 +44,20 @@ func _init() -> void:
 	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	heading.add_theme_constant_override("separation", 10)
 	column.add_child(heading)
-	var diamond := preload("res://scripts/ui/task_heading_diamond.gd").new()
-	heading.add_child(diamond)
-	var heading_font := SystemFont.new()
-	heading_font.font_names = PackedStringArray(["KaiTi", "楷体", "serif"])
-	title_label = _label("任务列表", heading_font, 28, Color("e8c880"))
-	title_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	heading.add_child(title_label)
+	var title_slot := Control.new()
+	title_slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	heading.add_child(title_slot)
+	var title_art := TextureRect.new()
+	title_art.name = "TaskListTitleArtwork"
+	title_art.texture = BattleActionButton.trimmed_art("res://assets/UI-title-renwuliebiao.png")
+	title_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	title_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	title_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	title_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_art.size = title_art.texture.get_size() * (TITLE_HEIGHT / title_art.texture.get_height())
+	title_art.position = TITLE_PANEL_INSET - Vector2(CONTENT_INSET, HEADER_ROW_TOP)
+	title_slot.add_child(title_art)
 	sort_button = OptionButton.new()
 	sort_button.name = "TaskSort"
 	sort_button.custom_minimum_size = Vector2(174, 40)
@@ -176,7 +188,7 @@ func _build_card(entry: Dictionary) -> void:
 	thumbnail.z_index = 1
 	thumbnail.texture = load(entry.image) if not str(entry.get("image", "")).is_empty() else null
 	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	thumbnail.stretch_mode = TextureRect.STRETCH_SCALE
+	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	thumbnail.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mask := ShaderMaterial.new()
@@ -199,9 +211,8 @@ func _build_card(entry: Dictionary) -> void:
 	button.add_child(frame)
 	_refresh_card_frame(button)
 	button.resized.connect(func():
-		# Keep the photo's left edge and vertical center fixed; scale by row height.
-		thumbnail.size = thumbnail.texture.get_size() * (button.size.y / thumbnail.texture.get_height()) if thumbnail.texture!=null else Vector2(button.size.y*1.5,button.size.y)
-		thumbnail.position = Vector2(0, (button.size.y-thumbnail.size.y)*0.5)
+		# A wide illustration must not push the text column to the right.
+		thumbnail.size = Vector2(button.size.y*THUMBNAIL_ASPECT,button.size.y)
 		padding.add_theme_constant_override("margin_left", int(ceil(thumbnail.size.x+10.0)))
 		var frame_scale := button.size / Vector2(795,140)
 		frame.position = -Vector2(18,16) * frame_scale

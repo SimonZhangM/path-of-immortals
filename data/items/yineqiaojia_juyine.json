@@ -1,0 +1,44 @@
+{
+  "id": "base.organ.yineqiaojia_juyine",
+  "name": "锯银颚",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "武器部件"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-yineqiaojia-juyine.png",
+  "cooldown": 4,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "盘根幽窟灵物设计 2026-12-17",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "合颚",
+    "hit_chance": 0.9,
+    "physical_attack": true,
+    "resource_bonuses": {
+      "stamina": 6
+    }
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 10,
+      "damage_type": "穿刺"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.keratin"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "id": "base.enemy.zhaoyinglingbang",
+  "name": "照影灵蚌",
+  "art_profile": "base.enemy.zhaoyinglingbang",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 70,
+  "max_stamina": 20,
+  "max_spirit": 12,
+  "innate_armor_type": "重甲",
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.zhaoyinglingbang_hekejin",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.zhaoyinglingbang_jingshabangke",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.zhaoyinglingbang_zhaoyingzhu",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.zhaoyinglingbang_naquansai",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.zhaoyinglingbang_hekejin",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.zhaoyinglingbang_jingshabangke",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.zhaoyinglingbang_zhaoyingzhu",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "水栖灵物",
+    "description": "两瓣厚壳嵌着深碧晶砂，外沿泛白，壳缝只露一线淡粉。它从浅滩滤取晶砂，把攒下的砂附在珠影上。第二道水光离壳的瞬间，壳沿就会暗下一圈。",
+    "traits": [
+      "晶砂固壳",
+      "耗甲双珠"
+    ],
+    "battle_background": "res://assets/battle-pangenyouku-zhaoyinglingbang.png"
+  },
+  "element": "base.element.water",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 18,
+    "experience": 7
+  }
+}

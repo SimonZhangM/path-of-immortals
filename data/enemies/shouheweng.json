@@ -63,15 +63,15 @@
   "loot": [
     {
       "item_id": "base.material.shouheweng_bangxinmu",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.shouheweng_chennianlingdao",
-      "chance": 0.25
+      "chance": 0.33
     },
     {
       "item_id": "base.material.shouheweng_shouhecaoxin",
-      "chance": 0.25
+      "chance": 0.33
     }
   ],
   "presentation": {
@@ -84,5 +84,6 @@
     ],
     "battle_background": "res://assets/battle-hepandaotian-shouheweng.png"
   },
-  "element": "base.element.wood"
+  "element": "base.element.wood",
+  "battle_role": "boss"
 }

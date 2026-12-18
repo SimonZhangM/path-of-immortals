@@ -219,7 +219,11 @@ func _bar(rect: Rect2, first: Color, last: Color) -> CultivationProgressBar:
 	_place(bar,rect)
 	return bar
 
+func _exit_tree() -> void:
+	if session!=null and session.changed.is_connected(refresh): session.changed.disconnect(refresh)
+
 func present(value: MapCultivationSession) -> void:
+	if value == null: return
 	if session!=null and session.changed.is_connected(refresh): session.changed.disconnect(refresh)
 	session=value
 	session.changed.connect(refresh)
@@ -248,9 +252,9 @@ func refresh() -> void:
 	var complete:=session.elapsed_days>=session.duration_days
 	heading.text="修炼已满" if complete else ("准备修炼" if not session.started else ("修炼暂停" if session.paused else "修炼中"))
 	day_label.text="%d/%d天" % [session.elapsed_days,session.duration_days]
-	if session.loadout!=null: day_label.text="%s/%d天" % [CultivationGrowth.display(session.elapsed_days+int(session.loadout.growth.day_usec)/60000000.0),session.duration_days]
+	if session.loadout!=null: day_label.text="%s/%d天" % [CultivationGrowth.display(session.elapsed_days+int(session.loadout.growth.get("day_usec",0))/60000000.0),session.duration_days]
 	day_bar.ratio=float(session.elapsed_days)/maxi(1,session.duration_days)
-	if session.loadout!=null and not complete: day_bar.ratio+=(int(session.loadout.growth.day_usec)/60000000.0)/maxi(1,session.duration_days)
+	if session.loadout!=null and not complete: day_bar.ratio+=(int(session.loadout.growth.get("day_usec",0))/60000000.0)/maxi(1,session.duration_days)
 	cultivation_caption.text=session.cultivation_progress.get("caption","")
 	cultivation_bar.ratio=session.cultivation_progress.get("ratio",0.0)
 	cultivation_percent.text="＋"+CultivationGrowth.display(session.cultivation_gain/100.0)
@@ -268,7 +272,9 @@ func refresh() -> void:
 	technique_slot_image.visible=technique_slot.visible and not technique.is_empty()
 	technique_slot_caption.visible = technique_slot.visible
 	technique_slot_caption.text = "选择功法" if technique.is_empty() else "调整本次修习"
-	if not technique.is_empty(): technique_slot_image.texture=load(technique.icon)
+	if not technique.is_empty():
+		var icon_path := str(technique.get("icon",""))
+		technique_slot_image.texture=load(icon_path) if not icon_path.is_empty() and ResourceLoader.exists(icon_path) else null
 	technique_caption.tooltip_text="点击书名切换查看本次并修的功法"
 
 func _percentage(progress: Dictionary) -> String:
