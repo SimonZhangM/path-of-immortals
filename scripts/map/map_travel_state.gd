@@ -81,6 +81,10 @@ func configure(points: Dictionary, edges: Array[Dictionary], start_id: String, w
 	journey_node_count = 0
 	return ""
 
+func current_route_id() -> String:
+	if mode == "idle" or _edge_index >= _path.size(): return ""
+	return _path[_edge_index].id
+
 func shortest_path(start_id: String, target_id: String) -> Array[Dictionary]:
 	if hidden_points.has(target_id): return []
 	if not node_positions.has(start_id) or not node_positions.has(target_id) or start_id == target_id:

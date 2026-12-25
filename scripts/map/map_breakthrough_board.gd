@@ -7,6 +7,7 @@ var _cooldown_at_usec := 0
 const CD_DESIGN_SCALE := 2560.0 / 1920.0
 
 func configure(model: MapLoadoutState) -> void:
+	links_enabled = false
 	super.configure(model)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_ARROW

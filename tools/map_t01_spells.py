@@ -4,6 +4,11 @@ import json
 import re
 from pathlib import Path
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT = Path(__file__).resolve().parents[1]
 CORE = 'docs/01_核心定案_七系功法与战斗规则.md'
 CATALOG = {
@@ -28,7 +33,7 @@ SPECIAL = {
 }
 
 def export():
-    core = (ROOT / CORE).read_text(encoding='utf-8')
+    core = batch.read_text(ROOT / CORE, encoding='utf-8')
     sections = re.split(r'(?=^### )', core, flags=re.M)
     books, spells, sources = [], [], {}
     lines = ['# T01 七系35书／56术实施映射', '',
@@ -36,7 +41,7 @@ def export():
              '当前实现与边界见[第二批清单](t01_书术与控制实施清单_2026-09-29.md)，运行参数在[data/cultivation_library.json](../data/cultivation_library.json)，逐项来源在[映射JSON](sources/t01_spell_implementation.json)。56术基础版与双分支已校验，全部56术经实际入口发动；不代表穷尽全部组合。连携相关分支明确停用，七技艺书仅注册与学习；成长进度、技艺生产、完整界面及跨战流程后续。', '']
     for element, (label, names, techniques) in CATALOG.items():
         path = f'docs/archive/seven-elements-20260922/{element}-cultivation-design-2026-09-22.md'
-        original = (ROOT / path).read_text(encoding='utf-8')
+        original = batch.read_text(ROOT / path, encoding='utf-8')
         sources[path] = hashlib.sha256((ROOT / path).read_bytes()).hexdigest()
         def locate(name):
             matches = [i for i, line in enumerate(original.splitlines(), 1) if name in line]
@@ -69,8 +74,10 @@ def export():
     assert len(books) == 35 and len(spells) == 56
     assert len({r['id'] for r in books + spells}) == 91
     result = dict(core=CORE, runtime_catalog='data/cultivation_library.json', implementation_record='docs/t01_书术与控制实施清单_2026-09-29.md', sources=sources, books=books, spells=spells)
-    (ROOT/'docs/sources/t01_spell_implementation.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-    (ROOT/'docs/t01_书术映射_2026-09-29.md').write_text('\n'.join(lines),encoding='utf8')
+    batch.stage(ROOT/'docs/sources/t01_spell_implementation.json', json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    batch.stage(ROOT/'docs/t01_书术映射_2026-09-29.md', '\n'.join(lines),encoding='utf8')
     print('Mapped 35 books / 56 spells with current implementation status; no inventory or learning grants.')
 
-if __name__ == '__main__': export()
+if __name__ == '__main__':
+    export()
+    batch.finish(cli)

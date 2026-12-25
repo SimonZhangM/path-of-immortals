@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SAVE := "res://artifacts/t01-entry-inventory.json"
+var save_path := "res://artifacts/t01-entry-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 var checks := 0
 var failures := 0
 
@@ -36,58 +36,83 @@ func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.size = Vector2i(2560,1440)
-	for suffix in ["", ".tmp", ".bak"]:
-		if FileAccess.file_exists(SAVE + suffix): DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE + suffix))
 	var map: Control = load("res://scenes/maps/qingshihewan.tscn").instantiate()
-	map.inventory_save_path = SAVE
+	map.inventory_save_path = save_path
 	root.add_child(map)
 	await settle()
 	check(map.startup_error.is_empty(), "F5 actual map startup")
 	if not map.startup_error.is_empty():
 		quit(1)
 		return
-	check(map.loadout.snapshot().owned_units.size() == 115, "F5 all115 immediately owned")
+	var expected := {}
+	for record: Dictionary in map.loadout.records.values():
+		if record.get("grant_on_start", true):
+			for index in int(record.quantity):
+				expected["owned.%s.%d" % [record.id, index]] = record.id
+	check(map.loadout.snapshot().owned_units == expected, "F5 only grants configured initial units")
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_I
 	key.pressed = true
 	root.push_input(key, true)
 	await settle()
 	check(map.is_inventory_open(), "I opens real inventory")
-	check(map.inventory_catalog.visible_entries().size() == 115, "actual inventory lists115")
+	map.inventory_catalog.reset_filters("all")
+	var visible := {}
+	for row: Dictionary in map.inventory_catalog.visible_entries():
+		visible[row.storage_id] = row.quantity
+	var stored := {}
+	for row: Dictionary in map.loadout.storage.entries():
+		stored[row.instance_id] = row.units.size()
+	check(not stored.is_empty() and visible == stored, "all carried stacks and quantities listed")
 	await capture("map-inventory")
 	check(map.loadout.add_reward({"id":"base.map_reward.entry_fixture","item_id":"base.map_item.hemostatic_pill","quantity":11}).is_empty(), "isolated stack stock")
+	var after_use: Dictionary = map.loadout.snapshot().owned_units.duplicate()
+	check(after_use.size() == expected.size() + 11, "fixture adds exactly eleven units")
+	map.inventory_catalog.set_filter("collection", "consumable")
+	map.inventory_catalog.set_filter("category", "pill")
 	map.inventory_catalog.set_filter("search", "止血丹")
 	await settle()
-	var card: MapInventoryItemCard = map.inventory_screen.grid.get_child(0)
-	check(card.quantity_picker != null, "map quantity picker present")
+	var card: MapInventoryItemCard
+	for entry: MapInventoryItemCard in map.inventory_screen.grid.get_children():
+		if entry.entry.id == "base.map_item.hemostatic_pill": card = entry
+	check(card != null and card.quantity_picker != null, "map quantity picker present")
+	if card == null or card.quantity_picker == null:
+		quit(1)
+		return
 	card.quantity_picker.value = 4
 	var rect := card.quantity_picker.get_global_rect()
 	await click(rect.position + Vector2(rect.size.x-6,rect.size.y*0.25))
 	check(card.selected_quantity() == 5 and not root.gui_is_dragging(), "map spin arrow selects5 without dragging card")
 	await click(card.get_global_rect().get_center(), MOUSE_BUTTON_RIGHT)
 	check(map.loadout.inventory.get_instances().size() == 1 and map.loadout.inventory.get_instances()[0].units.size() == 5, "map right click equips chosen quantity")
+	var map_stats: Dictionary = map.player_status.battle_snapshot()
 	map.set_inventory_open(false)
 	await settle()
 	map.queue_free()
 	await settle()
 	var scene: Node = load("res://scenes/main/main.tscn").instantiate()
 	var manager: GameManager = scene.get_node("GameManager")
-	manager.loadout_save_path = SAVE
+	manager.loadout_save_path = save_path
 	root.add_child(scene)
 	manager.set_process(false)
 	await settle()
 	var ui: Control = scene.get_node("MainUI")
 	check(manager.startup_error.is_empty() and manager.simulation.t01 != null, "F6 loads shared rules and saved map layout")
-	check(manager.party[0].spirit == 50 and manager.party[0].definition.max_stamina == 50 and manager.party[0].stamina == 55, "approved spirit50; original stamina50 plus board5 unchanged")
+	check(manager.party[0].spirit == map_stats.resources.spirit and manager.party[0].stamina == map_stats.resources.stamina, "battle restores map resources")
+	check(manager.party[0].definition.max_stamina == map_stats.character.max_stamina, "battle restores map stamina limit")
 	manager.set_adjustment(true)
 	ui.storage_panel.catalog.set_filter("collection", "consumable")
 	ui.storage_panel.catalog.set_filter("category", "pill")
 	await settle()
 	var stock_id := "owned.base.map_item.hemostatic_pill.0"
+	check(after_use.erase(stock_id), "consumption fixture includes original unit")
 	var storage_card: BattleInventoryItemCard
 	for entry: BattleInventoryItemCard in ui.storage_panel.cards.values():
 		if entry.entry.id == "base.map_item.hemostatic_pill": storage_card = entry
 	check(storage_card != null and storage_card.quantity_picker != null, "battle quantity picker")
+	if storage_card == null or storage_card.quantity_picker == null:
+		quit(1)
+		return
 	(ui.storage_panel.grid.get_parent() as ScrollContainer).ensure_control_visible(storage_card)
 	await settle()
 	storage_card.quantity_picker.value = 1
@@ -98,7 +123,10 @@ func run() -> void:
 	check(manager.party[0].inventory.get_instances()[0].units.size() == 7, "battle chosen quantity merges into same item cell")
 	ui.storage_panel.catalog.set_filter("category", "throwable")
 	await settle()
-	check(ui.storage_panel.cards.size() == 5, "five blank-image throwable cards accessible")
+	var thrown := {}
+	for row: Dictionary in manager.storage.entries():
+		if manager.registry.get_item(row.item_id).category == "throwable": thrown[row.instance_id] = true
+	check(not thrown.is_empty() and ui.storage_panel.cards.size() == thrown.size() and ui.storage_panel.cards.values().all(func(item): return thrown.has(item.entry.storage_id)), "all carried throwables accessible")
 	await capture("battle-storage")
 	manager.set_adjustment(false)
 	manager.party[0].hp = 20
@@ -111,21 +139,29 @@ func run() -> void:
 	manager.simulation.t01.apply_status(manager.party[0],"雷蕴",10,manager.party[0],manager.simulation.state.time_usec)
 	manager._process(0)
 	await settle()
-	check(ui.ally_panel.combat_status.text.contains("反锋 3") and ui.ally_panel.combat_status.text.contains("雷盾 80"), "authoritative status and shield display")
+	var icons: BattleStatusIcons = ui.ally_panel.status_icons
+	var shield := EffectSystem.number_text(manager.party[0].thunder_shields.front()) if not manager.party[0].thunder_shields.is_empty() else ""
+	check(icons.slots["反锋"].visible and icons.counts["反锋"].text == "3", "counter stacks displayed")
+	check(not shield.is_empty() and icons.slots["雷盾"].visible and icons.counts["雷盾"].text == shield, "authoritative shield displayed")
 	await capture("battle-state")
 	var log_button: Button = ui.find_child("BattleLogButton",true,false)
 	manager.pause_battle()
 	await settle()
 	await click(log_button.get_global_rect().get_center())
-	check(ui._log_panel.visible and ui._battle_log.text().contains("止血丹") and ui._battle_log.text().contains("恢复80点雷盾"), "clickable battle log shows use/recovery/shield")
+	check(ui._log_panel.visible and ui._battle_log.text().contains("止血丹") and ui._battle_log.text().contains("恢复%s点雷盾" % shield), "clickable battle log shows use/recovery/shield")
 	await capture("battle-log")
 	var content := ContentRegistry.new()
 	content.load_base_content()
-	var reloaded: MapLoadoutState = MapLoadoutStore.create_state(content,content.get_board("base.board.bag")).state
-	check(MapLoadoutStore.load_into(reloaded,SAVE).is_empty(), "reload actual consumption save")
-	check(reloaded.snapshot().owned_units.size() == 125 and not reloaded.snapshot().owned_units.has(stock_id), "consumed original unit absent; other125 preserved")
+	var created := MapLoadoutStore.create_state(content,content.get_board("base.board.bag"))
+	check(created.error.is_empty(), "reload catalog: " + created.error)
+	if not created.error.is_empty():
+		quit(1)
+		return
+	var reloaded: MapLoadoutState = created.state
+	check(MapLoadoutStore.load_into(reloaded,save_path).is_empty(), "reload actual consumption save")
+	check(reloaded.snapshot().owned_units == after_use, "only the consumed original unit is absent")
 	check(reloaded.inventory.get_instances()[0].units.size() == 6, "battle transfer persists remaining equipped stack")
-	check(MapLoadoutStore.load_into(reloaded,SAVE).is_empty() and reloaded.snapshot().owned_units.size() == 125, "second reload does not regift")
+	check(MapLoadoutStore.load_into(reloaded,save_path).is_empty() and reloaded.snapshot().owned_units == after_use, "second reload does not regift")
 	scene.queue_free()
 	await settle()
 	await create_timer(0.2).timeout

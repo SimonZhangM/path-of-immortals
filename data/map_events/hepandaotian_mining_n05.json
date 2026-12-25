@@ -6,7 +6,7 @@
   "title": "砾岸玉脉",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-hepandaotian-lianyumai.png",
-    "description": "水退后，河岸露出一排碎岩。石皮裂开处，隐隐透出粗灵玉的光泽。",
+    "description": "水退后露出一排碎岩，裂缝里隐现粗灵玉的光泽。",
     "notes": {
       "base.gathering.mining_shallow": "轻敲松动的石皮，\n取出表层粗灵玉。",
       "base.gathering.mining_vein": "沿着玉脉开凿，\n剥下成块的玉料。",

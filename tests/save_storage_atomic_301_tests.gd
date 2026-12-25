@@ -82,13 +82,46 @@ func run() -> void:
 	base_state.set_map_location("base.map.quyu.qingshizhen", "base.map.quyu.qingshizhen.point.n01")
 	base_snapshot = base_state.snapshot()
 
+	_test_formal_growth()
 	_test_a1_atomic_tmp_cleanup()
+	if OS.get_name() == "Windows": _test_locked_replacements()
 	_test_a2_manual_achievements_and_adopt_isolation()
 	_test_a3_session_id_clock_stop_and_playtime(playtime_node)
 	_test_a4_path_normalization()
 	_test_a5_corrupted_save_info_and_cache()
 	_test_a6_preview_files_guardrails()
+	_test_recorded_time()
+	_test_retry_session(playtime_node)
 	_finish()
+
+func _test_formal_growth() -> void:
+	var actor := _make_state()
+	var path := dir_path.path_join("formal.json")
+	var before := actor.snapshot()
+	for condition in ["absent", "empty", "hp", "stamina", "spirit", "no roots", "six roots", "duplicate"]:
+		var raw := before.duplicate(true)
+		match condition:
+			"absent": raw.erase("growth")
+			"empty": raw.growth = {}
+			"no roots": raw.growth.roots = []
+			"six roots": raw.growth.roots = CultivationGrowth.ELEMENTS.slice(0, 6)
+			"duplicate": raw.growth.roots = ["water", "water"]
+			_: raw.growth.resources.erase(condition)
+		check(Files.write(path, raw) == OK, "write damaged formal fixture " + condition)
+		var hash_before := FileAccess.get_sha256(path)
+		check(not MapLoadoutStore.load_into(actor, path, actor.initial_growth()).is_empty(), "reject formal " + condition)
+		check(actor.snapshot() == before and FileAccess.get_sha256(path) == hash_before, "preserve actor and file " + condition)
+	var damaged := _make_state()
+	damaged.growth = {}
+	var original := FileAccess.get_sha256(path)
+	check(not MapLoadoutStore.save(damaged, path).is_empty() and FileAccess.get_sha256(path) == original, "no template on save")
+	check(not MapLoadoutStore.candidate(damaged).error.is_empty(), "no template in a command candidate")
+	var compatible := before.duplicate(true)
+	compatible.growth.erase("experience")
+	compatible.growth.resources.hp = 0
+	compatible.growth.roots = CultivationGrowth.ELEMENTS.slice(0, 5)
+	actor.growth.experience = 109
+	check(actor.restore(compatible).is_empty() and actor.growth.experience == 0 and actor.growth.resources.hp == 0, "missing experience defaults independently, zero HP is real")
 
 func _test_a1_atomic_tmp_cleanup() -> void:
 	var atomic_path := dir_path.path_join("atomic_target.json")
@@ -136,6 +169,40 @@ func _test_a1_atomic_tmp_cleanup() -> void:
 	check(not CultivationStore.save(state.knowledge, cult_path).is_empty(), "CultivationStore fails cleanly when .bak is blocked")
 	check(not FileAccess.file_exists(cult_path + ".tmp"), "CultivationStore cleans .tmp on failure")
 	_remove_tree(cult_bak_dir)
+
+func _test_locked_replacements() -> void:
+	# Windows read handles allow staging a new file but block renaming the original.
+	var state := _make_state(404)
+	var paths := [dir_path + "manual.json", dir_path + "locked_quick.json", dir_path + "live.json", dir_path + "learning.json"]
+	var writers := [
+		func(path): return Files.write(path, {"v": 3}) == OK,
+		func(path): return Files.write(path, {"v": 3}) == OK,
+		func(path): return MapLoadoutStore.save(state, path).is_empty(),
+		func(path): return CultivationStore.save(state.knowledge, path).is_empty(),
+	]
+	for index in paths.size():
+		var path: String = paths[index]
+		check(Files.write(path, {"v": 1}) == OK and Files.write(path, {"v": 2}) == OK, "seed distinct versions " + path)
+		var original := FileAccess.get_sha256(path)
+		var backup := FileAccess.get_sha256(path + ".bak")
+		for locked: String in [path, path + ".bak"]:
+			var handle := FileAccess.open(locked, FileAccess.READ)
+			check(handle != null and not writers[index].call(path), "locked save rejects replacement " + locked)
+			if handle != null: handle.close()
+			check(FileAccess.get_sha256(path) == original and FileAccess.get_sha256(path + ".bak") == backup, "both versions preserved " + locked)
+			check(not FileAccess.file_exists(path + ".tmp"), "no staged file after failure " + locked)
+		check(writers[index].call(path) and FileAccess.get_sha256(path + ".bak") == original, "retry rotates exactly once " + path)
+	# Fail the final rename after two complete replacements, including their backups.
+	var hashes := {}
+	for path: String in paths.slice(0, 3):
+		for suffix in ["", ".bak"]: hashes[path + suffix] = FileAccess.get_sha256(path + suffix)
+	var lock := FileAccess.open(paths[0], FileAccess.READ)
+	check(lock != null and Files.write_arrival(paths[2], {"v":4}, {paths[1]:{"v":4}, paths[0]:{"v":4}}) != OK, "late arrival failure")
+	if lock != null: lock.close()
+	for path: String in hashes:
+		check(FileAccess.get_sha256(path) == hashes[path], "arrival rollback preserves " + path)
+	for entry in DirAccess.get_files_at(dir_path):
+		if entry.ends_with(".tmp") or entry.contains(".rollback-"): check(false, "unexpected residue " + entry)
 
 func _test_a2_manual_achievements_and_adopt_isolation() -> void:
 	var working := Slots.working_path()
@@ -264,8 +331,15 @@ func _test_a4_path_normalization() -> void:
 	var state := _make_state(888)
 	check(Ops.store_manual(catalog, state, manual_user, manual_abs_win).is_empty(), "store_manual accepts globalized equivalent of registered slot")
 	check(int(Files.read(manual_user).spirit_stones) == 888, "store_manual wrote to normalized slot")
+	var preference := ConfigFile.new()
+	preference.set_value("technique", "last_book_id", "base.cultivation_book.wood_03")
+	check(preference.save(manual_user + Slots.TECHNIQUE_VIEW_SUFFIX)==OK, "seed slot-local view")
 	check(Ops.delete_slot(catalog, manual_abs_win).is_empty(), "delete_slot accepts globalized equivalent of registered slot")
 	check(not FileAccess.file_exists(manual_user), "delete_slot removed target via normalized path")
+	check(not FileAccess.file_exists(manual_user + Slots.TECHNIQUE_VIEW_SUFFIX), "reusing the deleted slot cannot inherit a previous view")
+
+	check(preference.save(manual_user + Slots.TECHNIQUE_VIEW_SUFFIX)==OK, "seed orphan view without a save")
+	check(not Ops.delete_slot(catalog, manual_abs_win).is_empty() and FileAccess.file_exists(manual_user + Slots.TECHNIQUE_VIEW_SUFFIX), "preference alone does not constitute a deletable save")
 
 	# SaveMetadata.current_playtime_ms matches normalized path.
 	var work_user := norm_dir.path_join("custom_work.json")
@@ -329,6 +403,86 @@ func _test_a6_preview_files_guardrails() -> void:
 	check(FileAccess.file_exists(active_img), "prune retains active preview image")
 	check(not FileAccess.file_exists(stale_img), "prune removes stale 64-hex preview even when called with .bak path")
 	check(FileAccess.file_exists(inflight_tmp), "prune ignores in-flight .tmp.webp")
+
+func _test_recorded_time() -> void:
+	var catalog := Catalog.new()
+	catalog.index_path = dir_path.path_join("clock_slots.json")
+	catalog.legacy_path = Slots.auto_path
+	catalog.manual_directory = dir_path
+	var state := _make_state()
+	var raw := state.snapshot()
+	var work := Slots.working_path()
+	var quick := Slots.quick_path()
+	for flag in ["false", null, {}, [], 1, false, true]:
+		raw.save_info = {"playtime_ms": 55555, "playtime_complete": flag}
+		check(Files.write(work, raw) == OK, "seed playtime flag")
+		var digest := FileAccess.get_sha256(work)
+		var row := catalog.describe(work, 3)
+		var complete: bool = flag is bool and flag
+		check(row.duration == "00:00:55" and row.duration_note.contains("此前时长未记录") == (not complete), "list accepts only a boolean history flag")
+		Meta.start(work)
+		check(Meta.base_ms == 55555 and Meta.complete_history == complete and FileAccess.get_sha256(work) == digest, "clock keeps valid milliseconds without rewriting the source on start")
+		Meta.stop()
+	var limit := Meta.Achievements.LIMIT
+	for invalid in [-1, 123.75, limit + 1, "120000", INF, NAN]:
+		raw.save_info = {"playtime_ms": invalid, "playtime_complete": true}
+		raw.achievements.counters.playtime_ms = 0
+		check(Meta.recorded_time(raw) == {"ms": -1, "complete": false}, "invalid time with no evidence stays unknown")
+		raw.achievements.counters.playtime_ms = 120000
+		check(Meta.recorded_time(raw) == {"ms": 120000, "complete": false}, "fall back to a verified ledger value")
+	raw.save_info = {"save_kind": "quick", "playtime_ms": limit + 1000, "playtime_complete": true}
+	check(Files.write(quick, raw) == OK and catalog.describe(quick, 1).duration == "00:02:00", "list falls back to ledger on overflow")
+	var before := FileAccess.get_sha256(quick)
+	check(MapLoadoutStore.load_into(state, quick).is_empty() and MapLoadoutStore.adopt_session(state, quick).error.is_empty(), "adopt snapshot with excessive metadata")
+	Meta.start(work)
+	check(Meta.base_ms == 120000 and not Meta.complete_history and FileAccess.get_sha256(quick) == before, "adoption normalizes the working copy only")
+	Meta.stop()
+	raw.save_info.playtime_ms = limit
+	check(Files.write(quick, raw) == OK and MapLoadoutStore.load_into(state, quick).is_empty(), "load legal time ceiling")
+	check(MapLoadoutStore.adopt_session(state, quick).error.is_empty(), "adopt legal ceiling")
+	Meta.start(work)
+	Meta.started_ms -= 1500
+	check(Meta.current_playtime_ms(work) == limit and Meta.complete_history, "elapsed time saturates at the ledger limit")
+	var settings := root.get_node("GameSettings")
+	settings.apply_values({"quick_save": true, "auto_save": true}, false)
+	check(Checkpoints.commit_arrival(state, work, true).is_empty(), "working, quick and auto arrival at ceiling")
+	var manual: String = catalog.next_manual_slot().path
+	check(Ops.store_manual(catalog, state, work, manual).is_empty(), "manual save at ceiling")
+	for path: String in [work, quick, Slots.auto_path, manual]:
+		var saved := Files.read(path)
+		check(saved.save_info.playtime_ms == limit and saved.achievements.counters.playtime_ms == limit and MapLoadoutStore.load_into(state, path).is_empty(), "readable capped snapshot " + path)
+	Meta.stop()
+	settings.apply_values({"quick_save": false, "auto_save": false}, false)
+
+func _test_retry_session(clock: Node) -> void:
+	var settings := root.get_node("GameSettings")
+	settings.apply_values({"quick_save": true}, false)
+	var state := _make_state(515)
+	var work := Slots.working_path()
+	var quick := Slots.quick_path()
+	check(Files.write(work, state.snapshot()) == OK, "new working character")
+	Meta.start(work)
+	check(DirAccess.make_dir_absolute(quick + ".tmp") == OK, "block first-frame quick save")
+	Checkpoints.after_action(state, work, "first_frame")
+	check(DirAccess.remove_absolute(quick + ".tmp") == OK, "restore quick save path")
+	clock._process(0.0)
+	check(Checkpoints.pending_quick.get("spirit_stones") == 515 and Checkpoints.retry_seconds == 5.0, "first tick preserves this session's failed checkpoint")
+	settings.set_application_focus(false)
+	clock._process(6.0)
+	check(Checkpoints.retry_seconds == 5.0 and clock.elapsed == 0.0, "background holds both timers")
+	settings.set_application_focus(true)
+	clock._process(5.0)
+	check(Checkpoints.retry_seconds > 0.0 and clock.elapsed < 5.0, "activation frame cannot charge a background gap")
+	check(Checkpoints.flush_pending(work) and Files.read(quick).save_info.checkpoint_reason == "first_frame", "retained checkpoint can commit")
+	var digest := FileAccess.get_sha256(quick)
+	check(DirAccess.make_dir_absolute(quick + ".tmp") == OK, "block outgoing session")
+	Checkpoints.after_action(state, work, "outgoing")
+	check(DirAccess.remove_absolute(quick + ".tmp") == OK and not Checkpoints.pending_quick.is_empty(), "outgoing retry queued")
+	Meta.stop()
+	Meta.start(work)
+	check(not Checkpoints.flush_pending(work) and Checkpoints.pending_quick.is_empty() and FileAccess.get_sha256(quick) == digest, "same working path cannot flush a previous session before first tick")
+	Meta.stop()
+	settings.apply_values({"quick_save": false}, false)
 
 func _finish() -> void:
 	Meta.stop()

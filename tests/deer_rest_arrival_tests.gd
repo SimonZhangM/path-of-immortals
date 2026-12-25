@@ -1,5 +1,11 @@
 extends "res://tests/deer_rest_quest_tests.gd"
 
+func via_slope() -> void:
+	arrive(10)
+	# The slope can open gathering on the way to the tree.
+	if map.event_state.phase=="gathering": map._cancel_gathering()
+	check(not map.travel.paused and not map.event_state.is_active(),"free to leave the slope")
+
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/marker-arrival-20261112/run-%d/"%Time.get_ticks_usec()
@@ -30,7 +36,7 @@ func run() -> void:
 	check(map.deer_rest_controller.signs.entries[Deer.data.tree.point_id].overlay.visible and Deer.data.tree.point_id.ends_with("n09"),"yellow marker moves to screenshot N09")
 	arrive(11)
 	check(not map.event_state.is_active(),"N11 remains locked after deer conversation")
-	arrive(10)
+	via_slope()
 	check(map.travel.request_destination(Deer.data.tree.point_id),"real route to tree is walkable")
 	map.travel.advance(100)
 	check(map.travel.current_node_id==Deer.data.tree.point_id and Deer.story(state).active=="inspect" and map.travel.paused,"walking onto yellow tree marker starts investigation")
@@ -41,7 +47,7 @@ func run() -> void:
 	finish_deer()
 	await settle()
 	check(not map.event_state.is_active() and not map.travel.paused,"leave stays free on the marked node")
-	arrive(10)
+	via_slope()
 	check(map.travel.request_destination(Deer.data.tree.point_id),"return route available")
 	map.travel.advance(100)
 	check(Deer.story(state).active=="decision" and Deer.story(state).choice_pending,"revisit marked tree automatically reopens choice")
@@ -67,13 +73,13 @@ func run() -> void:
 	check(MapEventRegistry.is_unlocked(state,ordinary),"completed old progress also unlocks original encounter")
 	arrive(11)
 	check(map.event_state.phase=="encounter" and map.event_state.active_id==ordinary.id,"restored N11 original encounter opens on arrival")
-	check(map.event_state.active_event().enemy_id=="base.enemy.biyetengling" and map.event_state.active_event().respawn_days==20,"original enemy and respawn rule retained")
+	check(map.event_state.active_event().get("enemy_id","")=="base.enemy.biyetengling" and map.event_state.active_event().respawn_days==20,"original enemy and respawn rule retained")
 	map._retreat_encounter()
-	arrive(10)
+	via_slope()
 	arrive(9)
 	check(not map.event_state.is_active() and Deer.story(state).active.is_empty(),"removed marker does not autoplay completed story")
 	state.advance_days(1,"base.test.marker_wait")
-	arrive(10)
+	via_slope()
 	arrive(9)
 	check(Deer.story(state).active.is_empty(),"unmarked optional coda still waits for deliberate click")
 	check(click_tree() and Deer.story(state).active=="epilogue","unmarked coda click preserved")

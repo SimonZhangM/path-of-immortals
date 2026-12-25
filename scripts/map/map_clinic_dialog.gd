@@ -13,6 +13,7 @@ const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
 # Preserve the three topic slots when the baked-in frames leave the background.
 const TOPIC_ROW_RECT := Rect2(624,745,806,44)
 const TOPIC_SEPARATION := 29
+const COMPACT_SEPARATION := 10
 const TOPIC_WIDTH := (TOPIC_ROW_RECT.size.x-TOPIC_SEPARATION*2.0)/3.0
 const TOPIC_ICON_RIGHT := [62.0,63.0,62.0]
 const HALL_BACKGROUND := "res://assets/tanchuang-qinglanzong-3tangtongyong.webp"
@@ -49,6 +50,8 @@ var continue_button: Button
 var topic_continue_hint: Label
 var dialogue_note: Label
 var topic_buttons: Dictionary = {}
+# Optional location action, outside the NPC's persistent conversation history.
+var story_topic: Callable
 # UI-only selection; moving between cards does not mark dialogue as read.
 var _topic_cursor := 0
 var _loadout: MapLoadoutState
@@ -57,9 +60,9 @@ var _view: Dictionary = {}
 var _render_version := 0
 var mode := "conversation"
 var _presentation: Dictionary = {}
-var _kai := SystemFont.new()
-var _hei := SystemFont.new()
-var _topic_font := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _topic_font: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 var _continue_pointer_down := false
 var _continue_press_position := Vector2.ZERO
 # Presentation only: reading the last greeting line does not reveal topic cards.
@@ -69,18 +72,16 @@ var playback := Playback.new()
 var feedback_audio := GameAudio.new()
 var _displayed_speeches: Dictionary = {}
 var _latest_row_counts: Dictionary = {}
+var _command_error := ""
 
-func _init() -> void:
+func _init(extra_topic := Callable()) -> void:
+	story_topic = extra_topic
 	name = "MapClinicDialog"
 	z_index = 42
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
 	hide()
-	_kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_hei.font_names = PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
-	_topic_font.font_names = PackedStringArray(["HarmonyOS Sans SC","鸿蒙简体","sans-serif"])
-	_topic_font.font_weight = 400
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.02,0.03,0.65)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -145,9 +146,10 @@ func _init() -> void:
 	topic_continue_hint.text = "点击话题继续"
 	topic_continue_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	topic_continue_hint.hide()
-	for index in 3:
+	for index in (4 if story_topic.is_valid() else 3):
 		var slot := Control.new()
 		slot.size_flags_horizontal = SIZE_EXPAND_FILL
+		slot.visible = index<3
 		conversation_options.add_child(slot)
 		var button := _button("",Rect2(),21)
 		button.reparent(slot)
@@ -237,6 +239,7 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	_continue_pointer_down = false
 	_greeting_id = ""
 	_topics_opened = false
+	_command_error = ""
 	_loadout = loadout
 	_status = status
 	herb_quest_button.visible = loadout!=null and event.get("id","")==HerbQuest.data.clinic_event and HerbQuest.clinic_available(loadout)
@@ -250,6 +253,7 @@ func present(event: Dictionary, loadout: MapLoadoutState = null, status: MapPlay
 	empty_conversation.hide()
 	dialogue_scroll.show()
 	dialogue_note.text = ""
+	dialogue_note.add_theme_color_override("font_color",Color("f8ecc8"))
 	library = null
 	if event.has("dialogue"):
 		library = NpcDialogueLibrary.new()
@@ -364,7 +368,7 @@ func sync_busy() -> void:
 	leave_button.disabled = locked
 	conversation_tab.disabled = locked
 	treatment_tab.disabled = locked
-	herb_quest_button.disabled = locked
+	herb_quest_button.disabled = locked or (herb_quest_button.visible and MountainSideQuests.clinic_letter_pending(_loadout))
 
 func set_mode(value: String) -> void:
 	if is_busy() or value not in ["conversation","treatment"]: return
@@ -405,7 +409,9 @@ func _topic_style(selected: bool, left_margin: float = 72.5) -> StyleBoxFlat:
 	style.content_margin_right = 4
 	return style
 
-func refresh_dialogue(error := "") -> void:
+func refresh_dialogue(error := "", action := "") -> void:
+	# Layout refreshes and switching shop tabs must not silently retry a failed save.
+	if not error.is_empty() or not action.is_empty(): _command_error = error
 	if library==null:
 		var labels: Array = _presentation.get("topic_placeholders",[])
 		if not labels.is_empty():
@@ -427,13 +433,39 @@ func refresh_dialogue(error := "") -> void:
 	var journal_error := ""
 	if _loadout.narrative.npcs.has(library.definition.id): journal_error = library.journal_error(_loadout.narrative.npcs[library.definition.id])
 	_view = DialogueJournal.view(_loadout.narrative,library,_loadout.map_visited,WorldCalendar.current_day(_loadout.calendar)) if journal_error.is_empty() else {"rows":[],"topics":[],"can_continue":false,"selected":"welcome"}
+	if not _view.topics.is_empty() and MountainSideQuests.chess_chat_ready(_loadout,library):
+		for topic: Dictionary in _view.topics:
+			if topic.id=="chat": topic.new = true
+	var compact := false
+	if story_topic.is_valid():
+		if not _view.topics.is_empty():
+			var extra: Dictionary = story_topic.call(_loadout)
+			if not extra.is_empty(): _view.topics.append(extra)
+		compact = _view.topics.size()==4
+		topic_buttons[3].get_parent().visible = compact
+		conversation_options.add_theme_constant_override("separation",COMPACT_SEPARATION if compact else TOPIC_SEPARATION)
+		if _topic_cursor>=_view.topics.size(): _topic_cursor = 0
 	var greeting_id := ""
 	if _view.selected in ["welcome","greeting"] and not _view.rows.is_empty():
 		greeting_id = _view.rows[0].segment_id
 	if greeting_id!=_greeting_id or _view.can_continue: _topics_opened = false
 	_greeting_id = greeting_id
 	for child: Node in dialogue_rows.get_children(): child.free()
+	# The cursor can point into an earlier block after a story interruption.
+	# Keep journal order intact and target that speech for both reveal and scroll.
+	var npc: Dictionary = _loadout.narrative.npcs.get(library.definition.id,{})
+	if herb_quest_button.visible: herb_quest_button.disabled = is_busy() or MountainSideQuests.clinic_letter_pending(_loadout)
+	var context_key := "%s|%s" % [library.definition.id,_view.selected]
+	var appended: bool = _latest_row_counts.has(context_key) and _view.rows.size()>int(_latest_row_counts[context_key])
+	var cursor: String = npc.get("cursor",{}).get(_view.selected,"")
+	var focus_index: int = _view.rows.size()-1
+	if not cursor.is_empty() and (_view.can_continue or appended):
+		for i in range(focus_index,-1,-1):
+			if _view.rows[i].segment_id==cursor:
+				focus_index = i
+				break
 	var latest_labels: Array[Label] = []
+	var focus_bubble := -1
 	for row_index in _view.rows.size():
 		var row: Dictionary = _view.rows[row_index]
 		var lines := DialogueBubble.wrap(row.text)
@@ -441,16 +473,20 @@ func refresh_dialogue(error := "") -> void:
 			var bubble := DialogueBubble.new()
 			bubble.configure(row.speaker,lines.slice(start,start+3),library,_status,DialogueJournal.full_name(_loadout.narrative))
 			dialogue_rows.add_child(bubble)
-			if row_index==_view.rows.size()-1: latest_labels.append(bubble.text_label)
-	var context_key := "%s|%s" % [library.definition.id,_view.selected]
-	var speech_key := "%s|%d" % [context_key,_view.rows.size()]
-	if not _view.rows.is_empty(): speech_key += "|"+str(_view.rows[-1])
+			if row_index==focus_index:
+				latest_labels.append(bubble.text_label)
+				focus_bubble = bubble.get_index()
+	var speech_key := context_key
+	if focus_index>=0:
+		var speech: Dictionary = _view.rows[focus_index]
+		var count: int = npc.seen.get(speech.segment_id,_view.rows.size())
+		speech_key += "|%d|%s" % [count,str(speech)]
 	var history := false
 	for topic: Dictionary in _view.topics:
 		if topic.id==_view.selected: history = bool(topic.get("history",false))
-	# The journal marks the final line seen before it is drawn. It can already
-	# call the topic history, but that newly appended speech must still reveal.
-	var appended: bool = _latest_row_counts.has(context_key) and _view.rows.size()>int(_latest_row_counts[context_key])
+	# Reopening a finished visit should not animate its last line as new speech.
+	if cursor==library.definition.get("visit_story","") and cursor in npc.get("done",[]): history = true
+	# The final line may already count as history when first drawn.
 	playback.begin(latest_labels,str(Settings.value("dialogue_speed","medium")),(not history or appended) and not _displayed_speeches.has(speech_key))
 	_displayed_speeches[speech_key] = true
 	_latest_row_counts[context_key] = _view.rows.size()
@@ -461,13 +497,16 @@ func refresh_dialogue(error := "") -> void:
 		var topic: Dictionary = _view.topics[index]
 		button.text = topic.label
 		var font_size := 21
-		var left_margin := float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
+		var icon_right := 48.0 if compact else float(TOPIC_ICON_RIGHT[index])
+		var left_margin := icon_right+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
 		var simple_chat: bool = _presentation.get("simple_chat",false) and _presentation.background!=HALL_BACKGROUND
 		var topic_width := 190.0 if simple_chat else TOPIC_WIDTH
+		if compact: topic_width = (TOPIC_ROW_RECT.size.x-COMPACT_SEPARATION*3.0)/4.0
 		if simple_chat: left_margin = 8.0
-		while font_size>16 and _topic_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>topic_width-left_margin-4:
+		var min_size := 14 if compact else 16
+		while font_size>min_size and _topic_font.get_string_size(button.text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x>topic_width-left_margin-4:
 			font_size -= 1
-			left_margin = 8.0 if simple_chat else float(TOPIC_ICON_RIGHT[index])+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
+			left_margin = 8.0 if simple_chat else icon_right+_topic_font.get_string_size("汉",HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x*0.5
 		button.add_theme_font_size_override("font_size",font_size)
 		button.add_theme_stylebox_override("normal",_topic_style(index==_topic_cursor,left_margin))
 		for state_name in ["hover","pressed","hover_pressed"]:
@@ -484,20 +523,21 @@ func refresh_dialogue(error := "") -> void:
 			button.add_child(badge)
 			badge.set_anchors_and_offsets_preset(PRESET_TOP_LEFT)
 			badge.position = Vector2(26,4)
-		badge.position = Vector2(8,4) if simple_chat else Vector2(26,4)
+		badge.position = Vector2(8,4) if simple_chat else Vector2(18 if compact else 26,4)
 		badge.visible = topic.new
 	_refresh_continue_hint()
 	dialogue_note.text = ""
-	var npc: Dictionary = _loadout.narrative.npcs.get(library.definition.id,{})
+	dialogue_note.add_theme_color_override("font_color",Color("f8ecc8"))
 	for id: String in npc.get("done",[]):
 		var segment: Dictionary = library.segments.get(id,{})
 		if segment.get("topic","")!=_view.selected: continue
 		for clue: String in segment.get("clues",[]):
 			if _loadout.narrative.clues.has(clue): dialogue_note.text = "已记下线索："+_loadout.narrative.clues[clue]
-	if not error.is_empty(): dialogue_note.text = error
-	if not journal_error.is_empty(): dialogue_note.text = journal_error
+	if not _command_error.is_empty() or not journal_error.is_empty():
+		dialogue_note.text = journal_error if not journal_error.is_empty() else _command_error
+		dialogue_note.add_theme_color_override("font_color",Color("ffaaa0"))
 	_render_version += 1
-	_scroll_to_latest.call_deferred(_render_version)
+	_scroll_to_latest.call_deferred(_render_version,focus_bubble)
 
 func _available_topic_indices() -> Array[int]:
 	var indices: Array[int] = []
@@ -519,21 +559,23 @@ func _activate_topic(index: int) -> void:
 	if index not in _available_topic_indices(): return
 	_select_topic_card(index)
 	var topic_id: String = _view.topics[index].id
-	if topic_id==_view.get("selected","") and (_view.get("can_continue",false) or playback.is_revealing()):
+	var continue_current: bool = _view.get("can_continue",false) and not _view.topics[index].new
+	if topic_id==_view.get("selected","") and (continue_current or playback.is_revealing()):
 		request_continue()
 	else:
 		playback.suspend()
 		dialogue_requested.emit("select",topic_id)
 
-func _scroll_to_latest(version: int) -> void:
-	if not is_inside_tree(): return
-	var cb := _apply_scroll_to_latest.bind(version)
+func _scroll_to_latest(version: int, index: int) -> void:
+	if not is_inside_tree() or version!=_render_version or index<0: return
+	var cb := _apply_scroll_to_latest.bind(version,index)
 	if not get_tree().process_frame.is_connected(cb):
 		get_tree().process_frame.connect(cb, CONNECT_ONE_SHOT)
 
-func _apply_scroll_to_latest(version: int) -> void:
-	if is_instance_valid(dialogue_scroll) and version==_render_version:
-		dialogue_scroll.scroll_vertical = int(dialogue_scroll.get_v_scroll_bar().max_value)
+func _apply_scroll_to_latest(version: int, index: int) -> void:
+	if not is_inside_tree() or version!=_render_version or index>=dialogue_rows.get_child_count(): return
+	var bubble := dialogue_rows.get_child(index) as Control
+	dialogue_scroll.scroll_vertical = maxi(0,ceili(bubble.get_rect().end.y-dialogue_scroll.size.y))
 
 func _refresh_continue_hint() -> void:
 	var reading: bool = _view.get("can_continue",false)
@@ -575,7 +617,7 @@ func _process(delta: float) -> void:
 		playback.suspend()
 		return
 	var was_revealing := playback.is_revealing()
-	var automatic := bool(Settings.value("dialogue_auto",false)) and bool(_view.get("can_continue",false))
+	var automatic := _command_error.is_empty() and bool(Settings.value("dialogue_auto",false)) and bool(_view.get("can_continue",false))
 	if playback.advance(delta,str(Settings.value("dialogue_speed","medium")),automatic):
 		# A continuous speech may progress; opening/selecting a topic, treatment
 		# and other player choices never use this automated path.
@@ -601,7 +643,7 @@ func handle_continue_input(event: InputEvent) -> bool:
 				var step := -1 if code==KEY_LEFT else 1
 				_select_topic_card(indices[posmod(current+step,indices.size())])
 			return true
-		if event.is_action("dialogue_continue"):
+		if event.is_action("dialogue_continue", true):
 			if event.pressed and not event.echo:
 				if not indices.is_empty():
 					_activate_topic(_topic_cursor if _topic_cursor in indices else indices[0])

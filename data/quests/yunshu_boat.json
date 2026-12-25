@@ -1,0 +1,277 @@
+{
+  "quests": {
+    "quest.character.yourenjiechuan": {
+      "category": "character",
+      "title": "有人接船",
+      "gate": "after_tree_reunion",
+      "accepted_location": "青石镇·宗门驻点",
+      "summary": "上回去看古树，是你带的路。这回云舒要领着你去镇西桥头，收两件货。",
+      "topic_label": "柜台上的核桃壳",
+      "name_wait": "先陪云舒接完船，送她回驻点",
+      "final": "return",
+      "people": [
+        {
+          "name": "谢云舒",
+          "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
+      ],
+      "image": "res://assets/UI-task-mid-zhi-yourenjiechuan.png",
+      "detail_image": "res://assets/UI-task-right-zhi-yourenjiechuan.png",
+      "completed_text": "镇西桥下，水路拐了一个弯。两件货，三声谢掌柜。",
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n01"
+          },
+          "requires": [],
+          "objective": "与云舒约好接船",
+          "illustration": {
+            "image": "res://assets/map-event-z13-1.png"
+          },
+          "hide_objective": true,
+          "topic_only": true,
+          "choice_line": 12,
+          "choice_accept": "我去接船",
+          "choice_defer": "晚些再去",
+          "defer_lines": [
+            "（你把红豆倒回壳里。）等我忙完了再来。这两件货，劳你先收着。",
+            "放心。两颗我都数得过来。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu"
+          ],
+          "variants": {
+            "again": {
+              "prompt": "来接货啦？船还在呢。",
+              "defer_lines": [
+                "好，我先收着。"
+              ],
+              "defer_speakers": [
+                "base.npc.xieyunshu"
+              ]
+            }
+          },
+          "lines": [
+            "（柜台上搁着半只核桃壳。你伸手拨了拨，壳里两颗红豆咕噜噜滚到了一头。）",
+            "{player.surname}{player.junior_title}，帮师姐个忙，成不成？",
+            "谢师姐有何吩咐？😄",
+            "想请你去镇西桥头，替我收两件货。",
+            "多大的货？要找辆车吗？",
+            "手伸出来，我瞧瞧。",
+            "（你摊开手。她把两颗红豆一颗一颗放进你掌心。）",
+            "嗯，装得下。🙂",
+            "……那这半只核桃壳？",
+            "船呀。",
+            "你要拿它送货？",
+            "我最近在练水法。让船往前走倒容易，我想让它拐个弯，稳稳当当停在你手边。",
+            "镇西桥边有道浅水，正好绕过一块白石头。我在上游放船，你在石头后头接。两颗豆子，一颗都不能少。怎么样？",
+            "上回去古树是你领的路，今天换我啦。",
+            "（云舒收好两颗红豆，转身招呼顾师兄。）",
+            "顾师兄，账对好了。你替我看会儿柜台，行吗？我们去趟镇西桥头。",
+            "去吧。哎，云舒，你的船。",
+            "（她刚跨出门，又折回来，从顾师兄手里接过核桃壳。）",
+            "……你怎么知道这是船？",
+            "你往我茶盏里试了六回。茶都凉了。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.guchengyue",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.guchengyue"
+          ],
+          "female_lines": {
+            "2": "你这么一本正经地叫我，我倒有点儿怕了。什么事呀？"
+          }
+        },
+        "bridge": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n20"
+          },
+          "requires": [
+            "invite"
+          ],
+          "objective": "陪云舒到镇西桥头",
+          "illustration": {
+            "pages": [
+              {
+                "line": 0,
+                "image": "res://assets/map-event-z13-2.png"
+              },
+              {
+                "line": 22,
+                "image": "res://assets/map-event-z13-3.png"
+              }
+            ],
+            "resume_line": 42
+          },
+          "variants": {
+            "remembered": {
+              "line_overrides": {
+                "30": "还记得我小时候那条小木船吗？老让浪打回来的那条。",
+                "31": "记得。也有漂出去的时候吧？"
+              }
+            }
+          },
+          "lines": [
+            "（你挨着白石蹲下。云舒把红豆放回壳里，捧着小船，轻轻往水面上一放。）",
+            "再往左一点。对，就那儿。你手先别伸下来。",
+            "怕我抢你的货？",
+            "你手一伸，水就往两边分。……来了！",
+            "（核桃壳轻轻一晃，顺着一缕细细的水纹，绕过了第一道石缝。）",
+            "快到了！",
+            "（水纹忽地散开。小船在白石前打了个转，眼看就要翻，你赶紧一兜，连船带水捧了起来。）",
+            "豆子呢？",
+            "两颗都在。一颗在船上，一颗在我袖子里。",
+            "（她沿岸跑过来，扶起你的手腕。湿袖口里滚出一颗红豆，正落在你掌心。）",
+            "就差这一点。刚才算送到了吧？",
+            "不算。你要是不在那儿，我这会儿就得沿着河找豆子了。",
+            "那我这回不催你了。",
+            "是我自己急了。我明明觉出石头背后有股水往回打，一看快到了，还偏要再推它一把。",
+            "（她蹲在白石边，指尖在水面上停了好一会儿。）",
+            "你听。",
+            "（远处水车吱呀转过半圈，石缝里咕噜一响。过了一会儿，又响了一声。）",
+            "这儿的水一阵一阵的。……再来。等它自己往回走，我跟着它拐过去试试。",
+            "（云舒回到上游，重新放了船。这一次，船到白石跟前，慢了下来。你忍住没出声。）",
+            "（又是咕噜一响。云舒等那股回水漫过石缝，悬在水面上的指尖顺势轻轻一引。）",
+            "（小船斜斜绕过白石，船头轻轻碰上了你的指尖。）",
+            "谢掌柜，货收到了！",
+            "（云舒快步走到你跟前，没应声。你捧起小船看了一眼，两颗红豆好端端地躺在壳里。）",
+            "怎么了？两颗，一颗没少啊。",
+            "你刚才那句，能不能再喊一遍？",
+            "货收到了？",
+            "把前头三个字也带上。",
+            "（你郑重其事地把小船捧到她跟前。）",
+            "谢掌柜！两件货，齐了！",
+            "（这才笑起来。）好嘞！",
+            "我小时候在天河，也这么放过小木船。十回有九回，浪一打，它就回到我脚边了。",
+            "还有一回呢？",
+            "好不容易漂远一点，我就得赶紧爬起来，沿着岸往前跑，赶在它前头蹲下来。",
+            "自己放，自己接？",
+            "嗯。今天放出去，我又想跑。抬头一看，你已经在那儿等着了。",
+            "还喊了我一声谢掌柜。",
+            "两声。",
+            "……对。两声。🤭",
+            "谢掌柜，今儿还跑第二趟吗？",
+            "跑。你到上游去。这回换我来接！",
+            "我可没把握让它拐这么漂亮的弯。",
+            "那就顺水放呀。漂到哪儿，我就上哪儿接你。",
+            "（你才走出几步，回头一看，白石那头已经有人把两只手伸了出来。）"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu"
+          ],
+          "female_lines": {
+            "10": "好歹船跟货我都接着了。这一趟算不算呀？",
+            "28": "谢掌柜，两件货都收妥啦！辛苦你走这一趟了。"
+          }
+        },
+        "return": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n01"
+          },
+          "requires": [
+            "bridge"
+          ],
+          "objective": "陪云舒回山下驻点",
+          "illustration": {
+            "image": "res://assets/map-event-z13-4.png"
+          },
+          "lines": [
+            "头一趟买卖怎么样？",
+            "送出去两颗豆子，运回来两颗。船也还在。",
+            "那挣了什么？",
+            "（瞧了你一眼。）挣了两声谢掌柜。",
+            "你再数数。问你跑不跑第二趟的时候，我又喊了一声。",
+            "（她掰着手指数了一遍，把核桃壳往柜台里一收。）",
+            "哎呀，差点记漏了。顾师兄，笔借我一下。",
+            "你还真往铺子账上记啊？",
+            "哪儿呀。记我自己这本。",
+            "（她翻开自己的小册子，画了座桥。桥下是一道弯弯的水，绕过一块白石头。她在旁边添了三个小圈。）"
+          ],
+          "line_speakers": [
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.xieyunshu",
+            "base.npc.guchengyue",
+            "base.npc.xieyunshu",
+            "base.map_player.chen_yu"
+          ]
+        }
+      }
+    }
+  },
+  "speakers": {}
+}

@@ -20,6 +20,37 @@ func fixture(id: String, level := 0, material := "") -> MapLoadoutState:
 	check(state.restore(raw).is_empty(), "fixture " + id)
 	return state
 
+func armor_slots() -> void:
+	var armor := baseline.records.values().filter(func(r): return r.category == "armor")
+	for main: Dictionary in armor:
+		for other: Dictionary in armor:
+			var eligible: bool = main.quality == other.quality and main.subcategory == other.subcategory
+			check(Model.matches(main,other) == eligible, "slot and grade: " + main.name + " / " + other.name)
+	for bad_slot in ["", "护具", "无效"]:
+		var invalid := {"category":"armor","subcategory":bad_slot,"quality":"凡品"}
+		check(not Model.matches(invalid,invalid), "reject undefined armor group")
+	var bracer := "base.map_item.t01_0065"
+	var thunder := "base.map_item.t01_0067"
+	var greave := "base.map_item.t01_0069"
+	var material: String = EquipmentEnhancement.recipe(bracer).material_options[0].material_id
+	for level in [0,1]:
+		var state := fixture(bracer,level)
+		var raw := state.snapshot()
+		raw.owned_units["enhance.test.1"] = greave
+		check(state.restore(raw).is_empty(), "different slot fixture")
+		var before := state.snapshot()
+		var aux := ["enhance.test.1","enhance.test.2"] if level == 0 else ["enhance.test.1"]
+		check(not Transaction.execute(state,"enhance.test.0",aux,material,level,PATH).is_empty() and before==state.snapshot(), "reject cross-slot without charging")
+		raw.owned_units["enhance.test.1"] = thunder
+		check(state.restore(raw).is_empty(), "same slot mixed resources")
+		var main := Model.bag_units(state).filter(func(r): return r.unit_id=="enhance.test.0")[0] as Dictionary
+		check(Model.matching_auxiliaries(state,main,"blacksmith").any(func(r):return r.unit_id=="enhance.test.1"), "picker includes barrier bracer")
+		check(Transaction.execute(state,"enhance.test.0",aux,material,level,PATH).is_empty(), "accept same-slot auxiliary with different resource")
+		var saved: MapLoadoutState = MapLoadoutStore.candidate(baseline).state
+		check(MapLoadoutStore.load_into(saved,PATH).is_empty(), "reload armor transaction")
+		var effective := saved.registry.item_for_entry(saved._unit("enhance.test.0",bracer))
+		check(effective.armor_type.is_empty() and effective.armor_slot=="护具·臂" and effective.armor_capacity==[3,5][level] and effective.barrier_capacity==0, "enhanced bracer keeps resource, not auxiliary attributes")
+
 func batch() -> void:
 	var enabled := 0
 	var deferred := 0
@@ -29,7 +60,7 @@ func batch() -> void:
 		# Consumable batches have separate no-auxiliary transaction coverage.
 		if EquipmentEnhancement.recipe(id).get("mode")=="consumable_batch": continue
 		if OS.get_environment("EXPANSION_ONLY")=="1" and not id.begins_with("base.map_item.expansion_"): continue
-		if OS.get_environment("ADDITIONS_ONLY")=="1" and not id.begins_with("base.map_item.addition_") and id not in ["base.map_item.t01_0021","base.map_item.t01_0083","base.map_item.t01_0095"]: continue
+		if OS.get_environment("ADDITIONS_ONLY")=="1" and not id.begins_with("base.map_item.addition_") and id not in ["base.map_item.t01_0021","base.map_item.t01_0083","base.map_item.t01_0095","base.map_item.t01_0079"]: continue
 		var recipe := EquipmentEnhancement.recipe(id)
 		for option: Dictionary in recipe.material_options:
 			check(baseline.records.has(option.material_id) and int(option.count_each_stage) > 0, "valid material " + id)
@@ -89,7 +120,7 @@ func batch() -> void:
 			check(reload_error.is_empty() and copy.unit_enhancements == state.unit_enhancements, "save reload " + id + ": " + reload_error)
 			check(copy.records[id].get("base_damage",0) == baseline.records[id].get("base_damage",0), "reload preserves base damage " + id)
 	print("ENHANCEMENT: ", exercised.size(), " transaction groups, ", enabled, " enabled recipes")
-	check(enabled == (10 if OS.get_environment("ADDITIONS_ONLY")=="1" else 51 if OS.get_environment("EXPANSION_ONLY")=="1" else 153) and deferred == 0, "available / deferred counts")
+	check(enabled == (27 if OS.get_environment("ADDITIONS_ONLY")=="1" else 51 if OS.get_environment("EXPANSION_ONLY")=="1" else 169) and deferred == 0, "available / deferred counts")
 
 func invalid_and_lifecycle() -> void:
 	var state := fixture(DAGGER)
@@ -180,7 +211,7 @@ func simulate() -> void:
 		var entry := state._unit("sim.enhanced",id,{"sim.enhanced":2})
 		check(not player.inventory.put(entry,Vector2i.ZERO).is_empty(), "simulation equip upgraded")
 		if id != DAGGER: player.inventory.add_item("sim.weapon",DAGGER,Vector2i(3,0))
-		var enemy_raw := state.registry.get_enemy("base.enemy.wild_dog").duplicate(true)
+		var enemy_raw := state.registry.get_enemy(GameManager.ENEMY_ID).duplicate(true)
 		enemy_raw.max_hp=100000
 		var enemy := PartyMemberState.new(enemy_raw,state.registry)
 		var sim := CultivationTraining.new(player,state.registry) if id.ends_with("training_guide_stone") else BattleSimulation.new([player],[enemy],state.registry)
@@ -203,7 +234,7 @@ func simulate() -> void:
 func run() -> void:
 	DirAccess.make_dir_recursive_absolute(PATH.get_base_dir())
 	create_timer(55).timeout.connect(func(): quit(2))
-	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
+	var registry: ContentRegistry = ContentRegistry.new()
 	check(registry.load_base_content(), "base content")
 	var created := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(created.error.is_empty(), "catalog " + created.error)
@@ -215,6 +246,8 @@ func run() -> void:
 		print("ENHANCEMENT GUIDE: %d checks, %d failures" % [checks, failures])
 		quit(1 if failures else 0)
 		return
+	if OS.get_environment("EXPANSION_ONLY")!="1" and OS.get_environment("ADDITIONS_ONLY")!="1":
+		armor_slots()
 	batch()
 	if OS.get_environment("EXPANSION_ONLY")=="1" or OS.get_environment("ADDITIONS_ONLY")=="1":
 		print("FOCUSED ENHANCEMENT: %d checks, %d failures"%[checks,failures])

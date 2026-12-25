@@ -14,6 +14,10 @@ var status_capacity_bonuses: Dictionary
 var faction: String
 var required_cultivation: String
 var display_scale: float
+# Only player board records opt in. Enemy grids have no equipment grade.
+var quality_level := 0
+var max_item_level := 0
+var higher_cell_limit := 0
 var grid_size: Vector2i:
 	get:
 		return Vector2i(x_lines.size() - 1, y_lines.size() - 1)
@@ -32,6 +36,32 @@ func _init(raw: Dictionary) -> void:
 	faction = raw.get("faction", "")
 	required_cultivation = raw.get("required_cultivation", "")
 	display_scale = float(raw.get("display_scale", 1.0))
+
+func configure_quality(record: Dictionary, rules: Dictionary) -> bool:
+	var ratio: Variant = rules.get("higher_cell_ratio")
+	if not (ratio is float or ratio is int) or not is_finite(ratio) or ratio < 0 or ratio > 1: return false
+	if not ContentRegistry._nonnegative_integer(rules.get("max_grade_steps")): return false
+	var grade := MapItemQuality.level(str(record.get("quality", "")))
+	var special: Variant = record.get("equipment_limits", {})
+	if grade == 0 or not special is Dictionary: return false
+	for key in special:
+		if key not in ["max_quality", "higher_cells"]: return false
+	var ceiling := mini(grade + int(rules.max_grade_steps), MapItemQuality.QUALITIES.size())
+	if special.has("max_quality"): ceiling = MapItemQuality.level(str(special.max_quality))
+	var cells := grid_size.x * grid_size.y
+	var quota: Variant = special.get("higher_cells", floori(cells * float(ratio)))
+	if ceiling < grade or not ContentRegistry._nonnegative_integer(quota) or quota > cells: return false
+	quality_level = grade
+	max_item_level = ceiling
+	higher_cell_limit = int(quota) if ceiling > grade else 0
+	return true
+
+func quality_description() -> String:
+	if quality_level == 0: return ""
+	var highest: String = MapItemQuality.QUALITIES[max_item_level - 1]
+	if max_item_level == quality_level: return "阵盘限制：最高可用%s。" % highest
+	var limited := highest if max_item_level == quality_level + 1 else "越级物品"
+	return "阵盘限制：最高可用%s，%s最多占%d格。" % [highest, limited, higher_cell_limit]
 
 func resource_bonus(resource: String) -> int:
 	return int(resource_bonuses.get(resource, 0))

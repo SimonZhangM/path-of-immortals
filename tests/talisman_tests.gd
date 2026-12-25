@@ -14,9 +14,12 @@ func equip(member: PartyMemberState, code: String, id: String, cell: Vector2i, c
 
 func fixture(codes: Array, realm := "base.cultivation.qi_refining", count := 1) -> BattleSimulation:
 	var owner:=actor();owner.set_cultivation_rank(realm)
+	# Use enough status capacity to exercise ten-layer effects on both sides.
+	owner.definition.cultivation_layer = 10
 	for i in codes.size(): equip(owner,codes[i],"t"+str(i),Vector2i(i,0),count)
 	check(owner.inventory.add_item("keep","base.map_item.t01_0005",Vector2i(7,7)),"fixture weapon")
 	var enemy:=actor();enemy.id="tal.enemy";enemy.definition.id=enemy.id
+	enemy.definition.cultivation_layer = 10
 	var sim:=BattleSimulation.new([owner],[enemy],registry)
 	for id: String in sim.timeline.timers: sim.timeline.set_mode(id,false)
 	check(sim.start(),"battle starts "+sim.configuration_error)
@@ -165,27 +168,46 @@ func check_lamp() -> void:
 	step(sim,4)
 	check(sim.timeline.request("t2") and p.spirit==spirit-24,"lamp can trigger again after6")
 
+func paper_state() -> MapLoadoutState:
+	var candidate := MapLoadoutStore.candidate(loadout)
+	check(candidate.error.is_empty(), "talisman inventory")
+	if not candidate.error.is_empty(): return null
+	var state: MapLoadoutState = candidate.state
+	state.cultivation_rank_id = "base.cultivation.qi_refining"
+	state.growth = CultivationGrowth.initial(1)
+	state.spirit_stones = 10000
+	# The starter bag cannot equip these grade-three talismans.
+	var error := state.select_board("base.map_item.qinglan_board_2")
+	check(error.is_empty(), "equip the owned qi-refining board: " + error)
+	return state if error.is_empty() else null
+
+func stored_id(state: MapLoadoutState, item_id: String) -> String:
+	for entry: Dictionary in state.storage.entries():
+		if entry.item_id == item_id: return entry.instance_id
+	return ""
+
 func check_persistence() -> void:
-	var state: MapLoadoutState=MapLoadoutStore.candidate(loadout).state
-	state.cultivation_rank_id="base.cultivation.qi_refining"
-	state.growth=CultivationGrowth.initial(1)
-	state.spirit_stones=10000
-	state.inventory=InventoryState.new(registry,state.board.grid_size)
-	state.storage=SharedStorage.new()
+	var state := paper_state()
+	if state == null: return
 	var shop:=MapShop.new()
 	var error:=shop.load_catalog("res://data/shops/qingshizhen_sect.json",state)
 	check(error.is_empty(),"purchase catalog: "+error)
 	if not error.is_empty(): return
-	var path: String="res://artifacts/talisman-integration-20261126/isolated-save.json"
-	check(shop.purchase(state,TAL+"bifengfu",12,path).is_empty(),"buy12 saves atomically")
+	var path := "res://artifacts/talisman-%d/%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
+		check(false, "create isolated purchase directory")
+		return
+	error = shop.purchase(state,TAL+"bifengfu",12,path)
+	check(error.is_empty(),"buy12 saves atomically: " + error)
+	if not error.is_empty(): return
 	check(state.spirit_stones==9820,"actual purchase debits180")
-	var stored: Dictionary=state.storage.entries()[0]
-	check(not state.place(state.drag_data("storage",stored.instance_id,11),Vector2i.ZERO),"11 per stack rejected")
-	check(state.place(state.drag_data("storage",stored.instance_id,4),Vector2i.ZERO),"place4 from12")
-	stored=state.storage.entries()[0]
-	check(state.place(state.drag_data("storage",stored.instance_id,3),Vector2i(1,0)),"separate same-name stack3")
-	check(state.inventory.get_instances().size()==2 and state.storage.entries()[0].units.size()==5,"split no duplication")
-	check(state.inventory.add_item("keep","base.map_item.t01_0005",Vector2i(0,1)),"persistent weapon")
+	var stored := stored_id(state, TAL+"bifengfu")
+	check(not state.place(state.drag_data("storage",stored,11),Vector2i.ZERO),"11 per stack rejected")
+	check(state.place(state.drag_data("storage",stored,4),Vector2i.ZERO),"place4 from12")
+	stored=stored_id(state, TAL+"bifengfu")
+	check(state.place(state.drag_data("storage",stored,3),Vector2i(1,0)),"separate same-name stack3")
+	check(state.inventory.get_instances().size()==2 and state.storage.quantities_by_item().get(TAL+"bifengfu")==5,"split no duplication")
+	check(state.place(state.drag_data("storage",stored_id(state,"base.map_item.t01_0005")),Vector2i(0,1)),"persistent weapon")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save two stacks")
 	var restored: MapLoadoutState=MapLoadoutStore.candidate(state).state
 	check(MapLoadoutStore.load_into(restored,path).is_empty(),"restore separate stacks")
@@ -205,7 +227,7 @@ func check_persistence() -> void:
 	check(manager.activate_manual(id),"actual manager manual command")
 	var snapshot: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
 	check(snapshot.owned_units.values().count(TAL+"bifengfu")==11,"manual use persisted immediately")
-	manager.loadout_save_path="res://artifacts/nonexistent-talisman-folder/save.json"
+	manager.loadout_save_path=path.path_join("blocked.json")
 	step(manager.simulation,60)
 	manager.simulation.talismans.block(owner,60_000_000);manager.simulation.talismans.block(owner,60_000_000)
 	check(manager.activate_manual(id) and manager.simulation.clock.paused and not manager._pending_consumption.is_empty(),"save failure pauses without refund/double consume")
@@ -215,6 +237,36 @@ func check_persistence() -> void:
 	check(restored.snapshot().owned_units.values().count(TAL+"bifengfu")==10,"reload exactly2 spent")
 	manager.free()
 
+func check_injury_wait() -> void:
+	for shared in [false, true]:
+		for auto in [false, true]:
+			var p := actor()
+			var e := actor()
+			e.id = "tal.enemy"
+			e.definition.id = e.id
+			e.hp = 45 if shared else 1
+			p.spirit = 15 if shared else 5
+			if shared: equip(p, "chiyanfu", "first", Vector2i.ZERO)
+			equip(p, "jingtingfu" if shared else "chiyanfu", "last", Vector2i.RIGHT)
+			var sim := BattleSimulation.new([p], [e], registry)
+			check(sim.start(), "last talisman battle")
+			sim.t01.forced_rolls.assign([0.01, 0.01])
+			if shared:
+				check(sim.timeline.request("first") and p.spirit == 10, "shared interval starts")
+			sim.advance(0.1, true)
+			sim.t01.apply_status(p, "重伤", 1, e, sim.state.time_usec)
+			if shared and auto: sim.timeline.set_mode("last", true)
+			sim.advance(1.0, true)
+			if not shared and auto: sim.timeline.set_mode("last", true)
+			sim.advance(0.9, true)
+			check(not sim.state.is_finished() and not sim.timeline.request("last"), "wait without bypassing injury fee")
+			check(p.spirit == (10 if shared else 5) and not p.inventory.get_instance("last").is_empty(), "no early payment")
+			sim.advance(0.1, true)
+			if not auto: check(sim.timeline.request("last"), "manual after decay")
+			sim.advance(0.1, true)
+			check(sim.state.result == "victory" and sim.state.finished_at_usec == 2_100_000, "injury decay permits last hit")
+			check(p.spirit == 0 and p.inventory.get_instance("last").is_empty(), "pay and consume exactly once")
+
 func run() -> void:
 	create_timer(50).timeout.connect(func():quit(2))
 	check(registry.load_base_content(),"base registry")
@@ -222,6 +274,7 @@ func run() -> void:
 	check(loaded.error.is_empty(),"catalog "+loaded.error)
 	if not loaded.error.is_empty(): quit(1);return
 	loadout=loaded.state;registry=loadout.registry
+	check_injury_wait()
 	check_content()
 	check_commands()
 	check_damage_and_cost()

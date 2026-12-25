@@ -9,10 +9,10 @@ const STATUS_GROUPS := {
 	"earth": ["坚韧", "疲惫", "重伤"], "wind": ["轻灵", "失衡", "驱散"],
 	"thunder": ["雷蕴", "雷印", "连环"]
 }
-const SLOTS := ["身甲", "头具", "护具·臂", "护具·腿", "护具·肩", "护具·腰", "盾"]
+const SLOTS := Materials.ARMOR_SLOTS
 
 static func item_record(record: Dictionary) -> Dictionary:
-	return {
+	var raw := {
 		"id": record.id, "name": record.name, "type": record.category, "category": record.category,
 		"quality": record.quality, "tags": [record.get("subcategory", ""), record.get("damage_type", "")],
 		"material_tags": record.get("material_tags", []).duplicate(),
@@ -20,11 +20,17 @@ static func item_record(record: Dictionary) -> Dictionary:
 		"cooldown": record.cooldown, "stamina_cost": record.get("base_stamina_cost", 0),
 		"spirit_cost": record.get("spirit_cost", 0), "element": record.element,
 		"effects": record.effects.duplicate(true), "uses_per_unit": record.get("uses_per_unit", 0),
-		"armor_capacity": record.get("armor_capacity", 0), "armor_type": Materials.armor_type(record.get("material_tags", []), record.get("armor_type", "")) if record.category == "armor" else record.get("armor_type", ""),
+		"armor_capacity": record.get("armor_capacity", 0),
 		"barrier_capacity": record.get("barrier_capacity", 0),
 		"armor_slot": record.subcategory if record.category == "armor" else "",
 		"rule_version": 1, "combat": record.duplicate(true)
 	}
+	if raw.armor_slot in ["身甲", "衣甲"]:
+		raw.armor_type = Materials.armor_type(raw.material_tags, record.get("armor_type", ""))
+	return raw
+
+static func is_physical_throwable(category: String, damage_type: String) -> bool:
+	return category == "throwable" and damage_type in ["斩击", "穿刺", "钝击"]
 
 static func status_element(status: String) -> String:
 	for element: String in STATUS_GROUPS:
@@ -62,7 +68,7 @@ static func runtime_error(raw: Dictionary) -> String:
 		if raw.stamina_cost != 0 or (raw.spirit_cost != 0 if kind == "passive" else raw.spirit_cost <= 0): return "符箓费用无效"
 	if combat.has("requires_status") and (not combat.requires_status is String or status_element(combat.requires_status).is_empty() or is_buff(combat.requires_status)):
 		return "invalid required negative status"
-	for flag in ["first_ready", "barrier_full_stop", "requires_missing_armor", "physical_attack", "default_manual"]:
+	for flag in ["first_ready", "barrier_full_stop", "requires_missing_armor", "physical_attack", "default_manual", "entry_from_capacity"]:
 		if not combat.get(flag, false) is bool:
 			return "T01 flag must be boolean: " + flag
 	if not combat.get("waste_on_insufficient", false) is bool:
@@ -72,6 +78,34 @@ static func runtime_error(raw: Dictionary) -> String:
 		for status: Variant in combat.status_capacity_bonuses:
 			if not status is String or status_element(status).is_empty() or not ContentRegistry._positive_integer(combat.status_capacity_bonuses[status]):
 				return "invalid item status capacity bonus"
+	if combat.has("shield_reflect"):
+		var rate: Variant = combat.shield_reflect
+		if raw.get("category") != "armor" or raw.get("armor_slot") != "盾" or not ContentRegistry._positive_number(rate) or rate > 1 or raw.get("cooldown", 0) <= 0:
+			return "盾反弹需要正冷却和有效比例"
+	if combat.get("entry_from_capacity", false):
+		if raw.get("category") != "armor" or not ContentRegistry._positive_integer(raw.get("armor_capacity")) or raw.get("cooldown", 0) <= 0:
+			return "按自身上限提供上阵护甲需要有周期和护甲上限的防具"
+		if not raw.get("effects", []).any(func(e): return e.get("trigger") == "on_activate" and e.get("effect") == "restore_armor"):
+			return "按自身上限提供上阵护甲需要周期护甲效果"
+	if combat.has("paired_armor_bonus"):
+		var pair: Variant = combat.paired_armor_bonus
+		if raw.get("category") != "armor" or not pair is Dictionary or not pair.get("item_id") is String or pair.item_id.is_empty() or pair.item_id == raw.id:
+			return "防具搭配特性需要指定另一件防具"
+		var spirit: bool = pair.has("barrier_recovery")
+		if spirit == pair.has("recovery"):
+			return "防具搭配须指定一种周期防护资源"
+		var key := "barrier_recovery" if spirit else "recovery"
+		var effect := "barrier" if spirit else "restore_armor"
+		if pair.has("capacity") and (spirit or not ContentRegistry._positive_integer(pair.capacity)):
+			return "搭配护甲上限加成仅限普通护甲且必须为正整数"
+		for field in pair:
+			if field not in ["item_id", "capacity", key]: return "防具搭配特性字段无效"
+		if not ContentRegistry._positive_integer(pair.get(key)) or raw.get("cooldown", 0) <= 0:
+			return "搭配增加的周期回复量必须为正整数"
+		if not raw.get("effects", []).any(func(e): return e.get("trigger") == "on_activate" and e.get("effect") == effect):
+			return "搭配回复加成需要本件提供对应的周期防护"
+	if combat.has("link_any_slots") and (not combat.has("link_reward") or not ContentRegistry._positive_integer(combat.link_any_slots) or combat.link_any_slots > 4):
+		return "自由搭配联动需要身甲和有效的不同部位数"
 	if combat.has("link_reward"):
 		var reward: Variant = combat.link_reward
 		if raw.get("category") != "armor" or raw.get("armor_slot") != "身甲" or String(combat.get("lineage", "")).is_empty() or not reward is Dictionary:
@@ -108,6 +142,7 @@ static func runtime_error(raw: Dictionary) -> String:
 	if combat.has("periodic_restore"):
 		var periodic: Variant = combat.periodic_restore
 		if not periodic is Dictionary or not ContentRegistry._positive_number(periodic.get("interval")) or periodic.interval > 86400 or not periodic.get("resources") is Dictionary or periodic.resources.is_empty(): return "invalid periodic restoration"
+		if roundi(periodic.interval * 1_000_000) < 1: return "periodic interval rounds to zero microseconds"
 		for key: Variant in periodic.resources:
 			if key not in ["hp", "stamina", "spirit"] or not ContentRegistry._positive_number(periodic.resources[key]): return "invalid periodic resource"
 	if combat.get("clapper_cue", false):

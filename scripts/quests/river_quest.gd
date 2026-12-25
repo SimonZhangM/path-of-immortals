@@ -37,6 +37,9 @@ static func training_notice_pending(state: MapLoadoutState) -> bool:
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID: return "河湾任务标识无效。"
+	var cliff: Dictionary = data.get("west_cliff",{})
+	if not str(cliff.get("point_id","")).begins_with(RIVER+".point.") or not str(cliff.get("route_id","")).begins_with(RIVER+".route.") or not cliff.get("required_skill_id") is String:
+		return "河湾西崖通路配置无效。"
 	var access: Dictionary = data.get("detour_access",{})
 	if not access.get("points") is Array or not access.get("routes") is Array or access.points.size()!=4 or access.routes.size()!=3:
 		return "河湾避兽岔路需要四个节点和三条路线。"
@@ -104,6 +107,8 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var saved := raw.duplicate(true)
+	if saved.active == "entrance" and saved.location.get("map_id") == SHRINE:
+		saved.location = MapLoadoutState.normalized_map_location(saved.location)
 	# The pre-existing gate warning uses the same two lines; preserve its cursor.
 	if saved.active=="blocked_exit" and "root" in saved.done and "mirror" not in saved.done and "courtyard_check" not in saved.done:
 		saved.active = "courtyard_check"
@@ -207,6 +212,10 @@ static func bag_count(state: MapLoadoutState, item_id: String) -> int:
 		if entry.item_id==item_id: count += entry.units.size()
 	return count
 
+static func needs_jade_recovery(state: MapLoadoutState) -> bool:
+	var saved := story(state)
+	return saved.active=="return_jade" and saved.reward_pending and bag_count(state,data.scenes.return_jade.handover.item_id)==0
+
 static func has_medicine(state: MapLoadoutState) -> bool:
 	return item_count(state,"base.material.zhixuecao")>0 and item_count(state,"base.material.qingtenggen")>0
 
@@ -249,18 +258,38 @@ static func washed_path_trip() -> Dictionary:
 	return {"route_id":scene.route_id,"from":scene.point_id,"to":scene.to_point,
 		"progress":scene.progress,"destination":scene.to_point,"pending_destination":""}
 
+static func _west_cliff_open(state: MapLoadoutState) -> bool:
+	# The traversal skill is undecided. Empty or unknown IDs keep the path sealed.
+	var skill_id: String = data.west_cliff.required_skill_id
+	if skill_id.is_empty() or state.registry == null or state.registry.library == null: return false
+	return state.knowledge.knows_spell(state.registry.library.spells.get(skill_id,{}))
+
+static func courtyard_closed(state: MapLoadoutState) -> bool:
+	return enabled(state) and done(state,"injured") and not done(state,"root")
+
 static func point_allowed(state: MapLoadoutState, point_id: String) -> bool:
+	if point_id == data.scenes.mirror.point_id:
+		return not courtyard_closed(state)
 	if not point_id.begins_with(RIVER + ".point."): return true
+	if point_id == data.west_cliff.point_id and not _west_cliff_open(state): return false
 	return not detour_active(state, RIVER) or point_id in data.detour_access.points
 
 static func gates(state: MapLoadoutState, map_id: String, graph: Dictionary = {}, current_point := "") -> Dictionary:
-	if detour_active(state, map_id):
-		return MapTravelState.access_gates(data.detour_access, graph, current_point)
 	var result := {"routes":{},"points":{}}
-	if map_id==RIVER and not done(state,"injured"):
+	if detour_active(state, map_id):
+		result = MapTravelState.access_gates(data.detour_access, graph, current_point)
+	elif map_id==RIVER and not done(state,"injured"):
 		for id: String in data.river_gate_routes: result.routes[id] = true
-	if map_id==SHRINE and enabled(state) and done(state,"injured") and not done(state,"root"):
-		result.points[data.shrine_hidden_point] = true
+	if map_id==RIVER and not _west_cliff_open(state):
+		# Reapply even on legacy detour paths. Travel permits only the outward edge.
+		result.points[data.west_cliff.point_id] = true
+		result.routes[data.west_cliff.route_id] = true
+	if map_id == SHRINE and courtyard_closed(state):
+		# The altar is a dead end behind the courtyard. An old save on the
+		# altar needs one outward step to N04, then the gate closes behind it.
+		result.points[data.scenes.mirror.point_id] = true
+		if current_point != data.scenes.mirror.point_id:
+			result.points[data.shrine_hidden_point] = true
 		for id: String in data.shrine_hidden_routes: result.routes[id] = true
 	return result
 
@@ -349,6 +378,13 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 				if choice.id==value: target = choice.next_scene
 			if target.is_empty(): return "未知选项。"
 			_begin(next,target)
+		"return_for_jade":
+			if not needs_jade_recovery(next): return "当前无需返回取玉。"
+			# Release a stranded handover without completing it or starting its reply.
+			saved.active = ""
+			saved.location = {}
+			saved.line = 0
+			saved.reward_pending = false
 		"accept":
 			if not saved.reward_pending: return ""
 			if data.scenes[saved.active].has("handover"):
@@ -361,13 +397,12 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 				if not error.is_empty(): return error
 				_continue_after_reward(next)
 		"claim_parcels":
-			# Only older saves can contain parcels. Clear each alongside its receipt.
-			var claimed := false
+			# add_reward restores the candidate. Re-read its quest before removing each parcel.
+			if saved.parcels.is_empty(): return ""
 			for id: String in saved.parcels.keys():
-				if next.add_reward(saved.parcels[id]).is_empty():
-					story(next).parcels.erase(id)
-					claimed = true
-			if not claimed: return ""
+				var error := next.add_reward(saved.parcels[id])
+				if not error.is_empty(): return error
+				story(next).parcels.erase(id)
 		_: return "未知河湾剧情指令。"
 	story(next).updated_at = WorldCalendar.current_day(next.calendar)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
@@ -395,7 +430,11 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if done(state,pair[0]): result.stage_id = pair[1]
 	if done(state,"medicine") and not done(state,"return_jade") and not done(state,"invite_doctor"):
 		result.stage_id = "return_jade"
-	if result.stage_id=="returning":
+	# Starting medicine commits the herb deduction, but not the cure or the jade handover.
+	var treating: bool = result.active=="medicine"
+	if treating:
+		result.introductions.returning = result.introductions.treating
+	elif result.stage_id=="returning":
 		var missing_blood := item_count(state,"base.material.zhixuecao")==0
 		var missing_root := item_count(state,"base.material.qingtenggen")==0
 		if missing_blood and missing_root:
@@ -407,7 +446,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.objectives = []
 	_objective(result,"injured","沿血迹查看情况",done(state,"injured"),RIVER,20)
 	if done(state,"injured"):
-		var delivered := done(state,"medicine")
+		var delivered := treating or done(state,"medicine")
 		_objective(result,"zhixuecao","备齐止血草",delivered or item_count(state,"base.material.zhixuecao")>0,RIVER,4,not delivered)
 		if not delivered:
 			result.objectives.back().merge({"current":bag_count(state,"base.material.zhixuecao"),"inline_count":true},true)
@@ -422,7 +461,12 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"entrance"):
 		_objective(result,"leave","取药后返回前院，查看门外动静",done(state,"beasts_gone"),SHRINE,5 if done(state,"courtyard_check") and not done(state,"mirror") else 1)
 		result.objectives.back().targets[0].point_marker = done(state,"root")
-	if done(state,"beasts_gone"):
+		# The destination is still the mirror when the spider is on cooldown.
+		result.objectives.back().targets[0].story_target = true
+	if treating:
+		_objective(result,"return","照看沈砚舟的伤势",false,RIVER,20)
+		result.objectives.back().targets = []
+	elif done(state,"beasts_gone"):
 		_objective(result,"return","带着药材返回沈砚舟身边",done(state,"medicine"),RIVER,20)
 	if done(state,"medicine"):
 		if not done(state,"invite_doctor") or done(state,"return_jade"):
@@ -470,7 +514,8 @@ static func _clinic_detail(state: MapLoadoutState, result: Dictionary) -> void:
 			_objective(result,"book" if book else "board","收下《引气诀》" if book else "收下入门阵盘“晓岚”",received,TOWN,32)
 			result.rewards.append({"kind":"item","item_id":reward.item_id,"name":title,"quantity":1,"badge_text":status})
 			if packed: result.introductions.settling = result.introductions.book_parcel if book else result.introductions.board_parcel
-	if finished and state.has_reward(data.scenes.gift_book.reward.id) and state.has_reward(data.scenes.gift_board.reward.id):
+	if finished and MapLoadoutState.receipt_matches(state.granted_rewards.get(data.scenes.gift_book.reward.id), data.scenes.gift_book.reward) \
+			and MapLoadoutState.receipt_matches(state.granted_rewards.get(data.scenes.gift_board.reward.id), data.scenes.gift_board.reward):
 		result.introductions.completed = result.introductions.completed_with_gifts
 
 static func _objective(result: Dictionary, id: String, text: String, completed: bool, map_id: String, number: int, count := false) -> void:

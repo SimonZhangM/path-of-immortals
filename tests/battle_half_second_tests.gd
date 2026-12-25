@@ -2,7 +2,7 @@ extends "res://tests/save_actions_tests.gd"
 
 const SWORD := "base.map_item.t01_0033"
 const UNIT := "test.half_second.sword"
-var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
+var registry: ContentRegistry = ContentRegistry.new()
 
 class FailingSaveManager extends GameManager:
 	func persist_consumption() -> bool:
@@ -15,7 +15,7 @@ func make_manager(cooldown: float, fail_save := false) -> GameManager:
 	player_data.max_hp=10000; player_data.max_stamina=10000; player_data.max_spirit=10000
 	var player := PartyMemberState.new(player_data,registry)
 	check(player.inventory.add_item(UNIT,SWORD,Vector2i.ZERO),"equip actual red-flame blade")
-	var enemy_data := registry.get_enemy("base.enemy.wild_dog").duplicate(true)
+	var enemy_data := registry.get_enemy(GameManager.ENEMY_ID).duplicate(true)
 	enemy_data.max_hp=100000; enemy_data.max_stamina=10000; enemy_data.max_spirit=10000
 	var enemy := PartyMemberState.new(enemy_data,registry)
 	var game: GameManager = FailingSaveManager.new() if fail_save else GameManager.new()

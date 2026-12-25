@@ -4,7 +4,7 @@ extends SceneTree
 
 var checks := 0
 var failures := 0
-var save_path := "res://artifacts/dispatch-gates-%d.json" % Time.get_ticks_usec()
+var save_path := "res://artifacts/dispatch-gates-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 
 func _initialize() -> void:
 	_run.call_deferred()
@@ -20,15 +20,54 @@ func settle() -> void:
 		await process_frame
 
 func _clean() -> void:
-	for suffix in ["", ".tmp", ".bak"]:
-		if FileAccess.file_exists(save_path + suffix):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(save_path + suffix))
+	for path in [save_path, save_path + ".town.json"]:
+		for suffix in ["", ".tmp", ".bak"]:
+			if FileAccess.file_exists(path + suffix):
+				check(DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix)) == OK, "remove fixture " + path + suffix)
+
+func _check_panel_gates(town) -> void:
+	var state: MapLoadoutState = town.loadout
+	state.is_test_save = true
+	state.growth = state._growth_for_rank("base.cultivation.mortal")
+	state.cultivation_rank_id = "base.cultivation.mortal"
+	state.quests[QuestState.ID].counts.talk = 1
+	state.knowledge.admit(state.registry.library, state.registry.library.books.keys()[0])
+	state.visit_map_point("base.map.quyu.xiyuanyaopo", "base.map.quyu.xiyuanyaopo.point.n01")
+	state.changed.emit()
+	town._ensure_event_views()
+	var edit := LineEdit.new()
+	town.add_child(edit)
+	var shortcuts := {KEY_I:"map_inventory", KEY_G:"map_techniques", KEY_C:"map_character",
+		KEY_R:"map_tasks", KEY_M:"map_world_map", KEY_T:"map_breakthrough"}
+	check(town.can_save_timed_checkpoint() and shortcuts.values().all(func(a): return town._shortcut_available(a)), "all six entries available when idle")
+	for scenario in ["modal","paused","editing","inactive"]:
+		town.chest_observation_dialog.visible = scenario == "modal"
+		town.travel.paused = scenario == "paused"
+		town._location_active = scenario != "inactive"
+		if scenario == "editing": edit.grab_focus()
+		else: edit.release_focus()
+		for code in shortcuts:
+			var ev := InputEventKey.new()
+			ev.keycode = code
+			ev.physical_keycode = code
+			ev.pressed = true
+			root.push_input(ev, true)
+			ev.pressed = false
+			root.push_input(ev, true)
+			town._open_shortcut(shortcuts[code])
+			check(not town.is_inventory_open() and not town.is_technique_open() and not town.is_character_open()
+					and not town.is_task_open() and not town.is_world_map_open() and not town.is_breakthrough_open(),
+					"key and shortcut stay blocked: %s %s" % [scenario, shortcuts[code]])
+	town._location_active = true
+	town.set_inventory_open(true)
+	check(town.is_inventory_open(), "bag opens again after guard clears")
+	town.set_inventory_open(false)
+	edit.queue_free()
 
 func _run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
 	root.size = Vector2i(1920, 1080)
-	_clean()
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = save_path
 	map.defer_map_music = true
@@ -67,6 +106,7 @@ func _run() -> void:
 	town.set_process(false)
 	if town.quest_story_controller != null: town.quest_story_controller.set_process(false)
 	await settle()
+	town._location_active = true
 	town.set_world_map_open(true)
 	check(not town.is_world_map_open(), "locked world map stays closed")
 	var test_key := InputEventKey.new()
@@ -86,6 +126,8 @@ func _run() -> void:
 	root.push_input(test_key, true)
 	check(not town.is_world_map_open() and unhandled_seen[0], "locked map_world_map key is not swallowed by _input")
 	listener.queue_free()
+	_check_panel_gates(town)
+	town.deactivate_location()
 	town.queue_free()
 	map.show()
 	await settle()
@@ -130,6 +172,7 @@ func _run() -> void:
 
 	map.queue_free()
 	await settle()
+	MapLoadoutStore.SaveMetadata.stop()
 	_clean()
 	print("MAP DISPATCH GATES: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

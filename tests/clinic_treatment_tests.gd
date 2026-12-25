@@ -4,6 +4,9 @@ const SaveSlots = preload("res://scripts/entry/save_slot_policy.gd")
 const SaveCheckpoints = preload("res://scripts/entry/save_checkpoints.gd")
 
 func run() -> void:
+	if preload("res://tests/fixtures/isolated_save.gd").begin().is_empty():
+		quit(1)
+		return
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
@@ -56,10 +59,10 @@ func run() -> void:
 		check(view.confirm_button.disabled and not MapClinicTreatment.treat(map.loadout,map.player_status,config,"").error.is_empty(),"insufficient funds rejected")
 		check(map.loadout.spirit_stones==4 and map.player_status.resources==resources,"insufficient funds preserve hp and currency")
 		map.loadout.spirit_stones = 5
-		var invalid_path := "res://artifacts/no-clinic-directory/save.json"
+		var invalid_path := SaveSlots.auto_path.get_base_dir().path_join("missing/save.json")
 		check(not MapClinicTreatment.treat(map.loadout,map.player_status,config,invalid_path).error.is_empty(),"save failure rejected")
 		check(map.loadout.snapshot()==original and map.player_status.resources==resources,"failed save neither heals nor charges")
-		var path := "res://artifacts/clinic-treatment-%d.json" % Time.get_ticks_usec()
+		var path := SaveSlots.auto_path.get_base_dir().path_join("clinic-treatment-%d.json" % Time.get_ticks_usec())
 		map.inventory_save_path = path
 		view.refresh()
 		await click(view.confirm_button)
@@ -144,12 +147,9 @@ func verify_5_12_regressions(map: Node, max_hp: float) -> void:
 
 	# A3 / A5: Snapshot path rejection and save failure via real UI click show coral-red adaptive error atomically.
 	var work_path := SaveSlots.working_path()
-	var work_abs := ProjectSettings.globalize_path(work_path)
 	var quick_path := SaveSlots.quick_path()
 	var quick_abs := ProjectSettings.globalize_path(quick_path)
-	DirAccess.make_dir_recursive_absolute(quick_abs.get_base_dir())
-	for stale in [work_abs, work_abs + ".bak", quick_abs, quick_abs + ".bak"]:
-		if FileAccess.file_exists(stale): DirAccess.remove_absolute(stale)
+	check(not FileAccess.file_exists(work_path) and not FileAccess.file_exists(quick_path), "empty isolated checkpoint slots")
 	var playtime := root.get_node_or_null("SavePlaytime")
 	if playtime != null: playtime.set_process(false)
 	map.player_status.set_resource("hp", max_hp - 20.0)
@@ -164,7 +164,7 @@ func verify_5_12_regressions(map: Node, max_hp: float) -> void:
 	var msg_size := view.message.get_theme_font_size("font_size")
 	var fit_h := msg_font.get_multiline_string_size(view.message.text, HORIZONTAL_ALIGNMENT_CENTER, view.message.size.x - 4.0, msg_size, -1, TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_GRAPHEME_BOUND | TextServer.BREAK_TRIM_EDGE_SPACES).y
 	check(view.message.visible and view.message.text.contains("快照") and view.message.get_theme_color("font_color") == MapClinicTreatmentView.ERROR_COLOR and msg_size <= 16 and fit_h <= view.message.size.y, "A3 snapshot error displays coral-red text fitting 208x37 slot")
-	map.inventory_save_path = "res://artifacts/no-clinic-directory/5_12_fail.json"
+	map.inventory_save_path = SaveSlots.auto_path.get_base_dir().path_join("missing/5_12_fail.json")
 	await click(view.confirm_button)
 	check(map.loadout.snapshot() == pre_snap and view.message.text.contains("无法保存") and view.message.get_theme_color("font_color") == MapClinicTreatmentView.ERROR_COLOR, "A3 save failure displays coral-red text atomically")
 

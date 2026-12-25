@@ -8,6 +8,7 @@
   "max_stamina": 20,
   "max_spirit": 12,
   "innate_armor_type": "灵甲",
+  "innate_barrier_capacity": 0,
   "innate_armor_capacity": 0,
   "initial_armor": 0,
   "initialize_equipped_full": true,

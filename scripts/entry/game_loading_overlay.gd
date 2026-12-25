@@ -74,8 +74,7 @@ func _ready() -> void:
 	row.add_theme_constant_override("separation", 0)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	center.add_child(row)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	for text in ["正在进入苍澜界", "…"]:
 		var label := Label.new()
 		label.text = text

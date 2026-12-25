@@ -39,13 +39,13 @@ func _fixture(count: int = 1, enemy_hp: int = 100, ally_hp: int = 100, stamina: 
 		member.inventory.add_item(GameManager.sword_instance(index), LegacyCombatFixture.ITEM_ID, Vector2i.ZERO)
 		member.inventory.add_item(GameManager.armor_instance(index), LegacyCombatFixture.ARMOR_ID, Vector2i(1, 1))
 		allies.append(member)
-	var dog_raw := registry.get_enemy(LegacyCombatFixture.ENEMY_ID)
-	dog_raw["board_layout"] = "base.board.roots"
-	dog_raw["max_hp"] = enemy_hp
-	dog_raw["max_stamina"] = stamina
-	var dog := PartyMemberState.new(dog_raw, registry)
-	dog.inventory.add_item(LegacyCombatFixture.CLAW_INSTANCE, LegacyCombatFixture.CLAW_ID, Vector2i(1, 1))
-	return LegacyCombatFixture.battle(allies, [dog], registry)
+	var enemy_raw := registry.get_enemy(GameManager.ENEMY_ID)
+	enemy_raw["board_layout"] = "base.board.roots"
+	enemy_raw["max_hp"] = enemy_hp
+	enemy_raw["max_stamina"] = stamina
+	var opponent := PartyMemberState.new(enemy_raw, registry)
+	opponent.inventory.add_item("test.claw", "base.organ.shanlang_claw", Vector2i(1, 1))
+	return LegacyCombatFixture.battle(allies, [opponent], registry)
 
 func _test_retreat() -> void:
 	for speed in SimulationClock.SPEEDS:
@@ -117,11 +117,11 @@ func _test_content() -> void:
 	registration.register_element(registry.get_element("base.element.fire"))
 	_check(registration.register_item(raw) and not registration.register_item(raw), "duplicate content ID rejected")
 	_check(registry.get_item("missing.item.id") == null, "unknown item absent")
-	var dog := registry.get_enemy(LegacyCombatFixture.ENEMY_ID)
-	_check(dog["max_hp"] == 100 and dog["max_stamina"] == 100 and dog["max_spirit"] == 0, "dog resources include zero spirit")
-	dog["max_spirit"] = -1
-	_check(not ContentRegistry.new().register_enemy(dog), "negative enemy resource rejected")
-	_check(registry.get_enemy(LegacyCombatFixture.ENEMY_ID)["max_spirit"] == 0, "definition reads isolated")
+	var opponent := registry.get_enemy(GameManager.ENEMY_ID)
+	_check(opponent["max_hp"] > 0 and opponent["max_stamina"] > 0 and opponent["max_spirit"] == 0, "opponent resources include zero spirit")
+	opponent["max_spirit"] = -1
+	_check(not ContentRegistry.new().register_enemy(opponent), "negative enemy resource rejected")
+	_check(registry.get_enemy(GameManager.ENEMY_ID)["max_spirit"] == 0, "definition reads isolated")
 	var hero := registry.get_character(GameManager.PLAYER_ID)
 	hero["max_stamina"] = 0
 	hero["max_spirit"] = 0
@@ -323,8 +323,8 @@ func _test_companions() -> void:
 	retreat_spell.advance(3)
 	_check(retreat_spell.state.result == "victory" and retreat_spell.state.time_usec == 4_000_000, "lethal support spell at retreat deadline wins before retreat")
 	var counter_base := _fixture(1, 1000)
-	var dog: PartyMemberState = counter_base.state.teams[1][0]
-	dog.inventory.add_item("test.dog.counter", "base.armor.qinglin", Vector2i(2, 2))
+	var opponent: PartyMemberState = counter_base.state.teams[1][0]
+	opponent.inventory.add_item("test.opponent.counter", "base.armor.qinglin", Vector2i(2, 2))
 	var counter_spell := LegacyCombatFixture.battle(counter_base.state.teams[0], counter_base.state.teams[1], registry, [companions[1]])
 	counter_spell.start()
 	counter_spell.advance(3)
@@ -341,10 +341,10 @@ func _test_battle() -> void:
 	_check(battle.state.time_usec == 0 and battle.queue.size() == 0, "preparation frozen")
 	_check(battle.start() and not battle.start() and battle.queue.size() == 2, "two active weapons scheduled once")
 	battle.advance(1.5)
-	_check(battle.activation_progress(GameManager.SWORD_INSTANCE) == 0.5 and battle.activation_progress(LegacyCombatFixture.CLAW_INSTANCE) == 0.5, "both sides reveal independently")
+	_check(battle.activation_progress(GameManager.SWORD_INSTANCE) == 0.5 and battle.activation_progress("test.claw") == 0.5, "both sides reveal independently")
 	battle.clock.paused = true
 	battle.advance(50)
-	_check(battle.state.time_usec == 1_500_000 and battle.activation_progress(LegacyCombatFixture.CLAW_INSTANCE) == 0.5, "pause freezes both sides")
+	_check(battle.state.time_usec == 1_500_000 and battle.activation_progress("test.claw") == 0.5, "pause freezes both sides")
 	battle.clock.paused = false
 	battle.advance(1.499999)
 	_check(battle.state.teams[1][0].hp == 100, "no early attack")
@@ -353,10 +353,10 @@ func _test_battle() -> void:
 	for member in battle.state.teams[0] + battle.state.teams[1]:
 		_check(member.stamina == 95, "each attacker pays five stamina")
 	var events := battle.drain_events().filter(func(e): return e["kind"] == "damage")
-	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PLAYER_ID and events[1]["owner_id"] == LegacyCombatFixture.ENEMY_ID, "stable same-time ownership order")
+	_check(events.size() == 2 and events[0]["owner_id"] == GameManager.PLAYER_ID and events[1]["owner_id"] == GameManager.ENEMY_ID, "stable same-time ownership order")
 	battle.advance(100)
 	_check(battle.state.result == "victory" and battle.state.finished_at_usec == 30_000_000, "unassisted battle victory at thirty seconds")
-	_check(battle.state.activation_counts == [10, 9] and battle.state.teams[0][0].hp == 64, "dead dog cannot retaliate at lethal timestamp")
+	_check(battle.state.activation_counts == [10, 9] and battle.state.teams[0][0].hp == 64, "dead opponent cannot retaliate at lethal timestamp")
 	_check(battle.state.teams[0][0].stamina == 50 and battle.state.teams[1][0].stamina == 55, "only successful activations cost stamina")
 	_check(battle.queue.size() == 0 and battle.activation_progress(GameManager.SWORD_INSTANCE) == 1, "finish clears queue and reveals equipment")
 	battle.advance(100)
@@ -625,8 +625,8 @@ func _medicine_fixture(resource: String, initial: int, bottles: int) -> BattleSi
 	hero.inventory.put({"instance_id": "test.pill", "item_id": item_id, "units": units}, Vector2i(3, 0))
 	sim.attach(hero, 0, "test.pill", false)
 	# Enemy keeps a future offensive event so full-resource fixtures do not end immediately.
-	sim._definitions[LegacyCombatFixture.CLAW_INSTANCE] = ItemData.new({"id": LegacyCombatFixture.CLAW_ID, "name": "测试爪", "type": "weapon", "tags": [], "size": [1, 2], "cooldown": 1000, "effects": [{"trigger": "on_activate", "effect": "damage", "value": 5}]})
-	sim.state.item_runtime[LegacyCombatFixture.CLAW_INSTANCE]["ready_at_usec"] = 1_000_000_000
+	sim._definitions["test.claw"] = ItemData.new({"id": "base.organ.shanlang_claw", "name": "测试爪", "type": "weapon", "tags": [], "size": [1, 2], "cooldown": 1000, "effects": [{"trigger": "on_activate", "effect": "damage", "value": 5}]})
+	sim.state.item_runtime["test.claw"]["ready_at_usec"] = 1_000_000_000
 	return sim
 
 func _test_defense_triggers() -> void:

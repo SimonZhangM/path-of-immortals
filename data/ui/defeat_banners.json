@@ -1,0 +1,8 @@
+{
+  "base.cultivation.mortal": "res://assets/banner-defeat-fanren.png",
+  "base.cultivation.qi_refining": "res://assets/banner-defeat-lianqi.png",
+  "base.cultivation.foundation": "res://assets/banner-defeat-zhuji.png",
+  "base.cultivation.golden_core": "res://assets/banner-defeat-jiedan.png",
+  "base.cultivation.nascent_soul": "res://assets/banner-defeat-yuanying.png",
+  "base.cultivation.spirit_transformation": "res://assets/banner-defeat-huashen.png"
+}

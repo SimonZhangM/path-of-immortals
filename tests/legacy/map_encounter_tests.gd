@@ -161,10 +161,10 @@ func _run() -> void:
 	manager.set_process(false)
 	_check(manager.startup_error.is_empty() and manager.enemy_id == ENEMY, "actual manager selects boar")
 	_check(manager.enemies[0].definition.name == "赤鬃獠猪" and manager.enemies[0].hp == 96 and manager.enemies[0].maximum("hp") == 96, "actual boar starts with exactly96 health: %s/%s" % [manager.enemies[0].hp, manager.enemies[0].maximum("hp")])
-	_check(manager.enemies[0].inventory.get_instances().size() == 5 and manager.enemies[0].inventory.get_instances().all(func(entry: Dictionary): return entry.item_id.begins_with("base.organ.cslz_")), "enemy uses five own organs instead of dog claw")
-	var dog := manager.registry.get_enemy(GameManager.ENEMY_ID)
+	_check(manager.enemies[0].inventory.get_instances().size() == 5 and manager.enemies[0].inventory.get_instances().all(func(entry: Dictionary): return entry.item_id.begins_with("base.organ.cslz_")), "enemy uses five own organs")
+	var opponent := manager.registry.get_enemy(GameManager.ENEMY_ID)
 	for key in ["max_spirit"]:
-		_check(manager.enemies[0].definition[key] == dog[key], "unchanged dog parameter: " + key)
+		_check(manager.enemies[0].definition[key] == opponent[key], "unchanged opponent parameter: " + key)
 	_check(manager.enemies[0].definition.max_hp == 96 and manager.enemies[0].board.resource_bonuses.is_empty() and manager.enemies[0].maximum("stamina") == 98, "boar has no board bonuses")
 	_check(manager.enemies[0].armor_type == "轻甲" and manager.enemies[0].armor == 0 and manager.enemies[0].maximum("armor") == 6, "actual boar armor matches preview")
 	_check(manager.simulation.state.phase == GameState.Phase.PREPARATION, "encounter waits for explicit battle start")

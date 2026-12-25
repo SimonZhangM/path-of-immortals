@@ -94,10 +94,10 @@ static func chinese_number(value: int, leading := true) -> String:
 	var remainder := value%10000
 	return chinese_number(value/10000)+"万"+("" if remainder==0 else (("零" if remainder<1000 else "")+chinese_number(remainder,false)))
 
-static func month_day(month: int, day: int) -> String:
+static func month_day(month: int, day: int, separator := "") -> String:
 	var month_name: String = rules().month_names[month-1]
 	var day_name := "初"+chinese_number(day) if day<=10 else ("廿"+chinese_number(day-20) if day>20 and day<30 else chinese_number(day))
-	return month_name+day_name
+	return month_name + separator + day_name
 
 static func date_text(record: Dictionary, full := false) -> String:
 	var parts := date_parts(record)

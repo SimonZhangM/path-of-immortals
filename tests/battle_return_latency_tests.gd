@@ -64,6 +64,8 @@ func test_pending_victory(map, battle, game: GameManager, ui, presentation) -> v
 	var path := game.loadout_save_path
 	var before := Files.read(path)
 	var before_hash := FileAccess.get_sha256(path)
+	var map_growth: Dictionary = map.loadout.growth.duplicate(true)
+	var balances: Dictionary = map.player_status.resources.duplicate()
 	var expected_growth: Dictionary = game._durable_snapshot.growth.duplicate(true)
 	var rewards: Dictionary = game.enemies[0].definition.progression_rewards
 	var expected_state := MapLoadoutStore.candidate(map.loadout)
@@ -91,6 +93,7 @@ func test_pending_victory(map, battle, game: GameManager, ui, presentation) -> v
 	ui._show_victory_rewards()
 	ui.victory_rewards.accept_button.pressed.emit()
 	check(current_scene == battle and not flow._returning and FileAccess.get_sha256(path) == before_hash, "blocked claim changes neither scene nor file")
+	check(map.loadout.growth == map_growth and map.player_status.resources == balances and map.event_state.active_id == encounter, "blocked victory keeps hidden resources, ledger and encounter unchanged")
 	check(DirAccess.remove_absolute(blocker) == OK, "allow first reward commit")
 	ui.victory_rewards.accept_button.pressed.emit()
 	while current_scene == battle or presentation.transitioning: await process_frame
@@ -193,6 +196,40 @@ func test_split_talismans(game: GameManager) -> void:
 	check(game.unequip(0, top) and game.equip(last_unit, 0, cell), "return the complete remaining stack in the same pause")
 	check(game.is_item_automatic(last_unit) and sim.state.item_runtime[last_unit].activation_count == 1, "returning the whole surviving stack keeps its mode and count after its first sheet was spent")
 
+func check_bad_context(game: GameManager, flow) -> void:
+	var events: MapEventState = flow.events
+	var event_id: String = flow.event_id
+	var point: String = flow.point_id
+	var entry: Dictionary = events.registry.events[event_id]
+	var original := entry.duplicate(true)
+	var snapshot := game._durable_snapshot.duplicate(true)
+	var digest := FileAccess.get_sha256(flow.save_path)
+	for fault in ["missing", "point", "activity", "phase", "disabled", "pending", "enemy", "training", "index"]:
+		match fault:
+			"missing": flow.event_id = "base.map_event.missing"
+			"point": flow.point_id = "base.map.quyu.wumingjiuci.point.n01"
+			"activity": events.active_id = ""
+			"phase": events.phase = "dialogue"
+			"disabled": entry.enabled = false
+			"pending": entry.pending_enemy = true
+			"enemy": entry.enemy_id = "base.enemy.chisong_liaozhu"
+			"training":
+				flow.training = true
+				game.free_practice = true
+			"index": events.registry.by_point.erase(point)
+		flow._record_result()
+		check(not flow.reward_error.is_empty() and game.loot_error == flow.reward_error and not flow._recorded, fault + " reports retryable error")
+		check(game._durable_snapshot == snapshot and FileAccess.get_sha256(flow.save_path) == digest and not events.completed.has(event_id), fault + " cannot settle the wrong encounter")
+		flow.event_id = event_id
+		flow.point_id = point
+		events.active_id = event_id
+		events.phase = "encounter"
+		flow.training = false
+		game.free_practice = false
+		events.registry.by_point[point] = event_id
+		entry.clear()
+		entry.merge(original)
+
 func run() -> void:
 	var outcome := OS.get_environment("BATTLE_RETURN_CASE")
 	if outcome.is_empty(): outcome = "victory"
@@ -280,7 +317,10 @@ func run() -> void:
 		game._process(0.5)
 		check(game._durable_snapshot.placements.any(func(row): return row.instance_id == remaining_id and row.unit_ids == [remaining_id]), "committed head differs from the live timer ID")
 	game.party[0].hp = 0 if outcome=="defeat" else 17
+	var map_growth: Dictionary = map.loadout.growth.duplicate(true)
+	var balances: Dictionary = map.player_status.resources.duplicate()
 	game.simulation._finish(outcome,1000000)
+	if outcome == "victory": check_bad_context(game, battle.get_node("MapBattleReturn"))
 	game._process(0)
 	ui._refresh()
 	await settle()
@@ -310,6 +350,16 @@ func run() -> void:
 		while ui.victory_rewards.accept_button.disabled: await process_frame
 		check(ui.victory_rewards.error_label.text.contains("无法保存行囊") and current_scene == battle and FileAccess.get_sha256(path) == awarded_hash, "failed landing leaves receipted work file intact and claim available")
 		check(DirAccess.remove_absolute(path + ".tmp") == OK, "allow landing write")
+	else:
+		var path := game.loadout_save_path
+		var digest := FileAccess.get_sha256(path)
+		var blocker := path + ".tmp"
+		check(DirAccess.make_dir_absolute(blocker) == OK, "block non-victory landing")
+		check(not (await flow.return_to_map()).is_empty() and not flow._returning, "failed landing stays on battlefield")
+		check(map.loadout.growth == map_growth and map.player_status.resources == balances, "hidden map waits for committed landing")
+		check(map.event_state.active_id == event.id and not flow._recorded and FileAccess.get_sha256(path) == digest, "blocked landing leaves encounter and file intact")
+		check(DirAccess.remove_absolute(blocker) == OK, "restore landing path")
+		game.party[0].hp = 9 # Retry uses the captured final balance, not this later value.
 	# The manager test covers real same-batch pill use. Exercise the result and
 	# replay buttons here with a pending write and the actual map return handler.
 	if outcome in ["victory", "defeat"]:
@@ -340,6 +390,13 @@ func run() -> void:
 		map.loadout.records[PILL] = pill_record
 		landed = Files.read(game.loadout_save_path)
 		check(landed.map_location.point_id == landing_point, "landing is on disk before the retained map recovers")
+		var scene_path: String = flow.map_scene_path
+		flow.retained_map = null
+		flow.map_scene_path = "res://scenes/maps/qingshihewan_layout.tscn"
+		check(not (await flow.return_to_map()).is_empty() and current_scene == battle and not flow._returning, "unusable fallback map allows a retry")
+		check(Files.read(game.loadout_save_path) == landed, "fallback failure never repeats settlement")
+		flow.map_scene_path = scene_path
+		flow.retained_map = map
 	var started := Time.get_ticks_usec()
 	var previous := started
 	var maximum_gap := 0.0

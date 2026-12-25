@@ -152,6 +152,12 @@ func run() -> void:
 		var area: Rect2i = Rect2i(reward_panel.canvas.get_global_rect()).intersection(Rect2i(Vector2i.ZERO, root.size))
 		root.get_texture().get_image().get_region(area).save_png("res://artifacts/primary-book-reward.png")
 	reward_panel.queue_free()
+	# Loading the first win marks the encounter as cooling down. The cap cases
+	# below model new victories after respawn, with the same lodging bonus.
+	check(map.event_state.completed.has(BATTLE_EVENT) and not map.event_state.target_available(map.event_registry.events[BATTLE_EVENT].point_id), "first victory closes its spawn")
+	state.encounter_cooldowns[BATTLE_EVENT] = WorldCalendar.current_day(state.calendar)
+	map._sync_calendar(false)
+	check(not map.event_state.completed.has(BATTLE_EVENT), "cap fixtures start at the respawn deadline")
 	state.growth.realm = 1
 	state.growth.layer = 10
 	state.growth.progress = CultivationGrowth.target(state.growth) - 37
@@ -168,6 +174,14 @@ func run() -> void:
 	check(limited.learned[SPELL_BOOK].spell_ranks.is_empty() and spell.id not in game._durable_snapshot.owned_units.values() and limited.practice[PASSIVE] == settled.learning.practice[PASSIVE], "victory completes practice without granting the spell or adding to the former primary")
 	flow._battle_id = "test.primary.at-cap"
 	check(flow._award_victory().is_empty() and game._durable_snapshot.learning == limited, "zero credited cultivation at cap gives zero practice")
+	# Both the layer bonus and the enemy reward land in the same transaction.
+	game._durable_snapshot.growth.layer = 1
+	game._durable_snapshot.growth.progress = CultivationGrowth.target(game._durable_snapshot.growth) - 1
+	game._durable_snapshot.growth.experience = CultivationGrowth.MAX_EXPERIENCE
+	flow._battle_id = "test.primary.experience-cap"
+	check(flow._award_victory().is_empty() and MapLoadoutStore.load_into(state,path).is_empty(), "full experience victory remains readable")
+	check(state.growth.layer == 2 and state.growth.experience == CultivationGrowth.MAX_EXPERIENCE and state.battle_rewards.has(flow._battle_id), "experience cap preserves layer and receipt")
+	limited = game._durable_snapshot.learning
 	for result in ["retreat","defeat","draw"]:
 		game.simulation.state.result = result
 		check(not flow._award_victory().is_empty() and game._durable_snapshot.learning == limited, result + " gives no practice")

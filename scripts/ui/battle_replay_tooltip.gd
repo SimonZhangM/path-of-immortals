@@ -92,6 +92,7 @@ func configure_stats(item: ItemData, row: Dictionary, registry: ContentRegistry,
 	scroll.name = "BattleStatisticsScroll"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	table_column.add_child(scroll)
 	var body := VBoxContainer.new()
 	body.name = "BattleStatistics"
@@ -290,6 +291,8 @@ func _build_share_card(parent: Node, item: ItemData, row: Dictionary, data: Dict
 	ring.ratio = data.ratio
 	var kind := Format.profile(item)
 	var colors := {"recovery": Color("7edc8a"), "debuff": Color("aa7bd9"), "shield": Color("72b8d8"), "armor": Color("72b8d8"), "buff": Color("72b8d8")}
+	if data.key == "cooldown_shortened": kind = "buff"
+	if data.key in ["cooldown_delayed", "armor_reduced", "status_removed"]: kind = "debuff"
 	ring.tint = colors.get(kind, Color("e77b61"))
 	center.add_child(ring)
 	ring.set_anchors_and_offsets_preset(PRESET_CENTER)
@@ -308,7 +311,7 @@ func _build_share_card(parent: Node, item: ItemData, row: Dictionary, data: Dict
 	ring_content.add_child(percent)
 	if data.total <= 0:
 		var status := "本场无此类效果" if data.total == 0 else "占比数据未记录"
-		if not Format.rotates(item) and row.get("metrics", {}).is_empty(): status = "常驻效果"
+		if data.key == "passive": status = "常驻效果"
 		var note := _label(status, 12)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

@@ -8,6 +8,7 @@ uniform sampler2D art : source_color, filter_linear_mipmap, repeat_disable;
 uniform vec4 region;
 uniform vec4 reference_rect;
 uniform float phase = 0.0;
+uniform float accent_phase = 0.0;
 
 varying flat int kind;
 varying flat int track_id;
@@ -39,7 +40,7 @@ void vertex() {
 		point = reference_rect.xy + UV * reference_rect.zw;
 		local = vec2(0.0);
 	} else if (kind == 1) {
-		float d = abs(fract(phase * 2.0 - INSTANCE_CUSTOM.w + 0.5) - 0.5);
+		float d = abs(fract(accent_phase - INSTANCE_CUSTOM.w + 0.5) - 0.5);
 		float pulse = 0.5 + 0.5 * cos(PI * min(d / 0.04, 1.0));
 		power = pulse * pulse;
 		radius = 1.19 + 0.24 * sin(INSTANCE_CUSTOM.y);
@@ -98,7 +99,7 @@ vec3 reflection(vec4 tex) {
 	float foam = 0.5 + 0.5 * cos(7.0*u - 15.0*a - d*0.18);
 	float water = clamp((tex.b - tex.r) * 6.07, 0.0, 1.0) * tex.a * (0.15 + min(1.0, tex.g * 1.85));
 	water *= 0.04 + 0.92 * wave * wave * wave + 0.25 * pow(foam, 4.0);
-	float f = fract((point.x + 0.36 * point.y) / 885.0 - 4.0 * phase + 0.24) - 0.5;
+	float f = fract((point.x + 0.36 * point.y) / 885.0 - 2.0 * accent_phase + 0.24) - 0.5;
 	float shine = foil(tex) * (0.2 + clamp((tex.g * 255.0 - 100.0) / 120.0, 0.0, 1.0));
 	shine *= pow(max(0.0, 1.0 - abs(f) / 0.082), 3.0);
 	return vec3(water, shine * 0.65, shine * 0.49);

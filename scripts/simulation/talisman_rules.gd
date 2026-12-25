@@ -1,4 +1,4 @@
-﻿class_name TalismanRules
+class_name TalismanRules
 extends RefCounted
 ## Data-driven actions, actor-owned timers/effects and per-event paper consumption.
 const KINDS := ["damage_bonus", "damage_reduction", "avoid_attack", "stamina_reduction", "spirit_reduction"]
@@ -77,10 +77,23 @@ func sustained_limit(member: PartyMemberState, at: int) -> int:
 		if int(effect.get("until", 0)) > at: limit += int(effect.get("talisman_slot_bonus", 0))
 	return maxi(0, limit)
 
+# A shared interval may end during an injury that hasn't even started yet.
+# Only the draw check can look past the surcharge. Actual uses pay the live fee.
+func has_future_use(member: PartyMemberState, item: ItemData, at: int) -> bool:
+	var ready := at + remaining(member, item, at)
+	if can_use(member, item, ready): return true
+	if subtype(item) != "instant" or sim.t01.active_injury(member, ready) == 0: return false
+	var injury: Dictionary = member.combat_statuses["重伤"]
+	var decay := maxi(int(injury.next), int(injury.start) + 1_000_000)
+	return _can_use(member, item, maxi(ready, decay), false)
+
 func can_use(member: PartyMemberState, item: ItemData, at: int) -> bool:
+	return _can_use(member, item, at, true)
+
+func _can_use(member: PartyMemberState, item: ItemData, at: int, include_injury: bool) -> bool:
 	if sim == null or sim is CultivationTraining or sim.state.phase != GameState.Phase.BATTLE or member == null or item == null or member.hp <= 0: return false
 	if subtype(item) == "passive" or int(member.cultivation.get("order", 0)) < 1 or not member.can_use_item(item): return false
-	var fee := sim.t01.costs(member, item, at)
+	var fee := sim.t01.costs(member, item, at, 1.0, Vector2.ZERO, include_injury)
 	if not sim.t01.can_pay(member, fee) or remaining(member,item,at) > 0: return false
 	if subtype(item) == "sustained":
 		var count := 0
@@ -113,18 +126,19 @@ func activate(member: PartyMemberState, item: ItemData, effect: Dictionary, at: 
 	if sim == null or member == null or item == null: return
 	if subtype(item) == "sustained":
 		var record := effect.duplicate(true)
-		record.effect_description = item.combat.get("description","").split("\n消耗：")[0]
+		# Keep the active buff's effect only, regardless of where the cost line appears.
+		record.effect_description = item.combat.get("description","").split("\n类型：")[0].split("\n消耗：")[0]
 		record.enhancement_level = int(item.combat.get("enhancement_level",0))
 		record.merge({"talisman":true, "name":item.display_name, "family":item.id, "kind":effect.get("kind",effect.op), "until":at+roundi(float(effect.get("duration",0))*1e6) if effect.has("duration") else 0, "replay_sources":BattleAttribution.sources(source)},true)
 		serial += 1
 		record.token = serial
-		member.temporary_effects[item.id] = record
+		sim.t01.grant_temporary_buff(member, item.id, record, at)
 		if record.until > at: sim.queue.schedule(record.until,"t01_wake",{},-2)
 		if effect.op == "status_pulses":
 			sim.t01.apply_status(member,effect.status,effect.amount,member,at,false,-1,source)
 			for index in range(1,int(effect.count)):
 				sim.queue.schedule(at+roundi(index*effect.interval*1e6),"talisman_pulse",{"member":member,"item_id":item.id,"token":record.token,"source":source.duplicate(true)},-2)
-		sim.t01.emit("temporary_buff",at,{"target_id":member.id,"target_name":member.definition.name,"label":item.display_name,"duration":effect.get("duration",0),"value":effect.get("charges",effect.get("value",0))})
+		sim.t01.emit("temporary_buff",at,{"target_id":member.id,"target_name":member.definition.name,"label":item.display_name,"duration":effect.get("duration",0),"talisman_effect":effect, "value":effect.get("value",0)})
 		return
 	shared_ready[member.id] = at + 2_000_000
 	sim.queue.schedule(at+2_000_000,"t01_wake",{},-2)
@@ -141,7 +155,7 @@ func activate(member: PartyMemberState, item: ItemData, effect: Dictionary, at: 
 		"cleanse_layers":
 			for status: String in effect.statuses:
 				var removed := mini(sim.t01.layers(member,status),int(effect.statuses[status]))
-				sim.t01.consume(member,status,removed)
+				sim.t01.consume(member,status,removed,false)
 				if removed > 0: sim.t01.emit("status_removed",at,source.merged({"target_id":member.id,"target_name":member.definition.name,"status":status,"value":removed,"removal":"净化"}))
 		"apply_status":
 			var dst: PartyMemberState = member if effect.target == "self" else target
@@ -154,7 +168,9 @@ func reduce_armor(target: PartyMemberState, amount: float, at: int, source: Dict
 	if sim == null or target == null: return
 	var actual := minf(amount,target.armor)
 	target.armor = sim.t01.q(target.armor-actual)
-	sim.t01.emit("armor_reduced",at,source.merged({"target_id":target.id,"target_name":target.definition.name,"value":actual}))
+	var reduction := source.merged({"target_id": target.id, "target_name": target.definition.name, "value": actual})
+	reduction.armor_depleted = actual > 0 and target.armor <= 0
+	sim.t01.emit("armor_reduced", at, reduction)
 
 func pulse(payload: Dictionary, at: int) -> void:
 	if sim == null: return

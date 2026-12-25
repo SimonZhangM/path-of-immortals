@@ -41,6 +41,8 @@ func _test_formation_mixed_enhancement_and_lock() -> void:
 	snap.growth = CultivationGrowth.initial(1)
 	snap.growth.resources = {"hp": 10000, "stamina": 10000, "spirit": 10000}
 	var talisman_id := "base.map_item.talisman_bifengfu"
+	# A 良品 stack requires at least a 凡品 board even after reaching 炼气.
+	snap.board_id = "base.board.qinglan_2"
 	check(EquipmentEnhancement.available(talisman_id, 1), "bifengfu stage 1 confirmed")
 	snap.owned_units["t202.u1"] = talisman_id
 	snap.owned_units["t202.u2"] = talisman_id

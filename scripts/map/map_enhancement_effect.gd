@@ -39,7 +39,7 @@ func play(sources: Array[Rect2], destination: Rect2) -> void:
 		finished.emit()
 		return
 	running = true
-	show()
+	visible = preload("res://scripts/settings/game_settings.gd").value("ui_particles", true)
 	_tween = create_tween()
 	if _tween == null:
 		revealed.emit()

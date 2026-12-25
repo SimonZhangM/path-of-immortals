@@ -31,13 +31,14 @@
         "traces": "草叶上沾着血，石边还有几道凌乱的脚印。痕迹一直延向林间小庙，庙前散着断枝和碎瓦，四周却静悄悄的。走近看看，或许有人需要帮忙。",
         "medicine": "沈砚舟暂时走不远，伤口还需要处理。草坡能找到止血草，青藤则多长在背阴潮湿的地方。先沿附近的石壁找找，把两样药备齐。",
         "shrine": "坡下的兽声还没停，先在旧祠里避一阵。这里背阴潮湿，墙缝间或许能找到青藤。趁这会儿找找，待外面安静了再回去。",
+        "treating": "药材已经送到小庙。先替沈砚舟处理伤口，看看他能不能走动。",
         "returning": "药材已经收好，包里的残镜却让人心里发沉。方才一闪而过的画面究竟是什么，眼下无从分辨。先回河湾，把药送到沈砚舟手里。",
         "doctor": "外伤暂时稳住，温玉佩也已归还，沈砚舟仍无法自行走动。回镇去医馆，请清禾带人来看看。",
         "pickup": "清禾已备好药箱，并叫来两位帮工带上担架。沿来时的路带他们去小庙旁，接沈砚舟回镇。",
         "clinic": "沈砚舟已安置在担架上，先送到青石镇医馆，让清禾照看。到了镇口还不能停，得把人妥善安置下来。",
         "settling": "清禾安顿好了伤者，也托人去了山下驻点。沈砚舟叫住了你，听听他还有什么话。",
         "completed": "清禾留在医馆照看沈砚舟，你也总算能歇口气了。",
-        "detour": "前方林中有野兽出没，瀑布旁一条陌生的石径通向山上的旧祠。先到那里避一避，再找机会继续寻药。",
+        "detour": "前方林中有野兽出没，瀑布旁有条石径通向山上的旧祠。先到那里避一避，再找机会继续寻药。",
         "return_jade": "沈砚舟的外伤暂时稳住了。把借来的温玉佩还给他，再回青石镇医馆请清禾来看看。",
         "book_parcel": "沈砚舟已把《引气诀》包好。等收下薄册，再听他往下说。",
         "board_parcel": "“晓岚”还包在行李里。等收好阵盘，再同两人道别。",
@@ -62,6 +63,7 @@
         "talks": "娘认出了旧镜，也说起自己曾经修行的事。关于她和爹的往事，还有许多话想听她慢慢说。",
         "practice": "听过娘的往事，也记下了她教的吐纳次序。接下来，要靠自己一点点练习，才能真正引气入体。",
         "guidance": "娘认出了旧镜，也讲起了她与爹相识的往事。还有些关于修行的问题，想再向她请教。回到家门前，和娘继续说说吧。",
+        "late_report": "你已能将灵气留在体内，修为也有了长进。回家让娘看看你的功课，跟她说说这些日子的事。",
         "rejoice": "那缕曾经留不住的灵息，终于在体内安稳流转。你已真正踏入炼气一层，守在身旁的娘也满脸欣喜。有许多话，这会儿正想同她说。",
         "completed": "叶伯的一封信，带你回到了海边的家。在娘的指点与陪伴下，你靠自己的修炼踏入炼气一层。窗外潮声如旧，求道的第一步，已经走过。"
       },
@@ -90,9 +92,9 @@
         "trial_preparation": "整理好阵盘与器物后，点击试炼木傀开始考核。木傀无攻击力，须在1分钟内击破；45秒内击破可获执事赞赏。",
         "trial_cleared": "你已通过木傀考核。听取执事的评语后，到执事堂找沈知州，办理正式入门登记。",
         "trial_rest": "本次考核超时。先到考核台后方的小屋休息一次，再调整阵盘、返回木傀处挑战。",
-        "registered": "沈知州已将你录入外门名册，身份牌也已收好。随沈砚舟到弟子居所，认认分给自己的房间。",
-        "settled": "行李已放下，先四处逛逛，熟悉青岚宗。进入七座主峰各自的场景，看一看宗里的日常。",
-        "homeward": "七座主峰都已走过一遍。回到自己的房间歇一歇，也该给娘和清禾写信报个平安了。",
+        "registered": "你已录入外门名册，收下了身份牌和“听风”阵盘。随沈砚舟到弟子居所，认认自己的房间。",
+        "settled": "行李已放下，先四处逛逛，熟悉青岚宗。去七峰各走一趟，看看宗里的日常。",
+        "homeward": "七峰都已走过一遍。回到自己的房间歇一歇，也该给娘和清禾写信报个平安了。",
         "letters": "夜色渐深，灯下铺开两张信纸。把平安和山上的见闻写给母亲与清禾。",
         "completed": "两封信已经写妥、封好，等着明日托寄。青岚宗的生活才刚开始，日后的路，还要一步一步走。"
       },
@@ -175,7 +177,14 @@
       "id": "quest.prologue.buyonglaijiewo",
       "category": "encounter",
       "title": "不用来接我",
-      "people": [{"name": "春生"}, {"name": "阿冬"}],
+      "people": [
+        {
+          "name": "春生"
+        },
+        {
+          "name": "阿冬"
+        }
+      ],
       "summary": "循着一封家信，去溪源药坡寻找春生。",
       "image": "res://assets/UI-task-mid-qiyu-buyonglaijiewo.png",
       "detail_image": "res://assets/UI-task-right-qiyu-buyonglaijiewo.png",
@@ -271,7 +280,7 @@
       "stage_id": "active",
       "introductions": {
         "active": "记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。",
-        "completed": "登岸、避潮、归泊三处记录已编成首卷。新发现的刻痕，往后再记进《山海留痕》。乘船资格已记下，暂未开放乘船。"
+        "completed": "登岸、避潮、归泊三处记录已编成首卷。新发现的刻痕，往后再记进《山海留痕》。乘船资格已记下，乘船出行将在后续版本开放。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -295,13 +304,13 @@
     {
       "category": "character",
       "title": "半日清闲",
-      "summary": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+      "summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
       "image": "res://assets/UI-task-mid-zhi-banriqingxian.webp",
       "detail_image": "res://assets/UI-task-right-zhi-banriqingxian.webp",
       "id": "quest.character.banriqingxian",
       "stage_id": "active",
       "introductions": {
-        "active": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+        "active": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
         "completed": "古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。"
       },
       "accepted_at": null,
@@ -319,6 +328,70 @@
       "introductions": {
         "active": "陪云舒寻一寻古树间的灵力，也在树下留一份心愿。",
         "completed": "古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.character.yaofangzhiwai",
+      "category": "character",
+      "title": "药方之外",
+      "summary": "阿茂伤了胳膊，还得赶着卸货。\n清禾想替他寻个不伤手的活计。",
+      "image": "res://assets/UI-task-mid-zhi-yaofangzhiwai.png",
+      "detail_image": "res://assets/UI-task-right-zhi-yaofangzhiwai.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "阿茂伤了胳膊，还得赶着卸货。\n清禾想替他寻个不伤手的活计。",
+        "completed": "清禾把「等下一辆车」记进了医案。\n下一趟车来，阿茂还坐在那张有靠背的凳子上。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.character.xiahuibudaishu",
+      "category": "character",
+      "title": "下回不带书",
+      "summary": "沈师兄带着入门时的旧笔记，来赴医馆里说好的约。",
+      "image": "res://assets/UI-task-mid-zhi-xiahuibudaishu.png",
+      "detail_image": "res://assets/UI-task-right-zhi-xiahuibudaishu.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "沈师兄带着入门时的旧笔记，来赴医馆里说好的约。",
+        "completed": "我折了几页书，沈师兄也替我攒了一张纸。他说，我要是没上山，他就下山去找我。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.character.yourenjiechuan",
+      "category": "character",
+      "title": "有人接船",
+      "summary": "上回去看古树，是你带的路。这回云舒要领着你去镇西桥头，收两件货。",
+      "image": "res://assets/UI-task-mid-zhi-yourenjiechuan.png",
+      "detail_image": "res://assets/UI-task-right-zhi-yourenjiechuan.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "上回去看古树，是你带的路。这回云舒要领着你去镇西桥头，收两件货。",
+        "completed": "镇西桥下，水路拐了一个弯。两件货，三声谢掌柜。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.character.niangdezhepanqi",
+      "category": "character",
+      "title": "娘的这盘棋",
+      "summary": "刚迈进家门，娘就叫我别动。低头一看，脚下竟摆着一盘棋。",
+      "image": "res://assets/UI-task-mid-zhi-niangdezhepanqi.png",
+      "detail_image": "res://assets/UI-task-right-zhi-niangdezhepanqi.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "刚迈进家门，娘就叫我别动。低头一看，脚下竟摆着一盘棋。",
+        "completed": "娘把那颗黑石子悄悄藏进了袖子里。\n我就当没瞧见，听她从头讲起这盘棋。"
       },
       "accepted_at": null,
       "updated_at": null,

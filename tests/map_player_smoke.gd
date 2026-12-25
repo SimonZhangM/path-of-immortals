@@ -8,6 +8,10 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	var packed := preload("res://tests/fixtures/test_inputs.gd").player_metrics()
+	if packed.is_empty():
+		quit(1)
+		return
 	root.size = Vector2i(1920, 1080)
 	screen = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	screen.inventory_save_path = ""
@@ -55,8 +59,7 @@ func _run() -> void:
 			_check(texture.region == expected, "exact source cell in authored playback order")
 		player.play(action)
 		_check(is_equal_approx(cell.y * player.scale.y, float(entry.display_frame_height)), "animation padding compensated to retain actor size")
-		var packed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level1-adoption-20261201/adoption.json")).male
-		var feet_y: float = float(packed[action].source_foot_anchor[1])-float(packed[action].crop_rect_xyxy[1])
+		var feet_y: float = packed.male[action].foot_y
 		_check(is_zero_approx((feet_y - cell.y * 0.5 + player.offset.y) * player.scale.y), "feet remain anchored across sheet resolutions")
 		var changes := [0]
 		var count_change := func() -> void: changes[0] += 1
@@ -65,6 +68,12 @@ func _run() -> void:
 		player.frame_changed.disconnect(count_change)
 		_check(changes[0] > 0 and player.is_playing(), "actual frame switching: " + action)
 	player.play("idle")
+	# This fixture tests input and motion on a known map, not fog or encumbrance.
+	var used: int = screen.loadout.storage_used_slots()
+	_check(screen.loadout.set_bag_capacity(maxi(used,screen.loadout.storage_capacity_limit())).is_empty() and travel.running_allowed, "movement fixture can run")
+	for id in travel.node_positions:
+		screen.loadout.visit_map_point(screen.definition.id, id)
+	screen._visit_exploration(travel.current_node_id)
 	var target := _screen_point("N15")
 	_click(target)
 	_check(travel.destination_id == points.get_node("N15").point_id and travel.mode == "walk", "native click sends adjacent-node movement")
@@ -72,6 +81,10 @@ func _run() -> void:
 	travel.advance(0.5)
 	player.present(travel)
 	var path := travel.shortest_path(points.get_node("EastExit").point_id, points.get_node("N15").point_id)
+	if path.is_empty():
+		_check(false, "missing walking route to N15")
+		await _finish()
+		return
 	var segment: Dictionary = path[0]
 	var offset: float = segment.length - 100.0 if segment.reverse else 100.0
 	_check(travel.map_position.is_equal_approx(segment.curve.sample_baked(offset)), "half-second walk advances 100 source pixels at doubled speed")
@@ -98,6 +111,10 @@ func _run() -> void:
 	player.present(travel)
 	_check(travel.journey_node_count > 2 and player.animation == &"run", "long actual map route starts run")
 	var run_path := travel.shortest_path(travel.current_node_id, travel.destination_id)
+	if run_path.is_empty():
+		_check(false, "missing running route to N01")
+		await _finish()
+		return
 	var run_segment: Dictionary = run_path[0]
 	travel.advance(0.4)
 	var run_offset: float = run_segment.length - 144.0 if run_segment.reverse else 144.0
@@ -124,6 +141,9 @@ func _run() -> void:
 			await create_timer(0.2).timeout
 			await RenderingServer.frame_post_draw
 			_check(root.get_texture().get_image().save_png("res://artifacts/map_player_%s.png" % action) == OK, "player render: " + action)
+	await _finish()
+
+func _finish() -> void:
 	screen.queue_free()
 	await process_frame
 	print("MAP PLAYER RESULT: %d checks, %d failures" % [checks, failures])

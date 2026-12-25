@@ -1,7 +1,7 @@
 extends "res://tests/price_rebalance_20261130_tests.gd"
 
 const Alchemy = preload("res://scripts/map/map_alchemy.gd")
-const OUT := "res://artifacts/alchemy-integration-20261201/"
+var save_directory := ""
 
 func grant(state: MapLoadoutState, id: String, amount: int) -> void:
 	var error := state.add_reward({"id":"base.map_reward.test_alchemy.%s.%d" % [id,state.revision],"item_id":id,"quantity":amount})
@@ -29,18 +29,21 @@ func check_overfull_bag(empty: MapLoadoutState, row: Dictionary) -> void:
 			raw.owned_units["spare.%d" % i] = row.materials[i].item_id
 		check(stocked.restore(raw).is_empty() and stocked.storage_used_slots()==43 and stocked.storage_capacity_limit()==40, "43 kinds before firing")
 		var before := stocked.snapshot()
-		var result := Alchemy.execute(stocked, row.id, 1, OUT+"overfull.json")
+		var result := Alchemy.execute(stocked, row.id, 1, save_directory+"overfull.json")
 		check(result.error.is_empty() and result.get("produced",0)==3, "overfull bag receives furnace output "+str(remaining_kinds))
 		check(stocked.storage_used_slots()==42+remaining_kinds, "final bag uses projected slots")
 		check(stocked.spirit_stones==int(before.spirit_stones)-int(row.stone_cost), "furnace charged once")
 		if result.error.is_empty():
 			var loaded: MapLoadoutState = MapLoadoutStore.candidate(empty).state
-			var load_error := MapLoadoutStore.load_into(loaded, OUT+"overfull.json")
+			var load_error := MapLoadoutStore.load_into(loaded, save_directory+"overfull.json")
 			check(load_error.is_empty(), "overfull bag reloads: "+load_error)
 			check(loaded.snapshot()==stocked.snapshot(), "overfull result and ledger reload together")
 
 func run() -> void:
-	DirAccess.make_dir_recursive_absolute(OUT)
+	save_directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if save_directory.is_empty():
+		quit(1)
+		return
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(),"registry loads")
 	var made := MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
@@ -87,7 +90,7 @@ func run() -> void:
 	check(not Alchemy.execute(starved,row.id,1,"").error.is_empty(),"battle lock blocks crafting")
 	var working := funded(state,row,20)
 	var snapshot := working.snapshot()
-	var rejected := Alchemy.execute(working,row.id,20,OUT+"missing/denied.json")
+	var rejected := Alchemy.execute(working,row.id,20,save_directory+"missing/denied.json")
 	check(not rejected.error.is_empty(),"save error propagated")
 	check(working.snapshot()==snapshot,"save failure leaves materials money time achievements unchanged")
 	for amount in [0,-1,1000]: check(not Alchemy.execute(working,row.id,amount,"").error.is_empty(),"invalid batches "+str(amount))
@@ -95,7 +98,7 @@ func run() -> void:
 	var duplicate: MapLoadoutState = MapLoadoutStore.candidate(working).state
 	var before := count(working,row.output_item_id)
 	var day := WorldCalendar.current_day(working.calendar)
-	var result := Alchemy.execute(working,row.id,20,OUT+"crafted.json")
+	var result := Alchemy.execute(working,row.id,20,save_directory+"crafted.json")
 	check(result.error.is_empty(),"actual craft saves: "+result.error)
 	if not result.error.is_empty(): quit(1); return
 	check(result.successes>0 and result.successes<20,"batch has independently successful and failed furnaces")
@@ -109,7 +112,7 @@ func run() -> void:
 	var repeated := Alchemy.execute(duplicate,row.id,20,"")
 	check(repeated.yields==result.yields,"retry uses deterministic rolls")
 	var loaded: MapLoadoutState = MapLoadoutStore.candidate(state).state
-	check(MapLoadoutStore.load_into(loaded,OUT+"crafted.json").is_empty(),"craft load")
+	check(MapLoadoutStore.load_into(loaded,save_directory+"crafted.json").is_empty(),"craft load")
 	check(loaded.calendar==working.calendar and loaded.achievements==working.achievements and loaded.snapshot().owned_units==working.snapshot().owned_units,"craft survives reload")
 	var order_receipt := "alchemy:%d" % int(working.purchase_serial)
 	var alchemy_receipt_keys: Array = working.achievements.receipts.keys().filter(func(k): return str(k).begins_with("alchemy:"))
@@ -150,9 +153,11 @@ func run() -> void:
 	bonus_state.achievements.counters.alchemy_pills = 5000
 	check(is_equal_approx(MapLoadoutState.Achievements.alchemy_extra_chance(bonus_state.achievements,0.0),0.0),"unclaimed alchemy tiers grant 0% extra chance")
 	for tier_idx in range(1,5):
+		if tier_idx > 1:
+			check(MapLoadoutState.Achievements.advance_tier(bonus_state,"base.achievement.alchemy.%d"%(tier_idx-1)).is_empty(),"advance alchemy tier")
 		check(MapLoadoutState.Achievements.claim(bonus_state,"base.achievement.alchemy.%d"%tier_idx).is_empty(),"claim alchemy tier "+str(tier_idx))
 	check(is_equal_approx(MapLoadoutState.Achievements.alchemy_extra_chance(bonus_state.achievements,0.0),0.10),"all four claimed tiers grant 10% extra chance")
-	var bonus_res := Alchemy.execute(bonus_state,row.id,50,OUT+"bonus.json")
+	var bonus_res := Alchemy.execute(bonus_state,row.id,50,save_directory+"bonus.json")
 	check(bonus_res.error.is_empty(),"claimed bonus craft succeeds: "+bonus_res.error)
 	var extra_hits := 0
 	var max_furnace := 0
@@ -225,8 +230,7 @@ func run() -> void:
 	var quick_raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(quick_path))
 	check(quick_raw.get("save_info",{}).get("checkpoint_reason","")=="alchemy" and Checkpoints.pending_quick.is_empty(),"quick checkpoint records alchemy reason")
 	var quick_abs := ProjectSettings.globalize_path(quick_path)
-	DirAccess.remove_absolute(quick_abs)
-	DirAccess.make_dir_recursive_absolute(quick_abs)
+	check(DirAccess.remove_absolute(quick_abs) == OK and DirAccess.make_dir_absolute(quick_abs) == OK, "block isolated quick save")
 	check(Alchemy.execute(ck_state,row.id,1,work_path).error.is_empty(),"quick-save-only failure does not fail committed craft")
 	check(not Checkpoints.pending_quick.is_empty() and Checkpoints.pending_quick.save_info.checkpoint_reason=="alchemy","quick-save-only failure queues pending_quick with alchemy reason")
 	DirAccess.remove_absolute(quick_abs)

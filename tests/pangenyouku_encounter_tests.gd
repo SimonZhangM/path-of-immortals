@@ -2,7 +2,7 @@ extends "res://tests/spirit_creatures_tests.gd"
 
 const CAVE := [
 	["yineqiaojia", 58, 26, 12, 1, 8, 14, 6, [31,35,40]],
-	["taiyilinge", 54, 18, 20, 1, 5, 16, 6, [32,36,39]],
+	["taiyilinge", 54, 18, 20, 2, 6, 16, 6, [32,36,39]],
 	["zhaoyinglingbang", 70, 24, 18, 3, 20, 18, 7, [33,37,38]],
 	["tieeyanhuan", 94, 48, 24, 5, 30, 36, 10, [34]]
 ]
@@ -12,11 +12,16 @@ func run() -> void:
 	if failures: quit(1); return
 	var catalog := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	check(catalog.error.is_empty(), "loadout catalog")
+	var smith := MapShop.new()
+	check(smith.load_catalog("res://data/shops/qingshizhen_blacksmith.json", catalog.state).is_empty(), "smith catalog")
 	for row: Array in CAVE:
 		var mob := enemy(row[0])
 		var sim := duel(mob)
+		var spirit_armor := mob.armor_type == "灵甲"
+		var opening := mob.barrier if spirit_armor else mob.armor
+		var capacity: float = T01CombatRules.barrier_capacity(mob) if spirit_armor else mob.maximum("armor")
 		for n in 5:
-			var actual: float = [mob.hp, mob.stamina, mob.spirit, mob.armor, mob.maximum("armor")][n]
+			var actual: float = [mob.hp, mob.stamina, mob.spirit, opening, capacity][n]
 			check(actual == row[n+1], "%s opening stat %d expected %s got %s" % [row[0],n,row[n+1],actual])
 		var rewards: Dictionary = mob.definition.progression_rewards
 		check(rewards.cultivation == row[6] and rewards.experience == row[7], "regular rewards")
@@ -24,6 +29,8 @@ func run() -> void:
 		for n in row[8]:
 			var site := MapEventRegistry.encounter_at("base.map.quyu.pangenyouku.point.n%d" % n)
 			check(site.get("enemy_id") == mob.id and site.trigger == "arrival" and site.respawn_days == 20 and ResourceLoader.exists(site.presentation.illustration), "N%d" % n)
+		for drop: Dictionary in mob.definition.loot:
+			check(registry.item_base_price(drop.item_id) == 10 and smith.pricing.sell_unit_price(drop.item_id) == 5, "cave material price: " + drop.item_id)
 		var loot := BattleLoot.candidate(catalog.state, mob.definition, "test."+row[0], [.329,.33,.329], [])
 		check(loot.error.is_empty() and loot.drops.size() == 2, "independent 33% drops")
 		sim.t01.direct_hp(mob, mob.hp, sim.state.teams[0][0], 0, "test")
@@ -65,12 +72,12 @@ func test_jaws() -> void:
 	check(not mob.pending_item_attacks.has(jaw), "miss spends sand")
 	sim.advance(8)
 	var hits := damage_at(sim, "juyine", 28)
-	check(hits.size() == 1 and hits[0].adjusted_damage == 11 and mob.pending_item_attacks.has(jaw), "28s jaw before fresh sand")
+	check(hits.size() == 1 and hits[0].adjusted_damage == 12 and mob.pending_item_attacks.has(jaw), "28s jaw before fresh sand")
 	sim.t01.forced_rolls.push_front(.01)
 	sim.t01.forced_rolls.push_front(.5)
 	sim.advance(4)
 	hits = damage_at(sim, "juyine", 32)
-	check(hits.size() == 1 and is_equal_approx(hits[0].adjusted_damage, 23.1), "crit includes sand")
+	check(hits.size() == 1 and is_equal_approx(hits[0].adjusted_damage, 25.2), "crit includes sand")
 
 func test_wings() -> void:
 	var moth := enemy("taiyilinge")
@@ -140,7 +147,7 @@ func test_ember() -> void:
 	target.barrier = 5
 	sim.advance(1)
 	var hits := damage_at(sim,"suigujiuchi",12)
-	check(hits.size() == 2 and hits[0].element == "base.element.fire" and is_equal_approx(hits[0].adjusted_damage,9.6) and hits[0].shield_absorbed == 5 and is_equal_approx(hits[1].adjusted_damage,23.1), "fire first, only physical crits")
+	check(hits.size() == 2 and hits[0].element == "base.element.fire" and is_equal_approx(hits[0].adjusted_damage,9.6) and hits[0].shield_absorbed == 5 and is_equal_approx(hits[1].adjusted_damage,25.2), "fire first, only physical crits")
 	sim.advance(6)
 	check(damage_at(sim,"suigujiuchi",18).size() == 1 and boss.pending_attack_origins.get(teeth,{}).get("until") == 25000000, "18s bite before new ember")
 	sim.advance(6)
@@ -182,7 +189,7 @@ func test_guard() -> void:
 	defender.armor = 0
 	var attack := {"damage_type":"钝击", "value":5, "attachment":{"element":"base.element.fire", "value":4, "replay_sources":[]}}
 	duel_sim.t01.attack_item(fighter, defender, weapon, attack, 0, {"category":"item"})
-	check(is_equal_approx(defender.hp,28.6) and defender.armor == 5, "guard after entire mixed hit")
+	check(is_equal_approx(defender.hp,29.1) and defender.armor == 5, "guard after entire mixed hit")
 	for armor in [0,28,30]:
 		var boss := enemy("tieeyanhuan")
 		var sim := steady(boss)

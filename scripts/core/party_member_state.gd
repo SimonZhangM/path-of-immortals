@@ -77,7 +77,7 @@ func _init(raw: Dictionary, registry: ContentRegistry) -> void:
 	cultivation_rank_id = raw.get("cultivation_rank", "")
 	id = raw["id"]
 	board = registry.get_board(raw.get("board_layout", ""))
-	inventory = InventoryState.new(registry, board.grid_size if board != null else BoardLayout.plain().grid_size)
+	inventory = InventoryState.for_board(registry, board if board != null else BoardLayout.plain())
 	reset_resources()
 
 func technique_scale(element: String) -> float:
@@ -163,11 +163,7 @@ func reset_resources() -> void:
 	thunder_shield_origins.clear()
 	paralyzed_until = 0
 	frozen_until = 0
-	toxin_stacks = 0
-	toxin_immune_until_usec = 0
-	toxin_next_tick_usec = 0
-	toxin_version += 1
-	toxin_source.clear()
+	reset_toxin()
 	max_hp_sources.clear()
 	defense_sources.clear()
 	armor_capacity_sources.clear()
@@ -189,9 +185,12 @@ func apply_toxin(stacks: int, at_usec: int, source: Dictionary = {}) -> bool:
 	if toxin_stacks == 0:
 		toxin_version += 1
 		toxin_next_tick_usec = at_usec + 1_000_000
-	toxin_stacks += stacks
-	if not source.is_empty():
 		toxin_source = source.duplicate()
+	elif toxin_source != source:
+		# This legacy pool has no per-layer ownership. Never credit a mixed
+		# pool to the last item, even if that item applies more layers later.
+		toxin_source = {"side": source.side} if source.has("side") else {}
+	toxin_stacks += stacks
 	return true
 
 func can_use_item(item: ItemData) -> bool:
@@ -201,9 +200,14 @@ func can_use_item(item: ItemData) -> bool:
 	# Creatures without cultivation use innate attacks, not player equipment ranks.
 	return item != null and (cultivation_rank_id.is_empty() or MapItemQuality.usable(item.quality, cultivation))
 
-func cleanse_toxin(at_usec: int, immunity_usec: int) -> void:
+func reset_toxin() -> void:
+	toxin_immune_until_usec = 0
 	toxin_stacks = 0
 	toxin_next_tick_usec = 0
 	toxin_version += 1
 	toxin_source.clear()
-	toxin_immune_until_usec = maxi(toxin_immune_until_usec, at_usec + immunity_usec)
+
+func cleanse_toxin(at_usec: int, immunity_usec: int) -> void:
+	var until := maxi(toxin_immune_until_usec, at_usec + immunity_usec)
+	reset_toxin()
+	toxin_immune_until_usec = until

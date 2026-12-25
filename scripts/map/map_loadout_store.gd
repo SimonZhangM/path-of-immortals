@@ -53,12 +53,10 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	error = catalog.load_entries("res://data/maps/enhancement_materials.json")
 	if not error.is_empty(): return {"state": null, "error": error}
 	definitions.append_array(catalog.visible_entries())
-	var boards: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qinglan_boards.json"))
 	error = catalog.load_entries("res://data/maps/foods.json")
 	if not error.is_empty(): return {"state": null, "error": error}
 	definitions.append_array(catalog.visible_entries())
-	if not boards is Array: return {"state": null, "error": "阵盘目录必须为数组。"}
-	error = catalog.replace_entries(boards)
+	error = catalog.replace_entries(registry.player_boards)
 	if not error.is_empty(): return {"state": null, "error": error}
 	definitions.append_array(catalog.visible_entries())
 	error = catalog.replace_entries(registry.library.inventory_records())
@@ -81,6 +79,7 @@ static func adopt_session(state: MapLoadoutState, path: String) -> Dictionary:
 	var error := save(state, target, path)
 	if not error.is_empty(): return {"path": path, "error": error}
 	GameSaveSession.active_path = target
+	GameSaveSession.source_slot_path = path
 	return {"path": target, "error": ""}
 
 static func load_into(state: MapLoadoutState, path: String, legacy_growth: Dictionary = {}) -> String:
@@ -90,11 +89,46 @@ static func load_into(state: MapLoadoutState, path: String, legacy_growth: Dicti
 	return error
 
 static func _initialize_growth(state: MapLoadoutState, legacy_growth: Dictionary) -> String:
+	var invalid := MapLoadoutState.growth_error(state.growth, state.new_game_version)
+	if not invalid.is_empty(): return invalid
 	var value := state.initial_growth(legacy_growth) if state.growth.is_empty() else state.growth
 	if not CultivationGrowth.valid(value): return "旧档默认成长数据无效。"
 	state.growth = value
 	state.cultivation_rank_id = CultivationGrowth.rank_id(value)
 	return ""
+
+# Parse only the selected file. The caller decides whether recovery or a
+# migration write is appropriate. A recovered .bak uses the primary's sidecar.
+static func read_snapshot(path: String, target_path: String) -> Dictionary:
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null: return {"error": "无法读取行囊存档。"}
+	var parser := JSON.new()
+	var saved_text := file.get_as_text()
+	file.close()
+	if parser.parse(saved_text) != OK or not parser.data is Dictionary:
+		return {"error": "行囊存档内容不完整，原文件已保留。"}
+	var data: Dictionary = parser.data
+	var imported_learning := false
+	if not data.has("learning"):
+		var sidecar := CultivationStore.read_learning(target_path + ".cultivation.json")
+		if not sidecar.error.is_empty(): return {"error": sidecar.error}
+		if sidecar.has("learning"):
+			data.learning = sidecar.learning
+			imported_learning = true
+	return {"error": "", "data": data, "imported_learning": imported_learning,
+		"repaired_deadline": CultivationGrowth.repair_saved_deadline(data.get("growth"))}
+
+# A rolling .bak will be replaced by the next save. Keep a separate, verified
+# copy of the exact input before discarding an isolated invalid timed bonus.
+static func _preserve_bonus_source(source: String, target: String) -> String:
+	var digest := FileAccess.get_sha256(source)
+	var failure := "无法备份异常增益存档，原档未改动。请检查存档目录。"
+	if digest.is_empty(): return failure
+	var copy := target + ".before-bonus-" + digest.left(16) + ".bak"
+	if not FileAccess.file_exists(copy):
+		var error := DirAccess.copy_absolute(ProjectSettings.globalize_path(source), ProjectSettings.globalize_path(copy))
+		if error != OK: return failure
+	return "" if FileAccess.get_sha256(copy) == digest else failure
 
 static func _load_inventory(state: MapLoadoutState, path: String, legacy_growth: Dictionary) -> String:
 	if path.is_empty():
@@ -110,38 +144,59 @@ static func _load_inventory(state: MapLoadoutState, path: String, legacy_growth:
 			if SaveSlots.is_system(path): return ""
 			return save(state, path)
 		path += ".bak"
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		return "无法读取行囊存档。"
-	var parser := JSON.new()
-	var saved_text := file.get_as_text()
-	file.close() # Windows cannot rename the v1 file while our read handle is open.
-	if parser.parse(saved_text) != OK:
-		return "行囊存档内容不完整，原文件已保留。"
-	# Embedded learning is authoritative. Only unmigrated files use the sidecar.
-	var imported_learning := false
-	if parser.data is Dictionary and not parser.data.has("learning"):
-		var sidecar := CultivationStore.read_learning(target_path+".cultivation.json")
-		if not sidecar.error.is_empty(): return sidecar.error
-		if sidecar.has("learning"):
-			parser.data.learning = sidecar.learning
-			imported_learning = true
-	var repaired_deadline := parser.data is Dictionary and CultivationGrowth.repair_saved_deadline(parser.data.get("growth"))
-	if SaveSlots.is_snapshot(target_path):
-		return state.restore(parser.data, false, legacy_growth)
+	var parsed := read_snapshot(path, target_path)
+	if not parsed.error.is_empty(): return parsed.error
+	var data: Dictionary = parsed.data
+	# Relax only disk hydration. In-memory transactions still reject bad terms.
+	var calendar: Variant = data.get("calendar", WorldCalendar.initial())
+	if not WorldCalendar.valid_record(calendar): return "游戏日历存档无效。"
+	var today := WorldCalendar.current_day(calendar)
+	if data.has("lodging_bonus") and not MapInnLodging.terms_ready():
+		return "客房配置无法读取，原存档已保留。"
+	var removed := PackedStringArray()
+	if not MapInnLodging.valid_bonus(data.get("lodging_bonus", {}), today):
+		data.erase("lodging_bonus")
+		removed.append("住宿")
+	if not MapFood.valid_bonus(data.get("food_bonus", {}), state.records, today):
+		data.erase("food_bonus")
+		removed.append("进食")
+	var snapshot_only := SaveSlots.is_snapshot(target_path)
+	if snapshot_only and removed.is_empty():
+		return _publish_loaded(state, data, legacy_growth, removed)
 	# A failed migration write must leave an already-visible model and its observers intact.
 	var staged := _restore_context(state)
-	var error := staged.restore(parser.data, false, legacy_growth)
+	var error := staged.restore(data, false, legacy_growth)
 	if not error.is_empty(): return error
+	if not removed.is_empty():
+		error = _preserve_bonus_source(path, target_path)
+		if not error.is_empty(): return error
+	# Never migrate a snapshot in place. It will be adopted as a working save.
+	if snapshot_only:
+		return _publish_loaded(state, data, legacy_growth, removed)
 	var removed_book := false
-	var migrated_gathering: bool = parser.data.get("gathering_offers", {}) != staged.gathering_offers
-	for placement: Dictionary in parser.data.get("placements", []):
+	var migrated_gathering: bool = data.get("gathering_offers", {}) != staged.gathering_offers
+	for placement: Dictionary in data.get("placements", []):
 		var item := state.registry.get_item(str(placement.get("item_id", "")))
 		if item != null and item.category == "book": removed_book = true
-	if repaired_deadline or imported_learning or migrated_gathering or not parser.data.has("achievements") or parser.data.get("growth", {}).is_empty() or removed_book or parser.data.get("formations", []) != staged.formations or path != target_path or not parser.data.has("calendar") or parser.data.get("bag_capacity",0)!=staged.bag_capacity or parser.data.get("bag_capacity_version",0)!=MapLoadoutState.BAG_CAPACITY_VERSION or parser.data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or parser.data.get("version", 1) == 1 or parser.data.get("content_grants", {}) != staged.content_grants:
+	# Restore may have recovered paid spells or settled legacy book progress.
+	# Commit the working copy once, before notifying any live observers.
+	var repaired_units: bool = data.get("version", 1) == 2 and staged._owned.size() > data.owned_units.size()
+	var migrated_achievements: bool = data.get("achievements", {}).get("version") != staged.achievements.version
+	var repaired_practice: bool = staged.knowledge.practice != data.get("learning", {}).get("practice", {})
+	if not removed.is_empty() or repaired_units or repaired_practice or parsed.repaired_deadline or parsed.imported_learning or migrated_gathering or migrated_achievements or data.get("growth", {}).is_empty() or removed_book or data.get("formations", []) != staged.formations or path != target_path or not data.has("calendar") or data.get("bag_capacity",0)!=staged.bag_capacity or data.get("bag_capacity_version",0)!=MapLoadoutState.BAG_CAPACITY_VERSION or data.get("respawn_rules_version",0)!=MapLoadoutState.RESPAWN_RULES.VERSION or data.get("version", 1) == 1 or data.get("content_grants", {}) != staged.content_grants:
 		error = save(staged, target_path)
 		if not error.is_empty(): return error
-	return state.restore(staged.snapshot())
+	return _publish_loaded(state, staged.snapshot(), {}, removed)
+
+static func _publish_loaded(state: MapLoadoutState, data: Dictionary, legacy_growth: Dictionary, removed: PackedStringArray) -> String:
+	var error := state.restore(data, false, legacy_growth)
+	if not error.is_empty(): return error
+	state.bonus_load_notice = ""
+	if not removed.is_empty():
+		state.bonus_load_notice = "已停用异常的" + "、".join(removed) + "加成，原档已备份。"
+	if MapLoadoutState.Achievements.has_inactive_receipts(state.achievements):
+		state.bonus_load_notice += "未开放的成就暂不生效，领取记录已保留。"
+	return ""
 
 static func candidate(state: MapLoadoutState) -> Dictionary:
 	return candidate_from_snapshot(state, state.snapshot())
@@ -173,7 +228,21 @@ static func snapshot_for_save(state: MapLoadoutState, path: String) -> Dictionar
 	state.achievements = before
 	return snapshot
 
+static func growth_save_error(state: MapLoadoutState) -> String:
+	var invalid := MapLoadoutState.growth_error(state.growth, state.new_game_version)
+	if not invalid.is_empty(): return invalid
+	if not state.lodging_bonus.is_empty() or not state.food_bonus.is_empty():
+		if not WorldCalendar.valid_record(state.calendar): return "游戏日历存档无效。"
+		var today := WorldCalendar.current_day(state.calendar)
+		if not MapInnLodging.valid_bonus(state.lodging_bonus, today): return "住宿加成无效，原存档已保留。"
+		if not MapFood.valid_bonus(state.food_bonus, state.records, today): return "进食加成无效，原存档已保留。"
+	for amount: Variant in state.knowledge.practice.values():
+		if not CultivationKnowledge.valid_practice(amount): return "功法修炼度无效，原存档已保留。"
+	return ""
+
 static func save(state: MapLoadoutState, path: String, metadata_source := "") -> String:
+	var invalid := growth_save_error(state)
+	if not invalid.is_empty(): return invalid
 	var playtime_source := path if metadata_source.is_empty() else metadata_source
 	var snapshot := snapshot_for_save(state, playtime_source)
 	var error := _write(snapshot,path,metadata_source)
@@ -190,31 +259,9 @@ static func _write_impl(snapshot: Dictionary, path: String, metadata_source: Str
 	if path.is_empty():
 		return ""
 	if SaveSlots.is_snapshot(path): return "可读取的存档为独立快照，即时结算不能覆盖。"
-	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
-	if file == null:
-		return "无法保存行囊，请检查本地目录的写入权限。"
-	var stored := file.store_string(preload("res://scripts/entry/save_file.gd").encode_snapshot(SaveMetadata.stamp(snapshot, path, metadata_source)))
-	file.flush()
-	var error := file.get_error()
-	file.close()
-	var target := ProjectSettings.globalize_path(path)
-	var tmp := target + ".tmp"
-	if not stored or error != OK:
-		if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
-		return "行囊存档写入失败，原存档保留。"
-	var backup := target + ".bak"
-	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path + ".bak") and DirAccess.remove_absolute(backup) != OK:
-			if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
-			return "无法更新行囊备份，原存档保留。"
-		if DirAccess.rename_absolute(target, backup) != OK:
-			if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
-			return "无法备份行囊，原存档保留。"
-	if DirAccess.rename_absolute(tmp, target) != OK:
-		if FileAccess.file_exists(path + ".bak"):
-			DirAccess.rename_absolute(backup, target)
-		if FileAccess.file_exists(path + ".tmp"): DirAccess.remove_absolute(tmp)
-		return "无法完成行囊保存，已保留上一份配置。"
+	var stamped := SaveMetadata.stamp(snapshot, path, metadata_source)
+	var error := preload("res://scripts/entry/save_file.gd").write_record(path, stamped)
+	if error != OK: return "无法保存行囊，原存档保留。请检查文件占用和写入权限。"
 	return ""
 
 static func admit_book(state: MapLoadoutState, book_id: String, path: String) -> String:
@@ -226,9 +273,7 @@ static func admit_book(state: MapLoadoutState, book_id: String, path: String) ->
 	var next: MapLoadoutState = prepared.state
 	if not next.knowledge.admit(next.registry.library, book_id): return next.knowledge.error
 	next.growth["experience"] = int(next.growth.get("experience", 0)) - MapLoadoutState.BOOK_ADMISSION_COST
-	error = save(next, path)
-	if not error.is_empty(): return error
-	return state.restore(next.snapshot())
+	return _commit_book_change(state, next, path, "book_admission")
 
 static func choose_book_branch(state: MapLoadoutState, book_id: String, stage: int, choice: String, path: String) -> String:
 	if state == null: return "行囊状态无效。"
@@ -238,9 +283,7 @@ static func choose_book_branch(state: MapLoadoutState, book_id: String, stage: i
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
 	if not next.knowledge.choose(next.registry.library, book_id, stage, choice): return next.knowledge.error
-	error = save(next, path)
-	if not error.is_empty(): return error
-	return state.restore(next.snapshot())
+	return _commit_book_change(state, next, path, "book_branch")
 
 static func learn_combat_stage(state: MapLoadoutState, book_id: String, stage: int, choice: String, path: String) -> String:
 	if state == null: return "行囊状态无效。"
@@ -255,11 +298,10 @@ static func learn_combat_stage(state: MapLoadoutState, book_id: String, stage: i
 	elif not next.knowledge.choose(next.registry.library, book_id, stage, choice):
 		return next.knowledge.error
 	var cost := CultivationGrowth.combat_learning_cost(stage)
+	if cost.is_empty(): return CultivationGrowth.INVALID_LEARNING_COST
 	next.growth["experience"] = int(next.growth.get("experience", 0)) - int(cost.experience)
 	next.spirit_stones -= int(cost.stones)
-	error = save(next, path)
-	if not error.is_empty(): return error
-	return state.restore(next.snapshot())
+	return _commit_book_change(state, next, path, "spell_learning" if stage % 2 == 1 else "spell_enhancement")
 
 static func set_primary_book(state: MapLoadoutState, book_id: String, path: String) -> String:
 	if state == null: return "行囊状态无效。"
@@ -271,9 +313,19 @@ static func set_primary_book(state: MapLoadoutState, book_id: String, path: Stri
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
 	next.knowledge.primary_book_id = book_id
+	return _commit_book_change(state, next, path, "primary_book")
+
+static func _commit_book_change(state: MapLoadoutState, next: MapLoadoutState, path: String, reason: String) -> String:
 	var error := save(next, path)
 	if not error.is_empty(): return error
-	return state.restore(next.snapshot())
+	# restore publishes one revision. A changed listener may already have made
+	# a newer edit, so only acknowledge and checkpoint the committed version.
+	var saved_revision := state.revision + 1
+	error = state.restore(next.snapshot())
+	if not error.is_empty() or path.is_empty(): return error
+	state.book_change_saved.emit(path, saved_revision)
+	preload("res://scripts/entry/save_checkpoints.gd").after_action(next, path, reason)
+	return ""
 
 static func claim_reward(state: MapLoadoutState, reward: Dictionary, path: String) -> String:
 	if state.has_reward(reward.get("id", "")) and not reward.get("test_replay_on_restart", false):

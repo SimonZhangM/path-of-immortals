@@ -7,7 +7,7 @@
   "item_id": "base.currency.spirit_stones",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-pangenyouku-jingtanlingkuang.png",
-    "description": "潭边生着一簇巨大的绿色晶石，碧光映入水中。顺着晶体的纹理敲凿，便能采得灵石。",
+    "description": "潭边的绿晶映入水中，循着晶纹敲凿可得灵石。",
     "notes": {
       "base.gathering.mining_shallow": "轻敲晶簇外缘，\n取下几块灵石。",
       "base.gathering.mining_vein": "顺着晶纹开凿，\n逐层取下灵石。",

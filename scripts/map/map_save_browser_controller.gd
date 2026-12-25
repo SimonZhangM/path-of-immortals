@@ -51,9 +51,17 @@ func close() -> void:
 		map.status_header.map_title.visible = bool(map.definition.get("show_map_title",true))
 		map._update_optional_view_visibility()
 
+func _prepare_breakthrough(protect_quick: bool) -> String:
+	var run = map.breakthrough_session.runtime
+	if run==null or run.phase not in ["running","paused"]: return ""
+	if run.save_path!=map.inventory_save_path: return "突破存档位置已变化，请重新打开存读档。"
+	return run.pause_for_snapshot(protect_quick)
+
 func store(path: String) -> void:
 	if not is_open() or browser.busy: return
-	var error: String = Operations.store_manual(browser.catalog,map.loadout,map.inventory_save_path,path)
+	var error := _prepare_breakthrough(Session.Slots.is_quick(path))
+	if error.is_empty():
+		error = Operations.store_manual(browser.catalog,map.loadout,map.inventory_save_path,path)
 	browser.refresh()
 	if not error.is_empty(): browser.show_error(error)
 
@@ -86,11 +94,16 @@ func _load_snapshot(path: String) -> String:
 	if _loading: return ""
 	if not Session.has_save(path):
 		return "该存档已不可读取，当前游戏保持。"
+	var revision_before: int = map.loadout.revision
+	var pause_error := _prepare_breakthrough(Session.Slots.is_quick(path))
+	if not pause_error.is_empty(): return pause_error
 	# Never overwrite the selected autosave with the state the player is leaving.
-	if not Session.Slots.same_path(path, map.inventory_save_path):
+	var just_saved: bool = revision_before!=int(map.loadout.revision) and map._saved_loadout_revision==map.loadout.revision
+	if not just_saved and not Session.Slots.same_path(path, map.inventory_save_path):
 		var error: String = MapLoadoutStore.save(map.loadout,map.inventory_save_path)
 		if not error.is_empty(): return error
 	var previous_path := Session.active_path
+	var previous_slot := Session.source_slot_path
 	if not Session.begin_resume(path):
 		return "该存档已不可读取，当前游戏保持。"
 	_loading = true
@@ -106,6 +119,7 @@ func _load_snapshot(path: String) -> String:
 		overlay.queue_free()
 		Session.clear_selection()
 		Session.active_path = previous_path
+		Session.source_slot_path = previous_slot
 		Metadata.set_loading(false)
 		map.activate_location()
 		MapPresentation.enter_map(map.definition,0.0)

@@ -36,7 +36,7 @@ func run() -> void:
 	loadout = content.state
 	loadout.growth = CultivationGrowth.initial(5)
 	var occupied := [8,6,9,9]
-	var entry_armor := [0,0,1,3]
+	var entry_armor := [0,0,0.5,3]
 	var capacities := [0,0,2,5]
 	for i in IDS.size():
 		var enemy := PartyMemberState.new(registry.get_enemy("base.enemy."+IDS[i]),registry)
@@ -127,6 +127,11 @@ func test_poison_and_heart() -> void:
 	check(sim.t01.apply_status(target,"毒蚀",5,poison,sim.state.time_usec) and T01CombatRules.layers(target,"毒蚀")==1, "source capacity clamps extra layers")
 	poison.inventory.locked=false
 	poison.inventory.take("sac")
+	sim.detach("sac")
+	check(T01CombatRules.layers(target,"毒蚀")==0, "removing the source immediately clips poison on its target")
+	var hp := target.hp
+	sim.advance(1)
+	check(target.hp == hp, "clipped poison leaves no scheduled damage")
 	check(T01CombatRules.capacity(poison,"毒蚀")==0, "removing organ removes capacity")
 	var heart := PartyMemberState.new(registry.get_enemy("base.enemy.yanfu_duzhu"),registry)
 	heart.inventory.add_item("heart","base.organ.yanfu_heart",Vector2i.ZERO)

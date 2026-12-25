@@ -5,26 +5,79 @@ func disk_state() -> MapLoadoutState:
 	check(MapLoadoutStore.load_into(copy,path).is_empty(),"reload isolated working file")
 	return copy
 
-func same_data(a: Dictionary, b: Dictionary) -> bool:
-	# JSON reload represents nested attempt integers as floats.
-	return JSON.parse_string(JSON.stringify(a))==JSON.parse_string(JSON.stringify(b))
+func check_conflicts() -> void:
+	var run := seed_attempt(1234,299900000)
+	run.set_paused(false)
+	block_working_write(run)
+	run.advance(0.1)
+	unblock_working_write(run)
+	check(run._pending_result!=null,"retain the uncommitted timeout")
+	run.save_path=directory+"other.json"
+	run.set_paused(true)
+	check(not run.error.is_empty() and not FileAccess.file_exists(run.save_path),"never move a result to a different slot")
+	run.save_path=path
+	var newer := state.snapshot()
+	newer.spirit_stones+=37
+	check(state.restore(newer).is_empty() and MapLoadoutStore.save(state,path).is_empty(),"commit another action during the failure")
+	var digest := FileAccess.get_sha256(path)
+	run.set_paused(true)
+	check(not run.error.is_empty() and run._pending_result==null and state.spirit_stones==newer.spirit_stones and FileAccess.get_sha256(path)==digest,"reject stale retry without overwriting newer progress")
+	run.set_paused(true)
+	check(run.error.is_empty() and disk_state().spirit_stones==newer.spirit_stones,"newer progress can be saved again")
+	run.set_paused(false)
+	block_working_write(run)
+	run.advance(0.1)
+	unblock_working_write(run)
+	check(run._pending_result!=null,"prepare an old pending result")
+	restore_fixture()
+	var fresh := state.snapshot()
+	run.bind(state,map.player_status,path)
+	check(run._pending_result==null and run.reset() and state.snapshot()==fresh,"rebinding drops the previous result")
+
+func check_window_pause(flow: RefCounted) -> void:
+	current_scene = map
+	var guard = root.get_node("SavePlaytime").close_guard
+	check(flow.reset(),"reset for final second")
+	seed_attempt(12950,299000000,true)
+	flow.runtime.bind(state,map.player_status,path)
+	for running in [true,false]:
+		flow.set_paused(not running)
+		var phase := "running" if running else "paused"
+		var saved := FileAccess.get_sha256(path)
+		var before := state.snapshot()
+		map.set_process(true)
+		guard.handle_close_request()
+		await press_space()
+		if running: await create_timer(1.1).timeout
+		check(guard.is_confirm_open() and not map.can_process(), "close prompt blocks breakthrough controls")
+		check(flow.phase == phase and flow.runtime.elapsed_usec() == 299000000, "last second retained: "+phase)
+		check(state.snapshot() == before and saved != "" and FileAccess.get_sha256(path) == saved, "no timeout, pause save or resource changes")
+		guard._dialog.cancelled.emit()
+		map.set_process(false)
+		check(map.can_process() and flow.phase == phase, "cancel restores prior phase: "+phase)
 
 func run() -> void:
 	if not await prepare_audio_fixture("res://artifacts/breakthrough-save-boundaries-20261129"): quit(1); return
 	var flow: RefCounted=map.breakthrough_session
+	await check_window_pause(flow)
 	check(flow.reset(),"reset UI fixture")
 	restore_fixture(); equip_guide()
 	check(flow.start(),"start persists attempt")
+	check(map._saved_loadout_revision==state.revision,"start acknowledges the working save")
 	var saved := FileAccess.get_sha256(path)
 	var backup := FileAccess.get_sha256(path+".bak")
 	flow.advance(60.17)
+	check(map._saved_loadout_revision!=state.revision,"memory-only steps stay dirty")
 	check(flow.runtime.elapsed_usec()==60000000 and flow.runtime.progress()>0,"120 half-second batches settle in memory")
 	check(FileAccess.get_sha256(path)==saved and FileAccess.get_sha256(path+".bak")==backup,"continuous run does not rewrite working file or backup")
 	check(int(disk_state().growth.breakthrough_attempt.elapsed_usec)==0,"disk stays at last explicit boundary")
 	flow.set_paused(true)
 	check(flow.phase=="paused" and flow.runtime.elapsed_usec()==60170000,"pause includes fractional tail")
+	check(map._saved_loadout_revision==state.revision,"pause acknowledges the exact revision")
+	backup=FileAccess.get_sha256(path+".bak")
+	check(map._save_loadout().is_empty() and backup==FileAccess.get_sha256(path+".bak"),"no-op after pause preserves the previous backup")
 	var durable := disk_state()
-	check(same_data(durable.growth,state.growth) and same_data(durable.calendar,state.calendar),"pause durably preserves progress resources and calendar together")
+	check(durable.growth==state.growth and durable.calendar==state.calendar,"pause durably preserves progress resources and calendar together")
 	var reloaded := Run.new()
 	reloaded.bind(durable,map.player_status,path)
 	check(reloaded.phase=="paused" and reloaded.elapsed_usec()==60170000,"reload stays paused")
@@ -50,7 +103,7 @@ func run() -> void:
 	flow.runtime.save_path=path
 	map.set_breakthrough_open(false)
 	check(not map.is_breakthrough_open() and flow.runtime.error.is_empty(),"close retry succeeds")
-	check(same_data(disk_state().growth,state.growth),"retry saves the retained progress")
+	check(disk_state().growth==state.growth,"retry saves the retained progress")
 	map.set_breakthrough_open(true)
 	map._open_breakthrough_inventory()
 	check(map._breakthrough_adjusting and map.is_inventory_open(),"saved pause allows adjustment")
@@ -71,14 +124,14 @@ func run() -> void:
 	check(state.snapshot()==before and emitted.is_empty() and FileAccess.get_sha256(path)==saved,"failed final batch does not publish promotion resources or effects")
 	final_run.set_paused(false)
 	check(state.snapshot()==before,"retry against unavailable destination changes nothing")
-	final_run.save_path=path
+	unblock_working_write(final_run)
 	final_run.set_paused(true)
 	check(final_run.phase=="succeeded" and state.growth.realm==1,"retry publishes durable success")
 	check(state.growth.get("experience",0)==before.growth.get("experience",0)+100 and map.player_status.experience==state.growth.experience,"first Qi experience published exactly once after retry")
 	check(final_run.elapsed_usec()==int(before.growth.breakthrough_attempt.elapsed_usec)+500000,"retry does not replay simulation")
 	var cost := CultivationGrowth.cents(state.registry.get_item(GUIDE).stamina_cost)
 	check(int(state.growth.resources.stamina)==int(before.growth.resources.stamina)-cost+int(state.growth.breakthrough_attempt.result.gains.stamina)*100,"final resource cost and promotion applied once")
-	check(same_data(disk_state().growth,state.growth),"success reload matches in-memory result")
+	check(disk_state().growth==state.growth,"success reload matches in-memory result")
 	before=state.snapshot(); saved=FileAccess.get_sha256(path)
 	final_run.set_paused(false); final_run.advance(10)
 	check(state.snapshot()==before and FileAccess.get_sha256(path)==saved,"completed result cannot settle twice")
@@ -87,10 +140,10 @@ func run() -> void:
 	var prior_experience := int(state.growth.get("experience",0))
 	timeout.set_paused(false)
 	saved=FileAccess.get_sha256(path)
-	timeout.save_path=directory+"missing/timeout.json"
+	block_working_write(timeout)
 	timeout.advance(0.2)
 	check(timeout.phase=="paused" and FileAccess.get_sha256(path)==saved,"failed timeout persistence preserves file")
-	timeout.save_path=path; timeout.set_paused(false)
+	unblock_working_write(timeout); timeout.set_paused(false)
 	check(timeout.phase=="failed" and timeout.elapsed_usec()==300000000 and timeout.progress()==0,"timeout retry retains exact deadline")
 	check(state.growth.get("experience",0)==prior_experience,"timeout grants no experience")
 	check(int(disk_state().growth.breakthrough_attempt.result.progress)==1000,"timeout reload retains earned result display")
@@ -98,13 +151,14 @@ func run() -> void:
 	restore_fixture(); equip_guide()
 	state.growth.progress=0
 	var ordinary := MapCultivationSession.new()
-	ordinary.begin({"id":"base.map_event.qingshizhen.cultivation","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
+	ordinary.begin({"id":"base.map_event.qingshihewan.cultivation_n32","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
 	check(ordinary.bind(state,map.player_status,path),"ordinary training binds")
 	ordinary.set_paused(false,0); ordinary.advance(1)
-	check(same_data(disk_state().growth,state.growth),"ordinary training still persists each batch")
+	check(disk_state().growth==state.growth,"ordinary training still persists each batch")
 	before=state.snapshot()
 	ordinary.save_path=directory+"missing/ordinary.json"; ordinary.advance(1)
 	check(ordinary.paused and not ordinary.error.is_empty() and state.snapshot()==before,"ordinary write failure still rejects its step")
+	check_conflicts()
 	# Normal scene teardown uses the same boundary and includes a fractional tail.
 	check(flow.reset(),"clear UI runtime before teardown")
 	restore_fixture(); equip_guide()

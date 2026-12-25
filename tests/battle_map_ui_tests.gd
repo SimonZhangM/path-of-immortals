@@ -49,9 +49,17 @@ func _run() -> void:
 	map.player_status.set_resource("stamina", 37)
 	var snapshot: Dictionary = map.player_status.battle_snapshot()
 	check(snapshot.companion_ids.is_empty(), "actual roster starts empty")
-	map.travel.request_destination("base.map.quyu.qingshihewan.point.n30")
+	var destination := "base.map.quyu.qingshihewan.point.n12"
+	if not map.travel.request_destination(destination):
+		check(false, "visible adjacent destination must be reachable")
+		quit(1)
+		return
 	map.travel.advance(1000)
-	check(map.encounter_dialog.visible, "real encounter open")
+	await settle()
+	if not map.encounter_dialog.visible:
+		check(false, "real encounter open at " + map.travel.current_node_id)
+		quit(1)
+		return
 	map._confirm_encounter()
 	while not presentation.transitioning: await process_frame
 	var start := Time.get_ticks_msec()
@@ -87,9 +95,9 @@ func _run() -> void:
 	manager.set_adjustment(true)
 	await settle()
 	var panel: BattleStoragePanel = ui.storage_panel
-	check(panel.visible and panel.grid.columns == 6, "replacement opens shared six-column map storage")
+	check(panel.visible and panel.grid.columns == 5, "replacement opens shared five-column map storage")
 	check(panel.storage_panel.find_child("StoragePanelBackground", true, false) != null, "shared storage background")
-	check(panel.size.is_equal_approx(Vector2(910,910)), "storage matches map panel dimensions")
+	check(panel.size.is_equal_approx(Vector2(MapInventoryScreen.STORAGE_WIDTH, 910)), "storage matches map panel dimensions")
 	check(panel.catalog.total_count() == manager._durable_loadout.storage_records().size(), "catalog reads live inventory only")
 	var card: BattleInventoryItemCard = panel.grid.get_child(0)
 	check(card is MapInventoryItemCard and card.background.material.shader.resource_path == "res://scripts/map/map_item_card_background.gdshader", "same map item card renderer")
@@ -101,7 +109,8 @@ func _run() -> void:
 	var data := card.drag_data()
 	check(data.kind == "storage" and data.epoch == manager.interaction_epoch, "card supplies battle drag protocol")
 	var bag: InventoryView = ui.ally_panel.bags[0]
-	var point := bag.grid_rect().position + bag.grid_rect().size / 6.0
+	var sword := manager.registry.get_item("base.map_item.qingshi_short_sword")
+	var point := bag.board_layout.footprint_rect(Vector2i.ZERO, sword.grid_size, bag.size).get_center()
 	check(bag._can_drop_data(point, data), "battle board accepts shared card payload")
 	bag._drop_data(point, data)
 	var equipped: Array = manager.party[0].inventory.get_instances()
@@ -116,10 +125,10 @@ func _run() -> void:
 		await settle()
 		card = panel.grid.get_child(0)
 		var card_point := card.get_global_rect().get_center()
-		var board_point: Vector2 = bag.get_global_transform() * bag.cell_center(Vector2i.ZERO)
+		var board_point: Vector2 = bag.get_global_transform_with_canvas() * point
 		await drag(card_point, board_point)
 		check(manager.party[0].inventory.get_instances().size() == 1, "native map-style card drag places into combat board")
-		await drag(board_point, panel.storage_capacity.get_global_rect().get_center())
+		await drag(bag.get_global_transform_with_canvas() * bag.cell_center(Vector2i.ZERO), panel.storage_capacity.get_global_rect().get_center())
 		check(manager.party[0].inventory.get_instances().is_empty(), "native board drag returns through shared storage child")
 		card = panel.grid.get_child(0)
 		await drag(card.get_global_rect().get_center(), Vector2(10, 10))
@@ -200,10 +209,20 @@ func drag(from: Vector2, to: Vector2) -> void:
 	button.button_mask = MOUSE_BUTTON_MASK_LEFT
 	Input.parse_input_event(button)
 	await settle()
+	# First cross the selection threshold on the source, then enter the target.
+	var offset := Vector2(12, 0)
+	move = InputEventMouseMotion.new()
+	move.position = from + offset
+	move.global_position = move.position
+	move.relative = offset
+	move.button_mask = MOUSE_BUTTON_MASK_LEFT
+	Input.parse_input_event(move)
+	await settle()
+	check(root.gui_is_dragging(), "moving the held item starts a native drag")
 	move = InputEventMouseMotion.new()
 	move.position = to
 	move.global_position = to
-	move.relative = to - from
+	move.relative = to - from - offset
 	move.button_mask = MOUSE_BUTTON_MASK_LEFT
 	Input.parse_input_event(move)
 	await settle()

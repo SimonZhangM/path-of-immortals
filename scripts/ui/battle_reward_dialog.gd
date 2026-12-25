@@ -38,7 +38,7 @@ func _init() -> void:
 	scroll.position = Vector2(66, 155)
 	scroll.size = Vector2(408, 244)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	canvas.add_child(scroll)
 	var margin := MarginContainer.new()
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL

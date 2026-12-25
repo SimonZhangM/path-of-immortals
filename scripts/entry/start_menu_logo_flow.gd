@@ -2,7 +2,8 @@ extends MultiMeshInstance2D
 ## The approved motion study was drawn over this 1080p menu rectangle.
 ## The parent owns entrance opacity, movement and visibility.
 const ART := Rect2(48.75, 56.25, 693.75, 322.125)
-const PERIOD := 24.0
+const PERIOD := 48.0
+const ACCENT_PERIOD := 12.0
 const SAMPLES := 1024
 const PATHS := [
 	[ # sea
@@ -74,10 +75,10 @@ func _ready() -> void:
 		atlas.region.size / atlas.atlas.get_size()))
 	_light.set_shader_parameter("reference_rect", ART)
 	material = _light
-	_build_mesh()
 	logo.resized.connect(_fit.bind(logo))
 	_fit(logo)
 	visibility_changed.connect(_sync_visibility)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", set_visible)
 	_sync_visibility()
 
 func _fit(logo: TextureRect) -> void:
@@ -86,11 +87,14 @@ func _fit(logo: TextureRect) -> void:
 	position = (logo.size - ART.size * ratio) * 0.5 - ART.position * ratio
 
 func _sync_visibility() -> void:
+	if is_visible_in_tree() and multimesh == null: _build_mesh()
 	set_process(is_visible_in_tree())
 
 func _process(delta: float) -> void:
 	_elapsed = fmod(_elapsed + delta, PERIOD)
 	_light.set_shader_parameter("phase", _elapsed / PERIOD)
+	# Keep the lettering and stationary glints independent of the slower currents.
+	_light.set_shader_parameter("accent_phase", fmod(_elapsed, ACCENT_PERIOD) / ACCENT_PERIOD)
 
 # Bake equal-distance positions and normals once. Only the phase changes per frame.
 func _bake_path(image: Image, row: int, points: PackedVector2Array) -> float:

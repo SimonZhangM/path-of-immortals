@@ -1,12 +1,6 @@
-"""Read current T01-08 category rows; preserve existing game identities/art.
-
-Run from project root with Python + openpyxl. Never rewrites the source workbook.
-Effect rows are cross-checked references, not a second source of damage packets.
-"""
-import hashlib
+"""Retired T01 spreadsheet mapping. Current content is reviewed in Markdown."""
 import json
 from pathlib import Path
-import openpyxl
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'output/spreadsheet/t01-08-物品资产主表-260928.xlsx'
@@ -16,7 +10,9 @@ ELEMENTS = dict(zip(['NONE', '金', '木', '水', '火', '土', '风', '雷'],
 BUFFS = ['反锋', '生机', '润脉', '附炎', '坚韧', '轻灵', '雷蕴']
 
 
-def export():
+def historical_mapping():
+    """Return historical rows only. Never publish them over the current catalogue."""
+    import openpyxl
     book = openpyxl.load_workbook(SOURCE, data_only=True)
     formulas = openpyxl.load_workbook(SOURCE, data_only=False)
     old = {r['id']: r for r in json.loads(TARGET.read_text(encoding='utf-8-sig'))}
@@ -120,11 +116,8 @@ def export():
             if asset in by_asset:
                 by_asset[asset]['lineage'] = row[1]
     unrelated = [r for r in old.values() if r['id'] not in {r['id'] for r in records}]
-    TARGET.write_text(json.dumps(records + unrelated, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    out = ROOT / 'docs/sources/t01_asset_implementation.json'
-    out.write_text(json.dumps(dict(source=SOURCE.name, sha256=hashlib.sha256(SOURCE.read_bytes()).hexdigest(), assets=mapping), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f'Exported {len(records)} T01 assets; preserved {len(unrelated)} unrelated records.')
+    return records + unrelated, mapping
 
 
 if __name__ == '__main__':
-    export()
+    raise SystemExit("T01 Excel import retired. Review Markdown catalogues as described in README.md.")

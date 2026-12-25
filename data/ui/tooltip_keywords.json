@@ -1,5 +1,74 @@
 [
   {
+    "name": "攻击",
+    "color": "ff593d",
+    "heading_only": true
+  },
+  {
+    "name": "防护",
+    "color": "23b5ac",
+    "heading_only": true,
+    "description": "护甲或灵盾可以抵挡伤害。提高上限只增加可容纳的点数，实际获得量以触发效果为准。"
+  },
+  {
+    "name": "上阵",
+    "color": "f18554",
+    "heading_only": true,
+    "description": "开战或战中首次放入阵盘时生效，每件每战一次。计入当时的联动和条件加成，只提供护甲或灵盾，不消耗资源，不提前触发附加效果。即使获得 0 点，重新上阵也不补发。"
+  },
+  {
+    "name": "套装",
+    "color": "d9a32f",
+    "heading_only": true,
+    "description": "同系列、同品级的套件须分别与身甲上下或左右相邻，强化次数可以不同。"
+  },
+  {
+    "name": "联动",
+    "color": "c674a3",
+    "heading_only": true,
+    "description": "成套后，只有身甲能触发额外效果。配件只发挥自身效果，同系列只计算一套。"
+  },
+  {
+    "name": "减益",
+    "color": "a462d3",
+    "heading_only": true
+  },
+  {
+    "name": "增益",
+    "color": "488d29",
+    "heading_only": true
+  },
+  {
+    "name": "恢复",
+    "color": "cf478e",
+    "heading_only": true
+  },
+  {
+    "name": "净化",
+    "color": "168fb8",
+    "heading_only": true
+  },
+  {
+    "name": "特性",
+    "color": "a9bcdb",
+    "heading_only": true
+  },
+  {
+    "name": "消耗",
+    "color": "af6f05",
+    "heading_only": true,
+    "description": "列出每次触发的基础消耗。从第2把武器起，每多上阵1把，所有非零体力消耗增加基础值的25%，灵力消耗不变。自动攻击费用不足时跳过本轮并重新冷却，出手未命中仍扣费。"
+  },
+  {
+    "name": "冷却",
+    "color": "457dd5"
+  },
+  {
+    "name": "持续",
+    "color": "148898",
+    "description": "效果按说明保持一段时间，或按指定间隔分次生效。"
+  },
+  {
     "name": "灵盾",
     "color": "83e4ff",
     "description": "优先于护甲吸收部分伤害，实际吸收受当前灵盾值与吸收率限制。"
@@ -13,6 +82,11 @@
     "name": "剑幕",
     "color": "ffdf66",
     "description": "金系特殊盾，盾值、吸收率及反击由法术决定；与雷盾相互替换。"
+  },
+  {
+    "name": "虚弱",
+    "color": "846bd5",
+    "description": "敌方直接造成的伤害降低20%。重复施加可保留最晚到期时间。"
   },
   {
     "name": "冻结",
@@ -38,11 +112,6 @@
     "name": "扰乱",
     "color": "b6c5ff",
     "description": "敌方全盘道具入阵／轮转及法术冷却速度降低25%，持续8秒；重施刷新、不叠加减速。"
-  },
-  {
-    "name": "命中",
-    "color": "b8f0dc",
-    "description": "攻击通过命中判定，不等同于已经伤及气血。"
   },
   {
     "name": "闪避",

@@ -19,8 +19,8 @@ func play(step: String) -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	directory="res://artifacts/qinglan-farewell-order-20261129/run-%d/"%Time.get_ticks_usec()
-	DirAccess.make_dir_recursive_absolute(directory)
+	directory="user://qinglan-farewell-order-20261129/run-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	Slots.auto_path=directory+"auto.json"; Session.index_path=directory+"session.json"; Session.clear_selection()
 	path=Slots.working_path()
 	root.get_node("SavePlaytime").set_process(false)
@@ -60,11 +60,11 @@ func run() -> void:
 			check(Departure.command(state,path,"advance").is_empty(),"advance Xie to last line")
 		check(not Outings.available(state,Outings.QINGHE),"last Xie line must finish first")
 		check(Departure.command(state,path,"advance").is_empty(),"finish Xie")
-		check(Departure.farewells_done(Departure.story(state)) and Outings.available(state,Outings.QINGHE),"all three completed unlock outing")
-		check(Outings.scene_ready(state,Outings.QINGHE,"invite"),"clinic invitation ready")
+		check(Departure.farewells_done(Departure.story(state)) and not Outings.available(state,Outings.QINGHE),"all three farewells precede the outing")
+		check(not Outings.scene_ready(state,Outings.QINGHE,"invite"),"no invitation before settling in")
 		check(Departure.story(state).token_received and task_entry().stage_id=="road","main route progresses normally")
 		var loaded: MapLoadoutState=MapLoadoutStore.candidate(state).state
-		check(MapLoadoutStore.load_into(loaded,path).is_empty() and Outings.available(loaded,Outings.QINGHE),"unlock persists on reload")
+		check(MapLoadoutStore.load_into(loaded,path).is_empty() and not Outings.available(loaded,Outings.QINGHE),"reload preserves the return gate")
 	var with_token:=fixture.duplicate(true)
 	with_token.quests[Departure.ID].done.append("outpost")
 	with_token.quests[Departure.ID].token_received=true

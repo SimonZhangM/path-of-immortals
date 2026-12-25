@@ -36,6 +36,8 @@ func click(control: Control) -> void:
 	while root.has_node("EntrySceneCrossfade"): await process_frame
 	while root.has_node("GameLoadingOverlay"): await process_frame
 func menu(fallback: String) -> Control:
+	# This fixture replaces a map directly, bypassing the system menu's fade.
+	await root.get_node("MapPresentation").fade_out(false, 0.0)
 	if is_instance_valid(current_scene):
 		current_scene.queue_free()
 		await settle()
@@ -198,5 +200,10 @@ func run() -> void:
 	for path: String in protected_paths:
 		check(hash_if_exists(path) == fingerprints[path], "actual player save, preview save and bookmark untouched")
 	Session.clear_selection()
+	preload("res://scripts/entry/entry_music.gd").finish_for(self, 0.0)
+	if is_instance_valid(current_scene): current_scene.queue_free()
+	await settle()
+	await create_timer(0.25).timeout
+	check(not root.has_node("EntryMusic") and not root.get_node("MapPresentation").music.has_stream_playback(), "fixture releases menu and map playback before quit")
 	print("START_MENU_RESUME: %d checks; %d failures" % [checks,failures])
 	quit(1 if failures else 0)

@@ -66,7 +66,11 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	n.flags[RESCUE] = true
 	DialogueGreetings.arrive(n,lib,{})
 	check(n.npcs[NPC].greeting.active.begins_with(PREFIX+"greeting.daily."),"rescue completion alone cannot trigger informed greeting")
-	read_stage(n,lib,"medicine")
+	var report: Array = lib.segments[PREFIX+"medicine.report"].lines
+	check(DialogueJournal.select(n,lib,"medicine",0,{}).is_empty(),"start the separate rescue report")
+	for i in report.size()-2: DialogueJournal.advance(n,lib,0)
+	check(not n.flags.get(KNOWN,false),"partial report does not mark elder as informed")
+	DialogueJournal.advance(n,lib,0)
 	check(n.flags.get(KNOWN,false),"completed report records elder knowledge")
 	DialogueGreetings.arrive(n,lib,{})
 	check(n.npcs[NPC].greeting.active==PREFIX+"greeting.rescue","known rescue greeting now eligible")
@@ -83,6 +87,9 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	check(after.flags.get(KNOWN,false),"started branch stays fixed while flags change")
 	check(DialogueJournal.next_segment(after,lib,"medicine",{})!=PREFIX+"medicine.report","reported rescue is not offered twice")
 	check(not lib.segment_for(after.npcs[NPC],PREFIX+"medicine.02").lines.any(func(l): return "那若是在山里" in l.text),"retrospective has no hypothetical rescue")
+	var account: Array = lib.segment_for(after.npcs[NPC],PREFIX+"medicine.02").lines
+	check(account[4].text==report[0].text and account[6].text==report[2].text,"both reports describe the same rescue")
+	check("沈砚舟" in report[0].text and "止血草" in report[2].text and "包扎" in report[2].text and "青藤根" in report[2].text and "清禾姐" in report[2].text,"distinguish the injured disciple from the merchant")
 	var during := new_story(lib)
 	read_stage(during,lib,"medicine")
 	DialogueJournal.select(during,lib,"medicine",0,{})
@@ -198,6 +205,64 @@ func check_reviewed_chats(map: Node, talk: MapClinicDialog, lib: NpcDialogueLibr
 	map.loadout.narrative = original
 	talk.refresh_dialogue()
 
+func check_interrupted_chat(map: Node, talk: MapClinicDialog, lib: NpcDialogueLibrary) -> void:
+	var settings := root.get_node("GameSettings")
+	var original: Dictionary = map.loadout.snapshot()
+	var path: String = map.inventory_save_path
+	var current := PREFIX+"chat.01"
+	var priority := PREFIX+"chat.apprentice_price"
+	map.inventory_save_path = "user://interrupted-ye.json"
+	map.loadout.narrative.npcs[NPC] = new_story(lib).npcs[NPC]
+	map.loadout.narrative.flags.erase("base.story.yesongnian.apprentice_discount_seen")
+	map._shop_dialogue_command("select","chat")
+	await click(talk.canvas.get_node("ShopBuyTab"))
+	map._shop_benefit_tooltip_shown()
+	await click(map.shop_dialog.conversation_tab)
+	check(talk._view.topics[2].new and talk._view.can_continue,"new discount story appears over partial chat")
+	settings.apply_values({"dialogue_speed":"slow"})
+	talk.request_continue()
+	check(talk.playback.is_revealing() and map.loadout.narrative.npcs[NPC].seen[current]==2,"body continues original chat before priority story")
+	talk._activate_topic(2)
+	check(not talk.playback.is_revealing() and not map.loadout.narrative.npcs[NPC].seen.has(priority),"first confirmation completes the revealing speech")
+	settings.apply_values({"dialogue_speed":"instant"})
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_SPACE
+	key.pressed = true
+	talk.handle_continue_input(key)
+	check(map.loadout.narrative.npcs[NPC].cursor.chat==priority and map.loadout.narrative.npcs[NPC].seen[current]==2,"confirming highlighted new topic starts priority story")
+	await finish_ui(map)
+	var order: Array = map.loadout.narrative.npcs[NPC].order.duplicate()
+	check(MapLoadoutStore.load_into(map.loadout,map.inventory_save_path).is_empty(),"reload before resuming earlier chat")
+	await click(talk.topic_buttons[2])
+	check(map.loadout.narrative.npcs[NPC].cursor.chat==current and talk.playback.labels[0]==talk.dialogue_rows.get_child(1).text_label,"resume targets earlier speech")
+	settings.apply_values({"dialogue_speed":"slow"})
+	talk.request_continue()
+	await settle()
+	var row: DialogueBubble = talk.dialogue_rows.get_child(2)
+	check(talk.playback.labels[0]==row.text_label and talk.dialogue_scroll.get_global_rect().encloses(row.text_label.get_global_rect()),"revealed speech is on screen after interruption")
+	check(map.loadout.narrative.npcs[NPC].seen[current]==3 and map.loadout.narrative.npcs[NPC].order==order and talk._view.rows[-1].segment_id==priority,"advance preserves history order")
+	settings.apply_values({"dialogue_speed":"instant","dialogue_auto":true})
+	talk.playback.finish_reveal()
+	var working: String = map.inventory_save_path
+	var hash_before := FileAccess.get_sha256(working)
+	map.inventory_save_path = FAILURE_PATH
+	talk._process(2.1)
+	map.inventory_save_path = working
+	talk.refresh_dialogue()
+	talk._process(4.2)
+	check(talk.dialogue_note.text.contains("保存") and map.loadout.narrative.npcs[NPC].seen[current]==3 and hash_before==FileAccess.get_sha256(working),"save error survives refresh without automatic retry")
+	talk.request_continue()
+	check(talk.dialogue_note.text.is_empty() and map.loadout.narrative.npcs[NPC].seen[current]==4,"manual retry clears error and advances once")
+	talk._process(2.1)
+	check(map.loadout.narrative.npcs[NPC].seen[current]==5,"auto playback resumes after successful retry")
+	settings.apply_values({"dialogue_auto":false})
+	await finish_ui(map)
+	var last: int = lib.segments[current].lines.size()-1
+	check(talk.playback.labels[0]==talk.dialogue_rows.get_child(last).text_label,"last resumed speech keeps focus when marked done")
+	map.inventory_save_path = path
+	check(map.loadout.restore(original).is_empty(),"restore original shop fixture")
+	talk.refresh_dialogue()
+
 func open_herbalist(map: Node) -> void:
 	map.travel.current_node_id = HERB_POINT
 	map.travel.map_position = map.travel.node_positions[HERB_POINT]
@@ -296,6 +361,7 @@ func run() -> void:
 		check(map.loadout.narrative.npcs[NPC].seen[PREFIX+"shop.01"]==2,"native topic switches resume partial line")
 		var key := InputEventKey.new()
 		key.keycode = KEY_SPACE
+		key.physical_keycode = KEY_SPACE
 		key.pressed = true
 		root.push_input(key,true)
 		await settle()
@@ -331,6 +397,7 @@ func run() -> void:
 		check(map.loadout.narrative==before,"ordinary greeting never rotates on tab switches")
 		var restored: MapLoadoutState = MapLoadoutStore.candidate(map.loadout).state
 		check(MapLoadoutStore.load_into(restored,map.inventory_save_path).is_empty() and restored.narrative==before,"actual UI journal reloads")
+		await check_interrupted_chat(map,talk,lib)
 		map._close_shop()
 		var other: Dictionary = map.event_registry.events[EVENT]
 		shop.present(other,map.shops[EVENT],map.loadout,map.player_status)

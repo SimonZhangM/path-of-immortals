@@ -8,10 +8,63 @@ var locked: bool = false
 var revision: int = 0
 var _registry: ContentRegistry
 var _instances: Dictionary = {}
+var _board_level := 0
+var max_item_level := 0
+var higher_cell_limit := 0
 
 func _init(registry: ContentRegistry, dimensions: Vector2i = Vector2i(4, 4)) -> void:
 	_registry = registry
 	grid_size = dimensions
+
+# Resolve modifiers on an individual inventory, never on the shared board definition.
+static func for_board(registry: ContentRegistry, board: BoardLayout, extra_grades := 0, extra_cells := 0) -> InventoryState:
+	var bag := InventoryState.new(registry, board.grid_size)
+	if board.quality_level > 0:
+		bag._board_level = board.quality_level
+		bag.max_item_level = clampi(board.max_item_level + extra_grades, board.quality_level, MapItemQuality.QUALITIES.size())
+		bag.higher_cell_limit = clampi(board.higher_cell_limit + extra_cells, 0, bag.grid_size.x * bag.grid_size.y)
+	return bag
+
+func higher_cells_used(ignore_id := "") -> int:
+	var used := 0
+	if _board_level == 0: return used
+	for id: String in _instances:
+		if id == ignore_id: continue
+		var item := _registry.get_item(_instances[id].item_id)
+		if item.quality_level > _board_level:
+			used += item.grid_size.x * item.grid_size.y
+	return used
+
+func quality_error(item: ItemData, ignore_id := "") -> String:
+	if _board_level == 0 or item.quality_level <= _board_level: return ""
+	if item.quality_level > max_item_level:
+		return "当前阵盘最高可用%s。" % MapItemQuality.QUALITIES[max_item_level - 1]
+	var used := higher_cells_used(ignore_id)
+	if used + item.grid_size.x * item.grid_size.y > higher_cell_limit:
+		var grade: String = item.quality if max_item_level == _board_level + 1 else "越级物品"
+		return "%s最多占%d格，剩余%d格。" % [grade, higher_cell_limit, higher_cell_limit - used]
+	return ""
+
+func quality_summary() -> String:
+	if _board_level == 0: return ""
+	var highest: String = MapItemQuality.QUALITIES[max_item_level - 1]
+	var result := "最高品级：%s。" % highest
+	if max_item_level > _board_level:
+		var label := highest if max_item_level == _board_level + 1 else "越级"
+		result += "\n%s占格：%d/%d。" % [label, higher_cells_used(), higher_cell_limit]
+	return result
+
+# Map and battle use the same retention order as serialized formations.
+func refit(board: BoardLayout) -> Dictionary:
+	var target := InventoryState.for_board(_registry, board)
+	var overflow: Array[Dictionary] = []
+	var entries := get_instances()
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return a.cell.x < b.cell.x if a.cell.y == b.cell.y else a.cell.y < b.cell.y)
+	for entry: Dictionary in entries:
+		if target.put(entry, entry.cell).is_empty():
+			overflow.append(entry)
+	return {"inventory": target, "overflow": overflow}
 
 func add_item(instance_id: String, item_id: String, cell: Vector2i, vertical_book := false) -> bool:
 	if not can_add_item(instance_id, item_id, cell, vertical_book):
@@ -33,6 +86,17 @@ func can_add_item(instance_id: String, item_id: String, cell: Vector2i, vertical
 
 func get_instances() -> Array:
 	return _instances.values().duplicate(true)
+
+# A detached trial uses the same placement, replacement and stack rules as a live edit.
+func placement_copy() -> InventoryState:
+	var copy := InventoryState.new(_registry, grid_size)
+	copy._instances = _instances.duplicate(true)
+	copy._board_level = _board_level
+	copy.max_item_level = max_item_level
+	copy.higher_cell_limit = higher_cell_limit
+	copy.locked = locked
+	copy.revision = revision
+	return copy
 
 func get_instance(instance_id: String) -> Dictionary:
 	return _instances.get(instance_id, {}).duplicate(true)
@@ -130,6 +194,7 @@ func put(entry: Dictionary, cell: Vector2i) -> String:
 func equipment_allowed(item: ItemData, ignore_id: String = "") -> bool:
 	if item == null or not item.key_equipment_allowed(): return false
 	if item.category not in EQUIPPABLE_CATEGORIES: return false
+	if not quality_error(item, ignore_id).is_empty(): return false
 	if item.rule_version != 1:
 		return true
 	for entry: Dictionary in _instances.values():

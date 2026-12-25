@@ -3,9 +3,6 @@ extends RefCounted
 
 const ITEM_ID := "base.test.fire_sword"
 const ARMOR_ID := "base.armor.iron_armor"
-const CLAW_ID := "base.weapon.dog_claw"
-const CLAW_INSTANCE := "run.enemy.0.claw"
-const ENEMY_ID := "base.enemy.wild_dog"
 const PARTY_IDS := [GameManager.PLAYER_ID, "base.character.role_2", "base.character.role_3"]
 const STORAGE_IDS := ["base.weapon.qingfeng", "base.weapon.chixiao", "base.armor.xuantie", "base.armor.qinglin", "base.pill.huichun", "base.pill.yunling", "base.pill.yiqi"]
 
@@ -16,7 +13,6 @@ class SampleRegistry extends ContentRegistry:
 		if not super.load_base_content():
 			return false
 		_load_directory("res://tests/fixtures/battle_samples/items", "item")
-		_load_directory("res://tests/fixtures/battle_samples/enemies", "enemy")
 		_load_directory("res://tests/fixtures/battle_samples/characters", "character")
 		return errors.is_empty()
 
@@ -47,10 +43,7 @@ static func configure(game: GameManager) -> void:
 		}
 	game.use_saved_loadout = false
 	game.legacy_fixed_defense = true
-	game.enemy_id = ENEMY_ID
-	game.initial_enemy_equipment.assign([
-		{"instance_id": CLAW_INSTANCE, "item_id": CLAW_ID, "cell": Vector2i(1, 1)}
-	])
+	game.enemy_id = GameManager.ENEMY_ID
 	game.initial_equipment.assign([
 		{"instance_id": GameManager.SWORD_INSTANCE, "item_id": ITEM_ID, "cell": Vector2i.ZERO},
 		{"instance_id": GameManager.ARMOR_INSTANCE, "item_id": ARMOR_ID, "cell": Vector2i(1, 1)}

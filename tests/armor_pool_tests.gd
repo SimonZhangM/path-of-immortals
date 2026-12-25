@@ -22,8 +22,8 @@ func _fixture(support := false, weapon := true) -> Dictionary:
 	var created := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	_check(created.error.is_empty(), "all canonical items register")
 	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
-	dog.hp = 1000
+	var opponent := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
+	opponent.hp = 1000
 	hero.inventory.add_item("cloth", CLOTH, Vector2i(0, 0))
 	hero.inventory.add_item("helmet", HELMET, Vector2i(0, 2))
 	hero.inventory.add_item("shield", SHIELD, Vector2i(1, 0))
@@ -34,21 +34,49 @@ func _fixture(support := false, weapon := true) -> Dictionary:
 		var companion_data := registry.get_character(LegacyCombatFixture.PARTY_IDS[1])
 		companion_data.traits = ["base.trait.ward"]
 		companions.append(CompanionState.new(companion_data, registry))
-	var battle := BattleSimulation.new([hero], [dog], registry, companions)
-	return {"registry": registry, "hero": hero, "dog": dog, "battle": battle, "loadout": created.state}
+	var battle := BattleSimulation.new([hero], [opponent], registry, companions)
+	return {"registry": registry, "hero": hero, "opponent": opponent, "battle": battle, "loadout": created.state}
 
 func _hit(fixture: Dictionary, amount: int) -> Dictionary:
-	return EffectSystem.new().apply({"trigger": "on_activate", "effect": "damage", "value": amount}, fixture.battle.state, fixture.hero, fixture.battle.state.time_usec, {"side": 1, "owner_name": "测试目标", "item_id": LegacyCombatFixture.CLAW_ID, "stamina_cost": 0})
+	return EffectSystem.new().apply({"trigger": "on_activate", "effect": "damage", "value": amount}, fixture.battle.state, fixture.hero, fixture.battle.state.time_usec, {"side": 1, "owner_name": "测试目标", "item_id": "base.organ.shanlang_claw", "stamina_cost": 0})
+
+func _check_replacement(registry: ContentRegistry) -> void:
+	var game := GameManager.new()
+	game.registry = registry
+	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
+	var dummy := PartyMemberState.new(registry.get_enemy("base.enemy.shilianmukui"), registry)
+	dummy.equip_definition_loadout()
+	game.party.append(hero)
+	game.enemies.append(dummy)
+	_check(hero.inventory.add_item("cloth", CLOTH, Vector2i.ZERO), "equip cloth before starting")
+	for id: String in ["iron", "leather"]:
+		var item := "base.map_item.t01_0011" if id == "iron" else "base.map_item.t01_0055"
+		game.storage.put({"item_id": item, "units": [{"id": id, "uses_left": 0}]})
+	game.restart()
+	game.set_speed(1.0)
+	game.start_battle()
+	game._process(8.0)
+	game.pause_battle()
+	_check(game.set_adjustment(true) and hero.armor == 4, "cloth fills naturally before paused replacement")
+	_check(game.equip("iron", 0, Vector2i.ZERO), "replace cloth directly with iron")
+	_check(hero.armor == 5 and hero.maximum("armor") == 5, "retain four and cap first iron grant at five")
+	_check(game.equip("cloth", 0, Vector2i.ZERO) and hero.armor == 4, "returning cloth clamps only to final capacity")
+	_check(game.equip("leather", 0, Vector2i.ZERO) and hero.armor == 6.5, "light armor adds half its first recovery to retained armor")
+	_check(game.equip("iron", 0, Vector2i.ZERO) and hero.armor == 5, "lower capacity clamps even when swapping back")
+	_check(game.unequip(0, "iron") and hero.armor == 0, "a separate removal really drops the pool to zero")
+	_check(game.equip("iron", 0, Vector2i.ZERO) and hero.armor == 0, "no refund or second grant on re-entry")
+	game.free()
 
 func _run() -> void:
 	var f := _fixture()
+	_check_replacement(f.registry)
 	var hero: PartyMemberState = f.hero
 	var battle: BattleSimulation = f.battle
 	# Base cloth, iron helmet and round shield contribute 4 + 1 + 1.
 	_check(hero.maximum("armor") == 6 and hero.armor == 0, "capacity alone grants no armor before combat")
-	_check(hero.armor_type == "轻甲" and f.registry.get_item(HELMET).armor_type == "重甲" and f.registry.get_item(SHIELD).armor_type == "轻甲", "mixed equipment uses weighted type")
+	_check(hero.armor_type == "轻甲" and f.registry.get_item(HELMET).armor_type.is_empty() and f.registry.get_item(SHIELD).armor_type.is_empty(), "body alone determines armor type")
 	battle.start()
-	_check(hero.armor == 3, "light half and heavy full entry protection")
+	_check(hero.armor == 2.5, "light body halves all three grants")
 	var initial_stamina := hero.stamina
 	_hit(f,3)
 	battle.advance(3.499)

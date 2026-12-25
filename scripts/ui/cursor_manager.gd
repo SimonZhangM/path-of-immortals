@@ -3,6 +3,7 @@ extends Node
 ## Presentation only. Hit testing and drop permissions belong to the controls.
 enum State { NORMAL, INTERACT, DRAG_READY, DRAGGING, FORBIDDEN }
 const Settings = preload("res://scripts/settings/game_settings.gd")
+const Feedback = preload("res://scripts/ui/cursor_feedback.gd")
 const SHAPES := [Input.CURSOR_ARROW, Input.CURSOR_POINTING_HAND, Input.CURSOR_CAN_DROP,
 	Input.CURSOR_DRAG, Input.CURSOR_FORBIDDEN, Input.CURSOR_MOVE]
 const CONFIG_PATH := "res://data/ui/cursors.json"
@@ -10,6 +11,7 @@ var current_state: State = State.NORMAL
 var custom_enabled := true
 var size_name := "normal"
 var registration_count := 0
+var _sources: Array[Texture2D] = []
 var _textures: Dictionary = {}
 var _hotspots: Dictionary = {}
 var _registered_state := -1
@@ -17,40 +19,56 @@ var _drag_owner: WeakRef
 var _native_drag := false
 var _focused := true
 var _popups: Array[WeakRef] = []
+var _feedback := Feedback.new()
+var _glow_enabled := true
+var _press := Vector2.INF
+@onready var settings := get_node_or_null("/root/GameSettings")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_priority = 100
 	_build_resources()
-	var settings := get_node_or_null("/root/GameSettings")
+	var lights := CanvasLayer.new()
+	lights.layer = 125
+	add_child(lights)
+	lights.add_child(_feedback)
 	if settings != null and not settings.settings_changed.is_connected(_settings_changed):
 		settings.settings_changed.connect(_settings_changed)
+		settings.foreground_changed.connect(_on_foreground_changed)
+		_focused = settings.is_foreground()
 	get_tree().node_added.connect(_bind_control)
 	_bind_tree(get_tree().root)
 	_settings_changed()
 
 func _build_resources() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CONFIG_PATH))
+	var originals: Array[Image] = []
+	for entry: Dictionary in config.states:
+		var source := load(str(entry.texture)) as Texture2D
+		var image := source.get_image() if source != null else null
+		if image == null or image.is_empty():
+			push_warning("Cursor texture unavailable: " + str(entry.texture))
+			return
+		_sources.append(source)
+		if image.is_compressed(): image.decompress()
+		originals.append(image)
 	for label: String in config.sizes:
 		var textures: Array[Texture2D] = []
 		var hotspots: Array[Vector2] = []
 		var side := int(config.sizes[label])
-		for entry: Dictionary in config.states:
-			var texture := load(str(entry.texture)) as Texture2D
-			if texture == null:
-				push_warning("Cursor texture unavailable: " + str(entry.texture))
-				return
-			var image := texture.get_image()
-			if image == null or image.is_empty() or image.get_width() <= 0:
-				push_warning("Cursor image invalid: " + str(entry.texture))
-				return
-			if image.is_compressed(): image.decompress()
+		for i in _sources.size():
+			var entry: Dictionary = config.states[i]
+			# The headless renderer can return a shared image. Never resize it in place.
+			var image: Image = originals[i].duplicate()
 			var scale_factor := float(side) / image.get_width()
 			image.resize(side, side, Image.INTERPOLATE_LANCZOS)
 			textures.append(ImageTexture.create_from_image(image))
 			hotspots.append((Vector2(entry.hotspot[0], entry.hotspot[1]) * scale_factor).round())
 		_textures[label] = textures
 		_hotspots[label] = hotspots
+
+func source_for(state: State) -> Texture2D:
+	return _sources[state] if state >= 0 and state < _sources.size() else null
 
 func texture_for(state: State, size_key := "normal") -> Texture2D:
 	if not _textures.has(size_key): return null
@@ -91,23 +109,29 @@ func _bind_control(node: Node) -> void:
 		if not node.drag_ended.is_connected(ended): node.drag_ended.connect(ended)
 
 func _settings_changed() -> void:
+	_glow_enabled = bool(Settings.value("cursor_glow", true))
+	if not _glow_enabled: _feedback.clear()
 	set_cursor_size(str(Settings.value("cursor_size", "normal")))
 	set_custom_cursor_enabled(bool(Settings.value("custom_cursor", true)))
 
 func set_cursor_size(value: String) -> void:
-	if value not in ["normal", "large"] or size_name == value: return
+	if not _textures.has(value) or size_name == value: return
 	size_name = value
+	_feedback.side = texture_for(State.NORMAL, value).get_width()
 	_registered_state = -1
 	refresh_state()
 
 func set_custom_cursor_enabled(value: bool) -> void:
 	custom_enabled = value
 	if not value:
+		_press = Vector2.INF
+		_feedback.clear()
 		_restore_system()
 	else:
 		refresh_state()
 
 func begin_drag(owner: Control, native := true) -> void:
+	_press = Vector2.INF
 	_drag_owner = weakref(owner)
 	_native_drag = native
 	# force_drag / _get_drag_data may still be returning to Godot's dispatcher.
@@ -120,6 +144,7 @@ func end_drag(owner: Control) -> void:
 	refresh_state.call_deferred()
 
 func cancel_drag() -> void:
+	_press = Vector2.INF
 	var owner: Object = _drag_owner.get_ref() if _drag_owner != null else null
 	if not is_inside_tree():
 		_drag_owner = null
@@ -134,6 +159,13 @@ func cancel_drag() -> void:
 	refresh_state.call_deferred()
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press = event.position if current_state == State.INTERACT and _can_glow() else Vector2.INF
+		elif _press.is_finite():
+			if _can_glow() and event.position.distance_to(_press) < 6.0:
+				_feedback.click(event.position)
+			_press = Vector2.INF
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		cancel_drag()
 	if event is InputEventMouse or event is InputEventKey:
@@ -142,10 +174,17 @@ func _input(event: InputEvent) -> void:
 func _notification(what: int) -> void:
 	if not is_inside_tree(): return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_focused = false
+		_on_foreground_changed(false)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN and (settings == null or settings.is_foreground()):
+		_on_foreground_changed(true)
+
+func _on_foreground_changed(focused: bool) -> void:
+	if _focused == focused: return
+	_focused = focused
+	if not focused:
+		_feedback.clear()
 		cancel_drag()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		_focused = true
+	else:
 		refresh_state.call_deferred()
 
 func _process(_delta: float) -> void:
@@ -169,6 +208,7 @@ func refresh_state() -> void:
 				_drag_owner = null
 				_native_drag = false
 		if _drag_owner != null:
+			if settings != null: settings.request_smooth_frames()
 			next = State.DRAGGING
 			var source := _drag_owner.get_ref() as Control
 			if is_instance_valid(source) and source.has_method("cursor_drag_state"):
@@ -181,8 +221,13 @@ func refresh_state() -> void:
 				next = State.DRAGGING
 			var popup_state := _popup_state()
 			if popup_state >= 0: next = popup_state as State
+	if next != current_state:
+		_feedback.hover(next == State.INTERACT and _can_glow())
 	current_state = next
 	_apply_state()
+
+func _can_glow() -> bool:
+	return custom_enabled and _glow_enabled and _focused and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
 
 func press_feedback_for(control: Control) -> bool:
 	var node: Node = control

@@ -11,8 +11,7 @@ func _init() -> void:
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	caption.add_theme_font_override("font",font)
 	caption.add_theme_font_size_override("font_size",17)
 	caption.add_theme_color_override("font_color",Color("fff5dd"))
@@ -20,5 +19,7 @@ func _init() -> void:
 	caption.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func present(record: Dictionary) -> void:
-	caption.text = WorldCalendar.date_text(record).trim_prefix(str(WorldCalendar.rules().world_name)+"·")
+	var parts := WorldCalendar.date_parts(record)
+	var year: String = WorldCalendar.rules().year_names[parts.year_index]
+	caption.text = year + "年·" + WorldCalendar.month_day(parts.month, parts.day, "·")
 	tooltip_text = WorldCalendar.date_text(record,true)

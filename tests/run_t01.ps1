@@ -1,20 +1,24 @@
-param([string]$Script = 'res://tests/t01_integration_tests.gd', [switch]$Import, [switch]$Render, [switch]$ShowLog)
+param([string]$Script = 'res://tests/t01_integration_tests.gd', [switch]$Import, [switch]$Render, [switch]$ShowLog, [switch]$LayoutOnly,
+    [string]$GodotPath = 'E:\games\Godot_v4.7.2-stable_win64.exe',
+    [ValidateRange(1,3600)][int]$TimeoutSeconds = 120, [switch]$Special, [hashtable]$RunInfo = @{})
 $ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent $PSScriptRoot
-. (Join-Path $PSScriptRoot 'godot_log_status.ps1')
-New-Item -ItemType Directory -Force -Path (Join-Path $root 'artifacts') | Out-Null
-New-Item -ItemType File -Force -Path (Join-Path $root 'artifacts/.gdignore') | Out-Null
-$arguments = @('--path', $root, '--verbose')
+if ($Import -and ($PSBoundParameters.ContainsKey('Script') -or $Special -or $LayoutOnly)) {
+    throw 'Import runs alone. Run the requested script separately after import.'
+}
+if ($Special -and !$PSBoundParameters.ContainsKey('Script')) { throw 'Special requires an explicit Script.' }
+if ($Import -and !$PSBoundParameters.ContainsKey('TimeoutSeconds')) { $TimeoutSeconds = 600 }
+if ($LayoutOnly -and ($Import -or $Script -cne 'res://tests/tudimiao_mutual_aid_tests.gd')) {
+    throw 'LayoutOnly requires the mutual aid test script without Import.'
+}
+if (!$Import -and !$PSBoundParameters.ContainsKey('Script')) {
+    Write-Output 'Running the historical T01 combat suite. Use -Script to select a specific test.'
+}
+. (Join-Path $PSScriptRoot 'godot_test_session.ps1')
+$arguments = @()
 if (-not $Render) { $arguments += '--headless' }
 else { $arguments += @('--rendering-method', 'gl_compatibility', '--display-driver', 'windows', '--windowed', '--resolution', '1920x1080') }
 if ($Import) { $arguments += @('--editor', '--import', '--quit') }
 else { $arguments += @('--script', $Script) }
+if ($LayoutOnly) { $arguments += @('--', '--layout-only') }
 $label = if ($Import) { 't01-import' } else { [System.IO.Path]::GetFileNameWithoutExtension($Script) }
-$stdout = Join-Path $root "artifacts/$label.stdout.log"
-$stderr = Join-Path $root "artifacts/$label.stderr.log"
-$process = Start-Process -FilePath 'E:\games\Godot_v4.7.2-stable_win64.exe' -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
-# Retain the native process handle so ExitCode remains available after a fast exit.
-$null = $process.Handle
-if (-not $process.WaitForExit(60000)) { Stop-Process -Id $process.Id; throw 'T01 check timed out' }
-if ($null -eq $process.ExitCode) { throw 'T01 check failed: Godot exit code unavailable' }
-Write-GodotCheckResult -Name $label -ExitCode $process.ExitCode -StdoutPath $stdout -StderrPath $stderr -ShowLog:$ShowLog
+Invoke-IsolatedGodotCheck -GodotPath $GodotPath -Name $label -ExtraArgs $arguments -TimeoutSeconds $TimeoutSeconds -ShowLog:$ShowLog -Special:$Special -RunInfo $RunInfo

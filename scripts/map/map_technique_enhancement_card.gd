@@ -84,8 +84,7 @@ func configure(entry: Dictionary, settings: Dictionary, font: Font, accent := Co
 	flow = HFlowContainer.new()
 	flow.mouse_filter = MOUSE_FILTER_IGNORE
 	header_text.add_child(flow)
-	var tag_font := SystemFont.new()
-	tag_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+	var tag_font := preload("res://scripts/ui/ui_fonts.gd").sans()
 	for category: String in entry.categories:
 		var tag := _text(category, tag_font, int(config.category_font_size), Color("a7b8c5"))
 		tag.autowrap_mode = TextServer.AUTOWRAP_OFF

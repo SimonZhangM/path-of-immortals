@@ -74,9 +74,20 @@ func run() -> void:
 		map._open_chest()
 		check(MapChestRewards.items(map.loadout,map.event_state.active_event()).size() == 2, "existing chest pool opens")
 		map._cancel_chest()
-	for n in [34,35]:
-		var point := PEAK+".point.n%d"%n
-		check(map.travel.node_positions.has(point) and map.event_registry.by_point.get(point)=="base.map_event.diecuifeng.gathering_n%d"%n, "herb route N%d"%n)
+	check(map.event_registry.by_point.get(PEAK+".point.n34")=="base.map_event.diecuifeng.gathering_n34", "herb route N34")
+	var old_herb := PEAK+".point.n35"
+	var herb := PEAK+".point.n10"
+	check(not map.event_registry.by_point.has(old_herb) and map.event_registry.by_point.get(herb)=="base.map_event.diecuifeng.gathering_n35", "same gathering event on N10")
+	var legacy: Dictionary = map.loadout.snapshot()
+	legacy.map_location = {"map_id":PEAK,"point_id":old_herb}
+	legacy.map_visited[PEAK] = [old_herb]
+	check(map.loadout.restore(legacy).is_empty() and map.loadout.map_location.point_id==herb and map.loadout.map_visited[PEAK]==[herb], "retired herb location and visit migrate")
+	legacy.map_visited[PEAK] = [herb,old_herb]
+	check(map.loadout.restore(legacy).is_empty() and map.loadout.map_visited[PEAK]==[herb], "old and new herb visits merge")
+	place(map,10)
+	check(map._try_start_event(herb,"arrival",true), "herb opens on N10")
+	check(map.event_state.active_event().item_id == "base.material.houtuling" and map.gathering_dialog.location_illustration.texture != null, "N10 retains houtuling and illustration")
+	map._cancel_gathering()
 	place(map,31)
 	check(map._try_start_event(map.travel.current_node_id,"arrival",true), "herb opens")
 	check(map.event_state.active_event().item_id == "base.material.qingsuizhi" and map.gathering_dialog.location_illustration.texture != null, "existing herb and assigned scene")

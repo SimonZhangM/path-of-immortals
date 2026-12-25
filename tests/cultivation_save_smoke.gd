@@ -38,8 +38,7 @@ func run() -> void:
 	check(map.loadout.storage_used_slots()==slots and map.loadout.snapshot().owned_units==owned,"existing inventory and unit IDs retained")
 	check(map.loadout.knowledge.learned.is_empty(),"existing zero mastery retained")
 	check(Files.read(isolated).get("learning",{}).get("learned",null)=={},"migration embeds an empty learning ledger")
-	var town: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshizhen_cultivation.json"))
-	check(not MapEventRegistry.is_unlocked(map.loadout,town),"town N05 practice remains closed")
+	check(not CultivationGrowth.rules().sites.keys().any(func(id): return id.begins_with("base.map_event.qingshizhen.")),"migration does not restore town cultivation")
 	await check_technique_controls(map,isolated)
 	var point: String="base.map.quyu.qingshihewan.point.n32"
 	map.travel.current_node_id=point
@@ -81,7 +80,7 @@ func check_technique_controls(map: Node, path: String) -> void:
 	check(MapLoadoutStore.save(state,path).is_empty(),"persist known branch and empty fourth rank choice")
 	map.set_technique_open(true)
 	var screen: MapTechniqueScreen = map.technique_screen
-	screen.focus_book(general)
+	check(map.is_technique_open() and screen.focus_book(general),"admitted general opens on map")
 	await settle()
 	var ledger := state.knowledge.snapshot()
 	var original := FileAccess.get_file_as_bytes(path)
@@ -93,10 +92,14 @@ func check_technique_controls(map: Node, path: String) -> void:
 		detail.options_scroll.scroll_vertical = roundi(card.position.y)
 		await settle()
 		await click(card.marker)
-		check(card.selected and detail.selected_branch==card.record.branch_key,"card changes the preview at rank %d" % rank)
-		check(not detail.learning_button.disabled,"reached rank shows enabled confirmation")
+		check(detail.selected_branch==card.record.branch_key,"browse second option at rank %d" % rank)
+		if rank == 1:
+			check(card.inspecting and not card.marker.checked and detail.cards[0].marker.checked, "inspection preserves committed mark")
+		else:
+			check(card.selected and card.marker.checked and detail.learning_button.tooltip_text.contains("连携"), "deferred link can only be previewed")
+		check(detail.learning_button.disabled and detail.labels.LearningButtonCaption.text=="仅供查看","locked and deferred choices are read only")
 		await click(detail.learning_button)
-		check(state.knowledge.snapshot()==ledger and FileAccess.get_file_as_bytes(path)==original,"confirming preview preserves ledger and save at rank %d" % rank)
+		check(state.knowledge.snapshot()==ledger and FileAccess.get_file_as_bytes(path)==original,"clicking disabled confirmation preserves ledger and save at rank %d" % rank)
 	check(state.knowledge.branch(general,1)=="水锋" and state.knowledge.branch(general,4).is_empty(),"known choice and pending link both survive browsing")
 	await click(screen.primary_button)
 	check(state.knowledge.primary_book_id==general and Files.read(path).learning.primary_book_id==general,"map primary button commits to memory and disk")

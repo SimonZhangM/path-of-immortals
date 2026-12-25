@@ -4,18 +4,24 @@ import json
 import re
 from PIL import Image
 
+from content_build import batch, options
+from content_dialogue import dialogue_rows
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = 'base.dialogue.chengsuning.'
 FACT = 'base.story.chengsuning.'
 
 
 def build():
-    text = (ROOT / 'docs/npcs/chengsuning-dialogue-design.md').read_text(encoding='utf-8')
+    text = batch.read_text(ROOT / 'docs/npcs/chengsuning-dialogue-design.md', encoding='utf-8')
     sections = dict(re.findall(r'^#{2,3} ([^\n]+)\n(.*?)(?=^#{2,3} |\Z)', text, re.M | re.S))
 
     def lines(title):
         rows = []
-        for speaker, body in re.findall(r'^\*\*(主角|程素宁)：\*\*(.+)$', sections[title], re.M):
+        for speaker, body in dialogue_rows(sections[title], {"主角", "程素宁"}):
             body = body.strip()
             if body.startswith('“') and body.endswith('”'):
                 body = body[1:-1]
@@ -81,15 +87,16 @@ def build():
                       portrait_frame='res://assets/UI-portrait-putongren.webp', welcome=PREFIX + 'welcome',
                       topics=topics, segments=segments, clues={}, greetings=greetings)
     path = ROOT / 'data/dialogues/chengsuning.json'
-    path.write_text(json.dumps(definition, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(path, json.dumps(definition, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     path = ROOT / 'data/map_events/qinglanzong_chat_n02.json'
-    event = json.loads(path.read_text(encoding='utf-8'))
+    event = json.loads(batch.read_text(path, encoding='utf-8'))
     event['dialogue'] = 'res://data/dialogues/chengsuning.json'
     event['presentation'].pop('topic_placeholders', None)
-    path.write_text(json.dumps(event, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(path, json.dumps(event, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{len(segments)} segments, {sum(len(s["lines"]) for s in segments.values())} base lines; '
           f'{len(daily)} greetings and one return visit; portrait {width}x{height}')
 
 
 if __name__ == '__main__':
     build()
+    batch.finish(cli)

@@ -20,12 +20,11 @@ var selected_room := ""
 var busy := false
 var _state: MapLoadoutState
 var _config: Dictionary = {}
-var _kai := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 
 func _init() -> void:
 	name = "LodgingContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
 	var choices := HBoxContainer.new()
 	choices.add_theme_constant_override("separation",12)
 	_place(choices,Rect2(644,326,348,35))

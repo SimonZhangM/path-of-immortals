@@ -6,6 +6,55 @@ func press_key(code: Key) -> void:
 	root.push_input(event,true)
 	await settle()
 
+func check_snapshot_boundaries() -> void:
+	var flow: RefCounted=map.breakthrough_session
+	path=Slots.working_path()
+	map.inventory_save_path=path
+	root.get_node("GameSettings").apply_values({"quick_save":true})
+	restore_fixture()
+	equip_guide()
+	flow.runtime.bind(state,map.player_status,path)
+	map.set_breakthrough_open(true)
+	var controller = load("res://tests/fixtures/failing_save_router.gd").new()
+	controller.map=map
+	map.add_child(controller)
+	map.save_browser_controller=controller
+	check(flow.start(),"start actual manual snapshot case")
+	flow.advance(3.27)
+	await click(map.status_header.settings_button)
+	await click(map.system_menu_controller.menu.buttons.saves)
+	check(controller.is_open(),"open the actual save browser over breakthrough")
+	if not controller.is_open(): return
+	var manual: String=controller.browser.catalog.next_manual_slot().path
+	check(flow.runtime.elapsed_usec()==3000000,"browsing alone does not commit a tail")
+	controller.store(manual)
+	var snapshot := Files.read(manual)
+	check(snapshot.growth.breakthrough_attempt.elapsed_usec==3270000 and snapshot.growth.breakthrough_attempt.phase=="paused","manual snapshot includes fractional tail")
+	check(flow.phase=="paused" and Files.read(path).growth==snapshot.growth and map._saved_loadout_revision==state.revision,"working file and manual file agree")
+	var old := FileAccess.get_sha256(manual)
+	check(Files.write(Slots.quick_path(),snapshot)==OK,"prepare distinct quick target")
+	var prior := FileAccess.get_sha256(Slots.quick_path())
+	controller.close()
+	map.system_menu_controller.close()
+	await settle()
+	flow.set_paused(false)
+	state.growth.breakthrough_attempt.progress=19999
+	block_working_write(flow.runtime)
+	flow.advance(3.0)
+	check(flow.runtime._pending_result!=null,"pending success must precede the next snapshot")
+	await click(map.status_header.settings_button)
+	await click(map.system_menu_controller.menu.buttons.saves)
+	controller.store(manual)
+	check(controller.is_open() and not controller.browser.message.text.is_empty() and FileAccess.get_sha256(manual)==old,"blocked terminal retry preserves the manual target and shows the error")
+	await controller.load_slot(Slots.quick_path())
+	check(controller.attempts==0 and not controller.browser.busy and FileAccess.get_sha256(Slots.quick_path())==prior,"blocked retry cancels routing without changing the source")
+	unblock_working_write(flow.runtime)
+	await controller.load_slot(Slots.quick_path())
+	check(controller.attempts==1 and FileAccess.get_sha256(Slots.quick_path())==prior,"even a terminal retry cannot overwrite the selected 01")
+	check(state.growth.breakthrough_serial==1 and Files.read(path).growth.realm==1 and map._saved_loadout_revision==state.revision,"working result survives simulated route rejection once")
+	controller.store(manual)
+	check(Files.read(manual).growth.realm==1 and state.growth.breakthrough_serial==1,"manual retry reads the committed result without replaying promotion")
+
 func run() -> void:
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(1920,1080)
@@ -105,7 +154,10 @@ func run() -> void:
 				root.size=resolution
 				await capture("overwrite-%d-%d" % [slot,resolution.x])
 			browser._cancel_overwrite()
-	browser.queue_free(); map.queue_free()
+	browser.queue_free()
+	await settle()
+	if not render: await check_snapshot_boundaries()
+	map.queue_free()
 	await settle()
 	await create_timer(0.5).timeout
 	print("Breakthrough confirmations: %d checks, %d failures; %s" % [checks,failures,directory])

@@ -37,6 +37,8 @@ static var _bold_term_font: FontVariation
 static var _status_keyword_definitions: Array = []
 static var _status_keywords_loaded := false
 static var _general_keyword_definitions: Array = []
+static var _heading_keywords: Dictionary = {}
+static var _attribute_colors: Dictionary = {}
 static var _resource_regions: Dictionary = {}
 static var _practice_display: Dictionary = {}
 const ITEM_TITLE_COLOR := Color("f9f8c8")
@@ -68,19 +70,15 @@ static func _px(design_pixels: float) -> int:
 	return roundi(design_pixels * UI_SCALE)
 
 static func _ensure_fonts() -> void:
+	var fonts := preload("res://scripts/ui/ui_fonts.gd")
 	if _body_font == null:
-		_body_font = SystemFont.new()
-		_body_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+		_body_font = fonts.sans()
 	if _term_font == null:
-		_term_font = SystemFont.new()
-		_term_font.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
+		_term_font = fonts.simsun()
 	if _flavor_font == null:
-		_flavor_font = SystemFont.new()
-		_flavor_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+		_flavor_font = fonts.kaiti()
 	if _bold_term_font == null:
-		_bold_term_font = FontVariation.new()
-		_bold_term_font.base_font = _term_font
-		_bold_term_font.variation_embolden = 0.8
+		_bold_term_font = fonts.bold(_term_font, 0.8)
 
 static func summary_body_font() -> Font:
 	_ensure_fonts()
@@ -104,12 +102,18 @@ static func _ensure_status_keywords() -> void:
 	if _status_keywords_loaded:
 		return
 	_status_keywords_loaded = true
+	var categories: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_categories.json"))
+	for category: Dictionary in categories:
+		_attribute_colors[category.label] = category.get("text_color", category.color)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(STATUS_KEYWORDS_PATH))
 	if parsed is Array:
 		_status_keyword_definitions = parsed
 	var general: Variant = JSON.parse_string(FileAccess.get_file_as_string(GENERAL_KEYWORDS_PATH))
 	if general is Array:
 		_general_keyword_definitions = general
+		for definition: Dictionary in _general_keyword_definitions:
+			if definition.get("heading_only", false):
+				_heading_keywords[definition.name] = ""
 
 static func status_keyword_definitions() -> Array:
 	_ensure_status_keywords()
@@ -167,18 +171,22 @@ static func general_keyword_meanings() -> Dictionary:
 	var result := {
 		"轻甲": "护甲类型，护甲耗尽后仍保留。",
 		"护甲": "优先抵扣伤害，抵扣后消耗。",
-		"持续": "效果按说明保持一段时间，或按指定间隔分次生效。",
 	}
 	for attack_type: String in EffectSystem.ARMOR_MULTIPLIERS:
 		result[attack_type] = EffectSystem.damage_type_meaning(attack_type)
 	for definition: Dictionary in _general_keyword_definitions:
-		result[definition.name] = definition.description
+		if definition.has("description"):
+			result[definition.name] = definition.description
 	return result
 
 static func highlighted_keywords() -> Dictionary:
 	var result := general_keyword_meanings()
 	result.merge(status_keyword_meanings())
-	for word: String in ["冷却", "消耗"] + RESOURCES.values():
+	# Visual terms without descriptions do not create empty glossary entries.
+	for definition: Dictionary in _general_keyword_definitions:
+		if not definition.has("description"):
+			result[definition.name] = ""
+	for word: String in RESOURCES.values():
 		result[word] = ""
 	return result
 
@@ -232,7 +240,7 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 				break
 	if not item.armor_type.is_empty():
 		tags.append(item.armor_type)
-	elif "器官" in item.tags and item.armor_capacity > 0 and not owner_armor_type.is_empty():
+	elif "器官" in item.tags and (item.armor_capacity > 0 or item.barrier_capacity > 0) and not owner_armor_type.is_empty():
 		tags.append(owner_armor_type)
 	if "器官" in item.tags or item.category == "weapon":
 		for effect: Dictionary in item.effects:
@@ -287,6 +295,9 @@ static func effect_text(item: ItemData) -> String:
 		lines.append("上限：护甲+%d。" % item.armor_capacity)
 	if item.barrier_capacity > 0:
 		lines.append("上限：灵盾+%d。" % item.barrier_capacity)
+		var opening := item.organ_opening_barrier()
+		if opening > 0:
+			lines.append("上阵：开战时提供%s点灵盾。" % EffectSystem.number_text(opening))
 	for status: String in item.combat.get("status_capacity_bonuses", {}):
 		lines.append("上限：%s施加容量+%d层。" % [status, item.combat.status_capacity_bonuses[status]])
 	if item.defense > 0:
@@ -343,7 +354,7 @@ static func effect_text(item: ItemData) -> String:
 				active.append("对敌方施加%d层毒蚀。" % effect.value)
 			"restore_capped":
 				var resource_name: String = RESOURCES[effect.resource]
-				var limit := "最多恢复至%s上限" % resource_name
+				var limit := "最多恢复至上限"
 				if effect.cap_numerator != effect.cap_denominator:
 					limit += "的%d/%d" % [effect.cap_numerator, effect.cap_denominator]
 				active.append("恢复%d点%s，%s。" % [effect.value, resource_name, limit])
@@ -360,7 +371,7 @@ static func effect_text(item: ItemData) -> String:
 			"counter_damage":
 				lines.append("受到普通攻击后反击 %d 点伤害，无视防御；反击不引发反击。" % effect.value)
 	if not active.is_empty():
-		lines.insert(0, "冷却：%s秒，%s" % [str(item.cooldown_usec / 1_000_000.0), "\n".join(active)])
+		lines.insert(0, "冷却：%s秒，%s" % [EffectSystem.number_text(item.cooldown_usec / 1_000_000.0), "\n".join(active)])
 	if item.combat.has("resource_threshold"):
 		var threshold: Dictionary = item.combat.resource_threshold
 		lines.insert(0, "%s不高于上限的%d/%d时启动；启动后每%s秒恢复，超过阈值停用，不耗体。" % [RESOURCES[threshold.resource], threshold.numerator, threshold.denominator, EffectSystem.number_text(item.cooldown_usec / 1000000.0)])
@@ -393,8 +404,18 @@ static func keyword_meanings(item: ItemData, displayed_description: String = "")
 				meanings["持续"] = general_keyword_meanings()["持续"]
 	var general := general_keyword_meanings()
 	for word: String in general:
+		if word == "消耗" and item.category != "weapon": continue
+		if _heading_keywords.has(word) and not ("\n" + text).contains("\n" + word + "："): continue
 		if text.contains(word):
 			meanings[word] = general[word]
+	if meanings.has("上阵") and item.organ_opening_barrier() > 0:
+		meanings["上阵"] = "灵甲敌人开战时获得一次完整的周期灵盾，每战一次，不影响正常冷却。"
+	elif meanings.has("上阵") and item.combat.get("entry_from_capacity", false):
+		meanings["上阵"] = "开战或战内首次放入阵盘时，按本件护甲上限提供护甲，每件每战一次。搭配加成只影响后续回复。"
+	elif meanings.has("上阵") and item.combat.get("equipment_rules", {}).get("op") == "opening_armor":
+		meanings["上阵"] = "开战时，每面盾分别提供护甲，合计不超过护甲上限。"
+	if meanings.has("套装") and item.combat.get("lineage") == "base.lineage.travel":
+		meanings["套装"] = "任选两种不同的同品级皮件，分别与皮护甲上下或左右相邻。重复部位只算一件，强化次数可以不同。"
 	var status_meanings := _status_meanings_in(text)
 	for word: String in status_meanings:
 		meanings[word] = status_meanings[word]
@@ -423,7 +444,7 @@ static func _colored(text: String, words: Dictionary, font_size: int = 23, hover
 	# Longest first avoids nested tags when registered terms overlap.
 	var keys: Array[String] = []
 	for candidate: String in words:
-		if candidate.ends_with("上限") or candidate == "毒蚀免疫":
+		if candidate.ends_with("上限") or candidate in ["毒蚀免疫", "命中"]:
 			continue
 		keys.append(candidate)
 	# Inline artwork does not add glossary entries or change the word's styling.
@@ -435,27 +456,49 @@ static func _colored(text: String, words: Dictionary, font_size: int = 23, hover
 	var quantities := {}
 	if highlight_quantities:
 		if _quantity_pattern == null:
-			_quantity_pattern = RegEx.create_from_string(r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[/／][0-9]+|[ \t]*(?:点|秒|层|次|%|％|倍|份|件|格|回合))")
+			_quantity_pattern = RegEx.create_from_string(r"[+-]?[0-9]+(?:\.[0-9]+)?(?:[/／][0-9]+)?[%％]?")
 		for part in _quantity_pattern.search_all(text):
 			quantities[part.get_start()] = part.get_string()
 	var cursor := 0
 	while cursor < text.length():
+		# Only the element in 金属性 etc. uses the technique tab's text color.
+		if _attribute_colors.has(text[cursor]) and text.substr(cursor + 1, 2) == "属性":
+			result += "[b][color=#%s]%s[/color][/b]" % [_attribute_colors[text[cursor]], text[cursor]]
+			cursor += 1
+			continue
 		if quantities.has(cursor):
 			var quantity: String = quantities[cursor]
-			result += "[color=#f5eedb]%s[/color]" % quantity
+			result += "[color=#ffffff]%s[/color]" % quantity
 			cursor += quantity.length()
 			continue
 		var matched := false
 		for word: String in keys:
 			if text.substr(cursor, word.length()) == word:
+				# Keep set member names intact and mark only the actual grants in a bonus.
+				var icon_word := word
+				if word in ["护甲", "灵盾"]:
+					var line_prefix := text.left(cursor).rsplit("\n", true, 1)[-1]
+					if line_prefix.begins_with("套装：") or (line_prefix.begins_with("联动：") and text.substr(cursor, 4) == word + "上限"):
+						continue
+					var line_head := text.substr(cursor - line_prefix.length(), 7)
+					if word == "灵盾" and (line_head in ["防护：灵盾上限", "防护：护甲上限"] or line_prefix.begins_with("联动：")):
+						icon_word = "护盾"
+				# The glossary renders its title separately. Shop previews contain multiple lines.
+				if _heading_keywords.has(word) and text != word:
+					var line_start := cursor == 0 or text[cursor - 1] == "\n"
+					if not line_start or text.substr(cursor + word.length(), 1) != "：":
+						continue
 				var shown_word := word
-				if RESOURCE_STYLES.has(word) or DEFENSE_ICONS.has(word):
+				if word == "护甲":
+					shown_word = "护\u2060甲"
+				elif RESOURCE_STYLES.has(icon_word) or DEFENSE_ICONS.has(icon_word):
 					# Leave room for font hinting so each gap stays below half a normal space.
 					var gap_size := maxi(1, floori(font_size * 0.4))
-					result += "[font_size=%d] [/font_size]%s[font_size=%d]\u00a0[/font_size]" % [gap_size, _resource_image(word, font_size), gap_size]
+					result += "[font_size=%d] [/font_size]%s[font_size=%d]\u00a0[/font_size]" % [gap_size, _resource_image(icon_word, font_size), gap_size]
 					shown_word = word.left(1) + "\u2060" + word.substr(1)
 				var styled := "[b][color=#%s]%s[/color][/b]" % [_keyword_color(word), shown_word] if words.has(word) else shown_word
-				result += "[url=%s]%s[/url]" % [word, styled] if hover_words.has(word) else styled
+				var linked := hover_words.has(word) and not (_heading_keywords.has(word) and text == word)
+				result += "[url=%s]%s[/url]" % [word, styled] if linked else styled
 				cursor += word.length()
 				matched = true
 				break
@@ -488,7 +531,7 @@ func _rich_paragraphs(parent: Node, text: String, words: Dictionary, font_size: 
 	parent.add_child(paragraphs)
 	var lines := text.split("\n", true)
 	for index in lines.size():
-		var line := _rich(paragraphs, _colored(lines[index], words, _px(font_size), hover_words, inventory_readout), font_size)
+		var line := _rich(paragraphs, _colored(lines[index], words, _px(font_size), hover_words, true), font_size)
 		if not hover_words.is_empty():
 			line.meta_underlined = false
 			line.meta_hover_started.connect(func(meta: Variant): show_keyword(str(meta)))
@@ -634,7 +677,7 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		flavor_line.add_theme_font_size_override("font_size", _px(15))
 		flavor_line.add_theme_color_override("font_color", Color("a7b8c5"))
 		flavor_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		if item.category == "book" and not item.combat.get("reading_only",false) and admitted:
+		if item.category == "book" and not item.combat.get("reading_only",false) and admitted and _entry.get("allow_book_details", true):
 			var flavor_row := HBoxContainer.new()
 			flavor_row.add_theme_constant_override("separation", _px(10))
 			heading.add_child(flavor_row)
@@ -842,7 +885,7 @@ func show_keyword(word: String) -> void:
 	_keyword_inset.visible = not word.is_empty()
 	if not word.is_empty():
 		var highlighted := highlighted_keywords()
-		_keyword_row.text = "%s：%s" % [_colored(word, highlighted, _px(18)), _colored(_hover_meanings[word], highlighted, _px(18))]
+		_keyword_row.text = "%s：%s" % [_colored(word, highlighted, _px(18)), _colored(_hover_meanings[word], highlighted, _px(18), {}, true)]
 	reset_size.call_deferred()
 
 func _ignore(node: Node) -> void:

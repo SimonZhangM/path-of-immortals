@@ -46,31 +46,31 @@ func run() -> void:
 	# Real GUI motion and wall-clock delay, rather than calling display directly.
 	await move_mouse(a)
 	check(root.gui_get_hovered_control()==map and tip.hovered_sign==first,"mouse over sign starts dwell")
-	await create_timer(1.15).timeout
-	check(not tip.visible,"not visible before 1.5 seconds")
 	await create_timer(0.45).timeout
-	check(tip.visible and tip.title_label.text=="灵栖峰","real 1.5 second dwell shows location only")
+	check(not tip.visible,"not visible before 0.6 seconds")
+	await create_timer(0.25).timeout
+	check(tip.visible and tip.title_label.text=="灵栖峰","real 0.6 second dwell shows location only")
 	await capture("lingqi-name-1920")
 	await move_mouse(b)
 	check(not tip.visible and tip.hovered_sign==second,"switching signs restarts dwell")
 	# Boundary checks use the same update method with an explicit presentation clock.
 	tip.set_process(false)
 	var started: int = tip.started_usec
-	tip.update_hover(b,true,started+1499999)
+	tip.update_hover(b,true,started+tip.DELAY_USEC-1)
 	check(not tip.visible,"one microsecond before deadline stays hidden")
-	tip.update_hover(b,true,started+1500000)
+	tip.update_hover(b,true,started+tip.DELAY_USEC)
 	check(tip.visible and tip.title_label.text=="流云峰","deadline displays second name")
 	second.hide()
-	tip.update_hover(b,true,started+1600000)
+	tip.update_hover(b,true,started+tip.DELAY_USEC+100000)
 	check(not tip.visible and tip.hovered_sign==null,"hidden sign cancels hover")
 	second.show()
 	tip.update_hover(a,true,2000000)
-	tip.update_hover(a,true,3500000)
+	tip.update_hover(a,true,2000000+tip.DELAY_USEC)
 	map._zoom_at(1.5,a)
 	check(not tip.visible and tip.hovered_sign==null,"zoom cancels existing tooltip")
 	a=first.global_position
 	tip.update_hover(a,true,4000000)
-	tip.update_hover(a,true,5500000)
+	tip.update_hover(a,true,4000000+tip.DELAY_USEC)
 	map._clear_hover()
 	check(not tip.visible and tip.hovered_sign==null,"leave and focus clear tooltip")
 	# A temporary quest overlay uses the same location and does not expose hidden base art.
@@ -85,7 +85,7 @@ func run() -> void:
 	# Actual drag/button input, modal blocking, and returning to the map reset timing.
 	tip.set_process(true)
 	await move_mouse(a)
-	tip.started_usec=Time.get_ticks_usec()-1600000
+	tip.started_usec=Time.get_ticks_usec()-tip.DELAY_USEC-100000
 	await settle()
 	var press := InputEventMouseButton.new()
 	press.button_index=MOUSE_BUTTON_LEFT
@@ -131,7 +131,7 @@ func run() -> void:
 	tip.update_hover(a,true,8500000)
 	check(tip.visible and map.map_viewport.get_rect().encloses(tip.get_rect()),"2K tooltip remains within map viewport")
 	await capture("name-edge-2560")
-	FileAccess.open(output+"/validation.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"maps":9,"authored_signs":sign_count,"delay_seconds":1.5,"mouse_checks":true},"\t"))
+	FileAccess.open(output+"/validation.json",FileAccess.WRITE).store_string(JSON.stringify({"checks":checks,"failures":failures,"maps":9,"authored_signs":sign_count,"delay_seconds":0.6,"mouse_checks":true},"\t"))
 	map.deactivate_location()
 	map.queue_free()
 	await settle()

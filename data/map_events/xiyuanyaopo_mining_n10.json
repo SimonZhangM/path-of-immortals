@@ -3,7 +3,7 @@
   "type": "gathering",
   "point_id": "base.map.quyu.xiyuanyaopo.point.n10",
   "trigger": "arrival",
-  "title": "西坡坚石矿",
+  "title": "西坡石矿",
   "item_id": "base.material.jianshi",
   "reward_prefix": "base.map_reward.xiyuanyaopo.mining_n10",
   "presentation": {

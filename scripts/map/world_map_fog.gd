@@ -22,7 +22,7 @@ func _init(catalog: Dictionary) -> void:
 	_areas.resize(_items.size())
 	var locations: Dictionary = catalog.locations
 	if atlas.source_size != catalog.source_size or _items.size() != locations.size():
-		push_error("世界地图尺寸或地点数量有变，请复核散雾分区并运行 node tools/build_world_map_fog.cjs")
+		push_error("世界地图尺寸或地点数量有变，请复核散雾分区并运行 node tools/build_world_map_fog.cjs --write")
 	for item: Dictionary in _items:
 		if not locations.has(item.id) or locations[item.id].position != item.position:
 			push_error("世界地图地点已变更，请重建散雾分区：" + item.id)

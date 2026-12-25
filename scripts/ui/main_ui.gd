@@ -22,11 +22,13 @@ const SPELL_EFFECT_Z := 4 # Status icons and equipment badges are at 1–3; dama
 var _spell_sequences: Array[SpellSequence] = []
 var _tax_windups: Dictionary = {}
 const SettingsInput = preload("res://scripts/settings/settings_input.gd")
+const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
 var _restore_flights: Array = []
 var _multi_hits := preload("res://scripts/ui/multi_hit_feedback.gd").new()
 @export var preview_all_status_icons := false
 @export_file("*.webp", "*.png") var battle_background_path := ""
 @onready var manager: GameManager = $"../GameManager"
+@onready var settings := get_node_or_null("/root/GameSettings")
 var ally_panel: TeamPanel
 var enemy_panel: TeamPanel
 var _time: FixedSeparatorValue
@@ -51,8 +53,10 @@ var _wait_icon: Texture2D
 var _retreat_button: Button
 var _preparation_exit_error: Label
 var _settings_button: Button
+var _wind_button: BattleActionButton
 var _pause_button: Button
-var _retreat_dialog: Control
+const BattleResultDialog := preload("res://scripts/ui/battle_result_dialog.gd")
+var _retreat_dialog: BattleResultDialog
 var _result_heading: Label
 var _loot_label: Label
 var battle_exit_handler: Callable
@@ -80,6 +84,12 @@ var victory_rewards
 var _log_button: BattleActionButton
 var _book_details: MapTechniqueScreen
 var _resume_after_book_details := false
+var _settings_layer: CanvasLayer
+var _settings_panel: Control
+var _resume_after_settings := false
+var _close_layer: CanvasLayer
+var _close_dialog: MapExitDialog
+var _resume_after_close_dialog := false
 
 func _ready() -> void:
 	set_deferred("oversampling_with_scale", CanvasItem.OVERSAMPLING_WITH_SCALE_ENABLED)
@@ -87,7 +97,6 @@ func _ready() -> void:
 	_fit_native_layout()
 	get_viewport().size_changed.connect(_fit_native_layout)
 	_build_ui()
-	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null and not settings.settings_changed.is_connected(_refresh_shortcut_hints):
 		settings.settings_changed.connect(_refresh_shortcut_hints)
 	_refresh_shortcut_hints()
@@ -122,6 +131,7 @@ func _open_book_details(book_id: String) -> void:
 	if not leader.knowledge.is_admitted(book_id): return
 	_resume_after_book_details = manager.simulation.state.phase == GameState.Phase.BATTLE and not manager.simulation.clock.paused
 	manager.pause_battle()
+	if manager.wind_targeting(): return
 	_book_details = MapTechniqueScreen.new()
 	_book_details.practice_view.experience = int(manager._durable_snapshot.get("growth", {}).get("experience", 0))
 	var preview_all := manager._durable_loadout != null and manager._durable_loadout.can_preview_all_techniques()
@@ -141,6 +151,95 @@ func _close_book_details() -> void:
 	if _resume_after_book_details and manager.simulation.state.phase == GameState.Phase.BATTLE and manager.simulation.clock.paused: manager.toggle_pause()
 	_resume_after_book_details = false
 
+func is_settings_open() -> bool:
+	return is_instance_valid(_settings_panel)
+
+func is_close_confirm_open() -> bool:
+	return is_instance_valid(_close_dialog) and _close_dialog.visible
+
+func blocks_battle_shortcuts() -> bool:
+	return is_settings_open() or is_close_confirm_open() or is_instance_valid(_book_details)
+
+func _open_settings() -> void:
+	if not is_visible_in_tree() or is_settings_open() or is_instance_valid(_book_details) or is_close_confirm_open():
+		return
+	if _log_panel != null and _log_panel.visible:
+		return
+	_resume_after_settings = manager.simulation != null and manager.simulation.state.phase == GameState.Phase.BATTLE and not manager.simulation.clock.paused
+	if _resume_after_settings:
+		manager.pause_battle()
+	ItemTooltipHost.for_control(self).dismiss()
+	if not is_instance_valid(_settings_layer):
+		_settings_layer = CanvasLayer.new()
+		_settings_layer.name = "BattleSettingsLayer"
+		_settings_layer.layer = 20
+		add_child(_settings_layer)
+	_settings_panel = SettingsPanel.new()
+	_settings_layer.add_child(_settings_panel)
+	_settings_panel.closed.connect(_close_settings)
+	_refresh()
+
+func _close_settings() -> void:
+	if not is_instance_valid(_settings_panel):
+		return
+	_settings_panel.queue_free()
+	_settings_panel = null
+	if _resume_after_settings and manager.simulation != null and manager.simulation.state.phase == GameState.Phase.BATTLE and manager.simulation.clock.paused:
+		manager.toggle_pause()
+	_resume_after_settings = false
+	_refresh()
+
+func request_window_close() -> void:
+	if is_close_confirm_open():
+		return
+	if manager == null or manager.simulation == null or not manager.startup_error.is_empty():
+		get_tree().quit()
+		return
+	_resume_after_close_dialog = not is_settings_open() and not is_instance_valid(_book_details) \
+		and manager.simulation.state.phase == GameState.Phase.BATTLE and not manager.simulation.clock.paused
+	if _resume_after_close_dialog:
+		manager.pause_battle()
+	ItemTooltipHost.for_control(self).dismiss()
+	if not is_instance_valid(_close_layer):
+		_close_layer = CanvasLayer.new()
+		_close_layer.name = "BattleWindowCloseLayer"
+		_close_layer.layer = 40
+		add_child(_close_layer)
+	if not is_instance_valid(_close_dialog):
+		_close_dialog = MapExitDialog.new()
+		_close_dialog.name = "BattleWindowCloseDialog"
+		_close_dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+		_close_dialog.use_board_change_art()
+		_close_layer.add_child(_close_dialog)
+		_close_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		_close_dialog.confirmed.connect(_confirm_window_close)
+		_close_dialog.cancelled.connect(_cancel_window_close)
+	var note := "战果尚未回图结算，直接关闭将丢失" if manager.simulation.state.is_finished() else "当前战斗尚未结算，进度不会保存"
+	# Child _input runs before this control. Let the close dialog own the
+	# keystroke/click even if the banner finishes fading while it is open.
+	victory_banner.set_process_input(false)
+	_close_dialog.present_confirmation("确定要退出游戏吗？", note)
+	_close_dialog.confirm_button.get_node("Caption").text = "退出游戏"
+	_close_dialog.cancel_button.get_node("Caption").text = "取消"
+	_refresh()
+
+func _cancel_window_close() -> void:
+	if is_instance_valid(_close_dialog):
+		_close_dialog.hide()
+	victory_banner.set_process_input(true)
+	if _resume_after_close_dialog and manager.simulation != null and manager.simulation.state.phase == GameState.Phase.BATTLE and manager.simulation.clock.paused:
+		manager.toggle_pause()
+	_resume_after_close_dialog = false
+	_refresh()
+
+func _confirm_window_close() -> void:
+	if is_instance_valid(_close_dialog):
+		_close_dialog.set_busy(true)
+	if game_audio != null:
+		game_audio.stop_all()
+	preload("res://scripts/entry/save_metadata.gd").stop()
+	get_tree().quit()
+
 func _fit_native_layout() -> void:
 	# Retain authored proportions; canvas items and fonts render at output resolution.
 	var available := get_viewport_rect().size
@@ -154,8 +253,7 @@ func _build_ui() -> void:
 	var ui_theme := Theme.new()
 	ui_theme.default_font_size = 18
 	ui_theme.set_stylebox("panel", "TooltipPanel", StyleBoxEmpty.new())
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", "sans-serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").sans()
 	ui_theme.default_font = font
 	ui_theme.set_color("font_color", "Label", INK)
 	ui_theme.set_color("font_color", "Button", INK)
@@ -252,9 +350,9 @@ func _build_ui() -> void:
 	get_viewport().size_changed.connect(_speed_buttons[0.5].queue_redraw)
 	_speed_buttons[1.0] = _playback_button(speeds, "play", "正常播放", manager.play_normal)
 	_speed_buttons[2.0] = _playback_button(speeds, "double", "2倍速", manager.set_speed.bind(2.0))
-	_settings_button = _playback_button(speeds, "settings", "系统设置（暂未开放）", func(): pass)
+	_settings_button = _playback_button(speeds, "settings", "系统设置", _open_settings)
 	_settings_button.toggle_mode = false
-	_settings_button.disabled = true
+	_settings_button.disabled = false
 	_build_header_divider(root)
 	var arena := HBoxContainer.new()
 	arena.name = "BattleArena"
@@ -284,6 +382,15 @@ func _build_ui() -> void:
 	stretch.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stretch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	middle.add_child(stretch)
+	_wind_button = _action_button(stretch, "res://assets/battle-bt-button.webp", Vector2(214, 56), manager.toggle_wind_targeting)
+	_wind_button.name = "WindTargetMode"
+	_wind_button.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_wind_button.offset_left = -107
+	_wind_button.offset_right = 107
+	_wind_button.offset_top = -72
+	_wind_button.offset_bottom = -16
+	_wind_button.tooltip_text = "乘风、借势、风过无尘触发时，可暂停指定目标。右键或 Esc 改由自动选择。"
+	_wind_button.hide()
 	var footer := Control.new()
 	footer.custom_minimum_size.y = 120
 	middle.add_child(footer)
@@ -307,6 +414,7 @@ func _build_ui() -> void:
 	_bag_button = _action_button(bottom_actions, "res://assets/battle-bt-zhihuan.webp", Vector2(126, 44),
 		func(): manager.set_adjustment(not manager.adjustment_open), Rect2i(152, 121, 583, 198))
 	_retry_save_button = _action_button(bottom_actions, "res://assets/battle-bt-button.webp", Vector2(126, 44), _retry_inventory_save)
+	preload("res://scripts/ui/simple_tooltip.gd").apply(_retry_save_button)
 	_retry_save_button.caption = "重试保存"
 	_retry_save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_retry_save_button.hide()
@@ -486,6 +594,7 @@ func _playback_button(parent: Node, symbol: String, caption: String, action: Cal
 	var button := PlaybackButton.new()
 	button.symbol = symbol
 	button.tooltip_text = caption
+	preload("res://scripts/ui/simple_tooltip.gd").apply(button)
 	button.custom_minimum_size = Vector2.ONE * PLAYBACK_SIDE
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -508,8 +617,7 @@ func _refresh_shortcut_hints() -> void:
 		_speed_buttons[speed].tooltip_text = SettingsInput.caption(actions[speed][0], actions[speed][1])
 
 func _build_retreat_dialog() -> void:
-	var dialog := MapExitDialog.new()
-	dialog.use_board_change_art()
+	var dialog := BattleResultDialog.new()
 	_retreat_dialog = dialog
 	add_child(_retreat_dialog)
 	_retreat_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -845,6 +953,12 @@ func _show_spell_sequence(event: Dictionary, phase: String, windup_id := "") -> 
 			# A manual request may arrive after this frame's UI update.
 			sprite.sample(track.contact_usec)
 		if not volley: sprite.scale *= portrait_scale
+		if track.has("nameplateRootOffset"):
+			# Both phases keep the flash centred and the painted root just below the plaque.
+			var bottom: Vector2 = local * recipient.cards[i].nameplate_bottom_center()
+			var height := bottom.y + 2.0 * portrait_scale - target.y
+			if height > 0.0:
+				sprite.scale = Vector2.ONE * (height / float(track.nameplateRootOffset))
 		if phase == "casterShield":
 			var shield: Dictionary = track.sequences.casterShield
 			var width := (local * portrait.get_global_transform_with_canvas()).x.length() * portrait.size.x
@@ -899,9 +1013,14 @@ func _show_restore(event: Dictionary) -> void:
 			return
 
 func _input(event: InputEvent) -> void:
+	if is_close_confirm_open():
+		_close_dialog.handle_confirmation_input(event)
+		return
+	if is_settings_open():
+		return
 	if is_instance_valid(_book_details):
 		if event is InputEventKey:
-			if event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_techniques")): _close_book_details()
+			if event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_techniques", false, true)): _close_book_details()
 			get_viewport().set_input_as_handled()
 		return
 	if victory_view in [VictoryView.BANNER, VictoryView.REWARDS]:
@@ -916,7 +1035,7 @@ func _input(event: InputEvent) -> void:
 			if event.pressed: _close_board_change()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
-			if event.pressed and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory")):
+			if event.pressed and (event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory", false, true)):
 				_close_board_change()
 			get_viewport().set_input_as_handled()
 		return
@@ -964,6 +1083,8 @@ func _refresh() -> void:
 	var state := sim.state
 	var preparing := state.phase == GameState.Phase.PREPARATION
 	var fighting := state.phase == GameState.Phase.BATTLE
+	if fighting and not sim.clock.paused and not replay_active and is_visible_in_tree() and settings != null:
+		settings.request_smooth_frames()
 	_battle_emblem.disabled = not preparing
 	_battle_emblem.mouse_filter = Control.MOUSE_FILTER_STOP if preparing else Control.MOUSE_FILTER_IGNORE
 	_battle_emblem.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if preparing else Control.CURSOR_ARROW
@@ -981,6 +1102,10 @@ func _refresh() -> void:
 	if fighting and manager.consumption_save_error.is_empty(): _preparation_exit_error.hide()
 	_retry_save_button.visible = retry_save
 	_retry_save_button.tooltip_text = manager.consumption_save_error
+	var targeting := manager.wind_targeting()
+	_wind_button.visible = manager.has_wind_targets() and not targeting and not manager.adjustment_open and not retry_save
+	if _wind_button.visible:
+		_wind_button.caption = "风系 · 指定" if sim.cultivation.wind_manual else "风系 · 自动"
 	_bag_button.visible = not retry_save
 	_bag_button.disabled = not manager.can_adjust()
 	var reviewing := replay_active
@@ -993,20 +1118,23 @@ func _refresh() -> void:
 			board.replay_mode = reviewing
 			board.replay_filter = replay_filter
 	_replay_controls.visible = reviewing
-	_battle_button.disabled = state.is_finished() and not reviewing
+	_battle_button.disabled = targeting or (state.is_finished() and not reviewing)
 	_battle_button.caption = "离开战场" if reviewing else ("战斗开始" if preparing else ("战斗结束" if state.is_finished() else ("战斗继续" if sim.clock.paused else "战斗暂停")))
 	_battle_button.action_icon = null if reviewing else (_wait_icon if fighting and not sim.clock.paused else _battle_icon)
 	_battle_button.icon_reference = null if reviewing else _battle_icon
 	_battle_button.caption_reference = "离开战场" if reviewing else "战斗继续"
-	_log_button.disabled = not (fighting and sim.clock.paused or state.is_finished()) or victory_view in [VictoryView.BANNER, VictoryView.REWARDS]
+	_log_button.disabled = targeting or not (fighting and sim.clock.paused or state.is_finished()) or victory_view in [VictoryView.BANNER, VictoryView.REWARDS]
 	for speed in _speed_buttons:
-		_speed_buttons[speed].disabled = state.is_finished()
+		_speed_buttons[speed].disabled = targeting or state.is_finished()
 		_speed_buttons[speed].set_pressed_no_signal(not sim.clock.paused and is_equal_approx(speed, sim.clock.speed_multiplier))
-	_pause_button.disabled = not fighting
+	_pause_button.disabled = targeting or not fighting
 	_pause_button.set_pressed_no_signal(fighting and sim.clock.paused)
-	_retreat_button.disabled = _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
+	_retreat_button.disabled = targeting or _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
 	_countdown.update_remaining(state.retreat_at_usec - sim.presentation_time_usec() if state.retreat_at_usec >= 0 else 0)
 	_retreat_dialog.visible = not finishing_impact and not reviewing and state.is_finished() and not victory_rewards_result and (manager.free_practice or state.result == "defeat" or battle_exit_handler.is_valid())
+	# Retreat and timeout also report "defeat" as their result, with distinct reasons.
+	var defeated := _retreat_dialog.visible and not manager.free_practice and state.finish_reason == "defeat"
+	_retreat_dialog.set_defeat_banner(manager.party[0].cultivation_rank_id if defeated else "")
 	if _retreat_dialog.visible:
 		var summary := manager.loot_summary
 		if manager.free_practice and not manager.loot_practice_caption.is_empty():
@@ -1188,19 +1316,39 @@ func _on_events(events: Array[Dictionary]) -> void:
 	_log_panel.refresh_records()
 	_present_events(_multi_hits.separate(events, manager))
 
+func _show_defense_breaks(breaks: Dictionary) -> void:
+	if manager.adjustment_open or victory_view != VictoryView.NONE or not is_visible_in_tree(): return
+	for panel: TeamPanel in [ally_panel, enemy_panel]:
+		for index in panel.cards.size():
+			var id: String = panel.members[index].id
+			if not breaks.has(id): continue
+			var broken: Dictionary = breaks[id]
+			var card := panel.cards[index]
+			if broken.has("barrier"): card.barrier_status.show_break(false, false)
+			if broken.has("armor"):
+				var paired: bool = broken.get("barrier") == broken.armor and card.barrier_status.is_visible_in_tree()
+				card.armor_status.show_break(true, paired)
+
 func _present_events(events: Array[Dictionary]) -> void:
 	var sounded := {}
 	var chase_openers := {}
+	var breaks := {}
 	# Damage precedes spell_impact in the batch; collect the impact and its lineage first.
 	var impacts := {}
 	var derived_parents := {}
 	for event in events:
+		# Only authoritative losses count, even when a shield refills in the same batch.
+		if event.kind == "shield_broken" and event.get("resource") == "barrier":
+			breaks.get_or_add(event.target_id, {})["barrier"] = event.at_usec
+		elif event.kind in ["damage", "armor_only", "armor_reduced"] and event.get("armor_depleted", false):
+			breaks.get_or_add(event.target_id, {})["armor"] = event.at_usec
 		if event.kind == "item_activated" and event.get("spell", {}).get("opcode") == "followup":
 			chase_openers[event.record_parent_id] = true
 		elif event.kind == "spell_impact":
 			impacts[event.record_action_id] = event
 		elif event.get("record_mode") == "derived" and event.has("record_action_id"):
 			derived_parents[event.record_action_id] = event.get("record_parent_id", 0)
+	if not breaks.is_empty(): _show_defense_breaks(breaks)
 	for event in events:
 		if event.kind in ["union_flight", "union_converge"]:
 			_show_union_sequences(event)
@@ -1366,6 +1514,5 @@ func _build_header_divider(parent: Node) -> void:
 	_status.hide()
 
 func _exit_tree() -> void:
-	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null and settings.settings_changed.is_connected(_refresh_shortcut_hints):
 		settings.settings_changed.disconnect(_refresh_shortcut_hints)

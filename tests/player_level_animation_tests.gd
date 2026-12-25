@@ -75,7 +75,7 @@ func preview(map: Node, resolution: Vector2i) -> void:
 			actor.pause()
 			var point:=viewport.position+Vector2(viewport.size.x*(0.42+col*0.16),viewport.size.y*(0.3+row*0.24))
 			actor.position=map.content.get_global_transform_with_canvas().affine_inverse()*point
-			var height: float=packed[gender][action].source_median_visible_height*actor.get_global_transform_with_canvas().get_scale().y
+			var height: float=packed[gender][action].height*actor.get_global_transform_with_canvas().get_scale().y
 			var expected: float=95.0*factor*map.content.get_global_transform_with_canvas().get_scale().y
 			check(absf(height-expected)<0.02,"actual map visible height: "+gender+"/"+action)
 			actors.append(actor)
@@ -135,10 +135,13 @@ func run() -> void:
 			push_error("Isolate " + key + " under project artifacts/ before running.")
 			quit(2)
 			return
+	packed = preload("res://tests/fixtures/test_inputs.gd").player_metrics()
+	if packed.is_empty():
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(OUT)
 	create_timer(55).timeout.connect(func():push_error("level animation verification timed out");quit(2))
 	config=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
-	packed=JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level1-adoption-20261201/adoption.json"))
 	var map=await new_map("qingshihewan")
 	# This fixture verifies the base set even after higher-realm art is supplied.
 	map.loadout.growth.realm=0
@@ -176,9 +179,9 @@ func run() -> void:
 				var r: Array=entry.frame_regions[int(entry.frame_order[i])-1]
 				check(frame.atlas==sheet and frame.region==Rect2(r[0],r[1],r[2],r[3]) and frames.get_frame_duration(action,i)==1.0,"ordered frame %s/%s:%d"%[gender,action,i])
 			player.play(action)
-			var ground: float=record.source_foot_anchor[1]-record.crop_rect_xyxy[1]
+			var ground: float=record.foot_y
 			check(is_zero_approx(ground-entry.frame_size[1]*.5+player.offset.y) and is_zero_approx(player.offset.x),"fixed centred foot pivot")
-			check(is_equal_approx(float(record.source_median_visible_height)*player.scale.y,95.0),"same established visible height")
+			check(is_equal_approx(float(record.height)*player.scale.y,95.0),"same established visible height")
 			await loop(player,gender,action)
 		var previous_frames:=player.sprite_frames
 		var previous_frame:=player.frame

@@ -53,7 +53,7 @@ func run() -> void:
 	state.narrative.flags.erase(HomecomingQuest.PREPARATION_FLAG)
 	var quest := HomecomingQuest.story(state)
 	quest.guidance_completed=false; quest.active="guidance"
-	quest.line=HomecomingQuest.data.scenes.guidance.lines.size()-1
+	quest.line=HomecomingQuest.data.legacy_guidance.lines.size()-1
 	quest.location=HomecomingQuest.data.home.duplicate(true)
 	check(HomecomingQuest.command(state,path,"advance").is_empty() and HomecomingQuest.story(state).active=="preparation" and HomecomingQuest.story(state).line==0,"new guidance completion chains into preparation")
 	check(state.carried_owned()==owned,"chaining never repeats guide stone receipt")

@@ -10,7 +10,9 @@
     "base.board.bag": 0.8,
     "base.board.qinglan_1": 0.8,
     "base.board.qinglan_2": 0.9,
-    "base.board.qinglan_3": 0.9
+    "base.board.qinglan_3": 0.9,
+    "base.board.qinglan_4": 0.9,
+    "base.board.qinglan_5": 1.05
   },
   "categories": {
     "all": "全部",

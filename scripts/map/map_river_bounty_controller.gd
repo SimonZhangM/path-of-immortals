@@ -48,6 +48,7 @@ func owns_dialogue() -> bool:
 	return map.event_state.active_id.begins_with(RiverBountyQuest.PREFIX) or map.event_state.active_id.begins_with(Patrol.PREFIX)
 
 func try_arrival(point_id: String, clicked := false) -> bool:
+	if not map.startup_error.is_empty() or notice_choices == null: return false
 	if map.event_state.is_active(): return owns_dialogue()
 	_offers.clear()
 	for candidate: GDScript in [RiverBountyQuest,Patrol]:
@@ -94,15 +95,19 @@ func _show_notice_choices() -> void:
 	_layout_choices.call_deferred()
 
 func _leave_board() -> void:
-	if not notice_choices.visible: return
-	var error := Patrol.leave_board(map.loadout,map.inventory_save_path)
+	if not ChoiceStyle.can_choose(notice_choices): return
+	var before: int = map.loadout.revision
+	var path: String = map.inventory_save_path
+	var error := Patrol.leave_board(map.loadout,path)
 	if not error.is_empty():
-		map.dialogue.set_line_text(_menu_event().lines[0]+"\n"+error,false)
+		map.dialogue.show_error(error)
 		return
+	if not path.is_empty() and map.loadout.revision == before + 1:
+		map._mark_saved_revision(path,before + 1)
 	finish()
 
 func select_notice(index: int) -> void:
-	if not notice_choices.visible or index<0 or index>=_offers.size(): return
+	if not ChoiceStyle.can_choose(notice_choices) or index<0 or index>=_offers.size(): return
 	notice_choices.hide()
 	model = _offers[index].model
 	begin(_offers[index].scene)
@@ -117,7 +122,6 @@ func present() -> void:
 	var event := _event(saved.active)
 	occupy(saved.active,"reward" if saved.reward_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
-	map._saved_loadout_revision = map.loadout.revision
 	map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused" if saved.choice_pending or saved.reward_pending else "dialogue",int(saved.line))
 	if saved.reward_pending:
 		map._ensure_event_views()
@@ -128,6 +132,10 @@ func present() -> void:
 			map.reward_dialog.heading.text = "交付凭证"
 			map.reward_dialog.accept_button.get_node("AcceptCaption").text = "确认交付"
 	if saved.choice_pending: _show_offer()
+
+func has_street_choice() -> bool:
+	if not ChoiceStyle.can_choose(notice_choices) and not ChoiceStyle.can_choose(choices): return false
+	return map.travel.current_node_id == Patrol.board().point_id
 
 func handle_choice_input(event: InputEvent) -> bool:
 	if is_instance_valid(notice_choices) and notice_choices.visible:

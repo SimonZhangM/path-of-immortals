@@ -1,6 +1,5 @@
 extends Control
-## Read-only recipe presentation. The selector and crafting transaction connect
-## later; this view never invents recipes, rolls results or deducts resources.
+## The map owns the transaction. The panel only presents its committed result.
 signal recipe_selection_requested
 signal craft_requested(recipe_id: String, batches: int)
 signal presentation_changed
@@ -46,6 +45,7 @@ var total_cost: Label
 var start_button: TextureButton
 var start_label: Label
 var result: Dictionary = {}
+var _gathering := false
 var form_controls: Array[Control] = []
 var result_controls: Array[Control] = []
 var result_pill: Control
@@ -59,12 +59,11 @@ var result_batches: Label
 var again_button: TextureButton
 var again_label: Label
 var error_label: Label
-var _font := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 
 func _init() -> void:
 	name = "AlchemyContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_font.font_names = PackedStringArray(["KaiTi","楷体","Microsoft YaHei"])
 	furnace = TextureRect.new()
 	furnace.mouse_filter = MOUSE_FILTER_IGNORE
 	furnace.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -188,6 +187,7 @@ func configure(loadout: MapLoadoutState) -> void:
 	batches = 1
 	execution_available = false
 	busy = false
+	_gathering = false
 	result = {}
 	clear_error()
 	_rebuild_recipe()
@@ -284,9 +284,8 @@ func _build_result() -> void:
 	for child: Control in get_children():
 		if child not in form_controls: result_controls.append(child)
 
-# Display an authoritative settlement supplied by the future transaction layer.
-# This method neither rolls a result nor grants items or charges resources.
-func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
+# Record the result immediately. Only the visible page change waits for the lid.
+func show_result(produced_quantity: int, completed_batches: int = -1, defer_reveal := false) -> String:
 	if recipe.is_empty() or state==null: return "尚未选择丹方。"
 	if produced_quantity<0: return "产出数量无效。"
 	if completed_batches==-1: completed_batches = batches
@@ -304,7 +303,11 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 	result_name.text = record.name
 	result_quantity.text = str(produced_quantity)
 	result_body.text = "炼制成功！\n共获得 %s ×%d。" % [record.name,produced_quantity] if produced_quantity>0 else "炼制失败！\n本次炼制未产出任何丹药。"
-	_fit_label_width(result_body,24)
+	# Clear the top-left corner of the retry button on the longer failure line.
+	result_body.position.y = result_body.get_meta("source_rect").position.y - FRAME.position.y - (4.0 if produced_quantity == 0 else 0.0)
+	_fit_label_width(result_body,22 if produced_quantity == 0 else 24)
+	result_quantity.add_theme_color_override("font_color",Color("ff917e") if produced_quantity == 0 else Color("ffeaad"))
+	result_name.add_theme_color_override("font_color",Color("ccbfaf") if produced_quantity == 0 else GOLD)
 	if _quality_suffix_regex == null:
 		_quality_suffix_regex = RegEx.new()
 		_quality_suffix_regex.compile("[（(][^（）()]*品[）)]$")
@@ -316,9 +319,14 @@ func show_result(produced_quantity: int, completed_batches: int = -1) -> String:
 		elif recipe.success_percent<30: chance_color = SHORT
 	result_chance.add_theme_color_override("font_color",chance_color)
 	result_batches.text = "炼制次数：%d" % batches
+	_gathering = defer_reveal
+	if not _gathering: reveal_result()
+	return ""
+
+func reveal_result() -> void:
+	_gathering = false
 	refresh()
 	presentation_changed.emit()
-	return ""
 
 func return_to_preparation() -> void:
 	if busy or result.is_empty(): return
@@ -395,6 +403,8 @@ func change_batches(delta: int) -> void:
 	refresh()
 
 func refresh() -> void:
+	# Keep the current material slots and counts intact while the herbs enter the kiln.
+	if _gathering: return
 	batch_label.text = str(batches)
 	choose_button.disabled = busy
 	minus_button.disabled = busy or recipe.is_empty() or batches<=1
@@ -418,11 +428,21 @@ func refresh() -> void:
 		held_label.text = str(owned)
 		held_label.add_theme_color_override("font_color",ENOUGH if owned>=required else SHORT)
 	start_button.disabled = not can_craft()
-	start_button.self_modulate = Color(0.62,0.62,0.62,0.72) if start_button.disabled else Color.WHITE
-	start_label.modulate.a = 0.65 if start_button.disabled else 1.0
+	start_button.self_modulate = Color(0.62,0.62,0.62,0.72) if start_button.disabled and not busy else Color.WHITE
+	start_label.self_modulate.a = 0.65 if start_button.disabled and not busy else 1.0
 	start_button.mouse_default_cursor_shape = CURSOR_ARROW if start_button.disabled else CURSOR_POINTING_HAND
 	start_button.tooltip_text = preload("res://scripts/map/map_alchemy.gd").unavailable_reason(state,recipe,batches) if recipe.has("required_realm_order") else ""
 	_refresh_start_color()
+	# This panel outlives the ritual. A new order must be usable even when
+	# the previous result faded the form out and effects are now disabled.
+	if result.is_empty():
+		furnace.position = FURNACE_RECT.position - FRAME.position
+		for control in form_controls: control.modulate.a = 1.0
+	elif not busy:
+		# A hidden/interrupted reveal also unlocks through set_busy(false).
+		for control in result_controls: control.modulate.a = 1.0
+		result_pill.scale = Vector2.ONE
+		result_pill.modulate = Color.WHITE if result.quantity > 0 else Color(.54,.5,.48,.83)
 	for control in form_controls:
 		control.visible = result.is_empty()
 	for slot in 3: material_counts[slot].visible = result.is_empty() and not material_ids[slot].is_empty()

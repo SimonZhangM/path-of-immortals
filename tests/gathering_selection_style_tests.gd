@@ -78,5 +78,7 @@ func run() -> void:
 			root.get_texture().get_image().save_png("res://artifacts/%s-selection-style.png" % profile)
 		dialog.queue_free()
 		await settle()
+	root.get_node("UiButtonAudio").player.stop()
+	await settle()
 	print("GATHERING SELECTION STYLE: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

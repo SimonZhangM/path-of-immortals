@@ -26,7 +26,13 @@ func prepare_result_write_failure(run: RefCounted) -> void:
 	var remaining: float=run.cooldown_snapshot()["test.first_qi.guide"].remaining/1000000.0
 	run.advance(maxf(0.0,ceilf(remaining/0.5)*0.5-0.5))
 	state.growth.breakthrough_attempt.progress=run.target()-1
-	run.save_path=directory+"missing/result.json"
+	block_working_write(run)
+
+func block_working_write(run: RefCounted) -> void:
+	check(not run.save_path.is_empty() and DirAccess.make_dir_absolute(run.save_path+".tmp")==OK,"block only this save's staging file")
+
+func unblock_working_write(run: RefCounted) -> void:
+	check(DirAccess.remove_absolute(run.save_path+".tmp")==OK,"restore the original working destination")
 
 func seed_attempt(progress_cents: int, elapsed: int, guide := false) -> RefCounted:
 	restore_fixture()
@@ -262,7 +268,7 @@ func run() -> void:
 	broken.advance(1)
 	check(not broken.error.is_empty() and broken.phase=="paused","write failure pauses visibly")
 	check(state.snapshot()==before,"failed write leaves progress resources calendar and realm unchanged")
-	broken.save_path=path
+	unblock_working_write(broken)
 	broken.set_paused(false)
 	broken.advance(3)
 	check(broken.phase=="succeeded","retry after write failure uses committed state and can succeed")
@@ -287,15 +293,15 @@ func run() -> void:
 	state.growth.progress=0
 	state.growth.resources.stamina=6000
 	var ordinary := MapCultivationSession.new()
-	ordinary.begin({"id":"base.map_event.qingshizhen.cultivation","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
+	ordinary.begin({"id":"base.map_event.qingshihewan.cultivation_n32","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
 	check(ordinary.bind(state,map.player_status,""),"ordinary training binds unchanged")
 	ordinary.set_paused(false,0); ordinary.advance(6)
-	check(state.growth.progress==48 and not state.growth.has("breakthrough_attempt"),"ordinary training retains existing growth and does not create attempt")
+	check(state.growth.progress==40 and not state.growth.has("breakthrough_attempt"),"ordinary training retains existing growth and does not create attempt")
 	ordinary.advance(54)
-	check(state.growth.progress==480 and state.growth.budget==0,"twenty payments earn 4.80 and a new day resets the budget")
+	check(state.growth.progress==400 and state.growth.budget==0,"twenty payments earn 4.00 and a new day resets the budget")
 	state.growth.budget=590
 	ordinary.advance(6)
-	check(state.growth.progress==490 and state.growth.budget==600,"ordinary cultivation caps two payments at the remaining ten cents")
+	check(state.growth.progress==410 and state.growth.budget==600,"ordinary cultivation caps two payments at the remaining ten cents")
 	# A saved ordinary allowance must never suppress breakthrough income.
 	restore_fixture(); equip_guide()
 	state.growth.budget=680

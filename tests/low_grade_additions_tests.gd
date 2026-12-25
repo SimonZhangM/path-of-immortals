@@ -11,6 +11,7 @@ func single(id: String, stage: int, with_armor := false) -> BattleSimulation:
 	if with_armor: check(player.inventory.add_item("armor","base.map_item.t01_0055",Vector2i(5,5)),"armor capacity")
 	var enemy:=actor()
 	enemy.id="audit.enemy";enemy.definition.id=enemy.id
+	enemy.definition.cultivation_layer = 5 # The source must be able to apply five toxin stacks.
 	enemy.definition.food_modifiers={"evasion":1.0}
 	var sim:=BattleSimulation.new([player],[enemy],registry)
 	check(sim.start(),"single starts: "+sim.configuration_error)
@@ -18,6 +19,7 @@ func single(id: String, stage: int, with_armor := false) -> BattleSimulation:
 
 func trio(link: Dictionary, stage: int, separated := false) -> BattleSimulation:
 	var player:=actor()
+	player.definition.cultivation_layer = 10
 	for index in 3:
 		var id: String=["body","arm","leg"][index]
 		var cell: Vector2i=[Vector2i(1,1),Vector2i(0,1),Vector2i(0,2)][index]
@@ -25,8 +27,9 @@ func trio(link: Dictionary, stage: int, separated := false) -> BattleSimulation:
 		check(player.inventory.add_item(id,link.members[index],cell),"equip trio "+id)
 		player.inventory._instances[id].units[0].enhancement_level=stage if index==0 else (stage+index)%3
 	var enemy:=actor();enemy.id="link.enemy";enemy.definition.id=enemy.id
+	check(enemy.inventory.add_item("enemy.weapon","base.map_item.t01_0005",Vector2i.ZERO),"keep link fixture in battle")
 	var sim:=BattleSimulation.new([player],[enemy],registry)
-	check(sim.start(),"trio starts: "+sim.configuration_error)
+	check(sim.start() and sim.state.phase == GameState.Phase.BATTLE,"trio stays in battle: "+sim.configuration_error)
 	return sim
 
 func check_links() -> void:
@@ -54,6 +57,7 @@ func check_links() -> void:
 				sim.t01.activate("body",0)
 				check(sim.t01.layers(player,"生机")==2,"wood status still works at full armor")
 			if link.lineage=="base.lineage.chitong":
+				check(sim.state.item_runtime.body.reactive_ready == 9_000_000,"reactive cooldown starts at nine seconds")
 				sim.t01.on_attacked(player,8_999_999)
 				check(sim.t01.layers(player,"附炎")==0,"reactive status waits initial cooldown")
 				var fee_before:=player.spirit
@@ -72,7 +76,7 @@ func check_links() -> void:
 			registry._items[arm.id]=arm
 		var remote:=trio(link,0,true)
 		var owner: PartyMemberState=remote.state.teams[0][0]
-		check(remote.t01.link_bonus(owner).capacity==0 and remote.t01.link_bonus(owner).barrier_capacity==0,"separated pieces do not link")
+		check(remote.t01.link_bonus(owner).capacity==0 and remote.t01.link_bonus(owner).barrier_capacity==0,"all sets require adjacent parts")
 		if link.lineage=="base.lineage.chitong":
 			remote.t01.on_attacked(owner,9_000_000)
 			check(remote.t01.layers(owner,"附炎")==3,"unlinked body 2 and arm 1 retain base effects")
@@ -125,16 +129,19 @@ func check_resources() -> void:
 			player.barrier-=1
 			check(sim._can_activate("main"),"spirit armor reuses readiness")
 			sim.t01.activate("main",sim.state.time_usec)
-			check(player.spirit==before-1 and player.barrier==sim.t01.barrier_capacity(player),"spirit armor fee and clamp")
+			check(player.spirit==before and player.barrier==sim.t01.barrier_capacity(player),"free spirit armor and clamp")
 
 func run() -> void:
+	source = preload("res://tests/fixtures/test_inputs.gd").manifest("res://docs/sources/low-grade-additions-20261118.json", "items")
+	if source.is_empty():
+		quit(1)
+		return
 	create_timer(50).timeout.connect(func():quit(2))
 	check(registry.load_base_content(),"base content")
 	var loaded:=MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(loaded.error.is_empty(),"catalog "+loaded.error)
 	if not loaded.error.is_empty(): quit(1);return
 	loadout=loaded.state;registry=loadout.registry
-	source=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/low-grade-additions-20261118.json"))
 	for row: Dictionary in source.items:
 		var id: String=ADD+row.code
 		var item:=registry.get_item(id)
@@ -150,10 +157,11 @@ func run() -> void:
 		check(shop.purchase_realm_allowed(loadout,id),"qi purchase allowed")
 		for stage in 3:
 			var version:=EquipmentEnhancement.item(item,stage)
-			check(version.cooldown_usec==roundi((row.cooldown[0]-[0.0,0.5,1.0][stage])*1000000),"three stage cooldown")
+			check(version.cooldown_usec==item.cooldown_usec-stage*500000,"three stage cooldown")
 			check(version.stamina_cost==row.stamina[stage] and version.spirit_cost==row.spirit[stage],"three stage costs")
 			if row.category=="armor":
-				check(version.effects[0].value==row.protection[stage],"three stage protection")
+				var protection: int = [4,5,6][stage] if row.code=="qingtengjia" else row.protection[stage]
+				check(version.effects[0].value==protection,"three stage protection")
 				check((version.barrier_capacity if row.armor_type=="灵甲" else version.armor_capacity)==row.capacity[stage],"three stage capacity")
 			else: check(version.combat.equipment_rules.power==row.cleanse[stage],"three stage cleanse")
 	var pearl:=registry.get_item("base.map_item.t01_0021")

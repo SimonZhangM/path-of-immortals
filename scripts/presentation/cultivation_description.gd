@@ -36,7 +36,7 @@ static func book(p: Dictionary) -> String:
 		var names: PackedStringArray = []
 		for key: String in pending:
 			names.append(str(p.get("branch_display_names", {}).get(key, key)))
-		lines.append("【%s】连携系统开放后可用；当前仅可预览，可保留待选，不阻止继续升重。" % "／".join(names))
+		lines.append("【%s】连携系统将在后续版本开放；当前仅可预览，可保留待选，不阻止继续升重。" % "／".join(names))
 	if p.has("deferred"): lines.append(str(p.deferred))
 	return "\n".join(lines)
 
@@ -117,5 +117,5 @@ static func spell(p: Dictionary) -> String:
 	if p.get("counter_bonus",0)>0: lines.append("本术克制目标时，护甲和气血伤害倍率各提高%s个百分点。" % number(p.counter_bonus*100))
 	if p.get("race_bonus",0)>0: lines.append("对妖／魔／鬼族的本术伤害额外增加%s%%。" % number(p.race_bonus*100))
 	if p.get("paralysis_extension",0)>0: lines.append("命中后延长目标当前麻痹%s秒，不凭空施加麻痹。" % number(p.paralysis_extension))
-	if p.has("deferred"): lines.append("连携系统开放后可用；当前仅可预览，不能确认选择。")
+	if p.has("deferred"): lines.append("连携系统将在后续版本开放；当前仅可预览，不能确认选择。")
 	return "\n".join(lines)

@@ -1,7 +1,17 @@
 extends RefCounted
 
 # Per-save UI preference, separate from inventory/learning transactions.
-const SUFFIX := ".technique-view.cfg"
+const Slots = preload("res://scripts/entry/save_slot_policy.gd")
+const Session = preload("res://scripts/entry/game_save_session.gd")
+const SUFFIX := Slots.TECHNIQUE_VIEW_SUFFIX
+
+static func preference_path(path: String) -> String:
+	if not Slots.is_working(path): return path
+	# Never apply the old shared live_session preference to another character.
+	if not Slots.same_path(Session.active_path, path): return ""
+	var slot: String = Session.source_slot_path
+	if slot.is_empty() or not (FileAccess.file_exists(slot) or FileAccess.file_exists(slot + ".bak")): return ""
+	return slot
 
 static func read_book(save_path: String, library: CultivationLibrary) -> String:
 	if save_path.is_empty(): return ""

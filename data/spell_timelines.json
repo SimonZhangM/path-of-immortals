@@ -3,7 +3,7 @@
     "id": "base.spell.fire_01",
     "name": "赤焰刃",
     "folder": "火系/赤阳真火诀",
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 28,
     "impactMs": 400,
     "sideNumbers": true,
@@ -17,7 +17,7 @@
     "name": "炎龙枪",
     "sideNumbers": true,
     "folder": "火系/赤阳真火诀",
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 333.333,
     "sequences": {
@@ -29,7 +29,7 @@
     "id": "base.spell.fire_03",
     "name": "烈阳印",
     "folder": "火系/赤阳真火诀",
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 24,
     "impactMs": 400,
     "sequences": {
@@ -43,7 +43,7 @@
     "folder": "火系/赤阳真火诀",
     "originAboveTop": 75,
     "targetPortraitAnchor": [0.5, 0.73333],
-    "previewDisplacement": [957.966, 405.781],
+    "previewDisplacement": [957.8692, 399.3404],
     "arcHeight": 22.5,
     "impactMs": 533.333,
     "sequences": {
@@ -105,7 +105,7 @@
     "name": "寒月刃",
     "folder": "水系/寒月凝冰诀",
     "targetPortraitAnchor": [0.5543464, 0.4592402],
-    "previewDisplacement": [1113.991, -344.515],
+    "previewDisplacement": [1098.292, -357.9756],
     "arcHeight": 28,
     "impactMs": 400,
     "sequences": {
@@ -118,7 +118,7 @@
     "name": "玄冰枪",
     "folder": "水系/寒月凝冰诀",
     "targetPortraitAnchor": [0.5, 0.5],
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 333.333,
     "sequences": {
@@ -131,7 +131,7 @@
     "name": "沧澜寒潮",
     "folder": "水系/寒月凝冰诀",
     "targetPortraitAnchor": [0.5, 0.666666667],
-    "previewDisplacement": [1098.991, -287.264],
+    "previewDisplacement": [1084.792, -306.4495],
     "arcHeight": 0,
     "impactMs": 500,
     "sequences": {
@@ -160,7 +160,7 @@
     "sideNumbers": true,
     "folder": "水系/沧澜燃灵诀",
     "targetPortraitAnchor": [0.5, 0.5],
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 333.3333333333333,
     "sequences": {
@@ -218,7 +218,7 @@
     "folder": "木系/万木生杀诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 400,
     "sequences": {
@@ -232,7 +232,7 @@
     "folder": "木系/万木生杀诀",
     "targetPortraitAnchor": [0.5543464, 0.4592402],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1113.991, -344.515],
+    "previewDisplacement": [1098.292, -357.9756],
     "arcHeight": 28,
     "impactMs": 400,
     "sideNumbers": true,
@@ -247,7 +247,7 @@
     "folder": "木系/万木生杀诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 500,
     "sequences": {
@@ -261,6 +261,7 @@
     "folder": "木系/万木生杀诀",
     "subject": "enemy",
     "targetPortraitAnchor": [0.5, 0.5],
+    "nameplateRootOffset": 200,
     "referencePortraitWidth": 276,
     "previewDisplacement": [0, 0],
     "arcHeight": 0,
@@ -336,7 +337,7 @@
     "folder": "金系/玄庚剑诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 333.3333333333333,
     "sequences": {
@@ -472,7 +473,7 @@
     "folder": "雷系/九霄霆光诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 300,
     "sequences": {
@@ -486,7 +487,7 @@
     "folder": "雷系/九霄霆光诀",
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 400,
     "sequences": {
@@ -594,8 +595,8 @@
       0.5
     ],
     "previewDisplacement": [
-      1098.991,
-      -333.265
+      1084.792,
+      -347.8506
     ],
     "referencePortraitWidth": 276,
     "arcHeight": 143,
@@ -729,7 +730,7 @@
     "sideNumbers": true,
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 400,
     "sequences": {
@@ -744,7 +745,7 @@
     "sideNumbers": true,
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 400,
     "sequences": {
@@ -759,7 +760,7 @@
     "sideNumbers": true,
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -333.265],
+    "previewDisplacement": [1084.792, -347.8506],
     "arcHeight": 0,
     "impactMs": 500,
     "sequences": {
@@ -774,7 +775,7 @@
     "sideNumbers": true,
     "targetPortraitAnchor": [0.5, 0.5],
     "referencePortraitWidth": 276,
-    "previewDisplacement": [1098.991, -412.471],
+    "previewDisplacement": [1084.792, -419.1361],
     "arcHeight": 0,
     "impactMs": 600,
     "sequences": {

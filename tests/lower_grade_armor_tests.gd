@@ -4,16 +4,16 @@ var checks := 0
 var failures := 0
 var registry := ContentRegistry.new()
 const P := "base.map_item."
-# ID, per-trigger protection, capacity, base cooldown, initial-armor capability.
+# ID, per-trigger protection, capacity, base cooldown, entry ratio when worn alone.
 const CASES := [
-	["coarse_cloth_armor", [2,3,3], [4,5,6], 4.0, false],
-	["t01_0011", [3,4,5], [5,7,10], 6.0, true],
-	["old_iron_helmet", [1,1,2], [1,2,3], 3.5, true],
-	["round_wood_shield", [2,3,3], [1,2,3], 3.5, false],
-	["t01_0014", [1,1,2], [1,1,2], 3.5, false],
-	["t01_0015", [1,1,2], [1,2,3], 3.5, false],
-	["t01_0016", [1,2,2], [1,2,2], 3.5, true],
-	["t01_0017", [2,2,3], [2,2,3], 4.0, true],
+	["coarse_cloth_armor", [2,3,4], [4,5,6], 4.0, 0.5],
+	["t01_0011", [3,4,5], [5,7,10], 6.0, 1.0],
+	["old_iron_helmet", [1,1,2], [1,2,3], 3.5, 0.0],
+	["round_wood_shield", [2,3,3], [1,2,3], 3.5, 0.0],
+	["t01_0014", [1,1,2], [1,1,2], 3.5, 0.0],
+	["t01_0015", [1,1,2], [1,2,3], 3.5, 0.0],
+	["t01_0016", [1,2,2], [1,2,2], 3.5, 0.0],
+	["t01_0017", [2,2,3], [2,2,3], 4.0, 0.0],
 ]
 
 func _initialize() -> void: run.call_deferred()
@@ -67,12 +67,16 @@ func run() -> void:
 			check(item.stamina_cost == 0 and item.combat.get("spirit_cost",0) == 0, "free " + label)
 			check(member.armor == 0, "preparation grants nothing " + label)
 			check(sim.start(), "start " + label + sim.configuration_error)
-			check(member.armor == minf(gain if row[4] else roundf(gain*0.5),member.maximum("armor")), "opening armor " + label)
+			var cloth: bool = row[0] == "coarse_cloth_armor"
+			var opening: float = gain * row[4]
+			check(member.armor == minf(opening,member.maximum("armor")), "opening armor " + label)
 			var text := ItemTooltip.effect_text(item)
-			check(text.contains("每次触发为自身提供%d点护甲" % gain), "tooltip gain " + label)
+			check(text.begins_with("防护：护甲上限增加%d点。 每次触发提供%d点护甲。\n上阵：" % [row[2][level],gain]), "tooltip protection " + label)
+			check(text.split("\n")[1].contains("重甲全额，轻甲和灵甲一半，无甲不提供"), "tooltip initial grant " + label)
+			if cloth:
+				check(text.contains("套装：粗布甲＋布护臂、布护腿。套件需与身甲相邻。\n联动：阵盘成套时，护甲上限额外增加2点，且身甲每次触发额外回复1点护甲，恢复2点体力。"), "cloth set " + label)
 			var last_line: String = text.split("\n")[-1]
 			check(last_line.begins_with("冷却：") and last_line.trim_prefix("冷却：").trim_suffix("秒。").to_float() == cd, "tooltip cooldown " + label)
-			check(text.contains("每场战斗仅提前提供一次"), "tooltip initial grant " + label)
 			member.armor = 0
 			advance(sim, cd - 0.02)
 			check(member.armor == 0, "no early periodic grant " + label)
@@ -80,10 +84,59 @@ func run() -> void:
 			check(member.armor == minf(gain, member.maximum("armor")), "periodic gain " + label)
 	physical_units()
 	set_and_legacy()
+	iron_helmet_pair(result.state)
 	check(not EquipmentMechanics.validation_error({"equipment_rules":{"op":"entry_armor"}}).is_empty(), "reject missing power")
 	check(not EquipmentMechanics.validation_error({"equipment_rules":{"op":"entry_armor","power":-1}}).is_empty(), "reject negative power")
 	print("LOWER GRADE ARMOR: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func iron_helmet_pair(loadout: MapLoadoutState) -> void:
+	for stage in 3:
+		var member := actor()
+		equip(member,"helmet","old_iron_helmet",Vector2i(5,4),stage)
+		equip(member,"iron","t01_0011",Vector2i.ZERO)
+		var sim := battle(member)
+		var gain: int = [2,2,3][stage]
+		check(member.maximum("armor") == 7 + stage, "remote iron armor raises helmet capacity once")
+		check(sim.start() and member.armor == 3 + gain, "helmet uses paired recovery at opening")
+		member.armor = 0
+		advance(sim, 3.51 - stage * 0.5)
+		check(member.armor == gain, "paired helmet periodic gain")
+		sim.detach("iron")
+		member.inventory.take("iron")
+		check(member.maximum("armor") == 1 + stage and member.armor == mini(gain,1 + stage), "unpair clamps to new capacity")
+		member.armor = 0
+		sim.t01.activate("helmet",sim.state.time_usec)
+		check(member.armor == gain - 1, "unpaired helmet returns to normal")
+	var member := actor()
+	equip(member,"body","t01_0011",Vector2i(1,1))
+	equip(member,"arm","t01_0016",Vector2i(0,1))
+	equip(member,"leg","t01_0017",Vector2i(2,1))
+	var sim := battle(member)
+	check(sim.start() and member.armor == 8, "iron trio before helmet")
+	equip(member,"helmet","old_iron_helmet",Vector2i(5,4))
+	sim.attach(member,0,"helmet",true)
+	check(member.maximum("armor") == 13 and member.armor == 10, "inserted helmet adds two alongside the iron trio")
+	equip(member,"extra","t01_0011",Vector2i(6,0))
+	sim.attach(member,0,"extra",true)
+	var bonus := sim.t01.link_bonus(member)
+	check(bonus.capacity == 4 and bonus.recovery == {"body":2,"helmet":1}, "duplicate iron does not multiply the helmet trait")
+	check(sim.t01.link_bonus(member,"helmet").capacity == 3, "excluding helmet retains the trio")
+	var preview_inventory := loadout.inventory
+	loadout.inventory = member.inventory
+	check(loadout.buff_bonus_totals().armor == member.maximum("armor"), "loadout and battle capacity match")
+	loadout.inventory = preview_inventory
+	member = actor()
+	equip(member,"helmet","old_iron_helmet",Vector2i.ZERO)
+	equip(member,"other","t01_0057",Vector2i(2,0))
+	sim = battle(member)
+	check(sim.start() and member.armor == 6 and sim.t01.link_bonus(member).capacity == 0, "other heavy armor cannot enable the trait")
+	member.armor = 0
+	equip(member,"iron","t01_0011",Vector2i(5,0))
+	sim.attach(member,0,"iron",true)
+	check(member.armor == 3 and sim.t01.link_bonus(member).capacity == 1, "late iron armor does not repeat helmet entry")
+	advance(sim,3.51)
+	check(member.armor == 5, "late iron armor improves the next helmet trigger")
 
 func physical_units() -> void:
 	var member := actor()
@@ -124,15 +177,18 @@ func physical_units() -> void:
 	sim.attach(member,0,"test.capped",true)
 	check(member.armor == member.maximum("armor"),"initial grant is capped")
 	member.armor = 0
-	sim.equipment.grant_entry_armor("test.capped")
+	sim.equipment.grant_entry_defense("test.capped")
 	check(member.armor == 0,"capped amount not banked")
 	var next := BattleSimulation.new([member],[actor("test.enemy")],registry)
 	check(next.start() and member.armor == 12,"next battle resets physical grant eligibility")
 	# Applies symmetrically when an enemy equips the same definition.
 	var enemy := actor("test.other_enemy")
 	equip(enemy,"enemy.armor","t01_0011",Vector2i.ZERO,1)
-	var other := BattleSimulation.new([actor()],[enemy],registry)
-	check(other.start() and enemy.armor == 4,"enemy uses same entry rule")
+	var attacker := actor()
+	check(attacker.inventory.add_item("attacker.weapon", "base.map_item.t01_0005", Vector2i.ZERO), "keep armor fixture in battle")
+	var other := BattleSimulation.new([attacker],[enemy],registry)
+	check(other.start() and other.state.phase == GameState.Phase.BATTLE, "enemy armor checked during battle")
+	check(enemy.armor == 4,"enemy uses same entry rule")
 
 func set_and_legacy() -> void:
 	var member := actor()
@@ -150,21 +206,38 @@ func set_and_legacy() -> void:
 	equip(member,"test.arm","t01_0016",Vector2i(0,1))
 	equip(member,"test.leg","t01_0017",Vector2i(2,1))
 	sim = battle(member)
-	check(sim.start(),"partial set starts")
+	check(sim.start() and member.armor==0,"unarmored parts have no opening")
 	member.armor = 0
 	equip(member,"test.body","t01_0011",Vector2i(1,1))
 	sim.attach(member,0,"test.body",true)
 	check(member.armor == 5,"first inserted body includes newly completed set bonus")
 	member.armor = 0
-	sim.equipment.grant_entry_armor("test.body")
+	sim.equipment.grant_entry_defense("test.body")
 	check(member.armor == 0,"linked initial grant remains once per physical item")
 	advance(sim,9.01)
 	check(member.armor == 11,"normal insertion and periodic cooldown continue after linked initial grant")
+	member.armor = 0
+	var arm := member.inventory.take("test.arm")
+	sim.detach("test.arm")
+	check(member.inventory.put(arm,Vector2i(0,1))=="test.arm","return unarmored first-entry part")
+	sim.attach(member,0,"test.arm",true)
+	check(member.armor == 0,"zero-ratio entry already spent before equipping body")
 	member = actor()
 	equip(member,"test.shield","expansion_baoguandun",Vector2i.ZERO)
 	equip(member,"test.shield2","expansion_baoguandun",Vector2i(3,0),2)
 	sim = battle(member)
-	check(sim.start() and member.armor == 21,"opening shield highest-only, revised grant")
+	check(sim.start() and member.armor == 21 and member.maximum("armor") == 21,"opening shields respect the total armor cap")
+	member = actor()
+	member.definition.innate_armor_capacity = 100
+	equip(member,"test.shield","expansion_baoguandun",Vector2i.ZERO)
+	equip(member,"test.shield2","expansion_baoguandun",Vector2i(3,0),2)
+	sim = battle(member)
+	check(sim.start() and member.armor == 16 + 21,"opening shields stack at their individual enhancement levels")
+	member.armor = 0
+	advance(sim,4.01)
+	check(member.armor == 5,"enhanced shield keeps its own cooldown")
+	advance(sim,1.0)
+	check(member.armor == 8,"both shields continue independent periodic grants")
 	member.armor = 0
 	equip(member,"test.shield3","expansion_baoguandun",Vector2i(5,0))
 	sim.attach(member,0,"test.shield3",true)

@@ -5,7 +5,7 @@
   "trigger": "arrival",
   "title": "林下白穗",
   "presentation": {
-    "description": "林子里漏下几缕日光，一簇簇白穗花在树根旁轻轻摇晃。",
+    "description": "林间漏下几缕日光，树根旁的白穗花轻轻摇晃。",
     "notes": {
       "base.gathering.quick": "摘取近旁花穗，\n避开未开的花苞。",
       "base.gathering.careful": "拨开灰绿细叶，\n挑取完整花穗。",

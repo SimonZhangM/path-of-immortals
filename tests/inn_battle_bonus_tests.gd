@@ -20,7 +20,9 @@ func run() -> void:
 		var model: MapLoadoutState = game._durable_loadout
 		check(model.restore(game._durable_snapshot).is_empty(),"sync durable model before bonus iteration "+str(percent))
 		var day := WorldCalendar.current_day(model.calendar)
-		model.lodging_bonus = {"source_id":"base.lodging.qingshizhen.standard","percent":percent if percent>0 else 10,"start_day":day,"expires_day":day+10}
+		var premium := int(percent) == 20
+		model.lodging_bonus = {"source_id":"base.lodging.qingshizhen.premium" if premium else "base.lodging.qingshizhen.standard",
+			"percent":20 if premium else 10, "start_day":day, "expires_day":day+(15 if premium else 10)}
 		if percent==0: model.advance_days(10,"test.inn.expiry")
 		game._durable_snapshot = model.snapshot()
 		game.restart()

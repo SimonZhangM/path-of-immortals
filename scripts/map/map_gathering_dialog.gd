@@ -77,12 +77,9 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	if not error.is_empty():
 		push_error(error)
 		return
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["SimSun", "宋体", "serif"])
-	_title_font = SystemFont.new()
-	_title_font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
-	_kai_font = SystemFont.new()
-	_kai_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	_font = preload("res://scripts/ui/ui_fonts.gd").simsun()
+	_title_font = preload("res://scripts/ui/ui_fonts.gd").simhei()
+	_kai_font = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	_method_detail_font.base_font = _kai_font
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.02,0.03,0.65)
@@ -103,7 +100,7 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 	art.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_build_location_illustration()
 	# Logo's visible right edge is source x689: halve the former 52px gap to 26px.
-	heading = _label("药村西坡", Rect2(715,100,218,81), 44, INK, false, true)
+	heading = _label("药村西坡", Rect2(715,100,195,81), 44, INK, false, true)
 	heading.clip_text = true
 	location_description = _label("", Rect2(947,100,257,81), options.location_font_size)
 	location_description.add_theme_font_override("font", _kai_font)
@@ -121,7 +118,7 @@ func _init(options_path := "res://data/ui/gathering_options.json") -> void:
 		value.add_theme_font_override("normal_font", _kai_font)
 		value_labels.append(value)
 	# Center the note in the free band below the last row.
-	method_note = _label("", Rect2(FORECAST_FRAME.get_center().x-118,422+SUMMARY_TEXT_OFFSET_Y,236,56), 18, INK, true)
+	method_note = _label("", Rect2(FORECAST_FRAME.get_center().x-118,424+SUMMARY_TEXT_OFFSET_Y,236,52), 18, INK, true)
 	method_note.add_theme_font_override("font", _kai_font)
 	method_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	method_note.clip_text = true
@@ -369,7 +366,6 @@ func _refresh_selection() -> void:
 		method_note.text = ""
 		return
 	method_note.text = _location.get("notes", {}).get(forecast.method_id, "")
-	_fit_prose(method_note,18,14,_frame_scale())
 	var values := ["%d[color=#ffffff]%s[/color]" % [forecast.base,options.unit], "%d～%d[color=#ffffff]%s[/color]" % [forecast.extra_min,forecast.extra_max,options.unit], forecast.name, tool_name]
 	var method: Dictionary = options.methods[selected_index]
 	if forecast.multiplier > 1 and int(method.extra_max) - int(method.extra_min) == 1:
@@ -426,26 +422,14 @@ func _layout() -> void:
 			herb_art.center_visible_at((rect.get_center() - FRAME.position) * factor)
 	if location_illustration != null:
 		location_illustration.material.set_shader_parameter("draw_width",location_illustration.size.x)
-	var title_size := maxi(1,roundi(44*factor))
-	while title_size > maxi(1,roundi(26*factor)) and _title_font.get_string_size(heading.text,HORIZONTAL_ALIGNMENT_LEFT,-1,title_size).x > heading.size.x:
-		title_size -= 1
-	heading.add_theme_font_size_override("font_size",title_size)
+	# Add one full-width character on the left. Keep the original right edge
+	# after pixel rounding, including when a fractional scale rounds the font up.
+	var em := location_description.get_theme_font_size("font_size")
+	var extra := maxf(em, 12 * em - location_description.size.x)
+	location_description.position.x -= extra
+	location_description.size.x += extra
 	center_visible_text(heading)
 	center_visible_text(later_caption)
-	_fit_prose(location_description,options.location_font_size,16,factor)
-	_fit_prose(method_note,18,14,factor)
-
-func _fit_prose(label: Label, maximum: int, minimum: int, factor: float) -> void:
-	var font_size := maxi(1,roundi(maximum*factor))
-	while font_size > maxi(1,roundi(minimum*factor)):
-		var paragraph := TextParagraph.new()
-		paragraph.width = label.size.x
-		paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-		paragraph.add_string(label.text,_kai_font,font_size)
-		var height := paragraph.get_size().y + maxi(0,paragraph.get_line_count()-1)*label.get_theme_constant("line_spacing")
-		if height <= label.size.y: break
-		font_size -= 1
-	label.add_theme_font_size_override("font_size",font_size)
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

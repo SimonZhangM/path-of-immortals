@@ -63,6 +63,14 @@ func is_consumable() -> bool:
 func effects_for(trigger: String) -> Array:
 	return effects.filter(func(effect: Dictionary): return effect["trigger"] == trigger)
 
+func organ_opening_barrier() -> float:
+	if barrier_capacity <= 0 or cooldown_usec <= 0 or "器官" not in tags:
+		return 0.0
+	var amount := 0.0
+	for effect: Dictionary in effects_for("on_activate"):
+		if effect.effect == "barrier": amount += float(effect.value)
+	return amount
+
 func activation_damage_type() -> String:
 	for effect: Dictionary in effects:
 		if effect.trigger != "on_activate": continue

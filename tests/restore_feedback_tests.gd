@@ -16,7 +16,7 @@ func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
 	root.size = Vector2i(1920, 1080)
-	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var scene = preload("res://scenes/main/main.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
 	game.use_saved_loadout = false
 	game.loadout_save_path = ""

@@ -1,6 +1,8 @@
-extends "res://tests/river_quest_tests.gd"
+extends "res://tests/shrine_flow_tests.gd"
 
-const SHRINE := RiverQuest.SHRINE
+const COURTYARD := SHRINE+".point.n04"
+const ALTAR := SHRINE+".point.n05"
+const SPIDER := "base.map_event.wumingjiuci.encounter_n04"
 const HERB := "base.material.zhixuecao"
 const ROOT_HERB := "base.material.qingtenggen"
 
@@ -21,6 +23,14 @@ func counts() -> void:
 	for pair in [["zhixuecao",HERB],["root",ROOT_HERB]]:
 		check(goal(pair[0]).current==RiverQuest.bag_count(state,pair[1]), "actual bag quantity for " + pair[0])
 		check(goal(pair[0]).required==1 and goal(pair[0]).inline_count, "inline denominator remains one")
+
+func approach_altar() -> void:
+	arrive(4)
+	check(not map.event_state.is_active() and not map.event_registry.by_point.has(COURTYARD), "no fight on the courtyard junction")
+	check(map.travel.request_destination(ALTAR), "walk from N04 to altar")
+	map.travel.advance(100)
+	check(map.event_state.active_id==SPIDER and map.event_state.phase=="encounter", "same spider moved to N05")
+	check(RiverQuest.story(state).active.is_empty() and not RiverQuest.allowed(state,"mirror"), "live spider takes priority")
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -79,8 +89,9 @@ func run() -> void:
 	check(MapLoadoutStore.save(state,path).is_empty(), "save stocked post-harvest state")
 	marker(1)
 	check(RiverQuest.exit_blocked(state,SHRINE), "cannot leave before mirror")
-	arrive(5)
-	check(RiverQuest.story(state).active.is_empty(), "passing altar before gate check does not pick up mirror")
+	approach_altar()
+	map._retreat_encounter()
+	check(map.travel.current_node_id==COURTYARD and not RiverQuest.done(state,"mirror"), "bypass returns to N04 without the mirror")
 	marker(1)
 	arrive(1)
 	check(RiverQuest.story(state).active=="courtyard_check" and map.dialogue.visible and not map.is_exit_open(), "gate automatically starts existing observation")
@@ -103,7 +114,20 @@ func run() -> void:
 	await switch_to("wumingjiuci",1)
 	marker(5)
 	check(RiverQuest.story(state).active.is_empty(), "completed gate observation does not repeat on reload")
-	arrive(5)
+	var prior_victory := state.snapshot()
+	clear_altar_spider(prior_victory)
+	check(state.restore(prior_victory).is_empty() and RiverQuest.arrival(state,SHRINE,ALTAR)=="mirror", "old spider cooldown still permits collecting the mirror")
+	marker(5)
+	check(state.advance_days(20,"base.test.shrine_wait").is_empty(), "previous cooldown expires normally")
+	map._sync_calendar(false)
+	map.river_story_controller.refresh()
+	approach_altar()
+	await resolve_shrine_battle("retreat", COURTYARD, ALTAR)
+	check(not RiverQuest.done(state,"mirror") and not map.event_state.is_active(), "retreat does not start mirror dialogue")
+	approach_altar()
+	await resolve_shrine_battle("victory", COURTYARD, ALTAR)
+	marker(5)
+	check(map.dialogue.visible and RiverQuest.story(state).active=="mirror", "winning begins mirror dialogue")
 	finish_scene("mirror")
 	map._accept_reward()
 	finish_scene("mirror")
@@ -112,6 +136,16 @@ func run() -> void:
 	finish_scene("beasts_gone")
 	check(map.is_exit_open() and not RiverQuest.exit_blocked(state,SHRINE), "mirror and final observation retain normal exit")
 	map._cancel_exit()
+	var completed := state.snapshot()
+	completed.quests[RiverQuest.ID].done.append_array(["medicine","return_jade","return_jade_reply","invite_doctor","pickup","clinic_arrival","gift_book","gift_board","closing"])
+	check(state.restore(completed).is_empty(), "completed quest before respawn")
+	var mirror_count := RiverQuest.item_count(state,RiverQuest.data.scenes.mirror.reward.item_id)
+	check(state.advance_days(20,"base.test.shrine_wait").is_empty(), "wait until the spider returns")
+	map._sync_calendar(false)
+	approach_altar()
+	await resolve_shrine_battle("victory", COURTYARD, ALTAR)
+	check(not map.event_state.is_active() and not map.dialogue.visible and RiverQuest.story(state).active.is_empty(), "respawn victory is an ordinary fight")
+	check(not map._try_start_event(ALTAR,"click",true) and RiverQuest.item_count(state,RiverQuest.data.scenes.mirror.reward.item_id)==mirror_count, "no repeated dialogue or mirror")
 	# Existing mirror saves resume without inventing a forced trip back to the gate.
 	for active in [true,false]:
 		var legacy := ready.duplicate(true)
@@ -125,6 +159,17 @@ func run() -> void:
 		if not active: restored_units.erase("reward.%s.0" % RiverQuest.data.scenes.mirror.reward.id)
 		check(RiverQuest.done(state,"courtyard_check") and restored_units==legacy.owned_units, "legacy mirror bypass preserves inventory")
 		check(RiverQuest.story(state).active==("mirror" if active else ""), "legacy cursor retained")
+		if active:
+			check(RiverQuest.arrival(state,SHRINE,ALTAR)=="mirror", "a saved mirror cursor takes precedence over the relocated spider")
+			state.set_map_location(SHRINE,ALTAR)
+			check(MapLoadoutStore.save(state,path).is_empty(), "save old mirror cursor")
+			await switch_to("wumingjiuci",5)
+			check(map.dialogue.visible and RiverQuest.story(state).line==4, "legacy mirror resumes at its saved line without fighting")
+			finish_scene("mirror")
+			check(map.reward_dialog.visible and RiverQuest.story(state).reward_pending, "pre-receipt save still gets its first mirror")
+			map._accept_reward()
+			finish_scene("mirror")
+			check(RiverQuest.done(state,"mirror") and not map.event_state.is_active(), "finishing the old dialogue does not force a fight")
 	var old_gate := ready.duplicate(true)
 	old_gate.quests[RiverQuest.ID].active = "blocked_exit"
 	old_gate.quests[RiverQuest.ID].line = 1

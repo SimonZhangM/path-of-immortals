@@ -78,8 +78,11 @@ func run() -> void:
 	map._close_clinic()
 	arrive(6)
 	arrive(5)
-	while HomecomingQuest.story(state).line<=HomecomingQuest.data.scenes.guidance.reward_after_line and not HomecomingQuest.story(state).reward_pending:
-		map._advance_dialogue()
+	for step in 36:
+		if HomecomingQuest.story(state).reward_pending: break
+		var row = map.homecoming_story_controller.reply_row
+		if row!=null and row.visible: row.get_child(0).pressed.emit()
+		else: map._advance_dialogue()
 	check(HomecomingQuest.story(state).reward_pending and map.reward_dialog.card.entry.id==GUIDE,"mother gives guide at authored line")
 	check(map.dialogue.visible and not map.reward_dialog.shade.visible,"guide receipt retains dialogue")
 	await shot("guide-stone-gift")
@@ -93,6 +96,9 @@ func run() -> void:
 	check(HomecomingQuest.command(state,path,"accept").is_empty() and state.carried_owned().values().count(GUIDE)==count+1,"guide cannot be received twice")
 	finish_home()
 	check(HomecomingQuest.ready_for_practice(state),"guidance completed after thanks")
+	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
+	await process_frame
+	check(map.can_use_region_header_action(),"map controls return once the picture closes")
 	check(state.select_board(BOARD).is_empty(),"equip gifted board")
 	var unit: String = "reward."+HomecomingQuest.data.scenes.guidance.reward.id+".0"
 	check(state.inventory.add_item(unit,GUIDE,Vector2i.ZERO),"quest guide can be placed for first breakthrough")

@@ -8,13 +8,18 @@ import json
 import re
 from PIL import Image
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 def read(name):
-    return json.loads((ROOT / name).read_text(encoding='utf-8'))
+    return json.loads(batch.read_text(ROOT / name, encoding='utf-8'))
 def write(name, obj):
-    (ROOT / name).write_text(json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+    batch.stage(ROOT / name, json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
-text = (ROOT/'docs/序章任务/01_序章任务正文.md').read_text(encoding='utf-8')
+text = batch.read_text(ROOT/'docs/序章任务/01_序章任务正文.md', encoding='utf-8')
 parts = [text.split('## 支线'+n+' ', 1)[1].split('\n## ', 1)[0] for n in ['六','七','八']]
 base = read('data/quests/fishing_net.json')
 speakers = copy.deepcopy(base['speakers'])
@@ -50,7 +55,7 @@ def transfer(s,kind,needle=None,amount=1):
     s['transfer']={'line':index,'kind':kind,'quantity':amount}
 
 q6='quest.prologue.shanmenwaidebaofu';q7='quest.prologue.jielaidexianming';q8='quest.prologue.chaohenjiuji'
-town=location('qingshizhen',8);dock=location('qinglanshandao',25);alley=location('qingshizhen',34);outpost=location('qingshizhen',1);snack=location('qingshizhen',9);xu=location('baishacun',14)
+town=location('qingshizhen',6);dock=location('qinglanshandao',25);alley=location('qingshizhen',34);outpost=location('qingshizhen',1);snack=location('qingshizhen',9);xu=location('baishacun',14)
 quests={}
 for qid,title,summary,accepted,gate,slug in [
  (q6,'山门外的包袱','杜伯托你去山下码头打听明川的近况。','青石镇·北街路旁','mountain','shanmenwaidebaofu'),
@@ -65,13 +70,13 @@ quests[q7].update(snacks_summary='引路人退了钱就走了。你和云舒正�
 quests[q8]['completed_summary']='青岚海岸的三处刻痕已编成首卷。'
 quests[q6]['legacy_accepted_locations']=['青石镇·水井边']
 s=quests[q6]['scenes']
-for key,title,loc,req,goal,img in [('intro','第一段 镇里托问',location('qingshizhen',8),[],'向杜守安问明托付',None),('meet','第二段 码头上的年轻人',dock,['intro'],'到码头寻找杜明川','6-2'),('parcel','第三段 父亲准备的包袱',town,['meet'],'回镇把明川的近况告诉杜伯','6-3'),('deliver','第四段 把叮嘱带到',dock,['parcel'],'把包袱和叮嘱交给杜明川','6-4')]:
+for key,title,loc,req,goal,img in [('intro','第一段 镇里托问',town,[],'向杜守安问明托付',None),('meet','第二段 码头上的年轻人',dock,['intro'],'到码头寻找杜明川','6-2'),('parcel','第三段 父亲准备的包袱',town,['meet'],'回镇把明川的近况告诉杜伯','6-3'),('deliver','第四段 把叮嘱带到',dock,['parcel'],'把包袱和叮嘱交给杜明川','6-4')]:
     s[key]=scene(section(parts[0],title),loc,req,goal,img)
-for father_key in ['intro','parcel']:
-    s[father_key]['legacy_locations']=[location('qingshizhen',10)]
 transfer(s['parcel'],'grant_item');transfer(s['deliver'],'take_item',s['deliver']['lines'][0])
-s['after']={'location':town,'requires':['deliver'],'optional':True,'objective':'', 'lines':['东西带到了。明川说，交代好码头的活就尽快回来。','知道回来就好。'], 'line_speakers':[ids['主角'],ids['杜守安']]}
-s['after']['legacy_locations']=[location('qingshizhen',10)]
+s['after']=scene(section(parts[0],'可选回访 那双鞋'),town,['deliver'],'')
+s['after']['optional']=True
+for father_key in ['intro','parcel','after']:
+    s[father_key]['legacy_locations']=[location('qingshizhen',n) for n in (10,8)]
 quests[q6]['final']='deliver'
 quests[q6]['item_id']='base.map_item.family_parcel'
 quests[q6]['item_reward']={'id':'base.map_reward.shanmenwaidebaofu.parcel','item_id':'base.map_item.family_parcel','quantity':1}
@@ -109,6 +114,25 @@ quests[q7]['rewards']=copy.deepcopy(base['rewards']);quests[q7]['rewards'][0]['q
 s=quests[q8]['scenes']
 for key,title,loc,req,goal,img in [('intro','第一段 栈桥旁的旧痕',location('qinglanshandao',26),[],'记录栈桥旁的旧刻痕',None),('explain','第二段 许伯说起旧航路',xu,['intro'],'请许长海辨认旧刻痕','8-2'),('compile','第四段 第一页与后来许多页',xu,['mine','shore'],'与许伯核对三处记录','8-4')]:
     s[key]=scene(section(parts[2],title),loc,req,goal,img)
+# The original ending stays intact for readers already midway through it.
+volume = s['compile']
+handover = lines(section(parts[2], '整理首卷 交册'))
+cut = volume['lines'].index(handover[0][1])
+common = list(zip(volume['line_speakers'][:cut], volume['lines'][:cut])) + handover
+volume['variants'] = {}
+for motive, reply in read('data/quests/homecoming_story.json')['scenes']['guidance']['replies'].items():
+    raw = section(parts[2], '整理首卷 ' + reply['label'])
+    branch = common.copy()
+    female = {}
+    for name, text_line in re.findall(r'^\*\*([^*：]+)：\*\*(.+)$', raw, re.M):
+        line = text_line.strip().removeprefix('“').removesuffix('”')
+        if name == '女主':
+            assert branch[-1][0] == ids['主角'] and str(len(branch)-1) not in female
+            female[str(len(branch)-1)] = line
+        else:
+            branch.append((ids[name], line))
+    assert len(branch) > len(common) and female
+    volume['variants'][motive] = {'lines': [x[1] for x in branch], 'line_speakers': [x[0] for x in branch], 'female_lines': female}
 third=section(parts[2],'第三段 石阶与礁岸')
 mine,shore=third.split('**潮岸石隙旁',1)
 s['mine']=scene(mine,location('qinglanshandao',33),['explain'],'记录海岸石矿旁的刻痕','8-3a')
@@ -124,7 +148,7 @@ quests[q8]['rewards']=[{'kind':'unlock','name':'乘船资格','quantity':0,'badg
 quests[q8]['marks']={
  'landing':{'scene':'intro','title':'登岸记','shape':'舟弧上接向山折线','meaning':'由码头登岸转入山路。','route':['n26','n25','n23','n21','n22'],'environment':'栈桥石面、系船木桩、朝山折线','source':'许长海的近海行船经验；实地记录朝向与连路'},
  'tide':{'scene':'mine','title':'避潮记','shape':'水波上横，侧接阶状短线','meaning':'涨潮风浪时离开低岸，循阶上高路。','route':['n33','n30','n29','n27','n20'],'environment':'低岸水波朝向与上行石阶','source':'实地核对；许长海整理首卷时辨认'},
- 'return':{'scene':'shore','title':'归泊记','shape':'舟形回钩与海侧两道短截纹','meaning':'断礁不是回泊捷径，应沿石阶原路返码头。','route':['n32','n25','n26'],'environment':'海侧断礁与陆侧上岸石阶','source':'实地核对；许长海整理首卷时辨认'}}
+ 'return':{'scene':'shore','title':'归泊记','shape':'舟形回钩与海侧两道短截纹','meaning':'断礁不是回泊捷径，应沿石阶返回码头。','route':['n32','n25','n26'],'environment':'海侧断礁与陆侧上岸石阶','source':'实地核对；许长海整理首卷时辨认'}}
 route_names={'n26':'东海栈桥','n25':'码头石坪','n23':'东岭海岔','n21':'门前石阶','n22':'青岚山门','n33':'海岸石矿旁','n30':'海岸石矿','n29':'海崖石阶','n27':'南崖岔口','n20':'山门下岔','n32':'潮岸石隙旁'}
 for record in quests[q8]['marks'].values():
     record['route_text']=' → '.join(route_names[n] for n in record['route'])
@@ -144,7 +168,7 @@ def set_entry(entry):
     entries['display_entries'].append(entry)
 
 for qid,q in quests.items():
-    set_entry({'id':qid,'category':'side','title':q['title'],'summary':q['summary'],'image':q['image'],'detail_image':q['detail_image'],'stage_id':'active','introductions':{'active':q['summary'],'completed':{'shanmenwaidebaofu':'包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。','jielaidexianming':'行远拿回了钱，留下茶钱道谢。你和云舒分吃了桂花酥。引路人背后是否另有其人，一时还说不准。','chaohenjiuji':'登岸、避潮、归泊三处记录已编成首卷。新发现的刻痕，往后再记进《山海留痕》。乘船资格已记下，暂未开放乘船。'}[qid.split('.')[-1]]},'accepted_at':None,'updated_at':None,'accepted_location':''})
+    set_entry({'id':qid,'category':'side','title':q['title'],'summary':q['summary'],'image':q['image'],'detail_image':q['detail_image'],'stage_id':'active','introductions':{'active':q['summary'],'completed':{'shanmenwaidebaofu':'包袱与叮嘱已经带到。明川答应交代好码头的活，就尽快回家。','jielaidexianming':'行远拿回了钱，留下茶钱道谢。你和云舒分吃了桂花酥。引路人背后是否另有其人，一时还说不准。','chaohenjiuji':'登岸、避潮、归泊三处记录已编成首卷。新发现的刻痕，往后再记进《山海留痕》。乘船资格已记下，乘船出行将在后续版本开放。'}[qid.split('.')[-1]]},'accepted_at':None,'updated_at':None,'accepted_location':''})
 set_entry({'id':long_id,'category':'side','title':'山海留痕','summary':'走遍苍澜界，记下各地刻痕的含义与它们指向的道路。','image':quests[q8]['image'],'detail_image':quests[q8]['detail_image'],'stage_id':'ongoing','introductions':{'ongoing':''},'accepted_at':None,'updated_at':None,'accepted_location':''})
 write('data/ui/task_list.json',entries)
 items=read('data/maps/inventory_items.json')
@@ -154,3 +178,6 @@ if not any(x['id']=='base.map_item.family_parcel' for x in items):
     items.append(item)
     write('data/maps/inventory_items.json',items)
 print(f'Compiled 3 quests, {sum(len(q["scenes"]) for q in quests.values())} scenes, 1 ongoing journal and parcel inventory record.')
+
+if __name__ == '__main__':
+    batch.finish(cli)

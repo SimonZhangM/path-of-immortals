@@ -14,11 +14,10 @@ func key(code: Key) -> void:
 
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
-	directory="res://artifacts/character-shortcut-20261125/"
-	DirAccess.make_dir_recursive_absolute(directory)
-	Slots.auto_path=directory+"auto.json"
-	Session.index_path=directory+"session.json"
-	Session.clear_selection()
+	directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if directory.is_empty():
+		quit(1)
+		return
 	root.get_node("SavePlaytime").set_process(false)
 	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false})
 	AudioServer.set_bus_mute(0,true)
@@ -95,7 +94,7 @@ func run() -> void:
 	rail.dismiss_hint()
 	root.size=Vector2i(2560,1440)
 	await capture("rail-2k")
-	check(FileAccess.get_sha256("res://assets/UI-map-icon-character.webp")=="1178c47858926ea785d64b957d18ec25d3f51760ad04fa73a69a368f9b7de6f6","user source unchanged")
+	check(FileAccess.get_sha256("res://assets/UI-map-icon-character.webp")=="9f829eace43d38672859c24aeba66c5ee633bc69b820a2cf742d46af63451acd","user source unchanged")
 	Meta.stop()
 	map.deactivate_location()
 	map.queue_free()

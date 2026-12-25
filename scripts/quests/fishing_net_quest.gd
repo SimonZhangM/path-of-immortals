@@ -113,6 +113,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	var next: MapLoadoutState = prepared.state
 	next.storage_capacity_rules = state.storage_capacity_rules.duplicate(true)
 	var saved := story(next)
+	if not saved.active.is_empty() and saved.location != next.map_location:
+		return "请回到原来的剧情地点再继续。"
 	match action:
 		"begin":
 			if not saved.active.is_empty(): return "" if saved.active==scene else "请先完成当前对白。"

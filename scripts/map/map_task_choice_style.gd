@@ -10,6 +10,10 @@ const ART_BOTTOM_TIP := 116.0 / 131.0
 static func create_row(dialogue: MapDialogue) -> HBoxContainer:
 	return preload("res://scripts/map/map_story_choice_row.gd").new(dialogue)
 
+static func can_choose(row: HBoxContainer) -> bool:
+	# A signal may arrive after the row has been hidden or suspended by the menu.
+	return is_instance_valid(row) and row.is_visible_in_tree() and row.can_process()
+
 static func create_pair(map: Control, choose: Callable) -> HBoxContainer:
 	var row := create_row(map.dialogue)
 	row.z_index = 45
@@ -32,7 +36,7 @@ static func handle_pair_input(row: HBoxContainer, event: InputEvent, choose: Cal
 	if not event is InputEventKey: return false
 	row.get_viewport().set_input_as_handled()
 	if not event.pressed or event.echo: return true
-	# The system menu takes Escape first. Other keys must not advance dialogue.
+	# MapScreen routes Escape here only for the street commissions.
 	var on_second: bool = row.get_child(1).has_focus()
 	match event.keycode:
 		KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_TAB:

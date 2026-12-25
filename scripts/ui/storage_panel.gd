@@ -57,6 +57,7 @@ func configure(game: GameManager) -> void:
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	column.add_child(scroll)
 	_grid = GridContainer.new()
 	_grid.columns = 5
@@ -113,7 +114,10 @@ func _can_drop_data(_point: Vector2, data: Variant) -> bool:
 	if not manager.can_edit_inventory() or not data is Dictionary or data.get("kind") != "inventory" or data.get("epoch") != manager.interaction_epoch:
 		return false
 	var index: int = data.get("member_index", -1)
-	return manager.can_unequip(index, data.get("instance_id", ""))
+	var allowed := manager.can_unequip(index, data.get("instance_id", ""))
+	if is_instance_valid(target_board) and target_board.links != null:
+		target_board.links.preview_return(data.get("instance_id", ""), allowed)
+	return allowed
 
 func _drop_data(point: Vector2, data: Variant) -> void:
 	if _can_drop_data(point, data):

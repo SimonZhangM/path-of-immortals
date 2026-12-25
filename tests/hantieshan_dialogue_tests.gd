@@ -28,7 +28,7 @@ func text_for(lib: NpcDialogueLibrary, n: Dictionary, key: String) -> String:
 	return "\n".join(lib.segment_for(n.npcs[HAN],P+key).lines.map(func(line): return line.text))
 
 func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
-	check(lib.segments.size()==18 and lib.definition.greetings.entries.size()==11,"merged eighteen segments and eleven greeting entries")
+	check(lib.segments.size()==19 and lib.definition.greetings.entries.size()==11,"weapon story added without a new greeting")
 	check(lib.definition.portrait.ends_with("ui-portrait-npc-hantieshan.webp") and not lib.definition.has("portrait_region"),"dedicated portrait")
 	# Any topic can be chosen first; teaching never requires another initial topic.
 	for topic in ["shop","equipment","chat"]:
@@ -115,8 +115,15 @@ func model_checks(map: Node, lib: NpcDialogueLibrary) -> void:
 	DialogueGreetings.arrive(departing,lib,low)
 	check(departing.npcs[HAN].greeting.active==P+"greeting.return","first return has no elapsed-time or body assumption")
 	finish(departing,lib)
+	departing = JSON.parse_string(JSON.stringify(departing))
 	read(departing,lib,"chat")
 	check(DialogueJournal.view(departing,lib,{}).rows.any(func(row): return row.segment_id==P+"greeting.return"),"once-only encounter remains in chat history")
+	var history := []
+	for row: Dictionary in DialogueJournal.view(departing,lib,{}).rows:
+		if row.segment_id not in history: history.append(row.segment_id)
+	check(history.slice(0,2)==[P+"greeting.departure",P+"greeting.return"],"replay follows saved departure and return order even when return has priority")
+	departing.npcs[HAN].greeting.pending_treatment = true
+	check(not lib.journal_error(departing.npcs[HAN]).is_empty(),"a smith cannot have a pending treatment greeting")
 	var low_return := cold.duplicate(true)
 	low_return.flags["base.story.qinglan.joined"] = true
 	low_return.flags["base.story.qinglan.first_town_return"] = true

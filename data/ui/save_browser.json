@@ -41,6 +41,13 @@
   "detail_value_x": 1300,
   "detail_centers_y": [532, 585, 639, 695, 748],
   "detail_labels": ["角色姓名", "修炼境界", "所在地点", "游戏时长", "存档时间"],
+  "detail_icons": [
+    {"texture": "res://assets/UI-start-saveload-detail-name.png", "size": 36},
+    {"texture": "res://assets/UI-start-saveload-detail-realm.png", "size": 39},
+    {"texture": "res://assets/UI-start-saveload-detail-location.png", "size": 36},
+    {"texture": "res://assets/UI-start-saveload-detail-duration.png", "size": 34},
+    {"texture": "res://assets/UI-start-saveload-detail-saved-at.png", "size": 32}
+  ],
   "button_back_rect": [1119, 818, 194, 50],
   "button_load_rect": [1351, 818, 194, 50],
   "game_button_delete_rect": [1102, 827, 142, 50],

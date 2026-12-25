@@ -49,7 +49,10 @@ details:not([open]) summary i:last-child {transform:rotate(-90deg)}
 #desk {flex:1;min-width:0;display:flex;flex-direction:column;position:relative}
 header {gap:5px;height:60px;border-bottom:1px solid var(--border);padding:0 20px;position:relative;flex:none}
 header button,#search button,.panelTitle button {color:var(--mute)}
-#tabs {display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px 0}
+#tabs {position:relative;display:flex;gap:4px;align-items:center;min-width:0;overflow-x:auto;scrollbar-width:none;padding:3px 0;overflow-anchor:none}
+#tabs.sorting,#tabs.sorting button {cursor:grabbing}
+#tabs .tab.dragging {position:relative;z-index:1;background:var(--active);box-shadow:0 0 0 1px var(--blue),var(--shadow)}
+.tabName {touch-action:pan-y}
 .tab {display:flex;align-items:center;flex:none;padding:0 4px 0 2px;height:37px;border-radius:8px;color:var(--mute)}
 .tab:hover {background:var(--soft)}
 .tab.selected {background:var(--active);color:var(--blue)}
@@ -92,6 +95,10 @@ header button,#search button,.panelTitle button {color:var(--mute)}
 #article,#zoom {user-select:text;font-size:var(--font);line-height:1.85}
 #article>:is(p,ul,ol,blockquote,dl){max-width:68em}
 #article>:first-child {margin-top:0}
+.item-tooltip {background:#d9e3ef;color:#141c28;border:1px solid #bdcddd;border-radius:10px;padding:.7em 1em;line-height:1.85;max-width:48em}
+:is(#article,#zoom table) img[alt=""][src*="UI-player-status-"] {width:1em;height:1em;margin:0 .1em}
+:is(#article,#zoom table) img[alt=""][src*="UI-player-status-health.webp"] {width:1.45em;height:1.45em}
+:is(#article,#zoom table) b:has(>img[alt=""][src*="UI-player-status-"]) {white-space:nowrap}
 h1,h2,h3,h4,h5,h6 {line-height:1.45;margin:1.65em 0 .65em;font-weight:650;scroll-margin:10px;text-wrap:pretty}
 h1 {font-size:1.92em;letter-spacing:.01em;margin-bottom:.65em}
 h2 {font-size:1.43em;padding-bottom:.38em;border-bottom:1px solid var(--border)}
@@ -145,8 +152,14 @@ td p {margin:0}
 #outline.pinned #pin {color:var(--blue);background:var(--active)}
 #outline.pinned #ticks {display:none}
 .panelTitle {padding:12px 15px 8px 23px;font-size:17px;font-weight:600;justify-content:space-between}
-#headings {overflow:auto;padding:4px 11px 32px;overscroll-behavior:contain}
-#headings button {height:auto;width:100%;display:block;text-align:left;line-height:1.53;font-size:16px;padding:7px 10px;overflow-wrap:anywhere}
+#foldAll {font-size:13px;font-weight:400;margin-right:5px}
+#headings {position:relative;overflow:auto;padding:4px 11px 32px 5px;overscroll-behavior:contain}
+.headingRow {display:flex;align-items:flex-start}
+.headingFold {width:24px;min-width:24px;height:28px;margin-top:5px;padding:0;color:var(--mute)}
+.headingFold svg {width:17px;height:17px;stroke-width:2.2}
+.headingFold[aria-expanded=false] svg {transform:rotate(-90deg)}
+.headingLink {height:auto;flex:1;min-width:0;display:block;text-align:left;line-height:1.53;font-size:16px;padding:7px 6px 7px 3px;overflow-wrap:anywhere}
+.headingLink:first-child {margin-left:24px}
 #headings button.active {color:var(--blue);font-weight:600}
 #search {position:absolute;top:66px;right:50px;display:flex;align-items:center;gap:3px;padding:6px 8px;border:1px solid var(--border);border-radius:9px;background:var(--page);box-shadow:var(--shadow);z-index:9}
 #query {background:none;border:0;outline:none;min-width:260px;padding:4px 8px}
@@ -164,8 +177,8 @@ dialog[open] {display:flex;flex-direction:column}
 dialog:has(#zoom>table) {width:max-content;max-width:96vw;height:max-content;max-height:94vh}
 dialog::backdrop {background:#151b2a77}
 #zoom {margin:8px 20px 20px;overflow:auto;border:1px solid var(--border);border-radius:8px;flex:1}
-#zoom:has(>img) {text-align:center;border:none}
-#zoom img {max-width:none;cursor:zoom-out}
+#imagePreview {display:flex;flex:1;overflow:auto;margin:8px 20px 20px}
+#imagePreview img {flex:none;margin:auto;max-width:none;cursor:zoom-out}
 #zoom table {width:max-content}
 #zoom td {max-width:38em}
 #zoom tr>:first-child {position:sticky;left:0;z-index:1;max-width:17em}

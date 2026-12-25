@@ -3,7 +3,7 @@ extends SceneTree
 const Session = preload("res://scripts/entry/game_save_session.gd")
 const DIR := "res://artifacts/wumingjiuci/"
 const MAP := "base.map.quyu.wumingjiuci"
-const DISTRIBUTION := {3:"huiyi_fu",4:"yanfu_duzhu",8:"xueju_huizhu",10:"heiwei_cishu",16:"xueju_huizhu",18:"heiwei_cishu",20:"huiyi_fu",23:"yanfu_duzhu",26:"xueju_huizhu",28:"huiyi_fu",30:"heiwei_cishu"}
+const DISTRIBUTION := {3:"huiyi_fu",5:"yanfu_duzhu",8:"xueju_huizhu",10:"heiwei_cishu",16:"xueju_huizhu",18:"heiwei_cishu",20:"huiyi_fu",23:"yanfu_duzhu",26:"xueju_huizhu",28:"huiyi_fu",30:"heiwei_cishu"}
 var checks := 0
 var failures := 0
 var saved := DIR + "encounter-%d.json" % Time.get_ticks_usec()
@@ -33,6 +33,7 @@ func fits(label: Label) -> bool:
 	return label.get_minimum_size().y <= rect.size.y * label.size.x/rect.size.x+1
 func run() -> void:
 	create_timer(55).timeout.connect(func():quit(2))
+	DirAccess.make_dir_recursive_absolute(DIR)
 	AudioServer.set_bus_mute(0,true)
 	root.mode=Window.MODE_WINDOWED
 	root.content_scale_size=Vector2i.ZERO
@@ -50,10 +51,12 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(),"actual shrine starts: "+map.startup_error)
 	if not map.startup_error.is_empty(): quit(1);return
+	var encounter_ids: Array[String] = []
 	for n: int in DISTRIBUTION:
 		place(map,n)
 		check(map._try_start_event(map.travel.current_node_id,"arrival",true), "arrival N%02d" % n)
 		var event: Dictionary = map.event_state.active_event()
+		encounter_ids.append(event.id)
 		var enemy: Dictionary = map.loadout.registry.get_enemy(event.enemy_id)
 		check(event.enemy_id=="base.enemy."+DISTRIBUTION[n], "correct species N%02d" % n)
 		check(not map.encounter_dialog.fight_button.disabled and map.encounter_dialog.enemy_name.text==enemy.name, "identified and fight enabled")
@@ -62,7 +65,7 @@ func run() -> void:
 		check(map.encounter_dialog.trait_labels[0].text==enemy.presentation.traits[0] and map.encounter_dialog.trait_labels[1].text==enemy.presentation.traits[1], "two authored traits")
 		await settle()
 		check(fits(map.encounter_dialog.enemy_description), "enemy prose fits: "+enemy.name)
-		if n in [3,4,8,10]: await capture("ready-"+DISTRIBUTION[n]+"-encounter")
+		if n in [3,5,8,10]: await capture("ready-"+DISTRIBUTION[n]+"-encounter")
 		map.encounter_dialog.select_action(0)
 		map.encounter_dialog.activate_action(0)
 		check(not map.event_state.is_active() and not map.travel.paused,"retreat resumes map")
@@ -71,19 +74,19 @@ func run() -> void:
 	var fixture := original.duplicate(true)
 	fixture.encounter_cooldowns = {}
 	var today := WorldCalendar.current_day(fixture.calendar)
-	for n: int in DISTRIBUTION: fixture.encounter_cooldowns["base.map_event.wumingjiuci.encounter_n%02d" % n]=today+20
+	for id in encounter_ids: fixture.encounter_cooldowns[id]=today+20
 	check(map.loadout.restore(fixture).is_empty(),"fixture cooldowns accepted")
 	map._sync_calendar()
 	check(map.event_state.completed.size()>=11,"all sites cleared")
 	map.loadout.advance_days(19,"base.test.shrine_wait")
 	map._sync_calendar()
-	check(DISTRIBUTION.keys().all(func(n):return map.event_state.completed.has("base.map_event.wumingjiuci.encounter_n%02d" % n)),"no early respawn")
+	check(encounter_ids.all(func(id):return map.event_state.completed.has(id)),"no early respawn")
 	map.loadout.advance_days(1,"base.test.shrine_wait")
 	map._sync_calendar()
-	check(DISTRIBUTION.keys().all(func(n):return not map.event_state.completed.has("base.map_event.wumingjiuci.encounter_n%02d" % n)),"all respawn on day20")
+	check(encounter_ids.all(func(id):return not map.event_state.completed.has(id)),"all respawn on day20")
 	map.loadout.restore(original)
 	map._sync_calendar()
-	for n in [10,8,3,4]:
+	for n in [10,8,3,5]:
 		place(map,n)
 		for resource in ["hp","stamina","spirit"]: map.player_status.set_resource(resource,map.player_status.maxima[resource])
 		check(map._try_start_event(map.travel.current_node_id,"click",true),"open actual battle encounter")

@@ -70,7 +70,11 @@ func run() -> void:
 	var pending := fixture.duplicate(true)
 	pending.quests[Bounty.ID].merge({"active":"notice","line":2,"choice_pending":true,"location":Bounty.legacy_board()},true)
 	check(state.restore(pending).is_empty(),"old board pending confirmation cursor remains valid")
-	check(Bounty.command(state,path,"choose_later").is_empty(),"old board confirmation remains actionable")
+	var pending_before := state.snapshot()
+	var pending_hash := FileAccess.get_sha256(path)
+	check(not Bounty.command(state,path,"choose_later").is_empty() and state.snapshot()==pending_before and FileAccess.get_sha256(path)==pending_hash,"old board choice rejects stale location without saving")
+	state.set_map_location(Bounty.legacy_board().map_id,Bounty.legacy_board().point_id)
+	check(Bounty.command(state,path,"choose_later").is_empty() and Bounty.story(state).active=="decline","old board confirmation remains actionable at original location")
 	map.deactivate_location()
 	map.free()
 	state = null

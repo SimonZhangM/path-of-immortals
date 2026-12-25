@@ -1,4 +1,5 @@
 extends Node2D
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 ## One transient per readout. Only the material eases, never the Range or the label.
 const KEYS := ["hp", "stamina", "spirit", "cultivation"]
 const INK := [
@@ -103,7 +104,7 @@ func glow(p, r, ink, a):
 		return
 	for i in 7:
 		var w = 1.0 - i * 0.134
-		draw_circle(p, r * w, Color(ink, a * (0.039 + 0.014 * i)), true, -1, true)
+		ParticleDot.draw(self, p, r * w, Color(ink, a * (0.039 + 0.014 * i)))
 
 func flare(p, r, ink, hot, a, angle = 0.0):
 	if a < 0.002:
@@ -114,7 +115,7 @@ func flare(p, r, ink, hot, a, angle = 0.0):
 		var v = Vector2.from_angle(angle + PI * 0.25 * j) * r * (0.36 if j % 2 else 1.0 if j == 0 else 0.77)
 		var n = v.normalized().orthogonal() * minf(r * 0.23, 1.06)
 		draw_polygon([p - v, p - n, p + v, p + n], [Color(hot, 0.0), Color(Color.WHITE, a), Color(hot, 0.0), Color(Color.WHITE, a)])
-	draw_circle(p, minf(1.46, r * 0.3), Color(Color.WHITE, a), true, -1, true)
+	ParticleDot.draw(self, p, minf(1.46, r * 0.3), Color(Color.WHITE, a))
 
 func line_light(pts, ink, hot, a, scale1 = 1.0):
 	if a <= 0.004:
@@ -221,8 +222,8 @@ func draw_bar(j, e, u):
 			petal(pt, i + q * 2.0, 2.35 * r, ink, bright, a)
 		elif j == 3 and i % 4 == 1:flare(pt, 3.8 * r, ink, bright, a)
 		else:
-			draw_circle(pt, r, Color(bright, a), true, -1, true)
-			draw_circle(pt, 0.52 * r, Color(Color.WHITE, a), true, -1, true)
+			ParticleDot.draw(self, pt, r, Color(bright, a))
+			ParticleDot.draw(self, pt, 0.52 * r, Color(Color.WHITE, a))
 	glow(p, 12.0, ink, lead * 0.8)
 	flare(p, 3.5 + envelope * (7.0 if j == 3 else 4.8), ink, bright, lead, 0.11 * sin(PI * u))
 	if j == 3 and plus:

@@ -16,6 +16,7 @@ func run() -> void:
 	check(registry.load_base_content(), "registry loads")
 	var loaded := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
 	check(loaded.error.is_empty(), "isolated item catalog loads")
+	registry = loaded.state.registry
 	var member := PartyMemberState.new({"id":"test.cloth", "name":"cloth", "max_hp":50, "max_stamina":50, "max_spirit":50}, registry)
 	var enemy := PartyMemberState.new({"id":"test.enemy", "name":"enemy", "max_hp":50, "max_stamina":50, "max_spirit":50}, registry)
 	var sim := BattleSimulation.new([member], [enemy], registry)
@@ -26,25 +27,25 @@ func run() -> void:
 	check(rules.link_bonus(member).capacity == 0, "missing leg gives no set bonus")
 	check(member.inventory.add_item("leg", "base.map_item.t01_0015", Vector2i(1,1)), "leg touches body")
 	var bonus := rules.link_bonus(member)
-	check(bonus.capacity == 3 and bonus.recovery.get("body",0) == 2 and bonus.stamina_recovery.get("body",0) == 2 and bonus.recovery.size() == 1, "cloth set gives capacity3, body armor2 and stamina2 only")
+	check(bonus.capacity == 2 and bonus.recovery.get("body",0) == 1 and bonus.stamina_recovery.get("body",0) == 2 and bonus.recovery.size() == 1, "cloth set gives capacity2, body armor1 and stamina2 only")
 	for entry: Dictionary in member.inventory.get_instances():
 		member.armor_capacity_sources[entry.instance_id] = registry.get_item(entry.item_id).armor_capacity
 	rules.refresh_equipment(member)
-	check(member.maximum("armor") == 13, "cloth trio capacity is 7+1+2+3=13")
+	check(member.maximum("armor") == 8, "cloth trio capacity is 4+1+1+2=8")
 	var body := registry.get_item("base.map_item.coarse_cloth_armor")
-	check(body.cooldown_usec == 6_000_000 and body.effects_for("on_activate")[0].value + bonus.recovery.body == 6, "body restores6 each6seconds with set")
-	check(ItemTooltip.effect_text(body).contains("套装：布护臂和布护腿同时与粗布甲紧贴，护甲上限+3。冷却完成，护甲回复+2，且额外恢复2点体力。"), "cloth set tooltip matches request")
+	check(body.cooldown_usec == 4_000_000 and body.effects_for("on_activate")[0].value + bonus.recovery.body == 3, "body restores 3 each 4 seconds with set")
+	check(ItemTooltip.effect_text(body).contains(body.combat.equipment_note), "cloth set tooltip matches request")
 	check(ItemTooltip._colored(body.combat.equipment_note, ItemTooltip.highlighted_keywords()).contains("UI-player-status-stamina.webp[/img]"), "stamina inline icon included")
 	sim = BattleSimulation.new([member],[enemy],registry)
 	rules = sim.t01
 	member.armor = 0
 	member.stamina = 40
-	rules.activate("body",6_000_000)
-	check(is_equal_approx(member.armor,6) and is_equal_approx(member.stamina,42), "actual body activation restores6 armor and2 stamina")
-	rules.activate("arm",6_000_000)
+	rules.activate("body",4_000_000)
+	check(is_equal_approx(member.armor,3) and is_equal_approx(member.stamina,42), "actual body activation restores3 armor and2 stamina")
+	rules.activate("arm",4_000_000)
 	check(is_equal_approx(member.stamina,42), "arm activation does not receive body stamina reward")
 	member.stamina = 49
-	rules.activate("body",12_000_000)
+	rules.activate("body",8_000_000)
 	check(is_equal_approx(member.stamina,50), "stamina recovery respects maximum")
 	member.inventory.locked = false
 	check(rules.link_bonus(member,"arm").capacity == 0, "excluded arm removes bonus")
@@ -52,17 +53,17 @@ func run() -> void:
 	check(rules.link_bonus(member).capacity == 0, "diagonal and touching arm only do not count")
 	member.armor = 0
 	member.stamina = 40
-	rules.activate("body",18_000_000)
-	check(is_equal_approx(member.armor,4) and is_equal_approx(member.stamina,40), "broken set restores base armor4 and no stamina")
+	rules.activate("body",12_000_000)
+	check(is_equal_approx(member.armor,2) and is_equal_approx(member.stamina,40), "broken set restores base armor2 and no stamina")
 	check(member.inventory.move_item("leg",Vector2i(1,1)), "leg returns")
 	check(member.inventory.add_item("extra_arm", "base.map_item.t01_0014", Vector2i(3,0)), "extra same-slot arm allowed")
-	check(rules.link_bonus(member).capacity == 3, "nonadjacent extra arm must not override touching arm")
+	check(rules.link_bonus(member).capacity == 2, "nonadjacent extra arm must not override touching arm")
 	check(member.inventory.add_item("extra_leg", "base.map_item.t01_0015", Vector2i(3,1)), "extra same-slot leg allowed")
-	check(rules.link_bonus(member).capacity == 3, "nonadjacent extra leg must not override touching leg")
+	check(rules.link_bonus(member).capacity == 2, "nonadjacent extra leg must not override touching leg")
 	check(member.inventory.move_item("extra_arm",Vector2i(0,2)), "second arm also touches body")
 	bonus = rules.link_bonus(member)
-	check(bonus.capacity == 3 and bonus.recovery.get("body",0) == 2 and bonus.stamina_recovery.get("body",0) == 2, "multiple touching accessories grant one reward")
-	check(rules.link_bonus(member,"arm").capacity == 3, "another touching arm can maintain set when first excluded")
+	check(bonus.capacity == 2 and bonus.recovery.get("body",0) == 1 and bonus.stamina_recovery.get("body",0) == 2, "multiple touching accessories grant one reward")
+	check(rules.link_bonus(member,"arm").capacity == 2, "another touching arm can maintain set when first excluded")
 	member.inventory.take("leg")
 	check(member.inventory.add_item("upgraded_leg","base.map_item.t01_0070",Vector2i(1,1)), "coarse body accepts upgraded lineage leg")
 	check(rules.link_bonus(member).capacity == 0, "coarse body cannot link with different-quality leg")

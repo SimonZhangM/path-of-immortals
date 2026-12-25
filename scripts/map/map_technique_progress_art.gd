@@ -13,7 +13,7 @@ var status_icons: Array[TextureRect] = []
 var status_backplates: Array[TextureRect] = []
 var captions: Array[Label] = []
 var _font: SystemFont
-var _name_font: SystemFont
+var _name_font: Font
 var rank_selection: Control
 var _selected_ranks: Dictionary = {}
 var _choice_parts: Dictionary = {}
@@ -29,11 +29,8 @@ func _init() -> void:
 	stretch_mode = TextureRect.STRETCH_SCALE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_name_font = SystemFont.new()
-	_name_font.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
-	_name_font.font_weight = 400
+	_font = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+	_name_font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 	_build_contents()
 	_build_rank_selection()
 	resized.connect(_layout_contents)

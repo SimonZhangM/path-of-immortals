@@ -25,7 +25,41 @@ func finish_chat(dialog: MapClinicDialog) -> void:
 func canonical(value: Variant) -> Variant:
 	return JSON.parse_string(JSON.stringify(value))
 
+func check_late_visits() -> void:
+	var cases := [
+		["chengsuning", "overview", 2, "宗里地方多"],
+		["fangzhili", "life", 1, "沈堂主，平日在宗里"],
+		["peizhaoheng", "rules", 1, "平日在宗里"],
+		["yesongnian", "", 0, "是想跟我说说话吧"],
+	]
+	for item: Array in cases:
+		var library := NpcDialogueLibrary.new()
+		check(library.load_file("res://data/dialogues/%s.json" % item[0]) == "", "late visit library")
+		var narrative := DialogueJournal.initial()
+		narrative.flags = {"base.story.qinglan.joined": true, "base.story.qinglan.first_town_return": true,
+			"base.story.qinglanchujie.pharmacy_done": true, "base.story.qinglanchujie.residence_settled": true}
+		narrative.milestone_days = {"base.story.qinglan.joined": 12}
+		var day := 1093
+		check(DialogueJournal.visit(narrative, library, day) == "", "first visit three years later")
+		DialogueGreetings.arrive(narrative, library, {}, day)
+		var npc: Dictionary = narrative.npcs[library.definition.id]
+		for i in int(item[2]) + 1:
+			var sid: String = library.definition.welcome
+			if i > 0:
+				sid = DialogueJournal.next_segment(narrative, library, item[1], {}, day)
+				check(not sid.is_empty() and DialogueJournal.select(narrative, library, item[1], day, {}) == "", "late topic " + sid)
+			for step in 50:
+				if sid in npc.done: break
+				DialogueJournal.advance(narrative, library, day)
+			check(sid in npc.done, "late visit completes " + sid)
+		var restored := DialogueJournal.normalized(JSON.parse_string(JSON.stringify(narrative)))
+		var rows: Array = DialogueJournal.view(restored, library, {}, day + 360).rows
+		check(rows.any(func(row): return item[3] in row.text), "history retains neutral greeting " + item[0])
+		for phrase in ["刚入门", "才入门", "初来宗里", "事事赶着做完"]:
+			check(not rows.any(func(row): return phrase in row.text), "no stale assumption " + phrase)
+
 func run() -> void:
+	check_late_visits()
 	create_timer(55).timeout.connect(func(): quit(2))
 	output = "res://artifacts/qinglan-hall-chats-20261123"
 	DirAccess.make_dir_recursive_absolute(output)

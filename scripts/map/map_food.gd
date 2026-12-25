@@ -9,13 +9,13 @@ static func valid_definition(raw: Variant) -> bool:
 	if raw.get("bonus_stat") not in ["","accuracy","evasion"]: return false
 	return (raw.get("bonus_points")==0 and raw.get("duration_days")==0) if raw.bonus_stat=="" else (WorldCalendar.integer_between(raw.get("bonus_points"),1,100) and raw.get("duration_days")==1)
 
-static func valid_bonus(raw: Variant, records: Dictionary) -> bool:
+static func valid_bonus(raw: Variant, records: Dictionary, today: int) -> bool:
 	if not raw is Dictionary: return false
 	if raw.is_empty(): return true
 	if raw.size()!=3 or not raw.get("item_id") is String: return false
 	var record: Dictionary = records.get(raw.item_id,{})
 	if record.get("category")!="food" or not valid_definition(record.get("food")) or record.food.bonus_stat=="": return false
-	return WorldCalendar.integer_between(raw.get("start_day"),0,WorldCalendar.MAX_DAY-1) and WorldCalendar.integer_between(raw.get("expires_day"),1,WorldCalendar.MAX_DAY) and raw.expires_day==raw.start_day+1
+	return WorldCalendar.integer_between(raw.get("start_day"),0,today) and WorldCalendar.integer_between(raw.get("expires_day"),1,WorldCalendar.MAX_DAY) and raw.expires_day==raw.start_day+1
 
 static func modifiers(state: MapLoadoutState) -> Dictionary:
 	if state == null: return {}

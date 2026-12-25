@@ -1,6 +1,7 @@
 extends RefCounted
 ## Visible snapshots are independent from the transactional live session.
 const Files = preload("res://scripts/entry/save_file.gd")
+const TECHNIQUE_VIEW_SUFFIX := ".technique-view.cfg"
 const AUTO_PATH := "user://inventory_loadout.json"
 static var auto_path := AUTO_PATH
 
@@ -15,7 +16,10 @@ static func normalized_path(path: String) -> String:
 	return ProjectSettings.globalize_path(path).replace("\\","/").simplify_path()
 
 static func same_path(first: String, second: String) -> bool:
-	return not first.is_empty() and not second.is_empty() and normalized_path(first)==normalized_path(second)
+	if first.is_empty() or second.is_empty(): return false
+	var a := normalized_path(first)
+	var b := normalized_path(second)
+	return a.nocasecmp_to(b) == 0 if OS.get_name() == "Windows" else a == b
 
 static func is_quick(path: String) -> bool:
 	return same_path(path,quick_path())

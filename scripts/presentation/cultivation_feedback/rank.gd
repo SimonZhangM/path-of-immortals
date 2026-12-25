@@ -32,6 +32,8 @@ func mask(node,old,axis,r):
 	m.set_shader_parameter("axis",axis)
 	m.set_shader_parameter("boundary",boundary)
 
+var _particles := true
+
 func setup(header: MapStatusHeader, old_text: String, old_id: String, great: bool, tex: Texture2D):
 	whole=great
 	light=tex
@@ -71,6 +73,11 @@ func setup(header: MapStatusHeader, old_text: String, old_id: String, great: boo
 	rng.seed=69145
 	for i in 256:rngs.append(rng.randf())
 
+func set_particles(enabled: bool) -> void:
+	_particles = enabled
+	glows.visible = enabled
+	queue_redraw()
+
 func animate(clock, zoom):
 	ghost.material.set_shader_parameter("unit_scale",zoom)
 	original.material.set_shader_parameter("unit_scale",zoom)
@@ -84,13 +91,15 @@ func animate(clock, zoom):
 	if whole:
 		old_frame.modulate.a=1.-smoothstep(.56,1.21,t)
 		old_face.modulate.a=old_frame.modulate.a
-	glows.queue_redraw()
-	queue_redraw()
+	if _particles:
+		glows.queue_redraw()
+		queue_redraw()
 
 func fog(pos,sz,c,a):
 	glows.draw_texture_rect(light,Rect2(pos-sz*.5,sz),false,Color(c,a))
 
 func aura():
+	if not _particles: return
 	if t<.16 or t>2.: return
 	var s = smoothstep(.4,.82,t)*(1.-smoothstep(1.02,1.51,t))
 	fog(center,Vector2(2.9*radius+26.,53.),warm,.28*pulse)
@@ -109,6 +118,7 @@ func aura():
 		glows.draw_circle(pt2,.93,Color(warm,sin(PI*u)),true,-1.,true)
 
 func _draw():
+	if not _particles: return
 	if t<.13 or t>1.95:return
 	for i in (17 if whole else 7):
 		var seed = rngs[i]

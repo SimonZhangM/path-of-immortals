@@ -8,11 +8,11 @@
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
-  "background": "res://assets/map-quyu-xiyuanyaopo.webp",
+  "background": "res://assets/map-quyu-xiyuanyaopo.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
-    2787,
-    1568
+    2896,
+    1629
   ],
   "layout_scene": "res://scenes/maps/xiyuanyaopo_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",

@@ -73,7 +73,7 @@
         },
         {
           "speaker": "npc",
-          "text": "案上新收了几包草药，我正想叫你帮忙核一核。"
+          "text": "我正核着这几包草药呢。来，替我瞧瞧这包……"
         },
         {
           "speaker": "npc",
@@ -81,7 +81,7 @@
         },
         {
           "speaker": "npc",
-          "text": "药柜跑不了，你{player.young_address}也用不着事事赶着做完。🙂"
+          "text": "药柜跑不了。你{player.young_address}今日来，是想跟我说说话吧？🙂"
         }
       ]
     },
@@ -470,7 +470,7 @@
             },
             {
               "speaker": "player",
-              "text": "叶伯，上回在河湾救人，用上您教我的应急药粉了。"
+              "text": "叶伯，我在河湾救沈砚舟时，用上您教我的包扎法子了。"
             },
             {
               "speaker": "npc",
@@ -478,7 +478,7 @@
             },
             {
               "speaker": "player",
-              "text": "用的都是平日认得的草药，照您教的法子就地捣碎调了些，没敢乱添别的。"
+              "text": "我捣碎止血草，替他包扎，又用青藤根帮他缓了缓。他还是走不动，我就回镇请了清禾姐。"
             },
             {
               "speaker": "npc",
@@ -563,7 +563,7 @@
       "lines": [
         {
           "speaker": "player",
-          "text": "叶伯，上回在河湾救人，用上您教我的应急药粉了。"
+          "text": "叶伯，我在河湾救沈砚舟时，用上您教我的包扎法子了。"
         },
         {
           "speaker": "npc",
@@ -571,7 +571,7 @@
         },
         {
           "speaker": "player",
-          "text": "用的都是平日认得的草药，照您教的法子就地捣碎调了些，没敢乱添别的。"
+          "text": "我捣碎止血草，替他包扎，又用青藤根帮他缓了缓。他还是走不动，我就回镇请了清禾姐。"
         },
         {
           "speaker": "npc",
@@ -682,7 +682,7 @@
         },
         {
           "speaker": "player",
-          "text": "清禾姐现在可是正经大夫了，我还在药铺里打杂呢。"
+          "text": "清禾姐都能独自看诊了。我跟您学的，好像也就是些打杂的活儿。"
         },
         {
           "speaker": "npc",
@@ -1188,6 +1188,168 @@
       "requires_flags": [
         "base.story.qinglan.joined",
         "base.story.qinglan.first_town_return"
+      ],
+      "variants": [
+        {
+          "id": "settled",
+          "requires_flags": [
+            "base.story.qinglanchujie.residence_settled"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "（叶伯低头拣着药，腾出一只手来。）把那杆小秤递我一下。"
+            },
+            {
+              "speaker": "player",
+              "text": "哎。给您。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（他接过秤，忽然笑了。）这回倒真有人应了。"
+            },
+            {
+              "speaker": "player",
+              "text": "我不在的时候，您也这么喊呀？",
+              "text_female": "叶伯，我不在的时候，您也常这么喊呀？"
+            },
+            {
+              "speaker": "npc",
+              "text": "忙起来就忘了。喊完才想起，你上山去了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "住的地方怎么样？夜里睡得惯吗？"
+            },
+            {
+              "speaker": "player",
+              "text": "窗外有棵树，风吹过来，叶子沙沙地响。听着有点像家里的潮声。",
+              "text_female": "窗外有棵树。风一吹，闭上眼听着，还以为是家里的潮声呢。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那就好。我还怕你换了地方，夜里睡不踏实。"
+            },
+            {
+              "speaker": "player",
+              "text": "叶伯，趁我在，有什么要帮忙的，您尽管叫我。",
+              "text_female": "叶伯，我今儿有空。您还有什么要忙的，我来搭把手吧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那就劳你搬把椅子过来。"
+            },
+            {
+              "speaker": "player",
+              "text": "坐这儿拣药？"
+            },
+            {
+              "speaker": "npc",
+              "text": "坐这儿陪我说会儿话。药柜天天都在，你山上的事，我还没听够呢。"
+            }
+          ]
+        },
+        {
+          "id": "registered",
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "（叶伯低头拣着药，腾出一只手来。）把那杆小秤递我一下。"
+            },
+            {
+              "speaker": "player",
+              "text": "哎。给您。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（他接过秤，忽然笑了。）这回倒真有人应了。"
+            },
+            {
+              "speaker": "player",
+              "text": "我不在的时候，您也这么喊呀？",
+              "text_female": "叶伯，我不在的时候，您也常这么喊呀？"
+            },
+            {
+              "speaker": "npc",
+              "text": "忙起来就忘了。喊完才想起，你上山去了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "快说说，考核过了？"
+            },
+            {
+              "speaker": "player",
+              "text": "过了！刚在执事堂录了籍，还没顾上去看住处呢。",
+              "text_female": "过啦！才在执事堂领了身份牌，住处还没去瞧呢。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好，好。回头安顿下来了，记得给你娘捎个信。"
+            },
+            {
+              "speaker": "player",
+              "text": "叶伯，趁我在，有什么要帮忙的，您尽管叫我。",
+              "text_female": "叶伯，我今儿有空。您还有什么要忙的，我来搭把手吧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那就劳你搬把椅子过来。"
+            },
+            {
+              "speaker": "player",
+              "text": "坐这儿拣药？"
+            },
+            {
+              "speaker": "npc",
+              "text": "坐这儿陪我说会儿话。药柜天天都在，你山上的事，我还没听够呢。"
+            }
+          ]
+        }
+      ],
+      "replace_tail": 4,
+      "endings": [
+        {
+          "id": "thanks",
+          "requires_flags": [
+            "base.story.qinglanchujie.message_entrusted"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "对了，沈师兄的哥哥托我给您带句话。河湾救人的事，他让我好好谢谢您。"
+            },
+            {
+              "speaker": "npc",
+              "text": "我那天连河湾都没去，怎么还谢起我来了？"
+            },
+            {
+              "speaker": "player",
+              "text": "您教我包扎那会儿，我还嫌练得太多。那天一见血，手倒比脑子还快。",
+              "text_female": "那天我心里慌得很，手上却还记得您教的包扎法子。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（叶伯把秤砣往前推了推，嘴角还带着笑。）嗯，没白教。"
+            },
+            {
+              "speaker": "player",
+              "text": "叶伯，趁我在，有什么要帮忙的，您尽管叫我。",
+              "text_female": "叶伯，我今儿有空。您还有什么要忙的，我来搭把手吧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那就劳你搬把椅子过来。"
+            },
+            {
+              "speaker": "player",
+              "text": "坐这儿拣药？"
+            },
+            {
+              "speaker": "npc",
+              "text": "坐这儿陪我说会儿话。药柜天天都在，你山上的事，我还没听够呢。"
+            }
+          ]
+        }
       ]
     },
     "base.dialogue.yesongnian.chat.apprentice_price": {
@@ -1215,7 +1377,7 @@
         },
         {
           "speaker": "npc",
-          "text": "你跟了我这么多年，寻常药材和常用丹药，我自然按自己人的价钱算。"
+          "text": "你跟了我这么多年，铺里那几样常用药材，我自然按自己人的价钱算。"
         },
         {
           "speaker": "player",
@@ -1505,7 +1667,7 @@
         "lines": [
           {
             "speaker": "npc",
-            "text": "{player.familiar_name}？回来了！先让我瞧瞧……嗯，精神倒不错。山上的日子还过得惯吗？"
+            "text": "{player.familiar_name}？回来了！先让我瞧瞧……嗯，精神倒不错。"
           }
         ]
       },

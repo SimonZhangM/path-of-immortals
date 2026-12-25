@@ -5,10 +5,9 @@ func count_papers(p: PartyMemberState, id: String) -> int:
 
 func strike(sim: BattleSimulation, owner: PartyMemberState, target: PartyMemberState, amount: float, source: Dictionary = {}) -> Dictionary:
 	sim.t01.forced_rolls.assign([0.0,0.99,0.99,0.99,0.99])
-	return sim.t01.attack_item(owner,target,sim._definitions.keep,{"value":amount,"damage_type":"钝击"},sim.state.time_usec,source.merged({"kind":"active"}))
+	return sim.t01.attack_item(owner,target,registry.get_item("base.map_item.t01_0005"),{"value":amount,"damage_type":"钝击"},sim.state.time_usec,source.merged({"kind":"active"}))
 
-func check_catalog_v2() -> void:
-	var specs: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/talisman-preflight-20261126.json"))
+func check_catalog_v2(specs: Dictionary) -> void:
 	var shop:=MapShop.new()
 	check(shop.load_catalog("res://data/shops/qinglanzong_sect.json",loadout).is_empty(),"new shop catalog")
 	var exercised_types := {}
@@ -183,17 +182,20 @@ func check_multihit_and_reinsertion() -> void:
 	check(p.hp==0 and count_papers(p,"t0")==2,"lethal shield break does not consume")
 
 func check_passive_persistence() -> void:
-	var state: MapLoadoutState=MapLoadoutStore.candidate(loadout).state
-	state.cultivation_rank_id="base.cultivation.qi_refining";state.growth=CultivationGrowth.initial(1);state.spirit_stones=1000
-	state.inventory=InventoryState.new(registry,state.board.grid_size);state.storage=SharedStorage.new()
+	var state := paper_state()
+	if state == null: return
 	var shop:=MapShop.new()
 	check(shop.load_catalog("res://data/shops/qinglanzong_sect.json",state).is_empty(),"passive shop")
-	var path: String="res://artifacts/talisman-v2/passive-save.json"
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	check(shop.purchase(state,TAL+"xuzhangfu",6,path).is_empty(),"buy passive6")
+	var path := "res://artifacts/talisman-v2-%d/%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+	if DirAccess.make_dir_recursive_absolute(path.get_base_dir()) != OK:
+		check(false, "create isolated passive directory")
+		return
+	var error := shop.purchase(state, TAL+"xuzhangfu", 6, path)
+	check(error.is_empty(), "buy passive6: " + error)
+	if not error.is_empty(): return
 	for i in 3:
-		check(state.place(state.drag_data("storage",state.storage.entries()[0].instance_id,2),Vector2i(i,0)),"place passive stack")
-	check(state.inventory.add_item("keep","base.map_item.t01_0005",Vector2i(0,1)),"persistent keep")
+		check(state.place(state.drag_data("storage",stored_id(state,TAL+"xuzhangfu"),2),Vector2i(i,0)),"place passive stack")
+	check(state.place(state.drag_data("storage",stored_id(state,"base.map_item.t01_0005")),Vector2i(0,1)),"persistent keep")
 	check(MapLoadoutStore.save(state,path).is_empty(),"passive save initial")
 	var manager:=GameManager.new()
 	manager.registry=registry;manager.use_saved_loadout=true;manager.loadout_save_path=path
@@ -202,14 +204,14 @@ func check_passive_persistence() -> void:
 	var e:=actor();e.id="passive.enemy";e.definition.id=e.id
 	manager.party.append(p);manager.enemies.append(e)
 	manager.simulation=BattleSimulation.new([p],[e],registry)
-	manager.simulation.timeline.set_mode("keep",false)
+	manager.simulation.timeline.set_mode(p.inventory.item_at(Vector2i(0,1)),false)
 	check(manager.simulation.start(),"passive durable battle")
 	p.barrier=20
 	strike(manager.simulation,e,p,100)
 	manager._publish_simulation_events()
 	var saved: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(path))
 	check(saved.owned_units.values().count(TAL+"xuzhangfu")==4,"two automatic papers immediately persisted")
-	manager.loadout_save_path="res://artifacts/missing-passive-parent/save.json"
+	manager.loadout_save_path=path.path_join("blocked.json")
 	strike(manager.simulation,e,p,100)
 	manager._publish_simulation_events()
 	check(manager.simulation.clock.paused and not manager._pending_consumption.is_empty(),"automatic save failure pauses with pending result")
@@ -297,15 +299,42 @@ func check_manual_ui() -> void:
 	view.free();manager.free()
 
 func run() -> void:
+	var specs := preload("res://tests/fixtures/test_inputs.gd").manifest("res://docs/sources/talisman-preflight-20261126.json", "items")
+	if specs.is_empty():
+		quit(1)
+		return
 	create_timer(50).timeout.connect(func():quit(2))
 	check(registry.load_base_content(),"base registry")
 	var loaded:=MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag"))
 	check(loaded.error.is_empty(),"catalog "+loaded.error)
 	if not loaded.error.is_empty(): quit(1);return
 	loadout=loaded.state;registry=loadout.registry
-	check_catalog_v2();check_instant_effects();check_sustained_v2();check_passives_v2()
+	check_record_units()
+	check_catalog_v2(specs);check_instant_effects();check_sustained_v2();check_passives_v2()
 	check_multihit_and_reinsertion();check_passive_persistence();check_manual_ui()
 	check_shield_break_counter()
 	check_passive_eligibility()
 	print("TALISMAN V2: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)
+
+func check_record_units() -> void:
+	var expected := {"bifengfu":"可抵挡2次攻击", "ranrenfu":"每3秒施加5层附炎，共10次", "guyuanfu":"提高50%，每次最多增加6点"}
+	for code: String in expected:
+		var sim := fixture([code])
+		var owner: PartyMemberState = sim.state.teams[0][0]
+		check(sim.timeline.request("t0"), "cast sustained " + code)
+		if code == "bifengfu": sim.cultivation.dispel_one(owner, [TAL+code], 0)
+		var log := BattleLog.new()
+		log.bind(sim.state.teams)
+		var text := log.consume(sim.drain_events(), registry)
+		check(text.contains(expected[code]), "sustained effect units " + code)
+		if code == "bifengfu":
+			check(text.contains("驱散避锋符") and not text.contains("避锋符1层") and not text.contains(TAL), "dispel uses whole buff name")
+	var passive := fixture(["yuzefu"])
+	var p: PartyMemberState = passive.state.teams[0][0]
+	p.stamina = 0
+	p.spirit = 0
+	passive.talismans.dispatch(p, registry.get_item(TAL+"yuzefu").effects[0].event, 0, {})
+	passive.drain_events()
+	var metrics: Dictionary = passive.replay.item("t0").metrics
+	check(metrics.get("trigger") == 1 and metrics.get("rotation", 0) == 0 and metrics.get("spirit_restored") == 3 and metrics.get("stamina_restored") == 3, "passive paper triggers once and restores both resources")

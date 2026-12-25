@@ -185,10 +185,8 @@ func run() -> void:
 	await process_frame
 
 	# Victory drops also enter the bag immediately; the loaded map disables running.
-	var enemy := source.registry.get_enemy("base.enemy.grey_ridge_wolf")
-	if enemy.is_empty():
-		for row: Dictionary in source.registry._enemies.values():
-			if not row.get("loot",[]).is_empty(): enemy = row; break
+	var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_cliff_encounter.json"))
+	var enemy := source.registry.get_enemy(event.enemy_id)
 	var loot_ids: Array = []
 	var rolls: Array = []
 	for row: Dictionary in enemy.loot: loot_ids.append(row.item_id); rolls.append(0.0)
@@ -208,14 +206,16 @@ func run() -> void:
 	root.add_child(game)
 	game.set_process(false)
 	check(game.startup_error.is_empty(), "full bag battle starts")
-	game.simulation.state.result = "victory"
+	game.start_battle()
+	game.simulation._finish("victory", 0)
 	var flow = load("res://scripts/map/map_battle_return.gd").new()
 	flow.manager = game
 	flow._loot_rolls = rolls
-	flow.event_id = "base.map_event.capacity.encounter"
+	flow.event_id = event.id
+	flow.point_id = event.point_id
 	flow.save_path = battle_path
 	var event_registry := MapEventRegistry.new()
-	event_registry.events[flow.event_id] = {"respawn_days":20}
+	check(event_registry.configure([event], [event.point_id]).is_empty(), "full bag victory uses registered boar encounter")
 	flow.events = MapEventState.new(event_registry,{}, {})
 	check(flow._award_victory().is_empty(), "full bag victory completes without blocking result")
 	check(game.loot_summary.contains("只能行走"), "victory explains overloaded movement")

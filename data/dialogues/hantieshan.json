@@ -27,6 +27,7 @@
         "base.dialogue.hantieshan.equipment.02"
       ],
       "story": [
+        "base.dialogue.hantieshan.equipment.burr",
         "base.dialogue.hantieshan.equipment.03"
       ],
       "revisits": []
@@ -314,6 +315,48 @@
         {
           "speaker": "npc",
           "text": "（拿起一件尚未完成的护臂，用手指压了压连接处。）能好好回来，下回才能接着打。"
+        }
+      ]
+    },
+    "base.dialogue.hantieshan.equipment.burr": {
+      "topic": "equipment",
+      "label": "一根白线",
+      "requires_flags": [
+        "base.story.hantieshan.weapon_enhanced_twice"
+      ],
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "韩师傅，上回您把兵器递给我之前，拿了块布在上头来回抹。"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。"
+        },
+        {
+          "speaker": "player",
+          "text": "我还想呢，都擦得这么亮了，怎么还擦？",
+          "text_female": "我瞧着都够亮了。您还在擦什么呀？"
+        },
+        {
+          "speaker": "player",
+          "text": "（韩师傅从案边捡了截铁条，拿块旧布，顺着边沿轻轻一带。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "瞧这儿。"
+        },
+        {
+          "speaker": "player",
+          "text": "（布角牵出了一根细细的白线。）"
+        },
+        {
+          "speaker": "player",
+          "text": "有毛刺？（你凑近了些，刚伸出手，铁条就往里挪了半尺。）"
+        },
+        {
+          "speaker": "npc",
+          "text": "我拿布试，就是怕你拿手试。"
         }
       ]
     },

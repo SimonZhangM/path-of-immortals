@@ -51,7 +51,7 @@
       {"action": "exit", "label": "退出游戏", "y": 627, "height": 151}
     ]
   },
-  "version": "版本 v0.1",
-  "version_rect": [2240, 1365, 270, 40],
+  "version": "试玩版 v0.1.0",
+  "version_rect": [2170, 1365, 340, 40],
   "version_font_size": 23
 }

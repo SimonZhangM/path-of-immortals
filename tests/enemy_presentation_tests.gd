@@ -81,25 +81,16 @@ func run() -> void:
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
 	check(player.configure(registry, config).is_empty(), "actual map player snapshot configured")
 	for index in 3:
-		var id: String = ENEMY if index == 0 else "base.enemy.wild_dog"
+		var id: String = ENEMY if index == 0 else GameManager.ENEMY_ID
 		var scene = load("res://scenes/main/main.tscn").instantiate()
 		var manager: GameManager = scene.get_node("GameManager")
 		manager.enemy_id = id
-		if index > 0:
-			manager.registry = LegacyCombatFixture.SampleRegistry.new()
 		manager.use_saved_loadout = false
 		manager.player_snapshot = player.battle_snapshot()
-		# Third scene supplies a second enemy's distinct background in memory only.
-		var custom_background := index == 2
-		if custom_background:
+		# Test the fallback on a private copy. Do not register another enemy.
+		if index == 1:
 			manager.ready.connect(func():
-				var dog := manager.registry.get_enemy(id).duplicate(true)
-				dog.id = "base.enemy.test_background"
-				dog.presentation = definition.presentation.duplicate(true)
-				dog.presentation.battle_background = "res://assets/inv-background.webp"
-				check(manager.registry.register_enemy(dog), "second enemy background accepted")
-				manager.enemy_id = dog.id
-				manager.enemies[0].definition = dog
+				manager.registry._enemies[id].erase("presentation")
 			)
 		root.add_child(scene)
 		await settle()
@@ -110,8 +101,8 @@ func run() -> void:
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
 				root.get_texture().get_image().save_png("res://artifacts/enemy-master-battle.png")
-		elif custom_background:
-			check(ui._backdrop.texture.resource_path == "res://assets/inv-background.webp", "second enemy gets its own configured background")
+		elif index == 2:
+			check(ui._backdrop.texture.resource_path == EnemyPresentation.background_path(registry.get_enemy(id)) and ui._backdrop.texture.resource_path != BACKGROUND, "second enemy gets its own configured background")
 		else:
 			check(ui.battle_background_path.is_empty() and ui._backdrop.texture is GradientTexture2D, "unconfigured test enemy never inherits pig background")
 		scene.queue_free()

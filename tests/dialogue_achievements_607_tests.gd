@@ -209,7 +209,7 @@ func test_a1_dialogue_runtime() -> void:
 
 	# Verify MapClinicDialog passes calendar day to DialogueJournal.view AND A4 detached scroll guard
 	var detached_dialog := MapClinicDialog.new()
-	detached_dialog._scroll_to_latest(0)
+	detached_dialog._scroll_to_latest(0, 0)
 	# A4: detached MapClinicDialog._scroll_to_latest does not crash (engine errors fail the runner).
 	root.add_child(detached_dialog)
 	var status := MapPlayerStatus.new()

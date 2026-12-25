@@ -45,6 +45,17 @@ func run() -> void:
 	state.growth.progress=0
 	entry=HomecomingQuest.display_entry(state,{})
 	check(entry.objectives.map(func(row): return row.id)==ids and entry.objectives.all(func(row): return row.completed),"actual qi retains both completed goals after progress resets")
-	check(entry.has_locked_next,"unimplemented report-to-mother stays locked")
+	check(entry.has_locked_next and not HomecomingQuest.rejoice_available(state),"realm alone does not unlock the report")
+	state.narrative.flags[HomecomingQuest.FIRST_QI_FLAG]=true
+	state.growth.layer=1
+	check(HomecomingQuest.rejoice_available(state) and "炼气一层" in HomecomingQuest.event("rejoice",state).lines[3],"verified first qi preserves the normal report")
+	state.growth.layer=3
+	entry=HomecomingQuest.display_entry(state,{"introductions":{"rejoice":"一层","late_report":"长进"}})
+	check(entry.stage_id=="rejoice" and entry.introductions.rejoice=="长进" and "一层" not in str(HomecomingQuest.event("rejoice",state).lines),"late report reflects current progress")
+	state.growth.roots=[]
+	var test := QinglanDepartureQuest.event("root_test_other",state)
+	check("没显出" in test.lines[5] and "都能学" in test.lines[8] and "你有灵根" not in HomecomingQuest.event("guidance",state).lines[1],"no affinity still permits study")
+	for bad in [{"1":""},{"-1":"错"},{"01":"错"},{"2":"错"},[]]:
+		check(not HomecomingQuest.prologue_lines_error({"lines":["一","二"],"no_root_lines":bad}).is_empty(),"reject bad alternate line mapping")
 	print("HOMECOMING OBJECTIVES: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)

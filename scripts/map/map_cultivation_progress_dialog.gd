@@ -11,10 +11,12 @@ const INK := MapCultivationDialog.INK
 # Re-measure these two edges when the stage-two background is replaced.
 const STATUS_DESCRIPTION_BAND := Vector2(184,250)
 const SECTION_HEADING_RECTS := [Rect2(1033,250,200,36),Rect2(1033,418,200,36)]
-const INFO_FRAME_RECTS := [Rect2(863,306,175,61),Rect2(1047,306,175,61),Rect2(1231,306,176,61)]
+# Mountain, Taiji and hourglass are baked into the artwork at y ≈ 332.5.
+const INFO_FRAME_RECTS := [Rect2(863,302,175,61),Rect2(1047,302,175,61),Rect2(1231,302,176,61)]
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
+var scenery := preload("res://scripts/presentation/cultivation_site_vfx/stilling.gd").new()
 var inner_frame: TextureRect
 var heading: Label
 var description: Label
@@ -48,9 +50,9 @@ var pause_note: Label
 var technique_choice: MapTechniqueChoiceDialog
 var session: MapCultivationSession
 var _geometry: Array[Control]=[]
-var _kai:=SystemFont.new()
-var _hei:=SystemFont.new()
-var _harmony:=SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _harmony: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 
 class TechniqueSlot extends Button:
 	func _draw() -> void:
@@ -65,10 +67,6 @@ func _init() -> void:
 	mouse_filter=MOUSE_FILTER_STOP
 	texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
-	_kai.font_names=PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_hei.font_names=PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
-	_harmony.font_names=PackedStringArray(["HarmonyOS Sans SC","鸿蒙简体","sans-serif"])
-	_harmony.font_weight=400
 	var shade:=ColorRect.new()
 	shade.color=Color(0.01,0.02,0.03,0.65)
 	shade.mouse_filter=MOUSE_FILTER_IGNORE
@@ -85,6 +83,7 @@ func _init() -> void:
 	var fade:=ShaderMaterial.new()
 	fade.shader=MapCultivationDialog.ILLUSTRATION_FADE
 	illustration.material=fade
+	illustration.add_child(scenery)
 	inner_frame=_image(FRAME)
 	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
 	var inner_atlas:=AtlasTexture.new()
@@ -108,8 +107,7 @@ func _init() -> void:
 		label.add_theme_font_override("font",_harmony)
 		label.set_meta("center_visible_text",true)
 		label.set_meta("ink_center_offset",-1.0)
-	# The refreshed artwork omits the three inner outlines. Preserve their old
-	# local geometry, translated down with the enclosing frame by 13 source px.
+	# Keep each outline and its text centered on the printed icon.
 	for rect: Rect2 in INFO_FRAME_RECTS:
 		var panel:=Panel.new()
 		panel.mouse_filter=MOUSE_FILTER_IGNORE
@@ -120,9 +118,9 @@ func _init() -> void:
 		panel.add_theme_stylebox_override("panel",style)
 		_place(panel,rect)
 		info_frames.append(panel)
-	location_label=_label("",Rect2(912,311,122,50),21,HORIZONTAL_ALIGNMENT_CENTER)
-	mode_label=_label("",Rect2(1100,311,119,50),21,HORIZONTAL_ALIGNMENT_CENTER)
-	duration_label=_label("",Rect2(1284,311,120,50),21,HORIZONTAL_ALIGNMENT_CENTER)
+	location_label=_label("",Rect2(912,307,122,50),21,HORIZONTAL_ALIGNMENT_CENTER)
+	mode_label=_label("",Rect2(1100,307,119,50),21,HORIZONTAL_ALIGNMENT_CENTER)
+	duration_label=_label("",Rect2(1284,307,120,50),21,HORIZONTAL_ALIGNMENT_CENTER)
 	_label("已修炼天数",Rect2(916,460,130,34),21)
 	_label("修为进度",Rect2(916,525,130,34),22)
 	_label("功法进度",Rect2(916,606,130,34),22)
@@ -145,7 +143,9 @@ func _init() -> void:
 	technique_slot_plus.add_theme_color_override("font_color",Color("f4d47c"))
 	technique_slot_image=_image(Rect2(412,408.5,96,96))
 	technique_slot_caption = _label("选择功法", Rect2(390,516,140,30), 21, HORIZONTAL_ALIGNMENT_CENTER)
-	technique_slot_caption.add_theme_color_override("font_color", Color("f4d47c"))
+	technique_slot_caption.add_theme_color_override("font_color", Color("ffdf90"))
+	technique_slot_caption.add_theme_color_override("font_outline_color", Color("17100b"))
+	technique_slot_caption.add_theme_constant_override("outline_size", 5)
 	technique_slot_image.hide()
 	technique_slot.pressed.connect(func(): technique_requested.emit())
 	board_button=_button(Rect2(833,697,197,98))
@@ -244,6 +244,7 @@ func present(value: MapCultivationSession) -> void:
 	mode_label.text=session.mode_name
 	duration_label.text="持续%d天" % session.duration_days
 	refresh()
+	scenery.present(self)
 	show()
 	_layout()
 
@@ -251,10 +252,13 @@ func refresh() -> void:
 	if session==null: return
 	var complete:=session.elapsed_days>=session.duration_days
 	heading.text="修炼已满" if complete else ("准备修炼" if not session.started else ("修炼暂停" if session.paused else "修炼中"))
-	day_label.text="%d/%d天" % [session.elapsed_days,session.duration_days]
-	if session.loadout!=null: day_label.text="%s/%d天" % [CultivationGrowth.display(session.elapsed_days+int(session.loadout.growth.get("day_usec",0))/60000000.0),session.duration_days]
-	day_bar.ratio=float(session.elapsed_days)/maxi(1,session.duration_days)
-	if session.loadout!=null and not complete: day_bar.ratio+=(int(session.loadout.growth.get("day_usec",0))/60000000.0)/maxi(1,session.duration_days)
+	var usec := 0 if complete or session.loadout == null else int(session.loadout.growth.get("day_usec", 0))
+	# Count only completed tenths. Rounding the last seconds up suggests the run has ended.
+	day_label.text = "%d/%d天" % [session.elapsed_days, session.duration_days]
+	if usec > 0:
+		day_label.text = "%d.%d/%d天" % [session.elapsed_days, usec / 6000000, session.duration_days]
+	day_label.set_meta("source_font_size", 16 if session.duration_days >= 10 else 20)
+	day_bar.ratio = (session.elapsed_days + usec / 60000000.0) / maxi(1, session.duration_days)
 	cultivation_caption.text=session.cultivation_progress.get("caption","")
 	cultivation_bar.ratio=session.cultivation_progress.get("ratio",0.0)
 	cultivation_percent.text="＋"+CultivationGrowth.display(session.cultivation_gain/100.0)
@@ -264,14 +268,30 @@ func refresh() -> void:
 	technique_percent.text="—" if technique.is_empty() else "＋"+CultivationGrowth.display(session.displayed_gain())
 	cultivation_status.text=session.status("cultivation")
 	technique_status.text=session.status("technique")
-	pause_caption.text="开始修炼" if not session.started else ("继续修炼" if session.paused else "暂停修炼")
-	pause_note.text="开始本次修行" if not session.started else ("接续当前修行" if session.paused else "暂歇片刻")
-	pause_button.disabled=complete
+	cultivation_status.add_theme_color_override("font_color", Color("bad1da") if session.error.is_empty() else Color("ffb9a8"))
+	pause_caption.text = "开始修炼" if not session.started else ("继续修炼" if session.paused else "暂停修炼")
+	pause_note.text = "开始本次修行" if not session.started else ("接续当前修行" if session.paused else "暂歇片刻")
+	if complete:
+		pause_caption.text = "时段已满"
+		pause_note.text = "可结束修炼"
+	for button in [pause_button, board_button, technique_slot]:
+		button.disabled = complete or (button == technique_slot and session.last_day_in_progress())
+		button.mouse_default_cursor_shape = CURSOR_ARROW if button.disabled else CURSOR_POINTING_HAND
+	pause_caption.modulate = Color.GRAY if complete else Color.WHITE
+	board_caption.modulate = pause_caption.modulate
 	technique_slot.visible = session.mode_id != "cultivation"
 	technique_slot_plus.visible=technique_slot.visible and technique.is_empty()
 	technique_slot_image.visible=technique_slot.visible and not technique.is_empty()
-	technique_slot_caption.visible = technique_slot.visible
-	technique_slot_caption.text = "选择功法" if technique.is_empty() else "调整本次修习"
+	technique_slot_caption.text = "选择功法" if technique.is_empty() else ""
+	if complete:
+		technique_slot_caption.text = "本次修习"
+	elif session.last_day_in_progress():
+		technique_slot_caption.text = "最后一日"
+	elif session.waiting_for_books:
+		technique_slot_caption.text = "选择功法"
+	elif session._selection_pending:
+		technique_slot_caption.text = "次日起更换"
+	technique_slot_caption.visible = technique_slot.visible and not technique_slot_caption.text.is_empty()
 	if not technique.is_empty():
 		var icon_path := str(technique.get("icon",""))
 		technique_slot_image.texture=load(icon_path) if not icon_path.is_empty() and ResourceLoader.exists(icon_path) else null

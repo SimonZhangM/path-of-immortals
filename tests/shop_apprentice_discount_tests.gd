@@ -119,6 +119,8 @@ func run() -> void:
 	check(dialog.apprentice_badge.visible and dialog.apprentice_label.text=="学徒待遇","herbalist benefit badge")
 	check(dialog.apprentice_badge.get_theme_stylebox("panel","TooltipPanel")==map.calendar_readout.get_theme_stylebox("panel","TooltipPanel"),"simple tooltip matches existing style")
 	check(dialog.apprentice_badge.tooltip_text.contains("八折") and dialog.apprentice_label.mouse_filter==Control.MOUSE_FILTER_IGNORE,"authored benefit explanation")
+	var tip: String = dialog.apprentice_badge.tooltip_text
+	check("正在" not in tip and "丹药" not in tip and ["止血草","青藤根","苦艾叶","溪露苔"].all(func(herb): return herb in tip),"benefit describes the four discounted herbs even after departure")
 	# Shortfall warning color takes precedence over discount green when balance cannot cover the discounted total.
 	map.loadout.spirit_stones = 47
 	dialog.refresh_checkout()

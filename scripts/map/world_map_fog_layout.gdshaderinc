@@ -2,16 +2,19 @@
 const int COUNT = 11;
 const vec2 cell = vec2(767.0, 559.0);
 const vec2 grid = vec2(3.0, 4.0);
-const vec2 origins[COUNT] = {
-	vec2(927.0, 704.0),
-	vec2(819.0, 716.0),
-	vec2(945.0, 757.0),
-	vec2(1022.0, 703.0),
-	vec2(1157.0, 750.0),
-	vec2(1189.0, 730.0),
-	vec2(1081.0, 598.0),
-	vec2(1232.0, 641.0),
-	vec2(1202.0, 509.0),
-	vec2(1015.0, 804.0),
-	vec2(1003.0, 835.0)
-};
+vec2 fog_tile_origin(int tile_index) {
+	const vec2 origins[COUNT] = {
+		vec2(927.0, 704.0),
+		vec2(819.0, 716.0),
+		vec2(945.0, 757.0),
+		vec2(1022.0, 703.0),
+		vec2(1157.0, 750.0),
+		vec2(1189.0, 730.0),
+		vec2(1081.0, 598.0),
+		vec2(1232.0, 641.0),
+		vec2(1202.0, 509.0),
+		vec2(1015.0, 804.0),
+		vec2(1003.0, 835.0)
+	};
+	return origins[tile_index];
+}

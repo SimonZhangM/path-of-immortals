@@ -1,5 +1,7 @@
 extends Control
 
+signal close_requested
+
 const Settings = preload("res://scripts/settings/game_settings.gd")
 const SettingsInput = preload("res://scripts/settings/settings_input.gd")
 
@@ -33,8 +35,10 @@ var plus_button: Button
 var minus_button: Button
 var footer: CenterContainer
 var close_keys: Label
+var close_button: TextureButton
 var shade: ColorRect
 var zoom_index := 0
+@onready var settings := get_node_or_null("/root/GameSettings")
 var zoom_levels: Array[float] = []
 var dragging := false
 var _pointer_down := false
@@ -111,19 +115,18 @@ func _init() -> void:
 	stage.add_child(sidebar)
 	_build_zoom_control()
 	_build_footer()
+	_build_close_button()
 	resized.connect(_layout)
 	visibility_changed.connect(_end_drag)
 	visibility_changed.connect(func(): set_process(is_visible_in_tree()))
 
 func _ready() -> void:
 	set_process(is_visible_in_tree())
-	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null and not settings.settings_changed.is_connected(_refresh_shortcut_hints):
 		settings.settings_changed.connect(_refresh_shortcut_hints)
 	_refresh_shortcut_hints()
 
 func _exit_tree() -> void:
-	var settings := get_node_or_null("/root/GameSettings")
 	if settings != null and settings.settings_changed.is_connected(_refresh_shortcut_hints):
 		settings.settings_changed.disconnect(_refresh_shortcut_hints)
 
@@ -235,6 +238,26 @@ func _build_footer() -> void:
 			group.add_child(close_keys)
 		group.add_child(_footer_label(hints[index][1],font,27))
 
+func _build_close_button() -> void:
+	close_button = TextureButton.new()
+	close_button.name = "CloseWorldMap"
+	close_button.texture_normal = load("res://assets/UI-battle-record-close.webp")
+	close_button.ignore_texture_size = true
+	close_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	close_button.position = Vector2(2334, 42)
+	close_button.size = Vector2(76, 76)
+	close_button.focus_mode = FOCUS_NONE
+	close_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	var mask := BitMap.new()
+	mask.create_from_image_alpha(close_button.texture_normal.get_image(), 0.1)
+	close_button.texture_click_mask = mask
+	for sig in [close_button.mouse_entered, close_button.mouse_exited, close_button.button_down, close_button.button_up]:
+		sig.connect(func():
+			close_button.self_modulate = Color(0.85, 0.85, 0.85) if close_button.is_pressed() else (Color(1.12, 1.12, 1.12) if close_button.is_hovered() else Color.WHITE))
+	close_button.pressed.connect(func():
+		if is_visible_in_tree(): close_requested.emit())
+	stage.add_child(close_button)
+
 func _footer_label(text: String, font: Font, font_size: int) -> Label:
 	var label := Label.new()
 	label.text = text
@@ -271,7 +294,7 @@ func present(map_id: String = "", visited: Dictionary = {}, first_arrival := fal
 	sidebar.hide()
 	show()
 	_layout()
-	_apply_zoom(map_window.size*0.5,maxi(0,zoom_levels.size()-3))
+	_apply_zoom(map_window.size*0.5,maxi(0,zoom_levels.size()-3),false)
 	location_marker.visible = is_location_discovered(player_location_id)
 	map_image.position = map_window.size*0.5-player_world_position*zoom_levels[zoom_index]
 	if not player_location_id.is_empty():
@@ -357,13 +380,15 @@ func _layout() -> void:
 	stage.scale = Vector2.ONE*factor
 	stage.position = area.get_center()-FRAME_BOUNDS.get_center()*factor
 
-func _apply_zoom(anchor: Vector2, next_index: int) -> void:
+func _apply_zoom(anchor: Vector2, next_index: int, user_input := true) -> void:
 	if zoom_levels.is_empty(): return
 	var old_size := map_image.size
 	var point := (anchor-map_image.position)/old_size if old_size.x > 0 and old_size.y > 0 else Vector2(0.5,0.5)
 	zoom_index = clampi(next_index,0,zoom_levels.size()-1)
 	var source := map_image.texture.get_size()
 	map_image.size = source*zoom_levels[zoom_index]
+	if user_input and map_image.size != old_size and is_visible_in_tree() and settings != null:
+		settings.request_smooth_frames()
 	map_image.position = anchor-point*map_image.size
 	_clamp_map()
 	_sync_star()

@@ -18,6 +18,10 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size=Vector2i.ZERO
 	root.size=Vector2i(1920,1080)
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
+		check(false,"create isolated save directory")
+		quit(1)
+		return
 	MapLoadoutStore.GameSaveSession.index_path=OUT+"index.json"
 	MapLoadoutStore.GameSaveSession.clear_selection()
 	var map=load("res://scenes/maps/xiyuanyaopo.tscn").instantiate()
@@ -53,12 +57,17 @@ func run() -> void:
 	map.travel.map_position=point.position
 	map.travel.stop_at_current_node()
 	map.player.position=point.position
-	check(map._try_start_event(POINT,"arrival",true),"arriving opens popup")
+	var opened: bool = map._try_start_event(POINT,"arrival",true)
+	check(opened,"arriving opens popup")
+	if not opened:
+		await finish(map)
+		return
 	await settle()
 	var dialog: MapGatheringDialog=map.gathering_dialog
 	check(dialog.heading.text=="岩荫草丛" and dialog.herb_name.text=="止血草","place and herb copy")
-	check(dialog.location_illustration.texture.resource_path==event.presentation.illustration,"adopted user image")
-	check(dialog.location_illustration.texture.get_image().has_mipmaps(),"image mipmaps")
+	var illustration := dialog.location_illustration.texture
+	check(illustration != null and illustration.resource_path==event.presentation.illustration,"adopted user image")
+	check(illustration != null and illustration.get_image().has_mipmaps(),"image mipmaps")
 	check(dialog.location_frame.z_index>dialog.location_illustration.z_index,"inner frame above illustration")
 	for i in 3:
 		dialog.select_method(i)
@@ -82,6 +91,9 @@ func run() -> void:
 		check(state.advance_days(30,"test.n21_30").is_empty(),"advance30")
 		map._sync_calendar(false)
 		check(not MapGatheringRewards.depleted(state,event) and not map.event_state.completed.has(EVENT),"new node restores")
+	await finish(map)
+
+func finish(map: Node) -> void:
 	MapLoadoutStore.SaveMetadata.stop()
 	map.queue_free()
 	await settle()
@@ -107,7 +119,8 @@ func verify_quest_gate(map: Node) -> void:
 	intro.quests[HerbQuest.ID].location=HerbQuest.data.clinic.duplicate(true)
 	check(state.restore(intro).is_empty(),"restore unfinished introduction")
 	check(not map.event_state.target_available(POINT) and map.sign_motion.signs[POINT].finished,"last line still locks source until dialogue ends")
-	check(HerbQuest.command(state,OUT+"acceptance.json","advance").is_empty(),"finish actual introduction command")
+	var result := HerbQuest.command(state,OUT+"acceptance.json","advance")
+	check(result.is_empty(),"finish actual introduction command: "+result)
 	check(HerbQuest.accepted(state) and state.narrative.flags[HerbQuest.ACCEPTED_FLAG],"acceptance rebuilds access flag")
 	check(map.event_state.target_available(POINT) and not map.sign_motion.signs[POINT].finished,"acceptance opens source and sign immediately")
 	var old:=state.snapshot()

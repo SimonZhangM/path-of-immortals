@@ -1,0 +1,45 @@
+{
+  "source_size": [1672, 941],
+  "viewport_fraction": [0.94, 0.84],
+  "frame": "res://assets/UI-game-systemsetup.webp",
+  "frame_offset_y": 20,
+  "heading_icon": "res://assets/UI-map-scrollstar.webp",
+  "button_normal": "res://assets/UI-start-button3.webp",
+  "button_hover": "res://assets/UI-start-button2.webp",
+  "close_icon": "res://assets/UI-battle-record-close.webp",
+  "title": "制作名单",
+  "work_title": "苍澜界",
+  "subtitle": "凡尘尽处 · 仙途始于苍澜",
+  "studio": "",
+  "studio_label": "出品",
+  "creator_heading": "制作与开发",
+  "creators": [
+    {"role": "独立制作（策划 · 程序 · 统筹）", "name": "一叶可知舟"}
+  ],
+  "tools_heading": "创作辅助工具",
+  "tools": [
+    {"role": "美术图片辅助", "name": "ChatGPT"},
+    {"role": "程序开发辅助", "name": "Codex"},
+    {"role": "音乐创作辅助", "name": "Suno"},
+    {"role": "对话与校验辅助", "name": "Gemini Neon"}
+  ],
+  "thanks_heading": "特别鸣谢",
+  "thanks": [
+    "谨向我的夫人与孩子致以最深的感谢——感谢一路以来的理解、陪伴与支持。"
+  ],
+  "licenses_heading": "引擎与字体声明",
+  "licenses": [
+    {
+      "name": "Godot Engine",
+      "description": "本游戏基于 Godot Engine 构建，引擎及随包开源组件遵循 MIT 等开源许可。"
+    },
+    {
+      "name": "HarmonyOS Sans",
+      "description": "本游戏界面采用 HarmonyOS Sans 字体（版权归 Huawei Device Co., Ltd. 所有），依据其字体许可协议分发使用。"
+    },
+    {
+      "name": "Noto Color Emoji",
+      "description": "本游戏对白表情采用 Google Noto Color Emoji 字体，遵循 SIL Open Font License 1.1 开源许可分发使用。"
+    }
+  ]
+}

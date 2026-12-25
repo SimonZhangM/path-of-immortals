@@ -28,13 +28,18 @@ func admit(library: CultivationLibrary, book_id: String) -> bool:
 func practice_value(book_id: String) -> float:
 	return float(practice.get(book_id, 0.0))
 
+# Stay below the point where float spacing exceeds one hundredth, before
+# converting a saved value to integer hundredths.
+static func valid_practice(amount: Variant) -> bool:
+	return (amount is int or amount is float) and is_finite(float(amount)) and amount >= 0 and amount < (1 << 45)
+
 # A designated training site supplies an explicit award. Rates and level
 # thresholds are intentionally unset; accumulating progress never grants levels.
 func add_site_practice(library: CultivationLibrary, book_id: String, amount: float, site: Dictionary) -> bool:
 	if library == null or not library.books.has(book_id): return _reject("未知功法：" + book_id)
 	if site.get("type") != "cultivation" or not str(site.get("id", "")).begins_with("base.map_event."): return _reject("只能在指定修炼场所累计修炼度")
 	if not is_admitted(book_id): return _reject("功法尚未入门")
-	if not is_finite(amount) or amount <= 0 or not is_finite(practice_value(book_id) + amount): return _reject("修炼度无效")
+	if not is_finite(amount) or amount <= 0 or not valid_practice(practice_value(book_id) + amount): return _reject("修炼度无效")
 	practice[book_id] = practice_value(book_id) + amount
 	error = ""
 	return true
@@ -125,7 +130,7 @@ func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 	for id: Variant in data.get("practice", {}):
 		if not id is String: return _reject("修炼度存档无效")
 		var amount: Variant = data.practice[id]
-		if not library.books.has(id) or not (amount is int or amount is float) or not is_finite(float(amount)) or amount < 0: return _reject("修炼度存档无效")
+		if not library.books.has(id) or not valid_practice(amount): return _reject("修炼度存档无效")
 		candidate.practice[id] = float(amount)
 	for id: Variant in data.learned:
 		if not id is String or not library.books.has(id): return _reject("学习存档包含未知功法：" + str(id))
@@ -152,6 +157,7 @@ func restore(data: Dictionary, library: CultivationLibrary, realm: int) -> bool:
 			# achieved stages and all working choices; loading itself writes no file.
 			if not library.branch_unavailable_reason(id, int(stage), choice).is_empty(): continue
 			if not candidate.choose(library, id, int(stage), choice): return _reject("学习分支存档无效")
+	CultivationGrowth.settle_practice(library, candidate, realm)
 	var primary: Variant = data.get("primary_book_id", "")
 	if not primary is String or (not primary.is_empty() and not candidate.is_admitted(primary)): return _reject("主修功法记录无效")
 	candidate.primary_book_id = primary

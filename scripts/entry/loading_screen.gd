@@ -179,8 +179,7 @@ func _label(node_name: String, text: String, rect: Rect2, font_size: int) -> Lab
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	label.z_index = 30
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	var bold := FontVariation.new()
 	bold.base_font = font
 	bold.variation_embolden = 0.5

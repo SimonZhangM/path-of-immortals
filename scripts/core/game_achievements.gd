@@ -7,6 +7,14 @@ const ROCK_APE := "base.enemy.yanbilingyuan"
 const APE_FRUIT := "base.organ.yanbilingyuan_shanlingguo"
 const FRUIT_DROP := "base.material.yanbilingyuan_shanlingguo"
 const BONUSES := ["hp_flat", "stamina_flat", "spirit_flat", "resource_bp", "cultivation_bp", "experience_bp", "damage_bp", "crit_bp", "evasion_bp", "alchemy_bp", "hp_regen_bp", "stamina_regen_bp", "spirit_regen_bp"]
+const LEDGER_VERSION := 2
+# Frozen v1 omission list. Future additions must not reinterpret old receipts.
+const V1_MISSING_ENEMIES := [
+	"base.enemy.jinsuilinghuang", "base.enemy.xianlinglingdiao",
+	"base.enemy.libeilingxie", "base.enemy.shouheweng",
+	"base.enemy.yineqiaojia", "base.enemy.taiyilinge",
+	"base.enemy.zhaoyinglingbang", "base.enemy.tieeyanhuan",
+]
 const LIMIT := 9000000000000000
 static var _data: Dictionary = {}
 
@@ -58,11 +66,13 @@ static func registry_error(registry: ContentRegistry) -> String:
 	for id: String in catalog().book_ids:
 		if not registry.library.books.has(id): return "成就引用未知功法："+id
 	for id: String in catalog().enemy_rules:
-		if registry.get_enemy(id).is_empty(): return "成就引用未知敌人："+id
+		if not registry.has_enemy(id): return "成就引用未知敌人："+id
+	for id: String in registry.enemy_ids():
+		if not catalog().enemy_rules.has(id): return "敌人缺少成就统计规则："+id
 	return ""
 
 static func initial() -> Dictionary:
-	var result := {"version":1,"counters":{},"sets":{},"unlocked":{},"advanced":{},"receipts":{},"experience_remainder":0,"cultivation_remainder":0,"recovery_usec":0,"recovery_fraction":{"hp":0,"stamina":0,"spirit":0},"trial_best_usec":0}
+	var result := {"version":LEDGER_VERSION,"counters":{},"sets":{},"unlocked":{},"advanced":{},"receipts":{},"experience_remainder":0,"cultivation_remainder":0,"recovery_usec":0,"recovery_fraction":{"hp":0,"stamina":0,"spirit":0},"trial_best_usec":0}
 	for key: String in COUNTERS: result.counters[key] = 0
 	for key: String in SETS: result.sets[key] = {}
 	return result
@@ -70,7 +80,7 @@ static func initial() -> Dictionary:
 static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary: return false
 	if raw.is_empty(): return true
-	if raw.get("version") != 1: return false
+	if raw.get("version") != 1 and raw.get("version") != LEDGER_VERSION: return false
 	for key: Variant in raw:
 		if key not in initial(): return false
 	for key in ["counters","sets","unlocked","receipts","recovery_fraction"]:
@@ -101,7 +111,7 @@ static func valid(raw: Variant) -> bool:
 		if key not in ["hp","stamina","spirit"] or not integer(raw.recovery_fraction[key],9999): return false
 	return true
 
-static func normalized(raw: Dictionary) -> Dictionary:
+static func normalized(raw: Dictionary, battle_rewards: Dictionary) -> Dictionary:
 	var result := initial()
 	if raw.is_empty(): return result
 	for key: String in raw: result[key] = raw[key].duplicate(true) if raw[key] is Dictionary else raw[key]
@@ -113,6 +123,14 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	for key in ["hp","stamina","spirit"]:
 		if not result.recovery_fraction.has(key): result.recovery_fraction[key] = 0
 	for receipt: Dictionary in result.unlocked.values(): receipt.day = int(receipt.day)
+	if result.version == 1:
+		# Both ledgers have been validated. Neither records HP loss or a claim.
+		for battle_id: String in battle_rewards:
+			var enemy_id: String = battle_rewards[battle_id].enemy_id
+			if enemy_id in V1_MISSING_ENEMIES and result.receipts.get("battle:" + battle_id, false):
+				result.counters.kills = mini(LIMIT, result.counters.kills + 1)
+				result.sets.enemy_kinds[enemy_species(enemy_id)] = true
+		result.version = LEDGER_VERSION
 	return result
 
 static func restore_activity_history(state, saved_sets: Dictionary, owned: Dictionary) -> void:
@@ -161,7 +179,7 @@ static func reconcile(state, playtime_ms := -1, _legacy := false) -> bool:
 	if state.achievements.is_empty(): state.achievements = initial()
 	var ledger: Dictionary = state.achievements
 	var changed := false
-	if playtime_ms >= 0 and playtime_ms > int(ledger.counters.playtime_ms):
+	if integer(playtime_ms) and playtime_ms > int(ledger.counters.playtime_ms):
 		ledger.counters.playtime_ms = playtime_ms
 		changed = true
 	return changed
@@ -172,6 +190,11 @@ static func claim(state, tier_id: String) -> String:
 		for tier: Dictionary in row.tiers:
 			if tier.id != tier_id: continue
 			if not tier.available: return "该成就尚未开放。"
+			# A completed card stays current until the player explicitly advances it.
+			for earlier: Dictionary in row.tiers:
+				if earlier.id == tier_id: break
+				if earlier.available and not state.achievements.advanced.has(earlier.id):
+					return "请先领取并切换上一档成就。"
 			if metric(state, row) < int(tier.target): return "尚未达到成就条件。"
 			state.achievements.unlocked[tier_id] = {"day": WorldCalendar.current_day(state.calendar), "legacy": false}
 			return ""
@@ -193,12 +216,18 @@ static func advance_tier(state, tier_id: String) -> String:
 		return ""
 	return "该档位不是当前显示的成就。"
 
+static func has_inactive_receipts(ledger: Dictionary) -> bool:
+	for row: Dictionary in catalog().entries:
+		for tier: Dictionary in row.tiers:
+			if not tier.available and ledger.unlocked.has(tier.id): return true
+	return false
+
 static func bonuses(ledger: Dictionary) -> Dictionary:
 	var result := {}
 	for key: String in BONUSES: result[key] = 0
 	for row: Dictionary in catalog().entries:
 		for tier: Dictionary in row.tiers:
-			if not ledger.get("unlocked",{}).has(tier.id): continue
+			if not tier.available or not ledger.get("unlocked",{}).has(tier.id): continue
 			for key: String in tier.reward: result[key] += int(tier.reward[key])
 	return result
 
@@ -225,10 +254,13 @@ static func add_kind(state, key: String, id: String) -> void:
 	if state.achievements.is_empty(): state.achievements = initial()
 	state.achievements.sets[key][id] = true
 
-static func experience(state, base: int) -> int:
+static func experience(state, base: int, half_reward := false) -> int:
 	if base <= 0: return 0
 	var ledger: Dictionary = state.achievements
-	var total := base * (10000+int(bonuses(ledger).experience_bp)) + int(ledger.experience_remainder)
+	# Halve this award only. Carry odd half-points without scaling prior credit.
+	var reward := base * (10000+int(bonuses(ledger).experience_bp))
+	if half_reward: reward = reward / 2
+	var total := reward + int(ledger.experience_remainder)
 	ledger.experience_remainder = total % 10000
 	return total / 10000
 
@@ -320,8 +352,8 @@ static func view(state, include_future := false) -> Dictionary:
 				if state.achievements.unlocked.has(tier.id): result.completed += 1
 			if tier.available or include_future or row.get("preview",false):
 				var t := tier.duplicate(true)
-				t.completed = state.achievements.unlocked.has(t.id)
-				t.advanced = state.achievements.get("advanced", {}).has(t.id)
+				t.completed = tier.available and state.achievements.unlocked.has(t.id)
+				t.advanced = t.completed and state.achievements.get("advanced", {}).has(t.id)
 				t.ready = tier.available and not t.completed and shown.current >= int(tier.target)
 				t.tier_number = row.tiers.find(tier) + 1
 				t.tier_count = row.tiers.size()
@@ -329,7 +361,7 @@ static func view(state, include_future := false) -> Dictionary:
 				t.display_target=float(t.target)/divisor
 				t.display_progress=float(shown.current)/divisor
 				t.condition=str(tier.get("condition", row.get("condition_template","累计达到{target}" ))).replace("{target}",str(int(t.display_target)))
-				t.unlocked_at=state.achievements.unlocked.get(t.id,{}).duplicate(true)
+				t.unlocked_at=state.achievements.unlocked[t.id].duplicate(true) if t.completed else {}
 				shown.tiers.append(t)
 		if not shown.tiers.is_empty(): result.entries.append(shown)
 	return result

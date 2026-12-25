@@ -1,5 +1,22 @@
 extends Node
 
+# Godot 4.7.2 can retain an object for each cold #include loaded on a worker.
+# Keep only these small sources on the main thread before the first map request.
+# Regional scenes, shaders and textures still load on demand.
+const _MAP_SHADER_INCLUDES := [
+	preload("res://scripts/map/river_surface.gdshaderinc"),
+	preload("res://scripts/map/river_bend.gdshaderinc"),
+	preload("res://scripts/map/mountain_mist.gdshaderinc"),
+	preload("res://scripts/map/qingshizhen_falls.gdshaderinc"),
+	preload("res://scripts/map/qingshizhen/street_wind.gdshaderinc"),
+	preload("res://scripts/map/hepandaotian_wind.gdshaderinc"),
+	preload("res://scripts/map/qingheyuan/canopy_wind.gdshaderinc"),
+	preload("res://scripts/map/world_map_fog_layout.gdshaderinc"),
+	preload("res://scripts/map/alchemy_fx/fields.gdshaderinc"),
+	preload("res://scripts/ui/dialogue_ruyi_corner.gdshaderinc"),
+	preload("res://scripts/ui/small_key_frame.gdshaderinc"),
+]
+
 # Presentation time only: survives map/battle scenes, never drives simulation.
 const MUSIC_FADE := 3.0
 const LOADING_MUSIC_FADE := 0.5
@@ -66,15 +83,16 @@ func validate_music(definition: Dictionary) -> String:
 	if not tracks is Array:
 		return "地图音乐必须为播放列表。"
 	for path in tracks:
-		if not path is String or not ResourceLoader.exists(path, "AudioStream"):
-			return "地图音乐文件不存在。"
+		if MusicPlayer.load_track(path) == null:
+			return "地图音乐文件不存在或无法播放。"
 	return ""
 
-func finish_loading_music(definition: Dictionary, play_destination := true) -> void:
+func finish_loading_music(definition: Dictionary, play_destination := true, job: RefCounted = null) -> void:
 	# The source survives scene replacement and plays throughout loading. Only
 	# after 100% do we fade it out, then start the destination's separate fade-in.
 	var entry := get_tree().root.get_node_or_null("EntryMusic")
-	var has_source: bool = music.playing or (entry != null and entry.playing)
+	# A muted source still owns its playback and must finish fading first.
+	var has_source: bool = music.has_stream_playback() or (entry is AudioStreamPlayer and entry.has_stream_playback())
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), LOADING_MUSIC_FADE)
 	if has_source:
 		await fade_out(false, LOADING_MUSIC_FADE)
@@ -82,17 +100,18 @@ func finish_loading_music(definition: Dictionary, play_destination := true) -> v
 		_cancel_fade()
 		music.stop()
 		music_state = "stopped"
-	if play_destination:
+	if play_destination and (job == null or not job.cancelled):
 		enter_map(definition, LOADING_MUSIC_FADE)
 
 func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), seconds)
 	var next_id: String = definition.get("id", "")
 	var tracks: Array = definition.get("music", [])
-	if next_id == map_id and tracks == playlist and music_state in ["playing", "resuming"]:
+	var same_playback := next_id == map_id and tracks == playlist and music.has_stream_playback()
+	if same_playback and music_state in ["playing", "resuming"]:
 		return
 	_cancel_fade()
-	var resume := next_id == map_id and tracks == playlist and music_state == "paused"
+	var resume := same_playback and music_state == "paused"
 	if not resume:
 		music.stop()
 		map_id = next_id
@@ -100,10 +119,9 @@ func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 		track_index = 0
 		music.music_gain = 0.0
 		music.set_context_paused(false)
-		if playlist.is_empty():
+		if not _play_track():
 			music_state = "stopped"
 			return
-		_play_track()
 	else:
 		music.set_context_paused(false)
 	music_state = "resuming"
@@ -113,27 +131,31 @@ func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 		return
 	_fade = create_tween().set_ignore_time_scale(true)
 	_fade.tween_property(music, "music_gain", MUSIC_VOLUME, seconds)
-	_fade.tween_callback(func(): music_state = "playing")
+	_fade.tween_callback(func():
+		if music_state == "resuming": music_state = "playing"
+	)
 
-func _play_track() -> void:
-	if playlist.is_empty(): return
-	var loaded: Variant = load(playlist[track_index])
-	if not loaded is AudioStream: return
-	var stream := (loaded as AudioStream).duplicate() as AudioStream
-	if stream == null: return
+func _play_track() -> bool:
+	if playlist.is_empty(): return false
+	var loaded := MusicPlayer.load_track(playlist[track_index])
+	if loaded == null: return false
+	var stream := loaded.duplicate() as AudioStream
+	if stream == null: return false
 	if stream is AudioStreamMP3 or stream is AudioStreamOggVorbis:
 		stream.loop = false
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	music.stream = stream
 	music.start_playback()
+	return music.has_stream_playback()
 
 func _next_track() -> void:
 	# A track may end during a fade: advance without changing fade or gain.
 	if playlist.is_empty() or music_state in ["stopped", "paused"]:
 		return
 	track_index = (track_index + 1) % playlist.size()
-	_play_track()
+	if not _play_track():
+		music_state = "stopped"
 
 func _cancel_fade() -> void:
 	_fade_serial += 1
@@ -217,8 +239,12 @@ func cover_map(outgoing: Vector2) -> void:
 	_cancel_fade()
 	music_state = "leaving"
 	await _wipe(outgoing, false, WIPE_OUT, 0.0)
-	music.stop()
-	music_state = "stopped"
+	# Keep the actual track and cursor until the arrival checkpoint commits.
+	if music.has_stream_playback():
+		music.set_context_paused(true)
+		music_state = "paused"
+	else:
+		music_state = "stopped"
 	_loading_label.modulate.a = 0.55
 	_loading_label.show()
 	_loading_tween = create_tween().set_loops().set_ignore_time_scale(true)
@@ -232,6 +258,14 @@ func _hide_map_loading() -> void:
 	if _loading_tween != null and _loading_tween.is_valid(): _loading_tween.kill()
 	_loading_label.hide()
 
+func abandon_map() -> void:
+	_hide_map_loading()
+	_cover.hide()
+	if music_state == "paused":
+		music.stop()
+		music_state = "stopped"
+	transitioning = false
+
 func reveal_map(source: Control, destination: Control, incoming: Vector2) -> void:
 	_hide_map_loading()
 	# Preparation and the arrival checkpoint succeeded under the opaque cover.
@@ -240,21 +274,20 @@ func reveal_map(source: Control, destination: Control, incoming: Vector2) -> voi
 	get_tree().current_scene = destination
 	if source.has_method("deactivate_location"): source.deactivate_location()
 	if destination.has_method("activate_location"): destination.activate_location()
-	enter_map(destination.definition, 0.0)
-	music.music_gain = 0.0
-	music_state = "resuming"
-	await _wipe(incoming, true, WIPE_IN, MUSIC_VOLUME)
-	music_state = "playing" if not playlist.is_empty() else "stopped"
-	_cover.hide()
-	transitioning = false
+	# A successful transfer starts the destination playlist from the beginning.
+	music.stop()
+	await _reveal_region(destination.definition, incoming)
 
 func cancel_map(source: Control, incoming: Vector2) -> void:
 	_hide_map_loading()
-	enter_map(source.definition,0.0)
+	await _reveal_region(source.definition, incoming)
+
+func _reveal_region(definition: Dictionary, incoming: Vector2) -> void:
+	enter_map(definition, 0.0)
 	music.music_gain = 0.0
-	music_state = "resuming"
-	await _wipe(incoming,true,WIPE_IN,MUSIC_VOLUME)
-	music_state = "playing" if not playlist.is_empty() else "stopped"
+	music_state = "resuming" if music.has_stream_playback() else "stopped"
+	await _wipe(incoming, true, WIPE_IN, MUSIC_VOLUME)
+	music_state = "playing" if music.has_stream_playback() else "stopped"
 	_cover.hide()
 	transitioning = false
 
@@ -292,7 +325,7 @@ func change_battle_scene(source: Node, destination: Node, source_view: CanvasIte
 		music_state = "resuming"
 	await _uniform_fade(0.0, battle_audio.music if entering_battle else music, MUSIC_VOLUME)
 	if not entering_battle:
-		music_state = "playing" if not playlist.is_empty() else "stopped"
+		music_state = "playing" if music.has_stream_playback() else "stopped"
 	_cover.hide()
 	destination.process_mode = Node.PROCESS_MODE_INHERIT
 	transitioning = false

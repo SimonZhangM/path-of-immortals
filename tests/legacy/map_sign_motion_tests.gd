@@ -139,7 +139,8 @@ func _run() -> void:
 	root.add_child(town)
 	check(town.startup_error.is_empty() and town.sign_motion != null, "town initializes with shared motion")
 	if town.sign_motion != null:
-		check(town.sign_motion.signs.size() == 20, "all 20 town signs registered")
+		var placed: Array = town.sign_motion.signs.keys().filter(func(key): return not key.contains(":quest:"))
+		check(placed.size() == 19 and not placed.has("base.map.quyu.qingshizhen.point.n05"), "19 authored town signs, excluding the N05 junction")
 	town.queue_free()
 	await settle()
 	MapEventState.session_completed.clear()

@@ -16,6 +16,8 @@ func run() -> void:
 	var state: MapLoadoutState = made.state
 	check(state.restore(state.snapshot()).is_empty(), "normalize fixture")
 	check(not state.can_use_item("base.spell.metal_01"), "normal unlearned save has no spell bypass")
+	check(not Grant.prepare(state).error.is_empty(), "unmarked fixture cannot request a test grant")
+	state.is_test_save = true
 	var knowledge_before := state.knowledge.snapshot()
 	var before := state.snapshot()
 	var occupied_before := state.storage_used_slots()
@@ -114,15 +116,26 @@ func run() -> void:
 	tip.queue_free(); await settle()
 	check(state.knowledge.restore(knowledge_before,registry.library,5), "restore fixture knowledge")
 	for id: String in ["base.spell.metal_01","base.spell.metal_04","base.spell.metal_08"]:
-		var record: Dictionary = state.storage_records().filter(func(r): return r.id==id)[0]
-		check(state.equip_random(record.storage_id), "map deploy "+id)
-		var inst: Dictionary = state.inventory.get_instances().filter(func(e): return e.item_id==id)[0]
+		var records := state.storage_records().filter(func(r): return r.id == id)
+		check(records.size() == 1, "one stored spell " + id)
+		if records.size() != 1: quit(1); return
+		var record: Dictionary = records.front()
+		if id != "base.spell.metal_01":
+			check(not state.equip_random(record.storage_id), "ordinary bag rejects higher quality " + id)
+			check(state.select_board("base.map_item.qinglan_board_6").is_empty(), "select matching board")
+		var deployed := state.equip_random(record.storage_id)
+		check(deployed, "map deploy " + id)
+		var instances := state.inventory.get_instances().filter(func(e): return e.item_id == id)
+		check(instances.size() == 1, "one equipped spell " + id)
+		if not deployed or instances.size() != 1: quit(1); return
+		var inst: Dictionary = instances.front()
 		var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
 		var restore_error := copy.restore(state.snapshot())
 		check(restore_error.is_empty(), "restore test spell board: " + restore_error)
 		check(copy.inventory.get_instances().any(func(e): return e.item_id==id), "test spell survives reload")
 		check(state.take_back(state.drag_data("board",inst.instance_id)), "map return "+id)
 		check(state.storage_used_slots()==occupied_before, "spell equip/return preserves full-bag occupancy")
+		check(state.select_board("base.map_item.bag_board").is_empty(), "return to ordinary bag")
 	check(MapLoadoutStore.save(state,SAVE).is_empty(), "isolated save")
 	var manager := GameManager.new()
 	manager.use_saved_loadout=true; manager.loadout_save_path=SAVE
@@ -130,9 +143,15 @@ func run() -> void:
 	check(manager.startup_error.is_empty(), "actual game entry")
 	check(manager.party[0].test_spell_access and manager.party[0].knowledge.learned.is_empty(), "battle test access without learning")
 	manager._durable_loadout.storage_capacity_rules.test_capacity_override = manager._durable_loadout.storage_used_slots()
-	var entry: Dictionary = manager.storage.entries().filter(func(e): return e.item_id=="base.spell.metal_01")[0]
+	var entries := manager.storage.entries().filter(func(e): return e.item_id == "base.spell.metal_01")
+	check(entries.size() == 1, "one battle spell in storage")
+	if entries.size() != 1: quit(1); return
+	var entry: Dictionary = entries.front()
 	check(manager.equip_random(entry.instance_id), "battle deploy")
-	var inst: Dictionary = manager.party[0].inventory.get_instances().filter(func(e): return e.item_id=="base.spell.metal_01")[0]
+	var equipped := manager.party[0].inventory.get_instances().filter(func(e): return e.item_id == "base.spell.metal_01")
+	check(equipped.size() == 1, "one battle spell equipped")
+	if equipped.size() != 1: quit(1); return
+	var inst: Dictionary = equipped.front()
 	check(manager.unequip(0,inst.instance_id), "battle return")
 	check(manager.storage.entries().filter(func(e): return e.item_id=="base.spell.metal_01").size()==1, "returned spell retained exactly once")
 	check(manager._durable_loadout.storage_used_slots()==occupied_before, "battle return exempts spell at capacity")

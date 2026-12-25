@@ -1,0 +1,23 @@
+{
+  "id": "base.map_event.wumingjiuci.chest_n34",
+  "type": "chest",
+  "point_id": "base.map.quyu.wumingjiuci.point.n34",
+  "trigger": "arrival",
+  "quality": "下品",
+  "pool_id": "base.chest_pool.weapons",
+  "first_slot_cells": 2,
+  "reward_id": "base.map_reward.wumingjiuci.chest_n34",
+  "respawn_days": 40,
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-wumingjiuci-dongtinggongan1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-wumingjiuci-dongtinggongan0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-wumingjiuci-dongtinggongan2.png"
+  },
+  "observation": {
+    "location_name": "东庭供案",
+    "location_description": "神像东侧，一张旧供案靠着石柱。藤叶垂过案角，叶影下露出一截木匣。灰尘落得厚，唯独锁扣上还泛着一点铜光。",
+    "chest_name": "案旁旧匣",
+    "description": "木匣两端包着铜皮。你拂去锁扣上的灰，轻轻一推，听见里面咔哒一响。",
+    "result_description": "你掀开匣盖，两格里各放着一件兵器，角落里还压着几枚灵石。兵器可任选一件。"
+  }
+}

@@ -17,8 +17,24 @@ func run() -> void:
 		var layout := (load(definition.layout_scene) as PackedScene).instantiate()
 		var region := map_id.get_extension()
 		check_layout(layout, region, world._points_by_map.get(map_id, {}))
-		totals[entry.region_id] = totals.get(entry.region_id, 0) + layout.get_node("Points").get_child_count()
+		var authored := preload("res://scripts/map/world_map_catalog.gd").layout_points(definition.layout_scene)
+		var nodes := layout.get_node("Points").get_children()
+		check(authored.size() == nodes.size() and nodes.all(func(p): return authored.has(p.point_id)), region + " package matches scene points")
+		var events := MapEventRegistry.new()
+		check(events.load_files(definition.event_files, authored.keys()).is_empty(), region + " all events bind to authored points")
+		if region == "qingshihewan":
+			var stone := "base.map.quyu.qingshihewan.point.n34"
+			check(events.by_point.get(stone) == "base.map_event.qingshihewan.chest_n34", "unscored chest still registered")
+			authored.erase(stone)
+			check(not MapEventRegistry.new().load_files(definition.event_files, authored.keys()).is_empty(), "missing physical point rejected")
+		var closed: int = definition.get("exploration", {}).get("excluded_points", []).size()
+		var progress_only: Array = definition.get("exploration", {}).get("progress_excluded_points", [])
+		check(progress_only == (["base.map.quyu.qingshihewan.point.n34"] if region=="qingshihewan" else []), region + " progress-only exclusions")
+		totals[entry.region_id] = totals.get(entry.region_id, 0) + layout.get_node("Points").get_child_count() - closed - progress_only.size()
 		layout.free()
+	var river := "base.map.quyu.qingshihewan"
+	var legacy := world.region_progress("base.world_region.qinglanshanlu", {river:[river+".point.n33",river+".point.n34"]})
+	check(legacy.visited==1, "sealed waterfall ledge never adds an extra visit from legacy saves")
 	for region_id: String in totals:
 		check(world.region_progress(region_id, {}).total == totals[region_id], "world counts each map once " + region_id)
 	print("REGIONAL ROUTES: %d checks, %d failures" % [checks,failures])
@@ -32,7 +48,6 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 	for point: MapRoutePoint in layout.get_node("Points").get_children():
 		points[point.point_id]=point.position
 	check(points.size() == layout.get_node("Points").get_child_count(), region + " unique node IDs")
-	check(points.size() == registered.size() and points.keys().all(func(id): return registered.has(id)), region + " exploration membership")
 	for route: MapRoute in layout.get_node("Routes").get_children():
 		var a: MapRoutePoint=route.get_node(route.start_point)
 		var b: MapRoutePoint=route.get_node(route.end_point)
@@ -53,8 +68,49 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 			if not seen.has(edge.to):
 				seen[edge.to]=true
 				todo.append(edge.to)
-	check(seen.size()==points.size(),region+" unreachable nodes: "+str(points.keys().filter(func(id):return not seen.has(id))))
+	var unreachable := points.keys().filter(func(id):return not seen.has(id))
+	var isolated := {"qinglanzong":[prefix+"n24"], "qingshizhen":[prefix+"n08"]}
+	check(unreachable == isolated.get(region, []),region+" unreachable nodes: "+str(unreachable))
+	# The pavilion still has a physical route, but it is closed to exploration.
+	if region == "qinglanzong":
+		check(layout.get_node("Routes/R20_N12_N28").unopened, "pavilion crossing remains closed")
+		seen.erase(prefix+"n28")
+	if region == "qingshihewan":
+		check(seen.has(prefix+"n34") and not registered.has(prefix+"n34"), "waterfall ledge stays on the physical map only")
+		seen.erase(prefix+"n34")
+	check(seen.size() == registered.size() and seen.keys().all(func(id): return registered.has(id)), region + " exploration membership")
 	match region:
+		"qinglanzong":
+			check(points.size()==32 and edges.size()==34,"sect graph includes the mission hall to cargo route")
+			check(travel.adjacency[prefix+"n24"].is_empty(),"observatory retained but isolated")
+			var cargo_route := layout.get_node_or_null("Routes/R38_N18_N17") as MapRoute
+			check(endpoints.get("r38")==["N18","N17"] and cargo_route!=null and not cargo_route.unopened,"R38 connects the mission hall and cargo station")
+			for pair in [["n18","n17"],["n17","n18"]]:
+				var direct := travel.shortest_path(prefix+pair[0],prefix+pair[1])
+				check(direct.size()==1 and direct[0].id.get_extension()=="r38","direct R38 from "+pair[0])
+			check(not endpoints.has("r25") and not endpoints.has("r29") and travel.adjacency[prefix+"n28"].size()==1,"retired northern roads")
+			check(endpoints.get("r20")==["N12","N28"] and endpoints.get("r36")==["N22","N34"] and endpoints.get("r37")==["N34","N15"],"stone pavilion and new cloud bridge")
+			for pair in [["n15","n22"],["n22","n15"]]:
+				var path := travel.shortest_path(prefix+pair[0],prefix+pair[1])
+				check(path.size()==2 and path[0].to==prefix+"n34","access via bridge from "+pair[0])
+			for old_id in ["n24","n25"]:
+				var resumed := MapLoadoutState.normalized_map_location({"map_id":"base.map.quyu.qinglanzong","point_id":prefix+old_id})
+				check(resumed.point_id==prefix+"n15","resume from closed observatory "+old_id)
+		"wumingjiuci":
+			check(points.size()==32 and edges.size()==34 and not points.has(prefix+"n19") and not points.has(prefix+"n21"), "shrine with east offering table")
+			check(travel.adjacency[prefix+"n34"].size()==1 and layout.has_node("Points/N34/Sign/EventIcon"),"new chest is a signed dead end")
+			for pair in [["n01","n15"],["n15","n04"],["n15","n12"],["n14","n03"],["n18","n20"],["n20","n08"],["n06","n34"]]:
+				for direction in [0,1]:
+					check(travel.shortest_path(prefix+pair[direction],prefix+pair[1-direction]).size()==1, "shrine direct link "+pair[direction]+" to "+pair[1-direction])
+			check(layout.has_node("Points/N15/Sign/RestIcon") and layout.has_node("Points/N03/Sign/EnemyIcon"), "rest at the junction and bat in the west wing")
+			check(not layout.has_node("Points/N04/Sign") and layout.has_node("Points/N05/Sign/EnemyIcon"), "only the altar carries the spider sign")
+		"diecuifeng":
+			check(not points.has(prefix+"n35") and points.size()==34 and edges.size()==37, "peak herb spur retired")
+			for pair in [["n22","n20"],["n20","n21"],["n21","n23"],["n13","n15"],["n14","n15"],["n29","n30"]]:
+				for direction in [0,1]:
+					var path := travel.shortest_path(prefix+pair[direction],prefix+pair[1-direction])
+					check(path.size()==1, "peak direct link "+pair[direction]+" to "+pair[1-direction])
+			check(travel.adjacency[prefix+"n22"].all(func(edge):return edge.to!=prefix+"n21"), "no old N22 to N21 route")
 		"xiyuanyaopo":
 			for pair in [["n02","n22","r21"],["n14","n16","r15"],["n13","n18","r22"]]:
 				for direction in [0,1]:
@@ -65,11 +121,25 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 				var path := travel.shortest_path(prefix+pair[0],prefix+pair[1])
 				check(path.size()==1 and path[0].id.get_extension()=="r31","courtyard to herb patch from "+pair[0])
 		"qingshizhen":
-			var streets:={"r06":["N05","N13"],"r14":["N09","N13"],"r19":["N37","N16"],"r20":["N37","N24"],"r49":["N37","N34"],"r52":["N13","N37"],"r53":["N34","N38"],"r54":["N32","N39"],"r55":["N07","N09"],"r56":["N07","N08"],"r57":["N36","N02"]}
+			var streets := {
+				"r05":["N05","N09"], "r19":["N37","N16"], "r29":["N20","N25"],
+				"r49":["N37","N34"], "r52":["N13","N37"], "r53":["N34","N38"],
+				"r54":["N32","N39"], "r55":["N07","N09"], "r57":["N36","N02"],
+				"r61":["N40","N09"], "r63":["N40","N13"], "r64":["N37","N42"],
+				"r71":["N05","N34"],
+			}
 			for id: String in streets:
 				check(endpoints.get(id)==streets[id],"town link "+id)
+			var west: Array = travel.adjacency[prefix+"n05"].map(func(edge): return edge.to)
+			west.sort()
+			check(west==[prefix+"n09",prefix+"n34"] and not endpoints.has("r59"),"west stairs lead to the inn and the market only")
 			check(RiverBountyQuest.board().point_id==prefix+"n37","commission board remains on its street")
 		"baishacun":
+			for number in [23,24]:
+				check(not layout.has_node("Points/N%d/Sign"%number),"north path without signs N%d"%number)
+			for span in [["r27","N01","N23"],["r28","N23","N24"],["r29","N24","N18"]]:
+				check(endpoints.get(span[0])==[span[1],span[2]],"north coast link "+span[0])
+			check(not endpoints.has("r03") and travel.adjacency[first].all(func(edge):return edge.to!=prefix+"n20"), "no direct path from entrance to well")
 			var junction:=prefix+"n22"
 			check(not layout.has_node("Points/N22/Sign"),"dock junction stays a path node")
 			var adjacent: Array=travel.adjacency[junction].map(func(edge):return edge.to)
@@ -79,6 +149,12 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 				var route:=travel.shortest_path(prefix+"n"+str(pair[0]),prefix+"n"+str(pair[1]))
 				check(route.size()==2 and route[0].to==junction,"walk via junction "+str(pair))
 		"qinglanshandao":
+			var spur: Array = travel.adjacency[prefix+"n37"].map(func(edge): return edge.to)
+			var herb: Array = travel.adjacency[prefix+"n36"].map(func(edge): return edge.to)
+			herb.sort()
+			check(spur == [prefix+"n05"] and not layout.has_node("Points/N37/Sign"), "west waterfall path branches only from the chest")
+			check(herb == [prefix+"n14", prefix+"n15"], "herb site joins the two bends, disconnected from N12")
+			check(travel.shortest_path(prefix+"n14",prefix+"n15").size() == 2, "no shortcut past the herb site")
 			var tide: Array = travel.adjacency[prefix+"n32"].map(func(edge): return edge.to)
 			var stone: Array = travel.adjacency[prefix+"n33"].map(func(edge): return edge.to)
 			tide.sort()

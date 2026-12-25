@@ -4,12 +4,14 @@ const ART_PATH := "res://assets/UI-title-rongliang-zhange.webp"
 const NUMBER_AREA := Rect2(610, 128, 236, 70)
 const NUMBER_SIZE := 86
 const USED_COLOR := Color("b18b43")
+const OVER_CAPACITY_COLOR := Color("b83227")
 const TOTAL_COLOR := Color("1f3f3b")
 var occupied := 0
 var total := 0
+var warn_over_capacity := false
 var text: String:
 	get: return "%d/%d" % [occupied, total]
-var number_font := SystemFont.new()
+var number_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").crisp_sans()
 var number_area := Rect2(640,128,260,70)
 var preview_capacity := Vector2i(-1,-1)
 var font_size_adjustment := 0
@@ -50,10 +52,6 @@ func _init() -> void:
 	stretch_mode = STRETCH_SCALE
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	mouse_filter = MOUSE_FILTER_IGNORE
-	number_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
-	number_font.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
-	number_font.hinting = TextServer.HINTING_LIGHT
-	number_font.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
 	set_notify_transform(true)
 	resized.connect(queue_redraw)
 
@@ -87,8 +85,13 @@ func _draw() -> void:
 	center += number_offset * pixel_scale
 	var baseline := roundf(center.y + (number_font.get_ascent(font_size) - number_font.get_descent(font_size)) * 0.5)
 	var slash_x := roundf(center.x - slash_width * 0.5)
+	var used_color := OVER_CAPACITY_COLOR if is_over_capacity() else USED_COLOR
 	draw_set_transform_matrix(transform.affine_inverse())
-	draw_string(number_font, Vector2(roundf(slash_x-gap-used_width), baseline), str(displayed.x), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, USED_COLOR)
+	draw_string(number_font, Vector2(roundf(slash_x-gap-used_width), baseline), str(displayed.x), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, used_color)
 	draw_string(number_font, Vector2(slash_x, baseline), "/", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TOTAL_COLOR)
 	draw_string(number_font, Vector2(roundf(slash_x+slash_width+gap), baseline), str(displayed.y), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, TOTAL_COLOR)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+func is_over_capacity() -> bool:
+	var displayed := displayed_capacity()
+	return warn_over_capacity and displayed.y > 0 and displayed.x > displayed.y

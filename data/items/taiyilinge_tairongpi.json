@@ -13,12 +13,13 @@
     1
   ],
   "icon": "res://assets/item-enemy-taiyilinge-tairongpi.png",
-  "cooldown": 5,
+  "cooldown": 4,
   "stamina_cost": 0,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
-  "armor_capacity": 5,
+  "armor_capacity": 0,
+  "barrier_capacity": 6,
   "combat": {
     "source_location": "盘根幽窟灵物设计 2026-12-17",
     "art_outline_px": 1,
@@ -28,7 +29,7 @@
   "effects": [
     {
       "trigger": "on_activate",
-      "effect": "restore_armor",
+      "effect": "barrier",
       "value": 2
     }
   ],

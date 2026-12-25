@@ -17,6 +17,7 @@ func run() -> void:
 	check(created.error.is_empty(), "loadout")
 	var state: MapLoadoutState = created.state
 	state.cultivation_rank_id = "base.cultivation.spirit_transformation"
+	state.is_test_save = true
 	var fixture: Dictionary = Grant.prepare(state).snapshot
 	for unit_id: String in fixture.owned_units.keys():
 		var definition: String = fixture.owned_units[unit_id]
@@ -109,16 +110,22 @@ func run() -> void:
 	ui.configure(catalog, config, state.board, state)
 	root.add_child(ui)
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	ui.show() # Opening the bag resets the main filter to equipment.
 	catalog.set_filter("collection", "cultivation")
 	catalog.set_filter("category", "book")
-	ui.show()
 	await settle(12)
+	check(ui.grid.get_child_count() == registry.library.books.size(), "all carried books visible after opening and filtering")
+	if not ui.grid.get_child_count(): quit(1); return
 	var card: MapInventoryItemCard = ui.grid.get_child(0)
 	check(card.frame == null and card.canvas.get_node_or_null("BookMastery") == null, "zero card has no rarity image or mastery text")
 	if DisplayServer.get_name() == "headless":
 		var point := card.get_global_rect().get_center()
 		await click(point, MOUSE_BUTTON_RIGHT)
 		check(state.inventory.get_instances().is_empty(), "actual right click cannot deploy book")
+		check(ui.is_admission_open(), "right click offers admission instead of deployment")
+		if ui.is_admission_open():
+			await click(ui.admission_dialog.cancel.get_global_rect().get_center())
+		check(not ui.is_admission_open(), "cancel before testing drag on the book itself")
 		button(point, MOUSE_BUTTON_LEFT, true)
 		motion(point + Vector2(20,0), true)
 		await settle()

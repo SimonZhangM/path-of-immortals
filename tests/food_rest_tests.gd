@@ -113,7 +113,8 @@ func run() -> void:
 	map.inn_dialog.present(map.event_registry.events[INN],state,map.player_status)
 	map.inn_dialog.set_mode("food")
 	await settle()
-	var menu: MapInnFoodView=map.inn_dialog.food_view
+	# Use the live dialog instances without retaining their UI scripts as static test dependencies.
+	var menu=map.inn_dialog.food_view
 	check(menu.visible and menu.filters.size()==4 and menu.slots[0].visible and not menu.slots[2].visible,"inn food contents and empty slots")
 	if rendering:
 		await shot("inn-drinks")
@@ -122,7 +123,7 @@ func run() -> void:
 	else:
 		await click(menu.filters.staple)
 		check(menu.category=="staple","actual food category click")
-		var id:=menu.selected_id
+		var id:String=menu.selected_id
 		var owned:=count(state,id)
 		var wallet:=state.spirit_stones
 		await click(menu.buy_button)
@@ -145,12 +146,12 @@ func run() -> void:
 	map.event_state.phase="rest"
 	map.rest_dialog.present(rest_event,true,state)
 	await settle()
-	var rest: MapRestDialog=map.rest_dialog
+	var rest=map.rest_dialog
 	if rendering: await shot("camp-empty")
 	else: await click(rest.food_button)
 	if rendering: rest.food_choice.present_food(state,"")
 	await settle()
-	var picker:=rest.food_choice
+	var picker=rest.food_choice
 	check(picker.visible and picker.cards.size()==9 and picker.grid.columns==5,"picker shows only carried foods; five per row")
 	check(picker.grid.size.y>picker.scroll.size.y,"more than five foods scroll")
 	if rendering:
@@ -169,7 +170,7 @@ func run() -> void:
 		check(picker.cards[0].modulate.r>1.0 and is_instance_valid(host.tooltip),"actual card hover brightens and shows food tooltip")
 		host.dismiss()
 		await click(picker.cards[0])
-		var chosen:=picker.selected_id
+		var chosen:String=picker.selected_id
 		check(not chosen.is_empty(),"actual card selection")
 		await click(picker.cancel_button)
 		check(not picker.visible and rest.visible and rest.selected_food_id=="" and state.snapshot()==before,"cancel only closes selector; no food consumed")

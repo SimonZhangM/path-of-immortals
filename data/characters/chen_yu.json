@@ -2,6 +2,7 @@
   "id": "base.character.chen_yu",
   "name": "张辰宇",
   "cultivation_rank": "base.cultivation.spirit_transformation",
+  "cultivation_layer": 1,
   "max_hp": 50,
   "max_stamina": 50,
   "max_spirit": 50,

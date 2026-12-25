@@ -23,6 +23,9 @@ const ORIGINAL_ART_SCALE := 543.0 / 490.0
 var entry: Dictionary
 var frame: Texture2D
 var background: TextureRect
+var jade_level := 0
+var _storage_slot := false
+var _focus_tween: Tween
 var canvas: Control
 var enhancement_badge: TextureRect
 var quality_badge: TextureRect
@@ -30,6 +33,7 @@ var footprint_cells: Array[Rect2] = []
 var footprint_marker: Control
 var loadout: MapLoadoutState
 var target_board: MapLoadoutBoard
+var technique_details_allowed: Callable
 var equipment_actions_enabled := true:
 	set(value):
 		equipment_actions_enabled = value
@@ -69,10 +73,24 @@ func _get_tooltip(_point: Vector2) -> String:
 	return ""
 
 func set_selected(value: bool) -> void:
+	if _storage_slot and value != selected and background != null:
+		if _focus_tween != null: _focus_tween.kill()
+		if value and preload("res://scripts/settings/game_settings.gd").value("ui_particles", true) and is_visible_in_tree():
+			_focus_tween = create_tween()
+			_focus_tween.tween_method(_selection_progress,0.0,1.0,1.38)
+		else:
+			_selection_progress(1.0)
 	selected = value
 	if background != null: background.material.set_shader_parameter("selected", value)
 	if is_instance_valid(_selection_overlay): _selection_overlay.visible = value
 	selection_changed.emit()
+
+func _selection_progress(progress: float) -> void:
+	background.material.set_shader_parameter("focus_time",progress)
+
+func bind_jade(atlas: Texture2D, region: Vector4) -> void:
+	background.texture = atlas
+	background.material.set_shader_parameter("source_region", region)
 
 func _storage_drag_data() -> Dictionary:
 	if transfer_drag_provider.is_valid(): return transfer_drag_provider.call(entry.get("storage_id", entry.id))
@@ -181,7 +199,10 @@ func build_item_tooltip(_for_text: String) -> Object:
 	tooltip.inventory_readout = target_board != null and equipment_actions_enabled
 	if item.category == "book" and tooltip.inventory_readout and not loadout.inventory.locked:
 		tooltip.admission_requested.connect(admission_requested.emit)
-	tooltip.configure(item, CultivationDescription.tooltip_context(loadout.knowledge, entry.id, item), -1, 0, loadout.can_use_item(entry.id))
+	var context := CultivationDescription.tooltip_context(loadout.knowledge, entry.id, item)
+	if item.category == "book" and technique_details_allowed.is_valid():
+		context.allow_book_details = technique_details_allowed.call()
+	tooltip.configure(item, context, -1, 0, loadout.can_use_item(entry.id))
 	return tooltip
 
 func _begin_drag(data: Dictionary) -> void:
@@ -219,26 +240,47 @@ func _notification(what: int) -> void:
 		if not get_viewport().gui_is_drag_successful():
 			loadout.interaction.emit("invalid")
 
-func configure(record: Dictionary, category_name: String, square: bool = false) -> void:
+func _setup_entry(record: Dictionary, square: bool) -> void:
 	square_layout = square
 	entry = record.duplicate(true)
+	identified = entry.get("identified",true)
+	name = "Item_" + String(entry.id).get_file()
+	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	set_card_width(DESIGN_WIDTH)
+
+func configure_storage(record: Dictionary) -> void:
+	# Keep one stable slot per stack for sorting, scrolling and keyboard guides.
+	# Expensive presentation children are attached only near the viewport.
+	_storage_slot = true
+	_setup_entry(record,true)
+	jade_level = MapItemQuality.level(entry.get("book_card_quality",entry.quality))
+	# A quantity picker also holds the stack's deploy count for commands,
+	# so create it as soon as the stack enters the filtered list.
+	if _needs_quantity_picker(): build_face()
+
+func _needs_quantity_picker() -> bool:
+	return entry.category in ["pill", "throwable", "talisman"] and int(entry.quantity) > 1
+
+func configure(record: Dictionary, category_name: String, square: bool = false) -> void:
+	_setup_entry(record,square)
+	var frame_path := str(entry.get("card_frame", "")) if entry.category == "book" or entry.quality.is_empty() else MapItemQuality.background_path(entry.quality)
+	frame = load(frame_path) if not frame_path.is_empty() else null
+	build_face(category_name)
+
+func build_face(category_name := "") -> void:
+	if canvas != null: return
 	enhancement_badge = EnhancementBadge.create(int(entry.get("enhancement_level", 0)), EnhancementBadge.STORAGE_CARD_EDGE)
 	if enhancement_badge != null:
 		if square_layout:
 			enhancement_badge.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		add_child(enhancement_badge)
 		enhancement_badge.position = EnhancementBadge.STORAGE_CARD_INSET
-	name = "Item_" + String(entry.id).get_file()
-	var frame_path := str(entry.get("card_frame", "")) if entry.category == "book" or entry.quality.is_empty() else MapItemQuality.background_path(entry.quality)
-	frame = load(frame_path) if not frame_path.is_empty() else null
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	custom_minimum_size = Vector2(DESIGN_WIDTH, DESIGN_WIDTH * (STORAGE_ASPECT if square_layout else CARD_ASPECT))
 	# The quality badge intentionally straddles the lower border.
 	clip_contents = false
 	background = TextureRect.new()
 	background.name = "QualityBackground"
 	background.texture = frame
-	if frame == null:
+	if frame == null and jade_level == 0:
 		# Ungraded items share the plain fill used by introductory books.
 		var fill := GradientTexture2D.new()
 		fill.width = 2
@@ -252,6 +294,8 @@ func configure(record: Dictionary, category_name: String, square: bool = false) 
 	background.show_behind_parent = true
 	var paint := ShaderMaterial.new()
 	paint.shader = preload("res://scripts/map/map_item_card_background.gdshader")
+	paint.set_shader_parameter("jade", jade_level > 0)
+	paint.set_shader_parameter("selected", selected)
 	paint.set_shader_parameter("corner_radius", CORNER_RADIUS)
 	paint.set_shader_parameter("line_width", BORDER_WIDTH)
 	paint.set_shader_parameter("line_color", Color.from_string(entry.get("card_border_color", ""), MapItemQuality.color(entry.quality)))
@@ -347,7 +391,8 @@ func configure(record: Dictionary, category_name: String, square: bool = false) 
 		add_child(quality_badge)
 	_finish_contents()
 
-func _build_square_contents() -> void:
+func attach_square_artwork() -> void:
+	if canvas.has_node("ItemArtwork"): return
 	var art := MapItemArtwork.new()
 	art.name = "ItemArtwork"
 	# Retain the pre-square card's on-screen artwork size. Its foreground used
@@ -356,8 +401,14 @@ func _build_square_contents() -> void:
 	art.position = (Vector2.ONE * DESIGN_WIDTH - art.size) * 0.5
 	art.configure(entry, true)
 	canvas.add_child(art)
+	canvas.move_child(art,0)
 	art.apply_inventory_pose(entry)
 	art.center_visible_at(Vector2(95, 95))
+	# For streamed art the initial resize may already have happened.
+	if _storage_slot: art.center_visible_horizontally(DESIGN_WIDTH * 0.5)
+
+func _build_square_contents() -> void:
+	if not _storage_slot: attach_square_artwork()
 	var name_shade := Panel.new()
 	name_shade.name = "NameShade"
 	name_shade.position = Vector2(2, 188)
@@ -397,14 +448,14 @@ func _finish_contents() -> void:
 		_selection_overlay.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		_selection_overlay.draw.connect(_draw_selection)
 		_selection_overlay.resized.connect(_selection_overlay.queue_redraw)
-		_selection_overlay.hide()
+		_selection_overlay.visible = selected
 	var rows: int = entry.get("footprint_rows", 1)
 	var columns: int = entry.get("footprint_columns", 1)
 	for row in rows:
 		for column in columns:
 			# Relative to the card's top-right. Additional columns extend left.
 			footprint_cells.append(Rect2(-32 - (columns - column - 1) * 13, 21 + row * 13, 10, 10))
-	if frame != null and entry.get("category", "") in InventoryState.EQUIPPABLE_CATEGORIES:
+	if (frame != null or jade_level > 0) and entry.get("category", "") in InventoryState.EQUIPPABLE_CATEGORIES:
 		footprint_marker = Control.new()
 		footprint_marker.name = "FootprintMarker"
 		footprint_marker.mouse_filter = MOUSE_FILTER_IGNORE
@@ -412,8 +463,8 @@ func _finish_contents() -> void:
 		add_child(footprint_marker)
 		footprint_marker.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
 		footprint_marker.draw.connect(_draw_footprint)
-	set_identified(entry.get("identified", true))
-	if entry.category in ["pill", "throwable", "talisman"] and int(entry.quantity) > 1:
+	set_identified(identified)
+	if _needs_quantity_picker():
 		quantity_picker = SpinBox.new()
 		quantity_picker.name = "DeployQuantity"
 		quantity_picker.min_value = 1
@@ -435,6 +486,7 @@ func selected_quantity() -> int:
 
 func set_identified(value: bool) -> void:
 	identified = value
+	if canvas == null: return
 	canvas.get_node("ItemName").text = entry.name if identified else "？"
 	tooltip_text = ""
 	var tags := canvas.get_node_or_null("CategoryTags")
@@ -498,11 +550,12 @@ func _layout() -> void:
 		if art != null and canvas.scale.x > 0:
 			art.center_visible_horizontally((size.x * 0.5 - canvas.position.x) / canvas.scale.x)
 	if background != null and size.x > 0 and size.y > 0:
-		var region := background_region()
 		background.material.set_shader_parameter("line_width", BORDER_WIDTH * corner_scale)
 		background.material.set_shader_parameter("corner_radius", CORNER_RADIUS * corner_scale)
 		background.material.set_shader_parameter("panel_size", size)
-		background.material.set_shader_parameter("source_region", Vector4(region.position.x / frame.get_width(), region.position.y / frame.get_height(), region.size.x / frame.get_width(), region.size.y / frame.get_height()) if frame != null else Vector4(0, 0, 1, 1))
+		if jade_level == 0:
+			var region := background_region()
+			background.material.set_shader_parameter("source_region", Vector4(region.position.x / frame.get_width(), region.position.y / frame.get_height(), region.size.x / frame.get_width(), region.size.y / frame.get_height()) if frame != null else Vector4(0, 0, 1, 1))
 	if quality_badge != null and size.x > 0:
 		var badge_width := size.x * QUALITY_BADGE_DESIGN_WIDTH / DESIGN_WIDTH
 		var badge_height := badge_width * quality_badge.texture.get_height() / quality_badge.texture.get_width()

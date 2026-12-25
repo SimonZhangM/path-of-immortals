@@ -41,7 +41,7 @@
     </div>
     <nav id="outline" aria-label="章节目录">
       <button id="ticks" title="展开目录" aria-label="展开目录"></button>
-      <div id="panel"><div class="panelTitle">目录<button id="pin" data-icon="pin" title="固定目录"></button></div>
+      <div id="panel"><div class="panelTitle"><span class="space">目录</span><button id="foldAll" hidden>全部收起</button><button id="pin" data-icon="pin" title="固定目录"></button></div>
       <div id="headings"></div></div>
     </nav>
   </div>
@@ -68,4 +68,5 @@
 <div id="toast" role="status" hidden></div>
 <div id="drop" hidden>松开以阅读 Markdown 文件</div>
 <dialog id="viewer"><div class="panelTitle"><span id="caption"></span><button id="exit" data-icon="x" title="关闭 · Esc"></button></div><div id="zoom"></div></dialog>
+<dialog id="imageViewer" aria-labelledby="imageCaption"><div class="panelTitle"><span id="imageCaption"></span><button id="closeImage" data-icon="x" title="关闭 · Esc"></button></div><div id="imagePreview"></div></dialog>
 </body></html>

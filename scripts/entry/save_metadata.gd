@@ -2,31 +2,42 @@ extends RefCounted
 ## Presentation metadata only; never used by simulation or game-day arithmetic.
 const Files = preload("res://scripts/entry/save_file.gd")
 const Slots = preload("res://scripts/entry/save_slot_policy.gd")
+const Achievements = preload("res://scripts/core/game_achievements.gd")
 static var active_path := ""
 static var session_id := 0
 static var started_ms := 0
 static var base_ms := 0
 static var complete_history := false
 static var _focused := true
+static var focus_resumed_usec := 0
 static var loading := false
 static var _pause_started_ms := 0
 static var _paused_total_ms := 0
 
-static func _safe_int(value: Variant, fallback: int) -> int:
-	if value is int: return value
-	if value is float and is_finite(value): return int(value)
-	return fallback
+# The list, session clock and newly adopted copy must interpret old records alike.
+# A missing record differs from a fresh character with exactly zero elapsed time.
+static func recorded_time(raw: Dictionary) -> Dictionary:
+	var info: Variant = raw.get("save_info")
+	if info is Dictionary and Achievements.integer(info.get("playtime_ms")):
+		var flag: Variant = info.get("playtime_complete")
+		return {"ms": int(info.playtime_ms), "complete": flag is bool and flag}
+	var ledger: Variant = raw.get("achievements")
+	var counters: Variant = ledger.get("counters") if ledger is Dictionary else null
+	var known: Variant = counters.get("playtime_ms") if counters is Dictionary else null
+	if Achievements.integer(known) and known > 0:
+		return {"ms": int(known), "complete": false}
+	return {"ms": -1, "complete": false}
 
 static func start(path: String) -> void:
 	if path.is_empty() or Slots.same_path(path, "user://entry_flow_preview.json") or Slots.same_path(path, active_path): return
 	if Slots.is_snapshot(path): return
 	var raw := Files.read(path)
 	if not raw.has("board_id"): return
+	var recorded := recorded_time(raw)
 	stop()
-	var info: Dictionary = raw.get("save_info",{}) if raw.get("save_info",{}) is Dictionary else {}
 	active_path = path
-	base_ms = maxi(0, _safe_int(info.get("playtime_ms", 0), 0))
-	complete_history = bool(info.get("playtime_complete",false))
+	base_ms = maxi(0, recorded.ms)
+	complete_history = recorded.complete
 	session_id += 1
 	started_ms = Time.get_ticks_msec()
 	_pause_started_ms = started_ms
@@ -39,6 +50,13 @@ static func set_application_focus(focused: bool) -> void:
 	var was_running := is_counting_time()
 	_focused = focused
 	_update_pause(was_running)
+	if not was_running and is_counting_time():
+		focus_resumed_usec = Time.get_ticks_usec()
+
+# The first frame after activation can include the last background frame.
+static func foreground_delta(delta: float, last_resume_usec: int) -> float:
+	if focus_resumed_usec == 0 or focus_resumed_usec == last_resume_usec: return delta
+	return minf(delta, (Time.get_ticks_usec() - focus_resumed_usec) / 1000000.0)
 
 static func set_loading(value: bool) -> void:
 	var was_running := is_counting_time()
@@ -57,7 +75,7 @@ static func _update_pause(was_running: bool) -> void:
 static func current_playtime_ms(path: String) -> int:
 	if path.is_empty() or not Slots.same_path(path, active_path): return -1
 	var end_ms := Time.get_ticks_msec() if is_counting_time() else _pause_started_ms
-	return base_ms + maxi(0, end_ms - started_ms - _paused_total_ms)
+	return mini(Achievements.LIMIT, base_ms + maxi(0, end_ms - started_ms - _paused_total_ms))
 
 static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dictionary:
 	var result := raw.duplicate(true)
@@ -81,6 +99,14 @@ static func stamp(raw: Dictionary, path: String, metadata_source := "") -> Dicti
 	elif previous.is_empty():
 		info.playtime_ms = 0
 		info.playtime_complete = true
+	else:
+		var recorded := recorded_time(previous)
+		if recorded.ms >= 0:
+			info.playtime_ms = recorded.ms
+			info.playtime_complete = recorded.complete
+		else:
+			info.erase("playtime_ms")
+			info.erase("playtime_complete")
 	result.save_info = info
 	return result
 
@@ -99,6 +125,7 @@ static func stop() -> void:
 	active_path = ""
 	loading = false
 	started_ms = 0
+	focus_resumed_usec = 0
 	base_ms = 0
 	complete_history = false
 	_pause_started_ms = 0

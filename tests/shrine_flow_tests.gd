@@ -23,8 +23,7 @@ func enter_stone_encounter() -> void:
 	check(map.event_state.phase=="encounter" and RiverQuest.story(state).active.is_empty(),"stone encounter precedes observation")
 	check(state.map_previous_location.point_id==SHRINE+".point.n22","actual approach recorded")
 
-func battle_case(outcome: String) -> void:
-	enter_stone_encounter()
+func resolve_shrine_battle(outcome: String, approach: String, target: String) -> void:
 	map._confirm_encounter()
 	var presentation := root.get_node("MapPresentation")
 	while current_scene==map or presentation.transitioning: await process_frame
@@ -36,13 +35,17 @@ func battle_case(outcome: String) -> void:
 	manager.simulation._finish(outcome,1000000)
 	manager._process(0)
 	var flow = battle.get_node("MapBattleReturn")
-	check(flow.retreat_point_id==SHRINE+".point.n22","battle carries actual approach")
+	check(flow.retreat_point_id==approach,"battle carries actual approach")
 	check((await flow.return_to_map()).is_empty(),"battle returns after "+outcome)
 	await settle()
 	check(current_scene==map,"retained map resumes")
-	var expected := SHRINE + (".point.n23" if outcome=="victory" else ".point.n22")
+	var expected := target if outcome=="victory" else approach
 	check(map.travel.current_node_id==expected and state.map_location.point_id==expected,"position follows battle outcome")
 	check(Files.read(path).map_location.point_id==expected and Files.read(Slots.quick_path()).map_location.point_id==expected,"return location saved to live and quick")
+
+func battle_case(outcome: String) -> void:
+	enter_stone_encounter()
+	await resolve_shrine_battle(outcome, SHRINE+".point.n22", SHRINE+".point.n23")
 	if outcome=="victory":
 		check(RiverQuest.story(state).active=="stone_door" and map.dialogue.visible,"victory automatically starts stone observation")
 		finish_scene("stone_door")
@@ -79,7 +82,31 @@ func run() -> void:
 	check(not map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n05"),"no premature courtyard location marker")
 	check(map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n31"),"root search retains its own marker")
 	check(map.travel.hidden_points.has(RiverQuest.data.shrine_hidden_point),"courtyard remains locked before harvest")
+	check(map.travel.hidden_points.has(SHRINE+".point.n05") and not map.event_state.target_available(SHRINE+".point.n05"), "altar encounter shares the courtyard gate")
 	await shot("first-entry")
+	# The entrance corridor is still locked. Follow only revealed edges, without a battle.
+	for stop in ["n02","n06","n34"]:
+		check(map.travel.request_destination(SHRINE+".point."+stop), "shrine chest approach "+stop)
+		map.travel.advance(100)
+		check(map.travel.current_node_id==SHRINE+".point."+stop, "arrived before any encounter "+stop)
+	check(map.event_state.phase=="chest_observation" and map.chest_observation_dialog.visible, "first arrival offers the chest")
+	map._open_chest()
+	check(map.event_state.phase=="chest" and map.chest_dialog.cards.size()==2, "shrine chest has two choices")
+	map._cancel_chest()
+	check(RiverQuest.exit_blocked(state,SHRINE) and RiverQuest.story(state).done==entered.quests[RiverQuest.ID].done,"getting to the chest never advances the story")
+	check(map.travel.request_destination(SHRINE+".point.n06"), "chest has a return path")
+	map.travel.advance(100)
+	check(map.travel.current_node_id==SHRINE+".point.n06","return to east court")
+	place(5)
+	map.river_story_controller.refresh()
+	check(not map._try_start_event(SHRINE+".point.n05","click",true), "old altar save cannot fight before the root")
+	check(map.travel.request_destination(SHRINE+".point.n04"), "stranded altar save can walk out")
+	map.travel.advance(100)
+	check(map.travel.current_node_id==SHRINE+".point.n04" and not map.travel.request_destination(SHRINE+".point.n05"), "outward path closes behind the player")
+	check(map.travel.request_destination(SHRINE+".point.n15"), "can leave the closed courtyard")
+	map.travel.advance(100)
+	check(map.travel.current_node_id==SHRINE+".point.n15", "west branch leads to the relocated fire")
+	if map.event_state.phase=="rest": map._cancel_rest()
 	place(22)
 	var sign: Sprite2D = map.content.get_node("Points/N23/Sign")
 	check(sign.visible and sign.has_node("EnemyIcon") and map.content.get_node("Points/N23").get_node_or_null("QuestSign")==null,"stone door displays the original encounter sign")
@@ -133,6 +160,7 @@ func run() -> void:
 	map._accept_gathering()
 	check(RiverQuest.done(state,"root") and RiverQuest.item_count(state,"base.material.qingtenggen")>before_count,"normal claim grants roots and completes objective")
 	check(not map.travel.hidden_points.has(RiverQuest.data.shrine_hidden_point) and map.quest_tracker_controller.markers.has_node("base_map_quyu_wumingjiuci_point_n01"),"harvest unlocks courtyard and directs to original gate first")
+	check(map.content.get_node("Points/N05/Sign").visible and map.event_state.target_available(SHRINE+".point.n05"), "altar spider sign unlocks with the root")
 	var claimed := state.snapshot()
 	check(MapGatheringRewards.claim(state,event,path).is_empty() and state.snapshot()==claimed,"harvest receipt cannot grant twice")
 	var legacy := entered.duplicate(true)
@@ -145,6 +173,18 @@ func run() -> void:
 	var legacy_completed := entered.duplicate(true)
 	legacy_completed.quests[RiverQuest.ID].done.append("root")
 	check(state.restore(legacy_completed).is_empty() and RiverQuest.done(state,"root"),"previously completed root story remains complete")
+	# Load without the live scene, which also visits the player's current node on a gate change.
+	var migrated: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	for pair in [["n19","n18"],["n21","n08"]]:
+		var old := entered.duplicate(true)
+		var step := {"map_id":SHRINE,"point_id":SHRINE+".point."+pair[0]}
+		var landing := {"map_id":SHRINE,"point_id":SHRINE+".point.n20"}
+		old.map_location = step
+		old.map_visited[SHRINE] = [step.point_id, landing.point_id]
+		check(migrated.restore(old).is_empty() and migrated.map_location==landing and migrated.map_visited[SHRINE]==[landing.point_id], "retired step resumes at N20 without duplicate exploration")
+		old.map_location = landing
+		old.map_previous_location = step
+		check(migrated.restore(old).is_empty() and migrated.map_previous_location.point_id==SHRINE+".point."+pair[1], "retreat follows the original side of the merged route")
 	Meta.stop()
 	map.deactivate_location()
 	map.queue_free()

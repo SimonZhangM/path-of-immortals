@@ -122,6 +122,8 @@ static func encounter_at(point_id: String) -> Dictionary:
 static func story_allowed(state: MapLoadoutState, point_id: String) -> bool:
 	var encounter := encounter_at(point_id)
 	if encounter.is_empty() or not encounter.get("enabled",true): return true
+	# A mirror dialogue saved before the spider moved onto the altar owns its cursor.
+	if point_id == RiverQuest.data.scenes.mirror.point_id and RiverQuest.story(state).active == "mirror": return true
 	if not is_unlocked(state,encounter) or encounter.get("pending_enemy",false): return true
 	if encounter.get("trigger_order","encounter_first")=="story_first": return true
 	return int(state.encounter_cooldowns.get(encounter.id,0))>WorldCalendar.current_day(state.calendar)
@@ -448,6 +450,37 @@ func _validate_cultivation(raw: Dictionary) -> String:
 		for line in stage[key]:
 			if not line is String or line.strip_edges().is_empty(): return "修炼状态文案无效："+key
 	return ""
+
+# The live encounter snapshot can differ from the registry (e.g. practice
+# uses a different title). Never allow it to redirect a quest battle.
+func story_entry_error(id: String, event: Dictionary) -> String:
+	var quest: GDScript
+	match id:
+		QinglanDepartureQuest.PREFIX + "battle": quest = QinglanDepartureQuest
+		DeerRestQuest.PREFIX + "battle": quest = DeerRestQuest
+		MerchantRoadQuest.PREFIX + "battle": quest = MerchantRoadQuest
+		_: return ""
+	var issue: String = quest.battle_error()
+	if not issue.is_empty(): return issue
+	if quest == MerchantRoadQuest:
+		issue = MerchantRoadQuest.road_link_error(events)
+		if not issue.is_empty(): return issue
+	var registered: Dictionary = events.get(id, {})
+	for field in ["id", "type", "point_id", "enemy_id", "battle_scene", "enabled", "direct_story_battle", "trigger", "enemy_sequence", "respawn_days"]:
+		if event.get(field) != quest.data.battle.get(field) or registered.get(field) != quest.data.battle.get(field):
+			return "剧情战斗与登记的地点或对手不一致。"
+	return ""
+
+# Quest battles bypass the ordinary point index. Check their fixed route and
+# opponent before adding them, and apply the normal encounter checks as well.
+static func story_battle_error(raw: Variant, id: String, point: String, enemy: String, direct: bool) -> String:
+	if not raw is Dictionary or raw.get("id") != id or raw.get("type") != "encounter" or raw.get("point_id") != point:
+		return "剧情战斗事件或地点无效。"
+	if raw.get("enemy_id") != enemy or raw.get("battle_scene") != "res://scenes/main/main.tscn" \
+			or raw.get("enabled") != true or raw.get("direct_story_battle", false) != direct \
+			or raw.get("trigger") != ("click" if direct else "arrival") or raw.has("enemy_sequence") or raw.has("respawn_days"):
+		return "剧情战斗对手或入口无效。"
+	return MapEventRegistry.new().configure([raw], [point])
 
 func _validate_encounter(raw: Dictionary) -> String:
 	if not raw.get("direct_story_battle",false) is bool: return "剧情战斗标记无效。"

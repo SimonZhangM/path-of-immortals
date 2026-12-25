@@ -64,7 +64,33 @@ func run() -> void:
 	key(KEY_ESCAPE)
 	await settle()
 	check(exit_calls==0 and ui.victory_view==ui.VictoryView.BANNER,"banner Esc cannot skip into exit")
-	ui._show_victory_rewards()
+	for action in ["escape", "right", "cancel"]:
+		ui.request_window_close()
+		await settle()
+		check(ui.is_close_confirm_open() and ui.victory_banner.visible, "confirm above banner")
+		if action == "escape":
+			key(KEY_ESCAPE)
+			key(KEY_ESCAPE, false)
+		else:
+			var button = ui._close_dialog.cancel_button
+			var point: Vector2 = button.get_global_transform_with_canvas() * (button.size * 0.5)
+			for pressed in [true, false]:
+				var click := InputEventMouseButton.new()
+				click.position = point
+				click.global_position = point
+				click.button_index = MOUSE_BUTTON_RIGHT if action == "right" else MOUSE_BUTTON_LEFT
+				click.pressed = pressed
+				root.push_input(click, true)
+		await settle()
+		check(not ui.is_close_confirm_open() and ui.victory_banner.visible and exit_calls == 0, action + " cancels only the front dialog")
+	var skip := InputEventMouseButton.new()
+	skip.button_index = MOUSE_BUTTON_LEFT
+	skip.pressed = true
+	root.push_input(skip, true)
+	check(not ui.victory_banner.visible and ui.victory_rewards.visible, "banner accepts skip again after cancel")
+	ui.request_window_close()
+	key(KEY_ESCAPE)
+	check(not ui.is_close_confirm_open() and exit_calls == 0, "reward Esc cannot escape through close confirmation")
 	var reward=ui.victory_rewards
 	var receipt:=game._durable_snapshot.duplicate(true)
 	var drops:=game.loot_item_ids.duplicate()

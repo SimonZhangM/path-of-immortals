@@ -28,7 +28,8 @@ func scenario() -> void:
 	root.size=Vector2i(1920,1080)
 	render=DisplayServer.get_name()!="headless"
 	await switch_to("qingshizhen",32)
-	check(not map.content.get_node("Points/N05/Sign").visible,"town sign disabled before receiving board")
+	var junction := "base.map.quyu.qingshizhen.point.n05"
+	check(not map.content.has_node("Points/N05/Sign") and map.travel.adjacency[junction].size()==3,"town N05 remains an unsigned three-way junction")
 	var fixture:=state.snapshot()
 	fixture.growth=CultivationGrowth.initial(0)
 	fixture.board_id="base.board.bag"
@@ -85,9 +86,8 @@ func scenario() -> void:
 	await click(dialog.confirm_button)
 	check(not dialog.visible and state.narrative.flags.get(RiverQuest.CULTIVATION_UNLOCKED_FLAG,false),"confirmation persistently unlocks")
 	check(map.dialogue.visible and RiverQuest.story(state).line==7,"confirmation resumes player's thanks")
-	check(not map.content.get_node("Points/N05/Sign").visible,"town sign stays disabled after unlock")
-	var town_event: Dictionary=map.event_registry.events["base.map_event.qingshizhen.cultivation"]
-	check(not map.event_state.try_start(town_event.point_id,town_event.point_id,true,"click") and not MapEventRegistry.is_unlocked(state,town_event),"town popup remains unavailable")
+	check(not map.content.has_node("Points/N05/Sign") and not map.event_registry.by_point.has(junction),"unlock adds no sign or event to town N05")
+	check(not map.event_state.try_start(junction,junction,true,"click"),"town junction has no popup")
 	finish_scene("gift_board")
 	finish_scene("closing")
 	check(RiverQuest.story(state).reward_pending and map.reward_dialog.visible,"closing pauses for the travel funds")

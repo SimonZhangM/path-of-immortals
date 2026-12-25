@@ -12,11 +12,11 @@ func _initialize() -> void: run.call_deferred()
 func run() -> void:
 	var registry := ContentRegistry.new()
 	check(registry.load_base_content(), "Production content must load without prototype equipment")
-	var old_ids := [LegacyCombatFixture.ITEM_ID, LegacyCombatFixture.ARMOR_ID, LegacyCombatFixture.CLAW_ID] + LegacyCombatFixture.STORAGE_IDS
+	var old_ids := [LegacyCombatFixture.ITEM_ID, LegacyCombatFixture.ARMOR_ID] + LegacyCombatFixture.STORAGE_IDS
 	for id: String in old_ids: check(registry.get_item(id) == null, "Retired item absent from production: " + id)
 	var legacy := LegacyCombatFixture.registry()
 	check(legacy.load_base_content(), "Isolated legacy fixture must still load")
-	check(registry.get_enemy(LegacyCombatFixture.ENEMY_ID).is_empty() and not legacy.get_enemy(LegacyCombatFixture.ENEMY_ID).is_empty(), "prototype enemy is test-only")
+	check(registry.enemy_ids() == legacy.enemy_ids(), "fixtures share the production enemy catalog")
 	for id: String in LegacyCombatFixture.PARTY_IDS.slice(1):
 		check(registry.get_character(id).is_empty() and not legacy.get_character(id).is_empty(), "prototype companion is test-only: " + id)
 	for id: String in old_ids: check(legacy.get_item(id) != null, "Fixture explicitly provides historical item: " + id)

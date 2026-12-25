@@ -8,9 +8,11 @@ const BAR_WIDTH := 200.0
 const PLAYER_FRAMES = preload("res://scripts/presentation/player_portrait_frames.gd")
 const ENEMY_FRAMES = preload("res://scripts/presentation/enemy_portrait_frames.gd")
 const TEXTURE_METRICS = preload("res://scripts/map/map_texture_metrics.gd")
+const ArmorIndicator := preload("res://scripts/ui/armor_type_indicator.gd")
 const BASE_SIZE := Vector2(410, 236)
 const ENEMY_PORTRAIT_CANVAS_SIZE := 272.0
-const PLAYER_PORTRAIT_SCALE := 1.1
+const PLAYER_BASELINE_SCALE := 1.1
+const BATTLE_PORTRAIT_SCALE := 0.90
 const COMPACT_SCALE := 0.66
 const RESOURCE_OFFSET := Vector2(10.25, -3.75)
 # The three 376×376 resource icons share the same circular frame template.
@@ -23,6 +25,7 @@ var stat_icons: Dictionary = {}
 var resources: VBoxContainer
 var defense_resources: VBoxContainer
 var armor_status: DefenseResourceRow
+var armor_badge: ArmorIndicator
 var barrier_status: DefenseResourceRow
 var _title: Label
 var portrait: TextureRect
@@ -95,8 +98,11 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 		image_slot.custom_minimum_size = Vector2(236, 236)
 		_content.add_child(image_slot)
 		image_slot.add_child(portrait)
-		portrait.position = Vector2(-18, -18 + portrait_vertical_offset)
+		# Separate frames and their element markers scale as a unit during alignment.
 		portrait.size = Vector2.ONE * ENEMY_PORTRAIT_CANVAS_SIZE
+		if not _separate_enemy_frame and not _is_companion:
+			portrait.size *= BATTLE_PORTRAIT_SCALE
+		portrait.position = (image_slot.custom_minimum_size - portrait.size) * 0.5 + Vector2(0, portrait_vertical_offset)
 	if _separate_enemy_frame:
 		portrait_frame = ENEMY_FRAMES.create_overlay(portrait)
 		ENEMY_FRAMES.show_definition(portrait_frame, member.definition)
@@ -209,14 +215,25 @@ func _layout_defense_rows() -> void:
 	defense_resources.offset_bottom = resources.position.y - 3
 	defense_resources.offset_top = defense_resources.offset_bottom - defense_resources.get_combined_minimum_size().y
 
+func add_player_armor_badge() -> void:
+	armor_badge = ArmorIndicator.new(true)
+	_portrait_slot.add_child(armor_badge)
+	portrait_layout_changed.connect(_position_armor_badge)
+	_position_armor_badge()
+
+func _position_armor_badge() -> void:
+	# Follow the corrected portrait rim, leaving space for the full pulse above the plaque.
+	armor_badge.position = portrait.position + portrait.size * Vector2(0.88, 0.82) - armor_badge.size * 0.5
+
 func _layout_portrait() -> void:
 	if _frame_override.get("player_level_frame", false):
-		# Enlarge around the original frame's bottom center, keeping its lower tip fixed.
+		# Keep the center established by the original bottom-anchored enlargement.
 		var circle_size: float = ENEMY_PORTRAIT_CANVAS_SIZE * ENEMY_FRAMES.geometry.portrait_radius * 2.0 / ENEMY_FRAMES.geometry.portrait_canvas_size
 		var base_scale := circle_size / PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE
-		var source_scale := base_scale * PLAYER_PORTRAIT_SCALE
+		var baseline_scale := base_scale * PLAYER_BASELINE_SCALE
 		var center := _portrait_slot.size * 0.5 + Vector2(0, portrait_vertical_offset)
-		center.y -= (PLAYER_FRAMES.SOURCE_SIZE.y - PLAYER_FRAMES.SOURCE_CENTER.y) * (source_scale - base_scale)
+		center.y -= (PLAYER_FRAMES.SOURCE_SIZE.y - PLAYER_FRAMES.SOURCE_CENTER.y) * (baseline_scale - base_scale)
+		var source_scale := baseline_scale * BATTLE_PORTRAIT_SCALE
 		portrait.size = Vector2.ONE * PLAYER_FRAMES.PORTRAIT_SOURCE_SIZE * source_scale
 		portrait.position = center - portrait.size * 0.5
 		portrait_frame.set_anchors_preset(Control.PRESET_TOP_LEFT)
@@ -267,7 +284,12 @@ func align_portrait_frame_to(reference: PartyMemberCard) -> void:
 	if not is_equal_approx(ratio, 1.0):
 		portrait.scale *= ratio
 	current = visible_frame_rect()
-	var delta := Vector2(horizontal_center - portrait.get_global_rect().get_center().x, target.position.y - current.position.y)
+	# Uneven ornaments offset each visible frame from its portrait center.
+	# Recover the original center separation before the shared 90% scaling.
+	var center := portrait.get_global_rect().get_center()
+	var reference_y := reference.portrait.get_global_rect().get_center().y
+	var offset := (target.get_center().y - reference_y) - (current.get_center().y - center.y)
+	var delta := Vector2(horizontal_center, reference_y + offset / BATTLE_PORTRAIT_SCALE) - center
 	if not delta.is_zero_approx():
 		portrait.global_position += delta
 
@@ -306,6 +328,10 @@ func _nameplate_art_rect() -> Rect2:
 	var solid := TEXTURE_METRICS.solid_rect(plaque.atlas)
 	var factor := minf(nameplate.size.x / plaque.region.size.x, nameplate.size.y / plaque.region.size.y)
 	return Rect2(nameplate.size * 0.5 + (solid.position - plaque.region.get_center()) * factor, solid.size * factor)
+
+func nameplate_bottom_center() -> Vector2:
+	var art := _nameplate_art_rect()
+	return nameplate.get_global_transform_with_canvas() * Vector2(art.get_center().x, art.end.y)
 
 func nameplate_top_center() -> Vector2:
 	var art := _nameplate_art_rect()
@@ -382,6 +408,8 @@ func set_replay_defeated(defeated: bool) -> void:
 	var tint := DEFEATED_TINT if defeated else Color.WHITE
 	resources.modulate = tint
 	defense_resources.modulate = tint
+	if armor_badge != null and not armor_badge.is_pulsing():
+		armor_badge.modulate = tint
 
 func fit_primary_width(width: float) -> void:
 	custom_minimum_size.x = width

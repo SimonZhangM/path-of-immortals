@@ -9,6 +9,7 @@ const INNER_LEFT := 30.0
 const INNER_WIDTH := 480.0
 const CONTENT_OFFSET_X := -3.0
 const ACTION_GAP := (INNER_WIDTH * 0.5 - MapRewardDialog.ACTION_SIZE.x) * 2.0 / 3.0
+var shade: ColorRect
 var canvas: Control
 var backing: TextureRect
 var heading: Label
@@ -27,7 +28,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
-	var shade := ColorRect.new()
+	shade = ColorRect.new()
 	shade.color = Color(0.01, 0.02, 0.03, 0.65)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(shade)
@@ -69,7 +70,7 @@ func use_map_exit_art() -> void:
 
 func use_board_change_art() -> void:
 	if _compact_content != null: return
-	var source: Texture2D = load("res://assets/UI-jiaohu-size-tiny.webp")
+	var source: Texture2D = load("res://assets/UI-jiaohu-size-tiny.png")
 	var atlas := AtlasTexture.new()
 	atlas.atlas = source
 	atlas.region = preload("res://scripts/map/map_texture_metrics.gd").inspect(source).visible_rect
@@ -84,12 +85,11 @@ func use_board_change_art() -> void:
 	_compact_content.mouse_filter = MOUSE_FILTER_IGNORE
 	canvas.add_child(_compact_content)
 	_compact_content.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	# The PNG keeps only the 428 × 226 inner frame.
 	for side in ["left", "right"]:
-		_compact_content.add_theme_constant_override("margin_"+side, 32)
+		_compact_content.add_theme_constant_override("margin_"+side, 12)
 	for side in ["top", "bottom"]:
-		# The revised tiny frame has a 270px visible height; keep the entire
-		# message, optional note and button stack inside its inner border.
-		_compact_content.add_theme_constant_override("margin_"+side, 36)
+		_compact_content.add_theme_constant_override("margin_"+side, 14)
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_theme_constant_override("separation", 10)
@@ -97,6 +97,7 @@ func use_board_change_art() -> void:
 	_compact_content.add_child(column)
 	message.reparent(column)
 	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	message.custom_minimum_size = Vector2(0, 52)
 	error_label.reparent(column)
 	error_label.custom_minimum_size = Vector2(0, 32)
@@ -111,6 +112,13 @@ func use_board_change_art() -> void:
 		button.custom_minimum_size = MapRewardDialog.ACTION_SIZE
 		button.size_flags_horizontal = SIZE_SHRINK_CENTER
 		button.size_flags_vertical = SIZE_SHRINK_CENTER
+	actions.sort_children.connect(_scale_tiny_buttons)
+
+func _scale_tiny_buttons() -> void:
+	# The HBox resets child transforms on every layout, including single-button notices.
+	for button in [confirm_button, cancel_button]:
+		button.pivot_offset = button.size * 0.5
+		button.scale = Vector2.ONE * 0.9
 
 func present_confirmation(text: String, note := "") -> void:
 	use_board_change_art()
@@ -152,8 +160,7 @@ func _label(text: String, rect: Rect2, font_size: int, color: Color, parent: Con
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = MOUSE_FILTER_IGNORE
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").simhei()
 	label.add_theme_font_override("font", font)
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)

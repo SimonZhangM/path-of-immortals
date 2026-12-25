@@ -94,7 +94,7 @@ func run() -> void:
 	before = map.loadout.snapshot()
 	await click_at(view.slots[0].get_global_rect().get_center())
 	check(view.purchase_confirmation.visible and view.purchase_confirmation.message.text.contains(map.loadout.records[id].name),"right item opens named confirmation")
-	check(view.purchase_confirmation.backing.texture.atlas.resource_path.ends_with("UI-jiaohu-size-tiny.webp"),"actual tiny artwork")
+	check(view.purchase_confirmation.backing.texture.atlas.resource_path.ends_with("UI-jiaohu-size-tiny.png"),"actual tiny artwork")
 	check(map.loadout.snapshot()==before,"opening confirmation does not transact")
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw

@@ -964,7 +964,7 @@
       "point_id": "base.map.quyu.qingshihewan.point.n03",
       "route_id": "base.map.quyu.qingshihewan.route.r02",
       "to_point": "base.map.quyu.qingshihewan.point.n02",
-      "progress": 0.491,
+      "progress": 0.669,
       "requires": ["detour"],
       "skip_after": ["entrance"],
       "lines": [
@@ -1028,6 +1028,11 @@
     "base.map.quyu.qingshihewan.route.r15",
     "base.map.quyu.qingshihewan.route.r50"
   ],
+  "west_cliff": {
+    "point_id": "base.map.quyu.qingshihewan.point.n34",
+    "route_id": "base.map.quyu.qingshihewan.route.r41",
+    "required_skill_id": ""
+  },
   "detour_access": {
     "points": [
       "base.map.quyu.qingshihewan.point.n03",

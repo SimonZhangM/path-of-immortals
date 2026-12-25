@@ -15,7 +15,10 @@ func begin(source: Dictionary, at: int, mode := "action") -> void:
 	var scope := source.duplicate(true)
 	scope.record_group_id = _serial
 	scope.record_action_id = int(source.get("record_action_id", _serial)) if mode == "segment" else _serial
-	scope.record_parent_id = int(source.get("record_action_id", parent.get("record_action_id", 0)))
+	# The outer dispatch scope is scheduling, not a visible action.
+	var ancestor := 0 if parent.get("record_mode", "") == "dispatch" else int(parent.get("record_action_id", 0))
+	scope.record_parent_id = int(source.get("record_parent_id", ancestor)) if mode == "segment" else int(source.get("record_action_id", ancestor))
+	if scope.record_parent_id == scope.record_action_id: scope.record_parent_id = 0
 	scope.record_at = at
 	scope.record_mode = mode
 	scope.erase("stamina_cost")

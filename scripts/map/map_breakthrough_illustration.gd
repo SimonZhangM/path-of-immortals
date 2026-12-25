@@ -1,6 +1,8 @@
 extends MapEventPicture
-## The story-picture component owns both fades; this view only adds fullscreen input.
+## The picture owns both fades. Its first-qi effect lives through the outgoing fade.
 signal exit_started
+const FirstQiEffect := preload("res://scripts/presentation/breakthrough_vfx/first_qi.gd")
+var _effect: FirstQiEffect
 
 func _init() -> void:
 	super._init()
@@ -10,12 +12,33 @@ func _init() -> void:
 	fade_in_seconds=1.0
 	fade_out_seconds=1.0
 	frame.hide()
+	dismissed.connect(_clear_effect)
+	opacity_changed.connect(_sync_effect_clock)
 
-func present(texture: Texture2D) -> void:
+func present(texture: Texture2D, is_female := false) -> void:
+	if requested_visible and illustration.texture == texture:
+		return
+	_clear_effect()
 	window.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	previous_illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	configure(null,texture,[0,0,texture.get_width(),texture.get_height()])
+	if not preload("res://scripts/settings/game_settings.gd").value("ui_particles", true): return
+	_effect = FirstQiEffect.new()
+	_effect.attach(illustration, is_female)
+	_sync_effect_clock(modulate.a)
+
+func _sync_effect_clock(alpha: float) -> void:
+	# The picture holds at zero for preparation frames when loading the artwork.
+	if _effect != null:
+		_effect.set_process(alpha > 0.0)
+
+func _clear_effect() -> void:
+	if _effect == null:
+		return
+	illustration.material = null
+	_effect.free()
+	_effect = null
 
 func dismiss() -> void:
 	if not requested_visible: return

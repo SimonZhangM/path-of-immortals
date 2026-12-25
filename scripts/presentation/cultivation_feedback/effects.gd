@@ -47,7 +47,7 @@ var actor: ShaderMaterial
 var target: MapPlayer
 var additive: CanvasItemMaterial
 var shade: Sprite2D
-var fonts = SystemFont.new()
+var fonts: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 var bold = FontVariation.new()
 var base: Node2D
 var random: Array[float] = []
@@ -117,7 +117,6 @@ func prepare(host: Control, old_realm: int, from_layer: int, on_board: bool) -> 
 	for j in 1120: random.append(rng.randf())
 	glow=glow_texture(false)
 	star=glow_texture(true)
-	fonts.font_names=PackedStringArray(["KaiTi","楷体","serif"])
 	bold.base_font=fonts
 	bold.variation_embolden=.63
 	additive=CanvasItemMaterial.new()
@@ -173,19 +172,23 @@ func prepare(host: Control, old_realm: int, from_layer: int, on_board: bool) -> 
 		add_child(rank)
 		var old_text := MapStatusHeader.rank_caption(old_name,old_id,from_layer)
 		rank.setup(map.status_header,old_text,old_id,major,glow)
+	_watch_particles()
 	animate(-0.01)
 
 func play() -> void:
 	if timeline != null: return
 	preload("res://scripts/settings/game_settings.gd").ensure_audio_buses()
-	chime = AudioStreamPlayer.new()
-	add_child(chime)
-	chime.stream = CHIMES[tier]
-	chime.bus = "Effects"
 	timeline = create_tween().set_ignore_time_scale(true)
-	# Wait until the success screen has faded, then allow one beat to see the old form.
-	if major: timeline.tween_interval(0.45)
-	timeline.tween_callback(chime.play)
+	if major:
+		# Wait until the success screen has faded, then allow one beat to see the old form.
+		chime = AudioStreamPlayer.new()
+		add_child(chime)
+		chime.stream = CHIMES[tier]
+		chime.bus = "Effects"
+		timeline.tween_interval(0.45)
+		timeline.tween_callback(chime.play)
+	else:
+		timeline.tween_callback(map.play_layer_chime.bind(CHIMES[tier]))
 	var end := 4.18 if major else 3.46
 	timeline.tween_method(animate,0.0,end,end/SPEED[tier])
 	timeline.tween_callback(release)
@@ -226,6 +229,20 @@ func _update_surface() -> void:
 	if not board: behind.visible = visible
 	_layout_effect()
 	if text_only: p = Vector2(viewport_extent.x*0.5,viewport_extent.y*0.5)
+
+var particles_enabled := true
+
+func _watch_particles() -> void:
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _sync_particles)
+
+func _sync_particles(enabled: bool) -> void:
+	if is_queued_for_deletion(): return
+	particles_enabled = enabled
+	base.visible = enabled and not text_only
+	front.visible = enabled and not text_only
+	emblem.visible = enabled
+	if halo != null: halo.visible = enabled
+	if rank != null: rank.set_particles(enabled)
 
 func layer(host):
 	var n = Node2D.new()
@@ -294,7 +311,8 @@ func animate(clock):
 		item.material.set_shader_parameter("axis",title.position.x)
 		item.material.set_shader_parameter("clock",t-1.22)
 	t=clock
-	for node in [base,front,emblem]:node.queue_redraw()
+	if particles_enabled:
+		for node in [base,front,emblem]: node.queue_redraw()
 
 func write_glyph(node,i):
 	var ch = caption[i]

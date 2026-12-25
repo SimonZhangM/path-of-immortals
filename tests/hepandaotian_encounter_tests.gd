@@ -7,7 +7,7 @@ const CASES := [
 	["jinsuilinghuang",46,20,8,4,6,10,5,[30,31,32]],
 	["xianlinglingdiao",50,20,12,0,7,12,5,[26,27,29]],
 	["libeilingxie",62,30,8,20,6,15,6,[33,34,35]],
-	["shouheweng",78,50,20,24,6,28,9,[28]]
+	["shouheweng",78,50,20,23.5,6,28,9,[28]]
 ]
 func _initialize() -> void: run.call_deferred()
 func check(ok: bool, message: String) -> void:
@@ -115,6 +115,13 @@ func test_parts() -> void:
 	check(registry.enemy_loadout_error(common)=="invalid boss-only spell","ordinary enemy cannot cast boss-only spell")
 
 func test_links() -> void:
+	var insect := registry.get_enemy("base.enemy.jinsuilinghuang")
+	for link in [["daomangxu","combo_accuracy","source"], ["mingchijie","combo_advance","source"], ["mingchijie","combo_advance","target"]]:
+		var rule: Dictionary = registry.get_item("base.organ.jinsuilinghuang_" + link[0]).combat[link[1]]
+		var original: String = rule[link[2]]
+		rule[link[2]] = "base.organ.yanbilingyuan_lianbizhongchui"
+		check(not registry.enemy_loadout_error(insect).is_empty(), "combo references must be local")
+		rule[link[2]] = original
 	var bug := enemy("jinsuilinghuang")
 	var sim := duel(bug)
 	var wing := instance(bug,"jinwenhuangchi")
@@ -130,6 +137,24 @@ func test_links() -> void:
 	other.t01.forced_rolls.append(.99)
 	other.advance(3.85)
 	check(not other.item_rules.unit(instance(miss,"jinwenhuangchi")).get("combo_advanced",false),"first miss blocks advance")
+	# A ready manual weapon stays ready. Only the marten skips it.
+	for test in [["xianlinglingdiao", true], ["xianlinglingdiao", false], ["huiyi_fu", false]]:
+		var player := dummy()
+		check(player.inventory.add_item("iron","base.map_item.t01_0002",Vector2i.ZERO), "iron")
+		if test[1]: check(player.inventory.add_item("axe","base.map_item.t01_0003",Vector2i(1,0)), "axe")
+		var caster := enemy(test[0])
+		var fight := BattleSimulation.new([player], [caster], registry)
+		check(fight.start(), "ready target battle")
+		fight.timeline.set_all(player, false)
+		for i in 40: fight.t01.forced_rolls.append(0.5)
+		if test[0] == "huiyi_fu":
+			fight.advance(6.5)
+			check(fight.timeline.remaining("iron") == 500_000, "bat may delay a ready weapon")
+			continue
+		fight.advance(7.5)
+		check(caster.spirit == 9 and fight.timeline.remaining("iron") == 0, "bell pays but skips ready iron")
+		check(T01CombatRules.layers(caster,"轻灵") == (4 if test[1] else 0), "agility requires actual delay")
+		if test[1]: check(fight.timeline.remaining("axe") == 1_800_000, "bell delays rotating axe")
 	var marten := enemy("xianlinglingdiao")
 	var bell := duel(marten)
 	bell.advance(7.5)
@@ -175,7 +200,7 @@ func test_armor() -> void:
 	check(boss.armor==14 and not sim.item_rules.available(rope),"one repair at 40%")
 	var hp: float = sim.state.teams[0][0].hp
 	sim.advance(2)
-	check(sim.item_rules.unit(clapper).counter==0 and is_equal_approx(hp-sim.state.teams[0][0].hp,23.1),"third clapper vs unarmored: 11 * (1.1 + 1.0), then reset")
+	check(sim.item_rules.unit(clapper).counter==0 and is_equal_approx(hp-sim.state.teams[0][0].hp,24.2),"third clapper vs unarmored: 11 * (1.2 + 1.0), then reset")
 	var strikes := sim.drain_events().filter(func(e: Dictionary): return e.has("heavy_clapper"))
 	check(strikes.map(func(e: Dictionary): return e.heavy_clapper)==[false,false,true],"heavy cue only on third clapper")
 	boss.armor=0

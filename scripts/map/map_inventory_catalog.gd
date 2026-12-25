@@ -167,7 +167,6 @@ func replace_entries(records: Array, inspect_artwork := false) -> String:
 	_entries = validated
 	if quality not in qualities():
 		quality = ""
-	if enhancement_filter not in enhancement_levels(): enhancement_filter = -1
 	changed.emit()
 	return ""
 
@@ -217,6 +216,11 @@ func set_level_descending(value: bool) -> void:
 	sort_key = "enhancement_level"
 	changed.emit()
 
+func has_default_filters(initial_collection: String) -> bool:
+	return collection == initial_collection and category == "all" and pill_function.is_empty() \
+		and quality.is_empty() and search_text.is_empty() and enhancement_filter == -1 \
+		and sort_key == "acquired_at" and newest_first and level_descending
+
 func reset_filters(initial_collection := "all") -> void:
 	pill_function = ""
 	collection = initial_collection if collection_names.has(initial_collection) else "all"
@@ -245,12 +249,8 @@ func qualities() -> Array[String]:
 	return values
 
 func enhancement_levels() -> Array[int]:
-	var values: Array[int] = []
-	for entry in _entries:
-		var level := int(entry.get("enhancement_level",0))
-		if level not in values: values.append(level)
-	values.sort()
-	return values
+	# All three stages remain selectable even when this pane has no matching items.
+	return [0, 1, 2]
 
 func _in_collection(entry: Dictionary, key: String) -> bool:
 	if key == "all":

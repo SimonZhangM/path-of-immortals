@@ -48,6 +48,28 @@ func run() -> void:
 	check(made.error.is_empty(), "register inventory once")
 	template = made.state
 	check(Quest.configuration_error().is_empty(), "quest config validates")
+	var trial: Dictionary = Quest.data.battle
+	var events := MapEventRegistry.new()
+	events.events[trial.id] = trial.duplicate(true)
+	for key: String in ["enemy_id", "point_id", "id", "battle_scene", "enabled"]:
+		var original: Variant = trial[key]
+		var patch := {"enemy_id":"base.enemy.huiji_shanlang", "point_id":"base.map.quyu.qinglanzong.point.n32",
+			"id":"base.map_event.quest.other.battle", "battle_scene":"res://missing.tscn", "enabled":false}
+		trial[key] = patch[key]
+		check(not Quest.configuration_error().is_empty(), "reject invalid trial " + key)
+		trial[key] = original
+		var snapshot := trial.duplicate(true)
+		snapshot[key] = patch[key]
+		check(not events.story_entry_error(trial.id, snapshot).is_empty(), "reject stale snapshot " + key)
+	var puppet := registry.get_enemy(trial.enemy_id).duplicate(true)
+	puppet.erase("battle_time_limit_seconds")
+	check(not registry.enemy_loadout_error(puppet).is_empty(), "time limit is mandatory")
+	puppet.battle_time_limit_seconds = 60
+	puppet.loadout[0].item_id = "base.organ.cishu_tooth"
+	check(not registry.enemy_loadout_error(puppet).is_empty(), "armed puppet rejected")
+	var invalid_trial := quest_state()
+	Quest.record_victory(invalid_trial, trial.id, 60_000_001)
+	check(Quest.battle_ready(invalid_trial), "late victory cannot pass the trial")
 	var sim := fixture()
 	check(sim.state.teams[1][0].hp == 500 and sim.time_limit_usec == 60_000_000, "500 HP and 60-second limit")
 	sim.advance(90.0)
@@ -118,6 +140,7 @@ func run() -> void:
 		var content := ContentRegistry.new()
 		var definition := registry.get_enemy("base.enemy.shilianmukui").duplicate(true)
 		definition.battle_time_limit_seconds = value
+		content.register_element(registry.get_element(definition.get("element","base.element.none")))
 		check(not content.register_enemy(definition) and str(content.errors).contains("battle_time_limit_seconds"), "invalid timing config rejected " + str(value))
 	print("PUPPET TIMING: %d checks; %d failures" % [checks, failures])
 	quit(1 if failures else 0)

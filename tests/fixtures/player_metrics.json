@@ -1,0 +1,38 @@
+{
+  "male": {
+    "idle": {
+      "foot_y": 712,
+      "height": 698
+    },
+    "walk": {
+      "foot_y": 683,
+      "height": 661.5
+    },
+    "run": {
+      "foot_y": 713,
+      "height": 689.5
+    },
+    "level2_idle": {
+      "foot_y": 712,
+      "height": 698.0
+    }
+  },
+  "female": {
+    "idle": {
+      "foot_y": 665,
+      "height": 654
+    },
+    "walk": {
+      "foot_y": 666,
+      "height": 649.0
+    },
+    "run": {
+      "foot_y": 577,
+      "height": 554.0
+    },
+    "level2_idle": {
+      "foot_y": 707,
+      "height": 694
+    }
+  }
+}

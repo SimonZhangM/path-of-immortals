@@ -9,6 +9,9 @@ var _fading := false
 
 func begin(destination: String, source: Control) -> void:
 	layer = 100
+	if not ResourceLoader.exists(destination, "PackedScene"):
+		_fail(source)
+		return
 	var packed := load(destination) as PackedScene
 	if packed == null:
 		_fail(source)

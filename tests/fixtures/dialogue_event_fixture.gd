@@ -19,7 +19,7 @@ static func illustrated() -> Dictionary:
 		"base.npc.qinglan.outer_disciple": {"portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp", "portrait_region": [0, 0, 502, 502]},
 		"base.map_player.chen_yu": {"portrait": "res://assets/UI-player-male1-1.webp", "portrait_region": [0, 0, 502, 502]}
 	}
-	event.presentation.illustration = {"frame": "res://assets/map-event-picframe.webp", "frame_region": [101, 17, 1471, 907], "image": "res://assets/map-event-2-1.webp", "image_slot": [62, 91, 1349, 758]}
+	event.presentation.illustration = {"frame": "res://assets/map-event-picframe-ruyi.png", "frame_region": [0, 0, 1672, 941], "image": "res://assets/map-event-2-1.webp", "image_slot": [41.5, 43.5, 1590, 855.5]}
 	event.reward = {"id": "base.map_reward.test.dialogue", "item_id": "base.map_item.warm_jade", "quantity": 1, "after_line": 14}
 	event.lines = []
 	event.line_speakers = []

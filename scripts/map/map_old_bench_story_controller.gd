@@ -34,7 +34,6 @@ func present() -> void:
 	var event := OldBenchQuest.event(saved.active)
 	occupy(saved.active,"reward" if saved.reward_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
-	map._saved_loadout_revision = map.loadout.revision
 	var paused: bool = saved.reward_pending or saved.choice_pending
 	map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused" if paused else "dialogue",int(saved.line))
 	if saved.reward_pending:
@@ -57,12 +56,12 @@ func advance() -> void:
 		return
 	var previous: String = saved.active
 	var from_reminder: bool = previous=="smith_reminder"
-	var error := OldBenchQuest.command(map.loadout,map.inventory_save_path,"advance")
+	var error := _story_command("advance")
 	if not error.is_empty():
 		if error.begins_with("请将工具包"):
 			_show_recovery(error)
-		elif not previous.is_empty() and OldBenchQuest.data.scenes.has(previous):
-			map.dialogue.set_line_text(DialogueJournal.render_event_line(OldBenchQuest.event(previous),int(OldBenchQuest.story(map.loadout).line),map.loadout.narrative)+"\n"+error,false)
+		else:
+			map.dialogue.show_error(error)
 		return
 	if not OldBenchQuest.story(map.loadout).active.is_empty():
 		present()
@@ -80,7 +79,7 @@ func begin(scene: String) -> void:
 
 func _confirm_recovery() -> void:
 	if not OldBenchQuest.story(map.loadout).active.is_empty():
-		var error := OldBenchQuest.command(map.loadout,map.inventory_save_path,"cancel_missing_tool")
+		var error := _story_command("cancel_missing_tool")
 		if not error.is_empty():
 			if is_instance_valid(recovery_dialog): recovery_dialog.show_error(error)
 			return
@@ -90,7 +89,7 @@ func accept_reward() -> void:
 	if not OldBenchQuest.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
 	map.reward_dialog.accept_button.disabled = true
 	var action := "cancel_missing_tool" if OldBenchQuest.handing_over(map.loadout) and OldBenchQuest.tool_unit(map.loadout).is_empty() else "accept"
-	var error := OldBenchQuest.command(map.loadout,map.inventory_save_path,action)
+	var error := _story_command(action)
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false

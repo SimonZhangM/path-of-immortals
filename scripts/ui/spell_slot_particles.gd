@@ -1,4 +1,5 @@
 extends RefCounted
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 ## A single band of light follows the spell's visible frame, then sheds its sparks.
 const BURST_SECONDS := 0.72
 const GLINT_POINTS := [
@@ -91,12 +92,13 @@ static func _paint_band(canvas: Control, rect: Rect2, strength: float, band: Gra
 	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _rim_indices, points,
 		PackedColorArray([Color(1, 1, 1, strength)]), _rim_uvs, PackedInt32Array(), PackedFloat32Array(), band.get_rid())
 
-static func paint(canvas: Control, rect: Rect2, element: String, time: float, burst_start: float = -1.0, silver := false) -> void:
+static func paint(canvas: Control, rect: Rect2, element: String, time: float, burst_start: float = -1.0, silver := false, particles := true) -> void:
 	var releasing := burst_start >= 0.0
 	var progress := clampf((time - burst_start) / BURST_SECONDS, 0.0, 1.0) if releasing else 0.0
 	var rim_strength := 1.0 - smoothstep(0.30, 0.92, progress) if releasing else 0.87 + 0.09 * sin(time * 3.0)
 	var palette := _silver if silver else _palette(element)
 	_paint_band(canvas, rect, rim_strength, palette.band)
+	if not particles: return
 	var glint_points: Array = ELEMENT_GLINTS.get(element, GLINT_POINTS)
 
 	var halo := _soft_dot()
@@ -123,7 +125,7 @@ static func paint(canvas: Control, rect: Rect2, element: String, time: float, bu
 		var alpha := fade * (0.75 + 0.25 * twinkle) if releasing else 0.25 + 0.72 * pow(twinkle, 2.0)
 		var radius := (4.5 + 5.5 * seed_value) * (1.0 - 0.35 * progress)
 		canvas.draw_texture_rect(halo, Rect2(point - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), false, Color(palette.glow, alpha))
-		canvas.draw_circle(point, (0.9 + 1.25 * seed_value) * (1.0 - 0.45 * progress), Color(palette.spark, alpha), true, -1.0, true)
+		ParticleDot.draw(canvas, point, (0.9 + 1.25 * seed_value) * (1.0 - 0.45 * progress), Color(palette.spark, alpha))
 		if index % 5 == 0:
 			var ray := (3.0 + 4.8 * twinkle) * fade
 			if ray > 0.5:

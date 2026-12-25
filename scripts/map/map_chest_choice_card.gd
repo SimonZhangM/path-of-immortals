@@ -14,8 +14,8 @@ var owned_quantity: Label
 var tags: HBoxContainer
 var description: Label
 var _theme_color: Color
-var _heading_font := SystemFont.new()
-var _body_font := SystemFont.new()
+var _heading_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _body_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 
 func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
@@ -23,8 +23,6 @@ func _init() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	theme = Theme.new()
 	theme.set_stylebox("panel", "TooltipPanel", StyleBoxEmpty.new())
-	_heading_font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
-	_body_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
 	resized.connect(_layout)
 
 func configure(record: Dictionary, categories: Dictionary, loadout: MapLoadoutState) -> void:

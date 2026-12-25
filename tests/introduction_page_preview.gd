@@ -34,6 +34,10 @@ func click(button: Control) -> void:
 
 func run() -> void:
 	create_timer(40).timeout.connect(func(): quit(2))
+	if DisplayServer.get_name() != "headless" and DirAccess.make_dir_recursive_absolute(DIR) != OK:
+		push_error("Cannot create preview directory: " + DIR)
+		quit(1)
+		return
 	AudioServer.set_bus_mute(0, true)
 	root.mode = Window.MODE_WINDOWED
 	root.content_scale_size = Vector2i.ZERO
@@ -59,7 +63,7 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			var screenshot := root.get_texture().get_image()
 			check(screenshot.get_size() == viewport_size, "capture uses requested resolution")
-			screenshot.save_png(DIR + "page1-%d.png" % viewport_size.x)
+			check(screenshot.save_png(DIR + "page1-%d.png" % viewport_size.x) == OK, "write first introduction page")
 	page.show_page(2)
 	await settle()
 	for viewport_size in [Vector2i(2560, 1440), Vector2i(1920, 1080)]:
@@ -70,7 +74,7 @@ func run() -> void:
 		check(page.title_art.get_global_rect().end.y < page.description.get_global_rect().position.y, "page two title clears text")
 		if DisplayServer.get_name() != "headless":
 			await RenderingServer.frame_post_draw
-			root.get_texture().get_image().save_png(DIR + "page2-%d.png" % viewport_size.x)
+			check(root.get_texture().get_image().save_png(DIR + "page2-%d.png" % viewport_size.x) == OK, "write second introduction page")
 	page.show_page(1)
 	await settle()
 	# Only this new page's navigation is exercised; no game or character creation.

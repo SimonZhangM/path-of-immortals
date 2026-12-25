@@ -287,9 +287,8 @@
           "reward": {
             "experience_bp": 100
           },
-          "available": false,
-          "title": "识敌知胜·3阶",
-          "unavailable_reason": "随对应玩法或后续境界开放；暂不计入当前完成率。"
+          "available": true,
+          "title": "识敌知胜·3阶"
         },
         {
           "id": "base.achievement.species.4",
@@ -957,6 +956,46 @@
       "counts": true,
       "can_attack": true,
       "species": "base.enemy.yanbilingyuan"
+    },
+    "base.enemy.jinsuilinghuang": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.jinsuilinghuang"
+    },
+    "base.enemy.xianlinglingdiao": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.xianlinglingdiao"
+    },
+    "base.enemy.libeilingxie": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.libeilingxie"
+    },
+    "base.enemy.shouheweng": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.shouheweng"
+    },
+    "base.enemy.yineqiaojia": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.yineqiaojia"
+    },
+    "base.enemy.taiyilinge": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.taiyilinge"
+    },
+    "base.enemy.zhaoyinglingbang": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.zhaoyinglingbang"
+    },
+    "base.enemy.tieeyanhuan": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.tieeyanhuan"
     },
     "base.enemy.yanfu_duzhu": {
       "counts": true,

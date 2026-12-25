@@ -26,8 +26,7 @@ var rim: TextureRect
 var text_label: Label
 
 static func font() -> SystemFont:
-	var result := SystemFont.new()
-	result.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","Segoe UI Emoji","serif"])
+	var result := preload("res://scripts/ui/ui_fonts.gd").kaiti_emoji()
 	return result
 
 # Measure the exact font used for rendering. Long speeches split into consecutive
@@ -93,6 +92,7 @@ func configure(speaker: String, lines: Array, library: NpcDialogueLibrary, statu
 			var crop: Array = library.definition.portrait_region
 			atlas.region = Rect2(crop[0],crop[1],crop[2],crop[3])
 			face = atlas
+		face = PLAYER_FRAMES.npc_portrait(face)
 	portrait = _image(face,Rect2(portrait_x+8,20,88,88))
 	var frame_path: String = PLAYER_FRAMES.path_for(status.cultivation_rank_id) if is_player else library.definition.portrait_frame
 	var frame_scale := 102.0 / PLAYER_FRAMES.SOURCE_SIZE.x

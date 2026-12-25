@@ -153,7 +153,6 @@ func setup(index,school,text,art=null):
 	for j in 1120: random.append(rng.randf())
 	glow=glow_texture(false)
 	star=glow_texture(true)
-	fonts.font_names=PackedStringArray(["KaiTi","楷体","serif"])
 	bold.base_font=fonts
 	bold.variation_embolden=.63
 	additive=CanvasItemMaterial.new()
@@ -190,6 +189,7 @@ func setup(index,school,text,art=null):
 		title.add_child(piece)
 		letters.append(piece)
 	emblem=layer(title)
+	_watch_particles()
 
 func tick(now):
 	t=now
@@ -224,7 +224,8 @@ func tick(now):
 		piece.material.set_shader_parameter("mid",title.position.y+piece.position.y*title.scale.y)
 		piece.material.set_shader_parameter("axis",title.position.x)
 		piece.material.set_shader_parameter("clock",smoothstep(focus_time*1.38,duration*.8,t)*.91)
-	for n in [base,front,emblem]:n.queue_redraw()
+	if particles_enabled:
+		for n in [base,front,emblem]: n.queue_redraw()
 
 func detail():
 	for side in [-1.,1.]:

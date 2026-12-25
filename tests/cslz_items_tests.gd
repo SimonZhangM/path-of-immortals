@@ -47,10 +47,10 @@ func run() -> void:
 	var enemy: PartyMemberState = sim.state.teams[1][0]
 	check(enemy.inventory.get_instances().size() == 5 and enemy.inventory.occupied_cells() == 9, "five organs fill nine cells")
 	check(enemy.maximum("armor") == 3 and enemy.armor_type == "轻甲", "hide supplies three armor without double counting")
-	check(sim.start() and enemy.armor == 1, "light hide starts with one armor")
+	check(sim.start() and enemy.armor == 0.5, "light hide starts with half of one armor")
 	sim.drain_events()
 	sim.advance(6)
-	check(enemy.armor == 2 and enemy.stamina == 42, "six seconds: hide restores one, hoof twice and tusk once cost seven")
+	check(enemy.armor == 1.5 and enemy.stamina == 42, "six seconds: hide restores one, hoof twice and tusk once cost seven")
 	var events := sim.drain_events()
 	var damage: Array = events.filter(func(e: Dictionary): return e.kind == "damage")
 	check(damage.size() == 3 and is_equal_approx(sim.state.teams[0][0].hp, 9985.7), "three attacks deal 3.3+7.7+3.3 against unarmored target")

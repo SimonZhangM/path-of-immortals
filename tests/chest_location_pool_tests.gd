@@ -31,6 +31,40 @@ func rng_for_pool(pool_id: String) -> RandomNumberGenerator:
 	check(false,"unreachable pool: "+pool_id)
 	return rng
 
+func check_shrine_weapons(state: MapLoadoutState, initial: Dictionary) -> void:
+	var event := read_event("wumingjiuci_chest_n34")
+	var pool := MapChestRewards.pool_definition("base.chest_pool.weapons")
+	var path := OUT+"shrine.json"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 34
+	for realm in [0,1,2]:
+		fixture(state,initial,realm)
+		var slots := MapChestRewards.candidates(state,event,pool)
+		var all_weapons: Array = MapChestRewards.candidates(state,{"quality":"下品"},pool)[1]
+		var two_cells: Array = all_weapons.filter(func(id): return state.records[id].footprint_rows * state.records[id].footprint_columns == 2)
+		check(not two_cells.is_empty() and slots[0]==two_cells and slots[1]==all_weapons, "only the first option needs two cells, including both orientations")
+		check(MapChestRewards.ensure_offer(state,event,path,rng).is_empty(), "open east court chest")
+		var pair := MapChestRewards.items(state,event)
+		var coins := MapChestRewards.spirit_stones(state,event)
+		check(pair.size()==2 and pair[0]!=pair[1] and pair[0] in two_cells and pair[1] in all_weapons and coins>=8 and coins<=10, "two distinct low-grade weapons plus low-grade stones at every realm")
+		check(MapLoadoutStore.load_into(state,path).is_empty() and MapChestRewards.ensure_offer(state,event,path,rng).is_empty() and MapChestRewards.items(state,event)==pair and MapChestRewards.spirit_stones(state,event)==coins, "reload preserves the offer")
+		var before := state.snapshot()
+		check(not MapChestRewards.claim(state,event,0,OUT+"missing/save.json").is_empty() and state.snapshot()==before,"failed receipt does not consume the chest")
+		check(MapChestRewards.claim(state,event,realm%2,path).is_empty() and state.spirit_stones==int(before.get("spirit_stones",0))+coins,"claim either option")
+		check(not MapChestRewards.claim(state,event,1-realm%2,path).is_empty(), "second claim rejected")
+		check(WorldCalendar.advance(state.calendar,40,"test").is_empty(),"reach next chest cycle")
+		var next := MapChestRewards.current_event(state,event)
+		check(next.reward_id!=event.reward_id and MapChestRewards.ensure_offer(state,next,path,rng).is_empty() and MapChestRewards.items(state,next)[0] in two_cells, "guarantee repeats on refresh")
+	fixture(state,initial,0)
+	var bad := event.duplicate(true)
+	bad.first_slot_cells = 1.5
+	check(not MapEventRegistry.new().configure([bad],[event.point_id]).is_empty(), "fractional footprint rejected")
+	var legacy := state.snapshot()
+	legacy.chest_offers={event.reward_id:{"version":3,"pool_id":pool.id,"items":["base.map_item.t01_0002","base.map_item.t01_0005"],"quality":"下品","spirit_stones":9}}
+	check(state.restore(legacy).is_empty() and not MapChestRewards.claim(state,event,0,path).is_empty(), "read but reject stale one-cell pair")
+	check(MapChestRewards.ensure_offer(state,event,path,rng).is_empty() and MapChestRewards.items(state,event)[1]=="base.map_item.t01_0005" and MapChestRewards.spirit_stones(state,event)==9, "repair only the invalid option")
+	fixture(state,initial,0)
+
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -45,6 +79,7 @@ func run() -> void:
 	if not made.error.is_empty(): quit(1);return
 	var state: MapLoadoutState=made.state
 	var initial:=state.snapshot()
+	check_shrine_weapons(state,initial)
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=291129
 	var generic:=read_event("qingshihewan_chest_n22")

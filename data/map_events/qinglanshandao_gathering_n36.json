@@ -7,7 +7,12 @@
   "item_id": "base.material.jinwenjue",
   "reward_prefix": "base.map_reward.qinglanshandao.gathering_n36",
   "presentation": {
-    "description": "石壁脚下生着几丛青灰蕨叶，暗金叶脉在山光中隐现。",
+    "description": "石壁下生着几丛青灰蕨叶，暗金叶脉在山光中隐现。",
+    "notes": {
+      "base.gathering.quick": "摘取近处蕨叶，\n避开蜷曲的嫩芽。",
+      "base.gathering.careful": "迎光辨清金纹，\n细采完整的蕨叶。",
+      "base.gathering.deep": "沿石壁往里寻，\n细看石隙里的蕨丛。"
+    },
     "illustration": "res://assets/tanchuang-caiyao-qinglanshandao-jinwenshixi.webp"
   }
 }

@@ -7,6 +7,11 @@ static var _metrics: Dictionary = {}
 static var _mipmap_status: Dictionary = {}
 static var _alignment_overrides: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/item_art_alignment.json"))
 
+static func bounds_cached(path: String, solid := false) -> bool:
+	if not ResourceLoader.has_cached(path): return false
+	var texture := ResourceLoader.get_cached_ref(path)
+	return _metrics.has(texture) and (not solid or _metrics[texture].has("solid_rect"))
+
 static func artwork_scale(texture: Texture2D) -> float:
 	if texture == null: return 1.0
 	return float(_alignment_overrides.get(texture.resource_path, {}).get("artwork_scale", 1.0))
@@ -49,6 +54,13 @@ static func inspect(texture: Texture2D) -> Dictionary:
 			"used_rect": image.get_used_rect() if image != null else Rect2i(),
 		}
 		_metrics[texture].visible_rect = _visible_rect(image, _metrics[texture].used_rect)
+		# Recenter the sampling window without resizing the art or its footprint.
+		if _alignment_overrides.get(texture.resource_path, {}).get("center_region_x", false):
+			var region: Rect2i = _metrics[texture].used_rect
+			var visible: Rect2i = _metrics[texture].visible_rect
+			var shift := visible.get_center().x - region.get_center().x
+			region.position.x = clampi(region.position.x + shift, 0, texture.get_width() - region.size.x)
+			_metrics[texture].used_rect = region
 		var invalidate := _invalidate.bind(texture)
 		if not texture.changed.is_connected(invalidate):
 			texture.changed.connect(invalidate)

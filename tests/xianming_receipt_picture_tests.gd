@@ -51,14 +51,19 @@ func run() -> void:
 		row.active="snacks"
 		row.location=scene.location.duplicate(true)
 		row.done=["intro","help","confront"]
-		row.transfers=["confront","snacks"]
-		row.sponsored_transfers=["snacks"] if sponsored else []
+		row.transfers=["confront"]
+		snack.spirit_stones=0 if sponsored else 1
 		snack.quests[Q.NAME]=row
 		check(state.restore(snack).is_empty(),"snack branch fixture")
 		map.mountain_side_controller.current_id=Q.NAME
 		map.mountain_side_controller.present()
 		await create_timer(0.6).timeout
 		check(not map.dialogue.picture.visible,"no picture at snack introduction")
+		# The two branches diverge only after confirming payment.
+		finish_side(Q.NAME,false)
+		check(Q.story(state,Q.NAME).reward_pending,"sharing waits for payment")
+		map._accept_reward()
+		check(("snacks" in Q.story(state,Q.NAME).sponsored_transfers)==sponsored and state.spirit_stones==0,"expected payer")
 		snack=state.snapshot()
 		snack.quests[Q.NAME].line=start-1
 		check(state.restore(snack).is_empty(),"line before sharing fixture")
@@ -73,7 +78,8 @@ func run() -> void:
 		map._advance_dialogue()
 		check(map.dialogue.picture.visible,"picture remains after sharing")
 		var old_end:=21 if not sponsored else 30
-		while Q.story(state,Q.NAME).line<old_end: map._advance_dialogue()
+		for i in range(start+1,old_end): map._advance_dialogue()
+		check(Q.story(state,Q.NAME).line==old_end,"old closing line reached")
 		check(not Q.completed(state,Q.NAME),"old final line now continues into closing dialogue")
 		map._advance_dialogue()
 		check(Q.story(state,Q.NAME).active=="snacks" and Q.current_event(state,Q.NAME).lines[Q.story(state,Q.NAME).line]=="你倒是会挑，确实好吃。","new closing begins after tasting")

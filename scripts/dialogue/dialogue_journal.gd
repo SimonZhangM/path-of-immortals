@@ -46,14 +46,15 @@ static func valid_record(raw: Variant) -> bool:
 		if not id is String or not id.begins_with("base.npc.") or not raw.npcs[id] is Dictionary: return false
 		var npc: Dictionary = raw.npcs[id]
 		if not WorldCalendar.integer_between(npc.get("content_revision",1),1,10000): return false
-		if not npc.get("variants",{}) is Dictionary: return false
+		for group in ["variants","endings"]:
+			if not npc.get(group,{}) is Dictionary: return false
+			for sid: Variant in npc.get(group,{}):
+				if not sid is String or not npc[group][sid] is String: return false
 		if not npc.get("addresses",{}) is Dictionary: return false
 		for sid: Variant in npc.get("addresses",{}):
 			if not sid is String or not npc.addresses[sid] is Array: return false
 			for address: Variant in npc.addresses[sid]:
 				if not address is String or address.length()>100: return false
-		for sid: Variant in npc.get("variants",{}):
-			if not sid is String or not npc.variants[sid] is String: return false
 		if npc.has("greeting") and not DialogueGreetings.valid_record(npc.greeting): return false
 		if not npc.get("selected") is String: return false
 		for key in ["seen","cursor","visits"]:
@@ -172,7 +173,13 @@ static func next_segment(narrative: Dictionary, library: NpcDialogueLibrary, top
 		if not retired(narrative,library.segments[id]) and id not in npc.done and (npc.seen.has(id) or _eligible(narrative,library.segments[id],explored,library.definition.id,day)): return id
 	return ""
 
-static func visit(narrative: Dictionary, library: NpcDialogueLibrary, day: int) -> String:
+# A one-time opening is an ordinary journal segment, including its saved
+# cursor and variants. Do not interrupt it with a rotating greeting or topic.
+static func reading_visit(npc: Dictionary, library: NpcDialogueLibrary) -> bool:
+	var opening: String = library.definition.get("visit_story","")
+	return not opening.is_empty() and npc.get("cursor",{}).get(npc.get("selected",""))==opening and opening not in npc.done
+
+static func visit(narrative: Dictionary, library: NpcDialogueLibrary, day: int, context: Dictionary = {}) -> String:
 	var id: String = library.definition.id
 	if not narrative.npcs.has(id):
 		narrative.npcs[id] = {"seen":{},"done":[],"order":[],"cursor":{},"selected":"welcome","visits":{}}
@@ -182,7 +189,21 @@ static func visit(narrative: Dictionary, library: NpcDialogueLibrary, day: int) 
 	if not migration_error.is_empty(): return migration_error
 	var error := library.journal_error(npc)
 	if not error.is_empty(): return error
-	if not npc.seen.has(library.definition.welcome) and not retired(narrative,library.segments[library.definition.welcome]): _reveal(narrative,library,library.definition.welcome,day)
+	var welcome: String = library.definition.welcome
+	if not welcome_finished(narrative,library):
+		if not npc.seen.has(welcome):
+			_reveal(narrative,library,welcome,day)
+		elif not npc.cursor.has("welcome"):
+			# A partially read introduction has exactly one possible cursor.
+			npc.cursor["welcome"] = welcome
+			npc.selected = "welcome"
+	var opening: String = library.definition.get("visit_story","")
+	if not opening.is_empty() and welcome_finished(narrative,library) and opening not in npc.done:
+		var scene: Dictionary = library.segments[opening]
+		if npc.seen.has(opening) or _eligible(narrative,scene,context.get("explored",{}),id,day):
+			npc.selected = scene.topic
+			npc.cursor[scene.topic] = opening
+			if not npc.seen.has(opening): _reveal(narrative,library,opening,day,context)
 	for topic: Dictionary in library.topics.values():
 		if topic.revisits.is_empty() or not topic.initial.all(func(sid): return sid in npc.done): continue
 		var entry: Dictionary = npc.visits[topic.id]
@@ -199,7 +220,7 @@ static func visit(narrative: Dictionary, library: NpcDialogueLibrary, day: int) 
 static func select(narrative: Dictionary, library: NpcDialogueLibrary, topic: String, day: int, explored: Dictionary) -> String:
 	if not library.topics.has(topic): return "对话话题不存在。"
 	var npc: Dictionary = narrative.npcs[library.definition.id]
-	if not welcome_finished(narrative,library): return "请先听完招呼。"
+	if not welcome_finished(narrative,library) or reading_visit(npc,library): return "请先听完招呼。"
 	if DialogueGreetings.reading(npc,library) or not DialogueGreetings.followup(narrative,library,day).is_empty() or npc.get("greeting",{}).get("pending_treatment",false): return "请先听完招呼。"
 	if npc.has("greeting"):
 		npc.greeting.active = ""
@@ -219,15 +240,19 @@ static func advance(narrative: Dictionary, library: NpcDialogueLibrary, day: int
 	_reveal(narrative,library,id,day)
 	return ""
 
-static func _reveal(narrative: Dictionary, library: NpcDialogueLibrary, id: String, day: int) -> void:
+static func _reveal(narrative: Dictionary, library: NpcDialogueLibrary, id: String, day: int, context: Dictionary = {}) -> void:
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	if id in npc.done: return
 	if not npc.seen.has(id):
-		for variant: Dictionary in library.segments[id].get("variants",[]):
-			if DialogueConditions.eligible(narrative,variant,library.definition.id,day):
-				if not npc.has("variants"): npc.variants = {}
-				npc.variants[id] = variant.id
-				break
+		# The greeting and the news brought home are independent. Freeze both
+		# on the first line so later travels never change a saved conversation.
+		for group in ["variants","endings"]:
+			for branch: Dictionary in library.segments[id].get(group,[]):
+				if branch.has("low_resource") and not DialogueGreetings.low_resource(context,branch.low_resource,library.definition.greetings.low_ratio): continue
+				if DialogueConditions.eligible(narrative,branch,library.definition.id,day):
+					if not npc.has(group): npc[group] = {}
+					npc[group][id] = branch.id
+					break
 	var segment: Dictionary = library.segment_for(npc,id)
 	if not npc.seen.has(id): npc.order.append(id)
 	var seen_count := int(npc.seen.get(id,0))
@@ -265,7 +290,7 @@ static func view(narrative: Dictionary, library: NpcDialogueLibrary, explored: D
 			result.rows.append({"speaker":line.speaker,"text":render_text(line.text.replace("{npc.address}",saved_address),narrative,line.get("text_female","").replace("{npc.address}",saved_address)),"segment_id":id})
 	var cursor: String = npc.cursor.get(npc.selected,"")
 	result.can_continue = not cursor.is_empty() and cursor not in npc.done and not retired(narrative,library.segments[cursor])
-	if welcome_finished(narrative,library):
+	if welcome_finished(narrative,library) and not reading_visit(npc,library):
 		for topic: Dictionary in library.topics.values():
 			var next := next_segment(narrative,library,topic.id,explored,day)
 			result.topics.append({"id":topic.id,"label":topic.label if next.is_empty() or topic.get("fixed_label",false) else library.segments[next].label,"new":not next.is_empty() and not npc.seen.has(next),"history":next.is_empty()})

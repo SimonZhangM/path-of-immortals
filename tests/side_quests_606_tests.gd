@@ -23,6 +23,13 @@ func _erase_item_from_bag(snapshot: Dictionary, item_id: String) -> void:
 		snapshot.owned_units.erase(unit_id)
 		if snapshot.has("storage_order"): snapshot.storage_order.erase(unit_id)
 
+func check_away(model: GDScript, action: String) -> void:
+	var remote: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	remote.set_map_location(RiverQuest.TOWN,RiverQuest.TOWN+".point.n02")
+	var before := remote.snapshot()
+	var hash_before := FileAccess.get_sha256(path)
+	check(model.command(remote,path,action)!="" and remote.snapshot()==before and FileAccess.get_sha256(path)==hash_before, "reject offsite "+model.ID+" "+action)
+
 func run() -> void:
 	create_timer(50).timeout.connect(func():
 		print("TIMEOUT_REACHED checks=%d failures=%d"%[checks,failures])
@@ -90,6 +97,7 @@ func run() -> void:
 	net_pending.quests[FishingNetQuest.ID].location = FishingNetQuest.data.dock.duplicate(true)
 	net_pending.quests[FishingNetQuest.ID].reward_pending = true
 	check(state.restore(net_pending).is_empty(),"restore legacy stuck net reward_pending fixture")
+	check_away(FishingNetQuest,"return_for_net")
 	map.fishing_net_story_controller.present()
 	check(map.reward_dialog.visible,"stuck net handover presents reward dialog")
 	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="返回取网","stuck net handover changes button to 返回取网")
@@ -163,6 +171,7 @@ func run() -> void:
 	var bench_err := state.restore(bench_fix)
 	check(bench_err.is_empty(),"restore old bench choice_pending fixture: "+bench_err)
 	if not bench_err.is_empty(): quit(1); return
+	check_away(OldBenchQuest,"choose_yes")
 	map.old_bench_story_controller.present()
 	check(is_instance_valid(map.old_bench_story_controller.choices) and map.old_bench_story_controller.choices.visible,"old bench offer row opens")
 	map.inventory_save_path = directory+"missing/fail.json"
@@ -180,6 +189,7 @@ func run() -> void:
 	bench_rp.quests[OldBenchQuest.ID].active = "collect"
 	bench_rp.quests[OldBenchQuest.ID].line = 5
 	bench_rp.quests[OldBenchQuest.ID].location = OldBenchQuest.data.smith.duplicate(true)
+	bench_rp.map_location = OldBenchQuest.data.smith.duplicate(true)
 	bench_rp.quests[OldBenchQuest.ID].choice_pending = false
 	bench_rp.quests[OldBenchQuest.ID].reward_pending = true
 	bench_rp.quests[OldBenchQuest.ID].tools_received = false
@@ -226,8 +236,10 @@ func run() -> void:
 	bench_ret.quests[OldBenchQuest.ID].active = "returning"
 	bench_ret.quests[OldBenchQuest.ID].line = 0
 	bench_ret.quests[OldBenchQuest.ID].location = OldBenchQuest.data.smith.duplicate(true)
+	bench_ret.map_location = OldBenchQuest.data.smith.duplicate(true)
 	bench_ret.quests[OldBenchQuest.ID].reward_pending = true
 	check(state.restore(bench_ret).is_empty(),"restore old bench returning reward_pending missing-tool fixture")
+	check_away(OldBenchQuest,"cancel_missing_tool")
 	map.old_bench_story_controller.present()
 	check(map.reward_dialog.visible and map.reward_dialog.accept_button.get_node("AcceptCaption").text=="返回取物","old bench missing toolkit shows 返回取物")
 	map._accept_reward()
@@ -253,11 +265,11 @@ func run() -> void:
 	check(state.restore(deer_fix).is_empty(),"restore deer decision fixture")
 	map.deer_rest_controller.present()
 	var decision_prompt := DialogueJournal.render_event_line(DeerRestQuest.event("decision"),0,state.narrative)
-	# choose save failure keeps decision prompt + appends error
+	# choose save failure keeps decision prompt alongside error
 	map.inventory_save_path = directory+"missing/fail.json"
 	map.deer_rest_controller.choose("fight")
 	check(map.deer_rest_controller.choices.visible,"A3: choose save error keeps choices visible")
-	check(map.dialogue.text_label.get_parsed_text().contains(decision_prompt) and map.dialogue.text_label.get_parsed_text().contains("\n"),"A3: choose save error preserves decision prompt")
+	check(map.dialogue.text_label.get_parsed_text()==decision_prompt and map.dialogue.error_label.visible and map.dialogue.error_label.text.contains("保存"),"A3: choose save error preserves decision prompt")
 	# Normal fight commits and syncs _saved_loadout_revision
 	map.inventory_save_path = path
 	map.deer_rest_controller.choose("fight")
@@ -267,7 +279,7 @@ func run() -> void:
 	map.deer_rest_controller.battle_error("战前存档失败，请重试。")
 	check(map.deer_rest_controller.choices.visible,"A3: battle_error restores choices even when disk is unwritable")
 	check(not map.deer_rest_controller.fight_button.disabled and not map.deer_rest_controller.leave_button.disabled,"A3: battle_error re-enables both choice buttons")
-	check(map.dialogue.text_label.get_parsed_text().contains(decision_prompt) and map.dialogue.text_label.get_parsed_text().contains("战前存档失败，请重试。"),"A3: battle_error preserves prompt and appends error")
+	check(map.dialogue.text_label.get_parsed_text()==decision_prompt and map.dialogue.error_label.visible and map.dialogue.error_label.text=="战前存档失败，请重试。","A3: battle_error preserves both prompt and retry message")
 	await _capture_preview("a3_deer_battle_error_1080p")
 	map._advance_dialogue()
 	check(map.deer_rest_controller.choices.visible,"A3: clicking dialogue during battle_error choices does not dismiss choices")
@@ -275,7 +287,7 @@ func run() -> void:
 	check(not map.deer_rest_controller.choices.visible and not map.event_state.is_active() and not map.travel.paused,"A3: choosing leave after battle_error exits cleanly without disk write")
 	map.inventory_save_path = path
 
-	# A3: reward_pending present() syncs line_index and _saved_loadout_revision
+	# Showing a pending reward restores its cursor without claiming an unsaved arrival.
 	var deer_rp := state.snapshot()
 	deer_rp.quests[DeerRestQuest.ID].stage = "cleared"
 	deer_rp.quests[DeerRestQuest.ID].battle_started = true
@@ -285,15 +297,17 @@ func run() -> void:
 	deer_rp.quests[DeerRestQuest.ID].choice_pending = false
 	deer_rp.quests[DeerRestQuest.ID].reward_pending = true
 	check(state.restore(deer_rp).is_empty(),"restore deer reward_pending fixture")
+	check_away(DeerRestQuest,"accept")
 	map._saved_loadout_revision = -1
 	map.event_state.line_index = 0
 	map.deer_rest_controller.present()
 	check(map.event_state.line_index==DeerRestQuest.data.scenes.clear.lines.size()-1,"A3: deer reward_pending syncs line_index")
-	check(map._saved_loadout_revision==state.revision,"A3: deer reward_pending syncs _saved_loadout_revision")
+	check(map._saved_loadout_revision==-1,"deer reward presentation does not acknowledge a save")
+	check(map._save_loadout().is_empty() and map._saved_loadout_revision==state.revision,"ordinary retry saves pending state")
 	map.reward_dialog.hide()
 	map.deer_rest_controller.finish()
 
-	# 5. A4: MerchantRoadQuest MAX_DAY cooldown clamp & null sign_motion safety
+	# 5. A4: MerchantRoadQuest cooldown near MAX_DAY & null sign_motion safety
 	await switch_to("qingshihewan",12)
 	var merch_fix := state.snapshot()
 	merch_fix.calendar.elapsed_days = WorldCalendar.MAX_DAY - int(merch_fix.calendar.start_day) - 3
@@ -307,7 +321,7 @@ func run() -> void:
 	check(merch_err.is_empty(),"restore near-MAX_DAY merchant battle fixture: "+merch_err)
 	MerchantRoadQuest.record_victory(state, MerchantRoadQuest.data.battle.id)
 	var cooldown_day := int(state.encounter_cooldowns.get(MerchantRoadQuest.data.ordinary_encounter_id, -1))
-	check(cooldown_day==WorldCalendar.MAX_DAY,"A4: ordinary encounter cooldown clamped to MAX_DAY (got %d)"%cooldown_day)
+	check(cooldown_day==WorldCalendar.MAX_DAY+17,"A4: full 20-day cooldown even near MAX_DAY (got %d)"%cooldown_day)
 	check(MapLoadoutStore.save(state,path).is_empty(),"A4: victory state near MAX_DAY saves cleanly")
 
 	# Null sign_motion safety in MapMerchantStoryController.show_battle()

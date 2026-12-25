@@ -1,11 +1,16 @@
 extends Node
 const Metadata = preload("res://scripts/entry/save_metadata.gd")
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
+const WindowCloseGuard = preload("res://scripts/entry/window_close_guard.gd")
 var elapsed := 0.0
+var _last_resume_usec := 0
 var session_id := -1
+var close_guard: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	close_guard = WindowCloseGuard.new()
+	add_child(close_guard)
 	_connect_settings.call_deferred()
 
 func _connect_settings() -> void:
@@ -28,11 +33,13 @@ func _process(delta: float) -> void:
 		elapsed = 0.0
 		session_id = Metadata.session_id
 		_sync_preferences()
-		Checkpoints.cancel_pending_quick()
+		Checkpoints.discard_stale_pending()
 	if not Metadata.is_counting_time(): return
+	delta = Metadata.foreground_delta(delta, _last_resume_usec)
+	_last_resume_usec = Metadata.focus_resumed_usec
 	if not Checkpoints.pending_quick.is_empty():
 		var scene := get_tree().current_scene
-		var paused := get_tree().paused
+		var paused: bool = get_tree().paused or (is_instance_valid(close_guard) and close_guard.is_confirm_open())
 		if scene!=null:
 			if scene.has_method("is_system_menu_open") and scene.is_system_menu_open(): paused = true
 			if scene.has_method("is_save_browser_open") and scene.is_save_browser_open(): paused = true

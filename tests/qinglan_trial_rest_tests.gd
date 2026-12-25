@@ -18,6 +18,7 @@ func finish_story(map: Control) -> void:
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
 	output = "res://artifacts/qinglan-trial-rest-20261123"
+	DirAccess.make_dir_recursive_absolute(output)
 	save_path = output + "/session-%d.json" % Time.get_ticks_usec()
 	MapLoadoutStore.GameSaveSession.index_path = output + "/index.json"
 	MapLoadoutStore.GameSaveSession.clear_selection()

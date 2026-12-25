@@ -18,8 +18,8 @@ func run() -> void:
 	loadout = made.state
 	var ids: Array[String] = []
 	for record: Dictionary in loadout.records.values():
-		if record.get("armor_type") == "灵甲": ids.append(record.id)
-	check(ids.size() == 10, "all ten spirit armor definitions")
+		if record.category == "armor" and record.get("barrier_capacity",0)>0: ids.append(record.id)
+	check(ids.size() == 18, "all barrier defenses, including untyped accessories")
 	for id: String in ids:
 		var base: ItemData = registry.get_item(id)
 		check(base.armor_capacity == 0 and base.barrier_capacity > 0, "capacity resource: "+id)
@@ -29,6 +29,7 @@ func run() -> void:
 		for stage in 3:
 			var effective := registry.get_item(id, stage)
 			var record := EquipmentEnhancement.record(loadout.records[id], stage)
+			check(record.armor_gain == 0, "barrier not mirrored as armor: "+id)
 			check(effective.armor_capacity == 0 and effective.barrier_capacity == record.barrier_capacity, "enhanced capacity: "+id+str(stage))
 			var sim := with_items([id])
 			var p: PartyMemberState = sim.state.teams[0][0]
@@ -38,7 +39,11 @@ func run() -> void:
 				sim.attach(p,0,"capacity.0",false)
 			check(sim.start(), "start: "+id)
 			check(p.maximum("armor") == 0 and T01CombatRules.barrier_capacity(p) == 20+effective.barrier_capacity, "effective pools: "+id+str(stage))
-			check(p.armor == 0 and p.barrier == 0, "capacity never grants current shield")
+			var amount := 0.0
+			for effect: Dictionary in effective.effects_for("on_activate"):
+				if effect.effect == "barrier": amount += effect.value
+			check(p.armor == 0 and p.barrier == (amount if effective.armor_slot=="身甲" else 0.0), "only periodic amounts with a body grant current shield")
+			check(ItemTooltip.effect_text(effective).contains("首次上阵按每轮回盾量") == (amount>0), "periodic shield tooltip "+id)
 			check(not p.has_defense_item("armor") and p.has_defense_item("barrier"), "only shield row relevant: "+id)
 			var totals := preload("res://scripts/map/map_buff_bonuses.gd").sum_sources({}, {}, [record])
 			check(totals.armor == 0 and totals.shield == effective.barrier_capacity, "sidebar totals: "+id)
@@ -48,7 +53,7 @@ func run() -> void:
 	check(sim.start(), "periodic shield starts")
 	var p: PartyMemberState = sim.state.teams[0][0]
 	advance(sim,6.1)
-	check(p.barrier == 6 and p.armor == 0, "periodic recovery remains ordinary shield")
+	check(p.barrier == 14 and p.armor == 0, "opening plus one regular shield cycle")
 	sim.cultivation.add_barrier(p,100,"capacity.test")
 	check(p.barrier == 28, "recovery clamps at expanded shield cap")
 	sim.detach("capacity.0")

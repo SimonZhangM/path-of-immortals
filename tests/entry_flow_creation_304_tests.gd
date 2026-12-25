@@ -58,6 +58,7 @@ func run() -> void:
 	await _test_a5_overlay_and_opening_guards()
 	await _test_a6_entry_preview_async_cleanup()
 	await _test_a7_catalog_panel_form_transition()
+	await _test_muted_loading()
 
 	_cleanup_root_overlays()
 	if is_instance_valid(current_scene):
@@ -65,6 +66,34 @@ func run() -> void:
 	await settle()
 	print("ENTRY_FLOW_304: %d checks; %d failures" % [checks, failures])
 	quit(1 if failures > 0 else 0)
+
+func _test_muted_loading() -> void:
+	var presentation := root.get_node("MapPresentation")
+	var region: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qingshizhen.json"))
+	var entry := EntryMusic.ensure_for(self)
+	await settle()
+	check(entry.stream_paused and entry.has_stream_playback(), "muted loading starts with a retained menu track")
+	await presentation.finish_loading_music(region)
+	check(not is_instance_valid(entry) or not entry.has_stream_playback(), "menu ends before the map track starts")
+	var music: MusicPlayer = presentation.music
+	check(music.has_stream_playback() and music.stream_paused, "map starts paused under the same mute")
+	var old_track := music.get_stream_playback()
+	await presentation.finish_loading_music(region)
+	check(music.get_stream_playback() != old_track and music.stream_paused, "same-map read replaces the muted playback")
+
+	var router = load("res://scenes/maps/session_start.tscn").instantiate()
+	router.inventory_save_path = "user://absent-entry-304-%d.json" % Time.get_ticks_usec()
+	Session.resume_requested = true
+	root.add_child(router)
+	current_scene = router
+	await scene_changed
+	await settle()
+	check(current_scene.scene_file_path == "res://scenes/entry/start_menu.tscn", "unreadable save returns to menu")
+	var returned := root.get_node_or_null("EntryMusic") as MusicPlayer
+	AudioServer.set_bus_mute(0, false)
+	await settle()
+	check(returned != null and returned.playing and not music.has_stream_playback(), "unmuting after failure only resumes menu music")
+	AudioServer.set_bus_mute(0, true)
 
 func _test_a1_crossfade() -> void:
 	var stub := StubCrossfadeSource.new()
@@ -104,10 +133,13 @@ func _test_a2_music_race() -> void:
 	var target_gain: float = m1._target_gain
 	check(target_gain > 0.0 and is_equal_approx(m1.music_gain, target_gain), "A2: EntryMusic records positive target gain")
 
+	var playback := m1.get_stream_playback()
+	check(m1.stream_paused and playback != null, "muted menu retains a playback")
 	EntryMusic.finish_for(self, 0.25)
 	await process_frame
 	var recovered := EntryMusic.ensure_for(self)
 	check(recovered == m1, "A2: ensure_for reuses active player mid-fade instead of duplicating")
+	check(recovered.get_stream_playback() == playback, "muted menu reuse preserves its cursor")
 	check(m1._fade == null and is_equal_approx(m1.music_gain, target_gain), "A2: ensure_for cancels fade tween and restores target gain")
 	await create_timer(0.32).timeout
 	check(is_instance_valid(m1) and not m1.is_queued_for_deletion() and is_equal_approx(m1.music_gain, target_gain), "A2: cancelled fade does not stop or free EntryMusic later")
@@ -142,6 +174,22 @@ func _test_a3_loading_screen_and_preview() -> void:
 	var screen := LoadingScreen.new()
 	root.add_child(screen)
 	await settle(2)
+	var prefs := root.get_node("GameSettings")
+	var prior: bool = prefs.value("shortcut_hints", true)
+	var catalog := preload("res://scripts/entry/loading_tip_catalog.gd")
+	var ids: Array[String] = ["base.loading_tip.character"]
+	prefs.apply_values({"shortcut_hints": false}, false)
+	var count := 0
+	for tip in catalog.entries():
+		if not tip.has("action"): continue
+		count += 1
+		check(tip.text == tip.unbound_text and not tip.text.is_empty(), "hidden loading keys keep complete instructions: " + tip.id)
+	screen.choose_tip(ids)
+	check(count > 0 and screen.tip_label.text == "小提示：" + screen.selected_tip.unbound_text, "filtered loading tip respects hidden keys")
+	prefs.apply_values({"shortcut_hints": true}, false)
+	screen.choose_tip(ids)
+	check(screen.selected_tip.text != screen.selected_tip.unbound_text, "enabling hints restores the mapped key")
+	prefs.apply_values({"shortcut_hints": prior}, false)
 	screen.config["dot_step_seconds"] = 0.0
 	screen.advance_animation(0.15)
 	check(screen.dots.visible_count >= 1 and screen.dots.visible_count <= 3, "A3: zero dot_step_seconds clamped safely")
@@ -215,6 +263,9 @@ func _test_a5_overlay_and_opening_guards() -> void:
 	check(opening.done, "A5: detached NewGameOpening.skip finishes without tween error")
 	opening.start()
 	check(opening.done, "A5: NewGameOpening.start ignores calls once done")
+	# Detached probes never run _ready(), so the controls have no owner yet.
+	for control in [opening.video, opening.skip_button, opening.status]:
+		if not control.get_parent(): control.free()
 	opening.free()
 	await settle()
 

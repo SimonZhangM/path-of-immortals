@@ -1,5 +1,7 @@
 extends "res://scripts/map/map_technique_spell_detail.gd"
 
+signal preview_changed
+
 # Reuse the spell page's calibrated progress, summary, native text and button.
 # Browsing a choice does not send a learning command or mutate the ledger.
 var enhancements: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_enhancement_details.json"))
@@ -102,27 +104,28 @@ func show_selection(book_id: String, rank: int, progress: PracticeView) -> void:
 	learned_branch = learned
 	_choose_preview(str(preview_choices[key]))
 	_layout()
-	if changed_page and not learned.is_empty():
-		for card in cards:
-			if card.record.branch_key == learned: _reveal_option.call_deferred(card)
+	if changed_page: _reveal_option.call_deferred(key, selected_branch)
 
 func browse_option(index: int) -> void:
 	if not visible or index < 0 or index >= cards.size(): return
 	var card = cards[index]
 	_choose_preview(card.record.branch_key)
-	_reveal_option.call_deferred(card)
+	_reveal_option.call_deferred(_page_key, selected_branch)
 
-func _reveal_option(card: Control) -> void:
-	if not is_instance_valid(card) or not card in cards or not is_visible_in_tree(): return
-	if card.record.branch_key != selected_branch: return
-	# A tall description may exceed the viewport. Keep the title and icon first.
-	options_scroll.scroll_vertical = roundi(card.position.y)
+func _reveal_option(page: String, branch: String) -> void:
+	# Resolve the current card after layout. Earlier pages may already be freed.
+	if not is_visible_in_tree() or page != _page_key or branch != selected_branch: return
+	for card in cards:
+		if card.record.branch_key == branch:
+			options_scroll.scroll_vertical = roundi(card.position.y)
+			return
 
 func _choose_preview(branch_key: String) -> void:
 	var valid := false
 	for card in cards:
 		if card.record.branch_key == branch_key: valid = true
 	if not valid: return
+	if selected_branch != branch_key: preview_changed.emit()
 	selected_branch = branch_key
 	preview_choices[_page_key] = branch_key
 	for card in cards: card.set_choice(branch_key, learned_branch)

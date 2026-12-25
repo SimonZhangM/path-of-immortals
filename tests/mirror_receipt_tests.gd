@@ -23,6 +23,7 @@ func run() -> void:
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","courtyard_check"]
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	clear_altar_spider(fixture)
 	check(state.restore(fixture).is_empty(),"mirror prerequisites")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	await switch_to("wumingjiuci",5)

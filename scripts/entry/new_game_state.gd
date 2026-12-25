@@ -81,6 +81,7 @@ static func create(details: Dictionary, registry: ContentRegistry) -> Dictionary
 	var clean := {
 		"version": 2,
 		"new_game_version": 1,
+		"guide_id": Crypto.new().generate_random_bytes(16).hex_encode(),
 		"is_test_save": false,
 		"board_id": board.id,
 		"owned_units": owned,

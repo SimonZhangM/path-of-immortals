@@ -93,7 +93,10 @@ func run()->void:
 			check(host.tooltip.find_child("SummaryPanel", true, false).global_position.is_equal_approx(header_before) and host.tooltip.find_child("ContributionPanel", true, false).global_position.is_equal_approx(ring_before), "scroll leaves header and ring fixed")
 		await mouse_move(board.get_global_transform_with_canvas()*board.cell_center(Vector2i(2,0)))
 		check(is_instance_valid(host.tooltip) and host.source_key==other_key,"real hover switches identical instances")
-		check(is_equal_approx(host.tooltip.share_data.ratio, 1.0/3.0), "switching duplicate items updates the contribution ring")
+		var a: float = game.simulation.replay.item("blade").metrics.damage_total
+		var b: float = game.simulation.replay.item("blade2").metrics.damage_total
+		check(a > 0 and b > 0 and not is_equal_approx(a, b), "distinct damage for both instances")
+		check(is_equal_approx(host.tooltip.share_data.ratio, b / (a + b)), "switching duplicate items updates the contribution ring")
 		await mouse_move(Vector2(30,30))
 		check(not is_instance_valid(host.tooltip),"leaving item removes stats")
 		var filter_point:Vector2=ui._replay_buttons.damage.get_global_transform_with_canvas()*(ui._replay_buttons.damage.size*.5)

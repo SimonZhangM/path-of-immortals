@@ -8,7 +8,9 @@ const TWO := BOOK + "water_02"
 const PREVIEW := BOOK + "water_01"
 var state: MapLoadoutState
 var screen: MapTechniqueScreen
-var path := "user://insight-%d.json" % Time.get_ticks_usec()
+const Slots = MapLoadoutStore.SaveSlots
+const Files = preload("res://scripts/entry/save_file.gd")
+var path: String
 
 func capture(stage: Control, key: String, time: float) -> void:
 	var fx = stage.get_node_or_null("InsightFeedback")
@@ -18,6 +20,12 @@ func capture(stage: Control, key: String, time: float) -> void:
 	fx._step(time)
 	await settle()
 	check(fx.is_visible_in_tree(), key + " effect visible")
+	var settings = root.get_node("GameSettings")
+	var initial: bool = settings.value("ui_particles")
+	for enabled in [not initial, initial]:
+		settings.apply_values({"ui_particles": enabled}, false)
+		check(fx.front.visible==enabled and fx.base.visible==enabled and fx.emblem.visible==enabled, key + " live particle switch")
+		check(fx.is_visible_in_tree() and fx.t==time, key + " switch preserves insight progress")
 	check(fx.target_visible, key + " targets the chosen visible icon")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
@@ -29,6 +37,13 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920, 1080)
 	AudioServer.set_bus_mute(0, true)
+	var folder := "user://insight-%d" % Time.get_ticks_usec()
+	check(DirAccess.make_dir_absolute(ProjectSettings.globalize_path(folder))==OK, "create isolated working slot")
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"quick_save":true})
+	Slots.auto_path = folder.path_join("inventory_loadout.json")
+	MapLoadoutStore.GameSaveSession.index_path = folder.path_join("index.json")
+	path = Slots.working_path()
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.defer_map_music = true
 	map.defer_location_save = true
@@ -51,6 +66,7 @@ func run() -> void:
 		state.knowledge.record_achievement(lib, book, 1, 1)
 	state.knowledge.acquire(lib, COMBAT)
 	state.changed.emit()
+	map.activate_location()
 	map.set_inventory_open(true)
 	var bag = map.inventory_screen
 	bag.catalog.set_filter("collection", "cultivation")
@@ -58,6 +74,12 @@ func run() -> void:
 	await settle()
 	bag._open_admission(COMBAT)
 	await settle()
+	if not bag.is_admission_open():
+		check(false, "admission dialog opens on the active map")
+		map.queue_free()
+		await settle()
+		quit(1)
+		return
 	await click(bag.admission_dialog.panel.action)
 	check(state.knowledge.is_admitted(COMBAT) and state.growth.experience == 1300, "admission published")
 	await capture(bag.stage, "book", 1.12)
@@ -81,6 +103,7 @@ func run() -> void:
 	await settle()
 	await branch(THREE, 1, 2, "three")
 	await branch(TWO, 1, 0, "general")
+	check(map._saved_loadout_revision==state.revision, "five-rank choice acknowledged by map")
 	check(state.growth.experience == 1150 and state.spirit_stones == 1450, "only admission and combat charged")
 	var copy: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	check(MapLoadoutStore.load_into(copy, path).is_empty() and copy.knowledge.snapshot() == state.knowledge.snapshot(), "branches survive save and restore")
@@ -100,16 +123,35 @@ func branch(book: String, rank: int, pick: int, key: String) -> void:
 	await settle()
 	var detail = screen.enhancement_detail
 	var chosen: String = detail.cards[pick].record.branch_key
+	var quick := Slots.quick_path()
+	var before_hash := FileAccess.get_sha256(quick)
+	var previous := FileAccess.get_sha256(path)
 	await click(art.icon_at(rank, pick))
 	check(detail.selected_branch == chosen and state.knowledge.branch(book, rank).is_empty(), key + " preview only")
 	check(not detail.learning_button.disabled and detail.cards.all(func(card): return not card.inactive), key + " available")
 	if book == THREE:
-		screen.save_path = "user://absent-directory/failed.json"
+		art.rank_selection.select_rank(2)
+		await settle()
+		art.rank_selection.select_rank(rank)
+		await settle()
+		var view: Rect2 = detail.options_scroll.get_global_rect()
+		check(detail.cards[pick].marker.checked and view.has_point(detail.cards[pick].marker.get_global_rect().get_center()), "restored choice is visible before commit")
+		screen.save_path = path.get_base_dir().path_join("absent-directory/failed.json")
 		await click(detail.learning_button)
 		check(state.knowledge.branch(book,rank).is_empty() and not screen.stage.has_node("InsightFeedback") and not detail.cards[0].inactive, "failure leaves all choices available")
+		check(not screen.primary_hint.text.is_empty() and screen.primary_hint.get_theme_color("font_color").r > screen.primary_hint.get_theme_color("font_color").g, "red failure notice")
+		check(screen._invalid_sound != null and screen._invalid_sound.stream==GameAudio.STREAMS.invalid, "invalid feedback")
+		await click(art.icon_at(rank, 0))
+		check(screen.primary_hint.text.is_empty(), "changing the preview clears the error")
+		await click(art.icon_at(rank, pick))
 		screen.save_path = path
+	check(FileAccess.get_sha256(quick)==before_hash and FileAccess.get_sha256(path)==previous, key+" preview and failed write do not persist")
 	await click(detail.learning_button)
 	check(state.knowledge.branch(book, rank) == chosen, key + " published")
+	var snapshot := Files.read(quick)
+	var reason := "spell_enhancement" if book == COMBAT else "book_branch"
+	check(snapshot.save_info.checkpoint_reason==reason and snapshot.learning.learned[book].branches[str(rank)]==chosen, key+" checkpoint matches branch")
+	check(FileAccess.get_sha256(path+".bak")==previous, key+" backup preserved")
 	await capture(screen.stage, key, .52)
 	for i in detail.cards.size():
 		var inactive: bool = i != pick

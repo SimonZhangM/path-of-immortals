@@ -10,6 +10,18 @@ var locations: Dictionary
 var regions: Dictionary
 var _points_by_map: Dictionary
 
+# Events bind to authored points, even when a point is not scored for exploration.
+static func layout_points(layout_path: String) -> Dictionary:
+	var layout: PackedScene = load(layout_path)
+	var state := layout.get_state()
+	var points := {}
+	for node in state.get_node_count():
+		for property in state.get_node_property_count(node):
+			if state.get_node_property_name(node,property) == &"point_id":
+				var point_id := str(state.get_node_property_value(node,property))
+				if not point_id.is_empty(): points[point_id] = true
+	return points
+
 static func _ensure_loaded() -> void:
 	if _initialized: return
 	_initialized = true
@@ -25,14 +37,12 @@ static func _ensure_loaded() -> void:
 		if definition_path.is_empty(): continue
 		var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(definition_path))
 		assert(definition.id == map_id, "World location must match its map definition")
-		var layout: PackedScene = load(definition.layout_scene)
-		var state := layout.get_state()
-		var points: Dictionary = {}
-		for node in state.get_node_count():
-			for property in state.get_node_property_count(node):
-				if state.get_node_property_name(node,property) == &"point_id":
-					var point_id := str(state.get_node_property_value(node,property))
-					if not point_id.is_empty(): points[point_id] = true
+		var points := layout_points(definition.layout_scene)
+		# Progress-only exclusions must not remove a legacy character's way out.
+		var exploration: Dictionary = definition.get("exploration", {})
+		for key in ["excluded_points", "progress_excluded_points"]:
+			for excluded: String in exploration.get(key, []):
+				points.erase(excluded)
 		_cached_points_by_map[map_id] = points
 
 func _init() -> void:

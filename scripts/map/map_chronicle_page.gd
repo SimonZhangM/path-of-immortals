@@ -1,5 +1,7 @@
 extends Control
 ## Presentation only. A caller supplies completed story entries; selection is transient.
+signal entry_changed(previous_index: int)
+
 const FRAME := Rect2(32, 32, 1474, 840)
 const GOLD := Color("e5c985")
 const INK := Color("302b20")
@@ -24,15 +26,13 @@ var memo_label: Label
 var empty_label: Label
 var list_input: Control
 var background_material: ShaderMaterial
-var _kai := SystemFont.new()
-var _harmony := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _harmony: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 
 func _init() -> void:
 	name = "ChroniclePage"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size = FRAME.size
-	_kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_harmony.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
 	_label("HeaderTitle", "header_title_rect", 38, false).text = layout.header_title
 	var header_subtitle := _label("HeaderSubtitle", "header_subtitle_rect", 27)
 	header_subtitle.text = layout.header_subtitle
@@ -177,23 +177,28 @@ func set_entries(entries: Array) -> void:
 	first_visible = 0
 	selected_index = 0 if not records.is_empty() else -1
 	refresh()
+	entry_changed.emit(-1)
 
 func visible_count() -> int:
 	return mini(layout.row_rects.size(), records.size() - first_visible)
 
 func select_entry(index: int) -> void:
 	if index < 0 or index >= records.size(): return
+	var previous := selected_index
 	selected_index = index
 	if index < first_visible: first_visible = index
 	elif index >= first_visible + row_buttons.size(): first_visible = index - row_buttons.size() + 1
 	refresh()
+	if previous != selected_index: entry_changed.emit(previous)
 
 func scroll_entries(step: int) -> void:
 	if records.is_empty(): return
+	var previous := selected_index
 	first_visible = clampi(first_visible + step, 0, maxi(0, records.size() - layout.row_rects.size()))
 	# Keep the displayed detail and selected frame visible together.
 	selected_index = clampi(selected_index, first_visible, first_visible + visible_count() - 1)
 	refresh()
+	if previous != selected_index: entry_changed.emit(previous)
 
 func _on_list_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:

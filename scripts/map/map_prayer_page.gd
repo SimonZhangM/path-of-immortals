@@ -1,6 +1,8 @@
 extends Control
 ## UI selection and preview only; does not grant buffs or consume incense.
 signal prayer_requested(wish_id: String, quantity: int)
+signal incense_changed(count: int)
+signal wish_changed
 const FRAME := Rect2(32, 32, 1474, 840)
 var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/tudimiao_prayer_panel.json"))
 var wishes: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/tudimiao_prayers.json"))
@@ -31,15 +33,13 @@ var description_icon: TextureRect
 var _incense_textures: Array[Texture2D] = []
 var _wish_icon_textures: Dictionary = {}
 var burn_button: TextureButton
-var _font := SystemFont.new()
-var _harmony := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _harmony: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 
 func _init() -> void:
 	name = "PrayerPage"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	size = FRAME.size
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_harmony.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
 	wish_title = _label("WishTitle", "wish_title_rect", 38)
 	wish_summary = _label("WishSummary", "wish_summary_rect", 27)
 	wish_summary.add_theme_color_override("font_color", Color("302b20"))
@@ -189,8 +189,10 @@ func _button(node_name: String, key: String, text: String, action: Callable, out
 	return button
 
 func select_wish(step: int) -> void:
+	var previous := selected_index
 	selected_index = posmod(selected_index + step, wishes.size())
 	refresh()
+	if previous != selected_index: wish_changed.emit()
 
 func _draw_quantity_symbol(button: Button, is_plus: bool) -> void:
 	# Geometry is centered in the actual frame, independent of font bearings/fallback.
@@ -201,8 +203,10 @@ func _draw_quantity_symbol(button: Button, is_plus: bool) -> void:
 		button.draw_line(center - Vector2(0, 6), center + Vector2(0, 6), ink, 1.5, true)
 
 func set_incense(value: int) -> void:
+	var previous := incense_count
 	incense_count = clampi(value, int(layout.incense_min), int(layout.incense_max))
 	refresh()
+	if previous != incense_count: incense_changed.emit(incense_count)
 
 func reset_selection() -> void:
 	selected_index = 0

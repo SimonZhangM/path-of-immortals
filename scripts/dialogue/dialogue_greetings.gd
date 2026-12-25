@@ -23,6 +23,17 @@ static func valid_record(raw: Variant) -> bool:
 		if not id is String or not WorldCalendar.integer_between(raw.once_seen[id],1,10000): return false
 	return true
 
+static func _valid_phase_condition(phase: Dictionary, segments: Dictionary, clues: Dictionary) -> bool:
+	var has_condition := false
+	for key in ["requires_done","requires_clues"]:
+		for value: String in phase.get(key,[]):
+			if not (segments.has(value) if key=="requires_done" else clues.has(value)): return false
+			has_condition = true
+	for branch: Dictionary in phase.get("any_of",[]):
+		if not _valid_phase_condition(branch,segments,clues): return false
+		has_condition = true
+	return has_condition
+
 static func configuration_error(raw: Variant, segments: Dictionary, clues: Dictionary) -> String:
 	if not raw is Dictionary: return "欢迎词配置无效。"
 	if raw.is_empty(): return ""
@@ -52,13 +63,7 @@ static func configuration_error(raw: Variant, segments: Dictionary, clues: Dicti
 		if not phase is Dictionary or not phase.get("id") is String or phase.id.is_empty() or phase_ids.has(phase.id) or not phase.get("entry") is String or refs.has(phase.entry): return "阶段欢迎配置无效。"
 		phase_ids[phase.id] = true
 		refs[phase.entry] = true
-		var condition_count := 0
-		for key in ["requires_done","requires_clues"]:
-			if not phase.get(key,[]) is Array: return "阶段欢迎条件无效。"
-			for value: Variant in phase.get(key,[]):
-				if not value is String or not (segments.has(value) if key=="requires_done" else clues.has(value)): return "阶段欢迎引用未知条件。"
-				condition_count += 1
-		if condition_count==0: return "阶段欢迎缺少解锁条件。"
+		if not DialogueConditions.error(phase).is_empty() or not _valid_phase_condition(phase,segments,clues): return "阶段欢迎解锁条件缺失或无效。"
 	if refs.size()!=raw.entries.size(): return "欢迎词存在遗漏引用。"
 	for id: String in refs:
 		if not id.begins_with("base.dialogue.") or segments.has(id) or not raw.entries.get(id) is Dictionary: return "欢迎词ID无效。"
@@ -75,6 +80,7 @@ static func configuration_error(raw: Variant, segments: Dictionary, clues: Dicti
 static func journal_error(record: Dictionary, config: Dictionary) -> String:
 	if not valid_record(record): return "欢迎存档无效。"
 	if config.is_empty(): return "欢迎词配置已缺失。"
+	if record.pending_treatment and not config.has("treated"): return "此人物没有诊治后问候。"
 	for key in ["last","active"]:
 		if not record[key].is_empty() and not config.entries.has(record[key]): return "欢迎存档引用无效。"
 	if record.active.is_empty():
@@ -98,6 +104,10 @@ static func start(npc: Dictionary, id: String) -> void:
 	greeting.last = id
 	greeting.seen = 1
 
+static func low_resource(context: Dictionary, key: String, ratio: float) -> bool:
+	var maximum := float(context.get("maxima",{}).get(key,0))
+	return maximum>0 and float(context.get("resources",{}).get(key,maximum))<maximum*ratio
+
 static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: Dictionary, day := -1) -> void:
 	var config: Dictionary = library.definition.get("greetings",{})
 	if config.is_empty(): return
@@ -109,21 +119,18 @@ static func arrive(narrative: Dictionary, library: NpcDialogueLibrary, context: 
 	greeting.seen = 0
 	greeting.pending_treatment = false
 	greeting.treatment_used = false
-	if not DialogueJournal.welcome_finished(narrative,library): return
-	var resources: Dictionary = context.get("resources",{})
-	var maxima: Dictionary = context.get("maxima",{})
+	if not DialogueJournal.welcome_finished(narrative,library) or DialogueJournal.reading_visit(npc,library): return
 	if _try_once(narrative,library,context,true,previous_id,previous_seen,day): return
 	for pair in [["hp","injured"],["stamina","tired"]]:
 		if not config.has(pair[1]): continue
 		if not DialogueConditions.eligible(narrative,config.entries[config[pair[1]]],library.definition.id,day): continue
-		var maximum := float(maxima.get(pair[0],0))
-		if maximum>0 and float(resources.get(pair[0],maximum))<maximum*float(config.low_ratio):
+		if low_resource(context,pair[0],config.low_ratio):
 			start(npc,config[pair[1]])
 			return
 	if _try_once(narrative,library,context,false,previous_id,previous_seen,day): return
 	var phase: Dictionary = {}
 	for candidate: Dictionary in config.phases:
-		if candidate.get("requires_done",[]).all(func(id): return id in npc.done) and candidate.get("requires_clues",[]).all(func(id): return narrative.clues.has(id)):
+		if DialogueConditions.eligible(narrative,candidate,library.definition.id,day):
 			phase = candidate
 			break
 	var phase_id: String = phase.get("id","")
@@ -160,9 +167,7 @@ static func _try_once(narrative: Dictionary, library: NpcDialogueLibrary, contex
 	for entry: Dictionary in config.get("once",[]):
 		if entry.has("low_resource")!=resource_only or entry.entry in greeting.get("once_done",[]): continue
 		if not DialogueConditions.eligible(narrative,entry,library.definition.id,day): continue
-		if resource_only:
-			var maximum := float(context.get("maxima",{}).get(entry.low_resource,0))
-			if maximum<=0 or float(context.get("resources",{}).get(entry.low_resource,maximum))>=maximum*float(config.low_ratio): continue
+		if resource_only and not low_resource(context,entry.low_resource,config.low_ratio): continue
 		start(npc,entry.entry)
 		greeting.seen = int(greeting.get("once_seen",{}).get(entry.entry,previous_seen if previous_id==entry.entry else 1))
 		_finish_once(narrative,library)
@@ -172,7 +177,7 @@ static func _try_once(narrative: Dictionary, library: NpcDialogueLibrary, contex
 static func queue_treatment(narrative: Dictionary, library: NpcDialogueLibrary) -> void:
 	if library==null or not library.definition.get("greetings",{}).has("treated"): return
 	var npc: Dictionary = narrative.npcs.get(library.definition.id,{})
-	if npc.is_empty(): return
+	if npc.is_empty() or DialogueJournal.reading_visit(npc,library): return
 	var greeting := record(npc)
 	if not greeting.treatment_used: greeting.pending_treatment = true
 
@@ -220,11 +225,17 @@ static func apply_view(result: Dictionary, narrative: Dictionary, library: NpcDi
 	var npc: Dictionary = narrative.npcs[library.definition.id]
 	var greeting: Dictionary = npc.get("greeting",{})
 	var history: Array = []
-	for entry: Dictionary in library.definition.get("greetings",{}).get("once",[]):
-		var content: Dictionary = library.definition.greetings.entries[entry.entry]
-		if content.get("archive_topic","")==result.selected:
-			for line: Dictionary in content.lines.slice(0,int(greeting.get("once_seen",{}).get(entry.entry,0))):
-				history.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative,line.get("text_female","")),"segment_id":entry.entry})
+	# The authored priority decides what to play next. Completed greetings
+	# have their own saved order. Keep interrupted excerpts as well.
+	var seen: Dictionary = greeting.get("once_seen",{})
+	var order: Array = greeting.get("once_done",[]).duplicate()
+	for id: String in seen:
+		if id not in order: order.append(id)
+	for id: String in order:
+		var content: Dictionary = library.definition.greetings.entries[id]
+		if content.get("archive_topic","")!=result.selected: continue
+		for line: Dictionary in content.lines.slice(0,int(seen.get(id,0))):
+			history.append({"speaker":line.speaker,"text":DialogueJournal.render_text(line.text,narrative,line.get("text_female","")),"segment_id":id})
 	history.append_array(result.rows)
 	result.rows = history
 	if not greeting.get("active","").is_empty():

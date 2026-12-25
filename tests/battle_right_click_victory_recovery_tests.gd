@@ -69,8 +69,10 @@ func run() -> void:
 	ui.victory_view = ui.VictoryView.BANNER
 	ui.victory_banner.reset()
 	ui._refresh()
-	assert(ui.victory_banner.visible and not ui.victory_banner.timer.is_stopped())
 	assert(player.playing and not player.stream.loop)
+	assert(ui.victory_banner.visible and ui.victory_banner.timer.is_stopped() and ui.victory_banner._fade.is_running())
+	await create_timer(ui.victory_banner.FADE_DURATION + 0.15).timeout
+	assert(ui.victory_banner.visible and not ui.victory_banner.timer.is_stopped())
 	await create_timer(3.2).timeout
 	assert(ui.victory_rewards.visible and not ui.victory_banner.visible)
 	ui._review_victory()

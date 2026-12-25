@@ -26,8 +26,7 @@ func configure(config: Dictionary) -> void:
 	name = "FormationCreateDialog"
 	z_index = 100
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	theme = Theme.new()
 	theme.default_font = font
 	theme.default_font_size = 30
@@ -129,6 +128,18 @@ func configure(config: Dictionary) -> void:
 	save_button = _art_button("FormationCreate", SAVE_RECT, "baocun")
 	resized.connect(_layout)
 	_layout()
+
+func configure_focus() -> void:
+	# Only the name and (when editing) the layout check box take keyboard focus.
+	for field: Control in [name_input, replace_layout]:
+		var target: Control = replace_layout if field == name_input and replace_layout.visible else name_input
+		var path := field.get_path_to(target)
+		field.focus_next = path
+		field.focus_previous = path
+		field.focus_neighbor_top = path
+		field.focus_neighbor_bottom = path
+		field.focus_neighbor_left = path
+		field.focus_neighbor_right = path
 
 func _place(control: Control, rect: Rect2) -> void:
 	canvas.add_child(control)

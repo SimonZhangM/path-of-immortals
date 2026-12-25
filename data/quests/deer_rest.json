@@ -196,7 +196,7 @@
     "presentation": {
       "illustration": ""
     },
-    "title": "古树盘根",
+    "title": "盘根石径",
     "description": "碧叶藤灵横在草窝前，藤须随着靠近的脚步抬了起来。",
     "enemy_id": "base.enemy.biyetengling",
     "battle_scene": "res://scenes/main/main.tscn",

@@ -138,7 +138,38 @@ func run() -> void:
 	check(map.dialogue.speaker_name.text=="叶松年" and map.dialogue.portrait.texture.atlas.resource_path.ends_with("ui-portrait-npc-yesongnian.webp"),"elder uses own portrait and name")
 	var before := state.snapshot()
 	check(not QuestStory.command(state,directory+"missing/save.json","advance").is_empty() and state.snapshot()==before,"failed dialogue save leaves cursor and facts unchanged")
-	finish_scene("morning")
+	for step in 6: map._advance_dialogue()
+	var box: MapDialogue = map.dialogue
+	var plate := box.speaker_name
+	var original_name := plate.text
+	var width := plate.size.x
+	var sizes := {}
+	for letters in [24,8,3,8,24]:
+		plate.text = "云".repeat(letters)
+		box._layout()
+		var font_size := plate.get_theme_font_size("font_size")
+		check(is_equal_approx(plate.size.x,width) and plate.clip_text and sizes.get(letters,font_size)==font_size,"legacy name stays in its plate independent of previous speaker")
+		sizes[letters] = font_size
+	plate.text = original_name
+	box._layout()
+	var speech := box.text_label.get_parsed_text()
+	var hash_before := FileAccess.get_sha256(save_path)
+	before = state.snapshot()
+	map.inventory_save_path = directory+"missing/save.json"
+	var service := root.get_node("GameSettings")
+	service.apply_values({"dialogue_auto":true})
+	box._process(2.1)
+	await settle()
+	check(QuestStory.story(state).line==8 and box.text_label.get_parsed_text()==speech and box.error_label.visible and box.error_label.text.contains("保存"),"three-line morning speech retained alongside failure")
+	check(box.error_label.position.y>=box.text_label.get_rect().end.y and box.error_label.get_rect().end.y<=box.size.y,"failure fits below speech")
+	map.inventory_save_path = save_path
+	box._process(4.2)
+	check(box.error_label.visible and state.snapshot()==before and FileAccess.get_sha256(save_path)==hash_before,"failed automatic advance stays paused after path recovery")
+	box.request_advance()
+	check(QuestStory.story(state).line==9 and not box.error_label.visible,"manual retry advances once and clears notice")
+	box._process(2.1)
+	check(QuestStory.story(state).active.is_empty() and not box.error_label.visible,"automatic advance finishes morning only after retry")
+	service.apply_values({"dialogue_auto":false})
 	check(state.quests[QuestState.ID].counts.talk==1 and sign.get_node("Sign").visible and not sign.get_node("QuestSign").visible,"morning completion restores shop road sign")
 	check(map._try_start_event(QuestStory.data.shop.point_id,"click",true) and map.event_state.phase=="shop","ordinary shop remains available")
 	var library := NpcDialogueLibrary.new()

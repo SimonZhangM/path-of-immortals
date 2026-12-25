@@ -275,12 +275,13 @@ func verify_headless() -> void:
 	var iso_status := MapPlayerStatus.new()
 	check(iso_status.configure(iso_state.registry, JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))).is_empty(), "A7: isolated status configure")
 	var today := WorldCalendar.current_day(iso_state.calendar)
-	iso_state.lodging_bonus = {"source_id": "base.lodging.ordinary", "percent": 10, "start_day": today, "expires_day": today + 1}
+	check(iso_state.advance_days(9, "test.inn.elapsed").is_empty(), "advance to last day of a real room bonus")
+	iso_state.lodging_bonus = {"source_id": "base.lodging.qingshizhen.standard", "percent": 10, "start_day": today, "expires_day": today + 10}
 	iso_status.cultivation_bonus_percent = 10
 	iso_status.apply_calendar(iso_state.calendar)
 	var rest_ev: Dictionary = river.event_registry.events[river.event_registry.by_point[rest_pt]]
 	check(MapTimeActions.rest(iso_state, iso_status, rest_ev, "").error.is_empty(), "A7: standalone MapTimeActions.rest succeeds")
-	check(WorldCalendar.current_day(iso_status.calendar_record) == today + 1 and iso_status.cultivation_bonus_percent == 0, "A7: standalone rest syncs calendar_record and clears expired lodging bonus")
+	check(WorldCalendar.current_day(iso_status.calendar_record) == today + 10 and iso_status.cultivation_bonus_percent == 0, "A7: standalone rest syncs calendar_record and clears expired lodging bonus")
 
 	# A4 + A5 + A7(multiplier span) + B5(gathering_reward Enter)
 	place(river, herb_pt)

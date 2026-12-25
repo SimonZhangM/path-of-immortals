@@ -44,6 +44,7 @@
     "res://data/map_events/wumingjiuci_chest_n27.json",
     "res://data/map_events/wumingjiuci_encounter_n28.json",
     "res://data/map_events/wumingjiuci_encounter_n30.json",
-    "res://data/map_events/wumingjiuci_gathering_n31.json"
+    "res://data/map_events/wumingjiuci_gathering_n31.json",
+    "res://data/map_events/wumingjiuci_chest_n34.json"
   ]
 }

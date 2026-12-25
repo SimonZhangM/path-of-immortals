@@ -67,6 +67,7 @@ func run() -> void:
 	flow.presentation_events.connect(func(batch): events.append_array(batch))
 	flow.advance(0.5)
 	check(flow.phase=="paused" and state.snapshot()==before and events.is_empty(),"failed half-second transaction rolls back state and presentation events")
+	unblock_working_write(flow)
 	print("HALF-SECOND BREAKTHROUGH: %d checks, %d failures; %s" % [checks,failures,directory])
 	map.deactivate_location(); map.free()
 	quit(1 if failures else 0)

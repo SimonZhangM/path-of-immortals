@@ -7,7 +7,7 @@
   "item_id": "base.material.qingsuizhi",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-pangenyouku-genxiaqingzhi.png",
-    "description": "盘根探入湿土，根须下几朵青髓芝露出厚实的青色菌盖。",
+    "description": "树根盘入湿土，根须间露出青髓芝厚实的菌盖。",
     "notes": {
       "base.gathering.quick": "采下近处厚芝，\n保留幼小菌株。",
       "base.gathering.careful": "拨开落叶细看，\n采取完整青髓芝。",

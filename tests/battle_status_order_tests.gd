@@ -51,7 +51,13 @@ func run() -> void:
 	check(shown(grid) == ["润脉","流血"],"expired status removed and others keep order")
 	grid.show_all_for_testing = true
 	grid.refresh(owner)
-	check(shown(grid).size() == 26 and shown(grid)[0] == "反锋","test preview retains full reference ordering")
+	check(shown(grid) == [
+		"反锋", "生机", "润脉", "附炎", "坚韧", "轻灵", "雷蕴", "免疫",
+		"雷盾", "剑幕", "蓄震", "守岳", "破岳", "附灵", "振威符", "护行符",
+		"避锋符", "轻身符", "节灵符", "照影符", "燃刃符", "锐意符", "固垣符", "锋痕",
+		"流血", "毒蚀", "缠绕", "枯脉", "寒霜", "灼烧", "破甲", "疲惫",
+		"重伤", "失衡", "驱散", "雷印", "连环", "麻痹", "冻结", "镇脉",
+		"定身"],"test preview retains full reference ordering")
 	grid.show_all_for_testing = false
 	grid.refresh(owner)
 	check(shown(grid) == ["润脉","流血"],"normal mode restores chronological order")
@@ -61,36 +67,10 @@ func run() -> void:
 	var slot := MapEncounterItemSlot.new()
 	slot.show_item(registry.get_item("base.organ.cslz_tusk"))
 	check(slot.get_theme_stylebox("panel","TooltipPanel") is StyleBoxEmpty,"encounter source suppresses native tooltip backing/shadow")
-	var tip := slot._make_custom_tooltip("") as ItemTooltip
+	var tip := slot.build_item_tooltip("") as ItemTooltip
 	var panel := tip.find_child("SummaryPanel",true,false) as PanelContainer
 	check(panel.get_theme_stylebox("panel").shadow_size == 0,"custom item frame has no shadow")
-	if DisplayServer.get_name() != "headless":
-		var background := TextureRect.new()
-		background.texture = load("res://assets/battle-qingshihewan-chisongliaozhu.webp")
-		background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		root.add_child(background)
-		background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		enemy.equip_definition_loadout()
-		var dialog := MapEncounterDialog.new()
-		root.add_child(dialog)
-		dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/map_events/qingshihewan_cliff_encounter.json"))
-		dialog.present(event,enemy)
-		# Render the exact source TooltipPanel style around the custom content.
-		var wrapper := PanelContainer.new()
-		wrapper.add_theme_stylebox_override("panel",slot.get_theme_stylebox("panel","TooltipPanel"))
-		wrapper.z_index = 100
-		root.add_child(wrapper)
-		wrapper.add_child(tip)
-		wrapper.position = Vector2(1330,740)
-		await settle()
-		await RenderingServer.frame_post_draw
-		root.get_texture().get_image().save_png("res://artifacts/item-tooltip-no-shadow-2k.png")
-		wrapper.queue_free()
-		dialog.queue_free()
-		background.queue_free()
-	else: tip.free()
+	tip.free()
 	slot.free()
 	grid.queue_free()
 	await settle()

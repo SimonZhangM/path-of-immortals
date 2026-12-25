@@ -30,6 +30,7 @@ func _init() -> void:
 	set_busy(false)
 
 func present_choices(event: Dictionary, records: Array[Dictionary], categories: Dictionary, model: MapLoadoutState, error := "") -> void:
+	_clear_chest_fx()
 	selected_index=-1
 	_model=model
 	for card in cards:
@@ -53,9 +54,12 @@ func present_choices(event: Dictionary, records: Array[Dictionary], categories: 
 	set_busy(false)
 	show()
 	_layout()
+	if error.is_empty() and not cards.is_empty():
+		_show_chest_fx(event,true)
 
 func select_choice(index: int) -> void:
 	if _busy or index<0 or index>=cards.size(): return
+	if _chest_fx and selected_index!=index: _chest_fx.selected()
 	selected_index=index
 	for slot in cards.size(): cards[slot].set_selected(slot==index)
 	open_label.text="收取 "+str(cards[index].entry.name)

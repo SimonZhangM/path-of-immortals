@@ -5,6 +5,11 @@ var state: MapLoadoutState
 var path := ""
 var render := false
 
+func clear_altar_spider(fixture: Dictionary) -> void:
+	var event := MapEventRegistry.encounter_at(RiverQuest.data.scenes.mirror.point_id)
+	if not fixture.has("encounter_cooldowns"): fixture.encounter_cooldowns = {}
+	fixture.encounter_cooldowns[event.id] = WorldCalendar.current_day(fixture.calendar) + int(event.respawn_days)
+
 func arrive(number: int) -> void:
 	var point: String = map.definition.id+".point.n%02d"%number
 	map.travel.current_node_id = point
@@ -70,7 +75,7 @@ func run() -> void:
 	check(state.restore(ready).is_empty(),"isolated first quest completed fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	var river := RiverQuest.RIVER
-	check(map.travel.blocked_routes.size()==3 and map.travel.blocked_routes.has(river+".route.r50"),"rice field exit cannot bypass the closed south branch")
+	check(map.travel.blocked_routes.size()==4 and map.travel.blocked_routes.has_all(RiverQuest.data.river_gate_routes) and map.travel.blocked_routes.has(river+".route.r41"),"rice field exit and west cliff closed")
 	check(not map.travel.request_destination(river+".point.n14"),"north branch cannot be walked")
 	check(not map.travel.request_destination(river+".point.n16"),"south branch cannot be walked")
 	check(map.travel.request_destination(river+".point.n37"),"bridge remains accessible")
@@ -118,7 +123,7 @@ func run() -> void:
 	await switch_to("qingshihewan",20)
 	check(RiverQuest.story(state).line==19 and (map.reward_dialog==null or not map.reward_dialog.visible),"post-receipt reload resumes conversation without giving loan twice")
 	finish_scene("injured")
-	check(RiverQuest.done(state,"injured") and map.travel.blocked_routes.is_empty(),"conversation and loan unlock north/south")
+	check(RiverQuest.done(state,"injured") and map.travel.blocked_routes=={river+".route.r41":true},"conversation and loan unlock north/south only")
 	if RiverQuest.story(state).active=="blood_herb": finish_scene("blood_herb")
 	check(RiverQuest.item_count(state,"base.map_item.warm_jade")==jade_before+1,"loan granted once")
 	check(RiverQuest.command(state,path,"accept").is_empty(),"duplicate reward confirmation is harmless")
@@ -177,7 +182,7 @@ func run() -> void:
 	await switch_to("wumingjiuci",1)
 	finish_scene("entrance")
 	check(RiverQuest.exit_blocked(state,RiverQuest.SHRINE),"first shrine visit locks exit")
-	check(not map.content.get_node("Points/N04").visible,"central encounter node hidden")
+	check(not map.content.get_node("Points/N04").visible and not map.content.get_node("Points/N05").visible,"courtyard and altar hidden")
 	var hidden_routes := 0
 	for route: MapRoute in map.content.get_node("Routes").get_children():
 		if route.route_id in RiverQuest.data.shrine_hidden_routes:
@@ -191,7 +196,7 @@ func run() -> void:
 	for edge: Dictionary in root_path: check(not map.travel.blocked_routes.has(edge.id),"root path uses only open routes")
 	check(map.travel.shortest_path(RiverQuest.SHRINE+".point.n01",RiverQuest.SHRINE+".point.n05").is_empty(),"altar is inaccessible before the root")
 	map.travel.current_node_id = RiverQuest.data.shrine_hidden_point
-	check(not map.travel.shortest_path(map.travel.current_node_id,RiverQuest.SHRINE+".point.n03").is_empty(),"legacy save at hidden point can walk outward")
+	check(map.travel.shortest_path(map.travel.current_node_id,RiverQuest.SHRINE+".point.n15").size()==1,"legacy save at hidden point can walk outward")
 	check(not map._try_start_event(map.travel.current_node_id,"click",true),"legacy hidden point does not trigger its encounter")
 	map.travel.current_node_id = RiverQuest.SHRINE+".point.n01"
 	map.travel.exploration_enabled = true
@@ -254,7 +259,7 @@ func run() -> void:
 	map._cancel_gathering()
 	# Same-instance battle return restores the authoritative snapshot and gates.
 	var cleared := state.snapshot()
-	if not cleared.has("encounter_cooldowns"): cleared.encounter_cooldowns = {}
+	clear_altar_spider(cleared)
 	cleared.encounter_cooldowns["base.map_event.wumingjiuci.encounter_n30"] = WorldCalendar.current_day(state.calendar)+20
 	check(state.restore(cleared).is_empty(),"battle-style snapshot restore")
 	check(map.travel.hidden_points.is_empty(),"retained map keeps story routes unlocked")

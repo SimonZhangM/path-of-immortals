@@ -258,16 +258,13 @@
     "quest.prologue.shanmenwaidebaofu": {
       "title": "山门外的包袱",
       "summary": "杜伯托你去山下码头打听明川的近况。",
-      "report_summary": "明川在码头做工，还想再考。",
-      "parcel_summary": "杜伯托你给明川捎去衣物和干粮。",
-      "completed_summary": "明川收下了包袱，答应忙完就回家。",
       "accepted_location": "青石镇·北街路旁",
       "gate": "mountain",
       "scenes": {
         "intro": {
           "location": {
             "map_id": "base.map.quyu.qingshizhen",
-            "point_id": "base.map.quyu.qingshizhen.point.n08"
+            "point_id": "base.map.quyu.qingshizhen.point.n06"
           },
           "requires": [],
           "objective": "向杜守安问明托付",
@@ -293,6 +290,10 @@
             {
               "map_id": "base.map.quyu.qingshizhen",
               "point_id": "base.map.quyu.qingshizhen.point.n10"
+            },
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n08"
             }
           ]
         },
@@ -340,7 +341,7 @@
         "parcel": {
           "location": {
             "map_id": "base.map.quyu.qingshizhen",
-            "point_id": "base.map.quyu.qingshizhen.point.n08"
+            "point_id": "base.map.quyu.qingshizhen.point.n06"
           },
           "requires": [
             "meet"
@@ -382,6 +383,10 @@
             {
               "map_id": "base.map.quyu.qingshizhen",
               "point_id": "base.map.quyu.qingshizhen.point.n10"
+            },
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n08"
             }
           ]
         },
@@ -436,25 +441,35 @@
         "after": {
           "location": {
             "map_id": "base.map.quyu.qingshizhen",
-            "point_id": "base.map.quyu.qingshizhen.point.n08"
+            "point_id": "base.map.quyu.qingshizhen.point.n06"
           },
           "requires": [
             "deliver"
           ],
-          "optional": true,
           "objective": "",
           "lines": [
             "东西带到了。明川说，交代好码头的活就尽快回来。",
-            "知道回来就好。"
+            "知道回来就好。",
+            "对了，那双鞋，他试了没有？",
+            "没试。可他一看见鞋就说，临走前，他娘给他量过脚。",
+            "（杜伯点点头。）那我就照这话跟她说。她问我好几回了。"
           ],
           "line_speakers": [
             "base.map_player.chen_yu",
+            "base.npc.dushouan",
+            "base.npc.dushouan",
+            "base.map_player.chen_yu",
             "base.npc.dushouan"
           ],
+          "optional": true,
           "legacy_locations": [
             {
               "map_id": "base.map.quyu.qingshizhen",
               "point_id": "base.map.quyu.qingshizhen.point.n10"
+            },
+            {
+              "map_id": "base.map.quyu.qingshizhen",
+              "point_id": "base.map.quyu.qingshizhen.point.n08"
             }
           ]
         },
@@ -517,6 +532,12 @@
       ],
       "image": "res://assets/UI-task-mid-zhi-shanmenwaidebaofu.webp",
       "detail_image": "res://assets/UI-task-right-zhi-shanmenwaidebaofu.webp",
+      "report_summary": "明川在码头做工，还想再考。",
+      "parcel_summary": "杜伯托你给明川捎去衣物和干粮。",
+      "completed_summary": "明川收下了包袱，答应忙完就回家。",
+      "legacy_accepted_locations": [
+        "青石镇·水井边"
+      ],
       "final": "deliver",
       "item_id": "base.map_item.family_parcel",
       "item_reward": {
@@ -528,16 +549,11 @@
         "id": "base.map_reward.shanmenwaidebaofu.thanks",
         "item_id": "base.currency.spirit_stones",
         "quantity": 6
-      },
-      "legacy_accepted_locations": [
-        "青石镇·水井边"
-      ]
+      }
     },
     "quest.prologue.jielaidexianming": {
       "title": "借来的仙名",
       "summary": "巷里有人收钱，说能替人引荐入宗。",
-      "snacks_summary": "引路人退了钱就走了。你和云舒正要往回走。",
-      "completed_summary": "行远拿回了钱，引路人却匆匆走了。",
       "accepted_location": "青石镇·集市巷口",
       "gate": "token",
       "scenes": {
@@ -770,12 +786,12 @@
             "那请你喝茶？",
             "茶回去就有。我想吃那个。",
             "原来早就看上了。",
-            "你就说请不请嘛。😊",
-            "请。想吃哪一种？",
+            "我一出巷子就闻见香味了。😊",
+            "行，我请。挑哪样？",
             "桂花酥！",
             "答得倒快。",
             "（云舒忍着笑，先往摊子走了两步，又回头招呼你。）",
-            "快来呀，都说好了，可不许反悔。",
+            "快来，趁热吃才香。",
             "（跟到摊前，要了一包桂花酥，等摊主包好后，伸手去取钱。）",
             "（付过钱，把桂花酥递给云舒。）给。行远留的茶钱，倒买成了桂花酥。",
             "（云舒拆开纸包，挑了一块完整的递过来。）",
@@ -850,12 +866,12 @@
             "那请你喝茶？",
             "茶回去就有。我想吃那个。",
             "原来早就看上了。",
-            "你就说请不请嘛。😊",
-            "请。想吃哪一种？",
+            "我一出巷子就闻见香味了。😊",
+            "行，我请。挑哪样？",
             "桂花酥！",
             "答得倒快。",
             "（云舒忍着笑，先往摊子走了两步，又回头招呼你。）",
-            "快来呀，都说好了，可不许反悔。",
+            "快来，趁热吃才香。",
             "（跟到摊前，要了一包桂花酥，等摊主包好后，伸手去取钱。）",
             "（伸手摸了摸钱袋，动作忽然停住。）",
             "云舒……我身上没有灵石了。",
@@ -977,12 +993,13 @@
       ],
       "image": "res://assets/UI-task-mid-zhi-jielaidexianming.webp",
       "detail_image": "res://assets/UI-task-right-zhi-jielaidexianming.webp",
+      "snacks_summary": "引路人退了钱就走了。你和云舒正要往回走。",
+      "completed_summary": "行远拿回了钱，引路人却匆匆走了。",
       "final": "snacks"
     },
     "quest.prologue.chaohenjiuji": {
       "title": "潮痕旧记",
       "summary": "记下青岚海岸的旧刻痕，听许伯讲它们指向的道路。",
-      "completed_summary": "青岚海岸的三处刻痕已编成首卷。",
       "accepted_location": "青岚山道·东海栈桥",
       "gate": "none",
       "scenes": {
@@ -1125,8 +1142,8 @@
           "objective": "记录潮岸石隙旁的刻痕",
           "lines": [
             "（这处的舟形外多了一道回钩。海侧两截短纹已经很浅，石缝向外延伸，却被浪水和断开的礁坎隔住。）",
-            "码头就在上面。走来时的石阶能回去，沿这些礁石却绕不过去。",
-            "（记下回钩、短截纹与礁线的关系，再沿来路确认通往上方码头石阶的方向。）"
+            "码头就在上面。走石阶能回去，礁石这边绕不过去。",
+            "（记下回钩、短截纹与礁线的关系，再标出通往码头的石阶。）"
           ],
           "line_speakers": [
             "base.map_player.chen_yu",
@@ -1181,6 +1198,147 @@
           ],
           "illustration": {
             "image": "res://assets/map-event-z8-4.webp"
+          },
+          "variants": {
+            "help": {
+              "lines": [
+                "两处都找到了。这一个指上山的石阶；这个回钩，像是让人退回去。",
+                "（许伯将三份记录并排，先看刻痕，再看各自的路形。）",
+                "没认错。登岸、避潮、归泊，搁在一处看，才知道这些路怎么接起来。礁边那一段，最怕只看着近。",
+                "别的地方也有这样的刻痕吗？",
+                "我见过海边的，也听跑远路的人讲过山里的。记水源的、提醒险路的、给后来人留个去处的，都有。画法未必一样，得问懂当地路的人。",
+                "（许伯拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+                "这本你拿着。往后见着这样的记号，就往里添。认不出的先留着，慢慢打听。",
+                "形状、朝向，还有它指向哪里？",
+                "嗯。谁告诉你的，哪一段是你自己走过的，都记清楚。早年的路要是已经断了，也照实写。",
+                "往后走远了，到了码头也问问船期。有船顺路，能省不少脚程。",
+                "好，我记着了。多谢许伯。",
+                "（你把归泊那张图抽出来，在岔路边添了一行小字。）",
+                "「往码头，走石阶。」咦，礁边已经画了个回钩，怎么在岔口又写一遍？",
+                "等走到礁边才知道过不去，还得原路退回来。",
+                "我一个人倒好说。要是两个人抬着副担架呢？",
+                "（许伯顺着你画的路，用手指从礁边往回划，一直划到岔口。）",
+                "嗯。搁这儿好。还没走岔，就瞧见了。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai"
+              ],
+              "female_lines": {
+                "14": "我自己走，绕回来就是了。可要是抬着人，连担架都掉不过头来呀。"
+              }
+            },
+            "travel": {
+              "lines": [
+                "两处都找到了。这一个指上山的石阶；这个回钩，像是让人退回去。",
+                "（许伯将三份记录并排，先看刻痕，再看各自的路形。）",
+                "没认错。登岸、避潮、归泊，搁在一处看，才知道这些路怎么接起来。礁边那一段，最怕只看着近。",
+                "别的地方也有这样的刻痕吗？",
+                "我见过海边的，也听跑远路的人讲过山里的。记水源的、提醒险路的、给后来人留个去处的，都有。画法未必一样，得问懂当地路的人。",
+                "（许伯拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+                "这本你拿着。往后见着这样的记号，就往里添。认不出的先留着，慢慢打听。",
+                "形状、朝向，还有它指向哪里？",
+                "嗯。谁告诉你的，哪一段是你自己走过的，都记清楚。早年的路要是已经断了，也照实写。",
+                "往后走远了，到了码头也问问船期。有船顺路，能省不少脚程。",
+                "好，我记着了。多谢许伯。",
+                "（你拇指抵着册角，从头到尾拨了一遍，又倒着拨了回来。）",
+                "怎么，少给你夹了一张？",
+                "没少。我数数，后头还能记多少地方。",
+                "才拿到手，就嫌薄啦？",
+                "许伯，光您说的那几趟近海，要是都画下来，这一本够吗？",
+                "（许伯接过去，也照你的样子拨了一遍。）",
+                "……还真得再厚点儿。",
+                "你写满了，记得带回来给我翻翻。我如今跑不远了，也想瞧瞧你去了哪儿。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.npc.xuchanghai"
+              ],
+              "female_lines": {
+                "15": "许伯，要是把您走过的那些地方都画下来，得用几本呀？"
+              }
+            },
+            "father": {
+              "lines": [
+                "两处都找到了。这一个指上山的石阶；这个回钩，像是让人退回去。",
+                "（许伯将三份记录并排，先看刻痕，再看各自的路形。）",
+                "没认错。登岸、避潮、归泊，搁在一处看，才知道这些路怎么接起来。礁边那一段，最怕只看着近。",
+                "别的地方也有这样的刻痕吗？",
+                "我见过海边的，也听跑远路的人讲过山里的。记水源的、提醒险路的、给后来人留个去处的，都有。画法未必一样，得问懂当地路的人。",
+                "（许伯拿出一本空白册子，将三份记录按沿岸的次序夹好。）",
+                "这本你拿着。往后见着这样的记号，就往里添。认不出的先留着，慢慢打听。",
+                "形状、朝向，还有它指向哪里？",
+                "嗯。谁告诉你的，哪一段是你自己走过的，都记清楚。早年的路要是已经断了，也照实写。",
+                "往后走远了，到了码头也问问船期。有船顺路，能省不少脚程。",
+                "好，我记着了。多谢许伯。",
+                "（你另取了一张纸，照着册子，把从码头往山上走的那段路描了下来。）",
+                "怎么又描了一张？",
+                "给娘留一份。",
+                "那年爹出海没回来，娘沿着岸找过，也托回来的船家打听过。",
+                "（你把一路经过的岔口描深了些，在通往山门的那条路旁写下「青岚宗」。）",
+                "我跟娘说好了，谁有了爹的消息就给对方捎信。我也得让她知道，上哪儿能找着我。",
+                "来，这儿。把码头的名字也写上。",
+                "（你照他说的，端端正正写下了「东海栈桥」。）",
+                "嗯。你娘来问，我也知道该找哪条船了。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai",
+                "base.map_player.chen_yu",
+                "base.npc.xuchanghai"
+              ],
+              "female_lines": {
+                "16": "我跟娘说好了，谁有了爹的消息就给对方捎信。她手里有张图，托人捎话也容易些。"
+              }
+            }
           }
         }
       },
@@ -1209,6 +1367,7 @@
       ],
       "image": "res://assets/UI-task-mid-zhi-chaohenjiuji.webp",
       "detail_image": "res://assets/UI-task-right-zhi-chaohenjiuji.webp",
+      "completed_summary": "青岚海岸的三处刻痕已编成首卷。",
       "final": "compile",
       "completion_unlock": "base.story.travel.docks_unlocked",
       "marks": {
@@ -1248,7 +1407,7 @@
           "scene": "shore",
           "title": "归泊记",
           "shape": "舟形回钩与海侧两道短截纹",
-          "meaning": "断礁不是回泊捷径，应沿石阶原路返码头。",
+          "meaning": "断礁不是回泊捷径，应沿石阶返回码头。",
           "route": [
             "n32",
             "n25",

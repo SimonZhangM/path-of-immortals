@@ -211,19 +211,28 @@ static func write_json(path: String, value: Dictionary) -> bool:
 func _recover_and_prune() -> void:
 	var sessions: Array = []
 	var total := 0
+	# Only our own timestamp-PID-ticks sessions may authorize sibling cleanup.
+	var names := RegEx.create_from_string("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}-[0-9]{2}-[0-9]{2}-([1-9][0-9]{0,9})-[0-9]+$")
 	for filename in DirAccess.get_files_at(directory):
 		if not filename.ends_with(".state.json"): continue
+		var stem := filename.trim_suffix(".state.json")
+		var parsed := names.search(stem)
+		if parsed == null: continue
 		var path := directory.path_join(filename)
 		var raw_text := FileAccess.get_file_as_string(path)
 		if raw_text.is_empty(): continue
-		var data: Variant = JSON.parse_string(raw_text)
-		if not data is Dictionary: continue
-		var active: bool = data.get("status") == "running" and int(data.get("pid", 0)) > 0 and OS.is_process_running(int(data.get("pid", 0)))
-		if data.get("status") == "running" and not active:
+		var parser := JSON.new()
+		if parser.parse(raw_text) != OK: continue
+		var data: Variant = parser.data
+		if not data is Dictionary or data.get("session") != stem: continue
+		if data.get("status") not in ["running", "closed", "unclean"]: continue
+		var pid: Variant = data.get("pid")
+		if not (pid is int or pid is float) or pid != int(parsed.get_string(1)) or pid > 0x7fffffff: continue
+		var active: bool = data.status == "running" and OS.is_process_running(int(pid))
+		if data.status == "running" and not active:
 			record("previous_session.unclean", {"session": data.get("session", filename), "last_context": data.get("context", {}), "meaning": "no clean shutdown marker; not proof of a crash"})
 			data["status"] = "unclean"
 			write_json(path, data)
-		var stem := filename.trim_suffix(".state.json")
 		var paths: Array = []
 		var bytes := 0
 		for suffix in [".state.json", ".state.json.tmp", ".jsonl", ".jsonl.previous"]:

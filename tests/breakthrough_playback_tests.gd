@@ -70,6 +70,18 @@ func run() -> void:
 	map.set_breakthrough_open(true)
 	check(flow.phase=="paused" and music.playing and not music.stream_paused,"reopening paused attempt resumes its BGM")
 	check(absf(music.get_playback_position()-music_position)<0.1,"reopen retains music position")
+	music.seek(12.0)
+	await create_timer(0.18).timeout
+	map.set_breakthrough_open(false)
+	var retained := music.get_stream_playback()
+	var settings := root.get_node("GameSettings")
+	settings.preview_audio({"volume_music":0.0})
+	map.set_breakthrough_open(true)
+	await settle()
+	check(music.stream_paused and music.get_stream_playback()==retained,"muted reopen keeps the same breakthrough playback")
+	settings.cancel_preview()
+	await create_timer(0.18).timeout
+	check(music.playing and music.get_playback_position()>12.0 and presentation.music.stream_paused,"unmuting resumes only the retained breakthrough track")
 	await click(screen.exit_button)
 	await click(map.breakthrough_exit_dialog.confirm_button)
 	check(flow.phase=="ready" and flow.speed==1.0 and not music.playing,"red exit resets music and playback speed")
@@ -81,5 +93,7 @@ func run() -> void:
 	map.queue_free()
 	await settle()
 	presentation.music.stop()
+	presentation.music.stream=null
+	await create_timer(0.3).timeout
 	print("Breakthrough playback: ",checks," checks, ",failures," failures; artifacts: ",directory)
 	quit(1 if failures else 0)

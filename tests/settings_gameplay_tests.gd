@@ -66,6 +66,7 @@ func _test_playback() -> void:
 	second.text = first.text
 	var playback := Playback.new()
 	playback.begin([first,second],"slow")
+	check(first.visible_characters_behavior==TextServer.VC_CHARS_AFTER_SHAPING and second.visible_characters_behavior==TextServer.VC_CHARS_AFTER_SHAPING,"speech bubbles keep final line layout during reveal")
 	check(not playback.advance(1.0,"slow",true) and first.visible_characters==-1 and second.visible_characters==0,"slow reveals 15 characters across chunks")
 	check(playback.finish_reveal() and not playback.is_revealing(),"manual first advance finishes remaining text")
 	check(not playback.advance(1.9,"slow",true),"auto waits after manually completed text")
@@ -120,9 +121,10 @@ func _test_map_dialogue() -> void:
 	root.add_child(dialogue)
 	dialogue.set_process(false)
 	dialogue._phase = "dialogue"
-	dialogue.text_label.text = "一二三四五六七八九十"
-	dialogue.playback.begin([dialogue.text_label],"medium")
+	dialogue.set_line_text("下回我不带书了。😄")
 	dialogue.show()
+	dialogue.playback.advance(8.1/30.0,"medium",false)
+	check(dialogue.text_label.visible_characters==8 and dialogue.text_label.visible_characters_behavior==TextServer.VC_CHARS_AFTER_SHAPING,"map text reserves the final emoji before it appears")
 	var advances := [0]
 	dialogue.advance_requested.connect(func(): advances[0]+=1)
 	dialogue.request_advance()
@@ -193,5 +195,10 @@ func _test_npc_dialogue(map: Node) -> void:
 	var seen_before := int(map.loadout.narrative.npcs[NPC].seen[WELCOME])
 	key.physical_keycode = KEY_M
 	key.keycode = KEY_M
+	for modifier in ["ctrl_pressed", "shift_pressed", "alt_pressed", "meta_pressed"]:
+		key.set(modifier, true)
+		map._input(key)
+		check(int(map.loadout.narrative.npcs[NPC].seen[WELCOME])==seen_before and not map.is_world_map_open(), "modified M neither advances dialogue nor opens map: "+modifier)
+		key.set(modifier, false)
 	map._input(key)
 	check(int(map.loadout.narrative.npcs[NPC].seen[WELCOME])==seen_before+1 and not map.is_world_map_open(),"dialogue M binding takes priority over world-map M during conversation")

@@ -51,7 +51,7 @@ func model_checks(ye: NpcDialogueLibrary, xie: NpcDialogueLibrary) -> void:
 		var narrative := opening(ye, gender)
 		var original := narrative.duplicate(true)
 		var welcome := texts(DialogueJournal.view(narrative, ye, {}))
-		check(welcome.contains("你" + young + "也用不着事事赶着做完"), "actual welcome uses saved gender: " + gender)
+		check(welcome.contains("你" + young + "今日来，是想跟我说说话吧？"), "actual welcome uses saved gender: " + gender)
 		check(not welcome.contains("{player."), "current welcome has no unresolved player token")
 		check(narrative == original, "rendering welcome preserves journal and identity")
 		var restored := DialogueJournal.normalized(JSON.parse_string(JSON.stringify(narrative)))

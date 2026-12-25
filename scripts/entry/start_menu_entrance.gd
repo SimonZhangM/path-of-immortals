@@ -51,6 +51,7 @@ func _refresh_pose() -> void:
 		button.modulate.a = button_alpha
 		button.disabled = _elapsed < DURATION
 	_page.version_label.modulate.a = button_alpha
+	if _page.get("version_shade") != null: _page.version_shade.modulate.a = button_alpha
 	_page.error_label.modulate.a = button_alpha
 
 func allows_input() -> bool:

@@ -20,6 +20,7 @@ const MODE_CARD_TOP := 316.0
 var canvas: Control
 var backing: TextureRect
 var illustration: TextureRect
+var scenery := preload("res://scripts/presentation/cultivation_site_vfx/stilling.gd").new()
 var inner_frame: TextureRect
 var heading: Label
 var description: Label
@@ -39,9 +40,9 @@ var selected_mode := ""
 var selected_days := 10
 var _event: Dictionary={}
 var _geometry: Array[Control]=[]
-var _kai:=SystemFont.new()
-var _hei:=SystemFont.new()
-var _harmony:=SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _harmony: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 
 func _init() -> void:
 	name="MapCultivationDialog"
@@ -49,10 +50,6 @@ func _init() -> void:
 	mouse_filter=MOUSE_FILTER_STOP
 	texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
-	_kai.font_names=PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_hei.font_names=PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
-	_harmony.font_names=PackedStringArray(["HarmonyOS Sans SC","鸿蒙简体","sans-serif"])
-	_harmony.font_weight=400
 	var shade:=ColorRect.new()
 	shade.color=Color(0.01,0.02,0.03,0.65)
 	shade.mouse_filter=MOUSE_FILTER_IGNORE
@@ -69,6 +66,7 @@ func _init() -> void:
 	var fade:=ShaderMaterial.new()
 	fade.shader=ILLUSTRATION_FADE
 	illustration.material=fade
+	illustration.add_child(scenery)
 	inner_frame=_image(FRAME)
 	inner_frame.stretch_mode=TextureRect.STRETCH_SCALE
 	var inner_atlas:=AtlasTexture.new()
@@ -201,6 +199,7 @@ func present(event: Dictionary) -> void:
 	selected_days=int(event.default_days)
 	notice.text=""
 	_refresh_choices()
+	scenery.present()
 	show()
 	_layout()
 

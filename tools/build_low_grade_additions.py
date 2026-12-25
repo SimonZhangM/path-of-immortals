@@ -3,12 +3,17 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = 'docs/sources/low-grade-additions-20261118.json'
 PREFIX = 'base.map_item.addition_'
 
-def read(path): return json.loads((ROOT / path).read_text(encoding='utf-8'))
-def write(path, obj): (ROOT / path).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+def read(path): return json.loads(batch.read_text(ROOT / path, encoding='utf-8'))
+def write(path, obj): batch.stage(ROOT / path, json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 def art_filename(row):
     return 'item-' + ('armor' if row['category']=='armor' else 'faqi') + '-' + ('fp' if row['quality']=='凡品' else 'xp') + '-' + row['code']
@@ -75,7 +80,7 @@ def main():
         recipes[base['id']]=dict(quality=row['quality'],material_options=mats,
             display_attributes=[dict(key=k,label=label,base=get(base,k)) for k,label in attrs if k!='armor_gain'],stages=stages)
         costs=[dict(base_stamina_cost=row['stamina'][s],spirit_cost=row['spirit'][s]) for s in range(3)]
-        ledger['items'][base['id']]=dict(name=row['name'],category=row['category'],quality=row['quality'],basis='2026-11-18用户确认新增方案；产盾按基础量档，药囊按净化特例',before=costs,stages=costs)
+        ledger['items'][base['id']]=dict(name=row['name'],category=row['category'],quality=row['quality'],basis='防具不消耗灵力，药囊按净化特例',before=costs,stages=costs)
         prices['prices'][base['id']]=row['price']
         shop=shops[row['shop']]
         shop['products']=[p for p in shop['products'] if p['item_id']!=base['id']]
@@ -96,9 +101,13 @@ def main():
     # Apply ledger to display fields as well, matching the shared recipe compiler.
     from equipment_resource_costs import apply_recipe
     for ident, recipe in recipes.items(): apply_recipe(ident,recipe)
-    write('data/equipment/addition_recipes.json',dict(version=1,recipes=recipes))
+    additions = read('data/equipment/addition_recipes.json')
+    additions['recipes'].update(recipes)
+    write('data/equipment/addition_recipes.json', additions)
     write('data/shops/item_base_prices.json',prices)
     for name,shop in shops.items(): write('data/shops/qingshizhen_'+name+'.json',shop)
     print('Compiled 7 confirmed items, 14 enhancement stages and 4 links; no saves modified.')
 
-if __name__=='__main__': main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

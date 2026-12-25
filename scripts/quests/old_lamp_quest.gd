@@ -67,6 +67,12 @@ static func stone_open(state: MapLoadoutState) -> bool:
 static func cave_locked(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).stage!="completed"
 
+# A legacy save can be inside before the stone was moved. Only the way back
+# to the waterfall is usable, with the original story cursor intact.
+static func exit_locked(state: MapLoadoutState, map_id: String, point_id: String) -> bool:
+	if map_id != data.places.entry.map_id or not cave_locked(state): return false
+	return point_id != data.places.entry.point_id or story(state).stage not in ["search", "blocked", "breaking"]
+
 static func nest_locked(state: MapLoadoutState) -> bool:
 	return cave_locked(state) and story(state).stage not in ["fight","lamp","return"]
 
@@ -136,7 +142,7 @@ static func _end_scene(state: MapLoadoutState, saved: Dictionary) -> void:
 		"idea","revisit": _next(saved,"break")
 		"rocks": saved.reward_pending = true
 		"bury":
-			state.growth.experience = int(state.growth.get("experience",0))+int(data.experience)
+			CultivationGrowth.award_experience(state.growth, int(data.experience))
 			saved.stage = "completed"
 			_next(saved)
 		_:
@@ -164,6 +170,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			else: _end_scene(next,saved)
 		"accept":
 			if not saved.reward_pending: return "当前没有可领取的矿镐。"
+			if next.reward_conflicts(data.pick): return "矿镐领取记录不符。按 Esc 可改读存档。"
 			var grant_error := next.add_reward(data.pick)
 			if not grant_error.is_empty(): return grant_error
 			saved = story(next)
@@ -174,7 +181,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
 	error = state.restore(next.snapshot())
-	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state,path,"old_lamp")
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(next,path,"old_lamp")
 	return error
 
 static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> Dictionary:

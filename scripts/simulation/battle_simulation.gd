@@ -22,6 +22,9 @@ var replay := preload("res://scripts/simulation/battle_replay_stats.gd").new()
 var replay_enabled := true
 var record_trace := preload("res://scripts/simulation/battle_record_trace.gd").new()
 var _pending_restores: int = 0
+var _pending_followups := 0
+var _result_revision := -1
+var _checked_resources: Array[Array] = [[], []]
 var _spell_deadlines: Dictionary = {}
 var _next_spell_deadline := -1
 var _unit_entry_until: Dictionary = {}
@@ -76,6 +79,9 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 			member.armor_capacity_sources.clear()
 			member.armor_type_sources.clear()
 			member.armor = 0
+			if side == 1 and member.definition.has("innate_barrier_capacity"):
+				member.barrier = 0
+				member.barrier_sources.clear()
 			for instance in member.inventory.get_instances():
 				assert(not _definitions.has(instance["instance_id"]), "Combat instance IDs must be unique across teams")
 				attach(member, side, instance["instance_id"], false)
@@ -137,9 +143,9 @@ func _activate_trait(key: String, at_usec: int) -> void:
 	runtime["activation_count"] += 1
 	var source := {"trait_id": trait_data["id"], "owner_id": runtime["owner_id"], "owner_name": runtime["owner_name"], "side": side, "stamina_cost": 0, "kind": "trait"}
 	record_trace.begin(source, at_usec, "trait")
-	var activation := record_trace.annotate(source)
+	var activation := source.duplicate(true)
 	activation.merge({"kind": "trait_activated", "at_usec": at_usec, "key": key}, true)
-	_pending_events.append(activation)
+	enqueue_event(activation)
 	var result: Dictionary
 	var target: PartyMemberState
 	if trait_data["effect"] == "damage":
@@ -159,9 +165,9 @@ func _activate_trait(key: String, at_usec: int) -> void:
 		else:
 			result = _effects.restore(state.teams[side][0], "hp", int(trait_data["value"]), at_usec, source)
 	if not result.is_empty():
-		_pending_events.append(result)
+		enqueue_event(result)
 	if target != null and target.hp == 0:
-		_pending_events.append({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition["name"], "target_id": target.id})
+		enqueue_event({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition["name"], "target_id": target.id})
 	record_trace.end()
 	state.revision += 1
 	_schedule_trait(key, at_usec)
@@ -184,17 +190,21 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 	if item_rules != null: item_rules.attach(id)
 	if item.armor_capacity > 0:
 		member.armor_capacity_sources[id] = item.armor_capacity
-	if not item.armor_type.is_empty():
+	if not item.armor_type.is_empty() and (item.armor_slot.is_empty() or item.armor_slot in ["身甲", "衣甲"]):
 		member.armor_type_sources[id] = item.armor_type
 	var saved := _paused_return(member, entry.units[0].id) if inserted_during_battle else {}
 	if saved.has("runtime"):
 		register_inserted_units(entry.units, item)
 		state.item_runtime[id] = saved.runtime.duplicate(true)
 		if timeline != null:
+			# detach() released the held strike. In-flight spells still belong to the queue.
+			if saved.timer.has("waiting_command") and not timeline.timers.has(id):
+				cultivation.pending_impacts += 1
 			timeline.timers[id] = saved.timer.duplicate(true)
 			t01.refresh_equipment(member)
-			equipment.grant_entry_armor(id)
+			equipment.grant_entry_defense(id)
 			timeline.sync(id, state.time_usec)
+			if saved.has("flights"): equipment.return_flights(id, saved.flights, state.time_usec)
 		elif int(state.item_runtime[id].next_activation_usec) > 0:
 			queue.schedule(maxi(state.time_usec, state.item_runtime[id].next_activation_usec), "activate", {"instance_id": id, "version": _versions[id]})
 		if saved.defense > 0:
@@ -211,7 +221,7 @@ func attach(member: PartyMemberState, side: int, id: String, inserted_during_bat
 		timeline.attach(id, inserted_during_battle)
 		equipment.register(id, state.time_usec, inserted_during_battle)
 		t01.refresh_equipment(member)
-		equipment.grant_entry_armor(id)
+		equipment.grant_entry_defense(id)
 		state.item_runtime[id].reactive_ready = state.time_usec + 9_000_000
 		if item.combat.get("first_ready", false):
 			state.item_runtime[id].ready_at_usec = frozen_until
@@ -248,6 +258,8 @@ func remember_paused_item(id: String, units: Array, removed_stack := true) -> vo
 		head.runtime = state.item_runtime[id].duplicate(true)
 		head.timer = timeline.timers[id].duplicate(true) if timeline != null else {}
 		head.defense = _owners[id].defense_sources.get(id,0)
+		if equipment != null and not equipment.flights.is_empty():
+			head.flights = equipment.take_flights(id, state.time_usec)
 
 func _paused_return(member: PartyMemberState, unit_id: String) -> Dictionary:
 	var saved: Dictionary = _paused_returns.get(unit_id, {})
@@ -269,9 +281,14 @@ func detach(id: String) -> void:
 	set_spell_deadline(id, -1)
 	if _owners.has(id):
 		_owners[id].defense_sources.erase(id)
-		_owners[id].remove_armor_source(id)
 		if t01 != null:
+			# A replacement is already in the inventory. Clamp once against the
+			# final equipment and its links, before any first-entry armor grant.
 			t01.refresh_equipment(_owners[id], id)
+			if _definitions[id].combat.has("status_capacity_bonuses"):
+				t01.clamp_status_capacities(_owners[id], id)
+		else:
+			_owners[id].remove_armor_source(id)
 	_versions[id] = int(_versions.get(id, 0)) + 1
 	_definitions.erase(id)
 	_owners.erase(id)
@@ -280,6 +297,7 @@ func detach(id: String) -> void:
 		if timeline.timers.get(id, {}).has("waiting_command"): cultivation.pending_impacts -= 1
 		timeline.forget_item(id)
 		timeline.timers.erase(id)
+		if not equipment.flights.is_empty(): equipment.sync_flights(state.time_usec)
 	state.revision += 1
 
 func start() -> bool:
@@ -289,17 +307,19 @@ func start() -> bool:
 	if not configuration_error.is_empty() or state.phase != GameState.Phase.PREPARATION:
 		return false
 	state.phase = GameState.Phase.BATTLE
+	# Capture physical unit order before opening effects can spend anything.
+	if replay_enabled: replay.register(state.teams)
 	if time_limit_usec > 0:
 		# Damage at the deadline resolves first; never use a UI/wall-clock timer.
 		queue.schedule(time_limit_usec, "time_limit", {}, 10)
-	_pending_events.append({"kind": "started", "at_usec": 0, "random_seed": random_seed})
+	enqueue_event({"kind": "started", "at_usec": 0, "random_seed": random_seed})
 	if t01 != null:
 		for team: Array in state.teams:
 			t01.refresh_equipment(team[0])
 			# Equipment grants capacity, not current armor. Only an explicit
 			# starting grant can bypass waiting for armor-restoration cooldowns.
 			team[0].armor = clampf(float(team[0].definition.get("initial_armor", 0)), 0.0, team[0].maximum("armor"))
-			# Enemy opening armor comes only from heavy-armor component grants.
+			# Enemy opening protection comes from equipped components.
 			# Ignore legacy fixed/full armor even in cached or imported definitions.
 			if team[0] in state.teams[1]: team[0].armor = 0
 			if team[0].definition.get("initialize_equipped_full", false):
@@ -310,7 +330,6 @@ func start() -> bool:
 			member.completed_hp_recoveries.clear()
 			member.combat_tracking=true
 	if t01 != null:
-		item_rules.start()
 		equipment.start()
 	_sync_toxins()
 	if timeline != null:
@@ -360,18 +379,19 @@ func request_retreat() -> bool:
 	# Resolve all combat events at the deadline first, so a normal result wins.
 	queue.schedule(state.retreat_at_usec, "retreat", {}, 9)
 	state.revision += 1
-	_pending_events.append({"kind": "retreat_started", "at_usec": state.time_usec})
+	enqueue_event({"kind": "retreat_started", "at_usec": state.time_usec})
 	return true
 
 # Wake on commands/resource events, never poll items each rendered frame.
 func _wake_items(at_usec: int) -> void:
 	if state.phase != GameState.Phase.BATTLE: return
 	if timeline != null:
+		if not cultivation.wind_choice.is_empty(): return
 		if clock.paused:
 			equipment.sync_flights(at_usec)
 			item_rules.wake(at_usec)
 			return
-		while not _finished_after_action(at_usec):
+		while not _finished_after_action(at_usec) and not clock.paused:
 			if queue.has_before_item_actions(at_usec):
 				_resolve_before_items(queue.pop_next(), at_usec)
 				continue
@@ -440,6 +460,10 @@ func activation_progress(id: String) -> float:
 	var now := maxi(presentation_time_usec(), _owners[id].frozen_until) if t01 != null else presentation_time_usec()
 	return clampf(1.0 - float(next - now) / item.cooldown_usec, 0.0, 1.0) if next > 0 else 1.0
 
+func schedule_followup(due_usec: int, payload: Dictionary) -> void:
+	_pending_followups += 1
+	queue.schedule(due_usec, "item_followup", payload)
+
 func set_spell_deadline(key: Variant, due: int) -> void:
 	if _spell_deadlines.get(key, -1) == due: return
 	if due < 0: _spell_deadlines.erase(key)
@@ -456,9 +480,9 @@ func advance(real_delta: float, flush_pending := false) -> void:
 			t01.emit("effect_error",state.time_usec,{"message":configuration_error})
 			return
 	_sync_toxins()
-	_check_result(state.time_usec)
-	if state.is_finished():
-		return
+	if _result_inputs_changed():
+		_check_result(state.time_usec)
+		if state.is_finished(): return
 	var clock_usec := clock.advance(real_delta)
 	var target_usec := clock_usec
 	if settlement_interval_usec > 0 and not flush_pending:
@@ -491,19 +515,23 @@ func advance(real_delta: float, flush_pending := false) -> void:
 		elif event["kind"] == "toxin":
 			_tick_toxin(event["payload"], at_usec)
 		elif event.kind == "item_periodic":
-			item_rules.periodic_tick(event.payload.key, at_usec)
+			if not item_rules.periodic_tick(event.payload.key, at_usec): continue
 		elif event.kind == "item_followup":
+			_pending_followups -= 1
 			item_rules.followup(event.payload, at_usec)
 		elif event.kind == "spell_arrival":
 			cultivation.arrive(event.payload, at_usec)
 		elif event.kind in ["thunder_launch", "thunder_contact"]:
 			cultivation.thunder_step(event.payload.target, at_usec, event.kind == "thunder_launch")
 		elif event.kind == "equipment_flight":
-			equipment.flight_event(event.payload,at_usec)
+			if not equipment.flight_event(event.payload, at_usec): continue
 		else:
 			_activate(event["payload"], at_usec)
 		_wake_items(at_usec)
 		if state.is_finished(): break
+		if clock.paused:
+			_finished_after_action(at_usec)
+			return
 		_sync_toxins()
 		_check_result(at_usec)
 	state.time_usec = state.finished_at_usec if state.is_finished() else maxi(state.time_usec, target_usec)
@@ -540,7 +568,7 @@ func _activate(payload: Dictionary, at_usec: int) -> void:
 	var id: String = payload["instance_id"]
 	if not _definitions.has(id): return
 	var owner: PartyMemberState = _owners[id]
-	record_trace.begin({"owner_id": owner.id, "owner_name": owner.definition.name, "side": state.item_runtime[id].side, "item_id": _definitions[id].id, "instance_id": id}, at_usec)
+	record_trace.begin({"owner_id": owner.id, "owner_name": owner.definition.name, "side": state.item_runtime[id].side, "item_id": _definitions[id].id, "instance_id": id}, at_usec, "dispatch" if t01 != null else "action")
 	_activate_item(payload, at_usec)
 	record_trace.end()
 
@@ -580,22 +608,22 @@ func _activate_item(payload: Dictionary, at_usec: int) -> void:
 	source = record_trace.capture(source)
 	var activation := source.duplicate(true)
 	activation.merge({"kind": "item_activated", "at_usec": at_usec}, true)
-	_pending_events.append(activation)
+	enqueue_event(activation)
 	if not item.effects_for("on_activate").filter(func(effect: Dictionary): return effect.effect in ["restore_capped", "restore_ticks", "cleanse_toxin"]).is_empty():
 		for effect: Dictionary in item.effects_for("on_activate"):
 			if effect.effect == "restore_capped":
 				var limit := int(owner.maximum(effect.resource) * int(effect.cap_numerator) / int(effect.cap_denominator))
-				_pending_events.append(_effects.restore(owner, effect.resource, int(effect.value), at_usec, source, limit))
+				enqueue_event(_effects.restore(owner, effect.resource, int(effect.value), at_usec, source, limit))
 			elif effect.effect == "restore_ticks":
 				for tick in range(1, int(effect.ticks) + 1):
 					queue.schedule(at_usec + roundi(tick * float(effect.interval) * 1_000_000), "restore", {"owner": owner, "resource": effect.resource, "amount": int(effect.value), "source": source})
 					_pending_restores += 1
 			elif effect.effect == "cleanse_toxin":
 				owner.cleanse_toxin(at_usec, roundi(float(effect.duration) * 1_000_000))
-				_pending_events.append({"kind": "toxin_cleansed", "at_usec": at_usec, "owner_id": owner.id, "immune_until_usec": owner.toxin_immune_until_usec})
+				enqueue_event({"kind": "toxin_cleansed", "at_usec": at_usec, "owner_id": owner.id, "immune_until_usec": owner.toxin_immune_until_usec})
 		if item.is_consumable():
 			var consumed := owner.inventory.use_consumable(id)
-			_pending_events.append({"kind": "pill_used", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "consumed": consumed})
+			enqueue_event({"kind": "pill_used", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "consumed": consumed})
 			if owner.inventory.get_instance(id).is_empty():
 				detach(id)
 				return
@@ -608,14 +636,14 @@ func _activate_item(payload: Dictionary, at_usec: int) -> void:
 			queue.schedule(at_usec + tick * 1_000_000, "restore", {"owner": owner, "resource": effect["resource"], "amount": amount, "source": source})
 			_pending_restores += 1
 		var consumed := owner.inventory.use_consumable(id)
-		_pending_events.append({"kind": "pill_used", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "consumed": consumed})
+		enqueue_event({"kind": "pill_used", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "consumed": consumed})
 		if owner.inventory.get_instance(id).is_empty():
 			detach(id)
 			return
 	elif item.category == "armor":
 		for effect in item.effects_for("on_activate"):
 			if effect["effect"] == "restore_armor":
-				_pending_events.append(_effects.restore(owner, "armor", int(effect["value"]), at_usec, source))
+				enqueue_event(_effects.restore(owner, "armor", int(effect["value"]), at_usec, source))
 	else:
 		var target := state.target_for(side)
 		if target == null:
@@ -633,9 +661,9 @@ func _activate_item(payload: Dictionary, at_usec: int) -> void:
 			else:
 				result = _effects.apply(effect, state, target, at_usec, source)
 			if not result.is_empty():
-				_pending_events.append(result)
+				enqueue_event(result)
 		if target.hp == 0:
-			_pending_events.append({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition["name"], "target_id": target.id})
+			enqueue_event({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition["name"], "target_id": target.id})
 		elif t01 == null and not item.effects_for("on_activate").filter(func(effect: Dictionary): return effect.effect == "damage").is_empty():
 			_counterattack(target, owner, 1 - side, at_usec)
 	runtime["ready_at_usec"] = at_usec + item.cooldown_usec
@@ -646,12 +674,19 @@ func _activate_item(payload: Dictionary, at_usec: int) -> void:
 func apply_toxin(target: PartyMemberState, stacks: int, source_side: int, source: Dictionary = {}) -> bool:
 	if state.is_finished() or source_side not in [0, 1] or target not in state.teams[1 - source_side]:
 		return false
-	var attribution := source.duplicate()
-	attribution["side"] = source_side
+	# Keep only the verified identity at application time. A later tick is
+	# not another payment or activation, and the item may have left the board.
+	var attribution := {"side": source_side}
+	var id: String = source.get("instance_id", "")
+	var owner: PartyMemberState = state.teams[source_side][0]
+	if _owners.get(id) == owner and source.get("owner_id", owner.id) == owner.id:
+		var item: ItemData = _definitions[id]
+		if source.get("item_id", item.id) == item.id:
+			attribution.merge({"instance_id":id, "item_id":item.id, "owner_id":owner.id, "owner_name":owner.definition.name})
 	if not target.apply_toxin(stacks, state.time_usec, attribution):
 		return false
 	state.revision += 1
-	_pending_events.append({"kind": "toxin_applied", "at_usec": state.time_usec, "target_id": target.id, "target_name": target.definition.name, "stacks": target.toxin_stacks})
+	enqueue_event({"kind": "toxin_applied", "at_usec": state.time_usec, "target_id": target.id, "target_name": target.definition.name, "stacks": target.toxin_stacks})
 	if state.phase == GameState.Phase.BATTLE:
 		_sync_toxins()
 	return true
@@ -683,16 +718,22 @@ func _tick_toxin(payload: Dictionary, at_usec: int) -> void:
 	target.toxin_next_tick_usec = at_usec + 1_000_000 if target.toxin_stacks > 0 else 0
 	state.damage_totals[source_side] += dealt
 	state.revision += 1
-	_pending_events.append({"kind": "toxin_damage", "at_usec": at_usec, "side": source_side, "target_id": target.id, "target_name": target.definition.name, "value": dealt, "raw_damage": amount, "hp_after": target.hp, "stacks_after": target.toxin_stacks})
+	var tick := {"kind": "toxin_damage", "label": "毒蚀", "at_usec": at_usec, "side": source_side,
+		"target_id": target.id, "target_name": target.definition.name, "value": dealt,
+		"raw_damage": amount, "hp_after": target.hp, "stacks_after": target.toxin_stacks}
+	for key in ["instance_id", "item_id", "owner_id", "owner_name"]:
+		if target.toxin_source.has(key): tick[key] = target.toxin_source[key]
+	enqueue_event(tick)
+	if target.toxin_stacks == 0: target.toxin_source.clear()
 	if target.hp == 0:
-		_pending_events.append({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition.name, "target_id": target.id})
+		enqueue_event({"kind": "fallen", "at_usec": at_usec, "target_name": target.definition.name, "target_id": target.id})
 
 func _apply_restore(payload: Dictionary, at_usec: int) -> void:
 	_pending_restores -= 1
 	var result := _effects.restore(payload["owner"], payload["resource"], payload["amount"], at_usec, payload["source"])
 	if not result.is_empty():
 		state.revision += 1
-		_pending_events.append(result)
+		enqueue_event(result)
 
 func _enter(payload: Dictionary, at_usec: int) -> void:
 	var id: String = payload["instance_id"]
@@ -712,7 +753,7 @@ func _enter(payload: Dictionary, at_usec: int) -> void:
 	var defense := item.defense
 	for effect in item.effects_for("on_enter"):
 		defense += int(effect["value"])
-		_pending_events.append({"kind": "entered", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "defense": int(effect["value"])})
+		enqueue_event({"kind": "entered", "at_usec": at_usec, "owner_name": owner.definition["name"], "item_id": item.id, "defense": int(effect["value"])})
 	if defense > 0:
 		owner.defense_sources[id] = defense
 	state.revision += 1
@@ -731,15 +772,30 @@ func _counterattack(defender: PartyMemberState, attacker: PartyMemberState, side
 			var source := {"item_id": item.id, "instance_id": id, "owner_id": defender.id, "owner_name": defender.definition["name"], "side": side, "stamina_cost": 0}
 			var result := _effects.apply(effect, state, attacker, at_usec, source)
 			if not result.is_empty():
-				_pending_events.append(result)
+				enqueue_event(result)
 				if attacker.hp == 0:
-					_pending_events.append({"kind": "fallen", "at_usec": at_usec, "target_name": attacker.definition["name"], "target_id": attacker.id})
+					enqueue_event({"kind": "fallen", "at_usec": at_usec, "target_name": attacker.definition["name"], "target_id": attacker.id})
 
 func configure_free_practice() -> void:
 	_free_practice = true
 	time_limit_usec = 0
 
+# Events always check the result after settlement. Between events only commands,
+# loadout edits and externally changed combatants can invalidate that decision.
+func _result_inputs_changed() -> bool:
+	if state.revision != _result_revision: return true
+	for side in 2:
+		var member: PartyMemberState = state.teams[side][0]
+		var last := _checked_resources[side]
+		if member.hp != last[0] or member.stamina != last[1] or member.spirit != last[2] or member.toxin_stacks != last[3]:
+			return true
+	return false
+
 func _check_result(at_usec: int) -> void:
+	_result_revision = state.revision
+	for side in 2:
+		var actor: PartyMemberState = state.teams[side][0]
+		_checked_resources[side] = [actor.hp, actor.stamina, actor.spirit, actor.toxin_stacks]
 	if not state.has_survivor(0):
 		_finish("defeat", at_usec)
 	elif not state.has_survivor(1):
@@ -756,7 +812,7 @@ func _check_result(at_usec: int) -> void:
 						return
 				if T01CombatRules.layers(member, "润脉") > 0:
 					return
-		if _pending_restores > 0 or (cultivation != null and cultivation.pending_impacts > 0):
+		if _pending_followups > 0 or _pending_restores > 0 or (cultivation != null and cultivation.pending_impacts > 0):
 			return
 		if equipment != null and not equipment.flights.is_empty(): return
 		if item_rules != null and item_rules.has_future_recovery(): return
@@ -767,10 +823,6 @@ func _check_result(at_usec: int) -> void:
 			if timeline != null and timeline.has_future_action(id, at_usec):
 				return
 			if _can_activate(id):
-				if t01 != null:
-					for effect: Dictionary in _definitions[id].effects_for("on_activate"):
-						if effect.effect in ["restore_capped", "restore_instant", "restore_ticks"] and effect.get("resource") in ["stamina", "spirit"] and _owners[id].get(effect.resource) < _owners[id].maximum(effect.resource):
-							return
 				if state.legacy_fixed_defense or _definitions[id].is_consumable() or not _definitions[id].effects_for("on_activate").filter(func(effect: Dictionary): return effect["effect"] in ["damage", "apply_toxin"]).is_empty():
 					return
 		for runtime in state.trait_runtime.values():
@@ -796,20 +848,34 @@ func _finish(result: String, at_usec: int) -> void:
 	_next_spell_deadline = -1
 	if cultivation != null:
 		cultivation.pending_impacts = 0
+		cultivation.pending_delays.clear()
+		cultivation.wind_choice.clear()
+		cultivation.wind_manual = false
+		for team: Array in state.teams:
+			cultivation.counters.erase(team[0].id + ":dispel")
 		cultivation.thunder_pending.clear()
 		cultivation.thunder_free_at.clear()
 	_scheduled_toxins.clear()
 	_pending_restores = 0
+	_pending_followups = 0
 	if equipment != null: equipment.flights.clear()
 	if talismans != null:
 		talismans.actions.clear()
 		talismans.shared_ready.clear()
+	_unit_entry_until.clear()
+	clear_paused_returns()
 	if timeline != null:
-		timeline.controls.clear()
-		for timer: Dictionary in timeline.timers.values():
-			timer.erase("command_id")
-			timer.erase("waiting_command")
+		timeline.finish(at_usec)
+	# End tracking without resetting the last hit, combat totals or equipped capacity.
+	for team: Array in state.teams:
+		for member: PartyMemberState in team:
+			member.combat_tracking = false
+			member.reset_toxin()
+			member.armor = 0.0
+			member.pending_item_attacks.clear()
+			member.pending_attack_origins.clear()
 	if t01 != null:
+		t01.clear_status_timers()
 		for team: Array in state.teams:
 			var member: PartyMemberState = team[0]
 			member.combat_statuses.clear()
@@ -828,17 +894,25 @@ func _finish(result: String, at_usec: int) -> void:
 			member.frozen_until = 0
 	for runtime in state.item_runtime.values():
 		runtime["next_activation_usec"] = 0
+		if timeline != null:
+			runtime.prepared = false
+			runtime.reflection_charged = false
+			runtime.manual_spell_ready = false
+			runtime.ready_at_usec = 0
+			runtime.frozen_until_usec = 0
+			runtime.reactive_ready = 0
 	for runtime in state.trait_runtime.values():
 		runtime["next_activation_usec"] = 0
-	_pending_events.append({"kind": "finished", "at_usec": at_usec, "result": result})
+	enqueue_event({"kind": "finished", "at_usec": at_usec, "result": result, "finish_reason": state.finish_reason})
+
+# Number events at publication so consumer batching cannot change their identity.
+func enqueue_event(event: Dictionary) -> void:
+	_pending_events.append(record_trace.annotate(event))
 
 func drain_events() -> Array[Dictionary]:
 	var events := _pending_events
 	_pending_events = []
 	if events.is_empty(): return events
-	for i in events.size():
-		if not events[i].has("record_sequence"): events[i] = record_trace.annotate(events[i])
 	if replay_enabled:
-		replay.register(state.teams)
-		replay.consume(events)
+		replay.consume(events, state.teams)
 	return events

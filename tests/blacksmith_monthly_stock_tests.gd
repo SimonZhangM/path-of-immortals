@@ -29,7 +29,8 @@ func run() -> void:
 	DirAccess.make_dir_recursive_absolute(OUTPUT)
 	check(shop.categories().map(func(c): return c.label) == ["武器","防具","材料","暗器"], "approved category order")
 	check(shop.definition.products.all(func(p): return p.category != "throwable" and p.category != "ore"), "no old tabs or throwing stock")
-	check(shop.definition.products.filter(func(p): return p.category == "armor").all(func(p): return state.records[p.item_id].armor_type == "重甲"), "only heavy armor stocked")
+	var smith_gear := shop.definition.products.filter(func(p): return p.category == "armor") as Array
+	check(smith_gear.size() == 26 and smith_gear.all(func(p): return state.records[p.item_id].material_tags[0].get_slice(".",2) in ["copper","iron","metal","rattan","stone"]), "smith armor and accessories retained")
 	check(shop.product("base.map_item.t01_0067").is_empty(), "spirit armor t01_0067 removed from blacksmith")
 	check(shop.products("material",state).size() == 7, "five original materials plus both grades of jade")
 	for rank in [0,1]:
@@ -108,12 +109,12 @@ func verify_clj_5_03_regressions(map: Node, base_state: MapLoadoutState) -> void
 	var town_sect: MapShop = map.shops["base.map_event.qingshizhen.sect"]
 	var mountain_sect := MapShop.new()
 	check(mountain_sect.load_catalog("res://data/shops/qinglanzong_sect.json", base_state).is_empty(), "qinglanzong sect catalog valid")
-	check(general.definition.products.filter(func(p): return p.category == "armor").all(func(p): return base_state.records[p.item_id].armor_type == "轻甲"), "general stocks only light armor")
-	check(general.definition.products.filter(func(p): return p.category == "armor").size() == 19, "general stocks all 19 light armors")
+	var general_gear := general.definition.products.filter(func(p): return p.category == "armor") as Array
+	check(general_gear.size() == 26 and general_gear.all(func(p): return base_state.records[p.item_id].material_tags[0].get_slice(".",2) in ["cloth","leather","silk","wood"]), "general armor and accessories retained")
 	check(not general.product("base.map_item.t01_0014").is_empty() and general.product("base.map_item.t01_0011").is_empty() and general.product("base.map_item.t01_0059").is_empty(), "general includes cloth bracer and excludes heavy/spirit armor")
 	for sect: MapShop in [town_sect, mountain_sect]:
-		check(sect.definition.products.filter(func(p): return p.category == "armor").all(func(p): return base_state.records[p.item_id].armor_type == "灵甲"), "sect stocks only spirit armor: " + sect.definition.id)
-		check(sect.definition.products.filter(func(p): return p.category == "armor").size() == 12, "sect stocks all 12 spirit armors: " + sect.definition.id)
+		var sect_gear := sect.definition.products.filter(func(p): return p.category == "armor") as Array
+		check(sect_gear.size() == 18 and sect_gear.all(func(p): return base_state.records[p.item_id].get("barrier_capacity",0)>0), "sect barrier gear retained: " + sect.definition.id)
 		check(not sect.product("base.map_item.t01_0067").is_empty(), "sect includes converted thunder bracer t01_0067: " + sect.definition.id)
 		check(sect.definition.products.filter(func(p): return p.category == "artifact").size() == 49, "sect stocks all 49 artifacts: " + sect.definition.id)
 		check(not sect.product("base.map_item.t01_0019").is_empty() and sect.product("base.map_item.training_guide_stone").is_empty(), "sect includes ordinary artifacts and excludes guide stone: " + sect.definition.id)

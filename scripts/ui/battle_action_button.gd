@@ -28,7 +28,13 @@ static func trimmed_art(path: String, region: Rect2i = Rect2i()) -> Texture2D:
 	var source: Texture2D = load(path)
 	var trimmed := AtlasTexture.new()
 	trimmed.atlas = source
-	trimmed.region = region if region.has_area() else source.get_image().get_used_rect()
+	const Metrics = preload("res://scripts/map/map_texture_metrics.gd")
+	if region.has_area():
+		trimmed.region = region
+	elif Metrics.bounds_cached(path):
+		trimmed.region = Metrics.inspect(source).used_rect
+	else:
+		trimmed.region = source.get_image().get_used_rect()
 	return trimmed
 
 func configure(path: String, minimum: Vector2, region: Rect2i = Rect2i()) -> void:

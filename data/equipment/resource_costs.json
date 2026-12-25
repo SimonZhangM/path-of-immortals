@@ -1,7 +1,7 @@
 {
   "version": 1,
   "status": "confirmed",
-  "date": "2026-11-18",
+  "date": "2026-12-19",
   "items": {
     "base.map_item.qingshi_short_sword": {
       "name": "青石短剑",
@@ -1500,7 +1500,7 @@
       ]
     },
     "base.map_item.t01_0055": {
-      "name": "细布衣",
+      "name": "皮护甲",
       "category": "armor",
       "quality": "凡品",
       "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
@@ -1639,7 +1639,7 @@
       "name": "雷纹法袍",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -1657,15 +1657,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -1738,10 +1738,10 @@
       ]
     },
     "base.map_item.t01_0062": {
-      "name": "木纹冠",
+      "name": "雷纹冠",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -1759,15 +1759,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -1775,7 +1775,7 @@
       "name": "风纹冠",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -1793,15 +1793,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -1840,7 +1840,7 @@
       ]
     },
     "base.map_item.t01_0065": {
-      "name": "铁护臂",
+      "name": "铁腕甲",
       "category": "armor",
       "quality": "凡品",
       "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
@@ -1911,7 +1911,7 @@
       "name": "雷纹护臂",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -1929,15 +1929,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -2112,7 +2112,7 @@
       ]
     },
     "base.map_item.t01_0073": {
-      "name": "金纹护肩",
+      "name": "木纹护肩",
       "category": "armor",
       "quality": "凡品",
       "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
@@ -2318,8 +2318,8 @@
     "base.map_item.t01_0079": {
       "name": "燎火护臂",
       "category": "armor",
-      "quality": "凡品",
-      "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
+      "quality": "良品",
+      "basis": "防具本件无资源消耗",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -2353,7 +2353,7 @@
       "name": "雷纹护腿",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -2371,15 +2371,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -3305,7 +3305,7 @@
       "name": "引灵法衣",
       "category": "armor",
       "quality": "凡品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -3323,22 +3323,22 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 2
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 2
+          "spirit_cost": 0
         }
       ]
     },
     "base.map_item.expansion_xingyunhutui": {
       "name": "行云护腿",
       "category": "armor",
-      "quality": "凡品",
+      "quality": "良品",
       "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
       "before": [
         {
@@ -3441,7 +3441,7 @@
       "name": "灼锋剑",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 2,
@@ -3463,11 +3463,11 @@
         },
         {
           "base_stamina_cost": 3,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         }
       ]
     },
@@ -3475,7 +3475,7 @@
       "name": "三叠枪",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 4,
@@ -3493,15 +3493,15 @@
       "stages": [
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 6,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 7,
-          "spirit_cost": 1
+          "spirit_cost": 3
         }
       ]
     },
@@ -3509,7 +3509,7 @@
       "name": "倚阵弓",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 3,
@@ -3531,11 +3531,11 @@
         },
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         }
       ]
     },
@@ -4087,7 +4087,7 @@
       "name": "两仪分刃",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 3,
@@ -4105,15 +4105,15 @@
       "stages": [
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 6,
-          "spirit_cost": 1
+          "spirit_cost": 3
         }
       ]
     },
@@ -4121,7 +4121,7 @@
       "name": "踏隙枪",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 4,
@@ -4139,15 +4139,15 @@
       "stages": [
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 6,
-          "spirit_cost": 1
+          "spirit_cost": 3
         },
         {
           "base_stamina_cost": 7,
-          "spirit_cost": 1
+          "spirit_cost": 3
         }
       ]
     },
@@ -4155,7 +4155,7 @@
       "name": "回弦弓",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 3,
@@ -4181,7 +4181,7 @@
         },
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         }
       ]
     },
@@ -4189,7 +4189,7 @@
       "name": "沉锋斧",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 4,
@@ -4207,15 +4207,15 @@
       "stages": [
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 6,
-          "spirit_cost": 1
+          "spirit_cost": 3
         }
       ]
     },
@@ -4223,7 +4223,7 @@
       "name": "鸣鼓锤",
       "category": "weapon",
       "quality": "良品",
-      "basis": "体力伤害档；原独立灵力功能费保留",
+      "basis": "体力按基础伤害分档，灵力按武器特性与强化阶段定值",
       "before": [
         {
           "base_stamina_cost": 4,
@@ -4245,11 +4245,11 @@
         },
         {
           "base_stamina_cost": 4,
-          "spirit_cost": 1
+          "spirit_cost": 2
         },
         {
           "base_stamina_cost": 5,
-          "spirit_cost": 1
+          "spirit_cost": 2
         }
       ]
     },
@@ -4291,7 +4291,7 @@
       "name": "听雨袖",
       "category": "armor",
       "quality": "良品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -4309,15 +4309,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -4359,7 +4359,7 @@
       "name": "回潮软甲",
       "category": "armor",
       "quality": "良品",
-      "basis": "基础产盾／单次转盾上限档",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -4377,15 +4377,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -5039,7 +5039,7 @@
       "name": "引泉护袖",
       "category": "armor",
       "quality": "凡品",
-      "basis": "2026-11-18用户确认新增方案；产盾按基础量档，药囊按净化特例",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -5057,15 +5057,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -5073,7 +5073,7 @@
       "name": "引泉护履",
       "category": "armor",
       "quality": "凡品",
-      "basis": "2026-11-18用户确认新增方案；产盾按基础量档，药囊按净化特例",
+      "basis": "防具不消耗灵力",
       "before": [
         {
           "base_stamina_cost": 0,
@@ -5091,15 +5091,15 @@
       "stages": [
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         },
         {
           "base_stamina_cost": 0,
-          "spirit_cost": 1
+          "spirit_cost": 0
         }
       ]
     },
@@ -5201,6 +5201,550 @@
         },
         {
           "base_stamina_cost": 4,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_xingyunjia": {
+      "name": "行云甲",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_xingyunhubi": {
+      "name": "行云护臂",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "保留：普通护甲／被动／资源恢复交换／净化／修炼等既定费用",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_jinluyi": {
+      "name": "金缕衣",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_jinluhubi": {
+      "name": "金缕护臂",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_jinluhutui": {
+      "name": "金缕护腿",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_dieyanjia": {
+      "name": "叠岩甲",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_dieyanhubi": {
+      "name": "叠岩护臂",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_dieyanjingjia": {
+      "name": "叠岩胫甲",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_liufengfayi": {
+      "name": "流风法衣",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具不消耗灵力",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_liufenghuxiu": {
+      "name": "流风护袖",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具不消耗灵力",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_liufenglv": {
+      "name": "流风履",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_liaohuoyi": {
+      "name": "燎火衣",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_liaohuohutui": {
+      "name": "燎火护腿",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "防具本件无资源消耗",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_shuiwenguan": {
+      "name": "水纹冠",
+      "category": "armor",
+      "quality": "凡品",
+      "basis": "防具不消耗灵力",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_tingyupao": {
+      "name": "听雨袍",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "防具不消耗灵力",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 1
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ]
+    },
+    "base.map_item.addition_yuwenhutui": {
+      "name": "雨纹护腿",
+      "category": "armor",
+      "quality": "良品",
+      "basis": "被动上限加成",
+      "before": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        }
+      ],
+      "stages": [
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
+          "spirit_cost": 0
+        },
+        {
+          "base_stamina_cost": 0,
           "spirit_cost": 0
         }
       ]

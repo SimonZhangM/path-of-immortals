@@ -122,7 +122,9 @@ function library() {
   document.title=(current?basename(current):'使用说明')+' — XplorMD'
   updateNavigation()
 }
+let tabDrag=null
 function renderTabs() {
+  finishTabDrag(false)
   const items=document.createDocumentFragment()
   for (const tab of tabs) {
     const isCurrent=tab===selected
@@ -134,6 +136,10 @@ function renderTabs() {
     btn.setAttribute('role','tab')
     btn.setAttribute('aria-selected',isCurrent)
     btn.onclick=()=>openDoc(tab.file)
+    item.onpointerdown=e=>{
+      if (e.button!==0 || !e.isPrimary || tabs.length<2 || e.target.closest('.tabClose,#favorite')) return
+      tabDrag={tab,id:e.pointerId,start:e.clientX,grab:e.clientX-item.getBoundingClientRect().left}
+    }
     if (isCurrent) item.append(star)
     const close=make('button',item,'tabClose')
     close.title='关闭 '+basename(tab.file)
@@ -155,6 +161,84 @@ function renderTabs() {
   strip.replaceChildren(items)
   selected?.item?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
+// Preview by moving the existing tab. Commit the reading order only on release.
+function positionTab() {
+  const d=tabDrag, item=d.tab.item
+  const x=d.x-strip.getBoundingClientRect().left
+  const edge=Math.min(32,strip.clientWidth/4)
+  const speed=x<edge?-10:x>strip.clientWidth-edge?10:0
+  if (speed!==d.speed) {
+    clearInterval(d.scrollTimer)
+    d.speed=speed
+    if (speed) d.scrollTimer=setInterval(()=>{
+      const before=strip.scrollLeft
+      strip.scrollLeft+=speed
+      if (before!==strip.scrollLeft) positionTab()
+    },16)
+  }
+  const width=item.offsetWidth
+  const left=Math.max(0,Math.min(strip.scrollWidth-width,strip.scrollLeft+x-d.grab))
+  // Compare the leading edge with adjacent midpoints, including unequal tab widths.
+  let next=item.nextElementSibling, prev=item.previousElementSibling
+  while (next?.classList.contains('tab') && left+width>next.offsetLeft+next.offsetWidth/2) {
+    next.after(item)
+    next=item.nextElementSibling
+  }
+  while (prev && left<prev.offsetLeft+prev.offsetWidth/2) {
+    prev.before(item)
+    prev=item.previousElementSibling
+  }
+  item.style.transform='translateX('+(left-item.offsetLeft)+'px)'
+}
+function finishTabDrag(commit) {
+  const d=tabDrag
+  tabDrag=null
+  if (!d?.active) return
+  clearInterval(d.scrollTimer)
+  const item=d.tab.item
+  item.style.transform=''
+  item.classList.remove('dragging')
+  strip.classList.remove('sorting')
+  if (strip.hasPointerCapture(d.id)) strip.releasePointerCapture(d.id)
+  const from=tabs.indexOf(d.tab)
+  if (from<0) return
+  if (!commit) {
+    strip.insertBefore(item,d.next)
+    strip.scrollLeft=d.scroll
+    return
+  }
+  const to=Array.prototype.indexOf.call(strip.children,item)
+  tabs.splice(from,1)
+  tabs.splice(to,0,d.tab)
+  item.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+window.addEventListener('pointermove',e=>{
+  const d=tabDrag
+  if (!d || d.id!==e.pointerId) return
+  if (!(e.buttons&1)) return finishTabDrag(false)
+  if (!d.active) {
+    if (Math.abs(e.clientX-d.start)<5) return
+    // Capture on the strip so releasing a drag cannot click a tab or its controls.
+    strip.setPointerCapture(d.id)
+    d.active=true
+    d.next=d.tab.item.nextElementSibling
+    d.scroll=strip.scrollLeft
+    strip.classList.add('sorting')
+    d.tab.item.classList.add('dragging')
+  }
+  d.x=e.clientX
+  positionTab()
+})
+window.addEventListener('pointerup',e=>{
+  if (tabDrag?.id===e.pointerId) finishTabDrag(true)
+})
+window.addEventListener('pointercancel',e=>{
+  if (tabDrag?.id===e.pointerId) finishTabDrag(false)
+})
+strip.addEventListener('lostpointercapture',e=>{
+  if (e.target===strip && tabDrag?.id===e.pointerId) finishTabDrag(false)
+})
+window.addEventListener('blur',()=>finishTabDrag(false))
 strip.addEventListener('wheel',e=>{
   if (strip.scrollWidth>strip.clientWidth && !e.deltaX && !e.ctrlKey) {
     e.preventDefault()
@@ -287,10 +371,10 @@ const help=[
   '# XplorMD',
   '点击左上角的 **打开文件**，或将 Markdown 文件拖到窗口中。阅读器只读，不会更改原文。',
   '## 文档与目录',
-  '点击顶部的星标，将文档加入左侧收藏。打开文件或拖入多篇文档，按 Tab 循环向右切换，Shift + Tab 向左切换。下次启动会回到上次阅读的文件。',
+  '点击顶部的星标，将文档加入左侧收藏。按住标签名左右拖动可调整顺序，按 Esc 取消拖动。按 Tab 循环向右切换，Shift + Tab 向左切换。下次启动会回到上次阅读的文件。',
   '右键点击标签可复制完整地址、在文件夹中显示、重命名或关闭文档。重命名会修改磁盘上的文件名，保留原扩展名。关闭标签不会删除文件。',
   '文档被其他程序修改时，当前页面会保留，点击下方的「确认刷新」后才会更新。',
-  '把鼠标移到右侧短线上可展开章节目录。点击标题跳转，点击图钉固定目录。正文中的章节链接、相对路径或本地绝对路径的 Markdown 链接都能在这里打开。',
+  '把鼠标移到右侧短线上可展开章节目录。点击标题前的箭头可收起或展开子标题，点击标题文字跳转。目录顶部可全部收起、全部展开或用图钉固定目录。正文中的章节链接、相对路径或本地绝对路径的 Markdown 链接都能在这里打开。',
   '## 宽表与插图',
   '表格会利用可见宽度。超宽时可横向滚动，或将鼠标移到表格上，点击右上角的「展开表格」查看大表。点击本地插图可查看原图。网络图片默认不加载。',
   '## 常用快捷键',
@@ -299,8 +383,10 @@ const help=[
 
 // Retain targets outside the DOM. No document-supplied URL is used for navigation.
 const links=new WeakMap()
+const textColors=new WeakMap()
+const tooltipPanels=new WeakSet()
 let anchors=new Map(), headings=[], tables=[],active=-1
-// Keep only numeric image dimensions. Document styles remain disallowed.
+// Restore individual validated properties only. Never allow raw style attributes.
 function imageDimension(img,key) {
   const value=(img.style[key]||img.getAttribute(key)||'').trim()
   const match=/^(\d+(?:\.\d+)?|\.\d+)(px|%)?$/i.exec(value)
@@ -309,6 +395,12 @@ function imageDimension(img,key) {
 DOMPurify.addHook('beforeSanitizeAttributes',node=>{
   if (node.nodeType!==Node.ELEMENT_NODE) return
   const tag=node.nodeName
+  if (tag==='DIV' && node.classList.contains('item-tooltip')) tooltipPanels.add(node)
+  if (node.hasAttribute('style') || tag==='FONT') {
+    const color=(node.style?.color || (tag==='FONT' && node.getAttribute('color')) || '').trim()
+    if (/^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d\s.,%+\/-]+\))$/i.test(color) && CSS.supports('color',color))
+      textColors.set(node,color)
+  }
   if (tag==='A'||tag==='IMG'||node.id) {
     const info={href:node.getAttribute('href'),src:node.getAttribute('src'),id:node.id||node.getAttribute('name')}
     if (tag==='IMG') {
@@ -318,6 +410,11 @@ DOMPurify.addHook('beforeSanitizeAttributes',node=>{
     links.set(node,info)
   }
   for (const attr of ['id','name','href','src','srcset']) node.removeAttribute(attr)
+})
+DOMPurify.addHook('afterSanitizeAttributes',node=>{
+  if (tooltipPanels.has(node)) node.classList.add('item-tooltip')
+  const color=textColors.get(node)
+  if (color) node.style.color=color
 })
 // Relax Chinese punctuation boundaries only in Marked's delimiter scan.
 // The source, code spans and escaped asterisks keep their original text.
@@ -340,7 +437,7 @@ function render(text,file) {
   const html=markdown.parse(text)
   const fragment=DOMPurify.sanitize(html,{
     RETURN_DOM_FRAGMENT:true,ALLOW_DATA_ATTR:false,
-    ALLOWED_TAGS:'a img h1 h2 h3 h4 h5 h6 p br hr em strong blockquote ul ol li pre code del s sup sub b i kbd mark small u table thead tbody tfoot caption tr td th input details summary div span dl dt dd ins abbr wbr'.split(' '),
+    ALLOWED_TAGS:'a img h1 h2 h3 h4 h5 h6 p br hr em strong blockquote ul ol li pre code del s sup sub b i kbd mark small u table thead tbody tfoot caption tr td th input details summary div span font dl dt dd ins abbr wbr'.split(' '),
     ALLOWED_ATTR:'alt title align colspan rowspan start checked type open'.split(' ')
   })
   for (const el of fragment.querySelectorAll('input')) {
@@ -358,7 +455,7 @@ function render(text,file) {
     img.onerror=()=>{img.classList.add('broken');img.alt ||= '图片未加载'}
     if (!url || /^(https?:|\/\/)/i.test(url)) img.onerror()
     else if (/^data:image\//i.test(url)) img.src=url
-    else img.src='mdimage://local/?'+new URLSearchParams({from:file,src:url})
+    else img.src=localImageUrl(file,url)
   }
   return fragment
 }
@@ -366,6 +463,8 @@ function slug(str) {
   return str.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}_\s-]/gu,'').replace(/\s/g,'-')
 }
 function decode(s) {try{return decodeURIComponent(s)}catch{return s}}
+const foldAll=byId('foldAll')
+let highlighted=null
 function indexSections() {
   anchors=new Map()
   const headingIds=new Map()
@@ -386,18 +485,76 @@ function indexSections() {
   const sections=skip?all.slice(1):all
   const base=sections.reduce((v,h)=>Math.min(v,+h.tagName[1]),6)
   active=-1
+  highlighted=null
   byId('headings').replaceChildren()
   byId('ticks').replaceChildren()
   outline.hidden=!sections.length
-  headings=sections.map(h=>{
+  const parents=[]
+  const folded=selected.folded??=new Set()
+  headings=sections.map((h,index)=>{
     const depth=+h.tagName[1]-base
-    const btn=make('button',byId('headings'),'',h.textContent.trim()||'无标题')
-    btn.style.paddingLeft=(16+depth*18)+'px'
+    while (parents.length && parents.at(-1).depth>=depth) parents.pop()
+    const id=headingIds.get(h)
+    const row=make('div',byId('headings'),'headingRow')
+    row.style.paddingLeft=(parents.length*18)+'px'
+    let toggle
+    if (sections[index+1] && +sections[index+1].tagName[1]>+h.tagName[1]) {
+      toggle=make('button',row,'headingFold')
+      icon(toggle,'down')
+      toggle.onclick=()=>{
+        if (folded.has(id)) folded.delete(id)
+        else folded.add(id)
+        updateOutline()
+      }
+    }
+    const btn=make('button',row,'headingLink',h.textContent.trim()||'无标题')
     btn.onclick=()=>jump(h)
     const tick=make('span',byId('ticks'))
     tick.style.width=Math.max(7,19-depth*3)+'px'
-    return {h,btn,tick,id:headingIds.get(h)}
+    const entry={h,btn,tick,id,row,toggle,depth,parent:parents.at(-1)}
+    parents.push(entry)
+    return entry
   })
+  foldAll.hidden=!headings.some(item=>item.toggle)
+  updateOutline()
+}
+foldAll.onclick=()=>{
+  const folded=selected.folded
+  const collapse=headings.some(item=>item.toggle&&!folded.has(item.id))
+  folded.clear()
+  if (collapse) for (const item of headings) if (item.toggle) folded.add(item.id)
+  updateOutline()
+  revealSection()
+}
+function updateOutline() {
+  const folded=selected.folded
+  let expanded=false
+  for (const item of headings) {
+    const {parent,toggle,id}=item
+    const hidden=parent && (parent.row.hidden || folded.has(parent.id))
+    item.row.hidden=item.tick.hidden=!!hidden
+    item.visible=hidden?parent.visible:item
+    if (!toggle) continue
+    const open=!folded.has(id)
+    expanded ||= open
+    toggle.setAttribute('aria-expanded',open)
+    toggle.title=(open?'收起':'展开')+'「'+item.btn.textContent+'」的子标题'
+    toggle.setAttribute('aria-label',toggle.title)
+  }
+  foldAll.textContent=expanded?'全部收起':'全部展开'
+  highlightSection()
+}
+// Track the actual heading for reading progress, but mark its visible ancestor in the outline.
+function highlightSection() {
+  const next=headings[active]?.visible
+  if (highlighted===next) return
+  for (const entry of [highlighted,next]) {
+    if (!entry) continue
+    entry.btn.classList.toggle('active',entry===next)
+    entry.btn.setAttribute('aria-current',entry===next?'location':'false')
+    entry.tick.classList.toggle('active',entry===next)
+  }
+  highlighted=next
 }
 function jump(h) {
   if (!h) return notify('未找到对应章节')
@@ -486,6 +643,7 @@ async function openDoc(file,opts={}) {
   } catch (err) {notify('无法打开文档 · '+err.message);return false}
   const spot=opts.reload?readingSpot():null
   if (tabMenu.matches(':popover-open')) tabMenu.hidePopover()
+  if (imageViewer.open) imageViewer.close()
   if (modal.open) modal.close()
   closeSearch()
   remember()
@@ -552,7 +710,7 @@ function prepareTables() {
     const view=make('div',box,'tableview')
     view.append(table)
     const expand=make('button',box,'enlarge','展开表格')
-    expand.onclick=()=>showLarge(table,'表格')
+    expand.onclick=()=>showTable(table)
     const rows=[...table.rows].slice(0,40)
     let min=0
     if (!rows.some(r=>[...r.cells].some(c=>c.colSpan>1||c.rowSpan>1))) {
@@ -567,30 +725,52 @@ function prepareTables() {
     return view
   })
 }
-function showLarge(el,name) {
+function showTable(el) {
   const copy=el.cloneNode(true)
-  if (copy.tagName==='IMG') {
-    copy.style.width=''
-    copy.style.height=''
-  }
   const originals=[...el.querySelectorAll('a')]
   copy.querySelectorAll('a').forEach((a,i)=>links.set(a,links.get(originals[i])))
   byId('zoom').replaceChildren(copy)
-  byId('caption').textContent=name
+  byId('caption').textContent='表格'
   modal.showModal()
   byId('zoom').scrollTo(0,0)
 }
 byId('exit').onclick=()=>modal.close()
 modal.onclose=()=>byId('zoom').replaceChildren()
+const imageViewer=byId('imageViewer'), imagePreview=byId('imagePreview')
+function localImageUrl(file,src) {
+  return 'mdimage://local/?'+new URLSearchParams({from:file,src})
+}
+// Keep an expanded table and its scroll position underneath the image.
+function previewImage(thumb,path) {
+  const img=new Image()
+  img.alt=thumb?.alt || (path && decode(path.split(/[\\/]/).pop())) || '插图'
+  byId('imageCaption').textContent=img.alt
+  img.onerror=()=>{
+    if (img.parentNode!==imagePreview) return
+    if (thumb?.src && img.src!==thumb.src) img.src=thumb.src
+    else imagePreview.textContent='图片未加载，请检查文件路径。'
+  }
+  img.src=path?localImageUrl(current,path):thumb.src
+  imagePreview.replaceChildren(img)
+  imageViewer.showModal()
+  imagePreview.scrollTo(0,0)
+}
+byId('closeImage').onclick=imagePreview.onclick=()=>imageViewer.close()
+imageViewer.onclose=()=>{if (!imageViewer.open) imagePreview.replaceChildren()}
 function contentClick(e) {
   const link=e.target.closest('a')
+  const url=links.get(link)?.href
+  const img=e.target.closest('img:not(.broken)')
+  const path=url?.split('#',1)[0]
+  const imageLink=path && !/^(?:https?:|[\\/]{2})/i.test(path) && /\.(?:png|jpe?g|webp|gif|avif|bmp|svg|ico)$/i.test(decode(path))
+  if (imageLink || (img && !url)) {
+    e.preventDefault()
+    previewImage(img,imageLink?path:null)
+    return
+  }
   if (link) {
     e.preventDefault()
-    const url=links.get(link)?.href
     if (url) { if (modal.open) modal.close();follow(url) }
-  } else if (e.target.tagName==='IMG'&&!e.target.classList.contains('broken')) {
-    if (modal.open) modal.close()
-    else showLarge(e.target,e.target.alt||'插图')
   }
 }
 pane.onclick=byId('zoom').onclick=contentClick
@@ -604,9 +784,9 @@ function layout() {
 }
 const resizeObserver=new ResizeObserver(layout)
 function revealSection() {
-  const btn=headings[active]?.btn
+  const btn=highlighted?.btn
   if (!btn) return
-  const box=byId('headings'),offset=btn.offsetTop-box.offsetTop
+  const box=byId('headings'),offset=btn.offsetTop
   if (offset<box.scrollTop || offset+btn.offsetHeight>box.scrollTop+box.clientHeight)
     box.scrollTop=offset-box.clientHeight*.32
 }
@@ -618,14 +798,8 @@ function progress() {
   let i=headings.findLastIndex(item=>item.y!==null && (bottom || item.y<=y+52))
   if (i<0) i=headings.findIndex(item=>item.y!==null)
   if (active===i) return
-  for (const index of [active,i]) {
-    const entry=headings[index]
-    if (!entry) continue
-    entry.btn.classList.toggle('active',index===i)
-    entry.btn.setAttribute('aria-current',index===i?'location':'false')
-    entry.tick.classList.toggle('active',index===i)
-  }
   active=i
+  highlightSection()
   if (prefs.pinned || outline.classList.contains('show')) revealSection()
 }
 pane.addEventListener('scroll',()=>{
@@ -687,7 +861,7 @@ function indexText() {
       return
     }
     if (node.nodeType!==Node.ELEMENT_NODE) return
-    const inline=node.matches('a,em,strong,code,del,s,sup,sub,b,i,kbd,mark,small,u,span,ins,abbr,wbr')
+    const inline=node.matches('a,em,strong,code,del,s,sup,sub,b,i,kbd,mark,small,u,span,font,ins,abbr,wbr')
     if (!inline) run=null
     if (node.tagName!=='BUTTON') for (const child of node.childNodes) visit(child)
     if (!inline) run=null
@@ -746,7 +920,12 @@ byId('prev').onclick=()=>selectResult(-1)
 byId('next').onclick=()=>selectResult(1)
 query.oninput=search
 window.addEventListener('keydown',e=>{
-  if (e.isComposing||modal.open||renameDialog.open||tabMenu.matches(':popover-open')) return
+  if (tabDrag?.active && e.key==='Escape') {
+    e.preventDefault()
+    finishTabDrag(false)
+    return
+  }
+  if (e.isComposing||imageViewer.open||modal.open||renameDialog.open||tabMenu.matches(':popover-open')) return
   const key=e.key.toLowerCase()
   if (key==='tab' && !e.ctrlKey && !e.altKey && !e.metaKey &&
       !e.target.closest('input,textarea,select,[contenteditable],#search') && tabs.length) {

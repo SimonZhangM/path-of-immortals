@@ -29,6 +29,8 @@ func load_catalog(registry: ContentRegistry) -> bool:
 	if not parsed is Dictionary or parsed.get("version") != 1 or not parsed.get("books") is Array or not parsed.get("spells") is Array:
 		error = "Invalid cultivation library"
 		return false
+	error = mapping_error(parsed.books, parsed.spells)
+	if not error.is_empty(): return false
 	var presentations: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_item_presentations.json"))
 	var book_art: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/technique_book_art.json"))
 	var parsed_spell_presentations: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/spell_presentations.json"))
@@ -40,9 +42,6 @@ func load_catalog(registry: ContentRegistry) -> bool:
 		error = "Invalid cultivation book presentations"
 		return false
 	for book: Dictionary in parsed.books:
-		if books.has(book.id) or int(book.max_level) not in [5, 8]:
-			error = "Invalid/duplicate book: " + str(book.id)
-			return false
 		var presentation: Variant = presentations.get(book.id)
 		var icon: Variant = book_art.get(book.id)
 		if not _valid_presentation(book, presentation, icon):
@@ -57,9 +56,6 @@ func load_catalog(registry: ContentRegistry) -> bool:
 		if not registry.register_item(record): return false
 		book_items[book.id] = registry.get_item(book.id)
 	for spell: Dictionary in parsed.spells:
-		if not validate_spell(spell) or spells.has(spell.id) or spell.opcode not in OPCODES or not books.has(spell.book_id) or int(spell.learned_at_book_level) not in [1, 3, 5, 7]:
-			error = "Unsupported spell definition: " + str(spell.id)
-			return false
 		spells[spell.id] = spell.duplicate(true)
 		var presentation: Dictionary = spell_presentations.get(spell.id, {})
 		if presentation.is_empty() or not ResourceLoader.exists(presentation.icon) or not ResourceLoader.exists(presentation.frame):
@@ -93,6 +89,10 @@ func load_catalog(registry: ContentRegistry) -> bool:
 				if row.has("commandMs"): row.command_usec = ceili(row.commandMs * 1000.0)
 			if row.has("weaponSequence"): row.slot_usec = ceili(row.slotMs * 1000.0)
 			spell_timelines[row.id] = row
+	for id: String in spells:
+		if not spell_timelines.has(id):
+			error = "Missing spell timeline: " + id
+			return false
 	# Resolve shared weapon artwork after all rows load, regardless of file order.
 	for row: Dictionary in spell_timelines.values():
 		if not row.has("weaponSequence"): continue
@@ -116,7 +116,13 @@ func load_catalog(registry: ContentRegistry) -> bool:
 		book_items[record.id] = registry.get_item(record.id)
 	return true
 
-func _valid_timeline(row: Variant) -> bool:
+static func _valid_vfx_sheet(path: Variant) -> bool:
+	return path is String and path.get_base_dir() == "assets" and path.begins_with("assets/battle-vfx-") \
+		and path.ends_with(".png") and ResourceLoader.exists("res://" + path, "Texture2D")
+
+# Offline validation can inspect all imported textures. Normal startup only
+# registers their paths and layout, leaving large atlases lazily loaded.
+func _valid_timeline(row: Variant, verify_atlases := false) -> bool:
 	if not row is Dictionary or not row.get("id") is String: return false
 	var derived: bool = row.id in [THUNDER_STRIKE, THUNDER_CHAIN]
 	if not derived and not spells.has(row.id): return false
@@ -159,6 +165,7 @@ func _valid_timeline(row: Variant) -> bool:
 		if row.get("subject") == "enemy" and (row.arcHeight != 0 or row.has("originAboveTop")): return false
 		if row.has("originAboveTop") and not ContentRegistry._positive_number(row.originAboveTop): return false
 		phases.append("projectile")
+	if "projectile" in phases and not row.sequences.get("projectile") is Dictionary: return false
 	if row.has("origin") and (row.origin != "casterPortrait" or not "projectile" in phases): return false
 	if row.sequences.has("release"):
 		if row.get("origin") != "casterPortrait": return false
@@ -171,11 +178,13 @@ func _valid_timeline(row: Variant) -> bool:
 		phases.append("miss")
 	if row.has("targetAnchor") and (row.targetAnchor != "nameplate_top_center" or row.has("targetPortraitAnchor")): return false
 	if row.has("referencePortraitWidth") and not ContentRegistry._positive_number(row.referencePortraitWidth): return false
+	if row.has("nameplateRootOffset"):
+		if row.get("subject") != "enemy" or not row.has("referencePortraitWidth") or not ContentRegistry._positive_number(row.nameplateRootOffset): return false
 	if row.has("sideNumbers") and typeof(row.sideNumbers) != TYPE_BOOL: return false
 	if row.has("mirrorForEnemy"):
 		if typeof(row.mirrorForEnemy) != TYPE_BOOL: return false
 		if row.get("subject") != "enemy":
-			if row.get("origin") != "casterPortrait" or not row.sequences.projectile is Dictionary: return false
+			if row.get("origin") != "casterPortrait": return false
 			if row.sequences.projectile.get("alignToPath", true): return false
 	if row.has("targetPortraitAnchor"):
 		if not row.targetPortraitAnchor is Array or row.targetPortraitAnchor.size() != 2: return false
@@ -186,19 +195,23 @@ func _valid_timeline(row: Variant) -> bool:
 		var bind: Variant = row.sequences.weaponBind
 		if not bind is Dictionary or not ContentRegistry._positive_number(bind.get("footprintRatio")): return false
 		phases.append("weaponBind")
+	if row.sequences.size() != phases.size() or not row.sequences.has_all(phases): return false
 	for phase in phases:
 		var seq: Variant = row.sequences.get(phase)
 		if not seq is Dictionary: return false
 		if seq.has("inheritFlightAngle") and (phase not in ["impact", "targetCue"] or typeof(seq.inheritFlightAngle) != TYPE_BOOL or not row.sequences.has("projectile")): return false
 		if seq.has("alignToPath") and (phase != "projectile" or typeof(seq.alignToPath) != TYPE_BOOL): return false
 		if seq.has("followArc") and (phase != "projectile" or typeof(seq.followArc) != TYPE_BOOL or (seq.followArc and not seq.get("alignToPath", true))): return false
+		if seq.has("cellSize"):
+			if seq.has("frameWidth") or seq.has("frameHeight"): return false
+		elif not seq.has_all(["frameWidth", "frameHeight"]): return false
 		var dimensions := [seq.get("frameWidth", seq.get("cellSize")), seq.get("frameHeight", seq.get("cellSize"))]
 		for dimension in dimensions:
 			if not ContentRegistry._positive_integer(dimension): return false
 		if not ContentRegistry._positive_number(seq.get("displayExtent")): return false
 		for key in ["frameCount", "fps", "rows", "columns", "sourceExtent"]:
 			if not ContentRegistry._positive_integer(seq.get(key)): return false
-		if seq.frameCount > seq.columns * seq.rows: return false
+		if seq.frameCount > seq.columns * seq.rows or roundi(seq.frameCount * 1_000_000.0 / seq.fps) < 1: return false
 		if phase == "targetCue":
 			if not ContentRegistry._nonnegative_integer(seq.get("delayMs")) or row.sequences.projectile.has("fitToEndpoints"): return false
 			if not is_equal_approx(seq.delayMs + seq.frameCount * 1000.0 / seq.fps, row.impactMs): return false
@@ -220,8 +233,11 @@ func _valid_timeline(row: Variant) -> bool:
 			if not seq.get(key) is Array or seq[key].size() != 2: return false
 			for axis in 2:
 				var coordinate: Variant = seq[key][axis]
-				if typeof(coordinate) not in [TYPE_INT, TYPE_FLOAT] or coordinate < 0 or coordinate > dimensions[axis]: return false
-		if not ResourceLoader.exists("res://" + str(seq.get("sheet", "")), "Texture2D"): return false
+				if typeof(coordinate) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(coordinate) or coordinate < 0 or coordinate > dimensions[axis]: return false
+		if not _valid_vfx_sheet(seq.get("sheet")): return false
+		if verify_atlases:
+			var texture := load("res://" + seq.sheet) as Texture2D
+			if texture == null or texture.get_width() != dimensions[0] * seq.columns or texture.get_height() != dimensions[1] * seq.rows: return false
 		if seq.has("fitToEndpoints"):
 			if seq.fitToEndpoints != true or phase != "projectile" or row.get("origin") != "casterPortrait": return false
 			if seq.anchor[0] <= seq.launchAnchor[0] or seq.anchor[1] != seq.launchAnchor[1]: return false
@@ -230,7 +246,6 @@ func _valid_timeline(row: Variant) -> bool:
 		var flight: Dictionary = row.sequences.projectile
 		var spin: Dictionary = row.sequences.impact
 		if not is_equal_approx(row.impactMs, flight.frameCount * 1000.0 / flight.fps): return false
-		if row.sequences.size() != phases.size(): return false
 		if row.has("commandMs") and not is_equal_approx(row.commandMs, row.impactMs + spin.frameCount * 1000.0 / spin.fps): return false
 	if row.has("weaponSequence"):
 		var summon: Dictionary = row.sequences.projectile
@@ -239,13 +254,13 @@ func _valid_timeline(row: Variant) -> bool:
 	if row.has("boardFrost"):
 		var frost: Variant = row.boardFrost
 		if not frost is Dictionary or row.get("subject") != "enemy": return false
-		if not ResourceLoader.exists("res://" + str(frost.get("sheet", "")), "Texture2D"): return false
+		if not _valid_vfx_sheet(frost.get("sheet")): return false
 	return true
 
 static func _valid_volley(row: Dictionary) -> bool:
 	var v: Variant = row.volley
 	if not v is Dictionary or not row.sequences.has("projectile") or row.sequences.size() != 2: return false
-	if not ResourceLoader.exists("res://" + str(v.get("sheet", "")), "Texture2D"): return false
+	if not _valid_vfx_sheet(v.get("sheet")): return false
 	for key in ["columns", "rows", "sourceLength"]:
 		if not ContentRegistry._positive_integer(v.get(key)): return false
 	if not v.get("anchor") is Array or v.anchor.size() != 2: return false
@@ -330,13 +345,98 @@ func branch_unavailable_reason(book_id: String, stage: int, choice: String) -> S
 	if not books.has(book_id) or choice not in books[book_id].branches.get(str(stage), []):
 		return "该重没有此分支"
 	if books[book_id].get("deferred_branches", {}).has(choice):
-		return "连携系统开放后可用；当前仅可预览，可保留待选并继续修习后续重数"
+		return "连携系统将在后续版本开放；当前仅可预览，可保留待选并继续修习后续重数"
 	return ""
 
 
+# Check all links before registering the first item. Every combat rank
+# must offer exactly one spell and the next rank defines its upgrades.
+static func mapping_error(volumes: Array, definitions: Array) -> String:
+	var by_id := {}
+	var slots := {}
+	for book: Variant in volumes:
+		if not book is Dictionary or not book.get("id") is String or book.id.is_empty() or by_id.has(book.id):
+			return "Invalid or duplicate cultivation book"
+		if not ContentRegistry._positive_integer(book.get("max_level")) or int(book.max_level) not in [5, 8] or not book.get("branches") is Dictionary or book.get("element") not in T01Definition.STATUS_GROUPS:
+			return "Invalid cultivation book: " + book.id
+		by_id[book.id] = book
+		if int(book.max_level) == 8:
+			if book.branches.size() != 4 or not book.branches.has_all(["2", "4", "6", "8"]):
+				return "Invalid combat book ranks: " + book.id
+			slots[book.id] = [1, 3, 5, 7]
+	var seen := {}
+	for spell: Variant in definitions:
+		if not spell is Dictionary: return "Invalid spell definition"
+		var issue := _spell_error(spell)
+		if not issue.is_empty(): return issue
+		if seen.has(spell.id) or not slots.has(spell.book_id) or not ContentRegistry._positive_integer(spell.get("learned_at_book_level")):
+			return "Invalid spell or book rank: " + spell.id
+		var book: Dictionary = by_id[spell.book_id]
+		var rank := int(spell.learned_at_book_level)
+		if spell.element != book.element or rank not in slots[book.id]:
+			return "Mismatched or duplicate spell rank: " + spell.id
+		var choices: Variant = book.branches.get(str(rank + 1))
+		if not choices is Array or choices.is_empty() or not spell.has("branches") or choices.size() != spell.branches.size():
+			return "Mismatched spell branches: " + spell.id
+		for key: Variant in choices:
+			if not key is String or key.is_empty() or not spell.branches.has(key) or choices.count(key) != 1:
+				return "Invalid spell branch: " + spell.id
+		seen[spell.id] = true
+		slots[book.id].erase(rank)
+	for id: String in slots:
+		if not slots[id].is_empty(): return "Missing spell rank: " + id + " " + str(slots[id])
+	return ""
+
+# Validate the same merged parameters that resolve_spell exposes to combat.
+const PREPARED_OPS := ["guard_critical", "force_critical", "tax_cast", "armor_counter", "dodge", "followup", "thunder_counter"]
+const REQUIRED_FIELDS := {
+	"sword_screen": ["shield", "absorption"], "enchant": ["ratio"],
+	"command_weapon": ["weapon_cost_scale"], "weapon_barrier": ["ratio"],
+	"weapon_union": ["main_ratio", "other_ratio"], "heal": ["heal"],
+	"status": ["statuses"], "guard_critical": ["reduction"],
+	"force_critical": ["blunt_pct", "blunt_critical"], "tax_cast": ["surcharge", "injury"],
+	"armor_counter": ["ratio", "armor_store_cap"], "change_cd": ["advance_cd"],
+}
+
+static func _execution_error(p: Dictionary) -> String:
+	if p.get("prepared") != (p.opcode in PREPARED_OPS): return "prepared"
+	for key: String in REQUIRED_FIELDS.get(p.opcode, []):
+		if not p.has(key): return key
+	if p.opcode == "status" and p.statuses.is_empty(): return "statuses"
+	if p.opcode in ["attack", "armor_counter", "thunder_counter"] and p.damage <= 0: return "damage"
+	if p.has("wither_resource") and p.wither_resource not in ["spirit", "stamina"]: return "wither_resource"
+	if p.has("burst_status") or p.has("burst_ratio") or p.has("burst_pct") or p.has("burst_armor_only"):
+		if not p.get("burst_status") is String or T01Definition.status_element(p.burst_status).is_empty(): return "burst_status"
+		if not p.has("burst_ratio"): return "burst_ratio"
+	if p.has("damage_layers") or p.has("layer_ratio") or p.has("layer_cap"):
+		if not p.get("damage_layers") is Array or p.damage_layers.is_empty(): return "damage_layers"
+		for status: Variant in p.damage_layers:
+			if not status is String or T01Definition.status_element(status).is_empty(): return "damage_layers"
+		if not p.has("layer_ratio") or not p.has("layer_cap"): return "layer_ratio/layer_cap"
+	if p.has("drain_return") and not p.has("drain_spirit"): return "drain_spirit"
+	if p.get("return_resources", false) and not p.has("missing_scale"): return "missing_scale"
+	return ""
+
+static func _spell_error(spell: Dictionary) -> String:
+	if not _valid_fields(spell, false): return "Invalid spell definition: " + str(spell.get("id", "?"))
+	var issue := _execution_error(spell)
+	if not issue.is_empty(): return "Invalid spell %s: %s" % [spell.id, issue]
+	for choice: Variant in spell.get("branches", {}):
+		var patch: Variant = spell.branches[choice]
+		if not choice is String or not patch is Dictionary or not _valid_fields(patch, true):
+			return "Invalid spell branch %s/%s" % [spell.id, str(choice)]
+		issue = _execution_error(spell.merged(patch, true))
+		if not issue.is_empty(): return "Invalid spell %s/%s: %s" % [spell.id, choice, issue]
+	return ""
+
 static func validate_spell(raw: Dictionary, branch := false) -> bool:
-	# A learned branch changes effects, never the spell's fixed board footprint.
-	if branch and (raw.has("size") or raw.has("cells")): return false
+	return _valid_fields(raw, true) if branch else _spell_error(raw).is_empty()
+
+static func _valid_fields(raw: Dictionary, branch: bool) -> bool:
+	# A learned branch changes effects, never identity or board footprint.
+	if branch:
+		for key in ["id", "name", "element", "book_id", "learned_at_book_level", "branches", "size", "cells", "source", "icon", "core_references", "opcode", "prepared"]:
+			if raw.has(key): return false
 	var allowed := "absorption advance_cd agility armor_bonus armor_per_layer armor_store_cap armor_only bleed blunt_critical blunt_pct book_id branches burst_armor_only burst_pct burst_ratio burst_status cd_pct cells chain_bonus cooldown core_references cost_pct counter counter_bonus damage damage_layers damage_pct defense_damage deferred delay_cd dispel_bonus drain_return drain_spirit element extra_chain followup_bonus followup_hit freeze_extra heal heal_pct hit_bonus icon id injury layer_cap layer_ratio learned_at_book_level life_per_hp main_ratio missing_scale name opcode other_ratio paralysis_extension pierce_bonus poison_entangle prepared race_bonus ratio reduction refresh_fire return_edge return_resources root shield source spirit_cost statuses strike_bonus surcharge tenacity weapon_cost_scale weapon_pct wither_resource".split(" ")
 	for key: String in raw:
 		if key not in allowed and key != "size": return false
@@ -348,13 +448,11 @@ static func validate_spell(raw: Dictionary, branch := false) -> bool:
 	if raw.get("cd_pct",0) <= -1 or raw.get("cost_pct",0) < -1: return false
 	if raw.get("absorption",0) > 1: return false
 	if raw.get("weapon_cost_scale", 1) > 1: return false
-	if raw.get("opcode") == "command_weapon" and not raw.has("weapon_cost_scale"): return false
-	if raw.get("opcode") == "armor_counter" and (not raw.has("armor_store_cap") or not raw.has("ratio")): return false
 	for field in ["armor_store_cap", "armor_per_layer"]:
 		if raw.has(field) and not ContentRegistry._positive_integer(raw[field]): return false
 	for key: String in ["prepared","return_edge","extra_chain","burst_armor_only","refresh_fire","return_resources"]:
 		if raw.has(key) and not raw[key] is bool: return false
-	if raw.has("opcode") and raw.opcode not in OPCODES: return false
+	if raw.has("opcode") and (not raw.opcode is String or raw.opcode not in OPCODES): return false
 	if not branch and (not ContentRegistry._positive_number(raw.get("cooldown")) or not ContentRegistry._nonnegative_integer(raw.get("damage"))): return false
 	if not branch:
 		for key: String in ["id","name","book_id","element","opcode"]:
@@ -373,7 +471,5 @@ static func validate_spell(raw: Dictionary, branch := false) -> bool:
 		if not effect is Dictionary: return false
 		for key: String in effect:
 			if key not in ["status","count","gate","target"]: return false
-		if T01Definition.status_element(effect.get("status","")).is_empty() or not ContentRegistry._positive_integer(effect.get("count")) or effect.get("gate") not in ["always","hit","hp_damage","armor_damage"] or effect.get("target") not in ["self","enemy"]: return false
-	for patch: Variant in raw.get("branches",{}).values():
-		if not patch is Dictionary or not validate_spell(patch,true): return false
+		if not effect.get("status") is String or T01Definition.status_element(effect.status).is_empty() or not ContentRegistry._positive_integer(effect.get("count")) or effect.get("gate") not in ["always","hit","hp_damage","armor_damage"] or effect.get("target") not in ["self","enemy"]: return false
 	return true

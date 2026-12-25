@@ -5,7 +5,7 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-qingheyuan-tianpancaocong.webp",
-    "description": "田畔树荫落在草间，几朵淡蓝小花舒展，花心凝着露珠。",
+    "description": "树荫落在田畔，几朵淡蓝小花的花心凝着露珠。",
     "notes": {
       "base.gathering.quick": "摘取近旁花朵，\n避开未开的花苞。",
       "base.gathering.careful": "分开草叶细采，\n保留完整凝露花。",

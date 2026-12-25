@@ -8,6 +8,8 @@ var waiting_idle := false
 var retry_begin := ""
 var signs: RefCounted
 var recovery_dialog: MapExitDialog
+const ReplyStyle = preload("res://scripts/map/map_task_choice_style.gd")
+var reply_row: HBoxContainer
 
 func _event(scene: String) -> Dictionary:
 	if model in [HomecomingQuest,MerchantRoadQuest,QinglanDepartureQuest]:
@@ -121,6 +123,21 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 	begin(scene)
 	return true
 
+# Reopening the same cursor is a no-op. Presentation alone cannot certify
+# that an unrelated pending discovery reached the working file.
+func _story_command(action: String, scene := "", route: Dictionary = {}) -> String:
+	var before: int = map.loadout.revision
+	var path: String = map.inventory_save_path
+	var error: String
+	if route.is_empty():
+		error = model.command(map.loadout,path,action,scene)
+	else:
+		error = model.command(map.loadout,path,action,scene,route)
+	# A commit publishes one restore. A listener may already have dirtied the next revision.
+	if error.is_empty() and not path.is_empty() and map.loadout.revision == before + 1:
+		map._mark_saved_revision(path,before + 1)
+	return error
+
 func begin(scene: String) -> void:
 	if model==QuestStory and scene!="wake" and scene!=QuestStory.arrival(map.loadout,map.definition.id,map.travel.current_node_id): return
 	if model==FishingNetQuest and scene=="returning" and FishingNetQuest.net_unit(map.loadout).is_empty() and not FishingNetQuest.story(map.loadout).net_returned:
@@ -128,11 +145,12 @@ func begin(scene: String) -> void:
 		_show_recovery("请将渔网放回行囊，再交给许伯。")
 		return
 	occupy(scene)
-	var error: String = model.command(map.loadout,map.inventory_save_path,"begin",scene)
+	var error: String = _story_command("begin",scene)
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event: Dictionary = _event(scene)
-		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative),event.line_speakers[0])
+		map.dialogue.show_error(error)
 		return
 	present()
 
@@ -154,17 +172,16 @@ func handle_recovery_input(event: InputEvent) -> bool:
 	return false
 
 func advance() -> void:
+	if reply_row!=null and reply_row.visible: return
 	if waiting_idle: return
 	if is_instance_valid(recovery_dialog) and recovery_dialog.visible: return
 	if model.story(map.loadout).get("reward_pending", false): return
 	if not retry_begin.is_empty():
 		begin(retry_begin)
 		return
-	var previous: String = model.story(map.loadout).active
-	var error: String = model.command(map.loadout,map.inventory_save_path,"advance")
+	var error: String = _story_command("advance")
 	if not error.is_empty():
-		if not previous.is_empty() and model.data.scenes.has(previous):
-			map.dialogue.set_line_text(DialogueJournal.render_event_line(_event(previous),int(model.story(map.loadout).line),map.loadout.narrative)+"\n"+error,false)
+		map.dialogue.show_error(error)
 		return
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()
@@ -174,7 +191,6 @@ func present() -> void:
 	if saved.active.is_empty(): return
 	occupy(saved.active,"reward" if saved.reward_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
-	map._saved_loadout_revision = map.loadout.revision
 	if saved.reward_pending:
 		map._ensure_event_views()
 		var record: Dictionary = model.reward_record(map.loadout)
@@ -199,7 +215,63 @@ func present() -> void:
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
 	else:
 		var event: Dictionary = _event(saved.active)
-		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue",int(saved.line))
+		_present_line(event,int(saved.line))
+
+func _present_line(event: Dictionary, index: int) -> void:
+	var asking: bool = event.has("replies") and index==event.choice_line
+	if asking: map.event_state.phase = "dialogue_paused"
+	map.dialogue.present(event,DialogueJournal.render_event_line(event,index,map.loadout.narrative),event.line_speakers[index],map.event_state.phase,index)
+	if not asking:
+		if reply_row!=null: reply_row.hide()
+		return
+	# Each controller owns one prompt. Reuse the shared row so the story menu
+	# suspends its entrance and restores the player's focused button.
+	if reply_row==null:
+		reply_row = ReplyStyle.create_row(map.dialogue)
+		reply_row.z_index = 45
+		reply_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		map.add_child(reply_row)
+		for key: String in event.replies:
+			var button := Button.new()
+			ReplyStyle.apply(button)
+			button.get_theme_stylebox("focus").modulate_color = Color(1.2,1.2,1.2)
+			button.text = event.replies[key].label
+			button.pressed.connect(_answer_story.bind(key))
+			reply_row.add_child(button)
+		map.resized.connect(_layout_replies,CONNECT_DEFERRED)
+		map.dialogue.picture.resized.connect(_layout_replies,CONNECT_DEFERRED)
+	if not reply_row.visible:
+		reply_row.show()
+		reply_row.get_child(0).grab_focus()
+	_layout_replies()
+
+func _layout_replies() -> void:
+	if reply_row.visible: ReplyStyle.layout(reply_row,map)
+
+func _answer_story(key: String) -> void:
+	if not ReplyStyle.can_choose(reply_row) or not owns_dialogue(): return
+	var error := _story_command("choose",key)
+	if not error.is_empty():
+		map.dialogue.show_error(error)
+		return
+	reply_row.hide()
+	present()
+
+func handle_reply_input(event: InputEvent) -> bool:
+	if reply_row==null or not reply_row.visible: return false
+	if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_RIGHT:
+		get_viewport().set_input_as_handled()
+		return true
+	if not event is InputEventKey: return false
+	get_viewport().set_input_as_handled()
+	if not event.pressed or event.echo or not ReplyStyle.can_choose(reply_row): return true
+	var buttons := reply_row.get_children()
+	var index := maxi(0,buttons.find(get_viewport().gui_get_focus_owner()))
+	match event.keycode:
+		KEY_LEFT,KEY_UP: buttons[posmod(index-1,buttons.size())].grab_focus()
+		KEY_RIGHT,KEY_DOWN,KEY_TAB: buttons[(index+1)%buttons.size()].grab_focus()
+		KEY_SPACE,KEY_ENTER,KEY_KP_ENTER: buttons[index].pressed.emit()
+	return true
 
 func accept_reward() -> void:
 	if not model.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
@@ -211,7 +283,7 @@ func accept_reward() -> void:
 		action = "return_for_medicine"
 	elif model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout) and FishingNetQuest.net_unit(map.loadout).is_empty():
 		action = "return_for_net"
-	var error: String = model.command(map.loadout,map.inventory_save_path,action)
+	var error: String = _story_command(action)
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
@@ -222,6 +294,7 @@ func accept_reward() -> void:
 	else: present()
 
 func finish() -> void:
+	if reply_row!=null: reply_row.hide()
 	if is_instance_valid(recovery_dialog): recovery_dialog.hide()
 	map.dialogue.dismiss()
 	map.event_state.active_id = ""
@@ -229,7 +302,6 @@ func finish() -> void:
 	map.event_state.line_index = 0
 	map.event_state._active_snapshot = {}
 	map.travel.paused = false
-	map._saved_loadout_revision = map.loadout.revision
 	refresh_signs()
 	# Arrival may contain the area intro followed by its first herb observation.
 	if model==QuestStory: try_arrival(map.travel.current_node_id)

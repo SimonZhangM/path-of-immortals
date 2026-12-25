@@ -44,22 +44,30 @@ func configure(raw: Variant) -> String:
 		if topic.has("revisit_added_revision") and (not WorldCalendar.integer_between(topic.revisit_added_revision,3,3) or not WorldCalendar.integer_between(raw.get("content_revision",1),3,3) or topic.revisits.is_empty()): return "新增回访版本无效。"
 		checked_topics[topic.id] = topic
 	if references.size()!=raw.segments.size(): return "对话段落存在遗漏引用。"
+	if raw.has("visit_story"):
+		var opening: Variant = raw.visit_story
+		if not opening is String or not checked_topics.has(references.get(opening,"")) or opening not in checked_topics[references[opening]].story: return "来访开场必须引用正式剧情话题。"
 	for id: Variant in references:
 		if not id.begins_with("base.dialogue.") or not raw.segments.get(id) is Dictionary: return "对话段落引用不存在。"
 		var segment: Dictionary = raw.segments[id]
 		var condition_error := DialogueConditions.error(segment)
 		if not condition_error.is_empty(): return condition_error
-		if not segment.get("variants",[]) is Array: return "对话分支列表无效。"
-		var variant_ids := {}
-		for variant: Variant in segment.get("variants",[]):
-			if not variant is Dictionary or not variant.get("id") is String or variant.id.is_empty() or variant_ids.has(variant.id) or not variant.get("lines") is Array or variant.lines.is_empty(): return "对话分支无效。"
-			variant_ids[variant.id] = true
-			condition_error = DialogueConditions.error(variant)
-			if not condition_error.is_empty(): return condition_error
-			for line: Variant in variant.lines:
-				if not line is Dictionary or line.get("speaker") not in ["player","npc"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "对话分支台词无效。"
-				if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色分支台词无效。"
 		if segment.get("topic")!=references[id] or not segment.get("label") is String or segment.label.is_empty() or not segment.get("lines") is Array or segment.lines.is_empty(): return "对话段落配置无效。"
+		var shortest: int = segment.lines.size()
+		for group in ["variants","endings"]:
+			if not segment.get(group,[]) is Array: return "对话分支列表无效。"
+			var branch_ids := {}
+			for branch: Variant in segment.get(group,[]):
+				if not branch is Dictionary or not branch.get("id") is String or branch.id.is_empty() or branch_ids.has(branch.id) or not branch.get("lines") is Array or branch.lines.is_empty(): return "对话分支无效。"
+				branch_ids[branch.id] = true
+				if branch.has("low_resource") and (id!=raw.get("visit_story","") or group!="variants" or branch.low_resource not in ["hp","stamina"] or not raw.has("greetings")): return "来访身体状况分支无效。"
+				if group=="variants": shortest = mini(shortest,branch.lines.size())
+				condition_error = DialogueConditions.error(branch)
+				if not condition_error.is_empty(): return condition_error
+				for line: Variant in branch.lines:
+					if not line is Dictionary or line.get("speaker") not in ["player","npc"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "对话分支台词无效。"
+					if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色分支台词无效。"
+		if segment.has("endings") and not WorldCalendar.integer_between(segment.get("replace_tail"),0,shortest-1): return "对话收尾替换范围无效。"
 		for line: Variant in segment.lines:
 			if not line is Dictionary or line.get("speaker") not in ["player","npc"] or not line.get("text") is String or line.text.strip_edges().is_empty() or line.text.length()>1000: return "对话台词无效。"
 			if line.has("text_female") and not DialogueJournal.female_text_error(line.text_female).is_empty(): return "女性角色台词无效。"
@@ -95,16 +103,19 @@ func configure(raw: Variant) -> String:
 
 func journal_error(journal: Dictionary) -> String:
 	if int(journal.get("content_revision",1))!=int(definition.get("content_revision",1)): return "对话记录需要更新内容版本。"
-	for id: String in journal.get("variants",{}):
-		if not segments.has(id) or not journal.seen.has(id) or not segments[id].get("variants",[]).any(func(v): return v.id==journal.variants[id]): return "对话分支存档无效。"
+	for group in ["variants","endings"]:
+		for id: String in journal.get(group,{}):
+			if not segments.has(id) or not journal.seen.has(id) or not segments[id].get(group,[]).any(func(v): return v.id==journal[group][id]): return "对话分支存档无效。"
 	for id: String in journal.get("addresses",{}):
 		if not journal.seen.has(id) or journal.addresses[id].size()!=int(journal.seen[id]): return "逐句称呼记录无效。"
 	if journal.has("greeting"):
 		var error := DialogueGreetings.journal_error(journal.greeting,definition.get("greetings",{}))
 		if not error.is_empty(): return error
 	for id: String in journal.seen:
-		if not segments.has(id) or int(journal.seen[id])>segment_for(journal,id).lines.size(): return "对话存档引用无效台词。"
-		if (id in journal.done)!=(int(journal.seen[id])==segment_for(journal,id).lines.size()): return "对话完成记录不一致。"
+		if not segments.has(id): return "对话存档引用无效台词。"
+		var length: int = segment_for(journal,id).lines.size()
+		if int(journal.seen[id])>length: return "对话存档引用无效台词。"
+		if (id in journal.done)!=(int(journal.seen[id])==length): return "对话完成记录不一致。"
 	for topic: String in journal.cursor:
 		var id: String = journal.cursor[topic]
 		if not segments.has(id) or segments[id].topic!=topic or not journal.seen.has(id): return "对话段落游标无效。"
@@ -152,11 +163,18 @@ func upgrade_journal(journal: Dictionary, day := 0, story_revision := 0) -> Stri
 func segment_for(journal: Dictionary, id: String) -> Dictionary:
 	var segment: Dictionary = segments[id]
 	var selected: String = journal.get("variants",{}).get(id,"")
+	var ending_id: String = journal.get("endings",{}).get(id,"")
+	if selected.is_empty() and ending_id.is_empty(): return segment
+	var result := segment.duplicate()
 	for variant: Dictionary in segment.get("variants",[]):
 		if variant.id==selected:
-			var result := segment.duplicate(true)
 			result.lines = variant.lines
 			result.set_flags = variant.get("set_flags",[])
 			result.set_facts = variant.get("set_facts",segment.get("set_facts",[]))
-			return result
-	return segment
+			break
+	# An absent ending is intentional for both unfinished and archived old saves.
+	for ending: Dictionary in segment.get("endings",[]):
+		if ending.id==ending_id:
+			result.lines = result.lines.slice(0,result.lines.size()-int(segment.replace_tail)) + ending.lines
+			break
+	return result

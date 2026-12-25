@@ -107,6 +107,10 @@ speed_double={
 ]
 }
 
+[gui]
+
+theme/custom="res://data/ui/global_tooltip_theme.tres"
+
 [rendering]
 
 rendering_device/driver.windows="d3d12"

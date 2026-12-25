@@ -7,8 +7,8 @@ var choices: HBoxContainer
 var retry_begin := ""
 var _pending_trip := {}
 var _gate_signature := ""
-var _claiming := false
-var _claim_scheduled := false
+var _parcel_deferred := false
+var parcel_retry: MapExitDialog
 var completion_notice: Control
 
 func _ready() -> void:
@@ -108,26 +108,57 @@ func refresh() -> void:
 		points.append(HerbQuest.data.clinic.point_id)
 		optional_points.append(HerbQuest.data.clinic.point_id)
 	signs.show_at(points,optional_points)
-	if not _claiming and not _claim_scheduled and not RiverQuest.story(map.loadout).parcels.is_empty():
-		_claim_scheduled = true
-		_claim_parcels.call_deferred()
+	# A single idle-frame path owns automatic collection. A failed attempt stays
+	# deferred across refreshes until an explicit retry or a fresh map load.
+	if RiverQuest.story(map.loadout).parcels.is_empty():
+		_parcel_deferred = false
+	elif not _parcel_deferred:
+		set_process(true)
 
 func _claim_parcels() -> void:
-	_claim_scheduled = false
-	if not map._location_active or not map.is_visible_in_tree(): return
-	_claiming = true
+	if not map._location_active or not map.is_visible_in_tree() or _parcel_deferred: return
+	if RiverQuest.story(map.loadout).parcels.is_empty(): return
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"claim_parcels")
-	_claiming = false
-	if error.is_empty(): map._saved_loadout_revision = map.loadout.revision
-	else: push_warning(error)
-	if not map.event_state.is_active(): set_process(true)
+	if error.is_empty():
+		map._saved_loadout_revision = map.loadout.revision
+		return
+	_parcel_deferred = true
+	if parcel_retry==null:
+		parcel_retry = MapExitDialog.new()
+		parcel_retry.name = "RiverParcelRetry"
+		parcel_retry.z_index = 100
+		map.add_child(parcel_retry)
+		parcel_retry.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		parcel_retry.confirmed.connect(_close_parcel_retry.bind(true))
+		parcel_retry.cancelled.connect(_close_parcel_retry.bind(false))
+	map.event_state.active_id = RiverQuest.PREFIX+"parcel_retry"
+	map.event_state.phase = "notice"
+	map.travel.paused = true
+	map._end_drag()
+	map._clear_hover()
+	parcel_retry.present_confirmation("包裹未领，重进地图可再试。")
+	parcel_retry.confirm_button.get_node("Caption").text = "重试"
+	parcel_retry.cancel_button.get_node("Caption").text = "稍后"
+	parcel_retry.show_error(error)
+
+func _close_parcel_retry(retry: bool) -> void:
+	if not parcel_retry.visible: return
+	parcel_retry.hide()
+	map.event_state.active_id = ""
+	map.event_state.phase = ""
+	map.travel.paused = false
+	_parcel_deferred = not retry
+	set_process(true)
 
 func _process(_delta: float) -> void:
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree() or not map.startup_error.is_empty(): return
 	if map.event_state.is_active(): return
 	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	var saved := RiverQuest.story(map.loadout)
+	if not _parcel_deferred and not saved.parcels.is_empty() and saved.active.is_empty() and not RiverQuest.training_notice_pending(map.loadout):
+		if not map.can_save_timed_checkpoint(): return
+		_claim_parcels()
 	set_process(false)
-	if not RiverQuest.story(map.loadout).parcels.is_empty(): _claim_parcels()
 	try_arrival(map.travel.current_node_id)
 
 func owns_dialogue() -> bool:
@@ -174,7 +205,8 @@ func begin(scene: String) -> void:
 	retry_begin = scene if not error.is_empty() else ""
 	if not error.is_empty():
 		var event := RiverQuest.event(scene,map.loadout)
-		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+error,event.line_speakers[0])
+		map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative),event.line_speakers[0])
+		map.dialogue.show_error(error)
 		return
 	_pending_trip = {}
 	present()
@@ -189,12 +221,7 @@ func advance() -> void:
 	var previous: String = saved.active
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"advance")
 	if not error.is_empty():
-		var event := RiverQuest.event(previous,map.loadout)
-		var line_idx := int(saved.line)
-		if RiverQuest.picture_page(saved)>=0:
-			map.dialogue.present(event,error,event.line_speakers[line_idx],"dialogue_paused",line_idx)
-		else:
-			map.dialogue.set_line_text(DialogueJournal.render_event_line(event,line_idx,map.loadout.narrative)+"\n"+error,false)
+		map.dialogue.show_error(error)
 		return
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()
@@ -225,6 +252,14 @@ func present() -> void:
 		map.reward_dialog.present(record,record.name,event.has("handover"),event.has("handover"))
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
+		if RiverQuest.needs_jade_recovery(map.loadout):
+			map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回取玉"
+			if transfer.item_id in map.loadout.snapshot().owned_units.values():
+				map.reward_dialog.error_label.text = "请将温玉佩放回行囊，再来归还。"
+			elif saved.parcels.has("injured"):
+				map.reward_dialog.error_label.text = "请先领取暂存的温玉佩，再来归还。"
+			else:
+				map.reward_dialog.error_label.text = "未找到温玉佩，请读取仍有玉佩的存档。"
 	else:
 		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"illustration" if RiverQuest.picture_page(saved)>=0 else "dialogue",int(saved.line))
 		if event.has("choices"):
@@ -232,12 +267,12 @@ func present() -> void:
 			map.dialogue.next_marker.hide()
 
 func choose(id: String) -> void:
+	if not ChoiceStyle.can_choose(choices): return
 	var saved := RiverQuest.story(map.loadout)
 	if saved.active!="fox_choice": return
 	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"choose",id)
 	if not error.is_empty():
-		var event := RiverQuest.event(saved.active,map.loadout)
-		map.dialogue.set_line_text(DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative)+"\n"+error,false)
+		map.dialogue.show_error(error)
 		return
 	present()
 
@@ -246,13 +281,17 @@ func accept_reward() -> void:
 	if not saved.reward_pending or map.reward_dialog.accept_button.disabled: return
 	var previous: String = saved.active
 	map.reward_dialog.accept_button.disabled = true
-	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"accept")
+	var recover := RiverQuest.needs_jade_recovery(map.loadout)
+	var error := RiverQuest.command(map.loadout,map.inventory_save_path,"return_for_jade" if recover else "accept")
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	map.reward_dialog.pick_sound.play()
 	map.reward_dialog.hide()
+	if recover:
+		finish("jade_missing")
+		return
+	map.reward_dialog.pick_sound.play()
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()
 
@@ -289,6 +328,9 @@ func finish(previous: String) -> void:
 	map._saved_loadout_revision = map.loadout.revision
 	refresh()
 	if previous=="washed_path": return
+	if previous in ["gift_book","gift_board"] and not _parcel_deferred and not RiverQuest.story(map.loadout).parcels.is_empty():
+		# Let the queued claim resume the clinic sequence before opening ordinary services.
+		return
 	if RiverQuest.training_notice_pending(map.loadout):
 		_show_completion_notice()
 		return
@@ -299,6 +341,8 @@ func finish(previous: String) -> void:
 	# Dismissed optional visits and blocked exits never reopen in a tight loop.
 	if previous in ["fox_leave","blocked_exit","medicine_missing","jade_missing","doctor_away","bringing_back"] or previous.ends_with("_again"): return
 	if try_arrival(map.travel.current_node_id): return
+	# Resuming a pre-move mirror save must not start a new fight on dismissal.
+	if previous == "mirror": return
 	if map.travel.hidden_points.has(map.travel.current_node_id): return
 	# A story on an encounter node must not consume the ordinary encounter.
 	if map.event_state.try_start(map.travel.current_node_id,map.travel.current_node_id,true,"arrival",false,true):
@@ -334,4 +378,5 @@ func _confirm_completion_notice() -> void:
 	else: present()
 
 func handle_notice_input(event: InputEvent) -> bool:
+	if is_instance_valid(parcel_retry) and parcel_retry.handle_confirmation_input(event): return true
 	return is_instance_valid(completion_notice) and completion_notice.handle_confirmation_input(event)

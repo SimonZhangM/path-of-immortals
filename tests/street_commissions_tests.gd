@@ -91,10 +91,15 @@ func check_silent() -> void:
 	check(controller.signs.entries[Patrol.board().point_id].overlay.visible,"yellow street marker")
 
 func escape_key() -> void:
-	var e := InputEventKey.new()
-	e.pressed = true
-	e.keycode = KEY_ESCAPE
-	check(controller.handle_choice_input(e),"escape consumed")
+	# Route the whole press through MapScreen, including a held key and release.
+	for step in 3:
+		var e := InputEventKey.new()
+		e.pressed = step != 2
+		e.echo = step == 1
+		e.keycode = KEY_ESCAPE
+		e.physical_keycode = KEY_ESCAPE
+		root.push_input(e,true)
+	check(not map.is_system_menu_open(),"street Escape handled once, without opening the menu")
 
 func restore_fixture(s: Dictionary) -> void:
 	if map.event_state.is_active(): controller.finish()
@@ -107,6 +112,43 @@ func menu() -> void:
 
 func check_deferred(b: bool,p: bool) -> void:
 	check(Bounty.story(state).notice_deferred==b and Patrol.story(state).notice_deferred==p,"deferred notices "+str([b,p]))
+
+func check_window_close() -> void:
+	current_scene = map
+	var guard = root.get_node("SavePlaytime").close_guard
+	var before := [FileAccess.get_sha256(path), FileAccess.get_sha256(Slots.quick_path())]
+	for cancel in ["escape","right","button"]:
+		guard.handle_close_request()
+		guard.handle_close_request()
+		await settle()
+		check(guard.is_confirm_open() and not map.can_process(), "window confirmation owns input")
+		match cancel:
+			"escape": escape_key()
+			"right":
+				for down in [true,false]:
+					var event := InputEventMouseButton.new()
+					event.button_index = MOUSE_BUTTON_RIGHT
+					event.position = Vector2(30,50)
+					event.pressed = down
+					root.push_input(event,true)
+			"button": await click(guard._dialog.cancel_button)
+		await settle()
+		check(not guard.is_confirm_open() and map.can_process() and controller.notice_choices.visible, "return to both notices: "+cancel)
+		check_deferred(false,false)
+		check(before == [FileAccess.get_sha256(path), FileAccess.get_sha256(Slots.quick_path())], "no underlying action or save: "+cancel)
+
+func check_auto_dialogue() -> void:
+	current_scene = map
+	var guard = root.get_node("SavePlaytime").close_guard
+	root.get_node("GameSettings").apply_values({"dialogue_auto":true})
+	map.dialogue.playback.dwell = 1.98
+	guard.handle_close_request()
+	await create_timer(0.1).timeout
+	check(guard.is_confirm_open() and Bounty.story(state).line == 0 and map.dialogue.playback.dwell == 1.98, "auto dialogue retains remaining dwell")
+	escape_key()
+	await create_timer(0.1).timeout
+	root.get_node("GameSettings").apply_values({"dialogue_auto":false})
+	check(not guard.is_confirm_open() and Bounty.story(state).line == 1, "auto dialogue resumes exactly once")
 
 func check_quick_save() -> void:
 	var clone := MapLoadoutStore.candidate(state)
@@ -126,14 +168,16 @@ func run() -> void:
 	await shot("menu")
 	var checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
 	check(checkpoints.quick_save_now(state,path)=="","prior save")
+	await check_window_close()
 	var previous := FileAccess.get_sha256(Slots.quick_path())
 	var before := blocked()
-	await click(controller.notice_choices.get_child(2))
-	check(controller.notice_choices.visible and map.travel.paused and line()!=controller._menu_event().lines[0],"error with choices")
+	escape_key()
+	check(controller.notice_choices.visible and map.travel.paused and line()==controller._menu_event().lines[0] and map.dialogue.error_label.visible and map.dialogue.error_label.text.contains("保存"),"failed leave keeps prompt, choices and separate error")
 	check_deferred(false,false)
 	check(previous!="" and previous==FileAccess.get_sha256(Slots.quick_path()),"failed leave keeps quick save")
 	recover(before)
 	await click(controller.notice_choices.get_child(2))
+	check(not map.dialogue.error_label.visible,"successful leave clears the save error")
 	check_deferred(true,true)
 	check_quick_save()
 	check_silent()
@@ -146,7 +190,7 @@ func run() -> void:
 	await menu()
 	await click(controller.notice_choices.get_child(0))
 	check("折角" in line(),"opening")
-	map._advance_dialogue()
+	await check_auto_dialogue()
 	check(Bounty.story(state).line==1,"second line")
 	await reload_street()
 	check(Bounty.story(state).line==1 and "听钱掌柜" in line() and not controller.notice_choices.visible,"active over menu")
@@ -206,7 +250,7 @@ func run() -> void:
 		controller.select_notice(i)
 		finish_dialogue(q)
 		before = blocked()
-		controller.choose(false)
+		escape_key()
 		check(controller.choices.visible,"cancel blocked")
 		check_deferred(false,false)
 		recover(before)
@@ -219,7 +263,9 @@ func run() -> void:
 		await menu()
 		controller.select_notice(i)
 		finish_dialogue(q)
-		controller.choose(false)
+		escape_key()
+		check_deferred(i==0,i==1)
+		check(Files.read(path).quests[q.ID].active=="decline" and Files.read(Slots.quick_path()).quests[q.ID].notice_deferred,"Escape saves this decline in both slots")
 		finish_dialogue(q)
 		await reload_street()
 		check(other.story(state).active=="notice" and q.story(state).active=="" and not controller.notice_choices.visible,"only other notice on reload")
@@ -261,7 +307,47 @@ func run() -> void:
 	check_silent()
 	await check_month_transition()
 	await check_materials_and_patrol()
+	check_notice_guards()
 	await finish_test()
+
+func check_notice_guards() -> void:
+	var street := Patrol.board()
+	var both := base.duplicate(true)
+	for q: GDScript in [Bounty,Patrol]:
+		restore_fixture(base)
+		var other: GDScript = Patrol if q==Bounty else Bounty
+		check(q.command(state,path,"begin","notice")=="" and q.story(state).active=="notice","start one notice")
+		var snap := state.snapshot()
+		both.quests[q.ID] = snap.quests[q.ID].duplicate(true)
+		var sha := FileAccess.get_sha256(path)
+		check(other.command(state,path,"begin","notice")!="" and state.snapshot()==snap and FileAccess.get_sha256(path)==sha,"reject second notice without a write")
+		for i in q.data.scenes.notice.lines.size(): check(q.command(state,path,"advance")=="","finish notice")
+		check(q.story(state).choice_pending,"notice choice ready")
+		state.set_map_location(RiverQuest.TOWN,RiverQuest.TOWN+".point.n02")
+		snap = state.snapshot()
+		sha = FileAccess.get_sha256(path)
+		for action in ["choose_yes","choose_later"]:
+			check(q.command(state,path,action)!="" and state.snapshot()==snap and FileAccess.get_sha256(path)==sha,"cannot choose away from the street")
+		check(map._save_loadout(true)=="","save previous location")
+		state.set_map_location(street.map_id,street.point_id)
+		map.inventory_save_path = bad
+		check(map._save_loadout()!="","failed arrival save")
+		map.inventory_save_path = path
+		check(controller.try_arrival(street.point_id,true) and controller.choices.visible,"prompt reopens")
+		check(map._saved_loadout_revision!=state.revision and map._save_loadout()=="","resume preserves retry")
+		var disk: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		check(disk.map_location==street,"retried street location reached disk")
+		controller.choose(true)
+		check(q.accepted(state) and map._saved_loadout_revision==state.revision,"choice commits at the correct location")
+		controller.finish()
+	# Older snapshots can contain both active cursors. Allow each to finish.
+	restore_fixture(both)
+	for q: GDScript in [Bounty,Patrol]:
+		check(controller.try_arrival(street.point_id,true) and controller.model==q,"old notice resumes")
+		finish_dialogue(q)
+		controller.choose(false)
+		finish_dialogue(q)
+		check(q.story(state).active.is_empty(),"old notice released")
 
 func check_month_transition() -> void:
 	restore_fixture(base)

@@ -66,6 +66,18 @@ func run() -> void:
 		check(ItemTooltip.classification_tags(state.registry.get_item(id)).count("恢复") == 1, "shared tooltip exposes one recovery tag for " + id)
 	var ui: MapInventoryScreen = map.inventory_screen
 	check(ui.catalog.collection == "equipment" and ui._collections.equipment.button_pressed, "bag opens on equipment")
+	await settle()
+	var first := ui.grid.get_child(0) as MapInventoryItemCard
+	check(first != null and first.frame == null and first.jade_level == MapItemQuality.level(first.entry.quality) and first.canvas.has_node("ItemArtwork"), "visible inventory card uses a procedural grade and retains the foreground")
+	if ui.grid.get_child_count() > 40:
+		var scroll := ui.grid.get_parent() as ScrollContainer
+		var last := ui.grid.get_child(-1) as MapInventoryItemCard
+		check(last != null and (last.canvas == null or not last.canvas.has_node("ItemArtwork")), "offscreen artwork is deferred")
+		scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+		await settle()
+		check(last != null and last.canvas != null and last.canvas.has_node("ItemArtwork") and ui.grid.get_child(-1)==last, "scrolling populates the same slot without changing order")
+		scroll.scroll_vertical = 0
+		await settle()
 	check(ui._collections.board.get_index() == ui._collections.cultivation.get_index()+1 and not ui._categories.board.visible, "board follows cultivation outside equipment")
 	var board_count := state.storage_records().filter(func(record): return record.category == "board").size()
 	check(ui.catalog.visible_entries().all(func(record): return record.category != "board"), "equipment excludes boards")
@@ -111,9 +123,9 @@ func run() -> void:
 	for id: String in ["base.map_item.coarse_cloth_armor", "base.map_item.t01_0011"]:
 		var item := state.registry.get_item(id)
 		check(not "恢复" in ItemTooltip.classification_tags(item), "armor has no recovery tag")
-		check(item.combat.equipment_note.contains("冷却完成，护甲回复+2。") if id.ends_with("t01_0011") else item.combat.equipment_note.contains("护甲回复+1，且额外恢复2点体力。"), "armor set wording uses 回复")
+		check(item.combat.equipment_note.contains("身甲每次触发额外回复2点护甲。") if id.ends_with("t01_0011") else item.combat.equipment_note.contains("身甲每次触发额外回复1点护甲，恢复2点体力。"), "armor set wording uses 回复")
 		var styled := ItemTooltip._colored(item.combat.equipment_note, ItemTooltip.highlighted_keywords())
-		check(styled.count("UI-player-status-armor.webp[/img]") == 2, "set note preserves two armor icons")
+		check(not styled.contains("UI-player-status-armor.webp") and styled.contains("护\u2060甲[/color]"), "set note keeps armor text without icons")
 		var tip := ItemTooltip.new()
 		tip.configure(item)
 		tip.position = Vector2(50,170)

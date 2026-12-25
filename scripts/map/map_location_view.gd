@@ -21,7 +21,7 @@ var _detail_content: Control
 var _geometry: Array[Control] = []
 var _source_size := Vector2.ONE
 var _native_content := Rect2()
-var _kai := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 var _description_font := FontVariation.new()
 var _glyph_bounds: Dictionary = {}
 
@@ -30,7 +30,6 @@ func _init() -> void:
 	z_index = 42
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
 	_description_font.base_font = _kai
 	_description_font.spacing_glyph = -1
 	hide()

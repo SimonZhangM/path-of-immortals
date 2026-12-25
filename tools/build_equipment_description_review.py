@@ -9,9 +9,14 @@ import html
 import json
 import re
 import copy
-import sys
 from collections import Counter, defaultdict
+from functools import lru_cache
 from pathlib import Path
+
+from content_build import batch, options, require
+
+if __name__ == '__main__':
+    cli = options(review=True)
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'output/review/equipment-descriptions-20261118'
@@ -21,15 +26,15 @@ ELEMENT = {'none': '无', 'metal': '金', 'wood': '木', 'water': '水', 'fire':
 CAT = {'weapon': '武器', 'armor': '防具', 'artifact': '法器', 'item': '敌方组件'}
 ENEMY_ARMOR_TYPES = {}
 for _path in (ROOT / 'data/enemies').glob('*.json'):
-    _enemy = json.loads(_path.read_text(encoding='utf-8-sig'))
+    _enemy = json.loads(batch.read_text(_path, encoding='utf-8-sig'))
     for _entry in _enemy.get('loadout', []):
         ENEMY_ARMOR_TYPES.setdefault(_entry['item_id'], set()).add(_enemy.get('innate_armor_type', '无甲'))
 BUFFS = {'反锋', '生机', '润脉', '附炎', '坚韧', '轻灵', '雷蕴'}
-ORDER = ['专属法术', '招式', '攻击', '防护', '上阵防护', '上限', '消耗', '恢复', '增益', '减益', '净化', '特性', '冷却']
+ORDER = ['专属法术', '招式', '攻击', '防护', '上阵', '上阵防护', '上限', '恢复', '增益', '减益', '净化', '特性', '套装', '联动', '消耗', '冷却']
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return json.loads(batch.read_text(ROOT / path, encoding='utf-8'))
 
 
 def n(value):
@@ -54,6 +59,39 @@ def norm(raw):
     return c
 
 
+@lru_cache(maxsize=1)
+def player_armor_catalog():
+    return {r['id']: r for r in read('data/maps/inventory_items.json') if r['category'] == 'armor'}
+
+
+@lru_cache(maxsize=1)
+def player_armor_links():
+    return build_armor_links(player_armor_catalog().values())
+
+
+DIRECTIONS = {'up': '上方', 'down': '下方', 'left': '左侧', 'right': '右侧'}
+
+
+def support_cost(rule):
+    return '和'.join(f'{n(value)}点{resource}' for value, resource in
+                     [(rule['power'], '体力'), (rule['secondary'], '灵力')] if value)
+
+
+def support_benefit(rule):
+    return '增加修为或突破进度' if rule['target_category'] == 'weapon' else '提升修炼收益或突破进度'
+
+
+def support_description(rule):
+    direction = DIRECTIONS[rule['direction']]
+    target = {'weapon': '耗体武器每次出手', 'spell': '耗灵法术每次施放'}[rule['target_category']]
+    text = f'修炼或突破时，{direction}相邻的{target}多消耗{support_cost(rule)}，{support_benefit(rule)}。'
+    if rule.get('threshold'):
+        text += f"施法前灵力须达到上限的{pct(rule['threshold'])}。"
+    if rule['power'] and rule['secondary']:
+        return text + '体力或灵力不足时，两者都不额外消耗'
+    return text + ('体力' if rule['power'] else '灵力') + '不足时不额外消耗'
+
+
 def proposed(c):
     lines = defaultdict(list)
     notes = []
@@ -76,40 +114,72 @@ def proposed(c):
     op = q.get('op', '')
     cd = c.get('cooldown', 0)
     cat = c['category']
+    player_armor = cat == 'armor' and c['id'].startswith('base.map_item.')
+    if player_armor:
+        if pair := c.get('paired_armor_bonus'):
+            partner = player_armor_catalog()[pair['item_id']]
+            capacity = f"护甲上限增加{n(pair['capacity'])}点，" if pair.get('capacity') else ''
+            key, resource = ('barrier_recovery', '灵盾') if 'barrier_recovery' in pair else ('recovery', '护甲')
+            add('特性', f"与{partner['name']}同时上阵时，{capacity}{c['name']}每次触发额外回复{n(pair[key])}点{resource}")
+        for link in player_armor_links().get(c['id'], []):
+            add('套装', link['set_text'])
+            if link['items'][0]['id'] == c['id']:
+                add('联动', link['link_text'])
+        if c.get('equipment_note'):
+            assert c['equipment_note'] == '\n'.join(f'{k}：{lines[k][0]}' for k in ('套装', '联动')), c['id']
     effects = c.get('effects', [])
     active = [e for e in effects if e.get('trigger') == 'on_activate']
     reactive = any(e.get('trigger') == 'on_attacked' for e in effects)
     periodic_defense = any(e['effect'] in ('restore_armor', 'barrier') for e in active)
+    if player_armor and cd > 0 and op not in ('listener', 'opening_armor') and any(
+        e['effect'] == 'barrier' and e.get('value', 0) > 0 and e.get('target', 'self') == 'self'
+        and e.get('gate', 'always') == 'always' for e in active
+    ):
+        add('上阵', '首次上阵按每轮回盾量计算，灵甲全额，轻甲和重甲一半，无甲不提供')
+    if cd > 0 and c.get('barrier_capacity', 0) > 0 and ENEMY_ARMOR_TYPES.get(c['id']) == {'灵甲'}:
+        opening = sum(e['value'] for e in active if e['effect'] == 'barrier')
+        if opening > 0:
+            add('上阵', f'开战时提供{n(opening)}点灵盾')
     periodic_armor = cd > 0 and op not in ('listener', 'opening_armor') and any(e['effect'] == 'restore_armor' and e.get('value',0)>0 for e in active)
     if periodic_armor:
         armor_types = {c.get('armor_type')} if cat == 'armor' else ENEMY_ARMOR_TYPES.get(c['id'],set())
-        if armor_types & {'轻甲','重甲'}:
-            amount = '一半（四舍五入取整数）' if armor_types == {'轻甲'} else '完整数值' if armor_types == {'重甲'} else '轻甲取一半并四舍五入、重甲取完整数值'
+        if player_armor and c.get('entry_from_capacity'):
+            add('上阵', f"首次上阵时提供{n(c['armor_capacity'])}点护甲，不受主甲型影响")
+        elif player_armor:
+            add('上阵', '首次上阵按每轮回甲量计算，重甲全额，轻甲和灵甲一半，无甲不提供')
+        elif armor_types == {'轻甲'}:
+            add('上阵', '开战时，直接按一次触发回复量的一半提供护甲')
+        elif armor_types & {'轻甲','重甲'}:
+            amount = '完整数值' if armor_types == {'重甲'} else '轻甲取一半、重甲取完整数值'
             add('上阵防护', f'开战或本场首次上阵，按当时周期提供量的{amount}提供护甲（含联动及条件加成）；每件每战一次，不扣费或触发附加状态')
     training = c.get('training', False) or c.get('training_only', False)
     if c.get('drop_only'):
         add('特性', '仅作掉落材料；战斗上阵时没有主动或被动效果')
         return flatten(lines), notes
     if c.get('training'):
-        add('特性', '仅在修炼或突破中触发；辅助积累符合当前资格的修为或所选功法修炼度')
+        add('特性', '仅在修炼或突破时生效，消耗体力提升修为、功法修炼度或突破进度')
         notes.append('导引石采用2026-11-15最新耗体2→3→4定案；凡人阶段为关键物品，炼气后解除该标记。')
         notes.append('体力不足时不触发、不扣费，保留就绪；修炼恢复足够体力后才触发。')
-    elif training:
+    elif training and q.get('event') == 'practice':
+        add('特性', '只计算消耗体力或灵力的自主出手，法术须已习得')
+    elif training and op != 'training_support':
         add('特性', '仅在修炼或突破中生效')
     if cd > 0:
-        if q.get('prepared'):
-            add('冷却', f'{n(cd)}秒；冷却完成后待发，在对应受击事件实际触发后重新计时')
+        if player_armor:
+            add('冷却', f'{n(cd)}秒')
         else:
             add('冷却', f'{"防护" if reactive and periodic_defense else "周期增益" if reactive else ""}{n(cd)}秒')
     fee = cost_text(c.get('base_stamina_cost', 0), c.get('spirit_cost', 0), c.get('hp_cost', 0))
     if fee:
         suffix = '；整轮连击只扣费1次' if c.get('multi_hit') else ''
-        add('消耗', f'{"周期防护" if reactive and periodic_defense else ""}每次触发消耗{fee}{suffix}')
+        action = '反击' if player_armor and q.get('action') == 'counter' else '周期防护' if reactive and periodic_defense else ''
+        add('消耗', f'{action}每次触发消耗{fee}{suffix}')
     if c.get('uses_per_unit', 0) > 0:
         add('消耗', '每次触发消耗1份物品' if c['uses_per_unit'] == 1 else f"每份物品可触发{n(c['uses_per_unit'])}次，用尽后消耗")
     for key in ('armor_capacity', 'barrier_capacity'):
         if c.get(key, 0) > 0:
-            add('上限', f"{RES['armor' if key == 'armor_capacity' else 'barrier']}上限增加{n(c[key])}点")
+            label = '防护' if player_armor else '上限'
+            add(label, f"{RES['armor' if key == 'armor_capacity' else 'barrier']}上限增加{n(c[key])}点")
     for resource, value in sorted(c.get('resource_bonuses', {}).items()):
         add('上限', f'{RES[resource]}上限增加{n(value)}点')
     for status, value in sorted(c.get('status_capacity_bonuses', {}).items()):
@@ -130,25 +200,38 @@ def proposed(c):
                 add('攻击', f"对敌方连续攻击{n(combo['count'])}次，每次造成{v}点{dtype}伤害，间隔{n(combo['interval'])}秒")
                 notes.append('后续连击要求双方仍存活；各击按现有攻击结算，不再扣本件费用。')
             elif op == 'delayed_attack':
-                add('攻击', f"触发时锁定敌方，{n(q['delay'])}秒后造成{v}点{dtype}伤害；落下时判定命中")
+                add('攻击', f"锁定敌方，{n(q['delay'])}秒后落雷，命中时造成{v}点{dtype}伤害")
             else:
                 add('攻击', f'对敌方造成{v}点{dtype}伤害')
         elif effect == 'apply_status':
             label = '增益' if e['status'] in BUFFS else '减益'
             target = '自身' if e['target'] == 'self' else '敌方'
-            if e['trigger'] == 'on_attacked':
+            if player_armor and e['trigger'] == 'on_attacked' and target == '自身':
+                interval = f"{n(e['cooldown'])}秒"
+                add(label, f"受击后获得{v}层{e['status']}" + (f'，冷却{interval}' if cd else ''))
+                if not cd:
+                    add('冷却', interval)
+                notes.append('受击后须存活，护甲或灵盾抵挡也可触发，持续伤害除外。')
+            elif (player_armor or cat == 'artifact') and e['trigger'] == 'on_activate' and target == '自身' and e['gate'] == 'always':
+                add(label, f"每次触发获得{v}层{e['status']}")
+            elif e['trigger'] == 'on_attacked':
                 add(label, f"受击且仍存活时，对{target}施加{v}层{e['status']}；护甲或灵盾承受攻击也可触发，持续伤害不触发")
-                add('冷却', f"受击增益{n(e['cooldown'])}秒，独立计时；入阵先冷却，成功施加后重新计时")
+                add('冷却', f"受击增益{n(e['cooldown'])}秒")
                 notes.append('受击效果与本件周期恢复分别计时；攻击被甲／盾吸收仍可满足合格受击，不要求扣气血；不把持续跳伤写成受击。')
             else:
                 gate = {'always': '触发时', 'hit': '命中后', 'hp_damage': '实际造成气血伤害后'}[e['gate']]
-                add(label, f"{gate}，对{target}施加{v}层{e['status']}")
+                detail = f"{gate}，对{target}施加{v}层{e['status']}"
+                if cat == 'weapon' and e['status'] == '寒霜' and c['element'] == 'base.element.water':
+                    detail += '。本击即可消耗1层寒霜，冻结敌方阵盘0.5秒'
+                add(label, detail)
+        elif player_armor and effect in ('restore_armor', 'barrier'):
+            add('防护', f'每次触发提供{v}点{"护甲" if effect == "restore_armor" else "灵盾"}')
         elif effect in ('restore_armor', 'barrier', 'restore_instant', 'restore_capped'):
             resource = {'restore_armor': 'armor', 'barrier': 'barrier'}.get(effect, e.get('resource'))
             limit = ''
             if effect == 'restore_capped':
                 a, b = e['cap_numerator'], e['cap_denominator']
-                limit = f'，最多恢复至{RES[resource]}上限' if a == b else f'，最多恢复至{RES[resource]}上限的{n(a)}/{n(b)}'
+                limit = '，最多恢复至上限' if a == b else f'，最多恢复至上限的{n(a)}/{n(b)}'
             add('恢复', f'每次触发为自身恢复{v}点{RES[resource]}{limit}')
         elif effect == 'restore_ticks':
             add('恢复', f"触发后，每{n(e['interval'])}秒为自身恢复{v}点{RES[e['resource']]}，共{n(e['ticks'])}次，总计{n(e['value'] * e['ticks'])}点；首次在{n(e['interval'])}秒后")
@@ -191,42 +274,61 @@ def proposed(c):
     if c.get('battle_use_limit'):
         add('特性', f"本件每战最多触发{n(c['battle_use_limit'])}次")
     if c.get('requires_missing_armor'):
-        add('特性', '护甲未满时才触发并扣费；满甲时保持就绪')
+        detail = '护甲未满时才触发'
+        if cat != 'artifact':
+            detail += '并扣费' + ('' if c['id'].startswith('base.map_item.') else '；满甲时保持就绪')
+        add('特性', detail)
     if c.get('barrier_full_stop'):
-        add('特性', '灵盾满值时停用，不触发、不扣费且停止冷却；受到攻击使灵盾减少后，重新开始完整冷却')
+        add('特性', '灵盾已满时停止冷却，受击损失灵盾后从头计时')
     for capacity, resource in [('armor_capacity', '护甲'), ('barrier_capacity', '灵盾')]:
         supplied = any(e['effect'] == ('restore_armor' if resource == '护甲' else 'barrier') for e in effects)
         supplied |= op == 'opening_armor' or op == 'listener' and q.get('action') == ('armor' if resource == '护甲' else 'barrier')
-        if c.get(capacity, 0) > 0 and not supplied:
+        if not player_armor and op != 'reserve' and c.get(capacity, 0) > 0 and not supplied:
             add('特性', f'仅增加{resource}上限，不提供{resource}')
-    if op == 'passive':
-        for key, text in [('evasion', '自身闪避提高'), ('accuracy', '自身自主武器攻击命中提高')]:
-            if key in q:
-                add('特性', f"{text}{n(round(q[key] * 100, 6))}个百分点；同件只取最高值")
+    if op == 'reserve':
+        if q['action'] == 'guard_hp':
+            add('特性', f"开战时储能1次，冷却结束后重新储能。若直接攻击会使气血降至上限的{pct(q['threshold'])}或以下，消耗储能，最多抵消这一击的{n(q['power'])}点气血伤害")
+        elif q['action'] == 'barrier':
+            add('上限', f"灵盾上限增加{n(q['barrier_capacity'])}点")
+            add('防护', f"普通灵盾为0时，提供{n(q['power'])}点灵盾。开战即可触发")
+    elif op == 'passive':
+        if 'evasion' in q:
+            add('特性', f"自身闪避提高{n(round(q['evasion'] * 100, 6))}个百分点；同件只取最高值")
+        if 'accuracy' in q:
+            add('特性', f"武器自主攻击时，命中提高{n(round(q['accuracy'] * 100, 6))}个百分点。同件只取最高值")
         for key, resource in [('spirit_capacity', '灵力'), ('barrier_capacity', '灵盾')]:
             if key in q:
-                add('上限', f"{'战斗中' if q.get('battle_only') else ''}{resource}上限增加{n(q[key])}点，不补充当前{resource}；同件只取最高值")
+                text = f"{'战斗中' if q.get('battle_only') else ''}{resource}上限增加{n(q[key])}点"
+                if player_armor:
+                    add('特性', text + '；同件只取最高值')
+                else:
+                    add('上限', text + f'，当前{resource}不变。同件只取最高值')
         if 'spell_reduction' in q:
             add('特性', f"承受的法术型直接攻击伤害降低{pct(q['spell_reduction'])}；不减少持续跳伤，同件只取最高值")
         if 'unarmored_reduction' in q:
-            add('特性', f"受击前自身护甲为0时，本次直接伤害降低{pct(q['unarmored_reduction'])}；不减少持续跳伤，同件只取最高值")
+            add('特性', f"受击前自身护甲为0时，本次物理直接伤害降低{pct(q['unarmored_reduction'])}；不减少持续跳伤，同件只取最高值")
     elif op == 'attack_bonus':
         condition = q['condition']
         ratio = pct(q['ratio'])
         if condition == 'target_status':
             add('特性', f"敌方处于{q['status']}时，本次攻击伤害提高{ratio}")
+        elif condition == 'every_n_hits':
+            add('特性', f"每命中{n(q['count'])}次，第{n(q['count'])}次伤害提高{ratio}。未命中不计次数")
         elif condition == 'every_n':
-            add('特性', f"每第{n(q['count'])}次自主攻击，伤害提高{ratio}；未命中也计次，未能触发不计次")
+            if cat == 'weapon':
+                add('特性', f"此{c['subcategory']}每出手{n(q['count'])}次，第{n(q['count'])}次伤害提高{ratio}。御兵术催发也计次。未命中照常计次，未出手不计")
+            else:
+                add('特性', f"每第{n(q['count'])}次自主攻击，伤害提高{ratio}；未命中也计次，未能触发不计次")
         elif condition == 'adjacent_artifacts':
-            add('特性', f"每相邻1件法器，本次伤害提高{ratio}，最多计{n(q['limit'])}件；同件只计1次")
+            add('特性', f"每相邻1件可用法器，此弓伤害提高{ratio}，最多提高{pct(q['limit'] * q['ratio'])}。同一件法器贴住多格也只计1次")
         elif condition == 'edge':
-            add('特性', f'位于阵盘边缘时，本次伤害提高{ratio}')
+            add('特性', f'此枪任一格贴着阵盘边缘时，伤害提高{ratio}')
         elif condition == 'target_armor':
             add('特性', f'攻击前敌方有护甲时，本次伤害提高{ratio}')
         elif condition == 'target_low_hp':
             add('特性', f"攻击前敌方气血低于上限的{pct(q['threshold'])}时，本次伤害提高{ratio}")
         elif condition == 'spell_charge':
-            add('特性', f'自主施放功法法术后充能1次，使下次自主攻击伤害提高{ratio}；充能不叠加，未命中也消耗充能')
+            add('特性', f'主动施放法术，可获得1次充能，下一击伤害提高{ratio}。充能不叠加，未命中不消耗')
         else:
             raise ValueError(condition)
     elif op == 'restore_bonus':
@@ -236,9 +338,10 @@ def proposed(c):
         elif condition == 'corner':
             add('恢复', f"位于阵盘角落时，每次触发额外恢复{n(q['power'])}点护甲")
         elif condition == 'above_armor':
-            add('恢复', f"上方相邻有防具时，每次触发额外恢复{n(q['power'])}点灵盾")
+            add('恢复', f"与上方的防具相邻时，额外恢复{n(q['power'])}点灵盾")
         elif condition == 'adjacent_element':
-            add('恢复', f"每相邻1件木属性器具，每次触发额外恢复{n(q['power'])}点气血，最多计{n(q['limit'])}件；同件只计1次，不计法术、书籍和阵盘底座")
+            element = ELEMENT[q['element'].split('.')[-1]]
+            add('恢复', f"相邻的{element}属性器具每件可额外恢复{n(q['power'])}点气血，最多计{n(q['limit'])}件")
         else:
             raise ValueError(condition)
     elif op == 'listener':
@@ -250,80 +353,79 @@ def proposed(c):
             'weapon_hit': '自身自主武器攻击命中后（无需暴击）',
             'spell': '自身自主施放功法法术后',
             'heal': '自身实际获得直接气血治疗后',
-            'talisman': '自身使用符箓后',
-            'barrier_broken': '敌方主动攻击击破自身灵盾后，若自身仍存活',
-            'weapon_cost': f"自身自主武器攻击实际消耗至少{n(q.get('minimum', 0))}点体力后",
-            'practice': f"每完成{n(q.get('count', 0))}次实际付费的自主武器或已习得法术实练后",
+            'talisman': '使用符箓后',
+            'barrier_broken': '受到敌方主动攻击后，若灵盾被击破且自身仍存活',
+            'weapon_cost': f"武器自主攻击时，若实际消耗至少{n(q.get('minimum', 0))}点体力",
+            'practice': f"修炼或突破时，武器攻击和施法每累计{n(q.get('count', 0))}次",
         }[event]
         action = q['action']
         power = n(q['power'])
-        if action in ('armor', 'barrier', 'stamina'):
-            value = f'为自身恢复{power}点{RES[action]}'
+        if player_armor and action in ('armor', 'barrier'):
+            if event == 'heal':
+                add('防护', f"受到直接治疗时，按实际恢复气血的{pct(q['ratio'])}额外提供灵盾，每次最多{power}点，持续恢复除外")
+            else:
+                trigger = {'pill': '使用丹药后', 'weapon_hit': '武器自主攻击命中后', 'spell': '主动施放功法法术后'}.get(event, event_text)
+                add('防护', f'{trigger}，提供{power}点{RES[action]}')
+        elif action in ('armor', 'barrier', 'stamina'):
+            subject = '' if cat == 'artifact' else '为自身'
+            value = f'{subject}恢复{power}点{RES[action]}'
             if event == 'heal':
                 value = f"按本次实际治疗量的{pct(q['ratio'])}为自身恢复灵盾，单次最多{power}点；不扣回本次已恢复的气血，不计持续恢复"
             if q.get('cap'):
-                value += f'，最多恢复至{RES[action]}上限的2/3'
+                value += '，最多恢复至上限的2/3'
             add('恢复', event_text + '，' + value)
         elif action == 'counter':
             add('攻击', f'{event_text}，对攻击者反击{power}点无属性钝击伤害')
         elif action == 'derived_attack':
-            add('攻击', f'{event_text}，对敌方追加{power}点火属性法术型伤害；基础命中95%，不暴击')
+            add('攻击', f'{event_text}，对敌方追加{power}点火属性法术型伤害。基础命中95%，不暴击')
         else:
             raise ValueError(action)
         if q.get('icd', 0) > 0:
-            add('冷却', f"同名共用{n(q['icd'])}秒触发间隔；入阵后先等完整间隔，实际触发后重新计时")
-        elif event == 'practice':
-            add('特性', f"同名共用实练计数；达到第{n(q['count'])}次时消耗该次机会，体力已达恢复上限也不储存补发")
-        if action in ('armor', 'barrier', 'stamina') and event != 'practice':
-            if action in ('armor', 'barrier'):
-                add('特性', f'{RES[action]}已满时仍消耗本次机会并重新计时' if q.get('consume_full') else f'{RES[action]}已满或费用不足时，不扣费、不占用触发机会；下次符合条件的事件才重试')
-            else:
-                add('特性', '恢复目标已满时仍消耗本次机会并重新计时' if q.get('consume_full') else '没有可恢复缺口或费用不足时，不扣费、不占用触发机会；下次符合条件的事件才重试')
+            add('冷却', f"{n(q['icd'])}秒")
         notes.append('同名事件器具按现行同名共享规则选择收益最高且可支付的1件；不是每件同时叠加触发。')
     elif op == 'conditional':
-        add('特性', f"冷却完成且自身{RES[q['resource']]}低于上限的{pct(q['threshold'])}时才触发；条件未满足时保持就绪")
+        condition = f"{RES[q['resource']]}低于上限的{pct(q['threshold'])}"
         if q.get('once'):
-            add('特性', '每人每战同名最多触发1次；灵盾已满时不扣费、不消耗次数')
+            add('特性', condition + '且灵盾未满时才触发。每战限1次，多件共用')
+        else:
+            add('特性', condition + '时才触发')
     elif op == 'cleanse':
         status = '虚弱' if q['status'] == 'weakness' else q['status']
         amount = n(q['power']) + '层' if 'power' in q else ''
-        add('净化', f'冷却完成后，自动移除自身{amount}{status}')
-        add('特性', f'没有{status}或资源不足时保持就绪，不扣费')
+        add('净化', f'冷却结束后，自动移除{amount}{status}')
     elif op == 'hit_restore':
-        add('恢复', f"自主攻击命中后，为自身恢复{n(q['power'])}点气血；每次攻击最多1次，命中甲／盾也有效")
-        add('特性', '追击、反击和被其他效果调用的攻击不附送此恢复')
+        add('恢复', f"每击命中为自身恢复{n(q['power'])}点气血。无需伤及敌方气血")
     elif op == 'hit_weakness':
-        add('减益', f"命中后，有{pct(q['chance'])}概率使敌方虚弱{n(q['duration'])}秒，伤害降低20%；不叠加")
+        add('减益', f"命中后有{pct(q['chance'])}概率使敌方虚弱{n(q['duration'])}秒")
     elif op == 'entry_armor':
         add('防护', '开战或战内首次上阵时，立即按当时冷却结束的护甲提供量结算一次，包含已生效的联动加成；此后正常按冷却结算。同一件物品每场战斗仅提前提供一次')
     elif op == 'opening_armor':
-        add('恢复', f"战前已上阵时，开战为自身恢复{n(q['power'])}点护甲；同件开场效果只取最高值，战内换入不补发")
-        if periodic_defense: add('特性', '此后每件独立周期提供护甲，满甲不储存溢出量')
+        if player_armor:
+            add('上阵', f"开战时，直接提供{n(q['power'])}点护甲")
+        else:
+            add('恢复', f"战前已上阵时，开战为自身恢复{n(q['power'])}点护甲；同件开场效果只取最高值，战内换入不补发")
     elif op == 'missing':
-        add('特性', f"自身{RES[q['resource']]}未满时才触发并扣费")
-        if not c.get('waste_on_insufficient'):
-            add('特性', '满值或资源不足时保持就绪，不扣费')
+        missing = f"{RES[q['resource']]}未满"
         if c.get('hp_cost', 0) > 0:
-            add('特性', '扣费后气血必须大于0；气血费用不视为伤害')
+            add('特性', f"{missing}且气血高于{n(c['hp_cost'])}点时才触发。消耗气血不视为伤害")
+        elif cat == 'artifact':
+            add('特性', missing + '时才触发')
+        else:
+            add('特性', f'自身{missing}时才触发' + ('并扣费' if fee else ''))
     elif op == 'miss_next_cd':
-        add('特性', f"未命中后，下次自身冷却缩短{n(q['seconds'])}秒，不叠加；不受外部冷却快慢调整，仍受冻结、禁用等控制")
+        add('特性', f"未命中后，下次自身冷却缩短{n(q['seconds'])}秒，可叠加")
     elif op == 'delayed_attack':
-        add('特性', '触发时即扣费；冻结暂停在途攻击，禁用取消在途攻击，取消不退费')
+        add('特性', '冻结会推迟落雷。禁用会取消落雷，已消耗的灵力不返还')
     elif op == 'target_accuracy':
-        direction = {'up': '上方', 'down': '下方', 'left': '左侧', 'right': '右侧'}[q['direction']]
-        add('特性', f"{direction}相邻的一件武器，命中提高{n(round(q['power'] * 100, 6))}个百分点；同件只取最高值")
+        direction = DIRECTIONS[q['direction']]
+        add('特性', f"{direction}相邻的1件武器命中提高{n(round(q['power'] * 100, 6))}个百分点。同件只取最高值")
     elif op == 'training_support':
-        direction = {'up': '上方', 'down': '下方', 'left': '左侧', 'right': '右侧'}[q['direction']]
-        target = '耗体武器' if q['target_category'] == 'weapon' else '已习得且耗灵的功法法术'
-        unit = '件' if q['target_category'] == 'weapon' else '个'
-        add('消耗', f"{direction}相邻的一{unit}{target}每次触发自主实练时，额外消耗{cost_text(q['power'], q['secondary'])}")
-        if q.get('threshold', 0) > 0:
-            add('特性', f"实练前自身灵力不低于上限的{pct(q['threshold'])}时才追加费用")
-        add('特性', '本件无独立冷却和扣费；同一动作只受1件辅助。付不起原费用与追加费用时只取消追加，不阻塞原动作')
-        add('特性', '追加消耗计入本次修炼收益')
+        add('特性', support_description(q))
     elif op not in ('', 'split_attack'):
         raise ValueError(op)
-    if c.get('first_ready'):
+    if c.get('shield_reflect'):
+        add('特性', f"冷却结束时储能，最多储存1次。受到敌方主动攻击后消耗1次储能，反弹本次护甲和气血实际损失总和的{pct(c['shield_reflect'])}")
+    if c.get('first_ready') and op != 'reserve':
         add('特性', '开战时已就绪，仍须满足触发条件')
     if c.get('lineage'):
         notes.append('属于防具联动系列；联动条件及加成另见本报告联动表，不能把联动加成当作本件无条件数值。')
@@ -350,6 +452,8 @@ def proposed(c):
         add('特性', '当前没有主动或被动战斗效果')
     if c['rule_version'] == 0 and not c.get('training'):
         notes.append('旧原型定义：保留现有模式与未配置字段，不自动套入正式T01护甲／攻击类型。')
+    if player_armor and lines['防护']:
+        return ['防护：' + ' '.join(lines.pop('防护')), *flatten(lines)], list(dict.fromkeys(notes))
     return flatten(lines), list(dict.fromkeys(notes))
 
 
@@ -357,8 +461,26 @@ def flatten(lines):
     return [label + '：' + ' '.join(lines[label]) for label in ORDER if lines[label]]
 
 
+def equipment_versions(record, recipe):
+    """Yield independent stage records for the in-game text and weapon reference."""
+    for stage in range(3):
+        current = copy.deepcopy(record)
+        if stage:
+            spec = recipe['stages'][stage-1]
+            if not spec['confirmed']: continue
+            for key, value in spec['attributes'].items():
+                parts = key.split('.')
+                target = current
+                for part in parts[:-1]: target = target[int(part)] if isinstance(target, list) else target[part]
+                target[int(parts[-1]) if isinstance(target, list) else parts[-1]] = value
+        current['size'] = [current['footprint_columns'], current['footprint_rows']]
+        current.setdefault('rule_version', 0)
+        yield stage, current
+
 def main():
-    snapshot = json.loads(SNAP.read_text(encoding='utf-8'))
+    for target in (OUT / 'records.json', OUT / 'validation.json', OUT / 'index.html', ROOT / 'docs/equipment-description-review.md'):
+        batch.watch(target)
+    snapshot = json.loads(batch.read_text(SNAP, encoding='utf-8'))
     catalog = read('data/maps/inventory_items.json')
     material_catalog = read('data/equipment/material_catalog.json')['materials']
     players = [r for r in catalog if r['category'] in ('weapon', 'armor', 'artifact')]
@@ -369,20 +491,10 @@ def main():
     proposals = {r['id']: r for r in completion['items']}
     checked_versions = 0
     for record in players:
+        versions = dict(equipment_versions(record, recipes[record['id']]))
         for version in snapshot[record['id']]:
-            effective = copy.deepcopy(record)
             stage = version['stage']
-            if stage:
-                spec = recipes[record['id']]['stages'][stage-1]
-                assert spec['confirmed']
-                for key, value in spec['attributes'].items():
-                    parts = key.split('.')
-                    if parts[0] == 'effects':
-                        effective['effects'][int(parts[1])][parts[2]] = value
-                    elif parts[0] == 'equipment_rules':
-                        effective['equipment_rules'][parts[1]] = value
-                    else:
-                        effective[key] = value
+            effective = versions[stage]
             runtime = norm(version['raw'])
             for key in ('effects', 'equipment_rules', 'cooldown', 'base_stamina_cost', 'spirit_cost', 'hp_cost', 'armor_capacity', 'barrier_capacity'):
                 assert runtime.get(key, [] if key == 'effects' else {} if key == 'equipment_rules' else 0) == effective.get(key, [] if key == 'effects' else {} if key == 'equipment_rules' else 0), (record['id'], stage, key)
@@ -397,9 +509,12 @@ def main():
     for p in sorted((ROOT / 'data/items').glob('*.json')):
         item_paths[read(p.relative_to(ROOT))['id']] = str(p.relative_to(ROOT)).replace('\\', '/')
     prototypes = [k for k in item_paths if k not in owners and norm(snapshot[k][0]['raw'])['category'] in ('weapon', 'armor')]
-    if '--published-only' in sys.argv:
-        published = read('data/equipment/functional_descriptions.json')['items']
-        owners = {k: v for k, v in owners.items() if k in published}
+    from description_scope import SOURCE, enemy_scope
+    published, _, _ = enemy_scope(snapshot)
+    expected = set(published) | {row['id'] for row in players}
+    require(set(read('data/equipment/functional_descriptions.json')['items']) == expected,
+            'Published description IDs do not match the independent list')
+    owners = {k: v for k, v in owners.items() if k in published}
     rows = []
     for group, ids in [('我方', [r['id'] for r in players]), ('敌方', sorted(owners))]:
         for item_id in ids:
@@ -411,7 +526,7 @@ def main():
                    'source': 'data/maps/inventory_items.json' if group == '我方' else item_paths[item_id],
                    'training_only': bool(c.get('training') or c.get('training_only')),
                    'drop_only': bool(c.get('drop_only')), 'variants': [], 'pending_stages': []}
-            row['subtype'] = c.get('armor_type', '') if cat_is_armor(c) else {'attack':'攻击', 'defense':'防御', 'recovery':'恢复', 'utility':'辅助'}.get(c.get('artifact_role'), c.get('subcategory', ''))
+            row['subtype'] = c.get('armor_type', c.get('subcategory', '')) if cat_is_armor(c) else {'attack':'攻击', 'defense':'防御', 'recovery':'恢复', 'utility':'辅助'}.get(c.get('artifact_role'), c.get('subcategory', ''))
             row['armor_links'] = armor_links.get(item_id, [])
             row['is_armor'] = cat_is_armor(c)
             row['material'] = c.get('material_type', '')
@@ -436,13 +551,13 @@ def main():
                     row['pending_stages'].append(level)
             row['pending_proposal'] = proposals.get(item_id) if row['pending_stages'] else None
             rows.append(row)
-    assert len(players) == 153 and len(owners) == 104 and not prototypes
+    assert len(owners) == len(published) and not prototypes
     enhanced_count = sum(sum(bool(s['confirmed']) for s in recipes.get(r['id'], {}).get('stages', [])) for r in players)
-    assert len({r['id'] for r in rows}) == 257
-    assert sum(len(r['variants']) for r in rows) == 257 + enhanced_count
+    assert len({r['id'] for r in rows}) == len(players) + len(owners)
+    assert sum(len(r['variants']) for r in rows) == len(rows) + enhanced_count
     assert sum(r['drop_only'] for r in rows) == 3
     assert sum(r['training_only'] for r in rows) == 7
-    assert checked_versions == 153 + enhanced_count
+    assert checked_versions == len(players) + enhanced_count
     assert all(r['variants'][0]['text'] for r in rows)
     defense_versions = 0
     for row in rows:
@@ -450,10 +565,21 @@ def main():
             text = version['text']
             if any(line.startswith('冷却：') for line in text):
                 assert text[-1].startswith('冷却：'), (row['id'], version['stage'])
+            if any(line.startswith('消耗：') for line in text):
+                assert text[-2 if text[-1].startswith('冷却：') else -1].startswith('消耗：'), (row['id'], version['stage'])
             if any(line.startswith('防护：') or line.startswith('上限：') and ('护甲上限' in line or '灵盾上限' in line) for line in text):
                 defense_versions += 1
             assert not any(re.search(r'^恢复：.*(?:护甲|灵盾)', line) for line in text), row['id']
-            assert not any(line.startswith('回复：') or line.startswith('防护：') and ('护甲上限增加' in line or '灵盾上限增加' in line) for line in text), row['id']
+            if row['is_armor'] and row['group'] == '我方':
+                headings = [line.split('：')[0] for line in text]
+                assert re.match('防护：(护甲|灵盾)上限增加', text[0]), row['id']
+                assert not {'上限', '上阵防护', '回复'}.intersection(headings), row['id']
+                assert headings.count('套装') == int(bool(row['armor_links'])), row['id']
+                assert headings.count('联动') == int(bool(armor_link_lines(row))), row['id']
+                if '上阵' in headings:
+                    assert headings[1] == '上阵', row['id']
+            else:
+                assert not any(line.startswith('回复：') or line.startswith('防护：') and ('护甲上限增加' in line or '灵盾上限增加' in line) for line in text), row['id']
             assert not any(re.search(r'恢复(?:\d+(?:\.\d+)?点)?(?:护甲|灵盾)', line) for line in text), row['id']
     source_paths = {'data/maps/inventory_items.json', 'data/equipment/enhancement_recipes.json', 'data/equipment/material_catalog.json', 'scripts/data/item_materials.gd', 'data/ui/map_inventory.json',
                     'data/equipment/resource_costs.json', 'tools/equipment_resource_costs.py', 'tools/build_equipment_description_review.py',
@@ -465,15 +591,15 @@ def main():
     if completion_path.exists(): source_paths.add(str(completion_path.relative_to(ROOT)).replace('\\', '/'))
     source_paths.update({'docs/sources/low-grade-additions-20261118.json', 'data/equipment/addition_recipes.json',
                          'tools/build_low_grade_additions.py', 'tools/equipment_review_revisions.py'})
-    manifest = {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sorted(source_paths)}
-    result = {'date': '2026-11-18', 'status': '功能说明已同步游戏', 'material_status': '内部材质已接运行，游戏不展示', 'counts': {'player': 153, 'enemy': len(owners), 'prototype': 0,
+    source_paths.update({SOURCE, 'tools/description_scope.py'})
+    manifest = {p: hashlib.sha256(batch.watch(ROOT / p)).hexdigest() for p in sorted(source_paths)}
+    result = {'date': '2026-12-19', 'status': '功能说明已同步游戏', 'material_status': '内部材质已接运行，游戏不展示', 'counts': {'player': len(players), 'enemy': len(owners), 'prototype': 0,
               'confirmed_enhanced_versions': enhanced_count, 'total_definitions': len(rows), 'total_versions': len(rows)+enhanced_count},
               'source_sha256': manifest, 'items': rows}
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / 'records.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(OUT / 'records.json', json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     build_markdown(rows)
     build_html(rows)
-    (OUT / 'validation.json').write_text(json.dumps({'coverage': result['counts'], 'training_only': 7,
+    batch.stage(OUT / 'validation.json', json.dumps({'coverage': result['counts'], 'training_only': 7,
         'drop_only': 3, 'pending_player_items': sum(bool(r['pending_stages']) for r in rows),
         'runtime_vs_catalog_and_recipes_versions': checked_versions,
         'runtime_vs_enemy_definitions': len(owners),
@@ -500,10 +626,18 @@ def build_armor_links(players):
         if r['category'] == 'armor' and r.get('lineage'):
             groups[r['lineage']][r['subcategory']].append(r)
     for lineage, slots in groups.items():
-        for trio in itertools.product(*(slots[s] for s in ('身甲', '护具·臂', '护具·腿'))):
-            if len({r['quality'] for r in trio}) != 1:
-                continue
-            body, arm, leg = trio
+        groups_for_body = []
+        for body in slots['身甲']:
+            if body.get('link_any_slots'):
+                parts = [r for s in ('头具', '护具·肩', '护具·臂', '护具·腿') for r in slots[s]
+                         if r['quality'] == body['quality']]
+                if len({r['subcategory'] for r in parts}) >= body['link_any_slots']:
+                    groups_for_body.append((body, *parts))
+            else:
+                groups_for_body.extend((body, arm, leg) for arm, leg in itertools.product(slots['护具·臂'], slots['护具·腿'])
+                                       if arm['quality'] == leg['quality'] == body['quality'])
+        for trio in groups_for_body:
+            body = trio[0]
             low = any(r['quality'] == '下品' for r in trio)
             iron = lineage == 't01.lineage.iron_armor'
             reward = body.get('link_reward', {})
@@ -511,26 +645,32 @@ def build_armor_links(players):
             capacity = reward.get('capacity', (3 if low else 4) if iron else (2 if low else 3))
             recovery = reward.get('recovery', 2 if iron else 1)
             text = f'{resource}上限额外增加{capacity}点；{body["name"]}每次成功周期触发额外提供{recovery}点{resource}'
+            link_text = f'阵盘成套时，{resource}上限额外增加{capacity}点，且身甲每次触发额外回复{recovery}点{resource}'
             if reward.get('stamina'):
                 text += f'、恢复{reward["stamina"]}点体力'
+                link_text += f'，恢复{reward["stamina"]}点体力'
             text += '。'
             for status, amount in reward.get('periodic_status', {}).items():
                 text += f'{body["name"]}每次周期防护额外对自身施加{amount}层{status}。'
+                link_text += f'，获得{amount}层{status}'
             for status, amount in reward.get('reactive_status', {}).items():
                 text += f'{body["name"]}的受击增益成功触发时，额外对自身施加{amount}层{status}。'
+                link_text += f'。身甲受击触发{status}时，额外获得{amount}层'
+            count = body.get('link_any_slots', 0)
+            combination = body['name'] + '＋' + '、'.join(r['name'] for r in trio[1:])
+            if count:
+                combination += f'中任选{count}件'
+            set_text = combination + '。套件需与身甲相邻'
             link = dict(items=[dict(id=r['id'], name=r['name'], quality=r['quality']) for r in trio],
-                combination='＋'.join(r['name']+'（'+r['quality']+'）' for r in trio), effect=text)
+                        set_text=set_text, link_text=link_text,
+                        combination=combination, any_slots=count, effect=text)
             for r in trio:
                 result[r['id']].append(link)
     return dict(result)
 
 
 def armor_link_lines(row):
-    if not row['is_armor']:
-        return []
-    if not row['armor_links']:
-        return ['系列联动：无已配置系列联动；本件条件效果见下方功能说明。']
-    return [x['combination']+'：'+x['effect'] for x in row['armor_links']]
+    return [x['combination']+'：'+x['effect'] for x in row['armor_links'] if x['items'][0]['id'] == row['id']]
 
 
 def details_text(row):
@@ -546,35 +686,35 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 
 位置表述统一为“上方相邻”“相邻”“阵盘边缘”等。[审查意见](low-grade-item-audit-20261118.md)已采用：受击与周期防护的费用／冷却分开说明，修炼辅助补收益说明，容量件明确不产甲盾。回春佩、复甲环有缺口才触发且满值保持就绪。聚灵珠改为凡品、炼气起用，原回灵量与2/3上限保持。
 
-明目镜命中6／8／10个百分点、回棘盾直接反击且无暴击、承露瓶无2/3气血限制继续保持。“同件只取最高值”沿同一物品ID取最高。[消耗分档规则](equipment-resource-cost-draft.md)已接入；本轮7件费用加入[逐件定稿](equipment-resource-costs-confirmed.md)。护甲逐件列出实际联动物品与奖励，不恢复冗长判定段。
+明目镜命中6／8／10个百分点、回棘盾直接反击且无暴击、承露瓶无2/3气血限制继续保持。“同件只取最高值”沿同一物品ID取最高。[消耗分档规则](equipment-resource-cost-draft.md)已接入；本轮7件费用加入[逐件定稿](equipment-resource-costs-confirmed.md)。成套防具列出所需部件，只有身甲列联动奖励。
 
 | 范围 | 种数 | 收录口径 |
 | --- | ---: | --- |
-| 我方器物 | 153 | 武器49、防具54、法器50；不含阵盘，当前没有符箓定义 |
+| 我方器物 | 169 | 武器49、防具70、法器50，不含阵盘及符箓 |
 | 敌方组件 | 104 | 104种专用阵盘组件；旧通用爪子已删除；含3种仅掉落无战斗效果组件 |
 | 已确认强化版本 | {enhanced_count} | 沿实际已接强化配方逐版本导出 |
 
 共{definition_count}个稳定ID、{version_count}份现行版本说明。7件修炼相关器物保留在我方法器内并标明场景。已扫描敌人定义；敌人使用者列去重，同名不同ID分别列出。敌方掉落后的灵材条目不替代战斗组件定义。普通丹药、投掷物、食品、关键工具、功法书／法术不属于本次我方器物范围；敌方山灵果因实际装配而收录。
 
-本轮{definition_count}种均有内部材质标签，强化继承；防具按主材确定甲型，武器保持独立攻击类别。下方“内部材质”仅供开发审阅，游戏不展示。[材质规则](item-art-style-guide.md#材质与甲型分类2026-11-18已确认)；旧物品标签来源及本轮七件数据分别见sources中的材质记录和low-grade-additions-20261118.json。
+本轮{definition_count}种均有内部材质标签，强化继承；仅身甲按主材确定甲型，武器保持独立攻击类别。下方“内部材质”仅供开发审阅，游戏不展示。[材质规则](item-art-style-guide.md#材质与甲型分类2026-11-18已确认)；旧物品标签来源及本轮七件数据分别见sources中的材质记录和low-grade-additions-20261118.json。
 
 ## 统一表达
 
 - **攻击**：攻击对象、基础伤害、伤害类型；连击写每击数值与间隔。数值以未叠加临场修正的基础数据为准，物品元素单列。
-- **防护／上限**：按用户最新修正，产甲产盾用“防护：每次触发为自身提供X点护甲／灵盾”，容量用“上限：护甲／灵盾上限增加X点”。同口径覆盖我方防具、敌方防护组件及法器的对应效果；实际气血、体力、灵力恢复仍按对应资源描述。
+- **防护／上限**：我方防具在“防护”中先写上限，再写实际提供量，按需另列“上阵”“套装”“联动”。其他装备和敌方组件保留原格式。
 - **冷却**：统一放在功能说明最后一行。常规冷却与独立触发间隔分清；不显示“冷却0秒”。首次默认从完整冷却开始，开战就绪的例外单列。
-- **消耗**：统一使用“每次触发消耗……”。冷却完成不保证触发；先满足本件条件并能支付才实际触发。攻击触发后未命中仍扣费；连击不逐击重复扣整轮费用。资源费用是基础费用，临场增耗／减耗沿现有规则。
-- **恢复／增益／减益／净化／特性**：分别表达其他资源恢复、正负效果、移除状态及条件。未出现的标签不显示空行；没有消耗行代表未配置资源费用。典型防具顺序为防护→上限→其他效果／条件→冷却。
+- **消耗**：紧接在冷却上一行，无独立冷却时放在末行。统一使用“每次触发消耗……”。冷却完成不保证触发；先满足本件条件并能支付才实际触发。攻击触发后未命中仍扣费；连击不逐击重复扣整轮费用。资源费用是基础费用，临场增耗／减耗沿现有规则。
+- **恢复／增益／减益／净化／特性**：分别表达其他资源恢复、正负效果、移除状态及条件。未出现的标签不显示空行；没有消耗行代表未配置资源费用。防具顺序为防护→上阵→其他效果／条件→套装→联动→消耗→冷却，无对应内容的行省略。
 - “自身”始终指物品持有者，“敌方”指其对手，因此敌盘使用同样句式；不把敌盘的目标写反。
 - 灵甲容量与恢复均用“灵盾”；全表灵盾指普通灵盾，雷蕴形成的雷盾仍是独立机制。上限增加不等于立即获得当前甲／盾。
 - 触发条件写明“低于”或“不高于”、命中或实际伤及气血；独立受击效果不改写成攻击命中效果。满池、条件不满足和费用不足按逐件备注处理，不强行统一。
 - 本稿仅统一文字和标签；标签颜色仍待单独完整词表／色卡审阅。
-- “最多恢复至体力／灵力／气血上限的2/3”按实际资源命名，玩家说明省略“向下取整”，实际整数结算保持。“同件只取最高值”仍指同一物品的多个副本及强化版本只取最高值，不改变叠加机制。
+- 恢复量后标出资源名，后半句写“最多恢复至上限的2/3”或“最多恢复至上限”，玩家说明省略“向下取整”，实际整数结算保持。“同件只取最高值”仍指同一物品的多个副本及强化版本只取最高值，不改变叠加机制。
 
 ## 核查发现与边界
 
 1. **匀息盘**旧运行文字误称同时耗体、耗灵；定案与三阶段实际数据均只耗5体力。本稿消耗行按数据纠正，不增加灵力费用。
-2. **导引石**最新确认费用为2→3→4体力，冷却3→2.8→2.5秒，覆盖更早3体力表述。
+2. **导引石**最新确认费用为2→3→4体力，冷却3→2.5→2秒，覆盖更早3体力表述。
 3. **灵盾珠**满池停止计时、受击减盾后重开完整冷却是专属规则。复甲环、回春佩本轮已改为有缺口才触发，满值不扣费并保持就绪，不套用灵盾珠规则。
 4. **事件器具**区分独立受击准备、同名共享间隔、每战次数与实练计数；药络护腕满甲也占机会，醒息铃满体也消耗第4次机会，其余相应恢复监听通常须有缺口才占机会。
 5. **落烬盏**仍保留数据、暂不上架，待符箓内容开放。**山灵果**为敌方实装消耗件，每战1次，不能遗漏其消耗份数。
@@ -583,19 +723,25 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 
 ## 防具系列联动（本件基础说明之外）
 
-联动需三件同系列、同品级，护臂、护腿各自与身甲相邻。强化次数可以不同。当前共9组有效组合，覆盖27件防具，具体物品与效果见下表及逐件列表。
+同系列、同品级。套件需分别与身甲上下或左右相邻，皮护甲任选两种不同皮件。强化次数可以不同。共15套，覆盖47件防具。
 
 | 系列 | 触发配置 | 额外上限 | 身甲每次周期恢复额外量 |
 | --- | --- | --- | --- |
 | 布／水纹系 | 粗布甲＋布护臂＋布护腿，均下品 | 护甲＋2 | 护甲＋1、体力＋2 |
 | 布／水纹系 | 水纹衣＋水纹护臂＋水纹护腿，均凡品 | 护甲＋3 | 护甲＋1 |
 | 铁甲系 | 铁甲＋铁护臂＋铁护腿，均下品 | 护甲＋3 | 护甲＋2 |
-| 铁甲系 | 札甲＋铁护臂＋铁胫甲，均凡品 | 护甲＋4 | 护甲＋2 |
+| 铁甲系 | 札甲＋铁腕甲＋铁胫甲，均凡品 | 护甲＋4 | 护甲＋2 |
 | 雷纹系 | 雷纹法袍＋雷纹护臂＋雷纹护腿 | 灵盾＋3 | 灵盾＋1 |
-| 行旅系 | 细布衣＋皮护臂＋皮护腿 | 护甲＋3 | 护甲＋1、体力＋3 |
+| 皮甲系 | 皮护甲＋皮帽、皮护肩、皮护臂、皮护腿中任选两种 | 护甲＋3 | 护甲＋1、体力＋3 |
+| 行云系 | 行云甲＋行云护臂＋行云护腿 | 护甲＋10 | 护甲＋3、轻灵＋2层 |
 | 青藤系 | 青藤甲＋缠藤护臂＋藤甲护腿 | 护甲＋4 | 护甲＋1、生机＋1层 |
 | 引泉系 | 引灵法衣＋引泉护袖＋引泉护履 | 灵盾＋4 | 灵盾＋2 |
 | 赤铜系 | 赤铜甲＋赤铜护臂＋赤铜胫甲 | 护甲＋4 | 护甲＋1；另赤铜甲受击增益附炎额外＋1层 |
+| 金缕系 | 金缕衣＋金缕护臂＋金缕护腿 | 护甲＋3 | 护甲＋1、反锋＋1层 |
+| 叠岩系 | 叠岩甲＋叠岩护臂＋叠岩胫甲 | 护甲＋5 | 护甲＋1、坚韧＋2层 |
+| 流风系 | 流风法衣＋流风护袖＋流风履 | 灵盾＋3 | 灵盾＋1、轻灵＋1层 |
+| 燎火系 | 燎火衣＋燎火护臂＋燎火护腿 | 护甲＋8 | 护甲＋2、附炎＋2层 |
+| 听雨系 | 听雨袍＋听雨袖＋雨纹护腿 | 灵盾＋8 | 灵盾＋2、润脉＋2层 |
 
 ## 逐件审阅
 
@@ -616,7 +762,7 @@ def build_markdown(rows):
                   f"`{row['id']}` · 占格{row['size']} · 元素：{row['element']} · 来源：`{row['source']}`\n"]
         if details_text(row):
             parts += [details_text(row) + '\n']
-        if row['is_armor']:
+        if armor_link_lines(row):
             parts += ['\n**联动物品及效果（审阅补充）**\n', '\n'.join('- '+x for x in armor_link_lines(row))+'\n']
         if row['owners']:
             parts += ['使用者：' + '、'.join(row['owners']) + '。\n']
@@ -634,7 +780,7 @@ def build_markdown(rows):
             if version['notes']:
                 parts += ['\n核查备注：' + ' '.join(version['notes']) + '\n']
             parts += ['\n<details><summary>' + name + '现有显示文案</summary>\n\n' + version['current_text'] + '\n\n</details>\n']
-    (ROOT / 'docs/equipment-description-review.md').write_text('\n'.join(parts), encoding='utf-8')
+    batch.stage(ROOT / 'docs/equipment-description-review.md', '\n'.join(parts), encoding='utf-8')
 
 
 def build_html(rows):
@@ -651,7 +797,7 @@ def build_html(rows):
 <details><summary>现有显示文案</summary><pre>{html.escape(v['current_text'])}</pre></details></div>
 <div class="notes">{html.escape(' '.join(v['notes']))}</div></div>''')
         pending_markup = ''
-        links_markup = ('<section class="legend"><h3>联动物品及效果（审阅补充）</h3>' + ''.join('<p>'+html.escape(x)+'</p>' for x in armor_link_lines(r)) + '</section>') if r['is_armor'] else ''
+        links_markup = ('<section class="legend"><h3>联动物品及效果（审阅补充）</h3>' + ''.join('<p>'+html.escape(x)+'</p>' for x in armor_link_lines(r)) + '</section>') if armor_link_lines(r) else ''
         if r['pending_stages']:
             pending_markup = '<div class="pending"><p>强化补齐方案已列，特例待确认接入；以下为拟定值，当前游戏仍只开放基础版本。</p>'
             if r.get('pending_proposal'):
@@ -669,7 +815,7 @@ def build_html(rows):
     doc = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>可上阵物品 · 功能说明审阅</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f3f3;color:#1c2f32;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}header,main{max-width:1180px;margin:auto;padding:28px}h1{font-size:30px;line-height:1.3;margin:8px 0}header p{max-width:880px}.eyebrow{font-size:13px;color:#5a676c}nav{position:sticky;top:0;background:#f1f3f3ed;backdrop-filter:blur(8px);z-index:2;border-block:1px solid #cdd5d7;padding:14px}nav>div{max-width:1124px;margin:auto;display:flex;gap:10px;flex-wrap:wrap}input,select{border:1px solid #aebbbc;border-radius:6px;background:white;font:inherit;padding:8px}input{flex:1;min-width:200px}#count{padding:8px;color:#536366}main{padding-top:4px}article{background:white;border:1px solid #d5dede;border-radius:12px;padding:24px;margin-block:20px;break-inside:avoid}h2{font-size:24px;margin:2px 0}h3{font-size:17px;border-bottom:1px solid #dfe6e5;padding-bottom:8px}h4{margin:0 0 8px;font-size:14px;color:#607270}.meta,small,.owners{font-size:13px;color:#63716d}code{font-size:12px;color:#5b6c72;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.compare p{margin:5px 0}.compare b{font-weight:650}details{background:#f6f7f7;padding:14px;border-radius:6px}summary{cursor:pointer}pre{white-space:pre-wrap;font:14px/1.8 inherit;overflow-wrap:anywhere}.notes{font-size:13px;color:#636664;background:#f9f7ef;padding:12px;margin-block:14px;border-left:3px solid #d6c899}.pending{font-size:13px;color:#7a6449}a{color:#255d62}.legend{border-left:3px solid #718b86;padding:3px 18px;background:#e7edeb}button{font:inherit;border:1px solid #aebbbc;border-radius:6px;padding:8px 14px;background:white;cursor:pointer}[hidden]{display:none!important}@media(max-width:700px){.compare{grid-template-columns:1fr}header,main{padding:16px}article{padding:18px}}@media print{nav{display:none}article{box-shadow:none}details{display:none}body{background:white}.compare{grid-template-columns:1fr}}
-</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方153件、敌方104种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>防护：每次触发为自身提供护甲／灵盾……<br>上限：护甲／灵盾上限增加……<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。防具按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
+</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方169件、敌方104种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>我方防具的“防护”合写上限和提供量。<br>有对应效果时另列上阵、套装和联动。<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。仅身甲按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
 <nav><div><input id="search" aria-label="搜索名称、使用者、关键词或ID" placeholder="搜索名称、使用者、关键词或ID"><select id="group" aria-label="阵营"><option value="">全部阵营</option><option>我方</option><option>敌方</option></select><select id="cat" aria-label="类别"><option value="">全部类别</option><option>武器</option><option>防具</option><option>法器</option><option>敌方组件</option></select><select id="stage" aria-label="强化阶段"><option value="0">基础</option><option value="1">强化1</option><option value="2">强化2</option><option value="all">全部版本</option></select><button id="reset">重置</button><span id="count"></span></div></nav><main>'''
     script = '''</main><script>
 const byId=id=>document.getElementById(id); const controls=['search','group','cat','stage'];
@@ -677,10 +823,11 @@ function filter(){const term=byId('search').value.trim().toLowerCase(),g=byId('g
 document.querySelectorAll('article').forEach(a=>{let stages=0;a.querySelectorAll('.version').forEach(v=>{v.hidden=s!=='all'&&v.dataset.stage!==s;if(!v.hidden)stages++});a.hidden=!!((g&&a.dataset.group!==g)||(c&&a.dataset.cat!==c)||(term&&!a.dataset.search.toLowerCase().includes(term))||!stages);if(!a.hidden)count++});byId('count').textContent=count+'件';}
 controls.forEach(id=>byId(id).addEventListener('input',filter));byId('reset').onclick=()=>{byId('search').value='';byId('group').value='';byId('cat').value='';byId('stage').value='0';filter()};filter();
 </script></html>'''
-    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', '新增7件、4套联动及现有物品审查修订已接入。257种／563版本完整分行格式与游戏同步，现有配色保持。')
+    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', '四套属性防具和凡品身甲修订已接入。273种／611版本完整分行格式与游戏同步，现有配色保持。')
     doc = doc.replace('ENHANCED_COUNT', str(sum(len(r['variants'])-1 for r in rows))).replace('VERSION_COUNT', str(sum(len(r['variants']) for r in rows)))
-    (OUT / 'index.html').write_text(doc + ''.join(cards) + script, encoding='utf-8')
+    batch.stage(OUT / 'index.html', doc + ''.join(cards) + script, encoding='utf-8')
 
 
 if __name__ == '__main__':
     main()
+    batch.finish(cli)

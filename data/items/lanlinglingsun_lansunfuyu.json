@@ -13,12 +13,13 @@
     2
   ],
   "icon": "res://assets/item-enemy-lanlinglingsun-lansunfuyu.webp",
-  "cooldown": 0,
+  "cooldown": 4,
   "stamina_cost": 0,
   "spirit_cost": 0,
   "rule_version": 1,
   "element": "base.element.none",
-  "armor_capacity": 6,
+  "armor_capacity": 0,
+  "barrier_capacity": 6,
   "combat": {
     "source_location": "灵物V2完整方案；2026-11-10用户修订及掉落／阶段确认",
     "art_outline_px": 1,
@@ -27,7 +28,13 @@
       "spirit": 10
     }
   },
-  "effects": [],
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "barrier",
+      "value": 2
+    }
+  ],
   "material_tags": [
     "base.material_type.feather"
   ]

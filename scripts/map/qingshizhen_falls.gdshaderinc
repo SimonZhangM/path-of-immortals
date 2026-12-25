@@ -1,4 +1,4 @@
-// In source pixels. The lower lips in the painting dissolve into the valley mist.
+// Local coordinates of each cascade. The lower lips in the painting dissolve into the valley mist.
 float cliff_x(int id, float y) {
 	if (id == 0) return 74.5 - .085*(y-52.) + 10.5*exp(-max(y-40.,0.)*.121);
 	if (id == 1) return 88.8 - .083*(y-47.) + 5.3*exp(-max(y-35.,0.)*.15);
@@ -47,15 +47,16 @@ vec3 cliff_water(vec2 p, vec3 ink, int id, float t) {
 }
 
 vec3 cliff_waterfalls(vec3 ink, vec2 source, float cycle) {
-	if (source.x>527. && source.x<578. && source.y>356. && source.y<459.) {
-		return cliff_water(source-vec2(478.,320.),ink,0,cycle);
+	// Each fall has its own lip and width in the new painting.
+	if (source.x>460. && source.x<505. && source.y>311. && source.y<403.) {
+		return cliff_water((source-vec2(416.8,281.))/.88,ink,0,cycle);
 	}
-	if (source.x>1020. && source.x<1097. && source.y>30. && source.y<151.) {
-		vec2 p=source-vec2(978.,0.);
+	if (source.x>890. && source.x<967. && source.y>24. && source.y<134.) {
+		vec2 p=(source-vec2(842.,0.))/vec2(1.02,.88);
 		return cliff_water(p,cliff_water(p,ink,1,cycle),2,cycle);
 	}
-	if (source.x>1460. && source.x<1508. && source.y>39. && source.y<137.) {
-		return cliff_water(source-vec2(1406.,0.),ink,3,cycle);
+	if (source.x>1276. && source.x<1324. && source.y>33. && source.y<122.) {
+		return cliff_water((source-vec2(1232.,0.))/.88,ink,3,cycle);
 	}
 	return ink;
 }

@@ -19,8 +19,8 @@ var state: MapLoadoutState
 var map_targets_checker: Callable
 var _entry: Dictionary = {}
 var _objective_scroll_revision := 0
-var _kai := SystemFont.new()
-var _song := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 
 func _init() -> void:
 	name = "TaskDetailBody"
@@ -28,8 +28,6 @@ func _init() -> void:
 	clip_contents = true
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-	_kai.font_names = PackedStringArray(["KaiTi","楷体","serif"])
-	_song.font_names = PackedStringArray(["SimSun","宋体","serif"])
 	canvas = Control.new()
 	canvas.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(canvas)
@@ -60,7 +58,7 @@ func _init() -> void:
 	objective_scroll.position = Vector2(27,76)
 	objective_scroll.size = frames.objectives.size-Vector2(54,100)
 	objective_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	objective_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(objective_scroll)
 	frames.objectives.add_child(objective_scroll)
 	objective_rows = VBoxContainer.new()
 	objective_rows.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -254,6 +252,7 @@ func _tile(parent: HBoxContainer, data: Dictionary, portrait: bool) -> void:
 		var unknown := str(data.get("portrait","")).is_empty()
 		if not unknown:
 			var face := _image(square,data.portrait)
+			face.texture = preload("res://scripts/presentation/player_portrait_frames.gd").npc_portrait(face.texture)
 			face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 			face.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 		var rim := Panel.new()

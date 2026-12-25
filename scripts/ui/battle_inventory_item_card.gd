@@ -17,7 +17,11 @@ func drag_data() -> Dictionary:
 	if category != "board" and category not in InventoryState.EQUIPPABLE_CATEGORIES:
 		return {}
 	var storage_id: String = entry.get("storage_id", "")
-	if manager == null or manager.party.is_empty() or manager.party[0].inventory.locked or not manager.can_edit_inventory() or not identified or manager.storage.get_entry(storage_id).is_empty():
+	if manager == null or not identified or manager.storage.get_entry(storage_id).is_empty():
+		return {}
+	if category == "board":
+		if not manager.can_change_board(): return {}
+	elif manager.party.is_empty() or manager.party[0].inventory.locked or not manager.can_edit_inventory():
 		return {}
 	var item := manager.registry.get_item(entry.id)
 	if item == null or (category != "board" and not item.key_equipment_allowed()):
@@ -42,7 +46,11 @@ func cursor_hover_state(_point: Vector2) -> int:
 	return GameCursorManager.State.INTERACT
 
 func cursor_drag_is_valid(data: Variant) -> bool:
-	return data is Dictionary and manager != null and manager.can_edit_inventory() and data.get("epoch") == manager.interaction_epoch and not manager.storage.get_entry(data.get("storage_id", "")).is_empty()
+	if not data is Dictionary or manager == null or data.get("epoch") != manager.interaction_epoch:
+		return false
+	if data.get("kind") == "battle_board" and not manager.can_change_board():
+		return false
+	return manager.can_edit_inventory() and not manager.storage.get_entry(data.get("storage_id", "")).is_empty()
 
 func _storage_drag_data() -> Dictionary:
 	return drag_data()

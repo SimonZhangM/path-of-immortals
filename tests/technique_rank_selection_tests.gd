@@ -12,9 +12,16 @@ func run() -> void:
 	await settle()
 	check(map.startup_error.is_empty(), "map starts with isolated state")
 	if not map.startup_error.is_empty(): quit(1); return
+	# Browse every registered book without granting any learning records.
+	map.loadout.is_test_save = true
+	map.loadout.test_preview_all_techniques = true
+	map.loadout.sync_map_shortcuts()
+	map.loadout.mark_map_shortcut_read("map_techniques")
 	var before: Dictionary = map.loadout.snapshot().duplicate(true)
 	map.set_technique_open(true)
 	var screen: MapTechniqueScreen = map.technique_screen
+	check(map.is_technique_open() and screen.book_cards.size() == 35, "open all-book preview")
+	if not map.is_technique_open() or screen.book_cards.size() != 35: quit(1); return
 	if OS.get_environment("TECHNIQUE_RANK_VISUAL_ONLY") == "1":
 		await visual_checks(screen)
 		check(map.loadout.snapshot() == before, "visual changes leave learning and resources unchanged")
@@ -23,7 +30,7 @@ func run() -> void:
 		print("TECHNIQUE RANK VISUAL: %d checks, %d failures" % [checks, failures])
 		quit(1 if failures else 0)
 		return
-	screen.focus_book("base.cultivation_book.water_04")
+	check(screen.focus_book("base.cultivation_book.water_04"), "focus eight-rank book")
 	await settle()
 	var art = screen.progress_art
 	var selection = art.rank_selection
@@ -74,7 +81,7 @@ func run() -> void:
 	# Every element uses its own original texture with the same selection geometry.
 	for element in ["metal", "wood", "water", "fire", "earth", "wind", "thunder"]:
 		for suffix in ["01", "02", "03", "04", "05"]:
-			screen.focus_book("base.cultivation_book.%s_%s" % [element, suffix])
+			check(screen.focus_book("base.cultivation_book.%s_%s" % [element, suffix]), "focus %s_%s" % [element, suffix])
 			await process_frame
 			selection = art.rank_selection
 			selection.select_rank(3)
@@ -113,8 +120,9 @@ func visual_checks(screen: MapTechniqueScreen) -> void:
 			var selection = screen.progress_art.rank_selection
 			selection.select_rank(4)
 			check(selection.theme_color == Color(category.color), "selection shares existing element category color")
-			check(screen.spell_detail.visible == (element == "water" and suffix in ["04", "05"]), "configured book retains shared progress; other right sidebars stay empty")
-			check(screen.right_panel.find_children("*", "Button", true, false).filter(func(button): return button.is_visible_in_tree()).is_empty(), "unconfigured right sidebar contains no visible buttons")
+			var detail = screen.enhancement_detail
+			check(detail.is_visible_in_tree() and detail.current_book_id == screen.selected_book_id and detail.selected_rank == 4, "rank 4 enhancement for each book")
+			check(not screen.spell_detail.visible and detail.learning_button.disabled, "preview cannot purchase an enhancement")
 			if suffix == "04": await capture(screen, "theme-" + element)
 	for sample in [{"book": "water_01", "level": 4}, {"book": "water_02", "level": 4}, {"book": "water_03", "level": 3}, {"book": "water_04", "level": 4}]:
 		screen.focus_book("base.cultivation_book." + sample.book)

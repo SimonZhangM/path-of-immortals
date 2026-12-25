@@ -9,7 +9,7 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BLEED_OUT))
-	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var scene = preload("res://scenes/main/main.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
 	game.use_saved_loadout = true
 	game.loadout_save_path = ""

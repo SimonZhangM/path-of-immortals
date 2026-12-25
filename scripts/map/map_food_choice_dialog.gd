@@ -24,7 +24,7 @@ func _init() -> void:
 	scroll.position = Vector2(29,123)
 	scroll.size = Vector2(482,126)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	canvas.add_child(scroll)
 	center = CenterContainer.new()
 	center.size_flags_horizontal = SIZE_EXPAND_FILL

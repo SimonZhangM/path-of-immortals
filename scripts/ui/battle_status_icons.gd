@@ -183,6 +183,8 @@ func refresh(current_member: PartyMemberState) -> void:
 	if member==null:
 		hide()
 		return
+	# The full reference preview must fit above the board in five rows.
+	columns = maxi(COLUMNS, ceili(slots.size() / 5.0)) if show_all_for_testing else COLUMNS
 	var any_visible := false
 	var simulation: BattleSimulation = manager.simulation if is_instance_valid(manager) else null
 	var special := SpecialStatuses.snapshot(member, simulation)

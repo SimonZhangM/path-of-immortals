@@ -1,7 +1,7 @@
 extends "res://tests/fixtures/shop_test_base.gd"
 ## Actual map/controller/button flow using isolated fixtures and authored recipes.
 const Alchemy = preload("res://scripts/map/map_alchemy.gd")
-const OUT := "res://artifacts/alchemy-flow-20261202/"
+const OUT := "user://alchemy-flow-20261202/"
 var rounds: Array = []
 
 func grant(state: MapLoadoutState, id: String, amount: int) -> void:
@@ -12,7 +12,7 @@ func capture(label: String) -> void:
 	await RenderingServer.frame_post_draw
 	root.get_texture().get_image().save_png(OUT+label+".png")
 
-func select_recipe(dialog: MapShopDialog, id: String) -> void:
+func select_recipe(dialog, id: String) -> void:
 	await click(dialog.alchemy_panel.choose_button)
 	var picker = dialog.alchemy_picker
 	check(picker.visible,"choose button opens picker")
@@ -34,6 +34,16 @@ func set_batches(panel: Control, amount: int) -> void:
 	while panel.batches>amount: await click(panel.minus_button)
 	check(panel.batches==amount,"batch buttons reach "+str(amount))
 
+func wait_for_result(dialog) -> void:
+	var panel = dialog.alchemy_panel
+	check(dialog.busy and panel.start_button.disabled and not panel.again_button.visible,"gathering locks the order before showing results")
+	if rounds.is_empty():
+		var serial: int = dialog.state.purchase_serial
+		await click(panel.start_button)
+		check(dialog.busy and serial == dialog.state.purchase_serial,"repeat click during gathering does not craft twice")
+	while dialog.busy: await process_frame
+	check(panel.again_button.visible and not panel.again_button.disabled and panel.again_button.modulate.a > 0.99,"retry available after result reveal")
+
 func fixture_serial(row: Dictionary, day: int, batches: int, outcome: String, first_serial: int) -> int:
 	# Select only a fixture's seed; retain authored chance and production algorithm.
 	for serial in range(first_serial,first_serial+5000):
@@ -49,7 +59,7 @@ func fixture_serial(row: Dictionary, day: int, batches: int, outcome: String, fi
 
 func run_round(map: Node, spec: Array) -> void:
 	var state: MapLoadoutState=map.loadout
-	var dialog: MapShopDialog=map.shop_dialog
+	var dialog=map.shop_dialog
 	var panel=dialog.alchemy_panel
 	var row:=Alchemy.recipe(spec[0])
 	var amount: int=spec[1]
@@ -70,6 +80,7 @@ func run_round(map: Node, spec: Array) -> void:
 	await click(panel.start_button)
 	check(not panel.result.is_empty(),"start click publishes result")
 	if panel.result.is_empty(): return
+	await wait_for_result(dialog)
 	var produced: int=panel.result.quantity
 	check(produced==0 if spec[2]=="failure" else produced>0,"expected outcome "+str(spec[2]))
 	if spec[2]=="mixed": check(produced<int(row.base_yield)*amount,"batch includes failed furnaces")
@@ -89,13 +100,34 @@ func run_round(map: Node, spec: Array) -> void:
 	rounds.append({"recipe":row.name,"batches":amount,"outcome":spec[2],"produced":produced,"stones":int(row.stone_cost)*amount,"days":int(row.days)*amount})
 	print("FLOW ROUND: "+JSON.stringify(rounds[-1]))
 	var after:=state.snapshot()
+	if rounds.size() in [2,5]:
+		# Leave a failure and a success directly on the result, reusing this map.
+		var event_id: String = map.event_state.active_id
+		map._close_shop()
+		var settings = root.get_node("GameSettings")
+		settings.apply_values({"ui_particles":false}, false)
+		map.event_state.phase="shop"
+		map.event_state.active_id=event_id
+		dialog.present(map.event_registry.events[event_id],map.shops[event_id],state)
+		dialog.set_crafting()
+		await settle()
+		check(panel.choose_button.is_visible_in_tree() and panel.choose_button.modulate.a==1.0, "picker visible with ritual disabled")
+		await select_recipe(dialog,row.id)
+		check(panel.furnace.position==panel.FURNACE_RECT.position-panel.FRAME.position, "kiln at rest")
+		check(panel.form_controls.all(func(c): return not c.visible or c.modulate.a==1.0), "no transparent controls on re-entry")
+		check(panel.start_button.is_visible_in_tree() and not panel.start_button.disabled, "funded order visibly available")
+		check(state.snapshot()==after, "reopening has no production side effects")
+		settings.apply_values({"ui_particles":true}, false)
+		return
 	await click(panel.again_button)
 	check(panel.result.is_empty() and panel.recipe.id==row.id and panel.batches==amount,"again preserves recipe/batches")
+	check(panel.furnace.visible and panel.furnace.modulate.a == 1.0 and panel.material_holders[0].modulate.a == 1.0,"again restores the kiln and herbs")
 	check(state.snapshot()==after,"again causes no additional deduction")
 	if rounds.size()==1: await capture("again-preparation")
 
 func run() -> void:
-	create_timer(55).timeout.connect(func(): quit(2))
+	# Eight full production rounds plus same-map re-entry on slower renderers.
+	create_timer(90).timeout.connect(func(): quit(2))
 	root.get_node("GameSettings").apply_values({"background_pause":false})
 	DirAccess.make_dir_recursive_absolute(OUT)
 	AudioServer.set_bus_mute(0,true)
@@ -118,7 +150,7 @@ func run() -> void:
 	var event_id:="base.map_event.qingshizhen.alchemy"
 	map.event_state.phase="shop";map.event_state.active_id=event_id
 	map.inventory_save_path=OUT+"working.json"
-	var dialog: MapShopDialog=map.shop_dialog
+	var dialog=map.shop_dialog
 	dialog.present(map.event_registry.events[event_id],map.shops[event_id],state)
 	await settle()
 	await click(dialog.craft_tab)
@@ -226,6 +258,7 @@ func run() -> void:
 	await set_batches(panel,2)
 	await click(panel.start_button)
 	check(not panel.result.is_empty(),"retry flow round 1 commits")
+	await wait_for_result(dialog)
 	var after_r1 := state.snapshot()
 	var disk_r1 := FileAccess.get_file_as_string(map.inventory_save_path)
 	await click(panel.again_button)
@@ -237,12 +270,15 @@ func run() -> void:
 	map.inventory_save_path = OUT + "missing_dir/fail_second.json"
 	await click(panel.start_button)
 	check(state.snapshot()==after_r1 and FileAccess.get_file_as_string(good_path)==disk_r1,"second craft save failure causes zero deduction and keeps disk save intact")
+	check(not dialog.busy and panel.start_button.visible,"save failure skips the animation and releases controls")
 	check(panel.result.is_empty() and panel.error_label.is_visible_in_tree(),"second craft save failure shows visible alchemy error banner")
 	map.inventory_save_path = good_path
 	await click(panel.start_button)
 	check(not panel.result.is_empty() and not panel.error_label.visible and state.purchase_serial==int(after_r1.purchase_serial)+1,"retry with valid save path commits second order cleanly")
+	await wait_for_result(dialog)
 	# Selling the last recipe copy while result screen is active disables crafting immediately on 再次炼制.
 	await click(dialog.sell_button)
+	check(dialog.backing.material == null and not dialog._alchemy_ritual.is_processing(),"trading restores the shop backdrop and stops the ritual")
 	await click(dialog.filters.pill_recipe)
 	var hemo_slot := -1
 	while hemo_slot < 0:
@@ -256,6 +292,7 @@ func run() -> void:
 		check(count(state,hemo_row.id)==0,"sold last hemostatic recipe copy")
 	await click(dialog.craft_tab)
 	check(not panel.result.is_empty(),"result screen preserved across tab switch")
+	check(not dialog.busy and panel.again_button.modulate.a == 1.0 and not panel.furnace.visible,"returning to a result does not replay the ritual")
 	await click(panel.again_button)
 	check(panel.result.is_empty() and panel.start_button.disabled and panel.start_button.tooltip_text=="请先将这张丹方放入储物袋。","returning after selling recipe immediately disables start")
 	var file:=FileAccess.open(OUT+"rounds.json",FileAccess.WRITE)

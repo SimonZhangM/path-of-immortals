@@ -25,7 +25,17 @@ func run() -> void:
 	flow.advance(9)
 	check(state.growth.realm==1 and not state.records[GUIDE].key_item,"actual qi unlocks ordinary guide")
 	check("关键物品" not in state.registry.get_item(GUIDE).tags,"guide tooltip loses task label")
-	map.set_breakthrough_open(false)
+	await click(map.breakthrough_screen.start_button)
+	var picture: MapEventPicture=map.breakthrough_screen.completion_illustration
+	picture._group_tween.pause()
+	picture._group_tween.custom_step(1.001)
+	picture.dismiss()
+	picture._group_tween.pause()
+	picture._group_tween.custom_step(1.001)
+	await click(map.breakthrough_screen.result_view.confirm_button)
+	map._breakthrough_result_tween.pause()
+	map._breakthrough_result_tween.custom_step(1.001)
+	if map.is_changing_realm(): map.growth_feedback.timeline.custom_step(6.0)
 	check(HomecomingQuest.story(state).active=="rejoice","continue final conversation")
 	var quest := HomecomingQuest.story(state)
 	quest.line=HomecomingQuest.data.scenes.rejoice.lines.size()-1

@@ -158,6 +158,7 @@ func run() -> void:
 	map.queue_free()
 	await settle()
 	map = await boot("qingshizhen", TOWN + ".point.n03")
+	map.activate_location()
 	map.set_world_map_open(true)
 	await settle()
 	view = map.world_map

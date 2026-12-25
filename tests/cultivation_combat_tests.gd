@@ -65,7 +65,12 @@ func run() -> void:
 		finish()
 		return
 	test_knowledge()
+	test_flame_flight()
+	test_counter_before_chase()
+	test_shield_counter_total()
+	test_extra_armor_replay()
 	test_cross_root()
+	test_command_followup_roots()
 	test_review_revisions()
 	test_all_spells()
 	test_cooldown_target()
@@ -78,6 +83,8 @@ func run() -> void:
 	test_cleansing_wind(8, false, true, 0, "bow")
 	test_cleansing_wind(0, false, true, 8, "bow")
 	test_modes_controls()
+	test_control_refresh()
+	test_tick_amounts()
 	test_special()
 	test_prepared()
 	test_boundaries()
@@ -86,9 +93,15 @@ func run() -> void:
 	test_union_timing()
 	test_union_budget()
 	test_command_draw()
+	test_paused_command()
+	test_melt_primary_fire()
+	test_command_training_charge()
 	test_intrinsic_union()
 	test_return_edge_split()
 	test_water_balance_snapshot()
+	test_water_returns()
+	test_spell_damage_origin()
+	test_wind_choices()
 	test_melt_counter()
 	test_fatigue_damage()
 	test_shield_order()
@@ -102,6 +115,92 @@ func run() -> void:
 	test_attribution_and_weights()
 	test_passives_and_recovery()
 	finish()
+
+func test_water_returns() -> void:
+	for spell in ["water_05", "water_08"]:
+		var finger: bool = spell == "water_05"
+		for half in [false, true]:
+			var s := battle("base.spell." + spell, "回流" if finger else "回澜")
+			var p: PartyMemberState = s.state.teams[0][0]
+			var e: PartyMemberState = s.state.teams[1][0]
+			p.roots = [] if half else ["water"]
+			var book := "base.cultivation_book.water_02"
+			learn(p, book, 5, "玄水两仪")
+			check(p.knowledge.choose(registry.library, book, 1, "流息"), "learn water recovery")
+			s.advance(4 if finger else 10)
+			s.t01.forced_rolls.assign([0.0, .99])
+			check(s.timeline.request("spell"), "launch before water conditions appear")
+			s.advance(.333332 if finger else .666666)
+			p.spirit = p.maximum("spirit") * .2
+			p.stamina = p.maximum("stamina") * .5
+			e.spirit = 4 if finger else e.maximum("spirit") * .5
+			e.stamina = e.maximum("stamina") * .5
+			var spirit := p.spirit
+			var stamina := p.stamina
+			s.t01.apply_status(p, "润脉", 2, p, s.state.time_usec)
+			s.t01.apply_status(e, "枯脉", 1, p, s.state.time_usec)
+			s.advance(.000001)
+			var gain := Vector2(p.spirit - spirit, p.stamina - stamina)
+			if finger:
+				check(gain.is_equal_approx(Vector2(1.2 if half else 2.4, 0)), "drain return gains 20% once")
+			else:
+				check(gain.is_equal_approx(Vector2(15.4,6.2) if half else Vector2(30.9,12.3)), "boost actual water loss before splitting")
+
+func test_spell_damage_origin() -> void:
+	for row in [["wood_04","枯荣夺生",75], ["metal_04","留煞",60], ["wood_03","毒翎",60], ["water_08","回澜",75]]:
+		var id: String = "base.spell." + row[0]
+		var s := battle(id, row[1])
+		var p: PartyMemberState = s.state.teams[0][0]
+		var e: PartyMemberState = s.state.teams[1][0]
+		s.advance(s.timeline.full_cd("spell") / 1e6)
+		s.t01.forced_rolls.assign([0.0,.99])
+		s.t01.apply_status(p, "附炎", 20, p, s.state.time_usec)
+		e.armor_capacity_sources.test = 200
+		e.armor = row[2]
+		p.spirit = 50000
+		p.stamina = 50000
+		e.spirit = 50000
+		e.stamina = 50000
+		check(s.timeline.request("spell"), "cast mixed spell " + id)
+		var paid := p.spirit
+		s.advance(registry.library.spell_timelines[id].impact_usec / 1e6)
+		var packets := s.drain_events().filter(func(z): return z.kind == "damage")
+		check(packets.size() == 2 and packets[1].value > 0, "flame passed armor " + id)
+		if row[1] == "回澜":
+			check(is_equal_approx(p.spirit - paid + p.stamina - 50000, 34.0), "return counts 75 armor and 27 hp, excludes 28 fire")
+		else:
+			check(packets[0].value == 0 and s.t01.layers(p,"生机") == 0 and s.t01.layers(e,"流血") == 0 and s.t01.layers(e,"毒蚀") == 0, "flame cannot qualify " + id)
+			if row[1] == "留煞": check(s.t01.layers(e,"锋痕") == 6, "on-hit marks still apply")
+
+func test_wind_choices() -> void:
+	for manual in [true, false]:
+		var s := battle("base.spell.wind_08", "洗尘")
+		var p: PartyMemberState = s.state.teams[0][0]
+		var e: PartyMemberState = s.state.teams[1][0]
+		learn(p, "base.cultivation_book.wind_03", 5, "风过无尘")
+		s.cultivation.wind_manual = manual
+		s.advance(8)
+		s.timeline.change_cd("enemy_weapon", 8_000_000, 8_000_000)
+		s.t01.apply_status(e, "坚韧", 12, e, 8_000_000)
+		s.t01.forced_rolls.assign([0.0])
+		for i in 28: s.t01.forced_rolls.append(.95)
+		check(s.timeline.request("spell"), "cast dispel")
+		s.advance(.5)
+		s.t01.freeze(p, 2_000_000, 8_500_000)
+		s.advance(.9)
+		check(s.cultivation.pending_delays.get(p.id) == 2 and s.cultivation.counters[p.id+":dispel"] % 5 == 2, "frozen stores two delays and two layers")
+		check(s.timeline.remaining("enemy_weapon") == 6_600_000 and not s.clock.paused, "no frozen delay")
+		s.advance(1.1)
+		if manual:
+			s.advance(1)
+			check(s.clock.paused and s.state.time_usec == 10_500_000 and not s.cultivation.resolve_wind("weapon"), "reject ally during delay choice")
+			check(s.cultivation.resolve_wind("enemy_weapon") and s.clock.paused, "offer second chance at same instant")
+			check(s.cultivation.resolve_wind("") and not s.clock.paused, "cancel uses first eligible target")
+		check(s.timeline.remaining("enemy_weapon") == 9_500_000 and not s.cultivation.resolve_wind(""), "two delays exactly once")
+		var changes := s.drain_events().filter(func(z): return z.kind == "cooldown_changed")
+		check(changes.size() == 2 and changes.all(func(z): return z.at_usec == 10_500_000 and z.seconds == 2 and z.label == "风过无尘"), "thaw records both delays")
+		var totals: Dictionary = s.replay.snapshot().team_metrics[0]
+		check(totals.get("cooldown_delayed_count") == 2 and totals.get("cooldown_delayed") == 4, "only settled thaw delays enter replay")
 
 func test_knowledge() -> void:
 	check(registry.library.books.size()==35 and registry.library.spells.size()==56,"35 books / 56 spells registered")
@@ -183,6 +282,34 @@ func cast_with_roots(suffix: String, choice: String, roots: Array) -> BattleSimu
 	var track: Dictionary = registry.library.spell_timelines.get(id, {})
 	sim.advance(float(track.get("command_usec", track.get("impact_usec",0))) / 1000000.0)
 	return sim
+
+func test_command_followup_roots() -> void:
+	# The paid follow-up uses the already adjusted command strike, then checks its own root.
+	var full_hit := 0.0
+	for roots in [["metal","wind"],["metal"],["wind"],[]]:
+		var p := actor("hero")
+		var e := actor("enemy")
+		p.roots=roots
+		check(p.inventory.add_item("blade","base.map_item.qingshi_short_sword",Vector2i(0,4)),"equip command weapon")
+		for spell: String in ["metal_06","wind_06"]:
+			var d: Dictionary=registry.library.spells["base.spell."+spell]
+			learn(p,d.book_id,int(d.learned_at_book_level)+1)
+			check(p.inventory.add_item(spell,d.id,Vector2i(0 if spell=="metal_06" else 5,0)),"equip "+spell)
+		var sim := BattleSimulation.new([p],[e],registry)
+		check(sim.start(),"start command with follow-up")
+		sim.timeline.set_all(p,false)
+		sim.timeline.set_all(e,false)
+		sim.advance(10.0)
+		sim.t01.forced_rolls.assign([0.0,.99,0.0,.99,0.0,.99])
+		check(sim.timeline.request("metal_06"),"request command "+str(roots))
+		var timeline: Dictionary=registry.library.spell_timelines["base.spell.metal_06"]
+		sim.advance(float(timeline.command_usec)/1000000.0)
+		var hit: float=e.maximum("hp")-e.hp
+		if roots.size()==2: full_hit=hit
+		check(hit>0 and is_equal_approx(hit,full_hit*(1.0 if "metal" in roots else 0.5)),"command checks metal "+str(roots))
+		sim.advance(0.11)
+		var extra: float=e.maximum("hp")-e.hp-hit
+		check(sim.state.item_runtime.wind_06.activation_count==1 and is_equal_approx(extra,hit*(0.5 if "wind" in roots else 0.25)),"follow-up checks wind once "+str(roots))
 
 func test_cross_root() -> void:
 	var both := ["wood", "fire"]
@@ -290,7 +417,7 @@ func test_review_revisions() -> void:
 		check(text.contains("修炼点") and text.contains("修炼度升重") and not text.contains("赢得战斗"),"mechanical description identifies site cultivation requirement "+id)
 		if id.ends_with("_02"):
 			check(text.begins_with("属性总纲（习得生效）") and text.contains("学会相关强化后生效"), "general book heading matches its learned passive: " + id)
-	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_02").combat).contains("连携系统开放后可用"),"deferred options visible as preview only")
+	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_02").combat).contains("连携系统将在后续版本开放"),"deferred options visible as preview only")
 	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_03").combat).contains("【学成常驻】"),"specialization persistent label")
 	check(CultivationDescription.book(registry.get_item("base.cultivation_book.wood_04").combat).contains("【上阵生效】"),"combat book explains independent spells")
 
@@ -337,6 +464,78 @@ func test_cleansing_wind(lightness: int, capped: bool, hit: bool, surviving_new_
 		sim.timeline.set_mode("cleanse", true)
 		sim.advance(0.4)
 		check(sim.state.item_runtime.cleanse.activation_count == 2 and sim.timeline.remaining("spear") == 1_600_000 and sim.timeline.remaining("bow") == 1_100_000, "next automatic cast uses board order after a targeted manual cast")
+
+func test_control_refresh() -> void:
+	for gap in [600_000, 1_800_000]:
+		var sim := battle()
+		var target: PartyMemberState = sim.state.teams[1][0]
+		var line := sim.timeline
+		line.apply_control(target, "root", "weapons", 2_000_000, "first", 0)
+		sim.advance(gap / 1e6, true)
+		line.apply_control(target, "root", "weapons", 1_000_000, "second", gap)
+		var until := maxi(2_000_000, gap + 1_000_000)
+		check(line.weapon_root(target, gap).source == ("first" if gap == 600_000 else "second"), "the longer root owns the clock")
+		sim.advance((until - gap) / 1e6 + .2, true)
+		var ended := sim.drain_events().filter(func(ev): return ev.kind == "status_expired" and ev.status == "定身")
+		check(ended.size() == 1 and ended[0].at_usec == until and line.remaining("enemy_weapon") == 5_300_000, "one expiry, no rotation while rooted")
+	for scope in ["all", "enemy_weapon"]:
+		for duration in [2_000_000, 4_000_000]:
+			var sim := battle()
+			var target: PartyMemberState = sim.state.teams[1][0]
+			sim.timeline.apply_control(target, "freeze", scope, 3_000_000, "first", 0)
+			sim.advance(.5, true)
+			sim.timeline.apply_control(target, "freeze", scope, duration, "next", 500_000)
+			var expected := 3_000_000 + int(duration) if scope == "all" else maxi(3_000_000, 500_000 + duration)
+			check(sim.timeline.controls.values()[0].until == expected, "only full-board freezes accumulate")
+	var tax := battle("base.spell.earth_07")
+	var caster: PartyMemberState = tax.state.teams[0][0]
+	var other: PartyMemberState = tax.state.teams[1][0]
+	tax.advance(10.1, true)
+	check(not tax.timeline.pending_tax(other).is_empty(), "tax ready before silence")
+	tax.timeline.apply_control(caster, "silence", "spells", 3_000_000, other.id, tax.state.time_usec)
+	tax.advance(12.999999, true)
+	check(tax.timeline.pending_tax(other).is_empty(), "no ready indication before full cooldown")
+	tax.advance(.000001, true)
+	check(not tax.timeline.pending_tax(other).is_empty(), "tax re-arms at the deadline")
+	check(tax.request_retreat(), "retreat with a prepared spell")
+	tax.advance(3, true)
+	check(tax.cultivation.prepared(caster, "tax_cast", tax.state.time_usec).is_empty(), "no trigger after combat")
+	check(tax.state.is_finished() and not tax.state.item_runtime.spell.prepared and tax.timeline.remaining("spell") == 0, "no prepared spell or cooldown after combat")
+
+func test_tick_amounts() -> void:
+	var sim := battle()
+	var p: PartyMemberState = sim.state.teams[0][0]
+	var e: PartyMemberState = sim.state.teams[1][0]
+	learn(p, "base.cultivation_book.wood_02", 5, "生杀并济")
+	learn(p, "base.cultivation_book.water_02", 5, "玄水两仪")
+	p.hp = 100
+	p.stamina = 100
+	p.spirit = 100
+	for status in ["缠绕", "寒霜"]: sim.t01.apply_status(e, status, 3, p, 0)
+	for status in ["生机", "润脉"]: sim.t01.apply_status(p, status, 1, p, 0)
+	sim.advance(1, true)
+	check(p.hp == 101.1 and p.stamina == 101.1 and p.spirit == 101.1, "last layer keeps its paired bonus")
+	var wet := battle()
+	p = wet.state.teams[0][0]
+	p.stamina = p.maximum("stamina") - .5
+	p.spirit = 10.2
+	wet.t01.apply_status(p, "润脉", 1, p, 0)
+	wet.advance(1, true)
+	check(p.spirit == 11.5 and p.stamina == p.maximum("stamina"), "round only after one overflow transfer")
+	for branch in ["封灵", "困体"]:
+		var s := battle("base.spell.water_06", branch)
+		e = s.state.teams[1][0]
+		s.advance(6.1, true)
+		s.t01.forced_rolls.assign([.01, .99, .01, .99])
+		check(s.timeline.request("spell"), "cast " + branch)
+		s.advance(1.8, true)
+		check(s.t01.layers(e, "枯脉") == 3, "one wither tick")
+		var key := "spirit" if branch == "封灵" else "stamina"
+		e.set(key, 10.2)
+		s.drain_events()
+		s.advance(1, true)
+		var events := s.drain_events().filter(func(ev): return ev.kind == "resource_drained" and ev.resource == key)
+		check(e.get(key) == 6.5 and events.size() == 1 and events[0].value == 3.7, "rounded balance and actual drain agree: " + branch)
 
 func test_modes_controls() -> void:
 	var sim := battle("base.spell.metal_01")
@@ -462,6 +661,9 @@ func test_cooldown_target() -> void:
 		check(sim.state.teams[0][0].spirit == before - 8, "two casts paid")
 		var hits := sim.drain_events().filter(func(e): return e.kind == "spell_impact")
 		check(hits.size() == 2 and hits.all(func(e): return e.target_entry.instance_id == target and e.enemy_item == enemy), "both impacts use chosen instance")
+		var stats: Dictionary = sim.replay.item("spell").metrics
+		var key := "cooldown_delayed" if enemy else "cooldown_shortened"
+		check(stats.get(key + "_count") == 2 and stats.get(key) == 2 * absi(delta) / 1000000.0, "manual and auto changes " + branch)
 
 func finish() -> void:
 	print("CULTIVATION CHECKS %d; FAILURES %d" % [checks,failures.size()])
@@ -605,9 +807,10 @@ func test_command_weapon() -> void:
 	check(not rooted.timeline.request("spell", "weapon"), "rooted weapon cannot be commanded")
 	var bow := battle("base.spell.metal_06", "疾御", "base.map_item.expansion_huixiangong")
 	bow.advance(6)
-	check(not bow.timeline.request("spell", "weapon"), "external cooldown immunity while recharging")
-	bow.advance(1)
-	check(bow.timeline.request("spell", "weapon"), "ready weapon needs no external cooldown change")
+	bow.t01.forced_rolls=[1.0]
+	check(bow.timeline.remaining("weapon")==1_000_000 and bow.timeline.request("spell","weapon"), "command can advance the recharging bow")
+	bow.advance(.933334)
+	check(bow.state.item_runtime.weapon.activation_count==1 and bow.timeline.remaining("weapon")==4_000_000, "commanded miss shortens the next bow cycle")
 	var pair := battle("base.spell.metal_06")
 	var owner: PartyMemberState = pair.state.teams[0][0]
 	check(owner.inventory.add_item("selected", "base.map_item.t01_0042", Vector2i(3,3)), "second command target")
@@ -797,6 +1000,79 @@ func test_command_draw() -> void:
 	p.stamina=1.3
 	check(waiting.timeline.has_future_action("spell",waiting.state.time_usec) and waiting.timeline.request("spell"),"a cheaper available target can still act during entry")
 
+func test_paused_command() -> void:
+	for control in ["root", "paralyze", "freeze"]:
+		var sim := battle("base.spell.metal_06")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		p.stamina = 1
+		p.spirit = 3
+		e.stamina = 0
+		e.hp = 7
+		sim.advance(8)
+		sim.t01.forced_rolls.assign([.01, .99])
+		check(sim.timeline.request("spell", "weapon"), "prepay last strike")
+		var at := sim.state.time_usec
+		match control:
+			"root": sim.timeline.apply_control(p, "root", "weapons", 2_000_000, "test", at)
+			"paralyze": sim.t01.paralyze_until(p, at, at + 2_000_000)
+			"freeze": sim.t01.freeze(p, 2_000_000, at)
+		sim.advance(1)
+		var manager := GameManager.new()
+		manager.registry = registry
+		manager.party.assign([p])
+		manager.simulation = sim
+		manager.use_saved_loadout = false
+		manager.loadout_save_path = ""
+		manager.toggle_pause()
+		check(manager.set_adjustment(true), "edit paused board")
+		for x in [2, 4]:
+			check(manager.unequip(0, "weapon") and sim.cultivation.pending_impacts == 0, "detach cancels held strike")
+			check(manager.equip("weapon", 0, Vector2i(x, 3)), "restore same unit")
+			check(sim.cultivation.pending_impacts == 1, "exactly one held command after restore " + control)
+		manager.toggle_pause()
+		sim.advance(2)
+		check(sim.state.result == "victory" and sim.state.time_usec == 10_000_000, "wait for final weapon " + control)
+		manager.free()
+
+func test_melt_primary_fire() -> void:
+	for code in ["expansion_liangyifenren", "t01_0029", "qingshi_short_sword"]:
+		for armor in [4, 100]:
+			var sim := battle("", "", "base.map_item." + code)
+			var p: PartyMemberState = sim.state.teams[0][0]
+			var e: PartyMemberState = sim.state.teams[1][0]
+			learn(p, "base.cultivation_book.fire_03", 1, "熔痕")
+			sim.t01.apply_status(e, "破甲", 1, p, 0)
+			sim.advance(7)
+			e.armor = armor
+			if code == "qingshi_short_sword":
+				sim.t01.apply_status(p, "附炎", 2, p, sim.state.time_usec)
+			sim.t01.forced_rolls.assign([.01, .99])
+			check(sim.timeline.request("weapon") and e.armor < armor, "strike armor")
+			# Four armor is exhausted by the water part before the fire part lands.
+			var refresh: bool = code == "t01_0029" or (code == "expansion_liangyifenren" and armor == 100)
+			check(e.combat_statuses["破甲"].next == (17_000_000 if refresh else 10_000_000), "melt from primary fire only " + code)
+			sim.advance(3)
+			check(e.combat_statuses.has("破甲") == refresh, "old decay deadline after melt")
+
+func test_command_training_charge() -> void:
+	for hit in [true, false]:
+		var p := actor("test.actor.player")
+		learn(p, "base.cultivation_book.metal_05", 3)
+		check(p.inventory.add_item("weapon", "base.map_item.expansion_mingguchui", Vector2i(2,3)), "equip hammer")
+		check(p.inventory.add_item("spell", "base.spell.metal_06", Vector2i.ZERO), "equip command")
+		var sim := CultivationTraining.new(p, registry)
+		sim.timeline.set_all(p, false)
+		check(sim.start(), "start command practice")
+		sim.advance(8)
+		sim.t01.forced_rolls.assign([.01 if hit else .99, .99])
+		check(sim.timeline.request("spell", "weapon"), "synchronous command")
+		check(sim.item_rules.unit("weapon").get("charge", false) == (not hit), "use charge on current hit, retain on miss")
+		var damage := sim.drain_events().filter(func(e): return e.kind == "damage")
+		check((damage.size() == 1 and is_equal_approx(damage[0].value, 22.4)) if hit else damage.is_empty(), "boost first swing")
+		var payments := sim.take_payments()
+		check(payments.size() == 2 and payments[0].spirit == 3 and payments[1].stamina == 1.5 and payments[1].spirit == .5, "practice credits each payment once")
+
 func test_intrinsic_union() -> void:
 	for missed: bool in [false,true]:
 		var sim := battle("base.spell.metal_08","","base.map_item.t01_0030")
@@ -871,6 +1147,122 @@ func test_water_balance_snapshot() -> void:
 		sim.advance(.47)
 		check(is_equal_approx(hp-e.hp,34.3 if frost else 14.5),"water balance uses only prior frost")
 		check(sim.t01.layers(e,"寒霜")==(0 if frost else 2),"unchanged freeze consumption")
+
+func test_flame_flight() -> void:
+	for mode in ["late", "intercept", "miss", "烈火", "蓄炎"]:
+		var sim := battle("base.spell.fire_01")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		e.armor_type_sources = {"test":"轻甲"}
+		if mode in ["烈火","蓄炎"]:
+			p.set_cultivation_rank("base.cultivation.qi_refining")
+			p.definition.cultivation_layer = 10
+			learn(p,"base.cultivation_book.fire_02",1,mode)
+		sim.advance(10)
+		if mode == "miss": learn(p,"base.cultivation_book.fire_03",1,"余焰")
+		if mode != "late": check(sim.t01.apply_status(p,"附炎",10,p,sim.state.time_usec),"seed flame "+mode)
+		if mode == "intercept":
+			var spirit := p.spirit
+			p.spirit = 0
+			check(not sim.timeline.request("spell") and sim.t01.layers(p,"附炎")==10,"unpaid spell cannot reserve flame")
+			p.spirit = spirit
+		sim.drain_events()
+		sim.t01.forced_rolls.assign([.999 if mode == "miss" else 0.0,.99,0.0])
+		check(sim.timeline.request("spell") and sim.t01.layers(p,"附炎")==0,"reserve at launch "+mode)
+		sim.advance(.1)
+		if mode == "intercept": check(sim.timeline.request("weapon"),"weapon between launch and contact")
+		if mode == "late":
+			sim.t01.apply_status(e,"破甲",10,p,sim.state.time_usec)
+			e.armor = 10
+		sim.t01.apply_status(p,"附炎",4,p,sim.state.time_usec)
+		sim.advance(.31)
+		var events := sim.drain_events()
+		var hits := events.filter(func(ev): return ev.kind=="damage").map(func(ev): return ev.value)
+		var expected := {"late":[2.0],"intercept":[6.0,13.2,11.0],"miss":[],"烈火":[13.2,10.0],"蓄炎":[13.2,11.0]}
+		check(hits == expected[mode] and sim.t01.layers(p,"附炎")==(9 if mode=="miss" else 4),"outgoing snapshot, live armor "+mode)
+		var log := BattleLog.new()
+		log.bind(sim.state.teams)
+		log.consume(events,registry,false)
+		var spent := log.rows.filter(func(row): return "附炎消耗10层" in row.notes)
+		if mode == "late": check(spent.is_empty() and e.armor==0,"no late resonance, charge or stale armor")
+		else: check(spent.size()==1 and spent[0].item_id=="base.spell.fire_01" and spent[0].miss.is_empty()==(mode!="miss"),"one consumption on contact row "+mode)
+
+func test_counter_before_chase() -> void:
+	for mode in ["chase","paid","reflect","survive"]:
+		var p := actor("test.attacker")
+		var e := actor("test.defender")
+		check(p.inventory.add_item("weapon","base.map_item.qingshi_short_sword",Vector2i.ZERO),"equip sword")
+		if mode == "paid":
+			learn(p,"base.cultivation_book.wind_05",4)
+			check(p.inventory.add_item("wind","base.spell.wind_06",Vector2i(4,0)),"equip chase")
+		var charged: bool = mode in ["reflect","survive"]
+		var shield := "t01_0076" if charged else "expansion_huijidun"
+		e.definition.innate_armor_type = "重甲"
+		check(e.inventory.add_item("shield","base.map_item."+shield,Vector2i.ZERO),"equip "+shield)
+		var sim := BattleSimulation.new([p],[e],registry)
+		check(sim.start(),"ready shield "+mode)
+		sim.timeline.set_all(p,false)
+		sim.timeline.set_all(e,false)
+		sim.advance(16)
+		p.hp = .2 if mode=="reflect" else 1.0
+		e.hp = 7
+		e.armor = 0
+		if mode != "paid": sim.t01.apply_status(e,"失衡",4,p,sim.state.time_usec)
+		var stamina := e.stamina
+		var spirit := p.spirit
+		sim.t01.forced_rolls.assign([0.0,.9,0.0,0.0,0.0])
+		check(sim.timeline.request("weapon"),"attack "+mode)
+		sim.advance(.15)
+		if mode == "survive":
+			check(p.hp==.8 and e.hp==0,"survives reflection and follows up")
+		else:
+			check(p.hp==0 and e.hp==2.2 and p.spirit==spirit,"lethal counter prevents chase and payment "+mode)
+			check(stamina-e.stamina==(0 if charged else 2),"counter fee once "+mode)
+
+func test_shield_counter_total() -> void:
+	for kind in ["derived","dot","counter","marks"]:
+		var sim := battle()
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		learn(e,"base.cultivation_book.thunder_03",5,"雷罡反震")
+		e.thunder_shields.assign([5.0,50.0])
+		p.armor_type_sources = {"test":"轻甲"}
+		e.armor_type_sources = {"test":"轻甲"}
+		p.hp = 20 if kind=="marks" else 6
+		e.hp = 10
+		sim.t01.forced_rolls.assign([0.0,.9,0.0])
+		if kind == "marks":
+			sim.t01.apply_status(e,"锋痕",20,p,0)
+			sim.t01.attack_item(p,e,sim._definitions.weapon,{"value":2,"damage_type":"法术型"},0,{"kind":"active"})
+			check(p.hp==13.4 and e.thunder_shields==[41.8],"reflect half of 1.2 + 12 once")
+		else:
+			sim.t01.damage(p,e,30,"法术型","base.element.none",0,{"kind":kind},false,{"special":true})
+			check(p.hp==0 and e.hp==10 and e.thunder_shields==[37.0],"reflect 5+13 before HP "+kind)
+
+func test_extra_armor_replay() -> void:
+	for mode in ["ice","low","melt","screen"]:
+		var sim := battle("base.spell.fire_06") if mode=="melt" else battle("base.spell.water_02","裂冰")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		e.armor_type_sources = {"test":"轻甲"}
+		e.armor = 2 if mode=="low" else 55
+		if mode=="melt": sim.t01.apply_status(e,"破甲",10,p,0)
+		if mode=="screen":
+			e.sword_screen = {"value":5.0,"absorption":.4,"counter":15.0}
+			p.hp = 1
+		sim.t01.forced_rolls.assign([0.0,0.0])
+		var item: ItemData = sim._definitions.spell
+		var spell := sim.cultivation.data(p,item)
+		var src := sim.t01.item_source("spell")
+		src.kind = "active"
+		var result := sim.cultivation.spell_attack(p,e,item,spell,src,0)
+		var events := sim.drain_events()
+		var metrics: Dictionary = sim.replay.item("spell").metrics
+		var expected: float = {"ice":33.8,"low":26.0,"melt":24.8,"screen":5.0}[mode]
+		check(is_equal_approx(result.effective,expected) and is_equal_approx(metrics.get("damage_total",0),expected),"skill and replay total "+mode)
+		check(metrics.get("hits",0)==1 and metrics.get("attack_hits",0)==1,"one attack hit "+mode)
+		var extra := events.filter(func(ev): return ev.kind=="armor_only")
+		check(extra.size()==(1 if mode in ["ice","melt"] else 0),"only positive extra armor "+mode)
 
 func test_melt_counter() -> void:
 	for armor: float in [100.0,24.0]:
@@ -1021,7 +1413,7 @@ func test_element_sources() -> void:
 	caster.armor = 0
 	sim.t01.forced_rolls.assign([0.0])
 	var strike := sim.t01.attack_item(enemy,caster,wings,wings.effects[0],0,{"kind":"active"})
-	check(is_equal_approx(strike.hp_loss,10.8),"metal organ against wooden player defense")
+	check(caster.armor_type == "无甲" and is_equal_approx(strike.hp_loss,13.0),"metal organ against unarmored wooden shield defense (9 x 1.2 x 1.2)")
 	enemy.armor = 4
 	var talisman := registry.get_item("base.map_item.talisman_chiyanfu")
 	sim.t01.forced_rolls.assign([0.0])
@@ -1036,10 +1428,11 @@ func test_element_sources() -> void:
 	caster = isolated.state.teams[0][0]
 	enemy = isolated.state.teams[1][0]
 	caster.set_cultivation_rank("base.cultivation.qi_refining")
+	caster.definition.cultivation_layer = 10 # This damage fixture needs five 附炎 and ten 破甲.
 	enemy.set_cultivation_rank("base.cultivation.qi_refining")
 	enemy.armor_type_sources = {"test":"轻甲"}
 	enemy.defense_element = "base.element.wood"
-	for row in [["t01_0029",10.6],["expansion_chisuideng",7.2],["throwable_chizonghuoji",43.2]]:
+	for row in [["t01_0029",9.6],["expansion_chisuideng",7.2],["throwable_chizonghuoji",43.2]]:
 		var item := registry.get_item("base.map_item."+row[0])
 		isolated.t01.forced_rolls.assign([0.0,0.99])
 		var hit := isolated.t01.attack_item(caster,enemy,item,item.effects[0],0,{"kind":"active"})
@@ -1049,7 +1442,7 @@ func test_element_sources() -> void:
 	isolated.t01.forced_rolls.assign([0.0,0.99])
 	var sword := registry.get_item("base.map_item.t01_0029")
 	var mixed := isolated.t01.attack_item(caster,enemy,sword,sword.effects[0],0,{"kind":"active"})
-	check(is_equal_approx(mixed.hp_loss,19.6),"fire sword 10.6 + enchantment 4 + flame 5, statuses get no counter")
+	check(is_equal_approx(mixed.hp_loss,18.6),"fire sword 9.6 + enchantment 4 + flame 5, statuses get no counter")
 	isolated.t01.apply_status(enemy,"破甲",10,caster,0)
 	enemy.armor = 200
 	var bypass := isolated.t01.damage(caster,enemy,100,"法术型","base.element.fire",0,{},true,{})
@@ -1065,7 +1458,7 @@ func test_element_sources() -> void:
 	var split := registry.get_item("base.map_item.expansion_liangyifenren")
 	isolated.t01.attack_item(caster,enemy,split,split.effects[0],0,{"kind":"active"})
 	var halves := isolated.drain_events().filter(func(e): return e.kind=="damage")
-	check(halves.map(func(e): return e.value)==[7.0,10.6,3.5,5.3],"water disadvantage and fire advantage stay separate on follow-up")
+	check(halves.map(func(e): return e.value)==[6.4,9.6,3.2,4.8],"water disadvantage and fire advantage stay separate on follow-up")
 	enemy.armor = 50
 	enemy.barrier = 100
 	isolated.t01.forced_rolls.assign([0.0])
@@ -1322,16 +1715,16 @@ func test_attribution_and_weights() -> void:
 	p.inventory.add_item("earlier_shield",shield.id,Vector2i.ZERO)
 	p.inventory.add_item("later_body",body.id,Vector2i(0,1))
 	sim.t01.refresh_equipment(p)
-	check(p.armor_type=="重甲","all weighted scores tied: earlier shield wins row scan")
+	check(p.armor_type=="轻甲","earlier shield cannot affect body classification")
 	check(p.defense_element=="base.element.none","equal element weights independently scan NONE first")
 	p.inventory.take("later_body")
 	var other := ItemData.new({"id":"test.armor.other","name":"测试轻盾","type":"armor","category":"armor","tags":[],"effects":[],"size":[2,1],"cooldown":0,"armor_type":"轻甲","armor_slot":"盾"})
 	registry._items[other.id]=other
 	p.inventory.add_item("other",other.id,Vector2i(2,0))
 	sim.t01.refresh_equipment(p)
-	check(not p.armor_choice_required and p.armor_type=="重甲","complete tie resolves automatically by row scan")
+	check(not p.armor_choice_required and p.armor_type=="无甲","shields without body armor resolve as unarmored")
 	p.armor_choice="轻甲"; sim.t01.refresh_equipment(p)
-	check(not p.armor_choice_required and p.armor_type=="重甲","legacy manual choice does not override weighted selection")
+	check(not p.armor_choice_required and p.armor_type=="无甲","legacy manual choice cannot override unarmored without body armor")
 	for lethal: bool in [true,false]:
 		var mixed := battle()
 		p=mixed.state.teams[0][0]; e=mixed.state.teams[1][0]
@@ -1421,7 +1814,7 @@ func test_passives_and_recovery() -> void:
 	poison.t01.apply_status(e,"毒蚀",10,p,0)
 	poison.advance(1)
 	check(is_equal_approx(e.maximum("hp")-e.hp,13),"poison30 percent specialization unaffected by weakness")
-	check(is_equal_approx(poison.t01.adjusted_damage(p,e,100,"钝击","base.element.none",2_000_000,{"kind":"active"},true),90),"weakness direct reduction20 percent")
+	check(is_equal_approx(poison.t01.adjusted_damage(p,e,100,"钝击","base.element.none",2_000_000,{"kind":"active"},true),100),"weakness direct reduction20 percent")
 	var thunder := battle()
 	p=thunder.state.teams[0][0]
 	learn(p,"base.cultivation_book.thunder_03",4,"雷罡凝实")

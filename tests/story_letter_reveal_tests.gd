@@ -41,8 +41,9 @@ func run() -> void:
 	root.add_child(doc)
 	doc.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	doc.continued.connect(func(): confirmations += 1)
-	var pages: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/qinglan_departure.json")).scenes.letters.documents
-	for key: String in ["2","4"]:
+	var letters := QinglanDepartureQuest.event("letters")
+	var pages: Dictionary = letters.documents
+	for key: String in ["3","6"]:
 		var page: Dictionary = pages[key]
 		doc.present(page,true)
 		var tween: Tween = doc._reveal_tween
@@ -72,7 +73,7 @@ func run() -> void:
 		await shot(key+"-complete")
 		doc.hide()
 	for phase in ["paper","body","button"]:
-		doc.present(pages["2"],true)
+		doc.present(pages["3"],true)
 		var writing: Tween = doc._reveal_tween
 		writing.pause()
 		await process_frame
@@ -85,19 +86,22 @@ func run() -> void:
 		check(doc.panel.modulate.a==1 and doc.title.visible_characters==-1 and doc.body.visible_characters==-1 and doc.action.modulate.a==1,"all page content visible "+phase)
 		doc.hide()
 	# Immediate item reading and the small prologue ending retain their behavior.
-	doc.present(pages["2"])
+	doc.present(pages["3"])
 	check(doc.can_continue() and doc._reveal_tween==null and doc.body.visible_characters==-1,"non-story reading stays immediate")
-	doc.present(pages["8"],true)
+	doc.present(pages["11"],true)
 	check(doc.can_continue() and doc.action.text=="结束" and doc._reveal_tween==null,"small ending does not animate")
-	doc.present(pages["4"],true)
+	doc.present(pages["6"],true)
 	var canceled: Tween = doc._reveal_tween
 	doc.hide()
 	check(not canceled.is_valid() and doc._reveal_tween==null,"hide cancels obsolete animation")
-	doc.present(pages["2"],true)
+	doc.present(pages["3"],true)
 	doc._reveal_tween.custom_step(60)
 	doc.action.pressed.emit()
 	check(confirmations==1,"ready button confirms once")
 	doc.queue_free()
-	await process_frame
+	# The last confirmation plays the shared click. Drain it before SceneTree quits.
+	var audio: AudioStreamPlayer = root.get_node("UiButtonAudio").player
+	audio.stop()
+	await create_timer(0.1).timeout
 	print("STORY_LETTER_REVEAL: %d checks; %d failures"%[checks,failures])
 	quit(1 if failures else 0)

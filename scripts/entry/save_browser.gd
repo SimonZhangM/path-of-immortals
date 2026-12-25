@@ -36,7 +36,7 @@ var _overwrite_path := ""
 var delete_dialog: MapExitDialog
 var _delete_path := ""
 var _config: Dictionary
-var _song := SystemFont.new()
+var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 var _bold := FontVariation.new()
 var _detail_font: Font = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 var _images: Dictionary = {}
@@ -49,7 +49,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_song.font_names = PackedStringArray(["SimSun","宋体","Noto Serif CJK SC","serif"])
 	_bold.base_font = _song
 	_bold.variation_embolden = 0.8
 	_config = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
@@ -57,12 +56,15 @@ func _ready() -> void:
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.size = Vector2(_config.source_size[0],_config.source_size[1])
 	add_child(canvas)
-	_image(load(_config.frame),Rect2(Vector2(0,float(_config.frame_offset_y)),canvas.size),canvas)
+	var frame := _image(load(_config.frame),Rect2(Vector2(0,float(_config.frame_offset_y)),canvas.size),canvas)
+	var frame_material := ShaderMaterial.new()
+	frame_material.shader = preload("res://scripts/entry/save_detail_frame.gdshader")
+	frame.material = frame_material
 	list = ScrollContainer.new()
 	list.position = _rect(_config.list_rect).position
-	list.size = _rect(_config.list_rect).size
+	list.size = _rect(_config.list_rect).size + Vector2(16, 0)
 	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	list.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(list)
 	canvas.add_child(list)
 	rows = VBoxContainer.new()
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -75,7 +77,9 @@ func _ready() -> void:
 	chapter_label = _label("",_detail_rect(_config.chapter_rect),int(_config.chapter_font_size),true,canvas)
 	calendar_label = _label("",_detail_rect(_config.calendar_rect),int(_config.calendar_font_size),true,canvas)
 	for index in _config.detail_labels.size():
-		var y := float(_config.detail_centers_y[index])+float(_config.frame_offset_y)-22
+		var center_y := float(_config.detail_centers_y[index])+float(_config.frame_offset_y)
+		_add_detail_icon(index,center_y)
+		var y := center_y-22
 		var field := _label(_config.detail_labels[index],Rect2(_config.detail_label_x,y,125,44),25,false,canvas)
 		field.name = "DetailLabel%d" % index
 		field.add_theme_font_override("font",_detail_font)
@@ -179,10 +183,20 @@ func _rect(value: Array) -> Rect2:
 	return Rect2(value[0],value[1],value[2],value[3])
 
 func _detail_rect(value: Array) -> Rect2:
-	# These captions align with ornaments/icons baked into the shifted main frame.
+	# These captions align with the ornaments on the shifted main frame.
 	var rect := _rect(value)
 	rect.position.y += float(_config.frame_offset_y)
 	return rect
+
+func _add_detail_icon(index: int, center_y: float) -> void:
+	var spec: Dictionary = _config.detail_icons[index]
+	var texture := _texture(spec.texture)
+	if texture == null: return
+	var dimensions := texture.get_size() * (float(spec.size) / maxf(texture.get_width(),texture.get_height()))
+	var center := Vector2(_config.chapter_first_character_center_x,center_y-1)
+	var icon := _image(texture,Rect2(center-dimensions*0.5,dimensions),canvas)
+	icon.name = "DetailIcon%d" % index
+	icon.modulate = Color(1.0,1.035,1.0)
 
 func _image(texture: Texture2D, rect: Rect2, parent: Node) -> TextureRect:
 	var image := TextureRect.new()

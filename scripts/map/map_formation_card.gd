@@ -11,6 +11,7 @@ func enable_edit() -> void:
 	edit_button = Button.new()
 	edit_button.name = "EditFormation"
 	edit_button.tooltip_text = "修改阵型"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(edit_button)
 	edit_button.focus_mode = Control.FOCUS_NONE
 	edit_button.mouse_filter = Control.MOUSE_FILTER_STOP
 	edit_button.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS

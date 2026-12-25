@@ -20,11 +20,14 @@ func run()->void:
 	check(registry.load_base_content(),"registry")
 	check(MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag")).error.is_empty(),"catalog")
 	if not failures.is_empty():finish();return
+	test_stack_history()
 	test_sources()
 	test_shields()
 	test_events_and_format()
 	test_contribution_totals()
+	test_special_metrics()
 	test_command_costs()
+	test_prepaid_weapon_replay()
 	test_derived_and_passive()
 	test_support_and_replacement()
 	var training:=CultivationTraining.new(actor("test.training"),registry)
@@ -33,6 +36,44 @@ func run()->void:
 	check(not training.replay_enabled and training.replay.snapshot().items.is_empty(),"non-combat training does not collect battle history")
 	print("REPLAY: %d checks, %d failures"%[checks,failures.size()])
 	quit(0 if failures.is_empty() else 1)
+
+func test_stack_history() -> void:
+	for uses in [1, 2]:
+		var reference := {}
+		for split in [false, true]:
+			var hero := actor("hero")
+			var foe := actor("foe")
+			var bag := hero.inventory
+			var item := "base.map_item.t01_0026"
+			check(bag.add_item("first", item, Vector2i.ZERO), "first dose")
+			var extra := {"instance_id":"other", "item_id":item, "units":[{"id":"other","uses_left":1}]}
+			check(bag.put(extra, Vector2i.ZERO) == "first", "stack second dose")
+			check(foe.inventory.add_item("same", item, Vector2i.ZERO), "independent opposing stack")
+			var sim := BattleSimulation.new([hero], [foe], registry, [], [], false, 559)
+			hero.hp -= 30
+			check(sim.start(), "stack battle starts")
+			var stream: Array[Dictionary] = []
+			for tick in 60:
+				sim.advance(0.5)
+				if split: stream.append_array(sim.drain_events())
+				if bag.get_instance("first").get("units", []).size() == 2 - uses: break
+			if not sim.state.is_finished():
+				foe.hp = 0
+				sim.advance(0)
+			stream.append_array(sim.drain_events())
+			var stats := sim.replay
+			var row := stats.item("first")
+			check(stats.frozen and row.on_board == (uses == 1), "freeze actual stack presence")
+			check(row.unit_ids == ["first", "other"] and row.metrics.get("rotation") == uses, "retain used units in order")
+			check(stats.item("same").unit_ids == ["same"], "same definition stays separate")
+			if uses == 1:
+				check(row.entry == bag.get_instance("first") and row.entry.units.size() == 1, "remaining dose only")
+			var snapshot := stats.snapshot()
+			snapshot.erase("battle_id")
+			if split:
+				check(reference == {"events":stream, "stats":snapshot}, "event partition preserves entire replay")
+			else:
+				reference = {"events":stream, "stats":snapshot}
 
 func test_sources()->void:
 	var sim:=mixed()
@@ -176,11 +217,13 @@ func test_contribution_totals() -> void:
 	check(row.restore_reasons.stamina == "resource_full", "zero recovery retains the actual cause")
 	check(row.effect_stats["灼烧"].metrics.status_failed == 1 and row.effect_stats["毒蚀"].metrics.status_removed == 1, "failed applications and active removal stay in their effect rows")
 	var supported := 0
+	var eligible := 0
 	for definition: ItemData in registry._items.values():
-		if definition.category not in ["weapon", "armor", "artifact", "pill", "throwable", "spell", "item"]: continue
+		if definition.category not in ["weapon", "armor", "artifact", "pill", "throwable", "spell", "item", "talisman"]: continue
+		eligible += 1
 		var formatted: Array = details.rows(definition, {"metrics": {}}, registry, {})
 		if not formatted.is_empty() and formatted[0].key == details.primary_metric(definition): supported += 1
-	check(supported > 100, "all registered combat item types produce a stable primary row")
+	check(supported == eligible and eligible > 0, "all registered combat item types produce a stable primary row")
 	print("REPLAY_DETAIL_PROFILES: ", supported)
 
 func test_command_costs()->void:
@@ -196,6 +239,24 @@ func test_command_costs()->void:
 		check(a.get("spirit_spent",0)>0 and w.get("stamina_spent",0)>0,"separate actual fees "+spell)
 		check(w.get("rotation",0)==(1 if spell=="base.spell.metal_06" else 0) and a.rotation==1,"only command restarts a weapon cycle "+spell)
 		check(sim.replay.item("spell").participants==["weapon"],"participants retained "+spell)
+
+func test_prepaid_weapon_replay() -> void:
+	for early in [false, true]:
+		var sim := battle("base.spell.metal_06", "", "base.map_item.expansion_liangyifenren")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		if early:
+			add_spell(sim, p, "base.spell.fire_01", "last", Vector2i(6,0))
+			sim.state.teams[1][0].hp = 1
+		sim.advance(8)
+		sim.t01.forced_rolls.assign([.01, .99])
+		check(sim.timeline.request("spell", "weapon"), "prepay split sword")
+		var prepaid := metrics(sim, "weapon")
+		check(prepaid.get("stamina_spent") == 2 and prepaid.get("spirit_spent") == 1 and not prepaid.has("rotation"), "payment recorded before contact")
+		if early: check(sim.timeline.request("last"), "end before commanded weapon")
+		sim.advance(1)
+		var w := metrics(sim, "weapon")
+		check(w.get("stamina_spent") == 2 and w.get("spirit_spent") == 1 and metrics(sim,"spell").get("spirit_spent") == 3, "separate fees recorded exactly once")
+		check(w.get("rotation", 0) == (0 if early else 1) and (sim.state.result == "victory") == early, "only a weapon that actually fired rotates")
 
 func test_derived_and_passive()->void:
 	for status in ["锋痕","附炎","寒霜"]:
@@ -243,3 +304,46 @@ func test_support_and_replacement()->void:
 	sim.cultivation.cast("spell",1)
 	var m:=metrics(sim,"spell")
 	check(m.shield_generated==60 and m.shield_discarded==26 and m.shield_absorbed==4,"real sword screen replacements distinguish generation / discarded / absorbed")
+
+func test_special_metrics() -> void:
+	var details = preload("res://scripts/presentation/battle_replay_details.gd")
+	var expected := {
+		"talisman_chiyanfu":"damage_total", "talisman_liejiafu":"armor_reduced",
+		"talisman_qingefu":"status_removed", "talisman_xujiafu":"armor_granted",
+		"talisman_keleifu":"debuff_apply", "talisman_yundianfu":"buff_apply",
+		"talisman_yuzefu":"stamina_restored", "talisman_xuzhangfu":"shield_absorbed",
+		"expansion_chenglikou":"stamina_restored", "expansion_tingyuxiu":"shield_absorbed",
+		"expansion_luojinzhan":"damage_total", "expansion_chengxinling":"status_removed",
+		"expansion_lixuehu":"spirit_restored", "expansion_canglingpei":"passive",
+	}
+	for id: String in expected:
+		var item := registry.get_item("base.map_item." + id)
+		check(item != null and details.primary_metric(item) == expected[id], "authored purpose " + id)
+	var stats := Stats.new()
+	var batch: Array[Dictionary] = []
+	for seconds: float in [-1.5, -0.5, 0, 0.8, 0.8]:
+		batch.append({"record_sequence":batch.size(), "kind":"cooldown_changed", "seconds":seconds, "instance_id":"a", "side":0})
+	batch.append_array([
+		{"record_sequence":5,"kind":"cooldown_changed","seconds":-2,"instance_id":"b","side":0},
+		{"record_sequence":6,"kind":"cooldown_changed","seconds":1.6,"instance_id":"c","side":1},
+		{"record_sequence":7,"kind":"damage","value":49.5,"instance_id":"d","side":0},
+		{"record_sequence":8,"kind":"armor_reduced","value":8,"instance_id":"d","side":0},
+		{"record_sequence":9,"kind":"armor_reduced","value":12,"instance_id":"e","side":0},
+		{"record_sequence":10,"kind":"resource_cost","hp_cost":4,"instance_id":"f","side":0},
+	])
+	stats.consume(batch)
+	stats.consume(batch)
+	var snapshot := stats.snapshot()
+	var spell := registry.get_item("base.spell.wind_07")
+	var rows: Array = details.rows(spell, stats.item("a"), registry, snapshot)
+	check(rows[0].value == "2次 · 2秒" and rows[1].value == "2次 · 1.6秒", "actual changes counted once in each direction")
+	var rings: Array = details.shares(spell, stats.item("a"), snapshot)
+	check(rings.size() == 2 and rings[0].percent == "50.0%" and rings[1].percent == "100.0%", "seconds by direction and side")
+	check(details.share(spell, stats.item("c"), snapshot).key == "cooldown_delayed", "reverse branch")
+	check(details.share(spell, {"side":0}, {"team_metrics":[{}]}).percent == "—", "no artificial percentage")
+	var mixed_item := registry.get_item("base.map_item.talisman_guanjiafu")
+	rings = details.shares(mixed_item, stats.item("d"), snapshot)
+	check(rings.size() == 2 and rings[0].percent == "100.0%" and rings[1].percent == "40.0%", "damage and reduction denominators")
+	var team: Dictionary = snapshot.team_metrics[0]
+	check(team.damage_total == 49.5 and team.armor_reduced == 20 and team.attack_hits == 1 and team.hp_spent == 4, "direct reductions and payments are never hits or damage")
+	check(details.shares(registry.get_item("base.map_item.talisman_yuzefu"), {}, {})[1].key == "spirit_restored", "dual restoration at zero")

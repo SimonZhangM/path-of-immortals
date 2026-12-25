@@ -10,7 +10,7 @@ func check(ok: bool, label: String) -> void:
 func run() -> void:
 	var scene: Node = load("res://scenes/main/main.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
-	game.loadout_save_path = "res://artifacts/lower-grade-armor-20261129/entry-loadout.json"
+	game.loadout_save_path = "user://lower-grade-armor-entry-test.json"
 	root.add_child(scene)
 	game.set_process(false)
 	for frame in 4: await process_frame
@@ -34,7 +34,7 @@ func run() -> void:
 	game.party[0].armor = 0
 	game.storage.put({"instance_id":"test.entry.light", "item_id":"base.map_item.coarse_cloth_armor", "units":[{"id":"test.entry.light","uses_left":-1,"enhancement_level":1}]})
 	check(game.equip("test.entry.light",0,Vector2i(1,0)), "actual first light insertion")
-	check(game.party[0].armor == 2, "actual light half grant rounds 1.5 to two")
+	check(game.party[0].armor_type == "重甲" and game.party[0].armor == 3, "iron +2 wins the rate tie-break and grants full cloth entry")
 	game.party[0].armor = 0
 	check(game.unequip(0,"test.entry.light") and game.equip("test.entry.light",0,Vector2i(1,0)), "actual light re-equip")
 	check(game.party[0].armor == 0, "actual light physical unit grants only once")

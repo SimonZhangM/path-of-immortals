@@ -16,7 +16,8 @@ const COMPLETED_FLAG := "base.story.prologue.completed"
 const TRAINING_SEEN := "base.story.qinglanchujie.training_introduced"
 const ROAD_SCENES := ["road_departure", "road_signpost", "road_approach"]
 const GARDEN_SCENES := ["garden_visit", "garden_landing", "garden_return"]
-const DIALOGUE_REVISION := 5
+const DIALOGUE_REVISION := 7
+const Reply = preload("res://scripts/quests/story_reply.gd")
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/qinglan_departure.json"))
 
 static func initial() -> Dictionary:
@@ -31,13 +32,46 @@ static func accepted(state: MapLoadoutState) -> bool:
 static func available(state: MapLoadoutState) -> bool:
 	return HomecomingQuest.completed(state) and int(state.growth.realm)>=1
 
+static func battle_error() -> String:
+	const POINT := "base.map.quyu.qinglanzong.point.n31"
+	var location: Variant = data.get("locations", {}).get("trial_intro")
+	if not location is Dictionary or location.get("point_id") != POINT or location.get("map_id") != POINT.get_slice(".point.", 0):
+		return "剧情战斗地点无效。"
+	return MapEventRegistry.story_battle_error(data.get("battle"), PREFIX + "battle", POINT, "base.enemy.shilianmukui", true)
+
 static func configuration_error() -> String:
+	var note: Dictionary = data.scenes.residence.book_note
+	if note.lines.size()<2 or note.plain_page.strip_edges().is_empty(): return "居所翻书对白缺失。"
+	for line: String in note.lines:
+		if line.strip_edges().is_empty(): return "居所眉批不可为空。"
+	var battle_issue := battle_error()
+	if not battle_issue.is_empty(): return battle_issue
 	if data.get("quest_id")!=ID: return "青岚初阶配置无效。"
+	var issue := Reply.configuration_error(data.scenes.letters,data.speakers,["trial","desk"])
+	if not issue.is_empty(): return issue
+	var letters: Dictionary = data.scenes.letters
+	if not letters.get("overnight_caption") is String or letters.overnight_caption.strip_edges().is_empty(): return "家书过夜提示缺失。"
+	if letters.documents.get(str(letters.lines.size()-1),{}).get("layout")!="small": return "缺少序章结束页。"
+	var recipients := []
+	for key: String in letters.documents:
+		var document: Dictionary = letters.documents[key]
+		if not key.is_valid_int() or int(key)<=letters.choice_line or int(key)>=letters.lines.size(): return "家书显示位置无效。"
+		if document.get("layout","")!="small": recipients.append(document.get("recipient",""))
+	if recipients!=["mother","qinghe"]: return "家书收信人或顺序无效。"
+	for key in ["tree","no_crossing","reported","no_message","news","thanks","crossing"]:
+		if not letters.qinghe_variants.get(key) is String or letters.qinghe_variants[key].strip_edges().is_empty(): return "清禾家书缺少对应经历。"
+	if data.scenes.mother.farewell_lines.keys()!=HomecomingQuest.data.scenes.guidance.replies.keys(): return "临行嘱托未对应求学心愿。"
+	if data.clinic_revision_5_tail.size()!=12: return "医馆旧对白位置映射无效。"
+	for line: Variant in data.clinic_revision_5_tail:
+		if not WorldCalendar.integer_between(line,17,mini(data.scenes.clinic.lines.size(),data.scenes.clinic_outing.lines.size())-1): return "医馆旧对白位置映射无效。"
 	var registration: Dictionary = data.scenes.registration
+	var board: Variant = registration.get("completion_reward")
+	if not board is Dictionary or board.get("id")!="base.map_reward.qinglanchujie.registration_board" or board.get("item_id")!="base.map_item.qinglan_board_2" or board.get("quantity")!=1:
+		return "执事堂入门阵盘配置无效。"
 	var line_map: Variant = registration.get("revision_4_line_map")
 	if not line_map is Array or line_map.size()!=15: return "青岚初阶登记对白映射无效。"
 	for index in line_map.size():
-		if not WorldCalendar.integer_between(line_map[index],0,registration.lines.size()-1) or (index>0 and line_map[index]<=line_map[index-1]):
+		if not WorldCalendar.integer_between(line_map[index],0,data.legacy_scenes.registration.lines.size()-1) or (index>0 and line_map[index]<=line_map[index-1]):
 			return "青岚初阶登记对白映射无效。"
 	var access: Dictionary = data.get("map_access",{})
 	if access.get("map_id")!="base.map.quyu.qinglanzong" or access.get("starts_after")!="gate" or not access.get("stages") is Array or access.stages.size()!=3: return "青岚宗分阶段通路配置无效。"
@@ -56,6 +90,11 @@ static func configuration_error() -> String:
 	if not WorldCalendar.integer_between(upgrade.get("after_line"),0,data.scenes.mother.lines.size()-2) or not ContentRegistry._positive_integer(upgrade.get("capacity")): return "母亲储物袋升级配置无效。"
 	var notice: Dictionary = data.scenes.mother.get("notices",{}).get(str(int(upgrade.after_line)+1),{})
 	if notice.get("layout")!="tiny" or not notice.get("text") is String or notice.text.is_empty(): return "母亲储物袋提示缺失。"
+	var demo_notice: Variant = data.scenes.get("letters", {}).get("demo_notice")
+	if demo_notice != null:
+		if not demo_notice is Dictionary or demo_notice.get("layout") != "small": return "试玩版终点提示配置无效。"
+		for key: String in ["title", "body", "button"]:
+			if not demo_notice.get(key) is String or demo_notice[key].strip_edges().is_empty(): return "试玩版终点提示文案缺失。"
 	if not MapLoadoutState.valid_map_location(data.get("trial_rest_location", {})): return "木傀考核休息地点无效。"
 	var rules: Variant = data.get("trial_rules")
 	if not rules is Dictionary or not WorldCalendar.integer_between(rules.get("excellent_seconds"), 1, 60): return "木傀考核优秀用时无效。"
@@ -65,18 +104,20 @@ static func configuration_error() -> String:
 		if not rules.get(key) is String or rules[key].strip_edges().is_empty(): return "木傀考核提示缺失。"
 	var peak_ids := {}
 	for peak: Dictionary in data.exploration.peaks:
-		if peak_ids.has(peak.id) or not MapLoadoutState.valid_map_location({"map_id":peak.map_id,"point_id":peak.point_id}): return "主峰探索配置无效。"
+		if peak_ids.has(peak.id) or not MapLoadoutState.valid_map_location({"map_id":peak.map_id,"point_id":peak.point_id}): return "七峰探索配置无效。"
 		peak_ids[peak.id] = true
 	for location: Dictionary in data.locations.values():
 		if not MapLoadoutState.valid_map_location(location): return "青岚初阶地点无效。"
 	for step: String in data.get("pending_locations",{}):
 		if data.pending_locations[step]!="base.map.quyu.qinglanzong": return "青岚初阶待绑定区域无效。"
 		if data.locations.has(step) and data.locations[step].map_id!=data.pending_locations[step]: return "青岚初阶待绑定地点区域不匹配。"
-	for scene: Dictionary in data.scenes.values():
+	for scene: Dictionary in data.scenes.values()+data.legacy_scenes.values():
 		if not data.locations.has(scene.step) and not data.get("pending_locations",{}).has(scene.step) and not data.get("route_triggers",{}).has(scene.step): return "青岚初阶对白缺少地点声明。"
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "青岚初阶对白与说话人不匹配。"
 		var gender_error := DialogueJournal.female_lines_error(scene)
 		if not gender_error.is_empty(): return gender_error
+		var line_error := HomecomingQuest.prologue_lines_error(scene)
+		if not line_error.is_empty(): return line_error
 		if scene.has("reward"):
 			var reward: Variant = scene.reward
 			if not reward is Dictionary or not str(reward.get("id", "")).begins_with("base.map_reward.") or reward.get("item_id")!=MapGatheringRewards.SPIRIT_STONE_ID or not WorldCalendar.integer_between(reward.get("quantity"),1,10000): return "青岚初阶赠礼配置无效。"
@@ -109,6 +150,7 @@ static func valid(raw: Variant) -> bool:
 	if not raw is Dictionary: return false
 	if not WorldCalendar.integer_between(raw.get("dialogue_revision",0),0,DIALOGUE_REVISION): return false
 	if not WorldCalendar.integer_between(raw.get("line"),0,1000): return false
+	if int(raw.get("dialogue_revision",0))<6 and raw.get("active","") in ["clinic","clinic_outing"] and raw.line>=29: return false
 	if int(raw.get("dialogue_revision",0))<2 and raw.get("active","")=="mother" and int(raw.line)>17: return false
 	if int(raw.get("dialogue_revision",0))==2 and raw.get("active","")=="mother" and int(raw.line)>23: return false
 	# Save validation runs before normalization; validate the migrated position
@@ -122,6 +164,15 @@ static func valid(raw: Variant) -> bool:
 	for key in ["accepted_at","updated_at"]:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
 	if not raw.get("location") is Dictionary or not raw.get("done") is Array or not raw.get("token_received") is bool or not raw.get("reward_pending") is bool: return false
+	if raw.has("legacy_dialogue") and (not raw.legacy_dialogue is bool or not raw.legacy_dialogue or not data.legacy_scenes.has(raw.active)): return false
+	if raw.has("book_note_mode") and (raw.active!="residence" or raw.has("legacy_dialogue") or raw.book_note_mode not in ["pending","plain","guided"]): return false
+	if raw.has("book_invited") and (not raw.book_invited is bool or not raw.book_invited or "residence" not in raw.done): return false
+	if raw.has("letters_day") and ("letters" not in raw.done or not WorldCalendar.integer_between(raw.letters_day,0,raw.updated_at)): return false
+	if raw.has("message_entrusted") and (not raw.message_entrusted is bool or not raw.message_entrusted or "registration" not in raw.done): return false
+	if raw.active=="letters" and not raw.has("legacy_dialogue"):
+		if not Reply.valid_cursor(data.scenes.letters,int(raw.line),raw.get("letter_topic","")): return false
+	elif raw.has("letter_topic"):
+		if "letters" not in raw.done or not raw.letter_topic is String or not data.scenes.letters.replies.has(raw.letter_topic): return false
 	if raw.reward_pending:
 		var pending_entry: Dictionary = data.scenes.get(raw.get("active",""),{})
 		if raw.get("accepted_location","").is_empty() or not pending_entry.has("reward") or raw.line!=pending_entry.reward_after_line: return false
@@ -176,7 +227,7 @@ static func valid(raw: Variant) -> bool:
 		if not WorldCalendar.integer_between(old.get("line",-1),0,data.scenes[key].lines.size()-1): return false
 	if raw.active.is_empty(): return raw.line==0 and raw.location.is_empty() and "mother" in raw.done
 	if not data.scenes.has(raw.active): return false
-	var entry: Dictionary = data.scenes[raw.active]
+	var entry: Dictionary = _entry(raw.active,raw)
 	if raw.line>=entry.lines.size() or entry.step in raw.done: return false
 	if data.get("route_triggers",{}).has(entry.step):
 		if resume.is_empty() or raw.location!={"map_id":data.route_triggers[entry.step].map_id,"point_id":resume.from}: return false
@@ -207,6 +258,20 @@ static func _migrate_dialogue(raw: Dictionary) -> Dictionary:
 		var old_index := int(result.get("line",-1))
 		if old_index >= 0 and old_index < 15:
 			result.line = data.scenes.registration.revision_4_line_map[old_index]
+	if int(result.get("dialogue_revision",0))<6:
+		var scene: String = result.get("active","") if result.get("active","") is String else ""
+		var cursor := int(result.get("line",0))
+		if data.legacy_scenes.has(scene):
+			# Finish the interrupted conversation verbatim, then retire this marker.
+			result.legacy_dialogue = true
+		elif scene in ["clinic","clinic_outing"] and cursor>=17 and cursor<29:
+			# The old hesitation made no mention of books. Introduce them before
+			# asking which ones she chose, or resume at the corresponding later topic.
+			result.line = data.clinic_revision_5_tail[cursor-17]
+	# Older legacy_scenes keep their own lines. Only the v6 live script gained
+	# one line between the identity token and the residence instructions.
+	if int(result.get("dialogue_revision",0))==6 and result.get("active","")=="registration" and not result.get("legacy_dialogue",false) and result.line>=4:
+		result.line = int(result.line)+1
 	result.dialogue_revision = DIALOGUE_REVISION
 	return result
 
@@ -236,6 +301,7 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	if int(raw.get("dialogue_revision",0))<5 and "garden_return" in result.done and "baicaofeng" not in result.visited_peaks:
 		result.visited_peaks.append("baicaofeng")
 	for key in ["line","accepted_at","updated_at","dialogue_revision"]: result[key] = int(result[key])
+	if result.has("letters_day"): result.letters_day = int(result.letters_day)
 	return result
 
 static func farewells_done(saved: Dictionary) -> bool:
@@ -301,15 +367,42 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 static func interaction(state: MapLoadoutState, map_id: String, point_id: String) -> String:
 	return arrival(state,map_id,point_id)
 
+static func apply_membership(narrative: Dictionary, done: Array) -> void:
+	# Rebuild from completed steps, never from a referral or the current day.
+	if "registration" in done:
+		DialogueConditions.apply_flags(narrative,[JOINED_FLAG,IDENTITY_FLAG])
+	if "residence" in done:
+		DialogueConditions.apply_flags(narrative,[RESIDENCE_FLAG])
+	if "letters" in done:
+		DialogueConditions.apply_flags(narrative,[COMPLETED_FLAG,"base.story.qinglanchujie.letters_ready"])
+
+static func registration_reward() -> Dictionary:
+	return data.scenes.registration.completion_reward
+
+# The same receipt covers new registrations and pre-reward chapter saves.
+# The ownership ledger includes warehoused and currently equipped boards.
+static func ensure_registration_board(owned: Dictionary, grants: Dictionary) -> String:
+	var reward := registration_reward()
+	if grants.has(reward.id):
+		return "" if MapLoadoutState.receipt_matches(grants[reward.id],reward) else "执事堂入门阵盘领取记录不符。"
+	if owned.find_key(reward.item_id)==null:
+		var unit_id := "reward.%s.0" % reward.id
+		if owned.has(unit_id): return "执事堂入门阵盘的物品编号已被占用。"
+		owned[unit_id] = reward.item_id
+	grants[reward.id] = {"item_id":reward.item_id,"quantity":reward.quantity}
+	return ""
+
 static func sync_membership_flags(state: MapLoadoutState) -> void:
-	# Registration is the authoritative receipt, independent of Shen's earlier
-	# recommendation token. Rebuild these facts when restoring a saved chapter.
-	if "registration" in story(state).done:
-		DialogueConditions.apply_flags(state.narrative,[JOINED_FLAG,IDENTITY_FLAG])
-	if "residence" in story(state).done:
-		DialogueConditions.apply_flags(state.narrative,[RESIDENCE_FLAG])
-	if "letters" in story(state).done:
-		DialogueConditions.apply_flags(state.narrative,[COMPLETED_FLAG,"base.story.qinglanchujie.letters_ready"])
+	var saved := story(state)
+	apply_membership(state.narrative,saved.done)
+	# Conversation facts do not refresh unrelated NPCs' regular visits.
+	# Older registrations and letters did not record a promise or a choice.
+	if saved.get("message_entrusted",false):
+		DialogueConditions.apply_facts(state.narrative,["base.story.qinglanchujie.message_entrusted"])
+	if "baicaofeng" in saved.get("visited_peaks",[]):
+		DialogueConditions.apply_facts(state.narrative,["base.story.qinglanchujie.baicaofeng_visited"])
+	if "letters" in saved.done and saved.has("letter_topic"):
+		DialogueConditions.apply_facts(state.narrative,["base.story.qinglanchujie.letter_"+saved.letter_topic])
 
 static func access_stage(state: MapLoadoutState, map_id: String) -> Dictionary:
 	var access: Dictionary = data.map_access
@@ -336,20 +429,20 @@ static func all_peaks_visited(state: MapLoadoutState) -> bool:
 
 static func record_peak_visit(state: MapLoadoutState, path: String, event_id: String) -> String:
 	var saved := story(state)
-	if "letters" in saved.done or not saved.active.is_empty(): return ""
+	if not accepted(state) or "letters" in saved.done or not saved.active.is_empty(): return ""
 	for peak: Dictionary in data.exploration.peaks:
 		if peak.event_id!=event_id: continue
-		if state.map_location!={"map_id":peak.map_id,"point_id":peak.point_id}: return "当前地点不能记录这座主峰。"
+		if state.map_location!={"map_id":peak.map_id,"point_id":peak.point_id}: return "当前地点不能记录这座山峰。"
 		if peak.id in saved.visited_peaks: return ""
-		var prepared := MapLoadoutStore.candidate(state)
+		if not point_allowed(state,peak.map_id,peak.point_id) or not service_allowed(state,peak.point_id):
+			return "当前还不能游览这座山峰。"
+		# Validate the updated visit and rebuild tracking before replacing the working file.
+		var snapshot := state.snapshot()
+		snapshot.quests[ID].visited_peaks.append(peak.id)
+		snapshot.quests[ID].updated_at = WorldCalendar.current_day(state.calendar)
+		var prepared := MapLoadoutStore.candidate_from_snapshot(state,snapshot)
 		if not prepared.error.is_empty(): return prepared.error
-		var next: MapLoadoutState = prepared.state
-		story(next).visited_peaks.append(peak.id)
-		story(next).updated_at = WorldCalendar.current_day(next.calendar)
-		next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
-		var error := MapLoadoutStore.save(next,path)
-		if not error.is_empty(): return error
-		return state.restore(next.snapshot())
+		return _commit(state,prepared.state,path,"qinglan_peak_visit")
 	return ""
 
 static func peak_viewed(state: MapLoadoutState, event_id: String) -> bool:
@@ -389,7 +482,8 @@ static func can_start_trial(state: MapLoadoutState) -> bool:
 
 static func record_victory(state: MapLoadoutState, event_id: String, elapsed_usec: int = -1) -> void:
 	# Called only by the authoritative victory settlement before its atomic save.
-	if event_id!=data.battle.id or not battle_ready(state): return
+	if event_id!=PREFIX+"battle" or not battle_ready(state) or not battle_error().is_empty(): return
+	if elapsed_usec > 60_000_000: return
 	story(state).done.append("trial_battle")
 	story(state).trial_needs_rest = false
 	story(state).updated_at = WorldCalendar.current_day(state.calendar)
@@ -526,10 +620,73 @@ static func marker_points(state: MapLoadoutState, map_id: String) -> Array[Strin
 			if peak.map_id==map_id and peak.id not in story(state).visited_peaks: points.append(peak.point_id)
 	return points
 
+static func has_guide_book(state: MapLoadoutState) -> bool:
+	var book: Dictionary = RiverQuest.data.scenes.gift_book.reward
+	if MapLoadoutState.receipt_matches(state.granted_rewards.get(book.id),book): return true
+	return not RiverQuest.story(state).parcels.has("gift_book") and book.item_id in state.carried_owned().values()
+
+static func _book_note_mode(state: MapLoadoutState) -> String:
+	if not has_guide_book(state): return "pending"
+	var home := HomecomingQuest.story(state)
+	return "guided" if home.get("guidance_completed",false) and home.has("motive") else "plain"
+
+static func _entry(scene: String, saved: Dictionary) -> Dictionary:
+	if saved.get("active","")==scene and saved.get("legacy_dialogue",false): return data.legacy_scenes[scene]
+	# Only new arrivals have a mode. Old in-progress conversations keep their last line.
+	if scene=="residence" and saved.has("book_note_mode"):
+		var room: Dictionary = data.scenes.residence.duplicate(true)
+		if saved.book_note_mode=="pending":
+			for index: String in room.pending_book_lines:
+				room.lines[int(index)] = room.pending_book_lines[index]
+		else:
+			var note: Dictionary = room.book_note
+			if saved.book_note_mode=="plain": note.lines[1] = note.plain_page
+			room.lines.pop_back()
+			room.lines.append_array(note.lines)
+			for i in note.lines.size()-1: room.line_speakers.append(room.line_speakers.back())
+		return room
+	if scene!="letters": return data.scenes[scene]
+	var entry: Dictionary = data.scenes.letters.duplicate(true)
+	Reply.insert_reply(entry,saved.get("letter_topic",""))
+	return entry
+
+static func _write_letters(entry: Dictionary, saved: Dictionary, state: MapLoadoutState) -> void:
+	var topic: String = saved.get("letter_topic","")
+	var notes: Dictionary = entry.qinghe_variants
+	var news: String = notes.news
+	var journey: String = notes.no_crossing
+	if state!=null:
+		var parcel := MountainSideQuests.story(state,MountainSideQuests.PARCEL)
+		if topic=="trial" and "meet" in parcel.done:
+			entry.lines[int(entry.choice_line)+entry.replies.trial.lines.size()] = entry.replies.trial.met_mingchuan
+		var together: bool = "tree" in MountainSideQuests.story(state,MountainSideQuests.QINGHE).done
+		if "garden_return" in saved.done: journey = notes.tree if together else notes.crossing
+		var visits: Array = state.narrative.npcs.get("base.npc.suqinghe",{}).get("done",[])
+		if "base.dialogue.suqinghe.story.return" in visits or (together and state.narrative.flags.get(MountainSideQuests.QINGHE_MET,false)):
+			news = notes.reported
+	var thanks: String = notes.thanks if saved.get("message_entrusted",false) else notes.no_message
+	for page: Dictionary in entry.documents.values():
+		match page.get("recipient",""):
+			"mother":
+				if topic=="desk": page.body = entry.desk_body
+			"qinghe":
+				page.body = page.body.format({"news":news,"thanks":thanks,"journey":journey})
+
 static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
-	var result: Dictionary = data.scenes[scene].duplicate(true)
+	var saved := story(state) if state!=null else {}
+	var result: Dictionary = _entry(scene,saved).duplicate(true)
+	if scene=="letters" and result.has("replies"): _write_letters(result,saved,state)
 	result.merge({"id":PREFIX+scene,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	if state!=null:
+		HomecomingQuest.apply_prologue_lines(result,state)
+		if scene=="mother":
+			var motive: String = HomecomingQuest.story(state).get("motive","")
+			result.lines[9] = result.farewell_lines.get(motive,result.lines[9])
+			var index := int(result.storage_upgrade.after_line)+1
+			var capacity := str(maxi(state.bag_capacity,int(result.storage_upgrade.capacity)))
+			result.lines[index] = result.lines[index].replace("{capacity}",capacity)
+			var notice: Dictionary = result.notices[str(index)]
+			notice.text = notice.text.replace("{capacity}",capacity)
 		if scene=="trial_passed" and state.narrative.flags.get(EXCELLENT_FACT, false):
 			result.lines[1] = data.trial_rules.excellent_line
 		var realm: String = state.registry.get_cultivation(CultivationGrowth.rank_id(state.growth)).name
@@ -552,6 +709,24 @@ static func reward_record(state: MapLoadoutState) -> Dictionary:
 	var record := MapGatheringRewards.record_for(state.records,reward.item_id).duplicate(true)
 	record.quantity = reward.quantity
 	return record
+
+static func demo_version() -> String:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
+	if parsed is Dictionary:
+		var version := str(parsed.get("version", "")).strip_edges()
+		if not version.is_empty():
+			return version
+	return "试玩版"
+
+static func demo_notice_page() -> Dictionary:
+	var raw: Variant = data.scenes.get("letters", {}).get("demo_notice")
+	if not raw is Dictionary or raw.is_empty():
+		return {}
+	var page: Dictionary = raw.duplicate(true)
+	var version := demo_version()
+	page.title = str(page.get("title", "")).replace("{version}", version)
+	page.body = str(page.get("body", "")).replace("{version}", version)
+	return page
 
 static func command(state: MapLoadoutState, path: String, action: String, scene := "", route_resume: Dictionary = {}) -> String:
 	var prepared := MapLoadoutStore.candidate(state)
@@ -584,21 +759,37 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.erase("deferred_garden")
 			# Gate arrival is separate from the three independently recorded road observations.
 			if scene=="gate" and "mountain_gate" not in saved.done: saved.done.append("mountain_gate")
+			if scene=="residence": saved.book_note_mode = _book_note_mode(next)
 			if scene=="mother":
 				saved.accepted_at = WorldCalendar.current_day(next.calendar)
 				saved.accepted_location = data.accepted_location
 				DialogueConditions.apply_flags(next.narrative,[ACCEPTED_FLAG])
 			next.quest_tracking.ids = [ID]
 			next.quest_tracking.shown = true
+		"choose":
+			if saved.active!="letters" or saved.has("legacy_dialogue") or saved.location!=next.map_location: return "当前无需落笔。"
+			var issue := Reply.choose(saved,data.scenes.letters,"letter_topic",scene)
+			if not issue.is_empty(): return issue
 		"advance":
 			if saved.active.is_empty() or saved.reward_pending: return ""
-			var entry: Dictionary = data.scenes[saved.active]
+			var entry := _entry(saved.active,saved)
+			if saved.line==entry.get("choice_line",-1): return "请先选好写给娘的话。"
 			DialogueConditions.apply_facts(next.narrative,entry.get("facts_after",{}).get(str(saved.line),[]))
 			if entry.has("reward") and saved.line==entry.reward_after_line and not next.has_reward(entry.reward.id): saved.reward_pending = true
 			elif saved.line+1<entry.lines.size(): saved.line += 1
 			else:
 				if entry.step!="trial_retry": saved.done.append(entry.step)
+				# Only these versions actually say “下回带来”. Don't infer it on load.
+				if entry.step=="residence" and saved.get("book_note_mode","") in ["plain","guided"]:
+					saved.book_invited = true
+				if entry.step=="letters":
+					saved.letters_day = WorldCalendar.current_day(next.calendar)
+					# Only the letter actually written can mention the sleeve. A later
+					# trip to the garden cannot change what Qinghe read.
+					if saved.has("letter_topic") and "garden_return" in saved.done:
+						DialogueConditions.apply_facts(next.narrative,["base.story.qinglanchujie.letter_sleeve"])
 				if entry.step=="registration":
+					if not saved.has("legacy_dialogue"): saved.message_entrusted = true
 					# Only the real transition records a date, on the transaction candidate.
 					# Loading an older completed chapter must not invent this history.
 					if not next.narrative.has("milestone_days"): next.narrative.milestone_days = {}
@@ -609,6 +800,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 					saved.token_received = true
 					DialogueConditions.apply_flags(next.narrative,[TOKEN_FLAG])
 				DialogueConditions.apply_facts(next.narrative,["base.story.qinglanchujie."+entry.step+"_done"])
+				saved.erase("legacy_dialogue")
+				saved.erase("book_note_mode")
 				saved.active = ""
 				saved.line = 0
 				saved.location = {}
@@ -627,12 +820,31 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	story(next).updated_at = WorldCalendar.current_day(next.calendar)
 	next.bag_capacity = maxi(next.bag_capacity,storage_bag_capacity(next.quests))
 	sync_membership_flags(next)
+	# One registration can consume two revisions. Reject the whole candidate before writing.
+	if not DialogueJournal.valid_record(next.narrative): return "剧情记录无效或修订次数超限，原记录保留。"
+	if "registration" in saved.done and "registration" not in story(state).done:
+		# Commit the board with membership and its date, never on opening the hall.
+		var registered := next.snapshot()
+		if not registered.has("granted_rewards"): registered.granted_rewards = {}
+		var issue := ensure_registration_board(registered.owned_units, registered.granted_rewards)
+		if not issue.is_empty(): return issue
+		issue = next.restore(registered,true)
+		if not issue.is_empty(): return issue
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
 	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, next.quests, next.narrative, next.calendar)
+	# Date the letters and their chronicle before midnight. Publish the new day
+	# and the completion together, so retries and reloads cannot spend a second day.
+	if "letters" in story(next).done and "letters" not in story(state).done:
+		var day_error := next.advance_days(1,PREFIX+"letters")
+		if not day_error.is_empty(): return day_error
+	return _commit(state,next,path,"qinglan_departure")
+
+static func _commit(state: MapLoadoutState, next: MapLoadoutState, path: String, reason: String) -> String:
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
 	error = state.restore(next.snapshot())
-	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(state,path,"qinglan_departure")
+	# A changed listener can already have edited the live state.
+	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(next,path,reason)
 	return error
 
 static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> Dictionary:
@@ -669,7 +881,11 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 				if peak.id not in saved.visited_peaks: row.targets.append(target)
 		if row.id=="letters":
 			row.show_count = saved.active=="letters" or "letters" in saved.done
-			row.current = 2 if "letters" in saved.done else (int(saved.line>=3)+int(saved.line>=5) if saved.active=="letters" else 0)
+			row.current = 2 if "letters" in saved.done else 0
+			if saved.active=="letters":
+				var pages: Dictionary = _entry("letters",saved).documents
+				for index: String in pages:
+					if int(index)<saved.line and pages[index].get("layout","")!="small": row.current += 1
 			if row.show_count: row.text = "写好给母亲与苏清禾的信"
 		if row.id=="registration" and "trial_passed" not in saved.done:
 			row.text = "回到邵定山处，听取考核结果"
@@ -714,8 +930,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if result.stage_id!="reunion_done": result.people.append(data.people.puppet.duplicate(true))
 	if result.stage_id in ["registered","settled","homeward","letters","completed"] or "trial_passed" in saved.done:
 		result.people = [data.people.registrar.duplicate(true),data.people.shen.duplicate(true)]
-	# Membership is a story receipt; no unapproved currency or equipment reward.
 	result.rewards = data.rewards.duplicate(true)
+	if "registration" in saved.done:
+		var reward := registration_reward()
+		result.rewards.append({"kind":"item","item_id":reward.item_id,"name":"听风","quantity":reward.quantity,"badge_text":"已收"})
 	var location_name := "白沙村·母亲的家" if result.stage_id=="mother" else "青石镇"
 	result.location = {"name":location_name,"image":"res://assets/map-quyu-baishacun.png" if result.stage_id=="mother" else "res://assets/map-quyu-qingshizhen.png"}
 	if result.stage_id in ["road","gate","gate_passed"]: result.location = {"name":"青岚山道·青岚山门","image":"res://assets/map-quyu-qinglanshandao.png"}

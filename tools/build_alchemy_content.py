@@ -3,19 +3,24 @@ import copy
 import json
 from pathlib import Path
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8-sig'))
+    return json.loads(batch.read_text(ROOT / path, encoding='utf-8-sig'))
 
 def write(path, value):
     p = ROOT / path
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(p, json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 def main():
     proposal = read('docs/sources/alchemy-recipe-review-v02-20261201.json')
     items = read('data/maps/inventory_items.json')
+    position = {row['id']: i for i, row in enumerate(items)}
     herbs = read('data/maps/herbs.json')
     prices = read('data/shops/item_base_prices.json')
     descriptions = [
@@ -76,7 +81,7 @@ def main():
         herb.update(id=new_ids[p['id']],name=p['name'],quality='凡品',card_frame='res://assets/item-level-level2.webp',
                     icon=f'res://assets/item-cailiao-{short}.webp',
                     planned_icon=f'res://assets/item-cailiao-{short}.webp',art_status='用户提供正式WebP，2026-12-01采用',
-                    source_location='青岚山道N36·金纹石隙' if short=='jinwenjue' else '叠翠峰N35·背阴苓坡',
+                    source_location='青岚山道N36·金纹石隙' if short=='jinwenjue' else '叠翠峰N10·背阴苓坡',
                     description='青灰蕨叶间生着暗金叶脉，是炼制辟金丹的主药。' if short=='jinwenjue' else '灰黄菌核伏生于岩土阴处，土纹粗朴，是炼制镇土丹的主药。',
                     flavor_description='石壁蕨叶不争春色，只在叶脉间暗藏一线金纹。' if short=='jinwenjue' else '藏于山阴的朴实菌核，带着雨后岩土的气息。',
                     material_shape='leaf' if short=='jinwenjue' else 'fungus')
@@ -110,8 +115,11 @@ def main():
         if not any(x['item_id']==new_ids[p['id']] for x in herbshop['products']): herbshop['products'].append(dict(item_id=new_ids[p['id']],category='herb'))
     trade=read('data/shops/trade_rules.json')
     trade['profiles']['base.shop_profile.alchemy']['categories'][1]['inventory_categories']=['pill_recipe']
+    items.sort(key=lambda row: position.get(row["id"], len(position)))
     for f,d in [('data/maps/inventory_items.json',items),('data/maps/herbs.json',herbs),('data/shops/item_base_prices.json',prices),
                 ('data/shops/qingshizhen_alchemy.json',shop),('data/shops/qingshizhen_herbalist.json',herbshop),
                 ('data/shops/trade_rules.json',trade),('data/alchemy/recipes.json',recipes),('data/maps/pill_recipes.json',recipe_items)]:write(f,d)
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

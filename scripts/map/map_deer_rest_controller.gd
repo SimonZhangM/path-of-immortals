@@ -35,7 +35,6 @@ func present() -> void:
 	if saved.reward_pending:
 		occupy(saved.active,"reward")
 		map.event_state.line_index = int(saved.line)
-		map._saved_loadout_revision = map.loadout.revision
 		map._ensure_event_views()
 		map.dialogue.dismiss()
 		choices.hide()
@@ -46,7 +45,6 @@ func present() -> void:
 	var event := DeerRestQuest.event(saved.active)
 	occupy(saved.active,"dialogue_paused" if saved.choice_pending else "dialogue")
 	map.event_state.line_index = int(saved.line)
-	map._saved_loadout_revision = map.loadout.revision
 	map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],map.event_state.phase,int(saved.line))
 	choices.visible = saved.choice_pending
 	fight_button.disabled = false
@@ -65,7 +63,7 @@ func finish() -> void:
 func accept_reward() -> void:
 	if not DeerRestQuest.story(map.loadout).reward_pending or map.reward_dialog.accept_button.disabled: return
 	map.reward_dialog.accept_button.disabled = true
-	var error := DeerRestQuest.command(map.loadout,map.inventory_save_path,"accept")
+	var error := _story_command("accept")
 	if not error.is_empty():
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
@@ -86,7 +84,7 @@ func _launch_battle() -> void:
 	map._start_encounter_battle.call_deferred(true)
 
 func choose(action: String) -> void:
-	if not choices.visible or fight_button.disabled: return
+	if not ChoiceStyle.can_choose(choices) or fight_button.disabled: return
 	if _retry_battle_choice:
 		_retry_battle_choice = false
 		choices.hide()
@@ -95,20 +93,14 @@ func choose(action: String) -> void:
 		else:
 			finish()
 		return
-	var error := DeerRestQuest.command(map.loadout,map.inventory_save_path,action)
+	var error := _story_command(action)
 	if not error.is_empty():
-		var saved := DeerRestQuest.story(map.loadout)
-		if not saved.active.is_empty() and DeerRestQuest.data.scenes.has(saved.active):
-			var event := DeerRestQuest.event(saved.active)
-			map.dialogue.set_line_text(DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative)+"\n"+error,false)
-		else:
-			map.dialogue.set_line_text(error,false)
+		map.dialogue.show_error(error)
 		return
 	choices.hide()
 	if action=="leave":
 		present()
 		return
-	map._saved_loadout_revision = map.loadout.revision
 	_launch_battle()
 
 func battle_error(message: String) -> void:
@@ -117,7 +109,8 @@ func battle_error(message: String) -> void:
 	var event := DeerRestQuest.event("decision")
 	occupy("decision","dialogue_paused")
 	map.event_state.line_index = 0
-	map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative)+"\n"+message,event.line_speakers[0],"dialogue_paused",0)
+	map.dialogue.present(event,DialogueJournal.render_event_line(event,0,map.loadout.narrative),event.line_speakers[0],"dialogue_paused",0)
+	map.dialogue.show_error(message)
 	fight_button.disabled = false
 	leave_button.disabled = false
 	choices.show()

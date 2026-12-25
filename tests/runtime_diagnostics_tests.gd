@@ -71,16 +71,31 @@ func run() -> void:
 
 	var recovery_dir := base + "/recovery"
 	DirAccess.make_dir_recursive_absolute(recovery_dir)
-	Session.write_json(recovery_dir + "/000-live.state.json", {"status":"running", "pid":OS.get_process_id(), "session":"000-live"})
-	Session.write_json(recovery_dir + "/999-stale.state.json", {"status":"running", "pid":0, "session":"999-stale", "context":{"node":"last-node"}})
-	for i in 12: Session.write_json(recovery_dir + "/old-%02d.state.json" % i, {"status":"closed", "pid":0})
+	var live_id := "2000-01-01T00-00-00-%d-1" % OS.get_process_id()
+	var stale_id := "2000-02-01T00-00-00-2147483647-1"
+	Session.write_json(recovery_dir.path_join(live_id+".state.json"), {"status":"running", "pid":OS.get_process_id(), "session":live_id})
+	Session.write_json(recovery_dir.path_join(stale_id+".state.json"), {"status":"running", "pid":2147483647, "session":stale_id, "context":{"node":"last-node"}})
+	for i in 12:
+		var id := "2000-01-%02dT00-00-00-100-1" % (i+2)
+		Session.write_json(recovery_dir.path_join(id+".state.json"), {"session":id,"status":"closed","pid":100})
+	var protected_files := {}
+	var invalid := "1999-01-01T00-00-00-100-1"
+	for stem in ["00-notes", invalid, "1999-01-02T00-00-00-101-1"]:
+		for suffix in [".state.json", ".state.json.tmp", ".jsonl", ".jsonl.previous"]:
+			var name := recovery_dir.path_join(stem+suffix)
+			var fields := {"session":stem, "status":"running","pid":100}
+			if stem==invalid: fields.pid = {}
+			Session.write_json(name,fields)
+			protected_files[name] = FileAccess.get_sha256(name)
 	var recovery = Session.new()
 	check(recovery.start(recovery_dir), "Recovery session starts")
 	recovery.close()
-	check(FileAccess.file_exists(recovery_dir + "/000-live.state.json"), "Other active sessions never pruned")
-	check(Array(DirAccess.get_files_at(recovery_dir)).filter(func(p): return p.ends_with(".state.json")).size() <= 10, "Session retention bounded")
-	check(rows(recovery).any(func(r): return r.kind == "previous_session.unclean" and r.fields.session == "999-stale"), "Unclosed previous session identified")
-	check(not rows(recovery).any(func(r): return r.kind == "previous_session.unclean" and r.fields.session == "000-live"), "Live parallel process not called crashed")
+	for name in protected_files:
+		check(FileAccess.file_exists(name) and FileAccess.get_sha256(name)==protected_files[name], "Unknown or malformed file untouched: "+name)
+	check(FileAccess.file_exists(recovery_dir.path_join(live_id+".state.json")), "Other active sessions never pruned")
+	check(Array(DirAccess.get_files_at(recovery_dir)).filter(func(p): return p.ends_with(".state.json") and not protected_files.has(recovery_dir.path_join(p))).size() == 10, "Managed session retention bounded")
+	check(rows(recovery).any(func(r): return r.kind == "previous_session.unclean" and r.fields.session == stale_id), "Unclosed previous session identified")
+	check(not rows(recovery).any(func(r): return r.kind == "previous_session.unclean" and r.fields.session == live_id), "Live parallel process not called crashed")
 
 	var blocked := base + "/blocked"
 	var file := FileAccess.open(blocked, FileAccess.WRITE)

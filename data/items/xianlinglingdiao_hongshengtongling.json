@@ -32,6 +32,7 @@
       "seconds": 0.8,
       "target": "enemy",
       "item_scope": "attack_items",
+      "rotating_only": true,
       "selection": "earliest_ready_one"
     }
   ],

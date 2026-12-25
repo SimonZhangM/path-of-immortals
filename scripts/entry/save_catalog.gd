@@ -1,6 +1,7 @@
 extends RefCounted
 ## Only registered save slots and the explicit legacy save; never scan test files.
 const Files = preload("res://scripts/entry/save_file.gd")
+const Metadata = preload("res://scripts/entry/save_metadata.gd")
 const Session = preload("res://scripts/entry/game_save_session.gd")
 const AUTO_HINT := "开启自动存档后，仅在跨地图抵达新区域时保存。此档位不能手动覆盖。"
 static var _browser_config_cache: Dictionary = {}
@@ -137,9 +138,10 @@ func describe(path: String, slot: int) -> Dictionary:
 		var parts := WorldCalendar.date_parts(calendar)
 		row.calendar = str(WorldCalendar.rules().year_names[parts.year_index])+"年·"+["春","夏","秋","冬"][int((parts.month-1)/3)]
 		row.calendar_full = WorldCalendar.date_text(calendar,true)
-	if info.get("playtime_ms") is int or info.get("playtime_ms") is float:
-		row.duration = duration_text(maxi(0,int(info.playtime_ms)))
-		if not bool(info.get("playtime_complete",false)):
+	var recorded := Metadata.recorded_time(raw)
+	if recorded.ms >= 0:
+		row.duration = duration_text(recorded.ms)
+		if not recorded.complete:
 			row.duration_note = "仅统计接入时长记录之后的游玩；此前时长未记录。"
 		else: row.duration_note = "实际进入角色后的累计在线时长，不计离线、开始菜单及加载等待。"
 	var fallback_unix := int(FileAccess.get_modified_time(source))

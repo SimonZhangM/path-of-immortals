@@ -14,6 +14,9 @@ var buttons: Dictionary = {}
 var highlights: Dictionary = {}
 var captions: Dictionary = {}
 var icons: Dictionary = {}
+var count_badges: Dictionary = {}
+var count_labels: Dictionary = {}
+var category_counts: Dictionary = {}
 var title_art: TextureRect
 var category_rows: VBoxContainer
 var _group := ButtonGroup.new()
@@ -100,10 +103,11 @@ func _build_category(entry: Dictionary, has_divider: bool) -> void:
 	padding.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var content := HBoxContainer.new()
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_theme_constant_override("separation", 16)
+	content.add_theme_constant_override("separation", 12)
 	padding.add_child(content)
 	var icon_slot := Control.new()
-	icon_slot.custom_minimum_size = Vector2.ONE * ICON_SLOT_SIZE
+	# Keep the caption on its original axis while moving the count clear of the gold tip.
+	icon_slot.custom_minimum_size = Vector2(ICON_SLOT_SIZE + 4, ICON_SLOT_SIZE)
 	icon_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	icon_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	content.add_child(icon_slot)
@@ -125,6 +129,24 @@ func _build_category(entry: Dictionary, has_divider: bool) -> void:
 	caption.add_theme_constant_override("outline_size", 2)
 	content.add_child(caption)
 	captions[id] = caption
+	var badge := PanelContainer.new()
+	badge.name = "CategoryCountBadge"
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.custom_minimum_size = Vector2(27, 24)
+	var count_label := Label.new()
+	count_label.name = "CategoryCountLabel"
+	count_label.text = "0"
+	count_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	count_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	count_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	count_label.add_theme_font_override("font", CATEGORY_FONT)
+	count_label.add_theme_font_size_override("font_size", 15)
+	badge.add_child(count_label)
+	content.add_child(badge)
+	count_badges[id] = badge
+	count_labels[id] = count_label
+	category_counts[id] = 0
 	if has_divider:
 		var divider := TextureRect.new()
 		divider.name = "CategoryDivider"
@@ -158,12 +180,42 @@ func select_category(id: String) -> void:
 	_refresh_selection()
 	category_changed.emit(id)
 
+func set_category_counts(counts: Dictionary) -> void:
+	for id: String in buttons:
+		var count := maxi(0, int(counts.get(id, 0)))
+		category_counts[id] = count
+		count_labels[id].text = str(count)
+	_refresh_count_styles()
+
 func _refresh_selection() -> void:
 	for id: String in buttons:
 		var selected := id == selected_category_id
 		buttons[id].set_pressed_no_signal(selected)
 		highlights[id].visible = selected
 		captions[id].add_theme_color_override("font_color", SELECTED_COLOR if selected else TEXT_COLOR)
+	_refresh_count_styles()
+
+func _refresh_count_styles() -> void:
+	for id: String in count_badges:
+		var badge: PanelContainer = count_badges[id]
+		var label: Label = count_labels[id]
+		var count := int(category_counts.get(id, 0))
+		var selected := id == selected_category_id
+		if count > 0:
+			var style := StyleBoxFlat.new()
+			style.bg_color = Color("2e2618d8") if selected else Color("0a1b27cc")
+			style.border_color = Color("ffe4a0d8") if selected else Color("b4965899")
+			style.set_border_width_all(1)
+			style.set_corner_radius_all(11)
+			style.content_margin_left = 4
+			style.content_margin_right = 4
+			style.content_margin_top = 1
+			style.content_margin_bottom = 1
+			badge.add_theme_stylebox_override("panel", style)
+			label.add_theme_color_override("font_color", SELECTED_COLOR if selected else Color("e0cf9e"))
+		else:
+			badge.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+			label.add_theme_color_override("font_color", Color("667a8499"))
 
 func _picture(texture: Texture2D) -> TextureRect:
 	var picture := TextureRect.new()

@@ -19,7 +19,7 @@ func fixture(item_id: String) -> BattleSimulation:
 	player.inventory = InventoryState.new(registry, Vector2i(4,4))
 	check(player.inventory.add_item("scaled.item", item_id, Vector2i.ZERO), "equip " + item_id)
 	check(player.inventory.add_item("keep.active", "base.map_item.t01_0005", Vector2i(3,0)), "weapon keeps recovery fixture active")
-	var enemy_raw := registry.get_enemy("base.enemy.wild_dog").duplicate(true)
+	var enemy_raw := registry.get_enemy(GameManager.ENEMY_ID).duplicate(true)
 	enemy_raw.max_hp = 100000
 	var enemy := PartyMemberState.new(enemy_raw, registry)
 	return BattleSimulation.new([player], [enemy], registry)

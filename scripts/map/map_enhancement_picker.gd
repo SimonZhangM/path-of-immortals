@@ -15,13 +15,12 @@ var confirm_button: Button
 var cancel_button: Button
 var title_label: Label
 var tabs: HBoxContainer
-var _font := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 
 func _init() -> void:
 	name = "EnhancementPicker"
 	z_index = 10
 	mouse_filter = MOUSE_FILTER_STOP
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "Microsoft YaHei"])
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.78)
 	shade.mouse_filter = MOUSE_FILTER_STOP
@@ -52,6 +51,7 @@ func _init() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	layout.add_child(scroll)
 	grid = GridContainer.new()
 	grid.columns = 4
@@ -199,8 +199,7 @@ func _button(text: String) -> Button:
 func _action_button(text: String, path: String) -> Button:
 	var button := _button(text)
 	button.focus_mode = FOCUS_NONE
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").simhei()
 	button.add_theme_font_override("font", font)
 	var artwork := StyleBoxTexture.new()
 	artwork.texture = load(path)

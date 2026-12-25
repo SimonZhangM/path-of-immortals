@@ -49,28 +49,41 @@ static func layers(member: PartyMemberState, status: String) -> int:
 		total += int(batch.count)
 	return total
 
-static func capacity(member: PartyMemberState, status: String = "") -> int:
-	var base := int(member.definition.get("status_capacity", rank(member) * 10))
-	for source: Dictionary in item_capacity_sources(member, status): base += source.value
+static func capacity(member: PartyMemberState, status: String = "", excluded_id := "") -> int:
+	# Enemies have rank or explicit capacity, while player snapshots carry a layer.
+	var base: int
+	if member.definition.has("status_capacity"):
+		base = int(member.definition.status_capacity)
+	elif member.definition.has("cultivation_layer"):
+		base = CultivationGrowth.status_capacity(rank(member), int(member.definition.cultivation_layer))
+	else:
+		base = rank(member) * 10
+	for source: Dictionary in item_capacity_sources(member, status, excluded_id): base += source.value
 	return base + (member.board.status_capacity_bonus(status) if member.board != null else 0)
 
-static func item_capacity_sources(member: PartyMemberState, status: String) -> Array:
+static func item_capacity_sources(member: PartyMemberState, status: String, excluded_id := "") -> Array:
 	var result: Array = []
 	for entry: Dictionary in member.inventory.get_instances():
+		if entry.instance_id == excluded_id: continue
 		var item := member._registry.item_for_entry(entry)
 		var value: int = item.combat.get("status_capacity_bonuses", {}).get(status, 0)
 		if value > 0: result.append({"name": item.display_name, "value": value})
 	return result
 
-func clamp_buff_capacities(member: PartyMemberState) -> void:
-	# A board change trims only the wearer's buffs. Existing enemy debuffs
-	# retain their batches; future additions read the source's new capacity.
-	for status: String in member.combat_statuses.keys():
-		if T01Definition.is_buff(status):
-			consume(member, status, maxi(0, layers(member, status) - capacity(member, status)))
+func clamp_status_capacities(member: PartyMemberState, excluded_id := "") -> void:
+	# A replacement is already in the inventory. Trim only this owner's
+	# buffs and the debuffs it supplied, without crediting a cleanse or cost.
+	for target: PartyMemberState in [member, sim.cultivation.source_for(member)]:
+		for status: String in target.combat_statuses.keys():
+			if T01Definition.is_buff(status) != (target == member): continue
+			if target != member and target.combat_statuses[status].source_id != member.id: continue
+			var excess := layers(target, status) - capacity(member, status, excluded_id)
+			if excess > 0: consume(target, status, excess, false)
 
 static func barrier_capacity(member: PartyMemberState, excluded_id := "") -> float:
-	var total := float((rank(member) + 1) * 10)+EquipmentMechanics.passive(member,"barrier_capacity",excluded_id)
+	# An explicit base replaces the realm allowance. Equipment still contributes normally.
+	var base := float(member.definition.get("innate_barrier_capacity", (rank(member) + 1) * 10))
+	var total := base + EquipmentMechanics.passive(member, "barrier_capacity", excluded_id)
 	if excluded_id.is_empty() and member._barrier_equipment_revision == member.inventory.revision:
 		return total + member._barrier_equipment_capacity
 	var equipment := 0.0
@@ -87,9 +100,7 @@ static func resonance_cap(member: PartyMemberState) -> int:
 	return maxi(0, rank(member) - 2) * 10
 
 func emit(kind: String, at: int, values: Dictionary = {}) -> void:
-	values = sim.record_trace.annotate(values)
-	values.merge({"kind": kind, "at_usec": at}, true)
-	sim._pending_events.append(values)
+	sim.enqueue_event(values.merged({"kind": kind, "at_usec": at}, true))
 	sim.state.revision += 1
 
 func record_source(owner: PartyMemberState, details: Dictionary = {}) -> Dictionary:
@@ -98,7 +109,7 @@ func record_source(owner: PartyMemberState, details: Dictionary = {}) -> Diction
 	if source.has("instance_id") and not source.has("replay_sources"): source.replay_sources = Attribution.sources(source)
 	return source
 
-func consume(member: PartyMemberState, status: String, amount: int) -> void:
+func consume(member: PartyMemberState, status: String, amount: int, record := true) -> void:
 	if not member.combat_statuses.has(status):
 		return
 	var pool: Dictionary = member.combat_statuses[status]
@@ -114,7 +125,7 @@ func consume(member: PartyMemberState, status: String, amount: int) -> void:
 		member.combat_statuses.erase(status)
 		_tokens.erase(member.id + status)
 	var scope: Dictionary = sim.record_trace.current()
-	if not scope.is_empty() and previous > layers(member, status):
+	if record and not scope.is_empty() and previous > layers(member, status):
 		emit("status_consumed", scope.record_at, {"target_id": member.id, "target_name": member.definition.name, "status": status, "value": previous - layers(member, status)})
 
 func half_consume(member: PartyMemberState, status: String) -> void:
@@ -215,8 +226,9 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 		var fresh := not member.combat_statuses.has(status)
 		if fresh:
 			var delay := sim.cultivation.initial_delay(source,status)
-			member.combat_statuses[status] = {"batches": [], "start": at + delay, "next": at + delay, "expires": 0, "source_id": source.id}
+			member.combat_statuses[status] = {"record_pool_id": _serial + 1, "batches": [], "start": at + delay, "next": at + delay, "expires": 0, "source_id": source.id}
 		var pool: Dictionary = member.combat_statuses[status]
+		status_event.record_pool_id = pool.get("record_pool_id", 0)
 		_serial += 1
 		pool.batches.append({"at": at, "serial": _serial, "count": remaining, "source": source.id, "origin": sim.record_trace.capture(record_source(source, feedback_source))})
 		if status == "寒霜" and frost_attack >= 0 and amount > original_amount:
@@ -229,7 +241,7 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 		if status == "流血":
 			pool.expires = at + 4_000_000
 		elif status == "灼烧":
-			pool.expires = (pool.start if fresh else at) + 10_000_000
+			refresh_burn(pool, at)
 		elif status == "破甲":
 			pool.next = at + 10_000_000
 		elif status == "驱散":
@@ -243,6 +255,20 @@ func _apply_status(member: PartyMemberState, status: String, amount: int, source
 	status_event.merge({"value": accepted, "replay_added_layers":remaining, "layers": layers(member, status), "expires": member.combat_statuses.get(status, {}).get("expires", 0), "previous_expiry": previous_expiry}, true)
 	emit("status_applied", at, status_event)
 	return true
+
+static func refresh_burn(pool: Dictionary, at: int) -> void:
+	# Before the first tick the ten-second duration has not started yet.
+	pool.expires = maxi(pool.expires, maxi(pool.start, at) + 10_000_000)
+
+func grant_temporary_buff(member: PartyMemberState, id: String, effect: Dictionary, at: int) -> void:
+	member.temporary_effects[id] = effect
+	if dispellable_effect(id, effect, at): _wake_held_dispel(member, at)
+
+static func dispellable_effect(id: String, effect: Dictionary, at: int) -> bool:
+	return id != "weakness" and effect.get("until", 0) > at
+
+func clear_status_timers() -> void:
+	_tokens.clear()
 
 func _wake_held_dispel(member: PartyMemberState, at: int) -> void:
 	var dispel: Dictionary = member.combat_statuses.get("驱散", {})
@@ -267,7 +293,7 @@ func schedule_status(member: PartyMemberState, status: String) -> void:
 func _expire_if_due(member: PartyMemberState, status: String, at: int) -> bool:
 	var expiry: int = member.combat_statuses.get(status, {}).get("expires", 0)
 	if expiry <= 0 or at < expiry: return false
-	emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name, "status": status})
+	emit("status_expired", at, {"record_pool_id": member.combat_statuses[status].get("record_pool_id", 0), "target_id": member.id, "target_name": member.definition.name, "status": status})
 	consume(member, status, layers(member, status))
 	return true
 
@@ -522,6 +548,9 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 		activation.heavy_clapper = sim.item_rules.unit(id).get("counter", 0) == 2
 	if not caster.is_empty():
 		activation.commanded_by = caster.instance_id
+		# Only the rotation starts here. The spell already emitted the weapon payment.
+		activation.stamina_cost = 0.0
+		activation.spirit_cost = 0.0
 		source.command_element = caster.spell.element
 		source.damage_pct = caster.spell.get("weapon_pct", 0)
 		# Keep damage attribution on the spell. The weapon owns its fee and rotation.
@@ -566,7 +595,7 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 			attack_blocked = result.get("talisman_blocked",false)
 		if combo.has("followup_value"): attack.value = combo.followup_value
 		for strike in range(1, int(combo.get("count", 1))):
-			sim.queue.schedule(at + roundi(strike * combo.interval * 1_000_000), "item_followup", {"owner": owner, "target": target, "item": item, "first_hit": hit, "attack": attack.duplicate(true), "source": source.duplicate(true)})
+			sim.schedule_followup(at + roundi(strike * combo.interval * 1_000_000), {"owner": owner, "target": target, "item": item, "first_hit": hit, "attack": attack.duplicate(true), "source": source.duplicate(true)})
 	var restore_token := -1
 	for e: Dictionary in item.effects_for("on_activate"):
 		match e.effect:
@@ -594,10 +623,10 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 				if e.gate == "always" or e.gate == "hit" and hit or e.gate == "hp_damage" and hp_loss > 0:
 					apply_status(owner if e.target == "self" else target, e.status, e.value, owner, at, false, -1, source)
 			"restore_capped":
-				restore(owner, e.resource, e.value, at, floorf(float(owner.maximum(e.resource)) * e.cap_numerator / e.cap_denominator), source)
+				restore(owner, e.resource, e.value, at, BattleItemRules.restore_ceiling(owner, e), source)
 			"cleanse_status":
 				var removed := mini(layers(owner,e.status),int(e.value))
-				consume(owner,e.status,removed)
+				consume(owner,e.status,removed,false)
 				if removed>0: emit("status_removed",at,{"target_id":owner.id,"target_name":owner.definition.name,"status":e.status,"value":removed,"removal":"净化"})
 			"restore_instant": restore(owner, e.resource, sim.equipment.restore_value(id,e.value,at), at, -1.0, source)
 			"restore_armor":
@@ -609,22 +638,21 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 				if restore_token < 0:
 					_serial += 1
 					restore_token = _serial
-					owner.temporary_effects[item.id] = {"until": maxi(int(owner.temporary_effects.get(item.id, {}).get("until", 0)), at + roundi(e.interval * e.ticks * 1_000_000)), "token": restore_token}
+					grant_temporary_buff(owner, item.id, {"until": maxi(int(owner.temporary_effects.get(item.id, {}).get("until", 0)), at + roundi(e.interval * e.ticks * 1_000_000)), "token": restore_token}, at)
 				for tick in range(1, int(e.ticks) + 1):
 					sim.queue.schedule(at + roundi(tick * float(e.interval) * 1_000_000), "t01_restore", {"member": owner, "resource": e.resource, "value": e.value, "item_id": item.id, "token": restore_token, "final_hp_tick": e.resource == "hp" and tick == int(e.ticks), "source": source.merged({"periodic":true})}, -3)
 					sim._pending_restores += 1
 			"cleanse_toxin":
 				var removed := layers(owner, "毒蚀")
-				consume(owner, "毒蚀", layers(owner, "毒蚀"))
+				consume(owner, "毒蚀", layers(owner, "毒蚀"), false)
 				owner.toxin_immune_until_usec = at + roundi(e.duration * 1_000_000)
-				owner.temporary_effects.toxin_immunity = {"until": owner.toxin_immune_until_usec}
+				grant_temporary_buff(owner, "toxin_immunity", {"until": owner.toxin_immune_until_usec}, at)
 				if removed > 0: emit("status_removed", at, {"target_id": owner.id, "target_name": owner.definition.name, "status": "毒蚀", "value": removed, "removal": "净化"})
 				emit("temporary_buff", at, {"target_id": owner.id, "target_name": owner.definition.name, "label": "毒蚀免疫", "duration": e.duration})
 			"barrier":
-				var bonus := link_bonus(owner)
-				sim.cultivation.add_barrier(owner, sim.equipment.restore_value(id,e.value,at) + bonus.barrier_recovery.get(id, 0), item.id)
+				sim.cultivation.add_barrier(owner, barrier_restore_value(id, e.value, at), item.id)
 			"resistance":
-				owner.temporary_effects[item.id] = {"until": at + roundi(e.duration * 1_000_000), "element": e.element, "reduction": e.value, "replay_sources":Attribution.sources(source)}
+				grant_temporary_buff(owner, item.id, {"until": at + roundi(e.duration * 1_000_000), "element": e.element, "reduction": e.value, "replay_sources":Attribution.sources(source)}, at)
 				sim.queue.schedule(at + roundi(e.duration * 1_000_000), "t01_wake", {}, -2)
 				emit("temporary_buff", at, {"target_id": owner.id, "target_name": owner.definition.name, "label": "元素伤害减免", "value": e.value, "duration": e.duration})
 			_: assert(false, "Unimplemented effect %s on %s" % [e.effect, item.id])
@@ -644,6 +672,33 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 	sim.equipment.completed(id,at,cost)
 	sim.timeline.restart(id, at)
 
+# Only paid projectiles reserve their outgoing stacks early. Hit, defenses and
+# on-contact branches still read the target when the projectile lands.
+func launch_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, source: Dictionary) -> void:
+	var snapshot := {"flame":layers(owner,"附炎"), "resonance":{}, "supports":{}}
+	var elements := [item.element.trim_prefix("base.element.")]
+	if snapshot.flame > 0:
+		snapshot.origins = Attribution.pool(owner,"附炎")
+		if "fire" not in elements: elements.append("fire")
+	for element: String in elements:
+		if not T01Definition.STATUS_GROUPS.has(element): continue
+		snapshot.resonance[element] = sim.cultivation.resonance(owner,target,element)
+		snapshot.supports[element] = _resonance_sources(owner,target,element)
+	source.launch_snapshot = snapshot
+	if snapshot.flame > 0: consume(owner,"附炎",snapshot.flame,false)
+
+func _resonance_sources(owner: PartyMemberState, target: PartyMemberState, element: String) -> Array:
+	var result := []
+	if resonance_cap(owner) == 0: return result
+	var group: Array = T01Definition.STATUS_GROUPS[element]
+	for status: String in group:
+		var subject := owner if status == group[0] else target
+		if layers(subject,status)>0:
+			result.append({"label":status,"replay_sources":Attribution.pool(subject,status)})
+		elif status=="雷蕴" and not owner.thunder_shields.is_empty():
+			result.append({"label":status})
+	return result
+
 func attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemData, attack: Dictionary, at: int, source: Dictionary) -> Dictionary:
 	var shield_before := target.barrier
 	source.unarmored_before=target.armor<=0
@@ -652,11 +707,15 @@ func attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemDa
 	emit("attack_started", at, {"target_id": target.id, "target_name": target.definition.name})
 	var had_guard := not target.mountain_guard.is_empty()
 	var had_strike := not owner.mountain_strike.is_empty()
-	var result := _attack_item(owner, target, item, attack, at, source)
+	var weapon: bool = source.get("category",item.category) == "weapon" and source.get("spell",{}).get("opcode") != "weapon_union"
+	var result := _attack_item(owner, target, item, attack, at, source, weapon)
 	var shield_broken := shield_before > 0 and target.barrier <= 0
 	if not result.get("talisman_blocked",false): sim.equipment.after_attack(owner,target,item,source,result,at,shield_before,result.get("critical",false))
+	if result.hit and not weapon:
+		sim.equipment.respond_to_hit(owner,target,source,result,at)
 	sim.talismans.after_attack(owner,target,source,result,at,shield_broken)
 	sim.record_trace.end()
+	if shield_broken: sim.equipment.fill_empty_barrier(target,at)
 	if had_guard and target.mountain_guard.is_empty() and target.hp > 0 and owner.hp > 0:
 		# A ready second cast protects the next attack, never another part of this one.
 		sim.cultivation.store_reserve(target, "guard_critical", at)
@@ -664,15 +723,17 @@ func attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemDa
 		sim.cultivation.store_reserve(owner, "force_critical", at)
 	return result
 
-func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemData, attack: Dictionary, at: int, source: Dictionary) -> Dictionary:
+func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemData, attack: Dictionary, at: int, source: Dictionary, weapon: bool) -> Dictionary:
 	var art := sim.cultivation
 	var p: Dictionary = source.get("spell", {})
-	var resonance := {}
+	var launch: Dictionary = source.get("launch_snapshot",{})
+	source.erase("launch_snapshot")
+	var resonance: Dictionary = launch.get("resonance",{})
 	var before := {}
 	source.pre_paralyzed = target.paralyzed_until > at
 	source.missing_ratio = minf(1, art.missing_resources(target) * float(p.get("missing_scale", 1)))
 	for element: String in T01Definition.STATUS_GROUPS:
-		resonance[element] = art.resonance(owner, target, element)
+		if launch.is_empty(): resonance[element] = art.resonance(owner, target, element)
 		for status: String in T01Definition.STATUS_GROUPS[element]: before[status] = layers(target, status)
 	source.resonance = resonance
 	# Frost can be added and spent before damage, but 玄水两仪 uses the pre-hit state.
@@ -681,13 +742,23 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	source.category = item.category if not source.has("category") else source.category
 	# 百兵归元 uses the weapons' own damage, without activating a weapon or its procs.
 	var union: bool = p.get("opcode") == "weapon_union"
-	var weapon: bool = source.category == "weapon" and not union
-	var flame := 0 if union else layers(owner, "附炎")
-	var flame_origins := Attribution.pool(owner,"附炎") if flame > 0 else []
+	var flame: int = layers(owner,"附炎") if launch.is_empty() else launch.flame
+	if union: flame = 0
+	var flame_origins: Array = []
 	source.flame = flame
+	if not launch.is_empty(): source.resonance_sources = launch.supports
 	if flame > 0:
 		_record_status(source, "附炎")
-		consume(owner, "附炎", flame)
+		if launch.is_empty():
+			flame_origins = Attribution.pool(owner,"附炎")
+			if not source.has("resonance_sources"): source.resonance_sources = {}
+			source.resonance_sources.fire = _resonance_sources(owner,target,"fire")
+			consume(owner, "附炎", flame, false)
+		else:
+			flame_origins = launch.origins
+		# A miss with 余焰 has a second, self-targeted refund row.
+		emit("status_consumed",at,{"target_id":owner.id,"target_name":owner.definition.name,
+			"attack_target_id":target.id,"status":"附炎","value":flame})
 	var enchant: Dictionary = {}
 	var returned_edge := 0.0
 	if weapon:
@@ -710,8 +781,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 			sim.record_trace.resume(dodge.record_source)
 			if dodge.has("agility"): apply_technique_status(target, "轻灵", dodge.agility, target, at)
 			if dodge.has("advance_cd"):
-				var chosen := art.cd_target(target, dodge_id, dodge, at)
-				if not chosen.is_empty(): sim.timeline.change_cd(chosen, -roundi(dodge.advance_cd * 1_000_000), at)
+				art.advance_wind(target, dodge_id, dodge, at)
 			sim.record_trace.end()
 		else: half_consume(target, "轻灵")
 		if flame > 0 and art.spec(owner, "fire", 1, "余焰"): apply_technique_status(owner, "附炎", roundi(flame * .5), owner, at, false, -1, {"replay_sources":flame_origins})
@@ -840,10 +910,10 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		flame_source.replay_damage_kind="damage_status"
 		flame_source.replay_status="附炎"
 		flame_source.direct_elemental = false
+		flame_source.flame_packet = true
 		flame_source.damage_pct = -reduction + art.bonus(owner, "fire", 2, "蕴火", .1) + art.bonus(owner, "fire", 4, "炎势炽盛", .2)
 		var value := adjusted_damage(owner, target, flame, "法术型", "base.element.fire", at, flame_source, true)
 		flame_source.adjusted = true
-		flame_source.flame_packet = true
 		components.append({"value":value, "type":"法术型", "element":"base.element.fire", "source":flame_source})
 	components.sort_custom(func(a: Dictionary, b: Dictionary): return a.element != "base.element.none" and b.element == "base.element.none")
 	var total := 0.0
@@ -863,7 +933,12 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	var armor_loss: float = losses.armor_loss
 	var effective: float = losses.effective
 	var post_shield: float = losses.post_shield
-	if weapon and owner.hp > 0 and target.hp > 0 and before["锋痕"] > 0:
+	# Physical organs only qualify for these two metal reactions. In particular
+	# neither crit eligibility nor the weapon's follow-up or fee rules change.
+	var direct: bool = source.get("kind") == "active" and not union and not source.get("periodic",false)
+	var physical_organ: bool = direct and "器官" in item.tags and attack.damage_type in ["斩击","穿刺","钝击"]
+	var triggers_marks: bool = weapon or physical_organ or (direct and T01Definition.is_physical_throwable(item.category, attack.damage_type))
+	if triggers_marks and owner.hp > 0 and target.hp > 0 and before["锋痕"] > 0:
 		var marks: int = before["锋痕"]
 		var retained := roundi(marks * .25) if art.spec(owner, "metal", 1, "留痕") else 0
 		var mark_sources := Attribution.pool(target,"锋痕")
@@ -872,14 +947,16 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		if mark_result.get("hp_loss",0) > 0 and art.spec(owner,"metal",3,"锋痕见血"): apply_technique_status(target,"流血",1,owner,at,false,-1,{"replay_sources":mark_sources})
 	var burst_armor_loss := 0.0
 	if not union:
-		burst_armor_loss = art.after_primary(owner,target,item,p,before,{"hit":true,"hp_loss":direct_hp_loss,"armor_loss":armor_loss,"effective":effective,"post_shield":post_shield},source,at,round_context)
-	if target.hp > 0 and owner.hp > 0 and post_shield > 0 and weapon and layers(target,"反锋") > 0:
+		burst_armor_loss = art.after_primary(owner, target, item, p, before, losses, source, at, round_context)
+		if p.get("burst_armor_only",false): effective = q(effective + burst_armor_loss)
+	var can_reflect: bool = (weapon and post_shield > 0) or (physical_organ and losses.primary_passed_shield)
+	if target.hp > 0 and owner.hp > 0 and can_reflect and layers(target,"反锋") > 0:
 		var n := layers(target,"反锋")
 		var counter_sources := Attribution.pool(target,"反锋")
 		consume(target,"反锋",n - (roundi(n * .25) if art.spec(target,"metal",1,"回锋") else 0))
 		var counter := damage(target,owner,n,"法术型","base.element.metal",at,{"kind":"counter","label":"反锋","replay_sources":counter_sources,"damage_pct":art.bonus(target,"metal",2,"蕴锋",.1)+art.bonus(target,"metal",4,"化锋",.2)},false,{"special":art.has_special(owner)})
 		if counter.get("hp_loss",0)>0 and art.spec(target,"metal",3,"反锋生痕"): apply_technique_status(owner,"锋痕",1,target,at,false,-1,{"replay_sources":counter_sources})
-		if art.spec(target,"metal",5,"反锋镇兵") and sim.timeline.timers.has(source.get("instance_id","")): sim.state.item_runtime[source.instance_id].next_cd_extra = 1_000_000
+		if weapon and art.spec(target,"metal",5,"反锋镇兵") and sim.timeline.timers.has(source.get("instance_id","")): sim.state.item_runtime[source.instance_id].next_cd_extra = 1_000_000
 	if target.hp > 0 and armor_loss + burst_armor_loss > 0 and target != owner:
 		art.armor_counter(target, owner, armor_loss + burst_armor_loss, at)
 	if target.hp > 0 and guard.has("tenacity"): apply_technique_status(target,"坚韧",guard.tenacity,target,at,false,-1,guard.record_source)
@@ -888,12 +965,17 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		if art.spec(owner,"earth",5,"疲势崩裂") and target.hp>0: damage(owner,target,used_fatigue*2,"法术型","base.element.earth",at,{"kind":"derived","label":"疲势崩裂"},false,{"special":art.has_special(target)})
 	if weapon and not forced.is_empty() and forced.has("injury") and effective > 0: apply_technique_status(target,"重伤",forced.injury,owner,at,false,-1,forced.record_source)
 	if weapon and enchant.has("bleed") and direct_hp_loss > 0: apply_technique_status(target,"流血",enchant.bleed,owner,at,false,-1,{"replay_sources":enchant.get("replay_sources",[])})
-	if owner.hp > 0 and target.hp > 0 and weapon: art.followup(owner,target,item,weapon_parts,at)
+	var result := {"hit":true,"hp_loss":direct_hp_loss,"primary_hp_loss":losses.primary_hp_loss,"armor_loss":armor_loss,"effective":effective,"post_shield":post_shield,"critical":critical}
+	if weapon:
+		# Counters precede the roll/payment. Keep recharge and shield-break
+		# listeners after the immediate chase, even if only the chase breaks it.
+		sim.equipment.respond_to_hit(owner,target,source,result,at)
+		if owner.hp > 0 and target.hp > 0: art.followup(owner,target,item,weapon_parts,at)
 	if target.hp > 0 and effective > 0: on_attacked(target,at)
 	defer_thunder -= 1
 	if target.hp > 0: convert_thunder(target,at)
 	if owner.hp > 0: convert_thunder(owner,at)
-	return {"hit":true,"hp_loss":direct_hp_loss,"armor_loss":armor_loss,"effective":effective,"post_shield":post_shield,"critical":critical}
+	return result
 
 # A mixed weapon and its follow-up each get one shield allocation, then
 # resolve each component in order against the armor still present.
@@ -901,8 +983,16 @@ func settle_components(owner: PartyMemberState, target: PartyMemberState, compon
 	var hp_before := target.hp
 	var armor_before := target.armor
 	allocate_attack_shields(owner,target,components,round_context,at)
-	var effective := 0.0
+	round_context.guard = _guard_for_attack(owner,target,components,at,active)
+	round_context.multiple_parts = components.size() > 1
+	# Shield damage is already committed even when the counter kills the attacker.
+	var effective: float = round_context.shield_total if owner.hp <= 0 else 0.0
 	var post_shield := 0.0
+	# Spell-only conversions exclude independent packets (e.g. 附炎).
+	var primary_hp_loss := 0.0
+	var primary_effective := 0.0
+	var primary_passed_shield := false
+	var fire_primary_damaged_armor := false
 	for part: Dictionary in components:
 		if owner.hp <= 0: break
 		if part.source.get("defense_only", false):
@@ -912,12 +1002,37 @@ func settle_components(owner: PartyMemberState, target: PartyMemberState, compon
 		var result := damage(owner, target, part.value, part.type, part.element, at, part.source, active, round_context)
 		effective += result.get("effective", 0)
 		post_shield += result.get("post_shield", 0)
+		if part.source.get("primary", false):
+			primary_hp_loss += result.get("hp_loss", 0.0)
+			primary_effective += result.get("effective", 0.0)
+			if result.get("post_shield", 0) > 0: primary_passed_shield = true
+			if part.element == "base.element.fire" and result.get("armor_loss", 0) > 0:
+				fire_primary_damaged_armor = true
 	var hp_loss := maxf(0, hp_before - target.hp)
 	var armor_loss := maxf(0, armor_before - target.armor)
 	if hp_loss > 0: sim.item_rules.after_hp_loss(target, at)
+	round_context.erase("guard")
+	round_context.erase("multiple_parts")
 	round_context.erase("allocated_shield")
 	round_context.erase("allowance")
-	return {"hp_loss":hp_loss, "armor_loss":armor_loss, "effective":effective, "post_shield":post_shield}
+	return {"hp_loss": hp_loss, "armor_loss": armor_loss, "effective": effective, "post_shield": post_shield,
+		"primary_hp_loss": q(primary_hp_loss), "primary_effective": q(primary_effective),
+		"primary_passed_shield": primary_passed_shield, "fire_primary_damaged_armor": fire_primary_damaged_armor}
+
+# Consume the complete quota before notifying any broken layer. A single
+# counter uses all shield loss, including a partial hit on the next layer.
+func _absorb_thunder(target: PartyMemberState, available: float, at: int, broken_origins: Array) -> float:
+	var absorbed := 0.0
+	while available > 0 and not target.thunder_shields.is_empty():
+		var used := q(minf(available,target.thunder_shields[0]))
+		shield_absorbed(target,used,thunder_origin(target),"thunder_shield",at)
+		target.thunder_shields[0] = q(target.thunder_shields[0]-used)
+		available = q(available-used)
+		absorbed += used
+		if target.thunder_shields[0] <= 0:
+			target.thunder_shields.pop_front()
+			broken_origins.append(pop_thunder_origin(target))
+	return q(absorbed)
 
 # An attack shares one shield phase across its attribute/physical components.
 # Deduct the complete actual shield loss before reacting; a lethal shield counter
@@ -925,7 +1040,6 @@ func settle_components(owner: PartyMemberState, target: PartyMemberState, compon
 func allocate_attack_shields(owner: PartyMemberState, target: PartyMemberState, parts: Array, context: Dictionary, at: int) -> void:
 	context.shield_resource = "sword_screen" if not target.sword_screen.is_empty() else ("thunder_shield" if not target.thunder_shields.is_empty() else "barrier")
 	var allowance: float = context.allowance
-	var broken := 0
 	var broken_origins: Array = []
 	var screen: Dictionary = {}
 	var barrier_before := target.barrier
@@ -943,28 +1057,19 @@ func allocate_attack_shields(owner: PartyMemberState, target: PartyMemberState, 
 				screen = target.sword_screen.duplicate(true)
 				target.sword_screen.clear()
 		elif context.special:
-			while available > 0 and not target.thunder_shields.is_empty():
-				var used := q(minf(available,target.thunder_shields[0]))
-				shield_absorbed(target,used,thunder_origin(target),"thunder_shield",at)
-				target.thunder_shields[0] = q(target.thunder_shields[0]-used)
-				available = q(available-used)
-				absorbed += used
-				if target.thunder_shields[0] <= 0:
-					target.thunder_shields.pop_front()
-					broken_origins.append(pop_thunder_origin(target))
-					broken += 1
+			absorbed = _absorb_thunder(target,available,at,broken_origins)
 		elif target.barrier > 0:
 			absorbed = q(minf(target.barrier,available))
 			sim.cultivation.spend_barrier(target,absorbed,"",true,at)
 		allowance = q(allowance-absorbed)
 		part.shield_loss = absorbed
 		total += absorbed
-	context.shield_total = total
-	context.planned_shield_loss = total
-	if broken > 0 or not screen.is_empty() or barrier_before > 0 and target.barrier <= 0:
+	context.shield_total = q(total)
+	if not broken_origins.is_empty() or not screen.is_empty() or barrier_before > 0 and target.barrier <= 0:
 		emit("shield_broken", at, {"target_id": target.id, "target_name": target.definition.name, "resource": context.shield_resource})
 	if not screen.is_empty(): sim.cultivation.shield_broken(target,owner,context,at,screen)
-	for i in broken: sim.cultivation.shield_broken(target,owner,context,at,{},broken_origins[i].get("replay_sources",[]))
+	for origin: Dictionary in broken_origins:
+		sim.cultivation.shield_broken(target,owner,context,at,{},origin.get("replay_sources",[]))
 	if target.barrier < barrier_before: wake_barrier_items(target,at)
 	if owner.hp <= 0 and total > 0:
 		emit("shield_interrupted",at,{"target_id":target.id,"target_name":target.definition.name,"value":total,"resource":context.shield_resource})
@@ -1001,17 +1106,13 @@ func adjusted_damage(owner: PartyMemberState, target: PartyMemberState, base: fl
 	multiplier += float(owner.definition.get("achievement_bonuses",{}).get("damage_bp",0))/10000.0
 	var element := element_id.trim_prefix("base.element.")
 	if active and T01Definition.STATUS_GROUPS.has(element):
-		var cap := resonance_cap(owner)
-		var group: Array = T01Definition.STATUS_GROUPS[element]
-		var own := layers(owner, group[0]) + (owner.thunder_shields.size() * 10 if element == "thunder" else 0)
-		multiplier += source.get("resonance", {}).get(element, sim.cultivation.resonance(owner,target,element))
-		if cap > 0:
-			if own > 0: _record_status(source, group[0])
-			for status: String in [group[1], group[2]]:
-				if layers(target, status) > 0: _record_status(source, status)
-			for status: String in group:
-				var subject := owner if status == group[0] else target
-				if layers(subject,status)>0: supports.append({"label":status,"replay_sources":Attribution.pool(subject,status)})
+		var resonance: Dictionary = source.get("resonance",{})
+		multiplier += resonance[element] if resonance.has(element) else sim.cultivation.resonance(owner,target,element)
+		var origins: Dictionary = source.get("resonance_sources",{})
+		var contributors: Array = origins[element] if origins.has(element) else _resonance_sources(owner,target,element)
+		for contribution: Dictionary in contributors:
+			_record_status(source,contribution.label)
+			if contribution.has("replay_sources"): supports.append(contribution)
 		if element in ["fire", "thunder"] and layers(target, "缠绕") > 0:
 			_record_status(source, "缠绕")
 			var binder := sim.cultivation.status_source(target,"缠绕")
@@ -1053,15 +1154,75 @@ static func _post_shield_losses(amount: float, armor: float, hp: float, armor_ra
 		# Convert actual armor loss back to unscaled damage. A fully absorbed
 		# rounded hit leaves only the bypass, never a rounding remainder.
 		to_hp = bypass if absorbed >= incoming else maxf(bypass, amount - absorbed / armor_rate)
-	return {"armor":absorbed, "hp":q(minf(hp, to_hp * hp_rate))}
+	return {"armor":absorbed, "hp":q(minf(hp, to_hp * hp_rate)), "incoming":q(to_hp * hp_rate)}
 
-func record_supports(source: Dictionary, target: PartyMemberState, at: int, actual: float, armor: float, hp: float, armor_rate: float, hp_rate: float, exact: bool) -> void:
+# Compute the same post-shield factors for a mixed attack preview and its real hits.
+func _damage_rates(owner: PartyMemberState, target: PartyMemberState, remaining: float, element: String, source: Dictionary, allow_reactions: bool) -> Dictionary:
+	var p: Dictionary = source.get("spell",{})
+	var defense_only := bool(source.get("defense_only",false))
+	var bypass := q(remaining * minf(1, layers(target, "破甲") * (.01+sim.cultivation.bonus(owner,"fire",2,"初熔",.005)+sim.cultivation.bonus(owner,"fire",4,"深熔",.005)))) if allow_reactions and element == "fire" else 0.0
+	# Shields have already spent their unmodified allowance. A bypass goes
+	# straight to HP, and an empty armor pool never applies the armor factor.
+	var matchup := _element_matchup(owner, target, element, source)
+	var bonus := _counter_bonus(owner,target,element,source) if matchup > 0 else 0.0
+	var armor_rate := 1.0 + matchup * 0.1 + bonus
+	var hp_bonus := matchup * 0.2 + bonus
+	# The published branch key armor_bonus multiplies only damage reaching HP.
+	if source.get("primary", false):
+		hp_bonus += float(p.get("armor_bonus", 0))
+	var hp_rate := 0.0 if defense_only else 1.0 + hp_bonus
+	if source.get("label")=="灼烧" and sim.cultivation.spec(owner,"fire",5,"灼骨"): hp_rate *= 1.5
+	return {"armor":armor_rate,"hp":hp_rate,"bypass":bypass}
+
+# A charge belongs to one attack. Include every direct component in its threshold,
+# then share the absorption budget across those components and discard any surplus.
+func _guard_for_attack(owner: PartyMemberState, target: PartyMemberState, parts: Array, at: int, active: bool) -> Dictionary:
+	var id := sim.equipment.ready_reserve(target,"guard_hp",at)
+	if id.is_empty() or owner==target or owner.hp<=0: return {}
+	var rule := EquipmentMechanics.config(sim._definitions[id])
+	var armor := target.armor
+	var hp := target.hp
+	for part: Dictionary in parts:
+		var src: Dictionary = part.source
+		var amount := q(part.value-part.shield_loss)
+		var reactions: bool = active and src.get("spell",{}).get("opcode")!="weapon_union"
+		var rates := _damage_rates(owner,target,amount,part.element.trim_prefix("base.element."),src,reactions)
+		var losses := _post_shield_losses(amount,armor,hp,rates.armor,rates.hp,rates.bypass)
+		armor=q(armor-losses.armor)
+		if src.get("primary",false):
+			armor=q(armor-minf(armor,losses.armor*src.get("spell",{}).get("armor_only",0)))
+		if not TalismanRules.direct(src): continue
+		hp=q(hp-losses.hp)
+		if hp<target.hp and hp<=target.maximum("hp")*rule.threshold:
+			return {"id":id,"left":rule.power}
+	return {}
+
+func _guard_loss(target: PartyMemberState, incoming: float, at: int, guard: Dictionary) -> float:
+	if incoming<=0 or guard.get("left",0)<=0: return incoming
+	var id: String = guard.id
+	if not guard.has("spent"):
+		sim.equipment.spend_reserve(id,at)
+		guard.spent=true
+	var absorbed := minf(guard.left,incoming)
+	guard.left=q(guard.left-absorbed)
+	emit("replay_assist",at,{"metric":"damage_mitigated","value":absorbed,"target_id":target.id,
+		"label":sim._definitions[id].display_name,"replay_sources":Attribution.sources(item_source(id))})
+	return q(incoming-absorbed)
+
+func record_supports(source: Dictionary, target: PartyMemberState, at: int, actual: float, armor: float, hp: float, armor_rate: float, hp_rate: float, exact: bool, multiple_parts: bool) -> void:
 	for support: Dictionary in source.get("replay_supports",[]):
 		var quantified: bool = exact and support.has("without")
+		var losses := _post_shield_losses(support.without, armor, hp, armor_rate, hp_rate) if quantified else {}
+		# A reduction can keep a ready mirror from triggering. A single
+		# component is still exact when neither case reaches the threshold.
+		if quantified and support.metric == "damage_mitigated" and TalismanRules.direct(source):
+			var id := sim.equipment.ready_reserve(target,"guard_hp",at)
+			if not id.is_empty():
+				var rule := EquipmentMechanics.config(sim._definitions[id])
+				quantified = not multiple_parts and (losses.hp == 0 or q(hp-losses.hp) > target.maximum("hp")*rule.threshold)
 		var event := {"target_id":target.id,"label":support.label,"replay_sources":support.get("replay_sources",[]),"quantified":quantified}
 		emit("replay_support",at,event)
 		if quantified:
-			var losses := _post_shield_losses(support.without, armor, hp, armor_rate, hp_rate)
 			var other := float(losses.armor) + float(losses.hp)
 			var value := maxf(0,actual-other) if support.metric=="damage_assist" else maxf(0,other-actual)
 			emit("replay_assist",at,event.merged({"metric":support.metric,"value":value}))
@@ -1121,18 +1282,12 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 			sim.cultivation.shield_broken(target,owner,round_context,at,screen)
 	elif round_context.get("special", false):
 		var allowance := q(minf(adjusted, float(round_context.get("allowance", adjusted * sim.cultivation.absorption(target)))))
-		while allowance > 0 and not target.thunder_shields.is_empty():
-			var absorb := q(minf(target.thunder_shields[0], allowance))
-			shield_absorbed(target,absorb,thunder_origin(target),"thunder_shield",at)
-			target.thunder_shields[0] = q(target.thunder_shields[0] - absorb)
-			allowance = q(allowance - absorb)
-			shield_loss += absorb
-			round_context.shield_total = float(round_context.get("shield_total",0))+absorb
-			if target.thunder_shields[0] == 0:
-				target.thunder_shields.pop_front()
-				var origin := pop_thunder_origin(target)
-				emit("shield_broken", at, {"target_id": target.id, "target_name": target.definition.name, "resource": shield_resource})
-				sim.cultivation.shield_broken(target,owner,round_context,at,{},origin.get("replay_sources",[]))
+		var broken_origins := []
+		shield_loss = _absorb_thunder(target,allowance,at,broken_origins)
+		round_context.shield_total = q(float(round_context.get("shield_total",0))+shield_loss)
+		for origin: Dictionary in broken_origins:
+			emit("shield_broken", at, {"target_id": target.id, "target_name": target.definition.name, "resource": shield_resource})
+			sim.cultivation.shield_broken(target,owner,round_context,at,{},origin.get("replay_sources",[]))
 	elif target.barrier > 0:
 		shield_loss = q(minf(target.barrier, minf(adjusted, float(round_context.get("allowance", adjusted * 0.3)))))
 		sim.cultivation.spend_barrier(target,shield_loss,"",true,at)
@@ -1145,26 +1300,30 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 		return {"effective":shield_loss,"adjusted":adjusted,"hp_loss":0.0,"post_shield":0.0}
 	var post_shield := remaining
 	var p: Dictionary = source.get("spell",{})
-	var bypass := q(remaining * minf(1, layers(target, "破甲") * (.01+sim.cultivation.bonus(owner,"fire",2,"初熔",.005)+sim.cultivation.bonus(owner,"fire",4,"深熔",.005)))) if allow_reactions and element == "fire" else 0.0
-	# Shields have already spent their unmodified allowance. A bypass goes
-	# straight to HP, and an empty armor pool never applies the armor factor.
-	var matchup := _element_matchup(owner, target, element, source)
-	var bonus := _counter_bonus(owner,target,element,source) if matchup > 0 else 0.0
-	var armor_rate := 1.0 + matchup * 0.1 + bonus
-	var hp_bonus := matchup * 0.2 + bonus
-	# The published branch key armor_bonus multiplies only damage reaching HP.
-	if source.get("primary", false):
-		hp_bonus += float(p.get("armor_bonus", 0))
-	var hp_rate := 0.0 if defense_only else 1.0 + hp_bonus
-	if source.get("label")=="灼烧" and sim.cultivation.spec(owner,"fire",5,"灼骨"): hp_rate *= 1.5
-	var losses := _post_shield_losses(remaining, target.armor, target.hp, armor_rate, hp_rate, bypass)
+	var rates := _damage_rates(owner,target,remaining,element,source,allow_reactions)
+	var bypass: float = rates.bypass
+	var armor_rate: float = rates.armor
+	var hp_rate: float = rates.hp
+	var losses := _post_shield_losses(remaining,target.armor,target.hp,armor_rate,hp_rate,bypass)
 	var armor_loss: float = losses.armor
 	target.armor = q(target.armor - armor_loss)
-	if source.get("primary", false) and armor_before > 0 and p.has("armor_only"):
-		var extra := q(minf(target.armor, armor_loss * p.armor_only))
-		target.armor = q(target.armor - extra)
-		emit("armor_only", at, {"value":extra, "target_name":target.definition.name, "label":"裂冰"})
+	var extra_armor := 0.0
+	if source.get("primary", false) and target.armor > 0 and p.has("armor_only"):
+		extra_armor = q(minf(target.armor, armor_loss * p.armor_only))
+		target.armor = q(target.armor - extra_armor)
+		if extra_armor > 0:
+			emit("armor_only", at, {"value":extra_armor, "target_id":target.id, "target_name":target.definition.name, "label":"裂冰"})
 	var hp_loss: float = losses.hp
+	var guard: Dictionary = round_context.get("guard",{})
+	if hp_loss>0 and owner!=target and TalismanRules.direct(source):
+		if not round_context.has("allocated_shield"):
+			var id := sim.equipment.ready_reserve(target,"guard_hp",at)
+			if not id.is_empty():
+				var rule := EquipmentMechanics.config(sim._definitions[id])
+				if q(target.hp-hp_loss)<=target.maximum("hp")*rule.threshold:
+					guard={"id":id,"left":rule.power}
+		# Absorb before clamping lethal damage, so overkill can still be fatal.
+		if not guard.is_empty(): hp_loss=minf(target.hp,_guard_loss(target,losses.incoming,at,guard))
 	target.hp = q(target.hp - hp_loss)
 	if hp_loss>0 and source.get("flame_packet",false) and sim.cultivation.spec(owner,"fire",3,"炎入灼痕"): apply_technique_status(target,"灼烧",2,owner,at,false,-1,source)
 	if bypass>0 and hp_loss>0 and sim.cultivation.spec(owner,"fire",3,"熔火生灼"): apply_technique_status(target,"灼烧",2,owner,at)
@@ -1181,17 +1340,20 @@ func _damage(owner: PartyMemberState, target: PartyMemberState, base: float, att
 		event.owner_id = source.owner_id
 		event.owner_name = source.owner_name
 	emit("damage", at, event)
-	var exact_support: bool = shield_loss == 0 and barrier_before == 0 and not round_context.get("special",false) and bypass == 0 and not p.has("armor_only")
-	record_supports(source,target,at,hp_loss+armor_loss+shield_loss,armor_before,hp_before,armor_rate,hp_rate,exact_support)
+	# A threshold and a shared absorption budget invalidate a simple
+	# with/without comparison. Keep attribution, without claiming an amount.
+	var exact_support: bool = guard.is_empty() and shield_loss == 0 and barrier_before == 0 and not round_context.get("special",false) and bypass == 0 and not p.has("armor_only")
+	record_supports(source,target,at,hp_loss+armor_loss+shield_loss,armor_before,hp_before,armor_rate,hp_rate,exact_support,round_context.get("multiple_parts",false))
 	if barrier_before > target.barrier:
 		wake_barrier_items(target, at)
+		if not round_context.has("allocated_shield"): sim.equipment.fill_empty_barrier(target,at)
 	if adjusted > 0 and target.hp > 0 and source.get("kind", "active") == "active" and not source.has("resonance"):
 		on_attacked(target, at)
 	if not round_context.get("defer_recharge", false) and target.hp > 0:
 		convert_thunder(target, at)
 	if hp_before > 0 and target.hp == 0:
 		emit("fallen", at, {"target_id": target.id, "target_name": target.definition.name})
-	return {"effective": q(shield_loss + armor_loss + hp_loss), "adjusted": adjusted, "hp_loss": hp_loss, "post_shield": armor_loss if defense_only else post_shield, "armor_loss":armor_loss}
+	return {"effective": q(shield_loss + armor_loss + extra_armor + hp_loss), "adjusted": adjusted, "hp_loss": hp_loss, "post_shield": armor_loss if defense_only else post_shield, "armor_loss":armor_loss}
 
 func direct_hp(member: PartyMemberState, amount: float, source: PartyMemberState, at: int, label: String, damage_bonus := 0.0) -> void:
 	var separate: bool = sim.record_trace.current().get("record_mode", "") != "dot"
@@ -1256,6 +1418,8 @@ func wake_barrier_items(member: PartyMemberState, at: int) -> void:
 func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> void:
 	member._barrier_equipment_revision = -1
 	member.armor_capacity_sources.clear()
+	sim.equipment.reserves.erase(member)
+	var intervals := {}
 	member.armor_type_sources.clear()
 	var armor_weights := {}
 	var element_weights := {}
@@ -1267,24 +1431,34 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 	for entry: Dictionary in ordered:
 		if entry.instance_id == excluded_id: continue
 		var item := sim._registry.item_for_entry(entry)
-		member.armor_capacity_sources[entry.instance_id] = item.armor_capacity
+		var rule := EquipmentMechanics.config(item)
+		if rule.get("op") == "reserve" or (rule.get("op") == "listener" and rule.has("icd")):
+			sim.equipment.index_interval(intervals, entry.instance_id, rule)
+		if rule.get("op")=="reserve":
+			member.armor_capacity_sources[item.id]=maxi(member.armor_capacity_sources.get(item.id,0),item.armor_capacity)
+		else:
+			member.armor_capacity_sources[entry.instance_id] = item.armor_capacity
 		if item.category != "armor": continue
 		var weight := item.grid_size.x * item.grid_size.y * (2 if item.armor_slot in ["身甲", "衣甲"] else 1)
-		armor_weights[item.armor_type] = int(armor_weights.get(item.armor_type, 0)) + weight
+		if not item.armor_type.is_empty():
+			armor_weights[item.armor_type] = int(armor_weights.get(item.armor_type, 0)) + weight
 		if not monster:
 			element_weights[item.element] = int(element_weights.get(item.element, 0)) + weight
 		if item.armor_slot in ["身甲", "衣甲"]:
 			body = item.armor_type
 			if not monster: member.body_element = item.element
+	sim.equipment.rebind_intervals(member, intervals, sim.state.time_usec)
 	var selected := String(member.definition.get("innate_armor_type", "无甲"))
 	var largest := 0
-	for armor: String in armor_weights:
-		if armor_weights[armor] > largest or armor_weights[armor] == largest and armor == body:
-			largest = armor_weights[armor]
-			selected = armor
+	if not body.is_empty():
+		for armor: String in armor_weights:
+			if armor_weights[armor] > largest or armor_weights[armor] == largest and armor == body:
+				largest = armor_weights[armor]
+				selected = armor
 	member.armor_candidates.clear()
-	for armor: String in armor_weights:
-		if armor_weights[armor] == largest: member.armor_candidates.append(armor)
+	if not body.is_empty():
+		for armor: String in armor_weights:
+			if armor_weights[armor] == largest: member.armor_candidates.append(armor)
 	var needs_choice: bool = member == sim.state.teams[0][0] and member.armor_candidates.size() > 1 and body not in member.armor_candidates
 	member.armor_choice_required = needs_choice and member.armor_choice not in member.armor_candidates
 	if needs_choice and not member.armor_choice_required: selected = member.armor_choice
@@ -1317,6 +1491,9 @@ func refresh_equipment(member: PartyMemberState, excluded_id: String = "") -> vo
 func armor_restore_value(id: String, value: float, at: int) -> float:
 	return sim.equipment.restore_value(id, value, at) + link_bonus(sim._owners[id]).recovery.get(id, 0)
 
+func barrier_restore_value(id: String, value: float, at: int) -> float:
+	return sim.equipment.restore_value(id, value, at) + link_bonus(sim._owners[id]).barrier_recovery.get(id, 0)
+
 func link_bonus(member: PartyMemberState, excluded_id: String = "") -> Dictionary:
 	return inventory_link_bonus(member.inventory, sim._registry, excluded_id)
 
@@ -1324,9 +1501,15 @@ func link_bonus(member: PartyMemberState, excluded_id: String = "") -> Dictionar
 static func inventory_link_bonus(inventory: InventoryState, registry: ContentRegistry, excluded_id: String = "") -> Dictionary:
 	var result := {"capacity": 0, "barrier_capacity": 0, "recovery": {}, "barrier_recovery": {}, "stamina_recovery": {}, "periodic_status": {}, "reactive_status": {}}
 	var groups := {}
+	var equipped_armor := {}
+	var pair_bonuses := {}
 	for entry: Dictionary in inventory.get_instances():
 		if entry.instance_id == excluded_id: continue
 		var item := registry.item_for_entry(entry)
+		if item.category == "armor":
+			equipped_armor[item.id] = true
+			if item.combat.has("paired_armor_bonus"):
+				pair_bonuses[entry.instance_id] = item.combat.paired_armor_bonus
 		var lineage: String = item.combat.get("lineage", "")
 		if lineage.is_empty(): continue
 		if not groups.has(lineage): groups[lineage] = {}
@@ -1334,23 +1517,18 @@ static func inventory_link_bonus(inventory: InventoryState, registry: ContentReg
 		groups[lineage][item.armor_slot].append({"entry": entry, "item": item})
 	for lineage: String in groups:
 		var group: Dictionary = groups[lineage]
-		if not group.has_all(["身甲", "护具·臂", "护具·腿"]): continue
-		var body: Dictionary = group["身甲"][0]
-		var low: bool = body.item.quality == "下品"
-		var valid := true
-		for slot in ["护具·臂", "护具·腿"]:
-			var selected: Dictionary = {}
-			# Keep all same-slot accessories; a remote extra must not mask a
-			# touching member. Inventory order selects one stable valid trio.
-			for part: Dictionary in group[slot]:
-				if part.item.quality != body.item.quality: continue
-				if _link_adjacent(body, part):
-					selected = part
-					break
-			if selected.is_empty():
-				valid = false
-				break
-		if valid:
+		if not group.has("身甲"): continue
+		# One linked body per set. The same lineage can contain different sets.
+		var awarded := {}
+		var bodies: Array = group["身甲"]
+		bodies.sort_custom(func(a: Dictionary, b: Dictionary):
+			var left: Vector2i = a.entry.cell
+			var right: Vector2i = b.entry.cell
+			return left.y < right.y if left.y != right.y else left.x < right.x)
+		for body: Dictionary in bodies:
+			if awarded.has(body.item.id) or not _forms_set(body, group): continue
+			awarded[body.item.id] = true
+			var low: bool = body.item.quality == "下品"
 			var iron := lineage == "t01.lineage.iron_armor"
 			var reward: Dictionary = body.item.combat.get("link_reward", {})
 			var capacity_key := "barrier_capacity" if body.item.armor_type == "灵甲" else "capacity"
@@ -1361,13 +1539,31 @@ static func inventory_link_bonus(inventory: InventoryState, registry: ContentReg
 				result.stamina_recovery[body.entry.instance_id] = int(reward.stamina)
 			for key in ["periodic_status", "reactive_status"]:
 				if reward.has(key): result[key][body.entry.instance_id] = reward[key].duplicate()
+	# A paired trait belongs to its wearer. Extra copies of the required item do not multiply it.
+	for id: String in pair_bonuses:
+		var bonus: Dictionary = pair_bonuses[id]
+		if equipped_armor.has(bonus.item_id):
+			result.capacity += int(bonus.get("capacity", 0))
+			var key := "barrier_recovery" if bonus.has("barrier_recovery") else "recovery"
+			result[key][id] = int(result[key].get(id, 0)) + int(bonus[key])
 	return result
+
+static func link_slots(item: ItemData) -> Array:
+	return ["头具", "护具·肩", "护具·臂", "护具·腿"] if int(item.combat.get("link_any_slots", 0)) > 0 else ["护具·臂", "护具·腿"]
+
+static func _forms_set(body: Dictionary, group: Dictionary) -> bool:
+	var any_slots := int(body.item.combat.get("link_any_slots", 0))
+	var matched := 0
+	for slot in link_slots(body.item):
+		# Each distinct slot contributes at most once, regardless of duplicates.
+		for part: Dictionary in group.get(slot, []):
+			if part.item.quality != body.item.quality: continue
+			if _link_adjacent(body, part):
+				matched += 1
+				break
+	return matched >= (any_slots if any_slots > 0 else 2)
 
 static func _link_adjacent(body: Dictionary, part: Dictionary) -> bool:
 	var body_rect := Rect2i(body.entry.cell, body.item.grid_size)
 	var part_rect := Rect2i(part.entry.cell, part.item.grid_size)
-	for y in body_rect.size.y:
-		for x in body_rect.size.x:
-			for offset in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-				if part_rect.has_point(body_rect.position + Vector2i(x, y) + offset): return true
-	return false
+	return not EquipmentMechanics.contact_side(body_rect, part_rect).is_empty()

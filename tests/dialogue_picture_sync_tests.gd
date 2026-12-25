@@ -17,7 +17,7 @@ func check(ok: bool, message: String) -> void:
 
 func body_matches(alpha: float, message: String) -> void:
 	var matches := true
-	for view in [dialogue.background,dialogue.portrait,dialogue.portrait_rim,dialogue.text_label,dialogue.speaker_name,dialogue.next_marker]:
+	for view in [dialogue.backdrop,dialogue.background,dialogue.portrait,dialogue.portrait_rim,dialogue.text_label,dialogue.speaker_name,dialogue.next_marker]:
 		matches = matches and is_equal_approx(view.modulate.a,alpha)
 	check(matches,message)
 

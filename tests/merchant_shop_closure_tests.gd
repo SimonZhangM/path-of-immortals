@@ -52,16 +52,24 @@ func run() -> void:
 	var completed := state.snapshot()
 	completed.quests[RiverQuest.ID].done.append_array(["clinic_arrival","gift_book","gift_board","closing"])
 	completed.quests[Merchant.ID] = {"accepted_at":1,"updated_at":1,"accepted_location":RiverQuest.TOWN,"stage":"completed","active":"","line":0,"location":{},"reward_pending":false,"town_talk_done":true}
+	completed.narrative.flags.erase(Merchant.RESCUE_FLAG)
+	completed.narrative.flags.erase(Merchant.NAME_FLAG)
+	completed.narrative.npcs.erase(merchant.definition.id)
 	check(state.restore(completed).is_empty(),"completed merchant fixture")
 	check(not Merchant.shop_away(state) and MapEventRegistry.is_unlocked(state,shop),"completed merchant quest reopens shop despite pickup flag")
 	check(MapLoadoutStore.save(state,path).is_empty(),"reopened shop save")
 	await switch_to("qingshizhen",17)
 	check(map.content.get_node("Points/N16/Sign").visible,"ordinary shop sign restored after merchant returns")
+	check(state.narrative.flags.get(Merchant.RESCUE_FLAG,false) and not state.narrative.flags.get(Merchant.NAME_FLAG,false), "legacy completion recovers rescue only")
+	check(state.spirit_stones==completed.spirit_stones and not state.narrative.flags.get("base.story.tongwantang.qian_told_rescue",false), "no new reward or third-party knowledge")
+	state.set_map_location(Merchant.data.shop.map_id,Merchant.data.shop.point_id)
+	check(NpcDialogueActions.command(state,merchant,"visit",path).is_empty() and state.narrative.npcs[merchant.definition.id].greeting.active=="base.dialogue.qianwanshun.greeting.name", "recovered visitor meets Qian before thanks")
 	# Already accepted merchant quests continue to keep the shop closed.
 	var legacy := completed.duplicate(true)
 	legacy.quests[Merchant.ID] = Merchant.initial()
 	legacy.quests[Merchant.ID].accepted_location = RiverQuest.TOWN
 	check(state.restore(legacy).is_empty() and Merchant.shop_away(state),"legacy accepted merchant quest keeps shop closed")
+	check(not state.narrative.flags.get(Merchant.RESCUE_FLAG,false),"accepting alone does not imply rescue")
 	map.deactivate_location()
 	map.free()
 	state = null

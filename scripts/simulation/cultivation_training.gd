@@ -65,7 +65,7 @@ func _activate(payload: Dictionary, at: int) -> void:
 			_record_resource_payment(owner,id,Vector2(item.stamina_cost,item.spirit_cost),at)
 		else:
 			paid_actions.append({"item_id":item.id,"instance_id":id,"owner_id":owner.id,"element":"all","stamina":item.stamina_cost,"spirit":item.spirit_cost,"at":at})
-		_pending_events.append({"kind":"training_activated","at_usec":at,"item_id":item.id,"instance_id":id,"owner_id":owner.id})
+		enqueue_event({"kind":"training_activated","at_usec":at,"item_id":item.id,"instance_id":id,"owner_id":owner.id})
 		return
 	var before := int(state.item_runtime[id].activation_count)
 	var payment_index := paid_actions.size()

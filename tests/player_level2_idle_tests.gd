@@ -6,7 +6,6 @@ var checks := 0
 var failures := 0
 var config: Dictionary
 var packed: Dictionary
-var base_packed: Dictionary
 var timing := {}
 
 func _initialize() -> void: run.call_deferred()
@@ -73,7 +72,7 @@ func preview(map: Node, resolution: Vector2i) -> void:
 			actor.pause()
 			var point:=viewport.position+Vector2(viewport.size.x*(0.42+col*0.18),viewport.size.y*(0.36+row*0.32))
 			actor.position=map.content.get_global_transform_with_canvas().affine_inverse()*point
-			var median: float=packed[gender].source_median_visible_height if level==2 else base_packed[gender].idle.source_median_visible_height
+			var median: float=packed[gender].level2_idle.height if level==2 else packed[gender].idle.height
 			var height: float=median*actor.get_global_transform_with_canvas().get_scale().y
 			var expected: float=95.0*factor*map.content.get_global_transform_with_canvas().get_scale().y
 			check(absf(height-expected)<0.02,"rendered level/gender size")
@@ -105,11 +104,19 @@ func run() -> void:
 		push_error("Use -Render for level 2 idle comparisons.")
 		quit(2)
 		return
+	# Hidden render runs can lose focus. This test measures foreground
+	# playback, so use the same isolated focus setup as map transfers.
+	var settings := root.get_node("GameSettings")
+	print("IDLE SETUP: paused=", paused, " window_focus=", root.has_focus())
+	settings.apply_values({"background_pause": false})
+	settings.set_application_focus(true)
+	packed = preload("res://tests/fixtures/test_inputs.gd").player_metrics()
+	if packed.is_empty():
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(OUT)
 	create_timer(55).timeout.connect(func():push_error("level2 verification timed out");quit(2))
 	config=JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/player.json"))
-	packed=JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level2-idle-adoption-20261201/adoption.json"))
-	base_packed=JSON.parse_string(FileAccess.get_file_as_string("res://output/animations/player-level1-adoption-20261201/adoption.json"))
 	var map=await new_map("qingshihewan")
 	var player: MapPlayer=map.player
 	check(map.travel.walk_speed==200 and map.travel.run_speed==360,"travel speed unchanged")
@@ -139,9 +146,9 @@ func run() -> void:
 			var texture: AtlasTexture=frames.get_frame_texture("idle",i)
 			var r: Array=entry.frame_regions[int(entry.frame_order[i])-1]
 			check(texture.atlas==sheet and texture.region==Rect2(r[0],r[1],r[2],r[3]) and frames.get_frame_duration("idle",i)==1.0,"level2 frame slice %s:%d"%[gender,i])
-		var ground: float=packed[gender].source_foot_anchor[1]-packed[gender].crop_rect_xyxy[1]
+		var ground: float=packed[gender].level2_idle.foot_y
 		check(is_zero_approx(ground-entry.frame_size[1]*.5+player.offset.y) and is_zero_approx(player.offset.x),"fixed foot pivot")
-		check(is_equal_approx(float(packed[gender].source_median_visible_height)*player.scale.y,95.0),"established visible height")
+		check(is_equal_approx(float(packed[gender].level2_idle.height)*player.scale.y,95.0),"established visible height")
 		for action in ["walk","run"]:
 			var motion: Dictionary=config.animations_by_level.level2[gender][action]
 			var first: AtlasTexture=frames.get_frame_texture(action,0)

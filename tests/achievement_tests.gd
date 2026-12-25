@@ -50,16 +50,24 @@ func model_checks() -> void:
 			full.unlocked[tier.id]={"day":0,"legacy":false}
 	check(count==69 and A.catalog().entries.size()==22,"22 series/69 tiers")
 	check(A.valid(full),"full ledger")
+	# Keep the authored future totals checked separately from currently active rewards.
+	var designed := {}
+	for key in A.BONUSES: designed[key] = 0
+	for row: Dictionary in A.catalog().entries:
+		for tier: Dictionary in row.tiers:
+			for key: String in tier.reward: designed[key] += int(tier.reward[key])
 	var bonuses := A.bonuses(full)
 	var expected := {"hp_flat":90,"stamina_flat":130,"spirit_flat":85,"resource_bp":900,"cultivation_bp":1000,"experience_bp":1000,"damage_bp":2000,"crit_bp":300,"evasion_bp":450,"alchemy_bp":1000,"hp_regen_bp":10,"stamina_regen_bp":10,"spirit_regen_bp":10}
-	check(bonuses==expected,"all-future total bonuses")
+	check(designed==expected,"all-future total bonuses")
+	expected.merge({"spirit_flat":30,"resource_bp":0,"cultivation_bp":500,"experience_bp":300,"crit_bp":100,"evasion_bp":300},true)
+	check(bonuses==expected and A.has_inactive_receipts(full),"unpublished receipts never contribute")
 	check(is_equal_approx(A.alchemy_extra_chance(full,.1),.2),"alchemy 10%+10pp=20%")
 	check(A.maxima(state.growth,full).spirit==0,"mortal spirit stays zero")
 	var qi := CultivationGrowth.initial(1)
 	var bare := CultivationGrowth.maxima(qi)
 	var maximum := A.maxima(qi,full)
 	for key in ["hp","stamina","spirit"]:
-		check(maximum[key]==roundi(bare[key]*1.09+expected[key+"_flat"]),"bare-base bonus "+key)
+		check(maximum[key]==bare[key]+expected[key+"_flat"],"bare-base bonus "+key)
 	var broken := full.duplicate(true);broken.counters.kills=-1
 	check(not A.valid(broken),"reject negative counter")
 	broken=full.duplicate(true);broken.counters.kills=1.5
@@ -84,7 +92,10 @@ func model_checks() -> void:
 	check(A.bonuses(state.achievements).hp_regen_bp==10 and A.bonuses(state.achievements).evasion_bp==0,"200 ordinary kills unlock recovery independently")
 	check(A.bonuses(state.achievements).damage_bp==200,"first damage tier")
 	state.achievements.counters.kills=10000;A.reconcile(state)
+	before=state.snapshot()
+	check(not A.claim(state,"base.achievement.kills.2").is_empty() and state.snapshot()==before,"completed card still requires advance")
 	for tier_number in range(2,6):
+		check(A.advance_tier(state,"base.achievement.kills.%d"%(tier_number-1)).is_empty(),"advance completed damage card")
 		check(A.claim(state,"base.achievement.kills.%d"%tier_number).is_empty(),"claim later damage tier")
 	check(A.bonuses(state.achievements).damage_bp==2000,"five damage tiers total20%")
 	var saved := state.snapshot()
@@ -118,16 +129,16 @@ func model_checks() -> void:
 	state.achievements=full.duplicate(true)
 	var total := 0
 	for i in 100: total+=A.experience(state,1)
-	check(total==110 and state.achievements.experience_remainder==0,"small experience awards retain fractions")
+	check(total==103 and state.achievements.experience_remainder==0,"small experience awards retain fractions")
 	total=0
 	for i in 100: total+=A.cultivation(state,1)
-	check(total==110 and state.achievements.cultivation_remainder==0,"sub-cent cultivation bonus retained")
+	check(total==105 and state.achievements.cultivation_remainder==0,"sub-cent cultivation bonus retained")
 	var today:=WorldCalendar.current_day(state.calendar)
-	state.lodging_bonus={"percent":10,"start_day":today,"expires_day":today+1}
-	check(A.cultivation(state,100)==120,"lodging10% plus achievement10% additive")
+	state.lodging_bonus={"source_id":"base.lodging.qingshizhen.standard","percent":10,"start_day":today,"expires_day":today+10}
+	check(A.cultivation(state,100)==115,"lodging10% plus achievement5% additive")
 	check(A.record_alchemy(state,2,"batch1") and not A.record_alchemy(state,2,"batch1"),"future alchemy counts actual pills exactly once")
 	var view := A.view(state,true)
-	check(view.total==46 and view.effect_count==12,"only46 current tiers enter denominator")
+	check(view.total==47 and view.effect_count==12,"only 47 current tiers enter denominator")
 	view.entries[0].title="changed"
 	check(A.catalog().entries[0].title!="changed","view detached from definitions")
 	state=fresh();state.achievements=full.duplicate(true)
@@ -140,6 +151,48 @@ func model_checks() -> void:
 	state.growth.realm=0;state.growth.resources.spirit=0
 	A.recover_second(state,{"hp":67,"stamina":53,"spirit":29})
 	check(state.growth.resources.spirit==0,"mortal regen remains0")
+
+func bonus_save_checks() -> void:
+	var player := fresh()
+	var day := WorldCalendar.current_day(player.calendar)
+	var room := {"source_id":"base.lodging.qingshizhen.standard","percent":10,"start_day":day,"expires_day":day+10}
+	var meal := {"item_id":"base.food.qingcha","start_day":day,"expires_day":day+1}
+	player.lodging_bonus = room.duplicate()
+	player.food_bonus = meal.duplicate()
+	var file := OUT+"bonus.json"
+	check(MapLoadoutStore.save(player,file).is_empty(),"save valid timed bonuses")
+	var good := player.snapshot()
+	var digest := FileAccess.get_sha256(file)
+	for change: Dictionary in [{"source_id":"base.lodging.ghost"},{"percent":1000000},{"expires_day":day+300},{"start_day":day+4,"expires_day":day+14}]:
+		player.lodging_bonus = room.duplicate()
+		player.lodging_bonus.merge(change,true)
+		check(not MapLoadoutStore.save(player,file).is_empty() and FileAccess.get_sha256(file)==digest and player.cultivation_bonus_percent()==0,"invalid room cannot affect gains or overwrite save")
+	player.lodging_bonus = room.duplicate()
+	player.food_bonus = {"item_id":meal.item_id,"start_day":day+4,"expires_day":day+5}
+	check(not MapLoadoutStore.save(player,file).is_empty() and FileAccess.get_sha256(file)==digest,"future meal cannot be saved")
+	check(player.restore(good).is_empty(),"reset live model")
+	var raw := good.duplicate(true)
+	raw.lodging_bonus.percent = 1000000
+	raw.achievements.unlocked["base.achievement.realm.5"] = {"day":day,"legacy":true}
+	raw.achievements.unlocked["base.achievement.kills.1"] = {"day":day,"legacy":true}
+	var writer := FileAccess.open(file,FileAccess.WRITE)
+	writer.store_string(JSON.stringify(raw))
+	writer.close()
+	digest = FileAccess.get_sha256(file)
+	var backup := file+".before-bonus-"+digest.left(16)+".bak"
+	check(MapLoadoutStore.load_into(player,file).is_empty(),"repair isolated invalid bonus")
+	check(player.lodging_bonus.is_empty() and player.food_bonus==meal and not player.bonus_load_notice.is_empty(),"only the damaged bonus is removed, with notice")
+	check(player.achievements.unlocked==raw.achievements.unlocked and A.bonuses(player.achievements).resource_bp==0 and A.bonuses(player.achievements).damage_bp==200,"preserve both receipts but only pay released rewards")
+	check(MapLoadoutStore.save(player,file).is_empty() and FileAccess.get_sha256(backup)==digest,"original remains recoverable after rolling backup is replaced")
+	check(MapLoadoutStore.load_into(player,file).is_empty() and player.achievements.unlocked==raw.achievements.unlocked,"quarantined receipt round trips")
+	raw = good.duplicate(true)
+	raw.food_bonus.start_day += 4
+	raw.food_bonus.expires_day += 4
+	writer = FileAccess.open(file,FileAccess.WRITE)
+	writer.store_string(JSON.stringify(raw))
+	writer.close()
+	check(MapLoadoutStore.load_into(player,file).is_empty() and player.food_bonus.is_empty() and player.lodging_bonus==room,"future meal removed independently")
+	check(player.advance_days(4,"test.food").is_empty() and MapFood.modifiers(player).is_empty(),"future meal never activates")
 
 func activity_checks() -> void:
 	var s := fresh()
@@ -172,11 +225,10 @@ func activity_checks() -> void:
 		n += 1
 		A.record_alchemy(s, 3, "test.%d"%n, recipe.output_item_id)
 	check(s.achievements.sets.brewed_kinds.size()==19, "22 successful recipes give 19 distinct products")
-	for tier in [1,2]:
-		check(A.claim(s,"base.achievement.pill_variety.%d"%tier).is_empty(),"claim distinct pill tier")
+	check(A.claim(s,"base.achievement.pill_variety.1").is_empty(),"claim first distinct pill tier")
 	check(not A.claim(s,"base.achievement.pill_variety.3").is_empty(), "twentieth product tier remains unavailable")
 	var bonuses := A.bonuses(s.achievements)
-	check(bonuses.spirit_flat==10 and bonuses.hp_flat==5 and bonuses.crit_bp==50, "claimed activity rewards stack")
+	check(bonuses.spirit_flat==5 and bonuses.hp_flat==5 and bonuses.crit_bp==50, "claimed activity rewards stack")
 	var loaded := MapLoadoutStore.candidate(s)
 	check(loaded.error.is_empty() and loaded.state.achievements==s.achievements, "no replay or loss of migrated and new activity")
 	var panel := preload("res://scripts/map/map_achievement_panel.gd").new()
@@ -186,8 +238,9 @@ func activity_checks() -> void:
 	for tab: String in series_by_tab:
 		panel.select_category(tab)
 		check(panel.cards.has("base.achievement."+series_by_tab[tab]+".1"),"activity card in "+tab)
-	for tier in [1,2]:
-		check(A.advance_tier(s,"base.achievement.pill_variety.%d"%tier).is_empty(),"advance claimed distinct pill tier")
+	check(A.advance_tier(s,"base.achievement.pill_variety.1").is_empty(),"advance first distinct pill tier")
+	check(A.claim(s,"base.achievement.pill_variety.2").is_empty() and A.bonuses(s.achievements).spirit_flat==10,"second distinct pill tier stacks")
+	check(A.advance_tier(s,"base.achievement.pill_variety.2").is_empty(),"advance second distinct pill tier")
 	panel.present(A.view(s))
 	panel.select_category("craft")
 	var locked: Control = panel.cards["base.achievement.pill_variety.3"]
@@ -230,6 +283,60 @@ func battle_checks() -> void:
 	var hit:=sim.t01.attack_item(p,e,registry.get_item("base.map_item.t01_0005"),{"value":10,"damage_type":"钝击"},0,{"kind":"active"})
 	check(hit.get("critical",false),"weapon crit uses additive percentage points")
 
+func enemy_history_checks() -> void:
+	var s := fresh()
+	var rules: Dictionary = A.catalog().enemy_rules
+	var crab := "base.enemy.libeilingxie"
+	var removed: Dictionary = rules[crab]
+	rules.erase(crab)
+	check(A.registry_error(registry).contains(crab), "unclassified enemy blocks registration")
+	rules[crab] = removed
+	check(s.achievements.version == A.LEDGER_VERSION, "new ledger starts current")
+	var legacy := s.snapshot()
+	legacy.achievements.version = 1
+	legacy.achievements.counters.kills = 91
+	legacy.achievements.counters.flawless_kills = 9
+	legacy.battle_rewards = {}
+	for enemy_id: String in A.V1_MISSING_ENEMIES:
+		legacy.battle_rewards[enemy_id] = {"enemy_id": enemy_id, "drops": []}
+		legacy.achievements.receipts["battle:" + enemy_id] = true
+		check(rules[enemy_id] == {"counts": true, "can_attack": true, "species": enemy_id}, "ordinary species: " + enemy_id)
+	legacy.battle_rewards["again"] = {"enemy_id": crab, "drops": []}
+	legacy.achievements.receipts["battle:again"] = true
+	legacy.battle_rewards["known"] = {"enemy_id": "base.enemy.chisong_liaozhu", "drops": []}
+	legacy.achievements.receipts["battle:known"] = true
+	legacy.battle_rewards["loot_only"] = {"enemy_id": crab, "drops": []}
+	legacy.achievements.receipts["battle:other_id"] = true
+	var path := "user://enemy-history.json"
+	var files := preload("res://scripts/entry/save_file.gd")
+	check(files.write(path, legacy) == OK, "write legacy fixture")
+	var before := s.snapshot()
+	var hash_before := FileAccess.get_sha256(path)
+	var blocker := ProjectSettings.globalize_path(path + ".tmp")
+	check(DirAccess.make_dir_absolute(blocker) == OK, "block migration write")
+	check(not MapLoadoutStore.load_into(s, path).is_empty(), "migration requires durable write")
+	check(before == s.snapshot() and hash_before == FileAccess.get_sha256(path), "failed migration preserves disk and live state")
+	check(DirAccess.remove_absolute(blocker) == OK, "unblock migration")
+	check(MapLoadoutStore.load_into(s, path).is_empty(), "retry v1 migration")
+	check(files.read(path).achievements.version == A.LEDGER_VERSION, "write upgraded version on load")
+	check(s.achievements.counters.kills == 100 and s.achievements.sets.enemy_kinds.size() == 8, "matched battles only, one kind per species")
+	check(s.achievements.counters.flawless_kills == 9 and s.achievements.unlocked.is_empty(), "no inferred flawless kill or claim")
+	var upgraded := FileAccess.get_sha256(path)
+	check(MapLoadoutStore.load_into(s, path).is_empty() and s.achievements.counters.kills == 100 and upgraded == FileAccess.get_sha256(path), "reload does not replay or rewrite")
+	check(not A.record_battle(s, "again", [registry.get_enemy(crab)], true, 1), "duplicate still suppressed")
+	s.battle_rewards["new_win"] = {"enemy_id": crab, "drops": []}
+	check(A.record_battle(s, "new_win", [registry.get_enemy(crab)], true, 1), "new victory after migration")
+	check(MapLoadoutStore.save(s, path).is_empty() and MapLoadoutStore.load_into(s, path).is_empty(), "persist mixed history")
+	check(s.achievements.counters.kills == 101 and s.achievements.counters.flawless_kills == 10 and s.achievements.sets.enemy_kinds.size() == 8, "fresh win counted exactly once")
+	legacy.save_info = {"save_kind": "manual"}
+	check(files.write(path, legacy) == OK, "prepare manual snapshot")
+	hash_before = FileAccess.get_sha256(path)
+	check(MapLoadoutStore.load_into(s, path).is_empty() and s.achievements.counters.kills == 100 and hash_before == FileAccess.get_sha256(path), "manual snapshot migrates in memory only")
+	legacy.achievements.version = 999
+	check(not s.restore(legacy).is_empty(), "future ledger rejected")
+	legacy.erase("achievements")
+	check(s.restore(legacy).is_empty() and s.achievements.counters.kills == 0, "no historical kill without achievement receipt")
+
 func run() -> void:
 	root.get_node("SavePlaytime").set_process(false)
 	DirAccess.make_dir_recursive_absolute(OUT)
@@ -239,7 +346,9 @@ func run() -> void:
 	state=fresh()
 	realm_reward_checks()
 	model_checks()
+	bonus_save_checks()
 	activity_checks()
+	enemy_history_checks()
 	battle_checks()
 	print("ACHIEVEMENTS: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

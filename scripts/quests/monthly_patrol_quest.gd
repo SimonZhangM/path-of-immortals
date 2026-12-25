@@ -180,9 +180,12 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	var next: MapLoadoutState = prepared.state
 	sync_month(next)
 	var saved := story(next)
+	if not saved.active.is_empty() and saved.location != next.map_location:
+		return "请回到原来的剧情地点再继续。"
 	match action:
 		"begin":
 			if not saved.active.is_empty(): return "" if saved.active==scene else "请先完成当前对白。"
+			if QuestState.commission_open_here(next): return "请先完成当前委托对白。"
 			if next.map_location.is_empty() or scene.is_empty() or interaction(next,next.map_location.map_id,next.map_location.point_id)!=scene: return "当前不能开始巡护委托。"
 			saved.cycle = month(next)
 			saved.active = scene

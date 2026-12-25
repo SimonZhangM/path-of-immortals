@@ -202,6 +202,8 @@ func _check_drop_rules(panel: MapInventoryScreen) -> void:
 	_check(model.storage_used_slots() == model.storage_capacity_limit() and view._can_drop_data(occupied, graded), "full bag permits swap even though a base helmet remains in the bag")
 	for i in 9: fixture.owned_units["extra.pill.%d" % i] = PILL
 	_check(model.restore(fixture).is_empty(), "load twelve pills for quantity picker")
+	var previous_collection: String = panel.catalog.collection
+	panel.catalog.set_filter("collection", "consumable")
 	var pill_card: MapInventoryItemCard
 	for c: MapInventoryItemCard in panel.grid.get_children():
 		if c.entry.id == PILL: pill_card = c
@@ -211,6 +213,7 @@ func _check_drop_rules(panel: MapInventoryScreen) -> void:
 		_check(model.equip_random("helmet.a"), "change loadout before the deferred drag starts")
 		pill_card._begin_drag(old_drag)
 		_check(not root.gui_is_dragging(), "card revalidates stale drag before starting")
+	panel.catalog.set_filter("collection", previous_collection)
 	model.interaction.disconnect(listener)
 	_check(model.restore(original).is_empty(), "restore initial map after isolated checks")
 

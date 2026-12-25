@@ -6,6 +6,9 @@ const Slots = preload("res://scripts/entry/save_slot_policy.gd")
 const Files = preload("res://scripts/entry/save_file.gd")
 static var index_path := INDEX_PATH
 static var active_path := ""
+# The originating slot stays fixed through transfers and battle returns.
+# Saving a new checkpoint changes the resume index, not this session's origin.
+static var source_slot_path := ""
 static var resume_requested := false
 static var resume_error := ""
 
@@ -117,4 +120,5 @@ static func begin_resume(path: String) -> bool:
 
 static func clear_selection() -> void:
 	active_path = ""
+	source_slot_path = ""
 	resume_requested = false

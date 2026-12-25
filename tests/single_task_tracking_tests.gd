@@ -91,6 +91,10 @@ func ui_checks() -> void:
 	var saved_presentation: Dictionary = QuestTracking.presentation.duplicate(true)
 	QuestTracking.presentation.display_entries.append_array([fixture(SIDE_A),fixture(SIDE_B)])
 	map.set_task_open(true)
+	check(map.is_task_open(), "active map opens the task screen")
+	if not map.is_task_open():
+		QuestTracking.presentation = saved_presentation
+		return
 	map.task_screen.task_list.select_task(MAIN)
 	await settle()
 	var body: Control = map.task_screen.detail_body
@@ -158,7 +162,6 @@ func run() -> void:
 	map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = save_path
 	map.defer_map_music = true
-	map.defer_location_save = true
 	map.defer_optional_views = true
 	root.add_child(map)
 	map.set_process(false)
@@ -184,6 +187,8 @@ func run() -> void:
 		await render_checks()
 	else:
 		await ui_checks()
+	map.deactivate_location()
+	MapLoadoutStore.SaveMetadata.stop()
 	map.queue_free()
 	await settle()
 	print("SINGLE TASK TRACKING: %d checks, %d failures"%[checks,failures])

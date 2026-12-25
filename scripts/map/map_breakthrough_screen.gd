@@ -90,6 +90,7 @@ func _init() -> void:
 	add_child(stage)
 	ambient_vfx = preload("res://scripts/presentation/breakthrough_vfx.gd").new()
 	stage.add_child(ambient_vfx)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", ambient_vfx.set_visible)
 	board_profiles = JSON.parse_string(FileAccess.get_file_as_string(layout_reference.central_board.profiles))
 	board_reference = Control.new()
 	board_reference.name = "BoardReference"
@@ -267,6 +268,7 @@ func _build_progress_art() -> void:
 	efficiency_unit.text="/天"
 	efficiency_unit.reparent(efficiency_value)
 	status_value=_value_label("BreakthroughStatus",config.status_rect,24)
+	status_value.add_theme_color_override("font_color",Color("ff7770"))
 	status_value.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
 	status_value.vertical_alignment=VERTICAL_ALIGNMENT_TOP
 	status_value.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
@@ -410,7 +412,6 @@ func refresh() -> void:
 	if not completed and result_view.visible: _hide_result()
 	present_pair(session.pair_index)
 	change_button.disabled = not session.can_adjust()
-	change_button.mouse_default_cursor_shape = Control.CURSOR_ARROW if change_button.disabled else Control.CURSOR_POINTING_HAND
 	(composition_art.material as ShaderMaterial).set_shader_parameter("change_disabled",change_button.disabled)
 	start_button.disabled = session.phase!="ready" and not completed
 	primary_start_art.visible = not session.started
@@ -425,6 +426,8 @@ func refresh() -> void:
 	for rate: float in speed_buttons:
 		speed_buttons[rate].disabled=session.phase in ["failed","succeeded"]
 		speed_buttons[rate].set_pressed_no_signal(is_equal_approx(rate,session.speed))
+	for button: Button in [change_button,start_button,pause_button,playback_pause]+speed_buttons.values():
+		button.mouse_default_cursor_shape = Control.CURSOR_ARROW if button.disabled else Control.CURSOR_POINTING_HAND
 	pause_art.texture = load(String(layout_reference.pause_resume.resume_art if session.phase=="paused" else layout_reference.pause_resume.pause_art))
 	_refresh_progress()
 	_refresh_element_buffs()
@@ -455,8 +458,9 @@ func show_completion_illustration() -> void:
 		completion_illustration.exit_started.connect(func(): present_result(session.phase,session.runtime.result_snapshot()))
 		completion_illustration.dismissed.connect(func(): completion_illustration_seen=true)
 	var gender := "female" if loadout != null and loadout.narrative.get("identity", {}).get("gender", "male") == "female" else "male"
-	var artwork: String = result_view.config.get("first_qi_illustration_by_gender", {}).get(gender, result_view.config.first_qi_illustration)
-	completion_illustration.present(load(artwork))
+	var variants: Dictionary = result_view.config.get("first_qi_illustration_by_gender", {})
+	var artwork: String = variants.get(gender, result_view.config.first_qi_illustration)
+	completion_illustration.present(load(artwork), gender == "female" and variants.has(gender))
 
 func handle_completion_illustration_input(event: InputEvent) -> bool:
 	return completion_illustration!=null and completion_illustration.handle_input(event)

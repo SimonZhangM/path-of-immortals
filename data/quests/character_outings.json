@@ -212,9 +212,9 @@
     "quest.character.banriqingxian": {
       "category": "character",
       "title": "半日清闲",
-      "summary": "上山之前，陪清禾在镇里走走，过一个不用赶路的午后。",
+      "summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
       "accepted_location": "青石镇·医馆",
-      "gate": "town_farewells",
+      "gate": "settled_return",
       "scenes": {
         "invite": {
           "location": {
@@ -224,7 +224,7 @@
           "requires": [],
           "objective": "与清禾约好出游",
           "lines": [
-            "（你回到医馆，清禾刚收好案上的药包。见你进来，她放下手里的药篮，朝你笑了笑。）",
+            "（清禾刚收好案上的药包，手还搭在药箱上。见你进门，她朝你笑了笑。）",
             "你今日还急着走吗？",
             "怎么，还要去哪儿取药？",
             "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
@@ -255,22 +255,22 @@
           "choice_line": 3,
           "choice_accept": "好，陪你走走",
           "choice_defer": "晚些再来",
-          "defer_lines": [
-            "我还得去办点事，晚些来找你，好不好？",
-            "好呀。那我先把这几包药收好。",
-            "（她把案上的药纸拢到手边，见你还站在门口，朝你笑了笑。）",
-            "你去忙吧。等哪会儿咱俩都得空，再一起走。"
-          ],
           "defer_speakers": [
             "base.map_player.chen_yu",
             "base.npc.suqinghe",
             "base.map_player.chen_yu",
             "base.npc.suqinghe"
           ],
+          "defer_lines": [
+            "我还得去办点事，晚些来找你，好不好？",
+            "好呀。那我先把这几包药收好。",
+            "（她把案上的药纸拢到手边，见你还站在门口，朝你笑了笑。）",
+            "你去忙吧。等哪会儿咱俩都得空，再一起走。"
+          ],
           "variants": {
             "returned": {
               "lines": [
-                "（清禾正要提起药篮，见你进门，又把它放回案上。）",
+                "（见你进门，清禾扶着药箱，转过身来。）",
                 "这次回来，还急着走吗？",
                 "怎么，还要去哪儿取药？",
                 "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
@@ -295,6 +295,41 @@
                 "base.map_player.chen_yu",
                 "base.npc.suqinghe"
               ]
+            },
+            "empty_cart": {
+              "lines": [
+                "（医馆门外，一辆货车吱呀吱呀地驶过。）",
+                "空车。",
+                "（扑哧一笑。）你倒还记得这声儿。🤭",
+                "那车把式还没修呢？",
+                "谁知道呢。倒是你，这次回来，还急着走吗？",
+                "怎么，还要去哪儿取药？",
+                "今日不采药，也不送药。陪我走一会儿，这总不难吧？🙂",
+                "好啊。医馆这边走得开？",
+                "这会儿来看诊的人都看过了，约好取药的人要傍晚才来。我把药收好，门上留个回来的时辰，就能走。",
+                "（她把几包药收好，在纸条上写了回来的时辰。搁下笔，又回头看了一眼案上的药箱。）",
+                "药箱也带着？",
+                "不带。又不是出诊。",
+                "（你替她扶住门，等她把纸条挂稳，两人才一道出了医馆。）",
+                "走吧，先去古树那边。我想坐会儿。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe"
+              ],
+              "choice_line": 6
             }
           }
         },
@@ -674,14 +709,15 @@
       "rewards": [],
       "image": "res://assets/UI-task-mid-zhi-banriqingxian.webp",
       "detail_image": "res://assets/UI-task-right-zhi-banriqingxian.webp",
-      "returned_summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
-      "completed_summary": "树下乘凉，河边打水漂。这个午后，清禾总算得了半日清闲。",
-      "completed_text": "古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。",
       "clinic_choice": {
         "prompt": "（先在医馆坐坐，还是接着说出游的事？）",
         "visit": "诊治与闲聊",
         "resume": "继续邀约"
-      }
+      },
+      "completed_summary": "树下乘凉，河边打水漂。这个午后，清禾总算得了半日清闲。",
+      "returned_summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
+      "completed_text": "古树下说过的话，河边溅起的水花，还有几场没能赢下的水漂，都留在了这个午后。送清禾回到医馆，你们又约好了下一次散步。",
+      "name_wait": "先陪清禾走完这趟，送她回医馆"
     },
     "quest.character.gushujiyuan": {
       "category": "character",
@@ -689,11 +725,6 @@
       "summary": "陪云舒寻一寻古树间的灵力，也在树下留一份心愿。",
       "accepted_location": "青石镇·宗门驻点",
       "gate": "river_closing",
-      "counter_choice": {
-        "prompt": "（先去柜台看看，还是接着说古树的事？）",
-        "visit": "进铺办事",
-        "resume": "继续邀约"
-      },
       "scenes": {
         "invite": {
           "location": {
@@ -774,13 +805,13 @@
           "choice_line": 19,
           "choice_accept": "现在就去看看",
           "choice_defer": "晚些再来",
-          "defer_lines": [
-            "我还有点事，晚些来找你。",
-            "好呀，等你忙完再来叫我。我先看着柜台。"
-          ],
           "defer_speakers": [
             "base.map_player.chen_yu",
             "base.npc.xieyunshu"
+          ],
+          "defer_lines": [
+            "我还有点事，晚些来找你。",
+            "好呀，等你忙完再来叫我。我先看着柜台。"
           ],
           "variants": {
             "unmet": {
@@ -920,16 +951,6 @@
               ]
             },
             "joined": {
-              "facts_after": {
-                "2": [
-                  "base.story.xieyunshu.name_known",
-                  "base.story.qinglanchujie.xie_introduced",
-                  "base.story.xieyunshu.knows_joined"
-                ],
-                "9": [
-                  "base.story.xieyunshu.rescue_discussed"
-                ]
-              },
               "lines": [
                 "（你走到柜台前，云舒抬起头，朝你招了招手。）",
                 "哟，回来啦？这一趟上山，怎么样？😄",
@@ -995,7 +1016,17 @@
                 "base.npc.xieyunshu",
                 "base.map_player.chen_yu",
                 "base.npc.xieyunshu"
-              ]
+              ],
+              "facts_after": {
+                "2": [
+                  "base.story.xieyunshu.name_known",
+                  "base.story.qinglanchujie.xie_introduced",
+                  "base.story.xieyunshu.knows_joined"
+                ],
+                "9": [
+                  "base.story.xieyunshu.rescue_discussed"
+                ]
+              }
             }
           },
           "facts_after": {
@@ -1130,11 +1161,11 @@
             "（她看过新添的记录，重新在柜台后坐下。见你准备告辞，又抬起头来。）",
             "今天多谢你带路。往后碰上什么稀奇事，也跟我说说。",
             "好，我记着。",
-            "还有，路过驻点就进来坐坐呀。不买东西也成。",
-            "那不会耽误你当值？",
-            "有客人来了，你等我一会儿不就好了？",
-            "行。",
-            "那就这么说定了。🙂"
+            "对了，方才那根红绳，我打了两个结吧？",
+            "你在这儿都能觉出古树的灵力，还怕绳子松了？",
+            "我感应到的是树呀。绳结松没松，我哪儿知道？🤭",
+            "两个。我看着呢，你还拉了一下。",
+            "（她这才低头去翻账册，嘴角悄悄翘了起来。）那就好。"
           ],
           "line_speakers": [
             "base.npc.guchengyue",
@@ -1166,7 +1197,13 @@
       "rewards": [],
       "image": "res://assets/UI-task-mid-zhi-gushujiyuan.webp",
       "detail_image": "res://assets/UI-task-right-zhi-gushujiyuan.webp",
-      "completed_text": "古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。"
+      "counter_choice": {
+        "prompt": "（先去柜台看看，还是接着说古树的事？）",
+        "visit": "进铺办事",
+        "resume": "继续邀约"
+      },
+      "completed_text": "古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。",
+      "name_wait": "先陪云舒走完这趟，送她回驻点"
     }
   }
 }

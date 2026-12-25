@@ -118,7 +118,8 @@
     },
     {
       "item_id": "base.map_item.t01_0079",
-      "category": "armor"
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
     },
     {
       "item_id": "base.material.cumabu",
@@ -130,7 +131,8 @@
     },
     {
       "item_id": "base.map_item.expansion_xingyunhutui",
-      "category": "armor"
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
     },
     {
       "item_id": "base.map_item.expansion_yaoluohuwan",
@@ -151,6 +153,38 @@
       "item_id": "base.map_item.xiang",
       "category": "grocery",
       "fixed_buy_price": 2
+    },
+    {
+      "item_id": "base.map_item.addition_xingyunjia",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_xingyunhubi",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_jinluyi",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_jinluhubi",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_jinluhutui",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_liaohuoyi",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_liaohuohutui",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
     }
   ],
   "monthly_stock": {

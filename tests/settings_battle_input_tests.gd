@@ -23,6 +23,11 @@ func apply(changes: Dictionary) -> void:
 	var error: String = settings.apply_values(changes)
 	check(error.is_empty(), "apply valid test preferences: " + error)
 
+func reset_smart_fps() -> void:
+	settings.apply_values({"fps_limit": 60}, false)
+	settings.apply_values({"fps_limit": Settings.FPS_SMART}, false)
+	check(Engine.max_fps == 30, "smart mode ready for the next independent interaction")
+
 func wheel(button: MouseButton, point: Vector2) -> InputEventMouseButton:
 	var event := InputEventMouseButton.new()
 	event.button_index = button
@@ -46,7 +51,8 @@ func run() -> void:
 		settings.name = "GameSettings"
 		root.add_child(settings)
 	before = Settings.values_snapshot()
-	apply({"background_pause": false, "battle_speed": 2.0, "invert_zoom": false, "shortcut_hints": true})
+	apply({"background_pause": false, "battle_speed": 2.0, "invert_zoom": false, "shortcut_hints": true, "fps_limit": Settings.FPS_SMART})
+	settings.set_application_focus(true)
 	AudioServer.set_bus_mute(0, true)
 	root.content_scale_size = Vector2i.ZERO
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -66,7 +72,10 @@ func run() -> void:
 	check(manager.simulation.state.phase == GameState.Phase.PREPARATION, "default speed does not auto-start combat")
 	check(is_equal_approx(manager.simulation.clock.speed_multiplier,2.0), "new encounter starts with selected default speed")
 	check(is_equal_approx(Engine.time_scale,1.0), "battle preference does not change Engine.time_scale")
+	check(Engine.max_fps == 30, "battle preparation stays idle")
 	manager.start_battle()
+	await settle()
+	check(Engine.max_fps == 60, "running combat raises the render cap")
 	check(is_equal_approx(manager.simulation.clock.speed_multiplier,2.0), "starting combat preserves selected initial speed")
 	manager.set_speed(0.5)
 	check(is_equal_approx(float(Settings.value("battle_speed")),2.0), "temporary combat speed never overwrites preference")
@@ -86,20 +95,32 @@ func run() -> void:
 	check(ui._bag_button.tooltip_text.is_empty(), "inventory button keeps tooltip empty after rebinding")
 	manager._unhandled_key_input(key(KEY_F3))
 	check(is_equal_approx(manager.simulation.clock.speed_multiplier,1.0), "old battle speed key is inactive")
+	var modified := key(KEY_F8)
+	modified.ctrl_pressed = true
+	manager._unhandled_key_input(modified)
+	check(is_equal_approx(manager.simulation.clock.speed_multiplier,1.0), "Ctrl plus speed key leaves speed unchanged")
 	manager._unhandled_key_input(key(KEY_F8))
 	check(is_equal_approx(manager.simulation.clock.speed_multiplier,2.0), "new battle speed key operates real manager")
+	modified = key(KEY_P)
+	modified.shift_pressed = true
+	manager._unhandled_key_input(modified)
+	check(manager.simulation.state.phase == GameState.Phase.PREPARATION, "Shift plus pause key cannot start a battle")
 	manager._unhandled_key_input(key(KEY_P))
 	check(manager.simulation.state.phase==GameState.Phase.BATTLE, "new battle pause key starts preparation")
 	manager._unhandled_key_input(key(KEY_P))
 	check(manager.simulation.clock.paused, "new battle pause key toggles real pause")
+	await create_timer(3.2, true, false, true).timeout
+	check(Engine.max_fps == 30 and manager.simulation.clock.paused, "paused battle lets the activity hold expire")
 	var view := WorldMap.new()
 	root.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	view.present("base.map.quyu.qingshihewan",{})
 	await settle()
+	check(Engine.max_fps == 30, "opening a stationary world map does not count as zoom input")
 	check(view.close_keys.text=="N/Esc", "world map closing hint follows remapped key")
 	var anchor: Vector2 = view.map_window.size*0.5
 	view._apply_zoom(anchor,10)
+	check(Engine.max_fps == 60, "world map zoom requests smooth frames")
 	view._map_input(wheel(MOUSE_BUTTON_WHEEL_UP,anchor))
 	check(view.zoom_index==11,"world map normal wheel-up zooms in")
 	view._map_input(wheel(MOUSE_BUTTON_WHEEL_DOWN,anchor))
@@ -136,11 +157,30 @@ func run() -> void:
 	check(travel_map.startup_error.is_empty(), "isolated travel map starts without user save")
 	var travel_anchor: Vector2 = travel_map.map_viewport.get_rect().get_center()
 	var travel_zoom: float = travel_map.zoom_factor
+	reset_smart_fps()
 	travel_map._gui_input(wheel(MOUSE_BUTTON_WHEEL_UP,travel_anchor))
+	check(Engine.max_fps == 60, "regional map zoom requests smooth frames")
 	check(travel_map.zoom_factor<travel_zoom, "travel map reversed wheel-up zooms out")
 	apply({"invert_zoom":false})
 	travel_map._gui_input(wheel(MOUSE_BUTTON_WHEEL_UP,travel_anchor))
 	check(is_equal_approx(travel_map.zoom_factor,travel_zoom), "travel map normal wheel-up returns to prior zoom")
+	reset_smart_fps()
+	var cursor := root.get_node("CursorManager")
+	cursor.begin_drag(travel_map, false)
+	await settle()
+	check(Engine.max_fps == 60, "shared drag handling requests smooth frames")
+	cursor.end_drag(travel_map)
+	reset_smart_fps()
+	var travel: MapTravelState = travel_map.travel
+	for edge: Dictionary in travel.adjacency[travel.current_node_id]:
+		if travel.request_destination(edge.to): break
+	travel.paused = true
+	travel_map._process(0.01)
+	check(Engine.max_fps == 30, "paused movement is idle")
+	travel.paused = false
+	var start := travel.map_position
+	travel_map._process(0.01)
+	check(travel.map_position != start and Engine.max_fps == 60, "moving along a real route requests smooth frames")
 	travel_map.queue_free()
 	view.queue_free()
 	battle.queue_free()

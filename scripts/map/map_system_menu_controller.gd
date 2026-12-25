@@ -1,4 +1,5 @@
 extends Node
+const StoryChoiceRow = preload("res://scripts/map/map_story_choice_row.gd")
 const Menu = preload("res://scripts/map/map_system_menu.gd")
 const Metadata = preload("res://scripts/entry/save_metadata.gd")
 const Session = preload("res://scripts/entry/game_save_session.gd")
@@ -20,10 +21,14 @@ func open() -> void:
 	if map.is_save_browser_open() or map.is_exit_open(): return
 	var panels: Array = [map.character_screen,map.inventory_screen,map.technique_screen,map.task_screen,map.breakthrough_screen,map.world_map]
 	var fullscreen_open := panels.any(func(panel): return is_instance_valid(panel) and panel.visible)
-	var dialogue_open: bool = map.is_story_dialogue_open()
+	var dialogue_open: bool = map.can_pause_story()
 	if map.event_state!=null and map.event_state.is_active() and not fullscreen_open and not dialogue_open: return
 	_dialogue_focus = map.get_viewport().gui_get_focus_owner() if dialogue_open else null
-	if dialogue_open: panels.append(map.dialogue)
+	if dialogue_open:
+		panels.append_array([map.dialogue, map.reward_dialog])
+		# Choice rows sit beside the dialogue. Their focused buttons also receive native GUI input.
+		for child in map.get_children():
+			if child is StoryChoiceRow: panels.append(child)
 	if dialogue_open and map.qinglan_departure_controller!=null:
 		panels.append(map.qinglan_departure_controller.document)
 	if dialogue_open and map.old_lamp_controller!=null:
@@ -121,8 +126,13 @@ func _leave(action: String) -> void:
 		menu.message.text = "保存失败，仍留在游戏中。\n"+error
 		menu.busy = false
 		return
+	# Resolve a pending save before the scene switch, while the menu can still recover.
+	var guard = get_node("/root/SavePlaytime").close_guard
+	if not await guard.confirm_pending(map, action=="main_menu"):
+		if is_instance_valid(menu): menu.busy = false
+		return
 	if action=="quit":
-		preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
+		preload("res://scripts/entry/save_checkpoints.gd").cancel_pending_quick()
 		Metadata.stop()
 		# Keep the complete frame until the window closes, including the shortcut rail.
 		get_tree().quit()
@@ -154,7 +164,8 @@ func _leave(action: String) -> void:
 			menu.message.text = "主菜单打开失败，请重试。"
 		await transition.reveal()
 	else:
-		preload("res://scripts/entry/save_checkpoints.gd").flush_pending(map.inventory_save_path)
+		# Only a successful handoff can discard a checkpoint the player waived.
+		preload("res://scripts/entry/save_checkpoints.gd").cancel_pending_quick()
 		Metadata.stop()
 		# The controller is removed with its map; the root-owned transition finishes itself.
 		transition.reveal_after_scene()

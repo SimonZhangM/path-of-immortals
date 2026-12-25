@@ -30,8 +30,7 @@ func _ready() -> void:
 	add_child(video)
 	video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	skip_button.text = "跳过  Esc"
 	skip_button.name = "Skip"
 	skip_button.set_meta(&"silent_ui_click", true)

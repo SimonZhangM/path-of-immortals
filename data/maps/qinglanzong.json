@@ -3,7 +3,11 @@
   "name": "青岚宗",
   "exploration": {
     "enabled": true,
-    "hint_length": 72
+    "hint_length": 72,
+    "excluded_points": [
+      "base.map.quyu.qinglanzong.point.n24",
+      "base.map.quyu.qinglanzong.point.n28"
+    ]
   },
   "music": [
     "res://assets/bgm-qinglanzong-1.mp3"

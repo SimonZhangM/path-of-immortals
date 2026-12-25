@@ -9,7 +9,6 @@ const Session = preload("res://scripts/entry/game_save_session.gd")
 const Catalog = preload("res://scripts/entry/save_catalog.gd")
 const Meta = preload("res://scripts/entry/save_metadata.gd")
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
-const Browser = preload("res://scripts/entry/save_browser.gd")
 const BlackTransition = preload("res://scripts/entry/menu_black_transition.gd")
 const NewGameState = preload("res://scripts/entry/new_game_state.gd")
 

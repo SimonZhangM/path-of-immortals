@@ -1,10 +1,14 @@
 """One-off authored rebalance. Refuses a second application; keeps field-level evidence."""
-import argparse
 import hashlib
 import json
 import math
 import re
 from pathlib import Path
+
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / 'docs/sources/combat-values-halving.json'
@@ -14,7 +18,7 @@ def half(value):
     return math.floor(value / 2 + .5)
 
 def read(path):
-    return json.loads(path.read_text(encoding='utf-8-sig'))
+    return json.loads(batch.read_text(path, encoding='utf-8-sig'))
 
 def locate(obj, parts):
     for part in parts:
@@ -36,10 +40,7 @@ def check(audit):
     print('PASS: all authored rebalance fields match the recorded result')
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--apply', action='store_true')
-    parser.add_argument('--check', action='store_true')
-    args = parser.parse_args()
+    args = cli
     if args.check:
         check(read(AUDIT)); return
     if AUDIT.exists():
@@ -156,9 +157,9 @@ def main():
         staged[source] = revised
         audit['text_files'][source.relative_to(ROOT).as_posix()] = {'before_sha256':hashlib.sha256(raw).hexdigest(),'after_sha256':hashlib.sha256(revised.encode('utf-8')).hexdigest()}
     print(f"Prepared {len(staged)} files, {sum(len(x['changes']) for x in audit['files'].values())} changed fields")
-    if not args.apply: return
-    for path,text in staged.items():path.write_text(text,encoding='utf-8',newline='')
-    AUDIT.write_text(json.dumps(audit,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    if not args.candidate_dir: return
+    for path,text in staged.items():batch.stage(path, text,encoding='utf-8',newline='')
+    batch.stage(AUDIT, json.dumps(audit,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     lines=['# 本轮数值减半对照','', '2026-11-14。运行基础数据已更新；首次／二次强化草案同步缩放，凡品强化值继续留空。数值除以2后四舍五入（0.5向上取整），CD、比例、状态层数不随之减半。', '',
            '敌方器官提供的三维上限加成同时减半；下表敌人显示基础三维，最终三维须加减半后的器官加成。怪物招式伤害、非护甲的器官恢复、丹药恢复和法术伤害不在本次缩放范围。', '',
            '[逐字段审计](sources/combat-values-halving.json) · [强化属性与材料表](enhancement-batch-preprocess.md)', '']
@@ -180,7 +181,8 @@ def main():
     lines += ['', '## 怪物与灵物基础三维', '', '| 名称 | 气血 | 体力 | 灵力 |','|---|---|---|---|']
     for r in summaries:
         if r['kind']=='enemy':lines.append('| '+r['name']+' | '+' | '.join(f"{r['before'].get(k,0)}→{r['after'].get(k,0)}" for k in ['max_hp','max_stamina','max_spirit'])+' |')
-    REPORT.write_text('\n'.join(lines)+'\n',encoding='utf-8')
-    check(audit)
+    batch.stage(REPORT, '\n'.join(lines)+'\n',encoding='utf-8')
 
-if __name__ == '__main__':main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

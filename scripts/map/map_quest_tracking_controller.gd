@@ -7,6 +7,10 @@ var _marker_signature := ""
 var _shown := false
 var _tracking_paused := false
 var _reveal_tween: Tween
+# Sliding the panel follows the open/close animation only. Occlusion is visual.
+const OBSCURED_ALPHA := 0.24
+var _reveal := 0.0
+var _overlap_alpha := 1.0
 var last_error := ""
 var navigation = preload("res://scripts/quests/quest_navigation.gd").new()
 
@@ -59,7 +63,7 @@ func _sync_visibility() -> void:
 	_shown = shown
 	if _reveal_tween != null: _reveal_tween.kill()
 	var target := 1.0 if shown else 0.0
-	var current := tracker.modulate.a
+	var current := _reveal
 	tracker.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if shown else Control.MOUSE_BEHAVIOR_DISABLED
 	tracker.show()
 	_reveal_tween = create_tween().set_ignore_time_scale(true).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -67,8 +71,25 @@ func _sync_visibility() -> void:
 	if not shown: _reveal_tween.tween_callback(tracker.hide)
 
 func _set_reveal(amount: float) -> void:
-	tracker.modulate.a = amount
+	_reveal = amount
+	if is_zero_approx(amount): _overlap_alpha = 1.0
+	tracker.modulate.a = _reveal * _overlap_alpha
 	_layout()
+
+func sync_player_overlap(bounds: Rect2, delta: float) -> void:
+	# Street crossings can change the player's depth after the markers are built.
+	if markers.z_index != map.player.z_index - 1:
+		markers.z_index = map.player.z_index - 1
+	if not _shown or not tracker.is_visible_in_tree(): return
+	var target := 1.0
+	if tracker.get_rect().intersects(bounds):
+		# The card and its buttons are children of the tracker and remain usable.
+		var hovered := tracker.get_viewport().gui_get_hovered_control()
+		if hovered == null or (hovered != tracker and not tracker.is_ancestor_of(hovered)):
+			target = OBSCURED_ALPHA
+	if _overlap_alpha == target: return
+	_overlap_alpha = move_toward(_overlap_alpha, target, delta * 6.0)
+	tracker.modulate.a = _reveal * _overlap_alpha
 
 func set_shown(shown: bool) -> void:
 	if not can_toggle() or map.loadout.quest_tracking.shown==shown: return
@@ -125,7 +146,7 @@ func _layout() -> void:
 	var factor: float = minf(map.size.x/1920.0,map.size.y/1080.0)
 	tracker.scale = Vector2.ONE*factor
 	tracker.maximum_height = maxf(376,(map.size.y-MapStatusHeader.height_for_width(map.size.x))/factor-32)
-	var slide := 8.0 * (1.0 - tracker.modulate.a)
+	var slide := 8.0 * (1.0 - _reveal)
 	tracker.position = Vector2(map.size.x-(404+16-slide)*factor,MapStatusHeader.height_for_width(map.size.x)+16*factor)
 
 func _refresh_markers(targets: Array) -> void:
@@ -198,6 +219,7 @@ func locate(entry: Dictionary) -> void:
 	if not local.is_empty():
 		# Several valid gathering nodes: center on the nearest without walking.
 		_center_on_nearest(local)
+		if map.guides != null: map.guides.located(entry.id)
 		return
 	var local_all := []
 	var remote_targets := []

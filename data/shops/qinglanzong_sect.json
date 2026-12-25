@@ -104,6 +104,11 @@
       "category": "armor"
     },
     {
+      "item_id": "base.map_item.addition_shuiwenguan",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
       "item_id": "base.map_item.t01_0067",
       "category": "armor"
     },
@@ -186,7 +191,17 @@
       "required_purchase_realm": "base.cultivation.qi_refining"
     },
     {
+      "item_id": "base.map_item.addition_tingyupao",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
       "item_id": "base.map_item.expansion_tingyuxiu",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_yuwenhutui",
       "category": "armor",
       "required_purchase_realm": "base.cultivation.qi_refining"
     },
@@ -431,6 +446,21 @@
     {
       "item_id": "base.map_item.talisman_jifengfu",
       "category": "talisman",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_liufengfayi",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_liufenghuxiu",
+      "category": "armor",
+      "required_purchase_realm": "base.cultivation.qi_refining"
+    },
+    {
+      "item_id": "base.map_item.addition_liufenglv",
+      "category": "armor",
       "required_purchase_realm": "base.cultivation.qi_refining"
     }
   ],

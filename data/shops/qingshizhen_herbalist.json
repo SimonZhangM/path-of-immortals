@@ -6,7 +6,7 @@
   "description": "药香盈柜，百草常备。叶伯在此收售药材与特制诱饵。",
   "purchase_discount": {
     "label": "学徒待遇",
-    "tooltip": "正在叶伯铺中帮忙学药，\n购入常规药材与常用丹药时，\n可享八折学徒优惠。",
+    "tooltip": "跟叶伯学过识药，\n买止血草、青藤根、苦艾叶、\n溪露苔可享八折。",
     "factor_bps": 8000,
     "item_ids": [
       "base.material.zhixuecao",

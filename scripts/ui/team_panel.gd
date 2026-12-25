@@ -28,7 +28,18 @@ func configure(game: GameManager, is_enemy: bool) -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", 8)
 	manager.battle_restarted.connect(rebuild)
+	if not enemy_side:
+		manager.inventory_changed.connect(_refresh_player_armor)
+		manager.battle_started.connect(_on_battle_started)
 	rebuild()
+
+func _refresh_player_armor() -> void:
+	var player: PartyMemberState = members[0]
+	cards[0].armor_badge.update_type(player.armor_type,player.inventory,manager.registry)
+
+func _on_battle_started() -> void:
+	_refresh_player_armor()
+	cards[0].armor_badge.pulse()
 
 func rebuild() -> void:
 	for child in get_children():
@@ -74,6 +85,9 @@ func rebuild() -> void:
 	card.configure(0, members[0], frame)
 	card.set_primary(true)
 	cards.append(card)
+	if not enemy_side:
+		card.add_player_armor_badge()
+		_refresh_player_armor()
 	status_icons = BattleStatusIcons.new()
 	status_icons.manager = manager
 	status_icons.show_all_for_testing = preview_all_status_icons

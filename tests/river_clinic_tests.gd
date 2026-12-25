@@ -6,6 +6,31 @@ const HERB := "base.material.zhixuecao"
 const ROOT_HERB := "base.material.qingtenggen"
 const RESCUED := "base.story.qingshihewan.cultivator_rescued"
 
+func check_jade_recovery() -> void:
+	var normal := state.snapshot()
+	check(not RiverQuest.command(state,path,"return_for_jade").is_empty() and state.snapshot()==normal,"cannot leave a normal handover")
+	var missing := normal.duplicate(true)
+	for unit: String in missing.owned_units.keys():
+		if missing.owned_units[unit]==JADE: missing.owned_units.erase(unit)
+	var recovery_path := directory+"recovery.json"
+	check(state.restore(missing).is_empty() and MapLoadoutStore.save(state,recovery_path).is_empty(),"legacy handover without a jade")
+	map.river_story_controller.present()
+	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="返回取玉" and "存档" in map.reward_dialog.error_label.text,"lost jade points to a valid save")
+	var stranded := state.snapshot()
+	var original := FileAccess.get_sha256(recovery_path)
+	check(not RiverQuest.command(state,recovery_path,"accept").is_empty(),"cannot hand over a missing item")
+	map.inventory_save_path = directory+"missing/fail.json"
+	map.river_story_controller.accept_reward()
+	check(map.reward_dialog.visible and not map.reward_dialog.accept_button.disabled and state.snapshot()==stranded and FileAccess.get_sha256(recovery_path)==original,"failed release keeps the handover retryable")
+	map.inventory_save_path = recovery_path
+	await click(map.reward_dialog.accept_button)
+	check(not map.reward_dialog.visible and map.can_use_region_header_action(),"return to the map to recover the jade")
+	check(MapLoadoutStore.load_into(state,recovery_path).is_empty() and RiverQuest.story(state).active.is_empty() and not RiverQuest.story(state).reward_pending,"released handover persists")
+	check(not RiverQuest.done(state,"return_jade") and RiverQuest.item_count(state,JADE)==0 and RiverQuest.arrival(state,RiverQuest.RIVER,map.travel.current_node_id)=="jade_missing","no free jade, reply or progress")
+	map.inventory_save_path = path
+	check(state.restore(normal).is_empty(),"restore normal handover")
+	map.river_story_controller.present()
+
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/river-clinic-20261101/run-%d/"%Time.get_ticks_usec()
@@ -98,6 +123,7 @@ func run() -> void:
 	check(state.restore(restored).is_empty(),"jade returned to backpack")
 	map._try_start_event(map.travel.current_node_id,"click",true)
 	finish_scene("return_jade")
+	await check_jade_recovery()
 	check(map.reward_dialog.heading.text=="交出","handover title exact")
 	check(map.reward_dialog.shade.visible,"handover restores ordinary shade after earlier inline rewards")
 	check(map.reward_dialog.accept_button.get_node("AcceptCaption").text=="确认","handover button exact")

@@ -34,6 +34,8 @@ func run() -> void:
 	var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/diecuifeng.json"))
 	check(definition.music == ["res://assets/bgm-diecuifeng-qinglanshandao.mp3"], "peak binds the requested track")
 	check(presentation.validate_music(definition).is_empty(), "imported peak music passes normal validation")
+	var wrong_track := "res://assets/UI-startbg-haianyuantiao.webp"
+	check(not presentation.validate_music({"music":[definition.music[0], wrong_track]}).is_empty(), "an imported texture cannot pass as a later music track")
 	presentation.enter_map(definition, 0.0)
 	check(presentation.music.playing and presentation.music.stream.get_length() > 1.0, "peak music loads and starts through normal map playback")
 	await check_tail(presentation.music, "map playlist")
@@ -59,6 +61,14 @@ func run() -> void:
 	menu.seek(menu.stream.get_length() - 0.1)
 	await create_timer(0.4).timeout
 	check(menu.track_index != previous_track and is_equal_approx(menu.volume_linear, menu.music_gain), "menu advances and restores gain")
+	menu.playlist = [wrong_track, menu.playlist[1]]
+	menu.track_index = 0
+	menu._play_track()
+	check(menu.playing and menu.track_index == 1, "bad menu track skips to the next playable slot")
+	menu.playlist = [wrong_track]
+	menu.track_index = 0
+	menu._play_track()
+	check(not menu.has_stream_playback(), "all invalid menu tracks stop without looping")
 	menu.stop()
 	menu.queue_free()
 	var manager := GameManager.new()
@@ -93,6 +103,7 @@ func run() -> void:
 		"base.map.quyu.pangenyouku": "battle-bgm3.mp3",
 		"base.map.quyu.wumingjiuci": "battle-bgm3.mp3",
 		"base.map.quyu.qinglanshandao": "battle2.mp3",
+		"base.map.quyu.qinglanzong": "battle-qinglanzong.mp3",
 		"base.map.quyu.qingshihewan": "battle.mp3",
 		"": "battle.mp3",
 	}

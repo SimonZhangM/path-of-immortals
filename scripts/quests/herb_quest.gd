@@ -86,7 +86,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	var saved := story(state)
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
-	if {"map_id":map_id,"point_id":point_id}!=data.clinic:
+	if {"map_id":map_id,"point_id":point_id}!=data.clinic or MountainSideQuests.clinic_letter_pending(state):
 		return ""
 	if clinic_available(state) and ready(state) and delivery_error(state).is_empty() and RiverQuest.arrival(state,map_id,point_id).is_empty():
 		return "delivery"
@@ -145,6 +145,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				return "" if saved.active==scene else "请先完成当前对白。"
 			if next.map_location!=data.clinic:
 				return "请到青石镇医馆找苏清禾。"
+			if MountainSideQuests.clinic_letter_pending(next):
+				return "先听清禾说完信里的事。"
 			if scene=="intro":
 				if arrival(next,data.clinic.map_id,data.clinic.point_id)!="intro":
 					return "当前不能接取医馆备药。"

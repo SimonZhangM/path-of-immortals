@@ -70,23 +70,26 @@ func run() -> void:
 		check(texture.atlas.resource_path == banner.paths[rank], "correct banner for " + rank)
 	banner.reset()
 	game.start_battle()
-	game.simulation._finish("victory", 0)
+	game._process(1.0)
+	game.simulation._finish("victory", game.simulation.state.time_usec)
 	game._process(0)
 	ui._refresh()
 	await settle()
 	check(ui.victory_view == ui.VictoryView.BANNER and banner.visible, "victory shows banner first")
-	check(banner.artwork.texture.atlas.resource_path.ends_with("huashen.webp"), "uses player realm, not mortal enemy")
+	check(banner.artwork.texture.atlas.resource_path == banner.paths["base.cultivation.spirit_transformation"], "uses player realm, not mortal enemy")
 	check(banner.get_node("VictoryShade").color.a == 0.5, "half-opacity black mask")
 	check(banner.timer.wait_time == 1.5, "1.5 seconds presentation hold")
 	check(not ui.victory_rewards.visible and not ui._retreat_dialog.visible, "no overlapping reward/legacy modal")
 	check(game.loot_item_ids.size() == 5, "structured awarded drops published")
 	var receipt := game._durable_snapshot.duplicate(true)
+	check(ui._log_button.disabled, "log disabled during banner")
 	await screenshot("victory-banner")
 	# Click the location where the next modal's confirm button will be: it must
 	# dismiss only the banner, never click through and finish the battle.
 	click(Vector2(1426, 955))
 	await settle()
 	check(ui.victory_view == ui.VictoryView.REWARDS and exit_calls == 0, "click skips banner without confirming next modal")
+	check(ui._log_button.disabled, "log disabled during rewards")
 	var reward = ui.victory_rewards
 	check(reward.grid.columns == 2 and reward.grid.get_child_count() == 5, "five distinct drops, two columns")
 	check(reward.accept_button.get_node("AcceptCaption").text == "离开", "reward exit caption")
@@ -107,6 +110,19 @@ func run() -> void:
 	check(ui._battle_button.caption == "离开战场" and ui._battle_button.action_icon == null and ui._battle_button.icon_reference == null, "review exit has no icon")
 	check(not ui._battle_button.disabled and ui._bag_button.disabled and ui._retreat_button.disabled and not ui._log_button.disabled, "review permits exit and battle log only")
 	check(not game.can_adjust() and game.simulation.state.is_finished(), "review cannot modify or resume battle")
+	var record: String = ui._battle_log.text()
+	var finished_at := game.simulation.state.time_usec
+	check(not record.is_empty() and finished_at > 0, "finished battle retains a nonempty record")
+	click(ui._log_button.get_global_rect().get_center())
+	await settle()
+	check(ui._log_panel.is_visible_in_tree() and ui._battle_log.text() == record, "open the actual log from review")
+	var close: TextureButton = ui._log_panel.close_button
+	check(close != null and close.is_visible_in_tree(), "visible log close button")
+	if close != null: click(close.get_global_rect().get_center())
+	await settle()
+	check(not ui._log_panel.visible and ui.victory_view == ui.VictoryView.REVIEW, "close returns to review")
+	check(game.simulation.state.is_finished() and game.simulation.state.time_usec == finished_at and ui._battle_log.text() == record, "review keeps time and record frozen")
+	check(exit_calls == 0, "closing log does not leave battle")
 	await screenshot("victory-review")
 	click(ui._battle_button.get_global_rect().get_center())
 	await create_timer(0.15).timeout
@@ -152,7 +168,10 @@ func run() -> void:
 	game.loot_item_ids.assign(drops)
 	ui.victory_view = ui.VictoryView.REWARDS
 	ui._show_victory_rewards()
-	ui.battle_exit_handler = flow.return_to_map
+	var before_return := exit_calls
+	ui.battle_exit_handler = func() -> String:
+		exit_calls += 1
+		return await flow.return_to_map()
 	# The music test covers a natural finish. Exercise its signal during replay
 	# here so the real map return also preserves an already resumed region track.
 	ui.game_audio.play_victory()
@@ -164,6 +183,7 @@ func run() -> void:
 	await settle()
 	click(ui._battle_button.get_global_rect().get_center())
 	await create_timer(2.5).timeout
+	check(exit_calls == before_return + 1, "successful review exit calls return exactly once")
 	check(not is_instance_valid(scene), "review exit leaves battle through real map transition")
 	check(presentation.music.get_stream_playback() == region_playback and not presentation.music.context_paused, "return keeps regional music playback continuous")
 	var maps := root.get_children().filter(func(node): return node.scene_file_path == "res://scenes/maps/qingshihewan.tscn")

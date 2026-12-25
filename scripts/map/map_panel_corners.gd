@@ -8,6 +8,7 @@ const BOOK_DELAY := 0.59
 var panels: Array[Control] = []
 var shapes: Array[Motif] = []
 var pivots: Array[Motif] = []
+var _particles_enabled := true
 var layout_pending := false
 var t := 0.0
 var stamp := -100.0
@@ -40,6 +41,10 @@ func _init() -> void:
 func _ready() -> void:
 	# Godot enables _process when entering the tree, including for hidden screens.
 	visibility_changed.connect(_restart)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _toggle_particles)
+
+func _toggle_particles(enabled: bool) -> void:
+	_particles_enabled = enabled
 	_restart()
 
 func bind(page: String, left: Control, middle: Control, right: Control) -> void:
@@ -94,6 +99,14 @@ func _layout() -> void:
 	queue_redraw()
 
 func _restart() -> void:
+	if not _particles_enabled:
+		set_process(false)
+		for motif in shapes: motif.modulate.a = 1.0
+		for pivot in pivots: pivot.rotation = 0.0
+		_apply_color(hue1)
+		_layout()
+		queue_redraw()
+		return
 	var running := is_visible_in_tree() and not shapes.is_empty()
 	set_process(running)
 	if not running:
@@ -125,6 +138,7 @@ func _next_corner() -> void:
 	direction = 1 if rng.randf() < 0.5 else -1
 
 func transferred(unit_delta: int) -> void:
+	if not _particles_enabled: return
 	if kind != "warehouse" or not is_visible_in_tree() or unit_delta == 0:
 		return
 	previous_stamp = stamp if t < endtime else -100.0
@@ -136,6 +150,7 @@ func transferred(unit_delta: int) -> void:
 	endtime = stamp + (1.16 if bulk else 1.0)
 
 func show_task(has_entry: bool) -> void:
+	if not _particles_enabled: return
 	if not is_visible_in_tree():
 		return
 	previous_stamp = stamp if has_entry and t < endtime else -100.0
@@ -163,6 +178,9 @@ func show_book(id: String, school: String, ink: Color) -> void:
 		_start_book()
 
 func _start_book() -> void:
+	if not _particles_enabled:
+		_apply_color(hue1)
+		return
 	hue0 = hue1 if t == 0.0 else hue
 	stamp = maxf(t, BOOK_DELAY)
 	endtime = stamp + 2.64 if not book_id.is_empty() else 0.0
@@ -421,7 +439,7 @@ func task(cue: float, weight: float, side: int) -> void:
 					kite(p, v, v.orthogonal(), w, w * 0.39, Color(LIT, 0.87 * weight))
 
 func _draw() -> void:
-	if shapes.size() != 12:
+	if not _particles_enabled or shapes.size() != 12:
 		return
 	if t < ENTRY_END:
 		entry()

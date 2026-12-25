@@ -3,6 +3,13 @@ extends "res://tests/cultivation_combat_tests.gd"
 const SWORD := "base.map_item.qingshi_short_sword"
 const PILL := "base.map_item.t01_0026"
 
+class ResultCounter extends BattleSimulation:
+	var result_checks := 0
+
+	func _check_result(at_usec: int) -> void:
+		result_checks += 1
+		super._check_result(at_usec)
+
 func run() -> void:
 	check(registry.load_base_content(), "load registry")
 	var catalog := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
@@ -29,6 +36,8 @@ func run() -> void:
 		check_frozen_caster_in_flight()
 		for caster_dies in [false, true]: check_lethal_during_flight(caster_dies)
 		check_spell_after_spirit_recovery()
+		check_last_resource_use()
+		check_idle_draw_detection()
 		for weapon_at in [8_300_000, 8_350_000, 8_400_000]: check_frost_lock_batch(weapon_at)
 		for linked in [false, true]: check_cloth_recovery(linked)
 		check_listener_injury()
@@ -76,28 +85,33 @@ func check_listener_injury() -> void:
 	var source := actor("source")
 	learn(source, "base.cultivation_book.earth_03", 3, "伤深养韧")
 	check(wearer.inventory.add_item("sleeve", "base.map_item.expansion_tingyuxiu", Vector2i.ZERO), "equip Tingyu sleeve")
+	wearer.definition.innate_armor_capacity = 30
+	check(wearer.inventory.add_item("case", "base.map_item.expansion_xukexia", Vector2i(1, 0)), "equip paid barrier-break listener")
 	check(wearer.inventory.add_item("weapon", SWORD, Vector2i(3, 0)), "equip sword to keep encounter active")
 	var sim := BattleSimulation.new([wearer], [source], registry)
 	check(sim.start(), "start listener encounter")
 	sim.timeline.set_mode("weapon", false)
-	sim.advance(4.0)
+	sim.advance(8.0)
 	for payment in range(1, 5):
 		var at := sim.state.time_usec
 		sim.t01.apply_status(wearer, "重伤", 2, source, at)
 		sim.advance(1.0)
 		at = sim.state.time_usec
 		wearer.barrier = 0
-		var fee := sim.t01.costs(wearer, sim._definitions.sleeve, at)
+		wearer.armor = 0
+		var fee := sim.t01.costs(wearer, sim._definitions["case"], at)
 		var spirit_before := wearer.spirit
 		wearer.spirit = 0
+		sim.equipment.dispatch(wearer, "barrier_broken", at, {})
+		check(wearer.armor == 0 and sim.cultivation.counters.get("source:injury", 0) == payment - 1, "unaffordable listener does not count")
 		sim.equipment.dispatch(wearer, "spell", at, {})
-		check(wearer.barrier == 0 and sim.cultivation.counters.get("source:injury", 0) == payment - 1, "unaffordable listener does not count")
+		check(wearer.barrier == 3 and wearer.spirit == 0 and sim.cultivation.counters.get("source:injury", 0) == payment - 1, "free sleeve works without counting a payment")
 		wearer.spirit = spirit_before
-		sim.equipment.dispatch(wearer, "spell", at, {})
-		check(fee.y > 1 and is_equal_approx(spirit_before - wearer.spirit, fee.y) and wearer.barrier > 0, "listener pays and supplies barrier")
-		sim.equipment.dispatch(wearer, "spell", at, {})
+		sim.equipment.dispatch(wearer, "barrier_broken", at, {})
+		check(fee.y > 1 and is_equal_approx(spirit_before - wearer.spirit, fee.y) and wearer.armor > 0, "listener pays and supplies armor")
+		sim.equipment.dispatch(wearer, "barrier_broken", at, {})
 		check(sim.cultivation.counters.get("source:injury", 0) == payment and sim.t01.layers(source, "坚韧") == int(payment == 4), "only actual listener payment counts once")
-		sim.advance(4.0)
+		sim.advance(8.0)
 
 func check_actual_injury_fee() -> void:
 	var sim := battle()
@@ -499,3 +513,46 @@ func check_frost_lock_batch(weapon_at: int) -> void:
 	check(impacts.size() == 1 and impacts[0].at_usec == 8_350_000 and weapons.size() == 1 and weapons[0].at_usec == weapon_at, "regular weapon and frost lock retain their individual timestamps")
 	if weapon_at == 8_350_000 and weapons.size() == 1 and impacts.size() == 1:
 		check(events.find(weapons[0]) < events.find(impacts[0]), "same-time weapon timer wakes the ready action before the queued arrival")
+
+func check_last_resource_use() -> void:
+	for manual in [false, true]:
+		var player := actor("test.caster")
+		learn(player, "base.cultivation_book.fire_04", 5)
+		check(player.inventory.add_item("spell", "base.spell.fire_03", Vector2i.ZERO), "place spell first")
+		check(player.inventory.add_item("seal", "base.map_item.talisman_chiyanfu", Vector2i(2,0)), "place manual seal")
+		check(player.inventory.add_item("jug", "base.map_item.expansion_lixuehu", Vector2i(4,0)), "place recovery last")
+		player.spirit = 0
+		var sim := BattleSimulation.new([player], [actor("test.target")], registry)
+		sim.settlement_interval_usec = 500_000
+		sim.timeline.set_mode("jug", not manual)
+		check(sim.start(), "same-time resources")
+		sim.advance(8)
+		if manual:
+			# Preflight can pay. The earlier automatic spell wins the same wake.
+			player.spirit = 10
+			check(not sim.timeline.request("seal"), "manual seal loses resource contest")
+			check(not sim.timeline.timers.seal.request, "failed command leaves no request")
+			player.spirit = 10
+			sim._wake_items(sim.state.time_usec)
+			check(not player.inventory.get_instance("seal").is_empty(), "later recovery cannot consume the seal")
+			check(sim.timeline.request("seal") and player.inventory.get_instance("seal").is_empty(), "fresh request consumes once")
+		else:
+			check(player.spirit == 4 and sim.state.item_runtime.spell.activation_count == 1, "later jug funds waiting spell immediately")
+			sim._wake_items(sim.state.time_usec)
+			var launches := sim.drain_events().filter(func(e): return e.kind == "spell_launch")
+			check(launches.size() == 1 and launches[0].at_usec == 8_000_000, "resume cannot add a second cast")
+
+func check_idle_draw_detection() -> void:
+	for remove in [false, true]:
+		var player := actor("test.idle")
+		check(player.inventory.add_item("sword", SWORD, Vector2i.ZERO), "equip only attack")
+		var sim := ResultCounter.new([player], [actor("test.opponent")], registry)
+		sim.settlement_interval_usec = 500_000
+		check(sim.start(), "idle encounter")
+		var before := sim.result_checks
+		for i in 60: sim.advance(1.0/60)
+		check(sim.result_checks == before and not sim.state.is_finished(), "no per-frame draw scan")
+		if remove: sim.detach("sword")
+		else: player.stamina = 0
+		sim.advance(0, true)
+		check(sim.state.result == "draw" and sim.state.time_usec == 1_000_000, "edit or resource loss rechecks before time advances")

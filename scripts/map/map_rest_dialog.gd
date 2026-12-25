@@ -52,8 +52,8 @@ var selected_food_id := ""
 var _food_state: MapLoadoutState
 var _busy := false
 var _geometry: Array[Control] = []
-var _kai := SystemFont.new()
-var _hei := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
 var _fangsong := FontVariation.new()
 var _bold_kai := FontVariation.new()
 
@@ -63,12 +63,9 @@ func _init() -> void:
 	mouse_filter=MOUSE_FILTER_STOP
 	texture_filter=TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
-	_kai.font_names=PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_hei.font_names=PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
 	_bold_kai.base_font=_kai
 	_bold_kai.variation_embolden=0.8
-	var font:=SystemFont.new()
-	font.font_names=PackedStringArray(["FangSong","仿宋","STFangsong","serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").fangsong()
 	_fangsong.base_font=font
 	_fangsong.variation_embolden=0.8
 	var shade:=ColorRect.new()

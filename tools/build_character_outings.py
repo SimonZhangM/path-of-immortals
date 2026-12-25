@@ -1,18 +1,23 @@
 """Compile the approved character outings; preserve the supplied WebP bytes."""
 from pathlib import Path
 import copy
-import hashlib
 import json
 import re
 from PIL import Image
 
+from content_build import batch, options, require
+from content_dialogue import dialogue_rows
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return json.loads(batch.read_text(ROOT / path, encoding='utf-8'))
 
 def write(path, value):
-    (ROOT / path).write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(ROOT / path, json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 IDS = {'主角': 'base.map_player.chen_yu', '苏清禾': 'base.npc.suqinghe',
        '谢云舒': 'base.npc.xieyunshu', '顾承岳': 'base.npc.guchengyue'}
@@ -21,8 +26,8 @@ speakers = copy.deepcopy(base['speakers'])
 speakers.update(read('data/quests/qinglan_departure.json')['speakers'])
 
 def scene(raw, node, requires, goal, image):
-    rows = re.findall(r'^\*\*([^*：]+)：\*\*(.+)$', raw, re.M)
-    rows = [(IDS[name], line.strip().removeprefix('“').removesuffix('”')) for name, line in rows if name in IDS]
+    rows = dialogue_rows(raw, IDS)
+    rows = [(IDS[name], line.strip().removeprefix('“').removesuffix('”')) for name, line in rows]
     return {'location': {'map_id': 'base.map.quyu.qingshizhen', 'point_id': f'base.map.quyu.qingshizhen.point.n{node:02}'},
             'requires': requires, 'objective': goal, 'lines': [t for _, t in rows],
             'line_speakers': [s for s, _ in rows], 'illustration': {'image': f'res://assets/map-event-{image}.webp'}}
@@ -36,17 +41,20 @@ def variant(entry, changes):
 
 quests = {}
 for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
-    ('banriqingxian', '半日清闲', '苏清禾', 'town_farewells', 'suqinghe', 'z9', [32,11,39,32], ['invite','tree','river','return'], ['与清禾约好出游','陪清禾到古树下坐坐','与清禾去医馆旁的河边','陪清禾回医馆']),
+    ('banriqingxian', '半日清闲', '苏清禾', 'settled_return', 'suqinghe', 'z9', [32,11,39,32], ['invite','tree','river','return'], ['与清禾约好出游','陪清禾到古树下坐坐','与清禾去医馆旁的河边','陪清禾回医馆']),
     ('gushujiyuan', '古树寄愿', '谢云舒', 'river_closing', 'xieyunshu', 'z10', [1,11,11,1], ['invite','tree','wish','return'], ['与云舒约好出游','带云舒去古树下看看','陪云舒挂好祈愿符','陪云舒回到驻点'])]:
-    doc = (ROOT / f'docs/npcs/{source}-dialogue-design.md').read_text(encoding='utf-8')
+    doc = batch.read_text(ROOT / f'docs/npcs/{source}-dialogue-design.md', encoding='utf-8')
     body = doc.split('### 6 任务过程与对白',1)[1].split('### 7 任务奖励',1)[0]
     parts = re.split(r'\n#### ', body)[1:]
+    require(len(parts) == len(keys) == len(nodes) == len(goals), f"{source}: missing or extra outing section")
+    for number, part in zip("一二三四", parts, strict=True):
+        require(part.startswith("第" + number + "段 "), f"{source}: misplaced outing section {number}")
     q = {'category': 'character', 'title': title, 'summary': re.search(r'### 2 任务提要\s+> (.+)',doc).group(1),
          'accepted_location': '青石镇·'+('医馆' if source=='suqinghe' else '宗门驻点'),
          'gate': gate, 'scenes': {}, 'final': 'return', 'people': [{'name': who,'portrait': speakers[IDS[who]]['portrait']}],
          'rewards': [], 'image': f'res://assets/UI-task-mid-zhi-{slug}.webp', 'detail_image': f'res://assets/UI-task-right-zhi-{slug}.webp'}
     previous = []
-    for i,(raw,node,key,goal) in enumerate(zip(parts,nodes,keys,goals),1):
+    for i,(raw,node,key,goal) in enumerate(zip(parts,nodes,keys,goals,strict=True),1):
         if source=='suqinghe' and key=='invite': raw = raw.split('【剧情图｜半日清闲-01',1)[1]
         if source=='suqinghe' and key=='river':
             a,b = raw.split('> 【切换剧情图',1)
@@ -72,7 +80,16 @@ for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
             '你去忙吧。等哪会儿咱俩都得空，再一起走。',
         ]
         inv['defer_speakers'] += [IDS['主角'],IDS['苏清禾']]
-        inv['variants'] = {'returned': variant(inv,{0:('主角','（清禾正要提起药篮，见你进门，又把它放回案上。）'),1:('苏清禾','这次回来，还急着走吗？')})}
+        inv['variants'] = {'returned': variant(inv,{0:('主角','（见你进门，清禾扶着药箱，转过身来。）'),1:('苏清禾','这次回来，还急着走吗？')})}
+        cart = copy.deepcopy(inv['variants']['returned'])
+        cart['lines'][:2] = [
+            '（医馆门外，一辆货车吱呀吱呀地驶过。）', '空车。',
+            '（扑哧一笑。）你倒还记得这声儿。🤭', '那车把式还没修呢？',
+            '谁知道呢。倒是你，这次回来，还急着走吗？',
+        ]
+        cart['line_speakers'][:2] = [IDS[n] for n in ('主角','主角','苏清禾','主角','苏清禾')]
+        cart['choice_line'] = cart['lines'].index(inv['lines'][inv['choice_line']])
+        inv['variants']['empty_cart'] = cart
         tree = q['scenes']['tree']
         tree['variants'] = {'returned': variant(tree,{5:('苏清禾','在山上住着，还习惯吗？'),6:('主角','还在慢慢熟悉。看见别人御剑，一下就飞过去，忍不住多看两眼。'),7:('苏清禾','这么说，你也想学？'),8:('主角','嗯。会飞了，回来就方便了。')})}
         tree['variants']['gate_visit'] = variant(tree, {
@@ -121,6 +138,7 @@ for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
         q['scenes']['wish']['female_lines'] = {'7': '许了什么愿呀？', '13': '好呀，那我等着听你的好消息。', '15': '我还没想好呢，回头想仔细了再挂。'}
         q['scenes']['tree']['continues_to'] = 'wish'
         q['completed_text'] = '古树的灵力仍有未明之处，枝间却多了一张云舒亲手系好的祈愿符。她说，等哪一桩心愿成了，再告诉你。'
+    q['name_wait'] = '先陪清禾走完这趟，送她回医馆' if source=='suqinghe' else '先陪云舒走完这趟，送她回驻点'
     quests['quest.character.'+slug] = q
 
 write('data/quests/character_outings.json', {'speakers': speakers, 'quests': quests})
@@ -137,12 +155,11 @@ for qid, q in quests.items():
 write('data/ui/task_list.json',panel)
 
 assets = sorted({p.removeprefix('res://') for q in quests.values() for p in [q['image'],q['detail_image']]+[s['illustration']['image'] for s in q['scenes'].values()]})
-records = []
+# Art and the dated import manifest are not outputs of a dialogue edit.
 for path in assets:
-    f = ROOT/path
-    with Image.open(f) as im:
-        records.append({'path':path,'size':list(im.size),'sha256':hashlib.sha256(f.read_bytes()).hexdigest()})
-    imp = Path(str(f)+'.import')
-    if imp.exists(): imp.write_text(imp.read_text(encoding='utf-8').replace('mipmaps/generate=false','mipmaps/generate=true'),encoding='utf-8')
-write('docs/sources/character-outings-assets-20261129.json',records)
-print('Compiled', len(quests),'character quests;',len(assets),'unchanged WebP assets')
+    with Image.open(ROOT/path) as image:
+        image.verify()
+print('Validated', len(quests), 'character quests and', len(assets), 'illustrations')
+
+if __name__ == '__main__':
+    batch.finish(cli)

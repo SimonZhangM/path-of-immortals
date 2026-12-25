@@ -29,8 +29,10 @@ BUDGETS = [
 ENTRY_MAX_BYTES = 1536  # per PROGRESS entry (about 500 Chinese characters); advisory only
 ENTRY_CHECKED = 5
 
+SINGLE_SCRIPT = re.compile(r"run_t01\.ps1\s+-Script\s+['\"]?res://((?:tests|tools)/[\w./-]+\.gd)\b", re.I)
 LINK = re.compile(r"\]\(([^)\s]+)")
 HEADING = re.compile(r"^#{1,6}\s+(.*?)\s*#*\s*$")
+HTML_ANCHOR = re.compile(r'<a\s+(?:id|name)=["\']([^"\']+)["\']', re.IGNORECASE)
 
 
 def slug(title: str) -> str:
@@ -51,6 +53,8 @@ def anchors_of(path: Path):
         m = HEADING.match(line)
         if m:
             result.add(slug(m.group(1)))
+        for am in HTML_ANCHOR.finditer(line):
+            result.add(am.group(1).lower())
     return result
 
 
@@ -87,6 +91,11 @@ def check_links(files) -> int:
             if line.lstrip().startswith("```"):
                 in_code = not in_code
                 continue
+            if rel == "README.md":
+                for target in SINGLE_SCRIPT.findall(line):
+                    if not (ROOT / target).is_file():
+                        print(f"命令目标缺失  {rel}:{no} -> {target}")
+                        bad += 1
             if in_code:
                 continue
             for m in LINK.finditer(line):

@@ -65,6 +65,10 @@ static func pool_for_roll(roll: int) -> Dictionary:
 		roll -= int(pool.weight)
 	return {}
 
+static func _fits_first_slot(event: Dictionary, record: Dictionary) -> bool:
+	if not event.has("first_slot_cells"): return true
+	return int(record.get("footprint_columns", 0)) * int(record.get("footprint_rows", 0)) == event.first_slot_cells
+
 static func candidates(state: MapLoadoutState, event: Dictionary, pool: Dictionary) -> Array:
 	var result: Array = []
 	var quality := reward_quality(state, event)
@@ -72,7 +76,9 @@ static func candidates(state: MapLoadoutState, event: Dictionary, pool: Dictiona
 		var ids: Array[String] = []
 		for id: String in state.records:
 			var record: Dictionary = state.records[id]
-			if record.quality == quality and record.category in categories and item_allowed(state,id): ids.append(id)
+			if record.quality != quality or record.category not in categories or not item_allowed(state,id): continue
+			if result.is_empty() and not _fits_first_slot(event, record): continue
+			ids.append(id)
 		ids.sort()
 		result.append(ids)
 	return result
@@ -85,6 +91,8 @@ static func item_allowed(state: MapLoadoutState, id: String) -> bool:
 
 static func pool_config_error(event: Dictionary) -> String:
 	if event.has("pool_id") and (not event.pool_id is String or pool_definition(event.pool_id).is_empty()): return "宝箱指定奖池无效。"
+	if event.has("first_slot_cells") and not ContentRegistry._positive_integer(event.first_slot_cells):
+		return "宝箱首栏占格数无效。"
 	if event.has("pool_until_realm_order") and (not event.has("pool_id") or not ContentRegistry._positive_integer(event.pool_until_realm_order)):
 		return "宝箱指定奖池的境界上限无效。"
 	return ""
@@ -205,12 +213,16 @@ static func normalized_offers(raw: Dictionary) -> Dictionary:
 
 static func _current_offer(state: MapLoadoutState, event: Dictionary) -> bool:
 	var offer: Variant = state.chest_offers.get(event.reward_id)
-	return offer is Dictionary and offer.get("version")==3 and validate_offers({event.reward_id:offer},state.records,false) and _pool_allowed(_fixed_pool_id(state,event),pool_definition(offer.pool_id)) and state.records[offer.items[0]].quality==reward_quality(state,event) and offer.items.all(func(id): return item_allowed(state,id))
+	if not offer is Dictionary or offer.get("version")!=3 or not validate_offers({event.reward_id:offer},state.records,false): return false
+	if not _pool_allowed(_fixed_pool_id(state,event),pool_definition(offer.pool_id)): return false
+	var first: Dictionary = state.records[offer.items[0]]
+	return first.quality==reward_quality(state,event) and _fits_first_slot(event,first) and offer.items.all(func(id): return item_allowed(state,id))
 
 static func _candidate(state: MapLoadoutState) -> Dictionary:
 	return MapLoadoutStore.candidate(state)
 
 static func ensure_offer(state: MapLoadoutState, event: Dictionary, path: String, rng: RandomNumberGenerator) -> String:
+	if not MapEventRegistry.is_unlocked(state,event): return "当前无法开启此宝箱。"
 	if current_event(state,event).reward_id != event.reward_id: return "宝箱轮次已变化，请重新打开。"
 	if state.has_reward(event.reward_id): return "此宝箱已收取，尚待重新开启。"
 	var error := configuration_error(state,event)
@@ -253,6 +265,7 @@ static func ensure_offer(state: MapLoadoutState, event: Dictionary, path: String
 	return state.restore(candidate.snapshot())
 
 static func claim(state: MapLoadoutState, event: Dictionary, index: int, path: String) -> String:
+	if not MapEventRegistry.is_unlocked(state,event): return "当前无法收取此宝箱。"
 	if current_event(state,event).reward_id != event.reward_id: return "宝箱轮次已变化，请重新打开。"
 	if state.has_reward(event.reward_id): return "此宝箱已经领取。"
 	if index < 0 or index >= 2 or not _current_offer(state,event): return "请先选择一件有效物品。"

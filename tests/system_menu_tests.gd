@@ -17,17 +17,17 @@ func run() -> void:
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
-	directory = "res://artifacts/system-menu/"+OS.get_environment("SYSTEM_MENU_MODE")+"/"
-	DirAccess.make_dir_recursive_absolute(directory)
-	var real_paths := [Slots.AUTO_PATH,"user://manual_save_02.json","user://save_slots.json",Session.INDEX_PATH]
+	var fixture := preload("res://tests/fixtures/isolated_save.gd")
+	var protected_files := fixture.protected_paths()
+	directory = fixture.begin()
+	if directory.is_empty() or protected_files.is_empty(): quit(1); return
 	var before := []
-	for path in real_paths: before.append(FileAccess.get_sha256(path))
-	var raw := Files.read(Slots.AUTO_PATH)
-	Slots.auto_path = directory+"auto.json"
-	Session.index_path = directory+"session.json"
-	Session.clear_selection()
-	preload("res://scripts/entry/start_menu_background_cycle.gd").state_path = directory+"background.cfg"
-	Files.write(Slots.auto_path,raw)
+	for path in protected_files: before.append(FileAccess.get_sha256(path))
+	var raw := fixture.menu_snapshot()
+	if raw.is_empty() or Files.write(Slots.auto_path,raw) != OK:
+		push_error("Failed to create menu save fixture")
+		quit(1)
+		return
 	var catalog := Catalog.new()
 	catalog.index_path = directory+"slots.json"
 	catalog.legacy_path = Slots.auto_path
@@ -39,6 +39,7 @@ func run() -> void:
 	root.add_child(map)
 	current_scene = map
 	check(map.startup_error.is_empty(),"isolated map starts")
+	if not map.startup_error.is_empty(): quit(1); return
 	var controller = load("res://scripts/map/map_save_browser_controller.gd").new()
 	controller.map = map
 	controller.catalog_override = catalog
@@ -94,7 +95,10 @@ func run() -> void:
 	check(menu.visible and not map.is_save_browser_open(),"child back button returns menu")
 	await click(menu.buttons.resume)
 	check(not map.is_system_menu_open() and map.status_header.visible,"resume button closes menu")
+	map.loadout.visit_map_point("base.map.quyu.xiyuanyaopo","base.map.quyu.xiyuanyaopo.point.n01")
 	map.set_world_map_open(true)
+	check(map.is_world_map_open(),"second visited region unlocks world map")
+	if not map.is_world_map_open(): quit(1); return
 	await key(KEY_ESCAPE)
 	check(not map.is_world_map_open() and not map.is_system_menu_open(),"existing page Escape only closes page")
 	await key(KEY_ESCAPE)
@@ -104,16 +108,22 @@ func run() -> void:
 	await click(menu.buttons.main_menu)
 	check(current_scene==map and not menu.busy and not menu.message.text.is_empty(),"save failure prevents leaving")
 	map.inventory_save_path = normal_path
+	var auto_before := FileAccess.get_sha256(Slots.auto_path)
 	map.loadout.spirit_stones = 7654
 	await click(menu.buttons.main_menu)
 	while is_instance_valid(map): await process_frame
 	await settle()
 	check(current_scene.scene_file_path=="res://scenes/entry/start_menu.tscn","return reaches real start menu")
-	check(Files.read(Slots.auto_path).spirit_stones==7654,"return saves current values")
-	check(Session.resume_path("")==Slots.auto_path,"continue target saved")
+	check(Files.read(Slots.working_path()).spirit_stones==7654,"return saves current values to working file")
+	check(Session.resume_path(Slots.auto_path)==Slots.auto_path and FileAccess.get_sha256(Slots.auto_path)==auto_before and not FileAccess.file_exists(Slots.quick_path()),"return preserves continue snapshot without creating a checkpoint")
 	check(Meta.active_path.is_empty(),"playtime stops in main menu")
 	check(root.get_node("MapPresentation").music_state=="stopped","map music stopped")
 	check(current_scene.music!=null,"entry music restored")
-	for i in real_paths.size(): check(before[i]==FileAccess.get_sha256(real_paths[i]),"real save unchanged")
+	for i in protected_files.size(): check(before[i]==FileAccess.get_sha256(protected_files[i]),"protected file unchanged "+str(i))
+	# Let the audio mixer release the start menu playback before tearing down the tree.
+	if is_instance_valid(current_scene.music): current_scene.music.stop()
+	current_scene.queue_free()
+	current_scene = null
+	await create_timer(0.35).timeout
 	print("SYSTEM_MENU: %d checks; %d failures" % [checks,failures])
 	quit(1 if failures else 0)

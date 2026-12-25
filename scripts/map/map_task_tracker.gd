@@ -4,6 +4,7 @@ signal list_requested
 signal locate_requested(entry: Dictionary)
 const Inventory = preload("res://scripts/map/map_inventory_screen.gd")
 const HARMONY = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
+const ProgressLight = preload("res://scripts/map/map_task_progress.gd")
 class CenteredChevron extends Control:
 	var facing_right := false
 	func _init(right := false) -> void:
@@ -42,6 +43,7 @@ var scroll: ScrollContainer
 var close_button: Button
 var list_button: Button
 var cards: Array[Button] = []
+var _displayed: Array = []
 var maximum_height := 650.0:
 	set(value):
 		if is_equal_approx(maximum_height,value): return
@@ -72,8 +74,7 @@ func _init() -> void:
 	var diamond := preload("res://scripts/ui/task_heading_diamond.gd").new()
 	heading.add_child(diamond)
 	var title := _label("任务追踪",28,Color("e8c880"))
-	var kai := SystemFont.new()
-	kai.font_names = PackedStringArray(["KaiTi","楷体","serif"])
+	var kai := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	title.add_theme_font_override("font",kai)
 	title.size_flags_horizontal = SIZE_EXPAND_FILL
 	heading.add_child(title)
@@ -89,6 +90,7 @@ func _init() -> void:
 	close_button.pressed.connect(func(): hide_requested.emit())
 	scroll = ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	column.add_child(scroll)
 	rows = VBoxContainer.new()
 	rows.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -184,6 +186,11 @@ func _right_chevron(node_name: String) -> Control:
 	return chevron
 
 func display(entries: Array) -> void:
+	# A single harvest refreshes the inventory and then the map markers.
+	# Leave an in-flight count effect alone on the second, identical refresh.
+	if not cards.is_empty() and _displayed==entries: return
+	var previous: Dictionary = _displayed[0] if not _displayed.is_empty() else {}
+	_displayed = entries.slice(0,QuestTracking.LIMIT,1,true)
 	for child in rows.get_children():
 		rows.remove_child(child)
 		child.queue_free()
@@ -247,15 +254,18 @@ func display(entries: Array) -> void:
 		objective_line.add_child(icon)
 		var text_lines: Array[String] = []
 		for objective: Dictionary in QuestTracking.objectives(entry):
-			var line: String = objective.text
-			if objective.get("show_count",false):
-				line += ("（%d/%d）" if objective.get("inline_count",false) else " %d/%d") % [objective.current,objective.required]
-			text_lines.append(line)
+			text_lines.append(ProgressLight.caption(objective))
 		var objectives := _label("\n".join(text_lines),18,Color("b7c4cc"))
 		objectives.name = "CurrentObjectives"
 		objectives.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		objectives.size_flags_horizontal = SIZE_EXPAND_FILL
 		objective_line.add_child(objectives)
+		if is_visible_in_tree() and modulate.a>0.0 and mouse_behavior_recursive!=MOUSE_BEHAVIOR_DISABLED:
+			var change := ProgressLight.changes(previous,entry)
+			if not change.is_empty() and preload("res://scripts/settings/game_settings.gd").value("ui_particles", true):
+				var effect := ProgressLight.new()
+				objective_line.add_child(effect)
+				effect.play(objectives,icon,change)
 		# Fit the content's symmetric padding instead of leaving a minimum-height
 		# surplus underneath the final objective line.
 		margin.minimum_size_changed.connect(func(): card.custom_minimum_size.y = margin.get_combined_minimum_size().y)

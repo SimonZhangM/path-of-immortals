@@ -7,7 +7,7 @@
   "item_id": "base.material.yanjiegen",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-pangenyouku-tenggenshifeng.png",
-    "description": "枯藤缠着碎岩，石缝里的褐色药根一节接一节，正是岩节根。",
+    "description": "枯藤缠着碎岩，石缝里露出一节节褐色的岩节根。",
     "notes": {
       "base.gathering.quick": "挖取浅处根节，\n避开交缠的枯藤。",
       "base.gathering.careful": "顺着根节松土，\n取出完整岩节根。",

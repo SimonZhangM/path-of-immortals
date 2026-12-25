@@ -28,10 +28,135 @@ func image_is(id: String, image: String) -> void:
 func finish_deferral() -> void:
 	while map.mountain_side_controller.deferral_line>=0: map._advance_dialogue()
 
+func check_deferred_save(id: String) -> void:
+	var destination := state.map_location.duplicate()
+	var wrong := Q.story(state,id).duplicate(true)
+	wrong.line = 1
+	check(not Q.valid(id,wrong),"can only defer at choice "+id)
+	state.set_map_location(RiverQuest.TOWN,RiverQuest.TOWN+".point.n02")
+	check(map._save_loadout(true).is_empty(),"save prior stop")
+	var prior := FileAccess.get_sha256(path)
+	var revision: int = map._saved_loadout_revision
+	state.set_map_location(destination.map_id,destination.point_id)
+	map.inventory_save_path = directory+"missing/location.json"
+	check(not map._save_loadout().is_empty(),"failed location write")
+	map.inventory_save_path = path
+	var before := state.snapshot()
+	for action in ["agree","defer","advance"]:
+		check(not Q.command(state,path,id,action).is_empty() and state.snapshot()==before,"reject stale "+action)
+	check(map._try_start_event(map.travel.current_node_id,"click",true) and map.mountain_side_controller.revisit_options,"reopen after failed save")
+	var cancel := InputEventAction.new()
+	cancel.action = "ui_cancel"
+	cancel.pressed = true
+	map.mountain_side_controller.handle_choice_input(cancel)
+	check(not map.event_state.is_active() and FileAccess.get_sha256(path)==prior and map._saved_loadout_revision==revision and revision!=state.revision,"cancel leaves location unsaved")
+	check(map._save_loadout().is_empty() and JSON.parse_string(FileAccess.get_file_as_string(path)).map_location==destination,"ordinary retry saves real location")
+
+func check_companion_conflicts(fixture: Dictionary) -> void:
+	var alley: Dictionary = Q.data.quests[Q.NAME].scenes.intro.location
+	var both := fixture.duplicate(true)
+	# This fixture predates registration and completion of the tree outing.
+	for id: String in [Q.QINGHE,Q.YUNSHU]:
+		var f := fixture.duplicate(true)
+		f.map_location = alley.duplicate()
+		var outing: Dictionary = f.quests[id]
+		outing.accepted_location = Q.data.quests[id].accepted_location
+		outing.outing_started = true
+		check(not state.restore(f).is_empty(),"reject absence without invitation "+id)
+		outing.done = ["invite"]
+		both.quests[id] = outing.duplicate(true)
+		check(state.restore(f).is_empty(),"one companion")
+		check(not Q.available(state,Q.NAME) and Q.interaction(state,alley.map_id,alley.point_id,true).is_empty() and alley.point_id not in Q.marker_points(state,alley.map_id),"no alley opening during outing")
+		var prior := FileAccess.get_sha256(path)
+		check(not Q.command(state,path,Q.NAME,"begin","intro").is_empty() and FileAccess.get_sha256(path)==prior,"alley command blocked")
+		var request: Dictionary = f.quests[Q.NAME]
+		request.accepted_location = Q.data.quests[Q.NAME].accepted_location
+		request.done = ["intro"]
+		check(state.restore(f).is_empty(),"pending request kept")
+		var row := entry(Q.NAME)
+		check(not row.is_empty() and QuestTracking.targets(row)==QuestTracking.targets(entry(id)) and "先陪" in row.introductions.active,"pending request follows actual outing stop")
+		request.done.append("help")
+		check(not state.restore(f).is_empty(),"reject concurrent borrowed-name companion")
+		request.done.pop_back()
+		f.quests[id].done = Q.data.quests[id].scenes.keys()
+		check(state.restore(f).is_empty() and Q.scene_ready(state,Q.NAME,"help") and QuestTracking.targets(entry(Q.NAME))[0].point_id.ends_with("n01"),"return restores counter help")
+	check(not state.restore(both).is_empty(),"reject two companions")
+	var invalid := fixture.duplicate(true)
+	var invite: Dictionary = invalid.quests[Q.YUNSHU]
+	invite.active = "invite"
+	invite.accepted_location = Q.data.quests[Q.YUNSHU].accepted_location
+	invite.location = Q.data.quests[Q.YUNSHU].scenes.invite.location
+	invite.variant = "joined"
+	invite.line = 2
+	check(not state.restore(invalid).is_empty(),"joined speech needs registration")
+
+func check_clinic_reunion(registered: Dictionary, library: NpcDialogueLibrary, after_letter: Dictionary) -> void:
+	const NPC := "base.npc.suqinghe"
+	const RETURN := "base.dialogue.suqinghe.story.return"
+	var seed := registered.duplicate(true)
+	seed.map_location = D.data.locations.clinic.duplicate()
+	seed.narrative.npcs.erase(NPC)
+	check(state.restore(seed).is_empty(),"registered clinic fixture")
+	check(NpcDialogueActions.command(state,library,"visit",path).is_empty(),"first clinic visit")
+	for i in 2: check(NpcDialogueActions.command(state,library,"advance",path).is_empty(),"welcome")
+	var first := state.snapshot()
+	check(NpcDialogueActions.command(state,library,"select",path,"chat").is_empty(),"open first return")
+	check(not state.narrative.npcs[NPC].get("variants",{}).has(RETURN) and state.narrative.npcs[NPC].seen.get(RETURN)==1,"first meeting keeps surprise")
+	var partial := state.snapshot()
+	partial.narrative.flags[Q.QINGHE_MET] = true
+	check(state.restore(partial).is_empty() and NpcDialogueActions.command(state,library,"advance",path).is_empty(),"resume original reunion")
+	check("什么时候回来" in DialogueJournal.view(state.narrative,library,{}).rows[-1].text,"started opening never switches")
+	check(state.restore(first).is_empty(),"unread return")
+	check(not NpcDialogueActions.command(state,library,"visit",directory+"missing/revisit.json").is_empty() and state.snapshot()==first,"failed revisit does not mark meeting")
+	check(NpcDialogueActions.command(state,library,"visit",path).is_empty() and state.narrative.flags.get(Q.QINGHE_MET,false),"later clinic visit remembered")
+	# A pre-enrollment walk does not count. Resume the interrupted greeting
+	# on the next visit, but no longer claim the player just got back.
+	var old := seed.duplicate(true)
+	old.quests[Q.QINGHE].accepted_location = Q.data.quests[Q.QINGHE].accepted_location
+	old.quests[Q.QINGHE].outing_started = true
+	old.quests[Q.QINGHE].done = ["invite","tree","river","skipping","return"]
+	old.narrative.npcs[NPC] = first.narrative.npcs[NPC].duplicate(true)
+	check(state.restore(old).is_empty() and not state.narrative.flags.get(Q.QINGHE_MET,false),"old walk alone proves no return meeting")
+	var hurt := {"resources":{"hp":1},"maxima":{"hp":100}}
+	for i in 2:
+		check(NpcDialogueActions.command(state,library,"visit",path,"",hurt).is_empty(),"injured clinic visit")
+		check(state.narrative.npcs[NPC].greeting.active.ends_with(".return_injured") and state.narrative.npcs[NPC].greeting.seen==i+1,"resume injured greeting")
+		check(NpcDialogueActions.command(state,library,"advance",path).is_empty(),"injured greeting line")
+	check(NpcDialogueActions.command(state,library,"select",path,"chat").is_empty() and state.narrative.npcs[NPC].get("variants",{}).get(RETURN)=="after_injured_revisit","delay preserves injury and drops surprise")
+	seed.quests[D.ID].done.append("residence")
+	seed.narrative.flags["base.story.suqinghe.return_visit"] = true
+	check(state.restore(after_letter).is_empty(),"returning invitation")
+	var controller = map.mountain_side_controller
+	controller.current_id = Q.QINGHE
+	map.inventory_save_path = directory+"missing/meeting.json"
+	controller.begin("invite")
+	var opening: Dictionary = map.event_state._active_snapshot
+	check(not Q.accepted(state,Q.QINGHE) and "扶着药箱" in opening.lines[0],"failed write preserves letter and leaves the invitation unopened")
+	map.inventory_save_path = path
+	controller.advance()
+	check(Q.current_event(state,Q.QINGHE).lines==opening.lines and Q.accepted(state,Q.QINGHE),"saved retry confirms same invitation")
+	controller.finish()
+	for i in 3: check(Q.command(state,path,Q.QINGHE,"advance").is_empty(),"reach choice")
+	check(Q.command(state,path,Q.QINGHE,"defer").is_empty(),"defer after meeting")
+	# A deferred invitation from an earlier version keeps its choice. If the
+	# letters were written in the meantime, the clinic reunion comes first.
+	var prior := Q.story(state,Q.QINGHE).duplicate(true)
+	seed.quests[Q.QINGHE] = prior
+	seed.narrative.flags[Q.QINGHE_MET] = true
+	check(state.restore(seed).is_empty(),"preserve a pre-letter invitation from an older save")
+	check(NpcDialogueActions.command(state,library,"visit",path).is_empty(),"visit after invitation")
+	for i in 2: check(NpcDialogueActions.command(state,library,"advance",path).is_empty(),"finish clinic welcome")
+	check(NpcDialogueActions.command(state,library,"select",path,"chat").is_empty(),"late reunion")
+	check(state.narrative.npcs[NPC].get("variants",{}).get(RETURN)=="after_meeting" and RETURN not in state.narrative.npcs[NPC].done,"keep medical news unread until told")
+	seed.quests[D.ID].done.append("letters")
+	seed.quests[D.ID].visited_peaks = D.data.exploration.peaks.map(func(p): return p.id)
+	check(state.restore(seed).is_empty() and Q.interaction(state,RiverQuest.TOWN,seed.map_location.point_id,true).is_empty(),"postponed walk does not preempt the letter")
+	check(not Q.command(state,path,Q.QINGHE,"begin","invite").is_empty() and Q.story(state,Q.QINGHE)==prior,"cannot resume prematurely or lose the saved choice")
+
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	directory = "res://artifacts/character-outings-20261129/run-%d/"%Time.get_ticks_usec()
-	DirAccess.make_dir_recursive_absolute(directory)
+	directory = "user://character-outings-20261129/run-%d/"%Time.get_ticks_usec()
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(directory))
 	Slots.auto_path = directory+"auto.json"
 	Session.index_path = directory+"session.json"
 	Session.clear_selection()
@@ -77,6 +202,7 @@ func run() -> void:
 	finish_deferral()
 	check(not map.event_state.is_active() and not map.travel.paused,"deferral releases map")
 	check(Q.interaction(state,map.definition.id,map.travel.current_node_id).is_empty(),"deferred invitation does not auto-repeat")
+	check_deferred_save(Q.YUNSHU)
 	check(MapLoadoutStore.save(state,path).is_empty(),"save deferred cursor")
 	var loaded := MapLoadoutStore.candidate(state)
 	check(loaded.error.is_empty() and Q.story(loaded.state,Q.YUNSHU).deferred,"deferred cursor roundtrip")
@@ -120,6 +246,7 @@ func run() -> void:
 	finish_outing_scene(Q.YUNSHU,"wish")
 	arrive(1)
 	image_is(Q.YUNSHU,"map-event-z10-4")
+	check("绳结松没松" in str(Q.current_event(state,Q.YUNSHU).lines),"the wish stays private when Yunshu returns")
 	await shot("yunshu-return")
 	finish_outing_scene(Q.YUNSHU,"return")
 	check(Q.completed(state,Q.YUNSHU) and not Q.xie_away(state),"Yunshu returns to counter")
@@ -147,13 +274,45 @@ func run() -> void:
 	arrive(32)
 	check(D.story(state).active=="clinic_outing","new clinic version used")
 	while not D.story(state).active.is_empty(): map._advance_dialogue()
-	check(Q.story(state,Q.QINGHE).active=="invite" and "clinic" in D.story(state).done,"clinic completes before invitation chains")
+	check(Q.story(state,Q.QINGHE).active.is_empty() and "clinic" in D.story(state).done,"clinic farewell finishes without outing")
+	var before_settling := state.snapshot()
+	var settled := before_settling.duplicate(true)
+	settled.quests[D.ID].done.append_array(["mountain_gate","gate","reunion","root_test","trial_intro","trial_battle","trial_passed","registration","residence"])
+	check(state.restore(settled).is_empty() and not Q.available(state,Q.QINGHE),"reserve first encounter for the clinic reunion")
+	settled.narrative.flags["base.story.suqinghe.return_visit"] = true
+	settled.narrative.flags[Q.QINGHE_MET] = true
+	check(state.restore(settled).is_empty(),"second clinic stop after settling")
+	var clinic: String = D.data.locations.clinic.point_id
+	arrive(32)
+	check(not map.event_state.is_active() and clinic not in Q.marker_points(state,RiverQuest.TOWN),"no automatic walk or marker before writing")
+	check(Q.interaction(state,RiverQuest.TOWN,clinic,true).is_empty() and not Q.command(state,path,Q.QINGHE,"begin","invite").is_empty(),"earlier meetings cannot unlock the walk")
+	settled.quests[D.ID].done.append("letters")
+	settled.quests[D.ID].visited_peaks = D.data.exploration.peaks.map(func(p): return p.id)
+	check(state.restore(settled).is_empty(),"letters sent")
+	arrive(32)
+	check(not map.event_state.is_active() and Q.clinic_letter_pending(state) and clinic not in Q.marker_points(state,RiverQuest.TOWN),"arrival cannot preempt the letter")
+	check(map._try_start_event(clinic,"click",true) and map.event_state.phase=="clinic","clinic opens before invitation")
+	var conversation: MapClinicDialog = map.clinic_dialog
+	check(conversation._view.rows[-1].segment_id==Q.CLINIC_LETTER,"first speech is Qinghe's response")
+	conversation.request_continue()
+	map._close_clinic()
+	check(MapLoadoutStore.load_into(state,path).is_empty() and not Q.scene_ready(state,Q.QINGHE,"invite"),"an interrupted reunion never counts as read")
+	check(map._try_start_event(clinic,"click",true) and map.event_state.phase=="clinic" and conversation._view.rows[-1].segment_id==Q.CLINIC_LETTER,"reopen to continue the letter")
+	for i in 20:
+		if not conversation._view.can_continue: break
+		conversation.request_continue()
+	check(Q.scene_ready(state,Q.QINGHE,"invite") and not Q.accepted(state,Q.QINGHE) and map.event_state.phase=="clinic","last line does not launch a task")
+	map._close_clinic()
+	settled = state.snapshot()
+	arrive(32)
+	check(Q.story(state,Q.QINGHE).active=="invite","outing opens on return after the letter")
 	image_is(Q.QINGHE,"map-event-z9-1")
 	until_choice(Q.QINGHE)
 	await settle()
 	await shot("qinghe-invitation-choice")
 	await click(map.mountain_side_controller.choices.get_child(1))
 	finish_deferral()
+	check_deferred_save(Q.QINGHE)
 	check(D.farewells_done(D.story(state)) and not Q.outing_away(state,Q.QINGHE),"declining never blocks mountain road")
 	check(map._try_start_event(map.travel.current_node_id,"click",true),"click opens revisit menu")
 	await settle()
@@ -201,9 +360,16 @@ func run() -> void:
 	finish_outing_scene(Q.QINGHE,"return")
 	check(Q.completed(state,Q.QINGHE) and not Q.outing_away(state,Q.QINGHE),"Qinghe restored after complete return")
 	check(state.spirit_stones==coins and state.calendar==calendar,"no invented currency reward or half-day cost")
-	for id: String in Q.CHARACTERS:
+	for id: String in [Q.QINGHE,Q.YUNSHU]:
 		check(entry(id).category=="character" and entry(id).stage_id=="completed" and entry(id).rewards.is_empty(),"completed character task with narrative-only reward")
+	# The header is locked while the last dialogue picture fades out.
+	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
+	await process_frame
 	map.set_task_open(true)
+	if not map.is_task_open():
+		check(false,"panel unavailable after outings: active=%s, controls=%s, unlocked=%s, phase=%s, modal=%s" % [map._region_view_active(),map.can_use_region_header_action(),state.map_shortcut_available("map_tasks"),map.event_state.phase,map._has_visible_modal_dialog()])
+		quit(1)
+		return
 	await settle()
 	await click(map.task_screen.sidebar.buttons.character)
 	check(map.task_screen.task_list.ordered_entries().size()==2 and map.task_screen.task_list.category_id=="character","character sidebar filters both tasks")
@@ -213,12 +379,14 @@ func run() -> void:
 	await shot("character-panel-yunshu")
 	map.set_task_open(false)
 	# Delayed acceptance and reverse exclusion. These never touch real user saves.
-	fixture = state.snapshot()
+	fixture = before_settling
 	fixture.quests[Q.QINGHE] = Q.initial()
 	fixture.quests[Q.YUNSHU] = Q.initial()
 	fixture.quests[D.ID].done.append_array(["mountain_gate","gate"])
 	check(state.restore(fixture).is_empty(),"delayed acceptance after mountain arrival")
 	state.set_map_location(map.definition.id,"base.map.quyu.qingshizhen.point.n32")
+	check(not Q.command(state,path,Q.QINGHE,"begin","invite").is_empty(),"visiting the gate does not unlock an outing")
+	check(state.restore(settled).is_empty(),"restore later visit")
 	check(Q.command(state,path,Q.QINGHE,"begin","invite").is_empty() and Q.story(state,Q.QINGHE).variant=="returned","return visit opening variant frozen")
 	var frozen := MapLoadoutStore.candidate(state)
 	check(frozen.error.is_empty() and Q.story(frozen.state,Q.QINGHE).variant=="returned","frozen variant roundtrip")
@@ -239,6 +407,8 @@ func run() -> void:
 	check(not state.narrative.flags.get(knows,false),"membership not yet acknowledged")
 	check(not Q.command(state,directory+"missing/intro.json",Q.YUNSHU,"advance").is_empty() and not state.narrative.flags.get(knows,false),"failed save preserves introduction")
 	check(Q.command(state,path,Q.YUNSHU,"advance").is_empty() and state.narrative.flags.get(knows,false),"acknowledge membership after line three")
+	check_companion_conflicts(fixture)
+	check_clinic_reunion(registered,lib,settled)
 	var blocked := fixture.duplicate(true)
 	blocked.quests[Q.NAME].accepted_location = Q.data.quests[Q.NAME].accepted_location
 	blocked.quests[Q.NAME].done = ["intro","help"]

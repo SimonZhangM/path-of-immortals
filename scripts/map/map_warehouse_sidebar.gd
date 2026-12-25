@@ -141,6 +141,7 @@ func present(state: MapLoadoutState, id: String, item_id: String, withdraw: bool
 		var record: Dictionary = state.selection_record(item_id)
 		item_name.text = ItemTooltip.summary_name(record.get("name","未选中"),record.get("category",""))
 		item_name.tooltip_text = record.get("name","未选中")
+		preload("res://scripts/ui/simple_tooltip.gd").apply(item_name)
 		category.text = category_names.get(record.get("category",""),"—")
 		quality.text = record.get("quality","—")
 		if not record.is_empty():
@@ -239,6 +240,7 @@ func _present_history(state: MapLoadoutState, rows: Array[Dictionary]) -> void:
 		if not receipt.all_items and level > 0:
 			item_caption += "（强化+%d）" % level
 		row.tooltip_text = item_caption + "（%d件）转入%s" % [receipt.units.size(),target]
+		preload("res://scripts/ui/simple_tooltip.gd").apply(row)
 		var undo := _button(row,"撤销",37)
 		undo.name = "Undo_%d" % receipt.operation_id
 		undo.add_theme_font_size_override("font_size",13)
@@ -250,6 +252,7 @@ func _present_history(state: MapLoadoutState, rows: Array[Dictionary]) -> void:
 		undo.add_theme_color_override("font_disabled_color",Color("73858f"))
 		undo.disabled = not receipt.error.is_empty()
 		undo.tooltip_text = receipt.error
+		preload("res://scripts/ui/simple_tooltip.gd").apply(undo)
 		undo.pressed.connect(func(): undo_requested.emit(int(receipt.operation_id)))
 
 func _section(caption: String) -> VBoxContainer:

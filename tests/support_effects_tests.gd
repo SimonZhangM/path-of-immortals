@@ -13,16 +13,16 @@ func _check(ok: bool, message: String) -> void:
 		push_error(message)
 
 func _fixture(effects: Array, cd: float, uses: int = 0) -> Dictionary:
-	var registry: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
+	var registry: ContentRegistry = ContentRegistry.new()
 	registry.load_base_content()
 	_check(registry.register_item({"id": "test.support.item", "name": "效果测试", "type": "artifact", "category": "artifact", "tags": [], "cooldown": cd, "uses_per_unit": uses, "size": [1, 1], "effects": effects}), "support effect registers")
 	var hero := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
+	var opponent := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
 	hero.inventory.add_item("support", "test.support.item", Vector2i.ZERO)
 	# A slow attack keeps the battle active while isolating support timing.
 	registry.register_item({"id": "test.support.attack", "name": "慢攻击", "type": "weapon", "tags": [], "cooldown": 60, "size": [1, 1], "effects": [{"trigger": "on_activate", "effect": "damage", "value": 1}]})
-	dog.inventory.add_item("attack", "test.support.attack", Vector2i.ZERO)
-	return {"hero": hero, "battle": BattleSimulation.new([hero], [dog], registry)}
+	opponent.inventory.add_item("attack", "test.support.attack", Vector2i.ZERO)
+	return {"hero": hero, "battle": BattleSimulation.new([hero], [opponent], registry)}
 
 func _run() -> void:
 	var effects := [{"trigger": "on_activate", "effect": "restore_capped", "resource": "hp", "value": 4, "cap_numerator": 2, "cap_denominator": 3}, {"trigger": "on_activate", "effect": "restore_capped", "resource": "stamina", "value": 6, "cap_numerator": 2, "cap_denominator": 3}]
@@ -76,10 +76,20 @@ func _run() -> void:
 	var registry := ContentRegistry.new()
 	registry.load_base_content()
 	var created := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
-	_check(created.error.is_empty() and created.state.records.size() == 115, "115 live records load")
+	_check(created.error.is_empty(), "support catalog: " + created.error)
+	if not created.error.is_empty():
+		quit(1)
+		return
+	var expected_ids := {}
+	for source in ["inventory_items", "pill_recipes", "enemy_materials", "herbs", "minerals", "enhancement_materials", "foods"]:
+		for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/%s.json" % source)):
+			expected_ids[entry.id] = true
+	for entry: Dictionary in registry.player_boards + registry.library.inventory_records():
+		expected_ids[entry.id] = true
+	_check(created.state.records.size() == expected_ids.size() and created.state.records.has_all(expected_ids.keys()), "all configured inventory IDs registered")
 	var live_jade := registry.get_item("base.map_item.warm_jade")
-	effects[0].value = 5
-	effects[1].value = 7
+	effects[0].value = 4
+	effects[1].value = 5
 	_check(live_jade.cooldown_usec == 6_000_000 and live_jade.grid_size == Vector2i.ONE and live_jade.effects == JSON.parse_string(JSON.stringify(effects)) and not live_jade.is_consumable(), "r1 jade has exact footprint, cadence, dual recovery and ceiling")
 	var expected_cooldowns := [10_000_000, 11_500_000, 8_500_000]
 	var expected_effects := [

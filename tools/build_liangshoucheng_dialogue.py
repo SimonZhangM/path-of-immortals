@@ -4,17 +4,23 @@ import json
 import re
 from PIL import Image
 
+from content_build import batch, options
+from content_dialogue import dialogue_rows
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = "base.dialogue.liangshoucheng."
 
 
 def build():
-    source = (ROOT / "docs/npcs/liangshoucheng-dialogue-design.md").read_text(encoding="utf-8")
+    source = batch.read_text(ROOT / "docs/npcs/liangshoucheng-dialogue-design.md", encoding="utf-8")
     sections = dict(re.findall(r"^#{2,3} ([^\n]+)\n(.*?)(?=^#{2,3} |\Z)", source, re.M | re.S))
 
     def lines(title):
         result = []
-        for speaker, body in re.findall(r"^\*\*(主角|梁守诚)：\*\*(.+)$", sections[title], re.M):
+        for speaker, body in dialogue_rows(sections[title], {"主角", "梁守诚"}):
             body = body.strip()
             if body.startswith("“") and body.endswith("”"):
                 body = body[1:-1]
@@ -55,16 +61,17 @@ def build():
                       portrait="res://assets/" + portrait.name, portrait_region=[0, 0, width, height],
                       portrait_frame="res://assets/UI-portrait-putongren.webp", welcome=PREFIX + "welcome",
                       topics=topics, segments=segments, clues={}, greetings=greetings)
-    (ROOT / "data/dialogues/liangshoucheng.json").write_text(
+    batch.stage(ROOT / "data/dialogues/liangshoucheng.json",
         json.dumps(definition, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     event_path = ROOT / "data/map_events/qinglanzong_chat_n17.json"
-    event = json.loads(event_path.read_text(encoding="utf-8"))
+    event = json.loads(batch.read_text(event_path, encoding="utf-8"))
     event["dialogue"] = "res://data/dialogues/liangshoucheng.json"
     event["presentation"].pop("topic_placeholders", None)
     event["description"] = "梁守诚 · 货栈管事\n宗门对外采买与售出的货物在此交接，来货清点入库，再分送各处。"
-    event_path.write_text(json.dumps(event, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    batch.stage(event_path, json.dumps(event, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"{len(segments)} segments; {sum(len(s['lines']) for s in segments.values())} lines; {len(daily)} greetings")
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     build()
+    batch.finish(cli)

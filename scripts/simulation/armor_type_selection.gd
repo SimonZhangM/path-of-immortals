@@ -1,5 +1,5 @@
 extends RefCounted
-## All armor contributes intrinsic, enhancement-resolved weighted scores.
+## Only equipped bodies contribute intrinsic, enhancement-resolved weighted scores.
 ## Registry provides prices; settlement never reads files, clocks or UI state.
 
 static func select(entries: Array, registry: ContentRegistry, excluded_id := "") -> String:
@@ -10,9 +10,9 @@ static func select(entries: Array, registry: ContentRegistry, excluded_id := "")
 	for entry: Dictionary in ordered:
 		if entry.instance_id == excluded_id: continue
 		var item := registry.item_for_entry(entry)
-		if item.category != "armor" or item.armor_type.is_empty(): continue
+		if item.category != "armor" or item.armor_slot not in ["身甲","衣甲"] or item.armor_type.is_empty(): continue
 		var kind := item.armor_type
-		var weight := item.grid_size.x * item.grid_size.y * (2 if item.armor_slot in ["身甲","衣甲"] else 1)
+		var weight := item.grid_size.x * item.grid_size.y * 2
 		if not groups.has(kind): groups[kind] = [0,0,0.0,0,0]
 		var score: Array = groups[kind]
 		score[0] += item.quality_level * weight

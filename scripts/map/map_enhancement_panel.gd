@@ -44,7 +44,7 @@ var second_slot_shade: Panel
 var effect: Effect
 var animating := false
 var _consumption_tween: Tween
-var _font := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 var batch_quantity: SpinBox
 var batch_label: Label
 var auxiliary_label: Label
@@ -55,7 +55,6 @@ var last_quantity := 1
 func _init() -> void:
 	name = "EnhancementContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "Microsoft YaHei"])
 	_label("主装备", Rect2(645, 320, 104, 29), 20, true)
 	auxiliary_label = _label("辅材", Rect2(849, 352, 103, 28), 20, true)
 	auxiliary_hint = _label("", Rect2(820, 382, 163, 18), 14, true)
@@ -176,6 +175,7 @@ func _init() -> void:
 	batch_quantity.hide()
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	_place(scroll, Rect2(1202, 428, 215, 178))
 	attribute_rows = VBoxContainer.new()
 	attribute_rows.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -301,6 +301,8 @@ func refresh(fill_empty_auxiliaries := false) -> void:
 		batch_label.text = batch_text
 		main_record.batch_count = int(batch_quantity.value)
 	var rule_texts: Array = ["每批1～20张同名、同强化阶段", "材料和加工费按批扣除", "符箓数量保留，不消耗辅装"] if batch else ["辅料需同品阶、同类别、同强化阶段", "材料由玩家提供，灵石为手工费", "辅材与材料将在强化后消耗"]
+	if main_record.get("category") == "armor":
+		rule_texts[0] = "辅料需同品阶、同部位、同强化阶段"
 	for i in rule_labels.size(): rule_labels[i].text = rule_texts[i]
 	var remaining := Model.matching_auxiliaries(state, main_record, service)
 	var available_count := remaining.size()

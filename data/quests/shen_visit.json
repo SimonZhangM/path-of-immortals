@@ -1,0 +1,331 @@
+{
+  "quests": {
+    "quest.character.xiahuibudaishu": {
+      "category": "character",
+      "title": "下回不带书",
+      "gate": "after_letters",
+      "accepted_location": "青岚宗·我的住所",
+      "summary": "沈师兄带着入门时的旧笔记，来赴医馆里说好的约。",
+      "notes_summary": "沈师兄养伤时，就替我攒了一张纸。他说，我要是没上山，他就下山去找我。",
+      "door": {
+        "prompt": "（有人在门外轻轻叩了两声。）",
+        "visit": "休息或仓储",
+        "resume": "开门看看",
+        "reinvite_prompt": "（手头的事忙完了。现在请沈师兄来坐坐吗？）",
+        "reinvite": "约沈师兄答疑",
+        "revisit_prompt": "（门外有人唤你。听声音，是沈师兄。）",
+        "revisit": "给沈师兄开门"
+      },
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qinglanzong",
+            "point_id": "base.map.quyu.qinglanzong.point.n33"
+          },
+          "requires": [],
+          "lines": [
+            "（你拉开门。沈砚舟捧着本旧册子，嘴里还念念有词。）",
+            "沈师兄，你背什么呢？",
+            "……你开门倒快。",
+            "你刚才念的，是《引气诀》吧？",
+            "你上回说，书里有几处想问我。我今日得空，过来瞧瞧。",
+            "说好了我带书去找你，怎么倒让你先来了？",
+            "我找着了当年听讲用的本子，想着你兴许用得上。",
+            "那也用不着在门口背呀。",
+            "我总得先温一遍吧。万一你头一句就把我问住了，我这声师兄还应不应？"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou"
+          ],
+          "female_lines": {
+            "5": "我还想着，哪天带着书去找你呢。倒让你先跑了一趟。"
+          },
+          "manual": true,
+          "hide_objective": true,
+          "illustration": {"image": "res://assets/map-event-z12-1.png"},
+          "agree_scene": "lesson",
+          "defer_lines": [
+            "应，当然得应。就是我眼下还有点事，咱们改日再讲，行吗？",
+            "行。正好，我把后半本也温一遍。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou"
+          ],
+          "choice_line": 8,
+          "choice_accept": "快进来坐",
+          "choice_defer": "改日再约",
+          "variants": {
+            "legacy": {
+              "lines": [
+                "（你拉开门。沈砚舟捧着本旧册子，嘴里还念念有词。）",
+                "沈师兄，你背什么呢？",
+                "……你开门倒快。",
+                "你刚才念的，是《引气诀》吧？",
+                "医馆里我说过，有不明白的尽管问。今日得空，来陪你练一回。",
+                "你手里这本，也是《引气诀》？",
+                "是我当年听讲用的本子。上头有几段口诀。",
+                "那也用不着在门口背呀。",
+                "我总得先温一遍吧。万一你头一句就把我问住了，我这声师兄还应不应？"
+              ],
+              "female_lines": {}
+            },
+            "again": {
+              "prompt": "我把后半本也看完了。今日有空么？",
+              "defer_lines": [
+                "那咱们再找个空当。",
+                "好，下回见。"
+              ]
+            },
+            "later": {
+              "prompt": "今日有空么？",
+              "defer_lines": [
+                "那咱们再找个空当。",
+                "好，下回见。"
+              ]
+            }
+          }
+        },
+        "lesson": {
+          "location": {
+            "map_id": "base.map.quyu.qinglanzong",
+            "point_id": "base.map.quyu.qinglanzong.point.n33"
+          },
+          "requires": [
+            "invite"
+          ],
+          "lines": [
+            "快进来坐。我把要问的地方都折了角。",
+            "（你请他进屋，拿起桌上的《引气诀》，侧过来给他看。他数了一下，又从头数了一遍。）",
+            "……幸好我来得早。",
+            "（每问完一处，你就把那一页的折角抹平。翻到最后一处，沈砚舟等了一会儿，没听见你开口。）",
+            "这一页怎么了？",
+            "这几句我都背得下来了。照着练一遍，也挺顺。",
+            "可我要是连着练上三四遍，就有点喘。坐着没动，倒像刚爬了段山路。",
+            "你平常怎么练的，给我看看。练两遍就好。",
+            "（你照平日的次序吐纳。第二遍刚开了个头，沈砚舟就轻轻敲了敲桌子。）",
+            "来，换我。你看我学得像不像。",
+            "（他依样做了一遍。末了，那口气还没吐完，便急急吸了一口。）",
+            "哎，你这口气还没吐完，怎么就……",
+            "我刚才也这样？",
+            "你比我还早了一点。",
+            "我总想着，既然要连着练，中间一停，好容易聚起来的气不就散了？",
+            "那咱们就练一遍。照你平常收功的样子，慢慢来。",
+            "（你把这一遍练完，气息渐渐匀了下来，睁眼去看他。）",
+            "好。再来一遍。",
+            "（第二遍也练得很顺。你刚要睁眼，忽然明白了。）",
+            "沈师兄，这回你先别出声。",
+            "（又过了几遍。等你睁开眼，沈砚舟已经抽出夹在笔记里的纸，正低头找着什么。）",
+            "还喘么？",
+            "不喘了。头一遍还没完，我就惦记着第二遍，难怪越练越赶。",
+            "（你把最后一个折角抹平了。沈砚舟也在纸上勾了一笔。）",
+            "沈师兄，你在勾什么？",
+            "（他把纸转了过来。上头列着好些问题，凡是你问过的，旁边都打了个勾。）",
+            "「连着练，怎么越练越喘」……这你都能猜着？",
+            "我当年也喘。",
+            "（你凑近了看。就在那个勾旁边，有人端端正正写了「没听懂」三个字。）",
+            "这几个字，倒不像是你写的。",
+            "我哥写的。头一个听我讲这一段的，就是他。",
+            "你给沈堂主讲《引气诀》？",
+            "嗯。我刚回宗里养伤那阵，他忙完了就过来看我。每天一进门就问，今儿好些了没有？",
+            "偏有几天，腿上没什么起色。一听见他上楼，我就躺在那儿想，今儿能跟他说点什么好的。",
+            "想出来了么？",
+            "有一回想了半天，想起午饭多吃了半碗。",
+            "这也算好事。",
+            "我哥也这么想。晚饭又给我添了半碗。",
+            "（他说着笑了，指了指纸上那几个字。）",
+            "我那会儿躺着没事，就猜你读到哪儿会犯难，想到一处，记上一处。等我哥来了，先讲给他听。",
+            "讲到这儿，他就把笔要过去了。",
+            "你当时怎么讲的？",
+            "我说，气息要匀。",
+            "然后呢？",
+            "……要是不匀，就再调一调。",
+            "难怪。换我也得给你写上。😄",
+            "打那以后，他进门头一句就换了。",
+            "（清了清嗓子，学着哥哥的口气。）砚舟，昨儿那一处，想好怎么讲了没有？",
+            "（你又看了一遍那张纸。）",
+            "你养伤那会儿，我还没来考核呢。你怎么知道我一定能进青岚宗？",
+            "你要是没上山，我就下山去找你啊。",
+            "医馆里说好了的。",
+            "（他把那张纸往你面前推了推，又把笔递了过来。）",
+            "这回呢？劳你也给我批一句。",
+            "（窗外有人招呼同伴去吃饭。沈砚舟抬头往外看了一眼。）",
+            "坏了。我来时还想着，讲完一两处，正好叫上你一道去吃饭。",
+            "现在去还赶得上么？",
+            "走快点，能。",
+            "那下回你可得早些来。",
+            "下回我不带书了。😄"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou"
+          ],
+          "female_lines": {
+            "0": "快进来吧。要问的那几页，我都折好了，翻起来方便。",
+            "12": "我方才……也这么急呀？",
+            "45": "那……这回我也站沈堂主这边。🤭",
+            "58": "那咱们快走吧。下回记得早些来叫我呀。"
+          },
+          "choice_line": 53,
+          "choice_accept": "借笔一用",
+          "choice_defer": "换我教你",
+          "objective": "在住所向沈师兄请教吐纳",
+          "choice_keys": [
+            "write",
+            "teach"
+          ],
+          "variants": {
+            "write": {
+              "lines": [
+                "（你挨着那句「没听懂」，一笔一画地写下「这回听懂了」。）",
+                "好。这张纸我可得带回去，给他瞧瞧。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.shenyanzhou"
+              ]
+            },
+            "teach": {
+              "lines": [
+                "沈师兄，先练一遍给我看看。就一遍。",
+                "（他当真坐好，慢慢练完了一遍，睁眼等着你。）",
+                "好。再来一遍。",
+                "（沈砚舟笑出了声，自己提笔在「没听懂」旁边添了一句「已经会教人了」。）"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu"
+              ]
+            }
+          },
+          "illustration": {
+            "pages": [
+              {"line": 0, "image": "res://assets/map-event-z12-1.png"},
+              {"line": 1, "image": "res://assets/map-event-z12-2.png"},
+              {"line": 25, "image": "res://assets/map-event-z12-3.png"}
+            ],
+            "resume_line": 54
+          },
+          "notes_lines": {
+            "0": "进来坐。我还真有好几处想问你。",
+            "1": "（你一连报了几处。沈砚舟听完，默默把凳子搬近了些。）",
+            "2": "幸好我来得早。",
+            "3": "（你们对着那本旧笔记，一处处说过去。）",
+            "4": "还有哪儿不顺？",
+            "5": "在家练的那一段，我照着练一遍，挺顺的。",
+            "14": "我一直以为，得一遍紧接着一遍。中间一停，怕气就散了。",
+            "23": "（你松了口气。沈砚舟也在纸上勾了一笔。）"
+          }
+        },
+        "revisit": {
+          "location": {
+            "map_id": "base.map.quyu.qinglanzong",
+            "point_id": "base.map.quyu.qinglanzong.point.n33"
+          },
+          "requires": [
+            "lesson"
+          ],
+          "lines": [
+            "（你一开门，沈砚舟特意摊开两手给你看。果然，什么也没带。）",
+            "沈师兄，今天我就问一处。",
+            "……哪一处？",
+            "咱们去哪儿吃？",
+            "（笑了。）走，带你去。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou",
+            "base.map_player.chen_yu",
+            "base.npc.shenyanzhou"
+          ],
+          "manual": true,
+          "hide_objective": true
+        }
+      },
+      "final": "lesson",
+      "people": [
+        {
+          "name": "沈砚舟",
+          "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
+      ]
+    }
+  },
+  "speakers": {}
+}

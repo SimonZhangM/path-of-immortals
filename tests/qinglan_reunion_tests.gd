@@ -17,7 +17,7 @@ func run() -> void:
 	if not map.startup_error.is_empty(): quit(1); return
 	map.activate_location()
 	check(Departure.configuration_error().is_empty(),"route story configuration valid")
-	check(not Departure.data.locations.has("reunion") and map.travel.node_positions.size()==31,"reunion is not an added graph node")
+	check(not Departure.data.locations.has("reunion") and map.travel.adjacency[SECT+".point.n01"].any(func(edge): return edge.to == SECT+".point.n30"),"reunion stays on the direct entry route")
 	var fixture: Dictionary = map.loadout.snapshot()
 	var saved := Departure.initial()
 	saved.accepted_location = Departure.data.accepted_location

@@ -60,6 +60,9 @@ func run() -> void:
 	if action == "main_menu":
 		while is_instance_valid(map) or root.has_node("MenuBlackTransition"): await process_frame
 		check(current_scene.scene_file_path == "res://scenes/entry/start_menu.tscn", "real return reaches the main menu")
+		current_scene.queue_free()
+		await settle()
+		await create_timer(0.3).timeout
 	check(Meta.active_path.is_empty(), "original session stopped after saving")
 	print("BREAKTHROUGH LEAVE ",action," terminal=",terminal,": ",checks," checks, ",failures," failures")
 	quit(1 if failures else 0)

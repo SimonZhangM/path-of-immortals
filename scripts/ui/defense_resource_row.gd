@@ -2,11 +2,13 @@ class_name DefenseResourceRow
 extends Control
 
 const OUTLINE_RADIUS := 0.1875 # 0.25 native 2K screen px at 4/3 layout scale.
+const Shatter := preload("res://scripts/ui/defense_shatter.gd")
 var bar: ResourceBar
 var icon: TextureRect
 var current_label: Label
 var slash_label: Label
 var maximum_label: Label
+var _shatter: Shatter
 var caption := ""
 var text: String:
 	get: return caption + " " + current_label.text + " / " + maximum_label.text
@@ -83,6 +85,14 @@ func _layout() -> void:
 	slash_label.size = Vector2(12,26)
 	maximum_label.position = Vector2(half+6,0)
 	maximum_label.size = Vector2(half-6,26)
+
+func show_break(armor: bool, paired: bool) -> void:
+	if not icon.is_visible_in_tree(): return
+	if is_instance_valid(_shatter):
+		_shatter.hide()
+		_shatter.queue_free()
+	_shatter = Shatter.new()
+	_shatter.attach(icon, armor, paired)
 
 func refresh(value: float, maximum: float, relevant: bool = true) -> void:
 	visible = maximum > 0 and relevant

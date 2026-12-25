@@ -31,7 +31,10 @@ func refresh() -> void:
 		batch = Aid.month(map.loadout)
 		index = 0
 		choice = -1
-	panel.show_aid(Aid.view(map.loadout, index, choice), index, Aid.entries.size())
+	var entry := Aid.view(map.loadout, index, choice)
+	if entry.receipt_conflict: choice = -1
+	panel.show_aid(entry, index, Aid.entries.size())
+	if entry.receipt_conflict: panel.show_aid_error(Aid.RECEIPT_ERROR)
 
 func select_entry(step: int) -> void:
 	if busy or (receipt != null and receipt.visible): return
@@ -47,13 +50,15 @@ func select_reward(value: int) -> void:
 func deliver() -> void:
 	if busy or not panel.visible or panel.selected_category != "mutual_aid" or is_receipt_open(): return
 	busy = true
-	var result := Aid.deliver(map.loadout, map.inventory_save_path, index, choice, batch)
+	var path: String = map.inventory_save_path
+	var before: int = map.loadout.revision
+	var result := Aid.deliver(map.loadout, path, index, choice, batch)
 	busy = false
 	refresh()
 	if not result.error.is_empty():
 		panel.show_aid_error(result.error)
 		return
-	map._saved_loadout_revision = map.loadout.revision
+	if not path.is_empty(): map._mark_saved_revision(path, before + 1)
 	if receipt == null:
 		receipt = MapRewardDialog.new()
 		map.add_child(receipt)

@@ -58,15 +58,21 @@ static func valid(raw: Variant) -> bool:
 		"epilogue": return raw.stage=="completed" and not raw.epilogue_done and not raw.choice_pending
 	return false
 
+static func battle_error() -> String:
+	const POINT := "base.map.quyu.diecuifeng.point.n09"
+	var location: Variant = data.get("tree")
+	if not location is Dictionary or location.get("point_id") != POINT or location.get("map_id") != POINT.get_slice(".point.", 0):
+		return "剧情战斗地点无效。"
+	return MapEventRegistry.story_battle_error(data.get("battle"), PREFIX + "battle", POINT, "base.enemy.biyetengling", true)
+
 static func configuration_error() -> String:
+	var battle_issue := battle_error()
+	if not battle_issue.is_empty(): return battle_issue
 	if data.get("quest_id")!=ID: return "鹿眠处任务配置无效。"
 	var reward: Dictionary = data.get("completion_reward",{})
 	if not str(reward.get("id","")).begins_with("base.map_reward.") or str(reward.get("item_id","")).is_empty() or not ContentRegistry._positive_integer(reward.get("quantity")): return "鹿眠处奖励配置无效。"
 	for location: Dictionary in [data.deer,data.tree]:
 		if not MapLoadoutState.valid_map_location(location): return "鹿眠处地点配置无效。"
-	if data.battle.id!=PREFIX+"battle" or data.battle.point_id!=data.tree.point_id or data.battle.enemy_id!="base.enemy.biyetengling": return "鹿眠处任务战配置无效。"
-	var error := MapEventRegistry.new().configure([data.battle],[data.tree.point_id])
-	if not error.is_empty(): return error
 	for scene: String in data.scenes:
 		var value := event(scene)
 		if value.lines.is_empty() or value.lines.size()!=value.line_speakers.size(): return "鹿眠处对白与说话人不匹配。"
@@ -145,6 +151,10 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	var next: MapLoadoutState = prepared.state
 	next.storage_capacity_rules = state.storage_capacity_rules.duplicate(true)
 	var saved := story(next)
+	if not saved.active.is_empty() and saved.location != next.map_location:
+		if saved.location == data.tree and next.map_location == data.legacy_tree:
+			return "请到盘根石径继续。"
+		return "请回到原来的剧情地点再继续。"
 	match action:
 		"begin":
 			if not saved.active.is_empty(): return "" if saved.active==scene else "请先完成当前对白。"

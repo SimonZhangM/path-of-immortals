@@ -41,7 +41,7 @@ func run() -> void:
 	check(made.error.is_empty(), "loadout creates: " + made.error)
 	var loadout: MapLoadoutState = made.state
 
-	# Pick a combat book that unlocks a spell at level 1
+	# First rank makes a spell available for manual study.
 	var book_id := ""
 	var unlock_spell_id := ""
 	for sid: String in registry.library.spells:
@@ -128,9 +128,16 @@ func run() -> void:
 	reward_tile.queue_free()
 	await settle(2)
 
-	# --- A1: Layer 2 Training Retreat Spell Unlock survives return_to_map / persist_consumption ---
+	# --- A1: Layer 2 Training Retreat Book Progress survives return_to_map / persist_consumption ---
 	var snap := loadout.snapshot()
 	snap.growth = loadout._growth_for_rank("base.cultivation.qi_refining")
+	var story := QinglanDepartureQuest.initial()
+	story.accepted_location = QinglanDepartureQuest.data.accepted_location
+	story.token_received = true
+	story.done = ["mother", "pharmacy", "clinic", "outpost", "mountain_gate", "gate", "reunion", "root_test", "trial_intro", "trial_battle", "trial_passed", "registration", "residence", "letters"]
+	story.visited_peaks.assign(QinglanDepartureQuest.data.exploration.peaks.map(func(peak): return peak.id))
+	snap.quests[QinglanDepartureQuest.ID] = story
+	snap.map_location = QinglanDepartureQuest.data.locations.trial_intro.duplicate()
 	snap.bag_capacity = 30
 	snap.owned_units = {
 		"u.sword.0": SWORD,
@@ -157,7 +164,8 @@ func run() -> void:
 	var manager := GameManager.new()
 	manager.use_saved_loadout = true
 	manager.loadout_save_path = save_path
-	manager.enemy_id = "base.enemy.shilianmukui"
+	manager.enemy_id = QinglanDepartureQuest.data.battle.enemy_id
+	manager.free_practice = true
 	root.add_child(manager)
 	await settle(4)
 	check(manager.startup_error.is_empty(), "battle manager loads fixture: " + manager.startup_error)
@@ -168,6 +176,8 @@ func run() -> void:
 	bpanel.configure_battle(manager)
 	manager.set_adjustment(true)
 	await settle(4)
+	# Battle storage opens on equipment. Exercise the full set of card guards.
+	bpanel.catalog.reset_filters("all")
 	var by_id := {}
 	for c in bpanel.grid.get_children():
 		if c is BattleInventoryItemCard:
@@ -197,10 +207,18 @@ func run() -> void:
 	check(ql1_active and not bag_active, "BattleStoragePanel reflects new active_board immediately after battle board switch")
 	bpanel.queue_free()
 
-	# --- Complete A1 test: trigger training retreat leveling primary book & unlocking spell, then run persist_consumption ---
+	# --- Complete A1 test: trigger training retreat leveling the primary book, then run persist_consumption ---
 	var flow = load("res://scripts/map/map_battle_return.gd").new()
 	flow.manager = manager
 	flow.training = true
+	var event: Dictionary = QinglanDepartureQuest.data.battle
+	var content := MapEventRegistry.new()
+	check(content.configure([event], [event.point_id]).is_empty(), "registered training event")
+	flow.events = MapEventState.new(content, {})
+	flow.event_id = event.id
+	flow.point_id = event.point_id
+	flow.events.active_id = event.id
+	flow.events.phase = "encounter"
 	flow.save_path = save_path
 	flow.player_status = MapPlayerStatus.new()
 	var status_cfg: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/status_header.json"))
@@ -209,17 +227,22 @@ func run() -> void:
 	manager.start_battle()
 	manager.enemies[0].hp = manager.enemies[0].maximum("hp") * 0.4
 	manager.simulation._finish("retreat", 0)
+	var original_xp: int = manager._durable_snapshot.growth.experience
 	var retreat_err: String = flow._award_training_retreat()
 	check(retreat_err.is_empty(), "training retreat awards cultivation & book practice cleanly: " + retreat_err)
-	check(unlock_spell_id in manager._durable_snapshot.owned_units.values(), "training retreat unlocked spell in durable snapshot")
-	check(manager.storage.entries().any(func(e): return e.item_id == unlock_spell_id), "training retreat synced newly unlocked spell into live manager.storage")
+	var credited: Dictionary = manager._durable_snapshot.learning.duplicate(true)
+	check(credited.learned[book_id].level == 1 and is_equal_approx(credited.practice[book_id], 11.5), "12 practice credits finish the missing 0.5, carrying 11.5 to rank two")
+	check(credited.learned[book_id].spell_ranks.is_empty() and manager._durable_snapshot.growth.experience == original_xp, "rank gain waits for manual spell purchase")
+	check(unlock_spell_id not in manager._durable_snapshot.owned_units.values() and not manager.storage.entries().any(func(e): return e.item_id == unlock_spell_id), "no spell granted to saved or live storage")
+	var settled := manager._durable_snapshot.duplicate(true)
+	check(flow._award_training_retreat().is_empty() and manager._durable_snapshot == settled, "retry cannot award training twice")
 	check(manager.persist_consumption(), "subsequent persist_consumption during return_to_map succeeds")
-	check(unlock_spell_id in manager._durable_snapshot.owned_units.values(), "newly unlocked spell is NOT erased by persist_consumption")
+	check(manager._durable_snapshot.learning == credited, "inventory persistence preserves training progress")
 	var fresh_reg := ContentRegistry.new()
 	fresh_reg.load_base_content()
 	var reloaded: MapLoadoutState = MapLoadoutStore.create_state(fresh_reg, fresh_reg.get_board("base.board.bag")).state
 	check(MapLoadoutStore.load_into(reloaded, save_path).is_empty(), "saved file reloads cleanly after training retreat + persist_consumption")
-	check(unlock_spell_id in reloaded.snapshot().owned_units.values(), "newly unlocked spell persists on disk after reload")
+	check(reloaded.knowledge.snapshot() == credited and unlock_spell_id not in reloaded.snapshot().owned_units.values(), "training progress survives disk reload without granting an unpurchased spell")
 
 	flow.free()
 	manager.queue_free()

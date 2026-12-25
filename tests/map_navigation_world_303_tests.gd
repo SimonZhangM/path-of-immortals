@@ -138,6 +138,17 @@ func _test_a5_shortcuts() -> void:
 	check("base.map_shortcut.world" not in state.map_shortcuts.unlocked, "world shortcut remains locked when only qingshizhen visited")
 	check("base.map_shortcut.world" not in state.map_shortcuts.unread, "locked world shortcut does not receive ghost unread badge")
 
+	var raw := state.snapshot()
+	var character := "base.map_shortcut.character"
+	var extension := "base.map_shortcut.extension"
+	var books := "base.map_shortcut.techniques"
+	var trial := "base.map_shortcut.breakthrough"
+	raw.map_shortcuts.unlocked.append_array([character, extension, extension, books, books, trial, trial])
+	raw.map_shortcuts.unread = [character, character, books, books, trial, trial, extension, extension]
+	check(state.restore(JSON.parse_string(JSON.stringify(raw))).is_empty(), "repeated shortcut IDs do not invalidate a save")
+	check(state.map_shortcuts.unlocked == [character, "base.map_shortcut.bag", extension], "recover ordered unlocks without stale dynamic entries")
+	check(state.mark_map_shortcut_read("map_character") and state.map_shortcuts.unread == [extension], "one read clears all duplicate alerts, preserving extensions")
+
 	# MapShortcutBar handles missing 'collapsed' key in refresh() and unknown _hovered in _show_hint().
 	var bar := ShortcutBar.new()
 	root.add_child(bar)
@@ -148,6 +159,15 @@ func _test_a5_shortcuts() -> void:
 	bar._hovered = "base.map_shortcut.nonexistent"
 	bar._show_hint()
 	check(not bar.tooltip.visible, "MapShortcutBar._show_hint ignores unknown hovered id")
+	var tip = bar.tooltip
+	tip.present(ShortcutState.entry_for_action("map_inventory"))
+	tip.shortcut_label.text = "On-screen keyboard"
+	tip.shortcut_label.show()
+	await settle()
+	check(tip.rows.size.x <= tip.content.size.x and tip.shortcut_label.text == "On-screen keyboard", "long shortcut label fits without truncation")
+	tip.present(ShortcutState.entry_for_action("map_character"))
+	await settle()
+	check(tip.shortcut_label.get_theme_font_size("font_size") == tip.KEY_FONT_SIZE, "short key regains regular type size")
 	bar.queue_free()
 	await settle()
 
@@ -187,6 +207,103 @@ func _test_a6_calendar_travel_and_route_point() -> void:
 	check(pt._nameplate != null and is_finite(pt._nameplate.scale.x) and is_finite(pt._nameplate.scale.y), "MapRoutePoint zero scale keeps finite nameplate scale")
 	pt.queue_free()
 
+func _test_shortcut_retry(map) -> void:
+	var state: MapLoadoutState = map.loadout
+	var path: String = map.inventory_save_path
+	var block := ProjectSettings.globalize_path(path + ".tmp")
+	var character := "base.map_shortcut.character"
+	state.notify_map_shortcut(character)
+	check(map._save_loadout(true).is_empty(), "save shortcut baseline")
+	var digest := FileAccess.get_sha256(path)
+	check(DirAccess.make_dir_absolute(block) == OK, "block preference writes")
+	map.set_character_open(true)
+	check(map.is_character_open() and character not in state.map_shortcuts.unread, "failed read save preserves current view")
+	map.set_character_open(false)
+	var collapsed: bool = not state.map_shortcuts.collapsed
+	map.shortcut_bar.collapsed_changed.emit(collapsed)
+	check(map.shortcut_bar.collapsed == collapsed and map.status_header._save_notice.is_visible_in_tree(), "failed fold keeps preference and warns")
+	check(FileAccess.get_sha256(path) == digest, "both failed writes leave original file intact")
+	check(DirAccess.remove_absolute(block) == OK, "restore preference writes")
+	map.set_character_open(true)
+	var saved: Dictionary = Files.read(path).map_shortcuts
+	check(saved.collapsed == collapsed and character not in saved.unread, "next open saves latest fold and read together")
+	check(not map.status_header._save_notice.is_visible_in_tree(), "retry clears own warning")
+	map.set_character_open(false)
+	check(DirAccess.make_dir_absolute(block) == OK, "block fold alone")
+	map.shortcut_bar.collapsed_changed.emit(not collapsed)
+	check(map.status_header._save_notice.is_visible_in_tree(), "fold alone warns")
+	check(DirAccess.remove_absolute(block) == OK, "restore after fold")
+	map.status_header.show_save_notice("另一条提示", true)
+	map.set_character_open(true)
+	check(Files.read(path).map_shortcuts.collapsed != collapsed and map.status_header._save_notice.text == "另一条提示", "fold retry preserves unrelated notice")
+	map.set_character_open(false)
+
+	# A failed preference save must never force a different working file or later gameplay to disk.
+	check(DirAccess.make_dir_absolute(block) == OK, "block save before switching paths")
+	map.shortcut_bar.collapsed_changed.emit(collapsed)
+	check(DirAccess.remove_absolute(block) == OK, "restore before switching paths")
+	map.inventory_save_path = dir_path.path_join("other.json")
+	map.set_character_open(true)
+	check(map.is_character_open() and not FileAccess.file_exists(map.inventory_save_path), "no retry into a different file")
+	map.set_character_open(false)
+	map.inventory_save_path = path
+	check(DirAccess.make_dir_absolute(block) == OK, "block save before a later change")
+	map.shortcut_bar.collapsed_changed.emit(not collapsed)
+	check(DirAccess.remove_absolute(block) == OK, "unblock after change")
+	state.notify_map_shortcut("base.map_shortcut.extension")
+	digest = FileAccess.get_sha256(path)
+	map.set_character_open(true)
+	check(map.is_character_open() and FileAccess.get_sha256(path) == digest, "no stale retry after a different revision")
+	map.set_character_open(false)
+
+func _test_bag_close_retry(map) -> void:
+	var state: MapLoadoutState = map.loadout
+	var path: String = map.inventory_save_path
+	var block := ProjectSettings.globalize_path(path + ".tmp")
+	var bag := "base.map_shortcut.bag"
+	for timing: String in ["prefs", "before", "after", "path"]:
+		state.notify_map_shortcut(bag)
+		check(map._save_loadout(true).is_empty(), "bag with unread item saved")
+		var digest := FileAccess.get_sha256(path)
+		var old_count := state.formations.size()
+		check(DirAccess.make_dir_absolute(block) == OK, "block bag writes")
+		if timing == "before":
+			check(state.save_formation("入袋前",state.formation_icons[0]).is_empty(), "pending earlier gameplay")
+		if timing == "prefs":
+			map.shortcut_bar.collapsed_changed.emit(not state.map_shortcuts.collapsed)
+		map.set_inventory_open(true)
+		check(map.is_inventory_open() and bag not in state.map_shortcuts.unread, "bag opens and clears unread locally")
+		if timing == "after":
+			check(state.save_formation("入袋后",state.formation_icons[0]).is_empty(), "pending later gameplay")
+		if timing == "path":
+			map.inventory_save_path = dir_path.path_join("different-bag.json")
+		map.set_inventory_open(false)
+		if timing == "path":
+			check(not FileAccess.file_exists(map.inventory_save_path), "bag never retries into a different file")
+			map.inventory_save_path = path
+		var blocked := timing != "prefs"
+		check(map.is_inventory_open() == blocked, "only preference edits can leave on failure: "+timing)
+		var notices := 0
+		for child in map.get_children():
+			if child is AcceptDialog and child.visible:
+				notices += 1
+				child.hide()
+				child.canceled.emit()
+		check(notices == int(blocked), "blocking error only for gameplay: "+timing)
+		check(FileAccess.get_sha256(path)==digest and map._saved_loadout_revision != state.revision, "failure keeps disk and dirty state")
+		check(DirAccess.remove_absolute(block)==OK, "unblock bag writes")
+		if blocked:
+			map.set_inventory_open(false)
+		else:
+			check(map.status_header._save_notice.is_visible_in_tree(), "preference warning survives closing bag")
+			map.set_character_open(true)
+			map.set_character_open(false)
+		var saved := Files.read(path)
+		check(not map.is_inventory_open() and map._saved_loadout_revision == state.revision, "recovered save commits")
+		check(bag not in saved.map_shortcuts.unread and saved.map_shortcuts.collapsed == state.map_shortcuts.collapsed, "read marker and collapse persist")
+		check(saved.get("formations", []).size() == old_count + int(timing in ["before", "after"]), "gameplay edits survive retry and occur once")
+		check(not map.status_header._save_notice.is_visible_in_tree(), "no stale shortcut warning")
+
 func _test_a2_a3_map_exit_and_session_fallback() -> void:
 	# A2: View-only modal dialog blocks _try_open_exit; invalid point_id rejected by MapTransfer.
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
@@ -197,6 +314,8 @@ func _test_a2_a3_map_exit_and_session_fallback() -> void:
 	current_scene = map
 	await settle()
 	check(map.startup_error.is_empty(), "isolated river map loads for exit guard test")
+	_test_shortcut_retry(map)
+	_test_bag_close_retry(map)
 	var exit_point := "base.map.quyu.qingshihewan.point.east_exit"
 	map.travel.current_node_id = exit_point
 	map.travel.map_position = map.travel.node_positions[exit_point]
@@ -217,6 +336,7 @@ func _test_a2_a3_map_exit_and_session_fallback() -> void:
 	map._cancel_exit()
 	var transfer_err := await MapTransfer.run(map, {"scene": "res://scenes/maps/qingshizhen.tscn", "point_id": "base.map.quyu.qingshihewan.point.missing", "target_point": "base.map.quyu.qingshizhen.point.n25"})
 	check(transfer_err == "当前位置节点无效。", "MapTransfer rejects missing source point_id cleanly")
+	check(ResourceLoader.load_threaded_get_status("res://scenes/maps/qingshizhen.tscn") == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE, "missing source does not start a load")
 
 	# A3: Obsolete point on default map falls back without reloading default scene twice.
 	var raw: Dictionary = map.loadout.snapshot()

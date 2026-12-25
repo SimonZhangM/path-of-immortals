@@ -15,10 +15,27 @@ static func configuration_error(config: Variant) -> String:
 		if not room.get("image") is String or not ResourceLoader.exists(room.image,"Texture2D"): return "客房图片不存在。"
 	return ""
 
-static func valid_bonus(raw: Variant) -> bool:
+# Only this event currently grants lodging. Cache its terms for frequent
+# candidate restores, and never trust rates supplied by the save itself.
+const INN_EVENT := "res://data/map_events/qingshizhen_inn.json"
+static var _terms: Dictionary = {}
+
+static func terms_ready() -> bool:
+	if not _terms.is_empty(): return true
+	var event: Variant = JSON.parse_string(FileAccess.get_file_as_string(INN_EVENT))
+	if not event is Dictionary or not configuration_error(event.get("lodging")).is_empty(): return false
+	for room: Dictionary in event.lodging.rooms:
+		_terms[room.id] = Vector2i(int(room.bonus_percent), int(room.bonus_days))
+	return true
+
+static func valid_bonus(raw: Variant, today: int) -> bool:
 	if not raw is Dictionary: return false
 	if raw.is_empty(): return true
-	return raw.size()==4 and raw.get("source_id") is String and raw.source_id.begins_with("base.lodging.") and WorldCalendar.integer_between(raw.get("percent"),1,1000000) and WorldCalendar.integer_between(raw.get("start_day"),0,WorldCalendar.MAX_DAY) and WorldCalendar.integer_between(raw.get("expires_day"),1,WorldCalendar.MAX_DAY) and raw.expires_day>raw.start_day
+	if raw.size() != 4 or not raw.get("source_id") is String or not terms_ready(): return false
+	if not _terms.has(raw.source_id) or not WorldCalendar.integer_between(raw.get("start_day"), 0, today): return false
+	var terms: Vector2i = _terms[raw.source_id]
+	if not WorldCalendar.integer_between(raw.get("percent"), 1, 1000000) or raw.percent != terms.x: return false
+	return WorldCalendar.integer_between(raw.get("expires_day"), 1, WorldCalendar.MAX_DAY) and raw.expires_day == raw.start_day + terms.y
 
 static func preview(state: MapLoadoutState, config: Dictionary, room_id: String) -> Dictionary:
 	if state == null: return {"error":"当前不能住宿。"}

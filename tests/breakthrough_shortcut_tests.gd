@@ -14,9 +14,11 @@ func check(ok: bool, text: String) -> void:
 		push_error(text)
 func settle() -> void:
 	for i in 4: await process_frame
-func key() -> void:
+func key(code: Key=KEY_T, echo := false) -> void:
 	var e:=InputEventKey.new()
-	e.physical_keycode=KEY_T
+	e.physical_keycode=code
+	e.keycode=code
+	e.echo=echo
 	e.pressed=true
 	root.push_input(e,true)
 	e=e.duplicate()
@@ -33,6 +35,61 @@ func click(control: Control) -> void:
 		e.button_index=MOUSE_BUTTON_LEFT
 		e.pressed=down
 		root.push_input(e,true)
+
+func check_keys(map: Control) -> void:
+	var settings := root.get_node("GameSettings")
+	var bindings: Dictionary = settings.value("bindings").duplicate(true)
+	var original := bindings.duplicate(true)
+	bindings.map_breakthrough=KEY_R
+	check(not settings.validate_bindings(bindings).is_empty(),"T cannot share the task binding")
+	bindings.map_breakthrough=KEY_Y
+	check(settings.apply_values({"bindings":bindings}).is_empty(),"remap breakthrough")
+	key()
+	check(not map.is_breakthrough_open(),"old T binding inactive")
+	key(KEY_Y)
+	await settle()
+	check(map.is_breakthrough_open(),"new binding opens the eligible panel")
+	key(KEY_R)
+	await settle()
+	check(map.is_task_open() and not map.is_breakthrough_open(),"R switches from preparation to tasks")
+	key(KEY_Y)
+	await settle()
+	check(map.is_breakthrough_open() and not map.is_task_open(),"single fullscreen panel after switching back")
+	check(settings.apply_values({"bindings":original}).is_empty(),"restore bindings")
+	var flow: RefCounted=map.breakthrough_session
+	var screen: Control=map.breakthrough_screen
+	check(screen.pause_button.disabled and screen.pause_button.mouse_default_cursor_shape==Control.CURSOR_ARROW and screen.primary_start_art.visible,"ready pause is disabled")
+	var field := LineEdit.new()
+	screen.add_child(field)
+	field.grab_focus()
+	key(KEY_SPACE)
+	check(flow.phase=="ready","editing protects Space")
+	field.queue_free()
+	await settle()
+	key(KEY_SPACE)
+	key(KEY_SPACE,true)
+	key(KEY_I)
+	check(flow.phase=="running" and screen.change_button.disabled and not map.is_inventory_open(),"held Space and I do not interrupt a running attempt")
+	check(screen.start_button.disabled and screen.start_button.mouse_default_cursor_shape==Control.CURSOR_ARROW and screen.primary_running_art.visible and screen.primary_running_art.get_rect()==screen.primary_start_art.get_rect(),"running art stays aligned and disabled")
+	flow.advance(0.5)
+	screen.refresh_rotation()
+	check(screen.rotation_reference.visible and is_equal_approx(screen.rotation_reference.rotation_degrees,60.0),"circle advances 60 degrees per half second")
+	key(KEY_SPACE)
+	flow.advance(2.0)
+	screen.refresh_rotation()
+	check(flow.phase=="paused" and flow.elapsed_usec==500000 and is_equal_approx(screen.rotation_reference.rotation_degrees,60.0),"Space pauses the clock and ring")
+	key(KEY_I)
+	await settle()
+	check(map.is_inventory_open() and map._breakthrough_adjusting,"paused I opens adjustment")
+	key()
+	await settle()
+	check(map.is_breakthrough_open() and flow.phase=="paused","T returns from adjustment still paused")
+	key(KEY_SPACE)
+	flow.advance(2.5)
+	screen.refresh_rotation()
+	check(flow.phase=="running" and flow.elapsed_usec==3000000 and is_zero_approx(screen.rotation_reference.rotation_degrees),"resume completes one full turn")
+	check(flow.reset(),"end isolated control attempt")
+	map.set_breakthrough_open(false)
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -106,6 +163,8 @@ func run() -> void:
 	var rail: Control=map.shortcut_bar
 	check(rail.buttons[ID].visible,"eligible entry appears")
 	check(rail._visible_ids.find(ID)+1==rail._visible_ids.find("base.map_shortcut.bag") and rail.buttons[ID].position.y<rail.buttons["base.map_shortcut.bag"].position.y,"breakthrough appears directly above bag")
+	await check_keys(map)
+	check(state.restore(fixture).is_empty(),"restore fresh eligibility after key checks")
 	var runtime=Run.new()
 	runtime.bind(state,map.player_status,"")
 	check(runtime.eligibility_error()==Access.eligibility_error(state),"entry and runtime share requirements")
@@ -131,6 +190,7 @@ func run() -> void:
 	check(Access.can_open(state),"existing paused attempt remains reachable")
 	state.growth.breakthrough_attempt={"version":2,"id":Access.rule.id,"phase":"failed","elapsed_usec":runtime.limit_usec(),"progress":0}
 	state.changed.emit()
+	map.breakthrough_session.runtime.bind(state,map.player_status,map.inventory_save_path)
 	key()
 	await settle()
 	check(map.is_breakthrough_open() and map.breakthrough_session.phase=="failed","unconfirmed mortal timeout can reopen from T")

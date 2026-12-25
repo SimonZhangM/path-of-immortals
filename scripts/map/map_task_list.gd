@@ -86,6 +86,7 @@ func _init() -> void:
 	scroll.name = "TaskRowsScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	column.add_child(scroll)
 	# Reserve space inside the scroll clip for the authored frame's outer edges.
 	var frame_padding := MarginContainer.new()

@@ -4,13 +4,15 @@ const Transaction = preload("res://scripts/map/map_enhancement_transaction.gd")
 const OUT := "res://artifacts/consumables-20261202/"
 const THROW := "base.map_item.throwable_"
 
-func staged(codes: Array, stages: Array, count := 2) -> BattleSimulation:
+func staged(codes: Array, stages: Array, count := 2, layer := 1) -> BattleSimulation:
 	var player := actor()
 	for i in codes.size():
 		equip(player,codes[i],"t"+str(i),Vector2i(i,0),count)
 		for unit: Dictionary in player.inventory._instances["t"+str(i)].units: unit.enhancement_level = stages[i]
 	check(player.inventory.add_item("keep","base.map_item.t01_0005",Vector2i(7,7)),"staged fixture weapon")
 	var enemy := actor(); enemy.id="staged.enemy";enemy.definition.id=enemy.id
+	player.definition.cultivation_layer = layer
+	enemy.definition.cultivation_layer = layer
 	var sim := BattleSimulation.new([player],[enemy],registry)
 	for id: String in sim.timeline.timers: sim.timeline.set_mode(id,false)
 	check(sim.start(),"staged battle starts: "+sim.configuration_error)
@@ -110,18 +112,26 @@ func test_enhanced_effects() -> void:
 	check(sim.timeline.request("t0") and is_equal_approx(TalismanRules.bonus(p,"damage_bonus",0),.28),"enhanced28% active")
 	check(not sim.timeline.request("t1"),"same-name stage cannot overlap")
 	check(SpecialStatuses.snapshot(p,sim)["振威符"].description.contains("28%"),"active status shows enhanced magnitude")
-	sim=staged(["ranrenfu"],[2]);p=sim.state.teams[0][0]
-	check(sim.timeline.request("t0"),"enhanced pulse casts")
-	var total:=sim.t01.layers(p,"附炎")
-	for i in 9:
-		sim.t01.consume(p,"附炎",100);step(sim,3);total+=sim.t01.layers(p,"附炎")
-	check(total==70,"ten enhanced pulses produce70")
-	sim.t01.consume(p,"附炎",100);step(sim,3)
-	check(sim.t01.layers(p,"附炎")==0,"no extra pulse")
-	sim=staged(["qingefu"],[2]);p=sim.state.teams[0][0];e=sim.state.teams[1][0]
-	for status in ["流血","毒蚀","枯脉"]:sim.t01.apply_status(p,status,7,e,0)
-	check(sim.timeline.request("t0"),"enhanced cleanse casts")
-	for status in ["流血","毒蚀","枯脉"]:check(sim.t01.layers(p,status)==2,"nested status values enhanced "+status)
+	# Check both the low-cap clamp and the full enhanced amount.
+	for layer in [1, 10]:
+		sim = staged(["ranrenfu"], [2], 2, layer)
+		p = sim.state.teams[0][0]
+		check(sim.t01.capacity(p, "附炎") == layer, "pulse capacity")
+		check(sim.timeline.request("t0"), "enhanced pulse casts")
+		for pulse in 10:
+			check(sim.t01.layers(p, "附炎") == mini(layer, 7), "enhanced pulse %d at layer %d" % [pulse, layer])
+			sim.t01.consume(p, "附炎", 100)
+			step(sim, 3)
+		check(sim.t01.layers(p, "附炎") == 0, "no extra pulse")
+		sim = staged(["qingefu"], [2], 2, layer)
+		p = sim.state.teams[0][0]
+		e = sim.state.teams[1][0]
+		for status in ["流血", "毒蚀", "枯脉"]:
+			sim.t01.apply_status(p, status, 7, e, 0)
+			check(sim.t01.layers(p, status) == mini(layer, 7), "cleanse input " + status)
+		check(sim.timeline.request("t0"), "enhanced cleanse casts")
+		for status in ["流血", "毒蚀", "枯脉"]:
+			check(sim.t01.layers(p, status) == (0 if layer == 1 else 2), "enhanced cleanse " + status)
 	sim=staged(["xuzhangfu","xuzhangfu","xuzhangfu"],[2,1,0]);p=sim.state.teams[0][0];e=sim.state.teams[1][0]
 	p.barrier=20;p.armor=0;strike(sim,e,p,100)
 	check(p.barrier==20 and count_papers(p,"t0")==1 and count_papers(p,"t1")==1 and count_papers(p,"t2")==2,"mixed stage18+2+0 respects no-waste and capacity")
@@ -135,6 +145,7 @@ func test_enhanced_effects() -> void:
 	check(sim.timeline.request("t0"),"bifengfu s0 casts")
 	var bf0: Dictionary=SpecialStatuses.snapshot(p,sim)["避锋符"]
 	check(bf0.until==10_000_000 and bf0.current=="剩余2次" and bf0.description.contains("10秒内") and bf0.description.contains("2次"),"bifengfu s0 10s/2")
+	check(not bf0.description.contains("类型：") and not bf0.description.contains("消耗："),"active effect excludes use instructions")
 	step(sim,10.0)
 	check(not sim.talismans.block(p,sim.state.time_usec),"bifengfu s0 expires at 10s")
 	sim=staged(["bifengfu"],[1]);p=sim.state.teams[0][0]
@@ -192,12 +203,52 @@ func test_enhanced_persistence() -> void:
 
 func throw_battle(code: String) -> BattleSimulation:
 	var p:=actor(); var e:=actor();e.id="throw.enemy";e.definition.id=e.id
-	check(p.inventory.add_item("throw",THROW+code,Vector2i.ZERO),"equip throwable "+code)
+	# Test the full listed debuffs (up to four layers) without the starting layer's cap.
+	p.definition.cultivation_layer = 4
+	var item_id := code if code.begins_with("base.") else THROW+code
+	check(p.inventory.add_item("throw",item_id,Vector2i.ZERO),"equip throwable "+code)
 	var sim:=BattleSimulation.new([p],[e],registry)
 	check(sim.timeline.timers.throw.auto,"throwable keeps default auto")
 	sim.timeline.set_mode("throw",false)
 	check(sim.start(),"throw battle starts "+sim.configuration_error)
 	return sim
+
+func test_throwable_marks() -> void:
+	var physical := 0
+	var magical := 0
+	for record: Dictionary in loadout.records.values():
+		if record.category != "throwable": continue
+		var item := registry.get_item(record.id)
+		var eligible: bool = record.damage_type in ["斩击","穿刺","钝击"]
+		if eligible: physical += 1
+		else: magical += 1
+		var text := ItemTooltip.effect_text(item)
+		check(not text.contains("锋痕") and not text.contains("使用：") and not text.contains("基础命中") and not text.contains("炼气起可用"), "throwable omits shared rules "+record.name)
+		if record.name == "蚀脉针":
+			check(text.count("减益：") == 1 and text.contains("2层枯脉和2层重伤"), "combine debuffs with the same trigger")
+		var sim := throw_battle(record.id)
+		var owner: PartyMemberState = sim.state.teams[0][0]
+		var target: PartyMemberState = sim.state.teams[1][0]
+		step(sim, item.cooldown_usec/1e6)
+		sim.t01.apply_status(target,"锋痕",2,owner,sim.state.time_usec)
+		sim.t01.forced_rolls.assign([0.0,0.0,0.0])
+		check(sim.timeline.request("throw"),"throw at marked target "+record.name)
+		var hits := sim.drain_events().filter(func(e): return e.kind == "damage")
+		var marks := hits.filter(func(e): return e.get("label") == "锋痕" and e.value > 0)
+		check(hits.size() == (2 if eligible else 1) and marks.size() == int(eligible), "one mark hit only on physical throw "+record.name)
+		check(sim.t01.layers(target,"锋痕") == (0 if eligible else 2), "mark pool "+record.name)
+		check(not hits.any(func(e): return e.get("critical",false)), "throws cannot crit "+record.name)
+	check(physical == 10 and magical == 4, "full throwable catalogue")
+	for blocked in [false,true]:
+		var sim := throw_battle("base.map_item.t01_0112")
+		var target: PartyMemberState = sim.state.teams[1][0]
+		step(sim,8.5)
+		sim.t01.apply_status(target,"锋痕",2,sim.state.teams[0][0],sim.state.time_usec)
+		if blocked:
+			target.temporary_effects.avoid = {"talisman":true,"family":TAL+"bifengfu","kind":"avoid_attack","charges":1,"until":0}
+		sim.t01.forced_rolls.assign([0.0 if blocked else .99])
+		check(sim.timeline.request("throw") and sim.t01.layers(target,"锋痕") == 2, "miss or complete block preserves marks")
+		check(not sim.drain_events().any(func(e): return e.kind == "damage"), "no damage through miss or block")
 
 func test_throwables() -> void:
 	var prices:Dictionary={"bojiabiao":6,"liaoyading":5,"fuzusuochui":6,"zhuifengyubiao":10,"liekezhui":12,"chizonghuoji":12,"shuangxizhu":10,"zhenmingdan":10,"shimaizhen":12}
@@ -245,7 +296,7 @@ func test_throwables() -> void:
 	for r:Dictionary in loadout.records.values():
 		if r.category not in ["pill","throwable"]:continue
 		var text:=ItemTooltip.effect_text(registry.get_item(r.id))
-		check(text.split("\n")[-1].begins_with("冷却：") and text.contains("每次触发消耗"),"consumable wording format "+r.name)
+		check(text.split("\n")[-1].begins_with("冷却：") and text.split("\n")[-2].begins_with("消耗：每次触发消耗"),"consumable wording format "+r.name)
 	check(not ItemTooltip.effect_text(registry.get_item(PREFIX+"luojinzhan",2)).contains("没有可使用"),"lamp obsolete restriction removed")
 
 func run() -> void:
@@ -256,6 +307,9 @@ func run() -> void:
 	check(loaded.error.is_empty(),"loadout registry "+loaded.error)
 	if not loaded.error.is_empty():quit(1);return
 	loadout=loaded.state;registry=loadout.registry
-	test_batches();test_batch_achievement();test_enhanced_effects();test_enhanced_persistence();test_throwables()
+	if OS.get_environment("POI_THROWABLES_ONLY") != "1":
+		test_batches();test_batch_achievement();test_enhanced_effects();test_enhanced_persistence()
+	test_throwables()
+	test_throwable_marks()
 	print("CONSUMABLE INTEGRATION: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)

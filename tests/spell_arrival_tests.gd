@@ -70,6 +70,7 @@ func run() -> void:
 		print("XUANTINGQIANG ARRIVAL: %d checks, %d failures" % [checks, failures])
 		quit(1 if failures else 0)
 		return
+	check_atlas_contract()
 	await check_gengfengjian()
 	await check_xuangengguiyijian()
 	await check_yangangchui()
@@ -117,6 +118,29 @@ func run() -> void:
 	await check_lotus_casts()
 	print("SPELL ARRIVAL: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func check_atlas_contract() -> void:
+	var registry := ContentRegistry.new()
+	check(registry.load_base_content(), "spell registry for atlas validation")
+	if not registry.errors.is_empty(): return
+	var validator := CultivationLibrary.new()
+	validator.spells = registry.library.spells
+	for row: Dictionary in registry.library.spell_timelines.values() + registry.library.derived_timelines.values():
+		check(validator._valid_timeline(row, true), "imported atlas grid: " + row.id)
+	var fire: Dictionary = registry.library.spell_timelines["base.spell.fire_01"]
+	for fault in ["menu", "extra", "mirror", "grid", "ambiguous", "anchor"]:
+		var row := fire.duplicate(true)
+		match fault:
+			"menu": row.sequences.impact.sheet = "assets/UI-startbg-haianyuantiao.webp"
+			"extra": row.sequences.bogus = {}
+			"mirror":
+				row.origin = "casterPortrait"
+				row.mirrorForEnemy = true
+				row.sequences.erase("projectile")
+			"grid": row.sequences.impact.cellSize = 999
+			"ambiguous": row.sequences.impact.frameWidth = 999
+			"anchor": row.sequences.impact.anchor[0] = NAN
+		check(not validator._valid_timeline(row, fault == "grid"), "reject broken timeline: " + fault)
 
 func check_lotus_casts() -> void:
 	for variant: String in ["", "急生", "长养", "full_hp"]:
@@ -499,6 +523,9 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		game.simulation.t01.forced_rolls.assign([1.0 if trial == "miss" else 0.0])
 		events.clear()
 		sounds.clear()
+		# Layer-based impact effects see later applications. Resonance and flame use the launch snapshot.
+		var launch_earth := game.simulation.cultivation.resonance(game.party[0], target, "earth")
+		var fire_resonance := game.simulation.cultivation.resonance(game.party[0], target, "fire")
 		game._process(cooldown)
 		ui._process(0)
 		check(game.party[0].spirit < spirit and target.hp == hp and sounds.count("magic") == 0, "cast pays without hitting")
@@ -547,6 +574,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			var preview: Array = track.previewDisplacement
 			check((flight._target - flight._origin).distance_to(Vector2(preview[0],preview[1])) < 0.1, "preview uses actual battle displacement")
 		var launch_anchor := Vector2(projectile.launchAnchor[0], projectile.launchAnchor[1])
+		var launch_scale: Vector2 = flight.scale
 		check((flight.get_global_transform_with_canvas() * (launch_anchor + flight.offset)).distance_to(center) < 0.1, "launch at the configured spell origin")
 		if spell == "base.spell.wood_01" and trial == "hit":
 			flight.sample(133_333)
@@ -626,18 +654,16 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		if trial == "shielded": game.simulation.cultivation.add_barrier(target, 4, "test.shield")
 		if branch == "焚印" and trial == "hit":
 			game.simulation.t01.apply_status(target, "灼烧", 4, game.party[0], contact_at - 1)
-		var fire_resonance := 0.0
 		var burn_expires := 0
 		var break_next := 0
 		if sword and not branch.is_empty() and trial in ["hit", "miss"]:
 			game.simulation.t01.apply_status(target, "灼烧", 6, game.party[0], contact_at - 1)
 			game.simulation.t01.apply_status(target, "破甲", 4, game.party[0], contact_at - 1)
-			fire_resonance = game.simulation.cultivation.resonance(game.party[0], target, "fire")
 			burn_expires = target.combat_statuses["灼烧"].expires
 			break_next = target.combat_statuses["破甲"].next
-		var flame_spent := 6 if sky and trial in ["hit", "miss"] else 0
-		if flame_spent > 0:
-			game.simulation.t01.apply_status(game.party[0], "附炎", flame_spent, game.party[0], contact_at - 1)
+		var late_flame := 6 if sky and trial in ["hit", "miss"] else 0
+		if late_flame > 0:
+			game.simulation.t01.apply_status(game.party[0], "附炎", late_flame, game.party[0], contact_at - 1)
 		game._process(0.000001)
 		ui._process(0)
 		var hit := trial != "miss"
@@ -717,6 +743,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 				var art := card._nameplate_art_rect()
 				var plate_bottom := card.nameplate.get_global_transform_with_canvas() * Vector2(art.get_center().x, art.end.y)
 				plate_bottom.y += 2.0 * portrait_scale * ui.get_global_transform_with_canvas().y.length()
+				check(burst.scale.is_equal_approx(launch_scale), "forest root remains fixed across contact")
 				var root_tip := burst.get_global_transform_with_canvas() * (burst.offset + Vector2(224, 478))
 				check(burst.get_rect().size == Vector2(448, 512), "forest crown uses the v6 impact cel size")
 				check(root_tip.distance_to(plate_bottom) < 0.1 and card.name_label.z_index > burst.z_index, "branch roots sit below the nameplate and leave its text readable")
@@ -732,7 +759,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		if branch == "余火" and trial in ["hit", "miss"]:
 			check(game.simulation.t01.layers(game.party[0], "附炎") == (6 if hit else 0), "remaining fire grants flame only on contact")
 			var expiry := contact_at + 10_000_000
-			check(target.combat_statuses["灼烧"].expires == (expiry if hit else burn_expires) and target.combat_statuses["破甲"].next == (expiry if hit else break_next), "remaining fire refreshes both statuses only on hit")
+			check(target.combat_statuses["灼烧"].expires == (maxi(burn_expires, expiry) if hit else burn_expires) and target.combat_statuses["破甲"].next == (expiry if hit else break_next), "remaining fire refreshes both statuses only on hit")
 		if branch == "熔锋":
 			check(game.simulation.t01.layers(target, "破甲") == (3 if trial == "armored" else 0), "only actual armor damage triggers 熔锋")
 		if branch == "天火余烬" and trial != "lethal":
@@ -751,8 +778,8 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 					elapsed = frame_at
 					check(ui._spell_sequences[0].frame == frame_index, "render impact frame %d" % frame_index)
 					await save_frame(spell, int(projectile.frameCount) + frame_index)
-		if trial == "miss":
-			check(game.simulation.t01.layers(game.party[0], "附炎") == 0, "miss grants no enhancement")
+		if trial == "miss" or late_flame > 0:
+			check(game.simulation.t01.layers(game.party[0], "附炎") == late_flame, "only in-flight flame remains on hit or miss")
 		if trial == "lethal":
 			check(game.simulation.state.finished_at_usec == contact_at and game.simulation.state.result == "victory", "lethal hit decides battle at contact")
 			check(not ui.victory_banner.visible, "impact visible before result banner")
@@ -830,7 +857,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 					ui._clear_spell_sequences()
 		if collapse:
 			var label := "山河崩 " + branch + "/" + trial
-			var resonance := game.simulation.cultivation.resonance(game.party[0], target, "earth")
+			var resonance := launch_earth
 			var direct := T01CombatRules.q(60.0 * ((1.4 if branch == "倾岳" else 1.0) + resonance))
 			var extra := wounds * (3.0 if branch == "伤崩" else 2.0)
 			var packets := events.filter(func(e): return e.kind == "damage")
@@ -844,7 +871,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + " clears without extra impact cues")
 		if mountain_seal:
 			var label := "坠岳印 " + branch + "/" + trial
-			var resonance := game.simulation.cultivation.resonance(game.party[0], target, "earth")
+			var resonance := launch_earth
 			var direct := T01CombatRules.q(24.0 * ((1.3 if branch == "镇山" else 1.0) + resonance))
 			var extra := old_fatigue * (3.0 if branch == "乘乏" else 2.0)
 			var packets := events.filter(func(e): return e.kind == "damage")
@@ -894,8 +921,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			check(impact_rows.size() == 1, "赤阳天火 has one attack row at arrival")
 			if not impact_rows.is_empty():
 				var result_text := log.result_text(impact_rows[0])
-				var expected_note := "附炎消耗%d层" % flame_spent
-				check(result_text.contains(expected_note) if flame_spent > 0 else not result_text.contains("附炎消耗"), "赤阳天火 reports actual flame spent on " + trial)
+				check(not result_text.contains("附炎消耗"), "赤阳天火 never spends in-flight flame on " + trial)
 		if branch == "天火余烬" and trial == "hit":
 			var hp_at_contact := target.hp
 			game._process(2)

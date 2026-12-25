@@ -19,6 +19,33 @@ func side_entry(id: String) -> Dictionary:
 		if entry.id==id: return entry
 	return {}
 
+func verify_pending_transfer(id: String) -> void:
+	var pending := state.snapshot()
+	var saved: Dictionary = pending.quests[id]
+	var key: String = saved.active
+	check(saved.reward_pending and Q.valid(id,saved),"valid confirmation at "+key)
+	var bad := pending.duplicate(true)
+	var record: Dictionary = bad.quests[id]
+	record.reward_pending = false
+	check(Q.valid(id,record),"can resume before confirmation at "+key)
+	record.transfers.append(key)
+	check(not state.restore(bad).is_empty() and state.snapshot()==pending,"reject receipt on transfer line at "+key)
+	if record.line>0:
+		record.line = 0
+		check(not Q.valid(id,record),"reject early receipt at "+key)
+
+func verify_shore_commit() -> void:
+	var shore: String = state.map_location.point_id
+	var neighbor: String = map.definition.id+".point.n31"
+	state.changed.connect(func(): state.set_map_location(map.definition.id,neighbor),CONNECT_ONE_SHOT)
+	map._advance_dialogue()
+	var committed: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var quick: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Slots.quick_path()))
+	check(committed.map_location.point_id==shore and quick.map_location.point_id==shore and quick.quests[Q.MARKS].line==1,"both files reflect the committed shore line")
+	check(state.map_location.point_id==neighbor and map._saved_loadout_revision!=state.revision,"later listener movement remains dirty")
+	check(map._save_loadout()=="" and JSON.parse_string(FileAccess.get_file_as_string(path)).map_location.point_id==neighbor,"next save includes listener movement")
+	check(state.restore(committed)=="" and map._save_loadout(true)=="","resume committed shore scene")
+
 func run() -> void:
 	create_timer(240).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/mountain-sides-20261119/run-%d/"%Time.get_ticks_usec()
@@ -28,14 +55,14 @@ func run() -> void:
 	Session.clear_selection()
 	path = Slots.working_path()
 	root.get_node("SavePlaytime").set_process(false)
-	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"dialogue_speed":"instant","dialogue_auto":false})
+	root.get_node("GameSettings").apply_values({"background_pause":false,"background_mute":false,"quick_save":true,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
-	seed_quest_save(path,RiverQuest.TOWN,8)
-	await switch_to("qingshizhen",8)
+	seed_quest_save(path,RiverQuest.TOWN,6)
+	await switch_to("qingshizhen",6)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Q.configuration_error().is_empty(),"all dialogue and transfer data valid")
 	check(not Q.available(state,Q.PARCEL) and not Q.available(state,Q.NAME),"initial side gates locked")
@@ -51,6 +78,8 @@ func run() -> void:
 	fixture.quests[HomecomingQuest.ID].accepted_location = HomecomingQuest.data.shop.map_id
 	fixture.quests[HomecomingQuest.ID].letter_received = true
 	fixture.quests[HomecomingQuest.ID].home_reunited = true
+	fixture.quests[HomecomingQuest.ID].guidance_completed = true
+	fixture.quests[HomecomingQuest.ID].motive = "help"
 	fixture.quests[QinglanDepartureQuest.ID].accepted_location = QinglanDepartureQuest.data.accepted_location
 	fixture.quests[QinglanDepartureQuest.ID].done = ["mother","outpost"]
 	fixture.quests[QinglanDepartureQuest.ID].token_received = true
@@ -61,7 +90,7 @@ func run() -> void:
 	check(state.restore(fixture).is_empty(),"mountain-open fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	var main_track: Array = state.quest_tracking.ids.duplicate()
-	arrive(8)
+	arrive(6)
 	check(Q.story(state,Q.PARCEL).active=="intro","north street arrival starts father dialogue")
 	finish_side(Q.PARCEL)
 	check(state.quest_tracking.ids==main_track,"optional quest does not steal main tracking")
@@ -74,9 +103,10 @@ func run() -> void:
 	await shot("parcel-son")
 	finish_side(Q.PARCEL)
 	check(side_entry(Q.PARCEL).summary==Q.data.quests[Q.PARCEL].report_summary,"report before receiving parcel")
-	await switch_to("qingshizhen",8)
+	await switch_to("qingshizhen",6)
 	finish_side(Q.PARCEL,false)
 	check(Q.story(state,Q.PARCEL).reward_pending,"parcel waits for actual receipt")
+	verify_pending_transfer(Q.PARCEL)
 	var before := state.snapshot()
 	check(not isolated_command(Q.PARCEL,"accept","",directory+"missing/file.json").is_empty(),"failed parcel save reported")
 	check(state.snapshot()==before,"save failure preserves inventory and cursor")
@@ -104,6 +134,7 @@ func run() -> void:
 	finish_side(Q.PARCEL,false)
 	check(not Q.completed(state,Q.PARCEL),"no completion before handover")
 	var unit := Q.parcel_unit(state)
+	verify_pending_transfer(Q.PARCEL)
 	var with_parcel := state.snapshot()
 	var missing := with_parcel.duplicate(true)
 	missing.owned_units.erase(unit)
@@ -129,6 +160,7 @@ func run() -> void:
 	map._close_shop()
 	arrive(34)
 	finish_side(Q.NAME,false)
+	verify_pending_transfer(Q.NAME)
 	var coins := state.spirit_stones
 	check(Q.story(state,Q.NAME).reward_pending,"gratitude has its own receipt")
 	check(Q.reward_record(state,Q.NAME).quantity==6,"gratitude preview shows six coins")
@@ -141,6 +173,7 @@ func run() -> void:
 	arrive(9)
 	finish_side(Q.NAME,false)
 	check(Q.transfer_kind(state,Q.NAME)=="spend_coins","snacks have separate payment")
+	verify_pending_transfer(Q.NAME)
 	var payable := state.snapshot()
 	var poor := payable.duplicate(true)
 	poor.spirit_stones = 0
@@ -165,9 +198,23 @@ func run() -> void:
 	check(Q.story(state,Q.MARKS).active=="explain" and not Q.story(state,Q.MARKS).unmet,"mark discussion does not require the unrelated fishing quest")
 	finish_side(Q.MARKS)
 	check(Q.story(state,Q.MARKS).records.landing.status=="interpreted","Xu decodes landing only")
+	var partial := state.snapshot()
+	partial.quests[Q.MARKS].records.landing.status = "observed"
+	check(state.restore(partial)=="" and Q.story(state,Q.MARKS).records.landing.status=="interpreted","legacy explanation restores landing only")
+	# Xu can also start the net errand at this dock. Don't teleport away with
+	# its opening still on screen and then resume it over the volume's ending.
+	await settle()
+	for i in FishingNetQuest.data.scenes.intro.lines.size():
+		if FishingNetQuest.story(state).active!="intro": break
+		map._advance_dialogue()
+	check(FishingNetQuest.story(state).active.is_empty(),"finish any queued dock conversation before leaving")
 	await switch_to("qinglanshandao",32)
+	verify_shore_commit()
 	finish_side(Q.MARKS)
 	check(Q.story(state,Q.MARKS).records.has("return") and not Q.story(state,Q.MARKS).records.has("tide"),"shore-first order supported")
+	var premature := state.snapshot()
+	premature.quests[Q.MARKS].records["return"].status = "interpreted"
+	check(not state.restore(premature).is_empty(),"cannot decode shore before compilation")
 	arrive(33)
 	check(Q.story(state,Q.MARKS).active=="mine","mine observation bound to new N33")
 	await shot("mine-mark")
@@ -176,8 +223,14 @@ func run() -> void:
 	check(Q.interaction(state,map.definition.id,map.definition.id+".point.n32").is_empty(),"revisit cannot increment record")
 	check(Q.interaction(state,map.definition.id,map.definition.id+".point.n30").is_empty() and Q.interaction(state,map.definition.id,map.definition.id+".point.n31").is_empty(),"mine and chest remain independent")
 	await switch_to("baishacun",14)
+	check(Q.story(state,Q.MARKS).variant=="help" and "担架" in str(Q.current_event(state,Q.MARKS).lines),"first page remembers the river rescue")
 	finish_side(Q.MARKS)
 	check(Q.completed(state,Q.MARKS),"local record story complete")
+	var old_volume: Dictionary = JSON.parse_string(JSON.stringify(state.snapshot()))
+	for row: Dictionary in old_volume.quests[Q.MARKS].records.values(): row.status = "observed"
+	check(state.restore(old_volume).is_empty(),"recover existing observations in completed volume")
+	for row: Dictionary in Q.story(state,Q.MARKS).records.values():
+		check(row.status=="interpreted" and row.observed_at is int,"decoded record retains an integer day")
 	var journal := {}
 	for entry: Dictionary in QuestTracking.entries(state):
 		if entry.id==Q.JOURNAL: journal = entry
@@ -185,7 +238,14 @@ func run() -> void:
 	check(not journal.is_empty() and journal.stage_id=="ongoing","long-term task stays open")
 	check("已记录3处，已解读3处" in journal.introductions.ongoing,"journal preserves decoded counts")
 	check(not "%" in journal.introductions.ongoing,"no invented world total")
+	# The map header stays locked until the final illustration has faded out.
+	if map.dialogue.picture.visible and not map.dialogue.picture.requested_visible: await map.dialogue.picture.dismissed
+	await process_frame
 	map.set_task_open(true)
+	if not map.is_task_open():
+		check(false,"journal unavailable after volume completion")
+		quit(1)
+		return
 	map.task_screen.task_list.select_task(Q.JOURNAL)
 	await shot("ongoing-journal")
 	map.task_screen.task_list.select_task(Q.NAME)

@@ -3,6 +3,8 @@ extends RefCounted
 ## Pharmacy acceptance, one rescue battle and a persistent escort back to the shop.
 const ID := "quest.prologue.shanglujinghun"
 const PREFIX := "base.map_event.quest.shanglujinghun."
+# The original event ID predates the move to N12. Keep old cooldown keys valid.
+const ROAD_ENCOUNTER := "base.map_event.qingshihewan.encounter_n17"
 const RESCUE_FLAG := "base.story.qingshihewan.rescue_completed"
 const NAME_FLAG := "base.story.qianwanshun.knows_name"
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/merchant_road.json"))
@@ -45,13 +47,30 @@ static func valid(raw: Variant) -> bool:
 		"shop_return": return saved.stage=="escorting" and saved.town_talk_done and saved.location==data.shop and (not saved.reward_pending or saved.line==data.scenes.shop_return.lines.size()-1)
 	return false
 
+static func road_link_error(events: Dictionary) -> String:
+	var ordinary: Dictionary = events.get(ROAD_ENCOUNTER, {})
+	if ordinary.get("id") != ROAD_ENCOUNTER or ordinary.get("type") != "encounter" or ordinary.get("enabled") != true \
+			or ordinary.get("point_id") != data.battle.point_id or ordinary.get("enemy_id") != data.battle.enemy_id \
+			or ordinary.get("respawn_days") != data.ordinary_respawn_days:
+		return "商路惊魂与当地遭遇不一致。"
+	return ""
+
+static func battle_error() -> String:
+	const POINT := "base.map.quyu.qingshihewan.point.n12"
+	var location: Variant = data.get("road")
+	if not location is Dictionary or location.get("point_id") != POINT or location.get("map_id") != POINT.get_slice(".point.", 0):
+		return "剧情战斗地点无效。"
+	if data.get("ordinary_encounter_id") != ROAD_ENCOUNTER or not ContentRegistry._positive_integer(data.get("ordinary_respawn_days")) \
+			or data.ordinary_respawn_days != MapRespawnRules.encounter_days():
+		return "商路惊魂关联遭遇或刷新间隔无效。"
+	return MapEventRegistry.story_battle_error(data.get("battle"), PREFIX + "battle", POINT, "base.enemy.chisong_liaozhu", false)
+
 static func configuration_error() -> String:
+	var battle_issue := battle_error()
+	if not battle_issue.is_empty(): return battle_issue
 	if data.get("quest_id")!=ID: return "商路惊魂配置无效。"
 	for location: Dictionary in [data.road,data.town_entry,data.shop]:
 		if not MapLoadoutState.valid_map_location(location): return "商路惊魂地点无效。"
-	if data.battle.enemy_id!="base.enemy.chisong_liaozhu" or data.battle.point_id!=data.road.point_id: return "商路惊魂战斗配置无效。"
-	var encounter_error:=MapEventRegistry.new().configure([data.battle],[data.road.point_id])
-	if not encounter_error.is_empty(): return encounter_error
 	for scene: Dictionary in data.scenes.values():
 		if scene.lines.is_empty() or scene.lines.size()!=scene.line_speakers.size(): return "商路惊魂对白与说话人不匹配。"
 		if scene.has("after_farewell_lines"):
@@ -97,11 +116,11 @@ static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 
 static func record_victory(state: MapLoadoutState, event_id: String) -> void:
 	# Called inside the same durable battle transaction as loot and consumption.
-	if event_id!=data.battle.id or not battle_ready(state): return
+	if event_id!=PREFIX+"battle" or not battle_ready(state) or not battle_error().is_empty(): return
 	story(state).stage="rescued"
 	story(state).updated_at=WorldCalendar.current_day(state.calendar)
 	# This is the same local beast as the ordinary road encounter; avoid a second immediate fight.
-	state.encounter_cooldowns[data.ordinary_encounter_id]=mini(WorldCalendar.MAX_DAY,WorldCalendar.current_day(state.calendar)+int(data.ordinary_respawn_days))
+	state.encounter_cooldowns[data.ordinary_encounter_id] = WorldCalendar.current_day(state.calendar) + int(data.ordinary_respawn_days)
 
 static func _finish(saved: Dictionary) -> void:
 	saved.active=""; saved.line=0; saved.location={}; saved.reward_pending=false
@@ -116,6 +135,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene:
 	if not prepared.error.is_empty(): return prepared.error
 	var next:MapLoadoutState=prepared.state
 	var saved:=story(next)
+	if not saved.active.is_empty() and saved.location != next.map_location:
+		return "请回到原来的剧情地点再继续。"
 	match action:
 		"begin":
 			if not saved.active.is_empty(): return "" if saved.active==scene else "请先完成当前对白。"

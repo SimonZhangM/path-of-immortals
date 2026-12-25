@@ -158,21 +158,34 @@ func apply_rest(result: Dictionary) -> void:
 	last_rest = result.duplicate(true)
 	changed.emit()
 
-func apply_battle_resources(member: PartyMemberState, defeated := false) -> void:
-	# Only durable resources cross this boundary; armor, shields and statuses
-	# follow their own battle cleanup rules. Map progression is not reset.
+# Capture only durable resources. A temporary combat limit must never enter
+# the map ledger, and previewing a failed settlement must not emit changed.
+func preview_battle_resources(member: PartyMemberState, defeated: bool) -> Dictionary:
 	assert(member.id == character_id)
-	if member.board != null:
-		# Later growth updates must use the board the survivor brings back.
-		_active_board_bonuses = member.board.resource_bonuses.duplicate()
-		character_definition.board_layout = member.board.id
-	for resource: String in ["hp", "stamina", "spirit"]:
-		maxima[resource] = member.maximum(resource)
-		resources[resource] = clampf(float(member.get(resource)),0.0,maxima[resource])
-	# Recovery belongs to the post-battle map state, not the defeated combatant.
+	var bonuses := member.board.resource_bonuses if member.board != null else _active_board_bonuses
+	var limits := {}
+	var values := {}
+	for key: String in ["hp", "stamina", "spirit"]:
+		limits[key] = map_resource_limit(key, member.definition["max_" + key], bonuses, member.cultivation_rank_id)
+		values[key] = clampf(float(member.get(key)), 0.0, limits[key])
 	if defeated and member.hp <= 0:
-		resources.hp = minf(1.0,float(maxima.hp))
-	changed.emit()
+		values.hp = minf(1.0, float(limits.hp))
+	return {"resources": values, "maxima": limits, "board": member.board}
+
+func apply_battle_result(preview: Dictionary, snapshot: Dictionary) -> void:
+	var board: BoardLayout = preview.board
+	if board != null:
+		_active_board_bonuses = board.resource_bonuses.duplicate()
+		character_definition.board_layout = board.id
+	# Awarding a layer can change both limits and resources. Publish that
+	# committed ledger, keeping the combat snapshot independent of changed.
+	if not snapshot.get("growth", {}).is_empty():
+		achievements = snapshot.get("achievements", {}).duplicate(true)
+		apply_growth(snapshot.growth.duplicate(true))
+	else:
+		maxima = preview.maxima.duplicate()
+		resources = preview.resources.duplicate()
+		changed.emit()
 
 func award_progression(rewards: Dictionary) -> void:
 	# Progress is retained across maps in this session; breakthrough rules are separate.
@@ -207,6 +220,7 @@ func apply_growth(value: Dictionary) -> void:
 	rank_name = str(_growth_registry.get_cultivation(cultivation_rank_id).get("name", ""))
 	if realm>0: rank_name += " · " + names[layer-1] + "层"
 	character_definition.cultivation_rank = cultivation_rank_id
+	character_definition.cultivation_layer = layer
 	character_definition.cultivation_stage = names[layer-1]+"层" if realm>0 else ""
 	var base := preload("res://scripts/core/game_achievements.gd").maxima(growth,achievements)
 	character_definition.achievement_bonuses = preload("res://scripts/core/game_achievements.gd").bonuses(achievements)
@@ -215,12 +229,19 @@ func apply_growth(value: Dictionary) -> void:
 		maxima[key] = map_resource_limit(key, base[key], _active_board_bonuses, cultivation_rank_id)
 		if key == "spirit" and realm == 0:
 			growth.resources[key] = 0
-		resources[key] = minf(maxima[key],int(growth.resources.get(key,CultivationGrowth.cents(resources.get(key,maxima[key]))))/100.0)
+		# Only legacy ledgers may omit a resource. Never inherit the previous actor's value.
+		resources[key] = minf(maxima[key], int(growth.resources.get(key, CultivationGrowth.cents(base[key]))) / 100.0)
 	cultivation_progress = int(growth.get("progress", 0))/100.0
-	cultivation_required = maxi(1,CultivationGrowth.target(growth)/100)
+	cultivation_required = CultivationGrowth.target(growth) / 100
 	lifespan = int(realms[realm].lifespan)
-	experience = int(growth.get("experience",experience))
+	experience = int(growth.get("experience", 0))
 	changed.emit()
+
+# The header measures a layer, the character page a whole realm. Compare in ledger units.
+static func progress_percent(current: int, required: int) -> int:
+	if required <= 0: return 0
+	if current >= required: return 100
+	return mini(99, roundi(100.0 * current / required))
 
 func capture_growth() -> void:
 	if growth.is_empty(): return

@@ -11,6 +11,9 @@ const FLASH_SHADER := preload("res://scripts/ui/item_flash.gdshader")
 const WEAPON_FEEDBACK := preload("res://scripts/ui/weapon_activation_feedback.gd")
 const SpellSlotParticles := preload("res://scripts/ui/spell_slot_particles.gd")
 const BattleItemArt := preload("res://scripts/ui/battle_item_artwork.gd")
+const BattleRim := preload("res://scripts/ui/battle_rim.gd")
+const BattleBoardRim := preload("res://scripts/ui/battle_board_rim.gd")
+const BossBoardRim := preload("res://scripts/ui/boss_board_rim.gd")
 var _pulses: Dictionary = {}
 var _spell_bursts: Dictionary[String, float] = {}
 var _spell_fx_time := 0.0
@@ -42,6 +45,9 @@ var selected_instance: String = ""
 var _grab_offset := Vector2i.ZERO
 var _hover_cell := Vector2i(-100, -100)
 var _hover_valid: bool = false
+var _hover_swap := false
+const LinkOverlay = preload("res://scripts/ui/board_link_overlay.gd")
+var links: LinkOverlay
 var _drag_instance: String = ""
 var _hover_item: ItemData
 var _drag_preview: ItemDragPreview
@@ -50,6 +56,8 @@ var _native_drag_active: bool = false
 var _textures: Dictionary = {}
 var _artworks: Dictionary = {}
 var _board_art: TextureRect
+var _decorations := true
+var _board_rim: BattleRim
 var _frost_layer: TextureRect
 var _frost_recipient: PartyMemberState
 var _frost_started_usec: int
@@ -57,7 +65,11 @@ var _last_time_usec: int = -1
 var board_layout := BoardLayout.plain()
 var board_texture: Texture2D
 var _tooltip_entry: Dictionary = {}
-var replay_mode := false
+var replay_mode := false:
+	set(value):
+		if replay_mode == value: return
+		replay_mode = value
+		_sync_links()
 var replay_filter := "all"
 var replay_tooltip_center: Callable
 const ReplayFormat = preload("res://scripts/presentation/battle_replay_format.gd")
@@ -66,6 +78,7 @@ const REPLAY_VEIL := Color(0.125, 0.145, 0.173, 0.55)
 const REPLAY_ICON_SIDE := 23.0*1.1
 
 func _ready() -> void:
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "battle_decorations", _set_decorations)
 	ItemTooltipHost.bind(self, _tooltip_key_at, build_item_tooltip)
 	custom_minimum_size = Vector2(220, 220) if compact else Vector2(495, 495)
 	if display_side > 0:
@@ -86,8 +99,13 @@ func bind_game(game: GameManager, index: int = 0, is_enemy: bool = false) -> voi
 		board_texture = load(mapped.texture_path)
 		texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	manager.inventory_changed.connect(queue_redraw)
-	manager.battle_restarted.connect(reset_interaction)
-	manager.battle_started.connect(reset_interaction)
+	if not enemy_side:
+		links = LinkOverlay.new()
+		links.attach(self)
+		manager.inventory_changed.connect(_sync_links.bind(true))
+		_sync_links()
+	manager.battle_restarted.connect(_reset_battle_feedback)
+	manager.battle_started.connect(_reset_battle_feedback)
 	manager.adjustment_changed.connect(reset_interaction)
 	manager.selection_changed.connect(queue_redraw)
 	manager.presentation_events.connect(_on_presentation_events)
@@ -154,10 +172,10 @@ func _process(delta: float) -> void:
 	if manager != null and manager.simulation != null and manager.simulation.state.phase == GameState.Phase.BATTLE:
 		if not manager.simulation.clock.paused:
 			_spell_fx_time += delta
+		if not _spell_bursts.is_empty() and not manager.simulation.clock.paused: queue_redraw()
 		for id: String in _spell_bursts.keys():
 			if _spell_fx_time - _spell_bursts[id] >= SpellSlotParticles.BURST_SECONDS or inventory.get_instance(id).is_empty():
 				_spell_bursts.erase(id)
-			queue_redraw()
 	else:
 		_spell_bursts.clear()
 	for id in _weapon_feedback.keys():
@@ -174,17 +192,52 @@ func _process(delta: float) -> void:
 		queue_redraw()
 	if manager != null and manager.simulation != null:
 		var time_usec := manager.simulation.presentation_time_usec()
+		if _board_rim != null:
+			var sim := manager.simulation
+			var member: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
+			if sim.state.phase != GameState.Phase.BATTLE or replay_mode or member.frozen_until > time_usec:
+				_board_rim.hide()
+			elif not sim.clock.paused:
+				_board_rim.advance(delta)
 		if time_usec != _last_time_usec:
 			_last_time_usec = time_usec
 			queue_redraw()
 	_refresh_artworks()
 
+func _set_decorations(enabled: bool) -> void:
+	if _decorations == enabled: return
+	_decorations = enabled
+	if _board_art != null and manager != null:
+		var member: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
+		_configure_board_rim(member)
+		if _board_rim != null: _board_rim.fit(_board_art.size, board_layout.source_size)
+	queue_redraw()
+
+func _configure_board_rim(member: PartyMemberState) -> void:
+	if _board_rim != null:
+		_board_rim.hide()
+		_board_rim.queue_free()
+		_board_rim = null
+	if not _decorations: return
+	if enemy_side:
+		if member.definition.get("battle_role") != "boss" or board_layout.id not in BossBoardRim.BOARDS:
+			return
+		_board_rim = BossBoardRim.new(board_layout.id)
+	else:
+		if not BattleBoardRim.TIERS.has(board_layout.id): return
+		_board_rim = BattleBoardRim.new(BattleBoardRim.TIERS[board_layout.id])
+	_board_art.add_child(_board_rim)
+	manager.battle_started.connect(_board_rim.reset)
+	manager.battle_restarted.connect(_board_rim.reset)
+
 func _refresh_artworks() -> void:
 	if manager == null or inventory == null: return
 	var member: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
+	var update_rim := _board_art == null
 	if member.board != null and member.board != board_layout:
 		board_layout = member.board
 		board_texture = load(board_layout.texture_path)
+		update_rim = true
 		reset_interaction()
 		board_layout_changed.emit()
 	if _board_art == null:
@@ -194,10 +247,16 @@ func _refresh_artworks() -> void:
 		_board_art.show_behind_parent = true
 		add_child(_board_art)
 		move_child(_board_art, 0)
-	_board_art.texture = board_texture
+	# Item feedback changes every frame. Board geometry only changes on equip or resize.
 	var board_rect := board_layout.art_rect(size)
-	_board_art.position = board_rect.position
-	_board_art.size = board_rect.size
+	if update_rim or _board_art.texture != board_texture or _board_art.get_rect() != board_rect:
+		_board_art.texture = board_texture
+		_board_art.position = board_rect.position
+		_board_art.size = board_rect.size
+		if update_rim:
+			_configure_board_rim(member)
+		if _board_rim != null:
+			_board_rim.fit(_board_art.size, board_layout.source_size)
 	var entries := inventory.get_instances()
 	for id in _pulses:
 		if inventory.get_instance(id).is_empty(): entries.append(_pulses[id].entry)
@@ -375,7 +434,25 @@ static func pulse_scale(progress: float) -> float:
 func cooldown_progress(instance_id: String) -> float:
 	return manager.simulation.activation_progress(instance_id)
 
+func _reset_battle_feedback() -> void:
+	# Consumed items can keep a brief flash in the same fight, never across fights.
+	for pulse in _pulses.values():
+		pulse.overlay.hide()
+		pulse.overlay.queue_free()
+	_pulses.clear()
+	reset_interaction()
+
+func _links_available() -> bool:
+	return links != null and not replay_mode and manager != null and manager.can_edit_inventory() and not inventory.locked
+
+func _sync_links(animate := false) -> void:
+	if _links_available():
+		links.sync(inventory, manager.registry, board_layout, animate)
+	elif links != null:
+		links.clear()
+
 func reset_interaction() -> void:
+	_sync_links()
 	_clear_weapon_feedback()
 	_spell_bursts.clear()
 	_generation += 1
@@ -484,7 +561,7 @@ func _draw() -> void:
 			if _spell_bursts.has(id) or waiting:
 				var element := "base.element.metal" if item.category == "weapon" else item.element
 				var silver: bool = manager.simulation.state.item_runtime.get(id, {}).get("enemy_item", false)
-				SpellSlotParticles.paint(self, rect.grow(1), element, _spell_fx_time, _spell_bursts.get(id, -1.0), silver)
+				SpellSlotParticles.paint(self, rect.grow(1), element, _spell_fx_time, _spell_bursts.get(id, -1.0), silver, _decorations)
 		if enemy_side and show_cooldown_badges and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
 			var enemy: PartyMemberState = manager.enemies[member_index]
 			var prime: Dictionary = enemy.pending_attack_origins.get(item.id, {})
@@ -518,6 +595,7 @@ func _draw() -> void:
 			draw_string(get_theme_default_font(), badge.position + Vector2(0, badge_size.y - 4), str(instance["units"].size()), HORIZONTAL_ALIGNMENT_CENTER, badge_size.x, 13 if compact else 16, Color("f4d48e"))
 	if _hover_item != null and _hover_cell.x > -100:
 		var tint := Color("7ed6ad") if _hover_valid else Color("ee857a")
+		if _hover_swap: tint = Color("8cccff")
 		for y in _hover_dimensions.y:
 			for x in _hover_dimensions.x:
 				var preview := board_layout.footprint_rect(_hover_cell + Vector2i(x, y), Vector2i.ONE, size).grow(-3)
@@ -616,11 +694,14 @@ func _get_drag_data(point: Vector2) -> Variant:
 func _can_drop_data(point: Vector2, data: Variant) -> bool:
 	_hover_cell = Vector2i(-100, -100)
 	_hover_item = null
+	_hover_swap = false
 	queue_redraw()
 	if data is Dictionary and data.get("kind") == "battle_board":
 		return visible_art_rect().has_point(point) and can_request_board_change(data)
 	if manager == null or enemy_side or not manager.can_edit_inventory() or not data is Dictionary or data.get("epoch") != manager.interaction_epoch or not grid_rect().has_point(point):
+		if links != null: links.leave_grid()
 		return false
+	var action := "place"
 	if data.get("kind") == "storage":
 		var entry := manager.storage.peek_units(data.get("storage_id", ""), int(data.get("quantity", 1)))
 		if entry.is_empty():
@@ -632,6 +713,8 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		if not stack.is_empty():
 			_hover_cell = inventory.get_instance(stack)["cell"]
 		_hover_valid = manager.can_equip(data["storage_id"], member_index, _hover_cell, int(data.get("quantity", 1)))
+		if not stack.is_empty(): action = "stack"
+		elif _hover_valid: _hover_swap = not inventory.replacement_target(entry, _hover_cell).is_empty()
 	elif data.get("kind") == "inventory" and data.get("source") == get_instance_id() and data.get("generation") == _generation and data.get("member_index") == member_index:
 		var entry := inventory.get_instance(data.get("instance_id", ""))
 		if entry.is_empty():
@@ -641,8 +724,10 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		_hover_cell = nearest_footprint_cell(point, _hover_dimensions)
 		_drag_instance = data["instance_id"]
 		_hover_valid = inventory.can_move(_drag_instance, _hover_cell)
+		_hover_swap = _hover_valid and not inventory.swap_target(_drag_instance, _hover_cell).is_empty()
 	else:
 		return false
+	if links != null: links.preview(_hover_cell, ("swap" if _hover_swap else action) if _hover_valid else "invalid")
 	if is_instance_valid(_drag_preview):
 		_drag_preview.set_footprint(board_layout.footprint_rect(_hover_cell, _hover_dimensions, size).size)
 	return _hover_valid
@@ -672,7 +757,15 @@ func request_board_change(data: Dictionary) -> void:
 		manager.feedback.emit(manager.board_change_error(data.get("storage_id", "")))
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN and _links_available() and is_visible_in_tree():
+		var data: Variant = get_viewport().gui_get_drag_data()
+		if data is Dictionary and data.get("epoch") == manager.interaction_epoch:
+			if data.get("kind") == "storage":
+				links.begin(manager.storage.peek_units(data.get("storage_id", ""), int(data.get("quantity", 1))), false)
+			elif data.get("kind") == "inventory" and data.get("source") == get_instance_id() and data.get("generation") == _generation:
+				links.begin(inventory.get_instance(data.instance_id), true)
 	if what == NOTIFICATION_DRAG_END:
+		if _links_available() and is_visible_in_tree(): links.finish(get_viewport().gui_is_drag_successful())
 		if _native_drag_active:
 			_native_drag_active = false
 			if not get_viewport().gui_is_drag_successful():
@@ -717,6 +810,7 @@ func build_item_tooltip(_for_text: String) -> Object:
 	elif item.category == "book":
 		_tooltip_entry.merge(CultivationDescription.tooltip_context(owner.knowledge, item.id), true)
 	panel.configure(item, _tooltip_entry, owner.defense if manager.simulation.state.legacy_fixed_defense else -1, manager.simulation.cooling_remaining_usec(_tooltip_entry["instance_id"]), manager.party[0].can_use_item(item))
+	if _links_available(): links.watch(panel, _tooltip_entry.instance_id)
 	return panel
 
 static func rotation_ring_center(rect: Rect2, item: ItemData) -> Vector2:

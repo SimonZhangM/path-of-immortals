@@ -71,7 +71,8 @@ func run() -> void:
 	check(presentation.music.stream_paused,"regional track stays suspended during adjustment")
 	map.set_inventory_open(false)
 	check(map.is_breakthrough_open() and flow.phase=="paused" and not audio.music.stream_paused,"return remains paused with uninterrupted music")
-	check(state.snapshot()==gameplay,"adjustment navigation does not advance attempt")
+	gameplay.map_shortcuts.unread.erase("base.map_shortcut.bag")
+	check(state.snapshot()==gameplay,"adjustment reads the bag shortcut without advancing the attempt")
 	feedback.present(emitted)
 	check(feedback.flights.is_empty(),"paused view rejects new effects")
 	flow.set_paused(false)
@@ -93,7 +94,7 @@ func run() -> void:
 	check(emitted.all(func(e): return e.kind!="cultivation_gained" and (e.kind!="restore" or e.value==0)),"actual zero recovery values remain zero")
 	# Award is truncated at the target, including the presentation amount.
 	map.set_breakthrough_open(false)
-	var boundary := seed_attempt(9999,0,true)
+	var boundary := seed_attempt(flow.runtime.target()-1,0,true)
 	var boundary_events: Array[Dictionary]=[]
 	boundary.presentation_events.connect(func(events): boundary_events.append_array(events))
 	boundary.set_paused(false); boundary.advance(6)
@@ -110,6 +111,7 @@ func run() -> void:
 	rejected.clear()
 	gameplay=state.snapshot(); broken.advance(1)
 	check(rejected.is_empty() and state.snapshot()==gameplay and broken.phase=="paused","failed commit creates no icons or gains")
+	unblock_working_write(broken)
 	map.queue_free(); await settle()
 	presentation.music.stop(); presentation.music.stream=null
 	await create_timer(0.2).timeout

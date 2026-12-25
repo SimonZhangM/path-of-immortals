@@ -39,7 +39,8 @@ func advance_saved(map: Node, days: int) -> void:
 	await settle()
 func verify_readout(map: Node) -> void:
 	check(map.calendar_readout.is_visible_in_tree(),"date stays in shared header on maps")
-	check(map.calendar_readout.caption.text==WorldCalendar.date_text(map.loadout.calendar).trim_prefix(str(WorldCalendar.rules().world_name)+"·"),"short date reflects authority without world prefix")
+	var short_date := WorldCalendar.date_text(map.loadout.calendar).trim_prefix(str(WorldCalendar.rules().world_name)+"·")
+	check(map.calendar_readout.caption.text == short_date.replace("月", "月·"), "header separates month and day on the current date")
 	check(map.calendar_readout.tooltip_text==WorldCalendar.date_text(map.loadout.calendar,true),"full date includes cycle")
 	check(not map.calendar_readout.caption.text.contains("纪") and map.calendar_readout.tooltip_text.contains("纪"),"cycle hidden in compact date")
 	check(Rect2(Vector2.ZERO,Vector2(root.size)).encloses(map.calendar_readout.get_global_rect()),"date contained in viewport")

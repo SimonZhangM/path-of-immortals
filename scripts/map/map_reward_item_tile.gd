@@ -43,8 +43,7 @@ func configure(record: Dictionary, edge := 152.0) -> void:
 	name_label.mouse_filter = MOUSE_FILTER_IGNORE
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var song := SystemFont.new()
-	song.font_names = PackedStringArray(["SimSun","宋体","serif"])
+	var song := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	name_label.add_theme_font_override("font",song)
 	name_label.add_theme_font_size_override("font_size",27)
 	# The caption may be wider than its square without enlarging the item art.

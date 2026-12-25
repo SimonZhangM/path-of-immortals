@@ -1,6 +1,7 @@
 class_name CombatTimeline
 extends RefCounted
 
+const DISRUPT_PENALTY := 0.25
 const CONTROL_NAMES := {"freeze":"冻结", "root":"定身", "disable":"禁用", "silence":"沉默", "disrupt":"扰乱", "weakness":"虚弱"}
 
 # All values are simulation microseconds of remaining work. Speed changes settle
@@ -11,6 +12,7 @@ var sim: BattleSimulation:
 var timers: Dictionary = {}
 # Player-controlled cooldown spells, indexed when the board changes. Value is the target side.
 var item_choices: Dictionary = {}
+var wind_triggers: Dictionary = {}
 var _tax_by_caster: Dictionary = {}
 var tax_windups: Dictionary = {}
 var controls: Dictionary = {}
@@ -30,6 +32,9 @@ func index_tax(caster: PartyMemberState, id: String) -> void:
 
 func attach(id: String, inserted: bool) -> void:
 	var item: ItemData = sim._definitions[id]
+	if item.category == "spell" and sim._owners[id] == sim.state.teams[0][0]:
+		var p := sim.cultivation.data(sim._owners[id], item)
+		if p.get("opcode") in ["attack", "dodge"] and p.has("advance_cd"): wind_triggers[id] = true
 	if item.combat.get("opcode") == "change_cd":
 		var owner: PartyMemberState = sim._owners[id]
 		var hostile := sim.cultivation.data(owner,item).has("delay_cd")
@@ -44,6 +49,7 @@ func attach(id: String, inserted: bool) -> void:
 
 func forget_item(id: String) -> void:
 	item_choices.erase(id)
+	wind_triggers.erase(id)
 	for spell: String in item_choices:
 		if timers[spell].selection == id:
 			timers[spell].selection = ""
@@ -114,15 +120,17 @@ func speed(id: String, at: int) -> float:
 	var value := 1.0
 	for modifier: float in timers[id].speed_modifiers.values(): value += modifier
 	for c: Dictionary in controls.values():
-		if c.member == sim._owners[id] and int(c.until) > at and matches(id, c.scope) and c.kind == "disrupt": value -= 0.25
+		if c.member == sim._owners[id] and int(c.until) > at and matches(id, c.scope) and c.kind == "disrupt": value -= DISRUPT_PENALTY
 	return maxf(0, value)
 
-func sync(id: String, at: int) -> void:
+func sync(id: String, at: int, reset_periodic := false) -> void:
 	if not timers.has(id) or not sim._definitions.has(id): return
 	settle(id, at)
 	var t: Dictionary = timers[id]
 	var rt: Dictionary = sim.state.item_runtime[id]
 	t.speed = speed(id, at)
+	if sim._definitions[id].combat.has("periodic_restore") and sim.state.phase == GameState.Phase.BATTLE:
+		sim.item_rules.sync_periodic(id, at, t.speed, reset_periodic)
 	serial += 1
 	t.token = serial
 	rt.reactive_ready=at+ceili(t.reactive/t.speed) if t.speed>0 else at+ceili(t.reactive)
@@ -162,7 +170,10 @@ func wake(at: int) -> void:
 	sim._wake_items(at)
 
 func activate_ready(at: int) -> void:
-	for team: Array in sim.state.teams: sim.cultivation.flush_delays(team[0],at)
+	for owner: PartyMemberState in sim.equipment.reserves: sim.equipment.fill_empty_barrier(owner,at)
+	for team: Array in sim.state.teams:
+		sim.cultivation.flush_delays(team[0], at)
+		if sim.clock.paused: return
 	var ids: Array = []
 	var waiting: Array = []
 	for side in 2:
@@ -176,6 +187,38 @@ func activate_ready(at: int) -> void:
 				waiting.append(key)
 			else: ids.append(key)
 	ids.append_array(waiting)
+	var unfunded := {}
+	if not _activate_pass(ids, at, unfunded): return
+	# Revisit only waiting automatic spells, in board order. A successful cast
+	# leaves the set permanently. Failed retries cannot create new resources.
+	var order := unfunded.keys()
+	for _pass in order.size():
+		var retry := []
+		for id: String in order:
+			if not unfunded.has(id) or not timers.has(id): continue
+			var owner: PartyMemberState = sim._owners[id]
+			if owner.stamina > unfunded[id][0] or owner.spirit > unfunded[id][1]:
+				retry.append(id)
+				unfunded.erase(id)
+		if retry.is_empty(): break
+		if not _activate_pass(retry, at, unfunded): return
+	# Re-evaluate only after discrete actions, including resource changes made
+	# by an item later in row order. No frame-driven threshold polling.
+	for id: String in ids:
+		if not timers.has(id): continue
+		update_threshold(id, at)
+		if sim._definitions[id].category == "spell":
+			var timer: Dictionary = timers[id]
+			# Publish readiness after all actions at this instant have spent or restored resources.
+			sim.state.item_runtime[id].manual_spell_ready = (
+				(not timer.auto or (item_choices.has(id) and timer.selection.is_empty()))
+				and not sim._definitions[id].combat.get("prepared", false)
+				and timer.entry <= 0 and timer.cd <= 0 and not blocked(id, at)
+				and sim._owners[id].paralyzed_until <= at and sim._can_activate(id)
+			)
+	if not _tax_by_caster.is_empty(): _refresh_tax_windups(at)
+
+func _activate_pass(ids: Array, at: int, unfunded: Dictionary) -> bool:
 	for id: String in ids:
 		if not sim._definitions.has(id):
 			timers.erase(id)
@@ -195,12 +238,18 @@ func activate_ready(at: int) -> void:
 			var command: Dictionary = t.waiting_command
 			t.erase("waiting_command")
 			sim.cultivation.arrive(command, at)
-			if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return
+			if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return false
 			continue
 		if not t.get("threshold_active", true) or rt.get("barrier_stopped", false) or t.entry > 0 or t.cd > 0: continue
 		rt.entered = true
 		if item.cooldown_usec <= 0 and item.category != "talisman": continue
+		# Reserves stay ready until their own trigger spends the charge.
+		if EquipmentMechanics.config(item).get("op")=="reserve": continue
 		if item.category == "talisman" and TalismanRules.subtype(item) == "passive": continue
+		# Ready items can be visited repeatedly while waiting for a command or a hit.
+		if item.combat.has("shield_reflect") and t.enabled and not t.get("reflection_granted", false):
+			t.reflection_granted = true
+			rt.reflection_charged = true
 		if item.combat.get("prepared", false):
 			var just_prepared: bool = t.enabled and not rt.get("prepared", false)
 			rt.prepared = t.enabled
@@ -209,7 +258,7 @@ func activate_ready(at: int) -> void:
 					_update_spell_deadline(weapon)
 			if t.enabled and item.combat.get("opcode") in ["guard_critical", "force_critical"]:
 				sim.cultivation.store_reserve(member, item.combat.opcode, at)
-				if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return
+				if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return false
 			continue
 		# The cooldown continues to tick, but a prepaid command owns this activation.
 		if t.has("command_id"): continue
@@ -218,6 +267,8 @@ func activate_ready(at: int) -> void:
 		if member.paralyzed_until > at: continue
 		if not sim.item_rules.available(id) or not BattleItemRules.conditions_met(member, item): continue
 		if not sim._can_activate(id):
+			if item.category == "spell" and t.auto:
+				unfunded[id] = [member.stamina, member.spirit]
 			# Special equipment can also skip a cycle for its own activation conditions.
 			# A weapon still uses the regular automatic-weapon payment and feedback rule.
 			if item.combat.has("equipment_rules") or item.combat.get("training_only",false):
@@ -237,22 +288,8 @@ func activate_ready(at: int) -> void:
 		t.request = false
 		if consume_block(id, at): continue
 		sim._activate({"instance_id": id, "version": sim._versions[id]}, at)
-		if sim._finished_after_action(at) or sim.queue.has_before_item_actions(at): return
-	# Re-evaluate only after discrete actions, including resource changes made
-	# by an item later in row order. No frame-driven threshold polling.
-	for id: String in ids:
-		if not timers.has(id): continue
-		update_threshold(id, at)
-		if sim._definitions[id].category == "spell":
-			var timer: Dictionary = timers[id]
-			# Publish readiness after all actions at this instant have spent or restored resources.
-			sim.state.item_runtime[id].manual_spell_ready = (
-				(not timer.auto or (item_choices.has(id) and timer.selection.is_empty()))
-				and not sim._definitions[id].combat.get("prepared", false)
-				and timer.entry <= 0 and timer.cd <= 0 and not blocked(id, at)
-				and sim._owners[id].paralyzed_until <= at and sim._can_activate(id)
-			)
-	if not _tax_by_caster.is_empty(): _refresh_tax_windups(at)
+		if sim._finished_after_action(at) or sim.clock.paused or sim.queue.has_before_item_actions(at): return false
+	return true
 
 # A cancellable presentation hint only. The actual payment decision stays in
 # tax_attempt, including manual casts, reactions and changes during the wind-up.
@@ -304,7 +341,13 @@ func event(payload: Dictionary, at: int) -> void:
 func restart(id: String, at: int) -> void:
 	if not timers.has(id): return
 	settle(id, at)
-	timers[id].cd = float(full_cd(id)) + int(sim.state.item_runtime[id].get("next_cd_extra",0))
+	var adjustment := int(sim.state.item_runtime[id].get("next_cd_extra",0))
+	timers[id].cd = maxf(0, float(full_cd(id)) + adjustment)
+	timers[id].erase("reflection_granted")
+	# A fully reduced cycle expires now. Queue the normal ready event via sync
+	# so another shot still checks mode, control and payment at this timestamp.
+	if adjustment < 0 and timers[id].cd == 0:
+		timers[id].rotation_elapsed = true
 	sim.item_rules.unit(id).erase("combo_advanced")
 	sim.state.item_runtime[id].erase("next_cd_extra")
 	sim.state.item_runtime[id].prepared = false
@@ -352,15 +395,17 @@ func request(id: String, target_id := "") -> bool:
 	settle(id, sim.state.time_usec)
 	if timers[id].entry > 0 or timers[id].cd > 0 or blocked(id,sim.state.time_usec) or sim._owners[id].paralyzed_until>sim.state.time_usec: return false
 	if timers[id].has("command_id"): return false
-	var previous: String = timers[id].selection
-	timers[id].selection=target_id
-	timers[id].request = true
-	if not sim._can_activate(id):
-		timers[id].request = false
-		timers[id].selection = previous
-		return false
-	wake(sim.state.time_usec)
-	return not timers.has(id) or not timers[id].request
+	var timer: Dictionary = timers[id]
+	var previous: String = timer.selection
+	timer.selection = target_id
+	timer.request = true
+	if sim._can_activate(id):
+		wake(sim.state.time_usec)
+		if not timer.request: return true
+	# Another action may have spent the fee during wake. Never queue a rejected click.
+	timer.request = false
+	timer.selection = previous
+	return false
 
 func weapon_root(member: PartyMemberState, at: int) -> Dictionary:
 	var control: Dictionary = controls.get(member.id + ":root:weapons", {})
@@ -378,17 +423,25 @@ func apply_control(member: PartyMemberState, kind: String, scope: String, durati
 		if sim._owners[id] == member: settle(id, at)
 	var until := at + duration
 	var previous: int = controls.get(key, {}).get("until", 0)
-	if kind == "freeze": until = maxi(at, int(controls.get(key, {}).get("until", 0))) + duration
-	if kind == "weakness": until = maxi(until, int(controls.get(key, {}).get("until", 0)))
+	# The party-wide frost clock stacks. A second root or a single-item
+	# freeze can only extend its existing deadline, never replace it early.
+	if kind == "freeze" and not timers.has(scope):
+		until = maxi(at, previous) + duration
+	elif kind == "weakness":
+		until = maxi(until, previous)
+	elif kind in ["root", "freeze"] and previous >= until:
+		return true
 	controls[key] = {"member": member, "kind": kind, "scope": scope, "until": until, "source": source}
 	if not source_item_id.is_empty():
 		controls[key].source_item_id = source_item_id
 		controls[key].applied_at = at
 	if kind == "freeze" and scope == "all": member.frozen_until = until
+	if kind in ["freeze", "disable", "disrupt"]: sim.equipment.control_changed(member, at, false)
 	if kind == "weakness": member.temporary_effects.weakness = {"until": until}
 	sim.queue.schedule(until, "control_end", {"key": key, "until": until}, -4)
 	for id: String in timers:
 		if sim._owners[id] == member: sync(id, at)
+	if not sim.equipment.flights.is_empty(): sim.equipment.sync_flights(at)
 	sim.t01.emit("control", at, {"target_id": member.id, "target_name": member.definition.name, "status": CONTROL_NAMES[kind], "until": until, "source": source, "previous_expiry": previous})
 	return true
 
@@ -399,26 +452,53 @@ func end_control(payload: Dictionary, at: int) -> void:
 	for id: String in timers:
 		if sim._owners[id] == c.member: settle(id, at)
 	controls.erase(payload.key)
+	if c.kind in ["freeze", "disable", "disrupt"]: sim.equipment.control_changed(c.member, at, c.kind == "disable")
 	if c.kind == "freeze" and c.scope == "all": c.member.frozen_until = at
 	if c.kind == "weakness": c.member.temporary_effects.erase("weakness")
 	for id: String in timers:
 		if sim._owners[id] != c.member: continue
 		if c.kind in ["disable", "silence"] and matches(id, c.scope):
 			timers[id].cd = float(full_cd(id))
-			timers[id].reactive=9_000_000.0
-		sync(id, at)
+			timers[id].reactive = 9_000_000.0
+			# Re-arm through the normal ready pass, including on an early cleanse.
+			# Do not gate ordinary shield reflection on CD after each armor tick.
+			var rt: Dictionary = sim.state.item_runtime[id]
+			rt.prepared = false
+			if sim._definitions[id].combat.has("shield_reflect"):
+				rt.reflection_charged = false
+				timers[id].erase("reflection_granted")
+		sync(id, at, c.kind == "disable")
+	if not sim.equipment.flights.is_empty(): sim.equipment.sync_flights(at)
+
+func finish(at: int) -> void:
+	for control: Dictionary in controls.values():
+		if control.kind == "weakness" and control.until > at:
+			var member: PartyMemberState = control.member
+			sim.t01.emit("status_expired", at, {"target_id": member.id, "target_name": member.definition.name,
+				"status": "虚弱", "reason": "BattleCleanup"})
+	controls.clear()
+	tax_windups.clear()
+	for timer: Dictionary in timers.values():
+		timer.erase("command_id")
+		timer.erase("waiting_command")
+		timer.erase("rotation_elapsed")
+		timer.erase("reflection_granted")
+		timer.request = false
+		timer.cd = 0.0
+		timer.entry = 0.0
+		timer.reactive = 0.0
 
 func clear_control(member: PartyMemberState, scope: String, kinds: Array, at: int) -> void:
 	for key: String in controls.keys():
 		var c: Dictionary = controls[key]
 		if c.member == member and c.kind in kinds and (scope == "all" or scope == c.scope):
-			if c.until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": CONTROL_NAMES[c.kind], "value": 1, "removal": "净化"})
+			if c.until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": CONTROL_NAMES[c.kind], "value": 1, "whole": true, "removal": "净化"})
 			end_control({"key": key, "until": c.until}, at)
 	# A cleanse may be inside an activation. Finish that action before scanning again.
 	sim.queue.schedule(at, "t01_wake", {}, -2)
 
 func cleanse(member: PartyMemberState, at: int) -> void:
-	if member.paralyzed_until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": "麻痹", "value": 1, "removal": "净化"})
+	if member.paralyzed_until > at: sim.t01.emit("status_removed", at, {"target_id": member.id, "target_name": member.definition.name, "status": "麻痹", "value": 1, "whole": true, "removal": "净化"})
 	member.paralyzed_until = at
 	clear_control(member, "all", ["weakness"], at)
 
@@ -463,20 +543,21 @@ func remaining_at(id: String, at: int, entry := false) -> int:
 # no pending resource recovery must still terminate as a draw.
 func has_future_action(id: String, at: int) -> bool:
 	if not timers.has(id): return false
-	var definition: ItemData = sim._definitions[id]
-	if definition.category == "talisman":
-		if TalismanRules.subtype(definition) == "passive": return false
-		return sim.talismans.can_use(sim._owners[id],definition,at+sim.talismans.remaining(sim._owners[id],definition,at))
-	if full_cd(id) <= 0: return false
 	if not sim.item_rules.available(id): return false
 	var member: PartyMemberState = sim._owners[id]
 	var item: ItemData = sim._definitions[id]
+	if item.category == "talisman":
+		return sim.talismans.has_future_use(member, item, at)
+	if full_cd(id) <= 0: return false
 	if member.hp <= 0 or item.combat.get("prepared", false): return false
 	if item.effects_for("on_activate").is_empty(): return false
 	var meaningful := false
 	for effect: Dictionary in item.effects_for("on_activate"):
 		if effect.effect in ["damage","apply_toxin"]: meaningful = true
-		if effect.effect in ["restore_capped","restore_instant","restore_ticks"] and effect.get("resource") in ["stamina","spirit"] and member.get(effect.resource) < member.maximum(effect.resource): meaningful = true
+		if effect.effect in ["restore_capped", "restore_instant", "restore_ticks"] and effect.get("resource") in ["stamina", "spirit"]:
+			if member.get(effect.resource) < BattleItemRules.restore_ceiling(member, effect) \
+					and BattleItemRules.conditions_met(member, item) and sim.equipment.can_activate(id, at):
+				meaningful = true
 		if effect.effect == "restore_armor" and member.stamina < member.maximum("stamina") and item.combat.get("link_reward", {}).get("stamina", 0) > 0:
 			# The same body instance must earn a net gain from its current layout.
 			var recovery: int = sim.t01.link_bonus(member).stamina_recovery.get(id, 0)
@@ -492,9 +573,15 @@ func has_future_action(id: String, at: int) -> bool:
 	if not meaningful: return false
 	if item.combat.has("resource_threshold") and not threshold_met(id): return false
 	var cost := sim.t01.costs(member, item, at)
-	if not sim.t01.can_pay(member, cost):
-		return sim.t01.layers(member, "重伤") > 0 and member.stamina >= item.stamina_cost and member.spirit >= item.spirit_cost
-	return true
+	if sim.t01.can_pay(member, cost): return true
+	if sim.t01.active_injury(member, at) == 0: return false
+	# Recheck on every injury tick. Keep congestion and only discounts that
+	# can still apply when the weapon is ready and a layer can drop.
+	var earliest := maxi(at, int(member.combat_statuses["重伤"].next))
+	if item.category == "weapon":
+		earliest = maxi(earliest, sim.state.item_runtime[id].ready_at_usec)
+	var uninjured := sim.t01.costs(member, item, earliest, 1.0, Vector2.ZERO, false)
+	return sim.t01.can_pay(member, uninjured)
 
 func reject(message: String) -> bool:
 	error = message

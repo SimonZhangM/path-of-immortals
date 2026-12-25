@@ -53,7 +53,7 @@ void fragment(){
 		unexplored=min(unexplored,distance_px+max(0.,z.w+5.));
 		if(z.w<=-38.)continue;
 		vec2 tile=vec2(mod(z.z,grid.x),floor(z.z/grid.x));
-		vec2 coord=clamp(p+warp-origins[i],vec2(.5),cell-.5)/cell;
+		vec2 coord=clamp(p+warp-fog_tile_origin(i),vec2(.5),cell-.5)/cell;
 		float sd=(textureLod(tiles,(coord+tile)/grid,0.).r*255.-128.)/1.6;
 		float wave=z.w-length(delta+warp);
 		float within=-blend_d(-sd,-wave,22.);

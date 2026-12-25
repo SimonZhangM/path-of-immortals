@@ -86,13 +86,14 @@ func run() -> void:
 	var before := state.snapshot()
 	failed.advance(1)
 	check(failed.phase=="paused" and state.snapshot()==before,"failed result save rolls back actual resource income")
+	unblock_working_write(failed)
 	restore_fixture(); equip_guide()
 	var ordinary := MapCultivationSession.new()
 	state.growth.progress=0
-	ordinary.begin({"id":"base.map_event.qingshizhen.cultivation","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
+	ordinary.begin({"id":"base.map_event.qingshihewan.cultivation_n32","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
 	check(ordinary.bind(state,map.player_status,""),"ordinary training binds")
 	ordinary.set_paused(false,0); ordinary.advance(6)
-	check(state.growth.progress==48,"two guide payments of two stamina at the town rate of 0.12")
+	check(state.growth.progress==40,"two guide payments of two stamina at the river rate of 0.10")
 	map.queue_free()
 	await settle()
 	await create_timer(0.3).timeout

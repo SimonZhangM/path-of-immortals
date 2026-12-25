@@ -20,7 +20,6 @@ const ARMOR_INSTANCE := "run.item.002"
 const PLAYER_ID := "base.character.chen_yu"
 var initial_equipment: Array[Dictionary] = [] # Explicit, isolated preview/test setup only.
 var initial_storage_ids: Array[String] = []
-var initial_enemy_equipment: Array[Dictionary] = [] # Explicit legacy fixtures only.
 var registry := ContentRegistry.new()
 var party: Array[PartyMemberState] = []
 var enemies: Array[PartyMemberState] = []
@@ -60,6 +59,10 @@ var loot_error := ""
 
 func _ready() -> void:
 	add_to_group("diagnostic_battle")
+	if cultivation_preview and use_saved_loadout:
+		startup_error = "功法预览不能使用正式存档。"
+		set_process(false)
+		return
 	if not registry.load_base_content():
 		startup_error = "\n".join(registry.errors)
 	elif registry.get_enemy(enemy_id).is_empty():
@@ -95,6 +98,8 @@ func _ready() -> void:
 		set_process(false)
 		return
 	var leader := PartyMemberState.new(definition, registry)
+	if player_snapshot.get("growth", {}).has("layer"):
+		leader.definition.cultivation_layer = int(player_snapshot.growth.layer)
 	if player_snapshot.get("growth", {}).has("roots"):
 		leader.roots = player_snapshot.growth.roots.duplicate()
 	if not use_saved_loadout:
@@ -106,8 +111,6 @@ func _ready() -> void:
 	var enemy := PartyMemberState.new(registry.get_enemy(enemy_id), registry)
 	if enemy.definition.has("loadout"):
 		enemy.equip_definition_loadout()
-	for entry: Dictionary in initial_enemy_equipment:
-		enemy.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
 	enemies.append(enemy)
 	if use_saved_loadout:
 		loadout_save_path = MapLoadoutStore.session_path(loadout_save_path)
@@ -134,6 +137,7 @@ func _ready() -> void:
 					party[0].roots = loadout.growth.roots.duplicate()
 					party[0].cultivation_rank_id=CultivationGrowth.rank_id(loadout.growth)
 					party[0].definition.cultivation_rank=party[0].cultivation_rank_id
+					party[0].definition.cultivation_layer=int(loadout.growth.layer)
 					var limits:=MapLoadoutState.Achievements.maxima(loadout.growth,loadout.achievements)
 					party[0].definition.achievement_bonuses=MapLoadoutState.Achievements.bonuses(loadout.achievements)
 					for key: String in limits: party[0].definition["max_"+key]=limits[key]
@@ -188,6 +192,7 @@ func _publish_simulation_events() -> void:
 		inventory_changed.emit()
 
 func _flush_pending_simulation() -> bool:
+	if wind_targeting(): return false
 	if simulation == null:
 		return false
 	if not _retry_pending_consumption(): return false
@@ -200,12 +205,17 @@ func _flush_pending_simulation() -> bool:
 func persist_consumption() -> bool:
 	return _persist_inventory()
 
+# Battle-only capacity can be filled after the start, but cannot carry
+# excess resources through a board change or a preparation save.
+func _preparation_resource(member: PartyMemberState, key: String) -> float:
+	var limit := MapPlayerStatus.map_resource_limit(key, member.definition["max_" + key], member.board.resource_bonuses, member.cultivation_rank_id)
+	return minf(member.get(key), limit)
+
 func capture_preparation_resources(growth: Dictionary) -> void:
 	if growth.is_empty(): return
 	var member := party[0]
 	for key: String in ["hp", "stamina", "spirit"]:
-		var limit := MapPlayerStatus.map_resource_limit(key, member.definition["max_" + key], member.board.resource_bonuses, member.cultivation_rank_id)
-		var available := CultivationGrowth.cents(minf(member.get(key), limit))
+		var available := CultivationGrowth.cents(_preparation_resource(member, key))
 		# A larger board must not restore a balance lost on an earlier shrink.
 		growth.resources[key] = mini(int(growth.resources.get(key, available)), available)
 
@@ -349,30 +359,55 @@ func _inventory_result(success: bool) -> bool:
 func can_edit_inventory() -> bool:
 	return can_adjust() and (simulation.state.phase == GameState.Phase.PREPARATION or adjustment_open)
 
+func wind_targeting() -> bool:
+	return simulation != null and simulation.cultivation != null and not simulation.cultivation.wind_choice.is_empty()
+
+func has_wind_targets() -> bool:
+	return simulation != null and simulation.cultivation != null and not simulation.state.is_finished() and (
+		not simulation.timeline.wind_triggers.is_empty() or simulation.cultivation.spec(party[0], "wind", 5, "风过无尘"))
+
+func toggle_wind_targeting() -> void:
+	if not has_wind_targets() or wind_targeting() or not _flush_pending_simulation(): return
+	simulation.cultivation.wind_manual = not simulation.cultivation.wind_manual
+
+func choose_wind_target(target: String) -> bool:
+	if not wind_targeting() or not _retry_pending_consumption(): return false
+	if not simulation.cultivation.resolve_wind(target): return false
+	_publish_simulation_events()
+	return true
+
 func can_adjust() -> bool:
-	return _pending_consumption.is_empty() and _in_adjustment_phase()
+	return not wind_targeting() and _pending_consumption.is_empty() and _in_adjustment_phase()
 
 func _in_adjustment_phase() -> bool:
 	return simulation != null and (simulation.state.phase == GameState.Phase.PREPARATION or (simulation.state.phase == GameState.Phase.BATTLE and simulation.clock.paused))
 
+func can_change_board() -> bool:
+	# Pausing unlocks the items on the board, never the board itself.
+	return can_adjust() and simulation.state.phase == GameState.Phase.PREPARATION \
+		and not party.is_empty() and party[0].hp > 0 and not party[0].inventory.locked
+
 func board_change_error(storage_id: String) -> String:
-	if not can_edit_inventory() or party.is_empty() or party[0].hp <= 0 or party[0].inventory.locked:
-		return "请在战前或暂停后的置换界面更换阵盘。"
+	if not can_change_board():
+		return "仅可在战前准备时更换阵盘。"
 	var entry := storage.get_entry(storage_id)
 	if entry.is_empty() or _durable_loadout == null:
 		return "未持有此阵盘。"
 	var record: Dictionary = _durable_loadout.records.get(entry.item_id, {})
 	if record.get("category") != "board": return "此物品不是阵盘。"
-	var required := registry.get_cultivation(record.required_cultivation)
-	if int(party[0].cultivation.get("order", -1)) < int(required.order):
+	if not _durable_loadout.can_use_item(entry.item_id):
 		return "尚未达到此阵盘要求的境界。"
 	var selected := registry.get_board(record.board_layout)
 	if selected == null: return "阵盘配置不存在。"
 	var bag := party[0].inventory
+	if selected == party[0].board: return ""
+	# The drag preview only needs a trial fit when some units cannot be returned.
 	for placed: Dictionary in bag.get_instances():
-		if not Rect2i(Vector2i.ZERO, selected.grid_size).encloses(Rect2i(placed.cell, bag.instance_size(placed.instance_id))):
-			if bag.returnable_count(placed.instance_id) != placed.units.size():
+		if bag.returnable_count(placed.instance_id) == placed.units.size(): continue
+		for dropped: Dictionary in bag.refit(selected).overflow:
+			if bag.returnable_count(dropped.instance_id) != dropped.units.size():
 				return "新阵盘放不下尚未用完的丹药，请先用完或调整位置。"
+		break
 	return ""
 
 func change_board(storage_id: String) -> bool:
@@ -385,13 +420,9 @@ func change_board(storage_id: String) -> bool:
 	var member := party[0]
 	if selected == member.board: return _inventory_result(true)
 	var previous := member.inventory
-	var next_inventory := InventoryState.new(registry, selected.grid_size)
-	var overflow: Array[Dictionary] = []
-	for placed: Dictionary in previous.get_instances():
-		if next_inventory.put(placed, placed.cell).is_empty(): overflow.append(placed)
-	# Keep retained instance IDs and runtime clocks; only detach actual overflow.
-	for returned: Dictionary in overflow:
-		simulation.remember_paused_item(returned.instance_id, returned.units)
+	var fitted := previous.refit(selected)
+	var next_inventory: InventoryState = fitted.inventory
+	var overflow: Array[Dictionary] = fitted.overflow
 	member.inventory = next_inventory
 	next_inventory.revision = previous.revision + 1
 	member.board = selected
@@ -404,9 +435,9 @@ func change_board(storage_id: String) -> bool:
 		_store_returned(returned)
 	if simulation.t01 != null:
 		simulation.t01.refresh_equipment(member)
-		simulation.t01.clamp_buff_capacities(member)
+		simulation.t01.clamp_status_capacities(member)
 	for resource: String in ["hp", "stamina", "spirit"]:
-		member.set(resource, minf(float(member.get(resource)), member.maximum(resource)))
+		member.set(resource, minf(_preparation_resource(member, resource), member.maximum(resource)))
 	simulation.state.revision += 1
 	interaction_epoch += 1
 	inventory_changed.emit()
@@ -485,7 +516,8 @@ func equip_random(storage_id: String, quantity: int = 1) -> bool:
 		return equip(storage_id, selected_member_index, Vector2i.ZERO, quantity)
 	var cells := bag.available_cells(entry["item_id"])
 	if cells.is_empty():
-		feedback.emit("阵盘空间不足，物品仍保留在储物袋中")
+		var reason := bag.quality_error(registry.get_item(entry.item_id))
+		feedback.emit(reason if not reason.is_empty() else "阵盘空间不足，物品仍保留在储物袋中")
 		return _inventory_result(false)
 	return equip(storage_id, selected_member_index, cells[_placement_rng.randi_range(0, cells.size() - 1)], quantity)
 
@@ -550,6 +582,7 @@ func request_battle_exit() -> bool:
 	return true
 
 func toggle_pause() -> void:
+	if wind_targeting(): return
 	if simulation != null and simulation.state.phase == GameState.Phase.BATTLE:
 		if not _retry_pending_consumption(): return
 		if not simulation.clock.paused:
@@ -564,27 +597,35 @@ func toggle_pause() -> void:
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event.is_pressed() or event.is_echo():
 		return
+	var ui := get_node_or_null("../MainUI")
+	if ui != null and ui.has_method("blocks_battle_shortcuts") and ui.blocks_battle_shortcuts():
+		return
 	if event.is_action_pressed("ui_cancel") and adjustment_open:
 		set_adjustment(false)
-	elif event.is_action_pressed("map_inventory") and can_adjust():
+	elif event.is_action_pressed("map_inventory", false, true) and can_adjust():
 		set_adjustment(not adjustment_open)
-	elif event.is_action_pressed("battle_pause"):
+	elif event.is_action_pressed("battle_pause", false, true):
 		if simulation != null and simulation.state.phase == GameState.Phase.PREPARATION:
 			start_battle()
 		else:
 			toggle_pause()
-	elif event.is_action_pressed("speed_half"):
+	elif event.is_action_pressed("speed_half", false, true):
 		set_speed(0.5)
-	elif event.is_action_pressed("speed_normal"):
+	elif event.is_action_pressed("speed_normal", false, true):
 		set_speed(1.0)
-	elif event.is_action_pressed("speed_double"):
+	elif event.is_action_pressed("speed_double", false, true):
 		set_speed(2.0)
 	else:
 		return
 	get_viewport().set_input_as_handled()
 
-# A completed practice stage never grants a spell.
+# Explicit stage grants are for isolated previews and test saves only.
+# Ordinary characters advance through CultivationGrowth.award_book().
 func record_cultivation_achievement(book_id: String, stage: int) -> bool:
+	if use_saved_loadout:
+		if _durable_loadout == null or not _durable_loadout.is_test_save: return false
+	elif not cultivation_preview or _durable_loadout != null:
+		return false
 	if not can_adjust() or simulation.state.phase != GameState.Phase.PREPARATION: return false
 	var old := party[0].knowledge.snapshot()
 	if not party[0].knowledge.complete_stage(registry.library,book_id,stage,T01CombatRules.rank(party[0])):

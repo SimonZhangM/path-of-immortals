@@ -5,6 +5,7 @@ const Transaction = preload("res://scripts/map/map_enhancement_transaction.gd")
 const SaveSlots = preload("res://scripts/entry/save_slot_policy.gd")
 const SaveCheckpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const OUT := "res://artifacts/consumables-20261202/"
+var save_directory := ""
 const TAL := "base.map_item.talisman_"
 const ART := "base.map_item.t01_0020"
 
@@ -45,12 +46,13 @@ func map_flow(scene: String, point: String, label: String, resolution: Vector2i)
 	root.size=resolution
 	var map=load(scene).instantiate()
 	map.inventory_save_path="";map.defer_map_music=true
+	map.defer_optional_views = true
 	root.add_child(map);map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(),label+" actual map startup")
 	if not map.startup_error.is_empty():map.queue_free();return
 	fixture(map.loadout)
-	map.inventory_save_path=OUT+label+"-ui-save.json"
+	map.inventory_save_path=save_directory+label+"-ui-save.json"
 	map.travel.current_node_id=point;map.travel.mode="idle"
 	check(map._try_start_event(point,"click",true),label+" shop opened")
 	await settle()
@@ -184,7 +186,7 @@ func verify_5_09_regressions(map: Node) -> void:
 	root.push_input(k6, true)
 	await settle()
 	var pre_block := state.snapshot()
-	map.inventory_save_path = OUT + "missing/blocked.json"
+	map.inventory_save_path = save_directory + "missing/blocked.json"
 	await click(panel.start_button)
 	await settle()
 	check(panel.last_quantity == 6 and panel.batch_quantity.value == 6 and not edit.has_focus(), "A1 no-Enter direct click commits typed quantity 6")
@@ -194,8 +196,7 @@ func verify_5_09_regressions(map: Node) -> void:
 	# Unblock -> retry directly without re-selecting -> writes working save + talisman_enhance quick save!
 	var work_path := SaveSlots.working_path()
 	var quick_abs := ProjectSettings.globalize_path(SaveSlots.quick_path())
-	DirAccess.make_dir_recursive_absolute(quick_abs.get_base_dir())
-	if FileAccess.file_exists(quick_abs): DirAccess.remove_absolute(quick_abs)
+	check(not FileAccess.file_exists(SaveSlots.quick_path()), "empty isolated quick slot")
 	map.inventory_save_path = work_path
 	await click(panel.start_button)
 	if panel.effect.running: await panel.effect.finished
@@ -222,6 +223,10 @@ func verify_5_09_regressions(map: Node) -> void:
 	map._close_shop()
 
 func run() -> void:
+	save_directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if save_directory.is_empty():
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	root.get_node("GameSettings").apply_values({"background_pause":false})
 	AudioServer.set_bus_mute(0,true)
@@ -229,4 +234,6 @@ func run() -> void:
 	await map_flow("res://scenes/maps/qingshizhen.tscn","base.map.quyu.qingshizhen.point.n01","qingshi",Vector2i(1920,1080))
 	await map_flow("res://scenes/maps/qinglanzong.tscn","base.map.quyu.qinglanzong.point.n05","qinglan",Vector2i(2560,1440))
 	print("TALISMAN ENHANCEMENT UI: %d checks, %d failures"%[checks,failures])
-	quit(1 if failures else 0)
+	root.get_node("UiButtonAudio").player.stop()
+	await create_timer(0.15).timeout
+	quit.call_deferred(1 if failures else 0)

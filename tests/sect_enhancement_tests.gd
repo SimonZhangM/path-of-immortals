@@ -2,13 +2,12 @@ extends "res://tests/fixtures/shop_test_base.gd"
 
 const Model = preload("res://scripts/map/map_enhancement_model.gd")
 const Transaction = preload("res://scripts/map/map_enhancement_transaction.gd")
-const PanelScript = preload("res://scripts/map/map_enhancement_panel.gd")
 const SaveSlots = preload("res://scripts/entry/save_slot_policy.gd")
 const QinglanQuest = preload("res://scripts/quests/qinglan_departure_quest.gd")
 const MountainQuests = preload("res://scripts/quests/mountain_side_quests.gd")
 const RiverQuest = preload("res://scripts/quests/river_quest.gd")
-const LegacyCombatFixture = preload("res://tests/legacy_combat_fixture.gd")
 const OUT := "res://artifacts/sect-enhancement-20261130/"
+var save_directory := ""
 const ARTIFACT := "base.map_item.t01_0020"
 const TALISMAN := "base.map_item.talisman_bifengfu"
 var baseline: MapLoadoutState
@@ -61,7 +60,7 @@ func atomic_boundaries() -> void:
 	for args in [["sect.main.0","sect.main.1"],["sect.main.1"],["sect.main.1","scope."+TALISMAN]]:
 		check(not Transaction.execute(state,"sect.main.0",args,material,0,"","sect").is_empty(),"invalid auxiliaries rejected")
 		check(state.snapshot()==before,"invalid auxiliaries atomic")
-	check(not Transaction.execute(state,"sect.main.0",["sect.main.1","sect.main.2"],material,0,OUT+"missing/save.json","sect").is_empty(),"failed save rejected")
+	check(not Transaction.execute(state,"sect.main.0",["sect.main.1","sect.main.2"],material,0,save_directory+"missing/save.json","sect").is_empty(),"failed save rejected")
 	check(state.snapshot()==before,"failed save does not debit")
 	state.spirit_stones = 0
 	before = state.snapshot()
@@ -108,21 +107,22 @@ func map_flow(scene_path: String, point: String, label: String, resolution: Vect
 	var map = load(scene_path).instantiate()
 	map.inventory_save_path = ""
 	map.defer_map_music = true
+	map.defer_optional_views = true
 	root.add_child(map)
 	map.set_process(false)
 	await settle()
 	check(map.startup_error.is_empty(),label+" actual map loads")
 	if not map.startup_error.is_empty(): map.queue_free(); return
 	fixture(map.loadout)
-	map.inventory_save_path = OUT+label+"-save.json"
+	map.inventory_save_path = save_directory+label+"-save.json"
 	map.travel.current_node_id = point
 	map.travel.mode = "idle"
 	check(map._try_start_event(point,"click",true),label+" shop opens")
 	await settle()
-	var dialog: MapShopDialog = map.shop_dialog
+	var dialog = map.shop_dialog
 	var panel: Control = dialog.crafting_panel
 	check(dialog.conversing and dialog.conversation_view.canvas.has_node("ShopCraftTab"),label+" fourth tab on conversation page")
-	var talk: MapClinicDialog = dialog.conversation_view
+	var talk = dialog.conversation_view
 	check(talk.inner_frame.visible and talk.inner_frame.z_index>talk.illustration.z_index,label+" conversation frame over expanded image")
 	check(talk.illustration.get_rect().is_equal_approx(Rect2(44,50,747 * talk.illustration.texture.get_size().aspect(),747)),label+" expanded conversation image")
 	await capture(label+"-chat")
@@ -179,6 +179,10 @@ func map_flow(scene_path: String, point: String, label: String, resolution: Vect
 	await settle()
 
 func run() -> void:
+	save_directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if save_directory.is_empty():
+		quit(1)
+		return
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
@@ -188,19 +192,28 @@ func run() -> void:
 	baseline = MapLoadoutStore.create_state(registry,registry.get_board("base.board.bag")).state
 	atomic_boundaries()
 	await map_flow("res://scenes/maps/qingshizhen.tscn","base.map.quyu.qingshizhen.point.n01","qingshizhen",Vector2i(1920,1080))
+	save_directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if save_directory.is_empty():
+		quit(1)
+		return
 	await map_flow("res://scenes/maps/qinglanzong.tscn","base.map.quyu.qinglanzong.point.n05","qinglanzong",Vector2i(2560,1440))
 	await review_5_08_regressions()
 	print("SECT ENHANCEMENT: %d checks, %d failures"%[checks,failures])
 	baseline = null
 	registry = null
 	await settle()
-	quit(1 if failures else 0)
+	root.get_node("UiButtonAudio").player.stop()
+	await create_timer(0.15).timeout
+	quit.call_deferred(1 if failures else 0)
 
 func review_5_08_regressions() -> void:
 	# 1. Warm jade stages 0/1/2 live BattleSimulation & mortal key_item protection (warm_jade & guide stone).
-	var sim_reg: ContentRegistry = LegacyCombatFixture.SampleRegistry.new()
+	var sim_reg: ContentRegistry = ContentRegistry.new()
 	check(sim_reg.load_base_content(), "5-08 sim registry")
-	var sim_state: MapLoadoutState = MapLoadoutStore.create_state(sim_reg, sim_reg.get_board("base.board.bag")).state
+	var created := MapLoadoutStore.create_state(sim_reg, sim_reg.get_board("base.board.bag"))
+	check(created.error.is_empty(), "warm jade catalog: " + created.error)
+	if not created.error.is_empty(): return
+	var sim_state: MapLoadoutState = created.state
 	var expected_wj := [[6000000, 4, 5], [5500000, 5, 6], [5000000, 6, 7]]
 	for stage in 3:
 		var ch: Dictionary = sim_state.registry.get_character("base.character.chen_yu").duplicate(true)
@@ -209,7 +222,7 @@ func review_5_08_regressions() -> void:
 		p.inventory = InventoryState.new(sim_state.registry, Vector2i(4, 4))
 		p.inventory.put(sim_state._unit("sim.wj", "base.map_item.warm_jade", {"sim.wj": stage}), Vector2i.ZERO)
 		p.inventory.add_item("sim.w", "base.map_item.t01_0005", Vector2i(3, 0))
-		var eraw: Dictionary = sim_state.registry.get_enemy("base.enemy.wild_dog").duplicate(true)
+		var eraw: Dictionary = sim_state.registry.get_enemy(GameManager.ENEMY_ID).duplicate(true)
 		eraw.max_hp = 100000
 		var sim := BattleSimulation.new([p], [PartyMemberState.new(eraw, sim_state.registry)], sim_state.registry)
 		check(sim.start(), "warm jade sim starts s%d" % stage)
@@ -249,7 +262,8 @@ func review_5_08_regressions() -> void:
 	check(not Model.matching_auxiliaries(m_state, qa_rec, "sect").any(func(r): return r.unit_id == "m.tgs"), "mortal guide stone excluded as aux")
 	check(Model.matching_auxiliaries(m_state, tgs_rec, "sect").size() == 2, "mortal guide stone matches qingaiyaonang aux")
 
-	var preview_panel := PanelScript.new()
+	var panel_script = load("res://scripts/map/map_enhancement_panel.gd")
+	var preview_panel = panel_script.new()
 	preview_panel.size = Vector2(1474, 840)
 	root.add_child(preview_panel)
 	preview_panel.configure(m_state, "sect")
@@ -275,8 +289,8 @@ func review_5_08_regressions() -> void:
 		var row_box: HBoxContainer = preview_panel.attribute_rows.get_child(row_idx)
 		var lbl: String = row_box.get_child(0).text
 		var col: Color = row_box.get_child(3).get_theme_color("font_color")
-		if lbl == "每次触发灵力消耗": check(col == PanelScript.GOLD, "hanshuizhu 0->1 spirit cost increase uses GOLD")
-		else: check(col == PanelScript.ENOUGH, "hanshuizhu 0->1 positive upgrade uses ENOUGH: " + lbl)
+		if lbl == "每次触发灵力消耗": check(col == panel_script.GOLD, "hanshuizhu 0->1 spirit cost increase uses GOLD")
+		else: check(col == panel_script.ENOUGH, "hanshuizhu 0->1 positive upgrade uses ENOUGH: " + lbl)
 	preview_panel.open_picker(0)
 	preview_panel._confirm_selection(Model.bag_units(m_state, false, "sect").filter(func(r): return r.unit_id == "m.hsz1")[0])
 	await process_frame
@@ -285,7 +299,7 @@ func review_5_08_regressions() -> void:
 		var lbl: String = row_box.get_child(0).text
 		var col: Color = row_box.get_child(3).get_theme_color("font_color")
 		if lbl == "每次触发灵力消耗": check(col == Color("f8ecc8"), "hanshuizhu 1->2 unchanged spirit cost uses cream")
-		else: check(col == PanelScript.ENOUGH, "hanshuizhu 1->2 positive upgrade uses ENOUGH: " + lbl)
+		else: check(col == panel_script.ENOUGH, "hanshuizhu 1->2 positive upgrade uses ENOUGH: " + lbl)
 	preview_panel.queue_free()
 
 func verify_qingshizhen_substitute(qs_map: Node) -> void:
@@ -345,8 +359,7 @@ func verify_qinglanzong_gate_and_persistence(ql_map: Node) -> void:
 	for i in 10: o_snap.owned_units["q.cly.%d" % i] = "base.material.culingyu"
 	check(ql_state.restore(o_snap, true).is_empty() and ql_map._try_start_event("base.map.quyu.qinglanzong.point.n05", "click", true), "qinglanzong N05 opens after residence")
 	await settle()
-	var quick_abs := ProjectSettings.globalize_path(SaveSlots.quick_path())
-	if FileAccess.file_exists(quick_abs): DirAccess.remove_absolute(quick_abs)
+	check(not FileAccess.file_exists(SaveSlots.quick_path()), "fresh checkpoint before sect enhancement")
 	check(Transaction.execute(ql_state, "q.tgs", ["q.qa1", "q.qa2"], "base.material.culingyu", 0, ql_save, "sect").is_empty(), "qinglanzong stage 0->1 commits")
 	check(not ql_state.achievements.get("sets", {}).get("enhanced_kinds", {}).has("base.map_item.training_guide_stone"), "stage 0->1 does not credit enhanced_kinds")
 	check(Transaction.execute(ql_state, "q.tgs", ["q.qa3"], "base.material.culingyu", 1, ql_save, "sect").is_empty(), "qinglanzong stage 1->2 commits")

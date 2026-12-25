@@ -64,6 +64,7 @@ func run() -> void:
 	merchant.line = MerchantRoadQuest.data.scenes.shop_return.lines.size()-1
 	merchant.location = MerchantRoadQuest.data.shop.duplicate(true)
 	merchant.reward_pending = true
+	fixture.map_location = MerchantRoadQuest.data.shop.duplicate(true)
 	check(state.restore(fixture).is_empty(),"merchant ending before settlement fixture")
 	check(not Bounty.available(state) and not Bench.available(state),"rescue and return alone do not unlock before side two ends")
 	check(MerchantRoadQuest.command(state,path,"accept").is_empty(),"finish side two through actual reward transaction")

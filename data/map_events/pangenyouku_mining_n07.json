@@ -7,7 +7,7 @@
   "item_id": "base.material.culingyu",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-pangenyouku-shiliangyumai.png",
-    "description": "石梁下散着新落的碎块，断面露出一线粗灵玉，顺着石纹还能找到更多。",
+    "description": "石梁下散着碎岩，断面上露出一线粗灵玉。",
     "notes": {
       "base.gathering.mining_shallow": "轻敲松动的石皮，\n取出表层粗灵玉。",
       "base.gathering.mining_vein": "沿着玉脉开凿，\n剥下成块的玉料。",

@@ -27,10 +27,11 @@ var open_button: TextureButton
 var open_label: Label
 var error_label: Label
 var _geometry: Array[Control] = []
-var _kai_font := SystemFont.new()
-var _title_font := SystemFont.new()
+var _kai_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _title_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
 var _open_font := FontVariation.new()
 var _busy := false
+var _chest_fx: Node2D
 
 func _init(result_stage := false) -> void:
 	name = "MapChestObservationDialog"
@@ -38,10 +39,7 @@ func _init(result_stage := false) -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	hide()
-	_kai_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_title_font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
-	var fangsong := SystemFont.new()
-	fangsong.font_names = PackedStringArray(["FangSong", "仿宋", "STFangsong", "serif"])
+	var fangsong := preload("res://scripts/ui/ui_fonts.gd").fangsong()
 	_open_font.base_font = fangsong
 	_open_font.variation_embolden = 0.8
 	var shade := ColorRect.new()
@@ -123,6 +121,18 @@ func _init(result_stage := false) -> void:
 	error_label = _label("", Rect2(850, 820, 562, 22) if result_stage else Rect2(850, 669, 562, 20), 16, true)
 	error_label.add_theme_color_override("font_color", Color("ffb9a8"))
 	resized.connect(_layout)
+	hidden.connect(_clear_chest_fx)
+
+func _clear_chest_fx() -> void:
+	if is_instance_valid(_chest_fx):
+		_chest_fx.stop()
+		_chest_fx = null
+
+func _show_chest_fx(event: Dictionary, result: bool) -> void:
+	if not result and not preload("res://scripts/settings/game_settings.gd").value("ui_particles", true): return
+	_chest_fx = preload("res://scripts/map/chest_fx/chest_light.gd").new()
+	add_child(_chest_fx)
+	_chest_fx.attach(self,event,result)
 
 func _place(control: Control, rect: Rect2) -> void:
 	control.set_meta("source_rect", rect)
@@ -150,6 +160,7 @@ func _label(text: String, rect: Rect2, font_size: int, centered := false) -> Lab
 	return label
 
 func present(event: Dictionary) -> void:
+	_clear_chest_fx()
 	var copy: Dictionary = event.observation
 	heading.text = copy.location_name
 	location_description.text = copy.location_description
@@ -163,6 +174,7 @@ func present(event: Dictionary) -> void:
 	set_busy(false)
 	show()
 	_layout()
+	_show_chest_fx(event,false)
 
 func _set_hover(hovered: bool) -> void:
 	open_label.add_theme_color_override("font_color", Color.BLACK if hovered and not _busy else Color.WHITE)

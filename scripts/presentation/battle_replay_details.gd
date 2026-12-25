@@ -17,17 +17,21 @@ const EXTRA := {
 	"spirit_restored_direct": [4, "直接回灵"], "spirit_restored_periodic": [4, "持续回灵"]
 }
 
-static func primary_metric(item: ItemData) -> String:
+static func primary_metric(item: ItemData, metrics: Dictionary = {}) -> String:
 	var configured: String = item.combat.get("replay_primary", "")
 	if Format.METRICS.has(configured): return configured
-	if Format.profile(item) == "buff" and item.effects.any(func(effect): return effect.effect == "cleanse_toxin"):
-		return "status_removed"
 	match Format.profile(item):
+		"cooldown": return Format.cooldown_key(item, metrics)
+		"reduction": return "armor_reduced"
+		"mitigation": return "damage_mitigated"
+		"cleanse": return "status_removed"
+		"passive": return "passive"
 		"attack": return "damage_total"
 		"armor": return "armor_granted"
 		"shield": return "shield_absorbed"
 		"debuff": return "debuff_apply"
 		"recovery":
+			if Format.equipment(item).get("action") == "stamina" or Format.talisman_op(item).begins_with("passive_"): return "stamina_restored"
 			var resources: Array = []
 			for effect: Dictionary in item.effects:
 				if effect.effect.begins_with("restore"):
@@ -43,13 +47,22 @@ static func primary_metric(item: ItemData) -> String:
 	return "buff_apply"
 
 static func share(item: ItemData, row: Dictionary, snapshot: Dictionary) -> Dictionary:
-	return metric_share(primary_metric(item), row, snapshot)
+	return metric_share(primary_metric(item, row.get("metrics", {})), row, snapshot)
 
 static func shares(item: ItemData, row: Dictionary, snapshot: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = [share(item, row, snapshot)]
+	var metrics: Dictionary = row.get("metrics", {})
+	if result[0].key != "armor_reduced" and (Format.reduces_armor(item) or metrics.get("armor_reduced", 0) > 0):
+		result.append(metric_share("armor_reduced", row, snapshot))
+		return result
+	if Format.profile(item) == "cooldown":
+		for key: String in Format.COOLDOWNS:
+			if key != result[0].key and metrics.get(key, 0) > 0: result.append(metric_share(key, row, snapshot))
+		return result
 	if Format.profile(item) != "recovery": return result
 	var resources: Array = item.combat.get("periodic_restore", {}).get("resources", {}).keys()
 	if item.combat.get("opcode") == "heal": resources.append("hp")
+	if Format.talisman_op(item) == "passive_resource_after_heal": resources.append("spirit")
 	var statuses: Array = item.combat.get("statuses", []).duplicate()
 	for effect: Dictionary in item.effects:
 		if effect.effect.begins_with("restore"):
@@ -72,7 +85,7 @@ static func metric_share(key: String, row: Dictionary, snapshot: Dictionary) -> 
 	var total := -1.0
 	if side >= 0 and side < totals.size(): total = float(totals[side].get(key, 0))
 	var value := float(row.get("metrics", {}).get(key, 0))
-	var caption: String = {"damage_total":"伤害", "hp_restored":"气血恢复", "stamina_restored":"体力恢复", "spirit_restored":"灵力恢复", "armor_granted":"补甲", "shield_absorbed":"护盾承伤", "buff_apply":"增益施加", "debuff_apply":"减益施加", "status_removed":"主动解除"}.get(key, "贡献")
+	var caption: String = {"passive":"常驻效果", "cooldown_shortened":"缩短冷却", "cooldown_delayed":"延后冷却", "armor_reduced":"削减护甲", "damage_mitigated":"减伤", "damage_total":"伤害", "hp_restored":"气血恢复", "stamina_restored":"体力恢复", "spirit_restored":"灵力恢复", "armor_granted":"补甲", "shield_absorbed":"护盾承伤", "buff_apply":"增益施加", "debuff_apply":"减益施加", "status_removed":"主动解除"}.get(key, "贡献")
 	var percent := "—"
 	if total > 0:
 		percent = "<0.1%" if value > 0 and value / total < 0.001 else "%.1f%%" % (value / total * 100)
@@ -82,7 +95,11 @@ static func icon_path(key: String) -> String:
 	var number: int = EXTRA[key][0] if EXTRA.has(key) else Format.METRICS.get(key, [0, ""])[0]
 	return "res://assets/UI-battle-icon-%02d.webp" % number if number > 0 else ""
 
-static func metric_row(key: String, value: float, primary := false) -> Dictionary:
+static func metric_row(key: String, value: float, primary := false, metrics: Dictionary = {}) -> Dictionary:
+	if key == "passive": return {"key":key, "label":"常驻效果", "value":"不计施加次数", "icon":"", "primary":true}
+	if key in Format.COOLDOWNS:
+		var text := "%d次 · %s" % [metrics.get(key + "_count", 0), Format.seconds(value)]
+		return {"key":key, "label":Format.METRICS[key][1], "value":text, "icon":icon_path(key), "primary":primary}
 	var caption: String = EXTRA[key][1] if EXTRA.has(key) else Format.METRICS[key][1]
 	if key == "damage_total": caption = "总伤害"
 	if key == "rotation": caption = "发动次数"
@@ -92,8 +109,8 @@ static func metric_row(key: String, value: float, primary := false) -> Dictionar
 static func rows(item: ItemData, row: Dictionary, registry: ContentRegistry, snapshot: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var metrics: Dictionary = row.get("metrics", {})
-	var primary := primary_metric(item)
-	result.append(metric_row(primary, float(metrics.get(primary, 0)), true))
+	var primary := primary_metric(item, metrics)
+	result.append(metric_row(primary, float(metrics.get(primary, 0)), true, metrics))
 	var ordered: Array = []
 	match Format.profile(item):
 		"attack": ordered = ["attack_hits", "attack_crits", "attack_misses", "attack_immune"]
@@ -102,7 +119,8 @@ static func rows(item: ItemData, row: Dictionary, registry: ContentRegistry, sna
 		"shield": ordered = ["shield_generated", "shield_absorbed", "absorbed_barrier", "absorbed_thunder_shield", "absorbed_sword_screen", "shield_discarded"]
 		"buff": ordered = ["buff_apply", "damage_assist", "damage_mitigated"]
 		"debuff": ordered = ["debuff_apply", "damage_total"]
-	ordered.append_array(["rotation", "stamina_spent", "spirit_spent", "trigger"])
+	ordered.append_array(["armor_reduced", "cooldown_shortened", "cooldown_delayed"])
+	ordered.append_array(["rotation", "hp_spent", "stamina_spent", "spirit_spent", "trigger"])
 	ordered.append_array(["damage_total", "damage_direct", "damage_status", "damage_counter", "hp_restored", "stamina_restored", "spirit_restored", "armor_granted", "shield_generated", "shield_absorbed", "buff_apply", "debuff_apply", "damage_assist", "damage_mitigated", "stamina_drained", "spirit_drained"])
 	var effects: Dictionary = row.get("effect_stats", {})
 	var shown := {primary: true}
@@ -116,7 +134,7 @@ static func rows(item: ItemData, row: Dictionary, registry: ContentRegistry, sna
 			var covered := 0.0
 			for effect: Dictionary in effects.values(): covered += float(effect.get("metrics", {}).get(key, 0))
 			if is_equal_approx(covered, float(metrics.get(key, 0))): continue
-		result.append(metric_row(key, float(metrics.get(key, 0))))
+		result.append(metric_row(key, float(metrics.get(key, 0)), false, metrics))
 	for resource in ["hp", "stamina", "spirit"]:
 		var direct_key: String = resource + "_restored_direct"
 		var periodic_key: String = resource + "_restored_periodic"

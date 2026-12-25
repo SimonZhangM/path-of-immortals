@@ -21,7 +21,7 @@ func verify_prices(state: MapLoadoutState, shop: MapShop) -> void:
 	var weapon_rows := shop.products("weapon")
 	var armor_rows := shop.products("armor")
 	check(weapon_rows.size()==9,"general shop weapon catalog count")
-	check(armor_rows.size()==19 and armor_rows.all(func(r): return state.records[r.item_id].get("armor_type","")=="轻甲"),"general shop pure light armor catalog")
+	check(armor_rows.size()==26 and armor_rows.all(func(r): return state.records[r.item_id].get("armor_type","")==("轻甲" if state.records[r.item_id].subcategory=="身甲" else "")),"general shop light bodies and untyped accessories")
 	# shop_trade_rules_tests checks every venue and its live product quotes.
 	for row: Dictionary in shop.products():
 		check(not row.has("preview_buy_price"), "no preview price "+row.item_id)
@@ -212,7 +212,7 @@ func verify_clj_5_04_regressions(map: Node, dialog: Control, shop: MapShop) -> v
 	var before_enh: Dictionary = state.snapshot()
 	await click(dialog.buy_button)
 	check(dialog.sale_confirmation.visible,"+1 sale opens tiny confirmation dialog")
-	check(dialog.sale_confirmation.backing.texture.atlas.resource_path.ends_with("UI-jiaohu-size-tiny.webp"),"confirmation uses tiny dialog art")
+	check(dialog.sale_confirmation.backing.texture.atlas.resource_path.ends_with("UI-jiaohu-size-tiny.png"),"confirmation uses tiny dialog art")
 	check(dialog.sale_confirmation.message.text=="确定卖出青石短剑（强化+1）吗？","exact +1 confirmation copy: "+dialog.sale_confirmation.message.text)
 	check(state.snapshot()==before_enh,"opening confirmation does not mutate state")
 	await click(dialog.sale_confirmation.cancel_button)

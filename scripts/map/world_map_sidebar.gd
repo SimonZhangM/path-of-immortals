@@ -21,8 +21,7 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_IGNORE
 	position = Vector2(1908,116)
 	size = Vector2(442,1250)
-	var song := SystemFont.new()
-	song.font_names = PackedStringArray(["SimSun","宋体","Noto Serif CJK SC","serif"])
+	var song := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	var regular: Font = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 	location_name = _label("LocationName",Rect2(22,17,398,72),song,48,GOLD)
 	location_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

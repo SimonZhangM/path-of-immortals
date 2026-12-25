@@ -94,7 +94,14 @@ func check_choice() -> void:
 	check(not dialog.visible and site.selected_ids == [METAL] and site.pending_ids == [WATER], "one-slot replacement queues for tomorrow")
 	await click(panel.technique_slot)
 	check(dialog.selected_ids == [WATER], "reopening shows tomorrow's choice")
-	await click(dialog.cancel_button)
+	for step in 3:
+		var cancel := InputEventKey.new()
+		cancel.keycode = KEY_ESCAPE
+		cancel.pressed = step != 2
+		cancel.echo = step == 1
+		root.push_input(cancel,true)
+		await process_frame
+	check(not dialog.visible and panel.visible and site.active and site.pending_ids==[WATER], "held Escape closes only the choice and keeps the pending plan")
 	for paused in [false,true]:
 		site.set_paused(paused, 0)
 		await click(panel.board_button)
@@ -123,13 +130,20 @@ func check_choice() -> void:
 	await click(card(dialog,WATER))
 	await click(dialog.confirm_button)
 	check(not dialog.visible and site.waiting_for_books and site.paused and site.pending_ids.is_empty(), "removing the full book accepts an empty selection and pauses")
-	map._close_cultivation()
+	var close := InputEventKey.new()
+	close.keycode = KEY_ESCAPE
+	close.pressed = true
+	root.push_input(close,true)
+	check(not panel.visible and not site.active, "a separate Escape still closes cultivation")
 
 func check_payments(scenario: String) -> void:
 	var raw := fixture(5)
 	var command := scenario == "command"
 	var spell := "base.spell.metal_06" if command else "base.spell.metal_08"
 	raw.learning.learned[COMMAND_BOOK].level = 7
+	# The starter bag returns higher-grade weapons and spells to storage on restore.
+	raw.board_id = "base.board.qinglan_6"
+	raw.owned_units["board6"] = "base.map_item.qinglan_board_6"
 	raw.owned_units["spell"] = spell
 	raw.placements = [{"instance_id":"spell","item_id":spell,"cell":[0,2]}]
 	if scenario != "no_weapon":
@@ -142,13 +156,21 @@ func check_payments(scenario: String) -> void:
 	raw.growth.resources.hp = 1000
 	raw.growth.budget = 1170 if scenario == "cap" else 0
 	if not load_fixture(raw): return
+	for entry: Dictionary in raw.placements:
+		var equipped := state.inventory.get_instance(entry.instance_id)
+		check(equipped.get("item_id") == entry.item_id, "payment fixture equipped " + entry.item_id)
+		if equipped.is_empty(): return
 	var site := MapCultivationSession.new()
 	var direct := scenario in ["breakthrough","last_cast"]
 	site.direct_resource_cultivation = direct
 	site.enforce_daily_cap = not direct
 	var path := "user://cultivation-paid-"+scenario+".json"
 	check(site.begin(map.event_registry.events[SITE],"balanced",5,0) and site.bind(state,map.player_status,path), "start payment scenario "+scenario)
-	check(site.select_books([METAL,WATER]), "select two eligible books")
+	if direct:
+		# Breakthrough has no two-slot cultivation site. Reject the pair without losing the primary.
+		check(not site.select_books([METAL,WATER]) and site.selected_ids == [METAL], "direct resource scenario retains one primary: "+scenario)
+	else:
+		check(site.select_books([METAL,WATER]), "select two eligible books at N32: "+scenario)
 	site.set_paused(false,0)
 	if scenario=="last_cast": site.simulation.remaining_payment_cents=1
 	if scenario != "no_weapon":

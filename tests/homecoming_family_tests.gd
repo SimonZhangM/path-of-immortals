@@ -29,6 +29,68 @@ func open_home() -> void:
 	check(map.event_state.phase=="clinic" and map.clinic_dialog.visible,"shared ordinary conversation popup")
 	check(map.clinic_dialog.library!=null,"mother library loaded")
 
+func verify_pending_visit(controller: Node) -> void:
+	var village: String = HomecomingQuest.data.home.map_id
+	var point := village+".point.n04"
+	check(map._save_loadout(true).is_empty(),"save the interrupted conversation")
+	var committed: int = map._saved_loadout_revision
+	check(state.visit_map_point(village,point),"pending discovery")
+	controller.begin("reunion")
+	check(map.event_state.line_index==3 and map._saved_loadout_revision==committed,"reopening the same cursor does not acknowledge a save")
+	check(map._save_loadout().is_empty() and point in Files.read(path).map_visited.get(village,[]),"ordinary save includes the new discovery")
+
+func reply_key(code: Key) -> void:
+	for down in [true,false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = down
+		root.push_input(event,true)
+
+func answer_mother() -> void:
+	var row: HBoxContainer = map.homecoming_story_controller.reply_row
+	if row==null:
+		check(false,"mother's question opens a row")
+		return
+	await settle()
+	check(row.visible and row.get_child_count()==3 and row.get_child(0).has_focus(),"three choices, first focused")
+	var snapshot := state.snapshot()
+	var expected := {"help":"找大夫","travel":"好几座山","father":"捎信给你"}
+	for key: String in expected:
+		var branch: MapLoadoutState = MapLoadoutStore.candidate(state).state
+		var file := directory+key+".json"
+		check(HomecomingQuest.command(branch,file,"choose",key).is_empty(),"choose "+key)
+		check(MapLoadoutStore.load_into(branch,file).is_empty() and HomecomingQuest.story(branch).motive==key,"reply survives reload "+key)
+		var scene := HomecomingQuest.event("guidance",branch)
+		var answer: Dictionary = scene.replies[key]
+		check(scene.lines.slice(8,8+answer.lines.size())==answer.lines and scene.lines[8+answer.lines.size()].contains("薄册"),"only the chosen response leads to the book")
+		check(scene.lines[int(scene.reward_after_line)].contains("导引石"),"receipt follows the gift "+key)
+		var farewell: String = QinglanDepartureQuest.event("mother",branch).lines[9]
+		check(expected[key] in farewell and farewell.ends_with("真有难处，别只挑好听的说。"),"farewell reflects "+key)
+		check(not HomecomingQuest.command(branch,file,"choose",key).is_empty(),"cannot choose twice")
+	check(not HomecomingQuest.command(state,path,"advance").is_empty() and not HomecomingQuest.command(state,path,"choose","bogus").is_empty(),"no default answer through advance or invalid choice")
+	reply_key(KEY_LEFT)
+	check(row.get_child(2).has_focus(),"left wraps to third")
+	reply_key(KEY_RIGHT)
+	reply_key(KEY_RIGHT)
+	reply_key(KEY_RIGHT)
+	reply_key(KEY_ESCAPE)
+	check(map.is_system_menu_open() and not row.can_process(),"Escape pauses the choice")
+	map.system_menu_controller.close()
+	await settle()
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	root.push_input(right,true)
+	right.pressed = false
+	root.push_input(right,true)
+	check(row.get_child(2).has_focus() and state.snapshot()==snapshot,"right-click and menu preserve third focus without answering")
+	map.inventory_save_path = directory+"missing/fail.json"
+	reply_key(KEY_SPACE)
+	check(row.visible and state.snapshot()==snapshot and map.dialogue.error_label.visible,"failed reply stays actionable")
+	map.inventory_save_path = path
+	reply_key(KEY_SPACE)
+	check(not row.visible and HomecomingQuest.story(state).motive=="father" and HomecomingQuest.story(state).line==8,"space selects exactly one response")
+
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/homecoming-family-20261103/run-%d/"%Time.get_ticks_usec()
@@ -76,6 +138,7 @@ func run() -> void:
 	await shot("mother-reunion")
 	await switch_to("baishacun",5)
 	check(HomecomingQuest.story(state).line==3,"reunion cursor resumes")
+	verify_pending_visit(map.homecoming_story_controller)
 	finish_active_dialogue()
 	check(HomecomingQuest.story(state).home_reunited,"home reunion and letter delivery recorded")
 	check(map.dialogue.picture.visible and map.dialogue.background.visible,"picture and dialogue remain together while exiting")
@@ -137,8 +200,11 @@ func run() -> void:
 	await switch_to("baishacun",5)
 	check(HomecomingQuest.story(state).active=="guidance" and HomecomingQuest.story(state).line==2,"fifth-scene interruption resumes saved line")
 	await shot("fifth-standalone-dialogue")
-	for step in HomecomingQuest.data.scenes.guidance.lines.size()+1:
-		if HomecomingQuest.story(state).line==HomecomingQuest.data.scenes.guidance.lines.size()-1: break
+	for i in 5: map._advance_dialogue()
+	await answer_mother()
+	var last: int = HomecomingQuest.event("guidance",state).lines.size()-1
+	for step in last+2:
+		if HomecomingQuest.story(state).line==last: break
 		if HomecomingQuest.story(state).reward_pending: map._accept_reward()
 		else: map._advance_dialogue()
 	var before := state.snapshot()
@@ -150,7 +216,9 @@ func run() -> void:
 	check(state.growth==growth,"talking does not award cultivation")
 	check(not map.event_state.is_active() and not map.travel.paused,"fifth ends to free exploration")
 	check(not HomecomingQuest.guidance_available(state),"completed fifth never repeats")
-	await create_timer(0.25).timeout
+	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
+	await process_frame
+	check(map.can_use_region_header_action(),"map controls return once the picture closes")
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(HomecomingQuest.ID)
 	check(map.task_screen.detail_body.people_slots.get_child(0).get_child(0).get_child(0).texture.resource_path=="res://assets/ui-portrait-npc-linwanqing.webp","task portrait uses mother asset")

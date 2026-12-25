@@ -6,7 +6,7 @@ import html
 import json
 import shutil
 from PIL import Image
-from build_low_grade_additions import ROOT, SOURCE, read, write, art_filename
+from build_low_grade_additions import ROOT, SOURCE, read, art_filename
 
 OUT = ROOT / 'output/imagegen/物品汇总/低品级增补_20261118'
 def sha(p): return hashlib.sha256(p.read_bytes()).hexdigest()
@@ -58,7 +58,8 @@ def main():
         for r in manifest:
             for k,v in old.get(r['code'],{}).items():
                 if k.startswith('download'): r[k]=v
-    write(previous,dict(date='2026-11-18',generator='built-in image_gen',export_scale=.5,items=manifest))
+    record = dict(date='2026-11-18',generator='built-in image_gen',export_scale=.5,items=manifest)
+    previous.write_text(json.dumps(record, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     cards=[]
     for r in manifest:
         relative=Path(r['original']).relative_to(OUT).as_posix()

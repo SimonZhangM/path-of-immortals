@@ -2,6 +2,7 @@ extends Control
 ## Fixed-size artwork shared by all map shortcut descriptions.
 const SettingsInput = preload("res://scripts/settings/settings_input.gd")
 const Settings = preload("res://scripts/settings/game_settings.gd")
+const KEY_FONT_SIZE := 14
 const ART_SCALE := 0.8 * 0.9
 const POINTER_CENTER := Vector2(1, 49) * ART_SCALE
 var title_label: Label
@@ -44,9 +45,7 @@ func _ready() -> void:
 	title_row.add_theme_constant_override("separation", 10)
 	rows.add_child(title_row)
 	title_label = Label.new()
-	var serif := SystemFont.new()
-	serif.font_names = PackedStringArray(["SimSun", "宋体"])
-	serif.font_weight = 700
+	var serif := preload("res://scripts/ui/ui_fonts.gd").simsun(700)
 	var bold := FontVariation.new()
 	bold.base_font = serif
 	bold.variation_embolden = 0.8
@@ -55,7 +54,7 @@ func _ready() -> void:
 	title_label.add_theme_color_override("font_color", Color("f3dca1"))
 	title_row.add_child(title_label)
 	shortcut_label = Label.new()
-	shortcut_label.add_theme_font_size_override("font_size", 14)
+	shortcut_label.add_theme_font_size_override("font_size", KEY_FONT_SIZE)
 	shortcut_label.add_theme_color_override("font_color", Color("f3dca1"))
 	shortcut_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	shortcut_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -87,6 +86,15 @@ func present(entry: Dictionary) -> void:
 
 func _layout_content() -> void:
 	if rows == null: return
+	if shortcut_label.visible and content.size.x > 0:
+		var available := floorf(content.size.x) - title_label.get_combined_minimum_size().x
+		available -= title_label.get_parent().get_theme_constant("separation")
+		available -= shortcut_label.get_theme_stylebox("normal").get_minimum_size().x
+		var font := shortcut_label.get_theme_font("font")
+		var pixels := KEY_FONT_SIZE
+		while pixels > 10 and font.get_string_size(shortcut_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > available:
+			pixels -= 1
+		shortcut_label.add_theme_font_size_override("font_size", pixels)
 	rows.size = Vector2(content.size.x, rows.get_combined_minimum_size().y)
 	rows.position = Vector2.ZERO
 	rows.queue_sort()

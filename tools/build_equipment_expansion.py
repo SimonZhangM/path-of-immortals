@@ -4,9 +4,15 @@ import json
 import re
 from copy import deepcopy
 from equipment_resource_costs import apply_record, apply_recipe
+from build_equipment_description_review import proposed
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT=Path(__file__).resolve().parents[1]
-def read(p): return json.loads((ROOT/p).read_text(encoding='utf-8-sig'))
-def write(p,v): (ROOT/p).write_text(json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+def read(p): return json.loads(batch.read_text(ROOT/p, encoding='utf-8-sig'))
+def write(p,v): batch.stage(ROOT/p, json.dumps(v,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 review=read('docs/sources/equipment-master-review-2026-11-15.json')
 inventory=read('data/maps/inventory_items.json')
 original={x['id']:x for x in inventory}
@@ -17,59 +23,27 @@ material_catalog=read('data/equipment/material_catalog.json')['materials']
 def effect(kind,value,**kwargs): return dict(trigger='on_activate',effect=kind,value=value,**kwargs)
 def player_description(r, code):
     q=r.get('equipment_rules',{});power=q.get('power',0)
+    if r['category'] == 'artifact' or q.get('op') in ('listener', 'conditional', 'cleanse', 'opening_armor'):
+        return '\n'.join(proposed(r)[0])
     texts={
       'yulingjian':'以灵力驱动的窄刃铁剑。','zhenyuezhongchui':'石制重锤，出手缓慢而沉重。',
-      'yinlingfayi':'定期恢复普通灵盾，已满时不累积。','xingyunhutui':'闪避提高3个百分点；同件只取最高值。',
-      'canglingpei':f'战斗中灵力上限提高{q.get("spirit_capacity",0)}，不补充当前灵力；同件只取最高值。',
-      'mingmujing':f'自主武器攻击命中提高{q.get("accuracy",0)*100:g}个百分点；同件只取最高值。',
+      'yinlingfayi':'定期恢复普通灵盾，已满时不累积。','xingyunhutui':f'闪避提高{q.get("evasion",0)*100:g}个百分点；同件只取最高值。',
       'zhuofengjian':'攻击处于灼烧中的敌人时，本次伤害提高25%。',
-      'sandieqiang':'每第三次自主攻击，伤害提高50%。未命中也计次，未能发动不计次。',
-      'yizhengong':'每相邻一件法器，伤害提高10%，最多计2件。',
       'panxijia':'发动前护甲低于上限25%时，本次回甲量提高50%。',
-      'huijidun':f'冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成{power}无属性钝击伤害。反击后重开冷却。',
-      'yaoluohuwan':f'实际使用丹药后回复{power}护甲。同名共用6秒冷却，入阵后先等6秒；满甲也消耗机会。',
-      'jiexipei':'体力低于35%时自动恢复，最多恢复至体力上限的2/3；未满足条件时保持待发。',
-      'chengxinling':'冷却完成后，自动移除自身虚弱。没有虚弱或灵力不足时保持待发。',
-      'chengluping':f'每相邻一件木属性器具，额外回复{power}气血，最多计2件。法术、书籍不计。',
-      'xunxuejingren':'自主攻击命中后回复2气血，每次攻击只触发一次。',
-      'zhaifengdao':'轻巧窄刃，适合紧凑阵盘。','zhenwenshiyin':'命中后有20%概率使敌人虚弱5秒，伤害降低20%；不叠加。',
-      'baoguandun':f'战前上阵时获得{power}护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。',
-      'xuanshajin':'承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。',
-      'liguangyan':'以石砚中蕴藏的土灵攻击敌人。','chisuideng':'以灵力点燃赤髓，发出火属性攻击。',
-      'lixuehu':'消耗气血恢复灵力。灵力已满或扣除后无法存活时不发动。',
-      'xubobi':f'普通灵盾上限提高{q.get("barrier_capacity",0)}，不产生当前灵盾；同件只取最高值。',
-      'fuxilu':'消耗灵力恢复体力，体力已满时不发动。',
+      'zhaifengdao':'轻巧窄刃，适合紧凑阵盘。',
+      'xuanshajin':f'承受的法术型直接攻击伤害降低{q.get("spell_reduction",0):.0%}；不减少持续跳伤，同件只取最高值。',
       'liangyifenren':f'一次攻击依次造成水、火伤害各{power}。共用一次命中与暴击判定。',
-      'taxiqiang':'位于阵盘边缘时，伤害提高20%。',
-      'huixiangong':'未命中后，下次自身冷却缩短2秒，不叠加；不受外部冷却快慢调整，仍会受冻结、禁用等控制。',
       'chenfengfu':'攻击前敌人有护甲时，本次伤害提高40%。',
-      'mingguchui':'自主施放功法法术后充能一次，下次自主锤击伤害提高40%。充能不叠加，未命中也消耗。',
-      'cangfenglinyi':f'自主武器攻击命中并暴击后回复{power}护甲；同名共用6秒冷却，入阵后先等6秒。',
-      'tingyuxiu':f'自主施放功法法术后恢复{power}普通灵盾；同名共用6秒冷却，入阵后先等6秒。',
       'shouyuxue':'位于阵盘角落时，每次额外回复3护甲。',
-      'huichaoruanjia':f'实际受到直接治疗后，将本次恢复量的50%转为普通灵盾，单次最多{power}。不计持续恢复；同名共用4秒冷却，入阵后先等4秒。',
-      'chenshahuyao':'受到攻击前护甲为0时，本次直接伤害降低10%；不减少持续跳伤，同件只取最高值。',
-      'zhaoxizhenxia':'敌人气血低于35%时，本次伤害提高50%。',
-      'luojinzhan':f'使用符箓后追加{power}火属性法术伤害，不暴击；同名共用6秒冷却。',
-      'futingbo':'扣除灵力后锁定敌人，1秒后雷击；落地时判定命中。冻结暂停在途攻击，禁用取消，取消不退费。',
-      'xukexia':f'敌方主动攻击击破普通灵盾后，若仍存活则回复{power}护甲；同名共用8秒冷却，入阵后先等8秒。',
-      'yinbiqi':'上方相邻有防具时，本次额外产生6普通灵盾。',
-      'shoumingtaou':'冷却完成且气血低于25%时自动产生普通灵盾；每人每战同名只能触发一次。',
-      'yunxipan':'消耗体力与灵力恢复气血，气血已满时不发动。',
-      'chenglikou':f'自主武器攻击实际消耗至少4体力后，恢复{power}体力，最多恢复至体力上限的2/3；同名共用6秒冷却，入阵后先等6秒。',
-      'shumaishu':'冷却完成后，自动净化2层毒蚀；没有毒蚀或灵力不足时保持待发。',
-      'dingweiyan':f'上方相邻的一件武器，命中提高{power*100:g}个百分点。同件只取最高值。',
-      'tiaoyuanchi':f'右侧相邻的一件耗体武器自主实练时，追加{power}体力消耗。',
-      'ningxipan':f'上方相邻的一个已习得且耗灵的法术自主实练时，追加{q.get("secondary",0)}灵力消耗。',
-      'jingyangyu':'定期恢复体力与灵力；体力最多恢复至体力上限的2/3，灵力最多恢复至灵力上限的2/3。',
-      'hexigui':f'左侧相邻的一个已习得且耗灵的法术自主实练时，追加体力、灵力消耗各{power}。',
-      'xingxiling':f'每完成4次实际付费的自主武器或已习得法术实练，恢复{power}体力，最多恢复至体力上限的2/3。同名共用计数。',
-      'liuzhenzhan':f'灵力至少为60%时，下方相邻的一个已习得且耗灵的法术自主实练追加{q.get("secondary",0)}灵力消耗。',
+      'chenshahuyao':f'受击前自身护甲为0时，本次物理直接伤害降低{q.get("unarmored_reduction",0):.0%}；不减少持续跳伤，同件只取最高值。',
     }
     lines=[]
     if r.get('training_only'):lines.append('仅在修炼或突破中生效。')
-    lines.append(texts[code])
-    if q.get('op')=='training_support':lines.append('追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。')
+    if r['category'] == 'weapon' and code not in texts:
+        lines.extend(line.split('：', 1)[1] for line in proposed(r)[0]
+                     if line.startswith(('恢复：', '特性：', '减益：', '增益：')))
+    else:
+        lines.append(texts[code])
     if r.get('base_damage') and code not in ['liangyifenren','huijidun','luojinzhan']:lines.append(f'基础伤害{r["base_damage"]}。')
     if r.get('armor_capacity'):lines.append(f'护甲上限+{r["armor_capacity"]}。')
     if r.get('barrier_capacity'):lines.append(f'灵盾上限+{r["barrier_capacity"]}。')
@@ -77,9 +51,9 @@ def player_description(r, code):
         if e['effect'] in ['barrier','restore_armor','restore_instant','restore_capped']:
             resource={'barrier':'普通灵盾','restore_armor':'护甲'}.get(e['effect'],{'hp':'气血','stamina':'体力','spirit':'灵力'}.get(e.get('resource')))
             lines.append(f'每次恢复{e["value"]}{resource}。')
-    if r['cooldown']:lines.append(f'冷却{r["cooldown"]:g}秒。')
     fees=[f'{r[k]:g}{label}' for k,label in [('hp_cost','气血'),('base_stamina_cost','体力'),('spirit_cost','灵力')] if r[k]]
     if fees:lines.append('每次触发消耗'+'、'.join(fees)+'。')
+    if r['cooldown']:lines.append(f'冷却{r["cooldown"]:g}秒。')
     return '\n'.join(lines)
 def compile_item(x,level):
     s=x['stages'][level];v={k:a[level] for k,a in x['stats'].items()};code=x['code']
@@ -90,7 +64,7 @@ def compile_item(x,level):
       enhancement_level=level,icon=original.get(ident,{}).get('icon',template['icon']),card_frame='res://assets/item-level-level'+('2' if x['quality']=='凡品' else '3')+'.webp',
       footprint_columns=x['size'][0],footprint_rows=x['size'][1],element='base.element.'+elements.get(x['element'],'water'),
       rule_version=1,effects=[],base_stamina_cost=s['cost']['stamina'],spirit_cost=s['cost']['spirit'],hp_cost=s['cost']['hp'],cooldown=s['cooldown'],
-      source_location='equipment-master-review-2026-11-15::'+x['review_no'],uses_per_unit=0,subcategory=x['form'],grant_on_start=False,
+      source_location='equipment-master-review-2026-11-15::'+x['review_no'],uses_per_unit=0,subcategory='佩刀' if code=='zhaifengdao' else x['form'],grant_on_start=False,
       material_type=x['material_type'],material_detail=x['material_detail'],required_use_realm_order=0 if x['usable_realm']=='凡人' else 1,
       material_tags=deepcopy(original.get(ident,{}).get('material_tags',x.get('material_tags',[]))),
       art_status=original.get(ident,{}).get('art_status','临时参考图，待最后配图审阅'),art_outline_px=1,authored_description=True,
@@ -114,11 +88,11 @@ def compile_item(x,level):
     for key in ['回甲','普通回甲','周期回甲']:
         if key in v and code!='yaoluohuwan': r['effects'].append(effect('restore_armor',v[key]));r['armor_gain']=v[key]
     if code=='yinlingfayi': r['effects']=[effect('barrier',v['恢复普通灵盾'])];q=dict(op='missing',resource='barrier')
-    if code=='xingyunhutui': q=dict(op='passive',evasion=.03)
+    if code=='xingyunhutui': q=dict(op='passive',evasion=v['闪避百分点']/100)
     if code=='canglingpei': q=dict(op='passive',spirit_capacity=v['灵力上限'],battle_only=True)
     if code=='mingmujing': q=dict(op='passive',accuracy=v['主动武器命中百分点']/100)
     if code=='zhuofengjian': q=dict(op='attack_bonus',condition='target_status',status='灼烧',ratio=.25)
-    if code=='sandieqiang': q=dict(op='attack_bonus',condition='every_n',count=3,ratio=.5)
+    if code=='sandieqiang': q=dict(op='attack_bonus',condition='every_n_hits',count=3,ratio=.5)
     if code=='yizhengong': q=dict(op='attack_bonus',condition='adjacent_artifacts',ratio=.1,limit=2)
     if code=='panxijia': q=dict(op='restore_bonus',condition='low_armor',threshold=.25,ratio=.5)
     if code=='huijidun':
@@ -134,20 +108,20 @@ def compile_item(x,level):
         q=dict(op='restore_bonus',condition='adjacent_element',element='base.element.wood',power=v['每邻接木器额外回血'],limit=2)
     if code=='xunxuejingren': q=dict(op='hit_restore',power=2)
     if code=='zhenwenshiyin': q=dict(op='hit_weakness',chance=.2,duration=5)
-    if code=='baoguandun': q=dict(op='opening_armor',power=v['开场护甲'])
-    if code=='xuanshajin': q=dict(op='passive',spell_reduction=.08)
+    if code=='baoguandun': q=dict(op='opening_armor',per_instance=True,power=v['开场护甲'])
+    if code=='xuanshajin': q=dict(op='passive',spell_reduction=(.08,.09,.10)[level])
     if code=='lixuehu': r['effects']=[effect('restore_instant',v['恢复灵力'],resource='spirit')];q=dict(op='missing',resource='spirit')
     if code=='xubobi': q=dict(op='passive',barrier_capacity=v['普通灵盾上限加成'])
     if code=='fuxilu': r['effects']=[effect('restore_instant',v['恢复体力'],resource='stamina')];q=dict(op='missing',resource='stamina')
     if code=='taxiqiang': q=dict(op='attack_bonus',condition='edge',ratio=.2)
-    if code=='huixiangong': q=dict(op='miss_next_cd',seconds=2);r['reject_external_cd']=True
+    if code=='huixiangong': q=dict(op='miss_next_cd',seconds=3)
     if code=='chenfengfu': q=dict(op='attack_bonus',condition='target_armor',ratio=.4)
     if code=='mingguchui': q=dict(op='attack_bonus',condition='spell_charge',ratio=.4)
     if code=='cangfenglinyi': q=dict(op='listener',event='weapon_critical',action='armor',power=v['触发回甲'],icd=6)
     if code=='tingyuxiu': q=dict(op='listener',event='spell',action='barrier',power=v['触发恢复普通灵盾'],icd=6)
     if code=='shouyuxue': q=dict(op='restore_bonus',condition='corner',power=3)
     if code=='huichaoruanjia': q=dict(op='listener',event='heal',action='barrier',power=v['单次转盾上限'],ratio=.5,icd=4)
-    if code=='chenshahuyao': q=dict(op='passive',unarmored_reduction=.1)
+    if code=='chenshahuyao': q=dict(op='passive',unarmored_reduction=(.08,.09,.10)[level])
     if code=='zhaoxizhenxia': q=dict(op='attack_bonus',condition='target_low_hp',threshold=.35,ratio=.5)
     if code=='luojinzhan':
         r['effects']=[];q=dict(op='listener',event='talisman',action='derived_attack',power=v['伤害'],icd=6)
@@ -168,14 +142,23 @@ def compile_item(x,level):
     if code=='xingxiling': q=dict(op='listener',event='practice',action='stamina',power=v['每4次实练恢复体力'],count=4,cap=.6666666666667,consume_full=True)
     if x['batch']=='本轮新增': r['training_only']=True
     if q:r['equipment_rules']=q
-    for key in ['lineage','link_reward']:
+    for key in ['lineage','link_reward','link_any_slots','shield_reflect']:
         if key in original.get(ident,{}): r[key]=deepcopy(original[ident][key])
     apply_record(r, level)
     r['description']=player_description(r,code)
     return r
 
+# Keep later armor and artifact revisions when rebuilding this historical batch.
+current_revisions = read('data/equipment/expansion_recipes.json')['recipes']
 records=[];recipes={};mapping=[]
 for x in review['items']:
+    ident='base.map_item.expansion_'+x['code']
+    if x['code'] in ('xubobi', 'tiaoyuanchi') or (x['category']=='防具' and ident in current_revisions and ident in original):
+        base=original[ident]
+        records.append(base)
+        recipes[ident]=current_revisions[ident]
+        mapping.append(dict(review_no=x['review_no'],draft_id=x['proposed_id'],id=ident,name=base['name'],art=x['art'],size=x['size']))
+        continue
     versions=[compile_item(x,i) for i in range(3)];base=versions[0];records.append(base)
     attrs=[];stages=[]
     for i in [1,2]:
@@ -198,7 +181,11 @@ for x in review['items']:
         match=next((k for k,values in x['stats'].items() if k not in used and values==[get_path(z,key) for z in versions]),None)
         label=match or {'base_damage':'基础伤害','armor_capacity':'护甲上限','barrier_capacity':'灵盾上限','armor_gain':'回复护甲','equipment_rules.accuracy':'命中加成（比例）','equipment_rules.power':'特性数值','equipment_rules.secondary':'第二特性数值'}.get(key,'特性数值')
         if match:used.add(match)
-        attrs.append(dict(key=key,label=label,base=before))
+        reduction_labels = {'equipment_rules.spell_reduction':'法术直伤减免','equipment_rules.unarmored_reduction':'无甲时物理直伤减免'}
+        if key in reduction_labels:
+            attrs.append(dict(key=key,label=reduction_labels[key],base=before,percent=True))
+        else:
+            attrs.append(dict(key=key,label=label,base=before))
     recipes[base['id']]=dict(quality=x['quality'],material_options=[dict(material_id=materials[n],count_each_stage=q) for n,q in x['materials']],display_attributes=attrs,stages=stages)
     apply_recipe(base['id'], recipes[base['id']])
     mapping.append(dict(review_no=x['review_no'],draft_id=x['proposed_id'],id=base['id'],name=x['name'],art=x['art'],size=x['size']))
@@ -222,14 +209,18 @@ shops['qingshizhen_shop']['monthly_stock']=dict(categories=['weapon','armor'],mo
 shops['qingshizhen_sect']['monthly_stock']=dict(categories=['artifact','armor'],mortal_quotas=[0,3,1],cultivator_quotas=[2,10,4])
 for shop in shops.values():shop['products']=[p for p in shop['products'] if p['item_id'] not in ids]
 for x,r in zip(review['items'],records):
-    prices['prices'][r['id']]=x['base_price']
+    if r['category'] != 'armor' or r['id'] not in prices['prices']:
+        prices['prices'][r['id']]=x['base_price']
     # User decision 2026-11-16: keep the definition, release with talisman content.
     if x['code']=='luojinzhan' and not any(r.get('category') == 'talisman' for r in inventory): continue
     which='qingshizhen_sect' if r['category']=='artifact' or r.get('armor_type')=='灵甲' else 'qingshizhen_blacksmith' if r['category']=='weapon' or r.get('armor_type')=='重甲' else 'qingshizhen_shop'
     product=dict(item_id=r['id'],category=r['category'])
-    if x['purchase_realm']!='凡人':product['required_purchase_realm']='base.cultivation.qi_refining'
+    if x['purchase_realm']!='凡人' or (r['category']=='armor' and r.get('required_use_realm_order',0)>0):product['required_purchase_realm']='base.cultivation.qi_refining'
     shops[which]['products'].append(product)
 write('data/shops/item_base_prices.json',prices)
 for key,shop in shops.items():write('data/shops/'+key+'.json',shop)
 write('data/equipment/expansion_manifest.json',dict(date='2026-11-16',items=mapping))
 print('Compiled 51 items, 102 enhancement stages, shop products and spirit-armor routing; no saves modified.')
+
+if __name__ == '__main__':
+    batch.finish(cli)

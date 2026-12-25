@@ -14,6 +14,18 @@ var music_gain := 1.0:
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
+# The loader's type hint alone also accepts some non-audio imports.
+static func load_track(path: Variant, mp3_only := false) -> AudioStream:
+	var track: AudioStream
+	if path is String and not path.is_empty() and ResourceLoader.exists(path, "AudioStream"):
+		track = load(path) as AudioStream
+	if track != null and (not mp3_only or track is AudioStreamMP3):
+		var duration := track.get_length()
+		if is_finite(duration) and duration > 0.0:
+			return track
+	push_warning("音乐资源无效：" + str(path))
+	return null
+
 func start_playback(from_position: float = 0.0) -> void:
 	_track_end_gain = 1.0
 	_apply_music_gain()

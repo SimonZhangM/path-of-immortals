@@ -4,6 +4,7 @@ const Aid = preload("res://scripts/map/tudimiao_mutual_aid.gd")
 const SaveSlots = preload("res://scripts/entry/save_slot_policy.gd")
 const SaveCheckpoints = preload("res://scripts/entry/save_checkpoints.gd")
 const OUT := "res://artifacts/tudimiao-integration-20261126/"
+var save_directory := ""
 
 func capture(filename: String) -> void:
 	if DisplayServer.get_name() == "headless": return
@@ -21,10 +22,15 @@ func count_item(state: MapLoadoutState, item: String) -> int:
 	return state.carried_owned().values().count(item)
 
 func run() -> void:
+	save_directory = preload("res://tests/fixtures/isolated_save.gd").begin()
+	if save_directory.is_empty():
+		quit(1)
+		return
+	if "--layout-only" in OS.get_cmdline_user_args():
+		await _run_layout_only()
+		return
 	create_timer(55).timeout.connect(func(): quit(2))
 	DirAccess.make_dir_recursive_absolute(OUT)
-	MapLoadoutStore.GameSaveSession.index_path = OUT + "session.json"
-	MapLoadoutStore.GameSaveSession.clear_selection()
 	root.get_node("SavePlaytime").set_process(false)
 	root.get_node("GameSettings").apply_values({"background_pause": false, "background_mute": false})
 	AudioServer.set_bus_mute(0, true)
@@ -62,7 +68,7 @@ func run() -> void:
 	check(not panel.delivery_button.disabled and controller.choice == 0, "native click selects gift and enables delivery")
 	await capture("eligible-1920")
 	var before := state.snapshot().duplicate(true)
-	var failed := Aid.deliver(state, OUT + "missing/fail.json", 0, 0, controller.batch)
+	var failed := Aid.deliver(state, save_directory + "missing/fail.json", 0, 0, controller.batch)
 	check(not failed.error.is_empty() and before == state.snapshot(), "save failure is atomic and retryable")
 	check(not Aid.deliver(state, "", 0, -1, controller.batch).error.is_empty(), "reject missing choice")
 	check(not Aid.deliver(state, "", 0, 9, controller.batch).error.is_empty(), "reject invalid choice")
@@ -84,7 +90,7 @@ func run() -> void:
 	full.state.storage_capacity_rules = {"starting_capacity": 100, "test_capacity_override": 0}
 	check(Aid.deliver(full.state, "", 0, 1, controller.batch).error.is_empty(), "exchange grants a new reward kind into the full bag")
 	check(full.state.storage_over_capacity() and count_item(full.state, herb)==1 and count_item(full.state, first.rewards[1].item_id)==first.rewards[1].quantity, "overfull exchange charges four herbs and delivers selected reward")
-	map.inventory_save_path = OUT + "exchange.json"
+	map.inventory_save_path = save_directory + "exchange.json"
 	var pill: String = first.rewards[0].item_id
 	var talisman: String = first.rewards[1].item_id
 	var old_pills := count_item(state, pill)
@@ -205,6 +211,7 @@ func verify_5_10_regressions(map: Node) -> void:
 	for id: String in ["z.9", "z.1", "z.5", "z.2", "z.0"]:
 		snap.owned_units[id] = herb
 	snap.new_game_version = 1
+	snap.growth.roots = ["water"] # Formal capacity fixture requires a valid creation selection.
 	snap.is_test_save = false
 	check(state.restore(snap, true).is_empty(), "5-10 unsorted herb fixture")
 	var exact_cap := state.storage_used_slots()
@@ -232,7 +239,7 @@ func verify_5_10_regressions(map: Node) -> void:
 	# Save failure & snapshot rejection show coral-red aid_error without losing choice/index.
 	controller.select_reward(1)
 	await settle()
-	map.inventory_save_path = OUT + "missing/5_10_fail.json"
+	map.inventory_save_path = save_directory + "missing/5_10_fail.json"
 	controller.deliver()
 	await settle()
 	check(panel.aid_error.visible and panel.aid_error.text.contains("无法保存") and panel.aid_error.get_theme_color("font_color") == Color("ef8e85"), "A1/B2 save failure shows visible coral-red aid_error")
@@ -246,9 +253,13 @@ func verify_5_10_regressions(map: Node) -> void:
 	# B1: real working save retries cleanly -> full bag overflows -> running flips false -> quick_save written -> exact unit consumption!
 	var work_path := SaveSlots.working_path()
 	var quick_abs := ProjectSettings.globalize_path(SaveSlots.quick_path())
-	DirAccess.make_dir_recursive_absolute(quick_abs.get_base_dir())
-	if FileAccess.file_exists(quick_abs): DirAccess.remove_absolute(quick_abs)
+	check(not FileAccess.file_exists(SaveSlots.quick_path()), "empty isolated quick slot")
 	map.inventory_save_path = work_path
+	# Use real map saves without starting a wall clock during snapshot comparisons.
+	map.staged_startup = true
+	map.activate_location()
+	var falls: Dictionary = OldLampQuest.data.places.falls
+	state.changed.connect(func(): state.visit_map_point(falls.map_id, falls.point_id), CONNECT_ONE_SHOT)
 	controller.deliver()
 	await settle()
 	check(not panel.aid_error.visible and controller.is_receipt_open(), "unblocked retry succeeds and opens receipt")
@@ -257,6 +268,11 @@ func verify_5_10_regressions(map: Node) -> void:
 	check(FileAccess.file_exists(SaveSlots.quick_path()), "B1 mutual aid writes quick save checkpoint")
 	var qraw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(SaveSlots.quick_path()))
 	check(qraw.get("save_info", {}).get("checkpoint_reason", "") == "tudimiao_mutual_aid", "B1 quick save records tudimiao_mutual_aid reason")
+
+	var working: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(work_path))
+	check(falls.point_id not in working.get("map_visited", {}).get(falls.map_id, []) and falls.point_id not in qraw.get("map_visited", {}).get(falls.map_id, []), "both files stop at the exchange")
+	check(falls.point_id in state.map_visited.get(falls.map_id, []) and state.revision != map._saved_loadout_revision, "listener discovery remains dirty")
+	check(map._save_loadout() == "" and falls.point_id in JSON.parse_string(FileAccess.get_file_as_string(work_path)).get("map_visited", {}).get(falls.map_id, []), "normal save persists listener discovery")
 
 	# A3: completed entry reward buttons switch cursor to CURSOR_ARROW.
 	check(panel.reward_buttons[0].disabled and panel.reward_buttons[0].mouse_default_cursor_shape == Control.CURSOR_ARROW and panel.reward_buttons[1].mouse_default_cursor_shape == Control.CURSOR_ARROW, "A3 completed reward cards use arrow cursor")
@@ -297,7 +313,127 @@ func verify_5_10_regressions(map: Node) -> void:
 	var reloaded: MapLoadoutState = MapLoadoutStore.create_state(reg2, reg2.get_board("base.board.bag")).state
 	check(MapLoadoutStore.load_into(reloaded, work_path).is_empty() and reloaded.snapshot() == state.snapshot(), "5-10 fresh registry reload matches committed state")
 
+	controller.select_entry(-1)
+	var valid := state.snapshot()
+	var key := Aid.receipt_id(first, Aid.month(state))
+	for field in ["item_id", "quantity"]:
+		var bad := valid.duplicate(true)
+		if field == "item_id": bad.granted_rewards[key].item_id = herb
+		else: bad.granted_rewards[key].quantity += 1
+		check(state.restore(bad) == "", "local conflict does not reject the save")
+		controller.select_reward(0)
+		var entry := Aid.view(state, 0, 0)
+		check(entry.completed and entry.receipt_conflict and entry.choice == -1 and controller.choice == -1, "invalid receipt clears stale selection")
+		check(panel.delivery_button.disabled and panel.aid_error.visible and panel.aid_error.text == Aid.RECEIPT_ERROR, "conflict is visible")
+		var prior := state.snapshot()
+		var stamp := FileAccess.get_sha256(work_path)
+		check(Aid.deliver(state, work_path, 0, 0, entry.month).error == Aid.RECEIPT_ERROR and prior == state.snapshot() and FileAccess.get_sha256(work_path) == stamp, "no second delivery or payment")
+	check(state.restore(valid) == "" and not panel.aid_error.visible and Aid.view(state, 0, -1).choice == 1, "original receipt still selects correct gift")
+
 	# A2: _close_service_panel also dismisses an open receipt.
+	map.deactivate_location()
 	controller.receipt.show()
 	map._close_service_panel()
 	check(not controller.is_receipt_open() and not panel.visible, "A2 closing service panel dismisses receipt")
+
+## Visual-only preview: no delivery, mouse input, clock advance or save mutation.
+
+func _run_layout_only() -> void:
+	DirAccess.make_dir_recursive_absolute(OUT)
+	root.get_node("SavePlaytime").set_process(false)
+	root.get_node("GameSettings").apply_values({"background_pause": false, "background_mute": false})
+	AudioServer.set_bus_mute(0, true)
+	root.content_scale_size = Vector2i.ZERO
+	root.size = Vector2i(1920, 1080)
+	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
+	map.inventory_save_path = ""
+	map.arrival_point_id = POINT
+	map.defer_map_music = true
+	map.defer_location_save = true
+	map.defer_optional_views = true
+	root.add_child(map)
+	map.set_process(false)
+	await settle()
+	check(map.startup_error.is_empty(), "preview starts")
+	if not map.startup_error.is_empty(): quit(1); return
+	map._start_registered_event(POINT, "click", true)
+	var panel = map.service_panel
+	var before: Dictionary = map.loadout.snapshot().duplicate(true)
+	for index in 3:
+		var entry := Aid.view(map.loadout, index, 0)
+		entry.completed = false
+		entry.eligible = true
+		for requirement: Dictionary in entry.requirements:
+			requirement.owned = int(requirement.quantity) + 1
+			requirement.satisfied = true
+		panel.show_aid(entry, index, 3)
+		await settle()
+		check(panel.entry_counter.text == "（%d/3）" % (index + 1), "current entry counter")
+		check(panel.entry_buttons[-1].position == Vector2(604, 283) and panel.entry_buttons[1].position == Vector2(686, 283), "navigation follows updated paper left of title")
+		for i in 2:
+			var card: TextureRect = panel.reward_backgrounds[i]
+			check(card.texture.resource_path.ends_with("-weixuanzhong.webp"), "all rewards preserve the normal frame texture")
+			check((card.material != null) == (int(entry.choice) == i), "only selected original frame uses highlight shader")
+			check(panel.reward_buttons[i].tooltip_text.is_empty(), "reward simple tooltip removed")
+			check(panel.reward_buttons[i].get_theme_stylebox("normal") is StyleBoxEmpty and panel.reward_buttons[i].get_theme_stylebox("hover") is StyleBoxEmpty, "no extra selected or hover decoration")
+		for control: Control in panel.aid_controls:
+			if control is TextureRect and control.size == Vector2(157, 157):
+				check(control.position + Vector2(32, 32) == Vector2(635, 360), "main request image fits updated paper")
+			if control is Label and control.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				check(control.get_line_count() <= 3, "note fits three lines")
+				check(control.position.y + control.size.y <= 412, "note above baked requirement header")
+		var thanks := panel.aid_controls.filter(func(item): return item is Label and item.text == entry.thanks) as Array
+		check(thanks.size() == 1, "one visible thank-you note")
+		if thanks.size() == 1:
+			var note: Label = thanks[0]
+			var width := note.get_theme_font("font").get_string_size(note.text, HORIZONTAL_ALIGNMENT_LEFT, -1, note.get_theme_font_size("font_size")).x
+			check(note.is_visible_in_tree() and note.get_line_count() == 1 and width <= 700 and width <= note.size.x, "thank-you note fits one line: %s px" % width)
+		await capture("layout-%d-1920" % (index + 1))
+		if index == 0:
+			root.size = Vector2i(2560, 1440)
+			await settle()
+			await capture("layout-1-2560")
+			root.size = Vector2i(1920, 1080)
+			entry.eligible = false
+			entry.choice = -1
+			panel.show_aid(entry, index, 3)
+			await settle()
+			for card: TextureRect in panel.reward_backgrounds:
+				check(card.texture.resource_path.ends_with("-weixuanzhong.webp"), "unselected rewards both use normal art")
+			await capture("layout-disabled-1920")
+			entry.choice = 1
+			panel.show_aid(entry, index, 3)
+			await settle()
+			check(panel.reward_backgrounds[0].material == null and panel.reward_backgrounds[1].material is ShaderMaterial, "right reward selection moves in-place highlight")
+			await capture("layout-right-selected-1920")
+	panel.select_category("prayer")
+	var page = panel.prayer_page
+	check(page.previous_caption.text == "‹ 上条" and page.next_caption.text == "下条 ›", "short navigation labels with symbols")
+	check(page.previous_button.tooltip_text.is_empty() and page.next_button.tooltip_text.is_empty(), "prayer simple tooltips removed")
+	await settle()
+	for button in [page.minus_button, page.plus_button]:
+		check(button.text.is_empty() and button.draw.is_connected(page._draw_quantity_symbol.bind(button, button == page.plus_button)), "plus/minus drawn at frame center")
+	check(page.previous_caption.text == panel.entry_buttons[-1].text and page.next_caption.text == panel.entry_buttons[1].text, "prayer and mutual aid navigation text match including symbols")
+	var expected: Array = ["融会贯通", "见多识广", "和气生财", "满载而归"]
+	check(page.wishes.size() == expected.size(), "only four requested wishes remain")
+	for index in expected.size():
+		check(page.wish_title.text == expected[index], "four wishes retain requested order")
+		await settle()
+		if index == 0 or index == 3: await capture("four-prayers-%d-1920" % (index + 1))
+		page.select_wish(1)
+	check(page.selected_index == 0, "four wishes wrap to first")
+	page.select_wish(-1)
+	check(page.wish_title.text == "满载而归", "four wishes wrap backward")
+	page.select_wish(1)
+	page.set_incense(2)
+	await settle()
+	await capture("centered-prayer-2-1920")
+	root.size = Vector2i(2560, 1440)
+	page.set_incense(3)
+	await settle()
+	await capture("centered-prayer-3-2560")
+	check(map.loadout.snapshot() == before, "visual preview leaves saved state untouched")
+	map.queue_free()
+	await settle()
+	print("TUDIMIAO LAYOUT: %d checks, %d failures" % [checks, failures])
+	quit(1 if failures else 0)

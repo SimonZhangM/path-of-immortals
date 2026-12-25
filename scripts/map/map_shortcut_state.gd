@@ -43,6 +43,12 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	if raw.is_empty(): return {}
 	var result := raw.duplicate(true)
 	result.version = int(result.version)
+	# Treat both lists as ordered sets, including IDs belonging to extensions.
+	for key in ["unlocked", "unread"]:
+		var unique := {}
+		for id: String in result[key]:
+			unique[id] = true
+		result[key] = unique.keys()
 	var observed: Dictionary = result.get("observed", {})
 	for source: String in observed:
 		for id: String in observed[source]:

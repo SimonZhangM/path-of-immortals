@@ -48,7 +48,7 @@ func run() -> void:
 		for viewport_size in [Vector2i(1920,1080), Vector2i(2560,1440), Vector2i(2560,1080)]:
 			root.size = viewport_size
 			await settle()
-			check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
+			check(valid_sidebar(screen), "sidebar includes title, return, categories and 35 book cards")
 		root.size = Vector2i(2560,1440)
 		await settle()
 		if DisplayServer.get_name() != "headless" and scene_path.contains("qingshihewan"):
@@ -93,7 +93,7 @@ func run() -> void:
 		await key(KEY_ESCAPE)
 		map._process(0.01)
 		check(map.travel.map_position != position, "Esc resumes the same journey")
-		check(map.loadout.snapshot() == before, "opening empty screen does not mutate player data")
+		check(map.loadout.snapshot() == before, "browsing does not mutate player data")
 		map.travel.stop_at_current_node()
 		await special_contexts(map, scene_path)
 		map.queue_free()
@@ -117,7 +117,7 @@ func preview() -> void:
 	map.set_technique_open(true)
 	await settle()
 	var screen = map.technique_screen
-	check(sidebar_only(screen), "sidebar includes title, return, categories and 35 book cards")
+	check(valid_sidebar(screen), "sidebar includes title, return, categories and 35 book cards")
 	check(map.calendar_readout.visible, "date shown in techniques")
 	check(map.calendar_readout.caption.text == calendar_caption, "same actual game date")
 	await RenderingServer.frame_post_draw
@@ -127,8 +127,13 @@ func preview() -> void:
 	print("TECHNIQUE SCREEN STATIC: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
-func sidebar_only(screen: Control) -> bool:
-	return screen.body.find_children("*", "Label", true, false).size() == 100 and screen.body.find_children("*", "TextureRect", true, false).size() == 57 and screen.body.find_children("*", "BaseButton", true, false).size() == 43
+func valid_sidebar(screen: MapTechniqueScreen) -> bool:
+	if not (screen.title_art.is_visible_in_tree() and screen.return_button.is_visible_in_tree() and screen.primary_button.is_visible_in_tree()): return false
+	if screen.category_buttons.size() != 7 or screen.book_cards.size() != 35: return false
+	for tab in screen.category_buttons:
+		if tab.disabled or screen.book_cards.filter(func(card): return card.element_id == tab.get_meta("element_id")).size() != 5: return false
+	var selected := screen.book_cards.filter(func(card): return card.button_pressed)
+	return selected.size() == 1 and selected[0].book_id == screen.selected_book_id and screen.book_cards.filter(func(card): return card.visible).size() == 5
 
 func special_contexts(map: Node, scene_path: String) -> void:
 	var home := scene_path.contains("qingshizhen")
@@ -136,6 +141,9 @@ func special_contexts(map: Node, scene_path: String) -> void:
 	map.travel.current_node_id = point
 	map.travel.map_position = map.travel.node_positions[point]
 	map.travel.stop_at_current_node()
+	if not home:
+		check(not map._try_start_event(point, "click", true), "N32 stays locked before the story unlock")
+		map.loadout.narrative.flags[RiverQuest.CULTIVATION_UNLOCKED_FLAG] = true
 	check(map._try_start_event(point, "click", true), "open real home/cultivation context")
 	if home:
 		map._open_home_warehouse()

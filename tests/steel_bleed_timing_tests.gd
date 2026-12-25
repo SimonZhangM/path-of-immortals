@@ -76,6 +76,32 @@ func test_steel() -> void:
 		sim.advance(1)
 		check(e.hp == hp - 1, "second steel bleed first tick")
 
+func test_bleed_dagger() -> void:
+	for level in 3:
+		var p := actor("test.dagger.player")
+		var e := actor("test.dagger.enemy")
+		e.definition.battle_time_limit_seconds = 60
+		p.inventory = InventoryState.new(registry, Vector2i(10,10))
+		check(p.inventory.add_item("dagger", "base.map_item.t01_0050", Vector2i.ZERO), "equip bleed dagger")
+		p.inventory._instances.dagger.units[0].enhancement_level = level
+		var sim := BattleSimulation.new([p], [e], registry)
+		check(sim.start(), "start dagger stage " + str(level))
+		sim.timeline.set_all(e, false)
+		for i in 100: sim.t01.forced_rolls.append(0.5)
+		var cd := 4.5 - 0.5 * level
+		var initial := e.hp
+		e.armor = 100
+		sim.advance(cd)
+		check(e.armor < 100 and e.hp == initial and sim.t01.layers(e,"流血") == 0, "dagger needs HP damage")
+		e.armor = 0
+		sim.advance(cd)
+		check(e.hp < initial and sim.t01.layers(e,"流血") == 1, "dagger adds one layer at stage " + str(level))
+		var hp := e.hp
+		sim.advance(1)
+		check(e.hp == hp - 1, "dagger first tick deals one")
+		sim.advance(cd - 1)
+		check(sim.t01.layers(e,"流血") == (2 if level == 2 else 1), "only stage two stacks before expiry")
+
 func run() -> void:
 	check(registry.load_base_content(), "load registry")
 	var loaded := MapLoadoutStore.create_state(registry, registry.get_board("base.board.bag"))
@@ -84,5 +110,6 @@ func run() -> void:
 	registry = loaded.state.registry
 	for reverse in [false,true]: test_boundaries(reverse)
 	test_steel()
+	test_bleed_dagger()
 	print("STEEL BLEED: %d checks, %d failures" % [checks, failures.size()])
 	quit(0 if failures.is_empty() else 1)

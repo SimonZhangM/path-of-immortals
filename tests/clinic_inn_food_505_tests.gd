@@ -61,6 +61,21 @@ func _test_a1_signal_cleanup(state: MapLoadoutState, status: MapPlayerStatus) ->
 	await settle(2)
 	check(state.changed.is_connected(cview._on_state_changed), "A1: clinic view connects state.changed")
 	check(status.changed.is_connected(cview._on_state_changed), "A1: clinic view connects status.changed")
+	var original_hp := int(status.maxima.hp)
+	var original_current := float(status.resources.hp)
+	status.maxima.hp = 10150
+	for hp in [10000.12, 9999.99, 0.01]:
+		status.set_resource("hp",hp)
+		cview.refresh()
+		await settle(2)
+		for field in [cview.current_label,cview.after_label]:
+			check(field.get_content_height() <= field.size.y and field.get_line_count()==1, "five-digit HP fits one line")
+		check(cview.current_label.get_parsed_text().begins_with(EffectSystem.number_text(hp)), "treatment retains HP decimals")
+		check(cview.gain_label.size.x<=160, "recovery fits original column")
+	status.maxima.hp = original_hp
+	status.set_resource("hp",original_current)
+	cview.refresh()
+	check(cview.current_label.get_theme_font_size("normal_font_size")==28, "small HP returns to normal font")
 	root.remove_child(cview)
 	check(not state.changed.is_connected(cview._on_state_changed), "A1: clinic view _exit_tree disconnects state.changed")
 	check(not status.changed.is_connected(cview._on_state_changed), "A1: clinic view _exit_tree disconnects status.changed")
@@ -141,7 +156,8 @@ func _test_a3_food_guards_and_deduction(state: MapLoadoutState, status: MapPlaye
 	check(MapFood.modifiers(fstate).has("accuracy"), "A3: qingcha grants 1-day accuracy bonus")
 
 func _test_a4_food_choice_dialog(state: MapLoadoutState) -> void:
-	var dlg := MapFoodChoiceDialog.new()
+	# Avoid keeping the detached card dependency graph alive at SceneTree exit.
+	var dlg = load("res://scripts/map/map_food_choice_dialog.gd").new()
 	# Detached present_food / confirm / close must NOT crash on ItemTooltipHost.for_control(self).
 	dlg.present_food(null, "")
 	check(dlg.selected_id == "" and dlg.empty_label.visible, "A4: detached present_food tolerates null state")

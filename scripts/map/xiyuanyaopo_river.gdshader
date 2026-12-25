@@ -2,14 +2,14 @@ shader_type canvas_item;
 render_mode unshaded;
 #include "res://scripts/map/river_surface.gdshaderinc"
 
-// The river crosses the map diagonally. Slide each row into a 1120 px strip.
+// The river crosses the map diagonally. Slide each row into a 1168 px strip.
 // Upper RG: transverse distance, B: coverage. Lower RG: upstream distance,
 // B: direction in [0, .48] or falling water through impact in [.55, 1].
 uniform sampler2D field : filter_linear, repeat_disable;
 const vec2 UNPACK = vec2(256.0, 1.0) / 65535.0 * 255.0;
 
 vec2 field_uv(vec2 pixel) {
-	pixel.x -= clamp(2.0 * (1400.5 - pixel.y), 0.0, 1100.0);
+	pixel.x -= clamp(2.0 * (1455.5 - pixel.y), 0.0, 1143.0);
 	return pixel / vec2(textureSize(field, 0));
 }
 
@@ -55,12 +55,12 @@ void fragment() {
 			float stride = 23.0;
 			if (falling) {
 				// The main curtain widens and accelerates down the cliff.
-				bool main_fall = pixel.y < 550.0;
-				float tilt = main_fall ? mix(0.29, 0.06, smoothstep(120.0, 390.0, pixel.y))
-					: (pixel.y > 875.0 && pixel.y < 985.0 ? -0.17 : 0.27);
+				bool main_fall = pixel.y < 572.0;
+				float tilt = main_fall ? mix(0.29, 0.06, smoothstep(125.0, 405.0, pixel.y))
+					: (pixel.y > 909.0 && pixel.y < 1024.0 ? -0.17 : 0.27);
 				upstream = normalize(vec2(tilt, -1.0));
 				clock = 48.0 * phase + 0.09 * sin(0.21 * p.y);
-				stride = main_fall ? mix(26.0, 48.0, smoothstep(108.0, 434.0, pixel.y)) : 24.0;
+				stride = main_fall ? mix(26.0, 48.0, smoothstep(112.0, 451.0, pixel.y)) : 24.0;
 				stride *= 1.0 - 0.63 * smoothstep(0.55, 1.0, path.b);
 			}
 			vec3 a = carry(pixel, upstream * stride, clock);
@@ -75,7 +75,7 @@ void fragment() {
 			} else {
 				// The deep pool slows the current. Low ripples spread from the impact
 				// and disappear before reaching the shallow bed and downstream shelves.
-				vec2 delta = (pixel - vec2(1695.0, 521.0)) * vec2(1.0, 2.35);
+				vec2 delta = (pixel - vec2(1752.0, 542.0)) * vec2(1.0, 2.35);
 				float radius = length(delta);
 				float pool = 1.0 - smoothstep(250.0, 480.0, radius);
 				float crest = cos(radius * 0.195 - phase * TAU * 12.0 + 0.8 * sin(p.y * 0.11));

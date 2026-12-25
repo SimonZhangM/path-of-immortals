@@ -7,7 +7,7 @@
   "item_id": "base.currency.spirit_stones",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-pangenyouku-dongbilingkuang.png",
-    "description": "洞壁剥落了一角，几粒灵石沿着斜纹一直没入岩层深处。",
+    "description": "洞壁剥落一角，几粒灵石沿斜纹没入岩层深处。",
     "notes": {
       "base.gathering.mining_shallow": "敲取外露的灵石，\n省时省力。",
       "base.gathering.mining_vein": "循着矿脉走向，\n仔细开采灵石。",

@@ -27,7 +27,9 @@ static func stage_name(level: int) -> String:
 static func group_key(record: Dictionary) -> String:
 	match record.get("category", ""):
 		"weapon": return "weapon/" + str(record.get("damage_type", ""))
-		"armor": return "armor/" + str(record.get("armor_type", ""))
+		"armor":
+			var slot: Variant = record.get("subcategory", "")
+			return "armor/" + slot if slot in T01Definition.SLOTS else ""
 		"artifact": return "artifact/" + str(record.get("artifact_role", ""))
 		"throwable": return "throwable/" + str(record.get("damage_type", ""))
 	return ""
@@ -139,6 +141,10 @@ static func number(value: Variant, suffix := "") -> String:
 func cooldown_at(record: Dictionary, level: int) -> Variant:
 	var base := float(record.get("cooldown", 0))
 	if base <= 0: return 0.0 # Passive effects never gain a periodic activation.
+	var recipe: Dictionary = recipes.get(record.get("id", ""), {})
+	if recipe.get("custom_cooldown", false) and level > 0:
+		if level > recipe.stages.size(): return null
+		return recipe.stages[level-1].attributes.get("cooldown")
 	if level < 0 or level >= cooldown_reductions.size(): return null
 	var reduction: Variant = cooldown_reductions[level]
 	if not (reduction is float or reduction is int) or reduction < 0: return null

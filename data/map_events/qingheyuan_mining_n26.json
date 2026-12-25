@@ -5,7 +5,7 @@
   "trigger": "arrival",
   "presentation": {
     "illustration": "res://assets/tanchuang-wakuang-qingheyuan-tianlongshikuang.webp",
-    "description": "田垄尽头露出一片灰黑色岩石，石缝中夹杂着粗铁矿，可沿裂隙开采。",
+    "description": "田垄尽头露出灰黑色岩石，石缝中夹着粗铁矿。",
     "notes": {
       "base.gathering.mining_shallow": "敲取岩石表面\n裸露的粗铁矿。",
       "base.gathering.mining_vein": "沿着矿石纹理，\n逐层开采粗铁矿。",

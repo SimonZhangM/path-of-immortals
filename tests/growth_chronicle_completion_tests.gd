@@ -36,6 +36,13 @@ func pure_checks() -> void:
 		check(receipt.get("age") == initial_age + 1 and receipt.get("completed_day") == WorldCalendar.current_day(calendar), "completion records birthday-based age: " + record.title)
 		var projected := C.entries(quests, narrative)
 		check(projected.any(func(entry): return entry.id == record.id and entry.get("completed_age") == initial_age + 1), "display uses stored age: " + record.title)
+		var extreme := narrative.duplicate(true)
+		extreme.chronicles[record.id].age = WorldCalendar.MAX_DAY
+		var original := extreme.duplicate(true)
+		check(C.valid_receipts(extreme.chronicles, calendar), "unreliable age does not invalidate save")
+		var rows := C.entries(quests, extreme, {}, calendar)
+		check(rows.any(func(row): return row.id == record.id and not row.has("completed_age") and not row.has("completed_day")) and extreme == original, "unknown age is display only")
+		check(C.entries(quests, narrative, {}, calendar).any(func(row): return row.id == record.id and row.completed_age == initial_age + 1), "real historical age remains")
 		var copy := narrative.duplicate(true)
 		var later := calendar.duplicate(true)
 		WorldCalendar.advance(later, 720, "test.later")
@@ -94,6 +101,12 @@ func legacy_parcels() -> void:
 		check(RiverQuest.command(state,path,"claim_parcels")=="" and before==state.snapshot(),"no repeat")
 		var plain: Dictionary = C.entries(state.quests,state.narrative)[0]
 		check(not "晓岚" in plain.summary and not plain.has("completed_age"), "projection never modifies the catalog or invents an age")
+		for gift in [book, board]:
+			var invalid := state.granted_rewards.duplicate(true)
+			invalid[gift.id].quantity += 1
+			check(C._summary(plain,invalid) == plain.summary, "wrong gift quantity")
+			invalid[gift.id] = {"item_id":"base.material.zhixuecao", "quantity":gift.quantity}
+			check(C._summary(plain,invalid) == plain.summary, "wrong gift type")
 		var rule: Dictionary = plain.summary_with_gifts
 		check(rule.requires_receipts==[book.id,board.id], "summary uses actual quest receipt IDs")
 	for malformed in [null, {}, {"text":"gift"}, {"requires_receipts":[],"text":"gift"},
@@ -161,9 +174,28 @@ func run() -> void:
 	home.location = HomecomingQuest.data.home.duplicate()
 	raw.map_location = home.location.duplicate()
 	raw.quests[HomecomingQuest.ID] = home
+	raw.growth = CultivationGrowth.initial(1)
+	raw.narrative.flags[HomecomingQuest.FIRST_QI_FLAG] = true
+	for test_case in [[0,false],[0,true],[1,false]]:
+		var stale := raw.duplicate(true)
+		stale.growth = CultivationGrowth.initial(test_case[0])
+		stale.narrative.flags[HomecomingQuest.FIRST_QI_FLAG] = test_case[1]
+		if not install(stale,"unverified report"): continue
+		check(HomecomingQuest.story(state).active.is_empty() and HomecomingQuest.ready_for_practice(state) and state.growth.realm==test_case[0],"only the stale cursor is cleared")
+		check(not HomecomingQuest.completed(state) and not HomecomingQuest.rejoice_available(state) and not QinglanDepartureQuest.available(state),"no false success or farewell")
+		state.quests[HomecomingQuest.ID] = home.duplicate(true)
+		var before_report := state.snapshot()
+		check(not HomecomingQuest.command(state,OUT+"stale.json","advance").is_empty() and state.snapshot()==before_report,"injected final line cannot grant completion")
 	if install(raw, "homecoming"):
 		check(HomecomingQuest.command(state, OUT + "working.json", "advance").is_empty(), "rejoice final line completes")
 		receipt("base.chronicle.first_qi", "homecoming")
+		var guide: Dictionary = HomecomingQuest.data.scenes.guidance.reward
+		var first_qi: Dictionary = C.catalog().filter(func(row): return row.id == "base.chronicle.first_qi")[0]
+		for wrong in [{"item_id":"base.material.zhixuecao","quantity":guide.quantity},{"item_id":guide.item_id,"quantity":guide.quantity+1}]:
+			check(C._summary(first_qi,{guide.id:wrong}) == first_qi.summary, "mismatched stone receipt is not a gift")
+		for receipts: Dictionary in [{},{guide.id:guide},{}]:
+			var shown := C.entries(state.quests,state.narrative,receipts)
+			check(shown.any(func(row): return row.id=="base.chronicle.first_qi" and ("导引石" in row.summary)==receipts.has(guide.id)),"the gift is shown only with its receipt, even after switching saves")
 	# The three Qinglan receipts use the actual story command sink.
 	var prior := ["mother", "pharmacy", "clinic", "outpost", "mountain_gate", "gate"]
 	for key in ["reunion", "residence", "letters"]:
@@ -178,6 +210,9 @@ func run() -> void:
 			q.visited_peaks = QinglanDepartureQuest.data.exploration.peaks.map(func(peak): return peak.id)
 		q.active = key
 		q.line = QinglanDepartureQuest.data.scenes[key].lines.size() - 1
+		if key=="letters":
+			q.letter_topic = "desk"
+			q.line += QinglanDepartureQuest.data.scenes.letters.replies.desk.lines.size()
 		q.location = QinglanDepartureQuest.data.locations.get(key, {"map_id": "base.map.quyu.qinglanzong", "point_id": "base.map.quyu.qinglanzong.point.n30"}).duplicate()
 		if key == "reunion":
 			var trigger: Dictionary = QinglanDepartureQuest.data.route_triggers.reunion

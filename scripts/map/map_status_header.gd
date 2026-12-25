@@ -3,6 +3,7 @@ extends Control
 
 const HeaderAmbient := preload("map_header_ambient.gd")
 const HeaderFeedback := preload("map_header_feedback.gd")
+const UiFonts := preload("res://scripts/ui/ui_fonts.gd")
 const BASE_WIDTH := 1920.0
 const PORTRAIT_FRAME_TOP := -1.0 # Shared canvas includes transparent padding above the rim.
 const DEFAULT_TITLE_IMAGE := "res://assets/map-title-qshw-complete.webp"
@@ -40,6 +41,12 @@ const NAME_AXIS := 304.0
 const NAME_MAX_WIDTH := 200.0
 const RANK_START := 394.0
 const RANK_RIGHT := 484.0
+const SAVE_NOTICE_NORMAL_BG := Color("0a1c26e3")
+const SAVE_NOTICE_NORMAL_BORDER := Color("c4a45acc")
+const SAVE_NOTICE_NORMAL_TEXT := Color("f6e7c1")
+const SAVE_NOTICE_ERROR_BG := Color("1f1114e6")
+const SAVE_NOTICE_ERROR_BORDER := Color("d97a6ccc")
+const SAVE_NOTICE_ERROR_TEXT := Color("ffb8a8")
 var state: MapPlayerStatus
 var bars: Dictionary = {}
 var values: Dictionary = {}
@@ -74,19 +81,30 @@ var settings_button: MapHeaderUtilityButton
 var tasks_button: MapHeaderUtilityButton
 var locator_button: MapHeaderUtilityButton
 var _locator_glow: Node2D
+var _save_notice_host: CenterContainer
+var _save_notice_panel: PanelContainer
+var _save_notice_style: StyleBoxFlat
 var _save_notice: Label
 var _save_notice_tween: Tween
+var _save_notice_is_error := false
 var _stones_icon: TextureRect
 var _experience_icon: TextureRect
 var _ambient: HeaderAmbient
 var _feedback: HeaderFeedback
 var _effects_active := false
+var _particles_enabled := true
 var _growth_active := false
 
 func _ready() -> void:
 	set_process(false)
 	visibility_changed.connect(_sync_effects)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _toggle_particles)
+
+func _toggle_particles(enabled: bool) -> void:
+	_particles_enabled = enabled
 	_sync_effects()
+	if _ambient != null and is_instance_valid(portrait_frame):
+		portrait_frame.material = _ambient.rim if enabled else null
 
 # The map may spend several frames loading a save after the header is built.
 func set_effects_active(active: bool) -> void:
@@ -94,7 +112,7 @@ func set_effects_active(active: bool) -> void:
 	_sync_effects()
 
 func _sync_effects() -> void:
-	var running := _effects_active and is_visible_in_tree()
+	var running := _particles_enabled and _effects_active and is_visible_in_tree()
 	if running == is_processing():
 		return
 	set_process(running)
@@ -125,20 +143,59 @@ func _process(delta: float) -> void:
 
 func show_save_notice(message: String, is_error := false) -> void:
 	if _save_notice == null:
+		_save_notice_host = CenterContainer.new()
+		_save_notice_host.name = "SaveNoticeHost"
+		_save_notice_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_save_notice_host)
+		_save_notice_host.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		_save_notice_panel = PanelContainer.new()
+		_save_notice_panel.name = "SaveNoticePanel"
+		_save_notice_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_save_notice_style = StyleBoxFlat.new()
+		_save_notice_style.set_border_width_all(1)
+		_save_notice_style.shadow_color = Color(0.0, 0.0, 0.0, 0.35)
+		_save_notice_panel.add_theme_stylebox_override("panel", _save_notice_style)
+		_save_notice_host.add_child(_save_notice_panel)
 		_save_notice = Label.new()
+		_save_notice.name = "SaveNoticeLabel"
 		_save_notice.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_save_notice.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_save_notice.add_theme_constant_override("outline_size", 4)
-		add_child(_save_notice)
-		_save_notice.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-		_save_notice.offset_top = 12
-		_save_notice.offset_bottom = 48
+		_save_notice.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_save_notice.add_theme_font_override("font", UiFonts.harmony())
+		_save_notice_panel.add_child(_save_notice)
+	_save_notice_is_error = is_error
+	_apply_save_notice_style()
 	if _save_notice_tween != null: _save_notice_tween.kill()
 	_save_notice.text = message
-	_save_notice.modulate.a = 1.0
+	_save_notice_host.show()
+	_save_notice_host.modulate.a = 1.0
 	_save_notice_tween = create_tween()
 	_save_notice_tween.tween_interval(3.0 if is_error else 1.5)
-	_save_notice_tween.tween_property(_save_notice, "modulate:a", 0.0, 0.3)
+	_save_notice_tween.tween_property(_save_notice_host, "modulate:a", 0.0, 0.3)
+	_save_notice_tween.tween_callback(_save_notice_host.hide)
+
+func clear_save_notice_if(message: String) -> void:
+	if _save_notice == null or _save_notice.text != message: return
+	if _save_notice_tween != null: _save_notice_tween.kill()
+	_save_notice_host.hide()
+	_save_notice.text = ""
+
+func _apply_save_notice_style() -> void:
+	if _save_notice_host == null:
+		return
+	var scale_f := clampf((size.x if size.x > 0.0 else BASE_WIDTH) / BASE_WIDTH, 0.75, 1.5)
+	_save_notice_host.offset_top = roundi(10.0 * scale_f)
+	_save_notice_host.offset_bottom = roundi(52.0 * scale_f)
+	_save_notice_style.bg_color = SAVE_NOTICE_ERROR_BG if _save_notice_is_error else SAVE_NOTICE_NORMAL_BG
+	_save_notice_style.border_color = SAVE_NOTICE_ERROR_BORDER if _save_notice_is_error else SAVE_NOTICE_NORMAL_BORDER
+	_save_notice_style.set_corner_radius_all(roundi(6.0 * scale_f))
+	_save_notice_style.content_margin_left = roundi(18.0 * scale_f)
+	_save_notice_style.content_margin_right = roundi(18.0 * scale_f)
+	_save_notice_style.content_margin_top = roundi(6.0 * scale_f)
+	_save_notice_style.content_margin_bottom = roundi(6.0 * scale_f)
+	_save_notice_style.shadow_size = roundi(6.0 * scale_f)
+	_save_notice.add_theme_font_size_override("font_size", roundi(19.0 * scale_f))
+	_save_notice.add_theme_color_override("font_color", SAVE_NOTICE_ERROR_TEXT if _save_notice_is_error else SAVE_NOTICE_NORMAL_TEXT)
 
 func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -> String:
 	state = status
@@ -249,12 +306,11 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	rank_container.add_child(hero_rank)
 	hero_rank.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_identity_serif(hero_rank, 700)
-	# Center the visible KaiTi glyphs between the artwork's inner gold rules.
+	# The date shares the name axis. Its vertical offset is applied in _layout.
 	date_container = CenterContainer.new()
 	date_container.name = "GameDateContainer"
 	date_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	identity_container.add_child(date_container)
-	date_container.position.y = 71
 	date_container.size = Vector2(identity_container.size.x, 22)
 	calendar_readout = MapCalendarReadout.new()
 	date_container.add_child(calendar_readout)
@@ -330,13 +386,13 @@ func configure(status: MapPlayerStatus, config: Dictionary, title_image := "") -
 	settings_button.name = "SettingsButton"
 	settings_button.position = Vector2(14, 48)
 	settings_button.size = Vector2(36, 36)
-	settings_button.configure(MapHeaderUtilityButton.Kind.SETTINGS, "设置（功能将在后续开放）")
+	settings_button.configure(MapHeaderUtilityButton.Kind.SETTINGS, "系统菜单")
 	content.add_child(settings_button)
 	tasks_button = MapHeaderUtilityButton.new()
 	tasks_button.name = "TaskListButton"
 	tasks_button.position = Vector2(1872, 12)
 	tasks_button.size = Vector2(36, 36)
-	tasks_button.configure(MapHeaderUtilityButton.Kind.TASKS, "任务列表（功能将在后续开放）")
+	tasks_button.configure(MapHeaderUtilityButton.Kind.TASKS, "任务追踪")
 	content.add_child(tasks_button)
 	locator_button = MapHeaderUtilityButton.new()
 	locator_button.name = "LocatePlayerButton"
@@ -403,17 +459,24 @@ func refresh() -> void:
 	calendar_readout.present(state.calendar_record if not state.calendar_record.is_empty() else WorldCalendar.initial())
 	spirit_stones.text = "灵石"
 	experience.text = "历练"
-	spirit_stones_value.text = str(state.spirit_stones)
-	experience_value.text = str(state.experience)
-	cultivation_caption.text = "修为 %d%%" % roundi(100.0 * state.cultivation_progress / state.cultivation_required)
+	spirit_stones_value.text = _counter_text(mini(state.spirit_stones, 999_0000_0000))
+	experience_value.text = str(state.experience) if state.experience < 1_000_000 else _counter_text(state.experience)
+	spirit_stones_value.tooltip_text = "灵石 " + str(state.spirit_stones)
+	experience_value.tooltip_text = "历练 " + str(state.experience)
+	var percent := MapPlayerStatus.progress_percent(CultivationGrowth.cents(state.cultivation_progress), state.cultivation_required * 100)
+	cultivation_caption.text = "修为 %d%%" % percent if state.cultivation_required > 0 else "修为"
 	for key in bars:
 		var maximum: int = state.cultivation_required if key == "cultivation" else state.maxima[key]
 		var current: float = state.cultivation_progress if key == "cultivation" else state.resources[key]
 		# Range treats a collapsed 0..0 interval as full; zero-capacity spirit must be empty.
 		bars[key].max_value = maxi(1, maximum)
 		bars[key].step = 0.0
-		bars[key].value = current
-		values[key].text = "%s/%d" % [EffectSystem.number_text(current), maximum]
+		if key == "cultivation" and maximum == 0:
+			bars[key].value = bars[key].max_value
+			values[key].text = "已圆满"
+		else:
+			bars[key].value = current
+			values[key].text = "%s/%d" % [EffectSystem.number_text(current), maximum]
 	if _feedback != null and is_processing():
 		_feedback.record(state)
 
@@ -430,8 +493,7 @@ func set_plaque_text(title: String) -> void:
 	inset.border_color = Color("a78344")
 	inset.set_border_width_all(1)
 	inset.set_corner_radius_all(5)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	var caption := Label.new()
 	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	caption.add_theme_stylebox_override("normal", inset)
@@ -457,6 +519,7 @@ func _layout() -> void:
 	var zoom := size.x / BASE_WIDTH
 	content.scale = Vector2.ONE * zoom
 	content.size = Vector2(BASE_WIDTH, 155)
+	date_container.position.y = 71.0 + 1.0 / zoom
 	map_title.position = _map_title_origin + Vector2(MAP_TITLE_OFFSET_X, MAP_TITLE_OFFSET_Y) / zoom
 	var left_scale := LEFT_SCALE
 	left_art.position = LEFT_ORIGIN
@@ -480,6 +543,8 @@ func _layout() -> void:
 	var height := height_for_width(size.x)
 	custom_minimum_size.y = height
 	offset_bottom = height
+	if _save_notice_host != null:
+		_apply_save_notice_style()
 
 static func height_for_width(width: float) -> float:
 	return CONNECTION_Y * width / BASE_WIDTH
@@ -517,11 +582,22 @@ func _image(path: String, region: Rect2) -> TextureRect:
 	content.add_child(rect)
 	return rect
 
+# Truncate in integer units. Rounding up could suggest the player can afford a purchase.
+static func _counter_text(amount: int) -> String:
+	if amount < 1000: return str(amount)
+	var unit := 100_000_000 if amount >= 10_000_000 else 10_000
+	var suffix := "亿" if unit == 100_000_000 else "万"
+	var whole := amount / unit
+	var tenth := amount % unit / (unit / 10)
+	if whole >= 100 or tenth == 0: return str(whole) + suffix
+	return "%d.%d%s" % [whole, tenth, suffix]
+
 func _counter_number(caption: Label, previous_prefix: String) -> Label:
 	var number := _label(20, Color("ece6b5"))
 	var prefix_width := caption.get_theme_font("font").get_string_size(previous_prefix, HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	var zero_width := number.get_theme_font("font").get_string_size("0", HORIZONTAL_ALIGNMENT_LEFT, -1, 20).x
 	# Keep the old single-zero center fixed, even when the text grows past 40px.
+	number.mouse_filter = Control.MOUSE_FILTER_PASS
 	number.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	number.size = Vector2(40, 25)
@@ -538,17 +614,12 @@ func _counter_icon(path: String, origin: Vector2) -> TextureRect:
 	return icon
 
 func _identity_serif(label: Label, weight: int) -> void:
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Noto Serif SC", "Source Han Serif SC", "SimSun", "宋体", "serif"])
-	font.font_weight = weight
-	label.add_theme_font_override("font", font)
+	label.add_theme_font_override("font", preload("res://scripts/ui/ui_fonts.gd").serif_noto(weight))
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _label(font_size: int, color: Color, attach: bool = true) -> Label:
 	var label := Label.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	label.add_theme_font_override("font", font)
+	label.add_theme_font_override("font", preload("res://scripts/ui/ui_fonts.gd").kaiti())
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color.lightened(TEXT_BRIGHTENING))
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -7,6 +7,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT = Path(__file__).resolve().parents[1]
 
 # These are material classifications, not new inventory resources or recipes.
@@ -30,19 +35,19 @@ CATALOG = {'base.material_type.' + key: {'name': name, 'family': family, 'armor_
            for key, name, family, armor in MATERIALS}
 MATERIAL_IDS = {entry['name']: key for key, entry in CATALOG.items()}
 ARMOR_MATERIALS = {
-    '雷纹法袍': '导灵法布 灵蚕丝', '木纹冠': '灵纹木', '风纹冠': '御灵合金 玉 丝',
+    '雷纹法袍': '导灵法布 灵蚕丝', '雷纹冠': '御灵合金 玉 丝', '水纹冠': '御灵合金 玉 丝', '风纹冠': '御灵合金 玉 丝',
     '雷纹护臂': '御灵合金', '雷纹护腿': '御灵合金 皮', '灵丝腰带': '灵蚕丝',
     '润脉腰带': '导灵法布', '引灵法衣': '导灵法布', '玄纱巾': '灵蚕丝 金属',
-    '听雨袖': '导灵法布 灵蚕丝',
+    '听雨袖': '导灵法布 灵蚕丝', '听雨袍': '导灵法布 灵蚕丝', '雨纹护腿': '灵蚕丝 玉',
 }
 
 
 def read(path):
-    return json.loads((ROOT / path).read_text(encoding='utf-8'))
+    return json.loads(batch.read_text(ROOT / path, encoding='utf-8'))
 
 
 def write(path, data):
-    (ROOT / path).write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(ROOT / path, json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 # Existing names, authored descriptions and artwork. Broad metal/mineral labels
@@ -57,11 +62,11 @@ PLAYER = {
     '石骨锤': '石 木', '镇土印': '石', '雷纹印': '石', '藤鞭': '藤', '雷鞭': '皮 金属',
     '刺血匕': '金属', '震骨锤': '金属 木', '清风印': '石', '荆鞭': '藤 木', '赤焰枪': '金属 木',
     '粗布甲': '布', '铁甲': '铁', '旧铁盔': '铁', '木圆盾': '木', '布护臂': '布',
-    '布护腿': '布', '铁护臂': '铁', '铁护腿': '铁', '细布衣': '布', '水纹衣': '布',
+    '布护腿': '布', '铁护臂': '铁', '铁护腿': '铁', '皮护甲': '皮', '铁腕甲': '铁', '水纹衣': '布',
     '札甲': '铁 皮', '赤铜甲': '铜', '雷纹法袍': '布 丝', '皮帽': '皮', '铁盔': '铁',
-    '木纹冠': '木', '风纹冠': '金属 玉 布', '皮护臂': '皮', '水纹护臂': '布',
+    '雷纹冠': '金属 玉 丝', '水纹冠': '金属 玉 丝', '风纹冠': '金属 玉 布', '皮护臂': '皮', '水纹护臂': '布',
     '雷纹护臂': '金属', '皮护腿': '皮', '铁胫甲': '铁', '水纹护腿': '布',
-    '藤甲护腿': '藤', '皮护肩': '皮', '金纹护肩': '金属', '灵丝腰带': '丝',
+    '藤甲护腿': '藤', '皮护肩': '皮', '听雨袍': '导灵法布 灵蚕丝', '雨纹护腿': '灵蚕丝 玉', '木纹护肩': '藤 皮', '灵丝腰带': '丝',
     '包铁木盾': '木 铁', '铁盾': '铁', '水纹盾': '木', '束甲带': '铁 皮',
     '燎火护臂': '布', '雷纹护腿': '金属 皮', '炎纹护肩': '金属', '润脉腰带': '布',
     '温玉佩': '玉', '回春玉': '玉', '养息珠': '玉 金属', '聚灵珠': '晶石 金属',
@@ -125,12 +130,17 @@ def main():
         if row['id'] in additions:
             tags = [CATALOG['base.material_type.'+tag]['name'] for tag in additions[row['id']]['material_tags']]
             basis = '2026-11-18用户确认七件新物品的主辅材质'
+        elif group == '我方' and row['name'] == '木纹护肩':
+            tags = PLAYER[row['name']].split()
+            basis = '藤编为主材、皮革为内衬，随青藤甲归入重甲'
         elif group == '我方' and row.get('material_detail'):
             tags = expansion_tags(row)
             basis = '现有material_type／material_detail明确主辅材'
         else:
             assert group in ['我方', '敌方']
             mapping = PLAYER if group == '我方' else ENEMY
+            if row["name"] not in mapping:
+                raise SystemExit(f"Historical material list does not include {row['name']}. No output.")
             tags = mapping[row['name']].split()
             basis = '现有名称、器型、风味描述与美术材质补录；未明确金属品种时仅标金属'
             if group == '敌方': basis = '战斗组件本体组织／器型；非实体招式标灵力，不依据元素推定金属或木材'
@@ -140,7 +150,8 @@ def main():
         names = tags
         tags = [MATERIAL_IDS[tag] for tag in names]
         assert tags and len(tags) == len(set(tags)), row['id']
-        if group == '我方' and row['category'] == 'armor':
+        body = group == '我方' and row['category'] == 'armor' and row.get('subcategory') == '身甲'
+        if body:
             derived_armor = CATALOG[tags[0]]['armor_type']
             assert derived_armor and derived_armor == row['armor_type'], (row['name'], names, row['armor_type'])
         row['material_tags'] = tags
@@ -148,7 +159,7 @@ def main():
         if group != '我方': write(entry['source'], row)
         plan.append({'id': row['id'], 'name': row['name'], 'group': group, 'source': entry['source'],
                      'material_tags': tags, 'material_names': names, 'material_family': CATALOG[tags[0]]['family'],
-                     'derived_armor_type': CATALOG[tags[0]]['armor_type'] if row.get('category') == 'armor' and group == '我方' else '',
+                     'derived_armor_type': CATALOG[tags[0]]['armor_type'] if body else '',
                      'basis': basis})
     assert len(plan) == 220
     write('data/maps/inventory_items.json', catalog)
@@ -156,9 +167,11 @@ def main():
     write('docs/sources/item-material-tags-2026-11-18.json', {
         'date': '2026-11-18', 'scope': '本轮器物审阅220种：我方153、敌方67；旧原型已移出正式内容',
         'field': 'material_tags', 'display_in_game': False,
-        'semantics': '可多个，第一项为主要防护／器身材质；防具按主材确定甲型，武器保留独立攻击类别；不显示于游戏，不自动修改元素或强化配方',
+        'semantics': '可多个，第一项为主要防护／器身材质。仅身甲按主材确定甲型，武器保留独立攻击类别。游戏内不显示材质，不自动修改元素或强化配方。',
         'items': plan})
     print('Material tags verified: 220 definitions; no non-material fields changed.')
 
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

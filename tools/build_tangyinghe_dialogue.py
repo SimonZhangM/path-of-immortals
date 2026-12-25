@@ -5,6 +5,12 @@ import re
 from copy import deepcopy
 from PIL import Image
 
+from content_build import batch, options
+from content_dialogue import dialogue_rows
+
+if __name__ == '__main__':
+    cli = options()
+
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/npcs/tangyinghe-dialogue-design.md'
 PREFIX = 'base.dialogue.tangyinghe.'
@@ -12,12 +18,12 @@ FACT = 'base.story.tangyinghe.'
 
 
 def build():
-    text = SOURCE.read_text(encoding='utf-8')
+    text = batch.read_text(SOURCE, encoding='utf-8')
     sections = dict(re.findall(r'^### ([^\n]+)\n(.*?)(?=^###? |\Z)', text, re.M | re.S))
 
     def lines(title):
         result = []
-        for speaker, body in re.findall(r'^\*\*(主角|唐映禾)：\*\*(.+)$', sections[title], re.M):
+        for speaker, body in dialogue_rows(sections[title], {"主角", "唐映禾"}):
             body = body.strip()
             if body.startswith('“') and body.endswith('”'):
                 body = body[1:-1]
@@ -87,9 +93,10 @@ def build():
                   'portrait_frame': 'res://assets/UI-portrait-putongren.webp', 'welcome': PREFIX + 'welcome',
                   'topics': topics, 'clues': {}, 'segments': segments, 'greetings': greetings}
     target = ROOT / 'data/dialogues/tangyinghe.json'
-    target.write_text(json.dumps(definition, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    batch.stage(target, json.dumps(definition, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'{len(segments)} segments, {sum(len(s["lines"]) for s in segments.values())} lines; portrait {width}x{height}')
 
 
 if __name__ == '__main__':
     build()
+    batch.finish(cli)

@@ -154,19 +154,24 @@ func run() -> void:
 			var flow = battle.get_node("MapBattleReturn")
 			gm.set_process(false)
 			gm.start_battle()
-			# Deal 250 / 500 HP damage => 50% => 10 cultivation points (1000 cents)
+			# Light armor takes 80% blunt damage. Four full 10% tiers earn 8 points.
+			check(gm.enemies[0].maximum("hp") == 500 and gm.enemies[0].hp == 500, "B1 full-health practice dummy")
 			gm.simulation.t01.damage(gm.party[0], gm.enemies[0], 250.0, "钝击", "none", gm.simulation.state.time_usec, {"label": "练功测试"}, false, {})
+			check(gm.enemies[0].hp == 300, "B1 250 blunt removes 200 actual HP")
 			check(gm.request_retreat(), "B1 retreat accepted immediately in free practice")
 			check(flow.reward_error.is_empty(), "B1 training retreat settles cleanly: " + flow.reward_error)
-			check(gm.loot_summary == "本次练功获得修为 10 点。", "B1 loot_summary retains cultivation line")
-			check(gm.loot_practice_caption.contains(book_name) and gm.loot_practice_caption.contains("修炼度 +"), "B1 loot_practice_caption populated on training retreat: " + gm.loot_practice_caption)
+			var summary := "本次练功获得修为 8 点。"
+			var caption := "《%s》修炼度 +8.0" % book_name
+			check(gm.loot_summary == summary, "B1 loot_summary retains cultivation line")
+			check(gm.loot_practice_caption == caption, "B1 exact primary practice: " + gm.loot_practice_caption)
 			ui._refresh()
-			check(ui._retreat_dialog.visible and ui._loot_label.text.contains("本次练功获得修为 10 点。") and ui._loot_label.text.contains(gm.loot_practice_caption), "B1 shared result dialog displays both cultivation and primary book practice")
-			await flow.return_to_map()
+			check(ui._retreat_dialog.visible and ui._loot_label.text.contains(summary) and ui._loot_label.text.contains(caption), "B1 shared result dialog displays both cultivation and primary book practice")
+			var return_error: String = await flow.return_to_map()
+			check(return_error.is_empty(), "B1 training return saves successfully: " + return_error)
 			await settle()
 			check(current_scene == sect, "B1 returned to retained sect map")
-			check(int(sect.loadout.growth.progress) == growth_before + 1000, "B1 cultivation credited")
-			check(sect.loadout.knowledge.practice_value(book_id) > practice_before, "B1 primary book practice increased on training retreat")
+			check(int(sect.loadout.growth.progress) == growth_before + 800, "B1 cultivation credited")
+			check(sect.loadout.knowledge.practice_value(book_id) == practice_before + 8.0, "B1 primary book practice credited once")
 	# Capture base snapshot for A3 before freeing sect (saves an extra map boot)
 	var base_sect_snap: Dictionary = sect.loadout.snapshot()
 	sect.deactivate_location()
@@ -300,10 +305,12 @@ func run() -> void:
 	village.inventory_save_path = prev_village_path
 	ctrl.advance()
 	check(not ctrl.storage_notice.visible, "A6 storage_notice advances cleanly after retry")
+	root.get_node("MapPresentation").music.stop()
 	village.deactivate_location()
 	village.queue_free()
 	current_scene = null
 	await settle()
 
+	await create_timer(0.25).timeout
 	print("QINGLAN_605: %d checks; %d failures" % [checks, failures])
 	quit(1 if failures else 0)

@@ -99,7 +99,11 @@ func _actor_name(actor: PartyMemberState) -> String:
 	return str(actor.definition.get("name",actor.id))
 
 func _capacity_text(actor: PartyMemberState) -> String:
-	var source := "角色配置" if actor.definition.has("status_capacity") else str(actor.cultivation.get("name","境界"))
+	var source := str(actor.cultivation.get("name","境界"))
+	if actor.definition.has("status_capacity"):
+		source = "角色配置"
+	elif actor.definition.has("cultivation_layer") and T01CombatRules.rank(actor) > 0:
+		source += "第%d层" % int(actor.definition.cultivation_layer)
 	var text := "%s · %s：%d层" % [_actor_name(actor),source,T01CombatRules.capacity(actor)]
 	var bonus := actor.board.status_capacity_bonus(word) if actor.board != null else 0
 	if bonus > 0:
@@ -130,12 +134,12 @@ func _refresh() -> void:
 	_current.text = "%d / %s" % [count,str(T01CombatRules.capacity(cap_owner, word)) if cap_owner != null else "—"]
 	_capacity.text = _capacity_text(cap_owner) if cap_owner != null else "由实际施加者的状态容量决定"
 	if not buff and cap_owner != null:
-		_capacity.text += "\n按当前施加者容量限制新增层数。"
+		_capacity.text += "\n层数上限取决于施加者的状态容量。"
 	var now := manager.simulation.state.time_usec if is_instance_valid(manager) else 0
 	var next := int(pool.get("next",0))
 	var expires := int(pool.get("expires",0))
 	var timing: PackedStringArray = []
-	if next > now and word in ["生机","毒蚀","润脉","枯脉","流血","灼烧","重伤","破甲","驱散"]:
+	if next > now and (expires == 0 or next < expires) and word in ["生机","毒蚀","润脉","枯脉","流血","灼烧","重伤","破甲","驱散"]:
 		timing.append("下次结算：%.1f秒后" % ((next-now)/1000000.0))
 	if expires > now: timing.append("剩余时间：%.1f秒" % ((expires-now)/1000000.0))
 	_timing.text = "\n".join(timing)

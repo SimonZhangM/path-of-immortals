@@ -128,7 +128,7 @@ func _run() -> void:
 	_check(absf(manager.simulation.activation_progress(sword_id) - 0.5) < 0.001, "rotation follows half-speed simulation")
 	ui._log_panel.show()
 	await _layout()
-	_check(ui._battle_log.text().contains("野狗"), "battle record retained without a bottom log button")
+	_check(ui._battle_log.text().contains(manager.enemies[0].definition.name), "battle record retained without a bottom log button")
 	await _capture("storage_log")
 	ui._log_panel.hide()
 	_key(KEY_SPACE)
@@ -381,7 +381,7 @@ func _test_activation_feedback() -> void:
 	manager.start_battle()
 	manager._process(3)
 	_check(bag._weapon_feedback.has(GameManager.SWORD_INSTANCE) and bag._pulses.has(pill_id), "weapon ghost and medicine pulse trigger visual feedback")
-	_check(ui.enemy_panel.bags[0]._weapon_feedback.has(LegacyCombatFixture.CLAW_INSTANCE), "enemy weapon activation uses same feedback")
+	_check(ui.enemy_panel.bags[0]._weapon_feedback.has(manager.enemies[0].inventory.get_instances()[0].instance_id), "enemy weapon activation uses same feedback")
 	for board in ui.ally_panel.bags + ui.enemy_panel.bags:
 		board._process(InventoryView.PULSE_DURATION * 0.35)
 	await _capture("v07_activation_peak")
@@ -409,7 +409,7 @@ func _test_activation_feedback() -> void:
 	_check(bag._pulses.is_empty(), "consumed bottle ghost is removed after pulse")
 
 func _test_details_and_boards() -> void:
-	_check(ui.enemy_panel.bags[0].board_texture.resource_path == "res://assets/item-zhenpan-enemy-bag.webp", "dog uses new 3x3 bag board")
+	_check(ui.enemy_panel.bags[0].board_texture.resource_path == "res://assets/item-zhenpan-enemy-bag.webp", "opponent uses new 3x3 bag board")
 	var cards: Array = ui.storage_panel.cards.values()
 	_check(ui.storage_panel._grid.columns == 5, "storage uses five columns")
 	_check(is_equal_approx(cards[0].global_position.y, cards[4].global_position.y) and cards[5].global_position.y > cards[0].global_position.y, "five cards actually fit the first row")

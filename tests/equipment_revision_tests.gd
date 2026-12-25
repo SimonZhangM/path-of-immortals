@@ -105,7 +105,7 @@ func run() -> void:
 			if effect.effect != "restore_capped": continue
 			capped_count += 1
 			var text := ItemTooltip.effect_text(item)
-			check(text.contains("最多恢复至%s上限" % ItemTooltip.RESOURCES[effect.resource]), "cap names actual resource")
+			check(text.contains("点%s，最多恢复至上限" % ItemTooltip.RESOURCES[effect.resource]), "cap names resource once after amount")
 			check(not text.contains("向下取整") and not text.contains("该资源"), "cap wording concise")
 	check(capped_count > 0, "generic capped tooltip covered")
 	var capped_sim := battle("jiexipei", 0)

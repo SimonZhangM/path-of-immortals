@@ -1,13 +1,21 @@
 extends Sprite2D
-## Local effects below the routes and people on the 3321 × 1862 town background.
+const Options := preload("res://scripts/settings/game_settings.gd")
+const EffectView := preload("res://scripts/map/effect_view.gd")
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
+## Local effects below the routes and people on the 2912 × 1638 town background.
 
 const PERIOD := 24.0
-const CRYSTAL_RECT := Rect2(970, 264, 96, 98)
+const CRYSTAL_CENTER := Vector2(893, 278)
+const CRYSTAL_RECT := Rect2(850, 232, 86, 90)
+const WHEEL_RECT := Rect2(70, 901, 166, 182)
+# Project the wheel and its two spray emitters from the same local frame.
+const WHEEL_ORIGIN := Vector2(52.5, 899.25)
+const WHEEL_SCALE := 0.88
 # Impact center, half-width, drop count and peak height in source pixels.
 const SPLASHES := [
-	[Vector2(541, 435), 8.0, 8, 8.0],
-	[Vector2(1059, 111), 15.0, 22, 11.0],
-	[Vector2(1043, 133), 11.0, 7, 5.0],
+	[Vector2(477, 386), 7.0, 8, 7.0],
+	[Vector2(928, 97), 15.0, 22, 9.5],
+	[Vector2(918, 117), 10.0, 7, 4.5],
 ]
 
 class Drop:
@@ -39,11 +47,18 @@ class Mote:
 		angle = rng.randf_range(0.0, TAU)
 		cycles = rng.randi_range(3, 6)
 		radius = rng.randf_range(0.57, 1.28)
-		spread = rng.randf_range(15.0, 28.0)
+		spread = rng.randf_range(13.0, 24.0)
 
+@onready var hearth: Sprite2D = $ForgeHearth
+@onready var brazier: Sprite2D = $ForgeBrazier
+var _environment := true
+var _particles := true
 var elapsed := 0.0
 var crystal: Sprite2D
+var _visible_art: Rect2
 var spray: Node2D
+var wheel: Sprite2D
+var wheel_spray: Node2D
 var drops: Array[Drop] = []
 var motes: Array[Mote] = []
 
@@ -56,17 +71,8 @@ func _ready() -> void:
 	for i in 23:
 		motes.append(Mote.new(rng))
 
-	var glints := ShaderMaterial.new()
-	glints.shader = preload("res://scripts/map/qingshizhen_crystal.gdshader")
-	crystal = Sprite2D.new()
-	crystal.name = "TrainingCrystal"
-	crystal.material = glints
-	crystal.texture = texture
-	crystal.centered = false
-	crystal.position = CRYSTAL_RECT.position
-	crystal.region_enabled = true
-	crystal.region_rect = CRYSTAL_RECT
-	add_child(crystal)
+	crystal = _add_region("TrainingCrystal", CRYSTAL_RECT, preload("res://scripts/map/qingshizhen_crystal.gdshader"))
+	crystal.material.set_shader_parameter(&"heart", CRYSTAL_CENTER)
 
 	var blend := CanvasItemMaterial.new()
 	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
@@ -75,37 +81,119 @@ func _ready() -> void:
 	spray.material = blend
 	spray.draw.connect(_draw_particles)
 	add_child(spray)
+
+	wheel = _add_region("Waterwheel", WHEEL_RECT, preload("res://scripts/map/qingshizhen_waterwheel.gdshader"))
+	wheel.material.set_shader_parameter(&"mill_frame", Vector3(WHEEL_ORIGIN.x, WHEEL_ORIGIN.y, WHEEL_SCALE))
+	# Use normal alpha blending over the bright foam at the wheel.
+	wheel_spray = Node2D.new()
+	wheel_spray.name = "WaterwheelSpray"
+	wheel_spray.position = WHEEL_ORIGIN
+	wheel_spray.scale = Vector2.ONE * WHEEL_SCALE
+	wheel_spray.draw.connect(_draw_wheel_spray)
+	add_child(wheel_spray)
 	visibility_changed.connect(_sync_processing)
+	Options.watch_effect(self, "map_environment", _set_environment)
+	Options.watch_effect(self, "map_particles", _set_particles)
+
+func _add_region(label: String, rect: Rect2, shader: Shader) -> Sprite2D:
+	var effect := ShaderMaterial.new()
+	effect.shader = shader
+	var sprite := Sprite2D.new()
+	sprite.name = label
+	sprite.material = effect
+	sprite.texture = texture
+	sprite.centered = false
+	sprite.position = rect.position
+	sprite.region_enabled = true
+	sprite.region_rect = rect
+	add_child(sprite)
+	return sprite
+
+func _set_environment(enabled: bool) -> void:
+	_environment = enabled
+	hearth.visible = enabled
+	brazier.visible = enabled
+	wheel.visible = enabled
+	_sync_processing()
+
+func _set_particles(enabled: bool) -> void:
+	_particles = enabled
+	crystal.visible = enabled
+	if not enabled:
+		spray.hide()
+		wheel_spray.hide()
 	_sync_processing()
 
 func _sync_processing() -> void:
-	set_process(is_visible_in_tree())
+	set_process(is_visible_in_tree() and (_environment or _particles))
 
 func _process(delta: float) -> void:
 	elapsed = fposmod(elapsed + delta, PERIOD)
-	set_instance_shader_parameter(&"elapsed", elapsed)
+	if _environment:
+		set_instance_shader_parameter(&"elapsed", elapsed)
+		hearth.set_instance_shader_parameter(&"elapsed", elapsed)
+		brazier.set_instance_shader_parameter(&"elapsed", elapsed)
+		wheel.set_instance_shader_parameter(&"elapsed", elapsed)
+	if not _particles: return
 	crystal.set_instance_shader_parameter(&"elapsed", elapsed)
-	spray.queue_redraw()
+	_visible_art = EffectView.local_rect(self).grow(6.0)
+	var active := _visible_art.intersects(CRYSTAL_RECT)
+	for spot in SPLASHES:
+		if _visible_art.grow(spot[1] + 24.0).has_point(spot[0]):
+			active = true
+			break
+	EffectView.redraw_if_visible(spray, active)
+	EffectView.redraw_if_visible(wheel_spray, _visible_art.intersects(WHEEL_RECT.grow(12.0)))
+
+func _draw_wheel_spray() -> void:
+	# Each of the 18 paddles passes the waterline once per 12-second turn.
+	var phase := elapsed * 18.0 / 12.0
+	for j in 11:
+		var t := fposmod(phase + float(j) * 0.382, 1.0)
+		var high := 4.0 + float((j * 7) % 9)
+		var start := Vector2(112.0 + float(j % 4) * 1.7, 172.0) if j < 4 else Vector2(135.0 + float(j % 6), 165.0 + float(j % 3))
+		var dx := 5.0 + float(j % 5) * 1.9
+		var fall := 6.0 + float(j % 4)
+		var center := start + Vector2(t * dx, t * fall - high * 4.0 * t * (1.0 - t))
+		var trail := Vector2(dx, fall - 4.0 * high * (1.0 - 2.0 * t)) * 0.044
+		var alpha := sin(PI * t) * 0.88
+		wheel_spray.draw_line(center - trail, center, Color(0.80, 0.94, 1.0, alpha * 0.77), 1.18, true)
+		ParticleDot.draw(wheel_spray, center, 0.57 + float(j % 4) * 0.16, Color(0.94, 0.99, 1.0, alpha))
+	# Short-lived droplets where the paddles enter beside the tree.
+	for j in 3:
+		var ix := phase + 0.16 + float(j) * 0.34
+		var t := fposmod(ix, 1.0) * 1.65
+		if t >= 1.0:
+			continue
+		var angle := fposmod(floorf(ix) + float(j) * 5.0, 18.0) * TAU / 18.0
+		var height := 2.4 + 1.6 * sin(angle * 5.0) + 1.1 * cos(3.0 * angle)
+		var x := 81.0 + float(j) * 6.0 + 1.35 * cos(angle * 7.0)
+		var pos := Vector2(x, 146.8 + (x - 77.0) * 0.36) + Vector2(3.8 * t, 2.5 * t - 4.0 * height * t * (1.0 - t))
+		var alpha := sin(PI * t) * (0.47 + 0.18 * sin(angle))
+		ParticleDot.draw(wheel_spray, pos, 0.52 + 0.19 * cos(angle * 2.0), Color(0.87, 0.97, 1.0, alpha))
 
 func _draw_particles() -> void:
+	var sources := _visible_art.grow(26.0)
 	for drop in drops:
+		if not sources.has_point(drop.start): continue
 		var t := fposmod(drop.phase + elapsed * drop.cycles / 12.0, 1.0)
 		var velocity := drop.travel - Vector2(0, 4.0 * drop.height * (1.0 - 2.0 * t))
 		var p := drop.start + drop.travel * t - Vector2(0, 4.0 * drop.height * t * (1.0 - t))
 		var fade := sin(PI * t)
 		var radius := drop.radius * fade
 		spray.draw_line(p - velocity * 0.054, p, Color(0.78, 0.95, 1.0, 0.68 * fade), radius, true)
-		spray.draw_circle(p, radius, Color(0.99, 1.0, 1.0, 0.90 * fade), true, -1, true)
+		ParticleDot.draw(spray, p, radius, Color(0.99, 1.0, 1.0, 0.90 * fade))
+	if not _visible_art.intersects(CRYSTAL_RECT): return
 	for i in motes.size():
 		var mote := motes[i]
 		var t := fposmod(mote.phase + elapsed * mote.cycles / 12.0, 1.0)
 		var angle := mote.angle + TAU * t * 0.44
 		var fade := sin(PI * t)
 		var offset_x := sin(angle) * mote.spread * (0.64 + 0.42 * fade)
-		var p := Vector2(1017.5 + offset_x, 339.0 - t * 59.0 + cos(angle) * 3.8)
+		var p := CRYSTAL_CENTER + Vector2(offset_x, 21.0 - t * 52.0 + cos(angle) * 3.4)
 		var radius := mote.radius * fade
-		spray.draw_circle(p, radius * 2.6, Color(0.14, 0.75, 1.0, 0.19 * fade), true, -1, true)
-		spray.draw_circle(p, radius, Color(0.80, 0.98, 1.0, 0.95 * fade), true, -1, true)
+		ParticleDot.draw(spray, p, radius * 2.6, Color(0.14, 0.75, 1.0, 0.19 * fade))
+		ParticleDot.draw(spray, p, radius, Color(0.80, 0.98, 1.0, 0.95 * fade))
 		if i % 5 == 1:
 			var edge := Color(0.32, 0.88, 1.0, 0.0)
 			var core := Color(1.0, 1.0, 1.0, 0.98 * fade)

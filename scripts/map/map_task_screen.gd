@@ -163,6 +163,18 @@ func _build_task_list() -> void:
 	layer.add_child(task_list)
 	middle_panel.resized.connect(func(): task_list.size = middle_panel.size)
 	sidebar.category_changed.connect(task_list.set_category)
+	task_list.entries_changed.connect(_refresh_sidebar_counts)
+	_refresh_sidebar_counts()
+
+func _refresh_sidebar_counts() -> void:
+	var counts := {"all": 0}
+	for entry: Dictionary in task_list.entries:
+		if entry.get("stage_id", "") == "completed":
+			continue
+		counts["all"] += 1
+		var cat := str(entry.get("category", "other"))
+		counts[cat] = int(counts.get(cat, 0)) + 1
+	sidebar.set_category_counts(counts)
 
 func _queue_layout() -> void:
 	_layout.call_deferred()

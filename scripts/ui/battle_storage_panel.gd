@@ -21,6 +21,7 @@ func configure_battle(game: GameManager) -> void:
 	var close := _compact_button(storage_heading, "×", 30)
 	close.name = "CloseBattleStorage"
 	close.tooltip_text = "关闭储物袋"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(close)
 	close.pressed.connect(func(): manager.set_adjustment(false))
 	catalog.changed.connect(_refresh)
 	manager.inventory_changed.connect(func(): _dirty = true)
@@ -60,7 +61,7 @@ func _refresh() -> void:
 
 func _add_item_card(entry: Dictionary) -> void:
 	var card := BattleInventoryItemCard.new()
-	card.configure(entry, catalog.category_names[entry.category], true)
+	card.configure_storage(entry)
 	card.bind_battle(manager, target_board)
 	grid.add_child(card)
 
@@ -74,7 +75,10 @@ func _enable_storage_drop(node: Node) -> void:
 func _can_drop_data(_point: Vector2, data: Variant) -> bool:
 	if not manager.can_edit_inventory() or not data is Dictionary or data.get("kind") != "inventory" or data.get("epoch") != manager.interaction_epoch:
 		return false
-	return manager.can_unequip(int(data.get("member_index", -1)), data.get("instance_id", ""))
+	var allowed := manager.can_unequip(int(data.get("member_index", -1)), data.get("instance_id", ""))
+	if is_instance_valid(target_board) and target_board.links != null:
+		target_board.links.preview_return(data.get("instance_id", ""), allowed)
+	return allowed
 
 func _drop_data(point: Vector2, data: Variant) -> void:
 	if _can_drop_data(point, data):

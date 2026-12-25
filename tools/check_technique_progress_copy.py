@@ -3,6 +3,9 @@ import json
 import re
 from pathlib import Path
 
+if not __debug__:
+    raise SystemExit("Content validation requires normal Python without -O.")
+
 ROOT = Path(__file__).resolve().parents[1]
 OVERVIEWS = ("output/imagegen/七系功法简明介绍.md", "docs/七系功法简明介绍.md")
 SHORT_LABEL_BOOKS = {"base.cultivation_book.wood_04", "base.cultivation_book.wood_05"}
@@ -89,4 +92,6 @@ def main():
 
 
 if __name__ == "__main__":
+    import argparse
+    argparse.ArgumentParser(allow_abbrev=False).parse_args()
     main()

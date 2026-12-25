@@ -1,4 +1,5 @@
 extends Node2D
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 
 # Positions at 30 fps relative to the lotus heart, in 276-wide portrait coordinates.
 const PATH: Array[Vector2] = [
@@ -47,7 +48,7 @@ func path_at(t: float) -> Vector2:
 
 func glow(p: Vector2, r: float, color: Color, amount: float) -> void:
 	for k in range(10, 0, -1):
-		draw_circle(p, r*k*0.1, Color(color, amount*(11-k)/45.0), true, -1, true)
+		ParticleDot.draw(self, p, r*k*0.1, Color(color, amount*(11-k)/45.0))
 
 # A soft outer wash, two separated brush tips and a bright central filament.
 func ribbon(width: float, tint: Color, shift: float, lag: float, opacity: float) -> void:
@@ -78,7 +79,7 @@ func ribbon(width: float, tint: Color, shift: float, lag: float, opacity: float)
 func glint(p: Vector2, r: float, tint: Color, a: float) -> void:
 	if a<0.01: return
 	glow(p, 2.80*r, tint, a*0.82)
-	draw_circle(p, r*0.56, Color(tint, a), true, -1, true)
+	ParticleDot.draw(self, p, r*0.56, Color(tint, a))
 	var star := PackedVector2Array()
 	for i in 8:
 		var ray := Vector2.RIGHT.rotated(i*PI/4+0.12)
@@ -110,11 +111,11 @@ func _draw() -> void:
 	if a>0:
 		var r := (4.25+2.75*smoothstep(6, 14, cel))*(1-0.38*smoothstep(21, 25, cel))
 		glow(p, 20, Color("75ffbd"), 0.86*a)
-		draw_circle(p, r, Color(0.02, 0.54, 0.39, a), true, -1, true)
-		draw_circle(p, r*0.90, Color(0.21, 1, 0.77, a), true, -1, true)
-		draw_circle(p, r*0.69, Color(0.83, 1, 0.85, a), true, -1, true)
+		ParticleDot.draw(self, p, r, Color(0.02, 0.54, 0.39, a))
+		ParticleDot.draw(self, p, r*0.90, Color(0.21, 1, 0.77, a))
+		ParticleDot.draw(self, p, r*0.69, Color(0.83, 1, 0.85, a))
 		glint(p+Vector2(-1, -2), r*1.05, Color("93ffda"), a*0.92)
-		draw_circle(p+Vector2(0.38, 0.44)*r, r*0.23, Color(1, 0.91, 0.45, a), true, -1, true)
+		ParticleDot.draw(self, p+Vector2(0.38, 0.44)*r, r*0.23, Color(1, 0.91, 0.45, a))
 	# Release the pollen at the right leaf tip, away from the healing point.
 	for i in FAN.size():
 		var born := 21.0+(i%5)*0.68

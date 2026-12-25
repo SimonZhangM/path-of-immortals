@@ -1,4 +1,7 @@
 extends Sprite2D
+const Options := preload("res://scripts/settings/game_settings.gd")
+const EffectView := preload("res://scripts/map/effect_view.gd")
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 ## Local effects on the 2670 x 1780 background, below route and point artwork.
 
 const PERIOD := 24.0
@@ -40,9 +43,13 @@ class Drop:
 		radius = rng.randf_range(0.51, 1.17)
 
 var surface := ShaderMaterial.new()
+var _glints: Array[Sprite2D] = []
 var glints := ShaderMaterial.new()
+var _visible_sources: Rect2
 var spray: Node2D
 var drops: Array[Drop] = []
+var _environment := true
+var _particles := true
 var elapsed := 0.0
 
 func _ready() -> void:
@@ -63,7 +70,8 @@ func _ready() -> void:
 	for pair in CRYSTALS:
 		_add_crystal(pair[0], pair[1])
 	visibility_changed.connect(_sync_processing)
-	_sync_processing()
+	Options.watch_effect(self, "map_environment", _set_environment)
+	Options.watch_effect(self, "map_particles", _set_particles)
 
 func _add_crystal(facets: Vector4, schedule: Vector4) -> void:
 	var start := Vector2(facets.x, facets.y)
@@ -79,22 +87,42 @@ func _add_crystal(facets: Vector4, schedule: Vector4) -> void:
 	crystal.set_instance_shader_parameter(&"facets", facets)
 	crystal.set_instance_shader_parameter(&"schedule", schedule)
 	add_child(crystal)
+	_glints.append(crystal)
+
+func _set_environment(enabled: bool) -> void:
+	_environment = enabled
+	_sync_processing()
+
+func _set_particles(enabled: bool) -> void:
+	_particles = enabled
+	if not enabled: spray.hide()
+	for light in _glints: light.visible = enabled
+	_sync_processing()
 
 func _sync_processing() -> void:
-	set_process(is_visible_in_tree())
+	set_process(is_visible_in_tree() and (_environment or _particles))
 
 func _process(delta: float) -> void:
 	elapsed = fposmod(elapsed + delta, PERIOD)
-	surface.set_shader_parameter(&"elapsed", elapsed)
+	if _environment: surface.set_shader_parameter(&"elapsed", elapsed)
+	if not _particles: return
 	glints.set_shader_parameter(&"elapsed", elapsed)
-	spray.queue_redraw()
+	# Include lateral travel, the highest rebound and the trail in source pixels.
+	_visible_sources = EffectView.local_rect(self).grow(44.0)
+	var active := false
+	for spot in SPLASHES:
+		if _visible_sources.grow(spot[1]).has_point(spot[0]):
+			active = true
+			break
+	EffectView.redraw_if_visible(spray, active)
 
 func _draw_spray() -> void:
 	for drop in drops:
+		if not _visible_sources.has_point(drop.start): continue
 		var t := fposmod(drop.phase + elapsed * drop.cycles / PERIOD, 1.0)
 		var point := drop.start + t * drop.travel - Vector2(0, 4.0 * drop.height * t * (1.0 - t))
 		var trail := (drop.travel - Vector2(0, 4.0 * drop.height * (1.0 - 2.0 * t))) * 0.028
 		var fade := sin(t * PI)
 		var radius := drop.radius * fade
 		spray.draw_line(point - trail, point, Color(0.87, 0.97, 1.0, fade * 0.77), 1.18 * radius, true)
-		spray.draw_circle(point, radius, Color(0.94, 0.99, 1.0, fade * 0.77), true, -1, true)
+		ParticleDot.draw(spray, point, radius, Color(0.94, 0.99, 1.0, fade * 0.77))

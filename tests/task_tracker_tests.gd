@@ -54,6 +54,26 @@ func run() -> void:
 	check(tracker.visible and map.loadout.quest_tracking.shown,"third header click opens tracker again")
 	await create_timer(0.18).timeout
 	var open_position: Vector2 = tracker.position
+	var camera: Vector2 = map.content.position
+	var preference: Dictionary = state.quest_tracking.duplicate(true)
+	var revision := state.revision
+	var body_center: Vector2 = map.player.get_global_transform_with_canvas() * map.player.offset
+	map.content.position += tracker.get_global_rect().get_center() - body_center
+	await create_timer(0.22).timeout
+	check(tracker.modulate.a > 0.0 and tracker.modulate.a < 0.5 and tracker.position == open_position, "overlap fades without sliding")
+	check(controller.markers.z_index < map.player.z_index, "map targets stay behind the player")
+	var hover := InputEventMouseMotion.new()
+	hover.position = tracker.list_button.get_global_rect().get_center()
+	root.push_input(hover,true)
+	await create_timer(0.22).timeout
+	check(is_equal_approx(tracker.modulate.a,1.0), "hovering a child restores the tracker")
+	hover.position = Vector2(800,700)
+	root.push_input(hover,true)
+	await create_timer(0.22).timeout
+	check(tracker.modulate.a < 0.5, "leaving the tracker reveals the player again")
+	map.content.position = camera
+	await create_timer(0.22).timeout
+	check(is_equal_approx(tracker.modulate.a,1.0) and state.revision == revision and state.quest_tracking == preference, "clearing overlap restores opacity without saving")
 	controller.set_shown(false)
 	controller._reveal_tween.custom_step(0.06)
 	check(tracker.modulate.a > 0 and tracker.modulate.a < 1 and tracker.position.x > open_position.x, "closing fades and slides")

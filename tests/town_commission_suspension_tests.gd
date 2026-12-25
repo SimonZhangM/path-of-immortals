@@ -1,5 +1,6 @@
 extends SceneTree
 
+const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 const Bounty = preload("res://scripts/quests/river_bounty_quest.gd")
 const OUTPUT := "res://artifacts/town-services-20261125/"
 var checks := 0
@@ -17,6 +18,17 @@ func check(value: bool, message: String) -> void:
 func settle() -> void:
 	for i in 4: await process_frame
 
+func open_town():
+	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
+	map.inventory_save_path = ""
+	map.defer_map_music = true
+	map.defer_location_save = true
+	map.defer_optional_views = true
+	root.add_child(map)
+	map.set_process(false)
+	await settle()
+	return map
+
 func run() -> void:
 	# The formal task is reopened; retain disabled-mode regression via a local fixture.
 	check(Bounty.enabled(), "production commission is open")
@@ -30,19 +42,27 @@ func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920, 1080)
-	var map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
-	map.inventory_save_path = ""
-	map.defer_map_music = true
-	map.defer_location_save = true
-	map.defer_optional_views = true
-	root.add_child(map)
-	map.set_process(false)
-	await settle()
+	var broken = await open_town()
+	var street := Patrol.board()
+	check(broken.startup_error == "告示处未登记巡护委托。", "later controllers preserve the first startup error")
+	check(not broken._try_start_event(street.point_id,"click",true) and not broken.river_bounty_controller.try_arrival(street.point_id,true), "unprepared street cannot start")
+	broken.free()
+
+	# Only the bounty is suspended. The monthly patrol still needs its registration.
+	Bounty.boards[Bounty.data.board_id].commissions = [Patrol.ID]
+	var map = await open_town()
 	check(map.startup_error.is_empty(), "town starts with suspended commission")
 	if not map.startup_error.is_empty(): quit(1); return
 	var state: MapLoadoutState = map.loadout
 	check(not Bounty.enabled() and Bounty.configuration_error().is_empty(), "disabled configuration remains valid")
-	check(Bounty.boards[Bounty.data.board_id].commissions.is_empty(), "notice board has no commission offers")
+	var raw := state.snapshot()
+	raw.map_location = street.duplicate()
+	raw.growth = CultivationGrowth.initial(1)
+	check(state.restore(raw).is_empty(), "eligible patrol fixture")
+	check(map.river_bounty_controller.try_arrival(street.point_id,true) and map.event_state.active_id == Patrol.PREFIX+"notice", "patrol opens independently")
+	map.river_bounty_controller.finish()
+	raw.growth = CultivationGrowth.initial(0)
+	check(state.restore(raw).is_empty(), "no patrol offer before qi refining")
 	for phase in ["new", "accepted", "active", "reward", "completed"]:
 		var saved := Bounty.initial()
 		if phase != "new":
@@ -58,7 +78,7 @@ func run() -> void:
 		state.quests[Bounty.ID] = saved
 		check(Bounty.valid(saved), "legacy save stays valid: " + phase)
 		var before := state.snapshot()
-		for location: Dictionary in [Bounty.board(), Bounty.data.mayor]:
+		for location: Dictionary in [Bounty.board(), Bounty.legacy_board(), Bounty.legacy_mayor()]:
 			check(Bounty.arrival(state, location.map_id, location.point_id).is_empty(), "arrival disabled: " + phase)
 			check(Bounty.interaction(state, location.map_id, location.point_id).is_empty(), "click disabled: " + phase)
 			check(not map.river_bounty_controller.try_arrival(location.point_id, true), "controller does not open: " + phase)

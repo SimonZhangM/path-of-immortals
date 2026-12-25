@@ -8,6 +8,7 @@ var _enemies: Dictionary = {}
 var _enemy_art: Dictionary = {}
 var _characters: Dictionary = {}
 var _boards: Dictionary = {}
+var player_boards: Array = []
 var _cultivation: Dictionary = {}
 var _base_prices: Dictionary = {}
 var errors: PackedStringArray = []
@@ -23,6 +24,7 @@ func with_item_overrides(updates: Array[Dictionary]) -> ContentRegistry:
 	copy._enemy_art = _enemy_art
 	copy._characters = _characters
 	copy._boards = _boards
+	copy.player_boards = player_boards
 	copy._cultivation = _cultivation
 	copy._base_prices = _base_prices
 	copy.library = library
@@ -55,6 +57,7 @@ func load_base_content() -> bool:
 	_load_directory("res://data/traits", "trait")
 	_load_directory("res://data/items", "item")
 	_load_directory("res://data/boards", "board")
+	_load_board_limits()
 	_load_enemy_art()
 	_load_directory("res://data/cultivation", "cultivation")
 	_load_directory("res://data/enemies", "enemy")
@@ -135,7 +138,14 @@ func enemy_loadout_error(enemy: Dictionary) -> String:
 			return "unknown, overlapping or out-of-board item"
 		index += 1
 	var armor_capacity := int(enemy.get("innate_armor_capacity", 0))
-	for entry: Dictionary in inventory.get_instances(): armor_capacity += get_item(entry.item_id).armor_capacity
+	var equipped := {}
+	for entry: Dictionary in inventory.get_instances():
+		var item := get_item(entry.item_id)
+		equipped[entry.item_id] = item
+		armor_capacity += item.armor_capacity
+	if enemy.get("id") == "base.enemy.shilianmukui":
+		var issue := _puppet_error(enemy, equipped)
+		if not issue.is_empty(): return issue
 	if enemy.get("initial_armor", 0) > armor_capacity: return "initial armor exceeds equipped capacity"
 	if not enemy.get("loot", []) is Array: return "loot must be an array"
 	var seen := {}
@@ -143,23 +153,36 @@ func enemy_loadout_error(enemy: Dictionary) -> String:
 		if not row is Dictionary or not row.get("item_id") is String or seen.has(row.item_id): return "invalid/duplicate loot item"
 		if not row.get("chance") is float and not row.get("chance") is int: return "invalid loot probability"
 		if not is_finite(row.chance) or row.chance < 0 or row.chance > 1 or not row.get("first_victory_guaranteed", false) is bool: return "invalid loot probability/first victory flag"
-		if row.has("requires_remaining_item") and (not row.requires_remaining_item is String or not _items.has(row.requires_remaining_item)): return "unknown remaining-item loot condition"
+		if row.has("requires_remaining_item") and (not row.requires_remaining_item is String or not equipped.has(row.requires_remaining_item)): return "unknown remaining-item loot condition"
 		seen[row.item_id] = true
 	if enemy.has("presentation") and enemy.get("battle_enabled", true) and enemy.get("battle_role") != "training":
 		if enemy.get("battle_role") not in ["ordinary", "boss"]: return "missing encounter role"
 		for row: Dictionary in enemy.loot:
 			if not is_equal_approx(row.chance, 0.33): return "invalid encounter drop rate"
 		if seen.size() < 3: return "encounter needs three distinct drops"
-		return _encounter_parts_error(inventory, enemy.battle_role == "boss")
+		return _encounter_parts_error(equipped, enemy.battle_role == "boss")
 	return ""
 
-func _encounter_parts_error(inventory: InventoryState, boss: bool) -> String:
+func _puppet_error(enemy: Dictionary, equipped: Dictionary) -> String:
+	if enemy.get("battle_role") != "training" or enemy.get("battle_time_limit_seconds") != 60 \
+			or enemy.get("max_hp") != 500 or enemy.get("max_stamina") != 0 or enemy.get("max_spirit") != 0 \
+			or enemy.get("innate_armor_capacity", 0) != 0 or enemy.get("loot", []) != [] or enemy.get("progression_rewards", {}) != {}:
+		return "invalid trial opponent or time limit"
+	if equipped.size() != 8 or enemy.loadout.size() != 8: return "invalid trial part count"
+	for item: ItemData in equipped.values():
+		if not item.id.begins_with("base.organ.shilianmukui_") or not item.effects.is_empty() or item.cooldown_usec != 0 or item.armor_capacity != 0:
+			return "trial parts must be inert"
+		for key: String in item.combat:
+			if key not in ["source_location", "art_outline_px", "authored_description", "description"]:
+				return "trial parts cannot supply combat abilities"
+	var chest: ItemData = equipped.get("base.organ.shilianmukui_xiongfumushen")
+	if chest == null or chest.category != "armor" or chest.armor_type != "轻甲" or chest.armor_slot != "身甲": return "invalid trial armor type"
+	return ""
+
+func _encounter_parts_error(equipped: Dictionary, boss: bool) -> String:
 	var required := ["武器部件", "防具部件", "法器部件", "身体核心"]
 	var found := {}
-	var equipped := {}
 	var exclusive := false
-	for entry: Dictionary in inventory.get_instances():
-		equipped[entry.item_id] = get_item(entry.item_id)
 	for item: ItemData in equipped.values():
 		if (item.category == "armor" or "防具部件" in item.tags) and item.element != "base.element.none":
 			return "enemy armor must be elementless"
@@ -175,6 +198,11 @@ func _encounter_parts_error(inventory: InventoryState, boss: bool) -> String:
 			if not boss or "器官" not in item.tags or item.category != "item" or item.cooldown_usec <= 0 or item.effects.is_empty() or str(item.combat.get("action_name", "")).strip_edges().is_empty():
 				return "invalid boss-only spell"
 			exclusive = true
+		for key in ["combo_accuracy", "combo_advance"]:
+			if not item.combat.has(key): continue
+			var combo: Dictionary = item.combat[key]
+			if not equipped.has(combo.source) or (key == "combo_advance" and not equipped.has(combo.target)):
+				return "missing combo source or target on this board"
 		if item.combat.has("delay_agility"):
 			var link: Dictionary = item.combat.delay_agility
 			if not equipped.has(link.source): return "missing delay source"
@@ -235,6 +263,9 @@ func item_for_entry(entry: Dictionary) -> ItemData:
 func get_enemy(id: String) -> Dictionary:
 	return _enemies.get(id, {}).duplicate(true)
 
+func enemy_ids() -> Array:
+	return _enemies.keys()
+
 func has_enemy(id: String) -> bool:
 	return _enemies.has(id)
 
@@ -264,6 +295,23 @@ func _load_enemy_art() -> void:
 
 func get_character(id: String) -> Dictionary:
 	return _characters.get(id, {}).duplicate(true)
+
+func _load_board_limits() -> void:
+	player_boards = []
+	var rules: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/board_quality_rules.json"))
+	var catalog: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qinglan_boards.json"))
+	if not rules is Dictionary or not catalog is Array or catalog.is_empty():
+		errors.append("阵盘品级规则或阵盘目录无效。")
+		return
+	for entry: Variant in catalog:
+		if not entry is Dictionary or not entry.get("board_layout") is String:
+			errors.append("缺少阵盘布局引用。")
+			continue
+		var board := get_board(entry.board_layout)
+		if board == null or board.quality_level != 0 or not board.configure_quality(entry, rules):
+			errors.append("阵盘布局重复、缺失或品级限制无效：" + entry.board_layout)
+			continue
+		player_boards.append(entry)
 
 func get_board(id: String) -> BoardLayout:
 	return _boards.get(id)
@@ -329,7 +377,7 @@ func register_item(raw: Dictionary) -> bool:
 		var cooldown: Variant = raw.get("cooldown")
 		var rotates: bool = raw.get("training",false) == true
 		var capability: Dictionary = raw.get("combat",{}).get("equipment_rules",{})
-		rotates = rotates or capability.get("op")=="cleanse" or capability.get("prepared",false)
+		rotates = rotates or capability.get("op") in ["cleanse","reserve"] or capability.get("prepared",false)
 		for effect in raw["effects"]:
 			if effect is Dictionary and effect.get("trigger") == "on_activate":
 				rotates = true
@@ -424,7 +472,7 @@ func register_enemy(raw: Dictionary) -> bool:
 	if error.is_empty(): error = progression_rewards_error(rewards)
 	if error.is_empty() and raw.get("innate_armor_type", "无甲") not in ["无甲", "轻甲", "重甲", "灵甲"]:
 		error = "invalid innate armor type"
-	for stat in ["innate_armor_capacity", "initial_armor"]:
+	for stat in ["innate_armor_capacity", "innate_barrier_capacity", "initial_armor"]:
 		if error.is_empty() and not _nonnegative_integer(raw.get(stat, 0)):
 			error = stat + " must be a nonnegative integer"
 	if error.is_empty():

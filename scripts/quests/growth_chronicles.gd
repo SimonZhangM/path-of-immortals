@@ -16,18 +16,25 @@ static func _starting_age_value() -> int:
 		_starting_age = int(parsed.get("age", 0)) if parsed is Dictionary else 0
 	return _starting_age
 
-static func entries(quests: Dictionary, narrative: Dictionary, granted_rewards: Dictionary = {}) -> Array:
+static func entries(quests: Dictionary, narrative: Dictionary, granted_rewards: Dictionary = {}, calendar: Dictionary = {}) -> Array:
 	var result: Array = []
 	for record: Dictionary in catalog():
 		if not _eligible(record, quests, narrative): continue
 		var entry := record.duplicate(true)
 		entry.summary = _summary(record, granted_rewards)
 		var receipt: Dictionary = narrative.get("chronicles", {}).get(record.id, {})
-		if not receipt.is_empty():
+		if _plausible_age(receipt, calendar):
 			entry.completed_age = int(receipt.age)
 			entry.completed_day = int(receipt.completed_day)
 		result.append(entry)
 	return result
+
+# Keep legacy dates read-only. Without a calendar the absolute day still bounds age.
+static func _plausible_age(receipt: Dictionary, calendar: Dictionary) -> bool:
+	if receipt.is_empty(): return false
+	var elapsed := int(receipt.completed_day) - int(calendar.get("start_day", 0))
+	var initial := _starting_age_value()
+	return elapsed >= 0 and initial <= int(receipt.age) and int(receipt.age) <= initial + elapsed / WorldCalendar.DAYS_PER_YEAR
 
 static func _summary(record: Dictionary, granted_rewards: Dictionary) -> String:
 	var gifts: Variant = record.get("summary_with_gifts")
@@ -36,6 +43,13 @@ static func _summary(record: Dictionary, granted_rewards: Dictionary) -> String:
 	var text: Variant = gifts.get("text")
 	if not receipts is Array or receipts.is_empty() or not granted_rewards.has_all(receipts):
 		return record.summary
+	var book: Dictionary = RiverQuest.data.scenes.gift_book.reward
+	var board: Dictionary = RiverQuest.data.scenes.gift_board.reward
+	var guide: Dictionary = HomecomingQuest.data.scenes.guidance.reward
+	var rewards := {book.id: book, board.id: board, guide.id: guide}
+	for id in receipts:
+		if not rewards.has(id) or not MapLoadoutState.receipt_matches(granted_rewards[id], rewards[id]):
+			return record.summary
 	return text if text is String and not text.strip_edges().is_empty() else record.summary
 
 static func _eligible(record: Dictionary, quests: Dictionary, narrative: Dictionary) -> bool:

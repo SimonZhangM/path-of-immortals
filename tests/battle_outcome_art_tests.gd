@@ -51,12 +51,26 @@ func run() -> void:
 			check(game.request_retreat(), "retreat requested through game command")
 		else:
 			game.party[0].hp = 1
+		var enemy := game.enemies[0]
+		enemy.pending_item_attacks["primed"] = 3
+		enemy.pending_attack_origins["primed"] = {"label": "赤鬃催锋"}
 		game._process(3.0)
+		check(enemy.armor == 0 and enemy.maximum("armor") == 3, "finish clears current armor only")
+		check(enemy.pending_item_attacks.is_empty() and enemy.pending_attack_origins.is_empty(), "no primed next attack after finish")
+		check(not game.party[0].combat_tracking and not enemy.combat_tracking, "both teams stop tracking damage")
+		check(reason == "retreat" or game.party[0].combat_hp_loss > 0, "fatal loss still available to settlement")
 		ui._refresh()
 		check(game.simulation.state.result == "defeat", reason + " is defeat")
 		check(game.simulation.state.finish_reason == ("retreat" if reason == "retreat" else "defeat"), "finish cause retained")
 		check(reason == "retreat" or game.party[0].hp == 0, "enemy attack actually reduced hp to zero")
 		check(ui._result_heading.text == "战斗失败" and ui._retreat_dialog.visible, "defeat heading and return dialog")
+		var dialog = ui._retreat_dialog
+		check(dialog.banner.visible == (reason == "hp_zero"), "only a lethal defeat uses the realm banner")
+		check(dialog.backing.visible == (reason == "retreat") and dialog.message.visible == dialog.backing.visible, "no second frame or heading under the banner")
+		if reason == "hp_zero":
+			var rank := game.party[0].cultivation_rank_id
+			check(dialog.artwork.texture != null and dialog.artwork.texture.resource_path == dialog.paths[rank], "defeat uses the player's current realm")
+			check(not ui.victory_banner.visible and not ui.victory_rewards.visible, "defeat never opens victory rewards")
 		check(game._durable_snapshot == before and game.loot_summary.is_empty(), "failure grants no items or first-victory receipts")
 		check(not flow._award_victory().is_empty(), "reward entry rejects failure")
 		check(not flow.events.completed.has(EVENT), "failed battle keeps encounter unresolved")
@@ -110,7 +124,8 @@ func check_art(game: GameManager, ui: Control) -> void:
 	raw.quality = "灵品"
 	check(MapItemQuality.material_record(raw,game.registry).quality == "灵品", "explicit material exception overrides default")
 	check(MapItemQuality.material_record({"source_enemy_id":"missing"},game.registry).is_empty(), "invalid default source rejected")
-	check(ui.enemy_panel.cards[0].portrait_frame == null, "baked enemy portrait kept without adding a second frame")
+	var frame = ui.enemy_panel.cards[0].portrait_frame
+	check(frame != null and frame.texture != null and frame.texture.resource_path == game.enemies[0].definition.portrait_frame, "enemy uses its configured independent frame")
 	await settle()
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw

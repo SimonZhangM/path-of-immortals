@@ -3,7 +3,10 @@
   "name": "青石镇",
   "exploration": {
     "enabled": true,
-    "hint_length": 72.0
+    "hint_length": 72.0,
+    "excluded_points": [
+      "base.map.quyu.qingshizhen.point.n08"
+    ]
   },
   "music": [
     "res://assets/bgm-qingshizhen-1.mp3",
@@ -12,8 +15,8 @@
   "background": "res://assets/map-quyu-qingshizhen.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
-    3321,
-    1862
+    2912,
+    1638
   ],
   "layout_scene": "res://scenes/maps/qingshizhen_layout.tscn",
   "sign_motion": "res://data/ui/map_sign_motion.json",
@@ -70,7 +73,6 @@
     "res://data/map_events/qingshizhen_alchemy.json",
     "res://data/map_events/qingshizhen_clinic.json",
     "res://data/map_events/qingshizhen_inn.json",
-    "res://data/map_events/qingshizhen_cultivation.json",
     "res://data/map_events/qingshizhen_gathering_n22.json"
   ]
 }

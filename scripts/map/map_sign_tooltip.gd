@@ -1,6 +1,6 @@
 extends PanelContainer
 ## One lightweight, non-interactive name tooltip for all visible map signs.
-const DELAY_USEC := 1500000
+const DELAY_USEC := 600000
 var map: Control
 var title_label: Label
 var hovered_sign: Sprite2D

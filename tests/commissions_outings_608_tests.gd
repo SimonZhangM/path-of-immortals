@@ -1,7 +1,7 @@
 extends SceneTree
 ## 6-08 regression tests: dual-commission cross-month / input / error style (A1),
 ## task detail & clinic scroll safe free (A2), mountain side controller guards (A3),
-## quest tracker ignore_time_scale tween (A4), and battle return MAX_DAY clamp (B1).
+## quest tracker ignore_time_scale tween (A4), and battle return near MAX_DAY (B1).
 
 const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 const OUT := "res://artifacts/review-class6-08-fix/test-run/"
@@ -184,7 +184,7 @@ func test_a1_and_a4_commissions_and_tracker() -> void:
 	detail_body.free()
 	var clinic_dlg := MapClinicDialog.new()
 	root.add_child(clinic_dlg)
-	clinic_dlg._scroll_to_latest(clinic_dlg._render_version)
+	clinic_dlg._scroll_to_latest(clinic_dlg._render_version, 0)
 	clinic_dlg.free()
 	await settle(3)
 	# A2: freeing MapTaskDetailBody & MapClinicDialog with pending scroll produces zero engine errors (engine errors fail the runner).
@@ -193,7 +193,7 @@ func test_a1_and_a4_commissions_and_tracker() -> void:
 	map.queue_free()
 	await settle()
 
-func test_b1_battle_return_max_day_clamp() -> void:
+func test_b1_battle_return_near_max_day() -> void:
 	var reg := ContentRegistry.new()
 	check(reg.load_base_content(), "B1: registry loads")
 	var created := MapLoadoutStore.create_state(reg, reg.get_board("base.board.bag"))
@@ -238,11 +238,24 @@ func test_b1_battle_return_max_day_clamp() -> void:
 	game.simulation._finish("victory", 10_000_000)
 	flow._record_result()
 	check(flow.reward_error.is_empty(), "B1: victory near MAX_DAY settles without calendar overflow error: " + flow.reward_error)
-	check(int(game._durable_snapshot.encounter_cooldowns.get(cliff_raw.id, -1)) == WorldCalendar.MAX_DAY, "B1: encounter respawn cooldown clamped to MAX_DAY")
+	check(int(game._durable_snapshot.encounter_cooldowns.get(cliff_raw.id, -1)) == WorldCalendar.MAX_DAY + 17, "B1: full 20-day cooldown from MAX_DAY minus three")
 	var reloaded := MapLoadoutStore.candidate(s)
 	check(reloaded.error.is_empty() and MapLoadoutStore.load_into(reloaded.state, battle_save).is_empty(), "B1: saved MAX_DAY battle settlement reloads cleanly")
-	check(int(reloaded.state.encounter_cooldowns.get(cliff_raw.id, -1)) == WorldCalendar.MAX_DAY, "B1: reloaded cooldown equals MAX_DAY")
+	check(int(reloaded.state.encounter_cooldowns.get(cliff_raw.id, -1)) == WorldCalendar.MAX_DAY + 17, "B1: full cooldown retained after reload")
 
+	var last := reloaded.state.snapshot() as Dictionary
+	last.calendar.elapsed_days += 3
+	last.encounter_cooldowns[cliff_raw.id] = WorldCalendar.MAX_DAY + 20
+	check(s.restore(JSON.parse_string(JSON.stringify(last))).is_empty(), "last day's full deadline loads")
+	check(s.encounter_cooldowns[cliff_raw.id] is int and WorldCalendar.current_day(s.calendar) == WorldCalendar.MAX_DAY, "integer deadline, unchanged calendar limit")
+	var before := s.snapshot()
+	last.encounter_cooldowns[cliff_raw.id] += 1
+	check(not s.restore(last).is_empty() and s.snapshot() == before, "one day beyond legal window rejected atomically")
+	last.encounter_cooldowns[cliff_raw.id] = WorldCalendar.MAX_DAY
+	check(s.restore(last).is_empty() and s.encounter_cooldowns[cliff_raw.id] == WorldCalendar.MAX_DAY, "old capped deadline remains unchanged")
+	var old_id := "base.map_event.qingshihewan.cliff_encounter"
+	var migrated := MapRespawnRules.migrate(0, WorldCalendar.MAX_DAY - 15, {old_id:WorldCalendar.MAX_DAY}, {})
+	check(migrated.error.is_empty() and migrated.encounters[old_id] == WorldCalendar.MAX_DAY + 5, "legacy 15-day cooldown upgrades to full 20 days")
 	game.queue_free()
 	await settle()
 
@@ -261,7 +274,7 @@ func run() -> void:
 	root.size = Vector2i(1920, 1080)
 
 	await test_a1_and_a4_commissions_and_tracker()
-	await test_b1_battle_return_max_day_clamp()
+	await test_b1_battle_return_near_max_day()
 
 	print("COMMISSIONS & OUTINGS 6-08: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)

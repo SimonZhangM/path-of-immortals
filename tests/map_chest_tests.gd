@@ -101,12 +101,15 @@ func run() -> void:
 	await check_pools(map)
 	var realm := int(map.loadout.registry.get_cultivation(map.loadout.cultivation_rank_id).order)
 	var scaled: String = ["下品","凡品","良品"][mini(realm,2)]
-	var expected := {"n39":scaled,"n08":"下品","n17":scaled,"n06":"下品","n34":"下品"}
-	var locations := {"n39":"桥东石滩","n08":"北岸林阶","n17":"临水双林","n06":"河心乱礁","n34":"西瀑石台"}
+	var expected := {"n39":scaled,"n08":"下品","n17":scaled,"n06":"下品"}
+	var locations := {"n39":"桥东石滩","n08":"北岸林阶","n17":"临水双林","n06":"河心乱礁"}
 	var count := 0
 	for event: Dictionary in map.event_registry.events.values():
 		if event.type == "chest": count += 1
 	check(count == 5,"exactly five configured chests")
+	var cliff: Dictionary = map.event_registry.events["base.map_event.qingshihewan.chest_n34"]
+	check(map.travel.hidden_points.has(cliff.point_id) and not map.event_state.target_available(cliff.point_id),"west cliff chest stays registered but hidden")
+	check(not MapChestRewards.ensure_offer(map.loadout,cliff,"",RandomNumberGenerator.new()).is_empty(),"sealed chest cannot roll an offer")
 	var total_before: int = map.loadout.snapshot().owned_units.size()
 	for point: String in expected:
 		var point_id := "base.map.quyu.qingshihewan.point." + point
@@ -250,7 +253,7 @@ func run() -> void:
 		map._accept_chest()
 		check(not map._try_start_event(point_id,"arrival",true),"claimed chest cannot trigger again")
 		check(not MapChestRewards.claim(map.loadout,event,0,path).is_empty(),"alternate selection cannot claim twice")
-	check(map.loadout.snapshot().owned_units.size()==total_before+5,"five chests award five items total")
+	check(map.loadout.snapshot().owned_units.size()==total_before+expected.size(),"one item per accessible chest")
 	map.queue_free()
 	await settle()
 	MapEventState.session_completed.clear()
@@ -281,7 +284,7 @@ func check_pools(map: Node) -> void:
 	var prepared := MapChestRewards._candidate(map.loadout)
 	check(prepared.error.is_empty(),"isolated pool state")
 	var state: MapLoadoutState=prepared.state
-	var event: Dictionary=map.event_registry.events["base.map_event.qingshihewan.chest_n34"].duplicate(true)
+	var event: Dictionary=map.event_registry.events["base.map_event.qingshihewan.chest_n06"].duplicate(true)
 	var original: Dictionary=state.snapshot()
 	var rng:=RandomNumberGenerator.new()
 	rng.seed=1701

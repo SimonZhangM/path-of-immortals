@@ -13,6 +13,10 @@ func _init() -> void:
 	detail_art.texture = load("res://assets/UI-jiaohu-size-small.webp")
 	detail_art.set_content_margin_all(0)
 	add_theme_stylebox_override("panel",detail_art)
+	var frame := ShaderMaterial.new()
+	frame.shader = preload("res://scripts/ui/map_small_frame.gdshader")
+	frame.set_shader_parameter("key_frame", preload("res://assets/tanchuang-tongyong-2jibiankuang.webp"))
+	material = frame
 	content = Control.new()
 	add_child(content)
 	title = Label.new()

@@ -10,16 +10,21 @@ const Illustration = preload("res://scripts/dialogue/dialogue_illustration.gd")
 const Playback = preload("res://scripts/dialogue/dialogue_playback.gd")
 const MARKER_BREATH_SECONDS := 2.6
 const MARKER_MIN_ALPHA := 0.40
+const NAMEPLATE_OFFSET_Y := -1.0
 var player_status: MapPlayerStatus
 var playback := Playback.new()
 var _phase := ""
 
+var backdrop: ColorRect
 var background: TextureRect
 var portrait: TextureRect
 var portrait_rim: TextureRect
 var _player_rim := false
 var _body_mask: ShaderMaterial
+var _cloud_light := preload("res://scripts/map/dialogue_cloud_light.gd").new()
+var _round_rim := ShaderMaterial.new()
 var text_label: RichTextLabel
+var error_label: Label
 var speaker_name: Label
 var next_marker: TextureRect
 var _marker_elapsed := 0.0
@@ -37,6 +42,16 @@ func _init() -> void:
 	z_index = 20
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	visible = false
+	# Sample the map before drawing the picture, portraits and dialogue body.
+	backdrop = ColorRect.new()
+	backdrop.name = "StoryBackdrop"
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	backdrop.color = Color("#0B1219")
+	var focus := ShaderMaterial.new()
+	focus.shader = preload("res://scripts/ui/dialogue_backdrop.gdshader")
+	backdrop.material = focus
+	add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	picture = MapEventPicture.new()
 	add_child(picture)
 	root_display = preload("res://scripts/dialogue/dialogue_root_display.gd").new()
@@ -56,9 +71,13 @@ func _init() -> void:
 	portrait.material = portrait_mask
 	# The portrait overlaps the aperture slightly; draw the rim on top.
 	background = _image("DialogueBackground")
+	background.add_child(_cloud_light)
+	Settings.watch_effect(self, "ui_particles", _sync_cloud_light)
 	_body_mask = ShaderMaterial.new()
 	_body_mask.shader = preload("res://scripts/ui/dialogue_body_mask.gdshader")
+	_body_mask.set_shader_parameter("ruyi_frame", MapEventPicture.RUYI_FRAME)
 	portrait_rim = _image("SpeakerPortraitFrame")
+	_round_rim.shader = preload("res://scripts/ui/dialogue_portrait_ring.gdshader")
 	text_label = RichTextLabel.new()
 	text_label.name = "DialogueText"
 	text_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -66,23 +85,36 @@ func _init() -> void:
 	text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	text_label.scroll_active = false
 	text_label.add_theme_color_override("default_color", Color.WHITE)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "Kaiti SC", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	text_label.add_theme_font_override("normal_font", font)
 	# MapDialogueText uses the bold span exclusively for recognized place names.
-	var location_font := SystemFont.new()
-	location_font.font_names = PackedStringArray(["SimSun", "宋体", "Songti SC", "Noto Serif SC", "serif"])
-	location_font.font_weight = 700
+	var location_font := preload("res://scripts/ui/ui_fonts.gd").simsun(700)
 	text_label.add_theme_font_override("bold_font", location_font)
 	add_child(text_label)
 	speaker_name = Label.new()
 	speaker_name.name = "SpeakerName"
+	speaker_name.clip_text = true
+	speaker_name.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	speaker_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speaker_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	speaker_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	speaker_name.add_theme_font_override("font", font)
 	speaker_name.add_theme_color_override("font_color", Color.WHITE)
 	add_child(speaker_name)
+	error_label = Label.new()
+	error_label.name = "DialogueError"
+	error_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	error_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	error_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	error_label.add_theme_font_override("font",font)
+	error_label.add_theme_color_override("font_color",Color("ffb8ad"))
+	var notice := StyleBoxFlat.new()
+	notice.bg_color = Color("101721f5")
+	notice.set_corner_radius_all(6)
+	notice.set_content_margin_all(6)
+	error_label.add_theme_stylebox_override("normal",notice)
+	error_label.hide()
+	add_child(error_label)
 	next_marker = _image("NextMarker")
 	next_marker.hidden.connect(func():
 		_marker_elapsed = 0.0
@@ -177,11 +209,20 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 			portrait_rim.texture = STORY_PORTRAIT_FRAME
 			_player_rim = true
 	else:
+		portrait.texture = PLAYER_FRAMES.npc_portrait(portrait.texture)
 		var speaker: Dictionary = event.get("speakers", {}).get(resolved_speaker, {})
 		speaker_name.text = speaker.get("name", event.get("speaker_name", ""))
 		if _art.get("speaker_rims",false) and speaker.has("portrait_frame"):
 			portrait_rim.texture = load(speaker.portrait_frame)
-	background.material = _body_mask if portrait_rim.texture!=null else null
+	var ordinary_rim := portrait_rim.texture == STORY_PORTRAIT_FRAME
+	portrait_rim.material = _round_rim if ordinary_rim else null
+	# The full canvas already has uniform scale. Avoid rounding its two axes separately.
+	portrait_rim.stretch_mode = TextureRect.STRETCH_SCALE if ordinary_rim else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	# The source regions used by the ink panel belong to the shared story atlas.
+	background.material = _body_mask if portrait_rim.texture != null and _art.background == "res://assets/map-event-chatframe.webp" else null
+	_sync_cloud_light(Settings.value("ui_particles", true))
+	if not body_was_present:
+		_cloud_light.restart()
 	portrait_rim.visible = show_dialogue and portrait_rim.texture!=null
 	next_marker.texture = _textures[event.id].get("next_marker")
 	# A gallery caption is fully visible and never starts ordinary auto playback.
@@ -196,7 +237,7 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 		show_picture = show_picture and line_index<=int(art.end_line)
 	# Only a joint entrance follows the picture. An authored later illustration
 	# must never make an already visible dialogue box disappear and fade in again.
-	if not body_was_present: _follow_picture_opacity = show_dialogue and show_picture
+	if not body_was_present: _follow_picture_opacity = show_picture
 	elif not show_picture or not show_dialogue: _follow_picture_opacity = false
 	_set_body_alpha(picture.modulate.a if _follow_picture_opacity else 1.0)
 	if show_picture:
@@ -210,6 +251,7 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	_layout()
 
 func dismiss() -> void:
+	_clear_error()
 	_phase = ""
 	playback.suspend()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -222,22 +264,54 @@ func dismiss() -> void:
 	if not picture.visible: hide()
 
 func _set_body_alpha(alpha: float) -> void:
+	backdrop.modulate.a = alpha
 	for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]: view.modulate.a = alpha
 
+# Keep the full speech and the retry message in separate layout regions.
+func show_error(message: String) -> void:
+	playback.finish_reveal()
+	playback.suspend()
+	error_label.size.x = background.size.x
+	error_label.text = message
+	error_label.show()
+	_layout_error()
+	# Wrapped Label metrics settle after the container's deferred size update.
+	_layout_error.call_deferred()
+
+func _clear_error() -> void:
+	error_label.hide()
+	error_label.text = ""
+
+func _layout_error() -> void:
+	if not error_label.visible: return
+	var scale_factor := minf(size.x/1920.0,size.y/1080.0)
+	error_label.add_theme_font_size_override("font_size",maxi(16,roundi(24*scale_factor)))
+	# Wrap at the final width before asking Label for its minimum height.
+	error_label.size.x = background.size.x
+	error_label.size.y = error_label.get_combined_minimum_size().y
+	var top := background.get_rect().end.y+12*scale_factor
+	error_label.position = Vector2(background.position.x,minf(top,size.y-error_label.size.y-6))
+
 func set_line_text(line: String, animate := true) -> void:
+	_clear_error()
 	preload("res://scripts/dialogue/map_dialogue_text.gd").apply(text_label,line)
 	playback.begin([text_label],str(Settings.value("dialogue_speed","medium")),animate)
+
+func _sync_cloud_light(enabled: bool) -> void:
+	_cloud_light.visible = enabled and _body_mask != null and background.material == _body_mask
 
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or _phase!="dialogue" or get_tree().paused:
 		playback.suspend()
 		return
+	if _cloud_light.visible:
+		_cloud_light.advance(delta)
 	if next_marker.visible:
 		# Leave modulate for the shared illustration/dialogue fade.
 		_marker_elapsed = fmod(_marker_elapsed + delta, MARKER_BREATH_SECONDS)
 		var pulse := 0.5 + 0.5 * cos(TAU * _marker_elapsed / MARKER_BREATH_SECONDS)
 		next_marker.self_modulate.a = lerpf(MARKER_MIN_ALPHA, 1.0, pulse)
-	if playback.advance(delta,str(Settings.value("dialogue_speed","medium")),bool(Settings.value("dialogue_auto",false))):
+	if playback.advance(delta,str(Settings.value("dialogue_speed","medium")),not error_label.visible and bool(Settings.value("dialogue_auto",false))):
 		advance_requested.emit()
 
 func request_advance() -> void:
@@ -275,6 +349,7 @@ func _layout() -> void:
 	var text_factor := minf(size.x * 0.88 / 1930.0, size.y * 0.34 / 371.0)
 	var factor := minf(size.x * 0.88 / source_size.x, size.y * 0.34 / source_size.y) * 2.0 / 3.0
 	background.size = source_size * factor
+	_cloud_light.fit_panel(factor)
 	background.position = Vector2(size.x * 0.5, size.y * 0.75) - background.size * 0.5
 	if picture.visible:
 		picture.layout_for(size, background.get_rect())
@@ -311,12 +386,17 @@ func _layout() -> void:
 	if speaker_name.visible:
 		var name_rect: Array = _art.name_rect
 		speaker_name.position = background.position + Vector2(name_rect[0], name_rect[1]) * factor
-		speaker_name.size = Vector2(name_rect[2], name_rect[3]) * factor
+		if background.material == _body_mask:
+			speaker_name.position.y += NAMEPLATE_OFFSET_Y
+			_body_mask.set_shader_parameter("nameplate_offset_y", NAMEPLATE_OFFSET_Y / factor)
+		var name_box := Vector2(name_rect[2], name_rect[3]) * factor
 		var name_size := maxi(15, roundi(28.0 * text_factor))
 		var name_font := speaker_name.get_theme_font("font")
-		while name_size > 12 and name_font.get_string_size(speaker_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > speaker_name.size.x - 12 * factor:
+		while name_size > 12 and name_font.get_string_size(speaker_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, name_size).x > name_box.x - 12 * factor:
 			name_size -= 1
 		speaker_name.add_theme_font_size_override("font_size", name_size)
+		speaker_name.size = name_box
+	_layout_error()
 	if next_marker.visible:
 		var next_rect: Array = _art.next_rect
 		next_marker.position = background.position + Vector2(next_rect[0], next_rect[1]) * factor

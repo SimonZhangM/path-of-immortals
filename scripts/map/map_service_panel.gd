@@ -6,6 +6,8 @@ signal category_selected(category_id: String)
 signal entry_requested(step: int)
 signal reward_selected(index: int)
 
+const ShrineEffects = preload("res://scripts/presentation/tudimiao_vfx/shrine.gd")
+var _shrine: ShrineEffects
 var canvas: Control
 var tabs: Dictionary = {}
 var reward_slots: Dictionary = {}
@@ -16,9 +18,9 @@ var selected_category := "mutual_aid"
 var can_deliver := false
 var delivered := false
 var _presentation: Dictionary = {}
-var _kai := SystemFont.new()
-var _hei := SystemFont.new()
-var _navigation_font := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _navigation_font: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 var aid_controls: Array[Control] = []
 var reward_buttons: Array[Button] = []
 var reward_backgrounds: Array[TextureRect] = []
@@ -40,9 +42,6 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-	_kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_hei.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
-	_navigation_font.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
 	hide()
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.02, 0.03, 0.65)
@@ -109,10 +108,15 @@ func _build(event: Dictionary) -> void:
 	var scene := _image(framed_illustration_rect(scene_art), scene_art)
 	scene.name = "Illustration"
 	scene.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var fade := ShaderMaterial.new()
-	fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
-	fade.set_shader_parameter("draw_width", scene.size.x)
-	scene.material = fade
+	# The silk and smoke masks are registered to this illustration only.
+	if _presentation.illustration == "res://assets/tanchuang-qingshizhen-tudimiao.webp":
+		_shrine = ShrineEffects.new()
+		_shrine.attach(self, scene)
+	else:
+		var fade := ShaderMaterial.new()
+		fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
+		fade.set_shader_parameter("draw_width", scene.size.x)
+		scene.material = fade
 	var trim := AtlasTexture.new()
 	trim.atlas = load(_presentation.inner_frame)
 	trim.region = FRAME
@@ -183,11 +187,16 @@ func select_category(id: String) -> void:
 	if id == "prayer" and prayer_page == null:
 		prayer_page = preload("res://scripts/map/map_prayer_page.gd").new()
 		canvas.add_child(prayer_page)
+		if _shrine != null:
+			prayer_page.incense_changed.connect(_shrine.incense_changed)
+			prayer_page.wish_changed.connect(_shrine.wish_changed)
 	if prayer_page != null: prayer_page.visible = id == "prayer"
 	if id == "memories" and chronicle_page == null:
 		chronicle_page = preload("res://scripts/map/map_chronicle_page.gd").new()
 		canvas.add_child(chronicle_page)
 		chronicle_page.set_entries(_chronicle_entries)
+		if _shrine != null:
+			chronicle_page.entry_changed.connect(_shrine.entry_changed)
 	if chronicle_page != null: chronicle_page.visible = id == "memories"
 	var atlas := AtlasTexture.new()
 	match id:
@@ -262,12 +271,9 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 	var request_title := _aid_text(entry.title, _rect(layout.request_title_rect), int(layout.request_title_font_size), true)
 	request_title.name = "RequestTitle"
 	request_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	var title_font := SystemFont.new()
-	title_font.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
-	title_font.font_weight = 700
 	var bold_title := FontVariation.new()
-	bold_title.base_font = title_font
-	bold_title.variation_embolden = float(layout.request_title_embolden)
+	bold_title.base_font = preload("res://scripts/ui/ui_fonts.gd").harmony()
+	bold_title.variation_embolden = float(layout.request_title_embolden) + 0.45
 	request_title.add_theme_font_override("font", bold_title)
 	entry_counter = _aid_text("（%d/%d）" % [index + 1, count], _rect(layout.entry_counter_rect), 24, true)
 	entry_counter.name = "EntryCounter"
@@ -352,7 +358,10 @@ func show_aid(entry: Dictionary, index: int, count: int) -> void:
 	aid_error.add_theme_stylebox_override("normal", err_box)
 	aid_error.hide()
 	gift_heading.text = "本月已取走所选谢礼" if entry.completed else layout.gift_heading
+	if entry.get("receipt_conflict", false): gift_heading.text = "本月谢礼记录异常"
 	set_delivery_state(entry.eligible, entry.completed)
+	if _shrine != null:
+		_shrine.show_choice(-1 if entry.completed else int(entry.choice))
 
 func show_aid_error(text: String) -> void:
 	if not is_instance_valid(aid_error): return

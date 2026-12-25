@@ -5,6 +5,24 @@ extends RefCounted
 signal changed
 signal presentation_events(events: Array[Dictionary])
 signal layer_advanced(previous_layer: int)
+signal step_saved(path: String, revision: int)
+
+const STARTED_FLAG := "base.story.cultivation.started"
+
+# Keep the advanced timeline and its unpublished result together on I/O failure.
+# A retry writes exactly this step, without firing any timers or charging twice.
+class Step:
+	var candidate: MapLoadoutState
+	var revision: int
+	var gained: int
+	var books: Dictionary
+	var completed: bool
+	var events: Array[Dictionary]
+
+var _retry: Step
+var _committing := false
+var _notice := ""
+
 var event: Dictionary = {}
 var mode_id := ""
 var mode_name := ""
@@ -65,6 +83,8 @@ func begin(definition: Dictionary, mode: String, days: int, today: int) -> bool:
 	started=false
 	active=true
 	_completion_saved=false
+	_retry = null
+	_notice = ""
 	suspensions.clear()
 	cultivation_progress.clear()
 	techniques.clear()
@@ -91,35 +111,64 @@ func sync_calendar(today: int) -> void:
 	if not paused and suspensions.is_empty(): elapsed_days=mini(duration_days,elapsed_days+passed)
 	changed.emit()
 
+func _retry_step() -> bool:
+	if _committing: return false
+	if _retry == null: return true
+	var previous_layer := int(loadout.growth.layer)
+	var committed := _commit_step(_retry)
+	if committed:
+		if previous_layer < int(loadout.growth.layer): layer_advanced.emit(previous_layer)
+		if elapsed_days >= duration_days: _save_completion()
+	changed.emit()
+	return committed
+
+func _flush() -> bool:
+	if not _retry_step(): return false
+	if not paused: advance(0.0, true)
+	return _retry == null and error.is_empty()
+
 func set_paused(value: bool, today: int) -> void:
+	if not active or _committing: return
 	sync_calendar(today)
-	if value: advance(0.0,true)
-	if not value and waiting_for_books:
-		error="请先选择要修炼的功法，再点击开始修炼。"
-		changed.emit()
-		return
-	paused=value
-	if not paused: started=true
-	if loadout != null and not paused:
-		error=""
-		_sync_board()
+	if value:
+		advance(0.0, true)
+		paused = true
+	elif _retry_step() and elapsed_days < duration_days:
+		if waiting_for_books:
+			_notice = "请先选择要修炼的功法，再点击开始修炼。"
+		else:
+			error = ""
+			if loadout != null: _sync_board()
+			paused = not error.is_empty()
+			if not paused: started = true
 	changed.emit()
 
-func suspend(reason: String, value: bool, today: int) -> void:
+func suspend(reason: String, value: bool, today: int) -> bool:
+	if not active or _committing: return false
 	sync_calendar(today)
-	if value: advance(0.0,true)
-	if value: suspensions[reason]=true
-	else: suspensions.erase(reason)
-	if loadout != null and not value: _sync_board()
+	if value:
+		if not _flush() or elapsed_days >= duration_days: return false
+		if reason == "choice" and last_day_in_progress(): return false
+		suspensions[reason] = true
+	else:
+		suspensions.erase(reason)
+		if loadout != null: _sync_board()
+		if not error.is_empty(): paused = true
 	changed.emit()
+	return true
 
-func finish(today: int) -> void:
+func finish(today: int) -> bool:
+	if not active: return true
 	sync_calendar(today)
-	if loadout != null: advance(0.0, true)
+	# A rejected validation (e.g. calendar limit) has no pending write.
+	# Leave that paused session closable without discarding a real failed save.
+	if loadout != null and (not paused or _retry != null) and not _flush(): return false
+	if _committing: return false
 	_save_completion()
-	active=false
+	active = false
 	suspensions.clear()
 	changed.emit()
+	return true
 
 func _save_completion() -> void:
 	if loadout==null or not started or _completion_saved or not error.is_empty(): return
@@ -155,23 +204,33 @@ func technique_progress() -> Dictionary:
 	var record:=selected_technique()
 	return _progress(float(record.get("progress_current",-1)),float(record.get("progress_target",0)),str(record.get("name","")))
 
+static func practice_item(state: MapLoadoutState, item_id: String) -> bool:
+	var item := state.registry.get_item(item_id)
+	return item != null and (item.training or item.category in ["weapon", "spell"])
+
+func has_practice_item() -> bool:
+	return loadout.inventory.get_instances().any(func(entry): return practice_item(loadout, entry.item_id))
+
 func status(kind: String) -> String:
-	if not error.is_empty(): return error
+	if not error.is_empty():
+		if kind == "technique" and _retry != null: return "点击“继续修炼”或“结束修炼”重试。"
+		return error
+	if kind == "technique" and not _notice.is_empty(): return _notice
+	if elapsed_days >= duration_days and duration_days > 0:
+		if kind == "technique" and selected_ids.size() > 1: return "点击书名，查看各本功法的收益。"
+		return "本次修炼时段已满，可结束修炼。"
 	if kind=="cultivation" and mode_id=="technique": return "本次专注功法，未安排修为修炼。"
 	if kind=="technique":
 		if mode_id=="cultivation": return "本次专注修为，未安排功法修习。"
-		if selected_technique_id.is_empty(): return "尚未选择功法，可点击左侧加号选择。"
+		if waiting_for_books or selected_technique_id.is_empty(): return "请在左侧选择要修炼的功法。"
 	if not started: return "准备就绪后，点击开始修炼。"
 	if paused or not suspensions.is_empty(): return "修炼已暂停，当前进度保留。"
-	if elapsed_days>=duration_days: return "本次修炼时段已满，可结束修炼。"
 	if loadout!=null:
 		if kind=="cultivation" and int(loadout.growth.progress)>=CultivationGrowth.target(loadout.growth):
 			return "人界修为已圆满。" if int(loadout.growth.realm)==5 else "修为已满，可准备境界突破。"
-		if not loadout.inventory.get_instances().any(func(entry):
-			var item:=loadout.registry.get_item(entry.item_id)
-			return item.training or item.category in ["weapon","spell"]
-		): return "请将导引石或实练器具放入阵盘。"
+		if not has_practice_item(): return "请将导引石或实练器具放入阵盘。"
 		if kind=="technique" and not selected_technique().get("practice_error","").is_empty(): return selected_technique().practice_error
+	if kind == "technique" and _selection_pending: return "今日仍修此书，次日起更换。"
 	if kind == "technique" and float(selected_technique().get("progress_target", 0)) <= 0:
 		return "当前修炼度：%s；修炼收益与升级所需修炼度待定。" % EffectSystem.number_text(float(selected_technique().get("progress_current", 0)))
 	var stage_two: Variant = event.get("stage_two")
@@ -186,8 +245,8 @@ func bind(state: MapLoadoutState, status: MapPlayerStatus, path: String) -> bool
 	loadout = state
 	player = status
 	save_path = path
-	site = CultivationGrowth.rules().sites.get(event.id,{}).duplicate(true)
-	if site.is_empty(): error="此修炼点尚未配置收益。"; return false
+	site = {} if direct_resource_cultivation else CultivationGrowth.rules().sites.get(event.id,{}).duplicate(true)
+	if not direct_resource_cultivation and site.is_empty(): error="此修炼点尚未配置收益。"; return false
 	refresh_records()
 	_sync_board()
 	if simulation == null or not error.is_empty(): return false
@@ -204,9 +263,20 @@ func refresh_records() -> void:
 		if record.category != "book" or record.get("reading_only",false): continue
 		record.practice_error = CultivationGrowth.book_error(loadout.growth,loadout.registry.library,loadout.knowledge,record.id)
 		techniques.append(record)
-	set_cultivation_progress(player.cultivation_progress,player.cultivation_required,"当前修为 %s" % CultivationGrowth.display(player.cultivation_progress))
+	if player.cultivation_required == 0:
+		# No next target at the final realm. Leave the generic invalid-target guard intact.
+		cultivation_progress = {"current": player.cultivation_progress, "target": 0, "caption": "修为已圆满", "ratio": 1.0}
+		changed.emit()
+	else:
+		set_cultivation_progress(player.cultivation_progress,player.cultivation_required,"当前修为 %s" % CultivationGrowth.display(player.cultivation_progress))
+
+func last_day_in_progress() -> bool:
+	# A change requested after today's first tick only applies on a subsequent day.
+	return started and loadout != null and elapsed_days == duration_days - 1 \
+		and int(loadout.growth.get("day_usec", 0)) > 0 and not selected_ids.is_empty()
 
 func select_books(ids: Array) -> bool:
+	if _retry != null or _committing or elapsed_days >= duration_days or last_day_in_progress(): return false
 	if ids.size()>int(site.get("slots",1)): return false
 	var unique: Array[String] = []
 	for id: String in ids:
@@ -214,21 +284,22 @@ func select_books(ids: Array) -> bool:
 		unique.append(id)
 	# Preparation chooses the recipients of future payments, even on a carried-over day.
 	if started and loadout != null and int(loadout.growth.get("day_usec",0)) > 0 and not selected_ids.is_empty():
-		pending_ids=unique
-		_selection_pending=true
+		_selection_pending = unique != selected_ids
+		if _selection_pending: pending_ids = unique
+		else: pending_ids.clear()
 	else:
 		selected_ids = unique
 		pending_ids.clear()
 		_selection_pending = false
-	selected_technique_id = "" if unique.is_empty() else unique[0]
+		selected_technique_id = "" if unique.is_empty() else unique[0]
 	waiting_for_books = mode_id != "cultivation" and unique.is_empty()
 	if waiting_for_books: paused = true
-	error=""
+	_notice = ""
 	changed.emit()
 	return true
 
 func view_next_book() -> void:
-	var ids := pending_ids if _selection_pending else selected_ids
+	var ids := selected_ids
 	if ids.is_empty(): return
 	selected_technique_id=ids[(ids.find(selected_technique_id)+1)%ids.size()]
 	changed.emit()
@@ -257,10 +328,10 @@ func _sync_board() -> void:
 		var member: PartyMemberState=simulation.state.teams[0][0]
 		var new_ids := {}
 		for entry: Dictionary in loadout.inventory.get_instances(): new_ids[entry.instance_id]=entry
-		for id: String in simulation._definitions.keys():
-			if not new_ids.has(id): simulation.detach(id)
 		var copy := MapLoadoutStore.candidate(loadout)
 		if not copy.error.is_empty(): error=copy.error; return
+		for id: String in simulation._definitions.keys():
+			if not new_ids.has(id): simulation.detach(id)
 		member.inventory=copy.state.inventory
 		member.board=loadout.board
 		member.knowledge=loadout.knowledge
@@ -273,11 +344,12 @@ func _sync_board() -> void:
 		if simulation.t01 != null:
 			simulation.t01.refresh_equipment(member)
 			simulation.configuration_error = simulation.t01.configuration_issue()
+			error = simulation.configuration_error
 	refresh_records()
 
 func advance(delta: float, flush := false) -> void:
 	if loadout==null or not active or paused or not suspensions.is_empty() or elapsed_days>=duration_days: return
-	if simulation==null: return
+	if simulation==null or _committing or _retry != null: return
 	_tick += maxf(0,delta)*speed
 	if not flush and _tick<1.0: return
 	var remaining := _tick
@@ -285,7 +357,7 @@ func advance(delta: float, flush := false) -> void:
 	var previous_layer := int(loadout.growth.layer)
 	var previous_realm := int(loadout.growth.realm)
 	var committed := true
-	while remaining>0.000001 and not paused and elapsed_days<duration_days and simulation!=null and not simulation.state.is_finished():
+	while remaining>=0.000001 and not paused and elapsed_days<duration_days and simulation!=null and not simulation.state.is_finished():
 		var to_day_end := seconds_until_day_end()
 		if to_day_end <= 0.0: break
 		var duration := minf(remaining, minf(1.0, maxf(to_day_end, 0.000001)))
@@ -305,20 +377,22 @@ func advance(delta: float, flush := false) -> void:
 	if elapsed_days>=duration_days: _save_completion()
 	changed.emit()
 
-func daily_cap() -> int:
-	if loadout == null: return 0
+func _site_scale() -> float:
 	var realm := mini(int(loadout.growth.realm),int(site.realm))
-	var scale := pow(3.0,maxi(0,realm-1))
-	return CultivationGrowth.cents(minf(float(site.cap)*scale,6.0 if int(loadout.growth.realm)==0 else INF))
+	return pow(3.0,maxi(0,realm-1))
+
+func daily_cap() -> int:
+	if loadout == null or direct_resource_cultivation: return 0
+	return CultivationGrowth.cents(minf(float(site.cap)*_site_scale(),6.0 if int(loadout.growth.realm)==0 else INF))
 
 func _advance_chunk(seconds: float) -> bool:
 	error=""
+	var revision := loadout.revision
 	var prepared := MapLoadoutStore.candidate(loadout)
 	if not prepared.error.is_empty(): error=prepared.error; paused=true; return false
 	var next: MapLoadoutState=prepared.state
 	var growth := next.growth
-	var realm := mini(int(growth.realm),int(site.realm))
-	var scale := pow(3.0,maxi(0,realm-1))
+	var scale := 1.0 if direct_resource_cultivation else _site_scale()
 	# Legacy paid-day markers no longer grant a bonus or create a charge.
 	growth.day_paid=false
 	var cap := daily_cap()
@@ -333,15 +407,15 @@ func _advance_chunk(seconds: float) -> bool:
 	var gained := 0
 	var books_gained := {}
 	for payment: Dictionary in simulation.take_payments():
-		var raw := scale*(float(site.stamina)*float(payment.stamina)+float(site.spirit)*float(payment.spirit))
-		var available := CultivationGrowth.cents(raw)
-		if enforce_daily_cap:
-			available = mini(maxi(0,cap-int(growth.budget)),available)
-			growth.budget=int(growth.budget)+available
+		var available := 0
 		var value := 0
 		if direct_resource_cultivation:
 			value=CultivationGrowth.cents(float(payment.stamina)+float(payment.spirit))
 		else:
+			available = CultivationGrowth.cents(scale*(float(site.stamina)*float(payment.stamina)+float(site.spirit)*float(payment.spirit)))
+			if enforce_daily_cap:
+				available = mini(maxi(0,cap-int(growth.budget)),available)
+				growth.budget=int(growth.budget)+available
 			value=MapLoadoutState.Achievements.cultivation(next,CultivationGrowth.cents(available/100.0*float(mode[0])))
 		var payment_offset := int(payment.at)-simulation_started_usec
 		var credited := int(award_cultivation.call(next,value,payment_offset)) if award_cultivation.is_valid() else CultivationGrowth.award(growth,value)
@@ -349,6 +423,7 @@ func _advance_chunk(seconds: float) -> bool:
 		gained += credited
 		if credited>0:
 			events.append({"kind":"cultivation_gained","value":credited/100.0,"at_usec":payment.at,
+				"spent_stamina":payment.stamina,"spent_spirit":payment.spirit,
 				"instance_id":payment.instance_id,"item_id":payment.item_id,"owner_id":payment.owner_id,"target_id":payment.owner_id})
 		for id: String in selected_ids:
 			var book: Dictionary=next.registry.library.books[id]
@@ -356,6 +431,9 @@ func _advance_chunk(seconds: float) -> bool:
 			if not next.storage.entries().any(func(entry): return entry.item_id==id): continue
 			var book_value := CultivationGrowth.cents(available/100.0*float(mode[1]))
 			books_gained[id]=int(books_gained.get(id,0))+CultivationGrowth.award_book(growth,next.registry.library,next.knowledge,id,book_value)
+	# Only a credited ordinary session is a story fact. A failed step stays private until retry.
+	if not direct_resource_cultivation and (gained > 0 or books_gained.values().any(func(amount): return amount > 0)):
+		next.narrative.flags[STARTED_FLAG] = true
 	# The shared calendar stores a fraction of a 60-second ordinary day.
 	# Scale only calendar time; item CD and status timers keep simulation seconds.
 	growth.day_usec=int(growth.day_usec)+roundi(advanced_usec*60.0/calendar_day_seconds)
@@ -366,29 +444,70 @@ func _advance_chunk(seconds: float) -> bool:
 	if error.is_empty() and not direct_resource_cultivation and is_equal_approx(calendar_day_seconds,60.0):
 		MapLoadoutState.Achievements.add(next,"training_usec",simulation.state.time_usec-simulation_started_usec)
 	if error.is_empty() and before_step_save.is_valid(): error=before_step_save.call(next,advanced_usec)
-	if error.is_empty():
-		error=persist_step.call(next) if persist_step.is_valid() else MapLoadoutStore.save(next,save_path)
 	if not error.is_empty():
-		paused=true
-		simulation=null # discard uncommitted simulation work; retain the last committed state
+		paused = true
+		simulation = null
 		return false
-	error=loadout.restore(next.snapshot())
-	if not error.is_empty(): paused=true; simulation=null; return false
+	var step := Step.new()
+	step.candidate = next
+	step.revision = revision
+	step.gained = gained
+	step.books = books_gained
+	step.completed = completed
+	step.events = events
+	return _commit_step(step)
+
+func _commit_step(step: Step) -> bool:
+	_committing = true
+	var committed := _write_step(step)
+	_committing = false
+	return committed
+
+func _write_step(step: Step) -> bool:
+	if step.revision != loadout.revision:
+		# Never publish a stale candidate over another action or a loaded save.
+		_retry = null
+		simulation = null
+		paused = true
+		error = "行囊状态已变化，请重新开始修炼。"
+		return false
+	var next := step.candidate
+	var custom := persist_step.is_valid()
+	error = persist_step.call(next) if custom else MapLoadoutStore.save(next, save_path)
+	if not error.is_empty():
+		paused = true
+		_retry = step
+		return false
+	_retry = null
+	# restore publishes once. A changed listener may have already dirtied the next revision.
+	var saved_revision := step.revision + 1
+	error = loadout.restore(next.snapshot())
+	if not error.is_empty():
+		paused = true
+		simulation = null
+		return false
+	if not custom and not save_path.is_empty(): step_saved.emit(save_path, saved_revision)
+	var member: PartyMemberState = simulation.state.teams[0][0]
 	player.achievements=loadout.achievements
 	player.apply_growth(loadout.growth)
-	cultivation_gain+=gained
-	for id: String in books_gained: gains[id]=int(gains.get(id,0))+int(books_gained[id])
-	if completed:
-		elapsed_days+=1
+	cultivation_gain += step.gained
+	for id: String in step.books: gains[id] = int(gains.get(id,0)) + int(step.books[id])
+	if step.completed:
+		elapsed_days += 1
 		if _selection_pending:
-			selected_ids=pending_ids.duplicate(); pending_ids.clear(); _selection_pending=false
+			if elapsed_days < duration_days:
+				selected_ids = pending_ids.duplicate()
+				selected_technique_id = "" if selected_ids.is_empty() else selected_ids[0]
+			pending_ids.clear()
+			_selection_pending = false
 	for key: String in player.resources: member.set(key,player.resources[key])
 	for key: String in player.maxima: member.definition["max_"+key]=player.character_definition["max_"+key]
 	member.cultivation_rank_id=player.cultivation_rank_id
+	member.definition.cultivation_layer=int(loadout.growth.layer)
 	member.knowledge=loadout.knowledge
 	refresh_records()
 	# Presentation follows a successful commit; failed saves must remain silent.
-	presentation_events.emit(events)
+	presentation_events.emit(step.events)
 	return true
 
 func breakthrough_preview() -> String:
@@ -404,7 +523,7 @@ func breakthrough() -> bool:
 	if loadout==null: return false
 	# An active panel attempt has its own deadline and atomic settlement.
 	if loadout.growth.has("breakthrough_attempt"): return false
-	advance(0.0,true)
+	if not _flush(): return false
 	var prepared := MapLoadoutStore.candidate(loadout)
 	if not prepared.error.is_empty(): error=prepared.error; changed.emit(); return false
 	var next: MapLoadoutState=prepared.state
@@ -422,6 +541,7 @@ func breakthrough() -> bool:
 	if success:
 		var before := CultivationGrowth.maxima(g)
 		CultivationGrowth.advance_realm(g)
+		CultivationGrowth.settle_practice(next.registry.library, next.knowledge, int(g.realm))
 		var after := CultivationGrowth.maxima(g)
 		for key: String in g.resources: g.resources[key]=int(g.resources[key])+(int(after[key])-int(before[key]))*100
 	else: g.progress=needed-CultivationGrowth.cents(needed/100.0*0.2)

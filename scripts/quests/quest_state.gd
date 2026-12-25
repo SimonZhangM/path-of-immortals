@@ -34,6 +34,7 @@ static func valid(raw: Variant) -> bool:
 	if raw.has(HerbQuest.ID) and not HerbQuest.valid(raw[HerbQuest.ID]): return false
 	if raw.has(FishingNetQuest.ID) and not FishingNetQuest.valid(raw[FishingNetQuest.ID]): return false
 	if raw.has(HomecomingQuest.ID) and not HomecomingQuest.valid(raw[HomecomingQuest.ID]): return false
+	if not MountainSideQuests.valid_companions(raw): return false
 	if raw.has(HomecomingQuest.ID) and (not raw[HomecomingQuest.ID].accepted_location.is_empty() or raw[HomecomingQuest.ID].active in ["merchant_intro","bridge","intro"]):
 		if "closing" not in raw.get(RiverQuest.ID,{}).get("done",[]): return false
 	if raw.has(MerchantRoadQuest.ID) and not raw[MerchantRoadQuest.ID].accepted_location.is_empty():
@@ -125,6 +126,9 @@ static func _record_town_return(state: MapLoadoutState) -> void:
 
 static func arrived(state: MapLoadoutState, map_id: String) -> void:
 	_record_town_return(state)
+	# Closing the conversation or reloading at the doorstep is still the same visit.
+	if state.narrative.flags.has(MountainSideQuests.MEAL_VISIT) and state.map_location!=HomecomingQuest.data.home:
+		state.narrative.flags.erase(MountainSideQuests.MEAL_VISIT)
 	# set_map_location keeps the previous node only for moves within a region.
 	if state.map_previous_location.is_empty(): MountainSideQuests.entered_region(state,map_id)
 	if map_id!=QuestStory.data.slope_map: QuestStory.clear_harvest_remarks(QuestStory.story(state).pending)
@@ -157,6 +161,14 @@ static func delivery_units(state: MapLoadoutState) -> Array[String]:
 		if remaining>0: return []
 	return result
 
+# Candidates have already expired stale patrols. Only block a new dialogue at
+# the same board, not a saved cursor at the former mayor or notice location.
+static func commission_open_here(state: MapLoadoutState) -> bool:
+	var bounty := RiverBountyQuest.story(state)
+	var patrol := Patrol.story(state)
+	return (RiverBountyQuest.enabled() and not bounty.active.is_empty() and bounty.location == state.map_location) \
+		or (not patrol.active.is_empty() and patrol.location == state.map_location)
+
 static func sync_flags(state: MapLoadoutState) -> void:
 	Patrol.sync_month(state)
 	state.narrative.flags.erase(DeerRestQuest.LEGACY_REST_FLAG)
@@ -166,6 +178,16 @@ static func sync_flags(state: MapLoadoutState) -> void:
 	HomecomingQuest.sync_practice_flags(state)
 	QinglanDepartureQuest.sync_membership_flags(state)
 	_record_town_return(state)
+	# Older saves lack the meeting fact. Only a locked post-registration scene
+	# or an outing step strictly later than the recorded enrollment day proves it.
+	if "registration" in QinglanDepartureQuest.story(state).done and not state.narrative.flags.get(MountainSideQuests.QINGHE_MET,false):
+		var outing := MountainSideQuests.story(state,MountainSideQuests.QINGHE)
+		var joined_day := int(state.narrative.get("milestone_days",{}).get(QinglanDepartureQuest.JOINED_FLAG,-1))
+		if outing.variant=="joined" or (not outing.accepted_location.is_empty() and joined_day>=0 and outing.updated_at>joined_day):
+			DialogueConditions.apply_facts(state.narrative,[MountainSideQuests.QINGHE_MET])
+	# Completion proves the handover, not that an old journal recorded the player's name.
+	if MerchantRoadQuest.story(state).stage == "completed":
+		state.narrative.flags[MerchantRoadQuest.RESCUE_FLAG] = true
 	if MerchantRoadQuest.pharmacy_departed(state):
 		state.narrative.flags["base.story.qinglanchujie.pharmacy_done"] = true
 	state.narrative.flags["base.story.chaoshengguichu.guidance_standalone"] = true

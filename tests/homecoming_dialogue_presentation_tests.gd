@@ -4,7 +4,7 @@ extends "res://tests/river_quest_tests.gd"
 # even if the ordinary line still renders and fits the panel.
 const FEMALE_LINES := {
 	"reunion": {13: "娘，你怎么又替人做这么多鱼干？歇会儿呀。", 20: "好啦，我不碰就是了。"},
-	"guidance": {2: "娘，那以前怎么没听你提起过？", 9: "嗯。有你陪着，我心里也踏实些。"},
+	"guidance": {2: "娘，那以前怎么没听你提起过？"},
 }
 
 func run() -> void:
@@ -27,6 +27,7 @@ func run() -> void:
 			for scene: String in ["reunion","guidance","preparation","preparation_ready","rejoice"]:
 				var saved := HomecomingQuest.story(state)
 				saved.active = scene
+				if scene=="guidance": saved.motive = "travel"
 				saved.location = HomecomingQuest.data.home.duplicate()
 				var event := HomecomingQuest.event(scene,state)
 				# Both dialogue openings and gender variants need checking. Use the

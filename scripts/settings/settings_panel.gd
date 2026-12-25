@@ -18,13 +18,15 @@ var message: Label
 var reset_button: Button
 var cancel_button: Button
 var apply_button: Button
+var discard_dialog: MapExitDialog
 var _config: Dictionary
-var _font := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 var _tab_font := FontVariation.new()
 var _dropdown_arrow: Texture2D
 var _service: Node
 var _finished := false
 var _refreshing := false
+var _display_requested := false
 var _key_buttons: Dictionary = {}
 
 func _ready() -> void:
@@ -36,7 +38,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	_font.font_names = PackedStringArray(["SimSun","宋体","Noto Serif CJK SC","serif"])
 	_tab_font.base_font = _font
 	_tab_font.variation_embolden = 0.8
 	var arrow_image := Image.new()
@@ -84,7 +85,6 @@ func _ready() -> void:
 	apply_button.pressed.connect(apply)
 	message = _label(canvas,"",Rect2(365,812,710,78),23)
 	message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	message.add_theme_color_override("font_color",Color("edd29a"))
 	resized.connect(_layout)
 	_layout()
 	_refresh_values()
@@ -121,9 +121,9 @@ func _build_tabs() -> void:
 		tabs[tab.id] = button
 	_line(canvas,Vector2(88,157),1496)
 
-func _heading(page: Control, title: String, x := 0.0, width := 660.0) -> void:
+func _heading(page: Control, title: String, x := 0.0, width := 660.0, y := 0.0) -> void:
 	var row := HBoxContainer.new()
-	row.position = Vector2(x,0)
+	row.position = Vector2(x,y)
 	row.size = Vector2(width,54)
 	row.add_theme_constant_override("separation",12)
 	page.add_child(row)
@@ -140,7 +140,7 @@ func _heading(page: Control, title: String, x := 0.0, width := 660.0) -> void:
 	rule.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rule.add_theme_stylebox_override("separator",_rule_style())
 	row.add_child(rule)
-	if x==0: heading_origins[String(page.name)] = row
+	if x==0 and y==0: heading_origins[String(page.name)] = row
 
 func _row(page: Control, text: String, y: float, x := 44.0, width := 620.0) -> HBoxContainer:
 	var row := HBoxContainer.new()
@@ -154,19 +154,23 @@ func _row(page: Control, text: String, y: float, x := 44.0, width := 620.0) -> H
 	if is_equal_approx(y,float(_config.first_row_y)) and is_equal_approx(x,44.0): first_rows[String(page.name)] = row
 	return row
 
+func _divide_columns(page: Control, x := 732.0) -> void:
+	var divider := ColorRect.new()
+	divider.color = Color(0.9,0.73,0.4,0.45)
+	divider.position = Vector2(x,10)
+	divider.size = Vector2(1,540)
+	page.add_child(divider)
+
 func _build_game() -> void:
 	var page: Control = pages.game
 	_heading(page,"体验设置")
 	_heading(page,"存档设置",780,660)
-	var divider := ColorRect.new()
-	divider.color = Color(0.9,0.73,0.4,0.45)
-	divider.position = Vector2(732,10)
-	divider.size = Vector2(1,540)
-	page.add_child(divider)
+	_divide_columns(page)
 	_choice(_row(page,"对话文字速度",90),"dialogue_speed",[["慢","slow"],["中","medium"],["快","fast"],["立即显示","instant"]],220)
-	_toggle(_row(page,"对话自动播放",200),"dialogue_auto")
-	_choice(_row(page,"默认战斗倍速",310),"battle_speed",[["0.5倍",0.5],["1倍",1.0],["2倍",2.0]],220)
-	_toggle(_row(page,"后台自动暂停",420),"background_pause")
+	_toggle(_row(page,"对话自动播放",195),"dialogue_auto")
+	_choice(_row(page,"默认战斗倍速",300),"battle_speed",[["0.5倍",0.5],["1倍",1.0],["2倍",2.0]],220)
+	_toggle(_row(page,"后台自动暂停",405),"background_pause")
+	_toggle(_row(page,"新手导引",510),"beginner_guides")
 	_toggle(_row(page,"自动存档",90,824,600),"auto_save")
 	_hint(page,"仅在跨地图抵达新区域时保存至 02 号档",Vector2(824,154))
 	_toggle(_row(page,"快速存档",250,824,600),"quick_save")
@@ -174,24 +178,44 @@ func _build_game() -> void:
 
 func _build_controls() -> void:
 	var page: Control = pages.controls
-	_heading(page,"自定义按键",0,1420)
-	_hint(page,"点击键位后按下新按键，Esc取消",Vector2(840,54))
-	var row_step := minf(42.0, 420.0 / maxf(1.0, _config.bindings.size()))
-	var row_height := minf(40.0, row_step - 2.0)
-	for index in _config.bindings.size():
-		var spec: Dictionary = _config.bindings[index]
-		var row := _row(page,spec.label,90+index*row_step,40,1380)
+	_heading(page,"地图按键",0,660)
+	_heading(page,"对话与战斗",780,660)
+	var divider := ColorRect.new()
+	divider.color = Color(0.9,0.73,0.4,0.45)
+	divider.position = Vector2(732,10)
+	divider.size = Vector2(1,540)
+	page.add_child(divider)
+	var map_specs: Array = []
+	var combat_specs: Array = []
+	for spec: Dictionary in _config.bindings:
+		if String(spec.action).begins_with("map_"): map_specs.append(spec)
+		else: combat_specs.append(spec)
+	var row_step := 54.0
+	var row_height := 46.0
+	_build_binding_column(page,map_specs,40.0,620.0,66.0,row_step,row_height)
+	_build_binding_column(page,combat_specs,820.0,620.0,66.0,row_step,row_height)
+	var hint := _hint(page,"点击键位后按下新按键，Esc取消",Vector2(824,342))
+	hint.size.x = 610
+	_heading(page,"操作辅助",780,660,388)
+	_toggle(_row(page,"地图缩放滚轮反向",450,824,600),"invert_zoom")
+	_toggle(_row(page,"快捷键提示",512,824,600),"shortcut_hints")
+
+func _build_binding_column(page: Control, specs: Array, x: float, width: float, start_y: float, row_step: float, row_height: float) -> void:
+	for index in specs.size():
+		var spec: Dictionary = specs[index]
+		var y := start_y + index * row_step
+		var row := _row(page,spec.label,y,x,width)
 		row.size.y = row_height
-		(row.get_child(0) as Control).custom_minimum_size.y = row_height
-		# Keep the original key column; scale artwork and lettering together
-		# to fit every binding above the lower toggles.
+		var title_label := row.get_child(0) as Label
+		title_label.custom_minimum_size = Vector2(220,row_height)
+		title_label.add_theme_font_size_override("font_size",26)
 		var holder := Control.new()
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.custom_minimum_size = Vector2(190,row_height)
+		holder.custom_minimum_size = Vector2(168,row_height)
 		row.add_child(holder)
-		var button := _button(holder,"",Rect2(0,0,190,48))
-		button.custom_minimum_size = Vector2(190,48)
-		button.scale = Vector2.ONE * minf(0.8, row_height / 48.0)
+		var button := _button(holder,"",Rect2(0,0,168,42))
+		button.custom_minimum_size = Vector2(168,42)
+		button.add_theme_font_size_override("font_size",24)
 		for kind in ["normal","disabled","hover","pressed","hover_pressed"]:
 			button.get_theme_stylebox(kind).content_margin_top = 4
 			button.get_theme_stylebox(kind).content_margin_bottom = 4
@@ -200,11 +224,8 @@ func _build_controls() -> void:
 		_center_key_button(button,holder)
 		button.pressed.connect(_capture_key.bind(String(spec.action)))
 		_key_buttons[spec.action] = button
-		# _row initially clamps to its 60px label minimum; re-fit after reducing it.
-		row.set_deferred("size",Vector2(1380,row_height))
-		_line(page,Vector2(44,90+row_step*(index+1)),1380,0.16)
-	_toggle(_row(page,"地图缩放滚轮反向",524,44,650),"invert_zoom")
-	_toggle(_row(page,"快捷键提示",524,824,600),"shortcut_hints")
+		row.set_deferred("size",Vector2(width,row_height))
+		_line(page,Vector2(x + 4.0,y + row_step - 4.0),width - 4.0,0.16)
 
 func _center_key_button(button: Control, holder: Control) -> void:
 	button.pivot_offset = button.size*0.5
@@ -212,17 +233,24 @@ func _center_key_button(button: Control, holder: Control) -> void:
 
 func _build_display() -> void:
 	var page: Control = pages.display
-	_heading(page,"显示设置",0,1420)
+	_heading(page,"显示设置",0,702)
+	_heading(page,"特效设置",780,660)
+	_divide_columns(page, 744.0)
+	_toggle(_row(page,"地图环境动效",90,824,600),"map_environment")
+	_hint(page,"水流、云雾、草木摇曳与灯火",Vector2(824,151))
+	_toggle(_row(page,"地图粒子效果",210,824,600),"map_particles")
+	_hint(page,"落花、飞溅水珠与晶石闪光",Vector2(824,271))
+	_toggle(_row(page,"界面粒子效果",330,824,600),"ui_particles")
+	_hint(page,"菜单、面板、灵根与储物袋等装饰",Vector2(824,391))
+	_toggle(_row(page,"战斗装饰特效",450,824,600),"battle_decorations")
+	_hint(page,"关闭后仍保留施法、受击与盾甲击破提示",Vector2(824,511))
 	_choice(_row(page,"显示模式",90,44,680),"display_mode",[["窗口","windowed"],["无边框全屏","borderless"]],400.0*2.0/3.0)
-	var options := []
-	for resolution: Vector2i in _service.available_resolutions(): options.append(["%d × %d" % [resolution.x,resolution.y],resolution])
-	var native: Vector2i = _service.native_resolution()
-	if not _service.available_resolutions().has(native): options.append(["%d × %d" % [native.x,native.y],native])
-	_choice(_row(page,"分辨率",230,44,680),"resolution",options,400.0*2.0/3.0)
+	_choice(_row(page,"分辨率",230,44,680),"resolution",[],400.0*2.0/3.0)
 	var hint := _hint(page,"全屏使用显示器分辨率",Vector2(44,294))
 	hint.name = "ResolutionHint"
-	_choice(_row(page,"帧率上限",370,44,680),"fps_limit",[["30帧",30],["60帧",60]],400.0*2.0/3.0)
-	_hint(page,"不影响战斗倍速",Vector2(44,434))
+	_choice(_row(page,"帧率模式",370,44,680),"fps_limit",[["30帧",30],["60帧",60],["智能帧率",Settings.FPS_SMART]],400.0*2.0/3.0)
+	_hint(page,"智能帧率（推荐）在移动、拖拽、缩放和战斗时升至 60 帧",Vector2(44,434))
+	_hint(page,"静止 3 秒后降至 30 帧，后台为 15 帧。帧率不影响战斗倍速",Vector2(44,470))
 
 func _build_audio() -> void:
 	var page: Control = pages.audio
@@ -239,12 +267,13 @@ func _build_other() -> void:
 	var row := _row(page,"当前版本",90,44,1380)
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/start_menu.json"))
 	var config: Dictionary = parsed if parsed is Dictionary else {}
-	var version := _label(row,String(config.get("version","v0.1")).trim_prefix("版本 "),Rect2(),31)
+	var version := _label(row,String(config.get("version","试玩版 v0.1.0")).trim_prefix("版本 "),Rect2(),31)
 	version.custom_minimum_size.x = 420
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	version.add_theme_color_override("font_color",GOLD)
 	_choice(_row(page,"鼠标指针",230,44,1380),"custom_cursor",[["仙侠指针",true],["系统指针",false]],360)
-	_choice(_row(page,"指针大小",370,44,1380),"cursor_size",[["标准（40×40）","normal"],["较大（56×56）","large"]],360)
+	_choice(_row(page,"指针大小",370,44,1380),"cursor_size",[["标准（40×40）","normal"],["中（48×48）","medium"],["大（56×56）","large"]],360)
+	_toggle(_row(page,"指针微光",510,44,1380),"cursor_glow")
 
 func _toggle(row: Control, key: String) -> void:
 	var button := Toggle.new()
@@ -259,6 +288,7 @@ func _toggle(row: Control, key: String) -> void:
 
 func _choice(row: Control, key: String, options: Array, width: float) -> void:
 	var button := OptionButton.new()
+	button.allow_reselect = key == "resolution"
 	button.custom_minimum_size = Vector2(width,56)
 	button.focus_mode = Control.FOCUS_NONE
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -291,12 +321,11 @@ func _choice(row: Control, key: String, options: Array, width: float) -> void:
 	button.item_selected.connect(func(index: int):
 		if _refreshing: return
 		draft[key] = button.get_item_metadata(index)
+		if key in ["resolution", "display_mode"]: _display_requested = true
 		if key=="display_mode":
-			var candidates: Array = _service.available_resolutions()
-			if draft.display_mode=="borderless": draft.resolution = _service.native_resolution()
-			elif not candidates.has(draft.resolution) and not candidates.is_empty(): draft.resolution = candidates.back()
 			_refresh_values()
-		_refresh_dependencies())
+		else:
+			_refresh_dependencies())
 	widgets[key] = button
 
 func _slider(row: Control, key: String) -> void:
@@ -398,8 +427,18 @@ func _line(parent: Control, position: Vector2, width: float, opacity := 0.65) ->
 	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(line)
 
+func _refresh_resolutions() -> void:
+	var button: OptionButton = widgets.resolution
+	var sizes: Array = [_service.native_resolution()] if draft.display_mode == "borderless" else _service.available_resolutions()
+	button.clear()
+	for size_option: Vector2i in sizes:
+		button.add_item("%d × %d" % [size_option.x, size_option.y])
+		button.set_item_metadata(button.item_count - 1, size_option)
+	if not sizes.has(draft.resolution): draft.resolution = sizes.back()
+
 func _refresh_values() -> void:
 	_refreshing = true
+	_refresh_resolutions()
 	for key: String in widgets:
 		var widget: Control = widgets[key]
 		if widget is OptionButton:
@@ -417,6 +456,8 @@ func _refresh_values() -> void:
 func _refresh_dependencies() -> void:
 	widgets.resolution.disabled = draft.get("display_mode","borderless")!="windowed"
 	widgets.cursor_size.disabled = not bool(draft.get("custom_cursor",true))
+	widgets.cursor_glow.disabled = widgets.cursor_size.disabled
+	widgets.cursor_glow.modulate.a = 0.45 if widgets.cursor_glow.disabled else 1.0
 	pages.display.get_node("ResolutionHint").visible = widgets.resolution.disabled
 
 func select_page(page: String) -> void:
@@ -433,21 +474,30 @@ func select_page(page: String) -> void:
 func _reset_page() -> void:
 	capture_action = ""
 	if message != null: message.text = ""
+	if current_page == "display": _display_requested = true
 	var defaults: Dictionary = _service.defaults_for_page(current_page)
 	for key: String in defaults: draft[key] = defaults[key].duplicate(true) if defaults[key] is Dictionary else defaults[key]
 	_refresh_values()
 	if current_page=="audio": _service.preview_audio(draft)
 
+func _show_message(text: String, error := false) -> void:
+	message.add_theme_color_override("font_color", Color("ef8e85") if error else Color("edd29a"))
+	message.text = text
+
 func _capture_key(action: String) -> void:
+	if not capture_action.is_empty():
+		_key_buttons[capture_action].text = _key_name(int(draft.bindings[capture_action]))
 	capture_action = action
 	_key_buttons[action].text = "请按键…"
-	message.text = "按下新的单个按键；Esc取消改键。"
+	_show_message("按下新的单个按键；Esc取消改键。")
 
 func _key_name(code: int) -> String:
 	return "空格" if code==KEY_SPACE else OS.get_keycode_string(code)
 
 func _input(event: InputEvent) -> void:
-	if not is_visible_in_tree() or _finished or not event is InputEventKey: return
+	if not is_visible_in_tree() or _finished: return
+	if is_instance_valid(discard_dialog) and discard_dialog.handle_confirmation_input(event): return
+	if not event is InputEventKey: return
 	if not event.pressed or event.echo: return
 	if not capture_action.is_empty():
 		get_viewport().set_input_as_handled()
@@ -458,13 +508,13 @@ func _input(event: InputEvent) -> void:
 			return
 		var code: int = event.physical_keycode if event.physical_keycode!=0 else event.keycode
 		if event.ctrl_pressed or event.alt_pressed or event.meta_pressed or event.shift_pressed or code in [KEY_SHIFT,KEY_CTRL,KEY_ALT,KEY_META]:
-			message.text = "请使用一个普通按键，不使用组合键。"
+			_show_message("请使用一个普通按键，不使用组合键。", true)
 			return
 		var candidate: Dictionary = draft.bindings.duplicate(true)
 		candidate[capture_action] = code
 		var binding_error: String = Settings.validate_bindings(candidate)
 		if not binding_error.is_empty():
-			message.text = binding_error
+			_show_message(binding_error, true)
 			return
 		draft.bindings = candidate
 		capture_action = ""
@@ -474,23 +524,77 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		cancel()
 
+func has_unsaved_changes() -> bool:
+	var committed := Settings.values_snapshot()
+	var draft_borderless := String(draft.get("display_mode", "borderless")) == "borderless"
+	var committed_borderless := String(committed.get("display_mode", "borderless")) == "borderless"
+	for keys: Array in Settings.PAGE_KEYS.values():
+		for key: String in keys:
+			var a: Variant = draft.get(key)
+			var b: Variant = committed.get(key)
+			if key == "resolution":
+				if draft_borderless and committed_borderless: continue
+				if Vector2i(a) != Vector2i(b): return true
+			elif key == "bindings":
+				var da: Dictionary = a if a is Dictionary else {}
+				var db: Dictionary = b if b is Dictionary else {}
+				for action: String in Settings.ACTION_NAMES:
+					if int(da.get(action, 0)) != int(db.get(action, 0)): return true
+			elif key in ["volume_master", "volume_music", "volume_effects", "battle_speed"]:
+				if not is_equal_approx(float(a), float(b)): return true
+			elif key == "fps_limit":
+				if int(a) != int(b): return true
+			elif a != b:
+				return true
+	return false
+
+func _ensure_discard_dialog() -> void:
+	if is_instance_valid(discard_dialog): return
+	discard_dialog = MapExitDialog.new()
+	discard_dialog.name = "SettingsDiscardDialog"
+	discard_dialog.z_index = 20
+	add_child(discard_dialog)
+	discard_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	discard_dialog.confirmed.connect(_discard_and_close)
+	discard_dialog.cancelled.connect(func():
+		if is_instance_valid(discard_dialog): discard_dialog.hide())
+
+func _discard_and_close() -> void:
+	if _finished: return
+	if is_instance_valid(discard_dialog): discard_dialog.hide()
+	_service.cancel_preview()
+	_finished = true
+	closed.emit()
+
 func apply() -> void:
 	if _finished: return
 	if not capture_action.is_empty():
-		message.text = "请先完成或取消改键。"
+		_show_message("请先完成或取消改键。", true)
 		return
-	var error: String = _service.apply_values(draft)
+	# Preserve a manually resized window for unrelated edits. An explicit
+	# selection (including the same preset) or plain reapply restores its size.
+	var changes := draft.duplicate()
+	if not _display_requested and has_unsaved_changes() and draft.display_mode == Settings.value("display_mode") and draft.resolution == Settings.value("resolution"):
+		changes.erase("resolution")
+		changes.erase("display_mode")
+	var error: String = _service.apply_values(changes)
 	if not error.is_empty():
-		message.text = error
+		_show_message(error, true)
 		return
 	_finished = true
 	closed.emit()
 
 func cancel() -> void:
 	if _finished: return
-	_service.cancel_preview()
-	_finished = true
-	closed.emit()
+	if not capture_action.is_empty():
+		capture_action = ""
+		message.text = ""
+		_refresh_values()
+	if has_unsaved_changes():
+		_ensure_discard_dialog()
+		discard_dialog.present_confirmation("有未应用的设置修改，\n确定放弃吗？")
+		return
+	_discard_and_close()
 
 func _exit_tree() -> void:
 	if not _finished and is_instance_valid(_service): _service.cancel_preview()

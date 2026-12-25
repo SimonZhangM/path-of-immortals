@@ -37,7 +37,7 @@
     "icon": "res://assets/UI-battle-icon-23.webp",
     "frame": { "base": "221711", "glow": "694829", "shape": "moss" },
     "color_from": "疲惫",
-    "description": "当前定身作用于武器：武器计时暂停，结束后继续原进度。"
+    "description": "武器和造成斩击、穿刺或钝击的怪物器官无法发动，入阵与轮转冷却暂停。定身解除后继续倒数。"
   },
   {
     "name": "雷盾",

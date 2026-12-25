@@ -1,0 +1,348 @@
+{
+  "quests": {
+    "quest.character.yaofangzhiwai": {
+      "category": "character",
+      "title": "药方之外",
+      "gate": "merchant_reopened",
+      "delay_days": 5,
+      "accepted_location": "青石镇·医馆",
+      "summary": "阿茂伤了胳膊，还得赶着卸货。\n清禾想替他寻个不伤手的活计。",
+      "completed_summary": "清禾在医案上添了一行字。",
+      "shop_summary": "钱掌柜答应让阿茂坐着点货。\n工钱的事，阿茂自己谈妥了。",
+      "report_summary": "阿茂换了活。下回去医馆，看看他怎么样了。",
+      "waiting_text": "等阿茂下回来换药",
+      "away_text": "等清禾回到医馆",
+      "reunion_text": "先去医馆和清禾叙叙旧",
+      "completed_text": "清禾把「等下一辆车」记进了医案。\n下一趟车来，阿茂还坐在那张有靠背的凳子上。",
+      "final": "followup",
+      "people": [
+        {
+          "name": "苏清禾",
+          "portrait": "res://assets/ui-portrait-npc-suqinghe.webp"
+        },
+        {
+          "name": "阿茂",
+          "portrait": "res://assets/ui-portrait-npc-amao.png"
+        }
+      ],
+      "rewards": [],
+      "image": "res://assets/UI-task-mid-zhi-yaofangzhiwai.png",
+      "detail_image": "res://assets/UI-task-right-zhi-yaofangzhiwai.png",
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n32"
+          },
+          "requires": [],
+          "objective": "问问阿茂的难处",
+          "illustration": {
+            "image": "res://assets/map-event-z15-1.png"
+          },
+          "lines": [
+            "（清禾搁下笔，把已经走到门口的年轻人又叫了回来。）",
+            "阿茂，你上回说，铺子里那几口大箱子，已经换人抬了？",
+            "是啊。打您说了以后，我连箱子边都没沾过。",
+            "那你这两日在铺子里做什么？",
+            "卸筐。",
+            "……装什么的筐？",
+            "豆子。有时候也有米。",
+            "那一筐米可不轻啊。",
+            "我倒出一半，分两趟搬。您说搬完得歇会儿，我每回都坐下歇了。",
+            "能歇多久？",
+            "等下一辆车来。",
+            "（门外传来车轮轧过石板的声音。阿茂下意识往外看了一眼。）",
+            "来，坐。今儿换药的钱你已经付过了，多坐一会儿不收钱。",
+            "苏大夫，我要是歇上一天，就怕……明早车一来，人家点人头，直接把我给跳过去了。",
+            "我就靠这几趟车吃饭。少挣一天倒也罢了。等手好了，活儿都叫别人接走了，我上哪儿找去？",
+            "嗯。那咱们想想，铺子里还有什么活儿，你能做，又不用抬东西的？",
+            "我也想问钱掌柜。可我往他跟前一站，张嘴就是……还有几车啊？",
+            "钱掌柜我熟。要不，等你开了头，我帮你把后半句接上？",
+            "那敢情好。说好了，工钱我自己跟掌柜谈。",
+            "阿茂，咱们说好，回去先别上手搬东西。",
+            "（转头看向你。）等有了准信，回来跟我说一声，好让我放心。",
+            "成。阿茂，咱们在哪儿碰头？",
+            "就在铺门前，认准那辆挂蓝布的车。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.amao"
+          ],
+          "female_lines": {
+            "17": "钱掌柜我也熟。待会儿你先开口，后半句要是不好说，我帮你接上，好不好？"
+          },
+          "hide_objective": true,
+          "topic_only": true,
+          "topic_label": "诊桌旁的动静",
+          "resume_label": "阿茂的事",
+          "choice_line": 20,
+          "choice_accept": "去铺子看看",
+          "choice_defer": "晚些再去",
+          "defer_lines": [
+            "我手头还有件事。阿茂，等我忙完了去找你。",
+            "好，来了找那辆挂蓝布的车就成。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.amao"
+          ],
+          "variants": {
+            "again": {
+              "prompt": "这会儿能去铺门口找阿茂了？",
+              "defer_lines": [
+                "再等我一会儿。"
+              ],
+              "defer_speakers": [
+                "base.map_player.chen_yu"
+              ],
+              "illustration": {}
+            }
+          }
+        },
+        "shop": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n16"
+          },
+          "requires": [
+            "invite"
+          ],
+          "objective": "去青石镇商铺门前找阿茂",
+          "illustration": {
+            "image": "res://assets/map-event-z15-2.png",
+            "start_line": 1
+          },
+          "lines": [
+            "（你刚认出车上的蓝布，身边忽然有人喊了一嗓子。）",
+            "哎！蓝绳那两筐留车上！那是给客栈的！",
+            "（伙计停在踏板上，低头一瞧，忙把筐推了回去。）",
+            "你离这么远，都看得清绳子？",
+            "这车上回就卸错了。两筐豆子，先扛进库房，害我又扛出来。你让我闭着眼，我都知道它搁哪儿。",
+            "阿茂，后头那辆还有几筐咱们的？",
+            "五筐。还有一小坛油，塞在车头底下，别漏了。",
+            "（指了指货单的最后一行。）这坛油是临出发才捎上的。你倒瞧得仔细。",
+            "钱掌柜，今儿……还有几车啊？",
+            "（阿茂一闭眼，轻轻碰了碰你的胳膊。）",
+            "钱掌柜，后头那几车，让阿茂替您点货，怎么样？就刚才那两筐豆子，省了大伙儿多少力气。",
+            "我倒正缺个能分清各家记号的人。阿茂，你想接这活儿？",
+            "想。苏大夫说，我这条胳膊还得养养。您让我点货，我保管一筐都不会给您点错。就是……掌柜的，这工钱怎么算？",
+            "这几日连着来货，你先替我点着。照铺里点货的日钱算，今儿这趟也算上。",
+            "那要是车晚了，半天都没来呢？",
+            "你人照时辰来。车迟了，算我的。",
+            "好！那我回家搬张凳子来。",
+            "跑那一趟做什么？门边六张凳子，挑张坐。",
+            "（往靠墙那张一指。）这张得留着。余下五张，我挑一张就成。",
+            "怎么偏偏留下它？六张里就数它最稳当。",
+            "方才客栈的小二也这么说。托我给他留着呢，一会儿来付钱。",
+            "（在货单背面记了一笔。）行啊，还没坐下，先替我招了笔生意。😄",
+            "得，别挑了。坐我柜台后头那张吧，有靠背。",
+            "（阿茂刚迈出一步，钱掌柜就叫住了他。）",
+            "哎，怎么又要自己搬？我叫伙计去。后头那辆车，可就归你管了。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.amao",
+            "base.npc.qianwanshun",
+            "base.npc.qianwanshun",
+            "base.map_player.chen_yu",
+            "base.npc.qianwanshun"
+          ],
+          "female_lines": {
+            "10": "钱掌柜，您忙的时候，能不能让阿茂帮您点点货？刚才那两筐豆子，多亏他瞧见了。"
+          }
+        },
+        "report": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n32"
+          },
+          "requires": [
+            "shop"
+          ],
+          "objective": "回医馆把换活的事告诉清禾",
+          "illustration": {
+            "image": "res://assets/map-event-z15-3.png"
+          },
+          "lines": [
+            "怎么样，阿茂开口了么？",
+            "开口了。先问还有几车。",
+            "（笔尖一顿。）后半句呢？",
+            "我帮他接上了。他自己把工钱谈了下来。坐着点货，车来晚了也照算。",
+            "那就好。他走前还跟我打听，往后换药，能不能赶在头一辆车来之前。",
+            "你怎么说？",
+            "我说能。反正那会儿我也起来了。",
+            "（她把医案翻回去，在阿茂那页添了几个字。）",
+            "「等下一辆车」……这也要记？",
+            "嗯。上回我问他歇过没有，他说歇过了。我还挺高兴的。",
+            "幸亏又问了一句。要不，我哪知道他有时候刚坐下，就得站起来了。",
+            "等他再来换药，你得空也来坐坐。咱们听听他这回能歇多久。"
+          ],
+          "line_speakers": [
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.npc.suqinghe",
+            "base.npc.suqinghe"
+          ],
+          "female_lines": {
+            "3": "我替他接了半句。说到工钱，他可没用我帮忙。往后坐着点货，车来晚了也照算。"
+          },
+          "manual": true,
+          "variants": {
+            "late": {
+              "lines": [
+                "阿茂来过了，说你帮他接了半句话。我倒想听听，他自己那半句是怎么说的？",
+                "钱掌柜，今儿……还有几车啊？",
+                "还是这句呀。",
+                "可说到工钱，他一句都没落下。车来晚了也照算。",
+                "那就好。他走前还跟我打听，往后换药，能不能赶在头一辆车来之前。",
+                "你怎么说？",
+                "我说能。反正那会儿我也起来了。",
+                "（她把医案翻回去，在阿茂那页添了几个字。）",
+                "「等下一辆车」……这也要记？",
+                "嗯。上回我问他歇过没有，他说歇过了。我还挺高兴的。",
+                "幸亏又问了一句。要不，我哪知道他有时候刚坐下，就得站起来了。",
+                "等他再来换药，你得空也来坐坐。咱们听听他这回能歇多久。"
+              ],
+              "female_lines": {},
+              "line_speakers": [
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.suqinghe",
+                "base.npc.suqinghe",
+                "base.npc.suqinghe"
+              ]
+            }
+          }
+        },
+        "followup": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n32"
+          },
+          "requires": [
+            "report"
+          ],
+          "objective": "去医馆看看阿茂的胳膊",
+          "illustration": {
+            "image": "res://assets/map-event-z15-4.png",
+            "end_line": 12
+          },
+          "lines": [
+            "（阿茂在诊桌前坐着。外头一阵车轮响，他照旧朝门口望了一眼。）",
+            "要紧吗？",
+            "不要紧。空车。",
+            "这也听得出来？",
+            "别的车我可不敢认。这辆一卸了货，左边的轮子就吱呀响。催了车把式半年，也没见他修。",
+            "（托起阿茂的胳膊，轻轻按了按。）这儿还疼吗？",
+            "抬高了还有点儿。坐着点货倒不碍事。",
+            "这一回，车来了我也能坐着。",
+            "那就再养养。大箱子先别碰，米筐、豆筐也一样。",
+            "成。我跟钱掌柜说好了，下趟车来，我还给他点货去。",
+            "这回是你自个儿问的？",
+            "嗯。我先问还有几车，紧接着就问，下一批货来，还要不要我。",
+            "两句话一口气说完，也没那么难。多谢二位了。",
+            "（阿茂走了。清禾替下一位病人挽起袖口，瞧了瞧那只红肿的手腕。）",
+            "您跟我说说，从早上起来，哪几件活儿最离不开这只手？"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.npc.amao",
+            "base.npc.suqinghe",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.amao",
+            "base.npc.amao",
+            "base.map_player.chen_yu",
+            "base.npc.suqinghe"
+          ],
+          "manual": true
+        }
+      }
+    }
+  },
+  "speakers": {
+    "base.npc.amao": {
+      "name": "阿茂",
+      "portrait": "res://assets/ui-portrait-npc-amao.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.qianwanshun": {
+      "name": "钱万顺",
+      "portrait": "res://assets/ui-portrait-npc-qianwanshun.webp",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  }
+}

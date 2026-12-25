@@ -19,6 +19,7 @@ var document_host: MapInventoryScreen
 var warehouse_id := ""
 var warehouse_pane: MapInventoryScreen
 var is_warehouse_pane := false
+var technique_details_allowed: Callable
 var warehouse_actions: Control
 var warehouse_sidebar: VBoxContainer
 var warehouse_title: TextureRect
@@ -34,6 +35,7 @@ const MAIN_PANEL_BACKGROUND_COLOR := Color("061725")
 const MAIN_PANEL_BORDER_WIDTH := 3.0
 const BOARD_PANEL_BORDER_WIDTH := 2.0
 const BODY_HEIGHT := 910.0
+const SIDEBAR_WIDTH := 208.0
 # The bag's lower divider sits on the centerline of its 2px bottom rim.
 const SIDEBAR_HEIGHT := 839.1165 + BOARD_PANEL_BORDER_WIDTH * 0.5
 const BODY_WIDTH := 1874.0
@@ -73,6 +75,8 @@ const CATEGORY_SELECTED_BORDER := Color("78aef0")
 var catalog: MapInventoryCatalog
 var loadout: MapLoadoutState
 var loadout_board: MapLoadoutBoard
+const BoardEffects := preload("res://scripts/map/board_fx/inventory_board_fx.gd")
+var board_effects: BoardEffects
 var board_change_dialog: MapExitDialog
 var _pending_board_change: Dictionary = {}
 var config: Dictionary
@@ -87,6 +91,11 @@ var sidebar_art: TextureRect
 var sidebar_formations: Control
 var faction_slot: Control
 var board_bonus_values: Dictionary = {}
+const ArmorIndicator := preload("res://scripts/ui/armor_type_indicator.gd")
+const ArmorSelection := preload("res://scripts/simulation/armor_type_selection.gd")
+const STATUS_ART_SCALE := 196.0 / 1019.0
+const EXTRA_STATUS_PITCH := 187.0
+var armor_indicator: ArmorIndicator
 var cultivation_bonus_value: Label
 var cultivation_bonus_label: Control
 var experience_bonus_value: Label
@@ -110,6 +119,7 @@ var formation_scroll: ScrollContainer
 var formation_cards: HBoxContainer
 var custom_formation_card: Button
 var formation_dialog: Control
+var _formation_previous_focus: Control
 var formation_icon_buttons: Array[Button] = []
 var formation_name_input: LineEdit
 var formation_create_button: Button
@@ -140,6 +150,12 @@ var empty_title: Label
 var empty_caption: Label
 const InventoryGrid := preload("res://scripts/map/map_inventory_grid.gd")
 var grid: InventoryGrid
+const ArtQueue := preload("res://scripts/map/map_inventory_art_queue.gd")
+const JadePage := preload("res://scripts/map/map_inventory_jade_page.gd")
+var art_queue: ArtQueue
+var _pages: Array[JadePage] = []
+var _art_range := Vector2i(-1,-1)
+var _art_update_queued := false
 var _collections: Dictionary = {}
 var _categories: Dictionary = {}
 var _category_filters: HFlowContainer
@@ -217,6 +233,7 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 	if loadout != null:
 		loadout.changed.connect(func(): catalog.replace_entries(loadout.storage_records()))
 		loadout.changed.connect(_refresh_board_capacity)
+		loadout.board_limit_reached.connect(_show_board_limit)
 		loadout.changed.connect(_refresh_buff_bonuses)
 		loadout.changed.connect(_restore_formation_view)
 		loadout.formations_changed.connect(_restore_formation_view)
@@ -417,6 +434,7 @@ func _configure_card_transfer(card: MapInventoryItemCard) -> void:
 	if not card.admission_requested.is_connected(_open_admission): card.admission_requested.connect(_open_admission)
 	if not card.document_requested.is_connected(_open_item_document): card.document_requested.connect(_open_item_document)
 	if not card.selection_changed.is_connected(_card_selection_changed): card.selection_changed.connect(_card_selection_changed)
+	card.technique_details_allowed = technique_details_allowed
 	card.equipment_actions_enabled = warehouse_id.is_empty()
 	if warehouse_id.is_empty(): card.configure_transfer(Callable(),Callable())
 	else: card.configure_transfer(_warehouse_drag,func(item_id: String): warehouse_transfer_requested.emit(warehouse_id,item_id,is_warehouse_pane))
@@ -455,8 +473,7 @@ func _confirm_board_change() -> void:
 
 func _theme() -> Theme:
 	var result := Theme.new()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Noto Serif SC", "Microsoft YaHei", "SimSun", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").serif_noto()
 	result.default_font = font
 	result.default_font_size = 20
 	result.set_stylebox("panel", "TooltipPanel", StyleBoxEmpty.new())
@@ -563,8 +580,7 @@ func _label(parent: Node, caption: String, font_size: int = 20, color: Color = C
 
 func _heading(parent: Node, caption: String) -> Label:
 	var label := _label(parent, caption, 32, GOLD)
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	label.add_theme_font_override("font", font)
 	return label
 
@@ -662,8 +678,7 @@ func _button(parent: Node, caption: String) -> Button:
 
 func _storage_theme() -> Theme:
 	var result := _theme()
-	var font := SystemFont.new()
-	font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+	var font := preload("res://scripts/ui/ui_fonts.gd").sans()
 	result.default_font = font
 	result.default_font_size = 15
 	for type_name in ["Button", "OptionButton", "LineEdit"]:
@@ -702,7 +717,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 	body.add_child(left_column)
 	sidebar = _panel(left_column, "InformationPanel")
 	sidebar.add_theme_stylebox_override("panel", _box(Color.TRANSPARENT, Color.TRANSPARENT, 18, 22))
-	sidebar.custom_minimum_size = Vector2(208, SIDEBAR_HEIGHT)
+	sidebar.custom_minimum_size = Vector2(SIDEBAR_WIDTH, SIDEBAR_HEIGHT)
 	sidebar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	# A non-Control holder keeps the background out of PanelContainer layout.
 	var art_layer := Node2D.new()
@@ -782,23 +797,31 @@ func _build_sidebar(board: BoardLayout) -> void:
 	details_margin.add_theme_constant_override("margin_top", 12)
 	attributes.add_child(details_margin)
 	var details := _column(details_margin, 9)
-	var kai := SystemFont.new()
-	kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	var kai := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	var properties := Control.new()
 	properties.name = "BoardResourceBonuses"
-	properties.custom_minimum_size = Vector2(164, 1440.0 * 196.0 / 1019.0)
+	properties.custom_minimum_size = Vector2(164, (1440.0 + EXTRA_STATUS_PITCH) * STATUS_ART_SCALE)
 	details.add_child(properties)
-	var status_art := TextureRect.new()
-	status_art.name = "SevenStatusBackground"
-	var status_texture := AtlasTexture.new()
-	status_texture.atlas = load("res://assets/UI-chuwudai-left-7zhuangtai.webp")
-	# Retain the complete rounded panel; exclude the detached export strip below it.
-	status_texture.region = Rect2(0, 0, 1019, 1440)
-	status_art.texture = status_texture
-	status_art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	status_art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Repeat one interior stretch and keep both rounded ends at the original scale.
+	var status_art := Control.new()
+	status_art.name = "AttributeBackground"
 	status_art.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	properties.add_child(status_art)
+	const CUT := 736.5
+	for region: Rect2 in [Rect2(0,0,1019,CUT),Rect2(0,CUT-EXTRA_STATUS_PITCH,1019,1440-CUT+EXTRA_STATUS_PITCH)]:
+		var texture := AtlasTexture.new()
+		texture.atlas = preload("res://assets/UI-chuwudai-left-7zhuangtai.webp")
+		texture.region = region
+		var section := TextureRect.new()
+		section.texture = texture
+		section.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		section.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		section.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		section.size = region.size * STATUS_ART_SCALE
+		if region.position.y > 0: section.position.y = CUT * STATUS_ART_SCALE
+		status_art.add_child(section)
+	armor_indicator = ArmorIndicator.new()
+	properties.add_child(armor_indicator)
 	var keys := ["hp", "stamina", "spirit"]
 	var captions := ["气血", "体力", "灵力"]
 	var icons := ["health", "stamina", "spirit"]
@@ -837,7 +860,7 @@ func _build_sidebar(board: BoardLayout) -> void:
 	# Preserve the remaining heading/resource rows' positions after removing 7 buffs.
 	var removed_rows_space := Control.new()
 	removed_rows_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	removed_rows_space.custom_minimum_size.y = 7 * 42 + 1 - bottom_rule.get_combined_minimum_size().y - 9
+	removed_rows_space.custom_minimum_size.y = 7 * 42 + 1 - bottom_rule.get_combined_minimum_size().y - 9 - EXTRA_STATUS_PITCH * STATUS_ART_SCALE
 	details.add_child(removed_rows_space)
 	# Reuse the reserved space so the existing attribute rows do not move.
 	var quick_heading := _art_heading(removed_rows_space, "res://assets/UI-title-kuaijiezhenxing.webp", "QuickFormationTitleArtwork", 0.0, true)
@@ -873,12 +896,12 @@ func _layout_sidebar_formations() -> void:
 	sidebar_formations.size = Vector2(sidebar.size.x, maxf(0, sidebar_return_rule.position.y - top))
 	sidebar_formations._layout()
 
-func _layout_attribute_rows(properties: Control, art: TextureRect) -> void:
-	var art_scale := 196.0 / 1019.0
-	art.size = Vector2(196, 1440 * art_scale)
+func _layout_attribute_rows(properties: Control, art: Control) -> void:
+	art.size = Vector2(196, (1440 + EXTRA_STATUS_PITCH) * STATUS_ART_SCALE)
 	art.position = Vector2((properties.size.x - art.size.x) * 0.5, 0)
-	# Native divider centers: 269, 456, 643, 830, 1018, 1205.
-	# Middle five rows sit halfway between lines; end rows mirror the adjacent gap.
+	armor_indicator.size = Vector2(properties.size.x,armor_indicator.custom_minimum_size.y)
+	armor_indicator.position.y = 175.5 * STATUS_ART_SCALE - armor_indicator.size.y * 0.5
+	# Original seven centers move down by exactly one pitch.
 	var centers := [175.5, 362.5, 549.5, 736.5, 924.0, 1111.5, 1298.5]
 	var index := 0
 	for child in properties.get_children():
@@ -886,7 +909,7 @@ func _layout_attribute_rows(properties: Control, art: TextureRect) -> void:
 			continue
 		var row := child as HBoxContainer
 		row.size = Vector2(properties.size.x, row.get_combined_minimum_size().y)
-		row.position = Vector2(0, centers[index] * art_scale - row.size.y * 0.5)
+		row.position = Vector2(0, (centers[index] + EXTRA_STATUS_PITCH) * STATUS_ART_SCALE - row.size.y * 0.5)
 		index += 1
 
 func _attribute_row(parent: Control, key: String, caption_text: String, texture: Texture2D, meaning: String, amount: String, font: Font, is_resource := false) -> Label:
@@ -940,6 +963,12 @@ func _attribute_row(parent: Control, key: String, caption_text: String, texture:
 	return value
 
 func _refresh_buff_bonuses() -> void:
+	if armor_indicator != null:
+		if loadout != null:
+			var kind := ArmorSelection.select(loadout.inventory.get_instances(),loadout.registry)
+			armor_indicator.update_type(kind,loadout.inventory,loadout.registry)
+		else:
+			armor_indicator.update_type("无甲",null,null)
 	if experience_bonus_value!=null:
 		var bonus := MapLoadoutState.Achievements.bonuses(loadout.achievements) if loadout!=null else {}
 		_set_bonus(experience_bonus_value, float(bonus.get("experience_bp",0))/100.0, "%")
@@ -995,11 +1024,12 @@ static func build_sidebar_footer(parent: Node, panel: Control, button: BattleAct
 	button.configure("res://assets/UI-chuwudai-button-return.webp", Vector2(0, 56))
 	parent.add_child(button)
 	button.size = Vector2(164 * 1.44, 56 * 1.2)
+	# Wider task and technique panels share the bag's button axis.
+	button.position.x = (SIDEBAR_WIDTH - button.size.x) * 0.5
 	# The visible gold stroke ends at row 285, before the dark lip and padding.
 	button.position.y = BODY_HEIGHT - 1.0 - button.size.y * 285.0 / 324.0
 	var place := func():
 		rule.position = Vector2(panel.size.x * 0.5, panel.size.y - BOARD_PANEL_BORDER_WIDTH * 0.5) - rule.size * 0.5
-		button.position.x = (panel.size.x - button.size.x) * 0.5
 	panel.resized.connect(place)
 	place.call()
 	return rule
@@ -1120,10 +1150,14 @@ func _build_board(parent: Node, board: BoardLayout) -> void:
 	art_slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	art_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(art_slot)
+	if loadout_board != null:
+		board_effects = BoardEffects.new()
+		art_slot.add_child(board_effects)
 	art_slot.add_child(board_art)
 	art_slot.resized.connect(_layout_board_art.bind(art_slot, board))
 	if loadout != null:
 		loadout.changed.connect(_layout_board_art.bind(art_slot, board))
+		board_effects.attach(loadout_board, board_panel, backdrop)
 	_layout_board_art.call_deferred(art_slot, board)
 
 func _layout_board_art(slot: Control, initial_board: BoardLayout) -> void:
@@ -1139,6 +1173,7 @@ func _layout_board_art(slot: Control, initial_board: BoardLayout) -> void:
 	var panel_center := slot.get_global_transform().affine_inverse() * board_panel.get_global_rect().get_center()
 	board_art.position = panel_center - current_board.source_to_view(visible.get_center(), board_art.size)
 	board_art.position.x += float(config.get("board_display_x_offsets", {}).get(current_board.id, 0.0))
+	if board_effects != null: board_effects.aligned()
 	if is_instance_valid(_formation_preview):
 		_formation_preview.position = board_art.position
 		_formation_preview.size = board_art.size
@@ -1176,6 +1211,8 @@ func _refresh_board_capacity() -> void:
 	if loadout != null: _board_total_cells = loadout.board.grid_size.x * loadout.board.grid_size.y
 	var occupied := loadout.inventory.occupied_cells() if loadout != null else 0
 	board_capacity.set_capacity(occupied, _board_total_cells)
+	board_capacity.tooltip_text = loadout.inventory.quality_summary() if loadout != null else ""
+	board_capacity.mouse_filter = Control.MOUSE_FILTER_PASS if not board_capacity.tooltip_text.is_empty() else Control.MOUSE_FILTER_IGNORE
 
 func _build_formations(parent: Node) -> void:
 	formation_panel = _panel(parent, "FormationPanel")
@@ -1219,6 +1256,7 @@ func _refresh_formations() -> void:
 			card.name = "Formation_" + entry.id
 			card.set_meta("formation_id", entry.id)
 			card.tooltip_text = "点击恢复已保存的道具布局；悬停3秒可修改。阵型较多时可用滚轮浏览。"
+			preload("res://scripts/ui/simple_tooltip.gd").apply(card)
 			card.pressed.connect(_apply_formation.bind(entry.id))
 			card.enable_edit()
 			card.edit_requested.connect(_open_formation_dialog.bind(entry.id))
@@ -1226,6 +1264,7 @@ func _refresh_formations() -> void:
 	custom_formation_card.name = "AddFormation"
 	custom_formation_card.disabled = loadout == null
 	custom_formation_card.tooltip_text = "将当前行囊中的道具和格位保存为新阵型。"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(custom_formation_card)
 	custom_formation_card.pressed.connect(_open_formation_dialog)
 
 func _formation_card(parent: Node, caption: String, icon_path: String, add_card: bool = false) -> Button:
@@ -1296,8 +1335,7 @@ func _populate_formation_card(card: Button, caption: String, icon_path: String, 
 		plus.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		plus.add_theme_font_size_override("font_size", 22)
 		plus.add_theme_color_override("font_color", SECTION_TITLE_COLOR)
-		var plus_base := SystemFont.new()
-		plus_base.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
+		var plus_base := preload("res://scripts/ui/ui_fonts.gd").sans()
 		var plus_font := FontVariation.new()
 		plus_font.base_font = plus_base
 		plus_font.variation_embolden = 1.5
@@ -1458,13 +1496,18 @@ func _open_formation_dialog(id: String = "") -> void:
 						break
 		if matched >= 0:
 			_select_formation_icon(matched)
+	_formation_previous_focus = get_viewport().gui_get_focus_owner()
 	formation_dialog.visible = true
+	formation_dialog.configure_focus()
 	formation_name_input.grab_focus()
 	_update_formation_create_enabled()
 
 func _close_formation_dialog() -> void:
-	formation_name_input.release_focus()
 	formation_dialog.visible = false
+	var previous := _formation_previous_focus
+	_formation_previous_focus = null
+	if is_instance_valid(previous) and is_ancestor_of(previous) and previous.is_visible_in_tree() and previous.focus_mode != Control.FOCUS_NONE:
+		previous.grab_focus()
 
 func _update_formation_create_enabled() -> void:
 	if formation_create_button != null:
@@ -1518,6 +1561,14 @@ func _sidebar_formation_action(action: String, id: String) -> void:
 				sidebar_formations.select_formation(id)
 				_show_formation_status(error)
 
+func _show_board_limit(message: String) -> void:
+	if not is_visible_in_tree(): return
+	_show_formation_status(message)
+	get_tree().create_timer(2.5).timeout.connect(func():
+		if is_instance_valid(_formation_status) and _formation_status.text == message:
+			_formation_status.hide()
+	)
+
 func _show_formation_status(text: String) -> void:
 	if _formation_status == null:
 		_formation_status = Label.new()
@@ -1547,11 +1598,11 @@ func _preview_formation(id: String) -> void:
 		return
 	preview.name = "SavedFormationPreview"
 	board_art.get_parent().add_child(preview)
+	board_art.hide()
 	preview.position = board_art.position
 	preview.size = board_art.size
 	_formation_preview = preview
 	sidebar_formations.set_preview_active(true)
-	board_art.hide()
 
 func _restore_formation_view() -> void:
 	if is_instance_valid(_formation_preview):
@@ -1647,8 +1698,9 @@ func _build_storage() -> void:
 	storage_capacity.preview_capacity = STORAGE_CAPACITY_DISPLAY_PREVIEW
 	storage_capacity.font_size_adjustment = -1
 	storage_capacity.name = "StorageCapacityArtwork"
+	storage_capacity.warn_over_capacity = not is_warehouse_pane
 	storage_capacity.mouse_filter = Control.MOUSE_FILTER_PASS
-	storage_capacity.tooltip_text = "仓库容量按物品种类计算，同种物品合计占一格。" if is_warehouse_pane else "同种物品合计占一格，不同强化阶段也算一种。法术和关键物品免占容量，普通功法书占一格。"
+	storage_capacity.tooltip_text = _storage_capacity_tooltip(false)
 	storage_capacity.align_storage_heading()
 	if not is_warehouse_pane: storage_capacity.position.y -= 4.5
 	capacity_slot.custom_minimum_size.x = storage_capacity.size.x
@@ -1667,7 +1719,9 @@ func _build_storage() -> void:
 	for key: String in catalog.collection_names:
 		var button := _compact_button(tabs, catalog.collection_names[key], 32)
 		button.name = "CollectionTab_" + key
-		if key == "key": button.tooltip_text = "查看剧情、任务及探索所用的关键物品。"
+		if key == "key":
+			button.tooltip_text = "查看剧情、任务及探索所用的关键物品。"
+			preload("res://scripts/ui/simple_tooltip.gd").apply(button)
 		button.add_theme_font_size_override("font_size", 16)
 		button.toggle_mode = true
 		_style_collection_tab(button)
@@ -1722,6 +1776,11 @@ func _build_storage() -> void:
 	level_sort.name = "EnhancementFilter"
 	level_sort.custom_minimum_size = Vector2(80,30)
 	level_sort.focus_mode = Control.FOCUS_NONE
+	_level_values = catalog.enhancement_levels()
+	level_sort.add_item("强化")
+	for value in _level_values: level_sort.add_item("+%d" % value)
+	level_sort.tooltip_text = "筛选物品强化等级"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(level_sort)
 	_style_category_tab(level_sort)
 	sorting.add_child(level_sort)
 	level_sort.item_selected.connect(func(index: int): catalog.set_filter("enhancement_level","" if index == 0 else str(_level_values[index-1])))
@@ -1757,6 +1816,19 @@ func _build_storage() -> void:
 	grid.add_theme_constant_override("h_separation", STORAGE_CARD_GAP)
 	grid.add_theme_constant_override("v_separation", STORAGE_CARD_ROW_GAP)
 	scroll.add_child(grid)
+	if art_queue == null:
+		art_queue = ArtQueue.new()
+		add_child(art_queue)
+	grid.sort_children.connect(_queue_visible_rows)
+	scroll.resized.connect(_queue_visible_rows)
+	scroll.get_v_scroll_bar().value_changed.connect(func(_value: float): _queue_visible_rows())
+	visibility_changed.connect(func():
+		if is_visible_in_tree():
+			_queue_visible_rows()
+		elif _art_range.x >= 0:
+			_art_range = Vector2i(-1,-1)
+			art_queue.prioritize([])
+	)
 	grid.resized.connect(_size_item_cards)
 	scroll.resized.connect(_size_item_cards)
 	var center := CenterContainer.new()
@@ -1770,25 +1842,88 @@ func _build_storage() -> void:
 	empty_caption = _label(empty_state, "获得的物品会显示在这里", 14, MUTED)
 	empty_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	if not is_warehouse_pane:
+		# Prepare the opening collection before constructing any card controls.
+		catalog.reset_filters("equipment")
 		visibility_changed.connect(func():
 			if is_visible_in_tree():
-				catalog.reset_filters("equipment")
+				if not catalog.has_default_filters("equipment"): catalog.reset_filters("equipment")
 				scroll.scroll_vertical = 0
 		)
-		if is_visible_in_tree(): catalog.reset_filters("equipment")
+
+func _queue_visible_rows() -> void:
+	if _art_update_queued or not is_visible_in_tree(): return
+	_art_update_queued = true
+	_update_visible_rows.call_deferred()
+
+func _update_visible_rows() -> void:
+	_art_update_queued = false
+	if not is_visible_in_tree(): return
+	var scroll := grid.get_parent() as ScrollContainer
+	var count := grid.get_child_count()
+	if count == 0:
+		art_queue.prioritize([])
+		return
+	var pitch := (grid.get_child(0) as Control).size.y + STORAGE_CARD_ROW_GAP
+	if pitch <= STORAGE_CARD_ROW_GAP or scroll.size.y <= 0: return
+	var first := clampi(floori(scroll.scroll_vertical / pitch)*grid.columns,0,count)
+	var end := mini(count,ceili((scroll.scroll_vertical + scroll.size.y)/pitch)*grid.columns)
+	if _art_range == Vector2i(first,end): return
+	_art_range = Vector2i(first,end)
+	# Visible cards first, then one row on either side of the viewport.
+	var start_buffer := maxi(0,first-grid.columns)
+	var end_buffer := mini(count,end+grid.columns)
+	var visible_cards: Array[MapInventoryItemCard] = []
+	for span in [Vector2i(first,end_buffer),Vector2i(start_buffer,first)]:
+		for index in range(span.x,span.y):
+			var card := grid.get_child(index) as MapInventoryItemCard
+			if card == null: continue
+			if card.canvas == null:
+				card.build_face()
+				_enable_storage_drop(card)
+			visible_cards.append(card)
+	art_queue.prioritize(visible_cards)
+	if DisplayServer.get_name() == "headless": return
+	# Reuse a bounded ring of pages. Count is tied to view height, never inventory size.
+	var page_size := JadePage.ROWS * grid.columns
+	var first_page := start_buffer / page_size
+	var last_page := (end_buffer-1) / page_size
+	var slots := maxi(3,last_page-first_page+1)
+	for index in range(first_page,last_page+1):
+		var slot := index % slots
+		while _pages.size() <= slot:
+			var page := JadePage.new()
+			add_child(page,false,Node.INTERNAL_MODE_BACK)
+			_pages.append(page)
+		_pages[slot].bind_page(grid,index*page_size,grid.columns)
 
 func _storage_capacity_model() -> MapLoadoutState:
 	return loadout
+
+func _storage_capacity_tooltip(over_capacity: bool) -> String:
+	if is_warehouse_pane:
+		return "仓库容量按物品种类计算，同种物品合计占一格。"
+	var base := "同种物品合计占一格，不同强化阶段也算一种。法术和关键物品免占容量，普通功法书占一格。"
+	return base + "\n当前已超容，地图移动时无法跑步，请先清理或存入仓库。" if over_capacity else base
 
 func _refresh_storage_capacity() -> void:
 	if storage_capacity == null: return
 	var model := _storage_capacity_model()
 	if model != null:
-		storage_capacity.set_capacity(MapLoadoutState.warehouse_used_slots(model.warehouses.get(warehouse_id, {})),model.warehouse_capacity_limit(warehouse_id)) if is_warehouse_pane else storage_capacity.set_capacity(model.storage_used_slots(), model.storage_capacity_limit())
+		if is_warehouse_pane:
+			storage_capacity.set_capacity(MapLoadoutState.warehouse_used_slots(model.warehouses.get(warehouse_id, {})),model.warehouse_capacity_limit(warehouse_id))
+			storage_capacity.tooltip_text = _storage_capacity_tooltip(false)
+		else:
+			var used := model.storage_used_slots()
+			var limit := model.storage_capacity_limit()
+			storage_capacity.set_capacity(used, limit)
+			storage_capacity.tooltip_text = _storage_capacity_tooltip(used > limit)
 	else:
 		var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/storage_capacity.json"))
 		var limit := int(rules.get("test_capacity_override", 0))
-		storage_capacity.set_capacity(catalog.bag_used_slots(), limit if limit > 0 else int(rules.starting_capacity))
+		var resolved_limit := limit if limit > 0 else int(rules.starting_capacity)
+		var used := catalog.bag_used_slots()
+		storage_capacity.set_capacity(used, resolved_limit)
+		storage_capacity.tooltip_text = _storage_capacity_tooltip(not is_warehouse_pane and used > resolved_limit)
 
 func _refresh() -> void:
 	_refresh_storage_capacity()
@@ -1809,16 +1944,12 @@ func _refresh() -> void:
 	for value in _quality_values:
 		quality_picker.add_item(value)
 	quality_picker.select(0 if catalog.quality.is_empty() else _quality_values.find(catalog.quality) + 1)
-	_level_values = catalog.enhancement_levels()
-	level_sort.clear()
-	level_sort.add_item("等级")
-	for value in _level_values: level_sort.add_item("+%d" % value)
 	level_sort.select(0 if catalog.enhancement_filter < 0 else _level_values.find(catalog.enhancement_filter)+1)
-	level_sort.tooltip_text = "筛选物品强化等级"
 	if search_box.text != catalog.search_text: search_box.text = catalog.search_text
 	order_picker.set_pressed_no_signal(catalog.sort_key == "acquired_at")
 	order_picker.text = "获得时间 " + (("↓" if catalog.newest_first else "↑") if catalog.sort_key == "acquired_at" else "↕")
 	order_picker.tooltip_text = "按获得时间排序；↓ 新到旧，↑ 旧到新"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(order_picker)
 	var entries := catalog.visible_entries()
 	# Transfers change only one or two records. Keep unchanged cards alive:
 	# rebuilding their fonts/artwork synchronously stalls the drop frame.
@@ -1846,6 +1977,8 @@ func _refresh() -> void:
 		grid.remove_child(child)
 		child.queue_free()
 	_size_item_cards()
+	_art_range = Vector2i(-1,-1)
+	_queue_visible_rows()
 	empty_state.visible = entries.is_empty()
 	empty_title.text = "储物袋空空如也" if catalog.total_count() == 0 else "没有符合条件的物品"
 	empty_caption.text = "获得的物品会显示在这里" if catalog.total_count() == 0 else "试试其他分类，或重置筛选"
@@ -1859,7 +1992,7 @@ func _enable_storage_drop(node: Node) -> void:
 	if loadout == null:
 		return
 	if node is Control:
-		var can_drop := func(_point: Vector2, data: Variant): return _can_transfer(data) if not warehouse_id.is_empty() else loadout.can_take_back(data)
+		var can_drop := func(_point: Vector2, data: Variant): return _can_transfer(data) if not warehouse_id.is_empty() else _preview_take_back(data)
 		node.set_meta("cursor_drop_allowed", can_drop)
 		node.set_drag_forwarding(Callable(), can_drop, func(_point: Vector2, data: Variant):
 			if not warehouse_id.is_empty():
@@ -1870,31 +2003,14 @@ func _enable_storage_drop(node: Node) -> void:
 		_enable_storage_drop(child)
 
 func _add_item_card(entry: Dictionary) -> void:
-	if entry.category == "book" or (entry.category == "key" and entry.quality.is_empty()) or not String(entry.get("card_frame", "")).is_empty():
-		var framed := MapInventoryItemCard.new()
-		framed.configure(entry, catalog.category_names[entry.category], true)
-		_configure_card_transfer(framed)
-		if loadout != null:
-			framed.bind_loadout(loadout, loadout_board)
-		grid.add_child(framed)
-		return
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _box(Color("162c37"), Color("3c5862"), 9, 10))
-	card.custom_minimum_size = Vector2(160, 180)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Grade and mastery determine the face. Legacy card_frame belongs only
+	# to the other presentation surfaces that still use the old artwork.
+	var card := MapInventoryItemCard.new()
+	card.configure_storage(entry)
+	_configure_card_transfer(card)
+	if loadout != null:
+		card.bind_loadout(loadout, loadout_board)
 	grid.add_child(card)
-	var column := _column(card, 8)
-	var art := TextureRect.new()
-	art.custom_minimum_size.y = 108
-	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var path: String = entry.get("icon", "")
-	if not path.is_empty() and ResourceLoader.exists(path, "Texture2D"):
-		art.texture = load(path)
-	column.add_child(art)
-	var title := _label(column, entry.name, 19, GOLD)
-	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_label(column, "%s · %s  ×%d" % [catalog.category_names[entry.category], entry.quality, entry.quantity], 14, MUTED)
 
 func _size_item_cards() -> void:
 	if grid == null:
@@ -1935,16 +2051,24 @@ func _layout() -> void:
 
 func _input(event: InputEvent) -> void:
 	if is_admission_open(): return
-	if visible and is_formation_dialog_open() and event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		_close_formation_dialog()
-		get_viewport().set_input_as_handled()
+	if visible and is_formation_dialog_open() and event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			if not event.echo: _close_formation_dialog()
+			get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_TAB:
+			# With no focus Godot starts at the first field on the underlying panel.
+			var focus := get_viewport().gui_get_focus_owner()
+			if focus == null or not formation_dialog.is_ancestor_of(focus):
+				formation_name_input.grab_focus()
+				formation_name_input.edit()
+				get_viewport().set_input_as_handled()
 		return
 	if visible and is_board_change_dialog_open():
 		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed: close_board_change_dialog()
 			get_viewport().set_input_as_handled()
 		elif event is InputEventKey and event.pressed:
-			if event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory"): close_board_change_dialog()
+			if event.keycode == KEY_ESCAPE or event.is_action_pressed("map_inventory", false, true): close_board_change_dialog()
 			get_viewport().set_input_as_handled()
 		return
 	if not visible or not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
@@ -1972,8 +2096,13 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouse:
 		accept_event()
 
+func _preview_take_back(data: Variant) -> bool:
+	var allowed := loadout.can_take_back(data)
+	if allowed and loadout_board != null: loadout_board.links.preview_return(data.id, true)
+	return allowed
+
 func _can_drop_data(point: Vector2, data: Variant) -> bool:
-	return warehouse_id.is_empty() and loadout != null and storage_panel.get_global_rect().has_point(get_global_transform() * point) and loadout.can_take_back(data)
+	return warehouse_id.is_empty() and loadout != null and storage_panel.get_global_rect().has_point(get_global_transform() * point) and _preview_take_back(data)
 
 func cursor_drop_state(point: Vector2, data: Variant) -> int:
 	if not storage_panel.get_global_rect().has_point(get_global_transform() * point): return -1

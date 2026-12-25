@@ -49,12 +49,13 @@ var error_label: Label
 var selected_index := -1
 var _busy := false
 var _pending_enemy := false
+var _can_intimidate := false
 var _geometry: Array[Control] = []
 var _tag_labels: Array[Label] = []
 var _idle_textures: Array[Texture2D] = []
 var _selected_textures: Array[Texture2D] = []
-var _title_font := SystemFont.new()
-var _kai_font := SystemFont.new()
+var _title_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _kai_font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 var _tag_layout_font_size := -1
 
 func _init() -> void:
@@ -67,8 +68,6 @@ func _init() -> void:
 	if not error.is_empty():
 		push_error(error)
 		return
-	_title_font.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
-	_kai_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.02, 0.03, 0.65)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -121,7 +120,7 @@ func _init() -> void:
 	enemy_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_description.clip_text = true
 	loot_heading = _label("可能掉落", Rect2(931,480,187,42), 27, true, true)
-	training_summary = _label("",Rect2(640,536,766,85),24,false,true)
+	training_summary = _label("",Rect2(641.5,536,766,85),26,false,true)
 	for index in 3: _build_action(index)
 	retreat_button = action_buttons[0]
 	fight_button = action_buttons[1]
@@ -234,7 +233,8 @@ func _build_action(index: int) -> void:
 	for i in range(first,_geometry.size()): _geometry[i].set_meta("action_index",index)
 
 func _action_enabled(index: int) -> bool:
-	return not (_training and index==2) and options.actions[index].get("enabled", true) and (not _pending_enemy or options.actions[index].id == "retreat")
+	if index == 2 and (_training or not _can_intimidate): return false
+	return options.actions[index].get("enabled", true) and (not _pending_enemy or options.actions[index].id == "retreat")
 
 func _show_loot(enemy: PartyMemberState) -> void:
 	for control in loot_slots + loot_names:
@@ -271,7 +271,7 @@ func _show_loot(enemy: PartyMemberState) -> void:
 		var label := _label(items[index].display_name, Rect2(center_x-step*0.5,616+LOOT_OFFSET_Y,step,27), 20, false, true)
 		loot_names.append(label)
 
-func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void:
+func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionary = {}) -> void:
 	_training = event.presentation.has("training_background")
 	var atlas := backing.texture as AtlasTexture
 	atlas.atlas = load(event.presentation.get("training_background",options.background))
@@ -283,10 +283,14 @@ func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void
 	action_descriptions[0].text = "以后再来" if _training else options.actions[0].description
 	action_descriptions[1].text = "与木傀切磋" if _training else options.actions[1].description
 	for control: Control in [action_cards[2],action_buttons[2],action_descriptions[2]]: control.visible = not _training
+	_can_intimidate = intimidation.get("available", false)
 	for index in options.actions.size():
 		var reason: String = options.actions[index].get("unavailable_reason", "")
-		action_cards[index].tooltip_text = reason.format({"wins": victories})
-		action_buttons[index].tooltip_text = action_cards[index].tooltip_text
+		if index == 2 and not intimidation.is_empty():
+			var rank := "境界已满足" if intimidation.higher else "境界须高出至少一个阶段"
+			reason = "战胜同种敌人 %d/%d 次，%s。\n逼退视为胜利，修为、历练减半，无掉落。" % [intimidation.wins, intimidation.required, rank]
+		action_cards[index].tooltip_text = reason
+		action_buttons[index].tooltip_text = reason
 	_pending_enemy = event.get("pending_enemy", false)
 	bind_framed_illustration(location_illustration, null if event.presentation.illustration.is_empty() else load(event.presentation.illustration))
 	heading.text = event.title
@@ -316,7 +320,7 @@ func present(event: Dictionary, enemy: PartyMemberState, victories := 0) -> void
 	rank_label.text = art.get("rank_label", "")
 	category_label.text = art.get("category_label", "")
 	enemy_description.text = art.get("description", "")
-	if _training: enemy_description.text += "自由练功不限时。"
+	if _training: enemy_description.text += "\n自由练功不限时。"
 	var traits: Array = art.get("traits", [])
 	for index in trait_labels.size():
 		trait_labels[index].text = traits[index] if index < traits.size() else ""
@@ -417,7 +421,13 @@ func _layout_information(factor: float) -> void:
 	var available_height := roundf(INFO_CONTENT.size.y*factor)
 	enemy_description.size = Vector2(text_width,maxf(0,available_height-name_height-tag_height-32*factor))
 	_fit_prose(enemy_description,22,16,factor)
-	var prose_height := 0.0 if enemy_description.text.is_empty() else ceilf(_prose_height(enemy_description,enemy_description.get_theme_font_size("font_size")))
+	var prose_height := 0.0
+	if _training:
+		# Label reserves taller rows than TextParagraph for KaiTi. Include the full last row.
+		var lines := enemy_description.get_line_count()
+		prose_height = lines * enemy_description.get_line_height() + maxi(0,lines-1) * enemy_description.get_theme_constant("line_spacing")
+	elif not enemy_description.text.is_empty():
+		prose_height = ceilf(_prose_height(enemy_description,enemy_description.get_theme_font_size("font_size")))
 	var block_count := 1+int(tag_height>0)+int(prose_height>0)
 	var gap := maxf(0,(available_height-name_height-tag_height-prose_height)/(block_count+1))
 	var origin := (Vector2(INFO_TEXT_X,INFO_CONTENT.position.y)-FRAME.position)*factor

@@ -44,7 +44,7 @@ func escape() -> void:
 func run() -> void:
 	create_timer(50).timeout.connect(func(): quit(2))
 	if DisplayServer.get_name() != "headless":
-		push_error("Use cursor_visual_preview.gd for rendered cursor checks.")
+		push_error("Run cursor_integration_tests.gd headless for deterministic mouse input.")
 		quit(1)
 		return
 	root.size = Vector2i(2560,1440)
@@ -66,13 +66,16 @@ func run() -> void:
 		quit(1 if failures else 0)
 		return
 	check(cursors.custom_enabled and cursors.size_name == "normal", "default custom standard cursor")
-	for label in ["normal", "large"]:
+	var sizes := {"normal":40, "medium":48, "large":56}
+	for label: String in sizes:
 		for state in 5:
 			var texture := cursors.texture_for(state, label)
-			var side := 40 if label == "normal" else 56
+			var side: int = sizes[label]
 			check(texture.get_size() == Vector2.ONE*side, "native texture size %s/%d" % [label,state])
 			check(Rect2(Vector2.ZERO,texture.get_size()).has_point(cursors.hotspot_for(state,label)), "hotspot inside texture")
 		check(cursors.hotspot_for(State.DRAG_READY,label)==cursors.hotspot_for(State.DRAGGING,label), "shared hand hotspot")
+		var tip := cursors.hotspot_for(State.NORMAL,label)
+		check(tip == cursors.hotspot_for(State.INTERACT,label) and tip == cursors.hotspot_for(State.FORBIDDEN,label),"arrow tip stays fixed "+label)
 	var cursor_config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/cursors.json"))
 	for state: int in [State.NORMAL,State.INTERACT,State.FORBIDDEN]:
 		var entry: Dictionary = cursor_config.states[state]
@@ -99,6 +102,10 @@ func basic_ui() -> void:
 	background.add_child(button)
 	await move(Vector2(150,140))
 	check(cursors.current_state == State.INTERACT, "enabled button")
+	check(cursors._feedback.is_processing(),"entering a button lights up the pointer")
+	await mouse(Vector2(150,140),true)
+	await mouse(Vector2(150,140),false)
+	check(cursors._feedback._origin==Vector2(150,140),"ripple is centered on click")
 	var count := cursors.registration_count
 	await settle(5)
 	check(cursors.registration_count == count, "no per-frame hardware re-registration")
@@ -422,15 +429,23 @@ func settings() -> void:
 	await settle()
 	panel.select_page("other")
 	check(panel.widgets.has("custom_cursor") and panel.widgets.has("cursor_size"),"other page controls present")
+	var sizes: OptionButton = panel.widgets.cursor_size
+	check(sizes.item_count == 3 and sizes.get_item_metadata(1) == "medium","medium is the middle size")
+	sizes.item_selected.emit(1)
+	check(panel.draft.cursor_size == "medium" and cursors.size_name == "normal","size remains draft until apply")
+	panel._reset_page()
+	check(sizes.selected == 0 and panel.draft.cursor_glow,"reset restores standard and glow")
 	panel.draft.custom_cursor = false
 	panel._refresh_values()
-	check(panel.widgets.cursor_size.disabled and cursors.custom_enabled,"disabled size is draft-only")
+	check(sizes.disabled and panel.widgets.cursor_glow.disabled and cursors.custom_enabled,"system pointer disables draft appearance controls")
 	var service := root.get_node("GameSettings")
 	check(service.apply_values({"custom_cursor":false}).is_empty(),"system cursor setting applies")
 	check(not cursors.custom_enabled and cursors._registered_state==-1,"all custom shapes restored")
+	check(service.apply_values({"custom_cursor":true,"cursor_size":"medium","cursor_glow":false}).is_empty(),"medium setting applies")
+	check(cursors.size_name=="medium" and cursors._feedback.side==48 and not cursors._can_glow(),"48px with glow disabled")
 	check(service.apply_values({"custom_cursor":true,"cursor_size":"large"}).is_empty(),"large custom setting applies")
 	check(cursors.custom_enabled and cursors.size_name=="large" and cursors._registered_state>=0,"native registration rebuilt")
 	check(not service.validate_values({"cursor_size":"huge"}).is_empty(),"invalid size rejected")
-	service.apply_values({"custom_cursor":true,"cursor_size":"normal"})
+	service.apply_values({"custom_cursor":true,"cursor_size":"normal","cursor_glow":true})
 	panel.queue_free()
 	await settle()

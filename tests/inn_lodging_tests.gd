@@ -14,12 +14,12 @@ func transactions(map: Node) -> void:
 	var resources := status.resources.duplicate(true)
 	var standard: String = config.rooms[0].id
 	var premium: String = config.rooms[1].id
-	var bad_path := "res://artifacts/no-inn-parent/save.json"
+	var bad_path := SaveSlots.auto_path.get_base_dir().path_join("missing/save.json")
 	check(not MapInnLodging.stay(state,status,config,standard,bad_path).error.is_empty(),"failed save refused")
 	check(state.snapshot()==before and status.resources==resources,"failed save atomic")
 	check(not MapInnLodging.stay(state,status,config,"missing","").error.is_empty(),"unknown room rejected")
 	var day := WorldCalendar.current_day(state.calendar)
-	var path := "res://artifacts/inn-stay-isolated.json"
+	var path := SaveSlots.auto_path.get_base_dir().path_join("inn-stay-isolated.json")
 	check(MapInnLodging.stay(state,status,config,standard,path).error.is_empty(),"ordinary stay succeeds")
 	check(state.spirit_stones==185 and WorldCalendar.current_day(state.calendar)==day+1,"15 stones and one day")
 	for key in resources: check(status.resources[key]==status.maxima[key],"full recovery: "+key)
@@ -51,6 +51,9 @@ func transactions(map: Node) -> void:
 	check(not reloaded.restore(legacy).is_empty(),"invalid bonus deadline rejected")
 
 func run() -> void:
+	if preload("res://tests/fixtures/isolated_save.gd").begin().is_empty():
+		quit(1)
+		return
 	create_timer(55).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.content_scale_size = Vector2i.ZERO
@@ -132,6 +135,8 @@ func verify_5_11_regressions(map: Node) -> void:
 	var today := WorldCalendar.current_day(isolated.calendar)
 	isolated.lodging_bonus = {"source_id": standard, "percent": 10, "start_day": today + 2, "expires_day": today + 12}
 	check(isolated.cultivation_bonus_percent() == 0 and isolated.cultivation_bonus_days() == 0, "A4 future start_day bonus reports 0% and 0 days")
+	check(not MapLoadoutStore.candidate(isolated).error.is_empty(), "future bonus cannot be committed")
+	isolated.lodging_bonus = {}
 	var meal_id := ""
 	for id: String in isolated.records:
 		var rec: Dictionary = isolated.records[id]
@@ -160,12 +165,9 @@ func verify_5_11_regressions(map: Node) -> void:
 
 	# A3 / A5: Snapshot path and unwritable path reject atomically in UI with coral-red error & preserved room selection.
 	var work_path := SaveSlots.working_path()
-	var work_abs := ProjectSettings.globalize_path(work_path)
 	var quick_path := SaveSlots.quick_path()
 	var quick_abs := ProjectSettings.globalize_path(quick_path)
-	DirAccess.make_dir_recursive_absolute(quick_abs.get_base_dir())
-	for stale in [work_abs, work_abs + ".bak", quick_abs, quick_abs + ".bak"]:
-		if FileAccess.file_exists(stale): DirAccess.remove_absolute(stale)
+	check(not FileAccess.file_exists(work_path) and not FileAccess.file_exists(quick_path), "empty isolated checkpoint slots")
 	map.loadout.spirit_stones = 15
 	map.loadout.changed.emit()
 	view.select_room(standard)
@@ -175,7 +177,7 @@ func verify_5_11_regressions(map: Node) -> void:
 	await click(view.confirm_button)
 	check(map.loadout.snapshot() == snap_before and view.selected_room == standard, "A5 snapshot path rejected atomically with selection kept")
 	check(view.message.text.contains("快照") and view.message.get_theme_color("font_color") == MapInnLodgingView.ERROR_COLOR, "A3 snapshot error shows coral-red text")
-	map.inventory_save_path = "res://artifacts/no-inn-parent/5_11_fail.json"
+	map.inventory_save_path = SaveSlots.auto_path.get_base_dir().path_join("missing/5_11_fail.json")
 	await click(view.confirm_button)
 	check(map.loadout.snapshot() == snap_before and view.message.text.contains("无法保存") and view.message.get_theme_color("font_color") == MapInnLodgingView.ERROR_COLOR, "A3 save failure shows coral-red text atomically")
 

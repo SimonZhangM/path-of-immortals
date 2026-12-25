@@ -32,7 +32,7 @@ func run() -> void:
 	check(registry.load_base_content(), "starter registry")
 	var made := Factory.create({"full_name": "菜单验", "surname": "", "given_name": "", "gender": "female", "root_selection": {"elements": ["wood", "water"]}}, registry)
 	check(made.error.is_empty(), "new character fixture")
-	var start_path := directory + "initial.json"
+	var start_path := Slots.working_path()
 	check(MapLoadoutStore.save(made.state, start_path).is_empty(), "isolated starting save")
 	map = load("res://scenes/maps/qingshizhen.tscn").instantiate()
 	map.inventory_save_path = start_path
@@ -70,6 +70,18 @@ func run() -> void:
 	check(map.dialogue.playback.revealed == reveal_before, "settings retains dialogue pause")
 	await key(KEY_ESCAPE)
 	check(not is_instance_valid(map.system_menu_controller.settings) and menu.visible, "settings returns to menu")
+	var light = map.dialogue._cloud_light
+	var age: float = light.age
+	check(light.is_visible_in_tree(), "opening line has a decorative cloud")
+	for enabled in [false, true, false]:
+		map.system_menu_controller._act("settings")
+		var page = map.system_menu_controller.settings
+		page.draft.ui_particles = enabled
+		page.apply()
+		await settle()
+		check(menu.visible and settings.value("ui_particles")==enabled, "effect setting applied from story menu")
+		check(light.is_visible_in_tree() == enabled and light.age == age, "toggle cloud without replaying the current line")
+		check(map.dialogue.background.material == map.dialogue._body_mask, "keep the dialogue mask")
 	var catalog := Catalog.new()
 	catalog.legacy_path = start_path
 	catalog.index_path = directory + "slots.json"
@@ -94,6 +106,9 @@ func run() -> void:
 	check(not map.is_system_menu_open() and map.dialogue.can_process(), "resume restores dialogue processing")
 	await create_timer(0.2).timeout
 	check(map.dialogue.playback.revealed > reveal_before and QuestStory.story(map.loadout) == story_before, "same line continues revealing after resume")
+	check(not light.visible and light.age == age, "disabled cloud stays stopped after resume")
+	settings.apply_values({"ui_particles": true})
+	check(light.visible, "same line can restore its decoration")
 	# The gear must really receive GUI input through the full-screen story view.
 	root.size = Vector2i(2560, 1440)
 	await settle()
@@ -113,7 +128,7 @@ func run() -> void:
 	settings.apply_values({"dialogue_auto": false})
 	await key(KEY_SPACE)
 	check(not map.event_state.is_active(), "normal story completion still works")
-	# An actual commission choice must not treat opening Escape as declining it.
+	# Street choices reserve Escape for deferral. Open the overlay through the gear.
 	var fixture: Dictionary = map.loadout.snapshot()
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts": fixture.quests[QuestState.ID].counts})
@@ -126,6 +141,7 @@ func run() -> void:
 	if not fixture_error.is_empty(): quit(1); return
 	map.travel.current_node_id = fixture.map_location.point_id
 	map.travel.map_position = map.travel.node_positions[fixture.map_location.point_id]
+	settings.apply_values({"quick_save":true})
 	map.river_bounty_controller.begin("notice")
 	for i in 30:
 		if RiverBountyQuest.story(map.loadout).choice_pending: break
@@ -138,14 +154,27 @@ func run() -> void:
 	check(offer.get_child(0).has_focus() and offer.get_child(0).text=="接下悬赏","first answer focused by default")
 	await key(KEY_RIGHT)
 	check(offer.get_child(1).has_focus() and RiverBountyQuest.story(map.loadout)==before_choice,"right selects later without committing")
-	await key(KEY_ESCAPE)
-	check(map.is_system_menu_open() and RiverBountyQuest.story(map.loadout) == before_choice, "choice Escape opens menu without declining")
-	await key(KEY_SPACE)
-	check(RiverBountyQuest.story(map.loadout) == before_choice, "menu cannot accept underlying choice")
-	await key(KEY_ESCAPE)
-	check(map.river_bounty_controller.choices.visible and RiverBountyQuest.story(map.loadout) == before_choice, "menu closes back to untouched choice")
-	check(offer.get_child(1).has_focus(),"menu restores focused answer")
-	await key(KEY_LEFT)
+	for index in [1,0]:
+		if index == 0: await key(KEY_LEFT)
+		var snapshot: Dictionary = map.loadout.snapshot()
+		var work := FileAccess.get_sha256(start_path)
+		var quick := FileAccess.get_sha256(Slots.quick_path())
+		check(work != "" and quick != "" and map.inventory_save_path == start_path, "working and quick records exist")
+		map.status_header.settings_button.pressed.emit()
+		await settle()
+		check(map.is_system_menu_open() and not offer.can_process(), "gear suspends the independent choice row")
+		await key(KEY_SPACE)
+		map.system_menu_controller.menu.buttons.settings.pressed.emit()
+		await settle()
+		check(is_instance_valid(map.system_menu_controller.settings), "settings above commission")
+		await key(KEY_ENTER if index == 1 else KEY_SPACE)
+		offer.get_child(index).pressed.emit()
+		check(offer.visible and map.loadout.snapshot() == snapshot, "settings blocks native and delayed confirmations")
+		check(FileAccess.get_sha256(start_path) == work and FileAccess.get_sha256(Slots.quick_path()) == quick, "no hidden working or quick save")
+		await key(KEY_ESCAPE)
+		check(map.is_system_menu_open() and not offer.can_process(), "leaving settings keeps the row suspended")
+		await key(KEY_ESCAPE)
+		check(offer.can_process() and offer.get_child(index).has_focus() and RiverBountyQuest.story(map.loadout)==before_choice, "restore the original focused choice")
 	check(offer.get_child(0).has_focus(),"left selects accept")
 	await key(KEY_RIGHT)
 	await key(KEY_SPACE)

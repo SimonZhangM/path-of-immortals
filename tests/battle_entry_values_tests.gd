@@ -9,10 +9,72 @@ func check(ok: bool, message: String) -> void:
 		push_error(message)
 func settle() -> void:
 	for i in 8: await process_frame
+# Synthetic capacity values must never reach the normal entry/transition fixture.
+func check_defense_rows() -> void:
+	var scene = load("res://scenes/main/main.tscn").instantiate()
+	var game: GameManager = scene.get_node("GameManager")
+	game.enemy_id = "base.enemy.chisong_liaozhu"
+	game.loadout_save_path = ""
+	root.add_child(scene)
+	game.set_process(false)
+	await settle()
+	check(game.startup_error.is_empty(), "actual battle UI starts")
+	var ui = scene.get_node("MainUI")
+	var card: PartyMemberCard = ui.ally_panel.cards[0]
+	var original: Vector2 = card.stat_icons.hp.global_position
+	game.party[0].armor_capacity_sources.test = 10
+	game.party[0].armor = 3.5
+	game.party[0].barrier = 25
+	card.refresh(game.party[0])
+	check(not card.barrier_status.visible and not card.armor_status.visible, "rank/capacity alone never shows defense rows")
+	check(game.party[0].inventory.add_item("test.shield", "base.map_item.t01_0096", Vector2i(0,0)), "equip actual shield source")
+	check(game.party[0].inventory.add_item("test.hide", "base.organ.cslz_hide", Vector2i(1,0)), "equip actual armor source")
+	card.refresh(game.party[0])
+	await settle()
+	check(card.stat_icons.hp.global_position == original, "extra rows preserve original resource positions")
+	check(card.barrier_status.visible and card.armor_status.visible, "capacity shows both defense rows")
+	var capacity := T01CombatRules.barrier_capacity(game.party[0])
+	check(capacity == 60 and card.barrier_status.current_label.text == "25" and card.barrier_status.maximum_label.text == "60", "shield reads actual value and capacity")
+	check(card.armor_status.current_label.text == "3.5" and card.armor_status.maximum_label.text == "10", "armor retains fractional actual value")
+	check(is_equal_approx(card.armor_status.bar.ratio,.35) and is_equal_approx(card.barrier_status.bar.ratio,25.0/capacity), "defense fills reflect authoritative values")
+	game.party[0].inventory.take("test.shield")
+	card.refresh(game.party[0])
+	check(not card.barrier_status.visible, "removing shield source refreshes visibility despite remaining value and capacity")
+	game.party[0].inventory.add_item("test.shield", "base.map_item.t01_0096", Vector2i(0,0))
+	card.refresh(game.party[0])
+	game.party[0].armor = 0
+	card.refresh(game.party[0])
+	check(card.armor_status.visible, "zero current armor remains visible with capacity")
+	game.party[0].armor_capacity_sources.erase("test")
+	card.refresh(game.party[0])
+	await settle()
+	check(not card.armor_status.visible and card.stat_icons.hp.global_position == original, "no armor capacity hides only armor row")
+	var log_button: BattleActionButton = ui.find_child("BattleLogButton",true,false)
+	log_button.pressed.emit()
+	check(not ui._log_panel.visible and log_button.disabled, "log unavailable before combat")
+	ui._log_panel.hide()
+	game.start_battle()
+	game.pause_battle()
+	game.party[0].armor_capacity_sources.test = 10
+	game.party[0].armor = 3.5
+	game.party[0].barrier = 25
+	game.enemies[0].armor = 2
+	game.enemies[0].barrier = 4
+	ui._refresh()
+	await settle()
+	check(not ui.ally_panel.combat_status.text.contains("灵盾"), "no duplicate plain shield text")
+	check(not ui.enemy_panel.cards[0].barrier_status.visible and ui.enemy_panel.cards[0].armor_status.visible, "boar shows hide armor but not innate shield capacity")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		root.get_texture().get_image().save_png("res://tmp/battle-status-polish.png")
+	scene.queue_free()
+	await settle()
+
 func run() -> void:
-	create_timer(25).timeout.connect(func(): quit(2))
+	create_timer(40).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
 	root.size = Vector2i(2560,1440)
+	await check_defense_rows()
 	var scene = load("res://scenes/main/main.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
 	game.enemy_id = "base.enemy.chisong_liaozhu"
@@ -36,7 +98,7 @@ func run() -> void:
 		var before: float = label.separator_center()
 		member.set(key,12.3)
 		card.refresh(member)
-		check(label.text.begins_with("12.3 /"),"fraction shown "+key)
+		check(is_equal_approx(member.get(key),12.3) and label.text.begins_with("13 /" if key=="hp" else "12.3 /"),"display precision preserves raw value "+key)
 		check(label.separator_center() == before,"slash stable "+key)
 	var tip := ItemTooltip.new()
 	tip.configure(game.registry.get_item("base.material.cslz_heart"))

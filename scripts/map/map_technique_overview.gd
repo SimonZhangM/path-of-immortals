@@ -31,8 +31,7 @@ func _init() -> void:
 	name = "TechniqueOverview"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	_font = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	copy_shade = ColorRect.new()
 	copy_shade.name = "CopyShade"
 	copy_shade.mouse_filter = MOUSE_FILTER_IGNORE

@@ -15,6 +15,7 @@ const METRICS = preload("res://scripts/map/map_texture_metrics.gd")
 const EnhancementPanel = preload("res://scripts/map/map_enhancement_panel.gd")
 const AlchemyPanel = preload("res://scripts/map/map_alchemy_panel.gd")
 const AlchemyRecipePicker = preload("res://scripts/map/map_alchemy_recipe_picker.gd")
+const AlchemyRitual = preload("res://scripts/map/alchemy_fx/ritual.gd")
 # Source-canvas slots retain the original eight positions. Future products reuse these
 # positions by page, never add a ninth slot or individual item-specific geometry.
 const SLOT_SIZE := Vector2(118,166)
@@ -29,7 +30,9 @@ const BLACKSMITH_BACKGROUND := "res://assets/tanchuang-tongyong-tiejiangp-jiaoyi
 const GENERAL_SHOP_BACKGROUND := "res://assets/tanchuang-tongyong-shangpu-jiaoyi.webp"
 const ALCHEMY_BACKGROUND := "res://assets/tanchuang-tongyong-liandanfang-jiaoyi.webp"
 const SECT_INNER_FRAME := Rect2(76,82,1381,748)
-const SECT_DESCRIPTION := Rect2(624,197,792,32)
+const COMMON_DESCRIPTION := Rect2(624,197,792,32)
+# On all three sect backdrops the divider ends at y=185 and the tabs start at y=232.
+const SECT_HEADER_CENTER_Y := (185.0 + 232.0) * 0.5
 var canvas: Control
 var backing: TextureRect
 var inner_frame: TextureRect
@@ -44,6 +47,7 @@ var craft_tab: Button
 var crafting_panel: EnhancementPanel
 var alchemy_panel: AlchemyPanel
 var alchemy_picker: AlchemyRecipePicker
+var _alchemy_ritual: AlchemyRitual
 var pill_function_filter: OptionButton
 var pill_function := ""
 var trade_controls: Array[CanvasItem] = []
@@ -85,9 +89,9 @@ var conversation_tab: Button
 var conversation_view: MapClinicDialog
 var _presentation: Dictionary = {}
 var _visible_products: Array = []
-var _kai := SystemFont.new()
-var _song := SystemFont.new()
-var _hei := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
 var purchase_confirmation: MapExitDialog
 var sale_confirmation: MapExitDialog
 var trade_audio := GameAudio.new()
@@ -117,9 +121,6 @@ func _init() -> void:
 			_cancel_enhanced_sale()
 		if not is_visible_in_tree() and is_instance_valid(alchemy_picker): alchemy_picker.hide()
 	)
-	_kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_song.font_names = PackedStringArray(["SimSun","宋体","Noto Serif CJK SC","serif"])
-	_hei.font_names = PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.02,0.03,0.65)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -229,14 +230,11 @@ func _init() -> void:
 	balance_row.mouse_filter = MOUSE_FILTER_IGNORE
 	balance_row.alignment = BoxContainer.ALIGNMENT_END
 	balance_row.add_theme_constant_override("separation",4)
-	# Bottom-align visible KaiTi glyphs (allow for the font's descent below ink).
 	_place(balance_row,Rect2(1224,260,192,28))
 	balance_caption = _label(balance_row,"持有灵石：",Rect2(),19)
-	balance_caption.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_coin(balance_row,"res://assets/tanchuang-jiaoyi-coin.webp",Vector2(18,22))
 	(balance_row.get_child(1) as Control).size_flags_vertical = SIZE_SHRINK_CENTER
 	balance_label = _label(balance_row,"",Rect2(),19)
-	balance_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	apprentice_badge = preload("res://scripts/ui/observed_tooltip_panel.gd").new()
 	apprentice_badge.tooltip_shown.connect(func(): benefit_tooltip_shown.emit())
 	apprentice_badge.name = "ApprenticeDiscount"
@@ -461,6 +459,7 @@ func _show_price(label: Label, value: String, original := -1) -> void:
 	label.add_theme_color_override("font_color",DISCOUNT_INK if original>=0 else Color("f8ecc8"))
 
 func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, status: MapPlayerStatus = null) -> void:
+	alchemy_panel.hide()
 	_cancel_quick_purchase()
 	_cancel_enhanced_sale()
 	if is_instance_valid(alchemy_picker): alchemy_picker.hide()
@@ -492,8 +491,12 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	sell_button.size.x = 191 if has_talk_slot else 185
 	craft_tab.position = Vector2(1227 if four_tabs else 1025,233)-FRAME.position
 	craft_tab.size.x = 192 if four_tabs else 191
-	# Four mode frames occupy the full row; keep the wallet above the fourth frame.
-	balance_row.position = Vector2(1224,194 if four_tabs else 260)-FRAME.position
+	# Keep the other counters' bottom-aligned wallet when reusing this dialog.
+	var balance_y := 194.0 if four_tabs else 260.0
+	if sect_layout: balance_y = SECT_HEADER_CENTER_Y - balance_row.size.y * 0.5
+	balance_row.position = Vector2(1224,balance_y)-FRAME.position
+	balance_caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if sect_layout else VERTICAL_ALIGNMENT_BOTTOM
+	balance_label.vertical_alignment = balance_caption.vertical_alignment
 	if shop!=null and shop.pricing.changed.is_connected(_on_pricing_changed): shop.pricing.changed.disconnect(_on_pricing_changed)
 	if state!=null and state.changed.is_connected(_on_inventory_changed): state.changed.disconnect(_on_inventory_changed)
 	shop = catalog
@@ -553,7 +556,8 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	# Logo is baked into the original artwork. Move only the title; compensate
 	# the blackface font's visible glyph center by one source pixel.
 	title_label.position.y = float(event.presentation.get("title_center_y",133.0))+1.0-title_label.size.y*0.5-FRAME.position.y
-	var description_rect:=SECT_DESCRIPTION if common_layout else Rect2(624,181,792,40)
+	var description_rect := COMMON_DESCRIPTION if common_layout else Rect2(624,181,792,40)
+	if sect_layout: description_rect.position.y = SECT_HEADER_CENTER_Y - description_rect.size.y * 0.5
 	description_label.position=description_rect.position-FRAME.position
 	description_label.size=description_rect.size
 	leave_button.position.y=(111.0 if common_layout else 107.0)-FRAME.position.y
@@ -580,7 +584,8 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 	_refresh_page()
 	_layout()
 	if has_conversation:
-		conversation_view = MapClinicDialog.new()
+		var extra_topic := MountainSideQuests.counter_topic if event.id=="base.map_event.qingshizhen.sect" else Callable()
+		conversation_view = MapClinicDialog.new(extra_topic)
 		conversation_view.name = "ShopConversation"
 		add_child(conversation_view)
 		conversation_view.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
@@ -594,6 +599,7 @@ func present(event: Dictionary, catalog: MapShop, loadout: MapLoadoutState, stat
 		talk_event.leave_label = shop.definition.get("leave_label","离开商铺")
 		talk_event.presentation.background = event.presentation.conversation_background
 		conversation_view.present(talk_event,loadout,status)
+		if sect_layout: conversation_view.description_label.position.y = description_label.position.y
 		_style_leave_button(conversation_view.leave_button)
 		conversation_view.treatment_tab.hide()
 		var buy := conversation_view._button("购买",Rect2(828,233,185,49),28)
@@ -680,6 +686,20 @@ func set_crafting() -> void:
 	message.text = ""
 	_refresh_trade_art()
 	_refresh_page()
+	if alchemy_panel.visible and _alchemy_ritual == null:
+		_alchemy_ritual = AlchemyRitual.new()
+		alchemy_panel.add_child(_alchemy_ritual)
+		_alchemy_ritual.finished.connect(set_busy.bind(false))
+		_alchemy_ritual.attach(self)
+
+func present_alchemy_result(produced: int, batches: int) -> void:
+	var animate := _alchemy_ritual != null and _alchemy_ritual.is_visible_in_tree()
+	var error := alchemy_panel.show_result(produced,batches,animate)
+	if animate and error.is_empty():
+		_alchemy_ritual.play()
+		return
+	set_busy(false)
+	if not error.is_empty(): alchemy_panel.show_error(error)
 
 func _refresh_trade_art() -> void:
 	var background_path: String = _presentation.get("crafting_background",_presentation.background) if crafting else _presentation.background

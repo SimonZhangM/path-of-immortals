@@ -1,6 +1,7 @@
 class_name CultivationGrowth
 extends RefCounted
 
+const MAX_EXPERIENCE := 100_000_000_000
 const PATH := "res://data/cultivation_growth.json"
 const BREAKTHROUGH_RULES_PATH := "res://data/breakthrough_rules.json"
 const ELEMENTS := ["metal", "wood", "water", "fire", "earth", "wind", "thunder"]
@@ -50,7 +51,7 @@ static func valid(raw: Variant) -> bool:
 	if raw.get("version") != 1 or raw.realm > 5 or raw.layer < 1 or raw.layer > 10 or raw.day_usec >= 60000000: return false
 	if raw.realm==0 and raw.layer!=1: return false
 	if raw.has("breakthrough_attempt") and not valid_breakthrough_attempt(raw): return false
-	if not WorldCalendar.integer_between(raw.get("experience",0),0,100000000000): return false
+	if not WorldCalendar.integer_between(raw.get("experience",0),0,MAX_EXPERIENCE): return false
 	if not raw.get("day_paid") is bool or not raw.get("resources") is Dictionary or not raw.get("roots") is Array: return false
 	var seen := {}
 	for element: Variant in raw.roots:
@@ -88,7 +89,12 @@ static func valid_breakthrough_attempt(growth: Dictionary) -> bool:
 		if earned>required: return false
 	if attempt.phase=="succeeded": return int(growth.realm)>=1 and int(attempt.progress)==required
 	if int(growth.realm)!=0: return false
-	if attempt.phase=="failed": return int(attempt.elapsed_usec)==limit and int(attempt.progress)==0
+	if attempt.phase=="failed":
+		# A timeout resets progress. Only its receipt knows the pre-reset total.
+		if attempt.has("result") and earned>int(attempt.result.progress): return false
+		return int(attempt.elapsed_usec)==limit and int(attempt.progress)==0
+	# Version 1 discards its old window and adopts the higher target on load.
+	if not legacy and (int(attempt.progress)>=required or earned>int(attempt.progress)): return false
 	return int(attempt.elapsed_usec)<limit
 
 static func valid_breakthrough_result(attempt: Dictionary, required: int) -> bool:
@@ -126,7 +132,20 @@ static func repair_saved_deadline(growth: Variant) -> bool:
 
 static func migrate_breakthrough_attempt(growth: Dictionary) -> void:
 	var attempt: Dictionary=growth.get("breakthrough_attempt",{})
-	if attempt.is_empty() or attempt.version!=1 or attempt.phase not in ["running","paused"]: return
+	if attempt.is_empty(): return
+	# Called only after validation. JSON decodes even integral numbers as floats.
+	for key: String in ["version","elapsed_usec","progress"]: attempt[key]=int(attempt[key])
+	for entry: Dictionary in attempt.get("recent_gains",[]):
+		entry.at_usec=int(entry.at_usec)
+		entry.amount=int(entry.amount)
+	if attempt.has("result"):
+		var result: Dictionary=attempt.result
+		result.progress=int(result.progress)
+		result.target=int(result.target)
+		result.chance=float(result.chance)
+		for key: String in ["hp","stamina","spirit","cultivation_efficiency_percent"]:
+			result.gains[key]=int(result.gains[key])
+	if attempt.version!=1 or attempt.phase not in ["running","paused"]: return
 	var rule := _first_qi_rule()
 	if rule.is_empty(): return
 	# Preserve elapsed days and earned points, not the old seconds-per-day rate.
@@ -138,6 +157,14 @@ static func migrate_breakthrough_attempt(growth: Dictionary) -> void:
 static func rank_id(growth: Dictionary) -> String:
 	var definition := _realm_definition(int(growth.get("realm", -1)))
 	return "" if definition.is_empty() else "base.cultivation." + str(definition.id)
+
+# Derive the total from the current stage so loading a save never reapplies bonuses.
+static func status_capacity(realm: int, layer: int) -> int:
+	if realm <= 0 or _realm_definition(realm).is_empty(): return 0
+	var total := (realm - 1) * 10 + clampi(layer, 1, 10)
+	for entered in range(1, realm + 1):
+		total += int(_realm_definition(entered).status_capacity_breakthrough_bonus)
+	return total
 
 # Layers 1–3, 4–6, 7–9 and 10 are the four phases of a cultivated realm.
 static func phase_index(layer: int) -> int:
@@ -191,6 +218,17 @@ static func realm_progress(growth: Dictionary) -> Dictionary:
 		if step < 9: thresholds.append(required)
 	return {"current": current, "required": required, "thresholds": thresholds}
 
+# Clip before addition so a full ledger cannot block a victory or a quest.
+static func experience_credit(growth: Dictionary, amount: int) -> int:
+	var current := int(growth.get("experience", 0))
+	if amount <= 0 or current < 0 or current >= MAX_EXPERIENCE: return 0
+	return mini(amount, MAX_EXPERIENCE - current)
+
+static func award_experience(growth: Dictionary, amount: int) -> int:
+	var credited := experience_credit(growth, amount)
+	if credited > 0: growth.experience = int(growth.get("experience", 0)) + credited
+	return credited
+
 # Both breakthrough flows commit this transition with their successful attempt.
 static func advance_realm(growth: Dictionary) -> void:
 	var next_realm := int(growth.get("realm", -1)) + 1
@@ -199,8 +237,7 @@ static func advance_realm(growth: Dictionary) -> void:
 	growth.realm = next_realm
 	growth.layer = 1
 	growth.progress = 0
-	var reward := int(definition.get("entry_experience", 0))
-	if reward > 0: growth.experience = int(growth.get("experience", 0)) + reward
+	award_experience(growth, int(definition.get("entry_experience", 0)))
 
 # Returns the amount actually credited, including steps crossed this command.
 static func award(growth: Dictionary, amount: int) -> int:
@@ -215,8 +252,7 @@ static func award(growth: Dictionary, amount: int) -> int:
 		if int(growth.progress) < target(growth) or int(growth.realm) == 0 or int(growth.layer) == 10: break
 		growth.layer = int(growth.layer)+1
 		growth.progress = 0
-		var reward := int(_realm_definition(int(growth.realm)).get("layer_experience", 0))
-		if reward > 0: growth.experience = int(growth.get("experience", 0)) + reward
+		award_experience(growth, int(_realm_definition(int(growth.realm)).get("layer_experience", 0)))
 	var after := maxima(growth)
 	var resources: Variant = growth.get("resources")
 	if resources is Dictionary:
@@ -225,15 +261,24 @@ static func award(growth: Dictionary, amount: int) -> int:
 				resources[key] = int(resources[key]) + (int(after[key])-int(before[key]))*100
 	return budget-left
 
+const INVALID_LEARNING_COST := "学习费用配置异常，暂时无法学习。"
+
+static func _valid_learning_fees(fees: Variant, maximum: int) -> bool:
+	if not fees is Array or fees.size() != 4: return false
+	for fee: Variant in fees:
+		# Each spell and its half-price upgrade must both have whole, positive fees.
+		if not WorldCalendar.integer_between(fee, 2, maximum) or int(fee) % 2 != 0: return false
+	return true
+
 static func combat_learning_cost(stage: int) -> Dictionary:
 	if stage < 1 or stage > 8: return {}
-	var index := (stage - 1) >> 1
 	var exp_table: Variant = rules().get("combat_learning_experience")
 	var stone_table: Variant = rules().get("combat_learning_stones")
-	if not exp_table is Array or not stone_table is Array or index >= exp_table.size() or index >= stone_table.size(): return {}
-	var scale := 0.5 if stage % 2 == 0 else 1.0
-	return {"experience": int(exp_table[index] * scale),
-		"stones": int(stone_table[index] * scale)}
+	if not _valid_learning_fees(exp_table, MAX_EXPERIENCE) or not _valid_learning_fees(stone_table, MapLoadoutState.JSON_SAFE_STONES):
+		return {}
+	var index := (stage - 1) >> 1
+	var shift := 1 if stage % 2 == 0 else 0
+	return {"experience": int(exp_table[index]) >> shift, "stones": int(stone_table[index]) >> shift}
 
 static func book_target(library: CultivationLibrary, knowledge: CultivationKnowledge, book_id: String) -> int:
 	if library == null or knowledge == null or not library.books.has(book_id): return 0
@@ -256,9 +301,41 @@ static func book_error(growth: Dictionary, library: CultivationLibrary, knowledg
 	var required := ceili(next/2.0) if int(book.max_level)==8 else next
 	return "尚未达到下一重境界" if int(growth.get("realm", 0))<required else ""
 
+# Some old ledgers stored practice beyond the current rank. Settle it only
+# after restoring the original paid ranks. Keep any realm-locked remainder.
+static func settle_practice(library: CultivationLibrary, knowledge: CultivationKnowledge, realm: int) -> void:
+	for id: String in knowledge.practice:
+		if knowledge.practice_value(id) > 0:
+			_settle_book(library, knowledge, id, realm)
+
+static func _settle_book(library: CultivationLibrary, knowledge: CultivationKnowledge, id: String, realm: int) -> void:
+	var accumulated := cents(knowledge.practice_value(id))
+	var required := book_target(library, knowledge, id)
+	if accumulated < required: return
+	# Surplus can cover later ranks but never more than this whole book.
+	var maximum := int(library.books[id].max_level)
+	var costs: Array = rules().get("book_costs_%d" % maximum, [])
+	var remaining := 0
+	for index in range(knowledge.level(id), costs.size()):
+		remaining += cents(costs[index])
+	if accumulated > remaining and costs.size() == maximum:
+		accumulated = remaining
+		knowledge.practice[id] = accumulated / 100.0
+	while required > 0 and accumulated >= required:
+		if not book_error({"realm": realm}, library, knowledge, id).is_empty(): return
+		accumulated -= required
+		knowledge.practice[id] = accumulated / 100.0
+		if not knowledge.complete_stage(library, id, knowledge.level(id) + 1, realm):
+			knowledge.practice[id] = (accumulated + required) / 100.0
+			return
+		required = book_target(library, knowledge, id)
+
 static func award_book(growth: Dictionary, library: CultivationLibrary, knowledge: CultivationKnowledge, book_id: String, amount: int) -> int:
 	var budget := maxi(0, amount)
 	if budget == 0 or library == null or knowledge == null: return 0
+	if not library.books.has(book_id) or not CultivationKnowledge.valid_practice(knowledge.practice.get(book_id, 0)): return 0
+	if knowledge.practice_value(book_id) > 0:
+		_settle_book(library, knowledge, book_id, int(growth.get("realm", 0)))
 	var left := budget
 	var leveled := false
 	while left > 0 and book_error(growth,library,knowledge,book_id).is_empty():

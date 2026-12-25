@@ -28,11 +28,14 @@ func separate(events: Array[Dictionary], manager: GameManager) -> Array[Dictiona
 	var starts := {}
 	var latest := {}
 	for event in events:
-		if event.kind not in ["damage", "miss"] or not event.has_all(["record_action_id", "owner_id", "instance_id", "target_id", "at_usec"]):
+		# Breaks can precede their damage packet. Delay both to the same contact.
+		var hit: bool = event.kind in ["damage", "miss"]
+		var broken: bool = (event.kind == "shield_broken" and event.get("resource") == "barrier") or event.get("armor_depleted", false)
+		if not (hit or broken) or not event.has_all(["record_action_id", "owner_id", "instance_id", "target_id", "at_usec"]):
 			immediate.append(event)
 			continue
 		var key := _key(event)
-		if not starts.has(key):
+		if hit and not starts.has(key):
 			var item := manager.registry.get_item(event.get("item_id", ""))
 			if item != null and item.combat.has("multi_hit"):
 				starts[key] = event.at_usec

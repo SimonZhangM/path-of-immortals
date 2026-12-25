@@ -27,13 +27,13 @@ func run() -> void:
 	check(screen.progress_required.text=="200" and screen.remaining_value.text=="30天","new target visible")
 	check(not screen.element_buffs.visible,"empty buff bar hidden")
 	flow.advance(6)
-	check(flow.runtime.progress()==800 and state.growth.day_usec==36000000,"CD remains six real simulation seconds, calendar uses sixfold fraction")
+	check(flow.runtime.progress()==400 and state.growth.day_usec==36000000,"two paid activations in six seconds, calendar uses sixfold fraction")
 	flow.advance(4)
 	check(WorldCalendar.current_day(state.calendar)==day_before+1 and state.growth.day_usec==0 and flow.runtime.remaining_days()==29,"ten board seconds advance one actual calendar day")
 	flow.advance(6)
-	check(flow.runtime.progress()==1600 and flow.runtime.recent_gain()==800,"efficiency includes only most recent ten seconds")
+	check(flow.runtime.progress()==1000 and flow.runtime.recent_gain()==600,"efficiency includes only most recent ten seconds")
 	flow.advance(2)
-	check(flow.runtime.recent_gain()==1600,"two paid activations in ten-second window")
+	check(flow.runtime.recent_gain()==800,"four paid activations in ten-second window")
 	flow.set_paused(true)
 	var before := state.snapshot()
 	flow.advance(20)
@@ -74,7 +74,8 @@ func run() -> void:
 	check(shown(grid).back()=="轻灵" and grid.counts["轻灵"].text=="1","reapplied buff moves to end like battle")
 	check(flow.reset() and not grid.visible,"reset clears transient buff strip")
 	# Exact deadline, target and failed-save boundaries, without replaying unrelated UI.
-	var last := seed_new(19950,294000000,true)
+	var cd_usec := state.registry.get_item(GUIDE).cooldown_usec
+	var last := seed_new(19950,flow.runtime.limit_usec()-cd_usec,true)
 	last.set_paused(false); last.advance(10)
 	check(last.phase=="succeeded" and last.elapsed_usec()==300000000 and last.progress()==20000,"target at deadline succeeds at 200")
 	check(int(state.growth.realm)==1,"actual realm promotion")
@@ -87,6 +88,7 @@ func run() -> void:
 	before=state.snapshot()
 	failed.advance(1)
 	check(failed.phase=="paused" and state.snapshot()==before,"failure cannot spend or promote")
+	unblock_working_write(failed)
 	# Old ongoing saves preserve elapsed days and earned points, without forged rates.
 	var old := baseline.duplicate(true)
 	old.growth.breakthrough_attempt={"version":1,"id":"base.breakthrough.first_qi","phase":"paused","progress":8000,"elapsed_usec":120000000,"recent_gains":[{"at_usec":119000000,"amount":100}]}
@@ -102,7 +104,7 @@ func run() -> void:
 	# Ordinary cultivation still uses sixty seconds per day.
 	restore_fixture(); equip_guide()
 	var ordinary := MapCultivationSession.new()
-	ordinary.begin({"id":"base.map_event.qingshizhen.cultivation","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
+	ordinary.begin({"id":"base.map_event.qingshihewan.cultivation_n32","durations":[5],"modes":[{"id":"cultivation","name":"修炼"}]},"cultivation",5,WorldCalendar.current_day(state.calendar))
 	check(ordinary.bind(state,map.player_status,path),"ordinary cultivation starts")
 	day_before=WorldCalendar.current_day(state.calendar)
 	ordinary.set_paused(false,0); ordinary.advance(10)

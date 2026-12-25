@@ -132,6 +132,7 @@ func run() -> void:
 	check(is_equal_approx(picture.modulate.a,0.5),"changed border fades old group out")
 	group_step(fade_out * 0.5 + 0.001)
 	check(picture.frame.texture==alternate_frame and is_zero_approx(picture.modulate.a),"changed border installed between exit and entry")
+	check(picture.illustration.material==null and picture.previous_illustration.material==null and picture.frame.get_rect()==Rect2(Vector2.ZERO,picture.size),"alternate crop clears both ruyi masks and resets the frame")
 	group_step(fade_in + 0.001)
 	check(picture.modulate.a==1,"changed-border group fades in")
 	close_picture()

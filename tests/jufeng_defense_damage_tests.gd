@@ -60,7 +60,15 @@ func verify_break_interrupt() -> void:
 	check(sim.timeline.request("spell"), "带聚锋的一轮攻击")
 	sim.advance(0.5)
 	check(defender.sword_screen.is_empty() and caster.hp == 0, "追加额度可击破剑幕并触发返剑")
-	check(defender.hp == hp_before and defender.armor == 16, "返剑击倒施术者时取消本轮剩余盾后伤害")
+	var interrupted := 0
+	for event in sim.drain_events():
+		if event.at_usec != 6_500_000 or event.get("target_id") != defender.id: continue
+		if event.kind == "shield_interrupted":
+			interrupted += 1
+			check(event.resource == "sword_screen" and event.value == 12 and event.instance_id == "spell", "中断只记剑幕实吸 12 点")
+		check(event.kind not in ["damage", "armor_only", "armor_reduced"] and event.get("armor_absorbed", 0) == 0, "返剑击倒施术者后无穿盾扣甲")
+	check(interrupted == 1 and defender.hp == hp_before, "返剑中断一次且守方未失血")
+	check(sim.state.result == "defeat" and defender.armor == 0, "败局清除当前护甲")
 
 func run() -> void:
 	var loaded := registry.load_base_content()

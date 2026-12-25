@@ -1,20 +1,24 @@
 """Sync all 56 spell sidebars; retain the established command for compatibility."""
 import json
 import re
-import sys
 from pathlib import Path
+
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = Path("output/imagegen/七系功法_56项法术文案.md")
-source = (ROOT / COPY).read_text(encoding="utf-8")
-library = json.loads((ROOT / "data/cultivation_library.json").read_text(encoding="utf-8"))
-growth = json.loads((ROOT / "data/cultivation_growth.json").read_text(encoding="utf-8"))
+source = batch.read_text(ROOT / COPY, encoding="utf-8")
+library = json.loads(batch.read_text(ROOT / "data/cultivation_library.json", encoding="utf-8"))
+growth = json.loads(batch.read_text(ROOT / "data/cultivation_growth.json", encoding="utf-8"))
 target = ROOT / "data/ui/technique_spell_details.json"
 records = {}
 art = {}
-art_books = json.loads((ROOT / "data/ui/technique_progress_books.json").read_text(encoding="utf-8"))
+art_books = json.loads(batch.read_text(ROOT / "data/ui/technique_progress_books.json", encoding="utf-8"))
 for mapping in art_books.values():
-    book = json.loads((ROOT / mapping["content"].removeprefix("res://")).read_text(encoding="utf-8"))
+    book = json.loads(batch.read_text(ROOT / mapping["content"].removeprefix("res://"), encoding="utf-8"))
     for stage in book["stages"]:
         if "spell" in stage:
             art[(book["book_id"], stage["level"])] = stage["spell"]
@@ -47,8 +51,8 @@ for spell in library["spells"]:
 assert len(records) == 56
 assert {int(r["source_section"].split("｜", 1)[0]) for r in records.values()} == set(range(1, 57))
 output = json.dumps(dict(sorted(records.items())), ensure_ascii=False, indent=2) + "\n"
-if "--check" in sys.argv:
-    assert target.read_text(encoding="utf-8") == output, "Spell snapshot needs synchronization."
-else:
-    target.write_text(output, encoding="utf-8")
-print("Verified 56 spells across 14 combat books / seven elements.")
+batch.stage(target, output, encoding="utf-8")
+
+if __name__ == '__main__':
+    batch.finish(cli)
+    print("Verified 56 spells across 14 combat books / seven elements.")

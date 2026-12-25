@@ -45,8 +45,8 @@ func _hide_offer() -> void:
 	choice_error.text = ""
 
 func choose(accepting: bool) -> void:
-	if choices==null or not choices.visible or not model.story(map.loadout).choice_pending: return
-	var error: String = model.command(map.loadout,map.inventory_save_path,"choose_yes" if accepting else "choose_later")
+	if not ChoiceStyle.can_choose(choices) or not model.story(map.loadout).choice_pending: return
+	var error: String = _story_command("choose_yes" if accepting else "choose_later")
 	if not error.is_empty():
 		choice_error.text = error
 		choice_error.show()

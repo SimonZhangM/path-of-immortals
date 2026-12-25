@@ -10,11 +10,12 @@ static var _records: Array[Dictionary] = []
 ## The UI adds the common "小提示：" prefix.
 static func entries() -> Array[Dictionary]:
 	_ensure_loaded()
+	var show_keys := bool(Settings.value("shortcut_hints", true))
 	var result: Array[Dictionary] = []
 	for source: Dictionary in _records:
 		var record: Dictionary = source.duplicate(true)
 		if record.has("action"):
-			var key := _action_label(StringName(record.action))
+			var key := _action_label(StringName(record.action)) if show_keys else ""
 			record.text = str(record.text).replace("{key}", key) if not key.is_empty() else str(record.unbound_text)
 			# Long user-selected key names must not widen or truncate the authored line.
 			if str(record.text).length() > MAX_BODY_LENGTH:

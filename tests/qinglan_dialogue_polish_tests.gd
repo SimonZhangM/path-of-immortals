@@ -6,6 +6,7 @@ var directory := "res://artifacts/qinglan-dialogue-polish-20261202/"
 
 ## Later dialogue revisions supersede these specific lines in the December 2 archive.
 const REVISED_COPY := {
+	"base.dialogue.tangyinghe.visit.06/1": "你想去灵栖峰看看，是想学着照料灵兽吗？",
 	"base.dialogue.wenjianxi.welcome/4": "对。我叫温见溪，宗里与山外的往来，多半经我这里。来，坐下聊。想问什么都成。",
 	"base.dialogue.wenjianxi.travel.01/6": "后来想起那村口有棵老榕树，一问这个，总算对上了。再早想起来，我也不用站在岔路口发那么久的愁。😄",
 	"base.dialogue.chengsuning.chat.02/9": "好啊。下回来了，也跟我说说你自己的事，别总是听我讲。🙂",
@@ -16,8 +17,7 @@ const REVISED_COPY := {
 	"base.dialogue.fangzhili_mission.contribution.01/8": "嗯。往后要是见报酬写得含糊，先问个明白，别白跑一趟。"
 }
 
-func approved_copy() -> void:
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/qinglanzong-dialogue-review-20261202.json"))
+func approved_copy(manifest: Dictionary) -> void:
 	for group: Dictionary in manifest.groups:
 		for row: Dictionary in group.changes:
 			if row.after==null: continue
@@ -25,6 +25,8 @@ func approved_copy() -> void:
 			var pointer: Array = row.pointer.duplicate()
 			if row.locator=="registration":
 				pointer[-1] = int(value.scenes.registration.revision_4_line_map[int(pointer[-1])])
+				# The approved December 2 wording is still read by interrupted v5 saves.
+				pointer[0] = "legacy_scenes"
 			for key: Variant in pointer: value = value[key]
 			var key: String = row.locator+"/"+str(int(row.line))
 			check(value==REVISED_COPY.get(key,row.after),"approved copy exact: "+key)
@@ -136,11 +138,15 @@ func live_and_transactions() -> void:
 	for i in 5: await process_frame
 
 func run() -> void:
+	var manifest := preload("res://tests/fixtures/test_inputs.gd").manifest("res://docs/sources/qinglanzong-dialogue-review-20261202.json", "groups")
+	if manifest.is_empty():
+		quit(1)
+		return
 	directory += "run-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
 	MapLoadoutStore.GameSaveSession.index_path = directory+"session.json"
 	MapLoadoutStore.GameSaveSession.clear_selection()
-	approved_copy()
+	approved_copy(manifest)
 	root_migrations()
 	calendar_variants()
 	await live_and_transactions()

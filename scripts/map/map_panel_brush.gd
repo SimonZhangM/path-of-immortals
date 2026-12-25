@@ -1,4 +1,5 @@
 extends Node2D
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 # Coordinates follow the three full-height frames, in 1080p design pixels.
 var kind := ""
 var hue := Color("6ce2df")
@@ -20,7 +21,7 @@ func stroke(pts, c = GOLD, w = 1.1):
 	draw_polyline(pts, c, w, true)
 
 func dot(p, r, col):
-	draw_circle(p, r, col, true, -1, true)
+	ParticleDot.draw(self, p, r, col)
 
 func halo(p, r, col, amt):
 	if amt < 0.001:

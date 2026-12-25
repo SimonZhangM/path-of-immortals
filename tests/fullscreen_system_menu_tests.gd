@@ -1,10 +1,12 @@
 extends "res://tests/save_actions_tests.gd"
 
-func key(code: Key) -> void:
+func key(code: Key, shift := false, character := 0) -> void:
 	for pressed in [true,false]:
 		var event := InputEventKey.new()
 		event.keycode = code
 		event.physical_keycode = code
+		event.shift_pressed = shift
+		event.unicode = character if pressed else 0
 		event.pressed = pressed
 		root.push_input(event,true)
 		await process_frame
@@ -41,6 +43,55 @@ func close_panel(map: Control, id: String) -> void:
 		"tasks": map.set_task_open(false)
 		"breakthrough": map.set_breakthrough_open(false)
 		"world": map.set_world_map_open(false)
+
+func check_inventory_modals(map: Control) -> void:
+	var seed: Dictionary = map.loadout.snapshot()
+	const LETTER := "base.map_item.yesongnian_letter"
+	const BOOK := "base.cultivation_book.water_04"
+	seed.owned_units["test.key.letter"] = LETTER
+	seed.owned_units["test.key.book"] = BOOK
+	check(map.loadout.restore(seed) == "", "inventory modal fixture")
+	map.set_inventory_open(true)
+	await settle()
+	var bag: MapInventoryScreen = map.inventory_screen
+	for letter in [true,false]:
+		if letter: bag._open_item_document(LETTER)
+		else: bag._open_admission(BOOK)
+		var dialog: Control = bag.item_document if letter else bag.admission_dialog
+		check(dialog.is_visible_in_tree(), "inventory subdialog visible")
+		map.status_header.settings_button.pressed.emit()
+		await key(KEY_I)
+		check(map.is_system_menu_open() and dialog.visible, "inventory shortcut does not cross menu")
+		await key(KEY_ESCAPE)
+		check(not map.is_system_menu_open() and dialog.visible, "Escape dismisses only menu")
+		await key(KEY_ESCAPE)
+		check(not dialog.visible and map.is_inventory_open(), "next Escape dismisses only subdialog")
+	bag.search_box.grab_focus()
+	bag._open_formation_dialog()
+	for backward in [false,true]:
+		await key(KEY_TAB,backward)
+		check(bag.formation_name_input.has_focus(), "new formation traps forward and reverse Tab")
+	await key(KEY_ESCAPE)
+	check(bag.search_box.has_focus(), "cancel restores search focus")
+	bag._open_formation_dialog()
+	bag.formation_name_input.release_focus()
+	await key(KEY_TAB,true)
+	check(bag.formation_name_input.has_focus(), "Tab after losing focus returns to the open dialog")
+	await key(KEY_A,false,"a".unicode_at(0))
+	check(bag.formation_name_input.text == "a" and bag.search_box.text == "" and bag.catalog.search_text == "", "Tab keeps text out of the item filter")
+	var count := bag.loadout.formations.size()
+	await key(KEY_ENTER)
+	check(bag.loadout.formations.size() == count + 1 and not bag.is_formation_dialog_open() and bag.search_box.has_focus(), "Enter saves and restores focus")
+	if not bag.loadout.formations.is_empty():
+		bag._open_formation_dialog(bag.loadout.formations.back().id)
+		await key(KEY_TAB)
+		check(bag.formation_replace_layout.has_focus(), "edit includes the visible layout checkbox")
+		await key(KEY_R)
+		check(bag.is_formation_dialog_open() and not map.is_task_open(), "focused checkbox protects draft")
+		await key(KEY_TAB,true)
+		check(bag.formation_name_input.has_focus(), "editing cycles back to name")
+		await key(KEY_ESCAPE)
+	map.set_inventory_open(false)
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
@@ -135,6 +186,7 @@ func run() -> void:
 	check(map.breakthrough_session.elapsed_usec>elapsed,"running breakthrough resumes after menu closes")
 	map.breakthrough_session.set_paused(true)
 	map.set_breakthrough_open(false)
+	await check_inventory_modals(map)
 	map.deactivate_location()
 	map.queue_free()
 	await settle()

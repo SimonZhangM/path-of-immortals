@@ -352,6 +352,18 @@
     {
       "item_id": "base.map_item.addition_chitongjingjia",
       "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_dieyanjia",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_dieyanhubi",
+      "category": "armor"
+    },
+    {
+      "item_id": "base.map_item.addition_dieyanjingjia",
+      "category": "armor"
     }
   ]
 }

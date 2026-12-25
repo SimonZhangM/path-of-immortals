@@ -1,4 +1,5 @@
 extends Sprite2D
+const Options := preload("res://scripts/settings/game_settings.gd")
 
 const FLAME_SHADER := preload("res://scripts/map/wumingjiuci_candle.gdshader")
 
@@ -46,3 +47,4 @@ func _ready() -> void:
 		flame.material = shared
 		flame.set_instance_shader_parameter(&"wick", wick)
 		add_child(flame)
+		Options.watch_effect(flame, "map_environment", flame.set_visible)

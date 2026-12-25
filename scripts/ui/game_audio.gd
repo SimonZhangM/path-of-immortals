@@ -32,8 +32,12 @@ func configure(manager: GameManager, defer_music: bool = false, source_map_id: S
 	_source_map_id = source_map_id
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/battle_music.json"))
 	var tracks: Dictionary = parsed if parsed is Dictionary else {}
-	var track_path := str(tracks.get("maps", {}).get(source_map_id, tracks.get("default", "")))
-	_battle_track = load(track_path) as AudioStreamMP3 if not track_path.is_empty() else null
+	var regions: Variant = tracks.get("maps")
+	var fallback: Variant = tracks.get("default", "")
+	var path: Variant = regions.get(source_map_id, fallback) if regions is Dictionary else fallback
+	_battle_track = MusicPlayer.load_track(path, true) as AudioStreamMP3
+	if _battle_track == null and fallback is String and (not path is String or path != fallback):
+		_battle_track = MusicPlayer.load_track(fallback, true) as AudioStreamMP3
 	manager.inventory_interaction.connect(play)
 	music = MusicPlayer.new()
 	music.bus = "Music"
@@ -64,10 +68,13 @@ func configure_effects() -> void:
 
 func start_music() -> void:
 	_victory_started = false
+	if not is_instance_valid(music): return
+	if _battle_track == null:
+		music.stop()
+		return
 	var presentation := get_node_or_null("/root/MapPresentation") if is_inside_tree() else null
 	if presentation != null and not _source_map_id.is_empty() and presentation.map_id == _source_map_id and presentation.music_state in ["playing", "resuming"]:
 		presentation.suspend_for_overlay()
-	if _battle_track == null or not is_instance_valid(music): return
 	var track := _battle_track.duplicate() as AudioStreamMP3
 	track.loop = true
 	track.loop_offset = 0.0

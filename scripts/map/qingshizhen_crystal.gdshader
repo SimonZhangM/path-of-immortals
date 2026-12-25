@@ -1,6 +1,7 @@
 shader_type canvas_item;
 render_mode unshaded, blend_add;
 instance uniform float elapsed;
+uniform vec2 heart;
 
 // The blue heart in N05 already has a white center. Catch light on its rim.
 float spark(vec2 p, float age, float scale) {
@@ -14,7 +15,7 @@ float spark(vec2 p, float age, float scale) {
 }
 
 void fragment(){
-	vec2 p=UV/TEXTURE_PIXEL_SIZE-vec2(1017.5,315.);
+	vec2 p=(UV/TEXTURE_PIXEL_SIZE-heart)/vec2(1.03,.91);
 	float phase=fract(elapsed/12.);
 	float t=phase*TAU;
 	float dist=length(p*vec2(1.,.81));
@@ -31,7 +32,7 @@ void fragment(){
 	float sweep=p.x*.83-p.y*.56-61.*(hit+.19);
 	float glint=exp(-.043*sweep*sweep)+.38*exp(-.009*(sweep+7.)*(sweep+7.));
 	add+=ice*blue*(1.-smoothstep(1.,1.32,face))*(.32*glint+.034*(1.+sin(t*4.+p.y*.16)));
-	add+=pale*(spark(p-vec2(-16.,-2.),age.x,1.04)+spark(p-vec2(11.,-10.),age.y,1.12)
-		+.86*spark(p-vec2(-2.,-21.),age.z,.82));
+	add+=pale*(spark(p-vec2(-18.,0.),age.x,1.04)+spark(p-vec2(12.,-9.),age.y,1.12)
+		+.86*spark(p-vec2(0.,-24.),age.z,.82));
 	COLOR=vec4(add*cut,1.);
 }

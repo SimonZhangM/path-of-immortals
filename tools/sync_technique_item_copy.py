@@ -1,8 +1,12 @@
 """Export approved book copy; --check verifies the committed runtime snapshot."""
-import argparse
 import json
 import re
 from pathlib import Path
+
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "output/imagegen/七系功法_35本四栏文案.md"
@@ -10,12 +14,12 @@ TARGET = ROOT / "data/ui/technique_item_presentations.json"
 
 
 def records():
-    source = SOURCE.read_text(encoding="utf-8")
+    source = batch.read_text(SOURCE, encoding="utf-8")
     source = source.split("<!-- UI_COPY_BEGIN", 1)[1].split("<!-- UI_COPY_END", 1)[0]
-    books = json.loads((ROOT / "data/cultivation_library.json").read_text(encoding="utf-8"))["books"]
+    books = json.loads(batch.read_text(ROOT / "data/cultivation_library.json", encoding="utf-8"))["books"]
     by_name = {book["name"]: book for book in books}
-    art = json.loads((ROOT / "data/ui/technique_book_art.json").read_text(encoding="utf-8"))
-    overview = json.loads((ROOT / "data/ui/technique_overviews.json").read_text(encoding="utf-8"))
+    art = json.loads(batch.read_text(ROOT / "data/ui/technique_book_art.json", encoding="utf-8"))
+    overview = json.loads(batch.read_text(ROOT / "data/ui/technique_overviews.json", encoding="utf-8"))
     result = {}
     for name, block in re.findall(r"### \d+｜《([^》]+)》\s*(.*?)(?=### |\Z)", source, re.S):
         book = by_name[name]
@@ -33,12 +37,6 @@ def records():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    args = parser.parse_args()
-    data = records()
-    if args.check:
-        assert json.loads(TARGET.read_text(encoding="utf-8")) == data, "Runtime copy differs from approved source"
-    else:
-        TARGET.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    batch.stage(TARGET, json.dumps(records(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    batch.finish(cli)
     print("PASS: 35 book names, two tags, poems, introductions and cover paths match approved content")

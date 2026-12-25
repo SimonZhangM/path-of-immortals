@@ -29,9 +29,9 @@ var recovery_note: Label
 var payment_notes: VBoxContainer
 var description: Label
 var motto: Label
-var _kai := SystemFont.new()
-var _hei := SystemFont.new()
-var _harmony := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
+var _harmony: Font = preload("res://scripts/ui/ui_fonts.gd").harmony()
 var _state: MapLoadoutState
 var _status: MapPlayerStatus
 var _config: Dictionary = {}
@@ -39,10 +39,6 @@ var _config: Dictionary = {}
 func _init() -> void:
 	name = "TreatmentContent"
 	mouse_filter = MOUSE_FILTER_IGNORE
-	_kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
-	_hei.font_names = PackedStringArray(["SimHei","黑体","Microsoft YaHei","sans-serif"])
-	_harmony.font_names = PackedStringArray(["HarmonyOS Sans SC","鸿蒙简体","sans-serif"])
-	_harmony.font_weight = 400
 	_label("诊治预览",Rect2(703,319,180,35),27,_hei)
 	tagline = _label("",Rect2(960,325,387,25),19,_kai)
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -226,6 +222,19 @@ func _set_message(text: String, color: Color) -> void:
 	message.add_theme_color_override("font_color", color)
 	message.text = text
 
+func _fit_number(label: Control, text: String, size_key: String, preferred: int, width: int) -> void:
+	var pixels := preferred
+	while pixels > 16 and _kai.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, pixels).x > width:
+		pixels -= 1
+	label.add_theme_font_size_override(size_key, pixels)
+
+func _hp_fraction(label: RichTextLabel, current: String, maximum: String, color: String) -> void:
+	var separator := " / "
+	if _kai.get_string_size(current + separator + maximum, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x > label.size.x:
+		separator = "/"
+	_fit_number(label, current + separator + maximum, "normal_font_size", 28, int(label.size.x))
+	label.text = "[center][color=#%s]%s[/color]%s%s[/center]" % [color, current, separator, maximum]
+
 func refresh(notice := "", is_error := false) -> void:
 	if _state==null or _status==null or _config.is_empty():
 		confirm_button.disabled = true
@@ -243,9 +252,11 @@ func refresh(notice := "", is_error := false) -> void:
 		return
 	var maximum := EffectSystem.number_text(preview.maximum)
 	var current_color := "86e79a" if preview.gain<=0 else "ff756b"
-	current_label.text = "[center][color=#%s]%s[/color] / %s[/center]" % [current_color,EffectSystem.number_text(preview.current),maximum]
-	after_label.text = "[center][color=#86e79a]%s[/color] / %s[/center]" % [maximum,maximum]
-	gain_label.text = "+"+EffectSystem.number_text(preview.gain)
+	_hp_fraction(current_label, EffectSystem.number_text(preview.current), maximum, current_color)
+	_hp_fraction(after_label, maximum, maximum, "86e79a")
+	var gain_text := "+" + EffectSystem.number_text(preview.gain)
+	_fit_number(gain_label, gain_text, "font_size", 38, 160)
+	gain_label.text = gain_text
 	fee_label.text = str(preview.fee)
 	var waived: bool = _config.get("waive_consultation", false)
 	consultation_label.visible = waived

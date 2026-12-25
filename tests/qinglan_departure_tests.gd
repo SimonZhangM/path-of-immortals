@@ -96,6 +96,20 @@ func run() -> void:
 	check(Departure.arrival(state,Departure.data.locations.outpost.map_id,Departure.data.locations.outpost.point_id).is_empty(),"outpost waits for both farewells")
 	arrive(32)
 	check(Departure.story(state).active=="clinic_outing","clinic farewell can precede pharmacy")
+	for scene in ["clinic","clinic_outing"]:
+		var entry := Departure.event(scene,state)
+		check("又添了两本" in entry.lines[23] and "药堂的门" in entry.lines[30],"medical books and the promised visit "+scene)
+		check(("路上当心" in entry.lines[-1])==(scene=="clinic_outing"),"clinic endings remain distinct")
+		var old := Departure.story(state).duplicate(true)
+		old.active = scene
+		old.dialogue_revision = 5
+		for cursor in 29:
+			old.line = cursor
+			var upgraded := Departure.normalized(old)
+			check(Departure.valid(old) and Departure.valid(upgraded) and Departure.normalized(upgraded)==upgraded,"clinic v5 "+scene+"/"+str(cursor))
+			if cursor in [17,18,19]: check("医书" in entry.lines[upgraded.line],"establish books before the follow-up question")
+		old.line = 29
+		check(not Departure.valid(old),"reject out-of-range old clinic lines")
 	await shot("03-clinic")
 	finish_departure()
 	check(not MountainSideQuests.available(state,MountainSideQuests.QINGHE),"outing waits for all three conversations")
@@ -125,6 +139,23 @@ func run() -> void:
 	check(task_entry().objectives.back().id=="mountain_gate" and not task_entry().objectives.back().completed and QuestTracking.targets(task_entry()).size()==1 and QuestTracking.targets(task_entry())[0].point_id==Departure.data.locations.gate.point_id,"mountain objective targets the existing gate")
 	check(not state.narrative.flags.get("base.story.qinglan.joined",false),"conversation does not grant admission")
 	check(Departure.arrival(state,Departure.data.locations.pharmacy.map_id,Departure.data.locations.pharmacy.point_id).is_empty(),"completed farewell does not repeat")
+	# Loading the outpost mid-story leaves Yunshu's first invitation queued.
+	# Let it play and defer it before trying to open the task panel.
+	await settle()
+	var outing := MountainSideQuests.story(state,MountainSideQuests.YUNSHU)
+	if outing.active=="invite" and not outing.deferred:
+		for i in 35:
+			if MountainSideQuests.choosing(state,MountainSideQuests.YUNSHU): break
+			map._advance_dialogue()
+		check(MountainSideQuests.choosing(state,MountainSideQuests.YUNSHU),"invitation can follow the farewell")
+		map.mountain_side_controller.choices.get_child(1).pressed.emit()
+		for i in 5:
+			if not map.mountain_side_controller.owns_dialogue(): break
+			map._advance_dialogue()
+		check(MountainSideQuests.story(state,MountainSideQuests.YUNSHU).deferred,"defer the outing without accepting it")
+	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
+	await process_frame
+	check(map.can_use_region_header_action(),"map controls return once the picture closes")
 	map.set_task_open(true)
 	map.task_screen.task_list.select_task(Departure.ID)
 	await shot("task-partial")

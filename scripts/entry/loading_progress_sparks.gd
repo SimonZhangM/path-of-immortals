@@ -5,12 +5,14 @@ var phase := 0.0
 var track := Rect2()
 
 func _ready() -> void:
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", set_visible)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var additive := CanvasItemMaterial.new()
 	additive.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	material = additive
 
 func update_effect(value: float, seconds: float, rect: Rect2) -> void:
+	if not visible: return
 	progress = value
 	phase = seconds
 	track = rect

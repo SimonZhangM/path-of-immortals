@@ -6,7 +6,7 @@
     "icon": "res://assets/buff-jin.webp",
     "frame": { "base": "221e13", "glow": "68542b", "shape": "ring" },
     "color": "ffdf66",
-    "description": "每层积累1点反弹伤害，受到实际物理伤害时一次性全额反弹并清零。"
+    "description": "受到武器攻击且有伤害穿过护盾时，每层反弹1点金属性伤害，默认消耗全部层数。怪物器官须斩击、穿刺或钝击本体穿盾才触发。暗器不触发。"
   },
   {
     "id": "edge_mark",
@@ -15,7 +15,7 @@
     "icon": "res://assets/debuff-jin.webp",
     "frame": { "base": "251810", "glow": "71502a", "shape": "sweep" },
     "color": "ffc44d",
-    "description": "每层储存1点待追加的金属性伤害，下一次受到物理或武器攻击时全部追加并清零。"
+    "description": "武器命中，或暗器、怪物器官以斩击、穿刺、钝击命中时，每层追加1点金属性伤害，默认消耗命中前的全部锋痕。本击新增的留待下次。百兵归元合击不触发。"
   },
   {
     "id": "bleed",
@@ -24,7 +24,7 @@
     "icon": "res://assets/debuff-jin-2.webp",
     "frame": { "base": "1d1017", "glow": "70253b", "shape": "blood" },
     "color": "ffe98c",
-    "description": "施加后持续4秒，第1秒起每秒按当前层数直接扣气血，绕过盾甲；到期前叠加刷新持续4秒，保留原扣血节奏；到期同刻不续叠，重新施加需等待1秒。"
+    "description": "持续4秒，第1、2、3秒各按当前层数直接扣除气血，绕过盾甲。到期前叠加会刷新4秒，扣血节奏不变。到期同刻重新施加，需再等1秒才扣血。"
   },
   {
     "id": "vitality",
@@ -78,7 +78,7 @@
     "icon": "res://assets/debuff-shui-2.webp",
     "frame": { "base": "0a1b2b", "glow": "37667d", "shape": "frost" },
     "color": "9befff",
-    "description": "合格主动水攻成功命中时，先施加再消耗1层，冻结全阵盘CD与发动0.5秒；不同攻击的冻结可累加。"
+    "description": "主动水攻命中时，先结算本击施加的寒霜，再消耗1层寒霜，冻结目标全阵盘0.5秒。冻结期间暂停冷却与发动，冻结时长可累加。"
   },
   {
     "id": "flame",
@@ -96,7 +96,7 @@
     "icon": "res://assets/debuff-huo.webp",
     "frame": { "base": "200e11", "glow": "9a381b", "shape": "embers" },
     "color": "ff875f",
-    "description": "首次1秒后开始，每层每秒造成1点火属性伤害；生效起持续10秒，追加刷新到期但保留下一跳。"
+    "description": "首次施加1秒后开始，每层每秒造成1点火属性伤害，生效起持续10秒。追加不改变跳伤节奏，也不会缩短持续时间。"
   },
   {
     "id": "armor_break",
@@ -159,7 +159,7 @@
     "icon": "res://assets/debuff-feng-2.webp",
     "frame": { "base": "0d211b", "glow": "336957", "shape": "ring" },
     "color": "a2f7dc",
-    "description": "首次1秒后随机拆除Buff；核心Buff逐层、持续药效和免疫按整份扣除。余层无目标时暂存5秒，有新目标后1秒再结算。"
+    "description": "施加1秒后随机移除敌方增益。核心增益逐层移除，持续药效与免疫整份移除。没有可移除的增益时，剩余层数暂存5秒，出现新目标后再等1秒生效。"
   },
   {
     "id": "thunder",
@@ -168,7 +168,7 @@
     "icon": "res://assets/buff-lei.webp",
     "frame": { "base": "1b1326", "glow": "543769", "shape": "ring" },
     "color": "d0a0ff",
-    "description": "本身无效果，每累积10层生成1层雷盾。",
+    "description": "每消耗10层雷蕴生成1层雷盾。雷盾已满时暂存雷蕴，待有空位再转化。",
     "related_keywords": [
       "雷盾"
     ]
@@ -189,6 +189,6 @@
     "icon": "res://assets/debuff-lei-2.webp",
     "frame": { "base": "151126", "glow": "48326a", "shape": "sweep" },
     "color": "e2b3ff",
-    "description": "未引雷的合格主动雷攻触发一记雷属性派生闪电，基础伤害为扣层前层数的2倍，消耗1层；派生闪电不递归引雷或连环。"
+    "description": "主动雷攻造成伤害且未引发雷击时，消耗1层已有连环，追加一次闪电，基础伤害为消耗前层数的2倍。本击新增的连环留待后续雷攻。闪电不会再引发雷击或连环。"
   }
 ]

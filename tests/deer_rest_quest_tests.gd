@@ -185,7 +185,15 @@ func run() -> void:
 	check(WorldCalendar.current_day(state.calendar)==day and map.player_status.resources==resources,"coda gives no free recovery or time cost")
 	check(state.carried_owned().values().count(Deer.data.completion_reward.item_id)==before_leaves+1,"coda grants no second leaf")
 	check(not click_tree() and not map.event_state.is_active() and Deer.story(state).active.is_empty(),"later clicks leave N09 as ordinary path")
+	# The epilogue is committed before the dialogue fade releases the UI.
+	var deadline := Time.get_ticks_msec() + 5000
+	while not map._can_open_region_panel() and Time.get_ticks_msec() < deadline:
+		await process_frame
 	map.set_task_open(true)
+	if not map.is_task_open() or map.task_screen == null or map.task_screen.task_list == null:
+		check(false, "completed task panel opens after epilogue")
+		quit(1)
+		return
 	map.task_screen.task_list.select_task(Deer.ID)
 	await settle()
 	check(map.task_screen.detail_header.visible and map.task_screen.detail_header.title_label.text=="鹿眠处","task title remains visible with cover art")

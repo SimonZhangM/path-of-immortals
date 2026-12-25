@@ -16,6 +16,7 @@ func _refresh() -> void:
 
 func _ready() -> void:
 	super._ready()
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	marker_overlay = Control.new()
 	marker_overlay.name = "LayerMarkers"
 	marker_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE

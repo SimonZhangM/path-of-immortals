@@ -2,6 +2,11 @@
 import json
 from pathlib import Path
 
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT = Path(__file__).resolve().parents[1]
 PEARL = 'base.map_item.t01_0021'
 
@@ -24,6 +29,8 @@ def apply_recipe(ident, recipe):
             elif attribute['key'] == 'effects.1.value': attribute['base'] = 5
         for level, stage in enumerate(recipe['stages'], 1):
             stage['attributes'].update({'effects.0.value': 4 + level, 'effects.1.value': 5 + level})
+    if ident == 'base.map_item.coarse_cloth_armor':
+        recipe['stages'][1]['attributes'].update({'armor_gain': 4, 'effects.0.value': 4})
     # Confirmed lower-grade cloth greaves progression, 2026-11-29.
     if ident == 'base.map_item.t01_0015':
         recipe['stages'][1]['attributes'].update({'armor_gain': 2, 'effects.0.value': 2})
@@ -37,8 +44,8 @@ def apply_recipe(ident, recipe):
         stage['fee'] = fee
 
 def main():
-    def read(p): return json.loads((ROOT / p).read_text(encoding='utf-8'))
-    def write(p, obj): (ROOT / p).write_text(json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    def read(p): return json.loads(batch.read_text(ROOT / p, encoding='utf-8'))
+    def write(p, obj): batch.stage(ROOT / p, json.dumps(obj, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     catalog = read('data/maps/inventory_items.json')
     for row in catalog: apply_record(row)
     write('data/maps/inventory_items.json', catalog)
@@ -53,4 +60,6 @@ def main():
     product['required_purchase_realm'] = 'base.cultivation.qi_refining'
     write('data/shops/qingshizhen_sect.json', shop)
 
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

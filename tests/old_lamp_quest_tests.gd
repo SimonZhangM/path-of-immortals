@@ -100,8 +100,110 @@ func check_letter_memory() -> void:
 		check(Lamp.story(sample.state).active==("known" if visited else "unknown"),"letter follows N19 visit history")
 		check(QuestStory.arrival(sample.state,falls.map_id,falls.point_id)=="","accepted letter suppresses early observation")
 
+func _visited(file: String, point: Dictionary) -> bool:
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+	return point.point_id in saved.get("map_visited", {}).get(point.map_id, [])
+
+func check_letter_commit() -> void:
+	var falls: Dictionary = Lamp.data.places.falls
+	check(Lamp.story(state).active == "yard" and Lamp.story(state).line == Lamp.data.scenes.yard.lines.size() - 1, "yard reaches the last line")
+	var raw := state.snapshot()
+	raw.map_visited.erase(falls.map_id)
+	raw.quests[QuestState.ID].story.done.erase("waterfall")
+	check(state.restore(raw) == "", "unvisited falls before letter")
+	state.changed.connect(func(): state.visit_map_point(falls.map_id, falls.point_id), CONNECT_ONE_SHOT)
+	map._advance_dialogue()
+	check(map.old_lamp_controller.reading() and state.revision != map._saved_loadout_revision, "letter does not absorb listener revision")
+	for filename in [path, Slots.quick_path()]:
+		var replay: MapLoadoutState = MapLoadoutStore.candidate(state).state
+		check(not _visited(filename, falls) and MapLoadoutStore.load_into(replay, filename) == "", "letter commit precedes discovery")
+		check(Lamp.command(replay, directory+"replay.json", "advance") == "" and Lamp.story(replay).active == "unknown", "work and quick resume same memory")
+	map.old_lamp_controller.begin("letter")
+	check(state.revision != map._saved_loadout_revision and map._save_loadout() == "" and _visited(path, falls), "reopening letter cannot skip discovery save")
+
+func check_early_exit() -> void:
+	var seed := state.snapshot()
+	var pl: Dictionary = Lamp.data.places
+	for pair in [["search",""],["search","known"],["blocked",""],["breaking","break"],["open",""],["inside",""],["found","brother"],["deep",""],["fight",""],["lamp",""],["return",""]]:
+		var sample := seed.duplicate(true)
+		var progress: Dictionary = sample.quests[Lamp.ID]
+		progress.stage = pair[0]
+		progress.active = pair[1]
+		progress.was_blocked = pair[0] == "blocked"
+		progress.line = 0 if pair[1] == "" else 1
+		check(state.restore(JSON.parse_string(JSON.stringify(sample))) == "", "legacy stage " + pair[0])
+		var early: bool = pair[0] in ["search", "blocked", "breaking"]
+		var before := state.snapshot()
+		var opened: bool = map._try_open_exit(pl.entry.point_id)
+		check(opened == early and map._exit_lock_hint(map.exits_by_point[pl.entry.point_id]).is_empty() == early, "only misplaced player can go back " + pair[0])
+		if opened:
+			check(map._active_exit.target_point == pl.falls.point_id and not map.exit_dialog.confirm_button.disabled and Lamp.nest_locked(state), "return N19 only, no boss")
+			map._cancel_exit()
+		check(not map._try_open_exit(pl.other.point_id) and state.snapshot() == before, "no shortcut or cursor loss")
+	check(state.restore(seed) == "", "restore normal inside")
+
+func check_pick_pending() -> void:
+	var pl: Dictionary = Lamp.data.places
+	var new_point := {"map_id":pl.entry.map_id, "point_id":pl.entry.map_id+".point.n01"}
+	check(state.visit_map_point(new_point.map_id, new_point.point_id), "discovery before reopening")
+	map.old_lamp_controller.begin("rocks")
+	check(state.revision != map._saved_loadout_revision and map._save_loadout() == "" and _visited(path, new_point), "reward window does not mark discovery saved")
+	var expected := state.snapshot()
+	var stamp := FileAccess.get_sha256(path)
+	var gift: Dictionary = Lamp.data.pick
+	check(not map.can_pause_story(), "normal claim remains mandatory")
+	for invalid in [{"item_id":"base.material.zhixuecao","quantity":gift.quantity},{"item_id":gift.item_id,"quantity":2}]:
+		var bad := expected.duplicate(true)
+		bad.granted_rewards = bad.get("granted_rewards", {})
+		bad.granted_rewards[gift.id] = invalid
+		check(state.restore(bad) == "", "invalid pick receipt loads")
+		var before := state.snapshot()
+		map._accept_reward()
+		check("记录不符" in map.reward_dialog.error_label.text and map.reward_dialog.visible and state.snapshot() == before and FileAccess.get_sha256(path) == stamp, "wrong pick receipt keeps claim pending")
+		var escape := InputEventKey.new()
+		escape.keycode = KEY_ESCAPE
+		escape.pressed = true
+		map._input(escape)
+		check(map.is_system_menu_open() and not map.reward_dialog.can_process(), "conflict can pause for backup")
+		if map.is_system_menu_open():
+			map.system_menu_controller._act("saves")
+			check(map.is_save_browser_open(), "can choose another save")
+			map.save_browser_controller.close()
+			map.system_menu_controller.close()
+		check(map.reward_dialog.can_process() and map.reward_dialog.visible and state.snapshot() == before and FileAccess.get_sha256(path) == stamp, "back from saves restores pending claim")
+	check(state.restore(expected) == "", "restore claim")
+	map.inventory_save_path = directory+"missing/failed.json"
+	map._accept_reward()
+	check(state.snapshot() == expected and map.reward_dialog.visible and FileAccess.get_sha256(path) == stamp, "failed pick write leaves claim pending")
+	map.inventory_save_path = path
+
+func check_capped_notice() -> void:
+	var ending := state.snapshot()
+	var quick_stamp := FileAccess.get_sha256(Slots.quick_path())
+	root.get_node("GameSettings").apply_values({"quick_save":false})
+	for room in [1, 0]:
+		var sample := ending.duplicate(true)
+		sample.growth.experience = CultivationGrowth.MAX_EXPERIENCE - room
+		check(state.restore(sample) == "", "capped burial")
+		map.old_lamp_controller.present()
+		if room == 1:
+			var stamp := FileAccess.get_sha256(path)
+			var prior := state.snapshot()
+			var previous: Label = map.status_header._save_notice
+			map.inventory_save_path = directory+"missing/failed.json"
+			map._advance_dialogue()
+			check(state.snapshot() == prior and stamp == FileAccess.get_sha256(path) and map.status_header._save_notice == previous, "failed burial has no reward notice")
+			map.inventory_save_path = path
+		map._advance_dialogue()
+		check(map.status_header._save_notice.text == ("历练 +1" if room else "历练已达上限"), "notice reports actual credit")
+		check(MapLoadoutStore.load_into(state, path) == "" and Lamp.story(state).stage == "completed" and state.growth.experience == CultivationGrowth.MAX_EXPERIENCE, "cap does not block ending")
+	check(quick_stamp == FileAccess.get_sha256(Slots.quick_path()), "disabled quick save leaves previous slot intact")
+	root.get_node("GameSettings").apply_values({"quick_save":true})
+	check(state.restore(ending) == "", "restore full award")
+	map.old_lamp_controller.present()
+
 func run() -> void:
-	create_timer(55).timeout.connect(func(): quit(2))
+	create_timer(90).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/old-lamp-20261218/run-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
 	Slots.auto_path = directory+"auto.json"
@@ -109,7 +211,7 @@ func run() -> void:
 	Session.clear_selection()
 	path = Slots.working_path()
 	root.get_node("SavePlaytime").set_process(false)
-	root.get_node("GameSettings").apply_values({"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
+	root.get_node("GameSettings").apply_values({"quick_save":true,"background_pause":false,"dialogue_speed":"instant","dialogue_auto":false})
 	root.get_node("GameSettings").set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
 	render = DisplayServer.get_name()!="headless"
@@ -129,7 +231,9 @@ func run() -> void:
 	arrive(28)
 	await win()
 	check(side_entry(Lamp.ID).is_empty(),"no task before reading")
-	finish_lamp("yard")
+	for step in Lamp.data.scenes.yard.lines.size()-1:
+		map._advance_dialogue()
+	check_letter_commit()
 	await switch_to("hepandaotian",28)
 	if not map.old_lamp_controller.reading(): check(false,"letter restored"); quit(1); return
 	check_letter_memory()
@@ -143,6 +247,12 @@ func run() -> void:
 	root.push_input(space,true)
 	check(map.old_lamp_controller.document.can_continue() and not Lamp.accepted(state),"space reveals letter without accepting quest")
 	await shot("letter")
+	var saved_letter := state.snapshot()
+	var stamp := FileAccess.get_sha256(path)
+	map.inventory_save_path = directory+"missing/failed.json"
+	map._advance_dialogue()
+	check(map.old_lamp_controller.reading() and state.snapshot() == saved_letter and stamp == FileAccess.get_sha256(path), "failed letter stays open without accepting")
+	map.inventory_save_path = path
 	space.pressed = true
 	root.push_input(space,true)
 	space.pressed = false
@@ -164,7 +274,10 @@ func run() -> void:
 	check(map._try_start_event(places.falls.point_id,"click",true) and map.old_lamp_controller.remark,"manual retry while blocked")
 	map._advance_dialogue()
 	var blocked := state.snapshot()
-	first.growth = CultivationGrowth.initial(1)
+	first.growth.realm = 1
+	var first_max := CultivationGrowth.maxima(first.growth)
+	for key in CultivationGrowth.RESOURCE_KEYS:
+		first.growth.resources[key] = CultivationGrowth.cents(first_max[key])
 	check(state.restore(first)=="","first visit as qi")
 	arrive(19)
 	finish_lamp("inspect")
@@ -172,7 +285,10 @@ func run() -> void:
 	finish_lamp("break")
 	check(map.is_exit_open() and not Lamp.story(state).was_blocked,"direct break with transfer")
 	map._cancel_exit()
-	blocked.growth = CultivationGrowth.initial(1)
+	blocked.growth.realm = 1
+	var blocked_max := CultivationGrowth.maxima(blocked.growth)
+	for key in CultivationGrowth.RESOURCE_KEYS:
+		blocked.growth.resources[key] = CultivationGrowth.cents(blocked_max[key])
 	check(state.restore(blocked)=="" and targets(places.falls.point_id),"return after promotion")
 	arrive(19)
 	finish_lamp("revisit")
@@ -191,6 +307,7 @@ func run() -> void:
 	check_exploring("entry dialogue")
 	finish_lamp("enter")
 	check_exploring("initial search")
+	check_early_exit()
 	check_exit(8)
 	check(MapLoadoutStore.load_into(state,path)=="","reload at entrance")
 	map.old_lamp_controller.set_process(true)
@@ -205,6 +322,7 @@ func run() -> void:
 	await switch_to("pangenyouku",17)
 	check_exploring("pick pending")
 	check(map.reward_dialog.visible and not state.has_reward(Lamp.data.pick.id),"pick pending on reload")
+	check_pick_pending()
 	map._accept_reward()
 	check(state.has_reward(Lamp.data.pick.id),"pick receipt")
 	finish_lamp("brother")
@@ -241,7 +359,13 @@ func run() -> void:
 	check(Lamp.story(state).line==2 and state.growth.experience==before,"resume on final words")
 	await check_art(5,"ending")
 	check(not Lamp.command(state,directory+"missing/failed.json","advance").is_empty() and state.growth.experience==before,"failed write leaves ending pending")
+	var capped: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	capped.growth.experience = CultivationGrowth.MAX_EXPERIENCE - 1
+	var cap_path := directory + "lamp-cap.json"
+	check(Lamp.command(capped,cap_path,"advance").is_empty() and MapLoadoutStore.load_into(capped,cap_path).is_empty() and Lamp.story(capped).stage == "completed" and capped.growth.experience == CultivationGrowth.MAX_EXPERIENCE, "quest completes with only one experience point of headroom")
+	check_capped_notice()
 	map._advance_dialogue()
+	check(map.status_header._save_notice.text == "历练 +50", "full reward notice")
 	check(Lamp.story(state).stage=="completed" and state.growth.experience==before+50,"exactly 50 on last line")
 	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
 	arrive(8)

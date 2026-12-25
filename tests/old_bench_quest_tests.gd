@@ -64,6 +64,17 @@ func run() -> void:
 	if render: await create_timer(0.65).timeout
 	await shot("choice")
 	await settle()
+	# This pair uses the same widget as N37, but Escape must still pause here.
+	for opening in [true,false]:
+		for down in [true,false]:
+			var key := InputEventKey.new()
+			key.pressed = down
+			key.keycode = KEY_ESCAPE
+			root.push_input(key,true)
+		await settle()
+		check(map.is_system_menu_open()==opening and row.can_process()!=opening, "bench Escape toggles the overlay")
+		check(row.visible and Bench.story(state).choice_pending, "bench offer remains pending")
+	check(row.get_child(0).has_focus(), "bench restores original focus")
 	await click(map.old_bench_story_controller.choices.get_child(1))
 	finish_bench()
 	check(not Bench.accepted(state) and Bench.story(state).offered and not map.travel.paused,"later option leaves movement and offer available")

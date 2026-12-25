@@ -38,8 +38,7 @@ func _init() -> void:
 	name = "TechniqueSpellDetail"
 	mouse_filter = MOUSE_FILTER_IGNORE
 	clip_contents = true
-	_font = SystemFont.new()
-	_font.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
+	_font = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	for entry: Dictionary in records.values():
 		category_count = maxi(category_count, entry.categories.size())
 		core_count = maxi(core_count, entry.core_points.size())
@@ -108,10 +107,7 @@ func _init() -> void:
 		_label("ProgressValue%d" % index, "", Rect2(box.position + Vector2(4, 48), Vector2(box.size.x - 8, 37)), 23, true)
 	labels.ProgressCaption0.add_theme_color_override("font_color", Color("8bd7dd"))
 	labels.ProgressValue1.add_theme_color_override("font_color", Color("f2cc62"))
-	var rank_font := SystemFont.new()
-	rank_font.font_names = PackedStringArray(["HarmonyOS Sans SC", "鸿蒙简体", "sans-serif"])
-	rank_font.font_weight = 400
-	labels.ProgressValue1.add_theme_font_override("font", rank_font)
+	labels.ProgressValue1.add_theme_font_override("font", preload("res://scripts/ui/ui_fonts.gd").harmony())
 	for index in 3:
 		for key in ["ProgressCaption%d" % index, "ProgressValue%d" % index]:
 			labels[key].horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -145,6 +141,7 @@ func _init() -> void:
 	body_scroll = ScrollContainer.new()
 	body_scroll.name = "FullSpellBody"
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(body_scroll)
 	body_scroll.position.y = 608
 	canvas.add_child(body_scroll)
 	body_list = VBoxContainer.new()
@@ -308,9 +305,7 @@ func show_selection(book_id: String, rank: int, progress: PracticeView) -> void:
 
 func _add_summary_category(index: int) -> void:
 	var tag := _label("Category%d" % index, "", Rect2(181, 494, 88, 33), 20, true, Color("a7b8c5"))
-	var tag_font := SystemFont.new()
-	tag_font.font_names = PackedStringArray(["Microsoft YaHei", "Noto Sans CJK SC", "sans-serif"])
-	tag.add_theme_font_override("font", tag_font)
+	tag.add_theme_font_override("font", preload("res://scripts/ui/ui_fonts.gd").sans())
 	tag.autowrap_mode = TextServer.AUTOWRAP_OFF
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("1b242f")
@@ -368,29 +363,36 @@ func _refresh_progress() -> void:
 
 func _refresh_combat_conditions(rank: int, ready: bool, done: bool, choice: String) -> void:
 	var cost := CultivationGrowth.combat_learning_cost(rank)
+	var valid_cost := not cost.is_empty()
 	var enhancement := rank % 2 == 0
 	var prefix := "所需" if done else "消耗"
 	labels.Condition1.text = prefix + "灵石"
-	labels.LearningCost.text = str(cost.stones)
-	labels.ExperienceCost.text = "%s历练 %d" % [prefix, cost.experience]
+	labels.LearningCost.text = str(cost.stones) if valid_cost else "—"
+	labels.ExperienceCost.text = "%s历练 %d" % [prefix, cost.experience] if valid_cost else "历练 —"
 	for child: Control in [labels.Condition1, currency_icon, labels.LearningCost, labels.ExperienceCost, labels.Condition2]:
 		child.show()
 	condition_flags = Vector4(
 		1.0 if practice_view.realm >= ceili(rank / 2.0) else 0.0,
-		1.0 if done or practice_view.spirit_stones >= cost.stones else 0.0,
+		1.0 if valid_cost and (done or practice_view.spirit_stones >= cost.stones) else 0.0,
 		1.0 if ready else 0.0,
-		1.0 if done or practice_view.experience >= cost.experience else 0.0)
+		1.0 if valid_cost and (done or practice_view.experience >= cost.experience) else 0.0)
 	for index in 4:
 		condition_icons[index].visible = index != 0 or not enhancement
 		condition_icons[index].texture = load(layout.condition_true_texture if condition_flags[index] > 0.5 else layout.condition_false_texture)
 	var reason := "请在地图功法界面学习。"
-	if practice_view.state != null:
+	if not valid_cost:
+		reason = CultivationGrowth.INVALID_LEARNING_COST
+	elif practice_view.state != null:
 		reason = practice_view.state.combat_learning_error(current_book_id, rank, choice)
 	learning_button.disabled = done or not reason.is_empty()
 	learning_button.mouse_default_cursor_shape = CURSOR_ARROW if learning_button.disabled else CURSOR_POINTING_HAND
 	learning_button.tooltip_text = "" if done else reason
 	var caption := "确认强化" if enhancement else "学习法术"
 	if done: caption = "已强化" if enhancement else "已领悟"
+	elif not valid_cost: caption = "费用配置异常"
+	elif enhancement and practice_view.library.books[current_book_id].get("deferred_branches", {}).has(choice):
+		caption = "仅供查看"
+		learning_button.tooltip_text = practice_view.library.branch_unavailable_reason(current_book_id, rank, choice)
 	labels.LearningButtonCaption.text = caption
 	learning_button.accessibility_name = caption
 	_update_button_art()

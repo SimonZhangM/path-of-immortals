@@ -22,6 +22,50 @@ func _goal(entry: Dictionary, id: String) -> Dictionary:
 		if o.get("id", "") == id: return o
 	return {}
 
+func _check_legacy_parcels(map: Node, pcl: Dictionary) -> void:
+	var state: MapLoadoutState = map.loadout
+	var rc = map.river_story_controller
+	var working: String = map.inventory_save_path
+	var original_path := directory+"parcels.json"
+	map.travel.paused = false
+	check(state.restore(pcl).is_empty() and MapLoadoutStore.save(state,original_path).is_empty(), "save pending book")
+	var before := state.snapshot()
+	var hash_before := FileAccess.get_sha256(original_path)
+	map.inventory_save_path = directory+"missing/fail.json"
+	map._saved_loadout_revision = -1
+	await settle()
+	check(is_instance_valid(rc.parcel_retry) and rc.parcel_retry.visible and "保存" in rc.parcel_retry.error_label.text, "failed automatic claim offers a retry")
+	map.inventory_save_path = original_path
+	rc.refresh()
+	await settle()
+	check(not rc.is_processing() and state.snapshot()==before and FileAccess.get_sha256(original_path)==hash_before and map._saved_loadout_revision==-1, "idle frames and refresh never retry on their own")
+	rc.parcel_retry.confirmed.emit()
+	await settle()
+	check(not rc.parcel_retry.visible and RiverQuest.story(state).parcels.is_empty() and state.has_reward(RiverQuest.data.scenes.gift_book.reward.id), "retry collects exactly once")
+	map._saved_loadout_revision = -1
+	rc._claim_parcels()
+	check(map._saved_loadout_revision==-1, "empty collection is not a save")
+
+	# A failed second grant must also roll back the first grant.
+	var high := pcl.duplicate(true)
+	high.quests[RiverQuest.ID].done.append_array(["gift_board","closing"])
+	high.quests[RiverQuest.ID].parcels.closing = RiverQuest.data.scenes.closing.reward.duplicate(true)
+	high.spirit_stones = str(MapLoadoutState.MAX_INTEGER)
+	check(state.restore(high).is_empty() and map._save_loadout(true).is_empty(), "save two pending parcels at the currency limit")
+	hash_before = FileAccess.get_sha256(original_path)
+	var point := RiverQuest.RIVER+".point.n04"
+	check(state.visit_map_point(RiverQuest.RIVER,point), "new unsaved footprint")
+	before = state.snapshot()
+	rc._claim_parcels()
+	check(rc.parcel_retry.visible and "灵石" in rc.parcel_retry.error_label.text and state.snapshot()==before and FileAccess.get_sha256(original_path)==hash_before, "grant error preserves both parcels and original save")
+	rc.parcel_retry.cancelled.emit()
+	rc.refresh()
+	await settle()
+	check(not map.event_state.is_active() and not map.travel.paused and not rc.parcel_retry.visible and map._saved_loadout_revision!=state.revision, "defer releases map and keeps unsaved changes")
+	var disk: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	check(map._save_loadout().is_empty() and MapLoadoutStore.load_into(disk,original_path).is_empty() and point in disk.map_visited[RiverQuest.RIVER] and RiverQuest.story(disk).parcels.size()==2, "ordinary save persists the footprint without losing parcels")
+	map.inventory_save_path = working
+
 func run() -> void:
 	create_timer(75).timeout.connect(func(): push_error("6-04 regression timed out"); quit(2))
 	var render_preview := "--render-preview" in OS.get_cmdline_user_args()
@@ -109,7 +153,7 @@ func run() -> void:
 	map.inventory_save_path = old_path
 	var expected_female := DialogueJournal.render_event_line(RiverQuest.event("medicine", state), f_idx, state.narrative)
 	var shown_text: String = map.dialogue.text_label.get_parsed_text()
-	check(shown_text.begins_with(expected_female) and shown_text.contains("\n"), "A3: advance() save failure keeps rendered female line plus error")
+	check(shown_text==expected_female and map.dialogue.error_label.visible and map.dialogue.error_label.text.contains("保存"), "A3: advance() save failure keeps rendered female line plus error")
 	map.dialogue.dismiss()
 	map.event_state.active_id = ""
 	map.event_state.phase = ""
@@ -123,6 +167,7 @@ func run() -> void:
 	rc._claim_parcels()
 	check(RiverQuest.story(state).parcels.is_empty() and state.has_reward(RiverQuest.data.scenes.gift_book.reward.id), "A4: _claim_parcels claims legacy book parcel")
 	check(map._saved_loadout_revision == map.loadout.revision, "A4: _claim_parcels syncs _saved_loadout_revision")
+	await _check_legacy_parcels(map, pcl)
 	# try_exit guard when another event is active
 	map.event_state.active_id = "base.map_event.other"
 	map.event_state.phase = "dialogue"
@@ -138,23 +183,27 @@ func run() -> void:
 	fox.quests[RiverQuest.ID].line = 0
 	fox.quests[RiverQuest.ID].location = {"map_id": RiverQuest.SHRINE, "point_id": RiverQuest.SHRINE + ".point.n17"}
 	check(state.restore(fox).is_empty(), "A4: restore fox_choice fixture")
+	# Follow-up scenes capture the player's location, not the dialogue's.
+	state.set_map_location(RiverQuest.SHRINE, fox.quests[RiverQuest.ID].location.point_id)
 	rc.present()
 	map.inventory_save_path = directory + "missing/fail.json"
 	rc.choose("rescue")
 	map.inventory_save_path = old_path
 	var fox_prompt := DialogueJournal.render_event_line(RiverQuest.event("fox_choice", state), 0, state.narrative)
-	check(map.dialogue.text_label.get_parsed_text().begins_with(fox_prompt) and map.dialogue.text_label.get_parsed_text().contains("\n"), "A4: choose() failure appends error under original prompt")
-	rc.choices.hide()
-	map.dialogue.dismiss()
-	map.event_state.active_id = ""
-	map.event_state.phase = ""
+	check(map.dialogue.text_label.get_parsed_text()==fox_prompt and map.dialogue.error_label.visible and map.dialogue.error_label.text.contains("保存") and rc.choices.visible, "A4: save failure keeps original prompt, choices and separate error visible")
+	check(map.travel.paused and RiverQuest.story(state).active=="fox_choice", "A4: failed choice retains dialogue ownership")
+	# Retry through the controller. Completing fox_leave must release the map.
+	rc.choose("leave")
+	check(RiverQuest.story(state).active=="fox_leave", "A4: retry can still choose to leave")
+	rc.advance()
+	check(RiverQuest.story(state).active.is_empty() and not RiverQuest.done(state,"fox_rescue") and not rc.choices.visible and not map.event_state.is_active() and not map.travel.paused, "A4: leaving releases the map without rescuing the fox")
 
 	# --- A5: MapEventPicture safe when removed mid-preparation & MapDialogue frame change safe ---
 	var pic := MapEventPicture.new()
 	root.add_child(pic)
-	var sample_frame: Texture2D = load("res://assets/map-event-picframe.webp")
+	var sample_frame: Texture2D = load("res://assets/map-event-picframe-ruyi.png")
 	var sample_img: Texture2D = load("res://assets/map-event-2-3.webp")
-	pic.configure(sample_frame, sample_img, [62, 91, 1349, 758])
+	pic.configure(sample_frame, sample_img, [41.5, 43.5, 1590, 855.5])
 	root.remove_child(pic)
 	for i in 3: await process_frame
 	pic.free()
@@ -189,6 +238,12 @@ func run() -> void:
 	check(state.restore(fox_rel).is_empty(), "A6: mark fox_release done")
 	check(not n02_sign.visible, "A6: N02 yellow QuestSign clears after fox_release")
 
+	var visited := base.duplicate(true)
+	visited.quests[RiverQuest.ID].done = ["traces", "injured", "detour"]
+	check(state.restore(visited).is_empty(), "restore before entering the shrine")
+	state.visit_map_point(RiverQuest.SHRINE,RiverQuest.SHRINE+".point.n23")
+	check(RiverQuest.event("detour",state).lines[3]==RiverQuest.data.scenes.detour.visited_line and "陌生" not in _entry(state).introductions.detour, "previous shrine visits agree with the journal")
+
 	# --- B1: Returning stage missing-herb states (both, blood only, root only, ready) ---
 	var ret := base.duplicate(true)
 	ret.quests[RiverQuest.ID].done = ["traces", "injured", "detour", "entrance", "root", "courtyard_check", "mirror", "beasts_gone"]
@@ -208,7 +263,16 @@ func run() -> void:
 	check("还需备齐青藤根" in e_root_miss.introductions.returning and "止血草" not in e_root_miss.introductions.returning, "B1: intro specifically notes missing qingtenggen")
 	state.unlock_map_shortcut("base.map_shortcut.tasks")
 	state.mark_map_shortcut_read("map_tasks")
+	check(map._can_open_region_panel(), "B1: the map allows opening tasks after the choice")
 	map.set_task_open(true)
+	check(map.is_task_open() and is_instance_valid(map.task_screen.task_list), "B1: task list opened")
+	if not map.is_task_open() or not is_instance_valid(map.task_screen.task_list):
+		Meta.stop()
+		map.deactivate_location()
+		map.queue_free()
+		await settle()
+		quit(1)
+		return
 	map.task_screen.task_list.select_task(RiverQuest.ID)
 	await settle()
 	if render_preview: await _capture_preview(preview_dir, "b1_returning_missing_root_1080p")
@@ -226,6 +290,15 @@ func run() -> void:
 	var e_ready := _entry(state)
 	check(_goal(e_ready, "zhixuecao").completed and _goal(e_ready, "root").completed, "B1: both present marks both complete")
 	check("还需备齐" not in e_ready.introductions.returning, "B1: ready intro clears shortage text")
+
+	var medicine_path := directory+"medicine.json"
+	check(RiverQuest.command(state,medicine_path,"begin","medicine").is_empty() and MapLoadoutStore.load_into(state,medicine_path).is_empty(), "reload during treatment")
+	var treating := _entry(state)
+	for herb in ["zhixuecao","root"]:
+		var goal := _goal(treating,herb)
+		check(goal.completed and not goal.show_count and not goal.get("inline_count",false), "used last herb stays complete: "+herb)
+	check(treating.active=="medicine" and "处理伤口" in treating.introductions.returning and QuestTracking.targets(treating).is_empty(), "no collection or travel during treatment")
+	check(not RiverQuest.done(state,"medicine") and _goal(treating,"jade").is_empty() and _goal(treating,"doctor").is_empty(), "handover and clinic stay locked until the last line")
 
 	# --- B2: After medicine delivered & herbs consumed (0 in bag), completed rows hide (0/1) suffix ---
 	var deliv := ret.duplicate(true)

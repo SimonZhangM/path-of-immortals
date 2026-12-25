@@ -1,9 +1,13 @@
 """Build the reviewed runtime catalogue; no workbook edits or inventory grants."""
-import argparse
 import json
 from pathlib import Path
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
+
 root=Path(__file__).resolve().parents[1]
-m=json.loads((root/'docs/sources/t01_spell_implementation.json').read_text(encoding='utf-8'))
+m=json.loads(batch.read_text(root/'docs/sources/t01_spell_implementation.json', encoding='utf-8'))
 specs={
 'metal': ['回锋 留痕 血沸','蕴锋 刻痕 炼血','反锋生痕 锋痕见血 血养锋势','化锋 深痕 沸血','反锋镇兵 锋痕入骨 血势不绝'],
 'wood':['早春 潜毒 盘根','养生 蚀骨 紧缚','以毒养生 缚毒相生 缠生回息','生息绵长 蚀骨渐深 盘根愈固','生生不息 蚀骨难消 盘根不绝'],
@@ -251,12 +255,8 @@ for old in m['spells']:
  spells.append(s)
 out=root/'data/cultivation_library.json'
 catalog = dict(version=1, source='docs/01_核心定案_七系功法与战斗规则.md', books=books, spells=spells)
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--check', action='store_true', help='compare against the published catalogue without writing')
-if parser.parse_args().check:
-    if catalog != json.loads(out.read_text(encoding='utf-8')):
-        raise SystemExit(f'Generated catalogue differs from {out}')
-    print(f'Verified {len(books)} books / {len(spells)} spells')
-else:
-    out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
-    print(f'{len(books)} books / {len(spells)} spells -> {out}')
+batch.stage(out, json.dumps(catalog, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+print(f'{len(books)} books / {len(spells)} spells')
+
+if __name__ == '__main__':
+    batch.finish(cli)

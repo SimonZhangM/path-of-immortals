@@ -12,7 +12,11 @@ var fired := false
 func begin(targets: Array, speed: String, animate := true) -> void:
 	labels = targets
 	character_count = 0
-	for label in labels: character_count += _length(label)
+	for label in labels:
+		# Lay out the whole line once. A taller emoji at the end must not
+		# recenter the Chinese text when the last character is revealed.
+		label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+		character_count += _length(label)
 	revealed = 0.0 if animate and speed!="instant" else float(character_count)
 	dwell = 0.0
 	fired = false

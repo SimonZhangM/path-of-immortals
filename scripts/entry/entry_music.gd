@@ -44,21 +44,32 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	preload("res://scripts/settings/game_settings.gd").ensure_audio_buses()
 	bus = "Music"
-	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CONFIG)).music
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
+	var config: Variant = parsed.get("music") if parsed is Dictionary else null
+	if not config is Dictionary or not config.get("playlist") is Array or config.playlist.is_empty():
+		push_warning("开始菜单音乐列表无效：" + CONFIG)
+		return
 	playlist = config.playlist.duplicate()
 	finished.connect(_next_track)
-	_target_gain = db_to_linear(float(config.volume_db))
+	var db: Variant = config.get("volume_db", -6.0)
+	if not (db is float or db is int) or not is_finite(db): db = -6.0
+	_target_gain = db_to_linear(float(db))
 	music_gain = _target_gain
 	_play_track()
 
 func _play_track() -> void:
-	if playlist.is_empty(): return
-	var resource := load(playlist[track_index])
-	var track := resource.duplicate() as AudioStreamMP3 if resource != null else null
-	if track == null: return
-	track.loop = false
-	stream = track
-	start_playback()
+	# Try each slot at most once. A failed load will never emit finished.
+	for _attempt in playlist.size():
+		var source := MusicPlayer.load_track(playlist[track_index], true)
+		if source != null:
+			var track := source.duplicate() as AudioStreamMP3
+			track.loop = false
+			stream = track
+			start_playback()
+			return
+		track_index = (track_index + 1) % playlist.size()
+	stop()
+	stream = null
 
 func _next_track() -> void:
 	if playlist.is_empty(): return
@@ -69,7 +80,8 @@ func cancel_fade_out() -> void:
 	if _fade != null and _fade.is_valid(): _fade.kill()
 	_fade = null
 	music_gain = _target_gain
-	if not playing: start_playback()
+	# Muting a stream makes playing false but retains its playback position.
+	if not has_stream_playback(): _play_track()
 
 func fade_out(seconds: float) -> void:
 	if _fade != null and _fade.is_valid(): _fade.kill()

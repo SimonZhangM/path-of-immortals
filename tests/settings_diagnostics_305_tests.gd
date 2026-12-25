@@ -98,8 +98,31 @@ func _test_a2_settings_panel_and_toggle() -> void:
 	panel.select_page("controls")
 	panel._capture_key("map_inventory")
 	check(panel.capture_action == "map_inventory", "A2: key capture starts")
+	panel._capture_key("map_character")
+	check(panel._key_buttons.map_inventory.text == "I" and panel._key_buttons.map_character.text == "请按键…", "only the most recent action awaits input")
+	var hint_color := panel.message.get_theme_color("font_color")
+	var conflict := InputEventKey.new()
+	conflict.pressed = true
+	conflict.physical_keycode = KEY_I
+	panel._input(conflict)
+	check(panel.message.text.contains("按键冲突") and panel.message.get_theme_color("font_color") != hint_color, "conflict feedback differs from the normal capture prompt")
 	panel._reset_page()
 	check(panel.capture_action.is_empty() and panel.message.text.is_empty(), "A2: _reset_page clears active key capture and prompt")
+	panel.select_page("display")
+	var mode: OptionButton = panel.widgets.display_mode
+	var box: OptionButton = panel.widgets.resolution
+	var service := root.get_node("GameSettings")
+	for index in [1, 0, 1, 0]:
+		mode.select(index)
+		mode.item_selected.emit(index)
+		var options := []
+		for item in box.item_count: options.append(box.get_item_metadata(item))
+		if index == 0:
+			check(not box.disabled and options == service.available_resolutions(), "windowed offers only usable resolutions")
+		else:
+			check(box.disabled and options == [service.native_resolution()], "borderless only displays native size")
+		check(box.get_selected_metadata() == panel.draft.resolution and service.validate_values(panel.draft).is_empty(), "mode change selects a valid draft resolution")
+	panel._reset_page()
 	panel.apply()
 	panel.apply()
 	check(closed_count[0] == 1, "A2: duplicate apply emits closed only once")
@@ -198,6 +221,8 @@ func _test_a5_cursor_manager_guards() -> void:
 	detached_cm._native_drag = true
 	detached_cm.cancel_drag()
 	check(not detached_cm._native_drag and detached_cm._drag_owner == null, "A5: detached CursorManager.cancel_drag clears state safely")
+	# _ready() normally parents the feedback node. This probe is detached.
+	if not detached_cm._feedback.get_parent(): detached_cm._feedback.free()
 	detached_cm.free()
 	await settle(2)
 
@@ -208,9 +233,14 @@ func _test_a6_menu_and_help_guards() -> void:
 	menu.free()
 
 	var help := HelpManual.new()
-	help.binding_text.changes = {"dialogue_continue": "K"}
-	help.binding_text._draw()
-	check(help.binding_text.surface == null, "A6: BindingText._draw returns safely when surface/font are null")
+	# Exercise the missing surface guard without drawing outside NOTIFICATION_DRAW.
+	help.canvas.pages = JSON.parse_string(FileAccess.get_file_as_string(HelpManual.PAGE_DATA)).pages
+	help.canvas.configure(0)
+	help.canvas.backing = help.canvas.selected
+	help.canvas.surface = null
+	help.canvas._draw()
+	check(help.canvas.surface == null, "A6: manual canvas tolerates a missing surface")
+	help.canvas.free()
 	help.free()
 
 	var ctrl = load("res://scripts/map/map_system_menu_controller.gd").new()

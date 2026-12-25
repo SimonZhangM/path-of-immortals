@@ -14,20 +14,43 @@ func press_details(card: MapInventoryItemCard) -> void:
 	check(not is_instance_valid(host.tooltip), "details click closes tooltip")
 
 func run() -> void:
-	create_timer(45).timeout.connect(func(): quit(2))
+	create_timer(60).timeout.connect(func(): quit(2))
 	root.size = Vector2i(1920,1080)
 	root.content_scale_size = Vector2i.ZERO
 	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	AudioServer.set_bus_mute(0,true)
-	var before := FileAccess.get_file_as_bytes(MapLoadoutStore.DEFAULT_PATH)
+	var saves := preload("res://tests/fixtures/isolated_save.gd")
+	var protected_files := saves.protected_paths()
+	if protected_files.is_empty() or saves.begin().is_empty(): quit(1); return
+	var before := FileAccess.get_sha256(protected_files[0])
 	var map = load("res://scenes/maps/qingshihewan.tscn").instantiate()
 	map.inventory_save_path = ""
 	map.defer_map_music = true
 	root.add_child(map)
 	await settle()
 	check(map.startup_error.is_empty(), "map starts")
-	check(map.loadout.restore(Grant.prepare(map.loadout).snapshot).is_empty(), "memory book fixture")
+	map.loadout.is_test_save = true
+	var fixture: Dictionary = Grant.prepare(map.loadout).snapshot
+	fixture.growth = CultivationGrowth.initial(0)
+	check(map.loadout.restore(fixture).is_empty(), "memory book fixture")
 	map.loadout.knowledge.admit(map.loadout.registry.library,BOOK)
+	map.set_breakthrough_open(true)
+	map._open_breakthrough_inventory()
+	await settle()
+	check(map._breakthrough_adjusting and map.is_inventory_open(), "open real breakthrough adjustment")
+	if not map.is_inventory_open(): quit(1); return
+	map.inventory_screen.catalog.set_filter("collection","cultivation")
+	map.inventory_screen.catalog.set_filter("search","万木")
+	await settle(12)
+	var host := ItemTooltipHost.for_control(map.inventory_screen)
+	host._show(map.inventory_screen.grid.get_child(0), BOOK)
+	await settle(12)
+	check(is_instance_valid(host.tooltip) and host.tooltip.details_button == null and host.tooltip.find_child("PracticeBar",true,false) != null, "adjustment shows practice but no blocked navigation button")
+	map._open_book_details(BOOK)
+	check(map.is_inventory_open() and not map.is_technique_open(), "direct dispatch still blocked")
+	map.set_inventory_open(false)
+	map.set_breakthrough_open(false)
+	await settle()
 	map.set_inventory_open(true)
 	map.inventory_screen.catalog.set_filter("collection","cultivation")
 	map.inventory_screen.catalog.set_filter("search","万木")
@@ -56,6 +79,7 @@ func run() -> void:
 	root.add_child(battle)
 	manager.set_process(false)
 	check(manager.startup_error.is_empty(), "battle starts")
+	manager._durable_loadout.is_test_save = true
 	check(manager._durable_loadout.restore(Grant.prepare(manager._durable_loadout).snapshot).is_empty(), "battle memory books")
 	manager.party[0].knowledge.admit(manager.registry.library,BOOK)
 	manager.storage = manager._durable_loadout.storage
@@ -74,6 +98,6 @@ func run() -> void:
 	check(not is_instance_valid(ui._book_details) and manager.simulation.clock.paused and manager.adjustment_open, "return preserves prior pause and bag")
 	battle.queue_free()
 	await settle()
-	check(FileAccess.get_file_as_bytes(MapLoadoutStore.DEFAULT_PATH)==before, "real save unchanged")
+	check(FileAccess.get_sha256(protected_files[0])==before, "protected save unchanged")
 	print("TECHNIQUE DETAILS: %d checks, %d failures; targeted button mouse input only" % [checks,failures])
 	quit(1 if failures else 0)

@@ -14,6 +14,9 @@ var _hover_valid := false
 var _hover_swap := false
 const SWAP_COLOR := Color(0.55, 0.8, 1.0, 0.32)
 var _drag_active := false
+const LinkOverlay = preload("res://scripts/ui/board_link_overlay.gd")
+var links: LinkOverlay
+var links_enabled := true
 
 func configure(model: MapLoadoutState) -> void:
 	state = model
@@ -34,6 +37,9 @@ func configure(model: MapLoadoutState) -> void:
 	add_child(_placement_overlay)
 	_placement_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_placement_overlay.draw.connect(_draw_placement)
+	if links_enabled:
+		links = LinkOverlay.new()
+		links.attach(self)
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -43,6 +49,8 @@ func configure(model: MapLoadoutState) -> void:
 	_refresh_items()
 
 func _refresh_items() -> void:
+	if links_enabled:
+		links.sync(state.inventory, state.registry, state.board, not state.inventory.locked)
 	if layout != state.board:
 		layout = state.board
 		_board_art.texture = load(layout.texture_path)
@@ -144,6 +152,7 @@ func build_item_tooltip(for_text: String) -> Object:
 	tooltip.inventory_readout = true
 	entry.merge(CultivationDescription.tooltip_context(state.knowledge, entry.item_id, state.registry.item_for_entry(entry)), true)
 	tooltip.configure(state.registry.item_for_entry(entry), entry, -1, 0, state.can_use_item(entry.item_id))
+	if links_enabled and not state.inventory.locked: links.watch(tooltip, for_text)
 	return tooltip
 
 func _gui_input(event: InputEvent) -> void:
@@ -179,6 +188,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 		queue_redraw()
 		return Rect2(Vector2.ZERO, size).has_point(point) and can_request_board_change(data)
 	if entry.is_empty() or not layout.footprint_rect(Vector2i.ZERO, state.inventory.grid_size, size).has_point(point):
+		links.leave_grid()
 		queue_redraw()
 		return false
 	_hover_dimensions = state.registry.item_for_entry(entry).grid_size
@@ -190,6 +200,7 @@ func _can_drop_data(point: Vector2, data: Variant) -> bool:
 			_hover_cell = state.inventory.get_instance(match_id).cell
 	_hover_valid = kind != "invalid"
 	_hover_swap = kind == "swap"
+	links.preview(_hover_cell, kind)
 	queue_redraw()
 	return _hover_valid
 
@@ -215,7 +226,13 @@ func request_board_change(data: Dictionary) -> void:
 		state.interaction.emit("invalid")
 
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_DRAG_BEGIN and links_enabled and state != null and is_visible_in_tree():
+		var data: Variant = get_viewport().gui_get_drag_data()
+		var entry := state.drag_entry(data)
+		if not entry.is_empty() and state.records[entry.item_id].category != "board":
+			links.begin(entry, data.source == "board")
 	if what == NOTIFICATION_DRAG_END:
+		if links_enabled and state != null and is_visible_in_tree(): links.finish(get_viewport().gui_is_drag_successful())
 		if _drag_active and not get_viewport().gui_is_drag_successful():
 			state.interaction.emit("invalid")
 		_drag_active = false

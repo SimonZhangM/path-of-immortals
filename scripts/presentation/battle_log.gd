@@ -57,7 +57,7 @@ func consume(events: Array[Dictionary], registry: ContentRegistry, format_text :
 					row.defeated = true
 					break
 			continue
-		if kind not in ["item_activated", "resource_cost", "trait_activated", "attack_started", "damage", "counter_damage", "miss", "immune", "status_damage", "toxin_damage", "restore", "shield_created", "barrier_changed", "shield_broken", "shield_interrupted", "armor_only", "status_applied", "status_failed", "status_removed", "control", "temporary_buff", "item_passive", "attack_primed", "cooldown_delayed", "cooldown_changed", "resource_drained", "pill_used", "cast_interrupted", "status_consumed"]:
+		if kind not in ["item_activated", "resource_cost", "trait_activated", "attack_started", "damage", "counter_damage", "miss", "immune", "status_damage", "toxin_damage", "restore", "shield_created", "barrier_changed", "shield_broken", "shield_interrupted", "armor_only", "armor_reduced", "status_applied", "status_failed", "status_removed", "control", "temporary_buff", "item_passive", "attack_primed", "cooldown_delayed", "cooldown_changed", "resource_drained", "pill_used", "cast_interrupted", "status_consumed"]:
 			continue
 		if kind == "restore" and event.get("owner_id", "").is_empty() and event.get("item_id", "").is_empty():
 			continue
@@ -94,7 +94,9 @@ func _identify(original: Dictionary) -> Dictionary:
 
 func _system(event: Dictionary) -> void:
 	var title := "战斗开始"
-	if event.kind == "finished": title = "战斗结束 · " + {"victory": "胜利", "defeat": "失败", "retreat": "失败（撤退）", "draw": "平局"}.get(event.result, str(event.result))
+	if event.kind == "finished":
+		var reason: String = event.get("finish_reason", event.result)
+		title = "战斗结束 · " + {"victory": "胜利", "defeat": "失败", "retreat": "失败（撤退）", "timeout": "失败（超时）", "draw": "平局"}.get(reason, str(event.result))
 	if event.kind == "effect_error": title = "结算错误 · " + event.message
 	var row := _new_row({"at_usec": event.at_usec, "side": -1})
 	row.source_name = "系统"
@@ -134,7 +136,8 @@ func _source_name(event: Dictionary) -> String:
 	if name.is_empty(): name = event.get("status", "攻击")
 	if event.has("trait_id") and _registry != null: name = str(_registry.get_trait(event.trait_id).get("name", name))
 	var mode: String = event.get("record_mode", "")
-	if mode == "followup" and item != null: name += "·追击"
+	if event.get("kind") == "toxin_damage" and item != null: name += "·毒蚀"
+	elif mode == "followup" and item != null: name += "·追击"
 	elif mode == "counter" and item != null: name += "·反击"
 	elif mode == "dot": name = event.get("label", event.get("status", event.get("recovery_status", name)))
 	elif mode == "derived" and not str(event.get("label", "")).is_empty(): name = event.label
@@ -149,11 +152,44 @@ func _add_amount(values: Dictionary, key: String, amount: float) -> void:
 func _note(row: Dictionary, note: String) -> void:
 	if note not in row.notes: row.notes.append(note)
 
+func _buff_description(event: Dictionary) -> String:
+	var effect: Dictionary = event.get("talisman_effect", {})
+	if effect.has("charges"): return "可抵挡%s次攻击" % _number(effect.charges)
+	match effect.get("op", ""):
+		"status_pulses": return "每%s秒施加%s层%s，共%s次" % [_number(effect.interval), _number(effect.amount), effect.status, _number(effect.count)]
+		"sustained_armor_gain": return "装备获得护甲提高%s%%，每次最多增加%s点" % [_number(effect.ratio * 100), _number(effect.per_event_cap)]
+	var label: String = event.get("label", "攻击强化")
+	if event.has("value"): label += "%s%%" % _number(float(event.value) * 100)
+	return label
+
+func _shared_sources(row: Dictionary, event: Dictionary) -> void:
+	if not event.has("replay_sources"): return
+	var sources := BattleAttribution.normalized(event.replay_sources)
+	if sources.size() == 1 and not str(sources[0].get("item_id", "")).is_empty(): return
+	# A shared tick has no sole issuer. An attached packet (e.g. 附炎) must
+	# retain its host attack and only distribute its own share of the damage.
+	if row.mode in ["dot", "derived", "counter"] and not event.has("replay_status"):
+		row.item_id = ""
+		row.parent_id = 0
+		row.event_name = event.get("status", event.get("label", event.get("recovery_status", row.event_name)))
+	if sources.is_empty(): sources.append({"weight": 1.0})
+	var total := float(event.get("value", 0)) + float(event.get("armor_absorbed", 0)) + float(event.get("shield_absorbed", 0))
+	if not row.has("contributions"): row.contributions = []
+	var label: String = event.get("replay_status", "")
+	if event.kind in ["resource_drained", "restore"]: label = RESOURCE_NAMES.get(event.resource, label)
+	row.contributions.append({"label":label, "total":total, "sources":sources})
+
 func _apply(row: Dictionary, event: Dictionary) -> void:
 	var kind: String = event.kind
+	if kind in ["status_damage", "damage", "restore", "resource_drained", "barrier_changed", "shield_created"]:
+		_shared_sources(row, event)
 	match kind:
 		"item_activated", "resource_cost", "trait_activated":
 			row.cost += Vector2(float(event.get("stamina_cost", 0)), float(event.get("spirit_cost", 0)))
+			if event.get("hp_cost", 0) > 0: _note(row, "消耗气血%s点" % _number(event.hp_cost))
+		"armor_reduced":
+			row.effects.append({"kind": "description", "tag": "debuff", "text": "削减护甲%s点" % _number(event.value)})
+			if event.get("armor_depleted", false): _note(row, "护甲耗尽")
 		"attack_started":
 			_tag(row, "damage")
 			if event.get("record_mode", "") == "followup": _note(row, "失衡触发" if event.get("label", "") == "失衡追击" else "法术触发")
@@ -194,14 +230,13 @@ func _apply(row: Dictionary, event: Dictionary) -> void:
 			if changed: row.applications[event.status] = 1
 		"temporary_buff", "item_passive", "attack_primed":
 			_tag(row, "buff")
-			var description: String = event.get("label", "攻击强化")
-			if kind == "attack_primed": description = "下次攻击提高%s点" % _number(event.value)
-			elif event.has("value"): description += "%s%%" % _number(float(event.value) * 100)
+			var description := "下次攻击提高%s点" % _number(event.value) if kind == "attack_primed" else _buff_description(event)
 			if event.has("duration"): description += "，持续%s秒" % _number(event.duration)
 			row.effects.append({"tag": "buff", "kind": "description", "text": description})
 			row.applications[description] = 1
 		"cooldown_delayed", "cooldown_changed":
 			var seconds: float = event.get("seconds", 0)
+			if seconds == 0: return
 			var tag := "debuff" if seconds > 0 else "buff"
 			_tag(row, tag)
 			row.effects.append({"tag": tag, "kind": "description", "text": "%s冷却%s%s秒" % [event.get("target_item_name", ""), "延长" if seconds > 0 else "缩短", _number(absf(seconds))]})
@@ -209,23 +244,25 @@ func _apply(row: Dictionary, event: Dictionary) -> void:
 			row.effects.append({"tag": "debuff", "kind": "description", "text": "%s减少%s" % [RESOURCE_NAMES.get(event.resource, event.resource), _number(event.value)]})
 		"pill_used": pass
 		"cast_interrupted": _note(row, "发动被%s截断" % event.get("label", "效果"))
-		"status_consumed": _note(row, "%s消耗%s层" % [event.status, _number(event.value)])
+		"status_consumed":
+			if event.get("attack_target_id",row.target_id) == row.target_id:
+				_note(row, "%s消耗%s层" % [event.status, _number(event.value)])
 
 func _status(row: Dictionary, event: Dictionary) -> void:
 	var status: String = event.status
 	var tag := "buff" if T01Definition.is_buff(status) or event.get("removal", "") == "驱散" else "debuff"
 	_tag(row, tag)
-	var effect := {"tag": tag, "status": status, "kind": event.kind, "before": event.get("layers_before", 0), "after": event.get("layers", 0), "value": event.get("value", 0), "reason": event.get("reason", ""), "expires": event.get("expires", 0), "previous_expiry": event.get("previous_expiry", 0), "removal": event.get("removal", "")}
+	var effect := {"tag": tag, "status": status, "kind": event.kind, "before": event.get("layers_before", 0), "after": event.get("layers", 0), "value": event.get("value", 0), "reason": event.get("reason", ""), "expires": event.get("expires", 0), "previous_expiry": event.get("previous_expiry", 0), "removal": event.get("removal", ""), "whole": event.get("whole", false), "pool_id": event.get("record_pool_id", 0)}
 	var merged := false
 	for existing: Dictionary in row.effects:
-		if existing.kind == event.kind and existing.get("status", "") == status:
+		if existing.kind == event.kind and existing.get("status", "") == status and existing.pool_id == effect.pool_id:
 			existing.after = effect.after
 			existing.value += effect.value
 			existing.expires = maxi(existing.expires, effect.expires)
 			merged = true
 			break
 	if not merged: row.effects.append(effect)
-	if event.kind == "status_applied": row.applications[status] = 1
+	if event.kind == "status_applied" and event.get("replay_added_layers", effect.value) > 0: row.applications[status] = 1
 
 func segments(row: Dictionary) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -266,7 +303,7 @@ func segments(row: Dictionary) -> Array[Dictionary]:
 		match effect.kind:
 			"description": description = effect.text
 			"status_failed": description = effect.status + "施加失败（" + effect.reason + "）"
-			"status_removed": description = "%s%s%s层" % [effect.removal, effect.status, _number(effect.value)]
+			"status_removed": description = effect.removal + effect.status if effect.whole else "%s%s%s层" % [effect.removal, effect.status, _number(effect.value)]
 			"status_applied":
 				description = "施加%s%s层" % [effect.status, _number(effect.after)] if effect.before == 0 else "%s%s层→%s层" % [effect.status, _number(effect.before), _number(effect.after)]
 				if effect.after == 0: description = "%s%s层（转化雷盾）" % [effect.status, _number(effect.value)] if effect.status == "雷蕴" and row.restores.has("thunder_shield") else "%s%s层（与相反状态抵消）" % [effect.status, _number(effect.value)]
@@ -292,15 +329,27 @@ func text() -> String:
 
 func details_text(row: Dictionary) -> String:
 	var details: PackedStringArray = []
-	if row.parent_id != 0:
+	for packet: Dictionary in row.get("contributions", []):
+		for origin: Dictionary in packet.sources:
+			var item := _registry.get_item(origin.get("item_id", "")) if _registry != null else null
+			var label := item.display_name if item != null else "来源未明"
+			if not packet.label.is_empty(): label = packet.label + " · " + label
+			var amount := " · %s点" % String.num(packet.total * origin.weight, 2).trim_suffix(".0") if packet.total > 0 else ""
+			details.append("%s%s（%s%%）" % [label, amount, String.num(origin.weight * 100, 1).trim_suffix(".0")])
+	if row.mode == "segment" and row.action_id != 0:
+		for first: Dictionary in rows:
+			if first.action_id == row.action_id:
+				if first.mode != "segment": details.append("起手：%s · %s（%.2f秒）" % [first.source_name, first.event_name, first.at_usec / 1000000.0])
+				break
+	if row.parent_id != 0 and row.parent_id != row.action_id:
 		for original: Dictionary in rows:
 			if original.action_id == row.parent_id:
 				details.append("触发来源：%s · %s（%.2f秒）" % [original.source_name, original.event_name, original.at_usec / 1000000.0])
 				break
 	for effect: Dictionary in row.effects:
-		if effect.kind != "status_applied": continue
+		if effect.kind != "status_applied" or not effect.pool_id: continue
 		for expiry: Dictionary in status_details:
-			if expiry.get("target_id", "") == row.target_id and expiry.status == effect.status and expiry.at_usec >= row.at_usec:
+			if expiry.get("record_pool_id", 0) == effect.pool_id and expiry.get("target_id", "") == row.target_id and expiry.status == effect.status and expiry.at_usec >= row.at_usec:
 				details.append("%s：%.2f秒自然到期" % [effect.status, expiry.at_usec / 1000000.0])
 				break
 	return "\n".join(details)

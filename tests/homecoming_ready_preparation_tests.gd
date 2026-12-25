@@ -43,7 +43,7 @@ func run() -> void:
 		check(state.restore(legacy).is_empty(),"old fixed-length preparation cursor accepted")
 		check(HomecomingQuest.command(state,path,"advance").is_empty() and HomecomingQuest.story(state).active=="preparation_ready" and HomecomingQuest.story(state).line==3,"legacy full cultivation switches to sensing line without early finish")
 	var chained:=source.duplicate(true)
-	chained.quests[HomecomingQuest.ID].merge({"active":"guidance","line":HomecomingQuest.data.scenes.guidance.lines.size()-1,"location":HomecomingQuest.data.home.duplicate(true),"guidance_completed":false},true)
+	chained.quests[HomecomingQuest.ID].merge({"active":"guidance","line":HomecomingQuest.data.legacy_guidance.lines.size()-1,"location":HomecomingQuest.data.home.duplicate(true),"guidance_completed":false},true)
 	check(state.restore(chained).is_empty(),"guidance ending fixture")
 	check(HomecomingQuest.command(state,path,"advance").is_empty() and HomecomingQuest.story(state).active=="preparation_ready" and HomecomingQuest.story(state).line==0,"guidance chains directly into full-cultivation preparation")
 	var invalid:=HomecomingQuest.story(state).duplicate(true)

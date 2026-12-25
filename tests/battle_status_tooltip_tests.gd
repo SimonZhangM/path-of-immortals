@@ -32,6 +32,17 @@ func run() -> void:
 	check(game.simulation.t01.apply_status(owner,"灼烧",3,enemy,0),"apply real debuff")
 	await settle()
 	var grid := ui.ally_panel.status_icons as BattleStatusIcons
+	if DisplayServer.get_name() == "headless":
+		for active in ["生机", "灼烧"]:
+			var live: Control = grid.slots[active]
+			var hover := InputEventMouseMotion.new()
+			hover.position = live.get_global_rect().get_center()
+			root.push_input(hover, true)
+			await process_frame
+			check(live.is_visible_in_tree() and root.gui_get_hovered_control() == live, "active icon hover: " + active)
+		grid.show_all_for_testing = true
+		grid.refresh(owner)
+		await settle()
 	for word: String in grid.slots:
 		var slot: Control = grid.slots[word]
 		var tip := slot._make_custom_tooltip(word) as BattleStatusTooltip

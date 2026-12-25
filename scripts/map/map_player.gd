@@ -8,6 +8,21 @@ var presentation_gender := "male"
 var presentation_level := 1
 var _requested_level := 1
 var _locator: Node2D
+# Optional per-layout draw order for streets that cross at different depths.
+var route_depth: Callable
+
+# This hint only selects artwork. Full save validation and identity restoration
+# still happen in MapLoadoutStore, including recovery of legacy saves.
+static func appearance_hint(snapshot: Dictionary) -> Dictionary:
+	var narrative: Variant = snapshot.get("narrative")
+	var identity: Variant = narrative.get("identity") if narrative is Dictionary else null
+	var female: bool = identity is Dictionary and identity.get("gender") is String and identity.gender == "female"
+	var growth: Variant = snapshot.get("growth")
+	var realm: Variant = growth.get("realm") if growth is Dictionary else null
+	var level := 1
+	if (realm is int or realm is float) and realm >= 0 and realm <= 5 and int(realm) == realm:
+		level += int(realm)
+	return {"gender": "female" if female else "male", "level": level}
 
 static func _available_level(definition: Dictionary, gender: String, requested: int) -> int:
 	# Use the closest supplied lower realm until the next realm's art exists.
@@ -16,15 +31,19 @@ static func _available_level(definition: Dictionary, gender: String, requested: 
 		if levels.get("level%d" % level, {}).has(gender): return level
 	return 1
 
+static func animation_set(definition: Dictionary, gender: String, level: int) -> Dictionary:
+	var selected_level := _available_level(definition, gender, level)
+	if selected_level > 1:
+		return definition.animations_by_level["level%d" % selected_level][gender]
+	return definition.get("animations_by_gender", {}).get(gender, definition.animations)
+
 func configure(definition: Dictionary, gender: String = "male", level: int = 1) -> String:
 	var initial_facing: String = definition.get("initial_facing", "right")
 	if initial_facing not in ["left", "right"]:
 		return "地图角色初始朝向无效：" + initial_facing
 	var selected_gender := "female" if gender == "female" else "male"
 	var selected_level := _available_level(definition, selected_gender, level)
-	var animations: Dictionary = definition.get("animations_by_gender", {}).get(selected_gender, definition.animations)
-	if selected_level > 1:
-		animations = definition.animations_by_level["level%d" % selected_level][selected_gender]
+	var animations := animation_set(definition, selected_gender, selected_level)
 	if not animations.has_all(["idle", "walk", "run"]):
 		return "地图角色动作配置不完整：" + selected_gender
 	var frames := SpriteFrames.new()
@@ -171,6 +190,8 @@ func present(travel: MapTravelState) -> void:
 	if absf(movement.x) > 0.001:
 		flip_h = movement.x < 0
 	position = travel.map_position
+	if route_depth.is_valid():
+		z_index = route_depth.call(travel)
 	var action := "idle" if travel.paused else travel.mode
 	if animation != StringName(action):
 		play(action)

@@ -1,16 +1,20 @@
 """Sync registered enhancement pages from copy, stable branch keys and existing art."""
 import json
 import re
-import sys
 from pathlib import Path
+
+from content_build import batch, options
+
+if __name__ == '__main__':
+    cli = options()
 
 ROOT = Path(__file__).resolve().parents[1]
 COPY = Path("output/imagegen/七系功法_357项强化文案.md")
 SPELL_COPY = Path("output/imagegen/七系功法_56项法术文案.md")
-source = (ROOT / COPY).read_text(encoding="utf-8")
-spell_sections = re.split(r"(?m)^#### ", (ROOT / SPELL_COPY).read_text(encoding="utf-8"))[1:]
-library = json.loads((ROOT / "data/cultivation_library.json").read_text(encoding="utf-8"))
-art_books = json.loads((ROOT / "data/ui/technique_progress_books.json").read_text(encoding="utf-8"))
+source = batch.read_text(ROOT / COPY, encoding="utf-8")
+spell_sections = re.split(r"(?m)^#### ", batch.read_text(ROOT / SPELL_COPY, encoding="utf-8"))[1:]
+library = json.loads(batch.read_text(ROOT / "data/cultivation_library.json", encoding="utf-8"))
+art_books = json.loads(batch.read_text(ROOT / "data/ui/technique_progress_books.json", encoding="utf-8"))
 target = ROOT / "data/ui/technique_enhancement_details.json"
 records = {}
 source_numbers = set()
@@ -19,7 +23,7 @@ synced_choices = 0
 synced_pages = 0
 for book in library["books"]:
     book_id = book["id"]
-    art = json.loads((ROOT / art_books[book_id]["content"].removeprefix("res://")).read_text(encoding="utf-8"))
+    art = json.loads(batch.read_text(ROOT / art_books[book_id]["content"].removeprefix("res://"), encoding="utf-8"))
     assert art["book_id"] == book_id
     body = next(s for s in re.split(r"(?m)^### ", source)[1:] if s.startswith("《" + book["name"] + "》"))
     body = re.split(r"(?m)^## ", body)[0]
@@ -74,8 +78,8 @@ for book in library["books"]:
 assert len(records) == 35 and synced_choices == 357 and synced_pages == 161
 assert source_numbers == set(range(1, 358))
 output = json.dumps(records, ensure_ascii=False, indent=2) + "\n"
-if "--check" in sys.argv:
-    assert target.read_text(encoding="utf-8") == output, "Enhancement snapshot is stale; run this tool without --check."
-else:
-    target.write_text(output, encoding="utf-8")
-print(f"Verified {synced_choices} enhancements across {synced_pages} pages / {len(records)} books, with 56 prerequisite summaries.")
+batch.stage(target, output, encoding="utf-8")
+
+if __name__ == '__main__':
+    batch.finish(cli)
+    print(f"Verified {synced_choices} enhancements across {synced_pages} pages / {len(records)} books, with 56 prerequisite summaries.")

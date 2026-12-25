@@ -121,6 +121,7 @@ func run() -> void:
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","closing"]
 	var merchant: Dictionary = fixture.quests[MerchantRoadQuest.ID]
 	merchant.merge({"accepted_location":RiverQuest.TOWN,"stage":"escorting","town_talk_done":true,"active":"shop_return","line":MerchantRoadQuest.data.scenes.shop_return.lines.size()-1,"location":MerchantRoadQuest.data.shop.duplicate(true),"reward_pending":true},true)
+	fixture.map_location = MerchantRoadQuest.data.shop.duplicate(true)
 	check(state.restore(fixture).is_empty(),"merchant reward fixture")
 	coins = state.spirit_stones
 	check(MerchantRoadQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins+50,"merchant pays fifty through real settlement")
@@ -154,6 +155,7 @@ func run() -> void:
 	fixture.quests[MerchantRoadQuest.ID] = MerchantRoadQuest.initial()
 	fixture.quests[RiverQuest.ID].done.erase("closing")
 	fixture.quests[RiverQuest.ID].merge({"active":"closing","line":1,"location":{"map_id":RiverQuest.TOWN,"point_id":RiverQuest.TOWN+".point.n32"}},true)
+	fixture.map_location = fixture.quests[RiverQuest.ID].location.duplicate(true)
 	check(state.restore(fixture).is_empty(),"main-two closing fixture")
 	check(RiverQuest.command(state,path,"advance").is_empty() and RiverQuest.story(state).reward_pending,"closing pauses for twelve-stone gift")
 	var pending_cash := state.snapshot()

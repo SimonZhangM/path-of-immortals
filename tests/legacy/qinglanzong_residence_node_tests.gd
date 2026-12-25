@@ -2,7 +2,7 @@ extends "res://tests/qingheyuan_tests.gd"
 
 const SECT := "base.map.quyu.qinglanzong"
 const RESIDENCE := SECT+".point.n33"
-const ENTRANCE := SECT+".point.n03"
+const ENTRANCE := SECT+".point.n04"
 const LINK := SECT+".route.r35"
 
 func run() -> void:
@@ -23,19 +23,19 @@ func run() -> void:
 	map.activate_location()
 	var routes: Node=map.content.get_node("Routes")
 	var point: MapRoutePoint=map.content.get_node("Points/N33")
-	var link: MapRoute=routes.get_node("R35_N03_N33")
-	check(map.travel.node_positions.size()==31 and routes.get_child_count()==33,"one residence node and route added")
+	var link: MapRoute=routes.get_node("R35_N04_N33")
+	check(map.travel.node_positions.size()==32 and routes.get_child_count()==33,"sect points and routes retained")
 	check(point.position==Vector2(710,1982) and point.location_note=="我的住所","residence at annotated doorway")
 	check(point.get_node("Sign/RestIcon").texture.atlas.resource_path=="res://assets/map-icon-zijia.webp","reuse town home sign")
 	check(map.sign_tooltip.location_name(point.get_node("Sign"))=="我的住所","existing tooltip reads personal residence name")
-	check(link.route_id==LINK and link.get_node(link.start_point).point_id==ENTRANCE and link.get_node(link.end_point).point_id==RESIDENCE,"new link connects dormitory entrance to residence")
-	check(QinglanDepartureQuest.data.locations.residence.point_id==ENTRANCE,"existing settlement story retains its arrival node")
+	check(link.route_id==LINK and link.get_node(link.start_point).point_id==ENTRANCE and link.get_node(link.end_point).point_id==RESIDENCE,"R35 connects N04 to residence")
+	check(QinglanDepartureQuest.data.locations.residence.point_id==RESIDENCE,"settlement still starts at N33")
 	check(map.event_registry.by_point.get(RESIDENCE)=="base.map_event.qinglanzong.home_rest","approved home service registered")
 	var edges: Array[Dictionary]=[]
 	for route: MapRoute in routes.get_children():
 		var a: MapRoutePoint=route.get_node(route.start_point)
 		var b: MapRoutePoint=route.get_node(route.end_point)
-		edges.append({"id":route.route_id,"from":a.point_id,"to":b.point_id,"curve":route.curve})
+		edges.append({"id":route.route_id,"from":a.point_id,"to":b.point_id,"curve":route.curve,"unopened":route.unopened})
 	var travel:=MapTravelState.new()
 	check(travel.configure(map.travel.node_positions,edges,ENTRANCE,100,180).is_empty(),"runtime graph accepts all curve endpoints")
 	check(travel.adjacency[RESIDENCE].size()==1,"new residence is a single branch")

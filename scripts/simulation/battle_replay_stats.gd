@@ -6,6 +6,7 @@ static var _battle_serial := 0
 var battle_id: int
 var frozen := false
 var result := ""
+var finish_reason := ""
 var duration_usec := 0
 var _items: Dictionary = {}
 var _seen: Dictionary = {}
@@ -27,7 +28,7 @@ func register(teams: Array) -> void:
 			_actor_sides[actor.id] = side
 			for entry: Dictionary in actor.inventory.get_instances():
 				var row := _ensure({"instance_id":entry.instance_id,"item_id":entry.item_id,"owner_id":actor.id,"side":side})
-				row.entry = entry.duplicate(true)
+				row.entry = entry # get_instances() already returns a deep copy.
 				_remember_units(row,entry)
 				row.on_board = true
 
@@ -51,7 +52,7 @@ func item(id: String) -> Dictionary:
 	return _items.get(id, {}).duplicate(true)
 
 func snapshot() -> Dictionary:
-	return {"battle_id":battle_id,"result":result,"duration_usec":duration_usec,"items":_items.duplicate(true),"unassigned_damage":unassigned_damage,"team_metrics":_team_metrics.duplicate(true)}
+	return {"battle_id":battle_id,"result":result,"finish_reason":finish_reason,"duration_usec":duration_usec,"items":_items.duplicate(true),"unassigned_damage":unassigned_damage,"team_metrics":_team_metrics.duplicate(true)}
 
 func _side(origin: Dictionary, event: Dictionary) -> int:
 	var side := int(origin.get("side", -1))
@@ -111,8 +112,9 @@ func _count(event: Dictionary, metric: String, key: String) -> void:
 		_counts[unique] = true
 		row.metrics[metric] = float(row.metrics.get(metric, 0)) + 1
 
-func consume(events: Array[Dictionary]) -> void:
+func consume(events: Array[Dictionary], teams: Array = []) -> void:
 	if frozen: return
+	var finished := false
 	for event: Dictionary in events:
 		var sequence: int = event.get("record_sequence", -1)
 		if sequence >= 0:
@@ -127,10 +129,24 @@ func consume(events: Array[Dictionary]) -> void:
 				if not row.is_empty() and event.has("entry"):
 					row.entry = event.entry.duplicate(true)
 					_remember_units(row,event.entry)
-				_count(event, "rotation", action)
+				var passive: bool = event.get("category", "") == "talisman" and event.get("record_mode", "") == "equipment_event"
+				_count(event, "trigger" if passive else "rotation", action)
 				_add(event, "stamina_spent", event.get("stamina_cost", 0))
 				_add(event, "spirit_spent", event.get("spirit_cost", 0))
+			"cooldown_changed":
+				var seconds := float(event.seconds)
+				if seconds == 0: continue
+				var key := "cooldown_delayed" if seconds > 0 else "cooldown_shortened"
+				# Each emitted delta affects one target. Sequence deduplication above
+				# keeps multi-target actions and repeated deliveries distinct.
+				_count(event, key + "_count", str(sequence))
+				_add(event, key, absf(seconds))
+			"armor_reduced":
+				if event.value > 0: _add(event, "armor_reduced", event.value)
 			"resource_cost":
+				if event.get("hp_cost", 0) > 0: _add(event, "hp_spent", event.hp_cost)
+				if event.has("equipment_action"):
+					_count(event, "rotation" if event.restarts else "trigger", group)
 				_add(event, "stamina_spent", event.get("stamina_cost", 0))
 				_add(event, "spirit_spent", event.get("spirit_cost", 0))
 			"damage", "counter_damage", "status_damage", "toxin_damage", "armor_only", "shield_interrupted":
@@ -150,7 +166,7 @@ func consume(events: Array[Dictionary]) -> void:
 					if event.get("critical", false): _count(event, "attack_crits", group+"/"+target)
 				_count(event, "hits", group+"/"+target)
 				if event.get("critical",false): _count(event,"crits",group+"/"+target)
-				if damage_kind in ["damage_status", "damage_counter"]: _count(event,"trigger",group+"/"+target)
+				if damage_kind in ["damage_status", "damage_counter"] and not event.get("replay_counted_equipment", false): _count(event,"trigger",group+"/"+target)
 			"miss", "immune":
 				_count(event,"misses",group+"/"+target)
 				if event.get("record_mode", "") not in ["dot", "derived"]:
@@ -173,7 +189,8 @@ func consume(events: Array[Dictionary]) -> void:
 				_add(event,"absorbed_"+event.resource,event.value)
 			"replay_shield_discarded": _add(event,"shield_discarded",event.value)
 			"status_failed": _count(event, "status_failed", action+"/"+target+"/"+str(event.get("status", "")))
-			"status_removed": _count(event, "status_removed", action+"/"+target+"/"+str(event.get("status", "")))
+			"status_removed":
+				if event.get("value", 1) > 0: _count(event, "status_removed", action+"/"+target+"/"+str(event.get("status", "")))
 			"resource_drained": _add(event, str(event.resource) + "_drained", float(event.value))
 			"status_applied", "control", "temporary_buff", "attack_primed", "item_passive":
 				var status: String = event.get("status",event.get("label","增益"))
@@ -187,7 +204,9 @@ func consume(events: Array[Dictionary]) -> void:
 				for origin: Dictionary in Attribution.sources(event):
 					var row := _ensure(origin)
 					if not row.is_empty(): row.statuses[status] = true
-			"replay_trigger": _count(event,"trigger",group+"/"+target)
+			"replay_trigger":
+				if event.get("restarts", false): _count(event,"rotation",str(sequence))
+				else: _count(event,"trigger",group+"/"+target)
 			"replay_participants":
 				var row := _ensure(event)
 				if not row.is_empty():
@@ -205,6 +224,11 @@ func consume(events: Array[Dictionary]) -> void:
 						_effect(row, event.get("label", "辅助效果")).unquantified = true
 			"finished":
 				result = event.result
+				finish_reason = event.get("finish_reason", result)
 				duration_usec = event.at_usec
-				frozen = true
-				return
+				finished = true
+				break
+	# Activations describe the historical stack before each use. Reconcile
+	# surviving stacks with the board after the batch, including the last one.
+	if not teams.is_empty(): register(teams)
+	frozen = finished

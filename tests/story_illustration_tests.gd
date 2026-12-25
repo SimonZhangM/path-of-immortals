@@ -104,8 +104,10 @@ func run() -> void:
 			map.dialogue.present(event,event.lines[index],event.line_speakers[index],"dialogue",index)
 			check(map.dialogue.picture.visible,"picture visible "+binding[1])
 			check(map.dialogue.picture.illustration.texture.resource_path=="res://assets/map-event-"+binding[2]+".webp","asset binding "+binding[1])
-			check(map.dialogue.picture.frame.texture.region==Rect2(101,17,1471,907),"shared frame crop "+binding[1])
-			check(map.dialogue.picture._slot==Rect2(62,91,1349,758),"shared image window "+binding[1])
+			var picture: MapEventPicture = map.dialogue.picture
+			check(picture.frame.texture.atlas.resource_path=="res://assets/map-event-picframe-ruyi.png" and picture.frame.texture.region==Rect2(0,0,1672,941),"shared ruyi frame "+binding[1])
+			check(picture._slot==Rect2(41.5,43.5,1590,855.5),"shared gold centerline "+binding[1])
+			check(picture.illustration.material!=null and picture.illustration.material==picture.previous_illustration.material,"both pages clip outer curls "+binding[1])
 			if binding[1] in ["wake","morning","intro","fox_notice","fox_release","medicine","pickup","clinic_arrival"]:
 				await shot(binding[1]+"-1080p")
 		var event := RiverQuest.event("injured")
@@ -122,6 +124,7 @@ func run() -> void:
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","courtyard_check"]
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	clear_altar_spider(fixture)
 	check(state.restore(fixture).is_empty(),"mirror prerequisite fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	await switch_to("wumingjiuci",5)

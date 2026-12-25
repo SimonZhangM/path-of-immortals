@@ -19,9 +19,13 @@ static func command(state: MapLoadoutState, library: NpcDialogueLibrary, action:
 		error = library.journal_error(candidate.narrative.npcs[library.definition.id])
 		if not error.is_empty(): return error
 	QuestState.sync_flags(candidate)
+	if library.definition.id=="base.npc.suqinghe" and action in ["visit","select"]:
+		_record_clinic_meeting(candidate,action,topic)
+	if library.definition.id=="base.npc.hantieshan" and (action=="visit" or (action=="select" and topic=="equipment")):
+		_record_weapon_work(candidate,library)
 	match action:
 		"visit":
-			error = DialogueJournal.visit(candidate.narrative,library,day)
+			error = DialogueJournal.visit(candidate.narrative,library,day,{"resources":context.get("resources",{}),"maxima":context.get("maxima",{}),"explored":candidate.map_visited})
 			if error.is_empty(): DialogueGreetings.arrive(candidate.narrative,library,context,day)
 		"select": error = DialogueJournal.select(candidate.narrative,library,topic,day,candidate.map_visited)
 		"advance": error = DialogueJournal.advance(candidate.narrative,library,day)
@@ -36,6 +40,29 @@ static func command(state: MapLoadoutState, library: NpcDialogueLibrary, action:
 	if error.is_empty() and quest_changed:
 		preload("res://scripts/entry/save_checkpoints.gd").after_action(state,path,"quest_progress")
 	return error
+
+# Only the forge can enhance weapons. The +2 ledger survives selling the item.
+static func _record_weapon_work(state: MapLoadoutState, library: NpcDialogueLibrary) -> void:
+	const FLAG := "base.story.hantieshan.weapon_enhanced_twice"
+	if state.narrative.flags.get(FLAG,false): return
+	var npc: Dictionary = state.narrative.npcs.get(library.definition.id,{})
+	for id: String in npc.get("seen",{}):
+		if id not in npc.done and library.segments.get(id,{}).get("topic","")=="equipment": return
+	for item: String in state.achievements.get("sets",{}).get("enhanced_kinds",{}):
+		if state.records.get(item,{}).get("category","")=="weapon":
+			DialogueConditions.apply_facts(state.narrative,[FLAG])
+			return
+
+# The first visit can still open the reunion. Another visit or a different
+# conversation leaves the medical news unread, but the surprise has passed.
+static func _record_clinic_meeting(state: MapLoadoutState, action: String, topic: String) -> void:
+	if "registration" not in QinglanDepartureQuest.story(state).done: return
+	if state.map_location!=MountainSideQuests.data.quests[MountainSideQuests.QINGHE].scenes.invite.location: return
+	const VISITED := "base.story.suqinghe.return_visit"
+	var flags: Dictionary = state.narrative.flags
+	if (action=="visit" and flags.get(VISITED,false)) or (action=="select" and topic!="chat"):
+		DialogueConditions.apply_facts(state.narrative,[MountainSideQuests.QINGHE_MET])
+	if action=="visit": DialogueConditions.apply_facts(state.narrative,[VISITED])
 
 # Creation screen will pass the two fields directly; never guess surname length.
 static func set_player_name(state: MapLoadoutState, surname: String, given_name: String, path: String) -> String:
@@ -77,6 +104,8 @@ static func set_story_flags(state: MapLoadoutState, flags: Array, path: String) 
 
 static func _publish(state: MapLoadoutState, candidate: MapLoadoutState, path: String) -> String:
 	preload("res://scripts/quests/growth_chronicles.gd").record_new(state.quests, state.narrative, candidate.quests, candidate.narrative, candidate.calendar)
+	# Validate before replacing the working save, including revision overflow.
+	if not DialogueJournal.valid_record(candidate.narrative): return "人物姓名或对话存档无效，原记录保留。"
 	var error := MapLoadoutStore.save(candidate,path)
 	if not error.is_empty(): return error
 	return state.restore(candidate.snapshot())

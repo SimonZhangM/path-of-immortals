@@ -50,6 +50,11 @@ func select_card(card: Control) -> void:
 		_suppressed_key = ""
 	if source == card and is_instance_valid(tooltip): pinned = true
 
+func suppress_item(control: Control, key: String) -> void:
+	_suppressed = control
+	_suppressed_key = key
+	_hover_time = 0.0
+
 func dismiss(suppress_reopen := true) -> void:
 	if suppress_reopen:
 		_suppressed = source

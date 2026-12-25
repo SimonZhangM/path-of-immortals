@@ -1,4 +1,5 @@
 extends ColorRect
+const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 ## Draw the selected book's frame below BookContent. Only the active card owns one.
 
 const PERIOD := 8.0
@@ -59,6 +60,10 @@ func configure(school: String) -> void:
 	blend.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	sparks.material = blend
 	visibility_changed.connect(_sync_processing)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _toggle_particles)
+
+func _toggle_particles(enabled: bool) -> void:
+	sparks.visible = enabled
 	_sync_processing()
 
 func _resize_frame() -> void:
@@ -66,7 +71,7 @@ func _resize_frame() -> void:
 	sparks.queue_redraw()
 
 func _sync_processing() -> void:
-	set_process(is_visible_in_tree())
+	set_process(is_visible_in_tree() and sparks.visible)
 
 func _process(delta: float) -> void:
 	phase = fposmod(phase + delta / PERIOD, 1.0)
@@ -107,8 +112,8 @@ func _draw_motes() -> void:
 		if trailing:
 			sparks.draw_polyline_colors([_orbit(t - 0.018, inset), _orbit(t - 0.009, inset), v],
 				[Color(pale, 0), Color(pale, alpha * 0.18), Color(bright, alpha * 0.60)], radius * 1.1, true)
-		sparks.draw_circle(v, 3.2 * radius, Color(pale, 0.07 * alpha), true, -1, true)
-		sparks.draw_circle(v, radius, Color(bright, alpha * 0.9), true, -1, true)
+		ParticleDot.draw(sparks, v, 3.2 * radius, Color(pale, 0.07 * alpha))
+		ParticleDot.draw(sparks, v, radius, Color(bright, alpha * 0.9))
 		if i % 9 == 0:
 			for dir: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
 				var ray := dir * 4.4 * radius

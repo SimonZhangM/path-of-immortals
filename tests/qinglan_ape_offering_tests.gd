@@ -111,8 +111,14 @@ func run() -> void:
 	reach_choice()
 	await click(row.get_child(1))
 	check(map.encounter_dialog.visible and not map.encounter_dialog.fight_button.disabled,"mouse can also decline")
+	var earlier_rewards := state.battle_rewards.keys()
 	await fight("victory")
-	check(fruits()==2 and map.travel.current_node_id==GUARD and not map.travel.hidden_points.has(CAVE),"victory opens the route without fruit")
+	# The guard can drop the very fruit used for the peaceful route.
+	var expected := 2
+	for receipt in state.battle_rewards:
+		if receipt not in earlier_rewards:
+			expected += state.battle_rewards[receipt].drops.count(FRUIT)
+	check(fruits()==expected and map.travel.current_node_id==GUARD and not map.travel.hidden_points.has(CAVE),"victory opens the route without spending fruit")
 	check(state.encounter_cooldowns[EVENT]==WorldCalendar.current_day(state.calendar)+20,"ordinary victory retains its 20-day deadline")
 	pass_days(19)
 	check(not map.event_state.target_available(GUARD) and not map.travel.shortest_path(GUARD,CAVE).is_empty(),"open through day 19")
@@ -122,15 +128,18 @@ func run() -> void:
 	reach_choice()
 	var rewards := state.battle_rewards.duplicate(true)
 	var before := state.achievements.duplicate(true)
+	var prompt: String = map.dialogue.text_label.get_parsed_text()
 	map.inventory_save_path = directory+"missing/retry.json"
 	await click(row.get_child(0))
-	check(fruits()==2 and row.visible and map.event_state.target_available(GUARD) and map.travel.hidden_points.has(CAVE),"failed save takes nothing and permits retry")
+	check(map.dialogue.error_label.visible and map.dialogue.error_label.text.contains("保存") and map.dialogue.text_label.get_parsed_text()==prompt,"failed offering keeps original prompt and separate error")
+	check(fruits()==expected and row.visible and map.event_state.target_available(GUARD) and map.travel.hidden_points.has(CAVE),"failed save takes nothing and permits retry")
 	map.inventory_save_path = path
 	await click(row.get_child(0))
-	check(fruits()==1 and state.warehouses[HOME].size()==1 and not row.visible,"one loose fruit consumed")
+	expected -= 1
+	check(fruits()==expected and state.warehouses[HOME].size()==1 and not row.visible and not map.dialogue.error_label.visible,"one loose fruit consumed")
 	check(map.dialogue.visible and map.event_state.current_line().contains("接住") and not map.encounter_dialog.visible,"departure without battle")
 	map._answer_offering(true)
-	check(fruits()==1 and state.battle_rewards==rewards,"no duplicate cost or battle loot")
+	check(fruits()==expected and state.battle_rewards==rewards,"no duplicate cost or battle loot")
 	# Saving reconciles playtime. Compare only battle progress and receipts.
 	check(state.achievements.counters.kills==before.counters.kills and state.achievements.counters.flawless_kills==before.counters.flawless_kills,"no kill or flawless kill")
 	check(state.achievements.receipts==before.receipts and state.achievements.sets==before.sets,"no battle or ape achievement credit")
@@ -144,13 +153,16 @@ func run() -> void:
 	MapEventState.begin_session()
 	await switch_to("qinglanshandao",18)
 	pass_days(60)
-	check(fruits()==1 and not map.event_state.target_available(GUARD) and not map.content.get_node("Points/N18/Sign").visible,"peace survives reload and three respawn cycles")
+	check(fruits()==expected and not map.event_state.target_available(GUARD) and not map.content.get_node("Points/N18/Sign").visible,"peace survives reload and three respawn cycles")
 	check(map.event_state.target_available(ROAD+".point.n17"),"other encounters are unaffected")
 	walk(CAVE)
-	check(map.status_header._save_notice.text.contains("暂未开放") and not map.travel.paused and not map.is_exit_open(),"reserved entrance without a fake transfer")
+	var hint: String = map.event_registry.events[EVENT].offering.passage_hint
+	var notice: Label = map.status_header._save_notice
+	check(not hint.strip_edges().is_empty() and notice.is_visible_in_tree() and notice.text == hint, "show configured cave notice")
+	check(not map.travel.paused and not map.is_exit_open(),"reserved entrance without a fake transfer")
 	await shot("entrance")
 	walk(GUARD)
-	check(not map.event_state.is_active() and fruits()==1,"return journey stays clear")
+	check(not map.event_state.is_active() and fruits()==expected,"return journey stays clear")
 	check(map.travel.request_destination(ROAD+".point.n17"),"a legacy save beyond the closure can leave")
 	map.travel.advance(30.0)
 	check(map.travel.current_node_id == ROAD+".point.n17" and not map.travel.request_destination(GUARD),"leaving the cave side never unlocks the entrance")

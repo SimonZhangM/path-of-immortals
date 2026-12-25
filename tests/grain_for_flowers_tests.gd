@@ -124,6 +124,22 @@ func run() -> void:
 		check(map.reward_dialog.visible and not map.reward_dialog.close_button.visible,"only accept on receipt")
 		check(map.reward_dialog.card.quantity_label.text=="+2","receipt previews two flowers")
 		if index==0: await take_picture("receipt")
+		var gift: Dictionary = Q.data.quests[Q.GRAIN].item_reward
+		var pending := state.snapshot()
+		var wrong := pending.duplicate(true)
+		wrong.granted_rewards = wrong.get("granted_rewards", {})
+		wrong.granted_rewards[gift.id] = {"item_id":"base.material.zhixuecao" if index == 0 else gift.item_id, "quantity":1}
+		check(state.restore(wrong) == "", "conflicting old flower receipt loads")
+		var snapshot := state.snapshot()
+		var stamp := FileAccess.get_sha256(path)
+		map._accept_reward()
+		check("记录不符" in map.reward_dialog.error_label.text and map.reward_dialog.visible and state.snapshot() == snapshot and stamp == FileAccess.get_sha256(path), "reject conflicting receipt before completing trade")
+		check(map.can_pause_story(), "flower conflict allows restoring a backup")
+		map._open_system_menu()
+		check(map.is_system_menu_open() and not map.reward_dialog.can_process(), "pause only the conflicting reward")
+		if map.is_system_menu_open(): map.system_menu_controller.close()
+		check(map.reward_dialog.visible and state.snapshot() == snapshot and stamp == FileAccess.get_sha256(path), "no implicit flower acceptance")
+		check(state.restore(pending) == "" and not map.can_pause_story(), "resume valid mandatory flower claim")
 		for plant: String in ["kuaiye","zhixuecao"]:
 			check(state.add_reward({"id":"base.map_reward.test."+plant,"item_id":"base.material."+plant,"quantity":1})=="","seed ordinary bag item")
 		state.set_bag_capacity(state.storage_used_slots()-index)

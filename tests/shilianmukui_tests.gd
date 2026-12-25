@@ -142,6 +142,11 @@ func run() -> void:
 		manager.simulation.t01.damage(manager.party[0],manager.enemies[0],250.0,"钝击","none",0,{"label":"测试攻击"},false,{})
 	manager.simulation.advance(0.1)
 	check(manager.enemies[0].hp==0 and manager.simulation.state.result=="victory","500 real damage produces authoritative victory")
+	var original_enemy_id: String = manager.enemies[0].definition.id
+	manager.enemies[0].definition.id = "base.enemy.huiji_shanlang"
+	var mismatch: String = flow._award_victory()
+	manager.enemies[0].definition.id = original_enemy_id
+	check(not mismatch.is_empty() and "trial_battle" not in manager._durable_snapshot.quests[Departure.ID].done, "substitute cannot pass the timed trial")
 	flow.save_path = output+"/missing/victory.json"
 	flow._record_result()
 	check(not flow.reward_error.is_empty() and "trial_battle" not in manager._durable_snapshot.quests[Departure.ID].done,"failed result save does not publish success")

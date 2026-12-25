@@ -17,8 +17,10 @@ const SaveSession = preload("res://scripts/entry/game_save_session.gd")
 const SaveBrowser = preload("res://scripts/entry/save_browser.gd")
 const SaveMetadata = preload("res://scripts/entry/save_metadata.gd")
 const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
+const CreditsPanel = preload("res://scripts/entry/credits_panel.gd")
 var save_browser: Control
 var settings_panel: Control
+var credits_panel: Control
 var save_catalog_override: RefCounted
 const GAME_SCENE := "res://scenes/maps/session_start.tscn"
 var continue_fallback_path := MapLoadoutStore.DEFAULT_PATH
@@ -35,25 +37,26 @@ var primary_button: TextureButton
 var continue_button: TextureButton
 var exit_button: TextureButton
 var menu_buttons: Array[TextureButton] = []
+var version_shade: TextureRect
 var version_label: Label
 var error_label: Label
 var _config: Dictionary
 var _navigating := false
-var _song := SystemFont.new()
+var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 var _tagline_font := FontVariation.new()
 
 func _ready() -> void:
 	SaveMetadata.stop()
 	preview_save_path = MapLoadoutStore.session_path(PREVIEW_SAVE)
-	get_window().title = "苍澜界 · 测试开始界面"
+	get_window().title = "苍澜界"
 	_config = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
 	_config.background = BackgroundCycle.next_path(_config.get("backgrounds", [_config.background]))
-	_song.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
 	_tagline_font.base_font = _song
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	background = _image("Landscape", load(_config.background))
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_attach_background_effects()
 	left_shade = ColorRect.new()
 	left_shade.name = "LeftShade"
 	left_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,10 +107,30 @@ func _ready() -> void:
 			button.pressed.connect(_exit_game)
 		else:
 			button.pressed.connect(_request_menu.bind(StringName(row.action)))
+	version_shade = TextureRect.new()
+	version_shade.name = "VersionBackdrop"
+	version_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	version_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	version_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	var corner_grad := GradientTexture2D.new()
+	corner_grad.width = 256
+	corner_grad.height = 96
+	corner_grad.fill = GradientTexture2D.FILL_RADIAL
+	corner_grad.fill_from = Vector2(0.88, 0.85)
+	corner_grad.fill_to = Vector2(0.0, 0.0)
+	corner_grad.gradient = Gradient.new()
+	corner_grad.gradient.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+	corner_grad.gradient.colors = PackedColorArray([Color(0.015, 0.03, 0.05, 0.52), Color(0.015, 0.03, 0.05, 0.22), Color(0.015, 0.03, 0.05, 0.0)])
+	version_shade.texture = corner_grad
+	add_child(version_shade)
+	_rect(version_shade, [2080, 1320, 480, 120])
 	version_label = _label(_config.version, self)
 	version_label.name = "Version"
 	version_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	version_label.add_theme_color_override("font_color", Color("d9dfeb"))
+	version_label.add_theme_color_override("font_color", Color("e8edf5"))
+	version_label.add_theme_color_override("font_outline_color", Color(0.015, 0.03, 0.05, 0.82))
+	version_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.85))
+	version_label.add_theme_constant_override("shadow_offset_y", 2)
 	_rect(version_label, _config.version_rect)
 	error_label = _label("", self)
 	error_label.add_theme_color_override("font_color", Color("e5a299"))
@@ -123,6 +146,28 @@ func _ready() -> void:
 	add_child(entrance)
 	entrance.configure(self)
 	_start_music()
+
+func _attach_background_effects() -> void:
+	if _config.background == "res://assets/UI-startbg-haianyuantiao.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_coast.gd").new())
+	elif _config.background == "res://assets/UI-startbg-lingshufeipu.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_tree.gd").new())
+	elif _config.background == "res://assets/UI-startbg-xueyuchengchi.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_snow.gd").new())
+	elif _config.background == "res://assets/UI-startbg-rongyanweijing.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_lava.gd").new())
+	elif _config.background == "res://assets/UI-startbg-yunhaiyiji.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_ruins.gd").new())
+	elif _config.background == "res://assets/UI-startbg-yunhaixiangong.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_palace.gd").new())
+	elif _config.background == "res://assets/UI-startbg-hechuanwangji.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_valley.gd").new())
+	elif _config.background == "res://assets/UI-startbg-tianheshangyu.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_market.gd").new())
+	elif _config.background == "res://assets/UI-startbg-baishacunyueye.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_moon.gd").new())
+	elif _config.background == "res://assets/UI-startbg-diecuifengyunwu.webp":
+		background.add_child(preload("res://scripts/entry/start_menu_peak.gd").new())
 
 func _start_music() -> void:
 	music = EntryMusic.ensure_for(get_tree())
@@ -193,13 +238,24 @@ func _resize_content() -> void:
 		line.custom_minimum_size = Vector2(_config.line_width * scale_factor, 0)
 	tagline_label.add_theme_font_size_override("font_size", maxi(1, roundi(_config.tagline_font_size * scale_factor)))
 	version_label.add_theme_font_size_override("font_size", maxi(1, roundi(_config.version_font_size * scale_factor)))
+	version_label.add_theme_constant_override("outline_size", maxi(2, roundi(3.0 * scale_factor)))
 	error_label.add_theme_font_size_override("font_size", maxi(1, roundi(24 * scale_factor)))
 
 func _request_menu(action: StringName) -> void:
 	if not _allows_menu_input(): return
 	if action == &"load": _open_saves()
 	elif action == &"settings": _open_settings()
+	elif action == &"credits": _open_credits()
 	menu_requested.emit(action)
+
+func _open_credits() -> void:
+	credits_panel = CreditsPanel.new()
+	_set_menu_visible(false)
+	add_child(credits_panel)
+	credits_panel.closed.connect(func():
+		if is_instance_valid(credits_panel): credits_panel.queue_free()
+		credits_panel = null
+		_set_menu_visible(true))
 
 func _open_settings() -> void:
 	settings_panel = SettingsPanel.new()
@@ -227,7 +283,7 @@ func _delete_slot(path: String) -> void:
 	if not error.is_empty(): save_browser.show_error(error)
 
 func _set_menu_visible(shown: bool) -> void:
-	for item: CanvasItem in [logo,tagline,primary_button,version_label]: item.visible = shown
+	for item: CanvasItem in [logo,tagline,primary_button,version_shade,version_label]: item.visible = shown
 	for button in menu_buttons: button.visible = shown
 	continue_button.visible = shown and not SaveSession.resume_path(continue_fallback_path).is_empty()
 	error_label.hide()
@@ -272,7 +328,7 @@ func _begin_journey() -> void:
 	transition.begin(PREPARATION_SCENE, self)
 
 func _allows_menu_input() -> bool:
-	return not _navigating and not is_instance_valid(save_browser) and not is_instance_valid(settings_panel) and (entrance == null or entrance.allows_input())
+	return not _navigating and not is_instance_valid(save_browser) and not is_instance_valid(settings_panel) and not is_instance_valid(credits_panel) and (entrance == null or entrance.allows_input())
 
 func _exit_game() -> void:
 	if _allows_menu_input(): get_tree().quit()

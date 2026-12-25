@@ -50,6 +50,7 @@ func run() -> void:
 		await capture_sample("battle")
 		first.timeline.custom_step(5.0)
 		check(map.growth_feedback==null and map.player.material==null,"end restores appearance")
+		check(map._layer_chime != null and map._layer_chime.playing and map._layer_chime.bus=="Effects","battle-return chime outlives visual")
 	map.set_process(false)
 	map.event_state.cancel_encounter()
 	root.size=Vector2i(2560,1440)
@@ -60,17 +61,25 @@ func run() -> void:
 		raw.growth.progress=0
 		check(state.restore(raw).is_empty(),"restore new layer")
 		map.present_layer_gain(sample[0])
+		check(map._layer_chime==null or not map._layer_chime.playing,"next layer retires previous sound before its first frame")
 		var fx=map.growth_feedback
 		fx.timeline.pause()
 		check(fx.tier==sample[2],"tier follows last crossed boundary")
 		check((fx.rank==null)==(sample[0]==2),"only replace changed phase")
 		if sample[0]==3: check(fx.reward_text=="历练 +50","multiple layers in one notice")
 		fx.animate(1.42)
+		var settings = root.get_node("GameSettings")
+		var initial: bool = settings.value("ui_particles")
+		for enabled in [false, true, initial]:
+			settings.apply_values({"ui_particles": enabled}, false)
+			check(fx.front.visible==enabled and fx.base.visible==enabled and fx.halo.visible==enabled and fx.emblem.visible==enabled, "live particles follow setting")
+			check(fx.title.visible and (fx.rank==null or fx.rank.glows.visible==enabled), "title retained and rank glow follows setting")
 		if sample[0]==9:
 			check(fx.title.position.y>200 and fx.stage_to=="炼气十层","full tenth layer caption")
 			await capture_sample("last")
 		fx.timeline.custom_step(5.0)
 		await process_frame
+		check(map._layer_chime != null and map._layer_chime.playing and map._layer_chime.stream==map.GrowthFeedback.CHIMES[sample[2]],"tier chime on map after visual")
 	var update:=state.snapshot()
 	update.growth.layer=6
 	update.growth.progress=CultivationGrowth.target(update.growth)-1
@@ -102,7 +111,9 @@ func run() -> void:
 			check(disc.text_only and not disc.front.visible and not disc.behind.visible,"leaving training retires both particle layers")
 			disc.timeline.custom_step(5.)
 			check(map.growth_feedback==null,"no second map effect after training")
+			check(map._layer_chime != null and map._layer_chime.playing,"training tail remains on map")
 	map.deactivate_location()
+	check(map._layer_chime != null and not map._layer_chime.playing,"map departure stops the tail")
 	map.queue_free()
 	await settle()
 	print("Cultivation feedback: %d checks, %d failures" % [checks,failures])

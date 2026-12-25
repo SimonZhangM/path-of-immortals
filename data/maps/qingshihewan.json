@@ -1,7 +1,11 @@
 {
   "id": "base.map.quyu.qingshihewan",
   "name": "青石河湾",
-  "exploration": {"enabled": true, "hint_length": 72.0},
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72.0,
+    "progress_excluded_points": ["base.map.quyu.qingshihewan.point.n34"]
+  },
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],

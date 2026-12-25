@@ -138,6 +138,44 @@ func test_dispel(early: bool) -> void:
 	empty.advance(0.000001)
 	check(empty.t01.layers(e,"驱散")==0,"untargeted dispel expires")
 
+func test_held_dispel_and_cleanup() -> void:
+	for at in [1_200_000, 5_999_999, 6_000_000]:
+		var p := actor("test.onset.source")
+		var e := actor("test.onset.target")
+		check(e.inventory.add_item("powder", "base.map_item.detox_powder", Vector2i(5, 5)), "equip antidote")
+		var sim := BattleSimulation.new([p], [e], registry)
+		sim.timeline.set_all(p, false)
+		sim.timeline.set_all(e, false)
+		check(sim.start(), "manual antidote fixture")
+		sim.t01.apply_status(e, "驱散", 2, p, 0)
+		sim.advance(at / 1e6, true)
+		check(sim.timeline.request("powder"), "consume antidote")
+		sim.advance(.999999, true)
+		check(e.toxin_immune_until_usec > sim.state.time_usec, "held dispel waits one full second")
+		sim.advance(.000001, true)
+		var expired: bool = at == 6_000_000
+		check((e.toxin_immune_until_usec > sim.state.time_usec) == expired, "only unexpired held dispel removes immunity")
+		check(sim.t01.layers(e, "驱散") == (0 if expired else 1), "one successful removal costs one layer")
+		sim.timeline.apply_control(e, "weakness", "all", 5_000_000, p.id, sim.state.time_usec)
+		check(sim.request_retreat(), "retreat with live status")
+		sim.advance(3, true)
+		check(sim.state.is_finished() and e.toxin_immune_until_usec == 0 and e.temporary_effects.is_empty(), "no immunity after retreat")
+		var ended := sim.drain_events().filter(func(ev): return ev.get("status") == "虚弱" and ev.get("reason") == "BattleCleanup")
+		check(ended.size() == 1, "weakness cleanup recorded once")
+
+func test_burn_before_first_tick() -> void:
+	for offset in [0.0, .2]:
+		var sim := fixture()
+		var p: PartyMemberState = sim.state.teams[0][0]
+		var e: PartyMemberState = sim.state.teams[1][0]
+		sim.t01.apply_status(e, "灼烧", 1, p, 0)
+		sim.advance(offset, true)
+		sim.t01.apply_status(e, "灼烧", 1, p, sim.state.time_usec)
+		var pool: Dictionary = e.combat_statuses["灼烧"]
+		check(pool.next == 1_000_000 and pool.expires == 11_000_000, "stacking preserves the pending first tick and duration")
+		sim.advance(11.0 - offset, true)
+		check(e.hp == 80 and sim.t01.layers(e, "灼烧") == 0, "ten two-layer ticks, none on expiry")
+
 func test_decay_and_expiry() -> void:
 	for status in ["流血","灼烧"]:
 		var sim := fixture()
@@ -196,6 +234,8 @@ func run() -> void:
 	for early in [false,true]:
 		test_injury(early)
 		test_dispel(early)
+	test_held_dispel_and_cleanup()
+	test_burn_before_first_tick()
 	test_decay_and_expiry()
 	test_immediate_cancellation_and_pause()
 	print("STATUS ONSET: %d checks, %d failures" % [checks,failures.size()])

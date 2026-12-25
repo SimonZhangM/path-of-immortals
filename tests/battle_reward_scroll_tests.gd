@@ -1,6 +1,5 @@
 extends SceneTree
 
-const Reward = preload("res://scripts/ui/battle_reward_dialog.gd")
 var checks := 0
 var failures := 0
 
@@ -40,10 +39,10 @@ func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0, true)
 	root.content_scale_size = Vector2i.ZERO
-	var dialog := Reward.new()
+	var dialog = load("res://scripts/ui/battle_reward_dialog.gd").new()
 	root.add_child(dialog)
 	dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var baseline := MapRewardDialog.new()
+	var baseline = load("res://scripts/map/map_reward_dialog.gd").new()
 	root.add_child(baseline)
 	baseline.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var record := {"id": "base.material.huifu_tooth", "name": "蝠齿", "quality": "下品", "quantity": 1, "icon": "res://assets/item-enemy-huiyifu-fuchi.webp"}

@@ -1,7 +1,6 @@
 extends "res://tests/save_actions_tests.gd"
 const Settings = preload("res://scripts/settings/game_settings.gd")
 const Checkpoints = preload("res://scripts/entry/save_checkpoints.gd")
-const Browser = preload("res://scripts/entry/save_browser.gd")
 var render := false
 
 func key(code: Key) -> void:
@@ -45,24 +44,26 @@ func shaded(baseline: Image, points: Array, name_: String) -> void:
 func run() -> void:
 	create_timer(90).timeout.connect(func(): quit(2))
 	render = OS.get_environment("MENU_OVERLAY_RENDER")=="1"
-	directory = "res://artifacts/menu-overlay/run-%d/" % Time.get_ticks_usec()
-	DirAccess.make_dir_recursive_absolute(directory)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(2560,1440)
 	var service := root.get_node("GameSettings")
 	service.apply_values({"background_pause":false,"background_mute":false})
 	service.set_application_focus(true)
 	AudioServer.set_bus_mute(0,true)
-	var real_paths := [Slots.AUTO_PATH,Slots.quick_path(),Slots.working_path(),"user://manual_save_02.json","user://save_slots.json",Session.INDEX_PATH]
+	var fixture := preload("res://tests/fixtures/isolated_save.gd")
+	var protected_files := fixture.protected_paths()
+	directory = fixture.begin()
+	if directory.is_empty() or protected_files.is_empty(): quit(1); return
 	var before := []
-	for path: String in real_paths: before.append(FileAccess.get_sha256(path))
-	var raw := Files.read(Slots.AUTO_PATH)
-	Slots.auto_path = directory+"auto.json"
-	Session.index_path = directory+"session.json"
-	Session.clear_selection()
-	Files.write(Slots.auto_path,raw)
+	for path in protected_files: before.append(FileAccess.get_sha256(path))
+	var raw := fixture.menu_snapshot()
+	if raw.is_empty() or Files.write(Slots.auto_path,raw) != OK:
+		push_error("Failed to create menu save fixture")
+		quit(1)
+		return
 	var manual := directory+"manual.json"
-	Files.write(manual,raw)
+	raw.save_info.save_kind = "manual"
+	if Files.write(manual,raw) != OK: quit(1); return
 	var catalog := Catalog.new()
 	catalog.legacy_path = Slots.auto_path
 	catalog.index_path = directory+"slots.json"
@@ -77,6 +78,7 @@ func run() -> void:
 	root.add_child(map)
 	current_scene = map
 	check(map.startup_error.is_empty() and map.inventory_save_path==Slots.working_path() and map.inventory_save_path.begins_with(directory),"map uses isolated working save")
+	if not map.startup_error.is_empty(): quit(1); return
 	var controller = load("res://scripts/map/map_save_browser_controller.gd").new()
 	controller.map = map
 	controller.catalog_override = catalog
@@ -137,6 +139,8 @@ func run() -> void:
 	check(browser.selected_index==2 and browser.entries[2].path==manual,"manual row is selected after reopened layout settles")
 	map.loadout.spirit_stones = 4321
 	await click(browser.back_button)
+	check(browser.overwrite_dialog.visible and Files.read(manual).spirit_stones != 4321, "store waits for overwrite confirmation")
+	await click(browser.overwrite_dialog.confirm_button)
 	check(Files.read(manual).spirit_stones==4321,"resized store button still stores selected manual snapshot")
 	Checkpoints.after_action(map.loadout,map.inventory_save_path,"completed_action")
 	browser.refresh()
@@ -148,7 +152,7 @@ func run() -> void:
 	map.system_menu_controller.close()
 	map.queue_free()
 	await settle()
-	var main_browser := Browser.new()
+	var main_browser = load("res://scripts/entry/save_browser.gd").new()
 	main_browser.catalog = catalog
 	root.add_child(main_browser)
 	await settle()
@@ -156,6 +160,8 @@ func run() -> void:
 	check(main_browser.back_button.text=="删除" and main_browser.back_button.size==Vector2(194,50) and main_browser.back_button.get_theme_stylebox("normal").texture.resource_path.ends_with("UI-start-button1.webp"),"start-menu buttons keep original role, size, and artwork")
 	main_browser.queue_free()
 	await settle()
-	for index in real_paths.size(): print("USER FILE OBSERVATION: %s %s" % [real_paths[index],"unchanged" if FileAccess.get_sha256(real_paths[index])==before[index] else "changed by another active game; fixture writes were isolated"])
+	for i in protected_files.size(): check(before[i]==FileAccess.get_sha256(protected_files[i]),"protected file unchanged "+str(i))
 	print("MENU OVERLAY: %d checks; %d failures; %s" % [checks,failures,directory])
-	quit(1 if failures else 0)
+	root.get_node("UiButtonAudio").player.stop()
+	await create_timer(0.15).timeout
+	quit.call_deferred(1 if failures else 0)

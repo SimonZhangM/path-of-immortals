@@ -16,6 +16,7 @@ func _init() -> void:
 
 func make_battle(item_id: String = "", more: Array = []) -> BattleSimulation:
 	var raw := registry.get_character("base.character.chen_yu")
+	raw.board_layout = "base.board.qinglan_6"
 	raw.max_hp = 10000
 	raw.max_stamina = 10000
 	raw.max_spirit = 10000
@@ -24,13 +25,13 @@ func make_battle(item_id: String = "", more: Array = []) -> BattleSimulation:
 		check(player.inventory.add_item("test.item", item_id, Vector2i.ZERO), "equip " + item_id)
 	for row: Array in more:
 		check(player.inventory.add_item(row[0], row[1], row[2]), "equip extra " + row[0])
-	var enemy_raw := registry.get_enemy("base.enemy.wild_dog")
+	var enemy_raw := registry.get_enemy(GameManager.ENEMY_ID)
 	enemy_raw.max_hp = 10000
 	enemy_raw.max_stamina = 10000
 	enemy_raw.max_spirit = 10000
-	enemy_raw.combat_rank = 4
+	enemy_raw.cultivation_rank = "base.cultivation.nascent_soul"
 	var enemy := PartyMemberState.new(enemy_raw, registry)
-	enemy.inventory.add_item("test.claw", "base.weapon.dog_claw", Vector2i.ZERO)
+	check(enemy.inventory.add_item("test.claw", "base.organ.shanlang_claw", Vector2i.ZERO), "equip wolf claw")
 	var sim := BattleSimulation.new([player], [enemy], registry)
 	check(sim.configuration_error.is_empty() and sim.t01 != null, "shared simulation configured")
 	sim.t01.rng.seed = 7
@@ -135,7 +136,7 @@ func test_rules() -> void:
 	var b: PartyMemberState = sim.state.teams[1][0]
 	var rules := sim.t01
 	# Neutral blunt matchup isolates rounding, shield allocation and resonance.
-	b.armor_type_sources = {"test":"轻甲"}
+	b.armor_type_sources = {"test":"灵甲"}
 	check(rules.q(0.15) == 0.2 and rules.q(0.25) == 0.3, "half up decimal ledger")
 	b.barrier = 10
 	var hit := rules.damage(a,b,0.15,"钝击","base.element.none",0,{"kind":"test"},false,{"special":false})
@@ -164,7 +165,7 @@ func test_rules() -> void:
 	b.armor_type_sources = {"test":"轻甲"}
 	b.defense_element = "base.element.metal"
 	hit = rules.damage(a,b,100,"穿刺","base.element.fire",0,{"kind":"active"},true,{"special":false})
-	check(hit.adjusted == 120 and hit.hp_loss == 144, "pierce vs light at shield 120, fire vs metal at HP 144")
+	check(hit.adjusted == 110 and hit.hp_loss == 132, "pierce vs light at shield 110, fire vs metal at HP 132")
 	var pills := make_battle("base.map_item.hemostatic_pill")
 	var p: PartyMemberState = pills.state.teams[0][0]
 	p.hp = 100
@@ -259,17 +260,16 @@ func test_attack_boundaries() -> void:
 	var r := sim.t01
 	var weapon := registry.get_item("base.map_item.qingshi_short_sword")
 	var hit := {"effect":"damage", "value":20, "damage_type":"斩击"}
+	# Qi refining layer ten supplies all ten flame stacks and the debuff capacity.
 	a.set_cultivation_rank("base.cultivation.qi_refining")
-	# Use no resonance for the shield-allocation arithmetic.
-	a.cultivation_rank_id = ""
-	a.definition.combat_rank = 1
+	a.definition.cultivation_layer = 10
 	b.armor_type_sources = {"test":"轻甲"}
 	b.barrier = 50
 	b.armor = 100
 	r.apply_status(a, "附炎", 10, a, 0)
 	r.forced_rolls.assign([0.0, 0.5])
 	r.attack_item(a,b,weapon,hit,0,{"kind":"active"})
-	check(is_equal_approx(b.barrier,40.4) and is_equal_approx(b.armor,77.6), "30% of 32 absorbs 9.6, leaving 22.4 for armor")
+	check(is_equal_approx(b.barrier,41.0) and is_equal_approx(b.armor,79.0), "30% of 30 absorbs 9.0, leaving 21.0 for armor")
 	check(r.layers(a, "附炎") == 0, "flame consumed at launch")
 	b.combat_statuses.clear()
 	r.apply_status(b, "轻灵", 5, b, 0)
@@ -306,7 +306,7 @@ func test_attack_boundaries() -> void:
 	var thunder := make_battle("base.map_item.qingshi_short_sword")
 	var target: PartyMemberState = thunder.state.teams[1][0]
 	var source: PartyMemberState = thunder.state.teams[0][0]
-	target.armor_type_sources = {"test":"轻甲"}
+	target.armor_type_sources = {"test":"灵甲"}
 	target.thunder_shields.assign([1.0,1.0,1.0])
 	thunder.t01.apply_status(target,"雷蕴",10,target,0)
 	target.barrier = 50
@@ -479,6 +479,7 @@ func test_reactive_and_barrier() -> void:
 	var rank_one := make_battle()
 	owner = rank_one.state.teams[0][0]
 	owner.set_cultivation_rank("base.cultivation.qi_refining")
+	owner.definition.cultivation_layer = 10
 	rank_one.t01.apply_status(owner,"雷蕴",25,owner,0)
 	check(owner.thunder_shields == [20.0] and rank_one.t01.layers(owner,"雷蕴") == 10,"batch thunder converts before clamping stored remainder")
 	var water := item_named("寒水珠")

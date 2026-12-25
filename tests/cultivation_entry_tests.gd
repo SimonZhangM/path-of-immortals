@@ -28,6 +28,7 @@ func run() -> void:
 	state.growth = CultivationGrowth.initial(2)
 	state.growth.experience = 150
 	state.spirit_stones = 150
+	state.is_test_save = true # Explicit stage-grant fixture, not a player save.
 	var legacy := state.snapshot()
 	legacy.erase("learning")
 	check(Files.write(save_path,legacy)==OK,"write inventory without embedded or external learning")
@@ -123,6 +124,7 @@ func run() -> void:
 	check(not manager.equip_known_book("base.cultivation_book.metal_04",Vector2i(2,1),true),"battle adjustment also rejects original book")
 	check(manager.party[0].inventory.get_instances().all(func(entry): return manager.registry.get_item(entry.item_id).category != "book"),"no original book remains on battle board")
 	scene.queue_free(); await settle()
+	await _test_wind_target_mode()
 	# Every definition is also built through the actual GameManager entry, using
 	# the same 3x3 board and 50 spirit instead of the simulation test's large pool.
 	var library := CultivationLibrary.new()
@@ -150,3 +152,44 @@ func run() -> void:
 	await settle()
 	print("CULTIVATION ENTRY CHECKS %d; FAILURES %d" % [checks,failures])
 	quit(1 if failures else 0)
+
+func _test_wind_target_mode() -> void:
+	var scene: Node = load("res://scenes/main/cultivation_preview.tscn").instantiate()
+	var manager: GameManager = scene.get_node("GameManager")
+	var ui: Control = scene.get_node("MainUI")
+	manager.preview_spell_id = "base.spell.wind_08"
+	manager.preview_branch = "乘风"
+	manager.enemy_id = "base.enemy.shilianmukui"
+	root.add_child(scene)
+	manager.set_process(false)
+	await settle()
+	var p := manager.party[0]
+	p.inventory = InventoryState.new(manager.registry, p.board.grid_size)
+	check(p.inventory.add_item("preview.spell", manager.preview_spell_id, Vector2i.ZERO), "wind trigger")
+	check(p.inventory.add_item("bow", "base.map_item.hunting_bow", Vector2i(2,0)), "first eligible")
+	check(p.inventory.add_item("spear", "base.map_item.t01_0006", Vector2i(0,2)), "second eligible")
+	manager.restart()
+	manager.start_battle()
+	manager.set_speed(1.0)
+	await settle()
+	var sim := manager.simulation
+	check(ui._wind_button.is_visible_in_tree() and not sim.cultivation.wind_manual, "automatic wind target by default")
+	ui._wind_button.pressed.emit()
+	sim.timeline.set_all(p, false)
+	sim.timeline.set_all(manager.enemies[0], false)
+	sim.advance(8.0)
+	for id in ["bow","spear"]:
+		sim.timeline.change_cd(id, 6_000_000 - sim.timeline.remaining(id), 8_000_000)
+	sim.t01.forced_rolls.assign([0.0, .99, .99])
+	check(manager.activate_manual("preview.spell"), "wind casts before choice")
+	manager._process(2.0)
+	await settle()
+	check(ui._cd_picker.picking and manager.wind_targeting() and sim.clock.time_usec == 8_400_000, "pause exactly at successful application")
+	manager.toggle_pause()
+	check(sim.clock.paused and not manager.can_adjust(), "choice locks ordinary pause and editing")
+	ui._cd_picker.finish("spear")
+	check(not sim.clock.paused and sim.timeline.remaining("spear") == 3_600_000 and sim.timeline.remaining("bow") == 5_600_000, "pick second through the battle UI")
+	manager.restart()
+	check(not manager.wind_targeting() and not manager.simulation.cultivation.wind_manual, "restart clears targeting")
+	scene.queue_free()
+	await settle()

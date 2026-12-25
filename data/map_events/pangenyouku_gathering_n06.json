@@ -7,7 +7,7 @@
   "item_id": "base.material.shiruzhi",
   "presentation": {
     "illustration": "res://assets/tanchuang-caiyao-pangenyouku-dirushixi.png",
-    "description": "岩乳滴落，在石面上积成浅洼。几株石乳芝贴着水洼边缘生长。",
+    "description": "岩乳滴成浅洼，几株石乳芝贴着水洼边缘生长。",
     "notes": {
       "base.gathering.quick": "采下外缘白芝，\n避开湿滑石面。",
       "base.gathering.careful": "沿石隙轻取，\n保持菌盖完整。",

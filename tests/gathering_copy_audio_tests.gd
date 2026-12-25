@@ -29,8 +29,6 @@ func click(button: BaseButton) -> void:
 func run() -> void:
 	create_timer(25).timeout.connect(func(): quit(2))
 	AudioServer.set_bus_mute(0,true)
-	root.content_scale_size = Vector2i.ZERO
-	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	root.size = Vector2i(2560,1440)
 	var audio := root.get_node("UiButtonAudio")
 	audio.click_played.connect(func(): clicks += 1)
@@ -121,8 +119,44 @@ func run() -> void:
 		await settle()
 		await click(dialog.later_button)
 		check(clicks == before+4 and not dialog.visible, "later button sounds once and closes")
+	if DisplayServer.get_name() == "headless":
+		await check_locations(scene)
 	scene.queue_free()
 	await settle()
 	audio.player.stop()
 	print("GATHERING COPY / GLOBAL CLICK: ",checks," checks passed; no player save used")
 	quit()
+
+func check_locations(scene: Control) -> void:
+	var maps: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
+	var ore := MapGatheringDialog.new("res://data/ui/mining_options.json")
+	scene.add_child(ore)
+	ore.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var events := []
+	for id: String in maps.scenes:
+		var path := "res://data/maps/%s.json" % id.get_slice(".",3)
+		var region: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for file: String in region.get("event_files", []):
+			var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(file))
+			if event.get("type") == "gathering": events.append(event)
+	check(not events.is_empty(), "registered gathering points found")
+	for dimensions in [Vector2i(1920,1080), Vector2i(3840,2160)]:
+		root.size = dimensions
+		await settle()
+		for event: Dictionary in events:
+			var record := MapGatheringRewards.record_for(scene.model.records, event.item_id)
+			var dialog: MapGatheringDialog = ore if record.get("category") == "mineral" else scene.dialog
+			dialog.bind_herb(record,scene.model,event.presentation,event.id)
+			dialog.present(event.title)
+			var label := dialog.location_description
+			var factor := dialog._frame_scale()
+			check(event.title.length()==4 and dialog.heading.get_theme_font_size("font_size")==roundi(44*factor), event.id+" four-character title at design size")
+			check(label.get_theme_font_size("font_size")==roundi(23*factor) and not label.text.is_empty() and label.get_line_count()<=label.get_visible_line_count(), event.id+" full description without shrinking")
+			check(dialog.heading.get_rect().end.x<label.position.x and label.get_rect().end.x<dialog.later_button.position.x, event.id+" clear text gaps")
+			check(dialog.method_note.text.is_empty(),event.id+" no stale selection")
+			for index in 3:
+				dialog.select_method(index)
+				var note := dialog.method_note
+				check(not note.text.is_empty() and note.get_line_count()<=note.get_visible_line_count(), event.id+" complete selected method note")
+				check(note.get_rect().end.y < (dialog.FORECAST_FRAME.end.y-dialog.FRAME.position.y)*factor, event.id+" note within frame")
+			dialog.hide()

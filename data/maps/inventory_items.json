@@ -780,7 +780,7 @@
     ],
     "base_stamina_cost": 3,
     "spirit_cost": 0,
-    "cooldown": 7,
+    "cooldown": 6.5,
     "source_location": "t01-08-物品资产主表-260928.xlsx::02_武器!A24",
     "uses_per_unit": 0,
     "subcategory": "弓",
@@ -983,7 +983,7 @@
     "id": "base.map_item.t01_0042",
     "asset_id": "t01.asset.0042",
     "name": "青木枪",
-    "flavor_description": "枪杆青纹盘绕，握在手中，恍若老木仍有生意。",
+    "flavor_description": "枪杆青纹盘绕，握得久了，掌心仿佛沁出一点春意。",
     "category": "weapon",
     "quality": "凡品",
     "quantity": 1,
@@ -1364,14 +1364,14 @@
       {
         "trigger": "on_activate",
         "effect": "damage",
-        "value": 4,
+        "value": 5,
         "damage_type": "穿刺"
       },
       {
         "trigger": "on_activate",
         "effect": "apply_status",
         "status": "流血",
-        "value": 2,
+        "value": 1,
         "target": "enemy",
         "gate": "hp_damage"
       }
@@ -1383,7 +1383,7 @@
     "uses_per_unit": 0,
     "subcategory": "短刃",
     "damage_type": "穿刺",
-    "base_damage": 4,
+    "base_damage": 5,
     "hit_chance": 0.9,
     "art_outline_px": 1,
     "material_tags": [
@@ -1616,7 +1616,7 @@
       "recovery": 1,
       "stamina": 2
     },
-    "equipment_note": "套装：布护臂和布护腿同时与粗布甲紧贴，护甲上限+2。冷却完成，护甲回复+1，且额外恢复2点体力。",
+    "equipment_note": "套装：粗布甲＋布护臂、布护腿。套件需与身甲相邻。\n联动：阵盘成套时，护甲上限额外增加2点，且身甲每次触发额外回复1点护甲，恢复2点体力。",
     "material_tags": [
       "base.material_type.cloth"
     ]
@@ -1654,7 +1654,7 @@
     "armor_capacity": 5,
     "armor_gain": 3,
     "lineage": "t01.lineage.iron_armor",
-    "equipment_note": "套装：铁护臂和铁护腿同时与铁甲紧贴，护甲上限+3。冷却完成，护甲回复+2。",
+    "equipment_note": "套装：铁甲＋铁护臂、铁护腿。套件需与身甲相邻。\n联动：阵盘成套时，护甲上限额外增加3点，且身甲每次触发额外回复2点护甲。",
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.iron"
@@ -1679,6 +1679,11 @@
     "armor_gain": 1,
     "armor_capacity": 1,
     "asset_id": "t01.asset.0012",
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.t01_0011",
+      "capacity": 1,
+      "recovery": 1
+    },
     "element": "base.element.none",
     "rule_version": 1,
     "effects": [
@@ -1692,7 +1697,6 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A8",
     "uses_per_unit": 0,
-    "armor_type": "重甲",
     "material_tags": [
       "base.material_type.iron"
     ]
@@ -1729,7 +1733,6 @@
     "spirit_cost": 0,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A9",
     "uses_per_unit": 0,
-    "armor_type": "轻甲",
     "footprint_override": [
       1,
       1
@@ -1767,7 +1770,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A10",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "轻甲",
     "armor_capacity": 1,
     "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
@@ -1805,7 +1807,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A11",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "轻甲",
     "armor_capacity": 1,
     "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
@@ -1843,7 +1844,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A12",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "重甲",
     "armor_capacity": 1,
     "armor_gain": 1,
     "lineage": "t01.lineage.iron_armor",
@@ -1881,7 +1881,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A13",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "重甲",
     "armor_capacity": 2,
     "armor_gain": 2,
     "lineage": "t01.lineage.iron_armor",
@@ -1893,14 +1892,14 @@
   {
     "id": "base.map_item.t01_0055",
     "asset_id": "t01.asset.0055",
-    "name": "细布衣",
-    "flavor_description": "经纬细密，衣身轻软，针线里藏着不张扬的讲究。",
+    "name": "皮护甲",
+    "flavor_description": "熟皮裁作前后两片，腋下系着活扣，抬手挽弓也不碍事。",
     "category": "armor",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 155,
     "enhancement_level": 0,
-    "icon": "res://assets/item-armor-fp-xibuyi.webp",
+    "icon": "res://assets/item-armor-fp-pihujia.png",
     "card_frame": "res://assets/item-level-level2.webp",
     "footprint_columns": 1,
     "footprint_rows": 2,
@@ -1910,7 +1909,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 5
       }
     ],
     "base_stamina_cost": 0,
@@ -1921,17 +1920,19 @@
     "subcategory": "身甲",
     "armor_type": "轻甲",
     "armor_capacity": 7,
-    "armor_gain": 4,
+    "armor_gain": 5,
     "art_outline_px": 1,
     "material_tags": [
-      "base.material_type.cloth"
+      "base.material_type.leather"
     ],
     "lineage": "base.lineage.travel",
     "link_reward": {
       "capacity": 3,
       "recovery": 1,
       "stamina": 3
-    }
+    },
+    "link_any_slots": 2,
+    "art_status": "用户PNG正式接入（2026-12-19）"
   },
   {
     "id": "base.map_item.t01_0056",
@@ -1953,7 +1954,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 4
       },
       {
         "trigger": "on_activate",
@@ -1972,7 +1973,7 @@
     "subcategory": "身甲",
     "armor_type": "轻甲",
     "armor_capacity": 6,
-    "armor_gain": 3,
+    "armor_gain": 4,
     "lineage": "t01.lineage.cloth_water",
     "art_outline_px": 1,
     "material_tags": [
@@ -1999,7 +2000,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 4
+        "value": 5
       }
     ],
     "base_stamina_cost": 0,
@@ -2010,7 +2011,7 @@
     "subcategory": "身甲",
     "armor_type": "重甲",
     "armor_capacity": 9,
-    "armor_gain": 4,
+    "armor_gain": 5,
     "lineage": "t01.lineage.iron_armor",
     "art_outline_px": 1,
     "material_tags": [
@@ -2038,7 +2039,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 4
       },
       {
         "trigger": "on_attacked",
@@ -2058,7 +2059,7 @@
     "subcategory": "身甲",
     "armor_type": "重甲",
     "armor_capacity": 8,
-    "armor_gain": 3,
+    "armor_gain": 4,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.copper"
@@ -2092,7 +2093,7 @@
       {
         "trigger": "on_activate",
         "effect": "barrier",
-        "value": 3
+        "value": 4
       },
       {
         "trigger": "on_activate",
@@ -2104,7 +2105,7 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 6,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A18",
     "uses_per_unit": 0,
@@ -2159,13 +2160,13 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A19",
     "uses_per_unit": 0,
     "subcategory": "头具",
-    "armor_type": "轻甲",
     "armor_capacity": 2,
     "armor_gain": 1,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.leather"
-    ]
+    ],
+    "lineage": "base.lineage.travel"
   },
   {
     "id": "base.map_item.t01_0061",
@@ -2205,29 +2206,33 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A20",
     "uses_per_unit": 0,
     "subcategory": "头具",
-    "armor_type": "重甲",
-    "armor_capacity": 2,
+    "armor_capacity": 3,
     "armor_gain": 2,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.iron"
-    ]
+    ],
+    "entry_from_capacity": true,
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.t01_0057",
+      "recovery": 1
+    }
   },
   {
     "id": "base.map_item.t01_0062",
     "asset_id": "t01.asset.0062",
-    "name": "木纹冠",
-    "flavor_description": "木纹盘曲如枝，冠中似藏着一季未尽的春意。",
+    "name": "雷纹冠",
+    "flavor_description": "冠心嵌着一枚紫玉，雷雨将至，玉中便有细细的电光游走。",
     "category": "armor",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 162,
     "enhancement_level": 0,
-    "icon": "res://assets/item-armor-fp-muwenguan.webp",
+    "icon": "res://assets/item-armor-fp-leiwenguan.png",
     "card_frame": "res://assets/item-level-level2.webp",
     "footprint_columns": 1,
     "footprint_rows": 1,
-    "element": "base.element.wood",
+    "element": "base.element.thunder",
     "rule_version": 1,
     "effects": [
       {
@@ -2238,27 +2243,35 @@
       {
         "trigger": "on_activate",
         "effect": "apply_status",
-        "status": "生机",
+        "status": "雷蕴",
         "value": 1,
         "target": "self",
         "gate": "always"
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A21",
     "uses_per_unit": 0,
     "subcategory": "头具",
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "art_outline_px": 1,
     "description": "",
     "barrier_capacity": 2,
     "armor_capacity": 0,
     "material_tags": [
-      "base.material_type.spirit_wood"
-    ]
+      "base.material_type.spirit_alloy",
+      "base.material_type.jade",
+      "base.material_type.silk"
+    ],
+    "material_detail": "御灵合金、紫玉与丝带",
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.t01_0059",
+      "barrier_recovery": 2
+    },
+    "material_type": "金属"
   },
   {
     "id": "base.map_item.t01_0063",
@@ -2292,12 +2305,11 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A22",
     "uses_per_unit": 0,
     "subcategory": "头具",
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "art_outline_px": 1,
     "description": "",
@@ -2307,7 +2319,11 @@
       "base.material_type.spirit_alloy",
       "base.material_type.jade",
       "base.material_type.silk"
-    ]
+    ],
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.addition_liufengfayi",
+      "barrier_recovery": 2
+    }
   },
   {
     "id": "base.map_item.t01_0064",
@@ -2347,7 +2363,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A23",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "轻甲",
     "armor_capacity": 2,
     "armor_gain": 1,
     "art_outline_px": 1,
@@ -2359,7 +2374,7 @@
   {
     "id": "base.map_item.t01_0065",
     "asset_id": "t01.asset.0065",
-    "name": "铁护臂",
+    "name": "铁腕甲",
     "flavor_description": "精整铁片扣合小臂，举手间闪过一线凌厉寒芒。",
     "category": "armor",
     "quality": "凡品",
@@ -2393,12 +2408,11 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A24",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "重甲",
     "armor_capacity": 2,
     "armor_gain": 2,
     "lineage": "t01.lineage.iron_armor",
     "art_outline_px": 1,
-    "display_name_override": "铁护臂",
+    "display_name_override": "铁腕甲",
     "material_tags": [
       "base.material_type.iron"
     ]
@@ -2441,7 +2455,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A25",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "轻甲",
     "armor_capacity": 2,
     "armor_gain": 1,
     "lineage": "t01.lineage.cloth_water",
@@ -2483,12 +2496,11 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A26",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "灵甲",
     "armor_capacity": 0,
     "armor_gain": 0,
     "lineage": "t01.lineage.thunder_armor",
@@ -2536,7 +2548,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A27",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "轻甲",
     "armor_capacity": 2,
     "armor_gain": 1,
     "art_outline_px": 1,
@@ -2583,7 +2594,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A28",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "重甲",
     "armor_capacity": 2,
     "armor_gain": 3,
     "lineage": "t01.lineage.iron_armor",
@@ -2629,7 +2639,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A29",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "轻甲",
     "armor_capacity": 2,
     "armor_gain": 2,
     "lineage": "t01.lineage.cloth_water",
@@ -2675,7 +2684,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A30",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "重甲",
     "armor_capacity": 3,
     "armor_gain": 2,
     "art_outline_px": 1,
@@ -2717,29 +2725,29 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A31",
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
-    "armor_type": "轻甲",
     "armor_capacity": 4,
     "armor_gain": 0,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.leather"
-    ]
+    ],
+    "lineage": "base.lineage.travel"
   },
   {
     "id": "base.map_item.t01_0073",
     "asset_id": "t01.asset.0073",
-    "name": "金纹护肩",
-    "flavor_description": "肩甲金纹内敛，转身时才露出一抹锐光。",
+    "name": "木纹护肩",
+    "flavor_description": "老藤紧密交编，里衬熟皮，受过刀斧的藤节又抽出了新芽。",
     "category": "armor",
     "quality": "凡品",
     "quantity": 1,
     "acquired_at": 173,
     "enhancement_level": 0,
-    "icon": "res://assets/item-armor-fp-jinwenhujian.webp",
+    "icon": "res://assets/item-armor-fp-muwenhujian.png",
     "card_frame": "res://assets/item-level-level2.webp",
     "footprint_columns": 1,
     "footprint_rows": 1,
-    "element": "base.element.metal",
+    "element": "base.element.wood",
     "rule_version": 1,
     "effects": [
       {
@@ -2750,7 +2758,7 @@
       {
         "trigger": "on_attacked",
         "effect": "apply_status",
-        "status": "反锋",
+        "status": "生机",
         "value": 2,
         "target": "self",
         "gate": "always",
@@ -2763,13 +2771,20 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A32",
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
-    "armor_type": "重甲",
     "armor_capacity": 3,
     "armor_gain": 2,
     "art_outline_px": 1,
     "material_tags": [
-      "base.material_type.metal"
-    ]
+      "base.material_type.rattan",
+      "base.material_type.leather"
+    ],
+    "material_detail": "藤编与皮革",
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.addition_qingtengjia",
+      "recovery": 2
+    },
+    "material_type": "木质"
   },
   {
     "id": "base.map_item.t01_0074",
@@ -2803,7 +2818,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A33",
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "art_outline_px": 1,
     "description": "",
@@ -2850,14 +2864,14 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A34",
     "uses_per_unit": 0,
     "subcategory": "盾",
-    "armor_type": "轻甲",
     "armor_capacity": 3,
     "armor_gain": 3,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.wood",
       "base.material_type.iron"
-    ]
+    ],
+    "shield_reflect": 0.05
   },
   {
     "id": "base.map_item.t01_0076",
@@ -2897,13 +2911,13 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A35",
     "uses_per_unit": 0,
     "subcategory": "盾",
-    "armor_type": "重甲",
     "armor_capacity": 4,
     "armor_gain": 3,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.iron"
-    ]
+    ],
+    "shield_reflect": 0.05
   },
   {
     "id": "base.map_item.t01_0077",
@@ -2942,13 +2956,13 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A36",
     "uses_per_unit": 0,
     "subcategory": "盾",
-    "armor_type": "轻甲",
     "armor_capacity": 3,
     "armor_gain": 3,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.wood"
-    ]
+    ],
+    "shield_reflect": 0.05
   },
   {
     "id": "base.map_item.t01_0078",
@@ -2973,7 +2987,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A37",
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
-    "armor_type": "重甲",
     "armor_capacity": 6,
     "armor_gain": 0,
     "art_outline_px": 1,
@@ -2988,12 +3001,12 @@
     "name": "燎火护臂",
     "flavor_description": "臂甲暗红，挥动间热意渐起，如余火重新见风。",
     "category": "armor",
-    "quality": "凡品",
+    "quality": "良品",
     "quantity": 1,
     "acquired_at": 179,
     "enhancement_level": 0,
     "icon": "res://assets/item-armor-fp-liaohuohubi.webp",
-    "card_frame": "res://assets/item-level-level2.webp",
+    "card_frame": "res://assets/item-level-level3.webp",
     "footprint_columns": 1,
     "footprint_rows": 1,
     "element": "base.element.fire",
@@ -3002,13 +3015,13 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 1
+        "value": 2
       },
       {
         "trigger": "on_activate",
         "effect": "apply_status",
         "status": "附炎",
-        "value": 1,
+        "value": 2,
         "target": "self",
         "gate": "always"
       }
@@ -3016,16 +3029,18 @@
     "base_stamina_cost": 0,
     "spirit_cost": 0,
     "cooldown": 3,
-    "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A38",
+    "source_location": "docs/四套属性防具设计.md::燎火护臂",
     "uses_per_unit": 0,
     "subcategory": "护具·臂",
-    "armor_type": "轻甲",
-    "armor_capacity": 2,
-    "armor_gain": 1,
+    "armor_capacity": 4,
+    "armor_gain": 2,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.cloth"
-    ]
+    ],
+    "hp_cost": 0,
+    "required_use_realm_order": 1,
+    "lineage": "base.lineage.liaohuo"
   },
   {
     "id": "base.map_item.t01_0080",
@@ -3059,12 +3074,11 @@
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A39",
     "uses_per_unit": 0,
     "subcategory": "护具·腿",
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "lineage": "t01.lineage.thunder_armor",
     "art_outline_px": 1,
@@ -3113,13 +3127,16 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A40",
     "uses_per_unit": 0,
     "subcategory": "护具·肩",
-    "armor_type": "重甲",
     "armor_capacity": 3,
     "armor_gain": 1,
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.metal"
-    ]
+    ],
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.t01_0058",
+      "recovery": 2
+    }
   },
   {
     "id": "base.map_item.t01_0082",
@@ -3153,7 +3170,6 @@
     "source_location": "t01-08-物品资产主表-260928.xlsx::03_防具!A41",
     "uses_per_unit": 0,
     "subcategory": "护具·腰",
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "art_outline_px": 1,
     "description": "",
@@ -3830,7 +3846,7 @@
     "effects": [],
     "base_stamina_cost": 0,
     "spirit_cost": 0,
-    "cooldown": 0,
+    "cooldown": 10,
     "source_location": "t01-08-物品资产主表-260928.xlsx::04_法器!A21",
     "uses_per_unit": 0,
     "subcategory": "法器",
@@ -3838,7 +3854,14 @@
     "art_outline_px": 1,
     "material_tags": [
       "base.material_type.iron"
-    ]
+    ],
+    "first_ready": true,
+    "equipment_rules": {
+      "op": "reserve",
+      "action": "guard_hp",
+      "threshold": 0.5,
+      "power": 10
+    }
   },
   {
     "id": "base.map_item.t01_0095",
@@ -5158,7 +5181,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "细金纹藏于剑脊，灵息入刃，锋芒才醒。",
-    "description": "以灵力驱动的窄刃铁剑。\n基础伤害10。\n冷却5.5秒。\n每次触发消耗2灵力。",
+    "description": "以灵力驱动的窄刃铁剑。\n基础伤害10。\n每次触发消耗2灵力。\n冷却5.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 10,
     "damage_type": "斩击",
@@ -5205,7 +5228,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "厚石为首，沉木作柄，落处如山根轻震。",
-    "description": "石制重锤，出手缓慢而沉重。\n基础伤害30。\n冷却10秒。\n每次触发消耗6体力。",
+    "description": "石制重锤，出手缓慢而沉重。\n基础伤害30。\n每次触发消耗6体力。\n冷却10秒。",
     "waste_on_insufficient": true,
     "base_damage": 30,
     "damage_type": "钝击",
@@ -5229,11 +5252,11 @@
       {
         "trigger": "on_activate",
         "effect": "barrier",
-        "value": 6
+        "value": 7
       }
     ],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "hp_cost": 0,
     "cooldown": 6,
     "source_location": "equipment-master-review-2026-11-15::03",
@@ -5250,7 +5273,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "衣上水纹循息明灭，薄薄一袭，也能护住周身。",
-    "description": "定期恢复普通灵盾，已满时不累积。\n灵盾上限+8。\n每次恢复6普通灵盾。\n冷却6秒。\n每次触发消耗1灵力。",
+    "description": "防护：灵盾上限增加8点。 每次触发提供7点灵盾。\n上阵：首次上阵按每轮回盾量计算，灵甲全额，轻甲和重甲一半，无甲不提供。\n特性：自身灵盾未满时才触发。\n套装：引灵法衣＋引泉护袖、引泉护履。套件需与身甲相邻。\n联动：阵盘成套时，灵盾上限额外增加4点，且身甲每次触发额外回复2点灵盾。\n冷却：6秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 0,
     "armor_type": "灵甲",
@@ -5270,12 +5293,12 @@
     "id": "base.map_item.expansion_xingyunhutui",
     "name": "行云护腿",
     "category": "armor",
-    "quality": "凡品",
+    "quality": "良品",
     "quantity": 1,
     "acquired_at": 304,
     "enhancement_level": 0,
     "icon": "res://assets/item-armor-fp-xingyunhutui.webp",
-    "card_frame": "res://assets/item-level-level2.webp",
+    "card_frame": "res://assets/item-level-level3.webp",
     "footprint_columns": 1,
     "footprint_rows": 1,
     "element": "base.element.wind",
@@ -5291,7 +5314,7 @@
     "grant_on_start": false,
     "material_type": "皮质",
     "material_detail": "熟皮为主；纤维绑带为辅",
-    "required_use_realm_order": 0,
+    "required_use_realm_order": 1,
     "material_tags": [
       "base.material_type.leather",
       "base.material_type.fiber"
@@ -5300,15 +5323,15 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "皮面轻韧，束带贴腿，踏石过涧少一分牵绊。",
-    "description": "闪避提高3个百分点；同件只取最高值。\n护甲上限+2。",
+    "description": "防护：护甲上限增加4点。\n特性：自身闪避提高4个百分点；同件只取最高值。\n套装：行云甲＋行云护臂、行云护腿。套件需与身甲相邻。",
     "waste_on_insufficient": true,
-    "armor_capacity": 2,
-    "armor_type": "轻甲",
+    "armor_capacity": 4,
     "armor_gain": 0,
     "equipment_rules": {
       "op": "passive",
-      "evasion": 0.03
-    }
+      "evasion": 0.04
+    },
+    "lineage": "base.lineage.xingyun"
   },
   {
     "id": "base.map_item.expansion_canglingpei",
@@ -5344,7 +5367,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "玉腹留空，似藏一泓未动的清泉。",
-    "description": "战斗中灵力上限提高20，不补充当前灵力；同件只取最高值。",
+    "description": "上限：战斗中灵力上限增加20点，当前灵力不变。同件只取最高值。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "equipment_rules": {
@@ -5387,7 +5410,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "拭去镜上尘，也拭去出手前一瞬犹疑。",
-    "description": "自主武器攻击命中提高6个百分点；同件只取最高值。",
+    "description": "特性：武器自主攻击时，命中提高6个百分点。同件只取最高值。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "equipment_rules": {
@@ -5436,7 +5459,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "刃锋不自行燃烧，却能借敌身余焰再进一寸。",
-    "description": "攻击处于灼烧中的敌人时，本次伤害提高25%。\n基础伤害12。\n冷却5.5秒。\n每次触发消耗3体力、1灵力。",
+    "description": "攻击处于灼烧中的敌人时，本次伤害提高25%。\n基础伤害12。\n每次触发消耗3体力、1灵力。\n冷却5.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 12,
     "damage_type": "斩击",
@@ -5471,7 +5494,7 @@
       }
     ],
     "base_stamina_cost": 5,
-    "spirit_cost": 1,
+    "spirit_cost": 2,
     "hp_cost": 0,
     "cooldown": 8.5,
     "source_location": "equipment-master-review-2026-11-15::08",
@@ -5489,14 +5512,14 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "三环束锋，三度递进，沉劲尽在最后一送。",
-    "description": "每第三次自主攻击，伤害提高50%。未命中也计次，未能发动不计次。\n基础伤害22。\n冷却8.5秒。\n每次触发消耗5体力、1灵力。",
+    "description": "每命中3次，第3次伤害提高50%。未命中不计次数。\n基础伤害22。\n每次触发消耗5体力、2灵力。\n冷却8.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 22,
     "damage_type": "穿刺",
     "hit_chance": 0.9,
     "equipment_rules": {
       "op": "attack_bonus",
-      "condition": "every_n",
+      "condition": "every_n_hits",
       "count": 3,
       "ratio": 0.5
     }
@@ -5542,7 +5565,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "弓梢玉扣应着邻器微鸣，弦上便多一分稳劲。",
-    "description": "每相邻一件法器，伤害提高10%，最多计2件。\n基础伤害15。\n冷却7秒。\n每次触发消耗3体力、1灵力。",
+    "description": "每相邻1件可用法器，此弓伤害提高10%，最多提高20%。同一件法器贴住多格也只计1次。\n基础伤害15。\n每次触发消耗3体力、1灵力。\n冷却7秒。",
     "waste_on_insufficient": true,
     "base_damage": 15,
     "damage_type": "穿刺",
@@ -5594,7 +5617,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "层层磐片覆在胸前，危急时反而咬合得更紧。",
-    "description": "发动前护甲低于上限25%时，本次回甲量提高50%。\n护甲上限+24。\n每次恢复8护甲。\n冷却8秒。",
+    "description": "防护：护甲上限增加24点。 每次触发提供8点护甲。 触发前护甲低于上限的25%时，本次提供的护甲量提高50%。\n上阵：首次上阵按每轮回甲量计算，重甲全额，轻甲和灵甲一半，无甲不提供。\n冷却：7秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 24,
     "armor_type": "重甲",
@@ -5640,10 +5663,9 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "盾面留痕，铁棘藏锋，守住一步，也还人一步。",
-    "description": "冷却完成后待发。受到敌人主动攻击命中且双方仍存活时，反击造成10无属性钝击伤害。反击后重开冷却。\n护甲上限+8。\n冷却8秒。\n每次触发消耗2体力。",
+    "description": "防护：护甲上限增加8点。\n攻击：受到敌方主动攻击命中且双方仍存活时，对攻击者反击10点无属性钝击伤害。\n特性：冷却结束时储能，最多储存1次。受到敌方主动攻击后消耗1次储能，反弹本次护甲和气血实际损失总和的10%。\n消耗：反击每次触发消耗2点体力。\n冷却：5秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 8,
-    "armor_type": "重甲",
     "armor_gain": 0,
     "prepared": true,
     "damage_type": "钝击",
@@ -5654,7 +5676,8 @@
       "action": "counter",
       "power": 10,
       "prepared": true
-    }
+    },
+    "shield_reflect": 0.1
   },
   {
     "id": "base.map_item.expansion_yaoluohuwan",
@@ -5690,10 +5713,9 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "药线绕腕，温意随脉，将入口药力护成一层安稳。",
-    "description": "实际使用丹药后回复3护甲。同名共用6秒冷却，入阵后先等6秒；满甲也消耗机会。\n护甲上限+4。",
+    "description": "防护：护甲上限增加4点。 使用丹药后，提供3点护甲。\n冷却：3秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 4,
-    "armor_type": "轻甲",
     "armor_gain": 0,
     "equipment_rules": {
       "op": "listener",
@@ -5747,7 +5769,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "息急时温，息平时静，小佩替行路人留一口余力。",
-    "description": "体力低于35%时自动恢复，最多恢复至体力上限的2/3；未满足条件时保持待发。\n每次恢复16体力。\n冷却8秒。\n每次触发消耗1灵力。",
+    "description": "恢复：每次触发为自身恢复16点体力，最多恢复至上限的2/3。\n特性：体力低于上限的35%时才触发。\n消耗：每次触发消耗1点灵力。\n冷却：8秒。",
     "waste_on_insufficient": false,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -5791,7 +5813,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "一声清越，散去心头沉重，余音便止。",
-    "description": "冷却完成后，自动移除自身虚弱。没有虚弱或灵力不足时保持待发。\n冷却10秒。\n每次触发消耗2灵力。",
+    "description": "净化：冷却结束后，自动移除虚弱。\n消耗：每次触发消耗2点灵力。\n冷却：10秒。",
     "waste_on_insufficient": false,
     "artifact_role": "utility",
     "equipment_rules": {
@@ -5841,7 +5863,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "瓶口承清露，邻木添生意，半瓶也有润物之功。",
-    "description": "每相邻一件木属性器具，额外回复4气血，最多计2件。法术、书籍不计。\n每次恢复6气血。\n冷却8秒。\n每次触发消耗1灵力。",
+    "description": "恢复：每次触发为自身恢复6点气血。 相邻的木属性器具每件可额外恢复4点气血，最多计2件。\n消耗：每次触发消耗1点灵力。\n冷却：8秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -5893,7 +5915,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "荆柄缠着暗红细槽，刃上饮过的血，似还留着余温。",
-    "description": "自主攻击命中后回复2气血，每次攻击只触发一次。\n基础伤害4。\n冷却4.5秒。\n每次触发消耗1体力。",
+    "description": "每击命中为自身恢复2点气血。无需伤及敌方气血。\n基础伤害4。\n每次触发消耗1体力。\n冷却4.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 4,
     "damage_type": "穿刺",
@@ -5931,7 +5953,7 @@
     "cooldown": 2.5,
     "source_location": "equipment-master-review-2026-11-15::17",
     "uses_per_unit": 0,
-    "subcategory": "刀",
+    "subcategory": "佩刀",
     "grant_on_start": false,
     "material_type": "金属",
     "material_detail": "窄钢刀身、短木柄",
@@ -5944,7 +5966,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "刃窄柄短，藏得住锋芒，藏不住出手时的一线冷光。",
-    "description": "轻巧窄刃，适合紧凑阵盘。\n基础伤害4。\n冷却2.5秒。\n每次触发消耗1体力。",
+    "description": "轻巧窄刃，适合紧凑阵盘。\n基础伤害4。\n每次触发消耗1体力。\n冷却2.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 4,
     "damage_type": "斩击",
@@ -5991,7 +6013,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "深纹凿入顽石，握时无声，落下却叫人心头一沉。",
-    "description": "命中后有20%概率使敌人虚弱5秒，伤害降低20%；不叠加。\n基础伤害7。\n冷却7秒。\n每次触发消耗2体力。",
+    "description": "命中后有20%概率使敌方虚弱5秒。\n基础伤害7。\n每次触发消耗2体力。\n冷却7秒。",
     "waste_on_insufficient": true,
     "base_damage": 7,
     "damage_type": "钝击",
@@ -6042,15 +6064,16 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "木芯裹铁，盾纹如闭门，持盾的人便是门后最后一道关。",
-    "description": "战前上阵时获得5护甲，同件初甲只取最高值。此后每件独立周期回甲，战内换入不补初甲。\n护甲上限+8。\n每次恢复2护甲。\n冷却12秒。",
+    "description": "防护：护甲上限增加8点。 每次触发提供3点护甲。\n上阵：开战时，直接提供16点护甲。\n特性：冷却结束时储能，最多储存1次。受到敌方主动攻击后消耗1次储能，反弹本次护甲和气血实际损失总和的5%。\n冷却：5秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 8,
-    "armor_type": "重甲",
     "armor_gain": 3,
     "equipment_rules": {
       "op": "opening_armor",
+      "per_instance": true,
       "power": 16
-    }
+    },
+    "shield_reflect": 0.05
   },
   {
     "id": "base.map_item.expansion_xuanshajin",
@@ -6086,10 +6109,9 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "玄纱轻得拢不住风，细密经纬里却藏着护身的心思。",
-    "description": "承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。\n灵盾上限+3。",
+    "description": "防护：灵盾上限增加3点。\n特性：承受的法术型直接攻击伤害降低8%；不减少持续跳伤，同件只取最高值。",
     "waste_on_insufficient": true,
     "armor_capacity": 0,
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "barrier_capacity": 3,
     "equipment_rules": {
@@ -6138,7 +6160,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "砚底不见墨，唯有细砾微明，似将一片山土磨入其中。",
-    "description": "以石砚中蕴藏的土灵攻击敌人。\n基础伤害12。\n冷却5秒。\n每次触发消耗2灵力。",
+    "description": "以石砚中蕴藏的土灵攻击敌人。\n基础伤害12。\n每次触发消耗2灵力。\n冷却5秒。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 12,
@@ -6186,7 +6208,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "铜座斑驳，玉芯赤亮，一点灯火也有灼人的脾气。",
-    "description": "以灵力点燃赤髓，发出火属性攻击。\n基础伤害6。\n冷却2.5秒。\n每次触发消耗1灵力。",
+    "description": "以灵力点燃赤髓，发出火属性攻击。\n基础伤害6。\n每次触发消耗1灵力。\n冷却2.5秒。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 6,
@@ -6234,7 +6256,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "暗红陶腹不盛酒，壶口一缕灵息，带着难散的血腥。",
-    "description": "消耗气血恢复灵力。灵力已满或扣除后无法存活时不发动。\n每次恢复10灵力。\n冷却8秒。\n每次触发消耗4气血。",
+    "description": "恢复：每次触发为自身恢复10点灵力。\n特性：灵力未满且气血高于4点时才触发。消耗气血不视为伤害。\n消耗：每次触发消耗4点气血。\n冷却：8秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -6260,7 +6282,7 @@
     "base_stamina_cost": 0,
     "spirit_cost": 0,
     "hp_cost": 0,
-    "cooldown": 0,
+    "cooldown": 12,
     "source_location": "equipment-master-review-2026-11-15::24",
     "uses_per_unit": 0,
     "subcategory": "璧",
@@ -6275,13 +6297,16 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "浅纹一圈圈收进玉里，像静水岸边留下的旧波痕。",
-    "description": "普通灵盾上限提高10，不产生当前灵盾；同件只取最高值。",
-    "waste_on_insufficient": true,
+    "description": "防护：普通灵盾为0时，提供6点灵盾。开战即可触发。\n上限：灵盾上限增加10点。\n冷却：12秒。",
+    "waste_on_insufficient": false,
     "artifact_role": "defense",
     "equipment_rules": {
-      "op": "passive",
-      "barrier_capacity": 10
-    }
+      "op": "reserve",
+      "action": "barrier",
+      "barrier_capacity": 10,
+      "power": 6
+    },
+    "first_ready": true
   },
   {
     "id": "base.map_item.expansion_fuxilu",
@@ -6324,7 +6349,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "小炉温温，清气缓出，疲乏时靠近些，呼吸也舒展几分。",
-    "description": "消耗灵力恢复体力，体力已满时不发动。\n每次恢复4体力。\n冷却6秒。\n每次触发消耗1灵力。",
+    "description": "恢复：每次触发为自身恢复4点体力。\n特性：体力未满时才触发。\n消耗：每次触发消耗1点灵力。\n冷却：6秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -6355,7 +6380,7 @@
       }
     ],
     "base_stamina_cost": 4,
-    "spirit_cost": 1,
+    "spirit_cost": 2,
     "hp_cost": 0,
     "cooldown": 6.5,
     "source_location": "equipment-master-review-2026-11-15::26",
@@ -6373,7 +6398,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "一脊隔开寒暖，两道锋光并行，水火在刃上各守半寸。",
-    "description": "一次攻击依次造成水、火伤害各8。共用一次命中与暴击判定。\n冷却6.5秒。\n每次触发消耗4体力、1灵力。",
+    "description": "一次攻击依次造成水、火伤害各8。共用一次命中与暴击判定。\n每次触发消耗4体力、2灵力。\n冷却6.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 16,
     "damage_type": "斩击",
@@ -6407,7 +6432,7 @@
       }
     ],
     "base_stamina_cost": 5,
-    "spirit_cost": 1,
+    "spirit_cost": 2,
     "hp_cost": 0,
     "cooldown": 8,
     "source_location": "equipment-master-review-2026-11-15::27",
@@ -6425,7 +6450,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "长杆笔直，锋尖轻扬，狭路尽头也容得下一枪。",
-    "description": "位于阵盘边缘时，伤害提高20%。\n基础伤害21。\n冷却8秒。\n每次触发消耗5体力、1灵力。",
+    "description": "此枪任一格贴着阵盘边缘时，伤害提高20%。\n基础伤害21。\n每次触发消耗5体力、2灵力。\n冷却8秒。",
     "waste_on_insufficient": true,
     "base_damage": 21,
     "damage_type": "穿刺",
@@ -6477,15 +6502,14 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "弓梢回曲，余弦犹颤，一箭落空，握弓的手却未松开。",
-    "description": "未命中后，下次自身冷却缩短2秒，不叠加；不受外部冷却快慢调整，仍会受冻结、禁用等控制。\n基础伤害14。\n冷却7秒。\n每次触发消耗3体力、1灵力。",
+    "description": "未命中后，下次自身冷却缩短3秒，可叠加。\n基础伤害14。\n每次触发消耗3体力、1灵力。\n冷却7秒。",
     "waste_on_insufficient": true,
     "base_damage": 14,
     "damage_type": "穿刺",
     "hit_chance": 0.9,
-    "reject_external_cd": true,
     "equipment_rules": {
       "op": "miss_next_cd",
-      "seconds": 2
+      "seconds": 3
     }
   },
   {
@@ -6511,7 +6535,7 @@
       }
     ],
     "base_stamina_cost": 4,
-    "spirit_cost": 1,
+    "spirit_cost": 2,
     "hp_cost": 0,
     "cooldown": 8,
     "source_location": "equipment-master-review-2026-11-15::29",
@@ -6529,7 +6553,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "厚锋沉沉，斧面少有花饰，只认甲片接缝处的一线寒光。",
-    "description": "攻击前敌人有护甲时，本次伤害提高40%。\n基础伤害18。\n冷却8秒。\n每次触发消耗4体力、1灵力。",
+    "description": "攻击前敌人有护甲时，本次伤害提高40%。\n基础伤害18。\n每次触发消耗4体力、2灵力。\n冷却8秒。",
     "waste_on_insufficient": true,
     "base_damage": 18,
     "damage_type": "斩击",
@@ -6582,7 +6606,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "锤首浑圆如鼓，雷纹伏在铜铁间，待一声闷响唤醒。",
-    "description": "自主施放功法法术后充能一次，下次自主锤击伤害提高40%。充能不叠加，未命中也消耗。\n基础伤害14。\n冷却7.5秒。\n每次触发消耗3体力、1灵力。",
+    "description": "主动施放法术，可获得1次充能，下一击伤害提高40%。充能不叠加，未命中不消耗。\n基础伤害14。\n每次触发消耗3体力、1灵力。\n冷却7.5秒。",
     "waste_on_insufficient": true,
     "base_damage": 14,
     "damage_type": "钝击",
@@ -6627,7 +6651,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "铁鳞层叠，锋缘内敛，衣上旧痕藏着攻守之间的分寸。",
-    "description": "自主武器攻击命中并暴击后回复6护甲；同名共用6秒冷却，入阵后先等6秒。\n护甲上限+20。",
+    "description": "防护：护甲上限增加20点。 武器自主攻击命中后，提供6点护甲。\n冷却：7秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 20,
     "armor_type": "重甲",
@@ -6656,7 +6680,7 @@
     "rule_version": 1,
     "effects": [],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "hp_cost": 0,
     "cooldown": 0,
     "source_location": "equipment-master-review-2026-11-15::32",
@@ -6674,10 +6698,9 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "雨线织入浅蓝袖口，灵息拂过时，仿佛檐下细雨初歇。",
-    "description": "自主施放功法法术后恢复3普通灵盾；同名共用6秒冷却，入阵后先等6秒。\n灵盾上限+4。\n每次触发消耗1灵力。",
+    "description": "防护：灵盾上限增加4点。 主动施放功法法术后，提供3点灵盾。\n套装：听雨袍＋听雨袖、雨纹护腿。套件需与身甲相邻。\n冷却：4秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 0,
-    "armor_type": "灵甲",
     "armor_gain": 0,
     "barrier_capacity": 4,
     "equipment_rules": {
@@ -6686,7 +6709,8 @@
       "action": "barrier",
       "power": 3,
       "icd": 4
-    }
+    },
+    "lineage": "base.lineage.tingyu"
   },
   {
     "id": "base.map_item.expansion_shouyuxue",
@@ -6728,10 +6752,9 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "皮面贴脚，厚底踏实，守住墙隅的人也须站得稳当。",
-    "description": "位于阵盘角落时，每次额外回复3护甲。\n护甲上限+4。\n每次恢复2护甲。\n冷却8秒。",
+    "description": "防护：护甲上限增加4点。 每次触发提供2点护甲。 位于阵盘角落时，每次触发额外提供3点护甲。\n上阵：首次上阵按每轮回甲量计算，重甲全额，轻甲和灵甲一半，无甲不提供。\n冷却：3秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 4,
-    "armor_type": "轻甲",
     "armor_gain": 2,
     "equipment_rules": {
       "op": "restore_bonus",
@@ -6755,7 +6778,7 @@
     "rule_version": 1,
     "effects": [],
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "hp_cost": 0,
     "cooldown": 0,
     "source_location": "equipment-master-review-2026-11-15::34",
@@ -6773,7 +6796,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "布褶如潮，玉扣微润，一缕暖意入衣，便漾开层层水纹。",
-    "description": "实际受到直接治疗后，将本次恢复量的50%转为普通灵盾，单次最多4。不计持续恢复；同名共用4秒冷却，入阵后先等4秒。\n护甲上限+12。\n每次触发消耗1灵力。",
+    "description": "防护：护甲上限增加12点。 受到直接治疗时，按实际恢复气血的50%额外提供灵盾，每次最多4点，持续恢复除外。\n冷却：5秒。",
     "waste_on_insufficient": true,
     "armor_capacity": 12,
     "armor_type": "轻甲",
@@ -6821,14 +6844,13 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "铁片压着旧皮衬，砂纹沉暗，束紧后腰背便多一分稳重。",
-    "description": "受到攻击前护甲为0时，本次直接伤害降低10%；不减少持续跳伤，同件只取最高值。\n护甲上限+6。",
+    "description": "防护：护甲上限增加6点。\n特性：受击前自身护甲为0时，本次物理直接伤害降低8%；不减少持续跳伤，同件只取最高值。",
     "waste_on_insufficient": true,
     "armor_capacity": 6,
-    "armor_type": "重甲",
     "armor_gain": 0,
     "equipment_rules": {
       "op": "passive",
-      "unarmored_reduction": 0.1
+      "unarmored_reduction": 0.08
     }
   },
   {
@@ -6873,7 +6895,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "匣口只开一线，金针伏在暗处，等候敌手露出的破绽。",
-    "description": "敌人气血低于35%时，本次伤害提高50%。\n基础伤害18。\n冷却6秒。\n每次触发消耗3灵力。",
+    "description": "敌人气血低于35%时，本次伤害提高50%。\n基础伤害18。\n每次触发消耗3灵力。\n冷却6秒。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 18,
@@ -6920,7 +6942,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "符灰落尽，盏底尚红，烧过的纸也未必就此冷透。",
-    "description": "使用符箓后追加8火属性法术伤害，不暴击；同名共用6秒冷却。\n每次触发消耗2灵力。",
+    "description": "攻击：使用符箓后，对敌方追加8点火属性法术型伤害。基础命中95%，不暴击。\n消耗：每次触发消耗2点灵力。\n冷却：6秒。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 8,
@@ -6975,7 +6997,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "铜腹深深，雷光伏底，钵中越静，越像山雨将至。",
-    "description": "扣除灵力后锁定敌人，1秒后雷击；落地时判定命中。冻结暂停在途攻击，禁用取消，取消不退费。\n基础伤害28。\n冷却8秒。\n每次触发消耗5灵力。",
+    "description": "攻击：锁定敌方，1秒后落雷，命中时造成28点雷属性法术型伤害。\n特性：冻结会推迟落雷。禁用会取消落雷，已消耗的灵力不返还。\n消耗：每次触发消耗5点灵力。\n冷却：8秒。",
     "waste_on_insufficient": true,
     "artifact_role": "attack",
     "base_damage": 28,
@@ -7020,7 +7042,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "木匣嵌着壳纹玉片，层层细纹，像替破损处备下的补丁。",
-    "description": "敌方主动攻击击破普通灵盾后，若仍存活则回复8护甲；同名共用8秒冷却，入阵后先等8秒。\n每次触发消耗2灵力。",
+    "description": "防护：受到敌方主动攻击后，若灵盾被击破且自身仍存活，提供8点护甲。\n消耗：每次触发消耗2点灵力。\n冷却：8秒。",
     "waste_on_insufficient": true,
     "artifact_role": "defense",
     "equipment_rules": {
@@ -7072,7 +7094,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "窄旗不绘山河，只绣一道城壁，风来时也有守土的模样。",
-    "description": "上方相邻有防具时，本次额外产生6普通灵盾。\n每次恢复8普通灵盾。\n冷却8秒。\n每次触发消耗2灵力。",
+    "description": "防护：每次触发为自身提供8点灵盾。 与上方的防具相邻时，额外提供6点灵盾。\n消耗：每次触发消耗2点灵力。\n冷却：8秒。",
     "waste_on_insufficient": true,
     "artifact_role": "defense",
     "equipment_rules": {
@@ -7121,7 +7143,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "陶偶低眉静坐，胸前一点玉光，替主人守着未尽的生机。",
-    "description": "冷却完成且气血低于25%时自动产生普通灵盾；每人每战同名只能触发一次。\n每次恢复18普通灵盾。\n冷却12秒。\n每次触发消耗3灵力。",
+    "description": "防护：每次触发为自身提供18点灵盾。\n特性：气血低于上限的25%且灵盾未满时才触发。每战限1次，多件共用。\n消耗：每次触发消耗3点灵力。\n冷却：12秒。",
     "waste_on_insufficient": false,
     "artifact_role": "defense",
     "equipment_rules": {
@@ -7173,7 +7195,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "双槽曲折相通，清气缓缓归中，如将紊乱的呼吸重新理顺。",
-    "description": "消耗体力与灵力恢复气血，气血已满时不发动。\n每次恢复10气血。\n冷却10秒。\n每次触发消耗5体力。",
+    "description": "恢复：每次触发为自身恢复10点气血。\n特性：气血未满时才触发。\n消耗：每次触发消耗5点体力。\n冷却：10秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -7215,7 +7237,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "厚铜扣住温玉，握紧又松开的掌中，仿佛还留一分余劲。",
-    "description": "自主武器攻击实际消耗至少4体力后，恢复2体力，最多恢复至体力上限的2/3；同名共用6秒冷却，入阵后先等6秒。",
+    "description": "恢复：武器自主攻击时，若实际消耗至少4点体力，恢复2点体力，最多恢复至上限的2/3。\n冷却：6秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "equipment_rules": {
@@ -7262,7 +7284,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "木齿疏而圆，玉背温润，梳过时似能解开脉中细结。",
-    "description": "冷却完成后，自动净化2层毒蚀；没有毒蚀或灵力不足时保持待发。\n冷却7秒。\n每次触发消耗1灵力。",
+    "description": "净化：冷却结束后，自动移除2层毒蚀。\n消耗：每次触发消耗1点灵力。\n冷却：7秒。",
     "waste_on_insufficient": false,
     "artifact_role": "utility",
     "equipment_rules": {
@@ -7305,7 +7327,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "浅砚不蓄墨，刻线向前，方寸之间也讲究落笔不偏。",
-    "description": "上方相邻的一件武器，命中提高8个百分点。同件只取最高值。",
+    "description": "特性：上方相邻的1件武器命中提高8个百分点。同件只取最高值。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "equipment_rules": {
@@ -7348,7 +7370,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "木尺短短，气纹分明，练到吃力处，才知一寸也有分量。",
-    "description": "仅在修炼或突破中生效。\n右侧相邻的一件耗体武器自主实练时，追加1体力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "description": "特性：修炼或突破时，右侧相邻的耗体武器每次出手多消耗1点体力，增加修为或突破进度。体力不足时不额外消耗。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "training_only": true,
@@ -7395,7 +7417,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "石纹向玉心收拢，案前一盘静置，提醒修行人收住散乱心息。",
-    "description": "仅在修炼或突破中生效。\n上方相邻的一个已习得且耗灵的法术自主实练时，追加1灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "description": "特性：修炼或突破时，上方相邻的耗灵法术每次施放多消耗1点灵力，提升修炼收益或突破进度。灵力不足时不额外消耗。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "training_only": true,
@@ -7459,7 +7481,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "青灰陶盂素净无华，静坐相伴，急促的吐纳也渐渐平缓。",
-    "description": "仅在修炼或突破中生效。\n定期恢复体力与灵力；体力最多恢复至体力上限的2/3，灵力最多恢复至灵力上限的2/3。\n每次恢复5体力。\n每次恢复4灵力。\n冷却9秒。",
+    "description": "仅在修炼或突破中生效。\n定期恢复体力与灵力，分别最多恢复至上限的2/3。\n每次恢复5体力。\n每次恢复4灵力。\n冷却9秒。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "training_only": true
@@ -7498,7 +7520,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "玉上双槽并行而归，气与力各循其路，终在一息间相合。",
-    "description": "仅在修炼或突破中生效。\n左侧相邻的一个已习得且耗灵的法术自主实练时，追加体力、灵力消耗各1。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "description": "特性：修炼或突破时，左侧相邻的耗灵法术每次施放多消耗1点体力和1点灵力，提升修炼收益或突破进度。体力或灵力不足时，两者都不额外消耗。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "training_only": true,
@@ -7545,7 +7567,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "玉舌轻叩铜壁，一声不催人赶路，只唤回练功时的心神。",
-    "description": "仅在修炼或突破中生效。\n每完成4次实际付费的自主武器或已习得法术实练，恢复3体力，最多恢复至体力上限的2/3。同名共用计数。",
+    "description": "恢复：修炼或突破时，武器攻击和施法每累计4次，恢复3点体力，最多恢复至上限的2/3。\n特性：只计算消耗体力或灵力的自主出手，法术须已习得。",
     "waste_on_insufficient": true,
     "artifact_role": "recovery",
     "training_only": true,
@@ -7592,7 +7614,7 @@
     "art_outline_px": 1,
     "authored_description": true,
     "flavor_description": "厚玉围住一圈清纹，盏中不盛茶，盛的是久练未散的真息。",
-    "description": "仅在修炼或突破中生效。\n灵力至少为60%时，下方相邻的一个已习得且耗灵的法术自主实练追加2灵力消耗。\n追加消耗计入本次修炼收益。同一动作只受一件辅助。付不起原费用与追加费用时取消追加，不阻塞原动作。",
+    "description": "特性：修炼或突破时，下方相邻的耗灵法术每次施放多消耗2点灵力，提升修炼收益或突破进度。施法前灵力须达到上限的60%。灵力不足时不额外消耗。",
     "waste_on_insufficient": true,
     "artifact_role": "utility",
     "training_only": true,
@@ -7624,7 +7646,7 @@
       {
         "trigger": "on_activate",
         "effect": "restore_armor",
-        "value": 3
+        "value": 4
       }
     ],
     "uses_per_unit": 0,
@@ -7642,7 +7664,7 @@
     "source_location": "docs/sources/low-grade-additions-20261118.json::qingtengjia",
     "armor_type": "重甲",
     "armor_capacity": 8,
-    "armor_gain": 3,
+    "armor_gain": 4,
     "lineage": "base.lineage.qingteng",
     "link_reward": {
       "capacity": 4,
@@ -7697,7 +7719,6 @@
     "art_outline_px": 1,
     "flavor_description": "藤条一圈圈缠紧臂弯，枯黄纹理之下，生意随震颤悄然回转。",
     "source_location": "docs/sources/low-grade-additions-20261118.json::chantenghubi",
-    "armor_type": "重甲",
     "armor_capacity": 2,
     "armor_gain": 2,
     "lineage": "base.lineage.qingteng",
@@ -7727,7 +7748,7 @@
     ],
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "subcategory": "护具·臂",
     "required_use_realm_order": 1,
@@ -7738,7 +7759,6 @@
     "art_outline_px": 1,
     "flavor_description": "细细水纹顺袖而下，玉扣收住余波，举手间仿佛掬起一泓清泉。",
     "source_location": "docs/sources/low-grade-additions-20261118.json::yinquanhuxiu",
-    "armor_type": "灵甲",
     "armor_capacity": 0,
     "armor_gain": 0,
     "barrier_capacity": 3,
@@ -7774,7 +7794,7 @@
     ],
     "uses_per_unit": 0,
     "base_stamina_cost": 0,
-    "spirit_cost": 1,
+    "spirit_cost": 0,
     "cooldown": 4,
     "subcategory": "护具·腿",
     "required_use_realm_order": 1,
@@ -7785,7 +7805,6 @@
     "art_outline_px": 1,
     "flavor_description": "青布裹足，泉纹绕踝，落步时衣履之间便有一缕灵息相接。",
     "source_location": "docs/sources/low-grade-additions-20261118.json::yinquanhulv",
-    "armor_type": "灵甲",
     "armor_capacity": 0,
     "armor_gain": 0,
     "barrier_capacity": 3,
@@ -7841,7 +7860,6 @@
     "art_outline_px": 1,
     "flavor_description": "赤铜叠片扣住小臂，旧锤痕尚在，碰撞时隐隐透出炉火的余温。",
     "source_location": "docs/sources/low-grade-additions-20261118.json::chitonghubi",
-    "armor_type": "重甲",
     "armor_capacity": 2,
     "armor_gain": 2,
     "lineage": "base.lineage.chitong",
@@ -7882,7 +7900,6 @@
     "art_outline_px": 1,
     "flavor_description": "厚铜护住迎面骨，皮带扎得稳实，踏过碎石时仍觉脚下有根。",
     "source_location": "docs/sources/low-grade-additions-20261118.json::chitongjingjia",
-    "armor_type": "重甲",
     "armor_capacity": 3,
     "armor_gain": 2,
     "lineage": "base.lineage.chitong",
@@ -7990,7 +8007,7 @@
     "planned_icon": "res://assets/item-talisman-lp-zhenweifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：60秒内，直接攻击伤害提高20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，直接攻击伤害提高20%。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "朱纹一振，锋芒随之而起。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhenweifu"
   },
@@ -8037,7 +8054,7 @@
     "planned_icon": "res://assets/item-talisman-lp-huxingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：60秒内，受到的直接攻击伤害减少20%。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，受到的直接攻击伤害减少20%。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "行路艰险，一纸朱符护住周身。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_huxingfu"
   },
@@ -8084,7 +8101,7 @@
     "planned_icon": "res://assets/item-talisman-lp-bifengfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：10秒内，抵挡接下来2次本应命中的直接攻击及其命中附效。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：10秒内，抵挡接下来2次本应命中的直接攻击及其附带效果。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "两道回纹，替执符人避开迎面锋芒。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_bifengfu"
   },
@@ -8131,7 +8148,7 @@
     "planned_icon": "res://assets/item-talisman-lp-qingshenfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：60秒内，战斗发动的体力消耗减少25%。不提高移动速度。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，体力消耗减少25%。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "气力循符而行，长战亦能少添几分疲乏。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_qingshenfu"
   },
@@ -8178,7 +8195,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jielingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：60秒内，战斗发动的灵力消耗减少25%。自身启动费用不享受本次减免。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：60秒内，灵力消耗减少25%。本符的消耗不变。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "符纹收束灵流，使一缕灵息用得更久。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jielingfu"
   },
@@ -8226,7 +8243,7 @@
     "planned_icon": "res://assets/item-talisman-fp-chiyanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "攻击：对敌方造成30点火属性法术型伤害。\n消耗：每次触发消耗1张符箓、5点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "攻击：对敌方造成30点火属性法术型伤害。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和5点灵力。",
     "flavor_description": "朱砂聚作一簇火意，指尖轻催，便有赤焰离纸而出。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_chiyanfu",
     "hit_chance": 0.95,
@@ -8275,7 +8292,7 @@
     "planned_icon": "res://assets/item-talisman-fp-liejiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "防护削减：敌方无特殊盾和普通灵盾且有护甲时，削减12点当前护甲，最低至0。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：敌方没有灵盾和特殊盾时，削减12点当前护甲。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "符纹细如裂隙，专寻甲片衔接之处落下。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_liejiafu"
   },
@@ -8322,7 +8339,7 @@
     "planned_icon": "res://assets/item-talisman-fp-zhixuefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "净化：清除自身最多5层流血。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "净化：移除自身最多5层流血。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "一抹朱痕封住血势，为伤者留下一息调养的余地。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhixuefu"
   },
@@ -8369,7 +8386,7 @@
     "planned_icon": "res://assets/item-talisman-fp-shumaifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "净化：清除自身最多5层枯脉。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "净化：移除自身最多5层枯脉。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "水纹绕过纸上细脉，缓缓解开灵息流转中的涩结。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_shumaifu"
   },
@@ -8416,7 +8433,7 @@
     "planned_icon": "res://assets/item-talisman-fp-sanlingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：对敌方施加3层驱散。依现有驱散规则拆除增益。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：对敌方施加3层驱散。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "一缕清风穿过符窍，吹散附着周身的浮动灵光。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_sanlingfu"
   },
@@ -8464,7 +8481,7 @@
     "planned_icon": "res://assets/item-talisman-fp-ningshuangfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：对敌方施加5层寒霜。本符不直接冻结。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：对敌方施加5层寒霜。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和3点灵力。",
     "flavor_description": "纸面凉意若有若无，只待水行之力将散霜凝实。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ningshuangfu"
   },
@@ -8511,7 +8528,7 @@
     "planned_icon": "res://assets/item-talisman-fp-keleifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：对敌方施加5层雷印。本符不直接造成雷伤或引雷。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：对敌方施加5层雷印。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和3点灵力。",
     "flavor_description": "细小雷纹先刻其形，待真正的雷声到来时应和。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_keleifu"
   },
@@ -8558,7 +8575,7 @@
     "planned_icon": "res://assets/item-talisman-fp-fuzhifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：对敌方施加8层缠绕。缠绕本身不定身。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：对敌方施加8层缠绕。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和4点灵力。",
     "flavor_description": "青枝沿符脚舒展，缠住的并非脚步，而是易受火雷侵袭的气机。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_fuzhifu"
   },
@@ -8604,7 +8621,7 @@
     "planned_icon": "res://assets/item-talisman-fp-xujiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "防护：为自身提供10点护甲，最多至当前护甲上限。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "防护：为自身提供10点护甲。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "厚实符线如旧甲补缀，让尚未崩散的防护重新接续。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_xujiafu"
   },
@@ -8651,7 +8668,7 @@
     "planned_icon": "res://assets/item-talisman-fp-yundianfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：对自身施加5层雷蕴。达到现有门槛后才产生雷盾。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "增益：获得5层雷蕴。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和3点灵力。",
     "flavor_description": "雷意收在曲折朱纹之内，积满时才肯化作护身电光。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_yundianfu"
   },
@@ -8702,7 +8719,7 @@
     "planned_icon": "res://assets/item-talisman-lp-fenmaifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "攻击：对敌方造成45点火属性法术型伤害。\n减益：命中且未被完整抵挡后施加3层灼烧。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "攻击：对敌方造成45点火属性法术型伤害。\n减益：命中后对敌方施加3层灼烧。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和10点灵力。",
     "flavor_description": "焰纹落下仍留余烬，循着敌手气机缓缓灼燃。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_fenmaifu",
     "hit_chance": 0.95,
@@ -8752,7 +8769,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jingtingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "攻击：对敌方造成60点雷属性法术型伤害。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "攻击：对敌方造成60点雷属性法术型伤害。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和10点灵力。",
     "flavor_description": "符纸无声裂开，蓄于其间的一道惊雷才骤然响起。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jingtingfu",
     "hit_chance": 0.95,
@@ -8804,7 +8821,7 @@
     "planned_icon": "res://assets/item-talisman-lp-guanjiafu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "攻击：对敌方造成45点无属性穿刺伤害。\n特性：若本次实际扣除了护甲，再削减8点当前护甲。\n消耗：每次触发消耗1张符箓、10点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "攻击：对敌方造成45点无属性穿刺伤害。\n特性：若本次攻击扣除了护甲，额外削减8点当前护甲。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和10点灵力。",
     "flavor_description": "一道尖锐符锋穿入甲隙，余势沿裂口继续撕开防护。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_guanjiafu",
     "hit_chance": 0.95,
@@ -8855,7 +8872,7 @@
     "planned_icon": "res://assets/item-talisman-lp-shiyuanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：对敌方施加4层枯脉、2层重伤。\n消耗：每次触发消耗1张符箓、4点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "减益：对敌方施加4层枯脉和2层重伤。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和4点灵力。",
     "flavor_description": "晦暗符线侵入经络，使调息与发力都平添一分滞涩。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_shiyuanfu"
   },
@@ -8904,7 +8921,7 @@
     "planned_icon": "res://assets/item-talisman-lp-qingefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "净化：清除自身最多3层毒蚀、最多3层流血、最多3层枯脉。\n消耗：每次触发消耗1张符箓、3点灵力。\n类型：即用型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。",
+    "description": "净化：移除毒蚀、流血、枯脉，每种最多3层。\n类型：即用型，共用2秒使用间隔。\n消耗：每次触发消耗1张符箓和3点灵力。",
     "flavor_description": "三道清纹各循一脉，将缠身的杂厄逐一拂去。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_qingefu"
   },
@@ -8951,7 +8968,7 @@
     "planned_icon": "res://assets/item-talisman-fp-zhaoyingfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：30秒内，自主武器命中提高10个百分点。\n消耗：每次触发消耗1张符箓、1点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，武器自主攻击时，命中提高10个百分点。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和1点灵力。",
     "flavor_description": "淡淡风纹拨开眼前虚影，使出手时多一分看得真切。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_zhaoyingfu"
   },
@@ -9001,7 +9018,7 @@
     "planned_icon": "res://assets/item-talisman-fp-ranrenfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：30秒内，每3秒获得5层附炎，使用时立即获得，共10次。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，每3秒获得5层附炎，首次立即生效，共10次。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "朱纹如缓燃灯芯，一缕缕火意接续而出，供攻势不断取用。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ranrenfu"
   },
@@ -9048,7 +9065,7 @@
     "planned_icon": "res://assets/item-talisman-lp-ruiyifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：30秒内，可普通暴击的自主武器攻击暴击率提高40个百分点。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，武器自主攻击时，暴击率提高40个百分点。仅对可暴击的武器生效。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "锋意聚于一线，稍纵即逝的空隙也能化成重创的机会。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_ruiyifu"
   },
@@ -9096,7 +9113,7 @@
     "planned_icon": "res://assets/item-talisman-lp-guyuanfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "增益：30秒内，装备每次提供护甲时，原提供量提高50%，每次额外最多6点；不增加护甲上限，不放大续甲符。\n消耗：每次触发消耗1张符箓、2点灵力。\n类型：持续型；炼气起可用，无本体及上阵冷却。\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。",
+    "description": "增益：30秒内，防具和法器提供的护甲提高50%，每次最多额外提供6点。\n类型：持续型，默认同时只能生效1张。\n消耗：每次触发消耗1张符箓和2点灵力。",
     "flavor_description": "符线层层垒起，令原本不断修补的甲势更为厚实。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_guyuanfu"
   },
@@ -9143,7 +9160,7 @@
     "planned_icon": "res://assets/item-talisman-lp-xuzhangfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "防护：普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，提供12点普通灵盾，受当前容量限制。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
+    "description": "防护：受到敌方主动攻击后，若普通灵盾被击破且自身仍存活，提供12点灵盾。\n类型：被动型，满足条件时自动触发。\n消耗：每次触发消耗1张符箓。",
     "flavor_description": "一重灵障将散，符中余波便随缺口合拢。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_xuzhangfu"
   },
@@ -9191,7 +9208,7 @@
     "planned_icon": "res://assets/item-talisman-lp-huixifu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "回复：自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多6点；多叠总返还不得超过本轮实付体力。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
+    "description": "恢复：武器自主攻击整轮落空时，返还本轮消耗的体力，每张最多返还6点。\n类型：被动型，满足条件时自动触发。\n消耗：每次触发消耗1张符箓。",
     "flavor_description": "落空的力道沿符纹回收，不让徒劳的一击尽数耗散。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_huixifu"
   },
@@ -9240,7 +9257,7 @@
     "planned_icon": "res://assets/item-talisman-lp-yuzefu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "回复：获得自身物品的实际直接气血治疗后，回复3点体力、3点灵力，分别最多至各自上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
+    "description": "恢复：受到自身物品的直接治疗后，恢复3点体力和3点灵力，最多恢复至各自上限的2/3。\n类型：被动型，满足条件时自动触发。\n消耗：每次触发消耗1张符箓。",
     "flavor_description": "疗伤余下的一缕温润灵息，经符纹梳理后归入气力之中。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_yuzefu"
   },
@@ -9287,7 +9304,7 @@
     "planned_icon": "res://assets/item-talisman-lp-tianjinfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "减益：自主武器命中发动前已有灼烧的敌人时，追加2层灼烧。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
+    "description": "减益：武器自主出手时，若敌方已有灼烧，命中后追加2层灼烧。\n类型：被动型，满足条件时自动触发。\n消耗：每次触发消耗1张符箓。",
     "flavor_description": "残烬尚未熄灭，符火便借交锋之势再添一缕。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_tianjinfu"
   },
@@ -9335,7 +9352,7 @@
     "planned_icon": "res://assets/item-talisman-lp-jifengfu.webp",
     "art_outline_px": 1,
     "authored_description": true,
-    "description": "回复：自主武器直接攻击实际伤及气血后，回复4点体力，最多至体力上限的2/3。\n消耗：每次触发消耗1张符箓，不消耗灵力。\n类型：被动型；炼气起可用，无本体及上阵冷却。\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。",
+    "description": "恢复：武器自主攻击伤及敌方气血后，恢复4点体力，最多恢复至上限的2/3。\n类型：被动型，满足条件时自动触发。\n消耗：每次触发消耗1张符箓。",
     "flavor_description": "锋芒破开防护的一刻，散逸战意被符纹收回掌中。",
     "source_location": "docs/talisman-preflight-20261126.md::base.map_item.talisman_jifengfu"
   },
@@ -9939,5 +9956,795 @@
     ],
     "flavor_description": "针身浸过稠暗毒液，创口细小，阴寒药性却久久滞在经脉间。",
     "source_location": "docs/consumable-integration-20261202.md"
+  },
+  {
+    "id": "base.map_item.addition_xingyunjia",
+    "name": "行云甲",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 1001,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-xingyunjia.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 6
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "防具百科::行云甲",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "grant_on_start": false,
+    "material_type": "皮质",
+    "material_detail": "熟皮为主，纤维绳系合",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.leather",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "薄皮缝成流云纹，风从甲片间穿过，衣摆已先身一步扬起。",
+    "description": "防护：护甲上限增加12点。 每次触发提供6点护甲。\n上阵：首次上阵按每轮回甲量计算，重甲全额，轻甲和灵甲一半，无甲不提供。\n套装：行云甲＋行云护臂、行云护腿。套件需与身甲相邻。\n联动：阵盘成套时，护甲上限额外增加10点，且身甲每次触发额外回复3点护甲，获得2层轻灵。\n冷却：5秒。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 12,
+    "armor_type": "轻甲",
+    "armor_gain": 6,
+    "lineage": "base.lineage.xingyun",
+    "link_reward": {
+      "capacity": 10,
+      "recovery": 3,
+      "periodic_status": {
+        "轻灵": 2
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_xingyunhubi",
+    "name": "行云护臂",
+    "category": "armor",
+    "quality": "良品",
+    "quantity": 1,
+    "acquired_at": 1002,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-lp-xingyunhubi.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 3,
+    "source_location": "防具百科::行云护臂",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "grant_on_start": false,
+    "material_type": "皮质",
+    "material_detail": "熟皮为主，纤维绳系合",
+    "required_use_realm_order": 1,
+    "material_tags": [
+      "base.material_type.leather",
+      "base.material_type.fiber"
+    ],
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "art_outline_px": 1,
+    "authored_description": true,
+    "flavor_description": "云纹沿着腕侧盘了两匝，屈肘时恰好合成一朵。",
+    "description": "防护：护甲上限增加4点。 每次触发提供2点护甲。\n上阵：首次上阵按每轮回甲量计算，重甲全额，轻甲和灵甲一半，无甲不提供。\n套装：行云甲＋行云护臂、行云护腿。套件需与身甲相邻。\n冷却：3秒。",
+    "waste_on_insufficient": true,
+    "armor_capacity": 4,
+    "armor_gain": 2,
+    "lineage": "base.lineage.xingyun"
+  },
+  {
+    "id": "base.map_item.addition_jinluyi",
+    "name": "金缕衣",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1003,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-jinluyi.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 4
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "反锋",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "docs/四套属性防具设计.md::金缕衣",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "required_use_realm_order": 0,
+    "armor_type": "轻甲",
+    "armor_capacity": 6,
+    "armor_gain": 4,
+    "material_tags": [
+      "base.material_type.silk"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "细金线穿过层层素绢，斜阳一照，衣褶间便浮出一道细亮的锋芒。",
+    "lineage": "base.lineage.jinlu",
+    "link_reward": {
+      "capacity": 3,
+      "recovery": 1,
+      "periodic_status": {
+        "反锋": 1
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_jinluhubi",
+    "name": "金缕护臂",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1004,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-jinluhubi.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 1
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "反锋",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 3,
+    "source_location": "docs/四套属性防具设计.md::金缕护臂",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 0,
+    "armor_capacity": 2,
+    "armor_gain": 1,
+    "material_tags": [
+      "base.material_type.silk"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "金缕沿腕骨交织成束，挥臂时绢面绷紧，隐约有剑鸣声。",
+    "lineage": "base.lineage.jinlu"
+  },
+  {
+    "id": "base.map_item.addition_jinluhutui",
+    "name": "金缕护腿",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1005,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-jinluhutui.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.metal",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_attacked",
+        "effect": "apply_status",
+        "status": "反锋",
+        "value": 1,
+        "target": "self",
+        "gate": "always",
+        "cooldown": 9
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 3,
+    "source_location": "docs/四套属性防具设计.md::金缕护腿",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 0,
+    "armor_capacity": 2,
+    "armor_gain": 2,
+    "material_tags": [
+      "base.material_type.silk"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "护膝里密缝着一圈金丝，刀锋擦过，丝线便如弓弦般弹起。",
+    "lineage": "base.lineage.jinlu"
+  },
+  {
+    "id": "base.map_item.addition_dieyanjia",
+    "name": "叠岩甲",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1006,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-dieyanjia.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 5
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 7,
+    "source_location": "docs/四套属性防具设计.md::叠岩甲",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "required_use_realm_order": 0,
+    "armor_type": "重甲",
+    "armor_capacity": 10,
+    "armor_gain": 5,
+    "material_tags": [
+      "base.material_type.stone"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "匠人顺着岩层凿下薄片，逐片压入皮衬，胸前犹如层崖相叠。",
+    "lineage": "base.lineage.dieyan",
+    "link_reward": {
+      "capacity": 5,
+      "recovery": 1,
+      "periodic_status": {
+        "坚韧": 2
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_dieyanhubi",
+    "name": "叠岩护臂",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1007,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-dieyanhubi.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_attacked",
+        "effect": "apply_status",
+        "status": "坚韧",
+        "value": 2,
+        "target": "self",
+        "gate": "always",
+        "cooldown": 9
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "docs/四套属性防具设计.md::叠岩护臂",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 0,
+    "armor_capacity": 3,
+    "armor_gain": 2,
+    "material_tags": [
+      "base.material_type.stone"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "臂上石片以宽带扣紧，迎击时层层相抵，发出低沉的闷响。",
+    "lineage": "base.lineage.dieyan"
+  },
+  {
+    "id": "base.map_item.addition_dieyanjingjia",
+    "name": "叠岩胫甲",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1008,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-dieyanjingjia.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.earth",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "坚韧",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "docs/四套属性防具设计.md::叠岩胫甲",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 0,
+    "armor_capacity": 3,
+    "armor_gain": 2,
+    "material_tags": [
+      "base.material_type.stone"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "石片自膝下层层覆到足踝，踏地时分量沉稳，仿佛足下生根。",
+    "lineage": "base.lineage.dieyan"
+  },
+  {
+    "id": "base.map_item.addition_liufengfayi",
+    "name": "流风法衣",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1009,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-liufengfayi.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 4
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "轻灵",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 6,
+    "source_location": "docs/四套属性防具设计.md::流风法衣",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "required_use_realm_order": 1,
+    "armor_type": "灵甲",
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "material_tags": [
+      "base.material_type.enchanted_cloth"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "衣襟间绣着回旋的风纹，灵力流过，袍角便在无风处轻轻扬起。",
+    "lineage": "base.lineage.liufeng",
+    "barrier_capacity": 7,
+    "link_reward": {
+      "capacity": 3,
+      "recovery": 1,
+      "periodic_status": {
+        "轻灵": 1
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_liufenghuxiu",
+    "name": "流风护袖",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1010,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-liufenghuxiu.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 2
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 4,
+    "source_location": "docs/四套属性防具设计.md::流风护袖",
+    "uses_per_unit": 0,
+    "subcategory": "护具·臂",
+    "required_use_realm_order": 1,
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "material_tags": [
+      "base.material_type.enchanted_cloth"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "袖底藏着一层极薄的法布，护身灵光稍有缺口，风便从袖中卷出。",
+    "lineage": "base.lineage.liufeng",
+    "barrier_capacity": 2,
+    "equipment_rules": {
+      "op": "missing",
+      "resource": "barrier"
+    },
+    "waste_on_insufficient": false
+  },
+  {
+    "id": "base.map_item.addition_liufenglv",
+    "name": "流风履",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1011,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "凡品",
+    "icon": "res://assets/item-armor-fp-liufenglv.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.wind",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "docs/四套属性防具设计.md::流风履",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 1,
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "material_tags": [
+      "base.material_type.spirit_silk"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "灵蚕丝编成的履底薄如蝉翼，落足时只在尘上留下一缕浅痕。",
+    "lineage": "base.lineage.liufeng",
+    "barrier_capacity": 2,
+    "equipment_rules": {
+      "op": "passive",
+      "evasion": 0.02
+    }
+  },
+  {
+    "id": "base.map_item.addition_liaohuoyi",
+    "name": "燎火衣",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1012,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "良品",
+    "icon": "res://assets/item-armor-lp-liaohuoyi.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 5
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "附炎",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 5,
+    "source_location": "docs/四套属性防具设计.md::燎火衣",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "required_use_realm_order": 1,
+    "armor_type": "轻甲",
+    "armor_capacity": 11,
+    "armor_gain": 5,
+    "material_tags": [
+      "base.material_type.cloth"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "暗红衣襟上缝着数道焦黑的布边，气息一起一伏，绣纹便如炭火明灭。",
+    "lineage": "base.lineage.liaohuo",
+    "link_reward": {
+      "capacity": 8,
+      "recovery": 2,
+      "periodic_status": {
+        "附炎": 2
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_liaohuohutui",
+    "name": "燎火护腿",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1013,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "良品",
+    "icon": "res://assets/item-armor-lp-liaohuohutui.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.fire",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "restore_armor",
+        "value": 2
+      },
+      {
+        "trigger": "on_attacked",
+        "effect": "apply_status",
+        "status": "附炎",
+        "value": 2,
+        "target": "self",
+        "gate": "always",
+        "cooldown": 9
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 3,
+    "source_location": "docs/四套属性防具设计.md::燎火护腿",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 1,
+    "armor_capacity": 4,
+    "armor_gain": 2,
+    "material_tags": [
+      "base.material_type.cloth"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "赤布裹住双膝，暗纹一直绕到足踝，受力处会迸出几星细火。",
+    "lineage": "base.lineage.liaohuo"
+  },
+  {
+    "id": "base.map_item.addition_shuiwenguan",
+    "name": "水纹冠",
+    "flavor_description": "两道银纹绕过冠心的水玉，垂下的丝带总带着一丝凉意。",
+    "category": "armor",
+    "quality": "凡品",
+    "quantity": 1,
+    "acquired_at": 1014,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-armor-fp-shuiwenguan.png",
+    "card_frame": "res://assets/item-level-level2.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 1
+      },
+      {
+        "trigger": "on_activate",
+        "effect": "apply_status",
+        "status": "润脉",
+        "value": 1,
+        "target": "self",
+        "gate": "always"
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "cooldown": 4,
+    "source_location": "docs/防具百科.md#水纹冠",
+    "uses_per_unit": 0,
+    "subcategory": "头具",
+    "armor_gain": 0,
+    "art_outline_px": 1,
+    "description": "",
+    "barrier_capacity": 2,
+    "armor_capacity": 0,
+    "material_tags": [
+      "base.material_type.spirit_alloy",
+      "base.material_type.jade",
+      "base.material_type.silk"
+    ],
+    "grant_on_start": false,
+    "required_use_realm_order": 1,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "paired_armor_bonus": {
+      "item_id": "base.map_item.expansion_yinlingfayi",
+      "barrier_recovery": 2
+    }
+  },
+  {
+    "id": "base.map_item.addition_tingyupao",
+    "name": "听雨袍",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1015,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "良品",
+    "icon": "res://assets/item-armor-lp-tingyupao.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 2,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [
+      {
+        "trigger": "on_activate",
+        "effect": "barrier",
+        "value": 7
+      }
+    ],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 6,
+    "source_location": "docs/防具百科.md#听雨袍",
+    "uses_per_unit": 0,
+    "subcategory": "身甲",
+    "required_use_realm_order": 1,
+    "armor_type": "灵甲",
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "material_tags": [
+      "base.material_type.enchanted_cloth",
+      "base.material_type.spirit_silk"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "浅青袍上缀着细密的银丝，灵力流过，耳畔便响起雨落竹叶的声音。",
+    "lineage": "base.lineage.tingyu",
+    "barrier_capacity": 12,
+    "link_reward": {
+      "capacity": 8,
+      "recovery": 2,
+      "periodic_status": {
+        "润脉": 2
+      }
+    }
+  },
+  {
+    "id": "base.map_item.addition_yuwenhutui",
+    "name": "雨纹护腿",
+    "category": "armor",
+    "quantity": 1,
+    "acquired_at": 1016,
+    "enhancement_level": 0,
+    "grant_on_start": false,
+    "art_status": "用户PNG正式接入（2026-12-19）",
+    "quality": "良品",
+    "icon": "res://assets/item-armor-lp-yuwenhutui.png",
+    "card_frame": "res://assets/item-level-level3.webp",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "element": "base.element.water",
+    "rule_version": 1,
+    "effects": [],
+    "base_stamina_cost": 0,
+    "spirit_cost": 0,
+    "hp_cost": 0,
+    "cooldown": 0,
+    "source_location": "docs/防具百科.md#雨纹护腿",
+    "uses_per_unit": 0,
+    "subcategory": "护具·腿",
+    "required_use_realm_order": 1,
+    "armor_capacity": 0,
+    "armor_gain": 0,
+    "material_tags": [
+      "base.material_type.spirit_silk",
+      "base.material_type.jade"
+    ],
+    "art_outline_px": 1,
+    "flavor_description": "玉片藏在层层丝绦里，细雨般的纹路从膝头一直垂到踝边。",
+    "lineage": "base.lineage.tingyu",
+    "barrier_capacity": 4,
+    "equipment_rules": {
+      "op": "passive",
+      "spirit_capacity": 8,
+      "battle_only": true
+    }
   }
 ]

@@ -1,0 +1,131 @@
+{
+  "quests": {
+    "quest.character.niangdezhepanqi": {
+      "category": "character",
+      "title": "娘的这盘棋",
+      "gate": "settled_home",
+      "accepted_location": "白沙村·海边的家",
+      "summary": "刚迈进家门，娘就叫我别动。低头一看，脚下竟摆着一盘棋。",
+      "completed_summary": "娘藏起那颗黑石子，我就当没瞧见。",
+      "completed_text": "娘把那颗黑石子悄悄藏进了袖子里。\n我就当没瞧见，听她从头讲起这盘棋。",
+      "people": [
+        {
+          "name": "母亲",
+          "portrait": "res://assets/ui-portrait-npc-linwanqing.webp"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 10
+        }
+      ],
+      "image": "res://assets/UI-task-mid-zhi-niangdezhepanqi.png",
+      "detail_image": "res://assets/UI-task-right-zhi-niangdezhepanqi.png",
+      "final": "seat",
+      "scenes": {
+        "door": {
+          "location": {
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05"
+          },
+          "requires": [],
+          "objective": "陪娘重摆这盘棋",
+          "illustration": {
+            "image": "res://assets/map-event-z14-1.png"
+          },
+          "lines": [
+            "娘，我回来……",
+            "别动！",
+            "（你一只脚还悬在门槛上。）",
+            "脚底下。那颗白螺壳，往左边拨一格。对，就搁那儿。",
+            "（你低头一看。门里那片平整的地上，炭条画了个小棋盘。黑石子、白螺壳，密密摆了大半盘。）",
+            "娘，你什么时候学会下棋了？",
+            "前阵子晒鱼干，隔壁婶子教的。她说，等我能赢她一盘，就把她那副棋送我。",
+            "（你又瞧了瞧满地的螺壳。）",
+            "……你那是什么眼神？",
+            "我在想，明儿赶海，替你多捡几个白的回来。😄",
+            "用不着。明儿你就瞧着娘把那副棋抱回来。",
+            "这么有把握？",
+            "我跟你说，方才她一走，我就想明白了。你刚刚挪的这一步，往这儿一落，她就只剩这条路……",
+            "（她捏着颗黑石子，往旁边一摆。手指一顿，又把石子悄悄收了回来。）",
+            "她还可以往那儿走？",
+            "……嗯。",
+            "那我明儿还是去赶海吧。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu"
+          ],
+          "female_lines": {
+            "9": "我在想，明儿陪你赶海去。咱们挑些一样大的，好不好？🤭"
+          },
+          "topic_only": true,
+          "continues_to": "seat",
+          "hide_objective": true
+        },
+        "seat": {
+          "location": {
+            "map_id": "base.map.quyu.baishacun",
+            "point_id": "base.map.quyu.baishacun.point.n05"
+          },
+          "requires": [
+            "door"
+          ],
+          "objective": "陪娘重摆这盘棋",
+          "illustration": {
+            "image": "res://assets/map-event-z14-2.png"
+          },
+          "lines": [
+            "（笑着拍了拍身边的小凳。）先把包袱放下。站在门口笑话娘，像什么样子。",
+            "我在山上还老惦记，怕你一个人在家闷。原来你跟婶子都下上棋了。",
+            "有时候是挺想你的。",
+            "什么时候？",
+            "刚才。",
+            "我进门的时候？",
+            "还要早一会儿。就是我以为自己能赢的那会儿。",
+            "我一个人高兴了半天，想找个人显摆显摆。要是你在，准得凑过来问我，娘，你怎么赢的呀？",
+            "（你把包袱放下，小心绕过那颗白螺壳，挨着娘坐好。）",
+            "（娘看看你，悄悄把刚才那颗黑石子藏进了袖子里。）",
+            "来。娘从头摆给你看。"
+          ],
+          "line_speakers": [
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.npc.mother",
+            "base.npc.mother",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.mother"
+          ],
+          "female_lines": {
+            "1": "娘，我在山上有时会想，到了傍晚，活儿都忙完了，你一个人在家，会不会嫌屋里太静了？"
+          },
+          "reply_line": 8,
+          "reply_label": "娘，你怎么赢的呀？"
+        }
+      }
+    }
+  },
+  "speakers": {}
+}

@@ -37,7 +37,6 @@ func _run() -> void:
 		"N02": "res://assets/map-icon-likai-you.webp",
 		"N03": "res://assets/map-icon-zijia.webp",
 		"N04": "res://assets/map-icon-likai-you.webp",
-		"N05": "res://assets/map-icon-xiuliansuo.webp",
 		"N11": "res://assets/map-icon-xuyuanshu.webp",
 		"N13": "res://assets/map-icon-jiuguan.webp",
 		"N14": "res://assets/map-icon-caoyaopu.webp",

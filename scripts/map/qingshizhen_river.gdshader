@@ -8,9 +8,9 @@ instance uniform float elapsed;
 #define CLIFF_WATERFALLS
 #include "res://scripts/map/qingshizhen_falls.gdshaderinc"
 
-// This section of the town painting begins at source row 200. Both halves
+// This section of the town painting begins at source row 176. Both halves
 // of the atlas use RG for a 16-bit coordinate. B holds coverage or foam.
-const float TOP = 200.0;
+const float TOP = 176.0;
 const float CARRY = 0.74;
 
 // Only the far bend beyond the bridge north of the waterwheel fades.
@@ -34,12 +34,12 @@ vec3 river_sheen(vec3 body, vec2 p, float phase) {
 
 // Drift along the western cliff, with less motion at the distant foothills.
 void valley_wind(vec2 px, out vec2 wind_pos, out vec2 drift, out float strength) {
-	float west = 1.0 - smoothstep(520.0, 705.0, px.x);
-	float distant = west * (1.0 - smoothstep(312.0, 410.0, px.y));
-	float gorge = west * smoothstep(390.0, 520.0, px.y);
+	float west = 1.0 - smoothstep(457.0, 620.0, px.x);
+	float distant = west * (1.0 - smoothstep(275.0, 361.0, px.y));
+	float gorge = west * smoothstep(344.0, 458.0, px.y);
 	float slope = 0.075 * (1.0 - distant) + 0.24 * gorge;
-	wind_pos = vec2(px.x * (1.0 + 0.48 * distant), px.y + slope * (px.x - 395.0));
-	drift = vec2(1.0, -slope) * (35.0 + 6.0 * gorge - 12.0 * distant);
+	wind_pos = vec2(px.x * (1.0 + 0.48 * distant), px.y + slope * (px.x - 347.0));
+	drift = vec2(1.0, -slope) * (31.0 + 5.3 * gorge - 10.5 * distant);
 	strength = 0.88 + 0.12 * gorge - 0.30 * distant;
 }
 

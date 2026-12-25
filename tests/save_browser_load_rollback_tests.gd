@@ -89,6 +89,7 @@ func run() -> void:
 		check(Checkpoints.retry_seconds == retry_seconds, "loading holds the quick retry delay")
 		while root.has_node("GameLoadingOverlay"): await process_frame
 		check(current_scene == map and map._location_active and controller.attempts == (2 if via_browser else 1), "scene switch returned an error and restored this map")
+		check(Session.source_slot_path == Slots.quick_path(), "failed switch retains original book preference slot")
 		check(Session.active_path == working and not Session.resume_requested and Meta.active_path == working and Meta.started_ms == start_ms, "failed switch preserves original session identity and clock")
 		check(Checkpoints.pending_quick == queued and Checkpoints.pending_source == working, "failed switch preserves exact outstanding checkpoint")
 		if via_browser:
@@ -117,8 +118,112 @@ func run() -> void:
 	controller.browser.load_button.pressed.emit()
 	while is_instance_valid(map) or root.has_node("GameLoadingOverlay"): await process_frame
 	await settle()
+	check(Session.source_slot_path == manual, "successful manual load switches book preference slot")
 	check(current_scene.staged_startup and current_scene.loadout.spirit_stones == 42 and Meta.active_path == working and Session.active_path == working and FileAccess.get_sha256(manual) == manual_hash, "retry loads the manual target through the real router")
 	playtime._process(5.1)
 	check(Checkpoints.pending_quick.is_empty() and FileAccess.get_sha256(Slots.quick_path()) == quick_hash, "successful handoff cancels the old session's second pending checkpoint")
+	await test_menu_rollback(current_scene, working, quick_hash, catalog)
+	preload("res://scripts/entry/entry_music.gd").finish_for(self, 0.0)
+	if is_instance_valid(current_scene): current_scene.queue_free()
+	await settle()
+	await create_timer(0.25).timeout
 	print("SAVE_BROWSER_LOAD_ROLLBACK: %d checks; %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func test_menu_rollback(active_map: Node, working: String, quick_hash: String, catalog: RefCounted) -> void:
+	var router = load("res://tests/fixtures/failing_main_menu_router.gd").new()
+	router.map = active_map
+	active_map.add_child(router)
+	active_map.system_menu_controller = router
+	active_map.loadout.spirit_stones = 43
+	active_map._open_system_menu()
+	check(router.is_open(), "open menu after successful handoff")
+	if not router.is_open(): return
+	await router._leave("main_menu")
+	await settle()
+	check(current_scene == active_map and active_map._location_active and not Meta.loading and Meta.active_path == working, "failed menu transition reactivates the working session")
+	check(not router.menu.busy and router.menu.message.text.contains("主菜单打开失败") and not root.has_node("MenuBlackTransition"), "failed menu transition removes cover and allows retry")
+	check(Files.read(working).spirit_stones == 43 and FileAccess.get_sha256(Slots.quick_path()) == quick_hash, "committed working save survives without overwriting quick save")
+	await test_pending_exit(active_map, router, working, catalog, quick_hash)
+	quick_hash = FileAccess.get_sha256(Slots.quick_path())
+	router.reject = false
+	router.menu.action_requested.emit("main_menu")
+	while is_instance_valid(active_map) or root.has_node("MenuBlackTransition"): await process_frame
+	check(is_instance_valid(current_scene) and current_scene.scene_file_path == "res://scenes/entry/start_menu.tscn" and Meta.active_path.is_empty(), "retry reaches the menu and closes playtime")
+	check(Files.read(working).spirit_stones == 65 and FileAccess.get_sha256(Slots.quick_path()) == quick_hash, "retry preserves both saves")
+
+func test_pending_exit(active_map: Node, router: Node, working: String, catalog: RefCounted, quick_hash: String) -> void:
+	var playtime := root.get_node("SavePlaytime")
+	var guard = playtime.close_guard
+	active_map._ensure_save_browser_controller().catalog_override = catalog
+	var manual := Session.source_slot_path
+	var manual_hash := FileAccess.get_sha256(manual)
+	var block := Slots.quick_path() + ".tmp"
+	check(DirAccess.make_dir_absolute(block) == OK, "block only quick saves during exit")
+	active_map.loadout.spirit_stones = 64
+	check(active_map._save_loadout(true).is_empty(), "commit action before quick save")
+	Checkpoints.after_action(active_map.loadout, working, "trade_buy")
+	var queued := Checkpoints.pending_quick.duplicate(true)
+	active_map.loadout.spirit_stones = 65 # uncheckpointed interaction
+	router.menu.action_requested.emit("main_menu")
+	await settle()
+	var dialog = guard._recovery
+	check(guard.is_confirm_open() and router.menu.busy and not active_map.can_process(), "failed flush suspends handoff and map")
+	if not is_instance_valid(dialog) or not dialog.visible: return
+	guard.handle_close_request()
+	playtime._process(6.0)
+	check(dialog.visible and not guard._dialog.visible and Checkpoints.retry_seconds == 5.0, "no nested prompt or automatic retry while choosing")
+	await click(dialog.retry_button)
+	check(dialog.error_label.text.contains("重试失败") and Checkpoints.pending_quick == queued, "failed retry keeps exact snapshot")
+	await click(dialog.cancel_button)
+	check(not guard.is_confirm_open() and not router.menu.busy and active_map.can_process() and Checkpoints.pending_quick == queued, "stay unlocks menu without dropping queue")
+	router.menu.action_requested.emit("quit")
+	await settle()
+	var discard_position: Vector2 = dialog.confirm_button.position
+	await click(dialog.confirm_button)
+	check(dialog.visible and dialog.confirm_button.position != discard_position and dialog.confirm_button.get_node("Caption").text == "退出游戏", "discard requires a separate confirmation")
+	var key := InputEventKey.new()
+	key.keycode = KEY_ESCAPE
+	key.pressed = true
+	root.push_input(key, true)
+	await settle()
+	check(not guard.is_confirm_open() and not router.menu.busy and Checkpoints.pending_quick == queued, "escape cancels quit")
+	router.close()
+	await settle()
+	guard.handle_close_request()
+	await settle()
+	check(guard._quitting and dialog.visible and not active_map.can_process(), "silent OS exit also waits for recovery")
+	var right := InputEventMouseButton.new()
+	right.button_index = MOUSE_BUTTON_RIGHT
+	right.pressed = true
+	root.push_input(right, true)
+	await settle()
+	check(not guard._quitting and active_map.can_process() and Checkpoints.pending_quick == queued, "right click cancels OS close")
+	active_map._open_system_menu()
+	router.menu.action_requested.emit("main_menu")
+	await settle()
+	var target: Dictionary = catalog.next_manual_slot()
+	check(target.slot == 4 and DirAccess.make_dir_absolute(catalog.index_path + ".tmp") == OK, "block registration of empty slot 04")
+	await click(dialog.archive_button)
+	check(dialog.error_label.text.contains("另存失败") and not FileAccess.file_exists(target.path) and Checkpoints.pending_quick == queued, "failed registration leaves no orphan")
+	check(DirAccess.remove_absolute(catalog.index_path + ".tmp") == OK, "allow registration")
+	await click(dialog.archive_button)
+	var saved := Files.read(target.path)
+	check(dialog.message.text.contains("04") and catalog.paths().has(target.path) and Session.has_save(target.path), "recovery identifies the readable manual slot")
+	check(saved.get("spirit_stones") == 64 and saved.save_info.save_kind == "manual" and not saved.save_info.has("checkpoint_reason"), "save the queued transaction, not the current map")
+	check(Files.read(working).spirit_stones == 65 and FileAccess.get_sha256(manual) == manual_hash and FileAccess.get_sha256(Slots.quick_path()) == quick_hash, "manual rescue keeps current and both original slots")
+	await click(dialog.cancel_button)
+	check(Checkpoints.pending_quick == queued, "returning to play keeps ordinary retry enabled")
+	router.menu.action_requested.emit("main_menu")
+	await settle()
+	await click(dialog.confirm_button)
+	await click(dialog.confirm_button)
+	while router.menu.busy or root.has_node("MenuBlackTransition"): await process_frame
+	check(current_scene == active_map and active_map._location_active and Checkpoints.pending_quick == queued, "failed handoff preserves even a waived retry")
+	router.menu.action_requested.emit("main_menu")
+	await settle()
+	check(DirAccess.remove_absolute(block) == OK, "unblock exit checkpoint")
+	await click(dialog.retry_button)
+	check(not dialog.retry_button.visible and Checkpoints.pending_quick.is_empty() and Files.read(Slots.quick_path()).spirit_stones == 64, "recovered retry writes original action once")
+	await click(dialog.cancel_button)
+	check(active_map.can_process() and not router.menu.busy and not guard.is_confirm_open(), "may stay after saving")

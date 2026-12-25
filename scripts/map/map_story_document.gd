@@ -37,8 +37,7 @@ func _init() -> void:
 	title = Label.new()
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	var kai := SystemFont.new()
-	kai.font_names = PackedStringArray(["KaiTi","楷体","STKaiti","serif"])
+	var kai := preload("res://scripts/ui/ui_fonts.gd").kaiti()
 	# The installed KaiTi has a regular face only; use explicit synthetic weight.
 	var title_font := FontVariation.new()
 	title_font.base_font = kai

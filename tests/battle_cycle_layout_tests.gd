@@ -48,7 +48,7 @@ func _run() -> void:
 	check(card.stat_bars.hp.global_position.is_equal_approx(bar_positions[0]), "removing armor leaves bars fixed")
 	var enemy_board: BoardLayout = game.enemies[0].board
 	check(enemy_board.texture_path == "res://assets/item-zhenpan-enemy-chisongliaozhu.webp" and enemy_board.grid_size == Vector2i(3,3), "boar-only new 3x3 board")
-	check(enemy_board.resource_bonuses.is_empty() and game.enemies[0].maximum("hp") == 96, "new board does not alter stats")
+	check(enemy_board.resource_bonuses.is_empty() and game.enemies[0].maximum("hp") == game.registry.get_enemy(game.enemy_id).max_hp, "new board does not alter stats")
 	check(game.registry.get_board(game.registry.get_enemy(GameManager.ENEMY_ID).board_layout).texture_path != enemy_board.texture_path, "other enemy boards unchanged")
 	var axe := ""
 	for entry: Dictionary in game.storage.entries():
@@ -62,11 +62,11 @@ func _run() -> void:
 	check(game.simulation.state.item_runtime[axe].activation_count == 0, "unaffordable axe does not attack")
 	check(game.simulation.timeline.remaining(axe) == 8500000, "unaffordable axe immediately restarts full CD")
 	check(game.party[0].stamina == 0, "wasted cycle charges nothing")
-	game.party[0].stamina = 6
+	game.party[0].stamina = game.registry.get_item("base.map_item.t01_0003").stamina_cost
 	game._process(.1)
 	check(game.simulation.state.item_runtime[axe].activation_count == 0, "mid-cycle resource recovery does not release stored hit")
 	game._process(8.4)
-	check(game.simulation.state.item_runtime[axe].activation_count == 1, "next full cycle attacks normally")
+	check(game.simulation.state.item_runtime[axe].activation_count == 1 and game.party[0].stamina == 0, "next full cycle attacks normally")
 	game._process(8.5)
 	check(game.simulation.state.item_runtime[axe].activation_count == 1 and game.simulation.timeline.remaining(axe) == 8500000, "repeated shortfall wastes another cycle")
 	# Manual non-prepared mode retains its existing ready/request semantics.

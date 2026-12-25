@@ -4,7 +4,7 @@ var registry := ContentRegistry.new()
 var checks := 0
 var failures := 0
 const CASES := [
-	["biyetengling",72,21,14,1,6,20,8], ["xiwenlingyuan",80,20,12,0,5,22,8],
+	["biyetengling",72,21,14,0,6,20,8], ["xiwenlingyuan",80,20,12,0,5,22,8],
 	["taibeishiling",92,32,28,6,4,24,8], ["lanlinglingsun",68,12,30,0,5,26,8],
 	["qingfenglingtang",68,42,24,1,5,28,8], ["yanbilingyuan_huguo",104,55,36,7,9,50,12],
 	["yanbilingyuan_shouxue",120,63,40,8,9,60,12]
@@ -67,13 +67,89 @@ func run() -> void:
 		for drop: String in reward.drops:
 			check(registry.get_item(drop).quality=="凡品" and registry.get_item(drop).effects.is_empty(),"drop is inert mortal-quality material")
 	test_periodic()
+	test_controlled_recovery()
+	test_controlled_responses()
 	test_thresholds()
 	test_combo()
+	test_organ_reactions()
+	test_last_combo()
 	test_buff_and_fruit(catalog.state)
 	test_reinsertion_and_order()
 	test_validation()
 	print("SPIRIT CREATURES: %d checks, %d failures" % [checks,failures])
 	quit(1 if failures else 0)
+
+func test_controlled_recovery() -> void:
+	# Control starts at 9 s with 1 s of work left. Trigger on the first
+	# eligible microsecond and invalidate all earlier queue entries.
+	for mode in ["freeze", "disable", "disrupt", "root", "overlap", "cleanse"]:
+		var pet := enemy("biyetengling")
+		var sim := duel(pet)
+		sim.timeline.set_all(pet, false)
+		pet.spirit = 0
+		sim.advance(9)
+		var id := instance(pet, "xulubao")
+		var kind: String = "freeze" if mode in ["overlap", "cleanse"] else mode
+		var scope: String = {"disable":"items", "root":"weapons", "cleanse":id}.get(mode, "all")
+		check(sim.timeline.apply_control(pet, kind, scope, 3_000_000, "test", 9_000_000), "control " + mode)
+		if mode == "overlap":
+			check(sim.timeline.apply_control(pet, "disable", "items", 1_000_000, "test", 9_000_000), "overlap")
+		if mode == "cleanse":
+			sim.advance(0.5)
+			sim.timeline.clear_control(pet, id, ["freeze"], sim.state.time_usec)
+		var due: int = {"freeze":13_000_000, "disable":22_000_000, "disrupt":10_333_334,
+			"root":10_000_000, "overlap":22_000_000, "cleanse":10_500_000}[mode]
+		sim.advance((due - 1 - sim.state.time_usec) / 1e6, true)
+		check(pet.spirit == 0, "no early recovery " + mode)
+		sim.advance(0.000001, true)
+		check(pet.spirit == 7, "first eligible recovery " + mode)
+		sim.advance(2.1)
+		check(pet.spirit == 7, "one recovery only " + mode)
+
+	# Already consumed fruit is independent of the skin's periodic recovery.
+	var ape := enemy("yanbilingyuan_huguo")
+	var battle := duel(ape)
+	battle.timeline.set_all(ape, false)
+	battle.timeline.set_mode(instance(ape, "shanlingguo"), true)
+	ape.hp = 20
+	battle.advance(12)
+	check(instance(ape, "shanlingguo").is_empty(), "fruit consumed before freeze")
+	var hp := ape.hp
+	ape.stamina = 0
+	check(battle.timeline.apply_control(ape, "freeze", "all", 7_000_000, "test", battle.state.time_usec), "freeze after fruit")
+	battle.advance(6)
+	check(ape.hp == hp + 18 and ape.stamina == 24, "three fruit ticks survive freeze, skin does not tick")
+
+func test_controlled_responses() -> void:
+	for slug: String in ["tieeyanhuan", "yanbilingyuan_huguo", "yanbilingyuan_shouxue"]:
+		for kind in ["freeze", "disable"]:
+			for recovered in [false, true]:
+				var pet := enemy(slug)
+				var sim := duel(pet)
+				sim.timeline.set_all(pet, false)
+				var badger := slug == "tieeyanhuan"
+				var id := instance(pet, "juedijiangu" if badger else "hujing")
+				var record := sim.item_rules.unit(id)
+				var scope := "items" if kind == "disable" else "all"
+				check(sim.timeline.apply_control(pet, kind, scope, 3_000_000, "test", 0), "control " + slug)
+				var attacker: PartyMemberState = sim.state.teams[0][0]
+				pet.armor = 0
+				pet.hp = pet.maximum("hp") * 0.4 + 2
+				sim.t01.direct_hp(pet, 2, attacker, 0, "流血")
+				check(not record.triggered and pet.armor == 0 and not pet.temporary_effects.has(record.item.id), "held " + slug)
+				if recovered: sim.t01.restore(pet, "hp", 5, 0)
+				sim.advance(3)
+				if recovered:
+					check(not record.triggered, "recovered before release " + slug)
+					sim.t01.direct_hp(pet, 5, attacker, 3_000_000, "流血")
+				check(record.triggered, "eligible at forty percent " + slug)
+				if badger:
+					check(pet.armor == 5, "armor once")
+					pet.armor = 0
+					sim.t01.direct_hp(pet, 1, attacker, 3_000_000, "流血")
+					check(pet.armor == 0, "no duplicate armor")
+				else:
+					check(pet.temporary_effects.get(record.item.id, {}).get("until") == 11_000_000, "full buff after release")
 
 func test_periodic() -> void:
 	for row: Array in [["biyetengling",10,7],["xiwenlingyuan",9,8],["yanbilingyuan_huguo",6,3]]:
@@ -111,6 +187,45 @@ func test_thresholds() -> void:
 	stone.armor=20;s._wake_items(s.state.time_usec)
 	check(stone.armor==26 and stone.spirit==26 and s.t01.layers(stone,"坚韧")==3,"damaged armor repairs and gains tenacity")
 
+func test_organ_reactions() -> void:
+	var mantis := enemy("qingfenglingtang")
+	var sim := duel(mantis)
+	var p: PartyMemberState = sim.state.teams[0][0]
+	sim.timeline.set_all(mantis,false)
+	sim.advance(10)
+	sim.t01.forced_rolls.assign([0.0,.999,0.0,.99,0.0,.99])
+	check(sim.timeline.request(instance(mantis,"_jinfeng")) and sim.t01.layers(p,"锋痕")==2,"wing leaves marks")
+	check(sim.timeline.request(instance(mantis,"_qingfenglianzhi")) and sim.t01.layers(p,"锋痕")==2,"missed first cut does not consume marks")
+	sim.advance(.21)
+	check(sim.t01.layers(p,"锋痕")==0 and sim.timeline.request(instance(mantis,"_chuanyeci")),"second cut consumes marks before pierce")
+	var marks := sim.drain_events().filter(func(ev): return ev.kind=="damage" and ev.get("label")=="锋痕")
+	check(marks.size()==1,"combo and pierce cannot spend the same marks twice")
+
+	for suffix in ["cslz_tusk","cslz_hoof","qingfenglingtang_jinfeng"]:
+		var item := registry.get_item("base.organ."+suffix)
+		var hit: Dictionary = item.effects_for("on_activate").filter(func(effect): return effect.effect=="damage")[0]
+		var physical: bool = suffix != "qingfenglingtang_jinfeng"
+		for status in ["反锋","锋痕"]:
+			var attacker := enemy("chisong_liaozhu" if physical else "qingfenglingtang")
+			var fight := duel(attacker)
+			var target: PartyMemberState = fight.state.teams[0][0]
+			target.barrier = 16
+			# Seed both pools independently of a wild boar's zero status capacity.
+			target.definition.cultivation_layer = 4
+			attacker.definition.status_capacity = 4
+			check(fight.t01.apply_status(target,status,2,target if status=="反锋" else attacker,0),"seed "+status)
+			check(fight.t01.apply_status(target,"失衡",4,attacker,0),"seed imbalance")
+			target.temporary_effects.block = {"talisman":true,"kind":"avoid_attack","charges":1}
+			fight.t01.forced_rolls.assign([0.0,0.0,.99,0.0,0.0])
+			var src := {"kind":"active","item_id":item.id}
+			var blocked := fight.t01.attack_item(attacker,target,item,hit,0,src)
+			check(blocked.get("talisman_blocked",false) and fight.t01.layers(target,status)==2,"blocked organ "+status)
+			var result := fight.t01.attack_item(attacker,target,item,hit,0,src)
+			check(result.hit and result.post_shield>0 and target.barrier<16,"organ passes shield "+suffix)
+			check(fight.t01.layers(target,status)==(0 if physical else 2),suffix+" "+status)
+			var reactions := fight.drain_events().filter(func(ev): return ev.kind=="damage" and ev.get("label")==status)
+			check(reactions.size()==(1 if physical else 0) and fight.t01.layers(target,"失衡")==4,"no weapon chase "+suffix)
+
 func test_combo() -> void:
 	for row: Array in [["qingfenglingtang","qingfenglianzhi",3.8,.2,3],["yanbilingyuan_huguo","lianbizhongchui",8.2,.3,6]]:
 		var member := enemy(row[0]);var sim := duel(member)
@@ -123,6 +238,20 @@ func test_combo() -> void:
 		sim.advance(.01);check(sim.drain_events().filter(func(e:Dictionary):return e.kind=="damage").size()==1 and member.stamina==stamina,"second hit no duplicate fee")
 
 func test_buff_and_fruit(catalog: MapLoadoutState) -> void:
+	# Crossing the HP threshold must wake an already held dispel even if
+	# there is no other queued action at the hit timestamp.
+	var ape := enemy("yanbilingyuan_shouxue")
+	var active := duel(ape)
+	active.timeline.set_all(ape, false)
+	var attacker: PartyMemberState = active.state.teams[0][0]
+	active.t01.apply_status(ape, "驱散", 1, attacker, 0)
+	active.advance(1.2, true)
+	check(active.t01.layers(ape, "驱散") == 1, "dispel is held before the hit")
+	ape.hp = 49
+	active.t01.direct_hp(ape, 2, attacker, active.state.time_usec, "流血")
+	check(ape.temporary_effects.has("base.organ.yanbilingyuan_hujing"), "first low-HP hit registers protection immediately")
+	active.advance(1, true)
+	check(not ape.temporary_effects.has("base.organ.yanbilingyuan_hujing") and active.t01.layers(ape, "驱散") == 0, "protection dispelled once")
 	var member:=enemy("yanbilingyuan_huguo");var sim:=duel(member)
 	sim.timeline.set_all(member,false)
 	var target: PartyMemberState = sim.state.teams[0][0]
@@ -160,8 +289,11 @@ func test_buff_and_fruit(catalog: MapLoadoutState) -> void:
 	check(registry.get_item("base.organ.biyetengling_huichunya").effects.is_empty() and not registry.get_item("base.organ.biyetengling_chouya").effects.is_empty(),"bud separate from sprout")
 
 func test_validation() -> void:
+	var ape := registry.get_enemy("base.enemy.yanbilingyuan_huguo").duplicate(true)
+	ape.loot[-1].requires_remaining_item = "base.organ.cslz_tusk"
+	check(not registry.enemy_loadout_error(ape).is_empty(), "conditional loot requires a local organ")
 	var raw:Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/items/lanlinglingsun_guixiweiyu.json"))
-	for patch: Dictionary in [{"battle_use_limit":0},{"activation_threshold":{"resource":"armor","numerator":1,"denominator":2}},{"periodic_restore":{"interval":0,"resources":{"spirit":1}}},{"resource_bonuses":{"bad":10}},{"multi_hit":{"count":2,"interval":0}}]:
+	for patch: Dictionary in [{"battle_use_limit":0},{"activation_threshold":{"resource":"armor","numerator":1,"denominator":2}},{"periodic_restore":{"interval":0,"resources":{"spirit":1}}},{"periodic_restore":{"interval":0.0000001,"resources":{"spirit":1}}},{"resource_bonuses":{"bad":10}},{"multi_hit":{"count":2,"interval":0}}]:
 		var bad:=raw.duplicate(true);bad.combat.merge(patch,true)
 		check(not T01Definition.runtime_error(bad).is_empty(),"invalid common rule rejected")
 
@@ -191,3 +323,23 @@ func test_reinsertion_and_order() -> void:
 	var ape:=enemy("yanbilingyuan_huguo");var a:=duel(ape)
 	ape.hp=0;a._wake_items(0)
 	check(not ape.temporary_effects.has("base.organ.yanbilingyuan_hujing"),"dead owner never triggers low-HP buff")
+
+func test_last_combo() -> void:
+	for hp in [5, 9, 100]:
+		var member := enemy("qingfenglingtang")
+		var sim := duel(member)
+		var player: PartyMemberState = sim.state.teams[0][0]
+		player.hp = hp
+		member.stamina = 2
+		member.spirit = 0
+		for i in 10: sim.t01.forced_rolls.append(.1)
+		sim.advance(3.8)
+		check(member.stamina == 0, "last combo paid in full")
+		if hp == 5:
+			check(sim.state.result == "defeat" and sim.queue.size() == 0, "first hit death cancels followup")
+			continue
+		check(not sim.state.is_finished(), "keep paid second hit despite exhaustion")
+		sim.advance(.2)
+		var hits := sim.drain_events().filter(func(e): return e.kind == "damage")
+		check(hits.size() == 2 and hits[1].at_usec == 4_000_000, "paid followup at exact time")
+		check(sim.state.result == ("defeat" if hp == 9 else "draw"), "only draw after all hits resolve")

@@ -1,6 +1,8 @@
 extends RefCounted
 ## Owns the first-qi attempt. The view never calculates cultivation or calendar time.
 signal changed
+signal rejected
+signal working_saved(path: String, revision: int)
 signal presentation_events(events: Array[Dictionary])
 const FIRST_QI_FLAG := "base.story.chaoshengguichu.qi_confirmed"
 const RULES_PATH := "res://data/breakthrough_rules.json"
@@ -15,8 +17,17 @@ var error := ""
 var _pending_usec := 0.0
 ## A failed final write is retried verbatim, without replaying payments or timers.
 var _pending_result: MapLoadoutState
+var _pending_revision := -1
+var _pending_path := ""
+var _pending_owner := 0
+var _retrying := false
+var _protect_quick := false
 
 func bind(state: MapLoadoutState, status: MapPlayerStatus, path: String) -> void:
+	training=null
+	_pending_usec=0.0
+	_pending_result=null
+	error=""
 	loadout=state; player=status; save_path=path
 	var saved: Dictionary=loadout.growth.get("breakthrough_attempt",{}) if loadout!=null else {}
 	phase=str(saved.get("phase","ready"))
@@ -25,8 +36,8 @@ func bind(state: MapLoadoutState, status: MapPlayerStatus, path: String) -> void
 
 func target() -> int:
 	var saved: Dictionary=loadout.growth.get("breakthrough_attempt",{})
-	# Already successful legacy attempts retain their historical target.
-	if saved.get("version",2)==1 and saved.get("phase","")=="succeeded": return 10000
+	# Both terminal states retain their historical target.
+	if saved.get("version",2)==1 and saved.get("phase","") in ["succeeded","failed"]: return 10000
 	return CultivationGrowth.cents(float(rule.target))
 
 func day_usec() -> int:
@@ -85,12 +96,10 @@ func _make_training() -> bool:
 	training.direct_resource_cultivation=true
 	training.calendar_day_seconds=float(rule.day_seconds)
 	training.presentation_events.connect(presentation_events.emit)
-	training.begin({"id":rule.training_site_id,"durations":[int(rule.max_days)],
+	training.begin({"id":rule.id,"durations":[int(rule.max_days)],
 		"modes":[{"id":"cultivation","name":"首次引气"}]},"cultivation",int(rule.max_days),WorldCalendar.current_day(loadout.calendar))
 	if not training.bind(loadout,player,save_path):
 		error=training.error; training=null; return false
-	# Shared resource simulation; breakthrough owns its one-for-one conversion and history.
-	training.event.id=rule.id
 	var owner: WeakRef = weakref(self)
 	training.before_step_save=func(next: MapLoadoutState, advanced_usec: int) -> String:
 		var run = owner.get_ref()
@@ -108,12 +117,26 @@ func _persist_step(next: MapLoadoutState) -> String:
 	if next.growth.breakthrough_attempt.phase not in ["succeeded","failed"]: return ""
 	if not CultivationGrowth.valid(next.growth): return "突破结算数据无效，原存档已保留。"
 	var reason := MapLoadoutStore.save(next,save_path)
-	if not reason.is_empty(): _pending_result=next
+	if not reason.is_empty():
+		_pending_result=next
+		_pending_revision=loadout.revision
+		_pending_owner=loadout.get_instance_id()
+		_pending_path=save_path
 	return reason
 
 func _retry_result() -> bool:
 	if _pending_result==null: return true
-	if not _commit(_pending_result): return false
+	if _retrying: return false
+	if _pending_path!=save_path:
+		return _fail("存档位置已变化，请返回原存档后重试。")
+	if _pending_owner!=loadout.get_instance_id() or _pending_revision!=loadout.revision:
+		# Restore the authoritative attempt, never replay the old payment over a newer action.
+		bind(loadout,player,save_path)
+		return _fail("进度已变化，已保留最新记录，请重新操作。")
+	_retrying=true
+	var committed := _commit(_pending_result)
+	_retrying=false
+	if not committed: return false
 	_pending_result=null
 	phase=str(loadout.growth.breakthrough_attempt.phase)
 	_complete()
@@ -122,13 +145,22 @@ func _retry_result() -> bool:
 
 func _complete() -> void:
 	_pending_usec=0.0; training=null
-	preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")
+	if not _protect_quick:
+		preload("res://scripts/entry/save_checkpoints.gd").after_action(loadout,save_path,"breakthrough_complete")
+
+# A quick slot explicitly selected for loading must survive a final payment in the tail.
+func pause_for_snapshot(protect_quick: bool) -> String:
+	if phase not in ["running","paused"]: return ""
+	_protect_quick=protect_quick
+	set_paused(true)
+	_protect_quick=false
+	return error
 
 func start() -> bool:
 	if phase!="ready": return false
 	error=eligibility_error()
-	if not error.is_empty(): changed.emit(); return false
-	if not _make_training(): changed.emit(); return false
+	if not error.is_empty(): return _fail(error)
+	if not _make_training(): return _fail(error)
 	var prepared := MapLoadoutStore.candidate(loadout)
 	if not prepared.error.is_empty(): return _fail(prepared.error)
 	var next: MapLoadoutState=prepared.state
@@ -153,8 +185,8 @@ func set_paused(value: bool) -> void:
 		if phase not in ["running","paused"]: return
 	else:
 		error=eligibility_error()
-		if not error.is_empty(): changed.emit(); return
-		if training==null and not _make_training(): changed.emit(); return
+		if not error.is_empty(): _fail(error); return
+		if training==null and not _make_training(): _fail(error); return
 		training._sync_board()
 		if not training.error.is_empty(): _fail(training.error); return
 	var prepared := MapLoadoutStore.candidate(loadout)
@@ -198,6 +230,8 @@ func _step(batch_usec: int) -> bool:
 		var until_midnight := ceili((60000000-int(loadout.growth.day_usec))*day_usec()/60000000.0)
 		var step_usec := mini(batch_usec,until_midnight)
 		if rule.complete_on_target: training.simulation.remaining_payment_cents=target()-progress()
+		var saved_revision := loadout.revision+1
+		var path := save_path
 		if not training._advance_chunk(step_usec/1000000.0):
 			var reason := training.error
 			_pending_usec=0.0
@@ -206,7 +240,9 @@ func _step(batch_usec: int) -> bool:
 		batch_usec-=step_usec
 		_pending_usec-=step_usec
 		phase=str(loadout.growth.breakthrough_attempt.phase)
-		if phase in ["failed","succeeded"]: _complete()
+		if phase in ["failed","succeeded"]:
+			if not path.is_empty(): working_saved.emit(path,saved_revision)
+			_complete()
 	changed.emit()
 	return true
 
@@ -223,6 +259,7 @@ func _settle_step(next: MapLoadoutState, advanced_usec: int) -> String:
 		var before := CultivationGrowth.maxima(g)
 		var chance := success_chance()
 		CultivationGrowth.advance_realm(g)
+		CultivationGrowth.settle_practice(next.registry.library, next.knowledge, int(g.realm))
 		g.breakthrough_serial=int(g.breakthrough_serial)+1
 		var after := CultivationGrowth.maxima(g)
 		attempt.result={"progress":target(),"target":target(),"chance":chance,
@@ -256,10 +293,13 @@ func _award(next: MapLoadoutState, amount: int, offset_usec: int) -> int:
 	return accepted
 
 func _commit(next: MapLoadoutState) -> bool:
-	error=MapLoadoutStore.save(next,save_path)
+	var path := save_path
+	var saved_revision := loadout.revision+1
+	error=MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return _fail(error)
 	error=loadout.restore(next.snapshot())
 	if not error.is_empty(): return _fail(error)
+	if not path.is_empty(): working_saved.emit(path,saved_revision)
 	player.apply_growth(loadout.growth)
 	return true
 
@@ -268,6 +308,7 @@ func _fail(message: String) -> bool:
 	if phase=="running": phase="paused"
 	if training!=null: training.paused=true
 	changed.emit()
+	rejected.emit()
 	return false
 
 func cooldown_snapshot() -> Dictionary:

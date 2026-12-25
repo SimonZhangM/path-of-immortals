@@ -5,6 +5,7 @@
   "portrait": "res://assets/ui-portrait-npc-suqinghe.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.suqinghe.welcome",
+  "visit_story": "base.dialogue.suqinghe.story.letter",
   "topics": [
     {
       "id": "medical",
@@ -56,6 +57,7 @@
         "base.dialogue.suqinghe.visit.10"
       ],
       "story": [
+        "base.dialogue.suqinghe.story.letter",
         "base.dialogue.suqinghe.story.travel_tea",
         "base.dialogue.suqinghe.story.depart",
         "base.dialogue.suqinghe.story.return",
@@ -85,6 +87,9 @@
           "speaker": "npc",
           "text": "今日是有事找我，还是来陪我说说话？"
         }
+      ],
+      "retire_flags": [
+        "base.story.prologue.completed"
       ]
     },
     "base.dialogue.suqinghe.medical.01": {
@@ -927,7 +932,7 @@
     },
     "base.dialogue.suqinghe.story.return": {
       "topic": "chat",
-      "label": "入宗后第一次回镇",
+      "label": "入宗后回镇",
       "lines": [
         {
           "speaker": "npc",
@@ -992,6 +997,129 @@
       ],
       "variants": [
         {
+          "id": "after_injured_revisit",
+          "requires_greetings": [
+            "base.dialogue.suqinghe.greeting.return_injured"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "清禾，我小时候来医馆，你怎么总知道我想吃蜜饯？"
+            },
+            {
+              "speaker": "npc",
+              "text": "你那点心思，还用猜呀？"
+            },
+            {
+              "speaker": "player",
+              "text": "我可从来没开口讨过。"
+            },
+            {
+              "speaker": "npc",
+              "text": "是呀，嘴上只说来看我，眼睛却一个劲儿地往蜜饯罐子那边瞟。"
+            },
+            {
+              "speaker": "player",
+              "text": "那现在呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "现在呀，我倒盼你也这么好猜。哪儿疼，哪儿难受，总得我追着问。"
+            },
+            {
+              "speaker": "player",
+              "text": "嗯，往后我自己说，省得你猜。"
+            },
+            {
+              "speaker": "npc",
+              "text": "这话我可记下了。🙂"
+            },
+            {
+              "speaker": "player",
+              "text": "那你呢？最近过得好不好？"
+            },
+            {
+              "speaker": "npc",
+              "text": "还不错。医馆的事照常忙着，前阵子拿不准的那份医案，也有了些头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "那你先给我讲讲。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。你歇会儿，我去倒茶，咱们慢慢说。😊"
+            }
+          ],
+          "requires_flags": [
+            "base.story.suqinghe.met_after_return"
+          ]
+        },
+        {
+          "id": "after_meeting",
+          "requires_flags": [
+            "base.story.suqinghe.met_after_return"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "{player.familiar_name}，你往这儿坐。🙂"
+            },
+            {
+              "speaker": "npc",
+              "text": "（清禾挪开案上的药包，朝你身后瞧了瞧。）"
+            },
+            {
+              "speaker": "player",
+              "text": "看什么呢？"
+            },
+            {
+              "speaker": "npc",
+              "text": "看你还会不会像小时候那样，偷偷把凳子往柜子边挪。"
+            },
+            {
+              "speaker": "player",
+              "text": "我挪凳子做什么？"
+            },
+            {
+              "speaker": "npc",
+              "text": "好够着柜顶那罐蜜饯呀。😄"
+            },
+            {
+              "speaker": "player",
+              "text": "记得这么清楚，看来那罐蜜饯你也没少吃。"
+            },
+            {
+              "speaker": "npc",
+              "text": "嘘，当心叫人听见。好啦，该你说说山上的事了。"
+            },
+            {
+              "speaker": "player",
+              "text": "这么想听呀？"
+            },
+            {
+              "speaker": "npc",
+              "text": "当然。你在山上过得怎么样，我惦记着呢。"
+            },
+            {
+              "speaker": "player",
+              "text": "我慢慢讲给你听。你呢，最近过得好不好？"
+            },
+            {
+              "speaker": "npc",
+              "text": "还不错。医馆的事照常忙着，前阵子拿不准的那份医案，也有了些头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "那你先给我讲讲。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。我去倒两杯茶，咱们慢慢说。😊"
+            }
+          ]
+        },
+        {
           "id": "after_injured_greeting",
           "requires_greetings": [
             "base.dialogue.suqinghe.greeting.return_injured"
@@ -1047,6 +1175,236 @@
             }
           ]
         }
+      ],
+      "replace_tail": 4,
+      "endings": [
+        {
+          "id": "peak_thanks",
+          "requires_flags": [
+            "base.story.qinglanchujie.identity_received",
+            "base.story.qinglanchujie.baicaofeng_visited",
+            "base.story.qinglanchujie.message_entrusted"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "挺好的，沈师兄一路都很照应我。对了，他哥哥还特意托我谢谢你，说多亏你那天赶去河湾。",
+              "text_female": "挺好的。沈师兄怕我认不着路，一直陪着我呢。他哥哥还托我谢谢你，说多亏你那天赶去河湾。"
+            },
+            {
+              "speaker": "npc",
+              "text": "他还惦记着呀。沈公子的伤怎么样了？"
+            },
+            {
+              "speaker": "player",
+              "text": "好多了。领我去执事堂的时候，他哥哥还问他，伤都没好，怎么又跑出来了。",
+              "text_female": "好多了。他哥哥一看见他，先问他怎么又跑出来了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（清禾忍不住笑了。）在医馆也是，才好些就想下床。"
+            },
+            {
+              "speaker": "player",
+              "text": "你交代的事，我可没忘。药堂就在百草峰，离药园不远。"
+            },
+            {
+              "speaker": "npc",
+              "text": "你还真替我认门去了？"
+            },
+            {
+              "speaker": "player",
+              "text": "怕你考我，路都记下来了。",
+              "text_female": "就怕你问起来答不上，沿路怎么走，我都记下啦。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（她挪开茶杯，铺了张纸在你面前。）那好，从山门起，画给我瞧瞧。🙂"
+            },
+            {
+              "speaker": "player",
+              "text": "（你接过笔，沿着纸边画了几道弯。）这儿就是百草峰。咦，你这旁边记的是什么？"
+            },
+            {
+              "speaker": "npc",
+              "text": "是我前些日子拿不准的一份医案。这两天，总算有了点头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "说来听听。",
+              "text_female": "跟我说说吧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。你先歇会儿，我去倒茶，咱们慢慢说。😊"
+            }
+          ]
+        },
+        {
+          "id": "town_thanks",
+          "requires_flags": [
+            "base.story.qinglanchujie.identity_received",
+            "base.story.qinglanchujie.message_entrusted"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "挺好的，沈师兄一路都很照应我。对了，他哥哥还特意托我谢谢你，说多亏你那天赶去河湾。",
+              "text_female": "挺好的。沈师兄怕我认不着路，一直陪着我呢。他哥哥还托我谢谢你，说多亏你那天赶去河湾。"
+            },
+            {
+              "speaker": "npc",
+              "text": "他还惦记着呀。沈公子的伤怎么样了？"
+            },
+            {
+              "speaker": "player",
+              "text": "好多了。领我去执事堂的时候，他哥哥还问他，伤都没好，怎么又跑出来了。",
+              "text_female": "好多了。他哥哥一看见他，先问他怎么又跑出来了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（清禾忍不住笑了。）在医馆也是，才好些就想下床。"
+            },
+            {
+              "speaker": "player",
+              "text": "对了，清禾姐，药堂我还没来得及去。"
+            },
+            {
+              "speaker": "npc",
+              "text": "这么说，你先来看我啦？🙂"
+            },
+            {
+              "speaker": "player",
+              "text": "嗯。你这儿的路，我闭着眼都认得。",
+              "text_female": "嗯。来你这儿的路呀，我闭着眼都认得。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那下回也睁着眼走。门口刚搁了个晾药的架子。"
+            },
+            {
+              "speaker": "player",
+              "text": "好，记住了。你呢，近来还好吗？"
+            },
+            {
+              "speaker": "npc",
+              "text": "挺好的。前阵子拿不准的那份医案，也有了些头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "那你先给我讲讲。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。你先歇会儿，我去倒茶，咱们慢慢说。😊"
+            }
+          ]
+        },
+        {
+          "id": "peak",
+          "requires_flags": [
+            "base.story.qinglanchujie.identity_received",
+            "base.story.qinglanchujie.baicaofeng_visited"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "一开始还有点紧张。等接过身份牌，才敢信我真考过了。",
+              "text_female": "去的时候心里直打鼓，身份牌拿在手里了，才算踏实了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "我就知道你能行。百草峰呢，去过了吗？"
+            },
+            {
+              "speaker": "player",
+              "text": "去过了。药堂也在那儿，离药园不远。"
+            },
+            {
+              "speaker": "npc",
+              "text": "连药堂在哪儿都打听好了？"
+            },
+            {
+              "speaker": "player",
+              "text": "怕你考我，路都记下来了。",
+              "text_female": "就怕你问起来答不上，沿路怎么走，我都记下啦。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（她挪开茶杯，铺了张纸在你面前。）那好，从山门起，画给我瞧瞧。🙂"
+            },
+            {
+              "speaker": "player",
+              "text": "（你接过笔，沿着纸边画了几道弯。）这儿就是百草峰。咦，你这旁边记的是什么？"
+            },
+            {
+              "speaker": "npc",
+              "text": "是我前些日子拿不准的一份医案。这两天，总算有了点头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "说来听听。",
+              "text_female": "跟我说说吧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。你先歇会儿，我去倒茶，咱们慢慢说。😊"
+            }
+          ]
+        },
+        {
+          "id": "town",
+          "requires_flags": [
+            "base.story.qinglanchujie.identity_received"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "一开始还有点紧张。等接过身份牌，才敢信我真考过了。",
+              "text_female": "去的时候心里直打鼓，身份牌拿在手里了，才算踏实了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "我就知道你能行。百草峰呢，去过了吗？"
+            },
+            {
+              "speaker": "player",
+              "text": "还没呢。倒先来你这儿坐下了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "这么说，你先来看我啦？🙂"
+            },
+            {
+              "speaker": "player",
+              "text": "嗯。你这儿的路，我闭着眼都认得。",
+              "text_female": "嗯。来你这儿的路呀，我闭着眼都认得。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那下回也睁着眼走。门口刚搁了个晾药的架子。"
+            },
+            {
+              "speaker": "player",
+              "text": "好，记住了。你呢，近来还好吗？"
+            },
+            {
+              "speaker": "npc",
+              "text": "挺好的。前阵子拿不准的那份医案，也有了些头绪。"
+            },
+            {
+              "speaker": "player",
+              "text": "那你先给我讲讲。"
+            },
+            {
+              "speaker": "npc",
+              "text": "好呀。你先歇会儿，我去倒茶，咱们慢慢说。😊"
+            }
+          ]
+        }
+      ],
+      "excludes_flags": [
+        "base.story.prologue.completed"
       ]
     },
     "base.dialogue.suqinghe.chat.treatment_fee": {
@@ -1721,6 +2079,161 @@
           "text": "壶里还有。把盏给我。"
         }
       ]
+    },
+    "base.dialogue.suqinghe.story.letter": {
+      "topic": "chat",
+      "label": "信里那句约定",
+      "requires_flags": [
+        "base.story.prologue.completed",
+        "base.story.qinglan.first_town_return"
+      ],
+      "set_facts": [
+        "base.story.suqinghe.met_after_return"
+      ],
+      "lines": [
+        {
+          "speaker": "npc",
+          "text": "{player.familiar_name}，总算见着你了。信里最后那句话，还作数吧？"
+        },
+        {
+          "speaker": "player",
+          "text": "哪一句？"
+        },
+        {
+          "speaker": "npc",
+          "text": "（她把信纸翻到末尾，念给你听。）「到时候换我带你走。」"
+        },
+        {
+          "speaker": "player",
+          "text": "这还用把信翻出来？我记着呢。",
+          "text_female": "清禾姐，信都快叫你翻出折痕了。我记着呢。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那就好。我挑了两份医案，想着哪天跟你上百草峰，带去请教请教。"
+        },
+        {
+          "speaker": "player",
+          "text": "哪两份？"
+        },
+        {
+          "speaker": "npc",
+          "text": "（她指了指身后。）左边那一摞，跟右边那一摞。"
+        },
+        {
+          "speaker": "player",
+          "text": "……清禾姐，你管这叫两份？",
+          "text_female": "清禾姐，这……得有几十份了吧？"
+        },
+        {
+          "speaker": "npc",
+          "text": "（没忍住，先笑了。）挑来挑去，哪一份都舍不得搁下。"
+        },
+        {
+          "speaker": "player",
+          "text": "来，咱们一块儿挑。先给我讲讲最上头这份。",
+          "text_female": "那我陪你一块儿挑吧。先说说最上头这份，好不好？"
+        }
+      ],
+      "variants": [
+        {
+          "id": "hurt",
+          "low_resource": "hp",
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "{player.familiar_name}，信我收到了。你……等等，怎么伤成这样了？"
+            },
+            {
+              "speaker": "player",
+              "text": "清禾姐，我……"
+            },
+            {
+              "speaker": "npc",
+              "text": "先坐下，给我瞧瞧。"
+            },
+            {
+              "speaker": "npc",
+              "text": "信上还说，等我去青岚宗，你要给我带路呢。"
+            },
+            {
+              "speaker": "player",
+              "text": "我记着。到时候我去山门口接你。",
+              "text_female": "我记着呢。等你来，我就去山门口接你。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那你先好好养伤。来，哪儿最疼？指给我看。"
+            }
+          ]
+        },
+        {
+          "id": "tired",
+          "low_resource": "stamina",
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "{player.familiar_name}，你信里还说要给我带路呢。瞧你累的，快坐。"
+            },
+            {
+              "speaker": "player",
+              "text": "到时候你来，我肯定走得动。",
+              "text_female": "我歇一会儿就好。等你来了，我去山门口接你。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（她把一盏温茶推到你手边。）那咱们说好了。我带着医案去，走慢些也得等我。"
+            },
+            {
+              "speaker": "player",
+              "text": "那就慢慢走。正好一路上听你讲。",
+              "text_female": "咱们慢慢走呀。一路上，你正好讲给我听。"
+            }
+          ]
+        },
+        {
+          "id": "sleeve",
+          "requires_flags": [
+            "base.story.qinglanchujie.letter_sleeve"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "{player.familiar_name}，你那封信，我看一回就想笑一回。"
+            },
+            {
+              "speaker": "player",
+              "text": "我就知道，攥着师兄袖子那段，不该写。",
+              "text_female": "早知道就不把师兄袖子那一段写给你了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（忍着笑。）我是在想，你说等我去了，换你带我走。"
+            },
+            {
+              "speaker": "npc",
+              "text": "那要是咱俩都站在剑上，你攥着我，我又该攥着谁呀？🤭"
+            },
+            {
+              "speaker": "player",
+              "text": "那咱俩走山路。一路上我还能帮你背医案。",
+              "text_female": "那咱们走山路吧。你带上医案，我帮你背。"
+            },
+            {
+              "speaker": "npc",
+              "text": "你怎么知道我要带医案？"
+            },
+            {
+              "speaker": "player",
+              "text": "你说过，有些病一停药就犯。写信那会儿，我还在想这事。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（她从手边抽出一本薄册子。）正好，这几天我又记了几笔。你坐过来些，我翻给你看。"
+            }
+          ]
+        }
+      ]
     }
   },
   "greetings": {
@@ -1747,8 +2260,9 @@
       {
         "id": "sect_return",
         "entry": "base.dialogue.suqinghe.greeting.sect",
-        "requires_done": [
-          "base.dialogue.suqinghe.story.return"
+        "any_of": [
+          { "requires_done": ["base.dialogue.suqinghe.story.return"] },
+          { "requires_done": ["base.dialogue.suqinghe.story.letter"] }
         ]
       },
       {
@@ -1959,6 +2473,21 @@
         ],
         "excludes_seen": [
           "base.dialogue.suqinghe.story.return"
+        ],
+        "any_of": [
+          {
+            "excludes_flags": [
+              "base.story.suqinghe.met_after_return"
+            ]
+          },
+          {
+            "requires_greetings": [
+              "base.dialogue.suqinghe.greeting.return_injured"
+            ]
+          }
+        ],
+        "excludes_flags": [
+          "base.story.prologue.completed"
         ]
       }
     ]

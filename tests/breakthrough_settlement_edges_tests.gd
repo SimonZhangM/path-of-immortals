@@ -35,7 +35,19 @@ func check_deadline(with_payment: bool) -> void:
 	check(WorldCalendar.current_day(loaded.calendar) == today + 1 and loaded.growth.day_usec == 2999991, "retain exact calendar remainder across fractional day boundary")
 	if with_payment:
 		check(stored.recent_gains == [{"at_usec":300000000.0, "amount":50.0}], "last valid microsecond pays before timeout")
-	check(JSON.parse_string(JSON.stringify(loaded.growth)) == JSON.parse_string(JSON.stringify(state.growth)), "freshly read terminal growth agrees with live growth")
+	check(loaded.growth == state.growth, "terminal growth including nested integers survives a real round trip")
+	var attempt: Dictionary = loaded.growth.breakthrough_attempt
+	check(attempt.version is int and attempt.elapsed_usec is int and attempt.progress is int and attempt.result.target is int and attempt.result.progress is int and attempt.result.gains.hp is int and attempt.result.chance is float, "receipt preserves numeric types")
+	if with_payment:
+		check(attempt.recent_gains[0].at_usec is int and attempt.recent_gains[0].amount is int, "history keeps microseconds and cents integral")
+		var repaired := loaded.snapshot()
+		repaired.narrative.flags.erase(Run.FIRST_QI_FLAG)
+		var xp: int = loaded.growth.experience
+		check(loaded.restore(repaired).is_empty() and HomecomingQuest.rejoice_available(loaded) and loaded.growth.experience==xp, "the successful receipt restores the missing flag without new rewards")
+	else:
+		var invalid := loaded.growth.duplicate(true)
+		invalid.breakthrough_attempt.recent_gains=[{"amount":19951,"at_usec":300000000}]
+		check(not CultivationGrowth.valid(invalid),"timeout history cannot exceed pre-reset earnings")
 	check_legacy_overrun(with_payment)
 
 func write_fixture_file(file_path: String, raw: Dictionary) -> void:
@@ -112,6 +124,16 @@ func check_order(second_due: int, near_target: bool) -> void:
 
 func run() -> void:
 	if not await prepare_audio_fixture("res://artifacts/breakthrough-settlement-edges"): quit(1); return
+	var mortal := baseline.duplicate(true)
+	mortal.narrative.flags[Run.FIRST_QI_FLAG]=true
+	check(state.restore(mortal).is_empty() and preload("res://scripts/map/map_breakthrough_access.gd").can_open(state),"a stray promotion flag cannot block an eligible mortal")
+	var bad := state.snapshot()
+	var before := state.snapshot()
+	bad.growth.breakthrough_attempt={"version":2,"id":"base.breakthrough.first_qi","phase":"paused","progress":20000,"elapsed_usec":0}
+	check(not state.restore(bad).is_empty() and state.snapshot()==before,"an unfinished v2 attempt cannot start full")
+	bad.growth.breakthrough_attempt.progress=1
+	bad.growth.breakthrough_attempt.recent_gains=[{"at_usec":0,"amount":19000}]
+	check(not state.restore(bad).is_empty() and state.snapshot()==before,"reject impossible recent earnings atomically")
 	check_deadline(false)
 	check_deadline(true)
 	for second_due: int in [5800000, 5600000]:

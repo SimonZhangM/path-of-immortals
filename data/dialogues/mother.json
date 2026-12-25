@@ -4,6 +4,7 @@
   "portrait": "res://assets/ui-portrait-npc-linwanqing.webp",
   "portrait_frame": "res://assets/UI-portrait-putongren.webp",
   "welcome": "base.dialogue.mother.welcome",
+  "visit_story": "base.dialogue.mother.home_meal",
   "clues": {},
   "topics": [
     {
@@ -42,6 +43,7 @@
         "base.dialogue.mother.practice_failed",
         "base.dialogue.mother.practice_pending",
         "base.dialogue.mother.practice_ready",
+        "base.dialogue.mother.home_meal",
         "base.dialogue.mother.mirror_use",
         "base.dialogue.mother.north",
         "base.dialogue.mother.qi_after"
@@ -53,6 +55,7 @@
     "base.dialogue.mother.welcome": {
       "topic": "welcome",
       "label": "和娘说说话",
+      "retire_flags": ["base.story.prologue.completed"],
       "lines": [
         {
           "speaker": "npc",
@@ -259,7 +262,7 @@
         },
         {
           "speaker": "npc",
-          "text": "能。你有灵根，小时候娘就看出来了。"
+          "text": "能。你小时候，娘就知道你也能学。"
         },
         {
           "speaker": "player",
@@ -297,7 +300,7 @@
         },
         {
           "speaker": "npc",
-          "text": "好。不过有灵根，只是能开始学。气息如何调，灵气如何引进来，都要你自己慢慢练。"
+          "text": "好。不过肯学才是头一步。气息如何调，灵气如何引进来，都要你自己慢慢练。"
         },
         {
           "speaker": "player",
@@ -383,7 +386,7 @@
         },
         {
           "speaker": "player",
-          "text": "如今不一样了，得赶着去药铺。"
+          "text": "在家能赖床，去药铺可不能让叶伯等我呀。"
         },
         {
           "speaker": "npc",
@@ -590,7 +593,7 @@
         },
         {
           "speaker": "player",
-          "text": "我原以为，有了修为就能看出点门道来。"
+          "text": "我还以为，懂修行的人多少能看出点门道呢。"
         },
         {
           "speaker": "npc",
@@ -724,7 +727,7 @@
         },
         {
           "speaker": "npc",
-          "text": "刚开始会这样。先停一停，把书里这一段再看一遍，别只想着赶紧练成。"
+          "text": "刚开始会这样。先停一停，把娘教的那一段再想一遍，别只想着赶紧练成。"
         }
       ],
       "requires_flags": [
@@ -759,6 +762,212 @@
       ],
       "requires_flags": [
         "base.story.chaoshengguichu.qi_confirmed"
+      ]
+    },
+    "base.dialogue.mother.home_meal": {
+      "topic": "chat",
+      "label": "回家吃饭",
+      "set_facts": [
+        "base.story.mother.meal_this_visit"
+      ],
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "（娘把热腾腾的饭菜端上桌，挨着你坐下。）"
+        },
+        {
+          "speaker": "player",
+          "text": "娘，考核那天有件事，说出来你可别笑我。",
+          "text_female": "娘，跟你说件考核那天的事。你可不许笑我呀。"
+        },
+        {
+          "speaker": "npc",
+          "text": "怎么啦？"
+        },
+        {
+          "speaker": "player",
+          "text": "上台前我手心全是汗，往衣裳上擦了两回。"
+        },
+        {
+          "speaker": "npc",
+          "text": "那后来呢？"
+        },
+        {
+          "speaker": "player",
+          "text": "真轮到我了，倒顾不上怕了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "（娘挑出一根鱼刺，把鱼肉搁进你碗里。）嗯，接着说。娘听着呢。"
+        }
+      ],
+      "variants": [
+        {
+          "id": "letter_trial",
+          "requires_flags": [
+            "base.story.qinglanchujie.letter_trial"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "回来啦！快洗手，娘给你盛饭。你那封信，娘可翻了好几遍。"
+            },
+            {
+              "speaker": "player",
+              "text": "是不是看见我说上台前害怕，害你担心了？",
+              "text_female": "娘，我写上台前害怕那一段，是不是又让你担心了？"
+            },
+            {
+              "speaker": "npc",
+              "text": "开头看见你写「考核也过了」，娘这颗心就放下了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "倒是后头那句，说你怕打不破木傀，人家不肯收你。娘看了，心里还挺高兴。"
+            },
+            {
+              "speaker": "player",
+              "text": "我吓得手心全是汗，您还高兴啊？",
+              "text_female": "我那会儿手心全是汗呢。娘怎么还高兴呀？"
+            },
+            {
+              "speaker": "npc",
+              "text": "傻孩子。你肯把这句也写给娘，娘才高兴。"
+            },
+            {
+              "speaker": "player",
+              "text": "……我还真想过把那一段划掉。"
+            },
+            {
+              "speaker": "npc",
+              "text": "下回也留着。娘想听。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（挑了一块鱼肉放进你碗里。）来，边吃边说。后来上了台，还怕不怕？"
+            },
+            {
+              "speaker": "player",
+              "text": "真轮到我了，倒顾不上怕了。",
+              "text_female": "真上了台，光顾着看那木傀怎么动，倒忘了怕了。"
+            }
+          ]
+        },
+        {
+          "id": "letter_desk",
+          "requires_flags": [
+            "base.story.qinglanchujie.letter_desk"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "回来啦！你那封信，娘才看完，正想着你呢。"
+            },
+            {
+              "speaker": "player",
+              "text": "娘，信才送到？"
+            },
+            {
+              "speaker": "npc",
+              "text": "早到了。就许你想家，不许娘多看几遍呀？"
+            },
+            {
+              "speaker": "player",
+              "text": "（娘端了碗汤过来。你顺手按住了桌角。）"
+            },
+            {
+              "speaker": "npc",
+              "text": "你瞧，跟信上写的一模一样。山上那张桌子明明不晃，你也要先按一按。"
+            },
+            {
+              "speaker": "player",
+              "text": "这张可真晃。娘，您先别松手。",
+              "text_female": "这张是真晃呀。娘，先帮我扶一下。"
+            },
+            {
+              "speaker": "player",
+              "text": "（你蹲下身，把桌脚下那块旧木片往里推了推。再松手时，碗里的汤已经稳了。）"
+            },
+            {
+              "speaker": "npc",
+              "text": "你走了以后，娘一个人端汤，总得腾出只手来扶这儿。"
+            },
+            {
+              "speaker": "player",
+              "text": "那今儿我来端。娘，您坐着。",
+              "text_female": "今天我来端。娘，你坐着，等我一会儿。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（娘拉住你的袖口。）菜都齐了。挨着娘坐会儿吧。"
+            }
+          ]
+        },
+        {
+          "id": "letter_plain",
+          "requires_flags": [
+            "base.story.prologue.completed"
+          ],
+          "lines": [
+            {
+              "speaker": "npc",
+              "text": "回来啦！信里叮嘱娘，做鱼干别一坐就坐到天黑。娘可听你的话了。"
+            },
+            {
+              "speaker": "player",
+              "text": "当真？"
+            },
+            {
+              "speaker": "npc",
+              "text": "不信你去瞧瞧，竹匾都收进来了。倒是你，信里就写了句饭吃过了。"
+            },
+            {
+              "speaker": "npc",
+              "text": "吃的什么？合不合口味？"
+            },
+            {
+              "speaker": "player",
+              "text": "娘，您先让我吃口家里的鱼。吃完了，我慢慢跟您说。",
+              "text_female": "娘，先让我尝一口家里的鱼吧。山上的事，咱们边吃边说。"
+            }
+          ]
+        },
+        {
+          "id": "desk",
+          "requires_flags": [
+            "base.story.qinglanchujie.letter_desk"
+          ],
+          "lines": [
+            {
+              "speaker": "player",
+              "text": "（刚把碗放下，碗里的汤就晃了晃。你蹲下身，把桌脚下那块旧木片往里推了推。）"
+            },
+            {
+              "speaker": "npc",
+              "text": "回来头一顿饭，倒叫这张桌子抢了先。"
+            },
+            {
+              "speaker": "player",
+              "text": "好了。娘，你试试，这回汤洒不出来了。",
+              "text_female": "好啦。娘，你按按这边，看汤还晃不晃？"
+            },
+            {
+              "speaker": "npc",
+              "text": "（娘伸手按了按桌角。）还真稳了。"
+            },
+            {
+              "speaker": "player",
+              "text": "山上那张桌子稳得很，我一坐下写字，还是先伸手按了按。"
+            },
+            {
+              "speaker": "npc",
+              "text": "（娘笑着把筷子递给你。）那只手这会儿总算腾出来了。来，吃饭。"
+            }
+          ]
+        }
+      ],
+      "requires_flags": [
+        "base.story.prologue.completed"
       ]
     }
   }

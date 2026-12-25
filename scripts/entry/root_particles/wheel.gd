@@ -37,7 +37,12 @@ func configure(config: Dictionary, pivot: Vector2, spin: Spin, rings: Rings, res
 	get_parent().resized.connect(_resize)
 	_resize()
 	visibility_changed.connect(_sync_visibility)
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _toggle_particles)
 	_sync_visibility()
+
+func _toggle_particles(enabled: bool) -> void:
+	_result.visible = enabled
+	visible = enabled
 
 func _resize() -> void:
 	var size: Vector2 = get_parent().size

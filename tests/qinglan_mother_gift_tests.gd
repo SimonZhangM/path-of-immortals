@@ -31,6 +31,12 @@ func run() -> void:
 	check(state.restore(fixture).is_empty() and Departure.available(state),"completed homecoming fixture")
 	map.qinglan_departure_controller.begin("mother")
 	check(Departure.story(state).active=="mother","real home controller starts farewell")
+	var village: String = HomecomingQuest.data.home.map_id
+	var discovery := village+".point.n04"
+	check(state.visit_map_point(village,discovery),"pending visit before resuming farewell")
+	map.qinglan_departure_controller.begin("mother")
+	check(map._saved_loadout_revision!=state.revision,"resuming a farewell is not a save")
+	check(map._save_loadout().is_empty() and discovery in Files.read(path).map_visited.get(village,[]),"normal save persists the pending visit")
 	var entry: Dictionary = Departure.data.scenes.mother
 	while Departure.story(state).line<int(entry.reward_after_line):
 		map._advance_dialogue()

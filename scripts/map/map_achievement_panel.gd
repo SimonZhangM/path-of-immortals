@@ -4,6 +4,7 @@ signal claim_requested(tier_id: String)
 signal advance_requested(tier_id: String)
 const Achievements = preload("res://scripts/core/game_achievements.gd")
 const Card = preload("res://scripts/map/map_achievement_card.gd")
+const AncientTree = preload("res://scripts/presentation/achievement_vfx/ancient_tree.gd")
 var layout: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/gushu_achievement_panel.json"))
 var canvas: Control
 var tabs: Dictionary = {}
@@ -18,9 +19,11 @@ var leave_button: Button
 var selected_category := "training"
 var view: Dictionary = {}
 var busy := false
-var _kai := SystemFont.new()
-var _hei := SystemFont.new()
+var _kai: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
+var _hei: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simhei()
 var _background: Texture2D
+var _tree_effect := AncientTree.new()
+var _effect_values: Dictionary[String, Label] = {}
 
 func _init() -> void:
 	name = "AncientTreeAchievements"
@@ -28,8 +31,6 @@ func _init() -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-	_kai.font_names = PackedStringArray(["KaiTi", "楷体", "STKaiti", "serif"])
-	_hei.font_names = PackedStringArray(["SimHei", "黑体", "Microsoft YaHei", "sans-serif"])
 	hide()
 	var shade := ColorRect.new()
 	shade.color = Color(0.01, 0.02, 0.03, 0.65)
@@ -58,12 +59,7 @@ func _init() -> void:
 	illustration.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	illustration.clip_contents = true
 	illustration.mouse_filter = MOUSE_FILTER_IGNORE
-	var fade := ShaderMaterial.new()
-	fade.shader = preload("res://scripts/map/map_rest_illustration.gdshader")
-	var art_rect := framed_illustration_rect(illustration.texture)
-	fade.set_shader_parameter("draw_width", art_rect.size.x)
-	illustration.material = fade
-	_place(illustration, art_rect)
+	_place(illustration, framed_illustration_rect(illustration.texture))
 	var inner_frame := TextureRect.new()
 	inner_frame.name = "AncientTreeInnerFrame"
 	var frame_atlas := AtlasTexture.new()
@@ -102,6 +98,7 @@ func _init() -> void:
 	effect_scroll.add_child(effects)
 	error_label = _label("", Rect2(636, 809, 790, 20), 16)
 	error_label.add_theme_color_override("font_color", Color("ffb9a8"))
+	_tree_effect.attach(illustration, list_scroll, effect_scroll, _effect_values)
 	resized.connect(_layout)
 
 func present(data: Dictionary) -> void:
@@ -115,6 +112,7 @@ func present(data: Dictionary) -> void:
 
 func select_category(id: String) -> void:
 	if busy or not tabs.has(id): return
+	_tree_effect.clear_claims()
 	selected_category = id
 	for key: String in tabs:
 		var button: Button = tabs[key]
@@ -164,10 +162,13 @@ func _request_claim(id: String) -> void:
 	claim_requested.emit(id)
 
 func resolve_claim(id: String, error: String, data: Dictionary) -> void:
+	var before: Array = view.get("effects", [])
+	var claimed: bool = error.is_empty() and cards.has(id) and not cards[id].tier.completed
 	view = data.duplicate(true)
 	error_label.text = error
-	if error.is_empty() and cards.has(id): cards[id].finish_claim()
+	if claimed: cards[id].finish_claim()
 	_refresh_summary()
+	if claimed: _tree_effect.celebrate(cards[id], before, view.get("effects", []))
 	busy = false
 	for card in cards.values(): card.ready_button.disabled = card.tier.completed or not card.tier.get("available",false)
 
@@ -192,6 +193,7 @@ func _refresh_summary() -> void:
 	while count_size > 12 and _kai.get_string_size(count_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, count_size).x > float(layout.count_rect[2]):
 		count_size -= 1
 	count_label.add_theme_font_size_override("font_size", count_size)
+	_effect_values.clear()
 	_clear(effects)
 	for effect: Dictionary in view.get("effects", []):
 		if float(effect.get("value", 0)) <= 0.0:
@@ -231,11 +233,12 @@ func _refresh_summary() -> void:
 		caption.position = Vector2(35, 6.4)
 		caption.size = Vector2(140, 32)
 		var value := Label.new()
+		_effect_values[effect.id] = value
 		var unit := str(effect.unit).replace("个百分点", "%")
 		value.text = "+" + Card.number(float(effect.value)) + unit
 		value.add_theme_font_override("font", _hei)
 		value.add_theme_font_size_override("font_size", 21 if unit != "%/秒" else 19)
-		value.add_theme_color_override("font_color", Color("f3d58c"))
+		value.add_theme_color_override("font_color", AncientTree.VALUE_GOLD)
 		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		value.mouse_filter = MOUSE_FILTER_IGNORE

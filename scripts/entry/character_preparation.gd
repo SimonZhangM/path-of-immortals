@@ -45,22 +45,22 @@ var terminal_marks: Array[Label] = []
 var primary_button: TextureButton
 var button_label: Label
 var button_arrow: Label
+var progress_shade: TextureRect
 var progress: HBoxContainer
 var progress_dots: Array[Button] = []
 var content_layer: Control
 var page_transition: PageTransition
 var _config: Dictionary
 var _page: Dictionary
-var _song := SystemFont.new()
+var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 var _bold_song := FontVariation.new()
 
 func _ready() -> void:
 	preload("res://scripts/entry/entry_music.gd").ensure_for(get_tree())
 	preview_save_path = MapLoadoutStore.session_path(PREVIEW_SAVE)
-	get_window().title = "苍澜界 · 测试踏入仙途"
+	get_window().title = "苍澜界"
 	_config = JSON.parse_string(FileAccess.get_file_as_string(CONFIG))
 	_page = _page_config(current_page)
-	_song.font_names = PackedStringArray(["SimSun", "宋体", "Noto Serif CJK SC", "serif"])
 	_bold_song.base_font = _song
 	_bold_song.variation_embolden = 0.8
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -144,6 +144,23 @@ func _ready() -> void:
 	primary_button.pressed.connect(_continue)
 	for event in [primary_button.mouse_entered, primary_button.mouse_exited, primary_button.focus_entered, primary_button.focus_exited, primary_button.button_down, primary_button.button_up]:
 		event.connect(_button_feedback)
+	progress_shade = TextureRect.new()
+	progress_shade.name = "PageProgressShade"
+	progress_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	progress_shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	progress_shade.stretch_mode = TextureRect.STRETCH_SCALE
+	var radial := GradientTexture2D.new()
+	radial.width = 256
+	radial.height = 96
+	radial.fill = GradientTexture2D.FILL_RADIAL
+	radial.fill_from = Vector2(0.5, 0.5)
+	radial.fill_to = Vector2(1.0, 0.5)
+	radial.gradient = Gradient.new()
+	radial.gradient.offsets = PackedFloat32Array([0.0, 0.42, 0.72, 1.0])
+	radial.gradient.colors = PackedColorArray([Color(0.015, 0.035, 0.06, 0.54), Color(0.015, 0.035, 0.06, 0.34), Color(0.015, 0.035, 0.06, 0.12), Color(0.015, 0.035, 0.06, 0.0)])
+	progress_shade.texture = radial
+	add_child(progress_shade)
+	_anchor_rect(progress_shade, [1090, 1228, 380, 94])
 	progress = HBoxContainer.new()
 	progress.name = "PageProgress"
 	progress.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -162,7 +179,7 @@ func _ready() -> void:
 	add_child(content_layer)
 	content_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for control: Control in [root_selection_art, title_art, world_title, description,
-			identity_form, root_panel, primary_button, progress]:
+			identity_form, root_panel, primary_button, progress_shade, progress]:
 		control.reparent(content_layer, false)
 	page_transition = PageTransition.new()
 	add_child(page_transition)

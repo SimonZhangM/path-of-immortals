@@ -55,6 +55,7 @@ func configure(game: GameManager, records: BattleLog) -> void:
 	close_button.ignore_texture_size = true
 	close_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 	close_button.tooltip_text = "关闭战斗记录"
+	preload("res://scripts/ui/simple_tooltip.gd").apply(close_button)
 	close_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
 	var close_scale := CLOSE_GOLD_DIAMETER / CLOSE_GOLD_REGION.size.x
 	close_button.size = close_button.texture_normal.get_size() * close_scale
@@ -289,6 +290,7 @@ func _build_row(index: int) -> void:
 	result.add_theme_font_size_override("normal_font_size", FONT_SIZE)
 	result.mouse_filter = MOUSE_FILTER_PASS
 	result.tooltip_text = log.details_text(row)
+	preload("res://scripts/ui/simple_tooltip.gd").apply(result)
 	var parts: PackedStringArray = []
 	for part: Dictionary in log.segments(row):
 		var joiner := "" if parts.is_empty() or str(part.text).begins_with("（") or str(part.text).begins_with("〔") else "，"

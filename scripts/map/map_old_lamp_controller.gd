@@ -59,7 +59,6 @@ func present() -> void:
 	var saved := OldLampQuest.story(map.loadout)
 	if saved.active=="letter":
 		occupy("letter","dialogue_paused")
-		map._saved_loadout_revision = map.loadout.revision
 		map.dialogue.dismiss()
 		if document==null:
 			document = preload("res://scripts/map/map_story_document.gd").new()
@@ -71,7 +70,6 @@ func present() -> void:
 	if document!=null: document.hide()
 	if saved.reward_pending:
 		occupy(saved.active,"reward")
-		map._saved_loadout_revision = map.loadout.revision
 		map._ensure_event_views()
 		map.dialogue.dismiss()
 		map.reward_dialog.present(OldLampQuest.reward_record(map.loadout),"关键物品",false,false)
@@ -98,14 +96,18 @@ func advance() -> void:
 		return
 	if reading():
 		if not document.can_continue(): return
-		var error := OldLampQuest.command(map.loadout,map.inventory_save_path,"advance")
+		var error := _story_command("advance")
 		if not error.is_empty(): document.show_error(error)
 		else: present()
 		return
 	var before: String = OldLampQuest.story(map.loadout).active
+	# Take the same capped amount as the transaction, before any changed listeners run.
+	var credit := CultivationGrowth.experience_credit(map.loadout.growth, int(OldLampQuest.data.experience)) if before == "bury" else 0
 	super.advance()
 	if owns_dialogue(): return
 	match before:
 		"break": map._try_open_exit(map.travel.current_node_id)
 		"shadow": map._start_registered_event(map.travel.current_node_id,"arrival",true)
-		"bury": map.status_header.show_save_notice("历练 +%d" % int(OldLampQuest.data.experience))
+		"bury":
+			if OldLampQuest.story(map.loadout).stage == "completed":
+				map.status_header.show_save_notice("历练 +%d" % credit if credit > 0 else "历练已达上限")

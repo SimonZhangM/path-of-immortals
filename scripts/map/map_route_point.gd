@@ -4,6 +4,8 @@ extends Sprite2D
 
 @export var point_id: String = ""
 @export var location_note: String = ""
+## Move only the Alt plaque in map units when a long name would cross the edge.
+@export var nameplate_offset_x := 0.0
 const NAMEPLATE_ART := preload("res://assets/map-ui-didian.png")
 const NAMEPLATE_FONT := preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
 const NAMEPLATE_REGION := Rect2(29, 19, 206, 82)
@@ -75,6 +77,7 @@ func show_location_name(enabled: bool) -> void:
 		var sy := scale.y if absf(scale.y) > 0.001 else 0.001
 		_nameplate.scale = Vector2(0.54 / sx, 0.54 / sy)
 		_nameplate.position = get_rect().get_center() - _nameplate.size * _nameplate.scale * 0.5
+		_nameplate.position.x += nameplate_offset_x / sx
 	if _nameplate != null:
 		_nameplate.visible = enabled
 		self_modulate.a = 0.0 if enabled else 1.0

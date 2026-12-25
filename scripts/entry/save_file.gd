@@ -17,7 +17,7 @@ static func _read_impl(path: String) -> Dictionary:
 
 static func write(path: String, value: Dictionary) -> Error:
 	var op := RuntimeTrace.begin("save.write", {"file": path.get_file()})
-	var result := _write_impl(path, value)
+	var result := write_record(path, value)
 	RuntimeTrace.end(op, "" if result == OK else error_string(result))
 	if result == OK and value.has("board_id"): SnapshotObserver.notify(path, value)
 	return result
@@ -39,35 +39,19 @@ static func _stage(path: String, value: Dictionary) -> Error:
 	file.close()
 	return ERR_FILE_CANT_WRITE if not stored and error == OK else error
 
-static func _write_impl(path: String, value: Dictionary) -> Error:
-	var target := ProjectSettings.globalize_path(path)
-	var tmp := target+".tmp"
-	var error := _stage(path, value)
-	if error != OK:
-		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
-		return error
-	if FileAccess.file_exists(path):
-		if FileAccess.file_exists(path+".bak"):
-			error = DirAccess.remove_absolute(target+".bak")
-			if error != OK:
-				if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
-				return error
-		error = DirAccess.rename_absolute(target,target+".bak")
-		if error != OK:
-			if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
-			return error
-	error = DirAccess.rename_absolute(tmp,target)
-	if error != OK:
-		if FileAccess.file_exists(path+".bak"):
-			DirAccess.rename_absolute(target+".bak",target)
-		if FileAccess.file_exists(tmp): DirAccess.remove_absolute(tmp)
-	return error
+# Internal saves use the same replacement transaction without publishing a slot preview.
+static func write_record(path: String, value: Dictionary) -> Error:
+	return _replace_records({path: value})
 
-## Stage the working file and all enabled arrival slots before publishing. Keep the old
-## primaries and backups recoverable through every fallible rename.
 static func write_arrival(working_path: String, working: Dictionary, snapshots: Dictionary) -> Error:
 	var records := {working_path: working}
 	records.merge(snapshots)
+	var error := _replace_records(records)
+	if error == OK: SnapshotObserver.notify_arrival(snapshots)
+	return error
+
+# Keep both old versions recoverable until every staged file has been installed.
+static func _replace_records(records: Dictionary) -> Error:
 	var moves: Array[PackedStringArray] = []
 	var cleanup: Array[String] = []
 	var error := OK
@@ -78,8 +62,14 @@ static func write_arrival(working_path: String, working: Dictionary, snapshots: 
 		if error != OK: break
 		if FileAccess.file_exists(target):
 			var backup := target + ".bak"
+			if DirAccess.dir_exists_absolute(backup):
+				error = ERR_FILE_CANT_WRITE
+				break
 			if FileAccess.file_exists(backup):
-				var previous := backup + ".arrival-" + str(Time.get_ticks_usec())
+				var previous := backup + ".rollback-" + str(Time.get_ticks_usec())
+				if FileAccess.file_exists(previous) or DirAccess.dir_exists_absolute(previous):
+					error = ERR_ALREADY_EXISTS
+					break
 				moves.append(PackedStringArray([backup, previous]))
 				cleanup.append(previous)
 			moves.append(PackedStringArray([target, backup]))
@@ -95,12 +85,9 @@ static func write_arrival(working_path: String, working: Dictionary, snapshots: 
 			var move := moves[index]
 			var rollback := DirAccess.rename_absolute(move[1], move[0])
 			if rollback != OK:
-				push_error("无法还原转场存档，已保留恢复文件：" + move[1])
+				push_error("无法还原存档，已保留恢复文件：" + move[1])
 				return rollback
 	for path in cleanup:
 		if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK:
-			push_warning("转场临时文件尚未清理：" + path)
-	if error == OK:
-		for path: String in snapshots:
-			SnapshotObserver.notify(path, snapshots[path])
+			push_warning("存档临时文件尚未清理：" + path)
 	return error

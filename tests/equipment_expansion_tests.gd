@@ -63,7 +63,7 @@ func run() -> void:
 	check(capped_sim.state.teams[0][0].armor==8,"opening armor respects armor capacity cap")
 	sim=battle("yinlingfayi");check(sim.start(),"spirit armor starts")
 	p=sim.state.teams[0][0];advance(sim,6.1)
-	check(p.barrier==6 and p.armor==0,"spirit armor restores shield not armor")
+	check(p.barrier==14 and p.armor==0,"spirit robe grants opening shield and restores a second cycle")
 	sim=battle("lixuehu");check(sim.start(),"blood exchange starts")
 	p=sim.state.teams[0][0];p.spirit=0
 	var before_hp := p.hp
@@ -86,10 +86,119 @@ func run() -> void:
 	check(not payments.is_empty() and payments[0].element=="none","weapon does not train books")
 	check(payments[0].stamina==sim._definitions["practice.weapon"].stamina_cost+1,"only authorized extra trains")
 	mechanic_boundaries()
+	test_flight_deadlines()
+	test_paused_flight()
+	test_event_intervals()
+	test_shared_event_interval()
 	training_boundaries()
 	commerce()
 	print("EQUIPMENT EXPANSION: %d checks, %d failures"%[checks,failures])
 	quit(1 if failures else 0)
+
+func test_hit_cycle() -> void:
+	for stage in 3:
+		var sim := battle("sandieqiang",stage)
+		check(sim.start(),"third hit fixture "+str(stage))
+		sim.timeline.set_mode("test.keep",false)
+		var target: PartyMemberState = sim.state.teams[1][0]
+		var normal := 0.0
+		var progress := [1,1,2,2,0,1]
+		for i in progress.size():
+			var before := target.hp
+			var miss := i in [1,3]
+			sim.t01.forced_rolls.assign([1.0] if miss else [0.5,0.5])
+			if i==2:
+				sim.t01.activate_commanded_weapon("test.main",0,Vector2.ZERO,{"instance_id":"test.spell","spell":{"element":"base.element.metal"}})
+			else:
+				sim.t01.activate("test.main",0)
+			var dealt := before-target.hp
+			var label := "stage %d swing %d" % [stage,i+1]
+			check(sim.item_rules.unit("test.main").get("hit_counter",0)==progress[i],"hit count "+label)
+			if i==0: normal=dealt
+			if miss:
+				check(dealt==0,"miss "+label)
+			elif i==4:
+				var base_damage: float = sim._definitions["test.main"].effects[0].value
+				check(is_equal_approx(dealt,normal+0.5*base_damage),"third hit bonus "+label)
+			else:
+				check(normal>0 and is_equal_approx(dealt,normal),"normal hit "+label)
+
+func test_hammer_charge() -> void:
+	for stage in 3:
+		var sim := battle("mingguchui",stage)
+		check(sim.start(),"hammer fixture "+str(stage))
+		var owner: PartyMemberState = sim.state.teams[0][0]
+		var target: PartyMemberState = sim.state.teams[1][0]
+		var history := sim.item_rules.unit("test.main")
+		check(sim.timeline.apply_control(owner, "root", "weapons", 1_000_000, "test", 0), "root uncharged hammer")
+		sim.equipment.dispatch(owner, "spell", 0, {})
+		sim.timeline.clear_control(owner, "weapons", ["root"], 0)
+		check(not history.get("charge", false), "root skips spell charge without catch-up")
+		var base_damage: float = sim._definitions["test.main"].effects[0].value
+		for cast in 2:
+			sim.equipment.dispatch(owner,"spell",0,{})
+		sim.timeline.apply_control(owner, "root", "weapons", 1_000_000, "test", 0)
+		sim.timeline.clear_control(owner, "weapons", ["root"], 0)
+		check(history.get("charge", false), "root preserves earlier charge")
+		sim.t01.forced_rolls=[1.0]
+		sim.t01.activate("test.main",0)
+		check(history.get("charge",false),"miss preserves charge")
+		target.temporary_effects["avoid"]={"talisman":true,"kind":"avoid_attack","charges":1,"until":0}
+		sim.t01.forced_rolls=[0.5,0.5]
+		sim.t01.activate("test.main",0)
+		check(not target.temporary_effects.has("avoid") and history.get("charge",false),"blocked swing preserves charge")
+		var hp := target.hp
+		sim.t01.forced_rolls=[0.5,0.5]
+		sim.t01.activate("test.main",0)
+		var charged := hp-target.hp
+		check(not history.get("charge",false),"hit consumes charge")
+		hp=target.hp
+		sim.t01.forced_rolls=[0.5,0.5]
+		sim.t01.activate("test.main",0)
+		var normal := hp-target.hp
+		check(normal>0 and is_equal_approx(charged-normal,0.4*base_damage),"nonstacking charge boosts one hit by 40%")
+
+func test_bow_misses() -> void:
+	const ID := "test.main"
+	for stage in 3:
+		var sim := battle("huixiangong",stage)
+		check(sim.start(),"bow stage "+str(stage))
+		sim.timeline.set_mode("test.keep",false)
+		sim.timeline.set_mode(ID,false)
+		var full := 7_000_000-500_000*stage
+		advance(sim,full/1e6)
+		for miss in range(1,5):
+			sim.t01.forced_rolls=[1.0]
+			check(sim.timeline.request(ID),"manual bow shot "+str(miss))
+			var expected := maxi(0,full-3_000_000*miss)
+			check(sim.timeline.remaining(ID)==expected,"stacked miss "+str(miss)+" stage "+str(stage))
+			advance(sim,expected/1e6)
+			if miss == 1:
+				sim.state.teams[1][0].temporary_effects["avoid"] = {"talisman":true, "kind":"avoid_attack", "charges":1, "until":0}
+				sim.t01.forced_rolls.assign([.01])
+				check(sim.timeline.request(ID) and sim.timeline.remaining(ID) == full, "blocked arrow uses full cooldown")
+				check(sim.item_rules.unit(ID).consecutive_misses == 1, "block neither advances nor breaks streak")
+				advance(sim,full/1e6)
+		sim.t01.forced_rolls=[0.5,0.5]
+		check(sim.timeline.request(ID) and sim.timeline.remaining(ID)==full,"hit restores normal cooldown")
+		advance(sim,full/1e6)
+		sim.t01.forced_rolls=[1.0]
+		check(sim.timeline.request(ID) and sim.timeline.remaining(ID)==full-3_000_000,"fresh streak after hit")
+		var at := sim.state.time_usec
+		check(sim.timeline.change_cd(ID,-500_000,at) and sim.timeline.remaining(ID)==full-3_500_000,"external advance")
+		check(sim.timeline.change_cd(ID,500_000,at) and sim.timeline.remaining(ID)==full-3_000_000,"external delay")
+		check(sim.timeline.set_speed(ID,"test",.5,at),"external haste")
+		advance(sim,1)
+		check(sim.timeline.remaining(ID)==full-4_500_000,"haste applies to shortened cycle")
+		check(sim.timeline.set_speed(ID,"test",-.5,sim.state.time_usec),"external slow")
+		advance(sim,1)
+		check(sim.timeline.remaining(ID)==full-5_000_000,"slow applies to shortened cycle")
+	var auto := battle("huixiangong",2)
+	check(auto.start(),"automatic bow")
+	auto.timeline.set_mode("test.keep",false)
+	auto.t01.forced_rolls=[1.0,1.0,1.0,0.5,0.5]
+	advance(auto,9)
+	check(auto.state.item_runtime[ID].activation_count==4 and auto.timeline.remaining(ID)==6_000_000,"zero cooldown fires again at the same instant until a hit")
 
 func mechanic_boundaries() -> void:
 	for code in ["yaoluohuwan","tingyuxiu","huichaoruanjia","chenglikou","xukexia","cangfenglinyi"]:
@@ -128,23 +237,14 @@ func mechanic_boundaries() -> void:
 	var weapon: ItemData=sim._definitions["test.keep"]
 	sim.t01.attack_item(enemy,p,weapon,{"value":1,"damage_type":"穿刺"},8100000,{"kind":"active","item_id":weapon.id})
 	check(p.stamina==stamina-2 and not sim.state.item_runtime["test.main"].prepared,"counter after hit pays once and restarts")
-	sim=battle("sandieqiang");check(sim.start(),"third attack fixture")
+	test_hit_cycle()
+	test_hammer_charge()
 	var src: Dictionary={}
-	for i in 3:
-		src={};sim.equipment.modify_attack("test.main",{"damage_type":"穿刺"},src,sim.state.teams[1][0],0)
-		check(src.damage_pct==(0.5 if i==2 else 0.0),"every third real attempt")
 	sim=battle("liangyifenren");check(sim.start(),"split fixture")
-	src={};sim.equipment.modify_attack("test.main",{"damage_type":"斩击"},src,sim.state.teams[1][0],0)
+	sim.equipment.modify_attack("test.main",{"damage_type":"斩击"},src,sim.state.teams[1][0],0)
 	check(src.components.size()==2 and src.components[0].base==8 and src.components[1].base==8,"water then fire half amounts")
-	sim=battle("huixiangong");check(sim.start(),"bow fixture")
-	sim.timeline.set_mode("test.keep",false)
-	check(not sim.timeline.change_cd("test.main",-2000000,0) and not sim.timeline.set_speed("test.main","test",.5,0),"bow rejects external acceleration")
-	sim.t01.forced_rolls=[1.0];advance(sim,8)
-	check(sim.timeline.remaining("test.main")<=sim.timeline.full_cd("test.main")-2000000,"miss shortens next cycle")
-	for code in ["xuanshajin","chenshahuyao"]:
-		sim=battle(code);check(sim.start(),"reduction fixture "+code)
-		p=sim.state.teams[0][0]
-		check(sim.equipment.incoming(p,"法术型",{"kind":"dot"})==0 and sim.equipment.incoming(p,"法术型",{"kind":"active"})<0,"only direct attack reduction "+code)
+	test_bow_misses()
+	test_direct_reductions()
 	sim=battle("xubobi");check(sim.start(),"shield capacity fixture")
 	p=sim.state.teams[0][0];sim.cultivation.add_barrier(p,100,"test")
 	check(p.barrier==30 and p.has_defense_item("barrier"),"capacity bonus and UI eligibility")
@@ -192,8 +292,9 @@ func training_boundaries() -> void:
 
 func commerce() -> void:
 	var model=preload("res://scripts/map/map_enhancement_model.gd")
-	check(model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xuanshajin"]),"same quality armor type accepts different slots")
-	check(not model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xingyunhutui"]),"different armor type rejected")
+	check(model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records["base.map_item.t01_0057"]),"same quality body armor across classes")
+	check(not model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xuanshajin"]),"headgear cannot reinforce body armor")
+	check(not model.matches(loadout.records[PREFIX+"yinlingfayi"],loadout.records[PREFIX+"xingyunhutui"]),"leg gear cannot reinforce body armor")
 	var available := 0
 	var purchased := {}
 	var path := "res://artifacts/equipment-expansion-20261116/shop-save.json"
@@ -233,3 +334,147 @@ func commerce() -> void:
 				state.cultivation_rank_id="base.cultivation.mortal"
 				check(not shop.purchase_realm_allowed(state,row.item_id),"mortal purchase gate "+row.item_id)
 	check(available==51,"all 51 expansion items released in town shops")
+
+func test_direct_reductions() -> void:
+	for code in ["xuanshajin", "chenshahuyao"]:
+		for stage in 3:
+			var sim := battle(code, stage)
+			check(sim.start(), "reduction fixture " + code)
+			var p: PartyMemberState = sim.state.teams[0][0]
+			var rate := (8 + stage) / 100.0
+			for attack in ["斩击", "穿刺", "钝击", "法术型"]:
+				var matches: bool = (attack == "法术型") == (code == "xuanshajin")
+				var direct := sim.equipment.incoming(p, attack, {"kind":"active", "unarmored_before":true})
+				var armored := sim.equipment.incoming(p, attack, {"kind":"active", "unarmored_before":false})
+				check(is_equal_approx(direct, -rate if matches else 0.0), "direct " + code + attack)
+				check(is_equal_approx(armored, -rate if matches and attack == "法术型" else 0.0), "armored " + code + attack)
+				check(sim.equipment.incoming(p, attack, {"kind":"dot"}) == 0, "no dot " + code + attack)
+
+func test_paused_flight() -> void:
+	for mode in ["same", "twice", "freeze", "remove", "other"]:
+		var p := actor()
+		var e := actor()
+		e.id = "flight.enemy"
+		e.definition.id = e.id
+		e.hp = 1
+		p.spirit = 5
+		check(p.inventory.add_item("pot", PREFIX + "futingbo", Vector2i.ZERO), "add pot")
+		var sim := BattleSimulation.new([p], [e], registry)
+		var manager := GameManager.new()
+		manager.registry = registry
+		manager.use_saved_loadout = false
+		manager.party.assign([p])
+		manager.simulation = sim
+		sim.t01.forced_rolls.assign([0.01, 0.99])
+		check(sim.start(), "launch before pause")
+		sim.advance(8.25, true)
+		check(p.spirit == 0 and sim.equipment.flights.size() == 1, "one prepaid strike")
+		if mode == "freeze": sim.t01.freeze(p, 500_000, sim.state.time_usec)
+		manager.toggle_pause()
+		check(manager.set_adjustment(true), "pause to adjust")
+		if mode == "other":
+			check(p.inventory.add_item("other", PREFIX + "futingbo", Vector2i(3, 0)), "spare")
+			manager.storage.put(p.inventory.take("other"))
+			check(manager.equip("other", 0, Vector2i.ZERO), "replace with different pot")
+		else:
+			for step in (2 if mode == "twice" else 1):
+				check(manager.unequip(0, "pot"), "take original pot")
+				if mode != "remove": check(manager.equip("pot", 0, Vector2i(step + 1, 0)), "return original")
+		manager.toggle_pause()
+		var cancelled: bool = mode in ["remove", "other"]
+		check(sim.equipment.flights.size() == (0 if cancelled else 1), "pending strike " + mode)
+		sim.advance(2.0, true)
+		var attacks := sim.drain_events().filter(func(event): return event.kind == "attack_started")
+		check(attacks.size() == (0 if cancelled else 1) and p.spirit == 0, "no duplicate strike or refund")
+		check(sim.state.result == ("draw" if cancelled else "victory"), "last strike " + mode)
+		if not cancelled:
+			check(sim.state.finished_at_usec == (9_500_000 if mode == "freeze" else 9_000_000), "remaining flight time")
+		manager.free()
+
+func test_shared_event_interval() -> void:
+	var sim := battle("cangfenglinyi")
+	var p: PartyMemberState = sim.state.teams[0][0]
+	sim.timeline.set_mode("test.keep", false)
+	check(sim.start(), "shared listener")
+	sim.advance(1.0, true)
+	sim.timeline.apply_control(p, "freeze", "all", 4_000_000, "test", 1_000_000)
+	sim.advance(1.0, true)
+	sim.detach("test.main")
+	p.inventory.take("test.main")
+	check(p.inventory.add_item("replacement", PREFIX + "cangfenglinyi", Vector2i.ZERO), "same-name replacement")
+	sim.attach(p, 0, "replacement", true)
+	sim.advance(8.99, true)
+	sim.equipment.dispatch(p, "weapon_hit", sim.state.time_usec, {})
+	check(p.armor == 0, "entry cannot skip the frozen interval")
+	sim.advance(0.01, true)
+	sim.equipment.dispatch(p, "weapon_hit", sim.state.time_usec, {})
+	check(p.armor == 6, "entry cannot restart the shared interval")
+
+func test_event_intervals() -> void:
+	for control in ["freeze", "disable", "disrupt", "cleanse"]:
+		var sim := battle("yaoluohuwan")
+		var p: PartyMemberState = sim.state.teams[0][0]
+		sim.timeline.set_mode("test.keep", false)
+		check(sim.start(), "event interval")
+		sim.advance(2.0, true)
+		var disabled: bool = control in ["disable", "cleanse"]
+		check(sim.timeline.apply_control(p, "disable" if disabled else control,
+			"items" if disabled else "all", 1_000_000, "test", 2_000_000), "apply " + control)
+		sim.advance(0.5, true)
+		if control == "cleanse": sim.timeline.clear_control(p, "items", ["disable"], 2_500_000)
+		sim.advance(0.5, true)
+		sim.equipment.dispatch(p, "pill", 3_000_000, {})
+		check(p.armor == 0, "controlled interval not ready " + control)
+		sim.advance({"freeze":1.0, "disable":3.0, "disrupt":0.25, "cleanse":2.5}[control], true)
+		sim.equipment.dispatch(p, "pill", sim.state.time_usec, {})
+		check(p.armor == 3, "first opportunity after " + control)
+		sim.advance(1.0, true)
+		sim.timeline.apply_control(p, "freeze", "all", 4_000_000, "test", sim.state.time_usec)
+		sim.advance(4.0, true)
+		p.armor = 0
+		sim.equipment.dispatch(p, "pill", sim.state.time_usec, {})
+		check(p.armor == 0, "second interval also pauses")
+		sim.advance(2.0, true)
+		sim.equipment.dispatch(p, "pill", sim.state.time_usec, {})
+		check(p.armor == 3, "second interval resumes")
+
+func test_flight_deadlines() -> void:
+	for mode in ["wake", "freeze", "remove", "training"]:
+		var p := actor()
+		check(p.inventory.add_item("pot", PREFIX+"futingbo", Vector2i.ZERO), "equip delayed attack")
+		var sim: BattleSimulation
+		if mode == "training":
+			check(p.inventory.add_item("stone", "base.map_item.training_guide_stone", Vector2i(2,0)), "equip guide stone")
+			sim = CultivationTraining.new(p, registry)
+		else:
+			var target := actor()
+			target.id = "test.target"
+			sim = BattleSimulation.new([p], [target], registry)
+		check(sim.start(), "flight start "+mode)
+		var initial := p.spirit
+		sim.advance(7.95)
+		p.definition.cultivation_layer = 4
+		if mode=="remove": check(sim.t01.apply_status(p,"附炎",4,p,sim.state.time_usec),"seed launch stacks")
+		sim.advance(.3)
+		if mode=="remove": check(sim.t01.layers(p,"附炎")==0,"pot spends stacks before detachment")
+		if mode=="freeze": check(sim.t01.apply_status(p,"附炎",4,p,sim.state.time_usec),"seed mid-flight stacks")
+		check(sim.equipment.flights.size() == 1 and p.spirit == initial-5, "pay once at launch "+mode)
+		match mode:
+			"wake":
+				for i in 3: sim._wake_items(sim.state.time_usec)
+			"freeze":
+				sim.timeline.apply_control(p, "freeze", "all", 500_000, "test", sim.state.time_usec)
+				sim._wake_items(sim.state.time_usec)
+			"remove": sim.detach("pot")
+		sim.advance(.75)
+		if mode == "freeze":
+			check(sim.equipment.flights.size() == 1, "old deadline ignored while delayed")
+			sim.advance(.5)
+			check(sim.t01.layers(p,"附炎")==4,"delayed impact ignores newer stacks")
+		var attacks := sim.drain_events().filter(func(e): return e.kind == "attack_started" and e.get("instance_id") == "pot")
+		check(sim.equipment.flights.is_empty() and p.spirit == initial-5, "no repeated flight or payment "+mode)
+		if mode == "remove":
+			check(attacks.is_empty() and sim.t01.layers(p,"附炎")==0, "cancellation does not restore spent stacks")
+		else:
+			var expected := 9_500_000 if mode == "freeze" else 9_000_000
+			check(attacks.size() == 1 and attacks[0].at_usec == expected, "one attack at its deadline "+mode)

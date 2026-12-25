@@ -97,8 +97,15 @@ func run() -> void:
 			dialog.set_busy(false)
 			await click(dialog.action_buttons[2], GameCursorManager.State.FORBIDDEN)
 			check(dialog.selected_index==1 and requests==1 and dialog.disabled_masks[2].visible, "disabled intimidation cannot select or execute")
+			dialog.present(event,enemy,{"wins":3,"required":3,"higher":true,"available":true})
+			await settle()
+			await click(dialog.intimidate_button)
+			check(dialog.selected_index==2 and requests==1 and not dialog.disabled_masks[2].visible, "eligible intimidation selects without firing")
+			check_art(dialog)
+			await click(dialog.intimidate_button)
+			check(requests==2, "second click requests intimidation once")
 			dialog.present(event,enemy)
-			check(dialog.selected_index == -1, "reopen resets selection")
+			check(dialog.selected_index == -1 and dialog.intimidate_button.disabled, "reopen resets selection and eligibility")
 			check_art(dialog)
 			requests = 0
 		else:

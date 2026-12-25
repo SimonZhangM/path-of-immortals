@@ -40,7 +40,7 @@ var confirm_button: Button
 var confirm_disabled: ColorRect
 var cancel_button: Button
 var error_label: Label
-var _font := SystemFont.new()
+var _font: SystemFont = preload("res://scripts/ui/ui_fonts.gd").kaiti()
 
 func _init() -> void:
 	name = "AlchemyRecipePicker"
@@ -49,7 +49,6 @@ func _init() -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
 	hide()
-	_font.font_names = PackedStringArray(["KaiTi","楷体","Microsoft YaHei"])
 	var shade := ColorRect.new()
 	shade.color = Color(0.01,0.02,0.03,0.55)
 	shade.mouse_filter = MOUSE_FILTER_IGNORE
@@ -309,6 +308,7 @@ func _refresh_detail() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.name = "SelectedPillEffects"
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	_place(detail,scroll,Rect2(100,799,400,125))
 	var effects := Label.new()
 	var output_record: Dictionary = state.records.get(recipe.get("output_item_id",""),{})

@@ -7,6 +7,11 @@ signal opacity_changed(alpha: float)
 const FADE_IN_SECONDS := 0.5
 const FADE_OUT_SECONDS := 0.5
 const CROSSFADE_SECONDS := 0.5
+const RUYI_FRAME := preload("res://assets/map-event-picframe-ruyi.png")
+# Keep the established dialogue and choice-button layout independent of the
+# transparent margins on the new frame. The JSON slot is in texture pixels.
+const STORY_LAYOUT_SIZE := Vector2(1471, 907)
+const STORY_LAYOUT_WINDOW := Rect2(62, 91, 1349, 758)
 var fade_in_seconds := FADE_IN_SECONDS
 var fade_out_seconds := FADE_OUT_SECONDS
 var frame: TextureRect
@@ -14,6 +19,7 @@ var illustration: TextureRect
 var previous_illustration: TextureRect
 var window: Control
 var _slot := Rect2()
+var _ruyi_clip: ShaderMaterial
 var requested_visible := false
 var _requested_frame: Texture2D
 var _requested_image: Texture2D
@@ -110,6 +116,17 @@ func dismiss() -> void:
 func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, crossfade: bool) -> void:
 	frame.texture = frame_texture
 	_slot = slot
+	var source: Texture2D = frame_texture.atlas if frame_texture is AtlasTexture else frame_texture
+	if source == RUYI_FRAME and frame_texture.get_size() == RUYI_FRAME.get_size():
+		if _ruyi_clip == null:
+			_ruyi_clip = ShaderMaterial.new()
+			_ruyi_clip.shader = preload("res://scripts/ui/dialogue_ruyi_clip.gdshader")
+		_ruyi_clip.set_shader_parameter("slot_size", slot.size)
+	else:
+		_ruyi_clip = null
+	# Both pages must expose the map through the same curls during a crossfade.
+	illustration.material = _ruyi_clip
+	previous_illustration.material = _ruyi_clip
 	if not _same_texture(illustration.texture,image_texture):
 		_cancel_image_tween()
 		previous_illustration.texture = illustration.texture
@@ -180,14 +197,25 @@ func layout_for(view_size: Vector2, dialogue_rect: Rect2) -> void:
 	var gap := 16.0 * view_size.x / 1920.0
 	var top := view_size.y * 0.3
 	var available_height := maxf(1.0, dialogue_rect.position.y - gap - top)
-	var factor := minf(dialogue_rect.size.x / frame.texture.get_width(), available_height / frame.texture.get_height())
-	var previous_height := frame.texture.get_height() * factor
+	var layout_size := STORY_LAYOUT_SIZE if _ruyi_clip != null else frame.texture.get_size()
+	var layout_window := STORY_LAYOUT_WINDOW if _ruyi_clip != null else _slot
+	var factor := minf(dialogue_rect.size.x / layout_size.x, available_height / layout_size.y)
+	var previous_height := layout_size.y * factor
 	# Enlarge around the previous bottom center, preserving the dialogue gap.
 	factor *= (4.0 / 3.0) * 1.25
-	size = frame.texture.get_size() * factor
+	size = layout_size * factor
 	position = Vector2((view_size.x - size.x) * 0.5, top + previous_height - size.y)
-	frame.size = size
-	window.position = _slot.position * factor
-	window.size = _slot.size * factor
+	window.position = layout_window.position * factor
+	window.size = layout_window.size * factor
 	illustration.size = window.size
 	previous_illustration.size = window.size
+	if _ruyi_clip != null:
+		var ratio := window.size / _slot.size
+		frame.stretch_mode = TextureRect.STRETCH_SCALE
+		frame.size = frame.texture.get_size() * ratio
+		frame.position = window.position - _slot.position * ratio
+		_ruyi_clip.set_shader_parameter("window_size", window.size)
+	else:
+		frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		frame.position = Vector2.ZERO
+		frame.size = size

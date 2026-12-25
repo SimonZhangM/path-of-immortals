@@ -80,7 +80,7 @@ func run() -> void:
 	await space(true)
 	check(dialog.topic_buttons.values().all(func(button): return not button.visible),"held space cannot open topics after final line")
 	await click(dialog.continue_button)
-	check(dialog.topic_buttons.values().all(func(button): return button.visible) and map.loadout.narrative==welcome_before,"extra native click reveals three topics without advancing story")
+	check(dialog._available_topic_indices()==[0,1,2] and map.loadout.narrative==welcome_before,"extra native click reveals three topics without advancing story")
 	check(dialog.dialogue_note.text.is_empty(),"remove topic selection hint after greeting")
 	check(dialog.continue_button.position.y>dialog.conversation_options.position.y+dialog.conversation_options.size.y,"continue below topic row")
 	await click(dialog.topic_buttons[0])

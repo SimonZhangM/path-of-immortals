@@ -55,17 +55,17 @@ func test_rules() -> void:
 				check(enemy.spirit == 0 and sim.state.item_runtime[entry.instance_id].activation_count == 1, "exact spirit fee paid once")
 	check(paid == 24, "all 24 current paid resource requirements covered")
 	var player := PartyMemberState.new(registry.get_character(GameManager.PLAYER_ID), registry)
-	var dog := PartyMemberState.new(registry.get_enemy(LegacyCombatFixture.ENEMY_ID), registry)
+	var opponent := PartyMemberState.new(registry.get_enemy(GameManager.ENEMY_ID), registry)
 	var library := registry.library
 	registry.library = null
-	var missing := BattleSimulation.new([player], [dog], registry)
+	var missing := BattleSimulation.new([player], [opponent], registry)
 	check(not missing.start() and not missing.configuration_error.is_empty(), "missing current dependency refuses start")
 	var error := missing.configuration_error
 	check(not missing.start() and missing.configuration_error == error, "initialization error survives repeated start")
-	var legacy := BattleSimulation.new([player], [dog], registry, [], [], true)
+	var legacy := BattleSimulation.new([player], [opponent], registry, [], [], true)
 	check(legacy.start() and legacy.t01 == null and legacy.state.legacy_fixed_defense, "explicit historical simulation remains available")
 	registry.library = library
-	var invalid := BattleSimulation.new([], [dog], registry)
+	var invalid := BattleSimulation.new([], [opponent], registry)
 	check(not invalid.start() and not invalid.configuration_error.is_empty(), "invalid team rejected without calling current rule checks")
 
 func test_growth() -> void:
@@ -197,6 +197,8 @@ func test_legacy_learning() -> void:
 	var raw := state.snapshot()
 	raw.growth = CultivationGrowth.initial(1)
 	raw.erase("learning")
+	for id: String in raw.owned_units.keys():
+		if raw.owned_units[id] == spell: raw.owned_units.erase(id)
 	check(CultivationStore.save(source, path+".cultivation.json").is_empty(), "write legacy learning sidecar")
 	check(Files.write(path, raw) == OK, "write matching main save")
 	state.cultivation_rank_id = "base.cultivation.mortal"
@@ -207,11 +209,7 @@ func test_legacy_learning() -> void:
 	check(error.is_empty() and state.knowledge.level(book) == 1, "sidecar uses the incoming realm: " + error)
 	check(notices.size() == 1 and notices[0] == [1, CultivationGrowth.rank_id(raw.growth)], "a committed load publishes one matching learning notification")
 	check(Files.read(path).get("learning", {}).get("learned", {}).get(book, {}).get("level", 0) == 1, "working file embeds migrated learning")
-	var current := state.snapshot()
-	for id: String in current.owned_units.keys():
-		if current.owned_units[id] == spell: current.owned_units.erase(id)
-	check(state.restore(current).is_empty(), "prepare learned spell absent from inventory")
-	state.sync_learned_spells()
+	check(Files.read(path).owned_units.values().count(spell) == 1, "sidecar migration persists one spell without manual sync")
 	var unit := "learned." + spell
 	check(state.carried_owned().get(unit) == spell and state.selection_record(unit).get("id") == spell, "new spell is immediately selectable by unit id")
 	state.sync_learned_spells()
@@ -362,6 +360,7 @@ func test_consumption_retry() -> void:
 func test_preparation_and_finished_save_order() -> void:
 	var state := make_state()
 	state.growth = CultivationGrowth.initial(2)
+	state.is_test_save = true # Exercise the test-only stage grant after a blocked save.
 	state.growth.experience = 50
 	state.spirit_stones = 50
 	var book := "base.cultivation_book.metal_04"
@@ -424,7 +423,28 @@ func test_preparation_and_finished_save_order() -> void:
 	check(exits.size() == 1 and not saved.owned_units.has(unit_id) and saved.learning.learned[book].level == 3, "exit retries and commits the final consumption with knowledge intact")
 	game.free()
 
+func test_enemy_catalog() -> void:
+	var production := ContentRegistry.new()
+	check(production.load_base_content(), "production enemy catalog loads")
+	for sample: ContentRegistry in [LegacyCombatFixture.SampleRegistry.new(), LegacyCombatFixture.registry()]:
+		check(sample.load_base_content(), "test catalog loads")
+		var ids := sample.enemy_ids()
+		check(ids.size() == production.enemy_ids().size() and ids.all(production.has_enemy), "tests share only production enemies")
+		var result := MapLoadoutStore.create_state(sample, sample.get_board("base.board.bag"))
+		check(result.error.is_empty(), "fixture inventory accepts all enemies: " + result.error)
+	# A missing rule must still block startup. Only this process sees the temporary gap.
+	var rules: Dictionary = MapLoadoutState.Achievements.catalog().enemy_rules
+	for id: String in production.enemy_ids():
+		check(rules.has(id), "registered rule " + id)
+		if not rules.has(id): continue
+		var rule: Dictionary = rules[id]
+		rules.erase(id)
+		var error := MapLoadoutState.Achievements.registry_error(production)
+		rules[id] = rule
+		check(error.contains(id), "missing achievement rule rejected: " + id)
+
 func run() -> void:
+	test_enemy_catalog()
 	create_timer(45).timeout.connect(func(): quit(2))
 	DirAccess.make_dir_recursive_absolute(directory)
 	Slots.auto_path = directory + "auto.json"

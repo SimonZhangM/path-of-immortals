@@ -17,13 +17,14 @@ func find_tier(s, id: String) -> Dictionary:
 func expansion_model() -> void:
 	state=fresh()
 	var view := A.view(state)
-	check(view.entries.size()==20 and view.total==46,"20 visible series,46 published tiers")
+	check(view.entries.size()==20 and view.total==47,"20 visible series, 47 published tiers")
 	check(view.entries.filter(func(r): return not r.tiers[0].available).size()==2,"two fully future series visible")
 	for id in ["mastery","bosses"]:
 		for n in range(1,4):
 			var t := find_tier(state,"base.achievement.%s.%d"%[id,n])
 			check(not t.is_empty() and not t.available and not t.ready,"future tier is visible but not eligible")
 	check(not find_tier(state,"base.achievement.pill_variety.3").available,"twentieth pill is a visible future tier")
+	check(find_tier(state,"base.achievement.species.3").available and find_tier(state,"base.achievement.species.4").is_empty(), "20 species available, 40 hidden")
 	for id in ["dungeons","volumes"]:
 		check(find_tier(state,"base.achievement."+id+".1").is_empty(),"other future series stays hidden")
 	var before := state.snapshot()
@@ -91,6 +92,8 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	var old_best: int=map.loadout.achievements.trial_best_usec
 	var old_progress: int=map.loadout.growth.progress
 	var expected_gain := 0
+	var old_layer: int = map.loadout.growth.layer
+	var target := CultivationGrowth.target(map.loadout.growth)
 	if "letters" in story_before.done:
 		if win: expected_gain = 20
 		elif retreat_damage >= 0: expected_gain = 2 * floori(retreat_damage / 50.0)
@@ -119,6 +122,11 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	check(ui.get_node("BattleBackground").texture.resource_path=="res://assets/battle-qinglanzong-shilianmukui-v2.png","approved landscape loaded normally")
 	check(ui.game_audio._battle_track.resource_path=="res://assets/battle-qinglanzong.mp3" and ui.game_audio.music.playing and ui.game_audio.music.stream.loop,"sect music plays and loops")
 	game.set_process(false)
+	if fail_save and retreat_damage > 0:
+		game.set_adjustment(true)
+		var board: Dictionary = game.storage.entries().filter(func(row): return row.item_id == "base.map_item.qinglan_board_2")[0]
+		var issue := game.board_change_error(board.instance_id)
+		check(issue.is_empty() and game.change_board(board.instance_id), "switch from the ordinary bag before training: " + issue)
 	game.start_battle()
 	if win and "letters" in story_before.done and DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
@@ -131,9 +139,7 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	if fail_save and retreat_damage > 0:
 		game.pause_battle()
 		game.set_adjustment(true)
-		var board: Dictionary = game.storage.entries().filter(func(row): return row.item_id == "base.map_item.qinglan_board_2")[0]
-		var issue := game.board_change_error(board.instance_id)
-		check(issue.is_empty() and game.change_board(board.instance_id), "switch from the ordinary bag during training: " + issue)
+		check(not game.can_change_board(), "paused training locks the chosen board")
 		for key: String in ["hp","stamina","spirit"]:
 			game.simulation.t01.restore(game.party[0], key, 1000, game.simulation.state.time_usec)
 			switched_resources[key] = CultivationGrowth.cents(game.party[0].get(key))
@@ -143,6 +149,8 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 		check(game.simulation.time_limit_usec==0 and not game.simulation.state.is_finished(),"free practice stays active without a deadline")
 	else:
 		check(game.simulation.time_limit_usec==60000000,"admission rematch retains its deadline")
+	var previous_growth: Dictionary = map.loadout.growth.duplicate(true)
+	var previous_resources: Dictionary = map.player_status.resources.duplicate()
 	if win:
 		game.simulation.t01.damage(game.party[0],game.enemies[0],500,"钝击","none",game.simulation.state.time_usec,{"label":"验收攻击"},false,{})
 		game.simulation.advance(.1)
@@ -153,11 +161,14 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 		check(game.request_retreat(),"active training accepts retreat")
 		check(game.simulation.state.finish_reason=="retreat","training retreat settles on the same command")
 		if fail_save: check(not game.loot_error.is_empty(), "failed retreat save is reported before command returns")
-		else: check(flow._recorded and game.loot_summary == "本次练功获得修为 %d 点。" % expected_gain, "retreat summary is published before command returns")
+		else:
+			check(game.loot_summary == "本次练功获得修为 %d 点。" % expected_gain, "retreat summary is published before command returns")
+			check(flow._recorded == (retreat_damage > 0) and map.event_state.is_active() == (retreat_damage == 0), "zero reward waits for landing, paid retreat closes on award")
 	if fail_save:
 		flow.save_path=EXP_OUT+"missing/save.json"
 		flow._record_result()
 		check(not flow.reward_error.is_empty() and game._durable_snapshot.achievements.trial_best_usec==old_best and game._durable_snapshot.growth.progress==old_progress,"failed award save preserves durable state")
+		check(map.loadout.growth == previous_growth and map.player_status.resources == previous_resources and map.event_state.is_active(), "failed training save does not publish resources or close the encounter")
 		flow.save_path=map.inventory_save_path
 	flow._record_result()
 	check(flow.reward_error.is_empty(),"replay settles successfully")
@@ -168,12 +179,23 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 		ui._refresh()
 		check(ui._retreat_dialog.visible and ui._result_heading.text==("战斗结束" if win else "战斗终止"),"free practice uses the shared result dialog")
 		check(ui._loot_label.visible and ui._loot_label.text.contains("本次练功获得修为 %d 点。"%expected_gain),"free practice dialog displays credited cultivation")
+	var credited_resources: Dictionary = game._durable_snapshot.growth.resources.duplicate()
+	var progress := old_progress + expected_gain * 100
+	var leveled := progress >= target
+	if leveled:
+		progress -= target
+		check(game._durable_snapshot.growth.layer == old_layer + 1 and credited_resources.hp > CultivationGrowth.cents(game.party[0].hp), "level gain adds HP to the saved balance after applying battle damage")
 	flow._record_result()
-	check(game._durable_snapshot.growth.progress==old_progress+expected_gain*100,"reward is applied exactly once")
+	check(game._durable_snapshot.growth.progress == progress, "reward is applied exactly once")
 	await flow.return_to_map()
 	await settle()
 	check(current_scene==map and not map.event_state.is_active(),"returns to same map without auto-opening story or trial")
-	check(map.travel.current_node_id==D.data.battle.point_id and map.loadout.growth.progress==old_progress+expected_gain*100,"training settles on terrace with expected cultivation")
+	check(map.travel.current_node_id==D.data.battle.point_id and map.loadout.growth.progress == progress, "training settles on terrace with expected cultivation")
+	if leveled:
+		var saved_resources: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map.inventory_save_path)).growth.resources
+		for key: String in ["hp", "stamina", "spirit"]:
+			var value: int = credited_resources[key]
+			check(map.loadout.growth.resources[key] == value and saved_resources[key] == value and CultivationGrowth.cents(map.player_status.resources[key]) == value, "post-level %s: awarded %s, map %s, disk %s" % [key, value, map.loadout.growth.resources[key], saved_resources[key]])
 	if not switched_resources.is_empty():
 		var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map.inventory_save_path))
 		check(saved.board_id == "base.board.qinglan_2", "landing save uses the new board")
@@ -278,6 +300,8 @@ func run() -> void:
 	await replay_battle(120,true)
 	await replay_battle(90,false,true,80)
 	await replay_battle(61,false,false,0)
+	map.loadout.growth.progress = CultivationGrowth.target(map.loadout.growth) - 100
+	check(MapLoadoutStore.save(map.loadout,path).is_empty(), "start last retreat one cultivation point below the next layer")
 	await replay_battle(6,false,false,50)
 	check("letters" in D.story(map.loadout).done,"extended practice and retreat preserve the completed prologue")
 	check(MapLoadoutStore.load_into(state,path).is_empty() and state.achievements.trial_best_usec==map.loadout.achievements.trial_best_usec and A.bonuses(state.achievements).crit_bp==50,"reload preserves best and one reward")

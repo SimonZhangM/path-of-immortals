@@ -56,8 +56,8 @@ func run() -> void:
 	check(state.snapshot().owned_units==before_lesson.owned_units and state.spirit_stones==237,"bag upgrade preserves inventory and coins")
 	check(controller.storage_notice.visible and map.travel.paused and map.event_state.phase=="dialogue_paused","tiny notice pauses the farewell")
 	var art: AtlasTexture = controller.storage_notice.backing.texture
-	check(art.atlas.resource_path=="res://assets/UI-jiaohu-size-tiny.webp","uses requested tiny artwork")
-	check(controller.storage_notice.message.text=="行囊已更换为储物袋，\n储物上限提高到100。" and not controller.storage_notice.cancel_button.visible,"notice text and single confirmation")
+	check(art.atlas.resource_path=="res://assets/UI-jiaohu-size-tiny.png","uses requested tiny artwork")
+	check(controller.storage_notice.message.text=="已换上储物袋，\n当前储物上限为100。" and not controller.storage_notice.cancel_button.visible,"notice text and single confirmation")
 	check(map.dialogue.visible,"preceding dialogue and story picture remain under notice")
 	await settle()
 	if render: await create_timer(0.8).timeout
@@ -89,6 +89,8 @@ func run() -> void:
 	completed.bag_capacity=150
 	check(state.restore(completed).is_empty() and state.storage_capacity_limit()==150,"larger explicit bag remains intact")
 	check(int(state.snapshot().bag_capacity_version)==MapLoadoutState.BAG_CAPACITY_VERSION,"capacity migration version persisted")
+	var larger := Departure.event("mother",state)
+	check("150" in larger.notices["30"].text and "150" in larger.lines[30],"the lesson reports the existing larger bag")
 	var old := Departure.initial()
 	old.active="mother"; old.location=Departure.data.locations.mother.duplicate(true)
 	old.accepted_location=Departure.data.accepted_location; old.dialogue_revision=2

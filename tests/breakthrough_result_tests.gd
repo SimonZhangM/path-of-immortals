@@ -53,7 +53,13 @@ func run() -> void:
 	check(not map.is_breakthrough_open() and not state.growth.has("breakthrough_attempt") and state.growth.realm==1,"confirmation closes attempt and preserves promotion")
 	map._finish_breakthrough_result()
 	check(state.growth.realm==1 and int(state.growth.breakthrough_serial)==int(success.growth.breakthrough_serial),"repeated confirmation cannot settle twice")
-	# Preserve the earned value for the report while clearing retry progress.
+	# A successful promotion owns the old map until its return animation finishes.
+	map.queue_free()
+	await settle()
+	if not await prepare_audio_fixture(OUTPUT): quit(1); return
+	flow=map.breakthrough_session
+	screen=map.breakthrough_screen
+	result=screen.result_view
 	restore_fixture()
 	state.growth.breakthrough_attempt={"version":2,"id":flow.runtime.rule.id,"phase":"paused","progress":12950,"elapsed_usec":299000000,"recent_gains":[]}
 	flow.runtime.bind(state,map.player_status,path)
@@ -95,10 +101,12 @@ func run() -> void:
 	report=flow.runtime.result_snapshot()
 	check(int(report.progress)==10000 and int(report.target)==10000 and is_equal_approx(report.chance,1),"legacy success keeps historical full target")
 	legacy=failure.duplicate(true)
+	legacy.growth.breakthrough_attempt.version=1
+	legacy.growth.breakthrough_attempt.elapsed_usec=1800000000
 	legacy.growth.breakthrough_attempt.erase("result")
 	check(state.restore(legacy).is_empty(),"legacy failed save stays valid")
 	flow.runtime.bind(state,map.player_status,path)
-	check(int(flow.runtime.result_snapshot().progress)==-1,"missing legacy earnings are explicitly unavailable")
+	check(int(flow.runtime.result_snapshot().progress)==-1 and flow.runtime.target()==10000 and flow.runtime.day_usec()==60000000,"v1 failure has unknown earnings and retains the old target and day")
 	map.queue_free()
 	await settle()
 	print("Breakthrough results: ",checks," checks, ",failures," failures")

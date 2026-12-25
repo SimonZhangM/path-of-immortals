@@ -23,6 +23,10 @@ func click_at(position: Vector2) -> void:
 		await settle()
 
 func run() -> void:
+	var approved := preload("res://tests/fixtures/test_inputs.gd").manifest("res://docs/sources/qinglanzong-first-visit-copy-review-20261122.json", "points")
+	if approved.is_empty():
+		quit(1)
+		return
 	create_timer(55).timeout.connect(func(): quit(2))
 	output="res://artifacts/sect-first-visit-integrated-20261122"
 	DirAccess.make_dir_recursive_absolute(output)
@@ -71,7 +75,6 @@ func run() -> void:
 	check(map.travel.current_node_id==POINT,"leaving peak retains map node")
 	# The other peaks change prose only: inspect the actual rendered labels,
 	# without repeating their mouse flows.
-	var approved: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://docs/sources/qinglanzong-first-visit-copy-review-20261122.json"))
 	var expected := {}
 	for row: Dictionary in approved.points: expected[row.marker_id]=row.draft_description
 	var seen := {}

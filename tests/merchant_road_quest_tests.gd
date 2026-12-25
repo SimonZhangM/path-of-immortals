@@ -25,8 +25,15 @@ func run() -> void:
 	root.content_scale_size=Vector2i.ZERO; root.size=Vector2i(1920,1080)
 	render=DisplayServer.get_name()!="headless"
 	check(Merchant.configuration_error().is_empty(),"merchant configuration valid")
+	var linked_id: String = Merchant.data.ordinary_encounter_id
+	Merchant.data.ordinary_encounter_id = "base.map_event.qingshihewan.encounter_n12"
+	check(not Merchant.configuration_error().is_empty(), "historical N12 suffix belongs to a different point")
+	Merchant.data.ordinary_encounter_id = linked_id
 	seed_quest_save(path,RiverQuest.RIVER,15)
 	await switch_to("qingshihewan",15)
+	var copy: Dictionary = map.event_registry.events[linked_id].duplicate(true)
+	copy.point_id = "base.map.quyu.qingshihewan.point.n27"
+	check(not Merchant.road_link_error({linked_id:copy}).is_empty(), "actual local encounter must match rescue site")
 	var fixture:=state.snapshot()
 	for goal:Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id]=goal.required
 	fixture.quests[QuestState.ID].story=QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
@@ -98,6 +105,11 @@ func run() -> void:
 	if render: await create_timer(0.3).timeout; await shot("shop-return")
 	finish_merchant("shop_return")
 	check(Merchant.story(state).reward_pending and state.narrative.flags.get(Merchant.NAME_FLAG,false),"normal name introduction recorded before reward")
+	var away: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	away.set_map_location(Merchant.data.town_entry.map_id,Merchant.data.town_entry.point_id)
+	var pending_away := away.snapshot()
+	var pending_hash := FileAccess.get_sha256(path)
+	check(not Merchant.command(away,path,"accept").is_empty() and away.snapshot()==pending_away and FileAccess.get_sha256(path)==pending_hash,"no merchant payout outside shop")
 	var coins:=state.spirit_stones
 	before=state.snapshot(); map.inventory_save_path=directory+"missing/reward.json"
 	map._accept_reward()

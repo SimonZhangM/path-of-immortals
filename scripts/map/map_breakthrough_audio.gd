@@ -33,14 +33,17 @@ func configure(value: RefCounted, screen: CanvasItem, content: ContentRegistry) 
 	music.bus="Music"
 	music.music_gain=db_to_linear(-6.0)
 	music.process_mode=Node.PROCESS_MODE_ALWAYS
-	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/breakthrough_layout.json"))
-	var track := load(str(config.music)).duplicate() as AudioStreamMP3
-	track.loop=true
-	track.loop_offset=0.0
-	music.stream=track
+	var config: Variant=JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/breakthrough_layout.json"))
+	var source := MusicPlayer.load_track(config.get("music") if config is Dictionary else null, true)
+	if source != null:
+		var track := source.duplicate() as AudioStreamMP3
+		track.loop=true
+		track.loop_offset=0.0
+		music.stream=track
 	add_child(music)
 	if session.runtime!=null:
 		session.runtime.presentation_events.connect(present)
+		session.runtime.rejected.connect(audio.play.bind("invalid"))
 	session.changed.connect(_sync)
 	view.visibility_changed.connect(_sync)
 	_sync()
@@ -51,11 +54,11 @@ func _sync() -> void:
 	if not session.started and not result_transition: music_started=false
 	elif session.phase in ["running","succeeded"]: music_started=true
 	var active: bool=music_started and (session.started or result_transition) and (view.is_visible_in_tree() or (adjusting and view.get_parent().is_visible_in_tree()))
-	if active and not music_focused:
+	if active and not music_focused and music.stream != null:
 		map_music_snapshot=MapPresentation.suspend_for_overlay()
 		music_focused=true
 		music.set_context_paused(false)
-		if not music.playing: music.start_playback()
+		if not music.has_stream_playback(): music.start_playback()
 	elif not active:
 		_release_music()
 		if not session.started and not result_transition: music.stop(); music.set_context_paused(false)

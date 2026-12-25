@@ -3,9 +3,14 @@ import json
 from copy import deepcopy
 from pathlib import Path
 
+from content_build import batch, options, require
+
+if __name__ == '__main__':
+    cli = options(historical=True)
+
 ROOT = Path(__file__).resolve().parents[1]
-def read(p): return json.loads((ROOT/p).read_text(encoding='utf-8-sig'))
-def write(p, v): (ROOT/p).write_text(json.dumps(v, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+def read(p): return json.loads(batch.read_text(ROOT/p, encoding='utf-8-sig'))
+def write(p, v): batch.stage(ROOT/p, json.dumps(v, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 # Fields are cumulative stage values; omitted fields retain their original rules.
 TALISMANS = {
@@ -28,43 +33,66 @@ TALISMANS = {
 
 def number(n): return f'{n:g}'
 def effect_text(name, e):
-    pct = lambda k: number(round(e[k]*100, 6))
-    if name in ['赤焰符','惊霆符']: return f"攻击：对敌方造成{e['amount']}点{'火' if name=='赤焰符' else '雷'}属性法术型伤害。"
-    if name=='裂甲符': return f"防护削减：敌方无特殊盾和普通灵盾且有护甲时，削减{e['amount']}点当前护甲，最低至0。"
-    if name in ['止血符','舒脉符','清厄符']:
-        return '净化：清除自身'+ '、'.join(f"最多{v}层{k}" for k,v in e['statuses'].items())+'。'
-    if name in ['散灵符','凝霜符','刻雷符','缚枝符','蕴电符']:
-        target='自身' if e['target']=='self' else '敌方'
-        tail={'凝霜符':'本符不直接冻结。','刻雷符':'本符不直接造成雷伤或引雷。','缚枝符':'缠绕本身不定身。','蕴电符':'达到现有门槛后才产生雷盾。','散灵符':'依现有驱散规则拆除增益。'}[name]
-        return f"{'增益' if target=='自身' else '减益'}：对{target}施加{e['amount']}层{e['status']}。"+tail
-    if name=='续甲符': return f"防护：为自身提供{e['amount']}点护甲，最多至当前护甲上限。"
-    if name=='焚脉符': return f"攻击：对敌方造成{e['amount']}点火属性法术型伤害。\n减益：命中且未被完整抵挡后施加3层灼烧。"
-    if name=='贯甲符': return f"攻击：对敌方造成{e['amount']}点无属性穿刺伤害。\n特性：若本次实际扣除了护甲，再削减8点当前护甲。"
-    if name=='蚀元符': return '减益：对敌方施加'+ '、'.join(f'{v}层{k}' for k,v in e['statuses'].items())+'。'
-    if name=='振威符': return f"增益：60秒内，直接攻击伤害提高{pct('value')}%。"
-    if name=='护行符': return f"增益：60秒内，受到的直接攻击伤害减少{pct('value')}%。"
-    if name=='避锋符': return f"增益：{number(e['duration'])}秒内，抵挡接下来{e['charges']}次本应命中的直接攻击及其命中附效。"
-    if name in ['轻身符','节灵符']: return f"增益：60秒内，战斗发动的{'体力' if name=='轻身符' else '灵力'}消耗减少{pct('value')}%。"+('自身启动费用不享受本次减免。' if name=='节灵符' else '不提高移动速度。')
-    if name=='照影符': return f"增益：30秒内，自主武器命中提高{pct('value')}个百分点。"
-    if name=='燃刃符': return f"增益：30秒内，每3秒获得{e['amount']}层附炎，使用时立即获得，共10次。"
-    if name=='锐意符': return f"增益：30秒内，可普通暴击的自主武器攻击暴击率提高{pct('value')}个百分点。"
-    if name=='固垣符': return f"增益：30秒内，装备每次提供护甲时，原提供量提高{pct('ratio')}%，每次额外最多{e['per_event_cap']}点；不增加护甲上限，不放大续甲符。"
-    if name=='续障符': return f"防护：普通灵盾被敌方合格攻击打空、整次攻击后仍存活时，提供{e['amount']}点普通灵盾，受当前容量限制。"
-    if name=='回息符': return f"回复：自主武器整轮未命中后，返还本轮实际消耗的体力，单张最多{e['per_card_cap']}点；多叠总返还不得超过本轮实付体力。"
-    if name=='余泽符': return f"回复：获得自身物品的实际直接气血治疗后，回复{e['stamina']}点体力、{e['spirit']}点灵力，分别最多至各自上限的2/3。"
-    if name=='添烬符': return f"减益：自主武器命中发动前已有灼烧的敌人时，追加{e['amount']}层灼烧。"
-    if name=='汲锋符': return f"回复：自主武器直接攻击实际伤及气血后，回复{e['amount']}点体力，最多至体力上限的2/3。"
+    pct = lambda k: number(round(e[k] * 100, 6))
+    if e['op'] in ('damage', 'damage_with_status', 'damage_then_reduce_armor'):
+        element = {'赤焰符': '火', '焚脉符': '火', '惊霆符': '雷', '贯甲符': '无'}[name]
+        text = f"攻击：对敌方造成{e['amount']}点{element}属性{e['attack_type']}伤害。"
+        if e['op'] == 'damage_with_status':
+            text += f"\n减益：命中后对敌方施加{e['layers']}层{e['status']}。"
+        if e['op'] == 'damage_then_reduce_armor':
+            text += f"\n特性：若本次攻击扣除了护甲，额外削减{e['armor_loss']}点当前护甲。"
+        return text
+    if name == '裂甲符':
+        return f"减益：敌方没有灵盾和特殊盾时，削减{e['amount']}点当前护甲。"
+    if e['op'] == 'cleanse_layers':
+        statuses = e['statuses']
+        if len(statuses) > 1 and len(set(statuses.values())) == 1:
+            return f"净化：移除{'、'.join(statuses)}，每种最多{next(iter(statuses.values()))}层。"
+        return '净化：移除自身' + '、'.join(f"最多{v}层{k}" for k, v in statuses.items()) + '。'
+    if e['op'] == 'apply_status':
+        subject = '增益：获得' if e['target'] == 'self' else '减益：对敌方施加'
+        return f"{subject}{e['amount']}层{e['status']}。"
+    if name == '续甲符':
+        return f"防护：为自身提供{e['amount']}点护甲。"
+    if name == '蚀元符':
+        return '减益：对敌方施加' + '和'.join(f'{v}层{k}' for k, v in e['statuses'].items()) + '。'
+    if e['op'] == 'sustained_buff':
+        duration = f"增益：{number(e['duration'])}秒内，"
+        if name == '避锋符':
+            return duration + f"抵挡接下来{e['charges']}次本应命中的直接攻击及其附带效果。"
+        change = {'振威符': '直接攻击伤害提高', '护行符': '受到的直接攻击伤害减少',
+                  '轻身符': '体力消耗减少', '节灵符': '灵力消耗减少'}[name]
+        return duration + change + pct('value') + '%。' + ('本符的消耗不变。' if name == '节灵符' else '')
+    if name == '照影符':
+        return f"增益：{e['duration']}秒内，武器自主攻击时，命中提高{pct('value')}个百分点。"
+    if name == '燃刃符':
+        return f"增益：{e['duration']}秒内，每{e['interval']}秒获得{e['amount']}层附炎，首次立即生效，共{e['count']}次。"
+    if name == '锐意符':
+        return f"增益：{e['duration']}秒内，武器自主攻击时，暴击率提高{pct('value')}个百分点。仅对可暴击的武器生效。"
+    if name == '固垣符':
+        return f"增益：{e['duration']}秒内，防具和法器提供的护甲提高{pct('ratio')}%，每次最多额外提供{e['per_event_cap']}点。"
+    if name == '续障符':
+        return f"防护：受到敌方主动攻击后，若普通灵盾被击破且自身仍存活，提供{e['amount']}点灵盾。"
+    if name == '回息符':
+        return f"恢复：武器自主攻击整轮落空时，返还本轮消耗的体力，每张最多返还{e['per_card_cap']}点。"
+    if name == '余泽符':
+        return (f"恢复：受到自身物品的直接治疗后，恢复{e['stamina']}点体力和{e['spirit']}点灵力，"
+                f"最多恢复至各自上限的{e['cap_numerator']}/{e['cap_denominator']}。")
+    if name == '添烬符':
+        return f"减益：武器自主出手时，若敌方已有灼烧，命中后追加{e['amount']}层灼烧。"
+    if name == '汲锋符':
+        return (f"恢复：武器自主攻击伤及敌方气血后，恢复{e['amount']}点体力，"
+                f"最多恢复至上限的{e['cap_numerator']}/{e['cap_denominator']}。")
     raise ValueError(name)
 
+
 def description(record, e):
-    kind=record['talisman_type']
-    text=effect_text(record['name'], e)
-    text+='\n消耗：每次触发消耗1张符箓'+(f"、{number(record['spirit_cost'])}点灵力。" if record['spirit_cost'] else '，不消耗灵力。')
-    text+='\n类型：'+{'instant':'即用型','sustained':'持续型','passive':'被动型'}[kind]+'；炼气起可用，无本体及上阵冷却。'
-    if kind=='instant': text+='\n使用：战斗中双击使用；所有即用型符箓共用2秒使用间隔。'
-    elif kind=='sustained': text+='\n使用：战斗中双击使用；默认同时只允许1个持续符效，灵力只在启动时支付。\n特性：同名不叠加、不提前刷新；战斗结束清除。'
-    else: text+='\n特性：条件满足时自动触发；同一原事件每叠最多消耗1张，无实际收益不消耗；没有冷却或额外名额限制。'
-    return text
+    kind = {'instant': '即用型，共用2秒使用间隔。',
+            'sustained': '持续型，默认同时只能生效1张。',
+            'passive': '被动型，满足条件时自动触发。'}[record['talisman_type']]
+    fee = f"和{number(record['spirit_cost'])}点灵力" if record['spirit_cost'] else ''
+    return '\n'.join([effect_text(record['name'], e), '类型：' + kind, f'消耗：每次触发消耗1张符箓{fee}。'])
+
 
 NEW_THROWABLES = [
     ('bojiabiao','剥甲镖','凡品','斩击','none',18,8,6,['steel','tooth'], [('破甲',2,'hit')],{},'刃口磨成数道薄棱，专寻甲片衔接处削落。'),
@@ -78,10 +106,9 @@ NEW_THROWABLES = [
     ('shimaizhen','蚀脉针','良品','穿刺','none',24,10,12,['steel','poison'], [('枯脉',2,'hit'),('重伤',2,'hit')],{},'针身浸过稠暗毒液，创口细小，阴寒药性却久久滞在经脉间。'),
 ]
 
-def main():
-    records=read('data/maps/inventory_items.json'); by_id={r['id']:r for r in records}
-    config=read('data/equipment/enhancement_recipes.json'); prices=read('data/shops/item_base_prices.json')
-    specs=read('docs/sources/talisman-preflight-20261126.json')
+def talisman_recipes(records):
+    """Compile independently of the published enhancement table."""
+    recipes = {}
     for record in records:
         if record['category']!='talisman' or record['name'] not in TALISMANS: continue
         name=record['name']; e=record['effects'][0]
@@ -99,7 +126,22 @@ def main():
                 target[parts[-1]]=values[stage]; attrs['effects.0.'+path]=values[stage]
             attrs['description']=description(record,effective)
             stages.append(dict(confirmed=True,attributes_confirmed=True,attributes=attrs,fee=2,material_id='base.material.'+('culingyu' if stage==0 else 'lingyu'),material_count=1))
-        config['recipes'][record['id']]=dict(quality=record['quality'],mode='consumable_batch',max_batch_size=20,display_attributes=displays,stages=stages,material_options=[dict(material_id='base.material.culingyu',count_each_stage=1,stage=0),dict(material_id='base.material.lingyu',count_each_stage=1,stage=1)])
+        recipes[record['id']]=dict(quality=record['quality'],mode='consumable_batch',max_batch_size=20,display_attributes=displays,stages=stages,material_options=[dict(material_id='base.material.culingyu',count_each_stage=1,stage=0),dict(material_id='base.material.lingyu',count_each_stage=1,stage=1)])
+    expected = [r for r in records if r["category"] == "talisman"]
+    require(len(recipes) == len(expected) == len(TALISMANS)
+            and {r["name"] for r in expected} == set(TALISMANS), "Incomplete talisman recipe source")
+    return recipes
+
+
+def main():
+    records=read('data/maps/inventory_items.json'); by_id={r['id']:r for r in records}
+    config=read('data/equipment/enhancement_recipes.json'); prices=read('data/shops/item_base_prices.json')
+    specs=read('docs/sources/talisman-preflight-20261126.json')
+    config['recipes'].update(talisman_recipes(records))
+    for record in records:
+        if record['category'] != 'talisman' or record['name'] not in TALISMANS:
+            continue
+        e = record['effects'][0]
         # Keep original effects and prices; only modernize the description.
         record['description']=description(record,e)
         for spec in specs['items']:
@@ -135,4 +177,6 @@ def main():
     write('docs/sources/talisman-preflight-20261126.json',specs)
     print('Compiled 29 two-stage talisman recipes and 9 throwables; updated 14 throwable base prices. No crafting, art or saves.')
 
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    main()
+    batch.finish(cli)

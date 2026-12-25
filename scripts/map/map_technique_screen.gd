@@ -27,6 +27,8 @@ var return_slot: Control
 var primary_button: TextureButton
 var primary_caption: Label
 var primary_hint: Label
+var _pressed_target: Array = []
+var _invalid_sound: AudioStreamPlayer
 var save_path := ""
 var title_art: TextureRect
 var progress_title: TextureRect
@@ -40,6 +42,7 @@ var selected_element_id := "base.element.metal"
 var book_list: VBoxContainer
 var book_cards: Array[Button] = []
 var selected_book_id := ""
+var _book_before_preview := ""
 var learning_state: MapLoadoutState
 var practice_view := preload("res://scripts/map/map_technique_practice_view.gd").new()
 var spell_detail: Control
@@ -83,6 +86,9 @@ func _init() -> void:
 	stage.add_child(panel_corners)
 	panel_corners.bind("technique", left_panel, middle_panel, right_panel)
 	resized.connect(_layout)
+	visibility_changed.connect(_clear_learning_action)
+	book_selected.connect(func(_id: String): _clear_learning_action())
+	visibility_changed.connect(_restore_browsing)
 	visibility_changed.connect(_reveal_selected_book)
 	visibility_changed.connect(_refresh_learning)
 	book_selected.connect(_show_book_corners)
@@ -134,7 +140,29 @@ func _set_primary_book() -> void:
 	var target := "" if learning_state.knowledge.primary_book_id == selected_book_id else selected_book_id
 	var error := MapLoadoutStore.set_primary_book(learning_state, target, save_path)
 	_refresh_learning()
-	if not error.is_empty(): primary_hint.text = error
+	if not error.is_empty(): _show_learning_error(error)
+
+func _show_learning_error(message: String) -> void:
+	primary_hint.text = message
+	if _invalid_sound == null:
+		preload("res://scripts/settings/game_settings.gd").ensure_audio_buses()
+		_invalid_sound = AudioStreamPlayer.new()
+		_invalid_sound.bus = "Effects"
+		_invalid_sound.stream = GameAudio.STREAMS.invalid
+		_invalid_sound.volume_db = -4
+		add_child(_invalid_sound)
+	_invalid_sound.play()
+
+func _clear_learning_action() -> void:
+	_pressed_target = []
+	primary_hint.text = ""
+
+func _learning_target(detail: Control) -> Array:
+	return [selected_book_id, progress_art.rank_selection.selected_rank, detail.selected_spell_id,
+		detail.selected_branch if detail == enhancement_detail else ""]
+
+func _begin_learning(detail: Control) -> void:
+	_pressed_target = _learning_target(detail)
 
 func _build_spell_detail() -> void:
 	var layer := Node2D.new()
@@ -145,17 +173,25 @@ func _build_spell_detail() -> void:
 	layer.add_child(spell_detail)
 	enhancement_detail = preload("res://scripts/map/map_technique_enhancement_detail.gd").new()
 	layer.add_child(enhancement_detail)
-	spell_detail.learning_button.pressed.connect(_learn_selected.bind(spell_detail))
-	enhancement_detail.learning_button.pressed.connect(_learn_selected.bind(enhancement_detail))
+	for detail in [spell_detail, enhancement_detail]:
+		detail.learning_button.button_down.connect(_begin_learning.bind(detail))
+		detail.learning_button.pressed.connect(_learn_selected.bind(detail))
+	enhancement_detail.preview_changed.connect(_clear_learning_action)
 	right_panel.resized.connect(func():
 		spell_detail.size = right_panel.size
 		enhancement_detail.size = right_panel.size)
-	progress_art.rank_selected.connect(func(_rank: int): _refresh_spell_detail())
+	progress_art.rank_selected.connect(func(_rank: int):
+		_clear_learning_action()
+		_refresh_spell_detail())
 	progress_art.option_requested.connect(func(level: int, option: int):
 		if enhancement_detail.selected_rank == level: enhancement_detail.browse_option(option))
 	progress_art.layout_changed.connect(_refresh_spell_detail)
 
 func _learn_selected(detail: Control) -> void:
+	# The same button can display a different spell before the pointer is released.
+	var target := _pressed_target
+	_pressed_target = []
+	if target != _learning_target(detail): return
 	if learning_state == null or not detail.is_visible_in_tree() or detail.learning_button.disabled: return
 	var rank: int = progress_art.rank_selection.selected_rank
 	if detail.current_book_id != selected_book_id: return
@@ -174,7 +210,7 @@ func _learn_selected(detail: Control) -> void:
 		error = MapLoadoutStore.learn_combat_stage(learning_state, selected_book_id, rank, choice, save_path)
 	if not error.is_empty():
 		_refresh_learning()
-		primary_hint.text = error
+		_show_learning_error(error)
 		return
 	preload("res://scripts/presentation/cultivation_feedback/insight.gd").new().learned(self, rank, card)
 
@@ -292,7 +328,7 @@ func _build_sidebar() -> void:
 	primary_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	primary_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	primary_hint.add_theme_font_size_override("font_size", 15)
-	primary_hint.add_theme_color_override("font_color", Color("ebe0c4"))
+	primary_hint.add_theme_color_override("font_color", Color("ff9285"))
 	return_slot.add_child(primary_hint)
 	title_art = TextureRect.new()
 	title_art.name = "TechniqueLibraryTitle"
@@ -350,6 +386,7 @@ func configure(library: CultivationLibrary, knowledge: CultivationKnowledge = nu
 				card.button_pressed = true
 			card.toggled.connect(func(pressed: bool):
 				if pressed and selected_book_id != id:
+					_book_before_preview = ""
 					selected_book_id = id
 					progress_art.show_book(id)
 					overview.show_book(id)
@@ -365,9 +402,27 @@ func _show_category() -> void:
 	for card in book_cards:
 		card.visible = card.element_id == selected_element_id
 
-func focus_book(book_id: String) -> bool:
+# The character shortcut is a temporary look at the primary. A deliberate
+# selection inside the page supersedes it and updates the per-slot preference.
+func preview_primary_book() -> void:
+	var primary := learning_state.knowledge.primary_book_id
+	if primary.is_empty() or primary == selected_book_id: return
+	var previous := selected_book_id
+	if focus_book(primary, false): _book_before_preview = previous
+
+func _restore_browsing() -> void:
+	if not visible or _book_before_preview.is_empty(): return
+	focus_book(_book_before_preview, false)
+	_book_before_preview = ""
+
+func focus_book(book_id: String, remember := true) -> bool:
 	for card in book_cards:
 		if card.book_id != book_id: continue
+		if not remember:
+			# Keep the normal card animation but skip the navigation signal.
+			selected_book_id = book_id
+			_clear_learning_action()
+			_show_book_corners(book_id)
 		card.button_pressed = true
 		selected_book_id = book_id
 		_reveal_selected_book()

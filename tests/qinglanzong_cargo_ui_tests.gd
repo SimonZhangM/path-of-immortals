@@ -13,7 +13,11 @@ func click_at(point: Vector2) -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	output="res://artifacts/qinglanzong-cargo-art-20261123"
+	output="res://artifacts/qinglanzong-cargo-art-20261123/run-%d"%Time.get_ticks_usec()
+	if DirAccess.make_dir_recursive_absolute(output)!=OK:
+		push_error("无法建立货栈测试目录")
+		quit(1)
+		return
 	save_path=output+"/session-%d.json" % Time.get_ticks_usec()
 	MapLoadoutStore.GameSaveSession.index_path=output+"/index.json"
 	MapLoadoutStore.GameSaveSession.clear_selection()
