@@ -21,7 +21,9 @@ static func valid(raw: Variant) -> bool:
 	return true
 
 static func facts(state) -> Dictionary:
-	var result := {"items":{},"books":{},"quests":{},"locations":{}}
+	var result := {"items":{},"books":{},"quests":{},"locations":{},"companions":{}}
+	for id in state.companion_members():
+		result.companions[id] = 1
 	# Count ownership rather than storage geometry: equipping/rearranging is not loot.
 	for item_id: String in state._owned.values():
 		result.items[item_id] = int(result.items.get(item_id,0))+1
@@ -88,6 +90,7 @@ static func unlocked_by_progress(entry: Dictionary, state, current: Dictionary) 
 	match entry.get("unlock","manual"):
 		"breakthrough": return preload("res://scripts/map/map_breakthrough_access.gd").can_open(state)
 		"always": return true
+		"companions": return not current.companions.is_empty()
 		"book": return state.can_preview_all_techniques() or not current.books.is_empty()
 		"task": return not current.quests.is_empty()
 		"world":

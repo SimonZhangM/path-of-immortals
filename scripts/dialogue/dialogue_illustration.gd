@@ -13,7 +13,7 @@ static func page_at(art: Dictionary, line: int) -> int:
 	var pages: Array = art.get("pages",[])
 	if pages.is_empty() or line>=int(art.resume_line): return -1
 	for index in range(pages.size()-1,-1,-1):
-		if line>=int(pages[index].line): return index
+		if line>=int(pages[index].line): return index if line<=int(pages[index].get("end_line",art.resume_line-1)) else -1
 	return -1
 
 static func sequence_error(art: Dictionary, line_count: int) -> String:
@@ -25,5 +25,6 @@ static func sequence_error(art: Dictionary, line_count: int) -> String:
 	for page: Variant in art.pages:
 		if not page is Dictionary or not WorldCalendar.integer_between(page.get("line"),previous+1,int(art.resume_line)-1): return "剧情插图页序无效。"
 		if not page.get("image") is String or page.image.is_empty(): return "剧情插图缺少图片路径。"
-		previous = int(page.line)
+		if page.has("end_line") and not WorldCalendar.integer_between(page.end_line,int(page.line),int(art.resume_line)-1): return "剧情插图结束句无效。"
+		previous = int(page.get("end_line",page.line))
 	return ""

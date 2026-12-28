@@ -28,3 +28,26 @@ func rebuild(adjacency: Dictionary, visited_ids: Array) -> void:
 		for edge: Dictionary in adjacency[id]:
 			revealed[edge.to] = true
 			full_routes[edge.id] = true
+
+# Start from the reachable part of the known map. Other entrances can have
+# their own disconnected visits. Add only the missing links, never visits.
+func reveal_path_to(adjacency: Dictionary, start: String, target: String) -> void:
+	if not adjacency.has(start) or not adjacency.has(target): return
+	var queue: Array[String] = [start]
+	var previous := {start:{}}
+	for known_only in [true, false]:
+		var index := 0
+		while index < queue.size() and not previous.has(target):
+			var point := queue[index]
+			index += 1
+			for edge: Dictionary in adjacency[point]:
+				if known_only and not full_routes.has(edge.id): continue
+				if previous.has(edge.to) or not adjacency.has(edge.to): continue
+				previous[edge.to] = edge
+				queue.append(edge.to)
+		if known_only and previous.has(target): return
+	while target != start and previous.has(target):
+		var edge: Dictionary = previous[target]
+		revealed[target] = true
+		full_routes[edge.id] = true
+		target = edge.from

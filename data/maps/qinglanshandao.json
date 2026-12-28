@@ -8,6 +8,187 @@
   "music": [
     "res://assets/bgm-diecuifeng-qinglanshandao.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/peak-canopy.ogg", "gain_db": -17.5},
+      {"loop": "res://assets/ambience/path-branches.ogg", "gain_db": -18.2},
+      {"loop": "res://assets/ambience/peak-brook.ogg", "gain_db": -15.65},
+      {"loop": "res://assets/ambience/path-falls.ogg", "gain_db": -17.2},
+      {"loop": "res://assets/ambience/path-tide.ogg", "gain_db": -18.5}
+    ],
+    "point_levels": {
+      "base.map.quyu.qinglanshandao.point.n01": [0.88, 0.52, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n02": [0.72, 0.6, 0.06, 0.03, 0],
+      "base.map.quyu.qinglanshandao.point.n03": [0.63, 0.28, 0.6, 0.43, 0],
+      "base.map.quyu.qinglanshandao.point.n04": [0.49, 0.31, 0.53, 0.88, 0],
+      "base.map.quyu.qinglanshandao.point.n05": [0.54, 0.58, 0.25, 0.31, 0],
+      "base.map.quyu.qinglanshandao.point.n06": [0.42, 0.22, 0.9, 0.39, 0],
+      "base.map.quyu.qinglanshandao.point.n07": [0.51, 0.57, 0.59, 0.91, 0],
+      "base.map.quyu.qinglanshandao.point.n08": [0.7, 0.74, 0.45, 0.13, 0],
+      "base.map.quyu.qinglanshandao.point.n09": [0.68, 0.91, 0.4, 0.04, 0],
+      "base.map.quyu.qinglanshandao.point.n10": [0.75, 0.62, 0.05, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n11": [0.75, 0.91, 0.07, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n12": [0.6, 0.96, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n13": [0.9, 0.64, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n14": [0.7, 0.38, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n15": [0.84, 0.46, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n16": [0.62, 0.9, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n17": [1, 0.2, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n18": [0.73, 0.78, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n19": [0.4, 0.43, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n20": [0.79, 0.69, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n21": [0.83, 0.48, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n22": [0.95, 0.32, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n23": [0.92, 0.55, 0, 0, 0.12],
+      "base.map.quyu.qinglanshandao.point.n24": [1, 0.53, 0, 0, 0.34],
+      "base.map.quyu.qinglanshandao.point.n25": [0.64, 0.23, 0, 0, 0.67],
+      "base.map.quyu.qinglanshandao.point.n26": [0.59, 0.025, 0, 0, 0.95],
+      "base.map.quyu.qinglanshandao.point.n27": [0.89, 0.83, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n28": [0.82, 0.65, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n29": [0.94, 0.57, 0, 0, 0.14],
+      "base.map.quyu.qinglanshandao.point.n30": [0.81, 0.62, 0, 0, 0.38],
+      "base.map.quyu.qinglanshandao.point.n31": [0.65, 0.08, 0, 0, 1],
+      "base.map.quyu.qinglanshandao.point.n32": [0.7, 0.16, 0, 0, 0.89],
+      "base.map.quyu.qinglanshandao.point.n33": [0.72, 0.26, 0, 0, 0.82],
+      "base.map.quyu.qinglanshandao.point.n34": [0.64, 0.39, 0.84, 0.49, 0],
+      "base.map.quyu.qinglanshandao.point.n35": [0.61, 0.96, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n36": [0.62, 0.7, 0, 0, 0],
+      "base.map.quyu.qinglanshandao.point.n37": [0.56, 0.96, 0.76, 0.55, 0],
+      "base.map.quyu.qinglanshandao.point.n38": [0.77, 0.72, 0, 0, 0]
+    },
+    "route_peaks": {
+      "base.map.quyu.qinglanshandao.route.r01": {"at": 0.47, "levels": [0.66, 0.97, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r02": {"at": 0.53, "levels": [0.72, 0.45, 0.26, 0.19, 0]},
+      "base.map.quyu.qinglanshandao.route.r03": {"at": 0.82, "levels": [0.45, 0.22, 0.62, 1, 0]},
+      "base.map.quyu.qinglanshandao.route.r04": {"at": 0.34, "levels": [0.46, 0.81, 0.41, 0.74, 0]},
+      "base.map.quyu.qinglanshandao.route.r05": {"at": 0.79, "levels": [0.41, 0.1, 1, 0.54, 0]},
+      "base.map.quyu.qinglanshandao.route.r06": {"at": 0.7, "levels": [0.47, 0.49, 0.7, 0.87, 0]},
+      "base.map.quyu.qinglanshandao.route.r07": {"at": 0.48, "levels": [0.51, 0.43, 0.74, 0.25, 0]},
+      "base.map.quyu.qinglanshandao.route.r08": {"at": 0.62, "levels": [0.64, 1, 0.37, 0.07, 0]},
+      "base.map.quyu.qinglanshandao.route.r09": {"at": 0.46, "levels": [0.57, 0.96, 0.27, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r10": {"at": 0.7, "levels": [0.64, 0.97, 0.1, 0.01, 0]},
+      "base.map.quyu.qinglanshandao.route.r11": {"at": 0.31, "levels": [0.58, 1, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r12": {"at": 0.47, "levels": [0.86, 0.62, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r13": {"at": 0.52, "levels": [0.51, 0.8, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r17": {"at": 0.7, "levels": [0.9, 0.51, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r18": {"at": 0.45, "levels": [0.75, 0.82, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r19": {"at": 0.4, "levels": [0.67, 0.96, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r20": {"at": 0.54, "levels": [0.8, 0.45, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r21": {"at": 0.32, "levels": [0.74, 0.81, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r22": {"at": 0.6, "levels": [0.96, 0.27, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r23": {"at": 0.5, "levels": [0.81, 0.69, 0, 0, 0.02]},
+      "base.map.quyu.qinglanshandao.route.r24": {"at": 0.64, "levels": [0.9, 0.91, 0, 0, 0.23]},
+      "base.map.quyu.qinglanshandao.route.r25": {"at": 0.4, "levels": [0.77, 0.71, 0, 0, 0.32]},
+      "base.map.quyu.qinglanshandao.route.r26": {"at": 0.55, "levels": [0.57, 0.09, 0, 0, 0.88]},
+      "base.map.quyu.qinglanshandao.route.r27": {"at": 0.58, "levels": [0.64, 0.99, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r28": {"at": 0.51, "levels": [0.61, 0.96, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r29": {"at": 0.59, "levels": [0.82, 0.51, 0, 0, 0.03]},
+      "base.map.quyu.qinglanshandao.route.r30": {"at": 0.51, "levels": [0.84, 0.77, 0, 0, 0.26]},
+      "base.map.quyu.qinglanshandao.route.r31": {"at": 0.57, "levels": [0.79, 0.45, 0, 0, 0.66]},
+      "base.map.quyu.qinglanshandao.route.r32": {"at": 0.68, "levels": [0.66, 0.17, 0, 0, 0.84]},
+      "base.map.quyu.qinglanshandao.route.r33": {"at": 0.44, "levels": [0.64, 0.95, 0, 0, 0.55]},
+      "base.map.quyu.qinglanshandao.route.r34": {"at": 0.84, "levels": [0.55, 0.66, 0.81, 0.64, 0]},
+      "base.map.quyu.qinglanshandao.route.r35": {"at": 0.41, "levels": [0.57, 1, 0, 0, 0]},
+      "base.map.quyu.qinglanshandao.route.r37": {"at": 0.52, "levels": [0.65, 0.12, 0, 0, 0.96]},
+      "base.map.quyu.qinglanshandao.route.r38": {"at": 0.67, "levels": [0.5, 1, 0.57, 0.46, 0]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.qinglanshandao.point.n01": 0.86,
+          "base.map.quyu.qinglanshandao.point.n02": 0.66,
+          "base.map.quyu.qinglanshandao.point.n05": 0.83,
+          "base.map.quyu.qinglanshandao.point.n37": 1,
+          "base.map.quyu.qinglanshandao.point.n11": 0.81,
+          "base.map.quyu.qinglanshandao.point.n12": 1,
+          "base.map.quyu.qinglanshandao.point.n13": 0.71
+        },
+        "delay": [2.1, 3.9],
+        "cooldown": [76, 126],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/summer-bird-1.wav",
+            "gain_db": -12.0
+          },
+          {
+            "file": "res://assets/ambience/summer-bird-4.wav",
+            "gain_db": -12.3
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.qinglanshandao.point.n08": 0.71,
+          "base.map.quyu.qinglanshandao.point.n09": 0.91,
+          "base.map.quyu.qinglanshandao.point.n10": 0.76,
+          "base.map.quyu.qinglanshandao.point.n15": 0.8,
+          "base.map.quyu.qinglanshandao.point.n16": 1,
+          "base.map.quyu.qinglanshandao.point.n35": 0.9,
+          "base.map.quyu.qinglanshandao.point.n17": 0.62,
+          "base.map.quyu.qinglanshandao.point.n18": 0.84,
+          "base.map.quyu.qinglanshandao.point.n36": 0.78
+        },
+        "delay": [2.5, 4.2],
+        "cooldown": [83, 137],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/bay-bird-1.wav",
+            "gain_db": -15.2
+          },
+          {
+            "file": "res://assets/ambience/bay-bird-3.wav",
+            "gain_db": -15.6
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.qinglanshandao.point.n20": 0.91,
+          "base.map.quyu.qinglanshandao.point.n21": 0.85,
+          "base.map.quyu.qinglanshandao.point.n23": 0.63,
+          "base.map.quyu.qinglanshandao.point.n27": 1,
+          "base.map.quyu.qinglanshandao.point.n28": 0.88
+        },
+        "delay": [2.25, 4.8],
+        "cooldown": [88, 144],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/peak-bird-2.wav",
+            "gain_db": -15.1
+          },
+          {
+            "file": "res://assets/ambience/peak-bird-6.wav",
+            "gain_db": -16
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.qinglanshandao.point.n26": 1
+        },
+        "delay": [1.4, 1.4],
+        "cooldown": [88, 146],
+        "threshold": 0.85,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/pier-joint-1.wav",
+            "gain_db": -8.7
+          },
+          {
+            "file": "res://assets/ambience/pier-joint-2.wav",
+            "gain_db": -9.6
+          }
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-qinglanshandao.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
@@ -20,6 +201,20 @@
   "show_map_title": true,
   "title_image": "res://assets/map-title-qinglanshandao-complete.webp",
   "exits": [
+    {
+      "point_id": "base.map.quyu.qinglanshandao.point.n19",
+      "title": "前往 碧落灵渊",
+      "scene": "res://scenes/maps/biluolingyuan.tscn",
+      "target_point": "base.map.quyu.biluolingyuan.point.n05",
+      "target_facing": "right"
+    },
+    {
+      "point_id": "base.map.quyu.qinglanshandao.point.n38",
+      "title": "前往 听潮原",
+      "scene": "res://scenes/maps/tingchaoyuan.tscn",
+      "target_point": "base.map.quyu.tingchaoyuan.point.n06",
+      "target_facing": "right"
+    },
     {
       "point_id": "base.map.quyu.qinglanshandao.point.n22",
       "title": "前往 青岚宗",

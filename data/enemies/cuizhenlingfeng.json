@@ -1,0 +1,80 @@
+{
+  "id": "base.enemy.cuizhenlingfeng",
+  "name": "翠针灵蜂",
+  "art_profile": "base.enemy.cuizhenlingfeng",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 72,
+  "max_stamina": 20,
+  "max_spirit": 18,
+  "innate_armor_type": "轻甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.cuizhenlingfeng_cuifengweizhen",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.cuizhenlingfeng_bichijia",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.cuizhenlingfeng_fenmai",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.cuizhenlingfeng_miwei",
+      "cell": [
+        1,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.cuizhenlingfeng_cuifengweizhen",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.cuizhenlingfeng_bichijia",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.cuizhenlingfeng_fenmai",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.cuizhenlingfeng_miwei",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "虫豸灵物",
+    "description": "翠针灵蜂伏在花萼下，翅上两条淡黄的细脉与花蕊几乎同色。振翅扬起的灵粉一旦沾身，下一针便会带上草木灵气。",
+    "traits": [
+      "疾刺",
+      "沾粉附木"
+    ],
+    "battle_background": "res://assets/battle-biluolingyuan-cuizhenlingfeng.png"
+  },
+  "element": "base.element.metal",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 26,
+    "experience": 8
+  }
+}

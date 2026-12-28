@@ -38,7 +38,7 @@ func present() -> void:
 		map._ensure_event_views()
 		map.dialogue.dismiss()
 		choices.hide()
-		map.reward_dialog.present(DeerRestQuest.reward_record(map.loadout),"关键物品",false,false,true)
+		map.reward_dialog.present_completion(DeerRestQuest.reward_record(map.loadout),false)
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		return
@@ -68,7 +68,7 @@ func accept_reward() -> void:
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	map.reward_dialog.pick_sound.play()
+	map.reward_dialog.play_transfer_pick()
 	map.reward_dialog.hide()
 	finish()
 

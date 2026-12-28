@@ -1,0 +1,49 @@
+{
+  "id": "base.organ.renweiyanxi_zhenyanji",
+  "name": "震岩脊",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-renweiyanxi-zhenyanji.png",
+  "cooldown": 6.8,
+  "stamina_cost": 0,
+  "spirit_cost": 3,
+  "rule_version": 1,
+  "element": "base.element.earth",
+  "armor_capacity": 0,
+  "combat": {
+    "followup_label": "岩浪",
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "崩鳞浪",
+    "hit_chance": 0.95,
+    "physical_attack": false,
+    "multi_hit": {
+      "count": 2,
+      "interval": 0.6,
+      "armor_cost": 4,
+      "followup_value": 8
+    }
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 13,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.stone",
+    "base.material_type.bone"
+  ]
+}

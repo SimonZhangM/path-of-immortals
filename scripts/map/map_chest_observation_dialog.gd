@@ -100,6 +100,7 @@ func _init(result_stage := false) -> void:
 	later_caption.set_meta("center_visible_text",true)
 	open_button = TextureButton.new()
 	open_button.name = "OpenChest"
+	open_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	open_button.texture_normal = OPEN_IDLE
 	open_button.texture_hover = OPEN_HOVER
 	open_button.texture_pressed = OPEN_HOVER

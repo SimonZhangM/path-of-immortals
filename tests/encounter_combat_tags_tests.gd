@@ -51,7 +51,7 @@ func run() -> void:
 	var audit: Array = []
 	for id: String in registry._enemies:
 		var definition := registry.get_enemy(id)
-		if not definition.has("presentation"): continue
+		if not definition.has("presentation") or not definition.get("battle_enabled", true): continue
 		var enemy := PartyMemberState.new(definition,registry)
 		enemy.equip_definition_loadout()
 		var tags := EnemyPresentation.combat_tags(enemy)
@@ -77,6 +77,7 @@ func run() -> void:
 			if not label.visible: continue
 			check(label.position.y+label.size.y<=dialog.enemy_description.position.y, "tag clears prose: "+id+label.text)
 		check(dialog.enemy_description.get_minimum_size().y<=dialog.enemy_description.size.y, "description fits: "+id)
+		check(dialog.enemy_description.get_visible_line_count() == dialog.enemy_description.get_line_count(), "description shows every line: "+id)
 		check(dialog.enemy_description.position.y+dialog.enemy_description.size.y<=dialog.loot_heading.position.y, "description clears loot: "+id)
 		var factor := dialog.canvas.size.y / MapEncounterDialog.FRAME.size.y
 		var info_bottom := roundf((MapEncounterDialog.INFO_CONTENT.end.y - MapEncounterDialog.FRAME.position.y) * factor)
@@ -89,7 +90,7 @@ func run() -> void:
 			check(dialog.enemy_description.get_minimum_size().y<=dialog.enemy_description.size.y, "creek description fits 1080p")
 			await capture("xiwenlingyuan-1080p")
 			root.size=Vector2i(2560,1440)
-	check(audit.size()==24, "all 24 formal enemy definitions audited")
+	check(audit.size()==31, "all 31 formal enemy definitions audited")
 	# The same slot is reused for new enemies, including elements absent in the current roster.
 	for element: String in ICONS:
 		FRAMES.show_attribute(dialog.portrait_frame, {"element":"base.element."+element, "race":"ghost"})

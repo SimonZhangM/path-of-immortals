@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.biluolingyuan.chest_n10",
+  "type": "chest",
+  "point_id": "base.map.quyu.biluolingyuan.point.n10",
+  "trigger": "arrival",
+  "title": "阵西白花",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-biluolingyuan-zhenxibaihua1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-biluolingyuan-zhenxibaihua0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-biluolingyuan-zhenxibaihua2.png"
+  },
+  "observation": {
+    "location_name": "阵西白花",
+    "location_description": "石阶以西，白花掩映着一角平整的石板。",
+    "chest_name": "嵌铜石匣",
+    "description": "石板下藏着一只嵌铜的石匣，盖上积了一层细沙。",
+    "result_description": "掀开盖子，里面放着一些灵石和两件物品，可任选一件。"
+  },
+  "reward_id": "base.map_reward.biluolingyuan.chest_n10"
+}

@@ -1,0 +1,71 @@
+《苍澜界》 · 青石镇环境音效
+
+驿站马蹄
+single horse headed to gate_1-2.aif — Canukfa / Freesound
+https://freesound.org/people/Canukfa/sounds/143309/
+CC BY 3.0 Unported  https://creativecommons.org/licenses/by/3.0/
+改动包括截取、滤波、淡入淡出及混音。
+
+蓝晶共鸣
+Magic Aura Resonance 02 – Mystic Pulse
+Coghezzi - Freesound.org
+上传者 TommasoMotteran
+https://freesound.org/people/TommasoMotteran/sounds/854672/
+CC BY 4.0 International  https://creativecommons.org/licenses/by/4.0/
+改动包括截取、均衡、淡入淡出及混音。
+
+《苍澜界》 · 河畔稻田环境音效
+
+旧篱荒院的木门与风声取自 ZapSplat（https://www.zapsplat.com/）。
+改动包括截取、滤波、动态调整、变速、淡入淡出及混音。
+
+《苍澜界》 · 交互与百业音效
+
+铁匠铺强化淬火
+Hot Knife Quenched in Water — Clearwavsound / Freesound
+https://freesound.org/people/Clearwavsound/sounds/541035/
+CC BY 3.0 Unported  https://creativecommons.org/licenses/by/3.0/
+截取、滤波、调整增益，与铁砧敲击声分层混音。
+
+物品拾取
+UI Pop Up — EminYILDIRIM / Freesound
+https://freesound.org/people/EminYILDIRIM/sounds/540568/
+CC BY 4.0 International  https://creativecommons.org/licenses/by/4.0/
+截取、滤波、调整包络，与石子击木声混合，转为 Ogg Vorbis。
+
+《苍澜界》 · 战斗法术音效
+
+通用法术命中
+Magic Hit Impact — EminYILDIRIM / Freesound
+https://freesound.org/people/EminYILDIRIM/sounds/610382/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+截取第四击，重采样并转为 Ogg Vorbis，调整音量后与画面同步混音。
+
+金系·附灵术（灵铃层）
+Magic Aura Shimmer — EminYILDIRIM / Freesound
+https://freesound.org/people/EminYILDIRIM/sounds/547365/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+改动包括截取片段、均衡滤波、包络调整、与其他 CC0 音效分层混音及格式转换。
+
+金系·庚锋剑（清越剑鸣层）
+Sword Shing 17 — Department64 / Freesound
+https://freesound.org/people/Department64/sounds/718798/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+改动包括截取片段、均衡滤波、包络衰减、与 CC0 钢击分层混音及格式转换。
+
+水系·寒月刃（寒冰冲击碎裂层）
+Magic Ice Impact Skill Spell — EminYILDIRIM / Freesound
+https://freesound.org/people/EminYILDIRIM/sounds/550267/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+改动包括截取冰裂冲击段、高通与高频柔化滤波、包络修剪、与 CC0 冷水泼溅分层混音及格式转换。
+
+战斗反馈·回春术（灵莲疗愈光息层）
+Heal Short — EminYILDIRIM / Freesound
+https://freesound.org/people/EminYILDIRIM/sounds/587603/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+改动包括裁去前导静音并截取光息主体段、高通滤波与包络渐出、与 CC0 晨露水珠及玉磬素材分层混音及格式转换。

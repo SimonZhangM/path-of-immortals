@@ -56,11 +56,14 @@ func damage_at(sim: BattleSimulation, suffix: String, seconds: float) -> Array:
 func test_jaws() -> void:
 	var mob := enemy("yineqiaojia")
 	var sim := steady(mob)
+	check(mob.defense_element == "base.element.fire", "jaw beetle defends as fire")
 	sim.advance(6)
 	sim.t01.forced_rolls.push_front(.99)
 	sim.advance(1)
 	check(mob.pending_item_attacks.is_empty(), "missed sand")
 	sim.advance(7)
+	var sand := damage_at(sim, "yinshanang", 14)
+	check(sand.size() == 1 and sand[0].element == "base.element.metal", "sand deals metal damage independently of the beetle body")
 	var jaw := "base.organ.yineqiaojia_juyine"
 	check(mob.pending_item_attacks.get(jaw) == 4, "sand hit")
 	mob.stamina = 0

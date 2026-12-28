@@ -1,0 +1,47 @@
+{
+  "id": "base.organ.mingquanlingchan_mingnang",
+  "name": "鸣泉喉囊",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件"
+  ],
+  "size": [
+    1,
+    2
+  ],
+  "icon": "res://assets/item-enemy-mingquanlingchan-mingquanhounang.png",
+  "cooldown": 7.2,
+  "stamina_cost": 0,
+  "spirit_cost": 4,
+  "rule_version": 1,
+  "element": "base.element.water",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "鸣泉三叠",
+    "hit_chance": 0.95,
+    "physical_attack": false,
+    "multi_hit": {
+      "count": 3,
+      "interval": 0.6,
+      "final_element": "base.element.thunder"
+    }
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 6,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.membrane",
+    "base.material_type.spirit_energy"
+  ]
+}

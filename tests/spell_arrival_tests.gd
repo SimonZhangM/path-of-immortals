@@ -116,6 +116,7 @@ func run() -> void:
 	await check_contact_track("base.spell.wood_05", 5, 266_667, 8, "缠绕", 3)
 	await check_contact_track("base.spell.wood_06", 6, 300_000, 18, "毒蚀", 4)
 	await check_lotus_casts()
+	await check_enchant_audio()
 	print("SPELL ARRIVAL: %d checks, %d failures" % [checks, failures])
 	quit(1 if failures else 0)
 
@@ -141,6 +142,30 @@ func check_atlas_contract() -> void:
 			"ambiguous": row.sequences.impact.frameWidth = 999
 			"anchor": row.sequences.impact.anchor[0] = NAN
 		check(not validator._valid_timeline(row, fault == "grid"), "reject broken timeline: " + fault)
+
+func check_enchant_audio() -> void:
+	var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
+	var game: GameManager = scene.get_node("GameManager")
+	var ui = scene.get_node("MainUI")
+	game.preview_spell_id = "base.spell.metal_05"
+	root.add_child(scene)
+	game.set_process(false)
+	ui.set_process(false)
+	game.restart()
+	game.start_battle()
+	game.set_speed(2)
+	game.simulation.timeline.set_mode("preview.weapon", false)
+	game.simulation.timeline.set_all(game.enemies[0], false)
+	sounds.clear()
+	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
+	game._process(2.999999)
+	check(sounds.is_empty(), "enchant waits for activation at double speed")
+	game._process(.000001)
+	check(sounds == ["base.spell.metal_05"] and ui._spell_sequences.size() == 1, "ring starts exactly with enchant animation")
+	game._process(.3)
+	check(sounds.size() == 1, "no second ring at the star")
+	scene.queue_free()
+	await process_frame
 
 func check_lotus_casts() -> void:
 	for variant: String in ["", "急生", "长养", "full_hp"]:
@@ -172,7 +197,7 @@ func check_lotus_casts() -> void:
 		game._process(.000001)
 		ui._process(0)
 		check(is_equal_approx(caster.hp, hp+T01CombatRules.resource_q(caster, healing)) and game.simulation.t01.layers(caster,"生机") == layers, "lotus restores HP and applies regeneration on first cel: "+variant)
-		check(ui._spell_sequences.size()==1 and sounds==["magic"], "one lotus and one spell sound even at full health")
+		check(ui._spell_sequences.size()==1 and sounds==["base.spell.wood_07"], "one lotus and one spell sound even at full health")
 		if ui._spell_sequences.size()==1:
 			var flower: Sprite2D = ui._spell_sequences[0]
 			var portrait: TextureRect = ui.ally_panel.cards[0].portrait
@@ -191,7 +216,7 @@ func check_lotus_casts() -> void:
 			game._process(until_tick/1_000_000.0)
 			ui._process(0)
 			check(ui._spell_sequences==[flower] and flower.frame==30 and game.simulation.t01.layers(caster,"生机")==layers-1, "status tick continues the same lotus")
-			check(sounds.count("magic")==1 and sounds.count("restore")==int(variant!="full_hp"), "regeneration keeps its own sound on actual recovery")
+			check(sounds.count("base.spell.wood_07")==1 and sounds.count("restore")==int(variant!="full_hp"), "regeneration keeps its own sound on actual recovery")
 			game._process(.1)
 			ui._process(0)
 			check(dew != null and not dew.visible and ui._spell_sequences == [flower], "pollen clears before the last petals")
@@ -213,6 +238,7 @@ func check_contact_track(spell: String, cooldown: int, travel_usec: int, damage:
 	for i in 3: await process_frame
 	game.presentation_events.connect(func(batch): events.append_array(batch))
 	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
+	var cue := spell if spell == "base.spell.wood_05" else "magic"
 	var contact := cooldown * 1_000_000 + travel_usec
 	var trials := ["hit", "miss"]
 	if spell == "base.spell.water_07": trials.append_array(["extend", "cleanse"])
@@ -231,7 +257,7 @@ func check_contact_track(spell: String, cooldown: int, travel_usec: int, damage:
 		game.simulation.t01.forced_rolls.assign([1.0 if trial == "miss" else 0.0, 0.0])
 		game._process((contact - 1) / 1_000_000.0)
 		ui._process(0)
-		check(target.hp == hp and game.simulation.t01.layers(target, status) == 0 and sounds.count("magic") == 0, spell + " no effect before contact")
+		check(target.hp == hp and game.simulation.t01.layers(target, status) == 0 and sounds.count(cue) == 0, spell + " no effect before contact")
 		check((game.party[0].spirit < spirit) == (travel_usec > 0) and ui._spell_sequences.size() == int(travel_usec > 0), spell + " only windup pays and plays before contact")
 		game._process(0.000001)
 		ui._process(0)
@@ -239,7 +265,8 @@ func check_contact_track(spell: String, cooldown: int, travel_usec: int, damage:
 		var launches := events.filter(func(e): return e.kind == "spell_launch")
 		var impacts := events.filter(func(e): return e.kind == "spell_impact")
 		check(launches.size() == int(travel_usec > 0) and (launches.is_empty() or launches[0].at_usec == cooldown * 1_000_000), spell + " launch timestamp")
-		check(impacts.size() == int(hit) and (impacts.is_empty() or impacts[0].at_usec == contact) and sounds.count("magic") == int(hit), spell + " single impact and sound on hit")
+		check(impacts.size() == int(hit) and (impacts.is_empty() or impacts[0].at_usec == contact) and sounds.count(cue) == int(hit), spell + " single impact and sound on hit")
+		if cue != "magic": check(not sounds.has("magic"), spell + " does not double the generic impact")
 		check(target.hp == hp - damage * int(hit) and ui._spell_sequences.size() == int(hit), spell + " contact damage and impact sprite")
 		if spell == "base.spell.water_07":
 			var board: InventoryView = ui.enemy_panel.bags[0]
@@ -255,7 +282,7 @@ func check_contact_track(spell: String, cooldown: int, travel_usec: int, damage:
 			events.clear()
 			game._process(1.0)
 			ui._process(0)
-			check(not events.any(func(e): return e.kind == "spell_impact") and sounds.count("magic") == int(hit), spell + " status tick does not replay the impact")
+			check(not events.any(func(e): return e.kind == "spell_impact") and sounds.count(cue) == int(hit), spell + " status tick does not replay the impact")
 	scene.queue_free()
 	await process_frame
 
@@ -463,7 +490,7 @@ func check_shanhebeng() -> void:
 		await check_spell("base.spell.earth_04", branch, 10.0, 600_000, ["hit", "injured", "miss"])
 
 func check_spell(spell: String, branch: String, cooldown: float, travel_usec: int, trials: Array = ["miss", "hit", "shielded", "armored", "lethal"]) -> void:
-	var scene := load("res://scenes/main/cultivation_preview.tscn").instantiate() as Node
+	var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
 	var game: GameManager = scene.get_node("GameManager")
 	var ui = scene.get_node("MainUI")
 	game.preview_spell_id = spell
@@ -494,6 +521,9 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 	var capture_id := OS.get_environment("CAPTURE_SPELL_ID") if OS.has_environment("CAPTURE_SPELL_ID") else "base.spell.fire_01"
 	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
 	game.presentation_events.connect(func(batch): events.append_array(batch))
+	var dedicated := spell in ["base.spell.fire_01", "base.spell.thunder_01", "base.spell.metal_01",
+		"base.spell.wood_01", "base.spell.water_01", "base.spell.water_02", "base.spell.water_03", "base.spell.earth_01", "base.spell.wind_01"]
+	var impact_cue := spell if dedicated else "magic"
 	var thunder := spell == "base.spell.thunder_01"
 	var spear := spell == "base.spell.thunder_02"
 	var heavenly_sword := spell == "base.spell.metal_04"
@@ -528,7 +558,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		var fire_resonance := game.simulation.cultivation.resonance(game.party[0], target, "fire")
 		game._process(cooldown)
 		ui._process(0)
-		check(game.party[0].spirit < spirit and target.hp == hp and sounds.count("magic") == 0, "cast pays without hitting")
+		check(game.party[0].spirit < spirit and target.hp == hp and sounds.count(impact_cue) == 0, "cast pays without hitting")
 		check(ui._spell_sequences.size() == 1, "one projectile")
 		if ui._spell_sequences.is_empty(): break
 		var flight: Sprite2D = ui._spell_sequences[0]
@@ -613,7 +643,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			game._process((travel_usec - 1) / 2_000_000.0)
 			game.set_speed(1)
 		ui._process(0)
-		check(target.hp == hp and flight.frame == int(projectile.frameCount)-1 and sounds.count("magic") == 0 and not game.simulation.state.is_finished(), "one microsecond before contact")
+		check(target.hp == hp and flight.frame == int(projectile.frameCount)-1 and sounds.count(impact_cue) == 0 and not game.simulation.state.is_finished(), "one microsecond before contact")
 		if spell == "base.spell.wind_08":
 			check(game.simulation.t01.layers(target, "驱散") == 0, "no dispel during wind-up")
 		if spell in ["base.spell.wind_03", "base.spell.wind_04"]:
@@ -635,6 +665,12 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		if spell == "base.spell.earth_01":
 			check(game.simulation.t01.layers(target, "疲惫") == 0 and game.simulation.t01.forced_rolls.size() == 1, "岩罡锤 waits for contact before rolling or applying fatigue")
 			check(spirit - game.party[0].spirit == 2 and flight.frame == 17 and is_zero_approx(flight.rotation), "岩罡锤 pays on cast and keeps the painted swing orientation")
+		if thunder:
+			var ray: Node2D = flight._ray
+			check(ray != null and ray.get_global_transform_with_canvas().origin.distance_to(center) < 0.1, "雷光指 stays on its casting cell in flight")
+			if ray:
+				var tip := ray.get_global_transform_with_canvas() * Vector2(ray.span, 0)
+				check(tip.distance_to(contact) < 0.1 and ray.energy > 0, "雷光指 reaches the portrait without losing the cell end")
 		if thunder or spear:
 			check(game.simulation.t01.forced_rolls.size() == 1 and game.simulation.t01.layers(target, "雷印") == 0 and not events.any(func(e): return e.kind in ["attack_started", "damage", "miss", "spell_impact", "status_applied"]), spell + " does not roll, deal damage or apply marks before contact: " + branch + trial)
 		# Give the target pre-existing marks in flight, distinct from the spell's own hit event.
@@ -667,7 +703,10 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 		game._process(0.000001)
 		ui._process(0)
 		var hit := trial != "miss"
-		check((target.hp < hp) == (hit and trial != "armored") and sounds.count("magic") == int(hit), "sound and damage gated by arrival and hit")
+		if dedicated:
+			check(not sounds.has("magic"), spell + " replaces generic cue, including absorbed hits")
+			check(sounds.count("barrier_break") == int(trial == "shielded" and target.barrier == 0), spell + " only a shattered barrier sounds")
+		check((target.hp < hp) == (hit and trial != "armored") and sounds.count(impact_cue) == int(hit), "sound and damage gated by arrival and hit")
 		check(ui._spell_sequences.size() == int(hit or track.sequences.has("miss")), "show the corresponding contact or miss sequence")
 		if spell == "base.spell.wind_08":
 			var dispels := events.filter(func(e): return e.kind == "status_applied" and e.get("status") == "驱散")
@@ -803,7 +842,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 				check(is_equal_approx(hp - target.hp, 96.6 if branch == "贯日" else 60.0), label + " damage")
 				game._process(0.8)
 				ui._process(0)
-				check(ui._spell_sequences.is_empty() and sounds.count("magic") == 1, label + " ends at 1.4 seconds with one cue")
+				check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == 1, label + " ends at 1.4 seconds with one cue")
 		if spell == "base.spell.wind_03":
 			var label := "裂空罡风 " + branch + trial
 			var impacts := events.filter(func(e): return e.kind == "spell_impact")
@@ -817,7 +856,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 				check(is_equal_approx(hp - target.hp, 52.0 if branch == "风暴" else 40.0), label + " damage")
 				game._process(0.7)
 				ui._process(0)
-				check(ui._spell_sequences.is_empty() and sounds.count("magic") == 1, label + " ends at 1.2 seconds with one cue")
+				check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == 1, label + " ends at 1.2 seconds with one cue")
 		if spell == "base.spell.wind_02":
 			var impacts := events.filter(func(e): return e.kind == "spell_impact")
 			var extra := resolved.filter(func(e): return e.get("record_mode") == "derived")
@@ -834,7 +873,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 				check(is_equal_approx(hp - target.hp, direct + (6.0 if branch == "破隙" else 0.0)), "穿云枪 total HP loss " + branch)
 				game._process(0.6)
 				ui._process(0)
-				check(ui._spell_sequences.is_empty() and sounds.count("magic") == 1, "穿云枪 ends at one second with one cue")
+				check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == 1, "穿云枪 ends at one second with one cue")
 		if heavenly_sword:
 			var label := "玄庚归一剑 " + branch + trial
 			var damage: float = {"":60, "破军":84, "留煞":48}[branch]
@@ -845,7 +884,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 				check(game.simulation.t01.layers(target,"锋痕") == (6 if scar else 0) and game.simulation.t01.layers(target,"流血") == (3 if scar and trial != "armored" else 0), label + " gated statuses")
 				game._process(0.9 if hit else 0.3)
 				ui._process(0)
-				check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + " tail complete")
+				check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), label + " tail complete")
 			if branch.is_empty() and trial == "hit":
 				var portrait_left: TextureRect = ui.ally_panel.cards[0].portrait
 				var left_center := portrait_left.get_global_transform_with_canvas() * (portrait_left.size * 0.5)
@@ -868,7 +907,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			check(events.filter(func(e): return e.kind == "spell_impact").size() == int(hit), label + " single impact")
 			game._process(0.9 if hit else 0.3)
 			ui._process(0)
-			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + " clears without extra impact cues")
+			check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), label + " clears without extra impact cues")
 		if mountain_seal:
 			var label := "坠岳印 " + branch + "/" + trial
 			var resonance := launch_earth
@@ -883,7 +922,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			check(events.filter(func(e): return e.kind == "spell_impact" and e.at_usec == contact_at).size() == int(hit), label + " single impact")
 			game._process(0.6)
 			ui._process(0)
-			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + " clears at 1.20 s without extra cues")
+			check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), label + " clears at 1.20 s without extra cues")
 		if spell == "base.spell.earth_01":
 			var expected := 15.0 if branch == "重岳" else 12.0
 			var fatigue := 4 if hit and branch == "震乏" else 0
@@ -892,14 +931,14 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			check(events.filter(func(e): return e.kind == "spell_impact" and e.at_usec == contact_at).size() == int(hit), "岩罡锤 contact event at 600 ms")
 			game._process(0.4)
 			ui._process(0)
-			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), "岩罡锤 clears after one second")
+			check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), "岩罡锤 clears after one second")
 		if spell == "base.spell.metal_01":
 			var expected := 15.0 if branch == "剑锋" else 12.0
 			check(resolved.size() == 1 and is_equal_approx(hp - target.hp, expected if hit else 0.0), "庚锋剑 resolves once " + branch + trial)
 			check(game.simulation.t01.layers(target, "锋痕") == (3 if hit and branch == "留痕" else 0), "留痕 only on contact")
 			game._process(0.466667)
 			ui._process(0)
-			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), "庚锋剑 ends at 800 ms")
+			check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), "庚锋剑 ends at 800 ms")
 		if thunder:
 			var label := "雷光指 %s/%s: " % [branch if not branch.is_empty() else "基础", trial]
 			var marks := 3 if hit and branch == "刻雷" else 0
@@ -910,9 +949,19 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			if marks > 0 and applications.size() == 1 and resolved.size() == 1:
 				check(applications[0].value == 3 and applications[0].at_usec == contact_at and applications[0].record_sequence > resolved[0].record_sequence, label + "three marks after damage on the contact frame")
 			check(impacts.size() == int(hit) and (impacts.is_empty() or impacts[0].at_usec == contact_at), label + "one successful impact at +0.30s or none on dodge")
-			game._process(0.50)
+			game._process(0.499999)
 			ui._process(0)
-			check(ui._spell_sequences.is_empty() and sounds.count("magic") == int(hit), label + "ends at +0.80s without replaying the successful sound")
+			if hit and not ui._spell_sequences.is_empty():
+				var ray: Node2D = ui._spell_sequences[0]._ray
+				check(ray != null and ray.energy > 0 and ray.energy < 0.1, label + "ray fades on the last impact cel")
+				if ray:
+					var beam := ray.get_global_transform_with_canvas()
+					check(beam.origin.distance_to(center) < 0.1 and (beam * Vector2(ray.span, 0)).distance_to(contact) < 0.1, label + "both endpoints stay fixed through the fade")
+			else:
+				check(not hit and ui._spell_sequences.is_empty(), label + "only dodges skip the fading ray")
+			game._process(0.000001)
+			ui._process(0)
+			check(ui._spell_sequences.is_empty() and sounds.count(impact_cue) == int(hit), label + "ends at +0.80s without replaying the successful sound")
 		if spear:
 			check_spear_result(game, ui, branch, trial, old_marks, hp, contact_at)
 		if sky:
@@ -926,7 +975,7 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 			var hp_at_contact := target.hp
 			game._process(2)
 			ui._process(0)
-			check(target.hp < hp_at_contact and ui._spell_sequences.is_empty() and sounds.count("magic") == 1, "burn ticks deal damage without repeating spell impact")
+			check(target.hp < hp_at_contact and ui._spell_sequences.is_empty() and sounds.count(impact_cue) == 1, "burn ticks deal damage without repeating spell impact")
 	scene.queue_free()
 	await process_frame
 
@@ -951,7 +1000,7 @@ func check_spear_result(game: GameManager, ui: Control, branch: String, trial: S
 	check(ui._spell_sequences.size()==int(strike), label + "only eligible hits launch a strike after the spear")
 	game._process(.099999)
 	ui._process(0)
-	check(target.armor==armor_at_contact and game.simulation.t01.layers(target,"雷印")==marks_at_contact and sounds.count("magic")==int(hit),label+"no debit or second sound before lightning contact")
+	check(target.armor==armor_at_contact and game.simulation.t01.layers(target,"雷印")==marks_at_contact and sounds.count("magic")==int(hit) and not sounds.has(CultivationLibrary.THUNDER_STRIKE),label+"no debit or second sound before lightning contact")
 	game._process(.000001)
 	ui._process(0)
 	var spent := events.filter(func(e): return e.kind == "status_consumed" and e.get("status") == "雷印")
@@ -969,7 +1018,7 @@ func check_spear_result(game: GameManager, ui: Control, branch: String, trial: S
 	var final_armor := target.armor
 	game._process(.4)
 	ui._process(0)
-	check(ui._spell_sequences.is_empty() and target.hp==hp_at_contact and target.armor==final_armor and game.simulation.t01.layers(target,"雷印")==marks_at_contact-10*int(strike) and sounds.count("magic")==int(hit)+int(strike),label+"each landed effect settles and sounds once")
+	check(ui._spell_sequences.is_empty() and target.hp==hp_at_contact and target.armor==final_armor and game.simulation.t01.layers(target,"雷印")==marks_at_contact-10*int(strike) and sounds.count("magic")==int(hit) and sounds.count(CultivationLibrary.THUNDER_STRIKE)==int(strike),label+"each landed effect settles and sounds once")
 
 # Probe the feedback predicate only; these variants never enter simulation or play audio.
 func check_spear_feedback_scope(ui: Control, impact: Dictionary, debit: Dictionary, bolt: Dictionary) -> void:

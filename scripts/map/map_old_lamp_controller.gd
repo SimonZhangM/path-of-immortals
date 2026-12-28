@@ -3,11 +3,26 @@ extends "res://scripts/map/map_quest_story_controller.gd"
 var document: Control
 var remark := false
 var _falls_exit: Dictionary = {}
+var _nest_growl: AudioStreamPlayer
 
 func _ready() -> void:
 	# Keep the validated destination for save switches on the same map.
 	_falls_exit = map.exits_by_point.get(OldLampQuest.data.places.falls.point_id,{})
 	super._ready()
+	if not map.startup_error.is_empty() or map.definition.id != OldLampQuest.data.places.nest.map_id: return
+	var cue: Dictionary = OldLampQuest.data.scenes.shadow.get("encounter_sound", {})
+	var path: String = cue.get("file", "")
+	var stream := load(path) as AudioStreamWAV if ResourceLoader.exists(path, "AudioStreamWAV") else null
+	var gain: float = cue.get("gain_db", INF)
+	if stream == null or stream.loop_mode != AudioStreamWAV.LOOP_DISABLED or not (gain >= -80 and gain <= 0):
+		map.startup_error = "兽巢剧情音效需要单次 WAV 和有效增益。"
+		return
+	_nest_growl = AudioStreamPlayer.new()
+	_nest_growl.name = "NestGrowl"
+	_nest_growl.stream = stream
+	_nest_growl.bus = &"Effects"
+	_nest_growl.volume_db = gain
+	add_child(_nest_growl)
 
 func refresh_signs() -> void:
 	var places: Dictionary = OldLampQuest.data.places
@@ -43,6 +58,12 @@ func interact(point_id: String, clicked: bool) -> bool:
 	if try_arrival(point_id,clicked): return true
 	var places: Dictionary = OldLampQuest.data.places
 	var stage: String = OldLampQuest.story(map.loadout).stage
+	if point_id==places.other.point_id:
+		var scene := OldLampQuest.east_scene(map.loadout)
+		if scene=="east_retry": return _say(scene)
+		if not scene.is_empty():
+			begin(scene)
+			return true
 	if point_id==places.falls.point_id and clicked and stage=="blocked": return _say("retry")
 	if not OldLampQuest.cave_locked(map.loadout): return false
 	if point_id in [places.entry.point_id,places.other.point_id] and OldLampQuest.data.scenes.has("exit_"+stage):
@@ -72,6 +93,9 @@ func present() -> void:
 		occupy(saved.active,"reward")
 		map._ensure_event_views()
 		map.dialogue.dismiss()
+		if saved.active=="bury":
+			map.reward_dialog.present_experience(map.loadout.growth,int(OldLampQuest.data.experience))
+			return
 		map.reward_dialog.present(OldLampQuest.reward_record(map.loadout),"关键物品",false,false)
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -101,13 +125,14 @@ func advance() -> void:
 		else: present()
 		return
 	var before: String = OldLampQuest.story(map.loadout).active
-	# Take the same capped amount as the transaction, before any changed listeners run.
-	var credit := CultivationGrowth.experience_credit(map.loadout.growth, int(OldLampQuest.data.experience)) if before == "bury" else 0
 	super.advance()
 	if owns_dialogue(): return
 	match before:
-		"break": map._try_open_exit(map.travel.current_node_id)
-		"shadow": map._start_registered_event(map.travel.current_node_id,"arrival",true)
-		"bury":
-			if OldLampQuest.story(map.loadout).stage == "completed":
-				map.status_header.show_save_notice("历练 +%d" % credit if credit > 0 else "历练已达上限")
+		"break","east_guide": map._try_open_exit(map.travel.current_node_id)
+		"shadow":
+			# Only leaving the saved shadow dialogue opens the first encounter.
+			if not map._start_registered_event(map.travel.current_node_id,"arrival",true): return
+			if map.event_state.phase != "encounter" or map.event_state.active_id != OldLampQuest.data.nest_event: return
+			if OldLampQuest.story(map.loadout).stage == "fight":
+				map.encounter_dialog.hidden.connect(_nest_growl.stop, CONNECT_ONE_SHOT)
+				_nest_growl.play()

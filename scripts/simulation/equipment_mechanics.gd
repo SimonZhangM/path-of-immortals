@@ -254,8 +254,8 @@ func start() -> void:
 			var q := config(item)
 			grant_entry_defense(id)
 			# Opening only. Leave the organ's first full cooldown and other effects untouched.
-			if side == 1 and owner.armor_type == "灵甲":
-				var shield := item.organ_opening_barrier()
+			if side == 1:
+				var shield := item.organ_opening_barrier() * enemy_entry_barrier_ratio(owner.armor_type)
 				if shield > 0:
 					_grant_entry_barrier(owner, id, shield)
 			if q.get("op")=="opening_armor" and allows_entry_armor(owner):
@@ -274,8 +274,13 @@ func entry_armor_ratio(owner: PartyMemberState, item: ItemData) -> float:
 		if item.combat.get("entry_from_capacity", false): return 1.0
 		return player_entry_armor_ratio(owner.armor_type)
 	# Enemy body components inherit the creature's authored armor class.
-	var armor_type := item.armor_type if item.category == "armor" else owner.armor_type
+	return enemy_entry_armor_ratio(item.armor_type if item.category == "armor" else owner.armor_type)
+
+static func enemy_entry_armor_ratio(armor_type: String) -> float:
 	return 0.5 if armor_type == "轻甲" else 1.0 if armor_type == "重甲" else 0.0
+
+static func enemy_entry_barrier_ratio(armor_type: String) -> float:
+	return 1.0 if armor_type == "灵甲" else 0.0
 
 static func player_entry_armor_ratio(armor_type: String) -> float:
 	match armor_type:
@@ -393,7 +398,7 @@ func completed(id: String, at: int, cost: Vector2, precharged := "") -> void:
 static func damage_parts(item: ItemData, attack: Dictionary, base_bonus := 0.0) -> Array:
 	var rule := config(item)
 	if rule.get("op") != "split_attack":
-		return [{"base":float(attack.value) + base_bonus, "original":float(attack.value), "element":item.element, "type":attack.damage_type, "main":true}]
+		return [{"base":float(attack.value) + base_bonus, "original":float(attack.value), "element":attack.get("hit_element", item.element), "type":attack.damage_type, "main":true}]
 	var water := float(rule.power)
 	var fire := float(rule.secondary)
 	# Apply 返锋 once to the original base, then split before element and armor modifiers.

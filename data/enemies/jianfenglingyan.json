@@ -1,0 +1,91 @@
+{
+  "id": "base.enemy.jianfenglingyan",
+  "name": "剪风灵燕",
+  "art_profile": "base.enemy.jianfenglingyan",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 60,
+  "max_stamina": 24,
+  "max_spirit": 16,
+  "innate_armor_type": "轻甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.jianfenglingyan_jianfengweiling",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jianfenglingyan_qingdanfuyu",
+      "cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jianfenglingyan_huifengyi",
+      "cell": [
+        1,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.jianfenglingyan_qingshenqinang",
+      "cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.jianfenglingyan_yinfengmingguan",
+      "cell": [
+        3,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.jianfenglingyan_jianfengweiling",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.jianfenglingyan_qingdanfuyu",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.jianfenglingyan_huifengyi",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.jianfenglingyan_qingshenqinang",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.jianfenglingyan_yinfengmingguan",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "飞禽灵兽",
+    "description": "墨蓝背，白喉，双尾内缘泛着银光。它常贴着草尖剪过猎物，双翼扇出的风刃还会沿着来路折回。",
+    "traits": [
+      "掠草剪",
+      "风刃折返"
+    ],
+    "battle_background": "res://assets/battle-tingchaoyuan-jianfenglingyan.png"
+  },
+  "element": "base.element.wind",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 17,
+    "experience": 7
+  }
+}

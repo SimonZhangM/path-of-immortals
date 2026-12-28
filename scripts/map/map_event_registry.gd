@@ -108,10 +108,7 @@ static func is_unlocked(state: MapLoadoutState, event: Dictionary) -> bool:
 
 static func encounter_at(point_id: String) -> Dictionary:
 	if encounter_catalog.is_empty():
-		var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/world_map_locations.json"))
-		for location: Dictionary in world.locations.values():
-			var definition_path: String = location.get("map_definition", "")
-			if definition_path.is_empty(): continue
+		for definition_path: String in preload("res://scripts/map/world_map_catalog.gd").definition_paths().values():
 			var map_definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(definition_path))
 			for path: String in map_definition.get("event_files",[]):
 				var event: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -458,6 +455,7 @@ func story_entry_error(id: String, event: Dictionary) -> String:
 	match id:
 		QinglanDepartureQuest.PREFIX + "battle": quest = QinglanDepartureQuest
 		DeerRestQuest.PREFIX + "battle": quest = DeerRestQuest
+		MountainSideQuests.Ali.BATTLE: quest = MountainSideQuests.Ali
 		MerchantRoadQuest.PREFIX + "battle": quest = MerchantRoadQuest
 		_: return ""
 	var issue: String = quest.battle_error()
@@ -466,7 +464,7 @@ func story_entry_error(id: String, event: Dictionary) -> String:
 		issue = MerchantRoadQuest.road_link_error(events)
 		if not issue.is_empty(): return issue
 	var registered: Dictionary = events.get(id, {})
-	for field in ["id", "type", "point_id", "enemy_id", "battle_scene", "enabled", "direct_story_battle", "trigger", "enemy_sequence", "respawn_days"]:
+	for field in ["id", "type", "point_id", "enemy_id", "battle_scene", "enabled", "direct_story_battle", "allow_retreat", "trigger", "enemy_sequence", "respawn_days"]:
 		if event.get(field) != quest.data.battle.get(field) or registered.get(field) != quest.data.battle.get(field):
 			return "剧情战斗与登记的地点或对手不一致。"
 	return ""
@@ -484,6 +482,7 @@ static func story_battle_error(raw: Variant, id: String, point: String, enemy: S
 
 func _validate_encounter(raw: Dictionary) -> String:
 	if not raw.get("direct_story_battle",false) is bool: return "剧情战斗标记无效。"
+	if not raw.get("allow_retreat",true) is bool: return "战斗撤退开关无效。"
 	if raw.get("trigger_order","encounter_first") not in ["encounter_first","story_first"]:
 		return "遭遇与剧情触发顺序无效。"
 	# An authored encounter can open before its enemy is assigned, but may not

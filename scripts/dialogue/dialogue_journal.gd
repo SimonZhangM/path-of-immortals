@@ -1,7 +1,7 @@
 class_name DialogueJournal
 extends RefCounted
 
-const MAX_NEW_NAME_LENGTH := 3
+const MAX_NEW_NAME_LENGTH := 4
 static var _name_letters := RegEx.create_from_string("\\A\\p{L}+\\z")
 
 static func valid_new_full_name(value: Variant) -> bool:

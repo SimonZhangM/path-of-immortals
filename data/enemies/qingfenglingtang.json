@@ -3,6 +3,7 @@
   "name": "青锋灵螳",
   "art_profile": "base.enemy.qingfenglingtang",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.metal",
   "cultivation_stage": "初期",
   "max_hp": 68,
   "max_stamina": 36,

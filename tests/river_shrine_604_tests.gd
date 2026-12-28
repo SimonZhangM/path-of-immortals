@@ -196,6 +196,8 @@ func run() -> void:
 	rc.choose("leave")
 	check(RiverQuest.story(state).active=="fox_leave", "A4: retry can still choose to leave")
 	rc.advance()
+	check(RiverQuest.story(state).active=="fox_leave" and RiverQuest.story(state).line==1, "A4: withdrawing the hand precedes the reassurance")
+	rc.advance()
 	check(RiverQuest.story(state).active.is_empty() and not RiverQuest.done(state,"fox_rescue") and not rc.choices.visible and not map.event_state.is_active() and not map.travel.paused, "A4: leaving releases the map without rescuing the fox")
 
 	# --- A5: MapEventPicture safe when removed mid-preparation & MapDialogue frame change safe ---

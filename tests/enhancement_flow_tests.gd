@@ -113,11 +113,15 @@ func run() -> void:
 	await click(panel.automatic_button)
 	check(not panel.start_button.disabled,"lower quality execution enabled")
 	await capture("first-preview-1920")
+	var cues := []
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind): cues.append(kind))
 	await click(panel.start_button)
+	check(cues.is_empty(), "no anvil strike before reveal")
 	check(state.unit_enhancements.get("ui.enhance.0")==1 and state.spirit_stones==163,"real button commits first upgrade")
 	check(count(state,ORE)==17,"selected material exact consumption")
 	if panel.animating: await panel.effect.finished
 	await settle()
+	check(cues == [&"quench"], "successful blacksmith reveal strikes once")
 	check(panel.main_record.is_empty() and panel.result_record.get("enhancement_level")==1 and not panel.slot_badges[0].visible,"success clears main and retains achieved result")
 	await click(panel.plus_buttons[0])
 	await choose(panel,"ui.enhance.0")

@@ -8,7 +8,192 @@
   "music": [
     "res://assets/bgm-wumingguci1.mp3"
   ],
-  "background": "res://assets/map-quyu-wumingjiuci.webp",
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/shrine-pines.ogg", "gain_db": -16.2},
+      {"loop": "res://assets/ambience/shrine-hall.ogg", "gain_db": -16.4},
+      {"loop": "res://assets/ambience/shrine-gate.ogg", "gain_db": -13.5},
+      {"loop": "res://assets/ambience/shrine-east.ogg", "gain_db": -12.6}
+    ],
+    "point_levels": {
+      "base.map.quyu.wumingjiuci.point.n01": [0.92, 0.06, 0.31, 0],
+      "base.map.quyu.wumingjiuci.point.n02": [0.58, 0.13, 0.95, 0],
+      "base.map.quyu.wumingjiuci.point.n03": [0.96, 0.09, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n04": [0.28, 0.57, 0.28, 0.06],
+      "base.map.quyu.wumingjiuci.point.n05": [0.12, 0.92, 0.64, 0.14],
+      "base.map.quyu.wumingjiuci.point.n06": [0.5, 0.32, 0.26, 0.19],
+      "base.map.quyu.wumingjiuci.point.n07": [0.45, 0.4, 0, 0.38],
+      "base.map.quyu.wumingjiuci.point.n08": [0.39, 0.57, 0, 0.91],
+      "base.map.quyu.wumingjiuci.point.n09": [0.24, 0.76, 0, 0.94],
+      "base.map.quyu.wumingjiuci.point.n10": [0.36, 0.61, 0, 0.23],
+      "base.map.quyu.wumingjiuci.point.n11": [0.88, 0.18, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n12": [0.57, 0.39, 0.12, 0],
+      "base.map.quyu.wumingjiuci.point.n13": [0.65, 0.31, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n14": [0.67, 0.34, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n15": [0.66, 0.24, 0.32, 0],
+      "base.map.quyu.wumingjiuci.point.n16": [0.35, 0.61, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n17": [0.15, 0.5, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n18": [0.35, 0.64, 0.8, 0],
+      "base.map.quyu.wumingjiuci.point.n20": [0.25, 0.84, 0.34, 0.26],
+      "base.map.quyu.wumingjiuci.point.n22": [0.24, 0.95, 0.02, 0],
+      "base.map.quyu.wumingjiuci.point.n23": [0.11, 1, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n24": [0.48, 0.62, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n25": [0.71, 0.28, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n26": [0.56, 0.22, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n27": [0.94, 0.15, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n28": [0.52, 0.57, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n29": [0.72, 0.32, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n30": [0.7, 0.25, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n31": [1, 0.09, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n32": [0.93, 0.21, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n33": [0.44, 0.36, 0, 0],
+      "base.map.quyu.wumingjiuci.point.n34": [0.2, 0.77, 0.17, 0.71],
+      "base.map.quyu.wumingjiuci.point.n35": [0.81, 0.17, 0, 0]
+    },
+    "route_peaks": {
+      "base.map.quyu.wumingjiuci.route.r01": {"at": 0.64, "levels": [0.7, 0.11, 1, 0]},
+      "base.map.quyu.wumingjiuci.route.r02": {"at": 0.63, "levels": [0.74, 0.14, 0.86, 0]},
+      "base.map.quyu.wumingjiuci.route.r03": {"at": 0.34, "levels": [0.43, 0.29, 0.74, 0]},
+      "base.map.quyu.wumingjiuci.route.r04": {"at": 0.49, "levels": [0.54, 0.2, 0.91, 0]},
+      "base.map.quyu.wumingjiuci.route.r05": {"at": 0.38, "levels": [0.45, 0.38, 0.6, 0]},
+      "base.map.quyu.wumingjiuci.route.r06": {"at": 0.59, "levels": [0.31, 0.53, 0.24, 0.33]},
+      "base.map.quyu.wumingjiuci.route.r07": {"at": 0.66, "levels": [0.19, 0.8, 0.66, 0.14]},
+      "base.map.quyu.wumingjiuci.route.r08": {"at": 0.45, "levels": [0.56, 0.33, 0.19, 0]},
+      "base.map.quyu.wumingjiuci.route.r09": {"at": 0.55, "levels": [0.61, 0.37, 0.04, 0]},
+      "base.map.quyu.wumingjiuci.route.r10": {"at": 0.54, "levels": [0.76, 0.24, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r11": {"at": 0.69, "levels": [0.99, 0.15, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r12": {"at": 0.65, "levels": [0.46, 0.53, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r13": {"at": 0.57, "levels": [0.19, 0.56, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r14": {"at": 0.78, "levels": [0.4, 0.56, 0.85, 0]},
+      "base.map.quyu.wumingjiuci.route.r15": {"at": 0.36, "levels": [0.32, 0.73, 0.96, 0]},
+      "base.map.quyu.wumingjiuci.route.r17": {"at": 0.71, "levels": [0.31, 0.74, 0.08, 1]},
+      "base.map.quyu.wumingjiuci.route.r19": {"at": 0.24, "levels": [0.39, 0.56, 0, 0.78]},
+      "base.map.quyu.wumingjiuci.route.r20": {"at": 0.58, "levels": [0.62, 0.27, 0.04, 0.21]},
+      "base.map.quyu.wumingjiuci.route.r21": {"at": 0.58, "levels": [0.39, 0.47, 0, 1]},
+      "base.map.quyu.wumingjiuci.route.r22": {"at": 0.32, "levels": [0.26, 0.71, 0, 0.89]},
+      "base.map.quyu.wumingjiuci.route.r23": {"at": 0.61, "levels": [0.75, 0.33, 0, 0.04]},
+      "base.map.quyu.wumingjiuci.route.r24": {"at": 0.51, "levels": [0.2, 0.97, 0.17, 0.11]},
+      "base.map.quyu.wumingjiuci.route.r26": {"at": 0.53, "levels": [0.35, 0.72, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r27": {"at": 0.72, "levels": [0.76, 0.38, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r28": {"at": 0.38, "levels": [0.63, 0.18, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r29": {"at": 0.72, "levels": [0.92, 0.14, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r30": {"at": 0.54, "levels": [0.49, 0.66, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r31": {"at": 0.41, "levels": [0.69, 0.37, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r32": {"at": 0.55, "levels": [0.88, 0.21, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r33": {"at": 0.75, "levels": [0.96, 0.14, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r34": {"at": 0.66, "levels": [0.93, 0.17, 0, 0]},
+      "base.map.quyu.wumingjiuci.route.r36": {"at": 0.63, "levels": [0.29, 0.64, 0.2, 0.82]},
+      "base.map.quyu.wumingjiuci.route.r37": {"at": 0.5, "levels": [0.92, 0.14, 0, 0]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.wumingjiuci.point.n06": 0.74,
+          "base.map.quyu.wumingjiuci.point.n11": 1,
+          "base.map.quyu.wumingjiuci.point.n31": 0.82
+        },
+        "delay": [
+          2.3,
+          3.7
+        ],
+        "cooldown": [
+          105,
+          161
+        ],
+        "threshold": 0.66,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/shrine-dove-1.wav",
+            "gain_db": -10.7
+          },
+          {
+            "file": "res://assets/ambience/shrine-dove-2.wav",
+            "gain_db": -11.5
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.wumingjiuci.point.n05": 0.67,
+          "base.map.quyu.wumingjiuci.point.n20": 0.96,
+          "base.map.quyu.wumingjiuci.point.n22": 1,
+          "base.map.quyu.wumingjiuci.point.n23": 0.81
+        },
+        "delay": [
+          2.6,
+          4.3
+        ],
+        "cooldown": [
+          98,
+          156
+        ],
+        "threshold": 0.63,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/shrine-draft-1.wav",
+            "gain_db": -10
+          },
+          {
+            "file": "res://assets/ambience/shrine-draft-2.wav",
+            "gain_db": -12
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.wumingjiuci.point.n13": 0.75,
+          "base.map.quyu.wumingjiuci.point.n29": 0.72,
+          "base.map.quyu.wumingjiuci.point.n30": 1,
+          "base.map.quyu.wumingjiuci.point.n32": 0.82
+        },
+        "delay": [
+          1.65,
+          2.85
+        ],
+        "cooldown": [
+          76,
+          143
+        ],
+        "threshold": 0.67,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/shrine-beam-1.wav",
+            "gain_db": -8.4
+          },
+          {
+            "file": "res://assets/ambience/shrine-beam-2.wav",
+            "gain_db": -8.6
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.wumingjiuci.point.n14": 0.44,
+          "base.map.quyu.wumingjiuci.point.n16": 1
+        },
+        "delay": [
+          0.09,
+          0.19
+        ],
+        "cooldown": [
+          110,
+          195
+        ],
+        "threshold": 0.61,
+        "stationary": false,
+        "calls": [
+          {
+            "file": "res://assets/ambience/shrine-silk.wav",
+            "gain_db": -6.65
+          }
+        ]
+      }
+    ]
+  },
+  "background": "res://assets/map-quyu-wumingjiuci.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
     2780,
@@ -20,6 +205,17 @@
   "show_map_title": true,
   "title_image": "res://assets/map-title-wumingjiuci-complete.webp",
   "exits": [
+    {
+      "point_id": "base.map.quyu.wumingjiuci.point.n26",
+      "title": "前往 碧落灵渊",
+      "scene": "res://scenes/maps/biluolingyuan.tscn",
+      "target_point": "base.map.quyu.biluolingyuan.point.n06",
+      "target_facing": "left",
+      "trigger": "click",
+      "required_story_flag": "base.story.biluolingyuan.array_open",
+      "navigation_enabled": false,
+      "locked_hint": "阵纹黯淡，传送阵尚未开启。"
+    },
     {
       "point_id": "base.map.quyu.wumingjiuci.point.n01",
       "title": "前往 青石河湾",

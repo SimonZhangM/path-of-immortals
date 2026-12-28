@@ -239,6 +239,8 @@ func register_trait(raw: Dictionary) -> bool:
 		error = "unsupported trait effect for this kind"
 	if error.is_empty() and not _positive_integer(raw.get("value")):
 		error = "trait value must be positive integer"
+	if error.is_empty() and raw.has("damage_type") and (raw.effect != "damage" or raw.damage_type not in ["斩击", "穿刺", "钝击", "法术型"]):
+		error = "invalid companion damage type"
 	var cd: Variant = raw.get("cooldown")
 	if error.is_empty():
 		if active and (not _positive_number(cd) or float(cd) < 0.001 or float(cd) > 86400):
@@ -342,11 +344,15 @@ func register_board(raw: Dictionary) -> bool:
 func register_character(raw: Dictionary) -> bool:
 	var error := _validate_identity(raw)
 	if error.is_empty():
-		if not _positive_integer(raw.get("max_hp")):
-			error = "max_hp must be a positive integer"
-		for stat in ["max_stamina", "max_spirit"]:
-			if not _nonnegative_integer(raw.get(stat)):
-				error = stat + " must be a nonnegative integer"
+		if raw.get("role") == "companion":
+			if raw.get("talent", "") not in ["", "base.talent.ali.tail_infusion"]:
+				error = "unknown companion talent"
+		else:
+			if not _positive_integer(raw.get("max_hp")):
+				error = "max_hp must be a positive integer"
+			for stat in ["max_stamina", "max_spirit"]:
+				if not _nonnegative_integer(raw.get(stat)):
+					error = stat + " must be a nonnegative integer"
 		for field in ["cultivation_rank", "portrait"]:
 			if not raw.get(field) is String or str(raw[field]).strip_edges().is_empty():
 				error = field + " must be a nonempty string"
@@ -436,6 +442,10 @@ func register_item(raw: Dictionary) -> bool:
 		return _reject(raw, error + " " + str(raw.get("combat", {}).get("source_location", "")))
 	if raw.get("element", "base.element.none") != "base.element.none" and not _elements.has(raw.get("element")):
 		return _reject(raw, "unknown item element")
+	if raw.get("rule_version", 0) == 1:
+		var combo: Dictionary = raw.combat.get("multi_hit", {})
+		if combo.has("final_element") and not _elements.has(combo.final_element):
+			return _reject(raw, "unknown final strike element")
 	_items[raw["id"]] = ItemData.new(raw)
 	return true
 

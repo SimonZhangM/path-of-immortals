@@ -44,7 +44,11 @@ func run() -> void:
 	before = state.snapshot()
 	check(not Q.command(state,path,Q.PARCEL,"advance").is_empty() and state.snapshot()==before,"integer overflow keeps ending pending")
 	check(state.restore(fixture).is_empty(),"restore ending")
-	check(Q.command(state,path,Q.PARCEL,"advance").is_empty(),"finish parcel reward")
+	check(Q.command(state,path,Q.PARCEL,"advance").is_empty() and Q.story(state,Q.PARCEL).reward_pending and not Q.completed(state,Q.PARCEL) and state.spirit_stones==10,"thanks need confirmation after the handover")
+	check(MapLoadoutStore.load_into(state,path).is_empty() and Q.story(state,Q.PARCEL).reward_pending,"restore pending thanks")
+	before = state.snapshot()
+	check(not Q.command(state,directory+"missing/save.json",Q.PARCEL,"accept").is_empty() and state.snapshot()==before,"failed confirmation is retryable")
+	check(Q.command(state,path,Q.PARCEL,"accept").is_empty(),"finish parcel reward")
 	check(state.spirit_stones==16 and Q.completed(state,Q.PARCEL),"six coins and completion together")
 	var receipt: String = Q.data.quests[Q.PARCEL].completion_reward.id
 	check(state.has_reward(receipt),"durable reward receipt")
@@ -59,8 +63,9 @@ func run() -> void:
 	check(Q.scene_ready(state,Q.PARCEL,"reward_claim"),"legacy completion offers catch-up")
 	check(Q.command(state,path,Q.PARCEL,"begin","reward_claim").is_empty(),"begin catch-up thanks")
 	check(state.spirit_stones==10,"dialogue start grants nothing")
-	while not Q.story(state,Q.PARCEL).active.is_empty():
+	for line in Q.data.quests[Q.PARCEL].scenes.reward_claim.lines:
 		check(Q.command(state,path,Q.PARCEL,"advance").is_empty(),"read catch-up line")
+	check(Q.story(state,Q.PARCEL).reward_pending and state.spirit_stones==10 and Q.command(state,path,Q.PARCEL,"accept").is_empty(),"confirm catch-up once")
 	check(state.spirit_stones==16 and state.has_reward(receipt),"legacy gets exactly six coins")
 	check(not Q.scene_ready(state,Q.PARCEL,"reward_claim"),"catch-up cannot repeat")
 	for key: String in ["confront","snacks"]:

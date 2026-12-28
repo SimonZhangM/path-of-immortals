@@ -193,12 +193,14 @@ func run() -> void:
 	check(state.growth.experience==xp and entry(BOAT).rewards[0].quantity==20,"failed last write leaves experience pending")
 	var capped: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	capped.growth.experience = CultivationGrowth.MAX_EXPERIENCE-1
-	check(Q.command(capped,directory+"cap.json",BOAT,"advance").is_empty() and Q.completed(capped,BOAT) and capped.growth.experience==CultivationGrowth.MAX_EXPERIENCE,"experience cap does not block the return")
+	check(Q.command(capped,directory+"cap.json",BOAT,"advance").is_empty() and Q.command(capped,directory+"cap.json",BOAT,"accept").is_empty() and Q.completed(capped,BOAT) and capped.growth.experience==CultivationGrowth.MAX_EXPERIENCE,"experience cap does not block the return")
 	map._advance_dialogue()
+	check(map.reward_dialog.visible and state.growth.experience==xp and Q.xie_away(state) and map.reward_dialog.card.quantity_label.text=="+20","boat receipt before settlement")
+	map._accept_reward()
 	await close_picture()
 	var completed := entry(BOAT)
 	check(completed.category=="character" and completed.stage_id=="completed" and completed.rewards.size()==1 and completed.rewards[0].kind=="experience" and completed.rewards[0].quantity==20 and "三声谢掌柜" in completed.summary,"complete journal")
-	check(state.growth.experience==xp+20 and map.status_header._save_notice.text=="历练 +20","return awards experience")
+	check(state.growth.experience==xp+20 and not map.reward_dialog.visible,"return awards experience")
 	check(MapLoadoutStore.load_into(state,path).is_empty() and Q.command(state,path,BOAT,"advance").is_empty() and state.growth.experience==xp+20,"no duplicate experience on reload")
 	check(state.spirit_stones==coins and WorldCalendar.current_day(state.calendar)==day and state.granted_rewards==rewards,"no time, currency or item change")
 	check(Q.completed(state,BOAT) and not Q.xie_away(state) and Q.counter_topic(state).is_empty() and COUNTER not in Q.marker_points(state,RiverQuest.TOWN),"once only and back on duty")

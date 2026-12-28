@@ -8,7 +8,7 @@
     "quantity": 1,
     "acquired_at": 100000,
     "grant_on_start": true,
-    "icon": "res://assets/item-zhenpan-character-chushibag.webp",
+    "icon": "res://assets/item-zhenpan-character-chushibag.png",
     "board_layout": "base.board.bag",
     "required_cultivation": "base.cultivation.mortal",
     "faction": "",

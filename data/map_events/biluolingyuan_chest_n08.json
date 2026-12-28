@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.biluolingyuan.chest_n08",
+  "type": "chest",
+  "point_id": "base.map.quyu.biluolingyuan.point.n08",
+  "trigger": "arrival",
+  "title": "苔涧石缝",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-biluolingyuan-taijianshifeng1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-biluolingyuan-taijianshifeng0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-biluolingyuan-taijianshifeng2.png"
+  },
+  "observation": {
+    "location_name": "苔涧石缝",
+    "location_description": "几块长满青苔的石头靠在一起，底下留着一道窄缝。",
+    "chest_name": "苔封木箱",
+    "description": "清开缝里的湿苔，一只铜扣发绿的小木箱露了出来。",
+    "result_description": "掀开盖子，里面放着一些灵石和两件物品，可任选一件。"
+  },
+  "reward_id": "base.map_reward.biluolingyuan.chest_n08"
+}

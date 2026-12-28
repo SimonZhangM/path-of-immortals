@@ -292,17 +292,24 @@ func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionar
 		action_cards[index].tooltip_text = reason
 		action_buttons[index].tooltip_text = reason
 	_pending_enemy = event.get("pending_enemy", false)
+	if _pending_enemy:
+		action_descriptions[0].text = "绕行继续探索"
+		action_descriptions[1].text = "暂不可应战"
 	bind_framed_illustration(location_illustration, null if event.presentation.illustration.is_empty() else load(event.presentation.illustration))
 	heading.text = event.title
 	portrait.visible = not _pending_enemy
-	loot_heading.visible = not _pending_enemy
+	enemy_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _pending_enemy else HORIZONTAL_ALIGNMENT_LEFT
+	enemy_description.horizontal_alignment = enemy_name.horizontal_alignment
 	if _pending_enemy:
+		loot_heading.text = "行动提示"
+		training_summary.visible = true
+		training_summary.text = "暂时无法与它交战。绕行后可从此处继续探索。"
 		portrait.texture = null
 		portrait_frame.hide()
 		enemy_name.text = event.get("pending_enemy_name", "动静未明")
 		rank_label.text = ""
 		category_label.text = ""
-		enemy_description.text = "" if event.has("pending_enemy_name") else "暂且离开，继续探索。"
+		enemy_description.text = event.get("description", "暂且离开，继续探索。")
 		for label in trait_labels: label.text = ""
 		armor_label.text = ""
 		for label in attack_labels: label.text = ""
@@ -319,7 +326,7 @@ func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionar
 	var art: Dictionary = enemy.definition.get("presentation", {})
 	rank_label.text = art.get("rank_label", "")
 	category_label.text = art.get("category_label", "")
-	enemy_description.text = art.get("description", "")
+	enemy_description.text = event.get("enemy_description_override", art.get("description", ""))
 	if _training: enemy_description.text += "\n自由练功不限时。"
 	var traits: Array = art.get("traits", [])
 	for index in trait_labels.size():
@@ -404,7 +411,7 @@ func _layout() -> void:
 
 func _layout_information(factor: float) -> void:
 	# Reserve the name row before laying out wrapped tags and prose.
-	var text_width := roundf(INFO_TEXT_WIDTH*factor)
+	var text_width := roundf((INFO_CONTENT.size.x - 48 if _pending_enemy else INFO_TEXT_WIDTH)*factor)
 	var cursor := Vector2.ZERO
 	var tag_height := 0.0
 	var tag_positions: Dictionary = {}
@@ -420,17 +427,11 @@ func _layout_information(factor: float) -> void:
 	var name_height := maxf(roundf(38*factor),enemy_name.get_combined_minimum_size().y)
 	var available_height := roundf(INFO_CONTENT.size.y*factor)
 	enemy_description.size = Vector2(text_width,maxf(0,available_height-name_height-tag_height-32*factor))
-	_fit_prose(enemy_description,22,16,factor)
-	var prose_height := 0.0
-	if _training:
-		# Label reserves taller rows than TextParagraph for KaiTi. Include the full last row.
-		var lines := enemy_description.get_line_count()
-		prose_height = lines * enemy_description.get_line_height() + maxi(0,lines-1) * enemy_description.get_theme_constant("line_spacing")
-	elif not enemy_description.text.is_empty():
-		prose_height = ceilf(_prose_height(enemy_description,enemy_description.get_theme_font_size("font_size")))
+	var prose_height := _fit_prose(enemy_description,22,16,factor)
 	var block_count := 1+int(tag_height>0)+int(prose_height>0)
 	var gap := maxf(0,(available_height-name_height-tag_height-prose_height)/(block_count+1))
-	var origin := (Vector2(INFO_TEXT_X,INFO_CONTENT.position.y)-FRAME.position)*factor
+	var text_x := INFO_CONTENT.position.x + 24 if _pending_enemy else INFO_TEXT_X
+	var origin := (Vector2(text_x,INFO_CONTENT.position.y)-FRAME.position)*factor
 	var y := name_height+2*gap
 	var tag_origin := (origin+Vector2(0,y)).round()
 	enemy_name.size = Vector2(text_width,name_height)
@@ -445,19 +446,17 @@ func _layout_information(factor: float) -> void:
 	enemy_description.position = (origin+Vector2(0,y)).round()
 	enemy_description.size = Vector2(text_width,prose_height)
 
-func _prose_height(label: Label, font_size: int) -> float:
-	var paragraph := TextParagraph.new()
-	paragraph.width = label.size.x
-	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
-	paragraph.add_string(label.text,label.get_theme_font("font"),font_size)
-	return paragraph.get_size().y + maxi(0,paragraph.get_line_count()-1)*label.get_theme_constant("line_spacing")
-
-func _fit_prose(label: Label, maximum: int, minimum: int, factor: float) -> void:
-	var prose_size := maxi(1,roundi(maximum*factor))
-	while prose_size > maxi(1,roundi(minimum*factor)):
-		if _prose_height(label,prose_size) <= label.size.y: break
-		prose_size -= 1
-	label.add_theme_font_size_override("font_size",prose_size)
+func _fit_prose(label: Label, maximum: int, minimum: int, factor: float) -> float:
+	if label.text.is_empty(): return 0.0
+	# Use the actual wrapped Label. KaiTi rows can be taller than a TextParagraph.
+	var minimum_size := maxi(1,roundi(minimum*factor))
+	var height := 0.0
+	for font_size in range(maxi(minimum_size,roundi(maximum*factor)), minimum_size-1, -1):
+		label.add_theme_font_size_override("font_size",font_size)
+		var lines := label.get_line_count()
+		height = lines * label.get_line_height() + maxi(0,lines-1) * label.get_theme_constant("line_spacing")
+		if height <= label.size.y: break
+	return height
 
 func _gui_input(_event: InputEvent) -> void:
 	accept_event()

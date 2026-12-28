@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.biluolingyuan.encounter_n32",
+  "type": "encounter",
+  "point_id": "base.map.quyu.biluolingyuan.point.n32",
+  "trigger": "arrival",
+  "title": "枯根花影",
+  "description": "一阵细密的嗡鸣从枯根下传来。灵蜂绕过花枝，悬停在你面前。",
+  "presentation": {
+    "illustration": "res://assets/battle-biluolingyuan-06-N32.png"
+  },
+  "enemy_id": "base.enemy.cuizhenlingfeng",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

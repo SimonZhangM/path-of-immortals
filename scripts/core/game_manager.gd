@@ -3,6 +3,7 @@ extends Node
 
 signal battle_restarted
 signal battle_started
+signal companions_changed
 signal inventory_changed
 signal adjustment_changed
 signal selection_changed
@@ -14,6 +15,7 @@ signal battle_exit_requested
 
 const BATTLE_SETTLEMENT_USEC := 500_000
 const Settings = preload("res://scripts/settings/game_settings.gd")
+const CompanionRoster = preload("res://scripts/core/companion_roster.gd")
 const ENEMY_ID := "base.enemy.huiji_shanlang"
 const SWORD_INSTANCE := "run.item.001"
 const ARMOR_INSTANCE := "run.item.002"
@@ -24,6 +26,7 @@ var registry := ContentRegistry.new()
 var party: Array[PartyMemberState] = []
 var enemies: Array[PartyMemberState] = []
 var companions: Array[CompanionState] = []
+var _followers: Array[CompanionState] = []
 var enemy_companions: Array[CompanionState] = []
 var _diagnostic_seed := 0
 var _diagnostic_finished := false
@@ -51,6 +54,7 @@ var player_snapshot: Dictionary = {}
 @export var preview_branch := ""
 var legacy_fixed_defense := false
 var free_practice := false
+var allow_retreat := true
 var loot_summary := ""
 var loot_item_ids: Array[String] = []
 var loot_practice_caption := ""
@@ -89,7 +93,8 @@ func _ready() -> void:
 		player_snapshot = current_player.battle_snapshot()
 	var definition: Dictionary = registry.get_character(PLAYER_ID) if player_snapshot.is_empty() else player_snapshot.get("character", {})
 	var roster: Variant = player_snapshot.get("companion_ids", [])
-	if registry.get_character(definition.get("id", "")).is_empty():
+	var leader_record := registry.get_character(definition.get("id", ""))
+	if leader_record.is_empty() or leader_record.get("role") == "companion":
 		startup_error = "缺少出战主角配置。"
 	else:
 		startup_error = MapPlayerStatus.companion_roster_error(registry, definition.id, roster)
@@ -106,8 +111,6 @@ func _ready() -> void:
 		for entry: Dictionary in initial_equipment:
 			leader.inventory.add_item(entry.instance_id, entry.item_id, entry.cell)
 	party.append(leader)
-	for id in roster:
-		companions.append(CompanionState.new(registry.get_character(id), registry))
 	var enemy := PartyMemberState.new(registry.get_enemy(enemy_id), registry)
 	if enemy.definition.has("loadout"):
 		enemy.equip_definition_loadout()
@@ -155,8 +158,42 @@ func _ready() -> void:
 		_seed_storage()
 	if cultivation_preview:
 		_setup_cultivation_preview()
+	if _durable_loadout != null:
+		roster = CompanionRoster.battle_members(_durable_loadout.narrative, roster)
+		startup_error = MapPlayerStatus.companion_roster_error(registry, leader.id, roster)
+		if not startup_error.is_empty():
+			set_process(false)
+			return
+	for id: String in roster:
+		var follower := CompanionState.new(registry.get_character(id), registry)
+		if id==CompanionRoster.FOX and _durable_loadout!=null and CompanionRoster.human(_durable_loadout.narrative):
+			var human: Dictionary = follower.definition.human_form
+			follower.definition.name = human.name
+			follower.definition.portrait = human.portrait
+		_followers.append(follower)
+	companions = _battle_followers()
+	inventory_changed.connect(_refresh_infusion)
 	_placement_rng.randomize()
 	restart()
+
+func _battle_followers() -> Array[CompanionState]:
+	var result: Array[CompanionState] = []
+	# All timed attempts are solo. The same dummy also hosts free practice.
+	if not free_practice and enemy_id == QinglanDepartureQuest.data.battle.enemy_id:
+		return result
+	for follower in _followers:
+		if follower.definition.get("role") == "companion" and party[0].board.id == "base.board.bag":
+			continue
+		result.append(follower)
+	return result
+
+func choose_infusion(weapon: String, artifact: String, part := 0) -> bool:
+	if not can_change_board() or adjustment_open: return false
+	return simulation.infusion.choose(weapon, artifact, part)
+
+func _refresh_infusion() -> void:
+	if simulation != null and (simulation.state.phase == GameState.Phase.PREPARATION or adjustment_open):
+		simulation.infusion.refresh_placement()
 
 func _seed_storage() -> void:
 	for id in initial_storage_ids:
@@ -314,6 +351,7 @@ func restart() -> void:
 	_diagnostic_finished = false
 	RuntimeTrace.event("battle.prepared", {"enemy": enemy_id, "seed": battle_seed, "board": party[0].board.id})
 	simulation = BattleSimulation.new(party, enemies, registry, companions, enemy_companions, legacy_fixed_defense, battle_seed)
+	simulation.allow_retreat = allow_retreat
 	if free_practice: simulation.configure_free_practice()
 	simulation.settlement_interval_usec = BATTLE_SETTLEMENT_USEC
 	# A new encounter takes the preference once; in-battle commands stay local.
@@ -427,6 +465,11 @@ func change_board(storage_id: String) -> bool:
 	next_inventory.revision = previous.revision + 1
 	member.board = selected
 	member.definition.board_layout = selected.id
+	var next_followers := _battle_followers()
+	if next_followers != companions:
+		companions = next_followers
+		simulation.update_preparation_companions(companions)
+		companions_changed.emit()
 	if _durable_loadout != null:
 		_durable_loadout.board = selected
 		_durable_loadout.inventory = next_inventory
@@ -562,6 +605,7 @@ func pause_battle() -> void:
 		toggle_pause()
 
 func request_retreat() -> bool:
+	if not allow_retreat: return false
 	if not _flush_pending_simulation(): return false
 	RuntimeTrace.event("battle.retreat", diagnostic_context())
 	if simulation.state.phase == GameState.Phase.PREPARATION:

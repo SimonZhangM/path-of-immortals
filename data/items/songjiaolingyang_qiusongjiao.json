@@ -1,0 +1,49 @@
+{
+  "id": "base.organ.songjiaolingyang_qiusongjiao",
+  "name": "虬松角",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "武器部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-songjiaolingyang-qiusongjiao.png",
+  "cooldown": 4.8,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "听潮原三种炼气初期灵物 2026-12-26",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "盘角撞",
+    "hit_chance": 0.9,
+    "physical_attack": true
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 13,
+      "damage_type": "钝击"
+    },
+    {
+      "trigger": "on_activate",
+      "effect": "prime_item_attack",
+      "gate": "hit",
+      "target_item": "base.organ.songjiaolingyang_jiaogensongya",
+      "target_name": "松针雨",
+      "value": 5
+    }
+  ],
+  "material_tags": [
+    "base.material_type.keratin"
+  ]
+}

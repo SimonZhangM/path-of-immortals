@@ -32,14 +32,15 @@ func run() -> void:
 	optional_icon(33)
 	var root_sign: Sprite2D = map.river_story_controller.signs.entries[SHRINE+".point.n31"].overlay
 	check(root_sign!=null and not root_sign.get_meta("optional"),"main story retains red icon")
-	var point := SHRINE+".point.n26"
+	var point := SHRINE+".point.n35"
 	var event: Dictionary = map.event_registry.events[map.event_registry.by_point[point]]
-	var prior: String = map.travel.adjacency[point][0].to
-	place(int(prior.get_slice(".n",1)))
-	check(map.travel.request_destination(point),"approach mixed encounter node")
+	check(event.id == "base.map_event.wumingjiuci.encounter_n26" and event.enemy_id == "base.enemy.xueju_huizhu", "relocated spider retains its original save key")
+	var prior := SHRINE+".point.n27"
+	place(27)
+	check(map.travel.request_destination(point),"approach spider between chest and array")
 	map.travel.advance(100)
-	check(map.event_state.phase=="encounter" and RiverQuest.story(state).active.is_empty(),"mixed node defaults to encounter first")
-	check(not RiverQuest.allowed(state,"array"),"story command remains blocked before victory")
+	check(map.event_state.phase=="encounter" and RiverQuest.story(state).active.is_empty(),"spider triggers without the array observation")
+	check(RiverQuest.allowed(state,"array"),"observation no longer requires spider victory")
 	for edge: Dictionary in map.travel.adjacency[point]:
 		if map.travel.hidden_points.has(edge.to): continue
 		check(map.exploration.revealed.has(edge.to),"arrival reveals connected next node")
@@ -54,7 +55,8 @@ func run() -> void:
 	won.encounter_cooldowns[event.id] = WorldCalendar.current_day(state.calendar)+20
 	check(state.restore(won).is_empty(),"saved victory fixture")
 	map._sync_calendar(false)
-	check(map._try_start_event(point,"click",true) and RiverQuest.story(state).active=="array","victory enables story at mixed node")
+	check(not map.event_state.target_available(point),"old cooldown hides the new spider")
+	check(map._try_start_event(SHRINE+".point.n26","click",true) and RiverQuest.story(state).active=="array","array observation is still at N26")
 	optional_icon(26)
 	await shot("golden-array")
 	finish_scene("array")

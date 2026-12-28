@@ -142,12 +142,16 @@ func run() -> void:
 	check(state.records[Deer.data.completion_reward.item_id].key_item and not MapShop.new()._sale_allowed(state,Deer.data.completion_reward.item_id),"ancient tree leaf is a protected task item")
 	await shot("04-leaf-receipt")
 	var pending := state.snapshot()
+	var reward_sounds: Array[StringName] = []
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind):
+		if kind == &"quest_reward": reward_sounds.append(kind))
 	map.inventory_save_path = directory+"missing/leaf.json"
 	map._accept_reward()
 	check(state.snapshot()==pending and map.reward_dialog.visible and not map.reward_dialog.accept_button.disabled,"failed reward save grants nothing and allows retry")
 	map.inventory_save_path = path
 	await switch_to("diecuifeng",9)
 	check(Deer.story(state).reward_pending and map.reward_dialog.visible,"pending material receipt resumes after reload")
+	check(reward_sounds.is_empty(),"no reward sound on failed save or reload")
 	var full: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	var packed := full.snapshot()
 	for unit: String in packed.owned_units.keys():
@@ -164,6 +168,7 @@ func run() -> void:
 	check(state.carried_owned().values().count(Deer.data.completion_reward.item_id)==before_leaves+1 and state.has_reward(Deer.data.completion_reward.id),"exactly one task leaf granted with receipt")
 	var received := state.snapshot()
 	check(Deer.command(state,path,"accept").is_empty() and state.snapshot()==received,"repeated accept cannot duplicate reward")
+	check(reward_sounds == [&"quest_reward"] and not map.reward_dialog.pick_sound.playing,"saved grant plays one reward cue in place of pick")
 	check(not map.travel.paused and state.spirit_stones==coins,"completion releases movement without extra coins")
 	check(not map.content.get_node("Points/N09").has_node("Sign"),"completion adds no rest sign")
 	check(not map.deer_rest_controller.signs.entries[Deer.data.tree.point_id].overlay.visible,"completed quest sign removed")

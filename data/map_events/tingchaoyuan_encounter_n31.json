@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.tingchaoyuan.encounter_n31",
+  "type": "encounter",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n31",
+  "trigger": "arrival",
+  "title": "北岸浅礁",
+  "description": "礁石间一团水逆着浪头升起，鼓潮灵鲀翻过身来，露出满腹细刺。",
+  "presentation": {
+    "illustration": "res://assets/battle-tingchaoyuan-07-N31.png"
+  },
+  "enemy_id": "base.enemy.guchaolingtun",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

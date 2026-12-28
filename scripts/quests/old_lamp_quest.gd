@@ -4,6 +4,9 @@ extends RefCounted
 const ID := "quest.prologue.buyonglaijiewo"
 const PREFIX := "base.map_event.quest.buyonglaijiewo."
 const PLAYER := "base.map_player.chen_yu"
+const EAST_TRIED := "base.story.pangenyouku.east_tried"
+const EAST_FOUND := "base.story.pangenyouku.east_found"
+const Roster = preload("res://scripts/core/companion_roster.gd")
 const STAGES := ["unseen","yard","search","blocked","breaking","open","inside","found","deep","fight","lamp","return","completed"]
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/old_lamp.json"))
 
@@ -35,7 +38,7 @@ static func valid(raw: Variant) -> bool:
 	if raw.active=="": return raw.line==0 and not raw.reward_pending and raw.stage not in ["breaking","found"]
 	var scene: Dictionary = data.scenes.get(raw.active,{})
 	if scene.get("stage")!=raw.stage or raw.line>=scene.lines.size(): return false
-	return not raw.reward_pending or (raw.active=="rocks" and raw.line==scene.lines.size()-1)
+	return not raw.reward_pending or (raw.active in ["rocks","bury"] and raw.line==scene.lines.size()-1)
 
 static func configuration_error() -> String:
 	if data.get("quest_id")!=ID or data.letter.body.is_empty(): return "旧院家信配置无效。"
@@ -67,9 +70,21 @@ static func stone_open(state: MapLoadoutState) -> bool:
 static func cave_locked(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).stage!="completed"
 
+static func east_available(state: MapLoadoutState) -> bool:
+	return story(state).stage=="completed" and Roster.joined(state.narrative,"base.character.ali")
+
+# Only start on a physical visit or click. An interrupted scene resumes via arrival().
+static func east_scene(state: MapLoadoutState) -> String:
+	if story(state).stage!="completed": return ""
+	var tried: bool = state.narrative.flags.get(EAST_TRIED,false)
+	if not east_available(state): return "east_retry" if tried else "east_alone"
+	if Roster.human(state.narrative) or state.narrative.flags.get(EAST_FOUND,false): return ""
+	return "east_again" if tried else "east_first"
+
 # A legacy save can be inside before the stone was moved. Only the way back
 # to the waterfall is usable, with the original story cursor intact.
 static func exit_locked(state: MapLoadoutState, map_id: String, point_id: String) -> bool:
+	if point_id==data.places.other.point_id and not east_scene(state).is_empty(): return true
 	if map_id != data.places.entry.map_id or not cave_locked(state): return false
 	return point_id != data.places.entry.point_id or story(state).stage not in ["search", "blocked", "breaking"]
 
@@ -140,10 +155,13 @@ static func _end_scene(state: MapLoadoutState, saved: Dictionary) -> void:
 			saved.stage = "blocked"
 			_next(saved)
 		"idea","revisit": _next(saved,"break")
-		"rocks": saved.reward_pending = true
-		"bury":
-			CultivationGrowth.award_experience(state.growth, int(data.experience))
-			saved.stage = "completed"
+		"rocks","bury": saved.reward_pending = true
+		"east_alone":
+			DialogueConditions.apply_facts(state.narrative,[EAST_TRIED])
+			_next(saved)
+		"east_first","east_again": _next(saved,"east_guide")
+		"east_guide":
+			DialogueConditions.apply_facts(state.narrative,[EAST_FOUND])
 			_next(saved)
 		_:
 			var stages := {"break":"open","enter":"inside","brother":"deep","shadow":"fight","lamp":"return"}
@@ -158,6 +176,9 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 	var saved := story(next)
 	var here := next.map_location
 	var eligible := arrival(next,here.get("map_id",""),here.get("point_id",""))
+	if action=="begin" and eligible.is_empty() and saved.active.is_empty() and here==data.places.other:
+		eligible = east_scene(next)
+		if eligible=="east_retry": return "洞口独白无需记录。"
 	if eligible.is_empty(): return "当前地点或进度不符。"
 	match action:
 		"begin":
@@ -169,14 +190,19 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			if saved.line+1<data.scenes[saved.active].lines.size(): saved.line += 1
 			else: _end_scene(next,saved)
 		"accept":
-			if not saved.reward_pending: return "当前没有可领取的矿镐。"
-			if next.reward_conflicts(data.pick): return "矿镐领取记录不符。按 Esc 可改读存档。"
-			var grant_error := next.add_reward(data.pick)
-			if not grant_error.is_empty(): return grant_error
-			saved = story(next)
-			_next(saved,"brother")
+			if not saved.reward_pending: return "当前没有待确认的奖励。"
+			if saved.active=="bury":
+				CultivationGrowth.award_experience(next.growth, int(data.experience))
+				saved.stage = "completed"
+				_next(saved)
+			else:
+				if next.reward_conflicts(data.pick): return "矿镐领取记录不符。按 Esc 可改读存档。"
+				var grant_error := next.add_reward(data.pick)
+				if not grant_error.is_empty(): return grant_error
+				_next(story(next),"brother")
 		_: return "未知旧灯奇遇指令。"
-	saved.updated_at = WorldCalendar.current_day(next.calendar)
+	# Exploring the east passage must not redate the completed encounter.
+	if story(state).stage!="completed": saved.updated_at = WorldCalendar.current_day(next.calendar)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error

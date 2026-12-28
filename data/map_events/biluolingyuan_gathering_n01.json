@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.biluolingyuan.gathering_n01",
+  "type": "gathering",
+  "point_id": "base.map.quyu.biluolingyuan.point.n01",
+  "trigger": "arrival",
+  "title": "岩坡金蕨",
+  "item_id": "base.material.jinwenjue",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-biluolingyuan-yanpojinjue.png",
+    "description": "石坡背阴处，几片蕨叶从青苔里舒展开来，叶背缀着细密的金纹。",
+    "notes": {
+      "base.gathering.quick": "摘下石边的\n金纹蕨。",
+      "base.gathering.careful": "托住叶柄，\n剪取完整的蕨叶。",
+      "base.gathering.deep": "拨开苔草，细寻\n石缝里的金纹蕨。"
+    }
+  },
+  "reward_prefix": "base.map_reward.biluolingyuan.gathering_n01"
+}

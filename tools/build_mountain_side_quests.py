@@ -19,8 +19,9 @@ def read(name):
 def write(name, obj):
     batch.stage(ROOT / name, json.dumps(obj, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
-text = batch.read_text(ROOT/'docs/序章任务/01_序章任务正文.md', encoding='utf-8')
-parts = [text.split('## 支线'+n+' ', 1)[1].split('\n## ', 1)[0] for n in ['六','七','八']]
+text = batch.read_text(ROOT/'docs/序章任务/08_序章支线合集.md', encoding='utf-8')
+parts = [text.split('\n## '+name+'\n', 1)[1].split('\n## ', 1)[0]
+         for name in ('山门外的包袱', '借来的仙名', '潮痕旧记')]
 base = read('data/quests/fishing_net.json')
 speakers = copy.deepcopy(base['speakers'])
 speakers.update(read('data/dialogues/common_speakers.json'))
@@ -38,15 +39,31 @@ speakers[ids['青年']] = dict(speakers[ids['陆行远']], name='青年')
 
 def location(area,n):
     return {'map_id':'base.map.quyu.'+area,'point_id':f'base.map.quyu.{area}.point.n{n:02}'}
-def section(part,title):
-    return part.split('#### '+title,1)[1].split('\n#### ',1)[0].split('\n### ',1)[0]
-def lines(raw):
-    rows = re.findall(r'^\*\*([^*：]+)：\*\*(.+)$',raw,re.M)
-    return [(ids[name],line.strip().removeprefix('“').removesuffix('”')) for name,line in rows if name in ids]
-def scene(raw,place,requires,goal,image=None):
-    rows=lines(raw)
+def section(part, title):
+    return part.split('\n### '+title+'\n', 1)[1].split('\n### ', 1)[0]
+
+def lines(raw, female=None, offset=0):
+    # The anthology puts the female alternative immediately after its male line.
+    rows = []
+    previous = None
+    for name, body in re.findall(r'^\*\*([^*]+)\*\*[^\S\n]+(.+)$', raw, re.M):
+        line = re.sub(r'^(（.*?）)?「(.*)」$', r'\1\2', body)
+        line = line.replace('〔主角姓名〕', '{player.full_name}').replace('『','「').replace('』','」')
+        if name == '女主':
+            assert female is not None and previous == '男主'
+            index = str(offset + len(rows) - 1)
+            assert index not in female
+            female[index] = line
+        else:
+            assert previous != '男主', '男主对白后缺少女主版本'
+            rows.append((ids['主角' if name == '男主' else name], line))
+        previous = name
+    assert rows and previous != '男主'
+    return rows
+
+def scene(raw,place,requires,goal,image=None,*,female=None):
+    rows=lines(raw,female)
     out={'location':place,'requires':requires,'objective':goal,'lines':[x[1] for x in rows],'line_speakers':[x[0] for x in rows]}
-    assert rows
     if image:out['illustration']={'image':f'res://assets/map-event-z{image}.webp'}
     return out
 def transfer(s,kind,needle=None,amount=1):
@@ -73,7 +90,7 @@ s=quests[q6]['scenes']
 for key,title,loc,req,goal,img in [('intro','第一段 镇里托问',town,[],'向杜守安问明托付',None),('meet','第二段 码头上的年轻人',dock,['intro'],'到码头寻找杜明川','6-2'),('parcel','第三段 父亲准备的包袱',town,['meet'],'回镇把明川的近况告诉杜伯','6-3'),('deliver','第四段 把叮嘱带到',dock,['parcel'],'把包袱和叮嘱交给杜明川','6-4')]:
     s[key]=scene(section(parts[0],title),loc,req,goal,img)
 transfer(s['parcel'],'grant_item');transfer(s['deliver'],'take_item',s['deliver']['lines'][0])
-s['after']=scene(section(parts[0],'可选回访 那双鞋'),town,['deliver'],'')
+s['after']=scene(section(parts[0],'回访 那双鞋'),town,['deliver'],'')
 s['after']['optional']=True
 for father_key in ['intro','parcel','after']:
     s[father_key]['legacy_locations']=[location('qingshizhen',n) for n in (10,8)]
@@ -86,25 +103,30 @@ quests[q6]['rewards']=copy.deepcopy(base['rewards']);quests[q6]['rewards'][0]['q
 s['reward_claim']={'location':dock,'requires':['deliver'],'completion_receipt':True,'objective':'向杜明川收下谢礼','lines':s['deliver']['lines'][-2:],'line_speakers':s['deliver']['line_speakers'][-2:],'illustration':copy.deepcopy(s['deliver']['illustration'])}
 
 s=quests[q7]['scenes']
+snack_female = {}
 for key,title,loc,req,goal,img in [('intro','第一段 巷口听见的话',alley,[],'询问巷中的入宗交易','7-1'),('help','第二段 请云舒一起看看',outpost,['intro'],'到驻点请谢云舒帮忙','7-2'),('confront','第三段 没问出的名字',alley,['help'],'和云舒回巷里问个明白','7-3'),('snacks','第四段 这顿你请',snack,['confront'],'和云舒到集市摊前走走','7-4')]:
-    s[key]=scene(section(parts[1],title).split('\n##### 灵石不足分支',1)[0],loc,req,goal,img)
+    raw=section(parts[1],title)
+    if key=='snacks':
+        intro, choices = raw.split('**够付一块灵石**')
+        paid, choices = choices.split('**身上没有灵石 · 按钮显示「……」**')
+        sponsored, shared = choices.split('**两路接回 · 尝一口桂花酥**')
+        raw = intro + paid + shared
+    s[key]=scene(raw,loc,req,goal,img,female=snack_female if key=='snacks' else None)
 for key, old_point in [('intro',9),('confront',9),('snacks',13)]:
     s[key]['legacy_locations']=[location('qingshizhen',old_point)]
 transfer(s['confront'],'grant_coins','这些是我的一点心意')
 s['confront']['transfer']['quantity']=6
 s['confront']['transfer']['allow_deferral']=False
-pay_index=next(i for i,t in enumerate(s['snacks']['lines']) if '付过钱，把桂花酥递给云舒' in t)
+pay_index = next(i for i, t in enumerate(s['snacks']['lines']) if '付过钱，把桂花酥递给云舒' in t)
 s['snacks']['transfer']={'line':pay_index-1,'kind':'spend_coins','quantity':1}
-shortfall=lines(section(parts[1],'第四段 这顿你请').split('##### 灵石不足分支',1)[1].split('**支付衔接',1)[0])
-s['snacks']['shortfall_lines']=s['snacks']['lines'][:pay_index]+[t for _,t in shortfall]+s['snacks']['lines'][pay_index+1:]
-s['snacks']['shortfall_speakers']=s['snacks']['line_speakers'][:pay_index]+[speaker for speaker,_ in shortfall]+s['snacks']['line_speakers'][pay_index+1:]
-s['snacks']['shortfall_lines']=[t.replace('不是给你买的吗？','还分给我呀？').replace('又没说不给你吃。拿着，小心掉渣。','一包呢，我一个人哪吃得完。拿着，小心掉渣。') for t in s['snacks']['shortfall_lines']]
+assert all(int(index)<pay_index for index in snack_female)
+shortfall = list(zip(s['snacks']['line_speakers'][:pay_index], s['snacks']['lines'][:pay_index]))
+shortfall += lines(sponsored + shared)
+s['snacks']['shortfall_lines']=[t for _,t in shortfall]
+s['snacks']['shortfall_speakers']=[speaker for speaker,_ in shortfall]
 for lines_key,start_key in [('lines','start_line'),('shortfall_lines','shortfall_start_line')]:
     s['snacks']['illustration'][start_key]=next(i for i,t in enumerate(s['snacks'][lines_key]) if '拆开纸包，挑了一块完整的递过来' in t)
-s['snacks']['female_lines'] = {
-    str(int(line) - 1): body
-    for line, body in re.findall(r'^> 女主第(\d+)句：“(.+?)”$', parts[1], re.M)
-}
+s['snacks']['female_lines'] = snack_female
 assert set(s['snacks']['female_lines']) == {'7', '11'}
 quests[q7]['final']='snacks'
 quests[q7]['rewards']=[{'item_id':'base.currency.spirit_stone','name':'灵石','quantity':6,'icon':'res://assets/item-lingshi.webp'}]
@@ -113,28 +135,24 @@ quests[q7]['rewards']=copy.deepcopy(base['rewards']);quests[q7]['rewards'][0]['q
 
 s=quests[q8]['scenes']
 for key,title,loc,req,goal,img in [('intro','第一段 栈桥旁的旧痕',location('qinglanshandao',26),[],'记录栈桥旁的旧刻痕',None),('explain','第二段 许伯说起旧航路',xu,['intro'],'请许长海辨认旧刻痕','8-2'),('compile','第四段 第一页与后来许多页',xu,['mine','shore'],'与许伯核对三处记录','8-4')]:
-    s[key]=scene(section(parts[2],title),loc,req,goal,img)
-# The original ending stays intact for readers already midway through it.
+    raw=section(parts[2],title)
+    if key=='compile':
+        original, variants = raw.split('#### 整理首卷 交册')
+        opening, _ = original.split('**没有相应的求学回答**')
+        raw = original
+    s[key]=scene(raw,loc,req,goal,img)
+# Older saves without a motive use the original ending. Other paths share the handover.
 volume = s['compile']
-handover = lines(section(parts[2], '整理首卷 交册'))
-cut = volume['lines'].index(handover[0][1])
-common = list(zip(volume['line_speakers'][:cut], volume['lines'][:cut])) + handover
+common = lines(opening + variants.split('**当时说「',1)[0])
 volume['variants'] = {}
 for motive, reply in read('data/quests/homecoming_story.json')['scenes']['guidance']['replies'].items():
-    raw = section(parts[2], '整理首卷 ' + reply['label'])
-    branch = common.copy()
+    raw = variants.split('**当时说「'+reply['label']+'」**')[1].split('**当时说「',1)[0]
     female = {}
-    for name, text_line in re.findall(r'^\*\*([^*：]+)：\*\*(.+)$', raw, re.M):
-        line = text_line.strip().removeprefix('“').removesuffix('”')
-        if name == '女主':
-            assert branch[-1][0] == ids['主角'] and str(len(branch)-1) not in female
-            female[str(len(branch)-1)] = line
-        else:
-            branch.append((ids[name], line))
-    assert len(branch) > len(common) and female
+    branch = common + lines(raw, female, len(common))
+    assert female
     volume['variants'][motive] = {'lines': [x[1] for x in branch], 'line_speakers': [x[0] for x in branch], 'female_lines': female}
 third=section(parts[2],'第三段 石阶与礁岸')
-mine,shore=third.split('**潮岸石隙旁',1)
+mine,shore=third.split('**N32 · 潮岸石隙旁**')
 s['mine']=scene(mine,location('qinglanshandao',33),['explain'],'记录海岸石矿旁的刻痕','8-3a')
 s['shore']=scene(shore,location('qinglanshandao',32),['explain'],'记录潮岸石隙旁的刻痕','8-3b')
 quests[q8]['scenes']={k:s[k] for k in ['intro','explain','mine','shore','compile']}

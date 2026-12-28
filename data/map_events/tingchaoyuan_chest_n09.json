@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.tingchaoyuan.chest_n09",
+  "type": "chest",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n09",
+  "trigger": "arrival",
+  "title": "花荫石隙",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-tingchaoyuan-huayinshixi1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-tingchaoyuan-huayinshixi0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-tingchaoyuan-huayinshixi2.png"
+  },
+  "observation": {
+    "location_name": "花荫石隙",
+    "location_description": "粉白花枝低垂，盖住了山脚的两块卧石。",
+    "chest_name": "藤缠木箱",
+    "description": "拨开花枝，石缝里卡着一只小木箱，几根枯藤缠在铜扣上。",
+    "result_description": "解开枯藤，掀起箱盖。箱中有些灵石和两件物品，可任选一件。"
+  },
+  "reward_id": "base.map_reward.tingchaoyuan.chest_n09"
+}

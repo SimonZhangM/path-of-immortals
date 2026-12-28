@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.tingchaoyuan.encounter_n27",
+  "type": "encounter",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n27",
+  "trigger": "arrival",
+  "title": "孤松丘顶",
+  "description": "丘顶的孤松被磨去了一圈树皮。树后的松角灵羊抬起头，角间还挂着松针。",
+  "presentation": {
+    "illustration": "res://assets/battle-tingchaoyuan-03-N27.png"
+  },
+  "enemy_id": "base.enemy.songjiaolingyang",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

@@ -3,6 +3,7 @@ const indices = [0, 1, 2, 0, 2, 3];
 const color = [1, 1, 1, 1];
 
 export function sequencePhases(name, sequences) {
+  if (name === '飞行原位' && sequences?.stationary) return ['stationary'];
   if (sequences?.board) {
     if (name === '阵盘联动') return ['board'];
     if (name === '三锋合击') return ['projectile', 'impact'];

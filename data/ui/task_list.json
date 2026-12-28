@@ -398,6 +398,38 @@
       "accepted_location": ""
     },
     {
+      "id": "quest.character.jishehoutou",
+      "category": "character",
+      "title": "鸡舍后头",
+      "summary": "镇西有人丢了鸡，想请人去鸡舍瞧瞧。",
+      "image": "res://assets/UI-task-mid-zhi-jishehoutou.png",
+      "detail_image": "res://assets/UI-task-right-zhi-jishehoutou.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "鸡舍接连少了鸡，主人守了半宿，也没看清是什么野兽。\n去镇西看看，说不定能找着脚印。",
+        "completed": "上回在祠外，我背起药篓，它站在草里看了我好久。\n今天我才走了一步，它就跟了上来。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.character.zaijiaowoyisheng",
+      "category": "character",
+      "title": "再叫我一声",
+      "summary": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
+      "image": "res://assets/UI-task-mid-zhi-zaijiaowoyisheng.png",
+      "detail_image": "res://assets/UI-task-right-zhi-zaijiaowoyisheng.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
+        "completed": "那天在祠外，我叫她走。原来她在等我叫她回来。今天我才喊了声阿璃，她就应了。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
       "id": "quest.prologue.zhenwaixunhu",
       "category": "commission",
       "title": "镇外巡护",

@@ -8,6 +8,76 @@
   "music": [
     "res://assets/bgm-baishacun.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {
+        "loop": "res://assets/ambience/baishacun-surf.ogg",
+        "gain_db": -10,
+        "call_threshold": 0.72,
+        "calls": [
+          {"file": "res://assets/ambience/gull-a.wav", "gain_db": -17},
+          {"file": "res://assets/ambience/gull-b.wav", "gain_db": -19.5},
+          {"file": "res://assets/ambience/gull-c.wav", "gain_db": -18.5}
+        ]
+      },
+      {
+        "loop": "res://assets/ambience/leaves.ogg",
+        "gain_db": -7,
+        "call_threshold": 0.92,
+        "calls": [
+          {"file": "res://assets/ambience/grove-01.wav", "gain_db": -18},
+          {"file": "res://assets/ambience/grove-03.wav", "gain_db": -19}
+        ]
+      }
+    ],
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.baishacun.point.n16": 1
+        },
+        "delay": [2.1, 2.1],
+        "cooldown": [128, 204],
+        "threshold": 0.9,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/pier-joint-3.wav",
+            "gain_db": -6.9
+          },
+          {
+            "file": "res://assets/ambience/pier-joint-1.wav",
+            "gain_db": -7.5
+          }
+        ]
+      }
+    ],
+    "point_levels": {
+      "base.map.quyu.baishacun.point.n01": [0.00, 0.78],
+      "base.map.quyu.baishacun.point.n02": [0.00, 0.83],
+      "base.map.quyu.baishacun.point.n03": [0.04, 1.00],
+      "base.map.quyu.baishacun.point.n04": [0.10, 0.57],
+      "base.map.quyu.baishacun.point.n05": [0.18, 0.52],
+      "base.map.quyu.baishacun.point.n06": [0.22, 0.62],
+      "base.map.quyu.baishacun.point.n07": [0.38, 0.55],
+      "base.map.quyu.baishacun.point.n08": [0.10, 1.00],
+      "base.map.quyu.baishacun.point.n09": [0.95, 0.25],
+      "base.map.quyu.baishacun.point.n10": [0.06, 1.00],
+      "base.map.quyu.baishacun.point.n11": [0.65, 0.38],
+      "base.map.quyu.baishacun.point.n12": [0.48, 0.42],
+      "base.map.quyu.baishacun.point.n13": [0.64, 0.32],
+      "base.map.quyu.baishacun.point.n14": [1.00, 0.08],
+      "base.map.quyu.baishacun.point.n15": [0.71, 0.30],
+      "base.map.quyu.baishacun.point.n16": [0.98, 0.08],
+      "base.map.quyu.baishacun.point.n17": [0.38, 0.50],
+      "base.map.quyu.baishacun.point.n18": [0.57, 0.62],
+      "base.map.quyu.baishacun.point.n19": [0.45, 0.76],
+      "base.map.quyu.baishacun.point.n20": [0.22, 0.60],
+      "base.map.quyu.baishacun.point.n21": [1.00, 0.14],
+      "base.map.quyu.baishacun.point.n22": [0.80, 0.22],
+      "base.map.quyu.baishacun.point.n23": [0.03, 0.85],
+      "base.map.quyu.baishacun.point.n24": [0.36, 0.74]
+    }
+  },
   "background": "res://assets/map-quyu-baishacun.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [

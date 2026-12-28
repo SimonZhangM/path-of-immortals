@@ -72,7 +72,8 @@ func _ready() -> void:
 	_back.flat = true
 	_back.custom_minimum_size = Vector2(100, 48)
 	_button_style(_back, 21)
-	_back.pressed.connect(func(): select_page(page-1))
+	_back.set_meta(UiButtonAudio.SILENT_CLICK, true)
+	_back.pressed.connect(func(): select_page(page-1, true))
 	_footer.add_child(_back)
 	_label(_footer, _dots, 17)
 	_dots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -82,6 +83,7 @@ func _ready() -> void:
 	_forward.add_theme_stylebox_override("normal", _frame(Color("102c3d"), Color("b49957"), 5, 10))
 	_forward.add_theme_stylebox_override("hover", _frame(Color("685031"), Gold, 5, 10))
 	_forward.add_theme_stylebox_override("pressed", _frame(Color("49371e"), Gold, 5, 10))
+	_forward.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	_forward.pressed.connect(_next)
 	_footer.add_child(_forward)
 	_card.resized.connect(_place)
@@ -153,8 +155,10 @@ func _present(id: String, pages: Array, detailed: bool, duration: float, ring: b
 	set_process_input(_tour)
 	select_page(0)
 
-func select_page(i: int) -> void:
+func select_page(i: int, turn := false) -> void:
 	if i < 0 or i >= _pages.size(): return
+	if turn and page != i and is_visible_in_tree():
+		get_node("/root/UiButtonAudio").play_cue(&"page")
 	page = i
 	var spec: Dictionary = _pages[i]
 	_title.text = "◇  " + spec.title if _tour else "◇"
@@ -171,8 +175,9 @@ func select_page(i: int) -> void:
 
 func _next() -> void:
 	if page+1 < _pages.size():
-		select_page(page+1)
+		select_page(page+1, true)
 	else:
+		get_node("/root/UiButtonAudio").play_click()
 		var completed := key
 		dismiss("seen")
 		finished.emit(completed)

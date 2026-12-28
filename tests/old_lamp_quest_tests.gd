@@ -178,6 +178,9 @@ func check_pick_pending() -> void:
 	map.inventory_save_path = path
 
 func check_capped_notice() -> void:
+	var sounds: Array[StringName] = []
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind):
+		if kind == &"quest_reward": sounds.append(kind))
 	var ending := state.snapshot()
 	var quick_stamp := FileAccess.get_sha256(Slots.quick_path())
 	root.get_node("GameSettings").apply_values({"quick_save":false})
@@ -195,12 +198,62 @@ func check_capped_notice() -> void:
 			check(state.snapshot() == prior and stamp == FileAccess.get_sha256(path) and map.status_header._save_notice == previous, "failed burial has no reward notice")
 			map.inventory_save_path = path
 		map._advance_dialogue()
-		check(map.status_header._save_notice.text == ("历练 +1" if room else "历练已达上限"), "notice reports actual credit")
+		check(map.reward_dialog.visible and map.reward_dialog.card.entry.quantity==room and state.growth.experience==sample.growth.experience,"show capped amount before confirming")
+		check(map.reward_dialog.card.quantity_label.visible==(room>0) and map.reward_dialog.card.name_label.text==("历练" if room else "历练已达上限"),"no false increase at cap")
+		sounds.clear()
+		map._accept_reward()
+		check(sounds.size()==room, "only a nonzero experience grant sounds")
 		check(MapLoadoutStore.load_into(state, path) == "" and Lamp.story(state).stage == "completed" and state.growth.experience == CultivationGrowth.MAX_EXPERIENCE, "cap does not block ending")
 	check(quick_stamp == FileAccess.get_sha256(Slots.quick_path()), "disabled quick save leaves previous slot intact")
 	root.get_node("GameSettings").apply_values({"quick_save":true})
 	check(state.restore(ending) == "", "restore full award")
 	map.old_lamp_controller.present()
+
+func east_passage() -> void:
+	var east: String = Lamp.data.places.other.point_id
+	var coast := "base.map.quyu.tingchaoyuan.point.n05"
+	var original := Lamp.story(state).duplicate(true)
+	var reverse := {"point_id":coast,"target_point":east}
+	check(not map._exit_lock_hint(reverse).is_empty(),"no reverse shortcut without the fox")
+	var joined := state.snapshot()
+	check(int(joined.growth.realm)>=1 and QinglanDepartureQuest.story(state).done.is_empty(),"east passage can be explored before joining the sect")
+	joined.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	joined.quests[RiverQuest.ID].done = ["fox_notice","fox_rescue","fox_release"]
+	joined.narrative.flags[RiverQuest.FOX_BANDAGED_FLAG] = true
+	joined.quests[Q.FOX].accepted_location = Q.data.quests[Q.FOX].accepted_location
+	joined.quests[Q.FOX].done = Q.FoxReturn.STEPS.duplicate()
+	Q.FoxReturn.Roster.recruit(joined.narrative,Q.data.quests[Q.FOX].companion_id)
+	check(state.restore(joined).is_empty(),"load permanent companion")
+	if failures: return
+	state.narrative.flags.erase(Lamp.EAST_TRIED)
+	arrive(9)
+	finish_lamp("east_first")
+	check(Lamp.story(state).active=="east_guide" and not map.is_exit_open(),"first visit with fox does not assume an earlier attempt")
+	map.old_lamp_controller.finish()
+	check(state.restore(joined).is_empty(),"restore a previous solo visit")
+	arrive(9)
+	finish_lamp("east_again")
+	map._advance_dialogue()
+	await switch_to("pangenyouku",9)
+	check(Lamp.story(state).active=="east_guide" and Lamp.story(state).line==1 and not map.is_exit_open(),"resume guidance at saved line")
+	for i in Lamp.data.scenes.east_guide.lines.size()-2: map._advance_dialogue()
+	var last := state.snapshot()
+	check(not Lamp.command(state,directory+"missing/east.json","advance").is_empty() and state.snapshot()==last and not map.is_exit_open(),"failed save cannot unlock passage")
+	map._advance_dialogue()
+	check(map.is_exit_open() and not map.exit_dialog.confirm_button.disabled and map._active_exit.target_point==coast,"confirmation follows the final line")
+	check(Lamp.story(state)==original,"do not change quest completion date or reward")
+	map._cancel_exit()
+	check(MapLoadoutStore.load_into(state,path).is_empty() and state.narrative.flags.get(Lamp.EAST_FOUND,false),"path remembered after cancellation")
+	arrive(9)
+	check(not map.event_state.is_active() and map.is_exit_open(),"ordinary transfer on repeat")
+	if failures: return
+	await map._complete_exit()
+	await settle()
+	map = current_scene
+	state = map.loadout
+	check(map.travel.current_node_id==coast and not map.is_exit_open(),"actual transfer lands at N05 without bouncing back")
+	check(map._try_open_exit(coast) and not map.exit_dialog.confirm_button.disabled and map._active_exit.target_point==east,"return route enabled")
+	map._cancel_exit()
 
 func run() -> void:
 	create_timer(90).timeout.connect(func(): quit(2))
@@ -362,22 +415,27 @@ func run() -> void:
 	var capped: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	capped.growth.experience = CultivationGrowth.MAX_EXPERIENCE - 1
 	var cap_path := directory + "lamp-cap.json"
-	check(Lamp.command(capped,cap_path,"advance").is_empty() and MapLoadoutStore.load_into(capped,cap_path).is_empty() and Lamp.story(capped).stage == "completed" and capped.growth.experience == CultivationGrowth.MAX_EXPERIENCE, "quest completes with only one experience point of headroom")
+	check(Lamp.command(capped,cap_path,"advance").is_empty() and Lamp.command(capped,cap_path,"accept").is_empty() and MapLoadoutStore.load_into(capped,cap_path).is_empty() and Lamp.story(capped).stage == "completed" and capped.growth.experience == CultivationGrowth.MAX_EXPERIENCE, "quest completes with only one experience point of headroom")
 	check_capped_notice()
 	map._advance_dialogue()
-	check(map.status_header._save_notice.text == "历练 +50", "full reward notice")
-	check(Lamp.story(state).stage=="completed" and state.growth.experience==before+50,"exactly 50 on last line")
+	check(map.reward_dialog.visible and map.reward_dialog.card.quantity_label.text=="+50" and Lamp.cave_locked(state) and state.growth.experience==before,"wait for experience confirmation")
+	map._accept_reward()
+	check(Lamp.story(state).stage=="completed" and state.growth.experience==before+50,"exactly 50 on confirmation")
 	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
 	arrive(8)
 	check(map.is_exit_open(),"main exit released")
 	map._cancel_exit()
 	arrive(9)
-	check(not map.event_state.is_active() and not map.is_exit_open(),"other exit restored")
+	finish_lamp("east_alone")
+	check(not map.is_exit_open() and not map._try_open_exit(places.other.point_id) and not map.travel.paused,"alone: no exit or direct bypass")
+	check(map._try_start_event(places.other.point_id,"click",true) and map.old_lamp_controller.remark,"click repeats just a short remark")
+	map._advance_dialogue()
 	var later := state.snapshot()
 	check(WorldCalendar.advance(later.calendar,20,"test")=="" and state.restore(later)=="","respawn")
 	arrive(34)
 	await win()
 	check(not map.event_state.is_active() and Lamp.story(state).stage=="completed" and state.growth.experience==before+60,"ordinary rematch, no second quest payout")
+	await east_passage()
 	Meta.stop()
 	map.deactivate_location()
 	map.free()

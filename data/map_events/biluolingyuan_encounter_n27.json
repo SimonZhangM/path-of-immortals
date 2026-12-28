@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.biluolingyuan.encounter_n27",
+  "type": "encounter",
+  "point_id": "base.map.quyu.biluolingyuan.point.n27",
+  "trigger": "arrival",
+  "title": "南壁岩道",
+  "description": "南壁的岩缝里传来刮擦声，一只岩蜥沿石壁爬下，尾刃贴地横在路中。",
+  "presentation": {
+    "illustration": "res://assets/battle-biluolingyuan-02-N27.png"
+  },
+  "enemy_id": "base.enemy.renweiyanxi",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

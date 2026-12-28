@@ -9,6 +9,157 @@
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/bay-river.ogg", "gain_db": -14.6},
+      {"loop": "res://assets/ambience/bay-rocks.ogg", "gain_db": -17.6},
+      {"loop": "res://assets/ambience/bay-plunge.ogg", "gain_db": -14.5},
+      {"loop": "res://assets/ambience/bay-cascade.ogg", "gain_db": -15.9},
+      {"loop": "res://assets/ambience/bay-air.ogg", "gain_db": -19.5},
+      {"loop": "res://assets/ambience/bay-leaves.ogg", "gain_db": -17.2}
+    ],
+    "point_levels": {
+      "base.map.quyu.qingshihewan.point.n01": [0, 0, 0.03, 0.07, 0.97, 0.72],
+      "base.map.quyu.qingshihewan.point.n02": [0, 0, 0.16, 0.55, 0.46, 0.24],
+      "base.map.quyu.qingshihewan.point.n03": [0.05, 0, 0.18, 0.34, 0.45, 0.47],
+      "base.map.quyu.qingshihewan.point.n04": [0.36, 0.04, 0, 0.08, 0.67, 0.9],
+      "base.map.quyu.qingshihewan.point.n05": [0.23, 0, 0, 0.08, 0.45, 0.94],
+      "base.map.quyu.qingshihewan.point.n06": [0.98, 0.97, 0, 0, 0.61, 0],
+      "base.map.quyu.qingshihewan.point.n07": [0.96, 0.86, 0, 0, 0.57, 0.03],
+      "base.map.quyu.qingshihewan.point.n08": [0.34, 0.04, 0, 0, 0.63, 0.75],
+      "base.map.quyu.qingshihewan.point.n09": [0.76, 0.39, 0, 0, 0.57, 0.25],
+      "base.map.quyu.qingshihewan.point.n10": [0.69, 0.21, 0, 0, 0.67, 0.3],
+      "base.map.quyu.qingshihewan.point.n11": [0.09, 0, 0, 0, 0.93, 0.52],
+      "base.map.quyu.qingshihewan.point.n12": [0.18, 0, 0, 0, 0.77, 0.82],
+      "base.map.quyu.qingshihewan.point.n13": [0, 0, 0, 0, 0.7, 0.36],
+      "base.map.quyu.qingshihewan.point.n14": [0.27, 0.04, 0, 0, 0.66, 0.42],
+      "base.map.quyu.qingshihewan.point.n15": [0.52, 0.22, 0, 0, 0.74, 0.19],
+      "base.map.quyu.qingshihewan.point.n16": [0.08, 0, 0, 0, 0.84, 0.13],
+      "base.map.quyu.qingshihewan.point.n17": [0.25, 0.02, 0, 0, 0.45, 0.95],
+      "base.map.quyu.qingshihewan.point.n18": [0.81, 0.55, 0, 0, 0.38, 0.42],
+      "base.map.quyu.qingshihewan.point.n19": [0.65, 0.37, 0, 0, 0.48, 0.29],
+      "base.map.quyu.qingshihewan.point.n20": [0.34, 0, 0, 0, 0.4, 0.45],
+      "base.map.quyu.qingshihewan.point.n21": [0.06, 0, 0, 0, 0.78, 0.71],
+      "base.map.quyu.qingshihewan.point.n22": [0, 0, 0, 0, 0.49, 0.36],
+      "base.map.quyu.qingshihewan.point.n23": [0.21, 0.01, 0.06, 0.07, 0.46, 0.54],
+      "base.map.quyu.qingshihewan.point.n24": [0.92, 0.61, 0, 0, 0.52, 0.18],
+      "base.map.quyu.qingshihewan.point.n25": [0.84, 0.39, 0, 0, 0.56, 0.38],
+      "base.map.quyu.qingshihewan.point.n26": [0.13, 0, 0, 0, 0.49, 0.94],
+      "base.map.quyu.qingshihewan.point.n27": [0, 0, 0, 0, 0.83, 0.52],
+      "base.map.quyu.qingshihewan.point.n28": [0.11, 0.25, 0.11, 0.27, 0.48, 0.61],
+      "base.map.quyu.qingshihewan.point.n29": [0.05, 0, 0.17, 0.23, 0.61, 0.49],
+      "base.map.quyu.qingshihewan.point.n30": [0.07, 0, 0.09, 0.1, 0.45, 0.97],
+      "base.map.quyu.qingshihewan.point.n31": [0.11, 0, 0.41, 0.31, 0.6, 0.41],
+      "base.map.quyu.qingshihewan.point.n32": [0.51, 0.14, 1, 0.65, 0.27, 0.06],
+      "base.map.quyu.qingshihewan.point.n33": [0.57, 0.17, 0.14, 0.03, 0.66, 0.38],
+      "base.map.quyu.qingshihewan.point.n34": [0.48, 0.12, 0, 0, 0.7, 0.34],
+      "base.map.quyu.qingshihewan.point.n35": [0.74, 0.34, 0.15, 0, 0.72, 0.23],
+      "base.map.quyu.qingshihewan.point.n36": [0.91, 0.85, 0.72, 0.16, 0.27, 0.07],
+      "base.map.quyu.qingshihewan.point.n37": [0.63, 0.29, 0, 0, 0.52, 0.34],
+      "base.map.quyu.qingshihewan.point.n38": [0.1, 0.78, 0.13, 0.5, 0.56, 0.32],
+      "base.map.quyu.qingshihewan.point.n39": [0.82, 0.68, 0, 0, 0.47, 0.36],
+      "base.map.quyu.qingshihewan.point.n40": [0.41, 0, 0, 0, 0.34, 0.43],
+      "base.map.quyu.qingshihewan.point.n41": [0.13, 0, 0, 0, 0.64, 0.66],
+      "base.map.quyu.qingshihewan.point.n42": [0.36, 0.06, 0, 0, 0.52, 0.78],
+      "base.map.quyu.qingshihewan.point.n43": [0.3, 0.01, 0, 0, 0.73, 0.59],
+      "base.map.quyu.qingshihewan.point.east_exit": [0, 0, 0, 0, 0.71, 0.11]
+    },
+    "route_peaks": {
+      "base.map.quyu.qingshihewan.route.r02": {"at": 0.53, "levels": [0, 0, 0.43, 1, 0.27, 0.19]},
+      "base.map.quyu.qingshihewan.route.r04": {"at": 0.48, "levels": [0.3, 0, 0, 0.07, 0.55, 0.98]},
+      "base.map.quyu.qingshihewan.route.r06": {"at": 0.61, "levels": [1, 1, 0, 0, 0.56, 0]},
+      "base.map.quyu.qingshihewan.route.r07": {"at": 0.54, "levels": [1, 0.59, 0, 0, 0.54, 0.04]},
+      "base.map.quyu.qingshihewan.route.r09": {"at": 0.42, "levels": [0.94, 0.37, 0, 0, 0.62, 0.09]},
+      "base.map.quyu.qingshihewan.route.r11": {"at": 0.49, "levels": [0.08, 0, 0, 0, 0.86, 0.94]},
+      "base.map.quyu.qingshihewan.route.r14": {"at": 0.6, "levels": [0.4, 0.11, 0, 0, 0.69, 0.59]},
+      "base.map.quyu.qingshihewan.route.r16": {"at": 0.53, "levels": [1, 0.84, 0, 0, 0.88, 0.05]},
+      "base.map.quyu.qingshihewan.route.r18": {"at": 0.53, "levels": [0.51, 0.09, 0, 0, 0.38, 0.62]},
+      "base.map.quyu.qingshihewan.route.r19": {"at": 0.47, "levels": [0, 0, 0, 0, 0.55, 0.98]},
+      "base.map.quyu.qingshihewan.route.r20": {"at": 0.46, "levels": [0.09, 0, 0, 0, 0.85, 0.84]},
+      "base.map.quyu.qingshihewan.route.r23": {"at": 0.46, "levels": [0.96, 0.81, 0, 0, 0.51, 0.23]},
+      "base.map.quyu.qingshihewan.route.r24": {"at": 0.54, "levels": [0.48, 0.14, 0, 0, 0.4, 0.91]},
+      "base.map.quyu.qingshihewan.route.r28": {"at": 0.48, "levels": [0.24, 0, 0, 0, 0.42, 1]},
+      "base.map.quyu.qingshihewan.route.r29": {"at": 0.45, "levels": [1, 0.49, 0, 0, 0.62, 0.1]},
+      "base.map.quyu.qingshihewan.route.r32": {"at": 0.57, "levels": [0.1, 0, 0.1, 0.14, 0.35, 0.89]},
+      "base.map.quyu.qingshihewan.route.r33": {"at": 0.58, "levels": [0.05, 0.32, 0.13, 0.37, 0.49, 0.47]},
+      "base.map.quyu.qingshihewan.route.r36": {"at": 0.57, "levels": [0.14, 0, 0.34, 0.44, 0.56, 0.65]},
+      "base.map.quyu.qingshihewan.route.r38": {"at": 0.39, "levels": [0.88, 0.59, 0.47, 0.13, 0.49, 0.23]},
+      "base.map.quyu.qingshihewan.route.r39": {"at": 0.53, "levels": [0.38, 0.06, 0.1, 0.01, 0.55, 0.78]},
+      "base.map.quyu.qingshihewan.route.r40": {"at": 0.59, "levels": [0.87, 0.58, 0.52, 0.16, 0.51, 0.1]},
+      "base.map.quyu.qingshihewan.route.r42": {"at": 0.67, "levels": [0.42, 0.47, 0.7, 0.64, 0.32, 0.17]},
+      "base.map.quyu.qingshihewan.route.r43": {"at": 0.4, "levels": [0.12, 0.63, 0.14, 0.47, 0.47, 0.49]},
+      "base.map.quyu.qingshihewan.route.r44": {"at": 0.65, "levels": [0.5, 0.14, 0, 0, 0.41, 0.79]},
+      "base.map.quyu.qingshihewan.route.r45": {"at": 0.5, "levels": [0.4, 0, 0, 0, 0.37, 0.44]},
+      "base.map.quyu.qingshihewan.route.r47": {"at": 0.6, "levels": [0.78, 0.42, 0, 0, 0.51, 0.39]},
+      "base.map.quyu.qingshihewan.route.r49": {"at": 0.5, "levels": [0.22, 0.03, 0, 0, 0.65, 0.92]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.qingshihewan.point.n17": 0.82,
+          "base.map.quyu.qingshihewan.point.n26": 1.0,
+          "base.map.quyu.qingshihewan.point.n27": 0.73,
+          "base.map.quyu.qingshihewan.point.n28": 0.64,
+          "base.map.quyu.qingshihewan.point.n30": 0.91,
+          "base.map.quyu.qingshihewan.point.n33": 0.59,
+          "base.map.quyu.qingshihewan.point.n41": 0.78
+        },
+        "delay": [
+          1.35,
+          3.1
+        ],
+        "cooldown": [
+          67,
+          102
+        ],
+        "threshold": 0.46,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/bay-bird-1.wav",
+            "gain_db": -14.5
+          },
+          {
+            "file": "res://assets/ambience/bay-bird-2.wav",
+            "gain_db": -15.3
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.qingshihewan.point.n01": 0.73,
+          "base.map.quyu.qingshihewan.point.n04": 0.91,
+          "base.map.quyu.qingshihewan.point.n05": 1.0,
+          "base.map.quyu.qingshihewan.point.n08": 0.92,
+          "base.map.quyu.qingshihewan.point.n11": 0.75,
+          "base.map.quyu.qingshihewan.point.n12": 0.76,
+          "base.map.quyu.qingshihewan.point.n21": 0.66,
+          "base.map.quyu.qingshihewan.point.n42": 0.78,
+          "base.map.quyu.qingshihewan.point.n43": 0.7
+        },
+        "delay": [
+          1.52,
+          3.35
+        ],
+        "cooldown": [
+          61,
+          94
+        ],
+        "threshold": 0.46,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/bay-bird-3.wav",
+            "gain_db": -15.4
+          },
+          {
+            "file": "res://assets/ambience/bay-bird-4.wav",
+            "gain_db": -15.6
+          }
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-qingheshiwan.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [

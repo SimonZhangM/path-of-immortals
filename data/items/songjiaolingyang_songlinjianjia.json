@@ -1,0 +1,39 @@
+{
+  "id": "base.organ.songjiaolingyang_songlinjianjia",
+  "name": "松鳞肩甲",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "防具部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-songjiaolingyang-songlinjianjia.png",
+  "cooldown": 7.5,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 22,
+  "combat": {
+    "source_location": "听潮原三种炼气初期灵物 2026-12-26",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "耸肩"
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "restore_armor",
+      "value": 4
+    }
+  ],
+  "material_tags": [
+    "base.material_type.leather",
+    "base.material_type.wood"
+  ]
+}

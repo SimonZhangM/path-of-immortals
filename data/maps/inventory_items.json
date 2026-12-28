@@ -4926,6 +4926,27 @@
     "flavor_description": "纸封平整，封口仔细，几句家常话里藏着长辈的牵挂。"
   },
   {
+    "id": "base.map_item.bilingyu",
+    "name": "碧灵玉",
+    "category": "key",
+    "subcategory": "关键物品",
+    "quality": "",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-rw-bilingyu.png",
+    "card_frame": "",
+    "card_border_color": "777f8a",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "cooldown": 0,
+    "effects": [],
+    "description": "曾悬在碧落灵渊泉池上方的青玉，温润如水，内有细密的叶脉。靠近古阵时，玉中会透出一线碧光。",
+    "flavor_description": "一滴青露，原来这样沉。"
+  },
+  {
     "id": "base.map_item.broken_mirror",
     "name": "残破古镜",
     "category": "key",
@@ -4947,6 +4968,11 @@
     "flavor_description": "尘封残照，似藏旧世余光。",
     "story_identity": {
       "flag": "base.story.chaoshengguichu.completed",
+      "note_after_scene": {
+        "quest_id": "quest.character.zaijiaowoyisheng",
+        "scene": "vision",
+        "text": "自碧落灵渊一行，镜背的旧纹里便多了一线淡青。"
+      },
       "before": {
         "name": "残破古镜",
         "description": "自无名旧祠拾得的残破古镜。镜缘缺损，古铜纹饰斑驳，蒙灰的镜面偶尔泛起异光。来历与用途尚不明，暂且妥善收存。"

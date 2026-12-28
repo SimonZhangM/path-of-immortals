@@ -21,6 +21,7 @@ func _init() -> void:
 	page_label.add_theme_color_override("font_color", Color("786344"))
 	panel.get_child(0).add_child(page_label)
 	body.bbcode_enabled = true
+	action.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	continued.connect(_next_page)
 
 func open_item(item_id: String) -> void:
@@ -35,10 +36,13 @@ func _show_page() -> void:
 	page_label.visible = pages.size() > 1
 
 func _next_page() -> void:
-	if page_index + 1 >= pages.size(): hide()
+	if page_index + 1 >= pages.size():
+		get_node("/root/UiButtonAudio").play_click()
+		hide()
 	else:
 		page_index += 1
 		_show_page()
+		get_node("/root/UiButtonAudio").play_cue(&"page")
 
 func _layout() -> void:
 	super._layout()

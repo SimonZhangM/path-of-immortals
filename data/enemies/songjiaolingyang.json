@@ -1,0 +1,80 @@
+{
+  "id": "base.enemy.songjiaolingyang",
+  "name": "松角灵羊",
+  "art_profile": "base.enemy.songjiaolingyang",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 78,
+  "max_stamina": 28,
+  "max_spirit": 14,
+  "innate_armor_type": "重甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.songjiaolingyang_jiaogensongya",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.songjiaolingyang_songlinjianjia",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.songjiaolingyang_qiusongjiao",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.songjiaolingyang_fanchuwei",
+      "cell": [
+        2,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.songjiaolingyang_jiaogensongya",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.songjiaolingyang_songlinjianjia",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.songjiaolingyang_qiusongjiao",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.songjiaolingyang_fanchuwei",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "走兽灵物",
+    "description": "肩背覆着松鳞般的厚甲，双角贴颊盘卷。撞实后，角沟里的松脂会亮起来。它只消一抖头，青针便如骤雨洒下。",
+    "traits": [
+      "盘角蓄力",
+      "松针雨"
+    ],
+    "battle_background": "res://assets/battle-tingchaoyuan-songjiaolingyang.png"
+  },
+  "element": "base.element.wood",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 20,
+    "experience": 8
+  }
+}

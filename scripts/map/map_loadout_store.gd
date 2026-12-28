@@ -65,7 +65,7 @@ static func create_state(registry: ContentRegistry, board: BoardLayout) -> Dicti
 	error = state.configure(registry, board, definitions)
 	if error.is_empty(): error = EquipmentEnhancement.validation_error(state.records)
 	if error.is_empty(): error = preload("res://scripts/map/map_alchemy.gd").validation_error(state.records)
-	if error.is_empty(): error = MapLoadoutState.Achievements.registry_error(registry)
+	if error.is_empty(): error = MapLoadoutState.Achievements.refresh_for_registry(registry)
 	if error.is_empty():
 		for enemy: Dictionary in registry._enemies.values():
 			for row: Dictionary in enemy.get("loot", []):

@@ -1,6 +1,9 @@
 extends RefCounted
 ## Ordinary travel keeps session event records; only the resume router resets them.
 const MapScene = preload("res://scripts/map/map_scene_loader.gd")
+const WorldCatalog = preload("res://scripts/map/world_map_catalog.gd")
+const Ali = MountainSideQuests.Ali
+const Options = preload("res://scripts/settings/game_settings.gd")
 const TRAVEL_DAYS := 1
 const INTERRUPTED := "原地图已离开，转场取消。"
 
@@ -24,12 +27,20 @@ static func run(source: Control, exit: Dictionary) -> String:
 	var operation := RuntimeTrace.begin("map.transfer_load", {"target_scene":path})
 	var started := Time.get_ticks_usec()
 	var source_mode := source.process_mode
+	var source_id: String = source.definition.id
+	var target_id: String = exit.target_point.get_slice(".point.", 0)
 	var outgoing: Vector2 = presentation.direction(source.travel.node_positions[exit.point_id],source._source_size(),false)
 	source.exit_dialog.hide()
 	source.process_mode = Node.PROCESS_MODE_DISABLED
+	var story_trip: bool = source_id == Ali.MAP and exit.point_id == Ali.ARRAY and Ali.crossing(source.loadout)
+	var passage
+	if story_trip and exit.target_point == Ali.LANDING and Options.value("map_particles", true):
+		passage = load("res://scripts/map/biluolingyuan/spirit/passage.gd").new()
+		await passage.send(source, exit.point_id)
 	# Resource reading proceeds during the outgoing animation. No scene building
 	# occurs until the black cover has reached the screen.
-	await presentation.cover_map(outgoing)
+	if _owns_transfer(tree, source, standalone):
+		await presentation.cover_map(outgoing, WorldCatalog.music_for_map(target_id))
 	var error := ""
 	while true:
 		var status := ResourceLoader.load_threaded_get_status(path)
@@ -42,12 +53,13 @@ static func run(source: Control, exit: Dictionary) -> String:
 			break
 		await tree.process_frame
 	var destination: Control
+	var from_array := false
 	var scene: PackedScene
 	if error.is_empty():
 		scene = ResourceLoader.load_threaded_get(path) as PackedScene
 		if not _owns_transfer(tree, source, standalone): error = INTERRUPTED
 	if error.is_empty():
-		destination = MapScene.instantiate_map(scene, exit.target_point.get_slice(".point.", 0))
+		destination = MapScene.instantiate_map(scene, target_id)
 		if destination == null:
 			error = "目的地图资源无效。"
 		elif not MapScene.has_point(destination, exit.target_point):
@@ -75,7 +87,10 @@ static func run(source: Control, exit: Dictionary) -> String:
 		# still-live source HUD. Saved growth restores resources on the destination.
 		destination.loadout.set_map_location(destination.definition.id,destination.travel.current_node_id)
 		var crossed_map: bool = destination.definition.id != source.definition.id
-		if crossed_map:
+		if story_trip:
+			from_array = exit.target_point == Ali.LANDING
+			error = Ali.land(destination.loadout)
+		elif crossed_map:
 			error = destination.loadout.advance_days(TRAVEL_DAYS,"base.map_action.transfer")
 		if error.is_empty():
 			error = destination.commit_arrival(crossed_map)
@@ -86,8 +101,9 @@ static func run(source: Control, exit: Dictionary) -> String:
 			if destination.is_inside_tree(): destination.queue_free()
 			else: destination.free()
 		if error == INTERRUPTED:
-			presentation.abandon_map()
+			presentation.abandon_map(source_id)
 		else:
+			if passage: passage.rollback(source)
 			await presentation.cancel_map(source,-outgoing)
 			if _owns_transfer(tree, source, standalone):
 				source.process_mode = source_mode
@@ -96,7 +112,12 @@ static func run(source: Control, exit: Dictionary) -> String:
 	# Notify other views only after the arrival and its event records are committed.
 	destination.loadout.changed.emit()
 	var incoming: Vector2 = presentation.direction(destination.travel.node_positions[exit.target_point],destination._source_size(),true)
+	if from_array:
+		if passage: passage.prepare_arrival(destination)
+		presentation.play_transition_cue(destination, Ali.data.transition_audio.array)
 	await presentation.reveal_map(source,destination,incoming)
+	if passage and _owns_transfer(tree, destination, false):
+		await passage.receive(destination)
 	if is_instance_valid(destination) and tree.current_scene == destination:
 		destination.process_mode = source_mode
 	if is_instance_valid(source): source.queue_free()

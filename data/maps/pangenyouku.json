@@ -8,6 +8,166 @@
   "music": [
     "res://assets/bgm-wumingguci1.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/cave-entry.ogg", "gain_db": -16.8},
+      {"loop": "res://assets/ambience/cave-spring.ogg", "gain_db": -15.9},
+      {"loop": "res://assets/ambience/cave-pool.ogg", "gain_db": -15.65},
+      {"loop": "res://assets/ambience/cave-drips.ogg", "gain_db": -12.4}
+    ],
+    "point_levels": {
+      "base.map.quyu.pangenyouku.point.n01": [0, 0, 0, 0.76],
+      "base.map.quyu.pangenyouku.point.n02": [0, 0.06, 0, 0.62],
+      "base.map.quyu.pangenyouku.point.n03": [0, 0, 0.05, 0.66],
+      "base.map.quyu.pangenyouku.point.n04": [0, 0, 0.93, 0.51],
+      "base.map.quyu.pangenyouku.point.n05": [0.22, 0, 0, 0.46],
+      "base.map.quyu.pangenyouku.point.n06": [0, 0, 0.24, 1.0],
+      "base.map.quyu.pangenyouku.point.n07": [0, 0, 0.08, 0.72],
+      "base.map.quyu.pangenyouku.point.n08": [1.0, 0, 0, 0.3],
+      "base.map.quyu.pangenyouku.point.n09": [0, 0, 0.03, 0.65],
+      "base.map.quyu.pangenyouku.point.n10": [0, 0.21, 0, 0.55],
+      "base.map.quyu.pangenyouku.point.n11": [0, 0, 0, 0.56],
+      "base.map.quyu.pangenyouku.point.n12": [0.49, 0, 0, 0.58],
+      "base.map.quyu.pangenyouku.point.n13": [0, 1.0, 0, 0.41],
+      "base.map.quyu.pangenyouku.point.n14": [0, 0.48, 0, 0.75],
+      "base.map.quyu.pangenyouku.point.n15": [0, 0, 0, 0.39],
+      "base.map.quyu.pangenyouku.point.n16": [0.51, 0, 0, 0.33],
+      "base.map.quyu.pangenyouku.point.n17": [0.03, 0.04, 0, 0.44],
+      "base.map.quyu.pangenyouku.point.n18": [0, 0.66, 0, 0.73],
+      "base.map.quyu.pangenyouku.point.n19": [0, 0.63, 0, 0.5],
+      "base.map.quyu.pangenyouku.point.n20": [0, 0.35, 0, 0.57],
+      "base.map.quyu.pangenyouku.point.n21": [0, 0, 0, 0.38],
+      "base.map.quyu.pangenyouku.point.n22": [0, 0, 0.12, 0.68],
+      "base.map.quyu.pangenyouku.point.n23": [0, 0, 0, 0.86],
+      "base.map.quyu.pangenyouku.point.n24": [0, 0, 0.08, 0.61],
+      "base.map.quyu.pangenyouku.point.n25": [0, 0, 0.37, 0.81],
+      "base.map.quyu.pangenyouku.point.n26": [0, 0, 0.07, 0.75],
+      "base.map.quyu.pangenyouku.point.n27": [0.07, 0, 0.04, 0.62],
+      "base.map.quyu.pangenyouku.point.n28": [0.21, 0, 0, 0.54],
+      "base.map.quyu.pangenyouku.point.n29": [0.01, 0, 0.1, 0.84],
+      "base.map.quyu.pangenyouku.point.n30": [0, 0, 0.69, 0.61],
+      "base.map.quyu.pangenyouku.point.n31": [0.14, 0, 0, 0.45],
+      "base.map.quyu.pangenyouku.point.n32": [0, 0.29, 0, 0.67],
+      "base.map.quyu.pangenyouku.point.n33": [0, 0.91, 0, 0.54],
+      "base.map.quyu.pangenyouku.point.n34": [0, 0, 0, 0.15],
+      "base.map.quyu.pangenyouku.point.n35": [0, 0, 0, 0.49],
+      "base.map.quyu.pangenyouku.point.n36": [0, 0, 0.46, 0.82],
+      "base.map.quyu.pangenyouku.point.n37": [0, 0, 1.0, 0.45],
+      "base.map.quyu.pangenyouku.point.n38": [0, 0, 0.9, 0.53],
+      "base.map.quyu.pangenyouku.point.n39": [0, 0, 0.33, 0.73],
+      "base.map.quyu.pangenyouku.point.n40": [0.33, 0, 0, 0.72],
+      "base.map.quyu.pangenyouku.point.n41": [0.79601, 0, 0, 0.32319],
+      "base.map.quyu.pangenyouku.point.n42": [0, 0.51628, 0, 0.59771],
+      "base.map.quyu.pangenyouku.point.n43": [0, 0, 0, 0.47741],
+      "base.map.quyu.pangenyouku.point.n44": [0, 0, 0, 0.32942],
+      "base.map.quyu.pangenyouku.point.n45": [0, 0, 0.04002, 0.51004],
+      "base.map.quyu.pangenyouku.point.n46": [0, 0, 0.55566, 0.78386],
+      "base.map.quyu.pangenyouku.point.n47": [0.29929, 0, 0, 0.57247]
+    },
+    "route_peaks": {
+      "base.map.quyu.pangenyouku.route.r01": {"at": 0.520114, "levels": [0.93, 0, 0, 0.32]},
+      "base.map.quyu.pangenyouku.route.r02": {"at": 0.57, "levels": [0.22, 0, 0, 0.48]},
+      "base.map.quyu.pangenyouku.route.r03": {"at": 0.62, "levels": [0.15, 0, 0, 0.42]},
+      "base.map.quyu.pangenyouku.route.r04": {"at": 0.47, "levels": [0.04, 0, 0, 0.37]},
+      "base.map.quyu.pangenyouku.route.r05": {"at": 0.55, "levels": [0, 0.08, 0, 0.38]},
+      "base.map.quyu.pangenyouku.route.r06": {"at": 0.7, "levels": [0, 0.55, 0, 0.49]},
+      "base.map.quyu.pangenyouku.route.r07": {"at": 0.45, "levels": [0, 0.83, 0, 0.55]},
+      "base.map.quyu.pangenyouku.route.r08": {"at": 0.58, "levels": [0, 0.38, 0, 0.78]},
+      "base.map.quyu.pangenyouku.route.r09": {"at": 0.64, "levels": [0, 0.93, 0, 0.58]},
+      "base.map.quyu.pangenyouku.route.r10": {"at": 0.38, "levels": [0, 1.0, 0, 0.58]},
+      "base.map.quyu.pangenyouku.route.r11": {"at": 0.28, "levels": [0, 0.88, 0, 0.63]},
+      "base.map.quyu.pangenyouku.route.r12": {"at": 0.560901, "levels": [0, 0.59, 0, 0.61]},
+      "base.map.quyu.pangenyouku.route.r13": {"at": 0.68, "levels": [0, 0.52, 0, 0.81]},
+      "base.map.quyu.pangenyouku.route.r14": {"at": 0.51, "levels": [0, 0.1, 0, 0.72]},
+      "base.map.quyu.pangenyouku.route.r15": {"at": 0.894959, "levels": [0, 0, 0, 0.48]},
+      "base.map.quyu.pangenyouku.route.r16": {"at": 0.65, "levels": [0, 0, 0, 0.16]},
+      "base.map.quyu.pangenyouku.route.r17": {"at": 0.773456, "levels": [0, 0, 0, 0.32]},
+      "base.map.quyu.pangenyouku.route.r19": {"at": 0.47, "levels": [0, 0, 0, 0.68]},
+      "base.map.quyu.pangenyouku.route.r20": {"at": 0.65, "levels": [0, 0, 0, 0.78]},
+      "base.map.quyu.pangenyouku.route.r21": {"at": 0.45, "levels": [0, 0, 0, 0.94]},
+      "base.map.quyu.pangenyouku.route.r23": {"at": 0.56, "levels": [0, 0, 0, 0.74]},
+      "base.map.quyu.pangenyouku.route.r24": {"at": 0.61, "levels": [0, 0, 0.22, 0.86]},
+      "base.map.quyu.pangenyouku.route.r25": {"at": 0.69, "levels": [0, 0, 0.42, 0.93]},
+      "base.map.quyu.pangenyouku.route.r26": {"at": 0.56, "levels": [0, 0, 0.11, 0.68]},
+      "base.map.quyu.pangenyouku.route.r28": {"at": 0.28, "levels": [0, 0, 0.03, 0.69]},
+      "base.map.quyu.pangenyouku.route.r29": {"at": 0.53, "levels": [0, 0, 0.06, 0.79]},
+      "base.map.quyu.pangenyouku.route.r31": {"at": 0.7, "levels": [0, 0, 0.03, 0.76]},
+      "base.map.quyu.pangenyouku.route.r32": {"at": 0.710531, "levels": [0, 0, 0.52, 0.83]},
+      "base.map.quyu.pangenyouku.route.r33": {"at": 0.48, "levels": [0, 0, 0.85, 0.66]},
+      "base.map.quyu.pangenyouku.route.r34": {"at": 0.65, "levels": [0, 0, 0.98, 0.61]},
+      "base.map.quyu.pangenyouku.route.r35": {"at": 0.44, "levels": [0, 0, 1.0, 0.54]},
+      "base.map.quyu.pangenyouku.route.r36": {"at": 0.37, "levels": [0, 0, 0.62, 0.7]},
+      "base.map.quyu.pangenyouku.route.r37": {"at": 0.61, "levels": [0, 0, 0.13, 0.82]},
+      "base.map.quyu.pangenyouku.route.r38": {"at": 0.61, "levels": [0, 0, 0.19, 0.99]},
+      "base.map.quyu.pangenyouku.route.r39": {"at": 0.49, "levels": [0.02, 0, 0.03, 0.71]},
+      "base.map.quyu.pangenyouku.route.r41": {"at": 0.5, "levels": [0.11, 0, 0, 0.62]},
+      "base.map.quyu.pangenyouku.route.r43": {"at": 0.52, "levels": [0.21, 0, 0, 0.68]},
+      "base.map.quyu.pangenyouku.route.r44": {"at": 0.4, "levels": [0.35, 0, 0, 0.62]},
+      "base.map.quyu.pangenyouku.route.r49": {"at": 0.011121, "levels": [0, 0, 0.04, 0.51]},
+      "base.map.quyu.pangenyouku.route.r51": {"at": 0.330351, "levels": [0.32, 0, 0, 0.58]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.pangenyouku.point.n17": 1
+        },
+        "stationary": true,
+        "threshold": 0.67,
+        "delay": [
+          3.6,
+          6.8
+        ],
+        "cooldown": [
+          155,
+          242
+        ],
+        "calls": [
+          {
+            "file": "res://assets/ambience/cave-scree-1.wav",
+            "gain_db": -10.35
+          },
+          {
+            "file": "res://assets/ambience/cave-scree-2.wav",
+            "gain_db": -11.3
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.pangenyouku.point.n01": 0.85,
+          "base.map.quyu.pangenyouku.point.n06": 1,
+          "base.map.quyu.pangenyouku.point.n14": 0.77,
+          "base.map.quyu.pangenyouku.point.n23": 0.89,
+          "base.map.quyu.pangenyouku.point.n29": 0.76,
+          "base.map.quyu.pangenyouku.point.n32": 0.72
+        },
+        "stationary": true,
+        "threshold": 0.67,
+        "delay": [
+          2.05,
+          3.65
+        ],
+        "cooldown": [
+          36,
+          58
+        ],
+        "calls": [
+          {
+            "file": "res://assets/ambience/cave-bead-1.wav",
+            "gain_db": -10.2
+          },
+          {
+            "file": "res://assets/ambience/cave-bead-2.wav",
+            "gain_db": -11.1
+          },
+          {
+            "file": "res://assets/ambience/cave-bead-3.wav",
+            "gain_db": -10.6
+          }
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-pangenyouku.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [
@@ -20,6 +180,13 @@
   "show_map_title": true,
   "title_image": "res://assets/map-title-pangenyouku-complete.webp",
   "exits": [
+    {
+      "point_id": "base.map.quyu.pangenyouku.point.n09",
+      "title": "前往 听潮原",
+      "scene": "res://scenes/maps/tingchaoyuan.tscn",
+      "target_point": "base.map.quyu.tingchaoyuan.point.n05",
+      "target_facing": "right"
+    },
     {
       "point_id": "base.map.quyu.pangenyouku.point.n08",
       "title": "前往 溪源药坡",

@@ -95,6 +95,21 @@ export async function scan() {
           const sequences = {}, pages = [];
           const live = adoptedIds.has(definition.id);
           const phases = { ...definition.sequences };
+          if (live && phases.projectile?.overlay === 'thunder_ray') {
+            // Godot captured the beam and both endpoints together. Keep the painted
+            // tip for the isolated cel view, but never move the full recording twice.
+            phases.stationary = phases.projectile;
+            await safeFile(library.root, phases.impact.sheet);
+            pages.push(library.id + '/' + phases.impact.sheet);
+            for (const phase of ['projectile', 'impact']) {
+              const { sheet, frameCount, fps } = phases[phase];
+              const capture = phase === 'projectile' ? 'flight' : 'impact';
+              const width = phase === 'projectile' ? 965 : 1175;
+              phases[phase] = { sheet: draftDir + '/thunder_01-ray-v2/room-' + capture + '.png',
+                columns: 3, rows: frameCount / 3, frameCount, fps, frameWidth: 1280, frameHeight: 528,
+                anchor: [640, 264], sourceExtent: width, displayExtent: width, originals: [library.id + '/' + sheet] };
+            }
+          }
           if (live && phases.impact?.overlay === 'lotus_dew') {
             // The browser cannot run the Godot overlay. Use the transparent capture from the live sequence.
             const flower = phases.impact;
@@ -123,7 +138,7 @@ export async function scan() {
             await safeFile(library.root, relative);
             const sheet = library.id + '/' + relative;
             sequences[phase] = { ...seq, sheet, frames: [], offsets: [],
-              delayMs: live && phase !== 'targetCue' ? (['projectile', 'release'].includes(phase) ? 0 : definition.impactMs) : seq.delayMs,
+              delayMs: live && phase !== 'targetCue' ? (['projectile', 'release', 'stationary'].includes(phase) ? 0 : definition.impactMs) : seq.delayMs,
               durationMs: seq.holdMs ?? (live && phase === 'projectile' && !seq.fitToEndpoints ? definition.impactMs : 1000 * seq.frameCount / seq.fps),
               displayScale: seq.displayExtent / seq.sourceExtent,
               frameWidth: seq.frameWidth ?? seq.cellSize, frameHeight: seq.frameHeight ?? seq.cellSize };
@@ -144,6 +159,7 @@ export async function scan() {
             animations.splice(1, 2, '阵盘联动', '三锋合击');
           }
           items.push({ ...definition, displayName, bookId: book?.id, bookName: book?.name, learnedAtBookLevel: level,
+            previewDisplacement: phases.stationary ? [0, 0] : definition.previewDisplacement,
             id: library.id + '/' + definition.id, libraryId: library.id, libraryName: library.name,
             format: 'sequence', version: '序列帧', angle: 0, sequences, pages, animations });
         }

@@ -77,6 +77,8 @@ var loadout: MapLoadoutState
 var loadout_board: MapLoadoutBoard
 const BoardEffects := preload("res://scripts/map/board_fx/inventory_board_fx.gd")
 var board_effects: BoardEffects
+const StorageLandscape := preload("res://scripts/map/map_inventory_landscape.gd")
+var storage_landscape: StorageLandscape
 var board_change_dialog: MapExitDialog
 var _pending_board_change: Dictionary = {}
 var config: Dictionary
@@ -209,7 +211,11 @@ func configure(model: MapInventoryCatalog, ui_config: Dictionary, board: BoardLa
 	middle.item_rect_changed.connect(_layout_warehouse_panel, CONNECT_DEFERRED)
 	_build_board(middle, board)
 	board_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_build_storage()
+	# Battle storage and the warehouse also build a grid, but only the map bag
+	# has this ambient layer behind it.
+	var storage_background := _build_storage()
+	storage_landscape = StorageLandscape.new()
+	storage_background.add_child(storage_landscape)
 	panel_corners = PanelCorners.new()
 	stage.add_child(panel_corners)
 	panel_corners.bind("bag", sidebar, board_panel, storage_panel)
@@ -312,6 +318,7 @@ func set_warehouse(id: String = "") -> void:
 	close_formation_dialog()
 	ItemTooltipHost.for_control(self).dismiss()
 	warehouse_id = id
+	storage_landscape.set_bag_active(id.is_empty())
 	if not id.is_empty() and warehouse_pane == null:
 		warehouse_pane = MapInventoryScreen.new()
 		warehouse_pane.name = "WarehouseInventory"
@@ -1637,7 +1644,7 @@ func close_formation_dialog() -> bool:
 	_close_formation_dialog()
 	return true
 
-func _build_storage() -> void:
+func _build_storage() -> TextureRect:
 	storage_panel = _panel(body, "StoragePanel")
 	storage_panel.theme = _storage_theme()
 	var storage_style := _box(Color.TRANSPARENT, Color.TRANSPARENT, int(BOARD_PANEL_RADIUS), 14)
@@ -1849,6 +1856,7 @@ func _build_storage() -> void:
 				if not catalog.has_default_filters("equipment"): catalog.reset_filters("equipment")
 				scroll.scroll_vertical = 0
 		)
+	return background
 
 func _queue_visible_rows() -> void:
 	if _art_update_queued or not is_visible_in_tree(): return

@@ -1,0 +1,40 @@
+{
+  "id": "base.organ.tanyingmuqiu_yinluqiuxu",
+  "name": "引露虬须",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "身体核心"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-tanyingmuqiu-yinluqiuxu.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "引露",
+    "periodic_restore": {
+      "interval": 9,
+      "resources": {
+        "stamina": 6,
+        "spirit": 6
+      }
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.fiber",
+    "base.material_type.plant_tissue"
+  ]
+}

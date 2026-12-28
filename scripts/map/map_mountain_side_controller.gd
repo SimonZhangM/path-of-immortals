@@ -5,6 +5,11 @@ var map: Control
 var signs: RefCounted
 var current_id := ""
 var retry_scene := ""
+const Ali = Quests.Ali
+var pool_departure := {}
+var crossing := false
+var cavern
+const PAIR_INPUT := [Quests.SHEN,Quests.BOAT,Quests.PRESCRIPTION,Quests.FOX,Quests.SPRING]
 const ChoiceStyle = preload("res://scripts/map/map_task_choice_style.gd")
 var choices: HBoxContainer
 var reply_row: HBoxContainer
@@ -29,6 +34,11 @@ func _ready() -> void:
 	if not map.startup_error.is_empty(): return
 	signs = preload("res://scripts/map/map_quest_signs.gd").new()
 	signs.configure(map.content.get_node("Points"),map.sign_motion)
+	if map.definition.id==Ali.MAP:
+		cavern = load("res://scripts/map/biluolingyuan/spirit/cavern.gd").new()
+		cavern.mount(map)
+		map.travel.departed.connect(_left_pool)
+		map.travel.route_checkpoint_reached.connect(_pool_halfway)
 	map.loadout.changed.connect(refresh_signs)
 	choices = ChoiceStyle.create_row(map.dialogue)
 	choices.z_index = 45
@@ -90,7 +100,7 @@ func handle_choice_input(event: InputEvent) -> bool:
 		map.get_viewport().set_input_as_handled()
 		return true
 	if event is InputEventKey:
-		if current_id in [Quests.SHEN,Quests.BOAT,Quests.PRESCRIPTION]:
+		if current_id in PAIR_INPUT:
 			return ChoiceStyle.handle_pair_input(choices,event,func(first: bool): _on_choice_pressed(0 if first else 1))
 		if event.keycode not in [KEY_TAB,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]: map.get_viewport().set_input_as_handled()
 		return true
@@ -134,13 +144,12 @@ func _command(action: String, key := "") -> String:
 	var path: String = map.inventory_save_path
 	var before: int = map.loadout.revision
 	var was_complete := Quests.completed(map.loadout,current_id)
-	var experience_before := int(map.loadout.growth.get("experience",0))
-	var error := Quests.command(map.loadout,path,current_id,action,key)
+	var error := Quests.command(map.loadout,path,current_id,action,key,pool_departure)
 	if error.is_empty() and not path.is_empty() and map.loadout.revision==before+1:
 		map._mark_saved_revision(path,before+1)
-	if error.is_empty() and not was_complete and Quests.completed(map.loadout,current_id) and Quests.completion_experience(current_id)>0:
-		var credited := int(map.loadout.growth.get("experience",0))-experience_before
-		map.status_header.show_save_notice("历练 +%d" % credited if credited>0 else "历练已达上限")
+	if error.is_empty() and not was_complete and Quests.completed(map.loadout,current_id):
+		var join_message: String = Quests.data.quests[current_id].get("join_message","")
+		if not join_message.is_empty(): map.status_header.show_save_notice(join_message)
 	return error
 
 func _choose(action: String, key := "") -> void:
@@ -149,7 +158,7 @@ func _choose(action: String, key := "") -> void:
 		map.dialogue.show_error(error)
 		return
 	choices.hide()
-	if action=="defer":
+	if action=="defer" and Quests.story(map.loadout,current_id).deferred:
 		deferral_line = 0
 		_present_deferral()
 	elif Quests.story(map.loadout,current_id).active.is_empty(): finish()
@@ -162,14 +171,109 @@ func _present_deferral() -> void:
 
 func refresh_signs() -> void:
 	if signs!=null: signs.show_task_at(Quests.marker_points(map.loadout,map.definition.id),"side")
+	if map.definition.id!=Ali.MAP: return
+	if Ali.target(map.loadout)==Ali.SHORE:
+		map.travel.set_route_checkpoint("ali_shadow",Ali.ROUTE,0.5)
+	else:
+		map.travel.remove_route_checkpoint("ali_shadow",Ali.ROUTE)
+
+func _left_pool(point: String) -> void:
+	if point!=Ali.POOL or Ali.target(map.loadout)!=Ali.SHORE: return
+	pool_departure = map.loadout.snapshot()
+
+func _pool_halfway(id: String, trip: Dictionary) -> void:
+	if id!="ali_shadow" or trip.from!=Ali.POOL or trip.to!=Ali.SHORE: return
+	if map.event_state.is_active() or Ali.target(map.loadout)!=Ali.SHORE: return
+	if pool_departure.is_empty(): _left_pool(Ali.POOL)
+	map.travel.paused = true
+	map.player.present(map.travel)
+	current_id = Ali.ID
+	begin("shadow")
+
+func _run_pool_battle() -> void:
+	if MapPresentation.transitioning: return
+	map.dialogue.dismiss()
+	map.event_state.active_id = Ali.BATTLE
+	map.event_state._active_snapshot = Ali.data.battle.duplicate(true)
+	map.event_state.phase = "encounter"
+	map.travel.paused = true
+	# No encounter popup. Start the roar and fade in the warning's own frame.
+	map._start_encounter_battle(true)
+
+func battle_error(message: String) -> void:
+	# The outgoing attempt has not consumed the last warning.
+	current_id = Ali.ID
+	present()
+	map.dialogue.show_error(message)
+
+func _enter_array() -> void:
+	if crossing: return
+	crossing = true
+	var exit: Dictionary = map.exits_by_point[Ali.ARRAY]
+	map.dialogue.dismiss()
+	var error: String = await preload("res://scripts/map/map_transfer.gd").run(map,exit)
+	if not error.is_empty() and is_instance_valid(map):
+		crossing = false
+		map.exit_dialog.hide()
+		present()
+		map.dialogue.show_error(error)
 
 func _process(_delta: float) -> void:
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree(): return
 	if not map.startup_error.is_empty() or map.event_state.is_active(): return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	if map.is_map_panel_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	set_process(false)
 	if not QinglanDepartureQuest.arrival(map.loadout,map.definition.id,map.travel.current_node_id).is_empty(): return
+	if map.travel.current_node_id==Ali.ENTRANCE and Ali.target(map.loadout)==Ali.POOL and not map.loadout.narrative.flags.get(Ali.INTRO,false):
+		_local_dialogue({"id":"base.map_event.ali.observe.intro","type":"dialogue","presentation":Quests.data.presentation,
+			"speaker_id":"base.map_player.chen_yu","lines":[Ali.data.observations.intro],"story_flags_on_complete":[Ali.INTRO]})
+		return
 	try_arrival(map.travel.current_node_id)
+
+func try_first_slash(point: String) -> void:
+	if not map._region_view_active() or map.travel.current_node_id!=point: return
+	if map.event_state.is_active() or map.travel.paused or map._has_visible_modal_dialog(): return
+	if not OldLampQuest.arrival(map.loadout,map.definition.id,point).is_empty(): return
+	if point==Ali.SPRING and Ali.ready(map.loadout,"spring"): return
+	var event := Quests.FoxReturn.first_slash_event(Quests.data.quests[Quests.FOX],Quests.data.presentation,map.loadout.narrative)
+	if event.is_empty(): return
+	if event.has("line_speakers") and not event.line_speakers.is_empty(): event.speakers = Quests.data.speakers
+	_local_dialogue(event)
+
+func _local_dialogue(event: Dictionary) -> void:
+	var registry := MapEventRegistry.new()
+	registry.events[event.id] = event
+	var error: String = map.dialogue.prepare(registry)
+	if not error.is_empty():
+		push_error(error)
+		return
+	# Use the regular map dialogue path. It saves the seen flag when the last
+	# line is closed and keeps that line on screen if the write fails.
+	map.event_state.active_id = event.id
+	map.event_state._active_snapshot = event
+	map.event_state.line_index = 0
+	map.event_state.phase = "dialogue"
+	map.travel.paused = true
+	map._end_drag()
+	map._clear_hover()
+	map._present_event_progress()
+
+func _observe(point: String, clicked: bool) -> bool:
+	var progress := Ali.saved(map.loadout)
+	var key := ""
+	if point==Ali.ARRAY and clicked and not map.loadout.narrative.flags.get("base.story.biluolingyuan.array_open",false):
+		key = "silent" if "array" in progress.done else "array"
+	elif point==Ali.SPRING and Ali.Roster.joined(map.loadout.narrative,Ali.Roster.FOX) and "spring" not in progress.done and Ali.next_step(progress)!="spring" and not map.event_state.target_available(point):
+		key = "spring"
+	elif point==Ali.LANDING and clicked and "return" in progress.done:
+		key = "return"
+	if key.is_empty(): return false
+	var event := {"id":"base.map_event.ali.observe."+key,"type":"dialogue","presentation":Quests.data.presentation,
+		"speaker_id":"base.map_player.chen_yu","lines":[Ali.data.observations[key]]}
+	if key=="array": event.story_flags_on_complete = [Ali.SEEN]
+	map.travel.stop_at_current_node()
+	_local_dialogue(event)
+	return true
 
 func owns_dialogue() -> bool:
 	return map.event_state.active_id.begins_with(Quests.PREFIX)
@@ -177,7 +281,14 @@ func owns_dialogue() -> bool:
 func try_arrival(point: String, clicked := false) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
 	var next := Quests.interaction(map.loadout,map.definition.id,point,clicked)
-	if next.is_empty(): return false
+	if next.is_empty(): return _observe(point,clicked) if point in [Ali.SPRING,Ali.ARRAY,Ali.LANDING] else false
+	if next.id==Ali.ID:
+		if next.scene=="shadow":
+			var trip := {"route_id":Ali.ROUTE,"from":Ali.POOL,"to":Ali.SHORE,"progress":0.5,"destination":Ali.SHORE}
+			if not map.travel.restore_route_checkpoint(trip): return false
+			map.player.present(map.travel)
+		else:
+			map.travel.stop_at_current_node()
 	if next.id==Quests.SHEN and clicked:
 		var saved := Quests.story(map.loadout,next.id)
 		# Keep the residence usable without starting or declining a visit.
@@ -191,7 +302,7 @@ func try_arrival(point: String, clicked := false) -> bool:
 				menu.resume = menu.reinvite
 			_show_revisit_options(next.id,menu,next.scene)
 			return true
-	if next.id==Quests.GRAIN: map.travel.stop_at_current_node()
+	if next.id in [Quests.GRAIN,Quests.FOX]: map.travel.stop_at_current_node()
 	current_id = next.id
 	begin(next.scene)
 	return true
@@ -248,6 +359,7 @@ func begin(key: String) -> void:
 
 func present() -> void:
 	var saved := Quests.story(map.loadout,current_id)
+	if current_id==Ali.ID and saved.active=="shadow": pool_departure.clear()
 	if saved.active.is_empty(): return
 	var event := Quests.current_event(map.loadout,current_id)
 	map.event_state.active_id = event.id
@@ -263,6 +375,19 @@ func present() -> void:
 		event.illustration = {}
 		map.dialogue.present(event,Quests.MISSING_PARCEL,"base.map_player.chen_yu","dialogue")
 		return
+	if saved.reward_pending and Quests.completion_offer(current_id,saved,event):
+		map._ensure_event_views()
+		map.dialogue.dismiss()
+		choices.hide()
+		var xp := Quests.completion_experience(current_id)
+		if xp>0:
+			map.reward_dialog.present_experience(map.loadout.growth,xp)
+		else:
+			var reward: Dictionary = Quests.data.quests[current_id].completion_reward
+			var record := MapGatheringRewards.record_for(map.loadout.records,reward.item_id).duplicate(true)
+			record.quantity = int(reward.quantity)
+			map.reward_dialog.present_completion(record)
+		return
 	var choosing := Quests.choosing(map.loadout,current_id)
 	var replying: bool = saved.line==event.get("reply_line",-1)
 	if choosing or replying: map.event_state.phase = "dialogue_paused"
@@ -272,14 +397,18 @@ func present() -> void:
 	if choosing:
 		choices.get_child(0).text = event.choice_accept
 		choices.get_child(1).text = event.choice_defer
-		if current_id in [Quests.SHEN,Quests.BOAT,Quests.PRESCRIPTION]: choices.get_child(0).grab_focus()
+		if current_id in PAIR_INPUT: choices.get_child(0).grab_focus()
 		_layout_choices.call_deferred()
 	if saved.reward_pending:
 		map._ensure_event_views()
 		var kind := Quests.transfer_kind(map.loadout,current_id)
 		var handover := kind in ["take_item","spend_coins"]
 		var category: String = event.transfer.get("category","灵石" if kind.ends_with("coins") else "关键物品")
-		map.reward_dialog.present(Quests.reward_record(map.loadout,current_id),category,handover,false,not handover and event.transfer.get("allow_deferral",true))
+		var record := Quests.reward_record(map.loadout,current_id)
+		if not handover and saved.active==Quests.data.quests[current_id].final and saved.line==event.lines.size()-1:
+			map.reward_dialog.present_completion(record,false)
+		else:
+			map.reward_dialog.present(record,category,handover,false,not handover and event.transfer.get("allow_deferral",true))
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		if kind == "spend_coins":
@@ -300,10 +429,20 @@ func advance() -> void:
 	if not retry_scene.is_empty():
 		begin(retry_scene)
 		return
+	if current_id==Ali.ID:
+		if Ali.battle_ready(map.loadout):
+			_run_pool_battle()
+			return
+		if Ali.crossing(map.loadout):
+			_enter_array()
+			return
 	var previous: String = Quests.story(map.loadout,current_id).active
 	var error := _command("advance")
 	if not error.is_empty():
 		map.dialogue.show_error(error)
+		return
+	if Quests.story(map.loadout,current_id).deferred:
+		finish()
 		return
 	if Quests.story(map.loadout,current_id).active.is_empty():
 		var scene: Dictionary = Quests.data.quests[current_id].scenes[previous]
@@ -329,7 +468,7 @@ func accept_reward() -> void:
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	map.reward_dialog.pick_sound.play()
+	map.reward_dialog.play_transfer_pick()
 	map.reward_dialog.hide()
 	if Quests.story(map.loadout,current_id).active.is_empty():
 		var continuation: String = Quests.data.quests[current_id].scenes[previous].get("continues_to","")

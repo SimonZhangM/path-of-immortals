@@ -22,14 +22,14 @@ func clear_hits(ui: Control) -> void:
 				if is_instance_valid(effect): effect.free()
 			card.hit_effects.clear()
 
-func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: float, shield: float, amount: float) -> HitFeedback:
+func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: float, shield: float, amount: float, critical := false) -> HitFeedback:
 	var owner: PartyMemberState = game.party[0] if side == 0 else game.enemies[0]
 	var target: PartyMemberState = game.enemies[0] if side == 0 else game.party[0]
 	target.hp = hp
 	target.armor = armor
 	target.barrier = shield
 	game.simulation.drain_events()
-	game.simulation.t01.damage(owner, target, amount, "穿刺", "", 0, {"kind":"preview", "label":"测试攻击"}, false, {"allowance":100.0})
+	game.simulation.t01.damage(owner, target, amount, "穿刺", "", 0, {"kind":"preview", "label":"测试攻击", "primary":true, "critical":critical}, false, {"allowance":100.0})
 	var events := game.simulation.drain_events()
 	var damages: Array[Dictionary] = []
 	for event: Dictionary in events:
@@ -52,9 +52,52 @@ func actual_hit(game: GameManager, ui: Control, side: int, hp: float, armor: flo
 		check(effect.damage_labels.has(key) == expected, "only changed resource shown: " + key)
 		if expected:
 			var displayed := str(ceili(values[key])) if key == "hp" else EffectSystem.number_text(values[key])
-			check(effect.damage_labels[key].text == "-" + displayed, "displayed loss for " + key)
-			check(effect.damage_labels[key].get_theme_font_size("font_size") == 30, "same loss font for " + key)
+			var label: Label = effect.damage_labels[key]
+			check(label.text == (displayed if critical else "-" + displayed), "displayed loss for " + key)
+			check(label.get_theme_font_size("font_size") == (45 if critical else 30), "loss font for " + key)
+			if critical:
+				var row := label.get_parent()
+				var font := label.get_theme_font("font")
+				var mark := row.get_child(0)
+				check(mark is HitFeedback.CriticalMark and row.get_child_count() == 2, "critical mark replaces the sign")
+				check(mark.width == font.get_string_size("-", HORIZONTAL_ALIGNMENT_LEFT, -1, 60).x, "mark keeps the size-60 minus width")
+				check(row.get_combined_minimum_size().x == mark.width + label.get_combined_minimum_size().x, "critical row reserves only the mark and digits")
 	return effect
+
+func check_break_audio(game: GameManager, ui: Control) -> void:
+	var sounds: Array[String] = []
+	var collect := func(kind: String):
+		if GameAudio.BREAKS.has(kind): sounds.append(kind)
+	ui.game_audio.sound_played.connect(collect)
+	var target := game.enemies[0]
+	var shield := {"kind":"shield_broken", "resource":"barrier", "target_id":target.id, "at_usec":11}
+	var armor := {"kind":"armor_reduced", "armor_depleted":true, "target_id":target.id, "at_usec":11}
+	var batch: Array[Dictionary] = [armor, shield, shield]
+	ui._present_events(batch)
+	check(sounds == ["defense_break"], "same target/time plays only the paired file, even if armor is first")
+	sounds.clear()
+	batch = [shield, armor]
+	armor.at_usec = 12
+	ui._present_events(batch)
+	check(sounds == ["barrier_break", "armor_break"], "different contacts in a single batch stay separate")
+	sounds.clear()
+	armor.at_usec = 11
+	armor.kind = "armor_only"
+	armor.target_id = game.party[0].id
+	ui._present_events(batch)
+	check(sounds.size() == 2 and sounds.has("barrier_break") and sounds.has("armor_break"), "do not pair different targets")
+	sounds.clear()
+	shield.resource = "thunder_shield"
+	armor.armor_depleted = false
+	ui._present_events(batch)
+	check(sounds.is_empty(), "special shield and partial armor loss stay silent")
+	target.armor = 2
+	target.barrier = 2
+	game.simulation.drain_events()
+	game.simulation.t01.damage(game.party[0], target, 12, "穿刺", "", 20, {"kind":"preview", "label":"测试攻击"}, false, {"allowance":100.0})
+	ui._present_events(game.simulation.drain_events())
+	check(sounds == ["defense_break"], "actual shield loss and damage mark produce one paired sound")
+	ui.game_audio.sound_played.disconnect(collect)
 
 func check_misses(game: GameManager, ui: Control) -> void:
 	var sounds: Array[String] = []
@@ -119,7 +162,7 @@ func check_bifeng(game: GameManager, ui: Control) -> void:
 		check(card.hit_effects.size() == 2, "one popup per block")
 		var dx := card.hit_effects[1]._numbers.position.x - card.hit_effects[0]._numbers.position.x
 		check(absf(dx) >= 120, "simultaneous moon pairs leave room for each other")
-	check(sounds.is_empty(), "guard does not add a hit sound")
+	check(sounds.size() == 4 and sounds.count("talisman_block") == 4, "one dedicated guard sound per block, no hit sound")
 	clear_hits(ui)
 
 func check_resource_numbers(game: GameManager, ui: Control) -> void:
@@ -154,7 +197,30 @@ func check_resource_numbers(game: GameManager, ui: Control) -> void:
 
 func check_side_numbers(ui: Control) -> void:
 	clear_hits(ui)
-	var card: PartyMemberCard = ui.enemy_panel.cards[0]
+	var enemy: PartyMemberCard = ui.enemy_panel.cards[0]
+	var target: String = ui.enemy_panel.members[0].id
+	var spell := {"side":0, "target_id":target, "item_id":"base.spell.fire_03", "at_usec":0, "record_action_id":1}
+	var events: Array[Dictionary] = [
+		spell.merged({"kind":"damage", "value":12.0}),
+		spell.merged({"kind":"spell_impact"}),
+		{"kind":"damage", "side":0, "target_id":target, "value":7.0, "derived_effect":CultivationLibrary.THUNDER_STRIKE},
+		{"kind":"damage", "side":0, "target_id":target, "value":3.0, "derived_effect":CultivationLibrary.THUNDER_CHAIN},
+		{"kind":"resource_drained", "target_id":target, "resource":"spirit", "value":6.0},
+	]
+	ui._present_events(events)
+	var occupied: Array[Rect2] = []
+	var left := 0
+	for hit in enemy.hit_effects:
+		var box := hit.number_bounds()
+		var offset := box.get_center().x / enemy.portrait.size.x - 0.5
+		check(absf(offset) > 0.25, "enemy spell, follow-up and drain stay off the face")
+		if offset < 0: left += 1
+		for other in occupied:
+			check(not box.intersects(other), "concurrent enemy losses remain separate")
+		occupied.append(box)
+	check(occupied.size() == 4 and left == 2, "four losses share the two enemy arcs")
+	clear_hits(ui)
+	var card: PartyMemberCard = ui.ally_panel.cards[0]
 	card.show_hit(10.0, 0.0, 0.0, false, true)
 	card.show_drain("spirit", 6.0)
 	card.show_miss()
@@ -166,7 +232,7 @@ func check_side_numbers(ui: Control) -> void:
 	check(card.hit_effects.back().slot_index == 1, "reuse the free column, not a live number")
 	clear_hits(ui)
 	card.show_hit(8.0)
-	check(card.hit_effects[0].slot_index == 0, "ordinary first hit remains centered")
+	check(card.hit_effects[0].slot_index == 0, "ally default slot remains centered")
 
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
@@ -211,6 +277,14 @@ func run() -> void:
 	check(first._numbers.position.y > origin.y and first._numbers.modulate.a < 1, "all numbers move and fade together")
 	first._process(0.5)
 	check(first.is_queued_for_deletion(), "feedback cleans up after original lifetime")
+	clear_hits(ui)
+	for side in 2:
+		var split := actual_hit(game,ui,side,50,3.5,2.5,20,true)
+		var attached := actual_hit(game,ui,side,50,0,0,5)
+		await settle()
+		check(split.damage_labels.size()==3, "a critical loss can span three pools")
+		check(not split.number_bounds().intersects(attached.number_bounds()), "three critical rows leave room for the attached loss")
+		check(split._numbers.get_global_rect().position.y >= 0, "critical rows stay on screen")
 	var zero := HitFeedback.new()
 	root.add_child(zero)
 	zero.configure(0)
@@ -218,6 +292,8 @@ func run() -> void:
 	zero.queue_free()
 	await check_resource_numbers(game, ui)
 	check_side_numbers(ui)
+	clear_hits(ui)
+	check_break_audio(game, ui)
 	clear_hits(ui)
 	await check_misses(game, ui)
 	check_bifeng(game, ui)

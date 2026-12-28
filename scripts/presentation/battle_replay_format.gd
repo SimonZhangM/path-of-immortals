@@ -1,5 +1,6 @@
 class_name BattleReplayFormat
 extends RefCounted
+const ICON_SIDE := 23.0 * 1.1
 const COOLDOWNS := ["cooldown_shortened", "cooldown_delayed"]
 const METRICS := {
 	"cooldown_shortened":[9,"缩短冷却"], "cooldown_delayed":[9,"延后冷却"],
@@ -134,6 +135,21 @@ static func lines(item: ItemData, row: Dictionary, mode := "all") -> Array:
 	var rotating := rotates(item)
 	keys = keys.slice(0,limit-1 if rotating else limit)
 	if rotating: keys.append("rotation")
+	return _entries(keys, m)
+
+static func companion_lines(skills: Array[Dictionary], m: Dictionary, mode := "all") -> Array:
+	var keys := []
+	if mode in ["all", "damage"] and skills.any(func(skill): return skill.effect == "damage"):
+		keys.append("damage_total")
+	if mode in ["all", "recovery"] and m.get("hp_restored", 0) > 0: keys.append("hp_restored")
+	if mode in ["all", "defense"] and m.get("armor_granted", 0) > 0: keys.append("armor_granted")
+	if mode == "all":
+		for cost in ["stamina_spent", "spirit_spent"]:
+			if m.get(cost, 0) > 0: keys.append(cost)
+	if skills.any(func(skill): return skill.kind == "active"): keys.append("rotation")
+	return _entries(keys, m)
+
+static func _entries(keys: Array, m: Dictionary) -> Array:
 	var result: Array = []
 	for key: String in keys: result.append({"key":key,"value":float(m.get(key,0)),"text":formatted(key,float(m.get(key,0)))})
 	return result

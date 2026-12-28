@@ -9,6 +9,7 @@ var result := ""
 var finish_reason := ""
 var duration_usec := 0
 var _items: Dictionary = {}
+var _traits: Dictionary = {}
 var _seen: Dictionary = {}
 var _counts: Dictionary = {}
 var unassigned_damage := 0.0
@@ -20,8 +21,12 @@ func _init() -> void:
 	_battle_serial += 1
 	battle_id = _battle_serial
 
-func register(teams: Array) -> void:
+func register(teams: Array, trait_runtime: Dictionary = {}) -> void:
 	if frozen: return
+	# Bind the final roster at battle start, including skills that never get a turn.
+	for key: String in trait_runtime:
+		var skill: Dictionary = trait_runtime[key]
+		_ensure({"trait_key":key, "trait_id":skill["trait"].id, "owner_id":skill.owner_id, "side":skill.side})
 	for row: Dictionary in _items.values(): row.on_board = false
 	for side in teams.size():
 		for actor: PartyMemberState in teams[side]:
@@ -33,6 +38,12 @@ func register(teams: Array) -> void:
 				row.on_board = true
 
 func _ensure(source: Dictionary) -> Dictionary:
+	if source.has("trait_key"):
+		var key: String = source.trait_key
+		if not _traits.has(key):
+			_traits[key] = {"trait_key":key, "trait_id":source.trait_id, "owner_id":source.owner_id, "side":source.side,
+				"metrics":{}, "statuses":{}, "effect_stats":{}, "restore_reasons":{}, "unknown_assist":false}
+		return _traits[key]
 	var id: String = source.get("instance_id", "")
 	if id.is_empty(): return {}
 	if not _items.has(id):
@@ -51,8 +62,20 @@ func _remember_units(row: Dictionary, entry: Dictionary) -> void:
 func item(id: String) -> Dictionary:
 	return _items.get(id, {}).duplicate(true)
 
+func trait_stats(key: String) -> Dictionary:
+	return _traits.get(key, {}).duplicate(true)
+
+func companion_metrics(side: int, owner_id: String) -> Dictionary:
+	# A card combines its own slots only. Never feed that sum back into team totals.
+	var totals := {}
+	for row: Dictionary in _traits.values():
+		if row.side != side or row.owner_id != owner_id: continue
+		for metric: String in row.metrics:
+			totals[metric] = float(totals.get(metric, 0)) + row.metrics[metric]
+	return totals
+
 func snapshot() -> Dictionary:
-	return {"battle_id":battle_id,"result":result,"finish_reason":finish_reason,"duration_usec":duration_usec,"items":_items.duplicate(true),"unassigned_damage":unassigned_damage,"team_metrics":_team_metrics.duplicate(true)}
+	return {"battle_id":battle_id,"result":result,"finish_reason":finish_reason,"duration_usec":duration_usec,"items":_items.duplicate(true),"traits":_traits.duplicate(true),"unassigned_damage":unassigned_damage,"team_metrics":_team_metrics.duplicate(true)}
 
 func _side(origin: Dictionary, event: Dictionary) -> int:
 	var side := int(origin.get("side", -1))
@@ -102,12 +125,13 @@ func _count(event: Dictionary, metric: String, key: String) -> void:
 		var row := _ensure(origin)
 		if row.is_empty(): continue
 		var label := _effect_name(event)
-		var effect_key := "%s/effect/%s/%s/%s" % [row.instance_id, label, metric, key]
+		var source_key: String = "trait/" + row.trait_key if row.has("trait_key") else row.instance_id
+		var effect_key := "%s/effect/%s/%s/%s" % [source_key, label, metric, key]
 		if not label.is_empty() and not _counts.has(effect_key):
 			_counts[effect_key] = true
 			var effect_metrics: Dictionary = _effect(row, label).metrics
 			effect_metrics[metric] = float(effect_metrics.get(metric, 0)) + 1
-		var unique := "%s/%s/%s" % [row.instance_id, metric, key]
+		var unique := "%s/%s/%s" % [source_key, metric, key]
 		if _counts.has(unique): continue
 		_counts[unique] = true
 		row.metrics[metric] = float(row.metrics.get(metric, 0)) + 1
@@ -124,9 +148,9 @@ func consume(events: Array[Dictionary], teams: Array = []) -> void:
 		var group := str(event.get("record_group_id", sequence))
 		var target: String = event.get("target_id", "")
 		match event.kind:
-			"item_activated":
+			"item_activated", "trait_activated":
 				var row := _ensure(event)
-				if not row.is_empty() and event.has("entry"):
+				if event.kind == "item_activated" and not row.is_empty() and event.has("entry"):
 					row.entry = event.entry.duplicate(true)
 					_remember_units(row,event.entry)
 				var passive: bool = event.get("category", "") == "talisman" and event.get("record_mode", "") == "equipment_event"

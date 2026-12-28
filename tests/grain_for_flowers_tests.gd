@@ -121,7 +121,7 @@ func run() -> void:
 		var story := Q.story(state,Q.GRAIN)
 		check(story.reward_pending and Q.current_event(state,Q.GRAIN).lines[story.line].begins_with("找零呀") and not Q.completed(state,Q.GRAIN),"last line then receipt")
 		if not story.reward_pending: quit(1); return
-		check(map.reward_dialog.visible and not map.reward_dialog.close_button.visible,"only accept on receipt")
+		check(map.reward_dialog.visible and not map.reward_dialog.close_button.visible and map.reward_dialog.accept_button.get_node("AcceptCaption").text=="确认","only confirm on receipt")
 		check(map.reward_dialog.card.quantity_label.text=="+2","receipt previews two flowers")
 		if index==0: await take_picture("receipt")
 		var gift: Dictionary = Q.data.quests[Q.GRAIN].item_reward

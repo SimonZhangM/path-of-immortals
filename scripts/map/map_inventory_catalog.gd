@@ -90,6 +90,11 @@ func replace_entries(records: Array, inspect_artwork := false) -> String:
 			var identity: Variant = raw.story_identity
 			if not identity is Dictionary or not identity.get("flag") is String or not identity.flag.begins_with("base.story."):
 				return "物品剧情识名条件无效。"
+			if identity.has("note_after_scene"):
+				var note: Variant = identity.note_after_scene
+				if not note is Dictionary: return "物品剧情附注无效。"
+				for field in ["quest_id","scene","text"]:
+					if not note.get(field) is String or note[field].strip_edges().is_empty(): return "物品剧情附注缺少条件或正文。"
 			for stage in ["before","after"]:
 				if not identity.get(stage) is Dictionary: return "物品缺少识名前后说明。"
 				for field in ["name","description"]:

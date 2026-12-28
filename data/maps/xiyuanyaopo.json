@@ -8,6 +8,95 @@
   "music": [
     "res://assets/bgm-qingshihewan-1.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/herb-brook.ogg", "gain_db": -15.8},
+      {"loop": "res://assets/ambience/herb-cascade.ogg", "gain_db": -15},
+      {"loop": "res://assets/ambience/herb-falls.ogg", "gain_db": -14}
+    ],
+    "point_levels": {
+      "base.map.quyu.xiyuanyaopo.point.n01": [0.46, 0.17, 0],
+      "base.map.quyu.xiyuanyaopo.point.n02": [0.53, 0.12, 0],
+      "base.map.quyu.xiyuanyaopo.point.n03": [0.13, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n04": [0.09, 0.04, 0],
+      "base.map.quyu.xiyuanyaopo.point.n05": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n06": [0.09, 0.09, 0.025],
+      "base.map.quyu.xiyuanyaopo.point.n07": [0.04, 0.03, 0],
+      "base.map.quyu.xiyuanyaopo.point.n08": [0.54, 0.58, 0.21],
+      "base.map.quyu.xiyuanyaopo.point.n09": [0.06, 0.08, 0.1],
+      "base.map.quyu.xiyuanyaopo.point.n10": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n11": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n12": [0, 0, 0.11],
+      "base.map.quyu.xiyuanyaopo.point.n13": [0.18, 0.34, 0.58],
+      "base.map.quyu.xiyuanyaopo.point.n14": [0.01, 0.05, 0.04],
+      "base.map.quyu.xiyuanyaopo.point.n15": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n16": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n17": [0, 0, 0.06],
+      "base.map.quyu.xiyuanyaopo.point.n18": [0.055, 0.17, 0.5],
+      "base.map.quyu.xiyuanyaopo.point.n19": [0.01, 0.08, 0.84],
+      "base.map.quyu.xiyuanyaopo.point.n20": [0.02, 0.06, 0.22],
+      "base.map.quyu.xiyuanyaopo.point.n21": [0, 0, 0],
+      "base.map.quyu.xiyuanyaopo.point.n22": [0.07, 0.025, 0]
+    },
+    "route_peaks": {
+      "base.map.quyu.xiyuanyaopo.route.r02": {"at": 0.3, "levels": [1, 0.27, 0]},
+      "base.map.quyu.xiyuanyaopo.route.r07": {"at": 0.53, "levels": [0.23, 0.19, 0.06]},
+      "base.map.quyu.xiyuanyaopo.route.r12": {"at": 0.32, "levels": [0.48, 1, 0.38]},
+      "base.map.quyu.xiyuanyaopo.route.r18": {"at": 0.66, "levels": [0.025, 0.14, 1]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.xiyuanyaopo.point.n06": 0.87,
+          "base.map.quyu.xiyuanyaopo.point.n07": 0.8,
+          "base.map.quyu.xiyuanyaopo.point.n09": 0.75,
+          "base.map.quyu.xiyuanyaopo.point.n11": 1,
+          "base.map.quyu.xiyuanyaopo.point.n12": 0.8,
+          "base.map.quyu.xiyuanyaopo.point.n16": 0.92,
+          "base.map.quyu.xiyuanyaopo.point.n21": 0.95
+        },
+        "delay": [0.58, 1.6],
+        "cooldown": [40, 72],
+        "threshold": 0.45,
+        "calls": [
+          {"file": "res://assets/ambience/summer-bird-2.wav", "gain_db": -14},
+          {"file": "res://assets/ambience/summer-bird-3.wav", "gain_db": -15},
+          {"file": "res://assets/ambience/summer-bird-5.wav", "gain_db": -15},
+          {"file": "res://assets/ambience/summer-bird-6.wav", "gain_db": -14}
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.xiyuanyaopo.point.n14": 0.55,
+          "base.map.quyu.xiyuanyaopo.point.n17": 0.79,
+          "base.map.quyu.xiyuanyaopo.point.n20": 0.95,
+          "base.map.quyu.xiyuanyaopo.point.n22": 0.8
+        },
+        "delay": [0.8, 2.1],
+        "cooldown": [58, 95],
+        "threshold": 0.45,
+        "calls": [
+          {"file": "res://assets/ambience/summer-canopy-1.wav", "gain_db": -18.5},
+          {"file": "res://assets/ambience/summer-canopy-2.wav", "gain_db": -19.5}
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.xiyuanyaopo.point.n04": 0.52,
+          "base.map.quyu.xiyuanyaopo.point.n05": 1,
+          "base.map.quyu.xiyuanyaopo.point.n10": 0.86,
+          "base.map.quyu.xiyuanyaopo.point.n15": 0.72
+        },
+        "delay": [1.1, 2.4],
+        "cooldown": [68, 112],
+        "threshold": 0.5,
+        "calls": [
+          {"file": "res://assets/ambience/herb-leaves-1.wav", "gain_db": -19},
+          {"file": "res://assets/ambience/herb-leaves-2.wav", "gain_db": -19}
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-xiyuanyaopo.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [

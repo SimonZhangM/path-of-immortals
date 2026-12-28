@@ -27,7 +27,7 @@
   "thanks": [
     "谨向我的夫人与孩子致以最深的感谢——感谢一路以来的理解、陪伴与支持。"
   ],
-  "licenses_heading": "引擎与字体声明",
+  "licenses_heading": "引擎、字体与音效声明",
   "licenses": [
     {
       "name": "Godot Engine",
@@ -40,6 +40,22 @@
     {
       "name": "Noto Color Emoji",
       "description": "本游戏对白表情采用 Google Noto Color Emoji 字体，遵循 SIL Open Font License 1.1 开源许可分发使用。"
+    },
+    {
+      "name": "青石镇 · 环境音效",
+      "description": "驿站马蹄由 Canukfa 提供（CC BY 3.0）。蓝晶共鸣来自 Coghezzi - Freesound.org（TommasoMotteran，CC BY 4.0）。两段均经剪辑与混音，完整署名和许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
+    },
+    {
+      "name": "河畔稻田 · 环境音效",
+      "description": "旧篱荒院的木门与风声取自 ZapSplat，经剪辑与混音。"
+    },
+    {
+      "name": "交互与百业音效",
+      "description": "淬火声取自 Clearwavsound 的 Hot Knife Quenched in Water（CC BY 3.0），拾取声取自 EminYILDIRIM 的 UI Pop Up（CC BY 4.0）。两段均经剪辑与混音，来源与许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
+    },
+    {
+      "name": "战斗法术音效",
+      "description": "通用法术命中、附灵术、寒月刃和回春术使用 EminYILDIRIM 的录音，庚锋剑使用 Department64 的录音。均来自 Freesound，按 CC BY 4.0 授权，经剪辑与混音。完整署名和许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
     }
   ]
 }

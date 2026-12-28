@@ -75,6 +75,9 @@ func run() -> void:
 	map.loadout.shop_stocks[forge.definition.id] = forge.Stock.generate(forge.definition,map.loadout.records,1,map.loadout.calendar,12345)
 	await open_event(FORGE)
 	var view: MapShopDialog = map.shop_dialog
+	var sounds := []
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind): sounds.append(kind))
+	root.get_node("UiButtonAudio").click_played.connect(func(): sounds.append(&"click"))
 	view.set_selling(false)
 	view.set_category("armor")
 	await settle()
@@ -131,10 +134,13 @@ func run() -> void:
 	await click_at(view.slots[0].get_global_rect().get_center())
 	await click(view.purchase_confirmation.confirm_button)
 	check(map.loadout.snapshot()==before and warnings==3,"failed save rolls back money, stock and bag; warns")
+	check(not sounds.has(&"trade"),"no sale sound for warnings, cancellations or failed saves")
 	map.inventory_save_path = OUT+"purchase.json"
 	var amount := count(id)
 	await click_at(view.slots[0].get_global_rect().get_center())
+	sounds.clear()
 	await click(view.purchase_confirmation.confirm_button)
+	check(sounds == [&"trade"],"quick checkout plays one trade sound without a button click")
 	check(map.loadout.spirit_stones==0 and count(id)==amount+1,"confirm debits exactly one and adds carried item")
 	check(view.shop.available_quantity(map.loadout,id)==0 and not view._visible_products.any(func(row):return row.item_id==id),"monthly equipment removed from shelf")
 	check(map.player_status.spirit_stones==0 and view.visible,"wallet header refreshed and shop remains open")
@@ -263,7 +269,9 @@ func run() -> void:
 					var tea_serial: int = map.loadout.purchase_serial
 					await click_at(food.slots[0].get_global_rect().get_center())
 					check(food.purchase_confirmation.visible and food.quantity==4,"inn food shared confirmation preserves sidebar quantity")
+					sounds.clear()
 					await click(food.purchase_confirmation.confirm_button)
+					check(sounds == [&"trade"],"inn checkout replaces the confirmation click")
 					var tea_unit := "purchase.%d.0" % (tea_serial + 1)
 					check(map.loadout.spirit_stones==998 and map.loadout.purchase_serial==tea_serial+1 and map.loadout.snapshot().owned_units.get(tea_unit,"")=="base.food.qingcha","N13 qingcha uses fixed_buy_price 2 and mints purchase serial unit")
 					check(map.loadout.storage_used_slots()==tea_bag_before+1 and food.quantity==4,"ordinary food consumes bag capacity and preserves sidebar quantity")

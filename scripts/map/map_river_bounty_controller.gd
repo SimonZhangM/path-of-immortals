@@ -60,6 +60,9 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 			model = candidate
 			begin(scene)
 			return true
+		# The route to the coop crosses the mayor's street. Keep new offers
+		# on the sign while passing through, without deferring them.
+		if scene=="notice" and not clicked and map.is_passing_to_quest_target(): continue
 		_offers.append({"model":candidate,"scene":scene})
 	if _offers.is_empty(): return false
 	if _offers.size()==1:
@@ -125,7 +128,7 @@ func present() -> void:
 	map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused" if saved.choice_pending or saved.reward_pending else "dialogue",int(saved.line))
 	if saved.reward_pending:
 		map._ensure_event_views()
-		map.reward_dialog.present(model.reward_record(map.loadout),"委托报酬",false,false)
+		map.reward_dialog.present_completion(model.reward_record(map.loadout),false)
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		if model==RiverBountyQuest:

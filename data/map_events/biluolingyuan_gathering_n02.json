@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.biluolingyuan.gathering_n02",
+  "type": "gathering",
+  "point_id": "base.map.quyu.biluolingyuan.point.n02",
+  "trigger": "arrival",
+  "title": "潭边白穗",
+  "item_id": "base.material.baisuihua",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-biluolingyuan-tanbianbaisui.png",
+    "description": "水雾沾在细长的白穗上，花枝沉甸甸地垂向潭面。",
+    "notes": {
+      "base.gathering.quick": "拣几枝开足的\n白穗花。",
+      "base.gathering.careful": "避开花茎上的水珠，\n连穗剪下。",
+      "base.gathering.deep": "沿潭边细寻，采下\n石后成丛的花穗。"
+    }
+  },
+  "reward_prefix": "base.map_reward.biluolingyuan.gathering_n02"
+}

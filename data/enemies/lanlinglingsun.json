@@ -3,6 +3,7 @@
   "name": "岚翎灵隼",
   "art_profile": "base.enemy.lanlinglingsun",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.thunder",
   "cultivation_stage": "初期",
   "max_hp": 68,
   "max_stamina": 12,
@@ -75,9 +76,9 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "飞禽灵兽",
-    "description": "灰白羽翼掠过山崖，收翅俯冲时尖喙直指来敌。啄袭迅疾，振翎积蓄轻灵，体力不足时以尾羽转换灵力。",
+    "description": "岚翎灵隼常迎着雷雨穿过山岚。俯冲时，翎间蓄下的雷光汇向喙尖，振翅又卷起一道疾风。体力不济时，它能借尾羽将灵力化为体力。",
     "traits": [
-      "迅疾进攻",
+      "风雷快攻",
       "体灵转换"
     ],
     "battle_background": "res://assets/battle-qinglanshandao-lanlinglingsun.webp"

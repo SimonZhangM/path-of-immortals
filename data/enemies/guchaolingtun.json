@@ -1,0 +1,91 @@
+{
+  "id": "base.enemy.guchaolingtun",
+  "name": "鼓潮灵鲀",
+  "art_profile": "base.enemy.guchaolingtun",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 64,
+  "max_stamina": 20,
+  "max_spirit": 18,
+  "innate_armor_type": "灵甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.guchaolingtun_baifuji",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.guchaolingtun_chaowentunpi",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.guchaolingtun_huichaozhu",
+      "cell": [
+        0,
+        1
+      ]
+    },
+    {
+      "item_id": "base.organ.guchaolingtun_chushuinang",
+      "cell": [
+        1,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.guchaolingtun_tingchaoershi",
+      "cell": [
+        3,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.guchaolingtun_baifuji",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.guchaolingtun_chaowentunpi",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.guchaolingtun_huichaozhu",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.guchaolingtun_chushuinang",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.guchaolingtun_tingchaoershi",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "水栖灵兽",
+    "description": "退潮时，鼓潮灵鲀把海水裹在身边，靠胸鳍在湿沙上方游动。遇险便吸水鼓腹，翻身用密密的短刺迎敌。",
+    "traits": [
+      "鼓刺",
+      "回潮补盾"
+    ],
+    "battle_background": "res://assets/battle-tingchaoyuan-guchaolingtun.png"
+  },
+  "element": "base.element.water",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 18,
+    "experience": 7
+  }
+}

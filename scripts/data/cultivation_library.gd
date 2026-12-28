@@ -216,8 +216,17 @@ func _valid_timeline(row: Variant, verify_atlases := false) -> bool:
 			if not ContentRegistry._nonnegative_integer(seq.get("delayMs")) or row.sequences.projectile.has("fitToEndpoints"): return false
 			if not is_equal_approx(seq.delayMs + seq.frameCount * 1000.0 / seq.fps, row.impactMs): return false
 		if seq.has("overlay"):
-			if seq.overlay != "lotus_dew" or phase != "impact" or row.get("subject") != "caster": return false
-			if seq.frameCount != 36 or seq.fps != 30: return false
+			match seq.overlay:
+				"lotus_dew":
+					if phase != "impact" or row.get("subject") != "caster" or seq.frameCount != 36 or seq.fps != 30: return false
+				"thunder_ray":
+					# The beam is straight and hands off to the impact's 15-frame fade.
+					if phase != "projectile" or row.has("subject") or row.has("volley") or row.arcHeight != 0: return false
+					if not seq.get("alignToPath", true) or seq.has("fitToEndpoints") or row.impactMs != 300: return false
+					if seq.frameCount != 9 or seq.fps != 30 or seq.get("windupFrames") != 3: return false
+					var burst: Dictionary = row.sequences.impact
+					if not burst.get("inheritFlightAngle", false) or burst.frameCount != 15 or burst.fps != 30: return false
+				_: return false
 		if seq.has("holdRange"):
 			if phase != "weaponBind" or not seq.holdRange is Array or seq.holdRange.size() != 2: return false
 			for index in seq.holdRange:

@@ -1,0 +1,43 @@
+{
+  "id": "base.organ.mingquanlingchan_dengshihouzu",
+  "name": "蹬石后足",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "武器部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-mingquanlingchan-dengshihouzu.png",
+  "cooldown": 4.4,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "windup_label": "跳石撞",
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "跳石撞",
+    "hit_chance": 0.9,
+    "physical_attack": true
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 12,
+      "damage_type": "钝击"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.bone",
+    "base.material_type.animal_tissue"
+  ]
+}

@@ -30,8 +30,19 @@ func verify_tip(indicator: Indicator, kind: String, body: String, percents: Arra
 		captions.append(label.text)
 		if label.text.ends_with("%"): rates.append(label.text)
 	check(indicator.armor_type == kind and kind in captions and body in captions, "armor and source " + kind)
-	check(rates == percents, "entry and damage rates " + kind + str(rates))
+	check(rates == percents, "defense rates " + kind + str(rates))
+	if indicator.enemy_side:
+		check("首次上阵·按一轮回复量折算后补充" in captions and "仅身甲决定甲型，破甲后仍有效。" not in captions, "enemy shows entry rates without player-only note")
 	tip.free()
+
+func verify_enemy_badge(player: PartyMemberCard, enemy: PartyMemberCard) -> void:
+	var badge := enemy.armor_badge
+	var player_rect := player.armor_badge.get_global_rect()
+	var rect := badge.get_global_rect()
+	var offset := player_rect.get_center().x - player.portrait.get_global_rect().get_center().x
+	check(badge.is_visible_in_tree() and rect.size.is_equal_approx(player_rect.size), "same size enemy badge")
+	check(absf(enemy.portrait.get_global_rect().get_center().x - rect.get_center().x - offset) < 1 and absf(rect.get_center().y - player_rect.get_center().y) < 1, "mirrored portrait badges")
+	check(not rect.intersects(enemy.nameplate.get_global_rect()), "enemy badge clears nameplate")
 
 func inspect(indicator: Indicator, view: String) -> void:
 	var frame := indicator.get_theme_stylebox("panel","TooltipPanel")
@@ -84,7 +95,11 @@ func run() -> void:
 	var center := card.portrait.get_global_rect().get_center()
 	var original := badge.get_global_rect().get_center()
 	check(absf(center.y-card.stat_icons.stamina.get_global_rect().get_center().y) < 3, "portrait and stamina center")
-	check(badge.is_visible_in_tree() and not badge.is_pulsing() and ui.enemy_panel.cards[0].armor_badge == null, "static player-only badge")
+	check(badge.is_visible_in_tree() and not badge.is_pulsing(), "static player badge")
+	var enemy: PartyMemberCard = ui.enemy_panel.cards[0]
+	verify_enemy_badge(card,enemy)
+	verify_tip(enemy.armor_badge,"轻甲","厚鬃皮",["50%","0%","100%","110%","80%","100%"])
+	if DisplayServer.get_name() == "headless": await inspect(enemy.armor_badge,"enemy")
 	check(not card.armor_status.visible and not card.barrier_status.visible, "empty defense bars stay hidden")
 	verify_tip(badge,"无甲","未穿身甲",["0%","0%","120%","120%","120%","120%"])
 	equip(game,"old_iron_helmet",Vector2i(1,0))
@@ -126,6 +141,7 @@ func run() -> void:
 	if DisplayServer.get_name() == "headless":
 		root.size = Vector2i(2560,1440)
 		await settle()
+		verify_enemy_badge(card,enemy)
 		check(absf(card.portrait.get_global_rect().get_center().y-card.stat_icons.stamina.get_global_rect().get_center().y) < 3, "2K portrait remains aligned")
 		# The nameplate control includes transparent padding around the painted rim.
 		var art := card.nameplate.get_global_transform_with_canvas() * card._nameplate_art_rect()

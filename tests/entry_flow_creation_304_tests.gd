@@ -79,7 +79,7 @@ func _test_muted_loading() -> void:
 	check(music.has_stream_playback() and music.stream_paused, "map starts paused under the same mute")
 	var old_track := music.get_stream_playback()
 	await presentation.finish_loading_music(region)
-	check(music.get_stream_playback() != old_track and music.stream_paused, "same-map read replaces the muted playback")
+	check(music.get_stream_playback() == old_track and music.stream_paused, "same-map read keeps the muted playback")
 
 	var router = load("res://scenes/maps/session_start.tscn").instantiate()
 	router.inventory_save_path = "user://absent-entry-304-%d.json" % Time.get_ticks_usec()
@@ -208,8 +208,20 @@ func _test_a4_character_preparation_guards() -> void:
 	root.add_child(prep)
 	current_scene = prep
 	await settle()
-	prep.creation_draft.set_manual_name("林清")
-	prep.creation_draft.gender = "male"
+	prep.show_page(3)
+	prep.identity_form._select_gender(0)
+	var field: LineEdit = prep.identity_form.name_input
+	field.grab_focus()
+	for letter in "林清云舟远":
+		var event := InputEventKey.new()
+		event.pressed = true
+		event.unicode = letter.unicode_at(0)
+		root.push_input(event, true)
+	await settle()
+	check(field.text == "林清云舟", "A4: accept four characters and block the fifth, got " + field.text)
+	check(prep.creation_draft.full_name == field.text and not prep.primary_button.disabled, "A4: four-character name enables Continue")
+	field.release_focus()
+	check(not DialogueJournal.valid_new_full_name("林清云舟远"), "A4: reject overlong names outside the form")
 	prep.show_page(4)
 	await settle()
 	check(prep.current_page == 4 and prep.root_selection_spin != null, "A4: preparation reaches page 4 with root spin configured")

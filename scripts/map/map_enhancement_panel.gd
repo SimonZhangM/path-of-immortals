@@ -562,7 +562,10 @@ func _reveal_enhanced_item() -> void:
 	# Read the committed product before clearing the three input selections.
 	# The result is presentation state; it must never auto-select the next main item.
 	var completed := Model.bag_units(state, false, service).filter(func(row): return row.unit_id == main_record.get("unit_id", ""))
-	if not completed.is_empty(): result_record = completed[0].duplicate(true)
+	if not completed.is_empty():
+		result_record = completed[0].duplicate(true)
+		if service == "blacksmith" and is_visible_in_tree():
+			get_node("/root/UiButtonAudio").play_cue(&"quench")
 	if Model.is_batch(result_record): result_record.batch_count = last_quantity
 	main_record = {}
 	auxiliaries = [{}, {}]

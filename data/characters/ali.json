@@ -1,0 +1,10 @@
+{
+  "id": "base.character.ali",
+  "role": "companion",
+  "name": "小狐狸",
+  "human_form": {"name": "阿璃", "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png"},
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "portrait": "res://assets/ui-portrait-npc-ali.webp",
+  "traits": ["base.trait.ali.moon_slash"],
+  "talent": "base.talent.ali.tail_infusion"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "base.trait.ali.moon_slash",
+  "name": "掠月斩",
+  "kind": "active",
+  "cooldown": 5,
+  "element": "base.element.none",
+  "effect": "damage",
+  "damage_type": "斩击",
+  "value": 5,
+  "description": "小狐狸飞扑上前，挥爪划出一道弯月。"
+}

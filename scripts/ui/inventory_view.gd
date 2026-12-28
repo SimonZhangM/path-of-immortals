@@ -16,6 +16,7 @@ const BattleBoardRim := preload("res://scripts/ui/battle_board_rim.gd")
 const BossBoardRim := preload("res://scripts/ui/boss_board_rim.gd")
 var _pulses: Dictionary = {}
 var _spell_bursts: Dictionary[String, float] = {}
+var _delay_feedback: Dictionary = {}
 var _spell_fx_time := 0.0
 var _weapon_feedback: Dictionary = {}
 var _weapon_binds: Dictionary = {}
@@ -75,7 +76,7 @@ var replay_tooltip_center: Callable
 const ReplayFormat = preload("res://scripts/presentation/battle_replay_format.gd")
 var _replay_font: FontVariation
 const REPLAY_VEIL := Color(0.125, 0.145, 0.173, 0.55)
-const REPLAY_ICON_SIDE := 23.0*1.1
+const REPLAY_ICON_SIDE := ReplayFormat.ICON_SIDE
 
 func _ready() -> void:
 	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "battle_decorations", _set_decorations)
@@ -286,6 +287,9 @@ func _refresh_artworks() -> void:
 		var footprint := board_layout.footprint_rect(instance.cell, Vector2i(1,2) if instance.get("vertical_book",false) else item.grid_size, size)
 		var enlargement := pulse_scale(_pulses[id].elapsed / PULSE_DURATION) if _pulses.has(id) else 1.0
 		_artworks[id].place_on_board(footprint, enlargement)
+		if item.combat.get("prime_highlight", false):
+			var primed := not replay_mode and sim != null and sim.state.phase == GameState.Phase.BATTLE and member.pending_item_attacks.has(item.id)
+			_artworks[id].self_modulate = Color(1.08, 1.55, 1.16) if primed else Color.WHITE
 		if _tax_rings.has(id):
 			var ring: Sprite2D = _tax_rings[id].sprite
 			var frame := floori((now - int(_tax_rings[id].at)) * 30.0 / 1_000_000)
@@ -360,6 +364,11 @@ func _remove_tax_ring(id: String) -> void:
 func _on_presentation_events(events: Array[Dictionary]) -> void:
 	var owner: PartyMemberState = (manager.enemies if enemy_side else manager.party)[member_index]
 	for event in events:
+		if event.kind == "cooldown_changed":
+			if not enemy_side and event.target_id == owner.id and event.seconds > 0 and event.has("target_instance_id"):
+				_delay_feedback[event.target_instance_id] = {"until": event.at_usec + 900_000, "seconds": event.seconds}
+				queue_redraw()
+			continue
 		if event.kind == "cast_tax_applied":
 			if not show_cooldown_badges or replay_mode or event.owner_id != owner.id or event.side != int(enemy_side): continue
 			var key: String = event.instance_id
@@ -440,6 +449,7 @@ func _reset_battle_feedback() -> void:
 		pulse.overlay.hide()
 		pulse.overlay.queue_free()
 	_pulses.clear()
+	_delay_feedback.clear()
 	reset_interaction()
 
 func _links_available() -> bool:
@@ -511,6 +521,28 @@ func make_drag_preview(item: ItemData, entry: Dictionary) -> Control:
 	_drag_preview.configure(manager, item, entry, board_layout.footprint_rect(entry.get("cell", Vector2i.ZERO), Vector2i(1,2) if entry.get("vertical_book",false) else item.grid_size, size).size)
 	return holder
 
+# Use the simulation deadlines so pause, control and speed changes keep the cue in sync.
+static func attack_cue(sim: BattleSimulation, item: ItemData, id: String, now: int) -> String:
+	var rt: Dictionary = sim.state.item_runtime.get(id, {})
+	var due: int = rt.get("followup_due_usec", 0)
+	if due > now and item.combat.has("followup_label"):
+		return "%s %.1f秒" % [item.combat.followup_label, ceili((due - now) / 100000.0) / 10.0]
+	if not item.combat.has("windup_label") or sim.timeline == null: return ""
+	var timer: Dictionary = sim.timeline.timers.get(id, {})
+	if not timer.get("auto", false) or timer.speed <= 0 or timer.entry > 0: return ""
+	var left := int(rt.get("next_activation_usec", 0)) - now
+	if left <= 0 or left > 1_500_000: return ""
+	return item.combat.windup_label if sim._can_activate(id) else ""
+
+func _draw_cue(rect: Rect2, text: String, tint: Color) -> void:
+	var font := get_theme_default_font()
+	var font_size := 15
+	while font_size > 10 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x > rect.size.x - 6:
+		font_size -= 1
+	var pos := rect.position + Vector2(0, font_size + 3)
+	draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, 4, Color("211609"))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, font_size, tint)
+
 func _draw() -> void:
 	if manager == null or inventory == null:
 		return
@@ -562,16 +594,32 @@ func _draw() -> void:
 				var element := "base.element.metal" if item.category == "weapon" else item.element
 				var silver: bool = manager.simulation.state.item_runtime.get(id, {}).get("enemy_item", false)
 				SpellSlotParticles.paint(self, rect.grow(1), element, _spell_fx_time, _spell_bursts.get(id, -1.0), silver, _decorations)
-		if enemy_side and show_cooldown_badges and not replay_mode and manager.simulation.state.phase == GameState.Phase.BATTLE:
+		if not enemy_side and _delay_feedback.has(id) and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
+			var delay: Dictionary = _delay_feedback[id]
+			if delay.until > manager.simulation.presentation_time_usec():
+				_draw_cue(rect, "延后%s秒" % EffectSystem.number_text(delay.seconds), Color("ffba84"))
+			else:
+				_delay_feedback.erase(id)
+		if enemy_side and show_cooldown_badges and manager.simulation.state.phase == GameState.Phase.BATTLE:
 			var enemy: PartyMemberState = manager.enemies[member_index]
+			var now := manager.simulation.presentation_time_usec()
+			var cue := attack_cue(manager.simulation, item, id, now)
+			if not cue.is_empty():
+				_draw_cue(rect, cue, Color("ffe49c"))
+			elif item.is_consumable() and item.combat.get("activation_threshold", {}).get("resource") == "hp":
+				var threshold: Dictionary = item.combat.activation_threshold
+				var timer: Dictionary = manager.simulation.timeline.timers.get(id, {})
+				if timer.get("speed", 0) > 0 and manager.simulation.timeline.remaining_at(id, now) == 0:
+					_draw_cue(rect, "血≤%d%%" % roundi(100.0 * threshold.numerator / threshold.denominator), Color("d1ff9d"))
 			var prime: Dictionary = enemy.pending_attack_origins.get(item.id, {})
 			var left := int(prime.get("until", 0)) - manager.simulation.presentation_time_usec()
 			if left > 0:
 				var center := rect.position + Vector2(rect.size.x * 0.5, 20)
-				var glow := Color("ffad57")
+				var element: String = prime.element
+				var glow := Color("ffad57") if element == "base.element.fire" else CooldownRing.tint(manager.registry, element)
 				draw_line(center - Vector2(25, 0), center + Vector2(25, 0), Color("411903"), 5, true)
 				draw_line(center - Vector2(25, 0), center + Vector2(25, 0), glow, 2, true)
-				var text := "余火 %d秒" % ceili(left / 1_000_000.0)
+				var text := "%s %d秒" % [ItemTooltip.attachment_label(element), ceili(left / 1_000_000.0)]
 				var pos := center - Vector2(rect.size.x * 0.5, 3)
 				draw_string_outline(get_theme_default_font(), pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 15, 4, Color("251304"))
 				draw_string(get_theme_default_font(), pos, text, HORIZONTAL_ALIGNMENT_CENTER, rect.size.x, 15, glow)

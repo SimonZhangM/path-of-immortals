@@ -119,7 +119,9 @@ func present(document: Dictionary, animate_letter := false) -> void:
 	_layout()
 	# Text wrapping and the centered container publish their minima after layout.
 	_layout.call_deferred()
-	if _revealing: _start_reveal()
+	if _revealing:
+		if is_visible_in_tree(): get_node("/root/UiButtonAudio").play_cue(&"page")
+		_start_reveal()
 
 func can_continue() -> bool:
 	return is_visible_in_tree() and can_process() and not _revealing and not action.disabled

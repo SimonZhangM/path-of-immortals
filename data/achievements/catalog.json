@@ -1001,6 +1001,41 @@
       "counts": true,
       "can_attack": true,
       "species": "base.enemy.yanfu_duzhu"
+    },
+    "base.enemy.guchaolingtun": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.guchaolingtun"
+    },
+    "base.enemy.jianfenglingyan": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.jianfenglingyan"
+    },
+    "base.enemy.songjiaolingyang": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.songjiaolingyang"
+    },
+    "base.enemy.cuizhenlingfeng": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.cuizhenlingfeng"
+    },
+    "base.enemy.renweiyanxi": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.renweiyanxi"
+    },
+    "base.enemy.mingquanlingchan": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.mingquanlingchan"
+    },
+    "base.enemy.tanyingmuqiu": {
+      "counts": true,
+      "can_attack": true,
+      "species": "base.enemy.tanyingmuqiu"
     }
   },
   "book_ids": [

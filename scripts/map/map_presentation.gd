@@ -87,13 +87,31 @@ func validate_music(definition: Dictionary) -> String:
 			return "地图音乐文件不存在或无法播放。"
 	return ""
 
+# A muted Music bus still owns a playback. A battle or overlay pause does not
+# qualify for uninterrupted travel. Duplicated streams have no resource path.
+func _can_continue(tracks: Array) -> bool:
+	return music_state in ["playing", "resuming"] and not music.context_paused \
+		and music.has_stream_playback() and track_index >= 0 and track_index < playlist.size() \
+		and playlist[track_index] in tracks
+
+func _continue_music(definition: Dictionary) -> bool:
+	var tracks: Array = definition.get("music", [])
+	if not _can_continue(tracks): return false
+	# Publish the new owner only after the destination has committed. Preserve
+	# both the cursor and the running fade, then follow the new playlist order.
+	map_id = definition.get("id", "")
+	if tracks != playlist:
+		track_index = tracks.find(playlist[track_index])
+		playlist = tracks.duplicate()
+	return true
+
 func finish_loading_music(definition: Dictionary, play_destination := true, job: RefCounted = null) -> void:
-	# The source survives scene replacement and plays throughout loading. Only
-	# after 100% do we fade it out, then start the destination's separate fade-in.
 	var entry := get_tree().root.get_node_or_null("EntryMusic")
-	# A muted source still owns its playback and must finish fading first.
-	var has_source: bool = music.has_stream_playback() or (entry is AudioStreamPlayer and entry.has_stream_playback())
+	var has_entry: bool = entry is AudioStreamPlayer and entry.has_stream_playback()
+	var has_source: bool = music.has_stream_playback() or has_entry
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), LOADING_MUSIC_FADE)
+	if play_destination and not has_entry and (job == null or not job.cancelled) and _continue_music(definition):
+		return
 	if has_source:
 		await fade_out(false, LOADING_MUSIC_FADE)
 	else:
@@ -105,11 +123,10 @@ func finish_loading_music(definition: Dictionary, play_destination := true, job:
 
 func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), seconds)
+	if _continue_music(definition): return
 	var next_id: String = definition.get("id", "")
 	var tracks: Array = definition.get("music", [])
 	var same_playback := next_id == map_id and tracks == playlist and music.has_stream_playback()
-	if same_playback and music_state in ["playing", "resuming"]:
-		return
 	_cancel_fade()
 	var resume := same_playback and music_state == "paused"
 	if not resume:
@@ -216,7 +233,7 @@ static func direction(point: Vector2, extent: Vector2, arriving: bool) -> Vector
 		result = Vector2.RIGHT
 	return -result if arriving else result
 
-func _wipe(direction_value: Vector2, revealing: bool, seconds: float, gain: float) -> void:
+func _wipe(direction_value: Vector2, revealing: bool, seconds: float, fade_music: bool) -> void:
 	_mask.set_shader_parameter("direction", direction_value)
 	_mask.set_shader_parameter("revealing", revealing)
 	_mask.set_shader_parameter("progress", 0.0)
@@ -226,25 +243,43 @@ func _wipe(direction_value: Vector2, revealing: bool, seconds: float, gain: floa
 	while true:
 		var progress := clampf(float(Time.get_ticks_usec() - started) / (duration * 1000000.0), 0.0, 1.0)
 		_mask.set_shader_parameter("progress", progress)
-		music.music_gain = lerpf(initial_gain, gain, progress)
+		if fade_music:
+			music.music_gain = lerpf(initial_gain, MUSIC_VOLUME if revealing else 0.0, progress)
 		if progress >= 1.0 or not is_inside_tree():
 			break
 		await get_tree().process_frame
 
-func cover_map(outgoing: Vector2) -> void:
+# The owner stays in the tree through the transition, even while disabled.
+func play_transition_cue(owner_node: Node, cue: Dictionary) -> void:
+	var clip := load(cue.file) as AudioStreamWAV
+	if clip == null or clip.loop_mode != AudioStreamWAV.LOOP_DISABLED: return
+	var player := AudioStreamPlayer.new()
+	player.name = "TransitionCue"
+	player.bus = &"Effects"
+	player.process_mode = Node.PROCESS_MODE_ALWAYS
+	player.stream = clip
+	player.volume_db = cue.gain_db
+	owner_node.add_child(player)
+	player.finished.connect(player.queue_free, CONNECT_ONE_SHOT)
+	player.play()
+
+func cover_map(outgoing: Vector2, target_tracks: Array = []) -> void:
 	transitioning = true
 	_cover.material = _mask
 	_cover.modulate.a = 1.0
 	_cover.show()
-	_cancel_fade()
-	music_state = "leaving"
-	await _wipe(outgoing, false, WIPE_OUT, 0.0)
-	# Keep the actual track and cursor until the arrival checkpoint commits.
-	if music.has_stream_playback():
-		music.set_context_paused(true)
-		music_state = "paused"
-	else:
-		music_state = "stopped"
+	var keep_music := _can_continue(target_tracks)
+	if not keep_music:
+		_cancel_fade()
+		music_state = "leaving"
+	await _wipe(outgoing, false, WIPE_OUT, not keep_music)
+	if not keep_music:
+		# Retain the outgoing cursor for a possible rollback.
+		if music.has_stream_playback():
+			music.set_context_paused(true)
+			music_state = "paused"
+		else:
+			music_state = "stopped"
 	_loading_label.modulate.a = 0.55
 	_loading_label.show()
 	_loading_tween = create_tween().set_loops().set_ignore_time_scale(true)
@@ -258,10 +293,11 @@ func _hide_map_loading() -> void:
 	if _loading_tween != null and _loading_tween.is_valid(): _loading_tween.kill()
 	_loading_label.hide()
 
-func abandon_map() -> void:
+func abandon_map(source_id: String) -> void:
 	_hide_map_loading()
 	_cover.hide()
-	if music_state == "paused":
+	if map_id == source_id:
+		_cancel_fade()
 		music.stop()
 		music_state = "stopped"
 	transitioning = false
@@ -274,8 +310,6 @@ func reveal_map(source: Control, destination: Control, incoming: Vector2) -> voi
 	get_tree().current_scene = destination
 	if source.has_method("deactivate_location"): source.deactivate_location()
 	if destination.has_method("activate_location"): destination.activate_location()
-	# A successful transfer starts the destination playlist from the beginning.
-	music.stop()
 	await _reveal_region(destination.definition, incoming)
 
 func cancel_map(source: Control, incoming: Vector2) -> void:
@@ -283,32 +317,58 @@ func cancel_map(source: Control, incoming: Vector2) -> void:
 	await _reveal_region(source.definition, incoming)
 
 func _reveal_region(definition: Dictionary, incoming: Vector2) -> void:
-	enter_map(definition, 0.0)
-	music.music_gain = 0.0
-	music_state = "resuming" if music.has_stream_playback() else "stopped"
-	await _wipe(incoming, true, WIPE_IN, MUSIC_VOLUME)
-	music_state = "playing" if music.has_stream_playback() else "stopped"
+	# Recheck the actual track: it may have ended during the black cover.
+	var keep_music := _continue_music(definition)
+	if not keep_music:
+		enter_map(definition, 0.0)
+		music.music_gain = 0.0
+		music_state = "resuming" if music.has_stream_playback() else "stopped"
+	await _wipe(incoming, true, WIPE_IN, not keep_music)
+	if not keep_music:
+		music_state = "playing" if music.has_stream_playback() else "stopped"
 	_cover.hide()
 	transitioning = false
 
-func change_battle_scene(source: Node, destination: Node, source_view: CanvasItem, destination_view: CanvasItem, entering_battle: bool, battle_audio: GameAudio) -> void:
-	var region_music_continues: bool = not entering_battle and music_state in ["playing", "resuming"] and map_id == destination.definition.get("id", "")
+func _begin_battle_fade(source: Node) -> void:
 	source.process_mode = Node.PROCESS_MODE_DISABLED
-	destination.process_mode = Node.PROCESS_MODE_DISABLED
 	transitioning = true
 	_cover.material = null
 	_cover.color = Color.BLACK
 	_cover.modulate.a = 0.0
 	_cover.show()
 	_cancel_fade()
+
+func cover_battle_entry(source: Node) -> void:
+	_begin_battle_fade(source)
+	music_state = "pausing"
+	await _uniform_fade(1.0, music, 0.0)
+	music.set_context_paused(true)
+	music_state = "paused"
+
+func cancel_battle_entry(source: Node) -> void:
+	var cue := source.get_node_or_null("TransitionCue") as AudioStreamPlayer
+	if cue != null:
+		cue.stop()
+		cue.queue_free()
+	music.set_context_paused(false)
+	music_state = "resuming"
+	await _uniform_fade(0.0, music, MUSIC_VOLUME)
+	music_state = "playing" if music.has_stream_playback() else "stopped"
+	_cover.hide()
+	source.process_mode = Node.PROCESS_MODE_INHERIT
+	transitioning = false
+
+func change_battle_scene(source: Node, destination: Node, source_view: CanvasItem, destination_view: CanvasItem, entering_battle: bool, battle_audio: GameAudio, covered := false) -> void:
+	var region_music_continues: bool = not entering_battle and music_state in ["playing", "resuming"] and map_id == destination.definition.get("id", "")
+	destination.process_mode = Node.PROCESS_MODE_DISABLED
 	if entering_battle:
-		music_state = "pausing"
-	var outgoing_music := music if entering_battle or region_music_continues else battle_audio.music
-	await _uniform_fade(1.0, outgoing_music, MUSIC_VOLUME if region_music_continues else 0.0)
-	if entering_battle:
-		music.set_context_paused(true)
-		music_state = "paused"
+		if not covered: await cover_battle_entry(source)
 	else:
+		_begin_battle_fade(source)
+		# The return transition now owns the outgoing gain, even on a fast exit.
+		battle_audio.cancel_result_fade()
+		var outgoing_music := music if region_music_continues else battle_audio.music
+		await _uniform_fade(1.0, outgoing_music, MUSIC_VOLUME if region_music_continues else 0.0)
 		battle_audio.music.stop()
 	source_view.hide()
 	destination_view.show()

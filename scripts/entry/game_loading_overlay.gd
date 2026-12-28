@@ -128,7 +128,20 @@ func reveal() -> void:
 	if not is_inside_tree():
 		queue_free()
 		return
+	var outgoing: CanvasItem = cover
+	if illustrated:
+		# Fade one composite. Fading the frame and the rectangular track separately
+		# exposes the ends hidden under the gold caps, even with identical timing.
+		var page := CanvasGroup.new()
+		page.name = "LoadingPageFade"
+		add_child(page)
+		cover.reparent(page, false)
+		# CanvasGroup is a Node2D, so the cover loses its viewport anchor reference.
+		cover.size = get_viewport().get_visible_rect().size
+		get_viewport().size_changed.connect(func(): cover.size = get_viewport().get_visible_rect().size)
+		outgoing = page
 	var tween := create_tween().set_ignore_time_scale(true)
-	tween.tween_property(cover, "modulate:a", 0.0, FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var opacity := ^"self_modulate:a" if illustrated else ^"modulate:a"
+	tween.tween_property(outgoing, opacity, 0.0, FADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished
 	queue_free()

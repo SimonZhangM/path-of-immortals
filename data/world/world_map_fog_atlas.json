@@ -77,6 +77,15 @@
       "seconds": 2.04
     },
     {
+      "id": "base.world_location.tingchaoyuan",
+      "position": [
+        2890,
+        1790
+      ],
+      "radius": 252,
+      "seconds": 2.04
+    },
+    {
       "id": "base.world_location.qinglanzong",
       "position": [
         2737,

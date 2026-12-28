@@ -16,6 +16,7 @@ const COMPLETED_FLAG := "base.story.prologue.completed"
 const TRAINING_SEEN := "base.story.qinglanchujie.training_introduced"
 const ROAD_SCENES := ["road_departure", "road_signpost", "road_approach"]
 const GARDEN_SCENES := ["garden_visit", "garden_landing", "garden_return"]
+const Roster = preload("res://scripts/core/companion_roster.gd")
 const DIALOGUE_REVISION := 7
 const Reply = preload("res://scripts/quests/story_reply.gd")
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/qinglan_departure.json"))
@@ -100,7 +101,15 @@ static func configuration_error() -> String:
 	if not rules is Dictionary or not WorldCalendar.integer_between(rules.get("excellent_seconds"), 1, 60): return "木傀考核优秀用时无效。"
 	if not ContentRegistry._positive_integer(rules.get("training_reward")): return "木傀练功修为奖励无效。"
 	if not ResourceLoader.exists(str(rules.get("training_background","")), "Texture2D"): return "木傀练功底图缺失。"
-	for key: String in ["excellent_line", "timeout_summary", "choice_line", "replay_choice_line", "replay_victory_summary", "replay_timeout_summary", "training_title"]:
+	var tail: Variant = rules.get("fox_intro_tail")
+	if not tail is Dictionary or not tail.get("lines") is Array or not tail.get("line_speakers") is Array or tail.lines.is_empty() or tail.lines.size()!=tail.line_speakers.size(): return "木傀台下对白与说话人不匹配。"
+	for i in tail.lines.size():
+		if not tail.lines[i] is String or tail.lines[i].strip_edges().is_empty() or not data.speakers.has(tail.line_speakers[i]): return "木傀台下对白无效。"
+	var human_tail: Dictionary = rules.get("human_intro_tail",{})
+	if human_tail.get("lines",[]).size()!=tail.lines.size() or human_tail.get("line_speakers",[]).size()!=tail.lines.size(): return "阿璃在考核台下的对白数量不匹配。"
+	for i in tail.lines.size():
+		if not data.speakers.has(human_tail.line_speakers[i]) or human_tail.lines[i].is_empty(): return "阿璃在考核台下的对白无效。"
+	for key: String in ["fox_passed_line", "human_passed_line", "excellent_line", "timeout_summary", "choice_line", "replay_choice_line", "replay_victory_summary", "replay_timeout_summary", "training_title"]:
 		if not rules.get(key) is String or rules[key].strip_edges().is_empty(): return "木傀考核提示缺失。"
 	var peak_ids := {}
 	for peak: Dictionary in data.exploration.peaks:
@@ -165,6 +174,8 @@ static func valid(raw: Variant) -> bool:
 		if not WorldCalendar.integer_between(raw.get(key),0,WorldCalendar.MAX_DAY): return false
 	if not raw.get("location") is Dictionary or not raw.get("done") is Array or not raw.get("token_received") is bool or not raw.get("reward_pending") is bool: return false
 	if raw.has("legacy_dialogue") and (not raw.legacy_dialogue is bool or not raw.legacy_dialogue or not data.legacy_scenes.has(raw.active)): return false
+	if raw.has("trial_with_ali") and (not raw.get("trial_with_fox",false) or raw.trial_with_ali!=true): return false
+	if raw.has("trial_with_fox") and (raw.active!="trial_intro" or not raw.trial_with_fox is bool or not raw.trial_with_fox): return false
 	if raw.has("book_note_mode") and (raw.active!="residence" or raw.has("legacy_dialogue") or raw.book_note_mode not in ["pending","plain","guided"]): return false
 	if raw.has("book_invited") and (not raw.book_invited is bool or not raw.book_invited or "residence" not in raw.done): return false
 	if raw.has("letters_day") and ("letters" not in raw.done or not WorldCalendar.integer_between(raw.letters_day,0,raw.updated_at)): return false
@@ -632,6 +643,13 @@ static func _book_note_mode(state: MapLoadoutState) -> String:
 
 static func _entry(scene: String, saved: Dictionary) -> Dictionary:
 	if saved.get("active","")==scene and saved.get("legacy_dialogue",false): return data.legacy_scenes[scene]
+	# Freeze the variant when the conversation begins, including across reloads.
+	if scene=="trial_intro" and saved.get("trial_with_fox",false):
+		var intro: Dictionary = data.scenes.trial_intro.duplicate(true)
+		for field in ["lines","line_speakers"]:
+			intro[field].pop_back()
+			intro[field].append_array(data.trial_rules.human_intro_tail[field] if saved.get("trial_with_ali",false) else data.trial_rules.fox_intro_tail[field])
+		return intro
 	# Only new arrivals have a mode. Old in-progress conversations keep their last line.
 	if scene=="residence" and saved.has("book_note_mode"):
 		var room: Dictionary = data.scenes.residence.duplicate(true)
@@ -687,8 +705,12 @@ static func event(scene: String, state: MapLoadoutState = null) -> Dictionary:
 			result.lines[index] = result.lines[index].replace("{capacity}",capacity)
 			var notice: Dictionary = result.notices[str(index)]
 			notice.text = notice.text.replace("{capacity}",capacity)
-		if scene=="trial_passed" and state.narrative.flags.get(EXCELLENT_FACT, false):
-			result.lines[1] = data.trial_rules.excellent_line
+		if scene=="trial_passed":
+			if state.narrative.flags.get(EXCELLENT_FACT, false): result.lines[1] = data.trial_rules.excellent_line
+			if Roster.human(state.narrative): result.lines[2] = data.trial_rules.human_passed_line
+			elif Roster.joined(state.narrative,Roster.FOX): result.lines[2] = data.trial_rules.fox_passed_line
+		if scene=="letters" and result.has("after_spring") and "vision" in MountainSideQuests.Ali.saved(state).done:
+			result.lines[-2] = result.after_spring
 		var realm: String = state.registry.get_cultivation(CultivationGrowth.rank_id(state.growth)).name
 		var cultivation := realm+WorldCalendar.chinese_number(int(state.growth.layer))+"层"
 		var names: Array[String] = []
@@ -759,6 +781,9 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.erase("deferred_garden")
 			# Gate arrival is separate from the three independently recorded road observations.
 			if scene=="gate" and "mountain_gate" not in saved.done: saved.done.append("mountain_gate")
+			if scene=="trial_intro" and Roster.joined(next.narrative,Roster.FOX):
+				saved.trial_with_fox = true
+				if Roster.human(next.narrative): saved.trial_with_ali = true
 			if scene=="residence": saved.book_note_mode = _book_note_mode(next)
 			if scene=="mother":
 				saved.accepted_at = WorldCalendar.current_day(next.calendar)
@@ -802,6 +827,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				DialogueConditions.apply_facts(next.narrative,["base.story.qinglanchujie."+entry.step+"_done"])
 				saved.erase("legacy_dialogue")
 				saved.erase("book_note_mode")
+				saved.erase("trial_with_fox")
+				saved.erase("trial_with_ali")
 				saved.active = ""
 				saved.line = 0
 				saved.location = {}

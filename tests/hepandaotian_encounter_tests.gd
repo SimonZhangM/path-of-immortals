@@ -124,6 +124,7 @@ func test_links() -> void:
 		rule[link[2]] = original
 	var bug := enemy("jinsuilinghuang")
 	var sim := duel(bug)
+	check(bug.defense_element == "base.element.fire", "locust defends as fire")
 	var wing := instance(bug,"jinwenhuangchi")
 	for i in 10: sim.t01.forced_rolls.append(.5)
 	sim.advance(3.6)
@@ -132,6 +133,9 @@ func test_links() -> void:
 	check(sim.item_rules.unit(wing).get("combo_advanced",false) and bug.stamina==18, "both kicks, single fee")
 	sim.advance(2.35)
 	check(sim.state.item_runtime[wing].activation_count == 1 and not sim.item_rules.unit(wing).get("combo_advanced",false), "wing at 6.2s and cycle reset")
+	var strikes := sim.drain_events().filter(func(e): return e.kind == "damage")
+	check(strikes.map(func(e): return e.element) == ["base.element.none", "base.element.none", "base.element.fire"], "neutral double kick followed by fire")
+	check(strikes.size() == 3 and strikes[2].item_id.ends_with("_jinwenhuangchi") and strikes[2].at_usec == 6200000 and bug.spirit == 6, "one fire cast and one spirit fee at 6.2s")
 	var miss := enemy("jinsuilinghuang")
 	var other := duel(miss)
 	other.t01.forced_rolls.append(.99)
@@ -181,8 +185,12 @@ func test_links() -> void:
 func test_armor() -> void:
 	var crab := enemy("libeilingxie")
 	var repair := duel(crab)
+	check(crab.defense_element == "base.element.water", "crab defends as water")
+	for i in 12: repair.t01.forced_rolls.append(.5)
 	crab.armor=0
 	repair.advance(9)
+	var waves := repair.drain_events().filter(func(e): return e.kind == "damage" and e.get("item_id") == "base.organ.libeilingxie_lvshasai")
+	check(waves.size() == 1 and waves[0].element == "base.element.water", "sand wave retains water damage")
 	check(crab.armor==5 and crab.spirit==4,"shell and small claw")
 	var boss := enemy("shouheweng")
 	var sim := duel(boss)

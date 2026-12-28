@@ -257,6 +257,12 @@ static func classification_tags(item: ItemData, vertical_book := false, owner_ar
 	if enhancement in [1, 2]: tags.append("强化一次" if enhancement == 1 else "强化二次")
 	return tags.map(func(tag): return classification_caption(str(tag)))
 
+static func _attachment_name(element: String) -> String:
+	return preload("res://scripts/ui/consumable_description.gd").ELEMENTS.get(element.trim_prefix("base.element."), "灵")
+
+static func attachment_label(element: String) -> String:
+	return "余火" if element == "base.element.fire" else "附" + _attachment_name(element)
+
 static func effect_text(item: ItemData) -> String:
 	if item.category == "pill_recipe": return item.combat.get("description","")
 	if item.category in ["pill", "throwable"] and item.rule_version == 1:
@@ -318,7 +324,10 @@ static func effect_text(item: ItemData) -> String:
 				active.append("耗体%s，使敌方%s%s的当前冷却延长%s秒。" % [EffectSystem.number_text(item.stamina_cost), selection, scope, EffectSystem.number_text(effect.seconds)])
 			"prime_item_attack":
 				if effect.has("attached_element"):
-					active.append("命中后，%s衔火%d秒。下次出手附加%d点火伤，火伤不暴击，落空也消耗余火。" % [effect.target_name, effect.duration, effect.value])
+					if effect.attached_element == "base.element.fire":
+						active.append("命中后，%s衔火%d秒。下次出手附加%d点火伤，火伤不暴击，落空也消耗余火。" % [effect.target_name, effect.duration, effect.value])
+					else:
+						active.append("命中后，%s在%s秒内的下一次出手附加%d点%s伤。附伤不暴击，落空也消耗。" % [effect.target_name, EffectSystem.number_text(effect.duration), effect.value, _attachment_name(effect.attached_element)])
 					continue
 				if effect.get("gate") == "hit":
 					active.append("命中后，%s下次出手基础伤害增加%d点。不可叠加，落空也消耗强化。" % [effect.target_name, effect.value])
@@ -345,6 +354,10 @@ static func effect_text(item: ItemData) -> String:
 				var cost := "耗费%s点体力，" % EffectSystem.number_text(item.stamina_cost) if item.stamina_cost > 0 else ""
 				var combo: Dictionary = item.combat.get("multi_hit", {})
 				if combo.is_empty(): active.append("%s对敌方造成%d点%s伤害。" % [cost, effect.value, damage_type])
+				elif combo.has("final_element"):
+					active.append("%s前%d击各造成%d点%s伤，末击造成%d点%s伤。均为%s伤害，间隔%s秒，逐击判定命中，每轮只扣费一次。" % [
+						cost, int(combo.count) - 1, effect.value, _attachment_name(item.element),
+						effect.value, _attachment_name(combo.final_element), damage_type, EffectSystem.number_text(combo.interval)])
 				elif combo.has("armor_cost"):
 					active.append("造成%d点%s伤害。出手时若有至少%d点护甲，消耗%d点护甲，在%s秒后追加%d点伤害，两次独立判定命中。" % [effect.value, damage_type, combo.armor_cost, combo.armor_cost, EffectSystem.number_text(combo.interval), combo.followup_value])
 				else: active.append("%s连续攻击%d次，每次%d点%s伤害，间隔%s秒；每轮仅扣费一次。" % [cost, combo.count, effect.value, damage_type, EffectSystem.number_text(combo.interval)])

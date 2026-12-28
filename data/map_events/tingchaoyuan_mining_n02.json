@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.tingchaoyuan.mining_n02",
+  "type": "gathering",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n02",
+  "trigger": "arrival",
+  "title": "南滩坚石",
+  "item_id": "base.material.jianshi",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-tingchaoyuan-nantanjianshi.png",
+    "description": "潮水淘去细沙，露出带着裂纹的灰白坚石。",
+    "notes": {
+      "base.gathering.mining_shallow": "捡取潮水冲开的\n小块坚石。",
+      "base.gathering.mining_vein": "沿着石纹凿取\n整块坚石。",
+      "base.gathering.mining_deep": "拨开湿沙，开采\n下层的坚石。"
+    }
+  },
+  "reward_prefix": "base.map_reward.tingchaoyuan.mining_n02"
+}

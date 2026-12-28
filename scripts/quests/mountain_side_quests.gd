@@ -12,6 +12,10 @@ const SHEN := "quest.character.xiahuibudaishu"
 const BOAT := "quest.character.yourenjiechuan"
 const CHESS := "quest.character.niangdezhepanqi"
 const PRESCRIPTION := "quest.character.yaofangzhiwai"
+const FoxReturn = preload("res://scripts/quests/fox_return_quest.gd")
+const FOX := FoxReturn.ID
+const Ali = preload("res://scripts/quests/ali_spring_quest.gd")
+const SPRING := Ali.ID
 const CLINIC_RETURN := "base.dialogue.suqinghe.story.return"
 const CLINIC_LETTER := "base.dialogue.suqinghe.story.letter"
 const AMAO_RETURN := "base.story.suqinghe.amao_return"
@@ -20,17 +24,19 @@ const MEAL_VISIT := "base.story.mother.meal_this_visit"
 const CHARACTERS := [QINGHE,YUNSHU,BOAT]
 const QINGHE_MET := "base.story.suqinghe.met_after_return"
 const REVISIT := {QINGHE:"clinic_choice",YUNSHU:"counter_choice"}
-const IDS := [PARCEL,NAME,MARKS,PRESCRIPTION,QINGHE,YUNSHU,GRAIN,SHEN,BOAT,CHESS]
+const IDS := [PARCEL,NAME,MARKS,PRESCRIPTION,QINGHE,YUNSHU,GRAIN,SHEN,BOAT,CHESS,FOX,SPRING]
 const PREFIX := "base.map_event.quest.mountain_sides."
 const XU_KNOWN := "base.story.xuchanghai.name_known"
 static var data: Dictionary = _load_data()
 
 static func _load_data() -> Dictionary:
 	var result: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/mountain_side_stories.json"))
-	for file in ["character_outings","grain_for_flowers","shen_visit","yunshu_boat","mother_chess","qinghe_prescription"]:
+	for file in ["character_outings","grain_for_flowers","shen_visit","yunshu_boat","mother_chess","qinghe_prescription","fox_return"]:
 		var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/"+file+".json"))
 		result.quests.merge(extra.quests)
 		result.speakers.merge(extra.speakers)
+	result.quests.merge(Ali.data.quests)
+	result.speakers.merge(Ali.data.speakers)
 	return result
 
 static func initial() -> Dictionary:
@@ -73,11 +79,13 @@ static func valid(id: String, raw: Variant) -> bool:
 	var def: Dictionary = data.quests[id]
 	var variant: Variant = raw.get("variant", "")
 	if not variant is String or not raw.get("deferred",false) is bool or not raw.get("outing_started",false) is bool: return false
-	if id not in CHARACTERS and id not in [GRAIN,SHEN,PRESCRIPTION]:
+	if id==FOX and not FoxReturn.valid(raw,def): return false
+	if id==SPRING and not Ali.valid(raw,def): return false
+	if id not in CHARACTERS and id not in [GRAIN,SHEN,PRESCRIPTION,FOX,SPRING]:
 		if raw.get("deferred",false) or raw.get("outing_started",false): return false
 		if not variant.is_empty() and (id!=MARKS or raw.active!="compile"): return false
 	if not variant.is_empty() and not def.scenes.get(raw.active,{}).get("variants",{}).has(variant): return false
-	if raw.get("deferred",false) and (raw.active!="invite" or raw.get("outing_started",false)): return false
+	if id not in [FOX,SPRING] and raw.get("deferred",false) and (raw.active!="invite" or raw.get("outing_started",false)): return false
 	if id==CHESS and (raw.done.is_empty() and raw.active.is_empty())!=raw.accepted_location.is_empty(): return false
 	if id in [GRAIN,SHEN,PRESCRIPTION]:
 		if raw.get("outing_started",false): return false
@@ -143,12 +151,15 @@ static func valid(id: String, raw: Variant) -> bool:
 	if raw.location!=scene.location and raw.location not in scene.get("legacy_locations", []): return false
 	if raw.unmet and not scene.has("unmet_lines"): return false
 	var current := event(id,raw.active,raw.unmet,raw.active in sponsored,variant)
+	if id==FOX and raw.active=="settle": FoxReturn.settlement(current,def,raw)
+	if id==SPRING: Ali.adapt(current,raw)
 	var count: int = current.lines.size()
 	if raw.line>=count: return false
 	for req: String in scene.requires:
 		if req not in raw.done: return false
 	var transfer: Dictionary = current.get("transfer",{})
-	if raw.reward_pending and (transfer.is_empty() or raw.line!=transfer.line or raw.active in raw.transfers): return false
+	if raw.reward_pending and not completion_offer(id,raw,current):
+		if transfer.is_empty() or raw.line!=transfer.line or raw.active in raw.transfers: return false
 	# Confirming a transfer records it and advances past its line in the same save.
 	if not transfer.is_empty() and (raw.line>transfer.line)!=(raw.active in raw.transfers): return false
 	return true
@@ -188,6 +199,9 @@ static func valid_companions(quests: Dictionary) -> bool:
 static func configuration_error() -> String:
 	for id: String in IDS:
 		var def: Dictionary = data.quests[id]
+		if id==FOX:
+			var issue := FoxReturn.configuration_error(def,data.speakers)
+			if not issue.is_empty(): return issue
 		if id==SHEN:
 			for field in ["prompt","visit","resume","reinvite_prompt","reinvite","revisit_prompt","revisit"]:
 				var caption: Variant = def.get("door",{}).get(field)
@@ -262,9 +276,10 @@ static func configuration_error() -> String:
 
 static func accepted(state: MapLoadoutState, id: String) -> bool:
 	# A conversation at home leaves a completed memory, never a travel objective.
+	if id==SPRING: return Ali.Roster.human(state.narrative)
 	if id==CHESS: return completed(state,id)
 	if id==BOAT: return story(state,id).outing_started
-	if id in [GRAIN,SHEN,PRESCRIPTION]: return "invite" in story(state,id).done
+	if id in [GRAIN,SHEN,PRESCRIPTION,FOX]: return "invite" in story(state,id).done
 	return not story(state,id).accepted_location.is_empty()
 
 static func completed(state: MapLoadoutState, id: String) -> bool:
@@ -283,6 +298,8 @@ static func available(state: MapLoadoutState, id: String) -> bool:
 	if accepted(state,id): return true
 	if id==NAME and outing_blocked(state,NAME): return false
 	match data.quests[id].gate:
+		"ali_at_pool": return Ali.Roster.joined(state.narrative,Ali.Roster.FOX)
+		FoxReturn.GATE: return FoxReturn.unlocked(state.growth)
 		"settled_home":
 			var chapter := QinglanDepartureQuest.story(state)
 			var home: Dictionary = HomecomingQuest.data.home
@@ -336,6 +353,9 @@ static func _invite_choice(def: Dictionary, variant: String) -> int:
 
 static func choosing(state: MapLoadoutState, id: String) -> bool:
 	var saved := story(state,id)
+	if id==SPRING: return saved.active=="array" and not saved.deferred and saved.line==data.quests[id].scenes.array.choice_line
+	if id==FOX:
+		return not saved.deferred and saved.active in ["invite","settle"] and saved.line==current_event(state,id).get("choice_line",-1)
 	if id in [GRAIN,SHEN,PRESCRIPTION]:
 		return not saved.deferred and saved.line==data.quests[id].scenes.get(saved.active,{}).get("choice_line",-1)
 	return id in CHARACTERS and not saved.deferred and saved.active=="invite" and saved.line==_invite_choice(data.quests[id],saved.variant) and not saved.outing_started
@@ -375,6 +395,7 @@ static func entered_region(state: MapLoadoutState, map_id: String) -> void:
 static func scene_ready(state: MapLoadoutState, id: String, key: String) -> bool:
 	var saved := story(state,id)
 	if key in saved.done or not available(state,id): return false
+	if id==SPRING: return Ali.ready(state,key)
 	if id==PRESCRIPTION and key!="shop":
 		if RiverQuest.doctor_away(state) or outing_away(state,QINGHE) or not _clinic_reunion_clear(state): return false
 		if key=="followup" and not _followup_due(state): return false
@@ -448,6 +469,7 @@ static func interaction(state: MapLoadoutState, map_id: String, point: String, c
 		if not story(state,id).active.is_empty(): continue
 		for key: String in data.quests[id].scenes:
 			var scene: Dictionary = data.quests[id].scenes[key]
+			if id==SPRING and key=="shadow": continue # Only the R39 checkpoint starts this scene.
 			if scene.location!=loc or scene.get("topic_only",false) or (not clicked and (scene.get("optional",false) or scene.get("manual",false))): continue
 			if scene_ready(state,id,key): return {"id":id,"scene":key}
 	return {}
@@ -456,6 +478,11 @@ static func marker_points(state: MapLoadoutState, map_id: String) -> Array[Strin
 	var points: Array[String] = []
 	for id: String in IDS:
 		if id==CHESS: continue
+		if id==SPRING:
+			if map_id==Ali.MAP:
+				var target := Ali.target(state)
+				if not target.is_empty(): points.append(target)
+			continue
 		var saved := story(state,id)
 		if id in [PRESCRIPTION,QINGHE] and saved.deferred and not scene_ready(state,id,"invite"): continue
 		if (id==NAME or id in CHARACTERS) and outing_blocked(state,id): continue
@@ -509,6 +536,8 @@ static func opening_event(state: MapLoadoutState, id: String, key: String) -> Di
 static func current_event(state: MapLoadoutState, id: String) -> Dictionary:
 	var saved := story(state,id)
 	var result := event(id,saved.active,saved.unmet,saved.active in saved.sponsored_transfers,saved.variant)
+	if id==FOX and saved.active=="settle": FoxReturn.settlement(result,data.quests[id],saved)
+	if id==SPRING: Ali.adapt(result,saved,state)
 	if id==SHEN and saved.get("uses_notes",false):
 		for index: String in result.get("notes_lines",{}):
 			result.lines[int(index)] = result.notes_lines[index]
@@ -527,6 +556,15 @@ static func parcel_unit(state: MapLoadoutState) -> String:
 		if entry.item_id==data.quests[PARCEL].item_id and not entry.units.is_empty(): return str(entry.units[0].id)
 	return ""
 
+# An earlier handover and the final thanks can share one scene. Check the
+# resolved lines (including inserted replies) before distinguishing the two.
+static func completion_offer(id: String, saved: Dictionary, scene: Dictionary) -> bool:
+	if saved.line!=scene.lines.size()-1: return false
+	if scene.has("transfer") and saved.active not in saved.transfers: return false
+	var def: Dictionary = data.quests[id]
+	if saved.active==def.final: return completion_experience(id)>0 or def.has("completion_reward")
+	return scene.get("completion_receipt",false) and def.has("completion_reward") and def.final in saved.done
+
 static func transfer_kind(state: MapLoadoutState, id: String) -> String:
 	var saved := story(state,id)
 	return data.quests[id].scenes.get(saved.active,{}).get("transfer",{}).get("kind","")
@@ -543,9 +581,10 @@ static func reward_record(state: MapLoadoutState, id: String) -> Dictionary:
 static func _finish(state: MapLoadoutState, id: String) -> void:
 	var saved := story(state,id)
 	var key: String = saved.active
-	# Credit on the first final line only, in the same candidate save as completion.
+	# Only a confirmed ending credits experience and recruits in the same save.
 	if key==data.quests[id].final and key not in saved.done:
 		CultivationGrowth.award_experience(state.growth,completion_experience(id))
+		if id==FOX: FoxReturn.Roster.recruit(state.narrative,data.quests[id].companion_id)
 	saved.done.append(key)
 	if id==MARKS:
 		for mark: String in data.quests[id].marks:
@@ -566,7 +605,7 @@ static func _finish(state: MapLoadoutState, id: String) -> void:
 	saved.variant = ""
 	saved.deferred = false
 
-static func command(state: MapLoadoutState, path: String, id: String, action: String, key := "") -> String:
+static func command(state: MapLoadoutState, path: String, id: String, action: String, key := "", departure := {}) -> String:
 	if id not in IDS: return "未知支线。"
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
@@ -582,6 +621,11 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 			if saved.active!=key or saved.location!=next.map_location: return "请先完成当前对白。"
 			if not saved.deferred: return ""
 			saved.deferred = false
+			if id==FOX:
+				if key=="settle": FoxReturn.revisit(saved,WorldCalendar.current_day(next.calendar))
+				else:
+					saved.variant = "again"
+					saved.line = 0
 			if id in [GRAIN,BOAT,PRESCRIPTION]: saved.variant = "again"
 			if id==SHEN: saved.variant = "later" if saved.variant in ["again","later"] else "again"
 		if not def.scenes.has(key) or next.map_location!=def.scenes[key].location or not scene_ready(next,id,key): return "当前地点或进度不能开始这段对白。"
@@ -589,6 +633,11 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 		saved.location = next.map_location.duplicate(true)
 		saved.unmet = def.scenes[key].has("unmet_lines") and not xu_known(next)
 		if finishing_scene.is_empty(): saved.variant = _variant(next,id,key)
+		if id==SPRING and key=="shadow":
+			if departure.is_empty(): return "请从潭心青石往回走。"
+			saved.departure = Ali.departure_delta(state,departure)
+		if id==SPRING and key=="array" and saved.line==0 and next.narrative.flags.get(Ali.SEEN,false):
+			saved.line = 1
 		if saved.accepted_location.is_empty():
 			saved.accepted_location = def.accepted_location
 			saved.accepted_at = WorldCalendar.current_day(next.calendar)
@@ -600,8 +649,16 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 		saved.variant = key
 		saved.line += 1
 	elif action in ["agree","defer"]:
-		if not choosing(next,id) or saved.active!="invite" or saved.location!=next.map_location: return "当前没有待回应的邀约。"
-		if action=="defer": saved.deferred = true
+		if not choosing(next,id) or saved.location!=next.map_location: return "当前没有待回应的邀约。"
+		if id==SPRING:
+			if action=="defer":
+				saved.asked = true
+				saved.deferred = true
+			else: saved.line += 1
+		elif id==FOX and saved.active=="settle":
+			FoxReturn.choose(next,saved,def,action=="agree")
+		elif saved.active!="invite": return "当前没有待回应的邀约。"
+		elif action=="defer": saved.deferred = true
 		elif id==PRESCRIPTION and saved.variant=="again":
 			# A Mao is already at the shop. Qinghe renews the offer alone.
 			saved.accepted_at = WorldCalendar.current_day(next.calendar)
@@ -629,17 +686,31 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 			if saved.line==scene.get("reply_line",-1): return "请先接话。"
 			if saved.deferred or choosing(next,id): return "请先回应邀约。"
 			if saved.reward_pending: return ""
+			if id==SPRING:
+				if Ali.battle_ready(next) or Ali.crossing(next): return "请先完成剧情战斗或传送。"
+				if saved.active=="form" and saved.line==scene.name_line:
+					DialogueConditions.apply_facts(next.narrative,[Ali.Roster.HUMAN])
 			DialogueConditions.apply_facts(next.narrative,scene.get("facts_after",{}).get(str(saved.line),[]))
 			if not transfer.is_empty() and saved.line==transfer.line and saved.active not in saved.transfers:
 				saved.reward_pending = true
-			else:
-				if saved.line+1<scene.lines.size(): saved.line += 1
-				else: _finish(next,id)
+			elif saved.line+1<scene.lines.size():
+				saved.line += 1
+			elif completion_offer(id,saved,scene):
+				if def.has("completion_reward") and not next.can_credit_stones(int(def.completion_reward.quantity)): return "灵石数额超出存档可记录的范围。"
+				saved.reward_pending = true
+			elif id!=FOX or saved.active!="settle" or not FoxReturn.continue_settlement(saved):
+				_finish(next,id)
+		elif not saved.reward_pending: return ""
+		elif completion_offer(id,saved,scene):
+			if def.has("completion_reward"):
+				var reward_error := next.add_reward(def.completion_reward)
+				if not reward_error.is_empty(): return reward_error
+			_finish(next,id)
 		else:
-			if not saved.reward_pending: return ""
 			match transfer.kind:
 				"grant_item":
-					if id == GRAIN and next.reward_conflicts(def.item_reward): return "凝露花领取记录不符。按 Esc 可改读存档。"
+					if id in [GRAIN,SPRING] and next.reward_conflicts(def.item_reward):
+						return next.records[def.item_reward.item_id].name+"领取记录不符。按 Esc 可改读存档。"
 					var error := next.add_reward(def.item_reward)
 					if not error.is_empty(): return error
 				"take_item":
@@ -663,11 +734,6 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 			if saved.line+1<current_event(next,id).lines.size(): saved.line += 1
 			else: _finish(next,id)
 	else: return "未知支线指令。"
-	# Commit the thanks together with the final dialogue step; failures publish neither.
-	if action in ["advance","accept"] and story(next,id).active.is_empty() and completed(next,id) and def.has("completion_reward") and not next.has_reward(def.completion_reward.id) and (finishing_scene==def.final or def.scenes.get(finishing_scene,{}).get("completion_receipt",false)):
-		if not next.can_credit_stones(int(def.completion_reward.quantity)): return "灵石数额超出存档可记录的范围。"
-		var reward_error := next.add_reward(def.completion_reward)
-		if not reward_error.is_empty(): return reward_error
 	# An optional return must not move the completion date or re-lock itself.
 	if id!=SHEN or not completed(state,id):
 		story(next,id).updated_at = WorldCalendar.current_day(next.calendar)
@@ -680,7 +746,10 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
 	error = state.restore(next.snapshot())
-	if error.is_empty(): preload("res://scripts/entry/save_checkpoints.gd").after_action(next,path,"mountain_side_story")
+	# Keep the pool departure slot through the ambush and the immediate return dialogue.
+	var preserve_departure := id==SPRING and (key if action=="begin" else finishing_scene) in ["shadow","mirror","vision"]
+	if error.is_empty() and not preserve_departure:
+		preload("res://scripts/entry/save_checkpoints.gd").after_action(next,path,"mountain_side_story")
 	return error
 
 static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> Dictionary:
@@ -690,6 +759,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	var def: Dictionary = data.quests[id]
 	result.merge(saved,true)
 	result.people = def.people.duplicate(true)
+	if id==FOX and "search" in saved.done: result.people.append_array(def.revealed_people.duplicate(true))
 	if id==NAME and "confront" not in saved.done and not state.narrative.flags.get("base.story.luxingyuan.name_known",false):
 		for person: Dictionary in result.people:
 			if person.get("id","")=="base.npc.luxingyuan":
@@ -715,10 +785,14 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		result.objectives.append({"id":"explore","text":"留心各地的新刻痕，\n记录并请教当地人","completed":false,"show_count":false,"targets":[],"illustration":def.record_art.journal})
 	else:
 		result.stage_id = "completed" if completed(state,id) else "active"
-		for key: String in def.scenes:
+		if id==SPRING: Ali.objectives(state,result)
+		for key: String in ([] if id==SPRING else def.scenes):
 			var scene: Dictionary = def.scenes[key]
 			if scene.get("optional",false) or scene.get("hide_objective",false): continue
 			if scene.get("completion_receipt",false) and (not completed(state,id) or state.has_reward(def.completion_reward.id)): continue
+			if id==FOX and key=="settle" and not FoxReturn.payment_visible(saved,def):
+				result.has_locked_next = true
+				continue
 			if key not in saved.done and not scene_ready(state,id,key):
 				result.has_locked_next = true
 				continue
@@ -747,7 +821,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		if id==SHEN and result.stage_id=="completed":
 			if saved.uses_notes: result.introductions.completed = def.notes_summary
 			result.summary = result.introductions.completed
-		if id in [PARCEL,NAME,MARKS,QINGHE,BOAT,CHESS,PRESCRIPTION] and result.stage_id=="completed":
+		if id in [PARCEL,NAME,MARKS,QINGHE,BOAT,CHESS,PRESCRIPTION,FOX,SPRING] and result.stage_id=="completed":
 			result.summary = def.get("completed_summary",result.introductions.get("completed",def.get("completed_text",def.summary)))
 		if id==GRAIN:
 			if "observe" in saved.done: result.introductions.active = result.introductions.observed
@@ -756,6 +830,9 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 			for row: Dictionary in result.objectives:
 				if not row.completed: pending.append(row.text)
 			var intro: String = def.summary
+			if id==FOX and ("settle" in saved.done or saved.deferred or saved.get("payment_step","").begins_with("revisit.")):
+				intro = def.home_summary if "settle" in saved.done else def.waiting_summary
+				result.summary = intro
 			if id==PARCEL and "meet" in saved.done:
 				intro = def.get("parcel_summary" if "parcel" in saved.transfers else "report_summary",def.summary)
 				result.summary = intro
@@ -771,13 +848,14 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 				result.summary = intro
 			result.introductions.active = intro if pending.is_empty() else intro+"\n\n当前："+"；".join(pending)
 	var map_id := "base.map.quyu.qingshizhen" if id in CHARACTERS or id==NAME else "base.map.quyu.qinglanshandao"
-	if id in [GRAIN,SHEN,PRESCRIPTION]: map_id = def.scenes.invite.location.map_id
+	if id in [GRAIN,SHEN,PRESCRIPTION,FOX]: map_id = def.scenes.invite.location.map_id
 	if id==CHESS: map_id = def.scenes.door.location.map_id
+	if id==SPRING: map_id = Ali.SHRINE if "array" in saved.done else Ali.MAP
 	for row: Dictionary in result.objectives:
 		if not row.completed and not row.targets.is_empty():
 			map_id = row.targets[0].map_id
 			break
-	var map_names := {"base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道","base.map.quyu.qingshihewan":"青石河湾","base.map.quyu.qinglanzong":"青岚宗","base.map.quyu.diecuifeng":"叠翠峰","base.map.quyu.qingheyuan":"青禾原"}
+	var map_names := {Ali.MAP:"碧落灵渊",Ali.SHRINE:"无名旧祠","base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道","base.map.quyu.qingshihewan":"青石河湾","base.map.quyu.qinglanzong":"青岚宗","base.map.quyu.diecuifeng":"叠翠峰","base.map.quyu.qingheyuan":"青禾原"}
 	var region := map_id.trim_prefix("base.map.quyu.")
 	var image_region := "qingheshiwan" if region == "qingshihewan" else region
 	var suffix := ".webp" if image_region == "wumingjiuci" else ".png"

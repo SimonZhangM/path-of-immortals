@@ -265,15 +265,16 @@ func _ready() -> void:
 	next_button = _hotspot("下一页", Rect2(PAGER_CENTER + ARROW_OFFSET - Vector2(24, 24), Vector2(48, 48)))
 	previous_button.pressed.connect(func(): show_page(page_index - 1))
 	next_button.pressed.connect(func(): show_page(page_index + 1))
-	close_button = _hotspot("关闭操作说明", Rect2(1307, 14, 59, 55))
+	close_button = _hotspot("关闭操作说明", Rect2(1307, 14, 59, 55), false)
 	close_button.pressed.connect(closed.emit)
 	resized.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 	_layout()
 	show_page(start_index)
 
-func _hotspot(title: String, rect: Rect2) -> Button:
+func _hotspot(title: String, rect: Rect2, turns_page := true) -> Button:
 	var button := Button.new()
+	button.set_meta(UiButtonAudio.SILENT_CLICK, turns_page)
 	button.accessibility_name = title
 	button.focus_mode = Control.FOCUS_NONE
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -292,6 +293,8 @@ func _hotspot(title: String, rect: Rect2) -> Button:
 func show_page(index: int) -> void:
 	if index < 0 or index >= pages.size() or index == page_index:
 		return
+	if page_index >= 0 and is_visible_in_tree():
+		get_node("/root/UiButtonAudio").play_cue(&"page")
 	page_index = index
 	canvas.configure(index)
 	previous_button.disabled = index == 0

@@ -1,0 +1,46 @@
+{
+  "id": "base.organ.jianfenglingyan_huifengyi",
+  "name": "回风翼",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "法器部件"
+  ],
+  "size": [
+    2,
+    2
+  ],
+  "icon": "res://assets/item-enemy-jianfenglingyan-huifengyi.png",
+  "cooldown": 6,
+  "stamina_cost": 0,
+  "spirit_cost": 3,
+  "rule_version": 1,
+  "element": "base.element.wind",
+  "armor_capacity": 0,
+  "combat": {
+    "followup_label": "回刃",
+    "source_location": "听潮原三种炼气初期灵物 2026-12-26",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "燕回风",
+    "hit_chance": 0.95,
+    "physical_attack": false,
+    "multi_hit": {
+      "count": 2,
+      "interval": 0.8
+    }
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 7,
+      "damage_type": "法术型"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.feather"
+  ]
+}

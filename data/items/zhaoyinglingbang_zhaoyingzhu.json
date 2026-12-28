@@ -20,6 +20,7 @@
   "element": "base.element.water",
   "armor_capacity": 0,
   "combat": {
+    "followup_label": "追珠",
     "source_location": "盘根幽窟灵物设计 2026-12-17",
     "art_outline_px": 1,
     "waste_on_insufficient": true,

@@ -18,11 +18,21 @@ const V1_MISSING_ENEMIES := [
 const LIMIT := 9000000000000000
 static var _data: Dictionary = {}
 
+static func _read_catalog() -> Dictionary:
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
+	return parsed if parsed is Dictionary else {}
+
 static func catalog() -> Dictionary:
-	if _data.is_empty():
-		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-		if parsed is Dictionary: _data = parsed
+	if _data.is_empty(): _data = _read_catalog()
 	return _data
+
+static func refresh_for_registry(registry: ContentRegistry) -> String:
+	# A battle reloads enemy files even when its parent map is still running.
+	# Publish the matching catalog only after it passes every registry check.
+	var fresh := _read_catalog()
+	var error := registry_error(registry, fresh)
+	if error.is_empty(): _data = fresh
+	return error
 
 static func enemy_species(enemy_id: String) -> String:
 	return catalog().enemy_rules.get(enemy_id, {}).get("species", enemy_id)
@@ -30,8 +40,7 @@ static func enemy_species(enemy_id: String) -> String:
 static func integer(v: Variant, maximum := LIMIT) -> bool:
 	return (v is int or v is float) and is_finite(float(v)) and v >= 0 and v <= maximum and float(v) == floorf(float(v))
 
-static func validation_error(data: Dictionary = {}) -> String:
-	if data.is_empty(): data = catalog()
+static func validation_error(data: Dictionary = catalog()) -> String:
 	if data.get("version") != 1 or not data.get("entries") is Array: return "成就目录格式无效。"
 	var ids := {}
 	for row: Variant in data.entries:
@@ -60,15 +69,15 @@ static func validation_error(data: Dictionary = {}) -> String:
 		if not rule.get("counts") is bool or not rule.get("can_attack") is bool or not rule.get("species") is String or rule.species.is_empty(): return "成就敌人统计规则无效。"
 	return ""
 
-static func registry_error(registry: ContentRegistry) -> String:
-	var error := validation_error()
+static func registry_error(registry: ContentRegistry, data: Dictionary = catalog()) -> String:
+	var error := validation_error(data)
 	if not error.is_empty(): return error
-	for id: String in catalog().book_ids:
+	for id: String in data.book_ids:
 		if not registry.library.books.has(id): return "成就引用未知功法："+id
-	for id: String in catalog().enemy_rules:
+	for id: String in data.enemy_rules:
 		if not registry.has_enemy(id): return "成就引用未知敌人："+id
 	for id: String in registry.enemy_ids():
-		if not catalog().enemy_rules.has(id): return "敌人缺少成就统计规则："+id
+		if not data.enemy_rules.has(id): return "敌人缺少成就统计规则："+id
 	return ""
 
 static func initial() -> Dictionary:

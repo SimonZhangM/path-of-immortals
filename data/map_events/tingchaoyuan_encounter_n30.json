@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.tingchaoyuan.encounter_n30",
+  "type": "encounter",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n30",
+  "trigger": "arrival",
+  "title": "斜松风径",
+  "description": "斜松的枝头轻轻一弹，剪风灵燕顺风俯冲，贴着草地疾掠而来。",
+  "presentation": {
+    "illustration": "res://assets/battle-tingchaoyuan-06-N30.png"
+  },
+  "enemy_id": "base.enemy.jianfenglingyan",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

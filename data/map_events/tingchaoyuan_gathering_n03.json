@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.tingchaoyuan.gathering_n03",
+  "type": "gathering",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n03",
+  "trigger": "arrival",
+  "title": "花下凝露",
+  "item_id": "base.material.ningluhua",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-tingchaoyuan-huaxianinglu.png",
+    "description": "白花树下，凝露花的瓣尖挂着一滴清露。",
+    "notes": {
+      "base.gathering.quick": "摘取外侧几朵\n凝露花。",
+      "base.gathering.careful": "轻托花萼，采下\n带露的花朵。",
+      "base.gathering.deep": "拨开枝叶，细寻\n阴处的凝露花。"
+    }
+  },
+  "reward_prefix": "base.map_reward.tingchaoyuan.gathering_n03"
+}

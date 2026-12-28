@@ -1,0 +1,42 @@
+{
+  "id": "base.organ.renweiyanxi_wanweiren",
+  "name": "弯尾刃",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "武器部件"
+  ],
+  "size": [
+    1,
+    3
+  ],
+  "icon": "res://assets/item-enemy-renweiyanxi-wanweiren.png",
+  "cooldown": 4.6,
+  "stamina_cost": 2,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "横尾斩",
+    "hit_chance": 0.9,
+    "physical_attack": true
+  },
+  "effects": [
+    {
+      "trigger": "on_activate",
+      "effect": "damage",
+      "value": 15,
+      "damage_type": "斩击"
+    }
+  ],
+  "material_tags": [
+    "base.material_type.bone",
+    "base.material_type.scales"
+  ]
+}

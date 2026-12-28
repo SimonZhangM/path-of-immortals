@@ -3,6 +3,7 @@
   "name": "苔背石灵",
   "art_profile": "base.enemy.taibeishiling",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.earth",
   "cultivation_stage": "初期",
   "max_hp": 92,
   "max_stamina": 32,
@@ -65,8 +66,8 @@
     "category_label": "岩土灵物",
     "description": "苔岩凝成的石灵，厚重岩壳上覆着斑驳青苔，迈步时碎石簌落。挥动石拳与岩棘攻击，聚土修补受损护甲。",
     "traits": [
-      "厚甲",
-      "聚土修甲"
+      "石拳岩棘",
+      "聚土补甲"
     ],
     "battle_background": "res://assets/battle-diecuifeng-taibeishiling.webp"
   },

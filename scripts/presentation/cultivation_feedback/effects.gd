@@ -225,7 +225,7 @@ func _update_surface() -> void:
 		behind.hide()
 		front.hide()
 	visible = not (map.is_inventory_open() or map.is_system_menu_open() or map.is_save_browser_open()
-		or map.is_character_open() or map.is_technique_open() or map.is_world_map_open() or map.is_task_open())
+		or map.is_character_open() or map.is_companion_open() or map.is_technique_open() or map.is_world_map_open() or map.is_task_open())
 	if not board: behind.visible = visible
 	_layout_effect()
 	if text_only: p = Vector2(viewport_extent.x*0.5,viewport_extent.y*0.5)

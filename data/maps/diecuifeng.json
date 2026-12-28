@@ -8,6 +8,200 @@
   "music": [
     "res://assets/bgm-diecuifeng-qinglanshandao.mp3"
   ],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/peak-canopy.ogg", "gain_db": -16.3},
+      {"loop": "res://assets/ambience/peak-ridge.ogg", "gain_db": -15.1},
+      {"loop": "res://assets/ambience/peak-leaves.ogg", "gain_db": -17.9},
+      {"loop": "res://assets/ambience/peak-brook.ogg", "gain_db": -15.1},
+      {"loop": "res://assets/ambience/peak-steps.ogg", "gain_db": -14.8},
+      {"loop": "res://assets/ambience/peak-pond.ogg", "gain_db": -16.4}
+    ],
+    "point_levels": {
+      "base.map.quyu.diecuifeng.point.n01": [0.76, 0.13, 0.52, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n02": [0.82, 0.1, 0.55, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n03": [0.7, 0.18, 0.34, 0.28, 0.13, 0.0],
+      "base.map.quyu.diecuifeng.point.n04": [0.48, 0.15, 0.27, 0.8, 0.36, 0.25],
+      "base.map.quyu.diecuifeng.point.n05": [0.7, 0.13, 0.59, 0.35, 0.32, 0.17],
+      "base.map.quyu.diecuifeng.point.n06": [0.84, 0.08, 0.89, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n07": [0.48, 0.09, 0.41, 0.76, 0.95, 0.31],
+      "base.map.quyu.diecuifeng.point.n08": [0.68, 0.06, 0.84, 0.3, 0.65, 0.55],
+      "base.map.quyu.diecuifeng.point.n09": [0.73, 0.08, 0.41, 0.38, 0.22, 0.0],
+      "base.map.quyu.diecuifeng.point.n10": [0.62, 0.16, 0.4, 0.44, 0.24, 0.0],
+      "base.map.quyu.diecuifeng.point.n11": [0.94, 0.03, 0.91, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n12": [0.7, 0.27, 0.5, 0.1, 0.05, 0.0],
+      "base.map.quyu.diecuifeng.point.n13": [0.79, 0.22, 0.73, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n14": [0.64, 0.68, 0.42, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n15": [0.82, 0.09, 1.0, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n16": [0.58, 1.0, 0.24, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n17": [0.67, 0.32, 0.35, 0.07, 0.04, 0.0],
+      "base.map.quyu.diecuifeng.point.n18": [0.73, 0.29, 0.57, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n19": [0.63, 0.31, 0.4, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n20": [0.7, 0.2, 0.47, 0.14, 0.08, 0.0],
+      "base.map.quyu.diecuifeng.point.n21": [0.8, 0.04, 0.83, 0.0, 0.13, 0.57],
+      "base.map.quyu.diecuifeng.point.n22": [0.54, 0.1, 0.55, 0.94, 0.62, 0.0],
+      "base.map.quyu.diecuifeng.point.n23": [0.76, 0.06, 0.47, 0.0, 0.15, 0.54],
+      "base.map.quyu.diecuifeng.point.n24": [0.57, 0.03, 0.44, 0.0, 0.36, 1.0],
+      "base.map.quyu.diecuifeng.point.n25": [0.71, 0.27, 0.38, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n26": [0.61, 0.48, 0.38, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n27": [0.76, 0.1, 0.9, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n28": [0.75, 0.32, 0.62, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n29": [0.78, 0.25, 0.7, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n30": [0.84, 0.09, 0.96, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n31": [0.8, 0.37, 0.78, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n32": [0.66, 0.76, 0.32, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n33": [0.72, 0.31, 0.47, 0.0, 0.0, 0.0],
+      "base.map.quyu.diecuifeng.point.n34": [0.78, 0.18, 0.55, 0.0, 0.0, 0.0]
+    },
+    "route_peaks": {
+      "base.map.quyu.diecuifeng.route.r01": {"at": 0.37, "levels": [0.93, 0.07, 0.85, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r02": {"at": 0.54, "levels": [0.63, 0.27, 0.34, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r03": {"at": 0.65, "levels": [0.59, 0.14, 0.26, 0.53, 0.31, 0.0]},
+      "base.map.quyu.diecuifeng.route.r04": {"at": 0.48, "levels": [0.92, 0.05, 0.87, 0.22, 0.1, 0.0]},
+      "base.map.quyu.diecuifeng.route.r05": {"at": 0.35, "levels": [0.61, 0.11, 0.58, 0.44, 0.48, 0.68]},
+      "base.map.quyu.diecuifeng.route.r06": {"at": 0.19, "levels": [0.38, 0.2, 0.13, 1.0, 0.46, 0.16]},
+      "base.map.quyu.diecuifeng.route.r07": {"at": 0.49, "levels": [0.8, 0.08, 0.96, 0.06, 0.05, 0.0]},
+      "base.map.quyu.diecuifeng.route.r08": {"at": 0.65, "levels": [0.56, 0.08, 0.42, 0.56, 0.59, 0.27]},
+      "base.map.quyu.diecuifeng.route.r09": {"at": 0.5, "levels": [0.65, 0.13, 0.36, 0.22, 0.15, 0.0]},
+      "base.map.quyu.diecuifeng.route.r10": {"at": 0.34, "levels": [0.45, 0.09, 0.25, 0.66, 1.0, 0.47]},
+      "base.map.quyu.diecuifeng.route.r11": {"at": 0.57, "levels": [0.6, 0.13, 0.27, 0.61, 0.36, 0.0]},
+      "base.map.quyu.diecuifeng.route.r12": {"at": 0.72, "levels": [0.92, 0.04, 1.0, 0.07, 0.04, 0.0]},
+      "base.map.quyu.diecuifeng.route.r13": {"at": 0.32, "levels": [0.73, 0.15, 0.5, 0.38, 0.21, 0.0]},
+      "base.map.quyu.diecuifeng.route.r15": {"at": 0.6, "levels": [0.65, 0.39, 0.49, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r16": {"at": 0.51, "levels": [0.61, 0.59, 0.32, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r17": {"at": 0.53, "levels": [0.6, 0.8, 0.25, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r18": {"at": 0.55, "levels": [0.74, 0.22, 0.68, 0.15, 0.08, 0.0]},
+      "base.map.quyu.diecuifeng.route.r22": {"at": 0.5, "levels": [0.81, 0.16, 0.68, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r23": {"at": 0.51, "levels": [0.96, 0.06, 0.92, 0.0, 0.0, 0.05]},
+      "base.map.quyu.diecuifeng.route.r24": {"at": 0.43, "levels": [0.67, 0.19, 0.36, 0.49, 0.33, 0.0]},
+      "base.map.quyu.diecuifeng.route.r25": {"at": 0.47, "levels": [0.72, 0.04, 0.64, 0.0, 0.16, 0.68]},
+      "base.map.quyu.diecuifeng.route.r26": {"at": 0.55, "levels": [0.63, 0.04, 0.36, 0.0, 0.23, 0.87]},
+      "base.map.quyu.diecuifeng.route.r27": {"at": 0.47, "levels": [0.86, 0.11, 0.89, 0.0, 0.0, 0.1]},
+      "base.map.quyu.diecuifeng.route.r28": {"at": 0.58, "levels": [0.74, 0.23, 0.53, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r31": {"at": 0.48, "levels": [0.63, 0.54, 0.31, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r32": {"at": 0.44, "levels": [0.67, 0.35, 0.56, 0.0, 0.0, 0.0]},
+      "base.map.quyu.diecuifeng.route.r35": {"at": 0.54, "levels": [0.66, 0.37, 0.34, 0.0, 0.0, 0.0]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.diecuifeng.point.n01": 0.91,
+          "base.map.quyu.diecuifeng.point.n02": 0.59,
+          "base.map.quyu.diecuifeng.point.n34": 0.87,
+          "base.map.quyu.diecuifeng.point.n06": 0.84,
+          "base.map.quyu.diecuifeng.point.n09": 0.66,
+          "base.map.quyu.diecuifeng.point.n11": 1.0,
+          "base.map.quyu.diecuifeng.point.n13": 0.88,
+          "base.map.quyu.diecuifeng.point.n15": 0.96
+        },
+        "delay": [
+          1.8,
+          3.6
+        ],
+        "cooldown": [
+          78,
+          121
+        ],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/peak-bird-1.wav",
+            "gain_db": -16.4
+          },
+          {
+            "file": "res://assets/ambience/peak-bird-2.wav",
+            "gain_db": -14.9
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.diecuifeng.point.n21": 0.72,
+          "base.map.quyu.diecuifeng.point.n23": 0.91,
+          "base.map.quyu.diecuifeng.point.n24": 0.98
+        },
+        "delay": [
+          2.6,
+          4.4
+        ],
+        "cooldown": [
+          83,
+          132
+        ],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/peak-bird-3.wav",
+            "gain_db": -14.2
+          },
+          {
+            "file": "res://assets/ambience/peak-bird-4.wav",
+            "gain_db": -15.2
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.diecuifeng.point.n17": 0.67,
+          "base.map.quyu.diecuifeng.point.n19": 0.62,
+          "base.map.quyu.diecuifeng.point.n25": 0.57,
+          "base.map.quyu.diecuifeng.point.n27": 0.82,
+          "base.map.quyu.diecuifeng.point.n28": 0.74,
+          "base.map.quyu.diecuifeng.point.n29": 0.83,
+          "base.map.quyu.diecuifeng.point.n30": 1.0,
+          "base.map.quyu.diecuifeng.point.n31": 0.84,
+          "base.map.quyu.diecuifeng.point.n33": 0.63
+        },
+        "delay": [
+          2.2,
+          4.3
+        ],
+        "cooldown": [
+          72,
+          110
+        ],
+        "threshold": 0.5,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/peak-bird-5.wav",
+            "gain_db": -14.7
+          },
+          {
+            "file": "res://assets/ambience/peak-bird-6.wav",
+            "gain_db": -15.8
+          }
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.diecuifeng.point.n18": 1.0
+        },
+        "delay": [
+          3.6,
+          6.4
+        ],
+        "cooldown": [
+          110,
+          175
+        ],
+        "threshold": 0.85,
+        "stationary": true,
+        "calls": [
+          {
+            "file": "res://assets/ambience/peak-deer-1.wav",
+            "gain_db": -12.8
+          },
+          {
+            "file": "res://assets/ambience/peak-deer-2.wav",
+            "gain_db": -12.8
+          }
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-diecuifeng.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [

@@ -1,0 +1,87 @@
+{
+  "id": "base.enemy.tanyingmuqiu",
+  "name": "潭影木虬",
+  "art_profile": "base.enemy.tanyingmuqiu",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "中期",
+  "max_hp": 126,
+  "max_stamina": 46,
+  "max_spirit": 36,
+  "innate_armor_type": "灵甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.tanyingmuqiu_liuyewei",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.tanyingmuqiu_yumulin",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.tanyingmuqiu_yingtanjiao",
+      "cell": [
+        0,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.tanyingmuqiu_yinluqiuxu",
+      "cell": [
+        2,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.tanyingmuqiu_fuchunya",
+      "cell": [
+        2,
+        3
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.tanyingmuqiu_liuyewei",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.tanyingmuqiu_yumulin",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.tanyingmuqiu_yingtanjiao",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.tanyingmuqiu_yinluqiuxu",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气中期",
+    "category_label": "草木灵物首领",
+    "description": "潭边一截垂根在水里映出一对分叉的角。潭影木虬从根须间探出头来，额角抽芽，潭底的倒影也跟着生出一道青枝。",
+    "traits": [
+      "潭影双生",
+      "枯枝回春"
+    ],
+    "battle_background": "res://assets/battle-biluolingyuan-tanyingmuqiu.png"
+  },
+  "element": "base.element.wood",
+  "battle_role": "boss",
+  "progression_rewards": {
+    "cultivation": 64,
+    "experience": 13
+  }
+}

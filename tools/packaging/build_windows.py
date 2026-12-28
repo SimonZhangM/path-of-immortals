@@ -18,6 +18,7 @@ START_SCENE = "res://scenes/entry/start_menu.tscn"
 DUMMY_PATH = "data/enemies/test_dummy.json"
 DUMMY_ID = "base.test.dummy"
 REQUIRED_LICENSES = (
+    "Audio-Credits.txt",
     "Godot-COPYRIGHT.txt",
     "Godot-LICENSE.txt",
     "HarmonyOS-Sans-LICENSE.txt",
@@ -25,6 +26,7 @@ REQUIRED_LICENSES = (
 )
 EXCLUDED_RUNTIME_FILES = (
     DUMMY_PATH,
+    "assets/victory-song2.mp3",
     "scenes/main/cultivation_preview.tscn",
     "scenes/maps/gathering_preview.tscn",
     "scripts/map/map_gathering_preview.gd",

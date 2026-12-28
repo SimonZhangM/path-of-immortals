@@ -65,7 +65,7 @@ func _process(_delta: float) -> void:
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree(): return
 	if map.is_changing_realm(): return
 	if not map.startup_error.is_empty() or map.event_state.is_active(): return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	if map.is_map_panel_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	set_process(false)
 	var saved: Dictionary = model.story(map.loadout)
 	if model==QuestStory and saved.wake_pending and map.definition.id==model.data.home.map_id and map.travel.current_node_id==model.data.home.point_id:
@@ -92,7 +92,7 @@ func _idle_finished() -> void:
 	waiting_idle = false
 	if not is_instance_valid(map) or not map._location_active or not map.is_visible_in_tree() or not map.startup_error.is_empty() or MapPresentation.transitioning:
 		return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open():
+	if map.is_map_panel_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open():
 		if map.event_state.active_id == model.PREFIX + "wake" and map.event_state.phase == "quest_idle":
 			map.event_state.active_id = ""
 			map.event_state.phase = ""
@@ -198,7 +198,10 @@ func present() -> void:
 			var event: Dictionary = _event(saved.active)
 			map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			var handover: bool = model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout)
-			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
+			if model==FishingNetQuest and saved.active=="returning" and not handover:
+				map.reward_dialog.present_completion(record,false)
+			else:
+				map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 			map.reward_dialog.card.loadout = map.loadout
 			map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 			if handover and FishingNetQuest.net_unit(map.loadout).is_empty():
@@ -206,7 +209,7 @@ func present() -> void:
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回取网"
 		else:
 			map.dialogue.dismiss()
-			map.reward_dialog.present(record,"灵石")
+			map.reward_dialog.present_completion(record)
 			if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty():
 				map.reward_dialog.error_label.text = "行囊中需要苦艾叶、溪露苔各三株。备齐后再来找叶伯。"
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
@@ -288,7 +291,7 @@ func accept_reward() -> void:
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	if action=="accept": map.reward_dialog.pick_sound.play()
+	if action=="accept": map.reward_dialog.play_transfer_pick()
 	map.reward_dialog.hide()
 	if model.story(map.loadout).active.is_empty(): finish()
 	else: present()

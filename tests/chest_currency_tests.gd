@@ -47,10 +47,16 @@ func run() -> void:
 	map._ensure_event_views()
 	map.event_state.active_id = base_event.id
 	map.event_state._active_snapshot = Rewards.current_event(map.loadout,base_event)
-	map.event_state.phase = "chest"
+	map.event_state.phase = "chest_observation"
 	map.travel.paused = true
-	map._show_chest_choices(map.event_state.active_event())
+	map.chest_observation_dialog.present(map.event_state.active_event())
+	var opening := []
+	var audio := root.get_node("UiButtonAudio")
+	audio.cue_played.connect(func(kind): opening.append(kind))
+	audio.click_played.connect(func(): opening.append(&"click"))
+	map.chest_observation_dialog.open_button.pressed.emit()
 	await settle()
+	check(opening == [&"chest"], "opening the persisted offer plays the latch once without a second click")
 	if not all_events.is_empty():
 		for event: Dictionary in all_events:
 			var shown := event.duplicate(true)

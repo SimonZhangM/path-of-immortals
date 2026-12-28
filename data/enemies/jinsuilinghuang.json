@@ -77,13 +77,13 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "虫豸灵兽",
-    "description": "青背藏在稻浪里，两根触须细如稻芒。后足接连蹬出，若两击都中，金翅便会更快振起。",
+    "description": "青背隐在稻浪里，两根触须细如稻芒。金翅在日头下蓄热，振翅时抖出一束火芒。若后足两蹬都中，火芒便来得更快。",
     "traits": [
       "双蹬连击",
       "鸣翅催芒"
     ],
     "battle_background": "res://assets/battle-hepandaotian-jinsuilinghuang.png"
   },
-  "element": "base.element.metal",
+  "element": "base.element.fire",
   "battle_role": "ordinary"
 }

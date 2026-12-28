@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.biluolingyuan.gathering_n03",
+  "type": "gathering",
+  "point_id": "base.map.quyu.biluolingyuan.point.n03",
+  "trigger": "arrival",
+  "title": "瀑下藤果",
+  "item_id": "base.material.fuzhangguo",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-biluolingyuan-puxiatengguo.png",
+    "description": "细瀑旁藤叶交叠，叶下藏着几串饱满的伏瘴果。",
+    "notes": {
+      "base.gathering.quick": "摘取藤梢上的\n伏瘴果。",
+      "base.gathering.careful": "托起枝藤，\n摘下成熟的果串。",
+      "base.gathering.deep": "沿着藤蔓细找\n石隙深处的果实。"
+    }
+  },
+  "reward_prefix": "base.map_reward.biluolingyuan.gathering_n03"
+}

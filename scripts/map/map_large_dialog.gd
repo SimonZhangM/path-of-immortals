@@ -8,12 +8,16 @@ const DISPLAY_SCALE := 1.1
 const ILLUSTRATION_ORIGIN := Vector2(76,82)
 const ILLUSTRATION_HEIGHT := 747.0
 
+var scenery_preview: Callable
+
 static func framed_illustration_rect(texture: Texture2D) -> Rect2:
 	var width := ILLUSTRATION_HEIGHT * texture.get_size().aspect() if texture != null else 0.0
 	return Rect2(ILLUSTRATION_ORIGIN, Vector2(width, ILLUSTRATION_HEIGHT))
 
 # Responsive panels read this source rectangle again on each viewport resize.
-static func bind_framed_illustration(image: TextureRect, texture: Texture2D) -> void:
+func bind_framed_illustration(image: TextureRect, texture: Texture2D) -> void:
+	if texture == null and scenery_preview.is_valid():
+		texture = scenery_preview.call()
 	image.texture = texture
 	image.set_meta("source_rect", framed_illustration_rect(texture))
 

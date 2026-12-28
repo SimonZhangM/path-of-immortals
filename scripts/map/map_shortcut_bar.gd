@@ -4,6 +4,21 @@ signal entry_requested(action: String)
 signal collapsed_changed(collapsed: bool)
 const State = preload("res://scripts/map/map_shortcut_state.gd")
 const RoundButton = preload("res://scripts/map/map_shortcut_button.gd")
+class BagGlow extends "res://scripts/map/map_header_feedback.gd":
+	const GAIN := {"seed":1.781, "plus":true, "power":1.0}
+	var elapsed := 0.0
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		if elapsed >= GAIN_SPAN:
+			queue_free()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		# Use the header's gold gain trail in the button's local coordinates.
+		draw_balance(Vector2.ZERO, 5, GAIN, elapsed / GAIN_SPAN)
+
 var buttons: Dictionary = {}
 var toggle_button: Button
 var tooltip: Control
@@ -14,6 +29,8 @@ var _visible_ids: Array = []
 var _motion: Tween
 var _animating := false
 var _interactive := true
+var _particles_enabled := true
+var _bag_glow: BagGlow
 
 func _ready() -> void:
 	name="MapShortcutBar"
@@ -39,8 +56,30 @@ func _ready() -> void:
 	add_child(tooltip)
 	resized.connect(_layout)
 	visibility_changed.connect(func():
-		if not is_visible_in_tree(): dismiss_hint())
+		if not is_visible_in_tree():
+			dismiss_hint()
+			_stop_bag_glow())
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", _toggle_particles)
 	_layout()
+
+func _toggle_particles(enabled: bool) -> void:
+	_particles_enabled = enabled
+	if not enabled: _stop_bag_glow()
+
+func _stop_bag_glow() -> void:
+	if is_instance_valid(_bag_glow):
+		_bag_glow.hide()
+		_bag_glow.queue_free()
+
+func play_bag_reward() -> void:
+	var button: Control = buttons.get("base.map_shortcut.bag")
+	if not _particles_enabled or collapsed or button == null or not button.is_visible_in_tree(): return
+	_stop_bag_glow()
+	_bag_glow = BagGlow.new()
+	_bag_glow.name = "QuestBagGlow"
+	_bag_glow.position = button.size * 0.5
+	_bag_glow.scale = Vector2(1.45, 1.85)
+	button.add_child(_bag_glow)
 
 func add_entry(entry: Dictionary) -> void:
 	if buttons.has(entry.id): return
@@ -95,6 +134,7 @@ func refresh(record: Dictionary) -> void:
 
 func set_collapsed(value: bool, animate: bool) -> void:
 	collapsed=value
+	if collapsed: _stop_bag_glow()
 	dismiss_hint()
 	if _motion!=null: _motion.kill()
 	_animating=animate and is_visible_in_tree()

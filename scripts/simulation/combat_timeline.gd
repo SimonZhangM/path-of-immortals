@@ -511,7 +511,7 @@ func change_cd(id: String, delta: int, at: int) -> bool:
 	timers[id].cd = maxf(0, float(timers[id].cd) + delta)
 	if not sim.record_trace.current().is_empty() and not is_equal_approx(previous, timers[id].cd):
 		var target: PartyMemberState = sim._owners[id]
-		sim.t01.emit("cooldown_changed", at, {"target_id": target.id, "target_name": target.definition.name, "target_item_name": sim._definitions[id].display_name, "seconds": (timers[id].cd - previous) / 1000000.0})
+		sim.t01.emit("cooldown_changed", at, {"target_id": target.id, "target_name": target.definition.name, "target_instance_id": id, "target_item_name": sim._definitions[id].display_name, "seconds": (timers[id].cd - previous) / 1000000.0})
 	sync(id, at)
 	return true
 

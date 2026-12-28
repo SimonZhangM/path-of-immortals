@@ -1,5 +1,5 @@
 extends Control
-## Shared display for the inventory attribute row and the player's battle portrait.
+## Shared display for the inventory attribute row and both battle portraits.
 const Tooltip := preload("res://scripts/ui/armor_type_tooltip.gd")
 const HEAVY := preload("res://assets/UI-armor-type-heavy-atlas.png")
 const ICONS := {
@@ -16,12 +16,14 @@ var armor_type := ""
 var icon := TextureRect.new()
 var _value: Label
 var _badge: bool
+var enemy_side: bool
 var _inventory: InventoryState
 var _registry: ContentRegistry
 var _pulse: Tween
 
-func _init(badge := false) -> void:
+func _init(badge := false, enemy := false) -> void:
 	_badge = badge
+	enemy_side = enemy
 	name = "ArmorTypeBadge" if badge else "ArmorTypeRow"
 	mouse_filter = MOUSE_FILTER_PASS
 	mouse_entered.connect(queue_redraw)
@@ -104,7 +106,9 @@ func update_type(kind: String, inventory: InventoryState, registry: ContentRegis
 	if _value != null:
 		_value.text = kind
 		_value.add_theme_color_override("font_color",COLORS[kind])
-	if changed and is_visible_in_tree(): pulse()
+	if changed and is_visible_in_tree():
+		pulse()
+		get_node("/root/UiButtonAudio").play_cue(&"armor_clasp" if kind in ["轻甲", "重甲"] else &"armor_soft")
 
 func is_pulsing() -> bool:
 	return _pulse != null and _pulse.is_running()
@@ -123,13 +127,36 @@ func pulse() -> void:
 
 func _make_custom_tooltip(_text: String) -> Object:
 	var bodies: PackedStringArray = []
+	var parts: PackedStringArray = []
 	if _inventory != null:
 		for entry: Dictionary in _inventory.get_instances():
 			var item := _registry.item_for_entry(entry)
 			if item.armor_slot in ["身甲","衣甲"] and item.armor_type == armor_type:
 				bodies.append(item.display_name)
-	var title := "未穿身甲" if bodies.is_empty() else bodies[0]
+			elif enemy_side and "防具部件" in item.tags:
+				parts.append(item.display_name)
+	# Creature armor is innate. Its defensive organ can have zero capacity.
+	if bodies.is_empty() and enemy_side: bodies = parts
+	var title := "无护具" if enemy_side else "未穿身甲"
+	if not bodies.is_empty(): title = bodies[0]
 	if bodies.size() > 1: title += "等%d件" % bodies.size()
 	var tip := Tooltip.new()
-	tip.configure(armor_type, icon.texture, COLORS[armor_type], title)
+	tip.configure(armor_type, icon.texture, COLORS[armor_type], title, enemy_side)
+	if _badge:
+		# The native popup receives its final size and cursor offset after ready.
+		tip.ready.connect(_position_battle_tip.bind(tip), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
 	return tip
+
+func _position_battle_tip(tip: Control) -> void:
+	if not is_inside_tree() or not is_instance_valid(tip) or not tip.is_inside_tree(): return
+	var popup := tip.get_window() as PopupPanel
+	if popup == null: return
+	# Both titles have the same top inset. Anchor the top edge to the badge
+	# center, ignoring the opening pulse and the different amounts of text.
+	var center := get_global_transform_with_canvas() * pivot_offset
+	var scale_x := get_parent_control().get_global_transform_with_canvas().get_scale().x
+	var offset_x := (BADGE_SIDE * 0.5 + 6) * scale_x
+	var origin := center
+	origin.x += -offset_x - popup.size.x if enemy_side else offset_x
+	var bounds := get_viewport_rect()
+	popup.position = Vector2i(origin.clamp(bounds.position, bounds.end - Vector2(popup.size)).round())

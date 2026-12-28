@@ -57,10 +57,15 @@ func _ready() -> void:
 	canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.size = Vector2(config.reference_size[0], config.reference_size[1])
 	add_child(canvas)
-	background = _image("Background", config.background, Rect2(Vector2.ZERO, canvas.size), 0)
-	_image("LoadingOrnament", config.loading_art.texture, _rect(config.loading_art.rect), 10)
+	# Keep a single z plane so the reveal CanvasGroup includes every layer.
+	# Child order sets the draw order, from the illustration to the text.
+	background = _image("Background", config.background, Rect2(Vector2.ZERO, canvas.size))
+	var caption_box := _rect(config.caption_rect)
+	_add_caption_shade(caption_box)
+	_image("LoadingOrnament", config.loading_art.texture, _rect(config.loading_art.rect))
 	var bar := _rect(config.bar.rect)
-	bar_background = _image("BarBackground", config.bar.background, bar, 10)
+	bar_background = _image("BarBackground", config.bar.background, bar)
+	var tips_frame := _image("TipsOrnament", config.tips_art.texture, _rect(config.tips_art.rect))
 	var bar_scale := bar.size / Vector2(config.bar.source_size[0], config.bar.source_size[1])
 	var inner := _rect(config.bar.fill_rect)
 	fill_bounds = Rect2(bar.position + inner.position * bar_scale, inner.size * bar_scale)
@@ -69,7 +74,6 @@ func _ready() -> void:
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill.position = fill_bounds.position
 	fill.size = fill_bounds.size
-	fill.z_index = 11
 	fill_material = ShaderMaterial.new()
 	fill_material.shader = preload("res://scripts/entry/loading_fill.gdshader")
 	fill.material = fill_material
@@ -80,7 +84,7 @@ func _ready() -> void:
 	fill_material.set_shader_parameter("track_size", fill_bounds.size)
 	var head_config: Dictionary = config.bar.head
 	var head_size := Vector2(head_config.size[0], head_config.size[1])
-	progress_head = _image("ProgressHead", head_config.texture, Rect2(Vector2.ZERO, head_size), 12)
+	progress_head = _image("ProgressHead", head_config.texture, Rect2(Vector2.ZERO, head_size))
 	var head_tex_size := progress_head.texture.get_size() if progress_head.texture != null else head_size
 	if head_tex_size.x <= 0.0 or head_tex_size.y <= 0.0: head_tex_size = Vector2.ONE
 	var head_scale := head_size / head_tex_size
@@ -97,14 +101,10 @@ func _ready() -> void:
 	head_material.set_shader_parameter("curve_center", Vector2(head_config.curve_center[0], head_config.curve_center[1]))
 	head_material.set_shader_parameter("curve_radius", Vector2(head_config.curve_radius[0], head_config.curve_radius[1]))
 	progress_head.material = head_material
-	bar_frame = _image("BarFrame", config.bar.frame, bar, 13)
+	bar_frame = _image("BarFrame", config.bar.frame, bar)
 	sparks = Sparks.new()
 	sparks.name = "ProgressSparks"
-	sparks.z_index = 20
 	canvas.add_child(sparks)
-	var tips_frame := _image("TipsOrnament", config.tips_art.texture, _rect(config.tips_art.rect), 10)
-	var caption_box := _rect(config.caption_rect)
-	_add_caption_shade(caption_box)
 	# Title and dots have separate centered rows; animation never moves the title.
 	caption = _label("LoadingCaption", "加载中", caption_box, int(config.caption_font_size))
 	dots = LoadingDots.new()
@@ -114,7 +114,6 @@ func _ready() -> void:
 	dots.size = dots_box.size
 	dots.spacing = float(config.dots_spacing)
 	dots.radius = float(config.dots_radius)
-	dots.z_index = 30
 	dots.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(dots)
 	# In the tips artwork the inner edges of the two gold rules are at y=24 and y=77.
@@ -152,11 +151,10 @@ func _add_caption_shade(caption_box: Rect2) -> void:
 	shade.stretch_mode = TextureRect.STRETCH_SCALE
 	shade.position = rect.position
 	shade.size = rect.size
-	shade.z_index = 5
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	canvas.add_child(shade)
 
-func _image(node_name: String, path: String, rect: Rect2, layer: int) -> TextureRect:
+func _image(node_name: String, path: String, rect: Rect2) -> TextureRect:
 	var view := TextureRect.new()
 	view.name = node_name
 	view.texture = load(path)
@@ -165,7 +163,6 @@ func _image(node_name: String, path: String, rect: Rect2, layer: int) -> Texture
 	view.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	view.position = rect.position
 	view.size = rect.size
-	view.z_index = layer
 	canvas.add_child(view)
 	return view
 
@@ -178,7 +175,6 @@ func _label(node_name: String, text: String, rect: Rect2, font_size: int) -> Lab
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.z_index = 30
 	var font := preload("res://scripts/ui/ui_fonts.gd").simsun()
 	var bold := FontVariation.new()
 	bold.base_font = font

@@ -19,7 +19,7 @@ func is_open() -> bool:
 func open() -> void:
 	if is_open() or map.loadout==null or not map.startup_error.is_empty() or MapPresentation.transitioning: return
 	if map.is_save_browser_open() or map.is_exit_open(): return
-	var panels: Array = [map.character_screen,map.inventory_screen,map.technique_screen,map.task_screen,map.breakthrough_screen,map.world_map]
+	var panels: Array = [map.character_screen,map.companion_screen,map.inventory_screen,map.technique_screen,map.task_screen,map.breakthrough_screen,map.world_map]
 	var fullscreen_open := panels.any(func(panel): return is_instance_valid(panel) and panel.visible)
 	var dialogue_open: bool = map.can_pause_story()
 	if map.event_state!=null and map.event_state.is_active() and not fullscreen_open and not dialogue_open: return
@@ -97,7 +97,7 @@ func _act(action: String) -> void:
 func _help_page_for_context() -> String:
 	if map.is_inventory_open() or map.is_technique_open(): return "bag"
 	if map.is_breakthrough_open(): return "cultivation"
-	if map.is_character_open() or map.is_story_dialogue_open(): return "basic"
+	if map.is_character_open() or map.is_companion_open() or map.is_story_dialogue_open(): return "basic"
 	return "map"
 
 func _close_help() -> void:

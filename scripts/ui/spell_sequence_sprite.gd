@@ -1,6 +1,7 @@
 extends Sprite2D
 
 const LotusDew := preload("res://scripts/presentation/lotus_dew.gd")
+const ThunderRay := preload("res://scripts/presentation/thunder_ray.gd")
 
 var impact := false
 var action_id: int
@@ -26,6 +27,7 @@ var _contact_usec := 0
 var _contact_layer: Sprite2D
 var _blend_usec: int
 var _target_cue: Sprite2D
+var _ray: ThunderRay
 var _cue_start_usec: int
 var _cue_fps: int
 var _cue_angle: float
@@ -63,6 +65,10 @@ func configure(track: Dictionary, phase: String, start: Vector2, target: Vector2
 	if seq.get("overlay") == "lotus_dew":
 		# Cancel only the sheet scale. Portrait scaling is inherited by both layers.
 		LotusDew.new().bind(self, float(seq.displayExtent) / float(seq.sourceExtent))
+	elif seq.get("overlay") == "thunder_ray":
+		_ray = ThunderRay.new()
+		_ray.scale = Vector2.ONE / scale
+		add_child(_ray)
 	if _fit_to_endpoints: scale.x = start.distance_to(target) / (_anchor.x - _launch_anchor.x)
 	rotation = start.angle_to_point(target) if not impact and seq.get("alignToPath", true) else 0.0
 	if phase == "projectile" and track.sequences.has("targetCue"):
@@ -80,6 +86,17 @@ func configure(track: Dictionary, phase: String, start: Vector2, target: Vector2
 		_target_cue.show_behind_parent = true
 		add_child(_target_cue)
 	sample(0)
+
+func inherit_flight_angle(flight: Sprite2D) -> void:
+	rotation = flight.arrival_rotation()
+	if not flight._ray: return
+	# Keep the same emitter through contact. A missed shot simply expires with its ray.
+	_origin = flight._origin
+	_ray = flight._ray
+	flight._ray = null
+	_ray.scale *= flight.scale / scale
+	_ray.reparent(self, false)
+	_ray.sample(self, _origin)
 
 func blend_projectile(flight: Sprite2D, milliseconds: int) -> void:
 	# The last painted cel lands under the impact, even if the previous draw was
@@ -120,6 +137,8 @@ func sample(age_usec: int) -> void:
 	position = _target if impact else _origin.lerp(_target, progress) + Vector2.UP * (4 * _arc * progress * (1 - progress))
 	if _follow_arc:
 		rotation = _arc_angle(progress)
+	if _ray:
+		_ray.sample(self, _origin)
 	if _target_cue:
 		# Keep the cue at the recipient while the flight owns its clock and lifetime, even on a miss.
 		_target_cue.visible = age_usec >= _cue_start_usec and age_usec < duration_usec

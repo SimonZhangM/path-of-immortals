@@ -1,0 +1,38 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/map/map_screen.gd" id="1_screen"]
+[ext_resource type="PackedScene" path="res://scenes/maps/biluolingyuan_layout.tscn" id="2_layout"]
+[ext_resource type="Script" path="res://scripts/map/biluolingyuan/sight.gd" id="3_sight"]
+
+[node name="Biluolingyuan" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+definition_path = "res://data/maps/biluolingyuan.json"
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.065, 0.065, 1)
+
+[node name="MapViewport" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+clip_contents = true
+
+[node name="MapContent" parent="MapViewport" instance=ExtResource("2_layout")]
+
+[node name="Sight" type="ColorRect" parent="MapViewport/MapContent"]
+visible = false
+z_index = 5
+mouse_filter = 2
+script = ExtResource("3_sight")

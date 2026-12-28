@@ -1,0 +1,24 @@
+{
+  "id": "base.board.tanyingmuqiu",
+  "name": "潭影木虬阵盘",
+  "resource_bonuses": {},
+  "texture": "res://assets/item-zhenpan-enemy-tanyingmuqiu-4x4.png",
+  "source_size": [
+    1254,
+    1254
+  ],
+  "x_lines": [
+    179,
+    403,
+    627,
+    851,
+    1075
+  ],
+  "y_lines": [
+    179,
+    403,
+    627,
+    851,
+    1075
+  ]
+}

@@ -213,6 +213,7 @@ func show_trial_choice() -> void:
 	if _choice_fade!=null: _choice_fade.kill()
 	for button: Button in choices.get_children(): button.disabled = false
 	occupy("trial_intro","dialogue_paused")
+	map.event_state.line_index = 0
 	var event := QinglanDepartureQuest.event("trial_intro",map.loadout)
 	var replay := QinglanDepartureQuest.trial_replay_ready(map.loadout)
 	fight_button.text = "再次挑战" if replay else "开始考核"
@@ -255,7 +256,14 @@ func advance() -> void:
 		return
 	if map.event_state.phase=="reward" or QinglanDepartureQuest.story(map.loadout).reward_pending: return
 	if (choices!=null and choices.visible) or map.event_state.phase=="encounter": return
-	var previous: String = QinglanDepartureQuest.story(map.loadout).active
+	var chapter := QinglanDepartureQuest.story(map.loadout)
+	# Keep the illustration up while Shen's last line gives way to the options.
+	if chapter.get("trial_with_fox",false) and chapter.line+1==map.event_state.active_event().lines.size():
+		var error := _story_command("advance")
+		if not error.is_empty(): map.dialogue.show_error(error)
+		else: show_trial_choice()
+		return
+	var previous: String = chapter.active
 	var had_board: bool = previous=="registration" and map.loadout.owns_item(QinglanDepartureQuest.registration_reward().item_id)
 	super.advance()
 	if previous=="garden_visit" and QinglanDepartureQuest.story(map.loadout).active.is_empty():

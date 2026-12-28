@@ -192,7 +192,9 @@ func _cast(id: String, at: int) -> void:
 			for weapon: String in ids:
 				var def: ItemData = sim._definitions[weapon]
 				var ratio := float(p.main_ratio if weapon == main else p.other_ratio)
-				for part: Dictionary in EquipmentMechanics.damage_parts(def, weapon_attack(def)):
+				var body := EquipmentMechanics.damage_parts(def, weapon_attack(def))
+				BattleSimulation.Infusion.apply_part(body, sim.infusion.snapshot(weapon))
+				for part: Dictionary in body:
 					part.base *= ratio
 					part.main = weapon == main
 					parts.append(part)
@@ -814,7 +816,8 @@ func followup(owner: PartyMemberState, target: PartyMemberState, item: ItemData,
 
 func _followup_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, first: Array, at: int, p: Dictionary, guaranteed: bool) -> void:
 	rules.emit("attack_started", at, {"target_id": target.id, "target_name": target.definition.name})
-	if rules.roll()>=hit_chance(owner,target,float(item.combat.get("hit_chance",.9))+float(p.get("followup_hit",0)),item.element,at,false):
+	var attack_element: String = first[0].element if not first.is_empty() else item.element
+	if rules.roll()>=hit_chance(owner,target,float(item.combat.get("hit_chance",.9))+float(p.get("followup_hit",0)),attack_element,at,false):
 		rules.half_consume(target,"轻灵")
 		dodged(target,owner,at)
 		rules.emit("miss", at, {"target_id": target.id, "target_name": target.definition.name})

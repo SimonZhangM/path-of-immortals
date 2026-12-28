@@ -54,7 +54,11 @@ func book_admission_error(book_id: String) -> String:
 	if int(growth.get("experience",0)) < BOOK_ADMISSION_COST: return "历练不足。"
 	return ""
 
+func companion_members() -> Array[String]:
+	return preload("res://scripts/core/companion_roster.gd").members(narrative)
+
 func map_shortcut_available(action: String) -> bool:
+	if action=="map_companions": return not companion_members().is_empty()
 	if action=="map_breakthrough": return preload("res://scripts/map/map_breakthrough_access.gd").can_open(self)
 	if action=="map_techniques": return can_preview_all_techniques() or not admitted_technique_books().is_empty()
 	var entry := MapShortcuts.entry_for_action(action)
@@ -306,6 +310,9 @@ func _refresh_key_item_status() -> void:
 			var version: Dictionary = identity.after if narrative.get("flags",{}).get(identity.flag,false) else identity.before
 			display_name = version.name
 			description = version.description
+			var note: Dictionary = identity.get("note_after_scene",{})
+			if not note.is_empty() and note.scene in quests.get(note.quest_id,{}).get("done",[]):
+				description += note.text
 		if record.get("key_item",false)==protected and record.get("description", "")==description and record.name==display_name: continue
 		if updates.is_empty(): records = records.duplicate()
 		record = record.duplicate(true)
@@ -992,6 +999,8 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	if not QuestTracking.valid(saved_tracking,true): return "任务追踪存档无效。"
 	var saved_narrative: Variant = raw.get("narrative",DialogueJournal.initial())
 	if not DialogueJournal.valid_record(saved_narrative): return "人物姓名或对话存档无效。"
+	if not MountainSideQuests.Ali.valid_history(saved_quests,saved_narrative): return "阿璃的化形记录与剧情进度不符。"
+	if not MountainSideQuests.FoxReturn.valid_history(saved_quests,saved_narrative,growth,MountainSideQuests.data.quests[MountainSideQuests.FOX]): return "小狐狸入队记录与剧情进度不符。"
 	if not DialogueJournal.valid_milestone_days(saved_narrative.get("milestone_days",{}),saved_calendar): return "剧情纪念日期无效。"
 	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(saved_narrative.get("chronicles", {}), saved_calendar): return "成长纪事的完成日期无效。"
 	var enemy_waiting: Variant = raw.get("encounter_cooldowns",{})

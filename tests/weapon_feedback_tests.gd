@@ -44,8 +44,10 @@ func run() -> void:
 	for board in ui.ally_panel.bags + ui.enemy_panel.bags: board.set_process(false)
 	var sim: BattleSimulation = game.simulation
 	check(sim.state.phase == GameState.Phase.BATTLE, "battle starts")
+	check_thunder_mix(ui.game_audio)
+	check_critical_mix(game.registry, ui.game_audio)
 	ui.game_audio.sound_played.connect(func(kind: String): heard.append(kind))
-	for kind in ["pierce","throwable","blunt","magic"]:
+	for kind in ["pierce","throwable","blunt","magic","bow","whip"]:
 		check(ui.game_audio.players[kind].stream.get_length() > 0, "audio decodes: " + kind)
 	for row in [["base.map_item.hunting_bow","pierce"],["base.map_item.short_iron_hammer","blunt"],["base.map_item.t01_0111","throwable"],["base.map_item.qingshi_short_sword","hit"]]:
 		check(GameAudio.impact_kind({"item_id":row[0],"damage_type":"穿刺"},game.registry) == row[1], "routing " + row[0])
@@ -110,7 +112,7 @@ func run() -> void:
 	sim.t01.damage(owner, game.enemies[0], 3, "穿刺", "base.element.none", 0, source, true, {})
 	heard.clear()
 	game.presentation_events.emit(sim.drain_events())
-	check(heard == ["pierce"], "actual damage dispatch deduplicates attached packets")
+	check(heard == ["bow"], "one arrow impact even when attached damage arrives first")
 	var impacts: Array[HitFeedback] = ui.enemy_panel.cards[0].hit_effects
 	var first := impacts[-2]
 	var second := impacts[-1]
@@ -123,6 +125,16 @@ func run() -> void:
 		check(first.impact_sprite.frame == i and first.impact_sprite.visible, "pierce cel %d" % i)
 	first._process(HitFeedback.SLASH_DURATION - first.elapsed)
 	check(not first.impact_sprite.visible and not first.is_queued_for_deletion(), "pierce finishes before number")
+	for hit in impacts: hit.queue_free()
+	sim.t01.damage(owner, game.enemies[0], 3, "法术型", "base.element.fire", 0, source, true, {})
+	var critical_source := source.merged({"critical":true,"primary":true})
+	sim.t01.damage(owner, game.enemies[0], 6, "穿刺", "base.element.none", 0, critical_source, true, {})
+	heard.clear()
+	game.presentation_events.emit(sim.drain_events())
+	impacts = ui.enemy_panel.cards[0].hit_effects
+	check(heard == ["bow","critical"], "one accent even when the attached hit arrives first")
+	check(impacts[-2].damage_label.get_theme_font_size("font_size") == 30 and impacts[-1].damage_label.get_theme_font_size("font_size") == 45, "only the critical damage is enlarged by 50%")
+	check(not impacts[-2].number_bounds().intersects(impacts[-1].number_bounds()), "critical and attached numbers stay apart")
 	var reverse := {"item_id":"base.map_item.hunting_bow","instance_id":"test.reverse"}
 	sim.t01.damage(game.enemies[0],owner,3,"穿刺","base.element.none",0,reverse,true,{})
 	game.presentation_events.emit(sim.drain_events())
@@ -227,6 +239,7 @@ func run() -> void:
 	check_element_combinations(ui.enemy_panel.cards[0])
 	check_water_fire_slash(game, ui)
 	check_ordinary_magic(game, ui)
+	check_bow_whip(game, ui)
 	# Miss and UI reset must not produce failure/lingering effects.
 	sim._definitions["test.hammer"].combat.hit_chance = -100.0
 	sim.t01.activate("test.hammer",0)
@@ -248,6 +261,61 @@ func run() -> void:
 	print("PASS: ", checks, " weapon audio/effect checks; static renders, no mouse or saves")
 	quit()
 
+func check_bow_whip(game: GameManager, ui: Node) -> void:
+	for row in [["hunting_bow","穿刺","bow","chase_pierce"], ["t01_0009","钝击","whip","chase_blunt"]]:
+		var item_id: String = "base.map_item." + row[0]
+		var source := {"item_id":item_id,"instance_id":"test.contact","owner_id":game.party[0].id,"side":0}
+		var sim := game.simulation
+		sim.drain_events()
+		sim.t01.damage(game.party[0],game.enemies[0],1,row[1],"base.element.none",0,source,true,{})
+		var events := sim.drain_events()
+		heard.clear()
+		game.presentation_events.emit(events)
+		check(heard == [row[2]], "ordinary weapon cue " + item_id)
+		for event in events: event.rapid_followup = true
+		heard.clear()
+		game.presentation_events.emit(events)
+		check(heard == [row[3]], "follow-up keeps short cue " + item_id)
+		for blocked in [false,true]:
+			heard.clear()
+			var misses: Array[Dictionary] = [{"kind":"miss","target_id":game.enemies[0].id,"item_id":item_id,"talisman_blocked":blocked}]
+			ui._present_events(misses)
+			check(heard == (["talisman_block"] if blocked else []), "only a real block plays its own cue " + item_id)
+
+func check_critical_mix(registry: ContentRegistry, audio: GameAudio) -> void:
+	for row in [["qingshi_short_sword", "critical_slash", -8], ["short_iron_hammer", "critical", -5],
+			["hunting_bow", "critical", -8], ["t01_0009", "critical", -8], ["t01_0006", "critical", -5]]:
+		audio.stop_all()
+		var weapon := registry.get_item("base.map_item." + row[0])
+		audio.play_battle_hit({}, weapon, false, true)
+		check(audio.players[row[1]].playing and audio.players[row[1]].volume_db == row[2], "critical accent for " + row[0])
+		audio.stop_all()
+		audio.play_battle_hit({}, weapon, true, true)
+		check(audio.players.critical.volume_db == -11, "short accent on chase")
+		audio.play_battle_hit({}, weapon, true, true, true)
+		check(audio._voices.critical.back().volume_db == -14 and audio.players.critical.volume_db == -11, "break lowers only the new voice")
+	audio.stop_all()
+
+func check_thunder_mix(audio: GameAudio) -> void:
+	for kind in ["hit", "pierce"]:
+		for thunder_first in [false, true]:
+			audio.stop_all()
+			audio.play(GameAudio.THUNDER if thunder_first else kind)
+			check(audio.players[kind].volume_db == -8 and audio.players[GameAudio.THUNDER].volume_db == -8, "isolated attack at baseline")
+			audio.play(kind if thunder_first else GameAudio.THUNDER)
+			check(audio.players[kind].volume_db == -11 and audio.players[GameAudio.THUNDER].volume_db == -6, "overlap in either order")
+			audio.play("blunt")
+			audio.play("chase_pierce")
+			check(audio.players.blunt.volume_db == -8 and audio.players.chase_pierce.volume_db == -8, "secondary cues unaffected")
+	audio.stop_all()
+	audio.play("hit")
+	audio.players.hit.seek(0.35)
+	audio.play(GameAudio.THUNDER)
+	check(audio.players.hit.volume_db == -8 and audio.players[GameAudio.THUNDER].volume_db == -8, "ignore quiet tails")
+	audio.play("hit")
+	check(audio.players.hit.volume_db == -8 and audio.players[GameAudio.THUNDER].volume_db == -6, "only the new slash overlaps")
+	audio.stop_all()
+
 func check_ordinary_magic(game: GameManager, ui: Control) -> void:
 	# The first packet is attached fire, even for an otherwise physical strike.
 	for row in [
@@ -256,7 +324,8 @@ func check_ordinary_magic(game: GameManager, ui: Control) -> void:
 		["base.map_item.throwable_shuangxizhu", "法术型", "throwable"],
 		["base.organ.qingfenglingtang_jinfeng", "法术型", "magic"],
 		["base.map_item.talisman_guanjiafu", "穿刺", "pierce"],
-		["base.organ.yanbilingyuan_lianbizhongchui", "钝击", "blunt"],
+		["base.organ.yanbilingyuan_lianbizhongchui", "钝击", "ape_slam"],
+		["base.organ.shanlang_claw", "斩击", "wolf_claw"],
 		["base.organ.cishu_claw", "斩击", "hit"]
 	]:
 		var enemy: bool = row[0].begins_with("base.organ.")

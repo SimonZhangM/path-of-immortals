@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.biluolingyuan.mining_n04",
+  "type": "gathering",
+  "point_id": "base.map.quyu.biluolingyuan.point.n04",
+  "trigger": "arrival",
+  "title": "东崖玉脉",
+  "item_id": "base.material.lingyu",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-biluolingyuan-dongyayumai.png",
+    "description": "岩石的断面露出一带清透的玉色，沿着石纹一直延伸到崖壁里。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲下表层岩片，\n取出灵玉。",
+      "base.gathering.mining_vein": "循着玉脉凿开\n两侧的岩石。",
+      "base.gathering.mining_deep": "凿进岩层深处，\n开采更多灵玉。"
+    }
+  },
+  "reward_prefix": "base.map_reward.biluolingyuan.mining_n04"
+}

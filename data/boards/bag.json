@@ -2,9 +2,9 @@
   "id": "base.board.bag",
   "name": "普通行囊",
   "resource_bonuses": {"hp": 5, "stamina": 5, "spirit": 0},
-  "texture": "res://assets/item-zhenpan-character-chushibag.webp",
+  "texture": "res://assets/item-zhenpan-character-chushibag.png",
   "source_size": [1254, 1254],
   "display_scale": 0.9845,
-  "x_lines": [190, 482, 778, 1066],
-  "y_lines": [156, 462, 790, 1084]
+  "x_lines": [179, 479, 779, 1079],
+  "y_lines": [169, 469, 769, 1069]
 }

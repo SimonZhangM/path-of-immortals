@@ -285,6 +285,7 @@ func battle_checks() -> void:
 
 func enemy_history_checks() -> void:
 	var s := fresh()
+	check(not A.registry_error(registry, {}).is_empty(), "an empty reload cannot fall back to cached rules")
 	var rules: Dictionary = A.catalog().enemy_rules
 	var crab := "base.enemy.libeilingxie"
 	var removed: Dictionary = rules[crab]

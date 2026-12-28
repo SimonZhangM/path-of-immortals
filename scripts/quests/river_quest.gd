@@ -7,6 +7,7 @@ const RIVER := "base.map.quyu.qingshihewan"
 const SHRINE := "base.map.quyu.wumingjiuci"
 const TOWN := "base.map.quyu.qingshizhen"
 const CULTIVATION_UNLOCKED_FLAG := "base.story.hewanfengxian.cultivation_unlocked"
+const FOX_BANDAGED_FLAG := "base.story.wumingjiuci.fox_bandaged"
 const Illustration = preload("res://scripts/dialogue/dialogue_illustration.gd")
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/river_story.json"))
 
@@ -115,6 +116,10 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	# Grandfather an already started/completed mirror scene across the new gate visit.
 	if (saved.active=="mirror" or "mirror" in saved.done) and "courtyard_check" not in saved.done:
 		saved.done.append("courtyard_check")
+	# Only an unfinished old gate conversation is still inside the shrine.
+	if saved.active=="beasts_gone" and "fox_rescue" not in saved.done and "beasts_gone" not in saved.done:
+		saved.active = "fox_reminder" if "fox_notice" in saved.done else "fox_call"
+		saved.line = 0
 	# A clinic handover left open by the previous version is superseded by
 	# the new river timing. Keep its inventory and existing completed facts.
 	if saved.active not in ["return_jade","jade_missing"] or "clinic_arrival" not in saved.done:
@@ -141,6 +146,10 @@ static func event(id: String, state: MapLoadoutState = null) -> Dictionary:
 	var result: Dictionary = data.scenes[id].duplicate(true)
 	if id=="detour" and state!=null and not state.map_visited.get(SHRINE,[]).is_empty():
 		result.lines[3] = data.scenes.detour.visited_line
+	if id=="fox_choice" and state!=null and done(state,"fox_leave"):
+		result.lines[0] = result.visited_line
+	if id=="fox_release" and state!=null and state.narrative.flags.get(FOX_BANDAGED_FLAG,false):
+		result.lines[2] = result.bandaged_line
 	result.merge({"id":PREFIX+id,"type":"dialogue","speaker_id":"base.map_player.chen_yu","presentation":data.presentation.duplicate(true),"speakers":data.speakers.duplicate(true)})
 	if result.has("illustration"): result.presentation.illustration = result.illustration
 	return result
@@ -152,6 +161,8 @@ static func _stage_allowed(state: MapLoadoutState, id: String) -> bool:
 	var entry: Dictionary = data.scenes[id]
 	if id=="invite_doctor" and not done(state,"return_jade"): return false
 	if id=="root_discovery" and done(state,"root"): return false
+	# Keep legacy completed gates valid without inventing a rescue in old saves.
+	if id=="beasts_gone" and not done(state,"fox_rescue"): return false
 	if not entry.get("optional",false) and not enabled(state): return false
 	if done(state,id) and not entry.get("repeat",false): return false
 	for required: String in entry.requires:
@@ -163,13 +174,22 @@ static func _stage_allowed(state: MapLoadoutState, id: String) -> bool:
 		if not state.has_reward(receipt): return false
 	return true
 
+static func _fox_prompt(state: MapLoadoutState) -> String:
+	for id in ["fox_call","fox_reminder"]:
+		if _stage_allowed(state,id): return id
+	return ""
+
 static func arrival(state: MapLoadoutState, map_id: String, point_id: String, manual := false, arrived := false) -> String:
 	if not MapEventRegistry.story_allowed(state,point_id): return ""
 	var saved := story(state)
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
 	# Entry is recovered at the actual saved point too, including pre-feature saves.
+	if point_id==MountainSideQuests.Ali.LANDING and "array" in MountainSideQuests.Ali.saved(state).done: return ""
 	if map_id==SHRINE and _stage_allowed(state,"entrance"): return "entrance"
+	if map_id==SHRINE and point_id==data.scenes.beasts_gone.point_id:
+		var prompt := _fox_prompt(state)
+		if not prompt.is_empty(): return prompt
 	if map_id==RIVER and _stage_allowed(state,"blood_herb") and not done(state,"root") and item_count(state,"base.material.zhixuecao")>0: return "blood_herb"
 	for id in ["traces","injured","detour","root_discovery","courtyard_check","mirror","beasts_gone","fox_release","fox_notice","array","wood_door","stone_door","medicine","return_jade","invite_doctor","pickup","clinic_arrival","gift_book","gift_board","closing"]:
 		var entry: Dictionary = data.scenes[id]
@@ -312,8 +332,13 @@ static func _finish(next: MapLoadoutState) -> void:
 	saved.line = 0
 	saved.location = {}
 	saved.reward_pending = false
-	if id=="mirror": next.narrative.flags["base.story.hewanfengxian.broken_mirror"] = true
-	if id=="fox_rescue": next.narrative.flags["base.story.wumingjiuci.fox_rescued"] = true
+	if id=="mirror":
+		next.narrative.flags["base.story.hewanfengxian.broken_mirror"] = true
+		var prompt := _fox_prompt(next)
+		if not prompt.is_empty(): _begin(next,prompt)
+	if id=="fox_rescue":
+		next.narrative.flags["base.story.wumingjiuci.fox_rescued"] = true
+		next.narrative.flags[FOX_BANDAGED_FLAG] = true
 	if id=="fox_release": next.narrative.flags["base.story.wumingjiuci.fox_released"] = true
 	if id=="closing":
 		next.narrative.flags["base.story.qingshihewan.cultivator_rescued"] = true
@@ -377,6 +402,7 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 			for choice: Dictionary in data.scenes.fox_choice.choices:
 				if choice.id==value: target = choice.next_scene
 			if target.is_empty(): return "未知选项。"
+			if target=="fox_leave" and done(next,"fox_leave"): target = "fox_leave_again"
 			_begin(next,target)
 		"return_for_jade":
 			if not needs_jade_recovery(next): return "当前无需返回取玉。"
@@ -459,7 +485,11 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if done(state,"detour"):
 		_objective(result,"shelter","前往无名旧祠",done(state,"entrance"),RIVER,2)
 	if done(state,"entrance"):
-		_objective(result,"leave","取药后返回前院，查看门外动静",done(state,"beasts_gone"),SHRINE,5 if done(state,"courtyard_check") and not done(state,"mirror") else 1)
+		var prompt := _fox_prompt(state)
+		if not prompt.is_empty():
+			_objective(result,"leave","救出受伤的小狐狸" if prompt=="fox_reminder" else "去破屋看看",false,SHRINE,17)
+		else:
+			_objective(result,"leave","取药后返回前院，查看门外动静",done(state,"beasts_gone"),SHRINE,5 if done(state,"courtyard_check") and not done(state,"mirror") else 1)
 		result.objectives.back().targets[0].point_marker = done(state,"root")
 		# The destination is still the mirror when the spider is on cooldown.
 		result.objectives.back().targets[0].story_target = true
@@ -490,7 +520,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		var person: Dictionary = data.speakers[speaker]
 		result.people.append({"name":person.name,"portrait":person.portrait})
 	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
-	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.webp" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
+	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.png" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
 		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.png"}
 	return result

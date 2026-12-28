@@ -35,7 +35,12 @@ func run() -> void:
 	await switch_to("qingshizhen",37)
 	check(Bounty.story(state).reward_pending and map.reward_dialog.visible,"street pending handover survives reload")
 	var coins:=state.spirit_stones
-	check(Bounty.command(state,path,"accept").is_empty(),"street handover commits")
+	var sounds: Array[StringName] = []
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind):
+		if kind == &"quest_reward": sounds.append(kind))
+	root.get_node("GameSettings").apply_values({"ui_particles":false})
+	map._accept_reward()
+	check(sounds == [&"quest_reward"] and not map.reward_dialog.pick_sound.playing, "one reward cue for saved coins, independent of particles")
 	check(Bounty.story(state).completed and state.spirit_stones==coins+18,"eighteen stones paid at street")
 	check(Bounty.quantity(state,"base.material.shanlang_fang")==1 and Bounty.quantity(state,"base.material.cslz_tusk")==1,"exact material quantities consumed")
 	var complete:=state.snapshot()

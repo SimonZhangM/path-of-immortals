@@ -18,6 +18,8 @@ const SpellSequence := preload("res://scripts/ui/spell_sequence_sprite.gd")
 const SpellVolley := preload("res://scripts/ui/spell_volley_sprite.gd")
 const CooldownTargetPicker := preload("res://scripts/ui/cooldown_target_picker.gd")
 var _cd_picker: CooldownTargetPicker
+const InfusionView := preload("res://scripts/ui/battle_infusion.gd")
+var infusion: InfusionView
 const SPELL_EFFECT_Z := 4 # Status icons and equipment badges are at 1–3; damage numbers are at 10.
 var _spell_sequences: Array[SpellSequence] = []
 var _tax_windups: Dictionary = {}
@@ -25,6 +27,7 @@ const SettingsInput = preload("res://scripts/settings/settings_input.gd")
 const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
 var _restore_flights: Array = []
 var _multi_hits := preload("res://scripts/ui/multi_hit_feedback.gd").new()
+const BattleCues := preload("res://scripts/ui/battle_cue_batch.gd")
 @export var preview_all_status_icons := false
 @export_file("*.webp", "*.png") var battle_background_path := ""
 @onready var manager: GameManager = $"../GameManager"
@@ -105,6 +108,12 @@ func _ready() -> void:
 		_battle_log.consume([{"kind": "effect_error", "at_usec": 0, "message": manager.startup_error}], manager.registry)
 		set_process(false)
 		return
+	infusion = InfusionView.new()
+	infusion.z_index = 3
+	add_child(infusion)
+	infusion.configure(manager)
+	manager.companions_changed.connect(func():
+		_battle_log.bind(manager.simulation.state.teams, manager.simulation.state.companions))
 	manager.presentation_events.connect(_on_events)
 	manager.battle_restarted.connect(_on_restart)
 	manager.battle_started.connect(_on_started)
@@ -158,9 +167,10 @@ func is_close_confirm_open() -> bool:
 	return is_instance_valid(_close_dialog) and _close_dialog.visible
 
 func blocks_battle_shortcuts() -> bool:
-	return is_settings_open() or is_close_confirm_open() or is_instance_valid(_book_details)
+	return is_settings_open() or is_close_confirm_open() or is_instance_valid(_book_details) or (infusion != null and infusion.picker.visible)
 
 func _open_settings() -> void:
+	if infusion != null and infusion.picker.visible: infusion.cancel()
 	if not is_visible_in_tree() or is_settings_open() or is_instance_valid(_book_details) or is_close_confirm_open():
 		return
 	if _log_panel != null and _log_panel.visible:
@@ -576,10 +586,12 @@ func _action_button(parent: Node, path: String, minimum: Vector2, action: Callab
 	return button
 
 func _start_from_emblem() -> void:
+	if infusion != null and infusion.picker.visible: return
 	if manager.simulation != null and manager.simulation.state.phase == GameState.Phase.PREPARATION:
 		manager.start_battle()
 
 func _toggle_battle() -> void:
+	if infusion != null and infusion.picker.visible: return
 	if manager.simulation == null:
 		return
 	if replay_active:
@@ -707,6 +719,7 @@ func _build_replay_controls() -> void:
 	_replay_controls.filter_selected.connect(func(key:String):
 		replay_filter=key
 		for panel in [ally_panel,enemy_panel]:
+			panel.show_companion_replay(replay_active, key)
 			for board:InventoryView in panel.bags:
 				board.replay_filter=key
 				board.queue_redraw())
@@ -738,6 +751,7 @@ func _set_replay(enabled:bool)->void:
 	_replay_controls.select_filter("all")
 	for panel in [ally_panel,enemy_panel]:
 		if panel==null:continue
+		panel.show_companion_replay(enabled, "all")
 		for board:InventoryView in panel.bags:
 			board.replay_mode=enabled
 			board.replay_tooltip_center = _replay_item_info_center
@@ -974,7 +988,7 @@ func _show_spell_sequence(event: Dictionary, phase: String, windup_id := "") -> 
 		if phase == "impact" and (burst.get("inheritFlightAngle", false) or burst.has("blendProjectileMs")):
 			for flight in _spell_sequences:
 				if not flight.impact and flight.action_id == sprite.action_id and flight.weapon_id == sprite.weapon_id:
-					if burst.get("inheritFlightAngle", false): sprite.rotation = flight.arrival_rotation()
+					if burst.get("inheritFlightAngle", false): sprite.inherit_flight_angle(flight)
 					if burst.has("blendProjectileMs"): sprite.blend_projectile(flight, burst.blendProjectileMs)
 					break
 		add_child(sprite)
@@ -1039,6 +1053,11 @@ func _input(event: InputEvent) -> void:
 				_close_board_change()
 			get_viewport().set_input_as_handled()
 		return
+	if infusion != null and infusion.picker.visible:
+		if (event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed) or (event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE):
+			infusion.cancel()
+			get_viewport().set_input_as_handled()
+		return
 	if manager == null or storage_panel == null or not manager.adjustment_open:
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
@@ -1085,12 +1104,14 @@ func _refresh() -> void:
 	var fighting := state.phase == GameState.Phase.BATTLE
 	if fighting and not sim.clock.paused and not replay_active and is_visible_in_tree() and settings != null:
 		settings.request_smooth_frames()
-	_battle_emblem.disabled = not preparing
+	if infusion != null: infusion.sync_phase()
+	var choosing := infusion != null and infusion.picker.visible
+	_battle_emblem.disabled = not preparing or choosing
 	_battle_emblem.mouse_filter = Control.MOUSE_FILTER_STOP if preparing else Control.MOUSE_FILTER_IGNORE
 	_battle_emblem.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if preparing else Control.CURSOR_ARROW
 	var finishing_impact := state.is_finished() and _spell_sequences.any(func(sprite): return sprite.impact)
 	var victory_rewards_result := state.result == "victory" and not manager.free_practice
-	if state.is_finished() and victory_rewards_result and not finishing_impact:
+	if state.is_finished() and victory_rewards_result and not finishing_impact and not replay_active:
 		# Recover a BANNER state left by an interrupted debug hot reload too.
 		if victory_view == VictoryView.NONE or (victory_view == VictoryView.BANNER and not victory_banner.visible and victory_banner.timer.is_stopped()):
 			_begin_victory()
@@ -1118,23 +1139,25 @@ func _refresh() -> void:
 			board.replay_mode = reviewing
 			board.replay_filter = replay_filter
 	_replay_controls.visible = reviewing
-	_battle_button.disabled = targeting or (state.is_finished() and not reviewing)
+	_battle_button.disabled = choosing or targeting or (state.is_finished() and not reviewing)
 	_battle_button.caption = "离开战场" if reviewing else ("战斗开始" if preparing else ("战斗结束" if state.is_finished() else ("战斗继续" if sim.clock.paused else "战斗暂停")))
 	_battle_button.action_icon = null if reviewing else (_wait_icon if fighting and not sim.clock.paused else _battle_icon)
 	_battle_button.icon_reference = null if reviewing else _battle_icon
 	_battle_button.caption_reference = "离开战场" if reviewing else "战斗继续"
 	_log_button.disabled = targeting or not (fighting and sim.clock.paused or state.is_finished()) or victory_view in [VictoryView.BANNER, VictoryView.REWARDS]
 	for speed in _speed_buttons:
-		_speed_buttons[speed].disabled = targeting or state.is_finished()
+		_speed_buttons[speed].disabled = choosing or targeting or state.is_finished()
 		_speed_buttons[speed].set_pressed_no_signal(not sim.clock.paused and is_equal_approx(speed, sim.clock.speed_multiplier))
 	_pause_button.disabled = targeting or not fighting
 	_pause_button.set_pressed_no_signal(fighting and sim.clock.paused)
-	_retreat_button.disabled = targeting or _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
+	_retreat_button.disabled = not manager.allow_retreat or targeting or _exit_button.disabled or not (preparing or fighting) or state.retreat_at_usec >= 0
 	_countdown.update_remaining(state.retreat_at_usec - sim.presentation_time_usec() if state.retreat_at_usec >= 0 else 0)
 	_retreat_dialog.visible = not finishing_impact and not reviewing and state.is_finished() and not victory_rewards_result and (manager.free_practice or state.result == "defeat" or battle_exit_handler.is_valid())
 	# Retreat and timeout also report "defeat" as their result, with distinct reasons.
 	var defeated := _retreat_dialog.visible and not manager.free_practice and state.finish_reason == "defeat"
 	_retreat_dialog.set_defeat_banner(manager.party[0].cultivation_rank_id if defeated else "")
+	if defeated and is_instance_valid(game_audio) and game_audio.has_method("play_defeat"):
+		game_audio.call("play_defeat")
 	if _retreat_dialog.visible:
 		var summary := manager.loot_summary
 		if manager.free_practice and not manager.loot_practice_caption.is_empty():
@@ -1177,6 +1200,7 @@ func _on_restart() -> void:
 	_close_board_change()
 	_bind_board_change_request()
 	_bind_background_focus()
+	if not ally_panel.bags.is_empty(): infusion.bind(ally_panel.bags[0])
 	if storage_panel != null and not ally_panel.bags.is_empty():
 		storage_panel.target_board = ally_panel.bags[0]
 	_battle_log.reset()
@@ -1204,17 +1228,7 @@ func _begin_victory() -> void:
 			# Its existing player is enough to finish this battle without a lockup.
 			var player: AudioStreamPlayer = game_audio.get("music")
 			if is_instance_valid(player):
-				player.stop()
-				var song := load("res://assets/victory-song2.mp3") as AudioStreamMP3
-				if song != null:
-					song = song.duplicate() as AudioStreamMP3
-					song.loop = false
-					player.stream = song
-					if player is MusicPlayer:
-						player.music_gain = db_to_linear(-6.0)
-					else:
-						player.volume_db = -6
-					player.play()
+				GameAudio.play_result_track(player, "victory")
 
 func _show_victory_rewards() -> void:
 	_set_replay(false)
@@ -1293,6 +1307,8 @@ func _shares_spell_impact(event: Dictionary, impacts: Dictionary, derived_parent
 	return false
 
 func _ordinary_hit_type(event: Dictionary, item: ItemData) -> String:
+	if event.get("trait_id") == HitFeedback.MOON_SLASH: return HitFeedback.MOON_SLASH
+	if event.has("trait_id") and event.get("damage_type") == "斩击": return "斩击"
 	if item == null or item.category == "spell": return ""
 	var kind := item.activation_damage_type()
 	if not kind.is_empty(): return kind
@@ -1322,15 +1338,19 @@ func _show_defense_breaks(breaks: Dictionary) -> void:
 		for index in panel.cards.size():
 			var id: String = panel.members[index].id
 			if not breaks.has(id): continue
-			var broken: Dictionary = breaks[id]
 			var card := panel.cards[index]
-			if broken.has("barrier"): card.barrier_status.show_break(false, false)
-			if broken.has("armor"):
-				var paired: bool = broken.get("barrier") == broken.armor and card.barrier_status.is_visible_in_tree()
-				card.armor_status.show_break(true, paired)
+			# A batch can contain several distinct contacts against this target.
+			for broken: Dictionary in breaks[id].values():
+				var paired := broken.has("barrier") and broken.has("armor")
+				if broken.has("barrier"): card.barrier_status.show_break(false, false)
+				if broken.has("armor"):
+					card.armor_status.show_break(true, paired and card.barrier_status.is_visible_in_tree())
+				var single := "barrier_break" if broken.has("barrier") else "armor_break"
+				game_audio.play("defense_break" if paired else single)
 
 func _present_events(events: Array[Dictionary]) -> void:
 	var sounded := {}
+	var cues := BattleCues.new()
 	var chase_openers := {}
 	var breaks := {}
 	# Damage precedes spell_impact in the batch; collect the impact and its lineage first.
@@ -1338,10 +1358,11 @@ func _present_events(events: Array[Dictionary]) -> void:
 	var derived_parents := {}
 	for event in events:
 		# Only authoritative losses count, even when a shield refills in the same batch.
+		cues.collect(event)
 		if event.kind == "shield_broken" and event.get("resource") == "barrier":
-			breaks.get_or_add(event.target_id, {})["barrier"] = event.at_usec
+			breaks.get_or_add(event.target_id, {}).get_or_add(event.at_usec, {})["barrier"] = true
 		elif event.kind in ["damage", "armor_only", "armor_reduced"] and event.get("armor_depleted", false):
-			breaks.get_or_add(event.target_id, {})["armor"] = event.at_usec
+			breaks.get_or_add(event.target_id, {}).get_or_add(event.at_usec, {})["armor"] = true
 		if event.kind == "item_activated" and event.get("spell", {}).get("opcode") == "followup":
 			chase_openers[event.record_parent_id] = true
 		elif event.kind == "spell_impact":
@@ -1363,7 +1384,11 @@ func _present_events(events: Array[Dictionary]) -> void:
 					sprite.queue_free()
 					_spell_sequences.erase(sprite)
 			continue
+		if event.kind == "pill_used":
+			cues.play_consumable(event, manager.registry, game_audio)
+			continue
 		if event.kind == "item_activated":
+			cues.play_activation(event, game_audio)
 			if event.has("heavy_clapper"):
 				game_audio.play("clapper_heavy" if event.heavy_clapper else "clapper")
 			var track: Dictionary = manager.registry.library.spell_timelines.get(event.get("item_id", ""), {})
@@ -1374,12 +1399,13 @@ func _present_events(events: Array[Dictionary]) -> void:
 				var contact := event.duplicate()
 				contact.at_usec -= track.contact_usec
 				_show_spell_sequence(contact, "impact")
-				game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
+				game_audio.play_spell(event)
 				continue
 			if track.get("subject") == "caster":
 				_show_spell_sequence(event, "impact")
-			if _is_animated_heal(event) or event.get("spell", {}).get("opcode") in ["guard_critical", "force_critical", "dodge"]:
-				game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
+			if GameAudio.SELF_CASTS.has(event.get("item_id", "")) or _is_animated_heal(event) \
+					or event.get("spell", {}).get("opcode") in ["guard_critical", "force_critical"]:
+				game_audio.play_spell(event)
 			continue
 		if event.kind == "spell_launch" or event.kind == "spell_impact":
 			if event.kind == "spell_launch" and manager.registry.library.spell_timelines[event.item_id].sequences.has("release"):
@@ -1388,7 +1414,7 @@ func _present_events(events: Array[Dictionary]) -> void:
 			if event.kind == "spell_impact":
 				var track: Dictionary = manager.registry.library.spell_timelines[event.item_id]
 				if track.sequences.has("casterShield"): _show_spell_sequence(event, "casterShield")
-				if not track.has("command_usec"): game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
+				if not track.has("command_usec"): game_audio.play_spell(event)
 			continue
 		var missed: bool = event.kind == "miss"
 		if missed:
@@ -1409,10 +1435,12 @@ func _present_events(events: Array[Dictionary]) -> void:
 					var card: PartyMemberCard = panel.cards[index]
 					if missed:
 						var dodge_track: Dictionary = manager.registry.library.spell_timelines.get(event.get("dodge_spell_id", ""), {})
+						if event.get("talisman_blocked", false): game_audio.play("talisman_block")
+						elif event.get("dodge_spell_id", "") == "base.spell.wind_05": game_audio.play("base.spell.wind_05")
 						card.show_miss(dodge_track.get("sideNumbers", false), event.get("talisman_blocked", false))
 					elif event.kind == "resource_drained":
 						var drained_by_status: bool = event.get("record_mode") == "dot" and event.get("label") == "枯脉"
-						card.show_drain(event.resource, event.value, panel.status_icons.icon_texture("枯脉") if drained_by_status else null)
+						card.show_drain(event.resource, event.value, panel.status_icons.icon_texture("枯脉") if drained_by_status else null, panel.enemy_side)
 					else:
 						card.show_status_loss(panel.status_icons.icon_texture(damage_status), event.value,
 							event.get("armor_absorbed", 0.0), event.get("shield_absorbed", 0.0))
@@ -1440,7 +1468,7 @@ func _present_events(events: Array[Dictionary]) -> void:
 				var use_generic_hit := not spell_hit and not event.has("derived_effect")
 				var side_numbers: bool = spell_hit and manager.registry.library.spell_timelines.get(event.get("item_id", ""), {}).get("sideNumbers", false)
 				var card := target_panel.cards[index]
-				var sound_key := "%s:%s:%s:%s" % [event.get("at_usec", 0), event.get("owner_id", ""), event.get("instance_id", event.get("item_id", "")), event["target_id"]]
+				var sound_key := BattleCues.contact(event)
 				var item := manager.registry.get_item(event.get("item_id", "")) if use_generic_hit else null
 				var kind := _ordinary_hit_type(event, item)
 				var element := HitFeedback.ElementImpact.for_item(item)
@@ -1455,21 +1483,22 @@ func _present_events(events: Array[Dictionary]) -> void:
 					if kind == "穿刺": direction = _pierce_direction(event, card)
 				var feedback := card.show_hit(event["value"], float(event.get("armor_absorbed", 0.0)), float(event.get("shield_absorbed", 0.0)),
 					use_generic_hit and not custom_hit, side_numbers or custom_hit,
-					kind if has_sheet and first_hit else "", direction, element if first_hit else "")
+					kind if has_sheet and first_hit else "", direction, element if first_hit else "", BattleCues.is_critical(event))
 				if rapid and first_hit:
 					feedback.bind_chase(manager.simulation, event.at_usec)
 				if first_hit and kind == "斩击" and HitFeedback.ElementImpact.water_fire_slash(item, event, events):
 					feedback.show_water_fire_slash(direction)
-				if use_generic_hit: card.place_loss(feedback)
+				# Enemy spells and their follow-ups share the portrait arcs with ordinary hits.
+				if target_panel.enemy_side or use_generic_hit: card.place_loss(feedback)
 				if event.has("derived_effect"):
-					game_audio.play(GameAudio.DEFAULT_SPELL_HIT)
+					game_audio.play_spell(event)
 				if not use_generic_hit: break
 				if first_hit:
 					sounded[sound_key] = true
 					_multi_hits.track(event, feedback.impact_sprite)
 					if item != null and item.combat.get("clapper_cue", false): break
-					var cue := GameAudio.impact_kind(event, manager.registry)
-					game_audio.play("chase_" + cue if rapid else cue)
+					var breaking: bool = breaks.get(event.target_id, {}).has(event.get("at_usec", 0))
+					game_audio.play_battle_hit(event, item, rapid, cues.critical_hits.has(sound_key), breaking)
 				break
 
 func _label(parent: Node, value: String, font_size: int, color: Color) -> Label:

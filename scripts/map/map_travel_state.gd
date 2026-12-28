@@ -2,6 +2,7 @@ class_name MapTravelState
 extends RefCounted
 
 signal node_arrived(point_id: String)
+signal departed(point_id: String)
 signal route_checkpoint_reached(checkpoint_id: String, resume: Dictionary)
 # One-shot arc-length checkpoints, indexed by the current route rather than distance polling.
 var route_checkpoints: Dictionary = {}
@@ -85,6 +86,15 @@ func current_route_id() -> String:
 	if mode == "idle" or _edge_index >= _path.size(): return ""
 	return _path[_edge_index].id
 
+func next_node_id() -> String:
+	if mode == "idle" or _edge_index >= _path.size(): return current_node_id
+	return _path[_edge_index].to
+
+func route_progress() -> float:
+	# Arc length from the last arrival, including when traversing a curve backwards.
+	if mode == "idle" or _edge_index >= _path.size(): return 0.0
+	return clampf(_edge_distance / float(_path[_edge_index].length), 0.0, 1.0)
+
 func shortest_path(start_id: String, target_id: String) -> Array[Dictionary]:
 	if hidden_points.has(target_id): return []
 	if not node_positions.has(start_id) or not node_positions.has(target_id) or start_id == target_id:
@@ -134,7 +144,9 @@ func request_destination(target_id: String) -> bool:
 		# restarting this journey or changing its chosen animation midway.
 		pending_destination_id = "" if target_id == destination_id else target_id
 		return true
-	return _plan(target_id)
+	var planned := _plan(target_id)
+	if planned and mode!="idle": departed.emit(current_node_id)
+	return planned
 
 func edge_allowed(edge: Dictionary) -> bool:
 	# A legacy save at a newly hidden point may walk outward, never back into it.

@@ -1,11 +1,27 @@
 {
   "default": "res://assets/battle.mp3",
+  "victory": [
+    "res://assets/victory1.mp3",
+    "res://assets/victory2.mp3",
+    "res://assets/victory3.mp3",
+    "res://assets/victory4.mp3"
+  ],
+  "defeat": [
+    "res://assets/failure1.mp3",
+    "res://assets/failure2.mp3",
+    "res://assets/failure3.mp3",
+    "res://assets/failure4.mp3"
+  ],
+  "result_trim_db": {
+    "res://assets/failure4.mp3": -1.5
+  },
   "maps": {
     "base.map.quyu.diecuifeng": "res://assets/battle.mp3",
     "base.map.quyu.hepandaotian": "res://assets/battle2.mp3",
     "base.map.quyu.pangenyouku": "res://assets/battle-bgm3.mp3",
     "base.map.quyu.qinglanshandao": "res://assets/battle2.mp3",
     "base.map.quyu.qinglanzong": "res://assets/battle-qinglanzong.mp3",
+    "base.map.quyu.tingchaoyuan": "res://assets/battle-tingchaoyuan.mp3",
     "base.map.quyu.wumingjiuci": "res://assets/battle-bgm3.mp3"
   }
 }

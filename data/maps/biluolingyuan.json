@@ -1,0 +1,253 @@
+{
+  "id": "base.map.quyu.biluolingyuan",
+  "name": "碧落灵渊",
+  "exploration": {
+    "enabled": true,
+    "hint_length": 72
+  },
+  "music": [
+    "res://assets/bgm-wumingguci1.mp3"
+  ],
+  "ambience": {
+    "layers": [
+      {
+        "loop": "res://assets/ambience/cave-pool.ogg",
+        "gain_db": -14.8
+      },
+      {
+        "loop": "res://assets/ambience/cave-spring.ogg",
+        "gain_db": -15.2
+      },
+      {
+        "loop": "res://assets/ambience/peak-steps.ogg",
+        "gain_db": -16.2
+      },
+      {
+        "loop": "res://assets/ambience/cave-drips.ogg",
+        "gain_db": -14
+      }
+    ],
+    "point_levels": {
+      "base.map.quyu.biluolingyuan.point.n01": [0, 0.14, 0, 0.65],
+      "base.map.quyu.biluolingyuan.point.n02": [0.78, 0, 0, 0.47],
+      "base.map.quyu.biluolingyuan.point.n03": [0.27, 0.54, 0.33, 0.62],
+      "base.map.quyu.biluolingyuan.point.n04": [0.66, 0, 0, 0.74],
+      "base.map.quyu.biluolingyuan.point.n05": [0, 0.1, 0, 0.51],
+      "base.map.quyu.biluolingyuan.point.n06": [0.31, 0, 0, 0.34],
+      "base.map.quyu.biluolingyuan.point.n07": [0.61, 0, 0, 0.29],
+      "base.map.quyu.biluolingyuan.point.n08": [0.27, 0.82, 0, 0.49],
+      "base.map.quyu.biluolingyuan.point.n09": [0, 0, 0, 0.52],
+      "base.map.quyu.biluolingyuan.point.n10": [0.48, 0, 0, 0.51],
+      "base.map.quyu.biluolingyuan.point.n11": [0, 0.2, 0, 0.36],
+      "base.map.quyu.biluolingyuan.point.n12": [0.12, 0.89, 0, 0.33],
+      "base.map.quyu.biluolingyuan.point.n13": [0, 0.43, 0, 0.42],
+      "base.map.quyu.biluolingyuan.point.n14": [0.1, 0.52, 0, 0.3],
+      "base.map.quyu.biluolingyuan.point.n16": [0.82, 0.18, 0, 0.36],
+      "base.map.quyu.biluolingyuan.point.n17": [0.23, 0.25, 0, 0.27],
+      "base.map.quyu.biluolingyuan.point.n18": [0.09, 0.11, 0, 0.34],
+      "base.map.quyu.biluolingyuan.point.n19": [0.21, 0.19, 0, 0.21],
+      "base.map.quyu.biluolingyuan.point.n20": [0, 0, 0, 0.14],
+      "base.map.quyu.biluolingyuan.point.n21": [0, 0, 0, 0.32],
+      "base.map.quyu.biluolingyuan.point.n22": [0.45, 0, 0, 0.26],
+      "base.map.quyu.biluolingyuan.point.n23": [0.88, 0, 0, 0.51],
+      "base.map.quyu.biluolingyuan.point.n24": [0.39, 0, 0, 0.33],
+      "base.map.quyu.biluolingyuan.point.n25": [0.37, 0, 0, 0.28],
+      "base.map.quyu.biluolingyuan.point.n26": [0, 0.48, 0, 0.45],
+      "base.map.quyu.biluolingyuan.point.n27": [0.056, 0.118, 0, 0.295],
+      "base.map.quyu.biluolingyuan.point.n28": [0, 1, 0, 0.28],
+      "base.map.quyu.biluolingyuan.point.n30": [0.79, 0.52, 0, 0.44],
+      "base.map.quyu.biluolingyuan.point.n31": [0, 0.03, 0, 0.2],
+      "base.map.quyu.biluolingyuan.point.n32": [0, 0, 0, 0.44],
+      "base.map.quyu.biluolingyuan.point.n33": [0.05, 0, 0, 0.38],
+      "base.map.quyu.biluolingyuan.point.n34": [0.55, 0, 0, 0.31],
+      "base.map.quyu.biluolingyuan.point.n35": [0.17, 0.42, 1, 0.8],
+      "base.map.quyu.biluolingyuan.point.n36": [1, 0, 0, 0.63],
+      "base.map.quyu.biluolingyuan.point.n37": [0, 0.093, 0, 0.451]
+    },
+    "route_peaks": {
+      "base.map.quyu.biluolingyuan.route.r02": {
+        "at": 0.65,
+        "levels": [0, 0.31, 0, 0.42]
+      },
+      "base.map.quyu.biluolingyuan.route.r03": {
+        "at": 0.6,
+        "levels": [0, 0.99, 0, 0.31]
+      },
+      "base.map.quyu.biluolingyuan.route.r05": {
+        "at": 0.351,
+        "levels": [0.07, 0.13, 0, 0.25]
+      },
+      "base.map.quyu.biluolingyuan.route.r40": {
+        "at": 0.3864,
+        "levels": [0, 0.07, 0, 0.47]
+      },
+      "base.map.quyu.biluolingyuan.route.r06": {
+        "at": 0.43,
+        "levels": [0.03, 1, 0, 0.32]
+      },
+      "base.map.quyu.biluolingyuan.route.r07": {
+        "at": 0.35,
+        "levels": [0, 0.88, 0, 0.31]
+      },
+      "base.map.quyu.biluolingyuan.route.r09": {
+        "at": 0.62,
+        "levels": [0.03, 0.37, 0, 0.34]
+      },
+      "base.map.quyu.biluolingyuan.route.r10": {
+        "at": 0.7,
+        "levels": [0.15, 0.75, 0, 0.38]
+      },
+      "base.map.quyu.biluolingyuan.route.r11": {
+        "at": 0.62,
+        "levels": [0.23, 0.76, 0.09, 0.44]
+      },
+      "base.map.quyu.biluolingyuan.route.r14": {
+        "at": 0.59,
+        "levels": [0.23, 0.71, 0.87, 0.61]
+      },
+      "base.map.quyu.biluolingyuan.route.r15": {
+        "at": 0.35,
+        "levels": [0.17, 0.63, 0, 0.26]
+      },
+      "base.map.quyu.biluolingyuan.route.r16": {
+        "at": 0.37,
+        "levels": [0.74, 0.06, 0, 0.28]
+      },
+      "base.map.quyu.biluolingyuan.route.r17": {
+        "at": 0.7,
+        "levels": [0.26, 0.07, 0, 0.19]
+      },
+      "base.map.quyu.biluolingyuan.route.r18": {
+        "at": 0.67,
+        "levels": [0.61, 0.48, 0, 0.36]
+      },
+      "base.map.quyu.biluolingyuan.route.r19": {
+        "at": 0.45,
+        "levels": [0.29, 0.33, 0, 0.23]
+      },
+      "base.map.quyu.biluolingyuan.route.r22": {
+        "at": 0.56,
+        "levels": [0.02, 0.02, 0, 0.26]
+      },
+      "base.map.quyu.biluolingyuan.route.r29": {
+        "at": 0.53,
+        "levels": [0.17, 0, 0, 0.24]
+      },
+      "base.map.quyu.biluolingyuan.route.r31": {
+        "at": 0.6,
+        "levels": [0.71, 0, 0, 0.44]
+      },
+      "base.map.quyu.biluolingyuan.route.r33": {
+        "at": 0.71,
+        "levels": [0.76, 0, 0, 0.39]
+      },
+      "base.map.quyu.biluolingyuan.route.r34": {
+        "at": 0.52,
+        "levels": [0.52, 0, 0, 0.29]
+      },
+      "base.map.quyu.biluolingyuan.route.r35": {
+        "at": 0.54,
+        "levels": [0.59, 0, 0, 0.58]
+      },
+      "base.map.quyu.biluolingyuan.route.r36": {
+        "at": 0.57,
+        "levels": [0.25, 0, 0, 0.31]
+      },
+      "base.map.quyu.biluolingyuan.route.r37": {
+        "at": 0.57,
+        "levels": [0.41, 0, 0, 0.38]
+      },
+      "base.map.quyu.biluolingyuan.route.r39": {
+        "at": 0.52,
+        "levels": [0.96, 0.04, 0, 0.53]
+      }
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.biluolingyuan.point.n04": 0.77,
+          "base.map.quyu.biluolingyuan.point.n08": 0.72,
+          "base.map.quyu.biluolingyuan.point.n23": 0.86,
+          "base.map.quyu.biluolingyuan.point.n30": 0.85,
+          "base.map.quyu.biluolingyuan.point.n35": 1,
+          "base.map.quyu.biluolingyuan.point.n36": 0.94
+        },
+        "stationary": true,
+        "threshold": 0.68,
+        "delay": [
+          2.6,
+          4.6
+        ],
+        "cooldown": [
+          43,
+          68
+        ],
+        "calls": [
+          {
+            "file": "res://assets/ambience/cave-bead-1.wav",
+            "gain_db": -9.4
+          },
+          {
+            "file": "res://assets/ambience/cave-bead-2.wav",
+            "gain_db": -10.3
+          },
+          {
+            "file": "res://assets/ambience/cave-bead-3.wav",
+            "gain_db": -9.8
+          }
+        ]
+      }
+    ]
+  },
+  "background": "res://assets/map-quyu-biluolingyuan.png",
+  "marker": "res://assets/map-dot.webp",
+  "source_size": [
+    2670,
+    1780
+  ],
+  "layout_scene": "res://scenes/maps/biluolingyuan_layout.tscn",
+  "sign_motion": "res://data/ui/map_sign_motion.json",
+  "start_point": "base.map.quyu.biluolingyuan.point.n05",
+  "show_map_title": true,
+  "title_image": "res://assets/map-title-biluolingyuan-complete.png",
+  "preview_local_scenery": true,
+  "exits": [
+    {
+      "point_id": "base.map.quyu.biluolingyuan.point.n05",
+      "title": "前往 青岚山道",
+      "scene": "res://scenes/maps/qinglanshandao.tscn",
+      "target_point": "base.map.quyu.qinglanshandao.point.n19",
+      "target_facing": "left"
+    },
+    {
+      "point_id": "base.map.quyu.biluolingyuan.point.n06",
+      "title": "前往 无名旧祠",
+      "scene": "res://scenes/maps/wumingjiuci.tscn",
+      "target_point": "base.map.quyu.wumingjiuci.point.n26",
+      "target_facing": "left",
+      "trigger": "click",
+      "required_story_flag": "base.story.biluolingyuan.array_open",
+      "navigation_enabled": false,
+      "locked_hint": "阵纹黯淡，传送阵尚未开启。"
+    }
+  ],
+  "event_files": [
+    "res://data/map_events/biluolingyuan_gathering_n01.json",
+    "res://data/map_events/biluolingyuan_gathering_n02.json",
+    "res://data/map_events/biluolingyuan_gathering_n03.json",
+    "res://data/map_events/biluolingyuan_mining_n04.json",
+    "res://data/map_events/biluolingyuan_rest_n07.json",
+    "res://data/map_events/biluolingyuan_chest_n08.json",
+    "res://data/map_events/biluolingyuan_chest_n09.json",
+    "res://data/map_events/biluolingyuan_chest_n10.json",
+    "res://data/map_events/biluolingyuan_encounter_n26.json",
+    "res://data/map_events/biluolingyuan_encounter_n27.json",
+    "res://data/map_events/biluolingyuan_encounter_n28.json",
+    "res://data/map_events/biluolingyuan_encounter_n30.json",
+    "res://data/map_events/biluolingyuan_encounter_n31.json",
+    "res://data/map_events/biluolingyuan_encounter_n32.json",
+    "res://data/map_events/biluolingyuan_encounter_n33.json",
+    "res://data/map_events/biluolingyuan_encounter_n34.json",
+    "res://data/map_events/biluolingyuan_encounter_n35.json"
+  ]
+}

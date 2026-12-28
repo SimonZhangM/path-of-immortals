@@ -30,6 +30,7 @@ var _widths: Array[float] = []
 var _shown_range := Vector2i(-1, -1)
 var _revision := -1
 var _portraits: Dictionary = {}
+var _trait_icons: Dictionary = {}
 
 func configure(game: GameManager, records: BattleLog) -> void:
 	manager = game
@@ -197,9 +198,9 @@ func _measure() -> void:
 	var top := 0.0
 	for row: Dictionary in _rows:
 		var item := manager.registry.get_item(row.item_id)
-		var art_size := _event_art_size(item)
+		var art_size := _event_art_size(item, _trait_icon(row.trait_id))
 		var result_height := FONT.get_multiline_string_size(log.result_text(row), HORIZONTAL_ALIGNMENT_LEFT, _widths[4] - 12, FONT_SIZE).y
-		var event_height := FONT.get_multiline_string_size(row.event_name, HORIZONTAL_ALIGNMENT_LEFT, _widths[2] - art_size.x - 18, FONT_SIZE).y
+		var event_height := FONT.get_multiline_string_size(row.event_name, HORIZONTAL_ALIGNMENT_LEFT, _event_text_width(art_size), FONT_SIZE).y
 		var source_height := FONT.get_multiline_string_size(row.source_name, HORIZONTAL_ALIGNMENT_LEFT, _widths[1] - 44, FONT_SIZE).y
 		var target_height := FONT.get_multiline_string_size(row.target_name, HORIZONTAL_ALIGNMENT_LEFT, _widths[3] - 12, FONT_SIZE).y
 		var minimum_height := 76.0 if item != null and item.category == "spell" and item.grid_size == Vector2i(1, 2) else 38.0
@@ -261,18 +262,26 @@ func _build_row(index: int) -> void:
 	event.add_theme_constant_override("separation", 6)
 	_cell(cells, event, 2)
 	var item := manager.registry.get_item(row.item_id)
-	if item != null:
+	var diamond := _trait_icon(row.trait_id)
+	var art_size := _event_art_size(item, diamond)
+	if diamond != null:
+		var icon := _image(event, diamond)
+		icon.name = "TraitArtwork"
+		icon.custom_minimum_size = art_size
+		icon.size_flags_vertical = SIZE_SHRINK_CENTER
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	elif item != null:
 		if item.category == "spell":
 			var art := MapItemArtwork.new()
 			art.name = "SpellArtwork"
 			art.configure(MapItemArtwork.battle_record(manager, item))
-			art.custom_minimum_size = _event_art_size(item)
+			art.custom_minimum_size = art_size
 			art.size_flags_vertical = SIZE_SHRINK_CENTER
 			event.add_child(art)
 		else:
 			MapItemThumbnail.create(event, MapItemArtwork.battle_record(manager, item), 30, -1, 0.85)
 	var event_name := _label(row.event_name)
-	event_name.custom_minimum_size.x = minf(_widths[2] - (_event_art_size(item).x + 18 if item != null else 12), FONT.get_string_size(row.event_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
+	event_name.custom_minimum_size.x = minf(_event_text_width(art_size), FONT.get_string_size(row.event_name, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 	event_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	event.add_child(event_name)
 	var target := _label("自身" if not row.source_id.is_empty() and row.source_id == row.target_id else row.target_name)
@@ -318,7 +327,16 @@ func _draw_column_dividers(panel: Control) -> void:
 static func format_time(at_usec: int) -> String:
 	return "%.1f秒" % (at_usec / 1000000.0)
 
-func _event_art_size(item: ItemData) -> Vector2:
+func _trait_icon(id: String) -> Texture2D:
+	if id.is_empty(): return null
+	if not _trait_icons.has(id): _trait_icons[id] = TraitSlot.icon_for(id)
+	return _trait_icons[id]
+
+func _event_text_width(art_size: Vector2) -> float:
+	return _widths[2] - 12 - (art_size.x + 6 if art_size.x > 0 else 0)
+
+func _event_art_size(item: ItemData, diamond: Texture2D) -> Vector2:
+	if diamond != null: return Vector2(30, 30)
 	if item == null: return Vector2.ZERO
 	return Vector2(item.grid_size) * 30.0 if item.category == "spell" else Vector2(30, 30)
 

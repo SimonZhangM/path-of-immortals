@@ -25,10 +25,12 @@ RES = {'hp': '气血', 'stamina': '体力', 'spirit': '灵力', 'armor': '护甲
 ELEMENT = {'none': '无', 'metal': '金', 'wood': '木', 'water': '水', 'fire': '火', 'earth': '土', 'wind': '风', 'thunder': '雷'}
 CAT = {'weapon': '武器', 'armor': '防具', 'artifact': '法器', 'item': '敌方组件'}
 ENEMY_ARMOR_TYPES = {}
+ENEMY_BODY_ELEMENTS = defaultdict(set)
 for _path in (ROOT / 'data/enemies').glob('*.json'):
     _enemy = json.loads(batch.read_text(_path, encoding='utf-8-sig'))
     for _entry in _enemy.get('loadout', []):
         ENEMY_ARMOR_TYPES.setdefault(_entry['item_id'], set()).add(_enemy.get('innate_armor_type', '无甲'))
+        ENEMY_BODY_ELEMENTS[_entry['item_id']].add(_enemy.get('element', 'base.element.none'))
 BUFFS = {'反锋', '生机', '润脉', '附炎', '坚韧', '轻灵', '雷蕴'}
 ORDER = ['专属法术', '招式', '攻击', '防护', '上阵', '上阵防护', '上限', '恢复', '增益', '减益', '净化', '特性', '套装', '联动', '消耗', '冷却']
 
@@ -191,8 +193,13 @@ def proposed(c):
         v = n(e.get('value', 0))
         if effect == 'damage':
             dtype = e.get('damage_type', '伤害类型未配置')
-            if op != 'split_attack' and cat in ('weapon','artifact'):
-                dtype = ELEMENT[c.get('element','base.element.none').split('.')[-1]] + '属性' + dtype
+            element = c.get('element', 'base.element.none')
+            bodies = ENEMY_BODY_ELEMENTS.get(c['id'])
+            # Same-element spells can opt in when the organ name may imply a different element.
+            show_organ_element = bodies and element != 'base.element.none' and (
+                c.get('physical_attack') or bodies != {element} or c.get('show_attack_element'))
+            if op != 'split_attack' and (cat in ('weapon', 'artifact') or show_organ_element):
+                dtype = ELEMENT[element.split('.')[-1]] + '属性' + dtype
             if op == 'split_attack':
                 add('攻击', f"对敌方依次造成{n(q['power'])}点水属性{dtype}伤害和{n(q['secondary'])}点火属性{dtype}伤害；共用1次命中和暴击判定")
             elif c.get('multi_hit'):
@@ -221,7 +228,7 @@ def proposed(c):
             else:
                 gate = {'always': '触发时', 'hit': '命中后', 'hp_damage': '实际造成气血伤害后'}[e['gate']]
                 detail = f"{gate}，对{target}施加{v}层{e['status']}"
-                if cat == 'weapon' and e['status'] == '寒霜' and c['element'] == 'base.element.water':
+                if (cat == 'weapon' or c['id'].startswith('base.organ.')) and e['status'] == '寒霜' and c['element'] == 'base.element.water':
                     detail += '。本击即可消耗1层寒霜，冻结敌方阵盘0.5秒'
                 add(label, detail)
         elif player_armor and effect in ('restore_armor', 'barrier'):
@@ -232,7 +239,10 @@ def proposed(c):
             if effect == 'restore_capped':
                 a, b = e['cap_numerator'], e['cap_denominator']
                 limit = '，最多恢复至上限' if a == b else f'，最多恢复至上限的{n(a)}/{n(b)}'
-            add('恢复', f'每次触发为自身恢复{v}点{RES[resource]}{limit}')
+            if effect == 'restore_instant' and c['id'].startswith('base.organ.') and c.get('activation_threshold', {}).get('resource') == resource:
+                add('恢复', f'每次触发至多恢复{v}点{RES[resource]}，受自身上限限制')
+            else:
+                add('恢复', f'每次触发为自身恢复{v}点{RES[resource]}{limit}')
         elif effect == 'restore_ticks':
             add('恢复', f"触发后，每{n(e['interval'])}秒为自身恢复{v}点{RES[e['resource']]}，共{n(e['ticks'])}次，总计{n(e['value'] * e['ticks'])}点；首次在{n(e['interval'])}秒后")
         elif effect == 'prime_item_attack':
@@ -240,7 +250,11 @@ def proposed(c):
         elif effect == 'delay_cooldown':
             scope = '攻击器具' if e['item_scope'] == 'attack_items' else '器具'
             target = '最早就绪的1件' if e['selection'] == 'earliest_ready_one' else '全部可受影响的'
-            add('减益', f"触发时，使敌方{target}{scope}当前冷却延长{n(e['seconds'])}秒")
+            if e.get('rotating_only'):
+                add('减益', f"从敌方仍在冷却的{scope}中选取{target}，将其冷却延长{n(e['seconds'])}秒。无合格目标时仍扣费")
+            else:
+                exception = '，不影响功法和法术' if e['item_scope'] == 'all_items' else ''
+                add('减益', f"触发时，使敌方{target}{scope}当前冷却延长{n(e['seconds'])}秒{exception}")
             notes.append('作用于已完成入阵且未被阻断、允许外部冷却调整的器具；不影响功法书／法术。无有效目标也按当前轮转触发和扣费。')
         elif effect == 'counter_damage':
             add('攻击', f'受到普通攻击后，对攻击者反击{v}点伤害，无视原型固定防御；反击不引发反击')
@@ -691,7 +705,7 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 | 范围 | 种数 | 收录口径 |
 | --- | ---: | --- |
 | 我方器物 | 169 | 武器49、防具70、法器50，不含阵盘及符箓 |
-| 敌方组件 | 104 | 104种专用阵盘组件；旧通用爪子已删除；含3种仅掉落无战斗效果组件 |
+| 敌方组件 | {enemy_count} | 按部件 ID 去重，含 {drop_count} 种仅作掉落的部件 |
 | 已确认强化版本 | {enhanced_count} | 沿实际已接强化配方逐版本导出 |
 
 共{definition_count}个稳定ID、{version_count}份现行版本说明。7件修炼相关器物保留在我方法器内并标明场景。已扫描敌人定义；敌人使用者列去重，同名不同ID分别列出。敌方掉落后的灵材条目不替代战斗组件定义。普通丹药、投掷物、食品、关键工具、功法书／法术不属于本次我方器物范围；敌方山灵果因实际装配而收录。
@@ -751,7 +765,9 @@ INTRO = '''# 可上阵物品功能说明统一审阅（2026-11-18）
 
 def build_markdown(rows):
     version_count = sum(len(r['variants']) for r in rows)
-    parts = [INTRO.format(definition_count=len(rows), enhanced_count=version_count-len(rows), version_count=version_count)]
+    parts = [INTRO.format(definition_count=len(rows), enhanced_count=version_count-len(rows), version_count=version_count,
+                          enemy_count=sum(r['group'] == '敌方' for r in rows),
+                          drop_count=sum(r['drop_only'] for r in rows if r['group'] == '敌方'))]
     group = ''
     for i, row in enumerate(rows, 1):
         heading = row['group'] + ' · ' + row['category']
@@ -815,7 +831,7 @@ def build_html(rows):
     doc = '''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>可上阵物品 · 功能说明审阅</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f1f3f3;color:#1c2f32;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}header,main{max-width:1180px;margin:auto;padding:28px}h1{font-size:30px;line-height:1.3;margin:8px 0}header p{max-width:880px}.eyebrow{font-size:13px;color:#5a676c}nav{position:sticky;top:0;background:#f1f3f3ed;backdrop-filter:blur(8px);z-index:2;border-block:1px solid #cdd5d7;padding:14px}nav>div{max-width:1124px;margin:auto;display:flex;gap:10px;flex-wrap:wrap}input,select{border:1px solid #aebbbc;border-radius:6px;background:white;font:inherit;padding:8px}input{flex:1;min-width:200px}#count{padding:8px;color:#536366}main{padding-top:4px}article{background:white;border:1px solid #d5dede;border-radius:12px;padding:24px;margin-block:20px;break-inside:avoid}h2{font-size:24px;margin:2px 0}h3{font-size:17px;border-bottom:1px solid #dfe6e5;padding-bottom:8px}h4{margin:0 0 8px;font-size:14px;color:#607270}.meta,small,.owners{font-size:13px;color:#63716d}code{font-size:12px;color:#5b6c72;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:1.2fr 1fr;gap:24px}.compare p{margin:5px 0}.compare b{font-weight:650}details{background:#f6f7f7;padding:14px;border-radius:6px}summary{cursor:pointer}pre{white-space:pre-wrap;font:14px/1.8 inherit;overflow-wrap:anywhere}.notes{font-size:13px;color:#636664;background:#f9f7ef;padding:12px;margin-block:14px;border-left:3px solid #d6c899}.pending{font-size:13px;color:#7a6449}a{color:#255d62}.legend{border-left:3px solid #718b86;padding:3px 18px;background:#e7edeb}button{font:inherit;border:1px solid #aebbbc;border-radius:6px;padding:8px 14px;background:white;cursor:pointer}[hidden]{display:none!important}@media(max-width:700px){.compare{grid-template-columns:1fr}header,main{padding:16px}article{padding:18px}}@media print{nav{display:none}article{box-shadow:none}details{display:none}body{background:white}.compare{grid-template-columns:1fr}}
-</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方169件、敌方104种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>我方防具的“防护”合写上限和提供量。<br>有对应效果时另列上阵、套装和联动。<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。仅身甲按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
+</style><header><div class="eyebrow">苍澜界 / 2026-11-18 / 功能说明已同步游戏</div><h1>可上阵物品 · 功能说明</h1><p>我方169件、敌方ENEMY_COUNT种组件、旧原型已移除。收录全部基础版本与ENHANCED_COUNT个已确认强化版本，共VERSION_COUNT份说明。</p><div class="legend"><p><b>消耗统一为「每次触发消耗……」</b><br>自身指持有者，敌方指其对手。冷却完成仍须满足条件；连击只扣整轮费用。未配置费用不显示消耗行，被动不显示冷却0秒。</p><p><b>我方防具的“防护”合写上限和提供量。<br>有对应效果时另列上阵、套装和联动。<br>冷却统一放在功能说明最后。</b></p><p>本稿灵盾均指普通灵盾。满池、事件间隔、次数及修炼方位等逐项保留；黄色备注为核查边界。本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。</p><p>内部材质已接运行，游戏不展示；本页供设计核对。仅身甲按主材确定甲型，武器攻击类别独立，强化继承材质。</p></div><p><a href="../../../docs/equipment-description-review.md">完整Markdown（含发现、范围与系列联动表）</a> · <a href="records.json">结构化记录</a></p></header>
 <nav><div><input id="search" aria-label="搜索名称、使用者、关键词或ID" placeholder="搜索名称、使用者、关键词或ID"><select id="group" aria-label="阵营"><option value="">全部阵营</option><option>我方</option><option>敌方</option></select><select id="cat" aria-label="类别"><option value="">全部类别</option><option>武器</option><option>防具</option><option>法器</option><option>敌方组件</option></select><select id="stage" aria-label="强化阶段"><option value="0">基础</option><option value="1">强化1</option><option value="2">强化2</option><option value="all">全部版本</option></select><button id="reset">重置</button><span id="count"></span></div></nav><main>'''
     script = '''</main><script>
 const byId=id=>document.getElementById(id); const controls=['search','group','cat','stage'];
@@ -823,7 +839,8 @@ function filter(){const term=byId('search').value.trim().toLowerCase(),g=byId('g
 document.querySelectorAll('article').forEach(a=>{let stages=0;a.querySelectorAll('.version').forEach(v=>{v.hidden=s!=='all'&&v.dataset.stage!==s;if(!v.hidden)stages++});a.hidden=!!((g&&a.dataset.group!==g)||(c&&a.dataset.cat!==c)||(term&&!a.dataset.search.toLowerCase().includes(term))||!stages);if(!a.hidden)count++});byId('count').textContent=count+'件';}
 controls.forEach(id=>byId(id).addEventListener('input',filter));byId('reset').onclick=()=>{byId('search').value='';byId('group').value='';byId('cat').value='';byId('stage').value='0';filter()};filter();
 </script></html>'''
-    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', '四套属性防具和凡品身甲修订已接入。273种／611版本完整分行格式与游戏同步，现有配色保持。')
+    doc = doc.replace('ENEMY_COUNT', str(sum(r['group'] == '敌方' for r in rows)))
+    doc = doc.replace('本轮73件强化已接；功能说明与新消耗已同步游戏，配色保持。', f'四套属性防具和凡品身甲修订已接入。{len(rows)}种／VERSION_COUNT版本完整分行格式与游戏同步，现有配色保持。')
     doc = doc.replace('ENHANCED_COUNT', str(sum(len(r['variants'])-1 for r in rows))).replace('VERSION_COUNT', str(sum(len(r['variants']) for r in rows)))
     batch.stage(OUT / 'index.html', doc + ''.join(cards) + script, encoding='utf-8')
 

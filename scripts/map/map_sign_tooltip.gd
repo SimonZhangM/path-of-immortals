@@ -40,6 +40,7 @@ func _process(_delta: float) -> void:
 
 func sign_at(pointer: Vector2) -> Sprite2D:
 	if map.sign_motion == null or not map.map_viewport.get_rect().has_point(pointer): return null
+	if not map.in_map_sight(pointer): return null
 	var global_pointer := map.get_global_transform() * pointer
 	# Includes authored Sign sprites and temporary QuestSign overlays. Hidden or
 	# undiscovered signs never provide a hover target; animation/zoom are respected.

@@ -1,0 +1,22 @@
+{
+  "id": "base.map_event.tingchaoyuan.chest_n10",
+  "type": "chest",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n10",
+  "trigger": "arrival",
+  "title": "北麓林隙",
+  "quality": "下品",
+  "quality_mode": "player_realm",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-baoxiang-tingchaoyuan-beilulinxi1.png",
+    "chest_image": "res://assets/tanchuang-baoxiang-tingchaoyuan-beilulinxi0.png",
+    "result_illustration": "res://assets/tanchuang-baoxiang-tingchaoyuan-beilulinxi2.png"
+  },
+  "observation": {
+    "location_name": "北麓林隙",
+    "location_description": "北边的林子里积了厚厚一层松针。",
+    "chest_name": "包铁木箱",
+    "description": "松针下露出一角锈铁，扫开一看，是只靠在树根旁的旧木箱。",
+    "result_description": "箱盖吱呀一声开了。箱底铺着灵石，上面两件物品可任选一件。"
+  },
+  "reward_id": "base.map_reward.tingchaoyuan.chest_n10"
+}

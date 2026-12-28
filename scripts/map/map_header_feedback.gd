@@ -1,6 +1,7 @@
 extends Node2D
 const ParticleDot := preload("res://scripts/presentation/particle_dot.gd")
 ## One transient per readout. Only the material eases, never the Range or the label.
+const GAIN_SPAN := 0.86
 const KEYS := ["hp", "stamina", "spirit", "cultivation"]
 const INK := [
 	Color("ff385a"), Color("85ed4e"), Color("248cff"),
@@ -66,7 +67,7 @@ func record(state: MapPlayerStatus) -> void:
 			bars[j].set_display_ratio(old)
 			power = clampf(0.60 + absf(goal - old) * 1.25, 0.53, 1.0)
 		serial += 1
-		var span := 0.86 if gain else 0.68
+		var span := GAIN_SPAN if gain else 0.68
 		if j == 3 and gain:
 			span = 1.03
 		slots[j] = {
@@ -229,9 +230,7 @@ func draw_bar(j, e, u):
 	if j == 3 and plus:
 		flare(p, 9.0, ink, bright, exp(-pow((u - 0.73) / 0.105, 2.0)) * 0.86, 0.18)
 
-func draw_balance(j, e, u):
-	var icon = counters[j - 4]
-	var mid = to_local(icon.get_global_rect().get_center())
+func draw_balance(mid: Vector2, j, e, u):
 	var ink = INK[j]
 	var hot = LIGHT[j]
 	var plus = e.plus
@@ -273,4 +272,5 @@ func _draw():
 		if j < 4:
 			draw_bar(j, e, u)
 		else:
-			draw_balance(j, e, u)
+			var icon := counters[j - 4]
+			draw_balance(to_local(icon.get_global_rect().get_center()), j, e, u)

@@ -107,11 +107,13 @@ func _init() -> void:
 	hide()
 	purchase_confirmation = MapExitDialog.new()
 	purchase_confirmation.name = "QuickPurchaseConfirmation"
+	purchase_confirmation.confirm_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	purchase_confirmation.z_index = 60
 	purchase_confirmation.confirmed.connect(_confirm_quick_purchase)
 	purchase_confirmation.cancelled.connect(_cancel_quick_purchase)
 	sale_confirmation = MapExitDialog.new()
 	sale_confirmation.name = "EnhancedSaleConfirmation"
+	sale_confirmation.confirm_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	sale_confirmation.z_index = 60
 	sale_confirmation.confirmed.connect(_confirm_enhanced_sale)
 	sale_confirmation.cancelled.connect(_cancel_enhanced_sale)
@@ -212,6 +214,7 @@ func _init() -> void:
 	plus_button.pressed.connect(func(): change_quantity(1))
 	quantity_label = _label(canvas,"1",Rect2(1289,655,90,29),23,true)
 	buy_button = _texture_button("res://assets/tanchuang-baoxiang-dakai1.webp",TRADE_BUTTON_RECT)
+	buy_button.set_meta(UiButtonAudio.SILENT_CLICK, true)
 	buy_button.texture_hover = _trimmed("res://assets/tanchuang-baoxiang-dakai2.webp")
 	buy_button.texture_pressed = buy_button.texture_hover
 	_match_purchase_art()
@@ -1083,6 +1086,7 @@ func _request_sale() -> void:
 	sale_confirmation.message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var prompt := "确定卖出%s（强化+%d）吗？" % [record.name,level] if quantity==1 else "确定卖出%s（强化+%d）×%d吗？" % [record.name,level,quantity]
 	sale_confirmation.present_confirmation(prompt)
+	get_node("/root/UiButtonAudio").play_click() # This step only opens the confirmation.
 
 func _cancel_enhanced_sale() -> void:
 	_pending_sale.clear()

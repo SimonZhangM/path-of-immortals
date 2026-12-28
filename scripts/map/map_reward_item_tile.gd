@@ -7,7 +7,7 @@ var square: PanelContainer
 var quantity_label: Label
 var name_label: Label
 
-func configure(record: Dictionary, edge := 152.0) -> void:
+func configure(record: Dictionary, edge := 152.0, name_font: Font = HARMONY) -> void:
 	entry = record.duplicate(true)
 	name = "RewardItem"
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -43,11 +43,10 @@ func configure(record: Dictionary, edge := 152.0) -> void:
 	name_label.mouse_filter = MOUSE_FILTER_IGNORE
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var song := preload("res://scripts/ui/ui_fonts.gd").simsun()
-	name_label.add_theme_font_override("font",song)
+	name_label.add_theme_font_override("font",name_font)
 	name_label.add_theme_font_size_override("font_size",27)
 	# The caption may be wider than its square without enlarging the item art.
-	custom_minimum_size.x = maxf(edge,minf(300.0,ceilf(song.get_string_size(name_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,27).x)+4.0))
+	custom_minimum_size.x = maxf(edge,minf(300.0,ceilf(name_font.get_string_size(name_label.text,HORIZONTAL_ALIGNMENT_LEFT,-1,27).x)+4.0))
 	name_label.add_theme_color_override("font_color",Color("e0e3df"))
 	add_child(name_label)
 
@@ -55,7 +54,7 @@ func _place_quantity(width: float) -> void:
 	quantity_label.position = square.size-Vector2(width+5,35)
 
 func _ready() -> void:
-	if entry.get("id","") == MapGatheringRewards.SPIRIT_STONE_ID: return
+	if str(entry.get("id","")).begins_with("base.currency."): return
 	ItemTooltipHost.bind(self,func(_point: Vector2): return entry.get("id",""),build_item_tooltip)
 
 func build_item_tooltip(_for_text: String) -> Object:

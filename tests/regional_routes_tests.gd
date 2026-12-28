@@ -6,6 +6,7 @@ const Merchant = preload("res://scripts/quests/merchant_road_quest.gd")
 func run() -> void:
 	var session: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
 	var world := preload("res://scripts/map/world_map_catalog.gd").new()
+	var definitions := preload("res://scripts/map/world_map_catalog.gd").definition_paths()
 	var totals := {}
 	check(not session.scenes.is_empty(), "registered maps present")
 	for map_id: String in session.scenes:
@@ -13,7 +14,8 @@ func run() -> void:
 		check(not location.is_empty(), "world location " + map_id)
 		if location.is_empty(): continue
 		var entry: Dictionary = world.locations[location]
-		var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(entry.map_definition))
+		var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(definitions[map_id]))
+		check(definition.id==map_id,"distinct layout for "+map_id)
 		var layout := (load(definition.layout_scene) as PackedScene).instantiate()
 		var region := map_id.get_extension()
 		check_layout(layout, region, world._points_by_map.get(map_id, {}))
@@ -97,7 +99,9 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 				var resumed := MapLoadoutState.normalized_map_location({"map_id":"base.map.quyu.qinglanzong","point_id":prefix+old_id})
 				check(resumed.point_id==prefix+"n15","resume from closed observatory "+old_id)
 		"wumingjiuci":
-			check(points.size()==32 and edges.size()==34 and not points.has(prefix+"n19") and not points.has(prefix+"n21"), "shrine with east offering table")
+			check(points.size()==33 and edges.size()==35 and not points.has(prefix+"n19") and not points.has(prefix+"n21"), "shrine with east offering table and array approach")
+			check(endpoints.get("r29")==["N26","N35"] and endpoints.get("r37")==["N35","N27"],"spider stands on the path to the array")
+			check(layout.has_node("Points/N26/Sign/LocationIcon") and layout.has_node("Points/N35/Sign/EnemyIcon"),"array and spider have separate signs")
 			check(travel.adjacency[prefix+"n34"].size()==1 and layout.has_node("Points/N34/Sign/EventIcon"),"new chest is a signed dead end")
 			for pair in [["n01","n15"],["n15","n04"],["n15","n12"],["n14","n03"],["n18","n20"],["n20","n08"],["n06","n34"]]:
 				for direction in [0,1]:
@@ -148,7 +152,15 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 			for pair in [[15,16],[15,21],[16,21]]:
 				var route:=travel.shortest_path(prefix+"n"+str(pair[0]),prefix+"n"+str(pair[1]))
 				check(route.size()==2 and route[0].to==junction,"walk via junction "+str(pair))
+		"tingchaoyuan":
+			check(points.size()==33 and edges.size()==36, "coastal plain route plan")
+			var forks: Array = travel.adjacency[prefix+"n20"].map(func(edge): return edge.to)
+			forks.sort()
+			check(forks==[prefix+"n03",prefix+"n19",prefix+"n21"] and not layout.has_node("Points/N20/Sign"), "central path branches at the three-way junction")
 		"qinglanshandao":
+			var pass_edges: Array = travel.adjacency[prefix+"n38"]
+			check(pass_edges.size()==1 and pass_edges[0].to==prefix+"n18" and not layout.get_node("Routes/R41_N18_N38").unopened, "coastal pass leads only to the guard")
+			check(layout.get_node("Routes/R18_N17_N18").unopened, "mountain approach to the guard remains closed")
 			var spur: Array = travel.adjacency[prefix+"n37"].map(func(edge): return edge.to)
 			var herb: Array = travel.adjacency[prefix+"n36"].map(func(edge): return edge.to)
 			herb.sort()

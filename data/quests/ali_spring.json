@@ -1,0 +1,775 @@
+{
+  "transition_audio": {
+    "battle": { "file": "res://assets/ambience/abyss-dragon.wav", "gain_db": -7.0 },
+    "array": { "file": "res://assets/ambience/abyss-array.wav", "gain_db": -5.0 }
+  },
+  "quests": {
+    "quest.character.zaijiaowoyisheng": {
+      "category": "character",
+      "title": "再叫我一声",
+      "gate": "ali_at_pool",
+      "accepted_location": "碧落灵渊·灵潭照影",
+      "summary": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
+      "completed_summary": "那天在祠外，我叫她走。原来她在等我叫她回来。今天我才喊了声阿璃，她就应了。",
+      "final": "return",
+      "people": [
+        {
+          "name": "阿璃",
+          "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png",
+          "portrait_region": [
+            0,
+            0,
+            502,
+            502
+          ],
+          "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+        }
+      ],
+      "revealed_people": [
+        {
+          "name": "潭影木虬",
+          "portrait": "res://assets/ui-portrait-enemy-tanyingmuqiu.png",
+          "portrait_region": [
+            0,
+            0,
+            627,
+            627
+          ],
+          "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+        }
+      ],
+      "rewards": [
+        {"kind": "item", "item_id": "base.map_item.bilingyu", "name": "碧灵玉", "quantity": 1}
+      ],
+      "item_id": "base.map_item.bilingyu",
+      "item_reward": {
+        "id": "base.map_reward.zaijiaowoyisheng.bilingyu",
+        "item_id": "base.map_item.bilingyu",
+        "quantity": 1
+      },
+      "scenes": {
+        "form": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n36"
+          },
+          "requires": [],
+          "objective": "跟小狐狸去浅滩看看",
+          "illustration": {
+            "pages": [
+              {
+                "line": 7,
+                "end_line": 12,
+                "image": "res://assets/map-event-z17-1a.png"
+              },
+              {
+                "line": 27,
+                "end_line": 35,
+                "image": "res://assets/map-event-z17-1b.png"
+              }
+            ],
+            "resume_line": 36
+          },
+          "lines": [
+            "（潭心的老根从洞顶一直垂到水里。小狐狸跳上浅滩中的一块青石，两只前爪并得齐齐的，低头舔了两口水。）",
+            "（一点碧光顺着水纹游到它鼻尖上。它打了个喷嚏，蓬松的尾巴扫过水面，溅了你一鞋的水。）",
+            "瞧你这尾巴。上回在家，差点儿把碗都扫翻了。",
+            "你不是扶住了嘛。",
+            "那是我手快，换了旁人……",
+            "（你猛地回过头。身后的石径上空无一人。）",
+            "哎，你往哪儿看呀？",
+            "（你循声转过身，正对上一双笑盈盈的眼睛。一个眉眼清秀的姑娘正伏在水边，双手撑着方才小狐狸蹲过的那块青石。她那对棕色的狐耳上，还挂着几滴水珠。）",
+            "（你愣了好一会儿，才发觉自己一直盯着人家看。耳根一热，你忙把目光挪开。）",
+            "（咦，小狐狸呢？你探头往青石后面瞧了瞧。她也转过头，跟着你一块儿找。）",
+            "你找谁呀？我帮你找。",
+            "我……我找只小狐狸。刚才明明还蹲在这块青石上呢。",
+            "小狐狸？我不就……",
+            "（她抬手往自己鼻尖上一指，忽然愣住了。她把那只手翻过来，又翻过去，试着动了动五根手指。）",
+            "这是……我的手？",
+            "你是……",
+            "手给我。",
+            "（你迟疑着摊开手。她伸出食指，在你指尖上轻轻点了两下。一丝暖意顺着指尖钻进掌心。旧祠里，那只小狐狸也曾用鼻尖这样碰过你。）",
+            "……真是你啊！",
+            "嗯！",
+            "可你……只喝了两口水，就能化形了？",
+            "我也不知道呀。刚才喝了水，从嗓子眼儿一直暖到尾巴尖。我就嘀咕了那么一句，你居然还接上话了！",
+            "那我以前跟你说的那些话，你也都听得懂？",
+            "听得懂呀。那天在家，你还问我，是不是早就认出你了。",
+            "在鸡舍，你一喊「别打」，我就听出是你啦。",
+            "难怪我一伸手，你就往我怀里钻。",
+            "我也有句话想问你。你说过，往后饿了就去找你。",
+            "（她站起来，拎起两边衣袖，低头打量了一下自己。）",
+            "我现在这么大了，还算数吗？",
+            "算啊。想吃什么？",
+            "鸡……",
+            "（她飞快地瞄了你一眼。）",
+            "……鸡蛋。",
+            "（你没忍住，笑出了声。方才那点儿不自在也跟着散了。）",
+            "想吃鸡就吃鸡。回镇上，咱们买一只。",
+            "那鸡蛋还有吗？🤭",
+            "有。对了，我还不知道你叫什么呢。",
+            "我叫阿璃。琉璃的璃。",
+            "阿璃。",
+            "哎！",
+            "（她应得又快又响。洞里那声「哎」转了一圈，又落回潭上。）",
+            "你再叫我一声，好不好？",
+            "怎么了？",
+            "刚才光顾着答应了，没听清你是怎么叫我的。",
+            "阿璃。",
+            "（她这回等到回声都散了，才弯起眼睛。）",
+            "哎。",
+            "那你呢？你叫什么名字呀？",
+            "我叫{player.full_name}。",
+            "（阿璃轻声念了一遍你的名字。你转过身，正想看看回去该踩哪块石头。）",
+            "小哥哥！",
+            "（你回过头。她还站在原地，两只耳朵都快活地竖了起来。）",
+            "怎么啦？",
+            "以前我想让你回头，得追上去，拿脑袋蹭蹭你的腿。",
+            "这回我才喊了一声，你就回头啦。",
+            "（你也笑了，朝她伸出手。）来，咱们先回岸上。石头滑，慢点儿。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali.voice",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali.voice",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali.girl",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.npc.ali",
+            "base.map_player.chen_yu"
+          ],
+          "female_lines": {
+            "8": "（好漂亮的姑娘……你正看得出神，她冲你眨了眨眼。你倒有些不好意思了。）",
+            "11": "有只小狐狸跟我一起来的，方才还在这儿呢。你见着它了吗？",
+            "29": "当然算啦。想吃什么？回去我给你做。",
+            "50": "小姐姐！"
+          },
+          "name_line": 37
+        },
+        "shadow": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n36"
+          },
+          "requires": [
+            "form"
+          ],
+          "objective": "带阿璃回到岸上",
+          "illustration": {
+            "pages": [
+              {
+                "line": 3,
+                "end_line": 5,
+                "image": "res://assets/map-event-z17-2.png"
+              }
+            ],
+            "resume_line": 6
+          },
+          "battle_objective": "迎战潭影木虬",
+          "reveal_line": 9,
+          "lines": [
+            "小哥哥，等一下。",
+            "（你笑着回过头。这回阿璃没笑。她攥住你的衣袖，指了指脚下。）",
+            "水里有东西，一直跟着咱们。你看，就在你脚边。",
+            "（一对分杈的角影缓缓滑过你的脚边。隔着清澈的潭水，你和一双金色的眼睛对了个正着。）",
+            "我刚才喝水的时候，是不是把它惊醒了？",
+            "别怕。咱们慢慢往岸上走。",
+            "（才迈出一步，胸口忽然一烫。潭心的树根里涌出无数缕青光。转眼间，几条新长的细根便暗了下去。）",
+            "那些青光……怎么全往你身上来了？",
+            "（潭水轰然分开。一头木虬横身护在树根前，双眼紧盯着你。）",
+            "住手！再这么强取灵气，潭底的新根都要枯死了！",
+            "我？可我根本没在运功啊！",
+            "（你往旁边避了一步。水中那一缕缕青光也跟着转了向，直往你胸口涌。）",
+            "（啪的一声，一条细根断了。木虬双角间青光骤亮，直朝你袭来。）",
+            "当心！"
+          ],
+          "line_speakers": [
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali"
+          ],
+          "female_lines": {
+            "0": "小姐姐，等一下。"
+          }
+        },
+        "mirror": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n36"
+          },
+          "requires": [
+            "shadow"
+          ],
+          "objective": "",
+          "hide_objective": true,
+          "continues_to": "vision",
+          "illustration": {
+            "pages": [
+              {
+                "line": 4,
+                "end_line": 6,
+                "image": "res://assets/map-event-z17-3a.png"
+              },
+              {
+                "line": 14,
+                "end_line": 23,
+                "image": "res://assets/map-event-z17-3b.png"
+              }
+            ],
+            "resume_line": 24
+          },
+          "lines": [
+            "（你退回方才那块青石，刚站稳脚，木虬便重重跌回潭里。它长尾一卷，护住新根。水浪还没落下，双角间又亮起了青光。）",
+            "灵气还在往你身上去。你究竟要取走多少才肯罢手？",
+            "我连它为什么往我身上跑都不知道，怎么停？（你捂住胸口。）嘶……好烫！",
+            "你把手挪开一点儿……快看，你怀里有东西在发光！",
+            "（你松开捂着胸口的手，取出怀里的布包。才掀开一角，便看清那一缕缕碧光，全都钻进了古镜边缘的缺口。）",
+            "……原来是这面古镜。",
+            "那晚写完信，这缺口边上只暖了一小块。今儿怎么这么烫？",
+            "（你试着用布捂住缺口。碧光透过布缝，仍在往里涌。那截断根打着旋儿漂了过来。阿璃赶紧伸出双手把它捞住，又找了块小石头，轻轻压住根须。）",
+            "把镜子放下，退到岸上去。再迟片刻，这片新根便保不住了。",
+            "（木虬双角一沉，对准了镜面。你正要将古镜放在身旁的石上，掌心忽然一凉。）",
+            "（最后一线碧光没入镜中。悬根不再颤动，水下的角影却还亮着。）",
+            "停了……",
+            "（过了片刻，一丝极淡的青气从那道缺口里散了出来。它拂过你的手背，沿水面缓缓飘向木虬。）",
+            "（恍惚间，你闻见了春雨过后草木初发的清香。绷得发疼的肩背，不知不觉便松了下来。）",
+            "（木虬微微阖上双眼。它额角那枚紧闭的叶芽，在这缕气息里慢慢舒展开来。）",
+            "这是方才被古镜吸走的木灵气……只散出一丝，竟有这般生机。",
+            "（它低下头，水里那道蓄势待发的青光，终于一点一点散了。）",
+            "这股气息，我记得。",
+            "你以前见过这面镜子？",
+            "未曾。我记得的，是那一缕木意。",
+            "我尚未成虬时，只是这潭边的一截枯根。",
+            "有一年，春水漫过石滩。水退时，我身上长出了第一片叶子。",
+            "（它垂下长须，轻轻碰了碰水中那片新叶的倒影。）",
+            "方才，我几乎以为，那一年的春水又漫上来了。",
+            "（木虬将盘在根前的长尾收了回去，目光在镜缘那处缺口上停了许久。）",
+            "这面古镜，你从何处得来？",
+            "在青石河湾的一座旧祠里。那时它就缺了一块。",
+            "残缺至此，尚能蕴养出这般木意……",
+            "此镜来历恐怕非同寻常。你当妥善收好，莫轻易示人。",
+            "（你正要把镜子裹好，手却停住了。镜面上，有一朵白花轻轻落了下来。）"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.npc.ali",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu"
+          ],
+          "no_letter": "我一直把它包在身上，从没见它这样过。",
+          "openings": {
+            "defeat": {
+              "lines": [
+                "（一股大浪把你掀回了青石上。耳边嗡嗡作响，隐约听见有人在喊你。）",
+                "小哥哥！你应我一声呀！",
+                "（你想答她，一张口却只咳出一口潭水。有人托起你的手，在你掌心里轻轻点了两下。）",
+                "（你动了动手指，也在她掌心里点了两下。）",
+                "……吓死我了。",
+                "（潭水又涌了上来。阿璃一把将你扶起，自己却往前挪了半步，挡在你身前。）",
+                "阿璃，快躲开！",
+                "等一下！你看，他都站不稳了，那些青光怎么还在往他身上跑？",
+                "（木虬在青石前停住了。双角间的青光凝而未发。几缕碧光绕过阿璃，直往你衣襟里钻。）",
+                "你已无力运功，灵气却还在向你汇聚……你怀中藏着何物？",
+                "（你下意识地按住胸口。）嘶……怎么这么烫？"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.ali",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.ali",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.ali",
+                "base.map_player.chen_yu",
+                "base.enemy.tanyingmuqiu",
+                "base.map_player.chen_yu"
+              ],
+              "female_lines": {
+                "1": "小姐姐！你应我一声呀！",
+                "7": "等一下！你看，她都站不稳了，那些青光怎么还在往她身上跑？"
+              }
+            },
+            "withdraw": {
+              "lines": [
+                "（你拉着阿璃退回青石，收住了手。木虬追到石前，双角间青光一闪，却迟迟没有落下。）",
+                "且慢。你已收手，灵气却仍在流失……你怀中藏着何物？",
+                "（你顺着它的目光低头一看，伸手按住胸口。）好烫！"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.enemy.tanyingmuqiu",
+                "base.map_player.chen_yu"
+              ]
+            }
+          }
+        },
+        "vision": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n36"
+          },
+          "requires": [
+            "mirror"
+          ],
+          "objective": "",
+          "hide_objective": true,
+          "illustration": {
+            "pages": [
+              {
+                "line": 3,
+                "end_line": 6,
+                "image": "res://assets/map-event-z17-4.png"
+              }
+            ],
+            "resume_line": 7
+          },
+          "lines": [
+            "（镜中出现一棵树，树干齐腰高便分了杈。枝头开着白花。树下几级石阶，一直伸进水里。）",
+            "（有人俯下身，把手伸向水面。水里也有一只手，正迎着那只手伸过来。）",
+            "（两边的指尖轻轻一碰。你原以为那是倒影。）",
+            "（水底那只手忽然翻过来，紧紧扣住了岸上那人的手腕。它的小指上，缠着一根细细的黑线。）",
+            "（白花纷纷落下。隔着花瓣，你看见石阶越升越高。再往上看，那棵树的根竟在你头顶。）",
+            "（那两只手还扣在一起。）",
+            "小哥哥……松一点儿。",
+            "（镜面上只剩下你的衣袖。你低头一看，才发现自己攥着阿璃的手腕，赶紧松了手。）",
+            "对不住！弄疼你了吧？",
+            "有一点儿。你怎么了？我来扶你，你却拼命往上拉我。",
+            "我看见水里有个人，伸着手，像是想上来……",
+            "方才镜子里那两只手，你看见了吗？",
+            "我只瞧见你的脸映在上头，白得吓人。我叫了你好几声，你也没应。",
+            "那个人后来怎么样了？",
+            "我不知道。到后来，我都分不清……我是在岸上，还是在水里。",
+            "（阿璃往你身边挪了挪，伸手握住了你。）",
+            "你踩踩看。我脚底下这块石头，稳得很。",
+            "（你跟着她用脚跟磕了磕。笃，笃。两声都很实在。）",
+            "嗯。好多了。",
+            "（你翻过古镜。镜背的旧纹里还留着一线极细的青色。你把镜子重新裹好，收回怀中。）",
+            "（潭面已经平静。只有远处那道狭窄的岩缝，还在一片接一片地吞着浮叶。）",
+            "前辈，方才镜子吸走了那么多灵气，这条灵脉……",
+            "青岚山的木灵脉从此地经过，根基深厚，尚无大碍。只是这些新根……",
+            "在这儿呢。你瞧，没叫水冲走。",
+            "（阿璃挪开石头。木虬用须尖托起断根，仔细探了探断口。）",
+            "根须还在。",
+            "（它将断根埋进石缝里的湿泥中，又拨来两颗小石子，轻轻压在两旁。）",
+            "方才灵气流失得太快，我以为你在强取这条灵脉的生机。未辨清缘由便出手，是我之过。",
+            "您是想护住这些新根。镜子是我带来的，我能帮上什么忙吗？",
+            "这截断根再往前漂几尺，便会被水卷进那道岩缝。你们已帮过我了。",
+            "（木虬缓缓沉入潭中。你刚走出两步，身后又传来它的声音。）",
+            "且慢。",
+            "（你回过头。木虬探出水面，用须尖轻轻碰了碰额角那片新叶。它望着你的衣襟，许久没有说话。）",
+            "镜中透出的那丝暖意，竟还留在叶尖……",
+            "有一样东西，我守了许多年，从未想过要让人带走。",
+            "（木虬抬起头，望向西北的山崖。）",
+            "崖上那丛白花里，有一眼清泉。泉池上方，悬着一滴青露。",
+            "去接住它吧。或许，你那面古镜用得上它。",
+            "一滴露水？那咱们得跑快些。万一它先掉进泉里，可怎么捞呀？",
+            "不必急。崖上的风再大，也吹不落它。",
+            "将双手拢在它下方，用掌心暖一暖，它自会落下。记得接稳。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.npc.ali",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu"
+          ],
+          "female_lines": {
+            "6": "小姐姐……松一点儿。"
+          }
+        },
+        "spring": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n35"
+          },
+          "requires": [
+            "vision"
+          ],
+          "objective": "去西北泉边，接住悬在半空的青露",
+          "story_target": true,
+          "illustration": {
+            "pages": [
+              {
+                "line": 6,
+                "end_line": 9,
+                "image": "res://assets/map-event-z17-5.png"
+              }
+            ],
+            "resume_line": 10
+          },
+          "lines": [
+            "（一圈白花围着一汪清泉。泉水漫过石沿，顺着石阶一级级淌下山崖。）",
+            "你瞧，它还真等着咱们呢！",
+            "（几条细根在泉池上方随风轻晃。根尖下，一滴拇指肚大小的青露悬在半空，纹丝不动。）",
+            "（阿璃将两手轻轻拢在青露下方。过了好一会儿，掌心都暖热了，青露却还悬在原处。）",
+            "手酸了吧？换我来。",
+            "等一等……它刚才动了一下。",
+            "（话音未落，那滴青露已坠入阿璃掌心。她的双手猛地往下一沉，你连忙从底下托住。）",
+            "好沉！你摸摸，怎么硬得跟石头似的？",
+            "（那滴青露触手温润，里头透出细密的叶脉。阿璃一抬头，恰好瞧见上方的根尖沁出一颗水珠。）",
+            "哎，还有一颗！",
+            "（她赶紧腾出一只手去接。水珠却从指缝间漏了下去，在泉面上漾开一圈细纹。）",
+            "（阿璃把两只手并在一起。一只手上只剩水痕，另一只手里还稳稳托着那滴青露。水声里传来木虬的声音。）",
+            "方才在潭边，也是这双手接住了那截断根。",
+            "它还能长好吗？",
+            "能。待它扎稳了根，来年便能抽出新枝。",
+            "（阿璃这才松了口气，把掌心那滴沉甸甸的青露递给你。）",
+            "前辈，这滴青露……是玉？",
+            "正是。此玉名为碧灵玉。木灵气积聚多年，才凝成这么一滴。",
+            "这玉与镜中的木灵气同出一脉。你且收好，试着让它靠近古镜。",
+            "（你道了声谢，托起碧灵玉。还没碰到衣襟，怀里的古镜便微微一热。玉中的叶脉泛起碧光，对岸高处的一道石环也跟着亮了。）",
+            "咦，那座石台……你把玉放低些试试。",
+            "（你放低手，石环随之一暗。再托起玉，那一圈光便又亮了。）",
+            "那座古阵，须以碧灵玉引动。已有许多年不曾亮过了。",
+            "您知道这座阵通往何处吗？",
+            "我不曾离开此潭。只记得当年从阵中走出来的人，衣袖间常带着香火气。",
+            "香火气……咱们上去瞧瞧吧。要是去过的地方，说不定我能闻出来。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.npc.ali",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.map_player.chen_yu",
+            "base.enemy.tanyingmuqiu",
+            "base.npc.ali"
+          ],
+          "transfer": {
+            "kind": "grant_item",
+            "line": 18,
+            "quantity": 1,
+            "allow_deferral": false
+          }
+        },
+        "array": {
+          "location": {
+            "map_id": "base.map.quyu.biluolingyuan",
+            "point_id": "base.map.quyu.biluolingyuan.point.n06"
+          },
+          "requires": [
+            "spring"
+          ],
+          "objective": "带碧灵玉去东北的古阵",
+          "story_target": true,
+          "choice_accept": "一起入阵",
+          "choice_defer": "再准备一下",
+          "defer_lines": [
+            "咱们先在这儿歇口气。待会儿一块儿走。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu"
+          ],
+          "retry_prompt": "这回，咱们一起走？",
+          "lines": [
+            "（石阶上是一座圆形石台。苔藓底下露出半圈刻纹，几道细槽一直通到阵心。）",
+            "（你捧着碧灵玉走上石阶。每上一级，石台上的纹路便多亮一圈。走到顶上，掌心里的玉轻轻颤了起来。）",
+            "（阿璃忽然在最上面一级石阶前蹲下，几缕碎发被风轻轻托了起来。）",
+            "有风从这条缝里吹出来。",
+            "（她闭上眼睛，鼻尖轻轻动了两下。）",
+            "香灰，烂木头……还有晒过太阳的干草。",
+            "闻得出来是哪儿吗？",
+            "嗯。那天我躲在断梁底下，你拿了根小树枝，一点儿一点儿给我挑蛛丝。就是这个味道。",
+            "无名旧祠？",
+            "（镜背的青光透过包布，落在碧灵玉上。石槽里的光一路汇向阵心，在你脚尖前半步远的地方停了。）",
+            "手给我。",
+            "放心，我站得稳。",
+            "……这回是我有点儿怕。",
+            "（你摊开手。她在你掌心里轻轻点了两下，才握紧你的手。两人一同跨进阵心。最后一线合拢，脚下一轻，满耳的水声忽然断了。）"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu"
+          ],
+          "choice_line": 12
+        },
+        "return": {
+          "location": {
+            "map_id": "base.map.quyu.wumingjiuci",
+            "point_id": "base.map.quyu.wumingjiuci.point.n26"
+          },
+          "requires": [
+            "array"
+          ],
+          "objective": "",
+          "hide_objective": true,
+          "illustration": {
+            "pages": [
+              {
+                "line": 8,
+                "end_line": 13,
+                "image": "res://assets/map-event-2-2b.webp"
+              },
+              {
+                "line": 14,
+                "end_line": 19,
+                "image": "res://assets/map-event-z17-7.png"
+              }
+            ],
+            "resume_line": 20
+          },
+          "reply_line": 17,
+          "reply_label": "阿璃，跟我一起走吧。",
+          "lines": [
+            "（脚底一实，石缝里腾起一小蓬灰。阿璃皱了皱鼻子，仍没松开你的手。）",
+            "……阿嚏！我就说是这儿。",
+            "这七座石墩……上回我还猜它们是做什么用的。没想到，咱们竟从这儿回来了。",
+            "（碧灵玉还在手里。靠近你的一座石墩上，积灰底下透出一线和玉中一模一样的叶纹。你把玉收好，那线光也慢慢淡了。）",
+            "你那天还跟我说，「走吧，别再往那祠里钻了。」",
+            "这句你也记得？",
+            "这回可得算在你头上。是你牵着我进来的。",
+            "（她松开你的手，走到石台边，又停了下来。你忽然想起当初那只踩住了红布条的小爪子。）",
+            "那天出了祠堂，我把你放在林子边。你站了好久都没走，是腿还疼吗？",
+            "嗯。才走了两步，我就想趴下了。",
+            "早知道，我就把你放回药篓里，多背你走一段了。",
+            "可是，后来我都走到草丛后头了，还停下来回头看你。",
+            "那回可不是因为脚疼。",
+            "那是为什么？",
+            "我在等你叫我。",
+            "可那时，我连你的名字都不知道啊。",
+            "（她在石台边抬起脸，像在潭边等你叫第二声时那样，耳朵朝你偏了偏。）",
+            "现在知道啦。",
+            "阿璃，跟我一起走吧。",
+            "哎！",
+            "（你才往前迈了一步，她已经跳下了石台。走了两步，她把手伸到身后，五指朝你张开。）",
+            "这回换我牵你。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali"
+          ],
+          "unseen": "（石台外一圈立着七座矮墩。越过台沿，你认出了那截塌下来的屋梁。真是无名旧祠。）",
+          "female_lines": {
+            "10": "那时我还以为你能走了。早知道，就再抱你走一段了。"
+          }
+        }
+      }
+    }
+  },
+  "speakers": {
+    "base.npc.ali.voice": {
+      "name": "？？？",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.ali.girl": {
+      "name": "少女",
+      "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.ali": {
+      "name": "阿璃",
+      "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.enemy.tanyingmuqiu": {
+      "name": "潭影木虬",
+      "portrait": "res://assets/ui-portrait-enemy-tanyingmuqiu.png",
+      "portrait_region": [
+        45,
+        45,
+        537,
+        537
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  },
+  "observations": {
+    "intro": "（小狐狸仰起鼻尖嗅了嗅，沿着水声往前跑了几步，又停下来等你。）",
+    "silent": "（你握着碧灵玉，在石台上站了一会儿。脚下的刻纹暗沉沉的，石缝里也没再吹出风来。）",
+    "array": "（石阶上是一座圆形石台。几道细槽通到正中，里头积着浅浅一层水。）",
+    "spring": "（泉池上方悬着一滴青露。风吹得细根轻晃，那滴青露却停在半空，一动不动。）",
+    "return": "（你拂去石墩上的灰。方才亮过的那道叶纹，又隐进了石缝里。）"
+  },
+  "battle_file": "res://data/map_events/biluolingyuan_encounter_n36.json"
+}

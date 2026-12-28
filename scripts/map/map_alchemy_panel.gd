@@ -319,13 +319,16 @@ func show_result(produced_quantity: int, completed_batches: int = -1, defer_reve
 		elif recipe.success_percent<30: chance_color = SHORT
 	result_chance.add_theme_color_override("font_color",chance_color)
 	result_batches.text = "炼制次数：%d" % batches
-	_gathering = defer_reveal
-	if not _gathering: reveal_result()
+	_gathering = true
+	if not defer_reveal: reveal_result()
 	return ""
 
 func reveal_result() -> void:
+	if not _gathering: return
 	_gathering = false
 	refresh()
+	if is_visible_in_tree():
+		get_node("/root/UiButtonAudio").play_cue(&"alchemy_success" if result.quantity > 0 else &"alchemy_failure")
 	presentation_changed.emit()
 
 func return_to_preparation() -> void:

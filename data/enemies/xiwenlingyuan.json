@@ -3,6 +3,7 @@
   "name": "溪纹灵螈",
   "art_profile": "base.enemy.xiwenlingyuan",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.water",
   "cultivation_stage": "初期",
   "max_hp": 80,
   "max_stamina": 20,
@@ -74,7 +75,7 @@
     "description": "栖于湿岩浅溪，身上溪纹随水光明灭，长尾贴着石面游动。以尾扫近敌，寒涧吐息凝霜，涧息与水息囊支撑持久战。",
     "traits": [
       "寒霜",
-      "润脉回灵"
+      "体灵双回"
     ],
     "battle_background": "res://assets/battle-diecuifeng-xiwenlingyuan.webp"
   },

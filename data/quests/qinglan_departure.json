@@ -175,6 +175,17 @@
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     },
+    "base.npc.ali": {
+      "name": "阿璃",
+      "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png",
+      "portrait_region": [
+        0,
+        0,
+        502,
+        502
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
     "base.npc.shenyanzhou": {
       "name": "沈砚舟",
       "portrait": "res://assets/ui-portrait-npc-shenyanzhou.webp",
@@ -1413,6 +1424,7 @@
     },
     "letters": {
       "step": "letters",
+      "after_spring": "（你伸手去挪桌上的布包。古镜缺口旁的那一小截又暖了。你隔着布轻轻按了按，等了一会儿，暖意便散了。）",
       "overnight_caption": "次日清晨",
       "lines": [
         "（用过晚饭，院子里渐渐静了。你点亮灯，摊开一张纸。）",
@@ -1910,6 +1922,36 @@
     "direct_story_battle": true
   },
   "trial_rules": {
+    "human_intro_tail": {
+      "lines": [
+        "阿璃，这回你得留在台下等我。",
+        "知道啦。我就站这儿，手也背着。",
+        "（她当真把两手往身后一背。沈砚舟往旁边挪了半步。）",
+        "看得见吗？站我前头吧。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou"
+      ]
+    },
+    "human_passed_line": "（你才下了一级台阶，阿璃就迎了上来，双手还规规矩矩地背在身后。沈砚舟笑着拍了拍你的肩。）",
+    "fox_intro_tail": {
+      "lines": [
+        "（你往台阶前迈了一步。小狐狸也迈了一步，紧紧挨着你的鞋。）",
+        "小家伙，这回你在台下等我。这一关，我得自己过。",
+        "（小狐狸仰头看了你一会儿，退了半步，挨着沈砚舟的靴子坐了下来。）",
+        "（低头朝它笑了笑。）怎么，你也来陪我等啊？"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.shenyanzhou"
+      ]
+    },
+    "fox_passed_line": "（你才下了一级台阶，小狐狸便迎了上来。沈砚舟笑着拍了拍你的肩。）",
     "training_title": "木傀练功",
     "training_background": "res://assets/tanchuang-liangong.png",
     "training_reward": 20,

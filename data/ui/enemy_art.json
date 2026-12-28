@@ -190,5 +190,61 @@
     "portrait_includes_frame": false,
     "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
     "board_layout": "base.board.tieeyanhuan"
+  },
+  {
+    "id": "base.enemy.guchaolingtun",
+    "name": "鼓潮灵鲀",
+    "portrait": "res://assets/ui-portrait-enemy-guchaolingtun.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.guchaolingtun"
+  },
+  {
+    "id": "base.enemy.jianfenglingyan",
+    "name": "剪风灵燕",
+    "portrait": "res://assets/ui-portrait-enemy-jianfenglingyan.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.jianfenglingyan"
+  },
+  {
+    "id": "base.enemy.songjiaolingyang",
+    "name": "松角灵羊",
+    "portrait": "res://assets/ui-portrait-enemy-songjiaolingyang.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.songjiaolingyang"
+  },
+  {
+    "id": "base.enemy.cuizhenlingfeng",
+    "name": "翠针灵蜂",
+    "portrait": "res://assets/ui-portrait-enemy-cuizhenlingfeng.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.cuizhenlingfeng"
+  },
+  {
+    "id": "base.enemy.renweiyanxi",
+    "name": "刃尾岩蜥",
+    "portrait": "res://assets/ui-portrait-enemy-renweiyanxi.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.renweiyanxi"
+  },
+  {
+    "id": "base.enemy.mingquanlingchan",
+    "name": "鸣泉灵蟾",
+    "portrait": "res://assets/ui-portrait-enemy-mingquanlingchan.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-chuqi-portraitframe.webp",
+    "board_layout": "base.board.mingquanlingchan"
+  },
+  {
+    "id": "base.enemy.tanyingmuqiu",
+    "name": "潭影木虬",
+    "portrait": "res://assets/ui-portrait-enemy-tanyingmuqiu.png",
+    "portrait_includes_frame": false,
+    "portrait_frame": "res://assets/UI-monster-lianqi-zhongqi-portraitframe.webp",
+    "board_layout": "base.board.tanyingmuqiu"
   }
 ]

@@ -3,6 +3,7 @@
   "name": "碧叶藤灵",
   "art_profile": "base.enemy.biyetengling",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.wood",
   "cultivation_stage": "初期",
   "max_hp": 72,
   "max_stamina": 21,

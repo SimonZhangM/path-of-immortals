@@ -2,6 +2,7 @@ extends SceneTree
 ## Offline only. Pass an untouched 384×1024 source directory and a new output
 ## directory after --. An optional third argument selects a single region key.
 const PROFILES := "res://tools/map_plaques/profiles.json"
+const LAYOUT := "res://data/ui/map_plaque_layout.json"
 const SIZE := Vector2i(384, 1024)
 const INK := Color("fbd269")
 # The approved preview tinted the already filtered texture. Compensate for
@@ -27,16 +28,19 @@ func _initialize() -> void:
 		printerr("Provide an existing source directory and an unused destination")
 		quit(1)
 		return
+	# New regions use PNG. Preserve the format of the previously registered plaques.
+	var bounds: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT)).art_bounds
 	for key in profiles:
 		if args.size() == 3 and key != args[2]:
 			continue
-		if not _bake(src, dst, key, profiles[key]):
+		var legacy_webp := bounds.has("map-title-%s-complete.webp" % key)
+		if not _bake(src, dst, key, profiles[key], legacy_webp):
 			printerr("Failed to bake ", key, ". Do not publish this batch.")
 			quit(1)
 			return
 	quit()
 
-func _bake(src: String, dst: String, key: String, profile: Dictionary) -> bool:
+func _bake(src: String, dst: String, key: String, profile: Dictionary, legacy_webp: bool) -> bool:
 	var stem := "map-title-%s-complete" % key
 	var path := src.path_join(stem)
 	var png := FileAccess.file_exists(path + ".png")
@@ -81,8 +85,11 @@ func _bake(src: String, dst: String, key: String, profile: Dictionary) -> bool:
 				frame += 1
 			out.a = c.a
 			result.set_pixelv(p, out)
-	var target := dst.path_join(stem + ".webp")
-	if letters == 0 or frame == 0 or result.save_webp(target, false) != OK:
+	var target := dst.path_join(stem + (".webp" if legacy_webp else ".png"))
+	if letters == 0 or frame == 0:
+		return false
+	var error := result.save_webp(target, false) if legacy_webp else result.save_png(target)
+	if error != OK:
 		return false
 	var decoded := Image.load_from_file(target)
 	if decoded == null or decoded.get_size() != SIZE:
@@ -94,7 +101,7 @@ func _bake(src: String, dst: String, key: String, profile: Dictionary) -> bool:
 	var expected := result.get_data()
 	for i in range(3, a.size(), 4):
 		if a[i] != b[i] or (a[i] != 0 and b.decode_u32(i - 3) != expected.decode_u32(i - 3)):
-			printerr("Alpha or visible WebP pixel mismatch at ", i >> 2)
+			printerr("Alpha or visible pixel mismatch at ", i >> 2)
 			return false
 	print(key, " pixels: letters=", letters, " rim=", frame, " lossless+alpha OK")
 	return true

@@ -54,6 +54,9 @@ class Mote:
 var _environment := true
 var _particles := true
 var elapsed := 0.0
+var _wheel_time := 0.0
+var _wheel_sound: AudioStreamPlayer
+var _output_latency := 0.0
 var crystal: Sprite2D
 var _visible_art: Rect2
 var spray: Node2D
@@ -127,13 +130,27 @@ func _set_particles(enabled: bool) -> void:
 func _sync_processing() -> void:
 	set_process(is_visible_in_tree() and (_environment or _particles))
 
+func bind_ambience_clock(key: String, player: AudioStreamPlayer) -> bool:
+	if key != "waterwheel" or _wheel_sound != null or absf(player.stream.get_length() - 12.0) > 0.01:
+		return false
+	_wheel_sound = player
+	_output_latency = AudioServer.get_output_latency()
+	return true
+
 func _process(delta: float) -> void:
 	elapsed = fposmod(elapsed + delta, PERIOD)
+	# Follow the audible loop, including after a pause. The river and the
+	# hearth retain their own clock. Standalone layouts have no mixer.
+	if not is_instance_valid(_wheel_sound) or not _wheel_sound.has_stream_playback():
+		_wheel_time = elapsed
+	elif not _wheel_sound.stream_paused:
+		var heard := _wheel_sound.get_playback_position() + AudioServer.get_time_since_last_mix() - _output_latency
+		_wheel_time = fposmod(heard, 12.0)
 	if _environment:
 		set_instance_shader_parameter(&"elapsed", elapsed)
 		hearth.set_instance_shader_parameter(&"elapsed", elapsed)
 		brazier.set_instance_shader_parameter(&"elapsed", elapsed)
-		wheel.set_instance_shader_parameter(&"elapsed", elapsed)
+		wheel.set_instance_shader_parameter(&"elapsed", _wheel_time)
 	if not _particles: return
 	crystal.set_instance_shader_parameter(&"elapsed", elapsed)
 	_visible_art = EffectView.local_rect(self).grow(6.0)
@@ -147,7 +164,7 @@ func _process(delta: float) -> void:
 
 func _draw_wheel_spray() -> void:
 	# Each of the 18 paddles passes the waterline once per 12-second turn.
-	var phase := elapsed * 18.0 / 12.0
+	var phase := _wheel_time * 18.0 / 12.0
 	for j in 11:
 		var t := fposmod(phase + float(j) * 0.382, 1.0)
 		var high := 4.0 + float((j * 7) % 9)

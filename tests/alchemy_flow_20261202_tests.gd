@@ -3,6 +3,7 @@ extends "res://tests/fixtures/shop_test_base.gd"
 const Alchemy = preload("res://scripts/map/map_alchemy.gd")
 const OUT := "user://alchemy-flow-20261202/"
 var rounds: Array = []
+var cues := []
 
 func grant(state: MapLoadoutState, id: String, amount: int) -> void:
 	check(state.add_reward({"id":"base.map_reward.flow."+id,"item_id":id,"quantity":amount}).is_empty(),"fixture grant "+id)
@@ -77,11 +78,14 @@ func run_round(map: Node, spec: Array) -> void:
 	var material_before: Dictionary={}
 	for part: Dictionary in row.materials: material_before[part.item_id]=count(state,part.item_id)
 	if rounds.is_empty() or row.materials.size()==3: await capture("preparation" if rounds.is_empty() else "preparation-three-materials-1440")
+	cues.clear()
 	await click(panel.start_button)
+	check(cues.is_empty(), "no outcome sound during gathering")
 	check(not panel.result.is_empty(),"start click publishes result")
 	if panel.result.is_empty(): return
 	await wait_for_result(dialog)
 	var produced: int=panel.result.quantity
+	check(cues == [(&"alchemy_success" if produced > 0 else &"alchemy_failure")], "one sound for the combined result")
 	check(produced==0 if spec[2]=="failure" else produced>0,"expected outcome "+str(spec[2]))
 	if spec[2]=="mixed": check(produced<int(row.base_yield)*amount,"batch includes failed furnaces")
 	check(panel.result.completed==amount and panel.result.requested==amount,"result keeps full batch count")
@@ -126,6 +130,7 @@ func run_round(map: Node, spec: Array) -> void:
 	if rounds.size()==1: await capture("again-preparation")
 
 func run() -> void:
+	root.get_node("UiButtonAudio").cue_played.connect(func(kind): cues.append(kind))
 	# Eight full production rounds plus same-map re-entry on slower renderers.
 	create_timer(90).timeout.connect(func(): quit(2))
 	root.get_node("GameSettings").apply_values({"background_pause":false})

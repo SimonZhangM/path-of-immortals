@@ -59,14 +59,14 @@
   "presentation": {
     "rank_label": "炼气初期",
     "category_label": "虫豸灵物",
-    "description": "黑青硬翅覆着银屑，张颚时才露出铜红腹节。它靠宽而扁的齿颚撬开矿皮，磨碎砂砾，受惊时把砂子往外喷。砂子擦过颚内的细齿，留下两道亮银边。",
+    "description": "黑青硬翅覆着银屑，翅下的铜红腹节藏着一缕火灵气。它用大颚撬开矿皮，借腹中火气焙干矿砂。受惊时喷出的银砂擦过颚内细齿，日久磨出两道亮银边。",
     "traits": [
       "吐砂磨颚",
       "重夹"
     ],
     "battle_background": "res://assets/battle-pangenyouku-yineqiaojia.png"
   },
-  "element": "base.element.metal",
+  "element": "base.element.fire",
   "battle_role": "ordinary",
   "progression_rewards": {
     "cultivation": 14,

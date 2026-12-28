@@ -3,6 +3,8 @@ extends SceneTree
 var registry := ContentRegistry.new()
 var checks := 0
 var failures := 0
+const ELEMENTS := {"biyetengling":"wood", "xiwenlingyuan":"water", "taibeishiling":"earth",
+	"lanlinglingsun":"thunder", "qingfenglingtang":"metal", "yanbilingyuan_huguo":"earth", "yanbilingyuan_shouxue":"earth"}
 const CASES := [
 	["biyetengling",72,21,14,0,6,20,8], ["xiwenlingyuan",80,20,12,0,5,22,8],
 	["taibeishiling",92,32,28,6,4,24,8], ["lanlinglingsun",68,12,30,0,5,26,8],
@@ -39,6 +41,7 @@ func run() -> void:
 	check(registry.register_item({"id":"base.test.spirit_sword","name":"结算测试剑","type":"weapon","category":"weapon","quality":"凡品","tags":[],"size":[1,1],"cooldown":4,"stamina_cost":1,"rule_version":1,"combat":{"source_location":"isolated test only","hit_chance":1.0},"effects":[{"trigger":"on_activate","effect":"damage","value":100,"damage_type":"斩击"}]}),"register isolated lethal fixture")
 	for row: Array in CASES:
 		var member := enemy(row[0]); var sim := duel(member)
+		check(member.defense_element == "base.element." + ELEMENTS[row[0]], row[0]+" innate defensive element")
 		check(member.hp==row[1] and member.stamina==row[2] and member.spirit==row[3] and member.armor==row[4],row[0]+" exact equipped full resources")
 		check(member.inventory.get_instances().size()==row[5],row[0]+" loadout count")
 		check(member.definition.progression_rewards.cultivation==row[6] and member.definition.progression_rewards.experience==row[7],row[0]+" reward values")
@@ -227,7 +230,24 @@ func test_organ_reactions() -> void:
 			check(reactions.size()==(1 if physical else 0) and fight.t01.layers(target,"失衡")==4,"no weapon chase "+suffix)
 
 func test_combo() -> void:
-	for row: Array in [["qingfenglingtang","qingfenglianzhi",3.8,.2,3],["yanbilingyuan_huguo","lianbizhongchui",8.2,.3,6]]:
+	var falcon := enemy("lanlinglingsun")
+	var flight := duel(falcon)
+	for i in 16: flight.t01.forced_rolls.append(.5)
+	flight.advance(6.1)
+	var attacks := flight.drain_events().filter(func(e): return e.kind == "damage")
+	check(attacks.map(func(e): return [e.element, e.damage_type]) == [
+		["base.element.thunder", "穿刺"], ["base.element.thunder", "穿刺"], ["base.element.wind", "法术型"]
+	], "two single-hit thunder pecks, then a wind strike")
+	var mantis := enemy("qingfenglingtang")
+	var battle := duel(mantis)
+	var pierce := instance(mantis,"_chuanyeci")
+	for i in 24: battle.t01.forced_rolls.append(.1)
+	battle.advance(9.99, true)
+	var target: PartyMemberState = battle.state.teams[0][0]
+	check(battle.state.item_runtime[pierce].activation_count == 0 and battle.t01.layers(target,"锋痕")==2,"gold marks precede the first pierce")
+	battle.advance(.01, true)
+	check(battle.state.item_runtime[pierce].activation_count == 1 and battle.t01.layers(target,"锋痕")==0,"pierce consumes marks at 10s")
+	for row: Array in [["qingfenglingtang","qingfenglianzhi",3.8,.2,3],["yanbilingyuan_huguo","lianbizhongchui",8.2,.3,6],["yanbilingyuan_shouxue","lianbizhongchui_shouxue",8.2,1.1,6]]:
 		var member := enemy(row[0]);var sim := duel(member)
 		sim.timeline.set_all(member,false);var id:=instance(member,row[1]);sim.timeline.set_mode(id,true)
 		for i in 20:sim.t01.forced_rolls.append(.1)

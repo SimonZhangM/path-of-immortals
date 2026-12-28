@@ -10,7 +10,7 @@ static func create(details: Dictionary, registry: ContentRegistry) -> Dictionary
 		"gender": details.get("gender")
 	}
 	if not DialogueJournal.valid_new_full_name(identity.full_name):
-		return _failure("姓名须为1至3个文字。")
+		return _failure("姓名须为1至%d个字。" % DialogueJournal.MAX_NEW_NAME_LENGTH)
 	if identity.surname == "" and identity.given_name == "":
 		identity.surname = identity.full_name.left(1)
 		identity.given_name = identity.full_name.substr(1)

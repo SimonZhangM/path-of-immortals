@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.tingchaoyuan.rest_n08",
+  "type": "rest",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n08",
+  "trigger": "arrival",
+  "title": "斜松荫下",
+  "description": "老松向海的一侧枝干低垂，树根旁有块平整的草地。坐在这里，正好能听见两岸的潮声。",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-tingchaoyuan-xiesongyinxia.png",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-diecuifeng-qingtancaoan-mid.webp"
+  },
+  "rest_kind": "outdoor",
+  "note": "倚松听潮，\n调息养神。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

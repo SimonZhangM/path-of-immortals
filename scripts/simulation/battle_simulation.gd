@@ -8,6 +8,7 @@ const INSERTION_COOLDOWN_USEC := 3_000_000
 var insertion_cooldown_usec: int = INSERTION_COOLDOWN_USEC
 var settlement_interval_usec: int = 0
 var time_limit_usec: int = 0
+var allow_retreat := true
 var _free_practice := false
 var clock := SimulationClock.new()
 var queue := EventQueue.new()
@@ -38,6 +39,8 @@ var cultivation: CultivationCombat
 var item_rules: BattleItemRules
 var equipment: EquipmentMechanics
 var talismans: TalismanRules
+const Infusion := preload("res://scripts/simulation/tail_infusion.gd")
+var infusion := Infusion.new(self)
 
 func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_companions: Array = [], enemy_companions: Array = [], legacy_fixed_defense: bool = false, battle_seed: int = DEFAULT_RANDOM_SEED) -> void:
 	random_seed = battle_seed
@@ -51,19 +54,11 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 		configuration_error = "现行战斗规则缺少有效的功法／法术目录。"
 		return
 	for side in 2:
-		if state.teams[side].size() != 1 or not state.teams[side][0] is PartyMemberState or state.companions[side].size() > 2:
+		if state.teams[side].size() != 1 or not state.teams[side][0] is PartyMemberState:
 			configuration_error = "Each side requires one main character and at most two companions"
 			return
-		var ids := [state.teams[side][0].id]
-		for companion in state.companions[side]:
-			if not companion is CompanionState or companion.id in ids or companion.traits.size() > 2:
-				configuration_error = "Invalid or duplicate companion"
-				return
-			ids.append(companion.id)
-			for trait_data in companion.traits:
-				if trait_data.is_empty() or registry.get_trait(trait_data.get("id", "")) != trait_data:
-					configuration_error = "Unknown or changed trait definition"
-					return
+		configuration_error = _roster_error(side, state.companions[side])
+		if not configuration_error.is_empty(): return
 	# Rule selection is explicit, independent of map inventory registration.
 	time_limit_usec = int(state.teams[1][0].definition.get("battle_time_limit_seconds", 0)) * 1_000_000
 	if not legacy_fixed_defense:
@@ -97,6 +92,27 @@ func _init(allies: Array, enemies: Array, registry: ContentRegistry, ally_compan
 
 static func trait_key(side: int, companion_index: int, slot: int) -> String:
 	return "run.trait.%d.%d.%d" % [side, companion_index, slot]
+
+func _roster_error(side: int, roster: Array) -> String:
+	if roster.size() > 2: return "Each side requires one main character and at most two companions"
+	var ids := [state.teams[side][0].id]
+	for companion in roster:
+		if not companion is CompanionState or companion.id in ids or companion.traits.size() > 2:
+			return "Invalid or duplicate companion"
+		ids.append(companion.id)
+		for trait_data in companion.traits:
+			if trait_data.is_empty() or _registry.get_trait(trait_data.get("id", "")) != trait_data:
+				return "Unknown or changed trait definition"
+	return ""
+
+func update_preparation_companions(roster: Array[CompanionState]) -> void:
+	# A pre-battle board change can switch to or from the ordinary bag.
+	# No action has been scheduled yet. Preserve the seed and paid resources.
+	if state.phase != GameState.Phase.PREPARATION or not _roster_error(0, roster).is_empty(): return
+	state.companions[0] = roster.duplicate()
+	state.trait_runtime.clear()
+	_setup_traits()
+	infusion.refresh_placement()
 
 func _setup_traits() -> void:
 	for side in 2:
@@ -141,7 +157,7 @@ func _activate_trait(key: String, at_usec: int) -> void:
 		return
 	var trait_data: Dictionary = runtime["trait"]
 	runtime["activation_count"] += 1
-	var source := {"trait_id": trait_data["id"], "owner_id": runtime["owner_id"], "owner_name": runtime["owner_name"], "side": side, "stamina_cost": 0, "kind": "trait"}
+	var source := {"trait_id": trait_data["id"], "trait_key": key, "owner_id": runtime["owner_id"], "owner_name": runtime["owner_name"], "side": side, "stamina_cost": 0, "kind": "trait"}
 	record_trace.begin(source, at_usec, "trait")
 	var activation := source.duplicate(true)
 	activation.merge({"kind": "trait_activated", "at_usec": at_usec, "key": key}, true)
@@ -151,7 +167,8 @@ func _activate_trait(key: String, at_usec: int) -> void:
 	if trait_data["effect"] == "damage":
 		target = state.target_for(side)
 		if t01 != null:
-			t01.damage(state.teams[side][0], target, trait_data.value, "法术型", "base.element.none", at_usec, source, false, {"special": cultivation.has_special(target)})
+			var damage_type: String = trait_data.get("damage_type", "法术型")
+			t01.damage(state.teams[side][0], target, trait_data.value, damage_type, "base.element.none", at_usec, source, false, {"special": cultivation.has_special(target)})
 		else:
 			result = _effects.apply({"trigger": "on_activate", "effect": "damage", "value": trait_data["value"]}, state, target, at_usec, source)
 	elif trait_data["effect"] == "restore_armor":
@@ -306,9 +323,10 @@ func start() -> bool:
 		configuration_error = t01.configuration_issue()
 	if not configuration_error.is_empty() or state.phase != GameState.Phase.PREPARATION:
 		return false
+	infusion.refresh_placement()
 	state.phase = GameState.Phase.BATTLE
 	# Capture physical unit order before opening effects can spend anything.
-	if replay_enabled: replay.register(state.teams)
+	if replay_enabled: replay.register(state.teams, state.trait_runtime)
 	if time_limit_usec > 0:
 		# Damage at the deadline resolves first; never use a UI/wall-clock timer.
 		queue.schedule(time_limit_usec, "time_limit", {}, 10)
@@ -370,7 +388,7 @@ func _can_activate(id: String) -> bool:
 	return true
 
 func request_retreat() -> bool:
-	if state.phase != GameState.Phase.BATTLE or state.retreat_at_usec >= 0:
+	if not allow_retreat or state.phase != GameState.Phase.BATTLE or state.retreat_at_usec >= 0:
 		return false
 	if state.teams[1][0].definition.get("immediate_retreat", false):
 		_finish("retreat", state.time_usec)

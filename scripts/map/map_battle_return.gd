@@ -4,6 +4,7 @@ extends Node
 # Scene orchestration only. The simulation owns the result; the map event state
 # owns whether this encounter is alive. Reward receipts persist separately from
 # the test-only runtime enemy respawn state, in the inventory's atomic save.
+const Ali = preload("res://scripts/quests/ali_spring_quest.gd")
 const MapScene = preload("res://scripts/map/map_scene_loader.gd")
 var manager: GameManager
 var player_status: MapPlayerStatus
@@ -36,7 +37,7 @@ func _on_battle_events(batch: Array[Dictionary]) -> void:
 		_record_result()
 
 func _story_battle() -> bool:
-	return event_id in [QinglanDepartureQuest.data.battle.id, DeerRestQuest.data.battle.id, MerchantRoadQuest.data.battle.id]
+	return event_id in [Ali.BATTLE, QinglanDepartureQuest.data.battle.id, DeerRestQuest.data.battle.id, MerchantRoadQuest.data.battle.id]
 
 func _entry_error() -> String:
 	if events == null or events.registry == null or manager.enemies.is_empty():
@@ -76,6 +77,8 @@ func _entry_error() -> String:
 		var active := events.active_event()
 		if active.get("id") != event_id or active.get("point_id") != point or active.get("enemy_id") != enemy_id:
 			return "战斗对手或地点与开战时不一致。"
+	if event_id==Ali.BATTLE and (manager._durable_loadout==null or not Ali.battle_ready(manager._durable_loadout)):
+		return "潭影木虬只在返程途中迎战。"
 	if event_id == QinglanDepartureQuest.data.battle.id:
 		var state := manager._durable_loadout
 		if state == null or not QinglanDepartureQuest.can_start_trial(state) or training != QinglanDepartureQuest.training_ready(state):
@@ -224,7 +227,8 @@ func _award_victory() -> String:
 		DeerRestQuest.record_victory(state,event_id)
 		OldLampQuest.record_victory(state,event_id)
 		QinglanDepartureQuest.record_victory(state,event_id,manager.simulation.state.finished_at_usec)
-		error = MapLoadoutStore.save(state, save_path)
+		if event_id==Ali.BATTLE: error = Ali.settle(state,"victory","victory")
+		if error.is_empty(): error = MapLoadoutStore.save(state, save_path)
 	if not error.is_empty(): return error
 	# Publish ownership only after the inventory and first-victory receipt save.
 	_sync_gained_storage(state)
@@ -237,7 +241,9 @@ func _award_victory() -> String:
 	var names: PackedStringArray = []
 	for item_id: String in prepared.drops: names.append(manager.registry.get_item(item_id).display_name + " ×1")
 	manager.loot_summary = "获得材料：\n" + "\n".join(names) if not names.is_empty() else "本次未掉落材料。"
-	if training:
+	if event_id==Ali.BATTLE and not names.is_empty():
+		manager.loot_summary = "从岸边的旧蜕中拾得：\n"+"\n".join(names)
+	elif training:
 		manager.loot_summary = _training_reward_summary(training_credited)
 	elif event_id==QinglanDepartureQuest.data.battle.id:
 		manager.loot_summary = QinglanDepartureQuest.data.trial_rules.replay_victory_summary if _trial_replay() else "木傀考核通过。返回台边，与执事交谈。"
@@ -246,6 +252,7 @@ func _award_victory() -> String:
 
 func _save_landing(preparing: bool, landing_point: String) -> String:
 	if preparing:
+		if not manager.allow_retreat: return "此战无法撤退。"
 		var issue := _entry_error()
 		if not issue.is_empty(): return issue
 	else:
@@ -263,6 +270,9 @@ func _save_landing(preparing: bool, landing_point: String) -> String:
 			manager.capture_preparation_resources(next.growth)
 		elif not _progression_recorded:
 			_write_resources(next.growth)
+		if event_id==Ali.BATTLE and not _progression_recorded:
+			var issue := Ali.settle(next, manager.simulation.state.result, manager.simulation.state.finish_reason)
+			if not issue.is_empty(): return issue
 		next.set_map_location(point_id.get_slice(".point.",0),landing_point)
 		if manager.simulation.state.finish_reason=="timeout":
 			QinglanDepartureQuest.record_timeout(next,event_id)
@@ -278,9 +288,15 @@ func _save_landing(preparing: bool, landing_point: String) -> String:
 		if not issue.is_empty(): return issue
 		if player_status != null and not is_instance_valid(retained_map):
 			player_status.apply_battle_result(_final_resources, manager._durable_snapshot)
-	if next != null:
+	if next != null and event_id!=Ali.BATTLE:
 		preload("res://scripts/entry/save_checkpoints.gd").after_action(next,save_path,"battle_return")
 	return ""
+
+func _after_return(destination: Control) -> void:
+	if not _progression_recorded or training or _story_battle(): return
+	if not MountainSideQuests.FoxReturn.won_with_slash(manager.simulation.state): return
+	# Arrival controllers get the first frame. This beat cannot displace a quest.
+	destination.mountain_side_controller.call_deferred("try_first_slash", point_id)
 
 func return_to_map() -> String:
 	if _returning:
@@ -303,6 +319,7 @@ func return_to_map() -> String:
 		var ui := battle.get_node("MainUI")
 		if _progression_recorded: retained_map.present_layer_gain(_starting_layer)
 		await MapPresentation.change_battle_scene(battle, retained_map, ui, retained_map, false, ui.game_audio)
+		_after_return(retained_map)
 		retained_map = null
 		if is_instance_valid(battle): battle.queue_free()
 		return ""
@@ -336,6 +353,7 @@ func return_to_map() -> String:
 	var ui := battle.get_node("MainUI")
 	if _progression_recorded: destination.present_layer_gain(_starting_layer)
 	await MapPresentation.change_battle_scene(battle, destination, ui, destination, false, ui.game_audio)
+	_after_return(destination)
 	if is_instance_valid(battle): battle.queue_free()
 	return ""
 

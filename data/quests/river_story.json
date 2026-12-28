@@ -349,6 +349,36 @@
         "mirror"
       ]
     },
+    "fox_call": {
+      "lines": [
+        "（外头的兽声渐渐远了。破屋那头却传来一声细细的呜咽。）",
+        "还有什么困在里头？"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ],
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
+      "recovery_points": ["base.map.quyu.wumingjiuci.point.n05"],
+      "requires": ["mirror"],
+      "skip_after": ["fox_notice", "beasts_gone"],
+      "repeat": true
+    },
+    "fox_reminder": {
+      "lines": [
+        "差点忘了，那小家伙还缠在网里！"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu"
+      ],
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01",
+      "recovery_points": ["base.map.quyu.wumingjiuci.point.n05"],
+      "requires": ["mirror", "fox_notice"],
+      "skip_after": ["fox_rescue", "beasts_gone"],
+      "repeat": true
+    },
     "fox_notice": {
       "lines": [
         "（蛛网下的碎木间，有一团小小的身影动了动。你停下脚步，听见一声细弱的呜咽。）",
@@ -373,8 +403,9 @@
     },
     "fox_choice": {
       "lines": [
-        "小狐狸蜷在蛛网下，后腿仍被细丝缠住。"
+        "（小狐狸蜷在蛛网下，后腿仍被细丝缠住。）"
       ],
+      "visited_line": "（你在碎木旁放轻了脚步。小狐狸听见动静，抬起了头。）",
       "line_speakers": [
         "base.map_player.chen_yu"
       ],
@@ -403,16 +434,26 @@
     },
     "fox_rescue": {
       "lines": [
-        "（来路上的灰蛛已不再挡路。你蹲在碎木旁，用枯枝挑开外围的蛛丝，小狐狸却又往后缩了缩。）",
+        "（你蹲在碎木旁，用枯枝挑开外围的蛛丝。小狐狸往后缩了缩。）",
         "再退，腿就缠得更紧了。让我看看，好不好？",
         "（小狐狸盯着你的手，耳朵压得很低。你停了一会儿，等它不再挣扎，才一点点拨开缠住后腿的细丝。）",
         "好了，松开了。慢些，先别急着跑。",
         "（它试着撑起身子，后腿刚落地便又伏了下去。腿上有些擦伤，呼吸仍然很急。）",
-        "还走不稳啊……这里也不是歇脚的地方。",
-        "（你把一块干净的布铺在药篓空着的一侧，轻轻托起它。它僵了一下，前爪紧紧抵着布边，却没有再挣扎。）",
+        "蹭破皮了。别舔，给你裹一下。",
+        "（你从药篓里翻出一条干净的红布，托起它受伤的后腿。小狐狸猛地往回一缩。）",
+        "好，好。我不动。你先闻闻。",
+        "（你摊开手。过了一会儿，湿漉漉的鼻尖在你指头上碰了两下。一丝暖意顺着指尖钻进掌心，转眼又散了。）",
+        "（你把红布条绕过伤处，在腿外侧打了个活结。布头一长一短，小狐狸刚一落脚，就踩住了长的那头。你把它折回来，往结里掖了掖。）",
+        "这下踩不着了。",
+        "（你在药篓空着的一侧铺好干净的布，轻轻把它放进去。它僵了一下，前爪紧紧抵着布边，却没有再挣扎。）",
         "先带你出去。外面找个安全些的地方，再放你走。"
       ],
       "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
@@ -435,9 +476,11 @@
     },
     "fox_leave": {
       "lines": [
-        "这边的蛛网太密，得先看清周围。"
+        "（你刚碰到蛛网，小狐狸便拼命往后缩。你赶紧收回手。）",
+        "好，我先退开。你别再挣了，腿上还缠着呢。"
       ],
       "line_speakers": [
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu"
       ],
       "map_id": "base.map.quyu.wumingjiuci",
@@ -445,6 +488,19 @@
       "requires": [
         "fox_notice"
       ],
+      "optional": true,
+      "repeat": true
+    },
+    "fox_leave_again": {
+      "lines": [
+        "我就在这附近。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu"
+      ],
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n17",
+      "requires": ["fox_leave"],
       "optional": true,
       "repeat": true
     },
@@ -459,6 +515,7 @@
         "（小狐狸又看了你很久，才慢慢退进树影。它在低草后又停了片刻，最后转身隐入林中。）",
         "……小家伙。"
       ],
+      "bandaged_line": "（小狐狸用裹着红布的那只后爪轻轻点了点地，试着往前走了几步。这回站稳了，却没往林里跑。）",
       "line_speakers": [
         "base.map_player.chen_yu",
         "base.map_player.chen_yu",
@@ -482,7 +539,7 @@
     },
     "array": {
       "lines": [
-        "（石台上的刻痕一圈套着一圈，几道细槽连向四周的小石柱。槽里积了灰土，边角还长着青苔。）",
+        "（石台上的刻痕一圈套着一圈。沿着外圈，七座石墩各有一处浅窝，里头积了灰土，边角还长着青苔。）",
         "这些纹路倒刻得齐整……不像只是摆着好看的。",
         "（你绕着石台看了看，没有找到能读懂的字，也看不出它原来是做什么用的。）",
         "先记着这里。以后碰到懂行的人，再问问。"

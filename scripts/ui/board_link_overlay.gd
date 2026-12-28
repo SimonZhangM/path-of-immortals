@@ -1,6 +1,7 @@
 extends "res://scripts/ui/board_link_painter.gd"
 ## One passive overlay shared by the two boards. No hit targets or game timers.
 const FLASH_SECONDS := 0.52
+const LINK_SOUND_DELAY := 0.05
 var before := {}
 var _bag: InventoryState
 var _registry: ContentRegistry
@@ -66,6 +67,11 @@ func sync(bag: InventoryState, registry: ContentRegistry, board: BoardLayout, al
 		if not fresh.is_empty():
 			flash = true
 			_show(before, fresh, "")
+			# Play once for the whole placement, just behind its impact.
+			create_tween().set_ignore_time_scale(true).tween_callback(_play_link).set_delay(LINK_SOUND_DELAY)
+
+func _play_link() -> void:
+	if is_visible_in_tree(): get_node("/root/UiButtonAudio").play_cue(&"board_link")
 
 func _show(state: Dictionary, relations: Array, caption: String) -> void:
 	snapshot = state

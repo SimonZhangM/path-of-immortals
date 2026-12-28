@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.tingchaoyuan.mining_n04",
+  "type": "gathering",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n04",
+  "trigger": "arrival",
+  "title": "海崖铁脉",
+  "item_id": "base.material.jingtiekuang",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-wakuang-tingchaoyuan-haiyatiemai.png",
+    "description": "海崖下碎石成堆，银灰色的矿脉斜穿岩层。",
+    "notes": {
+      "base.gathering.mining_shallow": "敲下岩面外露的\n精铁矿。",
+      "base.gathering.mining_vein": "循着银灰矿纹，\n凿取精铁矿。",
+      "base.gathering.mining_deep": "凿开外层岩石，\n深挖精铁矿脉。"
+    }
+  },
+  "reward_prefix": "base.map_reward.tingchaoyuan.mining_n04"
+}

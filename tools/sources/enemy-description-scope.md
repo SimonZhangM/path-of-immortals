@@ -1,6 +1,6 @@
 # 敌方部件说明发布范围
 
-共用说明由装备说明工具生成。手写说明直接读取部件配置。动态说明由游戏结合实际效果生成，不能套用共用模板。修改范围时须先对照实战与实际悬浮说明。
+共用说明由装备说明工具生成。手写说明直接读取部件配置。动态说明由游戏结合实际效果生成，不能套用共用模板。修改范围时须先对照实战与实际悬浮说明。共用说明中，带属性的物理攻击和元素与本体不同的属性招式须标明实际攻击属性。同系术法可用 `combat.show_attack_element` 明示伤害属性，金纹蝗翅与滤沙鳃沿用此项。鸣泉喉囊的动态说明按部件属性和 `combat.multi_hit.final_element` 分别显示前段与末击。
 
 | 部件 ID | 名称 | 敌人文件名 | 来源 |
 | --- | --- | --- | --- |
@@ -18,6 +18,15 @@
 | base.organ.cslz_hoof | 獠猪铁蹄 | chisong_liaozhu | 共用 |
 | base.organ.cslz_mane | 赤鬃 | chisong_liaozhu | 共用 |
 | base.organ.cslz_tusk | 赤鬃獠牙 | chisong_liaozhu | 共用 |
+| base.organ.cuizhenlingfeng_bichijia | 碧翅甲 | cuizhenlingfeng | 动态 |
+| base.organ.cuizhenlingfeng_cuifengweizhen | 翠锋尾针 | cuizhenlingfeng | 动态 |
+| base.organ.cuizhenlingfeng_fenmai | 金粉翅脉 | cuizhenlingfeng | 动态 |
+| base.organ.cuizhenlingfeng_miwei | 采露蜜胃 | cuizhenlingfeng | 动态 |
+| base.organ.guchaolingtun_baifuji | 白腹棘 | guchaolingtun | 动态 |
+| base.organ.guchaolingtun_chaowentunpi | 潮纹鲀皮 | guchaolingtun | 动态 |
+| base.organ.guchaolingtun_chushuinang | 储水囊 | guchaolingtun | 动态 |
+| base.organ.guchaolingtun_huichaozhu | 回潮珠 | guchaolingtun | 动态 |
+| base.organ.guchaolingtun_tingchaoershi | 听潮耳石 | guchaolingtun | 动态 |
 | base.organ.heiweicishu_bianshengergu | 辨声耳骨 | heiwei_cishu | 共用 |
 | base.organ.heiweicishu_shupi | 鼠皮 | heiwei_cishu | 共用 |
 | base.organ.heiweicishu_shuxin | 祠鼠胆 | heiwei_cishu | 共用 |
@@ -36,6 +45,11 @@
 | base.organ.huizhu_shell | 灰质甲片 | xueju_huizhu | 共用 |
 | base.organ.huizhu_silk | 灰蛛丝 | xueju_huizhu | 共用 |
 | base.organ.huizhu_silk_sac | 粘丝囊 | xueju_huizhu | 共用 |
+| base.organ.jianfenglingyan_huifengyi | 回风翼 | jianfenglingyan | 动态 |
+| base.organ.jianfenglingyan_jianfengweiling | 剪风尾翎 | jianfenglingyan | 动态 |
+| base.organ.jianfenglingyan_qingdanfuyu | 青缎覆羽 | jianfenglingyan | 动态 |
+| base.organ.jianfenglingyan_qingshenqinang | 轻身气囊 | jianfenglingyan | 动态 |
+| base.organ.jianfenglingyan_yinfengmingguan | 引风鸣管 | jianfenglingyan | 动态 |
 | base.organ.jinsuilinghuang_canggunang | 藏谷囊 | jinsuilinghuang | 共用 |
 | base.organ.jinsuilinghuang_daomangxu | 稻芒须 | jinsuilinghuang | 共用 |
 | base.organ.jinsuilinghuang_jinwenhuangchi | 金纹蝗翅 | jinsuilinghuang | 共用 |
@@ -53,6 +67,10 @@
 | base.organ.libeilingxie_lvshasai | 滤沙鳃 | libeilingxie | 共用 |
 | base.organ.libeilingxie_qingshiao | 青石螯 | libeilingxie | 共用 |
 | base.organ.libeilingxie_shilixiaoao | 拾砾小螯 | libeilingxie | 共用 |
+| base.organ.mingquanlingchan_bochanpi | 涟纹蟾皮 | mingquanlingchan | 动态 |
+| base.organ.mingquanlingchan_dengshihouzu | 蹬石后足 | mingquanlingchan | 动态 |
+| base.organ.mingquanlingchan_mingnang | 鸣泉喉囊 | mingquanlingchan | 动态 |
+| base.organ.mingquanlingchan_shuifei | 蓄泉肺 | mingquanlingchan | 动态 |
 | base.organ.qingfenglingtang_chuanyeci | 穿叶刺 | qingfenglingtang | 共用 |
 | base.organ.qingfenglingtang_jinfeng | 凝锋翅 | qingfenglingtang | 共用 |
 | base.organ.qingfenglingtang_qingfenglianzhi | 青锋镰肢 | qingfenglingtang | 共用 |
@@ -62,6 +80,10 @@
 | base.organ.qingkeheyuan_zhenshuizhu | 镇水珠 | qingke_heyuan | 共用 |
 | base.organ.qinglingyanzhi_mingguan | 鸣冠 | qingling_yanzhi | 共用 |
 | base.organ.qinglingyanzhi_zhixin | 岩雉砂囊 | qingling_yanzhi | 共用 |
+| base.organ.renweiyanxi_dielinjia | 叠岩鳞甲 | renweiyanxi | 动态 |
+| base.organ.renweiyanxi_lianshawei | 炼砂胃 | renweiyanxi | 动态 |
+| base.organ.renweiyanxi_wanweiren | 弯尾刃 | renweiyanxi | 动态 |
+| base.organ.renweiyanxi_zhenyanji | 震岩脊 | renweiyanxi | 动态 |
 | base.organ.shanlang_claw | 山狼利爪 | huiji_shanlang | 共用 |
 | base.organ.shanlang_fang | 山狼尖牙 | huiji_shanlang | 共用 |
 | base.organ.shanlang_hide | 山狼皮 | huiji_shanlang | 共用 |
@@ -79,6 +101,10 @@
 | base.organ.shouheweng_jiudouli | 旧斗笠 | shouheweng | 共用 |
 | base.organ.shouheweng_jiusuoyi | 旧蓑衣 | shouheweng | 共用 |
 | base.organ.shouheweng_shouhecaoxin | 守禾草芯 | shouheweng | 共用 |
+| base.organ.songjiaolingyang_fanchuwei | 反刍胃 | songjiaolingyang | 动态 |
+| base.organ.songjiaolingyang_jiaogensongya | 角根松芽 | songjiaolingyang | 动态 |
+| base.organ.songjiaolingyang_qiusongjiao | 虬松角 | songjiaolingyang | 动态 |
+| base.organ.songjiaolingyang_songlinjianjia | 松鳞肩甲 | songjiaolingyang | 动态 |
 | base.organ.taibeishiling_jutu | 石灵核 | taibeishiling | 共用 |
 | base.organ.taibeishiling_shiquan | 石拳 | taibeishiling | 共用 |
 | base.organ.taibeishiling_yanjicu | 岩棘簇 | taibeishiling | 共用 |
@@ -87,6 +113,11 @@
 | base.organ.taiyilinge_tairongpi | 苔绒披 | taiyilinge | 动态 |
 | base.organ.taiyilinge_tingshuixu | 听水须 | taiyilinge | 动态 |
 | base.organ.taiyilinge_yuebanechi | 月斑蛾翅 | taiyilinge | 动态 |
+| base.organ.tanyingmuqiu_fuchunya | 虬枝新芽 | tanyingmuqiu | 动态 |
+| base.organ.tanyingmuqiu_liuyewei | 柳叶虬尾 | tanyingmuqiu | 动态 |
+| base.organ.tanyingmuqiu_yingtanjiao | 映潭角 | tanyingmuqiu | 动态 |
+| base.organ.tanyingmuqiu_yinluqiuxu | 引露虬须 | tanyingmuqiu | 动态 |
+| base.organ.tanyingmuqiu_yumulin | 玉木鳞 | tanyingmuqiu | 动态 |
 | base.organ.tieeyanhuan_juedijiangu | 掘地肩骨 | tieeyanhuan | 动态 |
 | base.organ.tieeyanhuan_suigujiuchi | 碎骨臼齿 | tieeyanhuan | 动态 |
 | base.organ.tieeyanhuan_suihuoegu | 燧火腭骨 | tieeyanhuan | 动态 |
@@ -109,7 +140,8 @@
 | base.organ.yanbilingyuan_hujing | 护境猿心 | yanbilingyuan_huguo,yanbilingyuan_shouxue | 共用 |
 | base.organ.yanbilingyuan_huyan | 护岩印 | yanbilingyuan_huguo | 共用 |
 | base.organ.yanbilingyuan_huyan_shouxue | 护岩印 | yanbilingyuan_shouxue | 共用 |
-| base.organ.yanbilingyuan_lianbizhongchui | 连臂重捶 | yanbilingyuan_huguo,yanbilingyuan_shouxue | 共用 |
+| base.organ.yanbilingyuan_lianbizhongchui | 连臂重捶 | yanbilingyuan_huguo | 共用 |
+| base.organ.yanbilingyuan_lianbizhongchui_shouxue | 连臂重捶 | yanbilingyuan_shouxue | 共用 |
 | base.organ.yanbilingyuan_shanlingguo | 山灵果 | yanbilingyuan_huguo,yanbilingyuan_shouxue | 共用 |
 | base.organ.yanbilingyuan_suiyanzhang | 碎岩掌 | yanbilingyuan_huguo,yanbilingyuan_shouxue | 共用 |
 | base.organ.yanbilingyuan_yanwenyuanpi | 岩纹猿皮 | yanbilingyuan_huguo | 共用 |

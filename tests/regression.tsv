@@ -15,7 +15,9 @@ Core	armor_link_quality_tests.gd
 Core	armor_rebalance_tests.gd
 Core	armor_type_selection_tests.gd
 Core	artifact_reserve_tests.gd
+Core	baishacun_ambience_tests.gd
 Core	battle_bleed_feedback_tests.gd
+Core	battle_cue_tests.gd
 Core	battle_cycle_layout_tests.gd
 Core	battle_defense_hit_feedback_tests.gd
 Core	battle_entry_values_tests.gd
@@ -44,6 +46,7 @@ Core	breakthrough_vfx_tests.gd
 Core	chest_location_pool_tests.gd
 Core	cloth_armor_set_tests.gd
 Core	combat_resource_boundary_tests.gd
+Core	companion_battle_tests.gd
 Core	consumable_integration_20261202_tests.gd
 Core	core_inventory_storage_201_tests.gd
 Core	crowded_feedback_tests.gd
@@ -92,6 +95,7 @@ Core	pangenyouku_encounter_tests.gd
 Core	price_rebalance_20261130_tests.gd
 Core	qinglan_bonus_tests.gd
 Core	qingmuling_cooldown_tests.gd
+Core	qingshizhen_ambience_tests.gd
 Core	restore_feedback_tests.gd
 Core	shilianmukui_tests.gd
 Core	shilianmukui_timing_tests.gd
@@ -110,6 +114,7 @@ Core	talisman_battle_visual_tests.gd
 Core	talisman_consumable_504_tests.gd
 Core	talisman_tests.gd
 Core	thunder_shield_paralysis_tests.gd
+Core	tingchaoyuan_encounter_tests.gd
 Core	victory_music_tests.gd
 Core	weapon_bind_vfx_tests.gd
 Core	weapon_feedback_tests.gd
@@ -122,6 +127,7 @@ Story	clinic_inn_food_505_tests.gd
 Story	deer_rest_arrival_tests.gd
 Story	dialogue_picture_sync_tests.gd
 Story	diecuifeng_tests.gd
+Story	fox_companion_story_tests.gd
 Story	gathering_first_cycle_tests.gd
 Story	gathering_quest_marker_tests.gd
 Story	gathering_respawn_tests.gd
@@ -238,6 +244,7 @@ Input	first_qi_breakthrough_tests.gd
 Input	fishing_net_quest_tests.gd
 Input	food_rest_tests.gd
 Input	formation_sidebar_actions_tests.gd
+Input	fox_return_tests.gd
 Input	fullscreen_system_menu_tests.gd
 Input	gathering_copy_audio_tests.gd
 Input	gathering_dismissal_tests.gd
@@ -291,6 +298,7 @@ Input	primary_book_practice_tests.gd
 Input	prologue_economy_tests.gd
 Input	prologue_training_gifts_tests.gd
 Input	qianwanshun_dialogue_tests.gd
+Input	qinghe_prescription_tests.gd
 Input	qinglan_ape_offering_tests.gd
 Input	qinglan_board_tests.gd
 Input	qinglan_departure_tests.gd
@@ -356,6 +364,7 @@ Input	technique_rank_selection_tests.gd
 Input	technique_screen_tests.gd
 Input	technique_view_memory_tests.gd
 Input	tongwantang_dialogue_tests.gd
+Input	ui_craft_audio_tests.gd
 Input	warehouse_inventory_tests.gd
 Input	warehouse_transfer_203_tests.gd
 Input	world_map_discovery_tests.gd

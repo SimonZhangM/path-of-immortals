@@ -33,10 +33,11 @@ func drop(board: MapLoadoutBoard, cell: Vector2i, dims: Vector2i, now: float) ->
 	var layout := board.layout
 	seams.clear()
 	if layout.id == "base.board.bag":
-		# Only the raised lower binding catches the light, separately on each pocket.
-		var y: float = [437.0, 765.0, 1069.0][cell.y + dims.y - 1]
+		# The raised binding runs 22 source pixels above each cell's lower edge.
+		var y := float(layout.y_lines[cell.y + dims.y]) - 22.0
 		for x in range(cell.x, cell.x + dims.x):
-			seams.append(Vector2([331.0, 630.0, 926.0][x], y))
+			var center_x := (float(layout.x_lines[x]) + float(layout.x_lines[x + 1])) * 0.5
+			seams.append(Vector2(center_x, y))
 		return
 	# Both the jade trim and the slot share the source coordinate system.
 	var factor := layout.scale_for(board.size)

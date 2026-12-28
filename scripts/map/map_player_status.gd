@@ -45,7 +45,7 @@ static func companion_roster_error(registry: ContentRegistry, leader_id: String,
 
 func configure(registry: ContentRegistry, config: Dictionary) -> String:
 	var character := registry.get_character(config.get("character_id", ""))
-	if character.is_empty():
+	if character.is_empty() or character.get("role") == "companion":
 		return "地图状态栏角色不存在。"
 	var roster: Variant = config.get("companion_ids", [])
 	var roster_error := companion_roster_error(registry, character.id, roster)

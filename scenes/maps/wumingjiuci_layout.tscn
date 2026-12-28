@@ -1,6 +1,6 @@
-[gd_scene load_steps=59 format=3]
+[gd_scene load_steps=62 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/map-quyu-wumingjiuci.webp" id="bg"]
+[ext_resource type="Texture2D" path="res://assets/map-quyu-wumingjiuci.png" id="bg"]
 
 [ext_resource type="Script" path="res://scripts/map/wumingjiuci_candles.gd" id="candles"]
 
@@ -29,6 +29,12 @@
 [ext_resource type="Texture2D" path="res://assets/map-icon-zaoyuzhan.webp" id="enemy"]
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-likai-xia.webp" id="exit"]
+
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-shang.webp" id="exit_up"]
+
+[sub_resource type="AtlasTexture" id="Atlas_exit_up"]
+atlas = ExtResource("exit_up")
+region = Rect2(15, 19, 270, 272)
 
 [sub_resource type="AtlasTexture" id="Atlas_hex"]
 atlas = ExtResource("hex")
@@ -244,16 +250,16 @@ point_count = 7
 [sub_resource type="Curve2D" id="Curve_28"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, -7.26, -6.6, 810, 406, 8.1103, 5.5219, -7.5644, -5.1502, 788, 386, 8.7991, 2.514, -14.5025, -4.1436, 763, 374, 14.7776, 3.0191, -15.9217, -3.2528, 718, 366, 16.0501, 2.5446, -16.6978, -2.6473, 670, 355, 16.8351, 1.5504, 0, 0, 618.9844, 350.3017)
+"points": PackedVector2Array(0, 0, -15, -4, 810, 406, 21, 6, -17, -5, 755, 392, 16, 5, -25, -8, 705, 375, 32, 0, 0, 0, 615, 363)
 }
-point_count = 6
+point_count = 4
 
 [sub_resource type="Curve2D" id="Curve_29"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, -9.5649, 12.7704, 618.9844, 350.3017, 10.2657, -12.2142, -11.8693, 14.1221, 590, 389, 15.2996, -10.3071, -16.8223, 11.3329, 552, 430, 19.8047, -4.3816, -18.0552, 3.9945, 495, 453, 18.4643, 1.008, -11.592, -0.6328, 439, 455, 11.3811, 2.2901, 0, 0, 404.5117, 448.0603)
+"points": PackedVector2Array(0, -0, -16.6667, 1.3333, 615, 363, 16.5764, -2.1859, -13.8049, 1.8204, 565, 367, 13.3828, -3.8456, -15.7111, 4.5147, 524, 375, 15.3333, -5.6667, -0, 0, 478, 392)
 }
-point_count = 6
+point_count = 4
 
 [sub_resource type="Curve2D" id="Curve_30"]
 bake_interval = 4.0
@@ -293,14 +299,21 @@ point_count = 5
 [sub_resource type="Curve2D" id="Curve_35"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, 0, 0, 618.984, 350.302, 0, 0, 0, 0, 659, 260)
+"points": PackedVector2Array(0, 0, 20, -16, 615, 363, -10, 15, 10, -15, 666, 306, -19, 13, 0, 0, 709, 255)
 }
-point_count = 2
+point_count = 3
 
 [sub_resource type="Curve2D" id="Curve_36"]
 bake_interval = 4.0
 _data = {
 "points": PackedVector2Array(0, 0, -28, -3, 1642.4805, 1068.556, 1, 24, -1, -29, 1586, 1034, 4, 31, -3, -24, 1584, 960, 19, 6, 0, 0, 1560, 906)
+}
+point_count = 4
+
+[sub_resource type="Curve2D" id="Curve_37"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0, -0, -8.6667, 6.6667, 478, 392, 8.2288, -7.2002, -7.8049, 6.8293, 452, 412, 8.2595, -6.2719, -7.7276, 5.868, 430, 434, 8.4961, -4.6868, -0, 0, 404.5117, 448.0603)
 }
 point_count = 4
 
@@ -500,12 +513,12 @@ route_id = "base.map.quyu.wumingjiuci.route.r28"
 start_point = NodePath("../../Points/N25")
 end_point = NodePath("../../Points/N26")
 
-[node name="R29_N26_N27" type="Path2D" parent="Routes"]
+[node name="R29_N26_N35" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_29")
 script = ExtResource("route")
 route_id = "base.map.quyu.wumingjiuci.route.r29"
 start_point = NodePath("../../Points/N26")
-end_point = NodePath("../../Points/N27")
+end_point = NodePath("../../Points/N35")
 
 [node name="R30_N22_N28" type="Path2D" parent="Routes"]
 curve = SubResource("Curve_30")
@@ -556,6 +569,13 @@ script = ExtResource("route")
 route_id = "base.map.quyu.wumingjiuci.route.r36"
 start_point = NodePath("../../Points/N06")
 end_point = NodePath("../../Points/N34")
+
+[node name="R37_N35_N27" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_37")
+script = ExtResource("route")
+route_id = "base.map.quyu.wumingjiuci.route.r37"
+start_point = NodePath("../../Points/N35")
+end_point = NodePath("../../Points/N27")
 
 [node name="Points" type="Node2D" parent="."]
 
@@ -860,22 +880,21 @@ point_id = "base.map.quyu.wumingjiuci.point.n25"
 location_note = "旧阵东阶"
 
 [node name="N26" type="Sprite2D" parent="Points"]
-position = Vector2(618.9844, 350.3017)
+position = Vector2(615, 363)
 scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.wumingjiuci.point.n26"
-location_note = "六柱旧阵"
+location_note = "七墩旧阵"
 
 [node name="Sign" type="Sprite2D" parent="Points/N26"]
-position = Vector2(0, -250.714286)
-scale = Vector2(0.942605784, 0.942605784)
-texture = SubResource("Atlas_diamond")
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
 
-[node name="EnemyIcon" type="Sprite2D" parent="Points/N26/Sign"]
-position = Vector2(0, 10)
-scale = Vector2(0.61176471, 0.61176471)
-texture = SubResource("Atlas_enemy")
+[node name="LocationIcon" type="Sprite2D" parent="Points/N26/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit_up")
 
 [node name="N27" type="Sprite2D" parent="Points"]
 position = Vector2(404.5117, 448.0603)
@@ -964,7 +983,7 @@ point_id = "base.map.quyu.wumingjiuci.point.n32"
 location_note = "东院下阶"
 
 [node name="N33" type="Sprite2D" parent="Points"]
-position = Vector2(659, 260)
+position = Vector2(709, 255)
 scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")
@@ -987,3 +1006,21 @@ texture = SubResource("Atlas_hex")
 [node name="EventIcon" type="Sprite2D" parent="Points/N34/Sign"]
 scale = Vector2(0.695492023, 0.695492023)
 texture = SubResource("Atlas_chest")
+
+[node name="N35" type="Sprite2D" parent="Points"]
+position = Vector2(478, 392)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.wumingjiuci.point.n35"
+location_note = "阵边蛛网"
+
+[node name="Sign" type="Sprite2D" parent="Points/N35"]
+position = Vector2(0, -250.714286)
+scale = Vector2(0.942605784, 0.942605784)
+texture = SubResource("Atlas_diamond")
+
+[node name="EnemyIcon" type="Sprite2D" parent="Points/N35/Sign"]
+position = Vector2(0, 10)
+scale = Vector2(0.61176471, 0.61176471)
+texture = SubResource("Atlas_enemy")

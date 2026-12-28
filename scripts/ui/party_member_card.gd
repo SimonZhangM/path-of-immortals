@@ -39,7 +39,8 @@ var _last_portrait_gender := ""
 var _frame_override: Dictionary = {}
 var _separate_enemy_frame := false
 var _is_companion := false
-var nameplate: TextureRect
+const Nameplate := preload("res://scripts/ui/battle_nameplate.gd")
+var nameplate: Nameplate
 var name_label: Label
 var hit_effects: Array[HitFeedback] = []
 var _number_layout := HitFeedback.NumberLayout.new()
@@ -119,23 +120,9 @@ func configure(index: int, member: RefCounted, frame_override: Dictionary = {}) 
 	title.add_theme_font_size_override("font_size", 19)
 	details.add_child(title)
 	title.hide()
-	nameplate = TextureRect.new()
-	var plaque_source: Texture2D = load("res://assets/UI-player-name-bg.webp")
-	var plaque_texture := AtlasTexture.new()
-	plaque_texture.atlas = plaque_source
-	plaque_texture.region = plaque_source.get_image().get_used_rect()
-	nameplate.texture = plaque_texture
-	nameplate.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	nameplate.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	nameplate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	nameplate = Nameplate.new()
 	add_child(nameplate)
-	name_label = Label.new()
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	name_label.add_theme_font_size_override("font_size", 16 if _is_companion else 19)
-	name_label.add_theme_color_override("font_color", Color("f1dca6"))
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	nameplate.add_child(name_label)
+	name_label = nameplate.caption
 	_layout_nameplate.call_deferred()
 	if _is_companion:
 		details.hide()
@@ -215,11 +202,12 @@ func _layout_defense_rows() -> void:
 	defense_resources.offset_bottom = resources.position.y - 3
 	defense_resources.offset_top = defense_resources.offset_bottom - defense_resources.get_combined_minimum_size().y
 
-func add_player_armor_badge() -> void:
-	armor_badge = ArmorIndicator.new(true)
-	_portrait_slot.add_child(armor_badge)
-	portrait_layout_changed.connect(_position_armor_badge)
-	_position_armor_badge()
+func add_armor_badge(enemy_side: bool) -> void:
+	armor_badge = ArmorIndicator.new(true, enemy_side)
+	portrait.get_parent().add_child(armor_badge)
+	if not enemy_side:
+		portrait_layout_changed.connect(_position_armor_badge)
+		_position_armor_badge()
 
 func _position_armor_badge() -> void:
 	# Follow the corrected portrait rim, leaving space for the full pulse above the plaque.
@@ -271,6 +259,15 @@ func portrait_alignment_rect() -> Rect2:
 	return visible_frame_rect(load(PLAYER_FRAMES.path_for("base.cultivation.mortal")))
 
 func align_portrait_frame_to(reference: PartyMemberCard) -> void:
+	_align_enemy_art(reference)
+	if armor_badge != null and reference.armor_badge != null:
+		# Mirror the badge center, independent of each portrait's transparent padding.
+		var point := reference.armor_badge.get_global_rect().get_center()
+		var offset_x := point.x - reference.portrait.get_global_rect().get_center().x
+		point.x = portrait.get_global_rect().get_center().x - offset_x
+		armor_badge.global_position = point - armor_badge.get_global_rect().size * 0.5
+
+func _align_enemy_art(reference: PartyMemberCard) -> void:
 	# Transform only the enemy artwork. Its child frame follows; sibling bars
 	# and the independently positioned nameplate retain their existing layout.
 	if not _separate_enemy_frame:
@@ -311,7 +308,8 @@ func _frame_texture(style: Dictionary) -> Texture2D:
 func _layout_nameplate() -> void:
 	if nameplate != null:
 		var display_scale := _content.scale.x
-		nameplate.size = Vector2(210, 48) * display_scale
+		var width := Nameplate.FACE.get_string_size(name_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x
+		nameplate.size = Vector2(maxf(144, width + 24), 32)
 		nameplate.position = Vector2(portrait.position.x + portrait.size.x * 0.5, portrait.position.y + portrait.size.y - 7) * display_scale - Vector2(nameplate.size.x * 0.5, 0)
 		if _separate_enemy_frame:
 			nameplate.position.x = 118.0 * display_scale - nameplate.size.x * 0.5
@@ -320,14 +318,11 @@ func _layout_nameplate() -> void:
 		if _is_companion:
 			nameplate.position.y = (portrait.position.y + portrait.size.y) * display_scale - nameplate.size.y
 		elif _frame_override.is_empty() or _frame_override.get("player_level_frame", false):
-			nameplate.position.y = 200 + portrait_vertical_offset * display_scale
-		_center_name_on_plaque()
+			nameplate.position.y = 208 + portrait_vertical_offset * display_scale
+		nameplate.center_text()
 
 func _nameplate_art_rect() -> Rect2:
-	var plaque := nameplate.texture as AtlasTexture
-	var solid := TEXTURE_METRICS.solid_rect(plaque.atlas)
-	var factor := minf(nameplate.size.x / plaque.region.size.x, nameplate.size.y / plaque.region.size.y)
-	return Rect2(nameplate.size * 0.5 + (solid.position - plaque.region.get_center()) * factor, solid.size * factor)
+	return Rect2(Vector2.ZERO, nameplate.size)
 
 func nameplate_bottom_center() -> Vector2:
 	var art := _nameplate_art_rect()
@@ -336,15 +331,6 @@ func nameplate_bottom_center() -> Vector2:
 func nameplate_top_center() -> Vector2:
 	var art := _nameplate_art_rect()
 	return nameplate.get_global_transform_with_canvas() * Vector2(art.get_center().x, art.position.y)
-
-func _center_name_on_plaque() -> void:
-	var art := _nameplate_art_rect()
-	var font := name_label.get_theme_font("font")
-	var font_size := name_label.get_theme_font_size("font_size")
-	var ink := CooldownRing.ink_vertical_bounds(font, name_label.text, font_size)
-	var baseline_offset := font.get_height(font_size) * 0.5 - font.get_ascent(font_size)
-	name_label.size = art.size
-	name_label.position = art.position + Vector2(0, baseline_offset - (ink.x + ink.y) * 0.5)
 
 func _draw() -> void:
 	if resources != null:
@@ -368,7 +354,7 @@ func refresh(member: RefCounted) -> void:
 		caption += " · %s" % member.cultivation["name"]
 	if caption != name_label.text:
 		name_label.text = caption
-		_center_name_on_plaque()
+		_layout_nameplate()
 	var gender: String = member.definition.get("gender", "male")
 	if _frame_override.get("player_level_frame", false) and (member.cultivation_rank_id != _last_cultivation_id or gender != _last_portrait_gender):
 		portrait.texture = PLAYER_FRAMES.portrait_for(member.cultivation_rank_id, gender)
@@ -416,11 +402,11 @@ func fit_primary_width(width: float) -> void:
 	_content.custom_minimum_size.x = width
 	_content.set_deferred("size", Vector2(width, BASE_SIZE.y))
 
-func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true, side_numbers := false, impact_kind := "", direction := Vector2.ZERO, element := "") -> HitFeedback:
+func show_hit(amount: float, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true, side_numbers := false, impact_kind := "", direction := Vector2.ZERO, element := "", critical := false) -> HitFeedback:
 	var effect := _add_hit_feedback()
 	var prefer_left := (impact_kind == "穿刺" and direction.x > 0) or (impact_kind in ["斩击", "钝击"] and direction.x < 0)
 	var slot := _hit_slot(effect, side_numbers, prefer_left)
-	effect.configure(amount, slot, armor_loss, shield_loss, with_slash)
+	effect.configure(amount, slot, armor_loss, shield_loss, with_slash, null, critical)
 	if not impact_kind.is_empty():
 		effect.show_impact(impact_kind, direction)
 	if not element.is_empty():
@@ -432,7 +418,8 @@ func place_loss(effect: HitFeedback) -> void:
 	var blocked: Array[Rect2] = []
 	# The status grid is inside resources. Reserve its whole column, including
 	# the next row when a status is added by this same event batch.
-	for region: Control in [name_label, resources, defense_resources]:
+	var enemy_badge := armor_badge if armor_badge != null and armor_badge.enemy_side else null
+	for region: Control in [name_label, resources, defense_resources, enemy_badge]:
 		if region == null or not region.visible: continue
 		var rect := to_local_space * region.get_global_transform() * Rect2(Vector2.ZERO, region.size)
 		if region == resources: rect.size.y = maxf(rect.size.y, effect.size.y)
@@ -445,12 +432,12 @@ func show_status_loss(icon: Texture2D, hp: float, armor := 0.0, shield := 0.0) -
 	effect.configure(hp, _hit_slot(effect), armor, shield, false, icon)
 	place_loss(effect)
 
-func show_drain(resource: String, amount: float, icon: Texture2D = null) -> void:
+func show_drain(resource: String, amount: float, icon: Texture2D = null, on_arc := false) -> void:
 	if amount <= 0 or resource not in ["stamina", "spirit"] or not stat_bars.has(resource):
 		return
 	var effect := _add_hit_feedback()
 	effect.configure_drain(resource, amount, stat_bars[resource].tint, _hit_slot(effect), icon)
-	if icon != null: place_loss(effect)
+	if on_arc or icon != null: place_loss(effect)
 
 func show_miss(side_numbers := false, talisman_blocked := false) -> void:
 	var effect := _add_hit_feedback()

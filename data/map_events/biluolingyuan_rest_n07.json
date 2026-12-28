@@ -1,0 +1,19 @@
+{
+  "id": "base.map_event.biluolingyuan.rest_n07",
+  "type": "rest",
+  "point_id": "base.map.quyu.biluolingyuan.point.n07",
+  "trigger": "arrival",
+  "title": "灵潭南岸",
+  "description": "潭南有一片干燥的苔地。隔水望去，悬根的倒影随细浪轻轻摇曳。",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-huifu-biluolingyuan-lingtannanan.png",
+    "background": "res://assets/tanchuang-tongyong-xiuxi-outdoor.webp",
+    "rest_icon": "res://assets/tanchuang-huifu-biluolingyuan-lingtannanan-mid.png"
+  },
+  "rest_kind": "outdoor",
+  "note": "临潭听水，\n静坐调息。",
+  "action_label": "稍作歇脚",
+  "recovery_percent": 30,
+  "duration_days": 1,
+  "allow_food": true
+}

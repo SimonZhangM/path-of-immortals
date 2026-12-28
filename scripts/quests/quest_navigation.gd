@@ -6,11 +6,9 @@ var scene_ids := {}
 func _init() -> void:
 	var session: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/session_maps.json"))
 	for id: String in session.scenes: scene_ids[session.scenes[id]] = id
-	var world: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/world_map_locations.json"))
-	for location: Dictionary in world.locations.values():
-		var definition_path: String = location.get("map_definition", "")
-		if not location.map_id.is_empty() and not definition_path.is_empty():
-			definitions[location.map_id] = JSON.parse_string(FileAccess.get_file_as_string(definition_path))
+	var paths := preload("res://scripts/map/world_map_catalog.gd").definition_paths()
+	for id: String in paths:
+		definitions[id] = JSON.parse_string(FileAccess.get_file_as_string(paths[id]))
 
 func exit_toward(current: String, destination: String) -> Dictionary:
 	if current==destination: return {}
@@ -19,6 +17,7 @@ func exit_toward(current: String, destination: String) -> Dictionary:
 	while not queue.is_empty():
 		var step: Dictionary = queue.pop_front()
 		for exit: Dictionary in definitions.get(step.map_id,{}).get("exits",[]):
+			if not exit.get("navigation_enabled",true): continue
 			var next_id: String = scene_ids.get(exit.scene,"")
 			if next_id.is_empty() or seen.has(next_id): continue
 			var first: Dictionary = exit if step.first.is_empty() else step.first

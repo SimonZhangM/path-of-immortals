@@ -60,6 +60,7 @@
   "button_hover": "res://assets/UI-start-button2.webp",
   "chapters": {"prologue": {"label": "序章", "title": "山外有仙"}},
   "map_previews": {
+    "base.map.quyu.biluolingyuan": {"name": "碧落灵渊", "picture": "res://assets/map-worldmap-suolue-biluolingyuan.png"},
     "base.map.quyu.qinglanzong": {"name": "青岚宗", "picture": "res://assets/map-worldmap-suolue-qinglanzong.webp"},
     "base.map.quyu.qingheyuan": {
       "name": "青禾原",

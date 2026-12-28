@@ -1,0 +1,15 @@
+{
+  "id": "base.map_event.tingchaoyuan.encounter_n28",
+  "type": "encounter",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n28",
+  "trigger": "arrival",
+  "title": "林南草径",
+  "description": "草尖齐齐断了一排，剪风灵燕掠过林梢，忽又折向你身前。",
+  "presentation": {
+    "illustration": "res://assets/battle-tingchaoyuan-04-N28.png"
+  },
+  "enemy_id": "base.enemy.jianfenglingyan",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "respawn_days": 20
+}

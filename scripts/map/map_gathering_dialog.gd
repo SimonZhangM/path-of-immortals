@@ -177,7 +177,7 @@ func bind_herb(record: Dictionary, model: MapLoadoutState, presentation: Diction
 	if location_illustration != null:
 		var picture_path: String = _location.get("illustration", "")
 		bind_framed_illustration(location_illustration, null if picture_path.is_empty() else load(picture_path))
-		location_illustration.visible = not picture_path.is_empty()
+		location_illustration.visible = location_illustration.texture != null
 		location_frame.show()
 	location_description.text = _location.get("description", "")
 	_refresh_selection()

@@ -1,0 +1,16 @@
+{
+  "id": "base.map_event.quest.zaijiaowoyisheng.battle",
+  "type": "encounter",
+  "point_id": "base.map.quyu.biluolingyuan.point.n36",
+  "trigger": "click",
+  "title": "灵潭照影",
+  "description": "你刚踏入浅水，悬根的倒影里便睁开一双金瞳。水面微微隆起，一头木虬探出双角，俯身望来。",
+  "presentation": {
+    "illustration": "res://assets/battle-biluolingyuan-10-N36.png"
+  },
+  "enemy_id": "base.enemy.tanyingmuqiu",
+  "battle_scene": "res://scenes/main/main.tscn",
+  "enabled": true,
+  "allow_retreat": false,
+  "direct_story_battle": true
+}

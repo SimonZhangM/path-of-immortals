@@ -1,0 +1,453 @@
+{
+  "quests": {
+    "quest.character.jishehoutou": {
+      "category": "character",
+      "title": "鸡舍后头",
+      "gate": "fox_return_after_qi",
+      "accepted_location": "青石镇·公告栏",
+      "summary": "鸡舍接连少了鸡，主人守了半宿，也没看清是什么野兽。\n去镇西看看，说不定能找着脚印。",
+      "waiting_summary": "主人答应替我照看小狐狸。\n说好了，带两枚灵石去赔鸡钱，再接它回来。",
+      "home_summary": "小家伙把腿藏得严严实实的。\n先带它回家，找个清静地方看看有没有受伤。",
+      "completed_summary": "这回，小狐狸跟我一起走了。",
+      "completed_text": "上回在祠外，我背起药篓，它站在草里看了我好久。\n今天我才走了一步，它就跟了上来。",
+      "final": "home",
+      "people": [
+        {
+          "name": "鸡舍主人",
+          "portrait": "res://assets/ui-portrait-npc-jishezhuren.png"
+        }
+      ],
+      "revealed_people": [
+        {
+          "name": "小狐狸",
+          "portrait": "res://assets/ui-portrait-npc-ali.png"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
+      ],
+      "scenes": {
+        "invite": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n18"
+          },
+          "requires": [],
+          "objective": "",
+          "manual": true,
+          "hide_objective": true,
+          "choice_line": 3,
+          "choice_accept": "去鸡舍看看",
+          "choice_defer": "晚点再来",
+          "defer_lines": [
+            "先把手头的事办完，回头再来。"
+          ],
+          "defer_speakers": [
+            "base.map_player.chen_yu"
+          ],
+          "variants": {
+            "again": {
+              "choice_line": 0,
+              "lines": [
+                "丢鸡的那张……在这儿。也不知那家人找着偷鸡的没有。",
+                "我去瞧瞧。篱笆底下说不定还留着脚印。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu"
+              ],
+              "defer_lines": [
+                "再等等吧。"
+              ],
+              "defer_speakers": [
+                "base.map_player.chen_yu"
+              ]
+            }
+          },
+          "lines": [
+            "（公告栏上有张寻鸡的告示。纸角折了上去，下面还挤着一行小字。）",
+            "镇西那户人家丢了鸡……不知道是什么野兽干的。",
+            "守了半宿，没等着。天一亮，开门一数……又少了一只？",
+            "哦，篱笆外头摆着张小凳的那家。",
+            "我去瞧瞧。篱笆底下说不定还留着脚印。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ]
+        },
+        "ask": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n38"
+          },
+          "requires": [
+            "invite"
+          ],
+          "objective": "去镇西鸡舍问问主人",
+          "continues_to": "search",
+          "lines": [
+            "您家丢了鸡？我看见公告栏上那张纸了。",
+            "你瞧这块石头。那晚我拿它顶着门，天亮还在原处，鸡倒少了。",
+            "您守在门口，也没听见动静？",
+            "我就坐这小凳上。后来腰酸，进屋躺了会儿。偏就那一会儿！"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.jishezhuren",
+            "base.map_player.chen_yu",
+            "base.npc.jishezhuren"
+          ]
+        },
+        "search": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n38"
+          },
+          "requires": [
+            "ask"
+          ],
+          "objective": "在鸡舍附近找找",
+          "continues_to": "settle",
+          "illustration": {
+            "image": "res://assets/map-event-z16-2.png",
+            "start_line": 4
+          },
+          "lines": [
+            "（你蹲下身，拨开门槛边的干草，想找找爪印。指尖忽然一暖，转眼又散了。）",
+            "灵力？就这么一丝……怎么这么熟悉？",
+            "（你沿着篱笆慢慢找过去。到了鸡舍背后，那点暖意又来了。墙根有个窄洞，洞边粘着几根鸡毛。）",
+            "草堆里露出半截毛茸茸的尾巴。隔着篱笆传来一声鸡叫，尾巴尖往草里一缩。",
+            "（你拨开干草。一只小狐狸蜷着身子，尾巴裹住了后腿。它睡得正香，肚皮撑得滚圆，嘴边还粘着一小片鸡毛。）",
+            "吃完就在这儿睡了？"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ]
+        },
+        "settle": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n38"
+          },
+          "requires": [
+            "search"
+          ],
+          "objective": "给鸡舍主人两枚灵石，带走小狐狸",
+          "illustration": {
+            "payment_step": "first.basket",
+            "image": "res://assets/map-event-z16-4.png",
+            "start_line": 5
+          },
+          "lines": [
+            "好哇，躲这儿来了！",
+            "主人一把揪住小狐狸，扬手就要打。小狐狸惊叫一声，耳朵紧紧贴着脑袋，整个身子都在抖。",
+            "（你赶紧托住他的手腕。）",
+            "别打！您松松手，我来跟您商量。",
+            "松了手，今儿夜里它还来。我这一窝鸡还剩得下几只？",
+            "我把它带走，往后不让它再来偷鸡。您丢的鸡我赔，两枚灵石够吗？",
+            "小狐狸还在抖。主人扬起的手慢慢落下来，托住了它的肚子。",
+            "……够了。你可得看好它，别叫它再往这儿跑。现在就接走？"
+          ],
+          "line_speakers": [
+            "base.npc.jishezhuren",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.jishezhuren",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.jishezhuren"
+          ]
+        },
+        "home": {
+          "location": {
+            "map_id": "base.map.quyu.qingshizhen",
+            "point_id": "base.map.quyu.qingshizhen.point.n03"
+          },
+          "requires": [
+            "settle"
+          ],
+          "objective": "带小狐狸回青石镇的家",
+          "illustration": {
+            "pages": [
+              {
+                "line": 2,
+                "image": "res://assets/map-event-z16-5a.png"
+              },
+              {
+                "line": 8,
+                "image": "res://assets/map-event-z16-5b.png"
+              }
+            ],
+            "resume_line": 10
+          },
+          "lines": [
+            "（你把它放在床沿，倒了小半碗水，搁在床边的小桌上。它听见响动，抬起头来。）",
+            "怎么老把腿藏着？来，给我瞧瞧。",
+            "（它把尾巴挪开了些。后腿上还系着一截红布，布头一长一短。长的那头折了回来，掖在结里。）",
+            "这结……",
+            "（指尖碰到那截布头，你忽然想起无名旧祠里那只踩住布条的小脚。）",
+            "是你呀！",
+            "（你托起它的后爪，轻轻掀开布边看了看。那只小爪子就搁在你手心里，这回一下也没往回缩。）",
+            "往后饿了就来找我。可不许再偷人家的鸡了啊。",
+            "（你刚放下它的爪子，手掌才翻到一半，它便把鼻尖拱进你手里，轻轻碰了两下。）",
+            "……你是不是早就认出我了？",
+            "小狐狸顺着手臂钻进怀里，脑袋一个劲儿往臂弯里蹭。蓬松的尾巴扫过桌沿，水碗晃了晃。",
+            "哎，碗！",
+            "（你扶住碗，把小狐狸放回床沿。才起身去擦洒出来的水，脚踝上便蹭过一团软毛。低头一看，它也跟下了床。）",
+            "上回让你走，你站在那儿看了我半天。",
+            "这回……跟我一起走吧。",
+            "你往前迈了一步。小狐狸也迈了一步，紧紧挨着你的鞋。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator"
+          ]
+        }
+      },
+      "payment": {
+        "quantity": 2,
+        "choice_accept": "付两枚灵石",
+        "choice_defer": "晚点再来",
+        "first": {
+          "empty": {
+            "lines": [
+              "（你往钱袋里一摸，指尖一直摸到了袋底。）",
+              "……我身上一枚也没了。您容我去凑凑，我回来接它。",
+              "方才你答应得那么痛快，我还当你钱都攥手里了。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          },
+          "one": {
+            "lines": [
+              "（你把钱袋倒过来抖了抖。掌心里孤零零地躺着一枚灵石。）",
+              "还差一枚。这枚您先收着，我去凑另一枚。",
+              "收回去吧。等你来接它，一块儿给，省得咱俩还得记账。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          },
+          "defer": {
+            "lines": [
+              "我还有点事，抱着它来回跑，怕再吓着它。能不能晚点来接？",
+              "你倒会托人。它刚吃了我的鸡，还得我替你看着？",
+              "劳您费心。我一定回来。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren",
+              "base.map_player.chen_yu"
+            ]
+          },
+          "basket": {
+            "lines": [
+              "（你看了看墙根的空竹筐，往里垫了些干草。）",
+              "先让它在这儿待会儿。您……",
+              "怕我打它？……刚才是气急了。行，我答应你，不打它。",
+              "主人轻轻把小狐狸放进筐里，盖上透气的竹盖。刚提起筐，又回头看了一眼鸡舍。",
+              "搁我屋檐底下去。再让这群鸡瞧见它，今晚谁也甭睡了。",
+              "（你跟到屋檐下，等主人放稳竹筐，蹲下来隔着竹篾看它。）",
+              "等我啊。",
+              "一只耳朵从干草里竖了起来。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren",
+              "base.narrator",
+              "base.npc.jishezhuren",
+              "base.map_player.chen_yu",
+              "base.map_player.chen_yu",
+              "base.narrator"
+            ]
+          },
+          "paid": {
+            "lines": [
+              "嗯，给您。两枚。",
+              "（你付了鸡钱，伸手去接。小狐狸还在抖，凑到你袖口闻了闻，自己往你臂弯里靠了靠。尾巴仍紧紧裹着后腿。）",
+              "托着点儿，别摔了。唉，我去把后头那洞堵上。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          }
+        },
+        "revisit": {
+          "same_day": {
+            "lines": [
+              "我来瞧瞧它。还怕得厉害吗？",
+              "方才还缩成个球呢。咦，它抬头了。你再说句话试试。",
+              "小家伙？",
+              "干草窸窣一响。小狐狸把鼻尖贴在篾缝上，朝你这边嗅了嗅。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren",
+              "base.map_player.chen_yu",
+              "base.narrator"
+            ]
+          },
+          "later_day": {
+            "lines": [
+              "屋檐下的竹筐还在。筐里换了干草，边上多了只缺口的小碗。",
+              "您还给它备了碗？",
+              "喝水总得有个家什。你别笑，我家鸡用的碗可都没缺口。",
+              "竹盖底下响了一声。小狐狸正仰着头，隔着篾缝往你这边看。"
+            ],
+            "line_speakers": [
+              "base.narrator",
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren",
+              "base.narrator"
+            ]
+          },
+          "prompt": {
+            "lines": [
+              "两枚灵石，咱们说好的。这就接它走？"
+            ],
+            "line_speakers": [
+              "base.npc.jishezhuren"
+            ]
+          },
+          "empty": {
+            "lines": [
+              "……我身上一枚也没有，得再跑一趟。",
+              "它在我这儿好好的。你去忙吧。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          },
+          "one": {
+            "lines": [
+              "还差一枚。您再等我一趟。",
+              "一块儿给就行。去吧，我替你看着。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          },
+          "defer": {
+            "lines": [
+              "我晚点再来接它。小家伙，别咬筐啊。",
+              "这筐我还得留着装鸡蛋呢。"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.npc.jishezhuren"
+            ]
+          },
+          "defer_again": {
+            "lines": [
+              "成，我看着它。"
+            ],
+            "line_speakers": [
+              "base.npc.jishezhuren"
+            ]
+          },
+          "paid": {
+            "lines": [
+              "说好了来接它的。两枚灵石，您收好。",
+              "主人收下灵石，掀开竹盖。小狐狸的前爪已经搭在了筐沿上。",
+              "慢点儿，别往外蹦！你瞧它，倒比你还急。",
+              "（你把它抱进怀里。它把脸埋进你的袖口，尾巴裹着后腿。）"
+            ],
+            "line_speakers": [
+              "base.map_player.chen_yu",
+              "base.narrator",
+              "base.npc.jishezhuren",
+              "base.map_player.chen_yu"
+            ]
+          }
+        },
+        "leave": {
+          "lines": [
+            "走，咱们回家。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu"
+          ]
+        }
+      },
+      "human_slash": {
+        "lines": [
+          "方才那道弯月，你用两根手指就划出来了？",
+          "嗯。就是有一桩不方便。",
+          "从前我想讨句夸，冲你抬抬爪子就成。现在还得自己开口。",
+          "（你还没开口，她已经笑眯眯地朝你摊开手，两只都伸了过来。）",
+          "厉害。两只都厉害。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.ali",
+          "base.npc.ali",
+          "base.map_player.chen_yu",
+          "base.map_player.chen_yu"
+        ],
+        "female_lines": {
+          "4": "好啦，两只都夸，谁也不落下。🤭"
+        }
+      },
+      "first_slash": {
+        "lines": [
+          "刚才那道弯月……是你挠出来的？",
+          "（你蹲下身，摊开手。小狐狸把一只前爪搭在你掌心里，爪尖收得好好的。）",
+          "这只小爪子还挺厉害啊。",
+          "（它低头瞧了瞧，又把另一只前爪也搭了上来。）",
+          "哦，两只都有份啊。"
+        ],
+        "female_lines": {
+          "4": "好啦，这只也厉害。🤭"
+        }
+      },
+      "join_message": "小狐狸已成为同伴。",
+      "companion_id": "base.character.ali"
+    }
+  },
+  "speakers": {
+    "base.npc.jishezhuren": {
+      "name": "鸡舍主人",
+      "portrait": "res://assets/ui-portrait-npc-jishezhuren.png",
+      "portrait_region": [0, 0, 502, 502],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  }
+}

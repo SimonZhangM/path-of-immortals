@@ -7,6 +7,18 @@ const START_SCENE := "res://scenes/entry/start_menu.tscn"
 const PREPARATION_SCENE := "res://scenes/entry/character_preparation.tscn"
 const CONFIG := "res://data/ui/start_menu.json"
 const BackgroundCycle = preload("res://scripts/entry/start_menu_background_cycle.gd")
+const LANDSCAPES := {
+	"res://assets/UI-startbg-haianyuantiao.webp": preload("res://scripts/entry/start_menu_coast.gd"),
+	"res://assets/UI-startbg-lingshufeipu.webp": preload("res://scripts/entry/start_menu_tree.gd"),
+	"res://assets/UI-startbg-xueyuchengchi.webp": preload("res://scripts/entry/start_menu_snow.gd"),
+	"res://assets/UI-startbg-rongyanweijing.webp": preload("res://scripts/entry/start_menu_lava.gd"),
+	"res://assets/UI-startbg-yunhaiyiji.webp": preload("res://scripts/entry/start_menu_ruins.gd"),
+	"res://assets/UI-startbg-yunhaixiangong.webp": preload("res://scripts/entry/start_menu_palace.gd"),
+	"res://assets/UI-startbg-hechuanwangji.webp": preload("res://scripts/entry/start_menu_valley.gd"),
+	"res://assets/UI-startbg-tianheshangyu.webp": preload("res://scripts/entry/start_menu_market.gd"),
+	"res://assets/UI-startbg-baishacunyueye.webp": preload("res://scripts/entry/start_menu_moon.gd"),
+	"res://assets/UI-startbg-diecuifengyunwu.webp": preload("res://scripts/entry/start_menu_peak.gd"),
+}
 const EntryMusic = preload("res://scripts/entry/entry_music.gd")
 const Entrance = preload("res://scripts/entry/start_menu_entrance.gd")
 const SceneCrossfade = preload("res://scripts/entry/entry_scene_crossfade.gd")
@@ -16,6 +28,7 @@ var music: AudioStreamPlayer
 const SaveSession = preload("res://scripts/entry/game_save_session.gd")
 const SaveBrowser = preload("res://scripts/entry/save_browser.gd")
 const SaveMetadata = preload("res://scripts/entry/save_metadata.gd")
+const Settings = preload("res://scripts/settings/game_settings.gd")
 const SettingsPanel = preload("res://scripts/settings/settings_panel.gd")
 const CreditsPanel = preload("res://scripts/entry/credits_panel.gd")
 var save_browser: Control
@@ -27,6 +40,9 @@ var continue_fallback_path := MapLoadoutStore.DEFAULT_PATH
 var screen := 0
 var preview_save_path := PREVIEW_SAVE
 var background: TextureRect
+var _outgoing_landscape: TextureRect
+var _requested_landscape := ""
+var _pending_images: Array[String] = []
 var left_shade: ColorRect
 var logo: TextureRect
 var tagline: HBoxContainer
@@ -46,6 +62,7 @@ var _song: SystemFont = preload("res://scripts/ui/ui_fonts.gd").simsun()
 var _tagline_font := FontVariation.new()
 
 func _ready() -> void:
+	set_process(false)
 	SaveMetadata.stop()
 	preview_save_path = MapLoadoutStore.session_path(PREVIEW_SAVE)
 	get_window().title = "苍澜界"
@@ -147,27 +164,87 @@ func _ready() -> void:
 	entrance.configure(self)
 	_start_music()
 
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.get_modifiers_mask() != 0: return
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key != KEY_LEFT and key != KEY_RIGHT: return
+	if not is_visible_in_tree() or not _allows_menu_input(): return
+	get_viewport().set_input_as_handled()
+	if not event.echo:
+		_step_landscape(-1 if key == KEY_LEFT else 1)
+
+func _step_landscape(direction: int) -> void:
+	# Only _ready advances the saved sequence. Browsing is local to this menu.
+	var paths: Array = _config.get("backgrounds", [])
+	if paths.size() < 2: return
+	var current: String = _config.background if _pending_images.is_empty() else _requested_landscape
+	_requested_landscape = paths[wrapi(paths.find(current) + direction, 0, paths.size())]
+	if _pending_images.is_empty(): _load_landscape()
+
+func _load_landscape() -> void:
+	if _requested_landscape == _config.background: return
+	if DisplayServer.get_name() == "headless":
+		_show_landscape(load(_requested_landscape) as Texture2D)
+		return
+	if ResourceLoader.load_threaded_request(_requested_landscape, "Texture2D") != OK: return
+	_pending_images.append(_requested_landscape)
+	var effect: Script = LANDSCAPES.get(_requested_landscape)
+	if effect != null and Settings.value("ui_particles", true):
+		# Each effect's PNG layers live in the asset folder named after its script.
+		var folder := "res://assets/" + effect.resource_path.get_file().get_basename()
+		for file in ResourceLoader.list_directory(folder):
+			var path := folder.path_join(file)
+			if not file.ends_with(".png") or ResourceLoader.has_cached(path): continue
+			if ResourceLoader.load_threaded_request(path, "Texture2D") == OK:
+				_pending_images.append(path)
+	set_process(true)
+
+func _process(_delta: float) -> void:
+	for path in _pending_images:
+		if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS: return
+	var target := _pending_images[0]
+	# Hold the layers until the new effect has taken its own references.
+	var images := _collect_images()
+	if not is_visible_in_tree() or not _allows_menu_input(): return
+	if target != _requested_landscape:
+		_load_landscape()
+	else:
+		_show_landscape(images[0])
+
+func _collect_images() -> Array[Texture2D]:
+	set_process(false)
+	var images: Array[Texture2D] = []
+	for path in _pending_images:
+		images.append(ResourceLoader.load_threaded_get(path) as Texture2D)
+	_pending_images.clear()
+	return images
+
+func _exit_tree() -> void:
+	# Balance every successful threaded request, including during scene changes.
+	_collect_images()
+
+func _show_landscape(texture: Texture2D) -> void:
+	if texture == null: return
+
+	# Fade just the old still beneath the menu. Some landscape shaders force
+	# opaque output, so fading the live shader itself would leave a hard cut.
+	if is_instance_valid(_outgoing_landscape): _outgoing_landscape.free()
+	_outgoing_landscape = _image("OutgoingLandscape", background.texture)
+	_outgoing_landscape.stretch_mode = background.stretch_mode
+	_outgoing_landscape.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	move_child(_outgoing_landscape, background.get_index() + 1)
+	for effect in background.get_children(): effect.free()
+	background.material = null
+	_config.background = _requested_landscape
+	background.texture = texture
+	_attach_background_effects()
+	var fade := _outgoing_landscape.create_tween()
+	fade.tween_property(_outgoing_landscape, "modulate:a", 0.0, 0.25).set_trans(Tween.TRANS_SINE)
+	fade.tween_callback(_outgoing_landscape.queue_free)
+
 func _attach_background_effects() -> void:
-	if _config.background == "res://assets/UI-startbg-haianyuantiao.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_coast.gd").new())
-	elif _config.background == "res://assets/UI-startbg-lingshufeipu.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_tree.gd").new())
-	elif _config.background == "res://assets/UI-startbg-xueyuchengchi.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_snow.gd").new())
-	elif _config.background == "res://assets/UI-startbg-rongyanweijing.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_lava.gd").new())
-	elif _config.background == "res://assets/UI-startbg-yunhaiyiji.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_ruins.gd").new())
-	elif _config.background == "res://assets/UI-startbg-yunhaixiangong.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_palace.gd").new())
-	elif _config.background == "res://assets/UI-startbg-hechuanwangji.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_valley.gd").new())
-	elif _config.background == "res://assets/UI-startbg-tianheshangyu.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_market.gd").new())
-	elif _config.background == "res://assets/UI-startbg-baishacunyueye.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_moon.gd").new())
-	elif _config.background == "res://assets/UI-startbg-diecuifengyunwu.webp":
-		background.add_child(preload("res://scripts/entry/start_menu_peak.gd").new())
+	var effect: Script = LANDSCAPES.get(_config.background)
+	if effect != null: background.add_child(effect.new())
 
 func _start_music() -> void:
 	music = EntryMusic.ensure_for(get_tree())

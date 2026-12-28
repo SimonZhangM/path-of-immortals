@@ -39,7 +39,11 @@ func present() -> void:
 	if saved.reward_pending:
 		map._ensure_event_views()
 		var handover := OldBenchQuest.handing_over(map.loadout)
-		map.reward_dialog.present(OldBenchQuest.reward_record(map.loadout),"关键物品",handover,false,not handover)
+		var record := OldBenchQuest.reward_record(map.loadout)
+		if saved.active=="returning" and saved.tools_returned:
+			map.reward_dialog.present_completion(record,false)
+		else:
+			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		if handover and OldBenchQuest.tool_unit(map.loadout).is_empty():
@@ -94,7 +98,7 @@ func accept_reward() -> void:
 		map.reward_dialog.error_label.text = error
 		map.reward_dialog.accept_button.disabled = false
 		return
-	if action=="accept": map.reward_dialog.pick_sound.play()
+	if action=="accept": map.reward_dialog.play_transfer_pick()
 	map.reward_dialog.hide()
 	if OldBenchQuest.story(map.loadout).active.is_empty(): finish()
 	else: present()

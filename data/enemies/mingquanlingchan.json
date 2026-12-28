@@ -1,0 +1,80 @@
+{
+  "id": "base.enemy.mingquanlingchan",
+  "name": "鸣泉灵蟾",
+  "art_profile": "base.enemy.mingquanlingchan",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 78,
+  "max_stamina": 24,
+  "max_spirit": 26,
+  "innate_armor_type": "灵甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.mingquanlingchan_dengshihouzu",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.mingquanlingchan_bochanpi",
+      "cell": [
+        2,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.mingquanlingchan_mingnang",
+      "cell": [
+        3,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.mingquanlingchan_shuifei",
+      "cell": [
+        0,
+        2
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.mingquanlingchan_dengshihouzu",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.mingquanlingchan_bochanpi",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.mingquanlingchan_mingnang",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.mingquanlingchan_shuifei",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "水栖灵兽",
+    "description": "鸣泉灵蟾伏在泉眼旁，青背上的环纹蓄着雷气。喉囊鼓起，水面接连拱起两道浪。第三道浪翻起时，雷光顺着水脊劈了过来。",
+    "traits": [
+      "末浪引雷",
+      "水膜回盾"
+    ],
+    "battle_background": "res://assets/battle-biluolingyuan-mingquanlingchan.png"
+  },
+  "element": "base.element.thunder",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 27,
+    "experience": 8
+  }
+}

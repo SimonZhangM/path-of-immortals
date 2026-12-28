@@ -3,6 +3,8 @@ extends Control
 
 signal startup_progress(value: float)
 
+const Ali = preload("res://scripts/quests/ali_spring_quest.gd")
+const BareRoot = preload("res://scripts/map/biluolingyuan/bare_root.gd")
 const MIN_ZOOM := 1.0
 const MAX_ZOOM := 1.75
 const ZOOM_STEP := 1.1
@@ -34,6 +36,7 @@ var exploration: MapExplorationState
 var exploration_save_error := ""
 var _exploration_presented := false
 var _exploration_visit_ids: Array = []
+var _exploration_quest_target := ""
 var location_save_error := ""
 var _location_active := false
 var player: MapPlayer
@@ -107,6 +110,7 @@ var mountain_side_controller: Node
 var fishing_net_story_controller: Node
 var merchant_story_controller: Node
 var character_screen: Control
+var companion_screen: Control
 var task_screen: Control
 var breakthrough_screen: Control
 var breakthrough_exit_dialog: MapExitDialog
@@ -130,6 +134,7 @@ var _last_view_size := Vector2.ZERO
 @onready var map_viewport: Control = $MapViewport
 @onready var _game_settings := get_node_or_null("/root/GameSettings")
 @onready var content: Node2D = $MapViewport/MapContent
+@onready var _sight = content.get_node_or_null("Sight")
 
 func _ready() -> void:
 	var breeze := content.get_node_or_null("Background/Breeze")
@@ -603,6 +608,7 @@ func _setup_inventory_controllers() -> void:
 
 func _setup_shortcut_bar() -> void:
 	register_shortcut_action("map_character",func(): set_character_open(true))
+	register_shortcut_action("map_companions",func(): set_companion_open(true))
 	register_shortcut_action("map_breakthrough",func(): set_breakthrough_open(true))
 	register_shortcut_action("map_inventory",func(): set_inventory_open(true))
 	register_shortcut_action("map_techniques",func(): set_technique_open(true))
@@ -673,7 +679,7 @@ func _open_shortcut(action: String) -> void:
 
 func _sync_shortcut_visibility() -> void:
 	if shortcut_bar==null: return
-	var fullscreen_open := is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open()
+	var fullscreen_open := is_map_panel_open()
 	shortcut_bar.visible = _location_active and startup_error.is_empty() and not MapPresentation.transitioning and not fullscreen_open
 	shortcut_bar.set_interactive(can_save_timed_checkpoint())
 
@@ -719,7 +725,7 @@ func _ensure_technique_view() -> void:
 func _update_optional_view_visibility() -> void:
 	if status_header!=null:
 		status_header.settings_button.z_index = 20 if is_world_map_open() else 0
-		status_header.set_region_buttons_enabled(not is_inventory_open())
+		status_header.set_region_buttons_enabled(not is_inventory_open() and not is_companion_open())
 	if is_visible_in_tree() and status_header!=null:
 		# Visibility propagates while a map is revealing its children.
 		_raise_visible_status_header.call_deferred()
@@ -731,6 +737,7 @@ func _update_optional_view_visibility() -> void:
 			_clear_shortcut_retry()
 		var panels := {
 			"map_character": is_character_open(), "map_inventory": is_inventory_open(),
+			"map_companions": is_companion_open(),
 			"map_techniques": is_technique_open(), "map_tasks": is_task_open(),
 			"map_world_map": is_world_map_open(), "map_breakthrough": is_breakthrough_open(),
 		}
@@ -741,7 +748,7 @@ func _update_optional_view_visibility() -> void:
 				edits += 1
 		if edits > 0 or (_shortcut_retry_revision >= 0 and panels.values().has(true)):
 			_save_shortcut_preferences(before, edits)
-	if sign_motion != null: sign_motion.set_suspended(is_character_open() or is_task_open() or is_breakthrough_open() or is_inventory_open() or is_technique_open() or is_world_map_open() or is_save_browser_open() or is_system_menu_open())
+	if sign_motion != null: sign_motion.set_suspended(is_map_panel_open() or is_world_map_open() or is_save_browser_open() or is_system_menu_open())
 
 func _raise_visible_status_header() -> void:
 	if is_visible_in_tree() and is_instance_valid(status_header) and not is_system_menu_open() and not is_save_browser_open() and status_header.get_index()!=get_child_count()-1:
@@ -761,9 +768,9 @@ func can_pause_story() -> bool:
 	# Allow loading a backup without treating a normal reward as dismissible.
 	if event_state == null or event_state.phase != "reward" or not is_instance_valid(reward_dialog) or not reward_dialog.visible: return false
 	if old_lamp_controller != null and old_lamp_controller.owns_dialogue():
-		return loadout.reward_conflicts(OldLampQuest.data.pick)
-	if mountain_side_controller != null and mountain_side_controller.owns_dialogue() and mountain_side_controller.current_id == MountainSideQuests.GRAIN:
-		return loadout.reward_conflicts(MountainSideQuests.data.quests[MountainSideQuests.GRAIN].item_reward)
+		return OldLampQuest.story(loadout).active=="rocks" and loadout.reward_conflicts(OldLampQuest.data.pick)
+	if mountain_side_controller != null and mountain_side_controller.owns_dialogue() and mountain_side_controller.current_id in [MountainSideQuests.GRAIN,Ali.ID]:
+		return loadout.reward_conflicts(MountainSideQuests.data.quests[mountain_side_controller.current_id].item_reward)
 	return false
 
 func _open_system_menu() -> void:
@@ -896,6 +903,38 @@ func is_inventory_open() -> bool:
 
 func is_technique_open() -> bool:
 	return technique_screen != null and technique_screen.visible
+
+func is_map_panel_open() -> bool:
+	return is_inventory_open() or is_technique_open() or is_character_open() \
+		or is_companion_open() or is_task_open() or is_breakthrough_open()
+
+func is_companion_open() -> bool:
+	return companion_screen != null and companion_screen.visible
+
+func set_companion_open(open: bool) -> void:
+	if is_companion_open() == open: return
+	if open:
+		if not _shortcut_available("map_companions") or not _can_open_region_panel(): return
+		_ensure_companion_view()
+	ItemTooltipHost.for_control(self).dismiss()
+	companion_screen.visible = open
+	status_header.map_title.visible = not open and bool(definition.get("show_map_title",true))
+	_end_drag()
+	_clear_hover()
+	if open: player.pause()
+	else: _resume_fullscreen_parent()
+
+func _ensure_companion_view() -> void:
+	var human := Ali.Roster.human(loadout.narrative)
+	if companion_screen != null:
+		if companion_screen.human_form==human: return
+		companion_screen.queue_free()
+	var members := loadout.companion_members()
+	companion_screen = preload("res://scripts/map/map_companion_screen.gd").new(members[0], members.size(), human)
+	add_child(companion_screen)
+	companion_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	companion_screen.visibility_changed.connect(_update_optional_view_visibility)
+	companion_screen.close_requested.connect(set_companion_open.bind(false))
 
 func is_character_open() -> bool:
 	return character_screen != null and character_screen.visible
@@ -1153,7 +1192,7 @@ func _open_book_details(book_id: String) -> void:
 	if is_inventory_open() and inventory_screen.is_admission_open(): return
 	if not _shortcut_available("map_techniques"): return
 	if _breakthrough_adjusting: return
-	if is_character_open() or is_task_open() or is_breakthrough_open(): return
+	if is_character_open() or is_companion_open() or is_task_open() or is_breakthrough_open(): return
 	if not is_visible_in_tree() or not loadout.registry.library.books.has(book_id) or not loadout.knowledge.is_admitted(book_id): return
 	if is_inventory_open():
 		if not _prepare_inventory_close(): return
@@ -1227,6 +1266,7 @@ func _switch_fullscreen(target: String) -> bool:
 	if is_inventory_open(): current = "map_inventory"
 	elif is_technique_open(): current = "map_techniques"
 	elif is_character_open(): current = "map_character"
+	elif is_companion_open(): current = "map_companions"
 	elif is_task_open(): current = "map_tasks"
 	elif is_breakthrough_open(): current = "map_breakthrough"
 	elif is_world_map_open(): current = "map_world_map"
@@ -1251,6 +1291,7 @@ func _switch_fullscreen(target: String) -> bool:
 		else: inventory_screen.hide()
 	if is_technique_open(): technique_screen.hide()
 	if is_character_open(): character_screen.hide()
+	if is_companion_open(): companion_screen.hide()
 	if is_task_open(): task_screen.hide()
 	if is_breakthrough_open(): breakthrough_screen.hide()
 	if is_world_map_open(): world_map.hide()
@@ -1258,6 +1299,9 @@ func _switch_fullscreen(target: String) -> bool:
 		"map_character":
 			_ensure_character_view()
 			character_screen.show()
+		"map_companions":
+			_ensure_companion_view()
+			companion_screen.show()
 		"map_techniques":
 			_ensure_technique_view()
 			technique_screen.show()
@@ -1293,7 +1337,7 @@ func _set_inventory_open_impl(open: bool) -> void:
 	if not open and is_inventory_open() and not inventory_screen.warehouse_id.is_empty():
 		_close_home_warehouse()
 		return
-	if is_world_map_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open():
+	if is_world_map_open() or is_technique_open() or is_character_open() or is_companion_open() or is_task_open() or is_breakthrough_open() or is_exit_open():
 		return
 	if is_inventory_open() == open:
 		return
@@ -1486,6 +1530,12 @@ func _input(event: InputEvent) -> void:
 		if _handle_fullscreen_switch(event):
 			get_viewport().set_input_as_handled()
 			return
+	if not Engine.is_editor_hint() and is_companion_open():
+		if event is InputEventKey:
+			if event.is_action_pressed("ui_cancel") and not event.echo:
+				set_companion_open(false)
+			get_viewport().set_input_as_handled()
+		return
 	if not Engine.is_editor_hint() and is_character_open():
 		if event is InputEventKey:
 			if event.pressed and not event.echo and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("map_character", false, true)):
@@ -1652,7 +1702,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event_state != null and event_state.phase == "encounter" and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
-		if event.pressed and not encounter_dialog.contains_frame_point(event.position): _retreat_encounter()
+		if event.pressed and encounter_dialog != null and encounter_dialog.visible and not encounter_dialog.contains_frame_point(event.position): _retreat_encounter()
 		get_viewport().set_input_as_handled()
 		return
 	if Engine.is_editor_hint() or not event is InputEventKey or not event.pressed or event.echo:
@@ -1738,6 +1788,7 @@ func _setup_events() -> void:
 	var story: GDScript
 	match definition.id:
 		"base.map.quyu.diecuifeng": story = DeerRestQuest
+		Ali.MAP: story = Ali
 		"base.map.quyu.qinglanzong": story = QinglanDepartureQuest
 		"base.map.quyu.qingshihewan": story = MerchantRoadQuest
 	if startup_error.is_empty() and story != null:
@@ -1893,6 +1944,19 @@ func _ensure_event_views() -> void:
 	encounter_dialog.fight_requested.connect(_confirm_encounter)
 	encounter_dialog.retreat_requested.connect(_retreat_encounter)
 	encounter_dialog.intimidate_requested.connect(_intimidate_encounter)
+	if definition.get("preview_local_scenery", false):
+		for view in [chest_dialog, chest_observation_dialog, gathering_dialog, rest_dialog, encounter_dialog]:
+			view.scenery_preview = _local_scenery
+
+# Use the unmarked terrain beneath the current node until a dedicated illustration is supplied.
+func _local_scenery() -> Texture2D:
+	var preview := AtlasTexture.new()
+	preview.atlas = (content.get_node("Background") as Sprite2D).texture
+	var extent := preview.atlas.get_size()
+	var crop := Vector2(540, 747).min(extent)
+	var focus := travel.map_position * extent / _source_size()
+	preview.region = Rect2((focus - crop * 0.5).round().clamp(Vector2.ZERO, extent - crop), crop)
+	return preview
 
 func _configure_exits(configs: Variant) -> String:
 	if not configs is Array:
@@ -1936,6 +2000,8 @@ func _sync_completed_signs(animate: bool = false) -> void:
 				point.get_node("Sign").hide()
 
 func _sync_story_locked_signs() -> void:
+	if definition.id == Ali.MAP:
+		BareRoot.show_on(content.get_node("Background"), Ali.jade_collected(loadout))
 	for event: Dictionary in event_registry.events.values():
 		if event.get("enabled",true) and event.get("requires_story_flags",[]).is_empty() and event.id not in ["base.map_event.qingshizhen.shop",OldLampQuest.data.nest_event] and definition.id not in [QinglanDepartureQuest.data.map_access.map_id,RiverQuest.RIVER,RiverQuest.SHRINE]: continue
 		var point_id: String = event.point_id
@@ -2132,6 +2198,8 @@ func _present_event_progress(completed_id: String = "") -> void:
 		dialogue.dismiss()
 		reward_dialog.hide()
 		var event := event_state.active_event()
+		if event.id==Ali.TOAD and Ali.next_step(Ali.saved(loadout))=="spring":
+			event.enemy_description_override = event.dew_description
 		if event.get("pending_enemy", false):
 			encounter_dialog.present(event, null)
 			return
@@ -2140,6 +2208,8 @@ func _present_event_progress(completed_id: String = "") -> void:
 		enemy.equip_definition_loadout()
 		_encounter_enemies[event.id] = enemy
 		encounter_dialog.present(event, enemy, Intimidation.status(loadout, event_state, travel.current_node_id))
+		if definition.id == Ali.MAP:
+			BareRoot.show_on(encounter_dialog.location_illustration, event.id == Ali.TOAD and Ali.jade_collected(loadout))
 	elif event_state.phase == "reward":
 		dialogue.dismiss()
 		var active := event_state.active_event()
@@ -2183,6 +2253,23 @@ func _answer_offering(accepting: bool) -> void:
 	_present_event_progress()
 
 func _accept_reward() -> void:
+	if reward_dialog == null or not reward_dialog.visible or not reward_dialog.completion_pending \
+			or reward_dialog.accept_button.disabled or loadout == null:
+		_dispatch_reward()
+		return
+	# A single saved claim can change several resources, or none (e.g. capped XP).
+	var item_id := reward_dialog.completion_item_id
+	var before := int(loadout.storage.quantities_by_item().get(item_id, 0)) if not item_id.is_empty() else 0
+	var stones := loadout.spirit_stones
+	var xp := int(loadout.growth.get("experience", 0))
+	_dispatch_reward()
+	var gained_item: bool = not item_id.is_empty() and loadout.storage.quantities_by_item().get(item_id, 0) > before
+	if gained_item or loadout.spirit_stones > stones or int(loadout.growth.get("experience", 0)) > xp:
+		UiButtonAudio.play_cue(&"quest_reward")
+	if gained_item:
+		shortcut_bar.play_bag_reward()
+
+func _dispatch_reward() -> void:
 	if old_lamp_controller!=null and old_lamp_controller.owns_dialogue():
 		old_lamp_controller.accept_reward()
 		return
@@ -2274,8 +2361,11 @@ func _setup_exploration() -> void:
 		push_error(startup_error)
 		return
 	exploration = MapExplorationState.new()
+	if definition.id == RiverQuest.TOWN:
+		loadout.changed.connect(_present_exploration)
 	travel.exploration_enabled = true
 	_visit_exploration(travel.current_node_id)
+	if _sight != null: _sight.configure(travel, loadout)
 
 func _visit_exploration(point_id: String) -> void:
 	if loadout == null or travel == null or not travel.node_positions.has(point_id): return
@@ -2286,13 +2376,28 @@ func _visit_exploration(point_id: String) -> void:
 		var far_points := travel.unopened_routes.values()
 		if point_id in far_points or travel.last_arrival.get("from", "") in far_points:
 			_exploration_presented = false
+	_present_exploration()
+	if changed or not exploration_save_error.is_empty():
+		exploration_save_error = _save_loadout()
+		if not exploration_save_error.is_empty(): push_warning("探索进度尚未保存：" + exploration_save_error)
+
+func is_passing_to_quest_target() -> bool:
+	return not _exploration_quest_target.is_empty() and travel.mode != "idle" and travel.destination_id == _exploration_quest_target
+
+func _present_exploration() -> void:
+	if exploration == null: return
+	var target := ""
+	if definition.id==Ali.MAP: target = Ali.target(loadout)
+	if definition.id == RiverQuest.TOWN:
+		target = MountainSideQuests.FoxReturn.route_target(loadout, MountainSideQuests.data.quests[MountainSideQuests.FOX])
 	var visited_ids: Array = loadout.map_visited.get(definition.id, [])
-	if exploration != null and (not _exploration_presented or visited_ids!=_exploration_visit_ids):
+	if not _exploration_presented or visited_ids!=_exploration_visit_ids or target!=_exploration_quest_target:
 		# Keep old visits on disk while their isolated points are closed.
 		var graph := travel.accessible_graph()
 		for excluded: String in definition.exploration.get("excluded_points", []):
 			graph.erase(excluded)
 		exploration.rebuild(graph, visited_ids)
+		if not target.is_empty(): exploration.reveal_path_to(graph, travel.current_node_id, target)
 		FishingNetQuest.reveal_route(loadout,definition.id,exploration)
 		travel.revealed_points = exploration.revealed.duplicate()
 		travel.revealed_routes = exploration.full_routes.duplicate()
@@ -2308,9 +2413,7 @@ func _visit_exploration(point_id: String) -> void:
 			if route.route_id==QinglanDepartureQuest.data.garden_route_id and QinglanDepartureQuest.garden_route_hidden(loadout,definition.id): route.hide()
 		_exploration_presented = true
 		_exploration_visit_ids = visited_ids.duplicate()
-	if changed or not exploration_save_error.is_empty():
-		exploration_save_error = _save_loadout()
-		if not exploration_save_error.is_empty(): push_warning("探索进度尚未保存：" + exploration_save_error)
+		_exploration_quest_target = target
 
 func _show_new_routes(point_id: String, known_routes: Dictionary, known_points: Dictionary) -> void:
 	if not preload("res://scripts/settings/game_settings.gd").value("map_particles", true): return
@@ -2464,7 +2567,9 @@ func _purchase_shop_item(item_id: String, quantity: int) -> void:
 	if shop == null: return
 	shop_dialog.set_busy(true)
 	var error := shop.purchase(loadout,item_id,quantity,inventory_save_path)
-	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	if error.is_empty():
+		_saved_loadout_revision = loadout.revision
+		UiButtonAudio.play_cue(&"trade")
 	shop_dialog.set_busy(false)
 	shop_dialog.refresh_checkout()
 	var item_name := str(loadout.records.get(item_id, {}).get("name", item_id))
@@ -2480,6 +2585,7 @@ func _sell_shop_item(item_id: String, quantity: int) -> void:
 	var error := shop.sell(loadout,item_id,quantity,inventory_save_path,shop_dialog.selected_storage_id)
 	if error.is_empty():
 		_saved_loadout_revision = loadout.revision
+		UiButtonAudio.play_cue(&"trade")
 		shop_dialog.quantity = 1
 	shop_dialog.set_busy(false)
 	if not error.is_empty():
@@ -2534,7 +2640,9 @@ func _purchase_inn_food(item_id: String, quantity: int) -> void:
 	view.set_busy(true)
 	inn_dialog.sync_busy()
 	var error := inn_dialog.food_shop.purchase(loadout,item_id,quantity,inventory_save_path)
-	if error.is_empty(): _saved_loadout_revision = loadout.revision
+	if error.is_empty():
+		_saved_loadout_revision = loadout.revision
+		UiButtonAudio.play_cue(&"trade")
 	view.set_busy(false)
 	inn_dialog.sync_busy()
 	var item_name := str(loadout.records.get(item_id,{}).get("name",item_id))
@@ -2733,6 +2841,8 @@ func _set_gathering_profile(path: String) -> void:
 	remove_child(gathering_dialog)
 	gathering_dialog.queue_free()
 	gathering_dialog = MapGatheringDialog.new(path)
+	if definition.get("preview_local_scenery", false):
+		gathering_dialog.scenery_preview = _local_scenery
 	add_child(gathering_dialog)
 	gathering_dialog.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	gathering_dialog.gathering_requested.connect(_begin_gathering)
@@ -2820,11 +2930,13 @@ func _open_chest() -> void:
 	if not error.is_empty():
 		chest_observation_dialog.error_label.text = error
 		chest_observation_dialog.set_busy(false)
+		UiButtonAudio.play_click()
 		return
 	if loadout.revision != before_revision:
 		_saved_loadout_revision = loadout.revision
 	if event_state.open_chest():
 		_show_chest_choices(event)
+		UiButtonAudio.play_cue(&"chest")
 
 # Stage-two presentation seam: receives the full event (including result copy)
 # and the persisted offer. Replacing its UI must not reroll or grant rewards.
@@ -2872,6 +2984,9 @@ func _cancel_chest() -> void:
 	_clear_hover()
 
 func _encounter_retreat_point() -> String:
+	# A preview has no fight to clear. Its only action must leave a through route passable.
+	if event_state != null and event_state.active_event().get("pending_enemy", false):
+		return travel.current_node_id
 	if event_state != null and event_state.active_id==QinglanDepartureQuest.data.battle.id:
 		return travel.current_node_id
 	var candidates: Array = travel.adjacency.get(travel.current_node_id,[]).filter(
@@ -2902,7 +3017,7 @@ func _place_after_encounter(point_id: String) -> void:
 	player.present(travel)
 
 func _retreat_encounter() -> void:
-	if event_state.phase != "encounter" or encounter_dialog.retreat_button.disabled:
+	if event_state.phase != "encounter" or encounter_dialog == null or not encounter_dialog.visible or encounter_dialog.retreat_button.disabled:
 		return
 	var retreat_point := _encounter_retreat_point()
 	if not retreat_point.is_empty() and retreat_point!=travel.current_node_id:
@@ -2954,6 +3069,10 @@ func _confirm_encounter() -> void:
 	_start_encounter_battle.call_deferred()
 
 func _encounter_error(message: String) -> void:
+	if event_state.active_id==Ali.BATTLE:
+		mountain_side_controller.battle_error(message)
+		if MapPresentation.transitioning: await MapPresentation.cancel_battle_entry(self)
+		return
 	if qinglan_departure_controller!=null and event_state.active_id==QinglanDepartureQuest.data.battle.id and not encounter_dialog.visible:
 		qinglan_departure_controller.battle_error(message)
 		return
@@ -2968,14 +3087,31 @@ func _start_encounter_battle(direct_story := false) -> void:
 	if direct_story:
 		var deer_ready: bool = deer_rest_controller!=null and event_state.active_id==DeerRestQuest.data.battle.id and DeerRestQuest.battle_ready(loadout)
 		var trial_ready: bool = qinglan_departure_controller!=null and event_state.active_id==QinglanDepartureQuest.data.battle.id and QinglanDepartureQuest.can_start_trial(loadout)
-		if not deer_ready and not trial_ready: return
+		if not deer_ready and not trial_ready and not (event_state.active_id==Ali.BATTLE and Ali.battle_ready(loadout)): return
 	elif not encounter_dialog.visible: return
 	if event_state.active_event().get("pending_enemy", false):
 		encounter_dialog.set_busy(false)
 		return
 	var event := event_state.active_event()
 	var error := event_registry.story_entry_error(event_state.active_id, event)
-	if error.is_empty(): error = _save_loadout()
+	if not error.is_empty():
+		_encounter_error(error)
+		return
+	var covered: bool = event.id == Ali.BATTLE
+	var _battle_scripts: Array[Script]
+	if covered:
+		# Hold the cold script dependencies through load(), as on map entry.
+		# The retained map owns the roar, so the mixer can start immediately.
+		MapPresentation.play_transition_cue(self, Ali.data.transition_audio.battle)
+		var worker := Thread.new()
+		var started := worker.start(preload("res://scripts/map/map_scene_loader.gd").prepare_scripts.bind(event.battle_scene))
+		await MapPresentation.cover_battle_entry(self)
+		# Present the black frame before building the UI and writing slot 01.
+		await get_tree().process_frame
+		if started == OK:
+			while worker.is_alive(): await get_tree().process_frame
+			_battle_scripts = worker.wait_to_finish()
+	error = _save_loadout()
 	if not error.is_empty():
 		_encounter_error(error)
 		return
@@ -2990,6 +3126,7 @@ func _start_encounter_battle(direct_story := false) -> void:
 		_encounter_error("战斗入口配置无效。")
 		return
 	manager.enemy_id = event.enemy_id
+	manager.allow_retreat = event.get("allow_retreat", true)
 	manager.player_snapshot = player_status.battle_snapshot()
 	manager.use_saved_loadout = true
 	manager.loadout_save_path = inventory_save_path
@@ -3008,7 +3145,7 @@ func _start_encounter_battle(direct_story := false) -> void:
 	manager.free_practice = return_flow.training
 	return_flow.map_scene_path = scene_file_path
 	return_flow.point_id = event.point_id
-	return_flow.retreat_point_id = _encounter_retreat_point()
+	return_flow.retreat_point_id = Ali.POOL if event.id==Ali.BATTLE else _encounter_retreat_point()
 	return_flow.facing = "left" if player.flip_h else "right"
 	return_flow.save_path = inventory_save_path
 	battle.add_child(return_flow)
@@ -3021,10 +3158,10 @@ func _start_encounter_battle(direct_story := false) -> void:
 	if not manager.startup_error.is_empty():
 		battle.queue_free()
 		_encounter_error("战斗载入失败：" + manager.startup_error)
-		MapPresentation.enter_map(definition)
+		if not covered: MapPresentation.enter_map(definition)
 		return
 	# Keep PREPARATION until the player explicitly presses 战斗开始.
-	error = Checkpoints.write(loadout,inventory_save_path,"quick","before_battle")
+	error = Ali.checkpoint(loadout,inventory_save_path) if event.id==Ali.BATTLE else Checkpoints.write(loadout,inventory_save_path,"quick","before_battle")
 	if not error.is_empty():
 		battle.queue_free()
 		_encounter_error(error)
@@ -3036,9 +3173,9 @@ func _start_encounter_battle(direct_story := false) -> void:
 		battle_ui.add_child(battle_guides)
 		battle_guides.bind_battle(battle_ui, guides.memory, event.id == QinglanDepartureQuest.data.battle.id)
 	# Keep the locked dialog under the same fade as the map until the full-black swap.
-	if encounter_dialog.visible:
+	if encounter_dialog != null and encounter_dialog.visible:
 		hidden.connect(encounter_dialog.hide, CONNECT_ONE_SHOT)
-	await MapPresentation.change_battle_scene(self, battle, self, battle_ui, true, battle_ui.game_audio)
+	await MapPresentation.change_battle_scene(self, battle, self, battle_ui, true, battle_ui.game_audio, covered)
 	# The transition hides and disables this map. Reuse it after settlement.
 
 func resume_after_battle(snapshot: Dictionary) -> String:
@@ -3053,8 +3190,9 @@ func resume_after_battle(snapshot: Dictionary) -> String:
 	_place_after_encounter(str(loadout.map_location.get("point_id",travel.current_node_id)))
 	travel.stop_at_current_node()
 	travel.paused = false
-	encounter_dialog.hide()
-	encounter_dialog.set_busy(false)
+	if encounter_dialog != null:
+		encounter_dialog.hide()
+		encounter_dialog.set_busy(false)
 	player.present(travel)
 	_end_drag()
 	_clear_hover()
@@ -3062,11 +3200,16 @@ func resume_after_battle(snapshot: Dictionary) -> String:
 	if merchant_story_controller!=null: merchant_story_controller.set_process(true)
 	if deer_rest_controller!=null: deer_rest_controller.set_process(true)
 	if old_lamp_controller!=null: old_lamp_controller.set_process(true)
+	if travel.current_node_id in [Ali.POOL,Ali.SPRING] and mountain_side_controller!=null:
+		mountain_side_controller.set_process(true)
 	if qinglan_departure_controller!=null: qinglan_departure_controller.record_arrival(travel.current_node_id)
 	return ""
 
 func _exit_lock_hint(config: Dictionary) -> String:
 	if OldLampQuest.exit_locked(loadout, definition.id, config.point_id): return "还是再找找吧。"
+	var east_gate: String = OldLampQuest.data.places.other.point_id
+	if east_gate in [config.point_id, config.get("target_point", "")] and not OldLampQuest.east_available(loadout):
+		return "洞中老根盘结，暂时无法通行。"
 	if config.point_id==OldLampQuest.data.places.falls.point_id and not OldLampQuest.stone_open(loadout): return "巨石挡住了去路。"
 	var gate_hint := QinglanDepartureQuest.gate_exit_hint(loadout,definition.id,config.get("point_id",""))
 	if not gate_hint.is_empty(): return gate_hint
@@ -3084,8 +3227,10 @@ func _point_accessible(point_id: String) -> bool:
 func _try_open_exit(point_id: String) -> bool:
 	if is_world_map_open() or MapPresentation.transitioning: return false
 	if not _point_accessible(point_id): return false
-	if exit_dialog == null or is_exit_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open() or event_state.is_active() or _has_visible_modal_dialog() or travel.mode != "idle" or point_id != travel.current_node_id or not exits_by_point.has(point_id):
+	if exit_dialog == null or is_exit_open() or is_map_panel_open() or is_save_browser_open() or is_system_menu_open() or event_state.is_active() or _has_visible_modal_dialog() or travel.mode != "idle" or point_id != travel.current_node_id or not exits_by_point.has(point_id):
 		return false
+	if point_id==Ali.ARRAY and not loadout.narrative.flags.get("base.story.biluolingyuan.array_open",false):
+		return mountain_side_controller.try_arrival(point_id,true)
 	if point_id==OldLampQuest.data.places.falls.point_id and not OldLampQuest.stone_open(loadout): return false
 	if OldLampQuest.exit_locked(loadout, definition.id, point_id): return false
 	if river_story_controller!=null and river_story_controller.try_exit(point_id): return true
@@ -3243,6 +3388,12 @@ func _setup_player() -> void:
 		return
 	content.add_child(player)
 	player.position = travel.map_position
+	if definition.has("ambience"):
+		var ambience := preload("res://scripts/map/map_ambience.gd").new()
+		ambience.name = "MapAmbience"
+		add_child(ambience)
+		startup_error = ambience.configure(definition.ambience, travel)
+		if not startup_error.is_empty(): return
 	# Start with the player visible. Subsequent camera movement stays manual.
 	content.position = map_viewport.size * 0.5 - player.position * content.scale
 	_clamp_position()
@@ -3276,14 +3427,14 @@ func _process(delta: float) -> void:
 			breakthrough_session.advance(delta)
 			breakthrough_screen.advance_ambient(delta)
 		breakthrough_screen.refresh_rotation()
-	if is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
+	if is_character_open() or is_companion_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
 	if not Engine.is_editor_hint():
 		if cultivation_session != null: cultivation_session.advance(delta)
 		if cultivation_dialog != null and cultivation_dialog.is_visible_in_tree():
 			cultivation_dialog.scenery.advance(delta)
 		elif cultivation_progress_dialog != null and cultivation_progress_dialog.is_visible_in_tree():
 			cultivation_progress_dialog.scenery.advance(delta)
-	if is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open():
+	if is_world_map_open() or is_map_panel_open() or is_exit_open():
 		return
 	if travel != null and player != null:
 		if event_state == null or not event_state.is_active():
@@ -3322,7 +3473,7 @@ func _region_view_active() -> bool:
 	if is_changing_realm(): return false
 	if Engine.is_editor_hint() or not _location_active or not startup_error.is_empty() or loadout==null: return false
 	if MapPresentation.transitioning or not is_visible_in_tree() or not can_process(): return false
-	if is_system_menu_open() or is_save_browser_open() or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open(): return false
+	if is_system_menu_open() or is_save_browser_open() or is_world_map_open() or is_map_panel_open() or is_exit_open(): return false
 	return event_state != null and travel != null
 
 func _has_visible_modal_dialog(ignore_dialogue := false) -> bool:
@@ -3346,8 +3497,8 @@ func can_use_region_header_action(allow_quest_dialogue := false) -> bool:
 	return not _has_visible_modal_dialog(quest_dialogue)
 
 func _select_destination(pointer: Vector2) -> void:
-	if is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
-	if travel == null or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open() or (event_state != null and event_state.is_active()):
+	if is_character_open() or is_companion_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
+	if travel == null or is_world_map_open() or is_map_panel_open() or is_exit_open() or (event_state != null and event_state.is_active()):
 		return
 	var closest_id := _node_at(pointer)
 	if not closest_id.is_empty():
@@ -3365,8 +3516,12 @@ func _select_destination(pointer: Vector2) -> void:
 		travel.request_destination(closest_id)
 		player.present(travel)
 
+func in_map_sight(pointer: Vector2) -> bool:
+	return _sight == null or not _sight.visible or _sight.in_range(
+		(pointer - map_viewport.position - content.position) / content.scale)
+
 func _node_at(pointer: Vector2) -> String:
-	if not is_instance_valid(content) or not map_viewport.get_rect().has_point(pointer):
+	if not is_instance_valid(content) or not map_viewport.get_rect().has_point(pointer) or not in_map_sight(pointer):
 		return ""
 	if quest_tracker_controller!=null:
 		var target: String = quest_tracker_controller.point_at_marker(pointer)
@@ -3382,11 +3537,14 @@ func _node_at(pointer: Vector2) -> String:
 		if distance <= radius and distance < closest_distance:
 			closest_id = point.point_id
 			closest_distance = distance
+	if closest_id.is_empty() and _sight != null and _sight.visible:
+		var local := (pointer - map_viewport.position - content.position) / content.scale
+		return _sight.nearby_road(local, maxf(10.0 / content.scale.x, 12.0))
 	return closest_id
 
 func _refresh_cursor() -> void:
-	if is_character_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
-	if is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open() or (event_state != null and event_state.is_active()):
+	if is_character_open() or is_companion_open() or is_task_open() or is_breakthrough_open() or is_save_browser_open() or is_system_menu_open(): return
+	if is_world_map_open() or is_map_panel_open() or is_exit_open() or (event_state != null and event_state.is_active()):
 		mouse_default_cursor_shape = Control.CURSOR_ARROW
 	elif _dragging:
 		mouse_default_cursor_shape = Control.CURSOR_MOVE
@@ -3411,7 +3569,7 @@ func cursor_press_feedback_enabled(point: Vector2) -> bool:
 
 func _cursor_map_available() -> bool:
 	return not (definition.is_empty() or is_save_browser_open() or is_system_menu_open()
-		or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open()
+		or is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_companion_open() or is_task_open()
 		or is_breakthrough_open() or is_exit_open() or (event_state != null and event_state.is_active()))
 
 func _cursor_can_pan() -> bool:
@@ -3480,7 +3638,7 @@ func _gui_input(event: InputEvent) -> void:
 		return
 	if Engine.is_editor_hint() or definition.is_empty():
 		return
-	if is_world_map_open() or is_inventory_open() or is_technique_open() or is_character_open() or is_task_open() or is_breakthrough_open() or is_exit_open() or (event_state != null and event_state.is_active()):
+	if is_world_map_open() or is_map_panel_open() or is_exit_open() or (event_state != null and event_state.is_active()):
 		accept_event()
 		return
 	if event is InputEventMouse and not map_viewport.get_rect().has_point(event.position):
@@ -3573,6 +3731,6 @@ func _refresh_world_quest_markers() -> void:
 
 func diagnostic_context() -> Dictionary:
 	var opened: Array = []
-	for panel in ["system_menu", "save_browser", "world_map", "character", "task", "breakthrough", "inventory", "technique", "exit"]:
+	for panel in ["system_menu", "save_browser", "world_map", "character", "companion", "task", "breakthrough", "inventory", "technique", "exit"]:
 		if call("is_" + panel + "_open"): opened.append(panel)
 	return {"map": definition.get("id", ""), "node": travel.current_node_id if travel != null else "", "travel_mode": travel.mode if travel != null else "", "travel_paused": travel.paused if travel != null else false, "panels": opened, "event": event_state.active_id if event_state != null else "", "startup_error": startup_error}

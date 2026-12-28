@@ -128,7 +128,8 @@ func _row(event: Dictionary) -> Dictionary:
 	return row
 
 func _new_row(event: Dictionary) -> Dictionary:
-	return {"at_usec": int(event.get("at_usec", 0)), "source_id": event.get("owner_id", ""), "source_name": event.get("owner_name", "—"), "side": int(event.get("side", -1)), "item_id": event.get("item_id", ""), "event_name": _source_name(event), "target_id": event.get("target_id", event.get("target_name", "")), "target_name": event.get("target_name", ""), "action_id": event.get("record_action_id", 0), "parent_id": event.get("record_parent_id", 0), "mode": event.get("record_mode", ""), "tags": [], "damage": {}, "restores": {}, "effects": [], "notes": [], "cost": Vector2.ZERO, "critical": false, "defeated": false, "miss": "", "system": false, "status_names": [], "applications": {}}
+	return {"at_usec": int(event.get("at_usec", 0)), "source_id": event.get("owner_id", ""), "source_name": event.get("owner_name", "—"), "side": int(event.get("side", -1)), "item_id": event.get("item_id", ""), "trait_id": event.get("trait_id", ""),
+		"event_name": _source_name(event), "target_id": event.get("target_id", event.get("target_name", "")), "target_name": event.get("target_name", ""), "action_id": event.get("record_action_id", 0), "parent_id": event.get("record_parent_id", 0), "mode": event.get("record_mode", ""), "tags": [], "damage": {}, "restores": {}, "effects": [], "notes": [], "cost": Vector2.ZERO, "critical": false, "defeated": false, "miss": "", "system": false, "status_names": [], "applications": {}}
 
 func _source_name(event: Dictionary) -> String:
 	var item := _registry.get_item(event.get("item_id", "")) if _registry != null else null

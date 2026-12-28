@@ -1,0 +1,18 @@
+{
+  "id": "base.map_event.tingchaoyuan.gathering_n01",
+  "type": "gathering",
+  "point_id": "base.map.quyu.tingchaoyuan.point.n01",
+  "trigger": "arrival",
+  "title": "岩隙青藤",
+  "item_id": "base.material.qingtenggen",
+  "presentation": {
+    "illustration": "res://assets/tanchuang-caiyao-tingchaoyuan-yanxiqingteng.png",
+    "description": "石阶旁的青藤攀岩而上，几截粗根露出泥土。",
+    "notes": {
+      "base.gathering.quick": "拣取露出泥土的\n青藤根。",
+      "base.gathering.careful": "沿着藤蔓松土，\n挖出完整的根须。",
+      "base.gathering.deep": "扒开石缝间的土，\n细寻深处的藤根。"
+    }
+  },
+  "reward_prefix": "base.map_reward.tingchaoyuan.gathering_n01"
+}

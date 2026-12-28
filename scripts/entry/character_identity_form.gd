@@ -41,7 +41,7 @@ func build(config: Dictionary, reference: Vector2, state: Draft, font: Font, bol
 	add_child(name_art)
 	_rect(name_art, config.name_rect)
 	name_input = LineEdit.new()
-	name_input.placeholder_text = "姓名（最多3字）"
+	name_input.placeholder_text = "姓名（最多%d字）" % DialogueJournal.MAX_NEW_NAME_LENGTH
 	name_input.tooltip_text = "可自行输入姓名，首字为姓，也可点击骰子随机取名。"
 	name_input.max_length = DialogueJournal.MAX_NEW_NAME_LENGTH
 	name_input.alignment = HORIZONTAL_ALIGNMENT_CENTER

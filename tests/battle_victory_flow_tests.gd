@@ -164,7 +164,10 @@ func run() -> void:
 	ui._refresh()
 	check(ui.victory_view == ui.VictoryView.NONE and not banner.visible and ui._retreat_dialog.visible, "defeat stays on failure flow")
 	# Restore finished victory display and use the actual return transition.
+	# Clear the staged defeat fade before simulating a different result.
+	ui.game_audio.start_music()
 	game.simulation.state.result = "victory"
+	game.simulation.state.finish_reason = "victory"
 	game.loot_item_ids.assign(drops)
 	ui.victory_view = ui.VictoryView.REWARDS
 	ui._show_victory_rewards()
@@ -175,6 +178,7 @@ func run() -> void:
 	# The music test covers a natural finish. Exercise its signal during replay
 	# here so the real map return also preserves an already resumed region track.
 	ui.game_audio.play_victory()
+	check(ui.game_audio.music.playing and not ui.game_audio.music.stream.loop, "victory track started before simulated completion")
 	ui.game_audio.music.stop()
 	ui.game_audio.music.finished.emit()
 	var region_playback: AudioStreamPlayback = presentation.music.get_stream_playback()

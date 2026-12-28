@@ -1,4 +1,4 @@
-[gd_scene load_steps=71 format=3]
+[gd_scene load_steps=75 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/map-quyu-qinglanshandao.png" id="bg"]
 [ext_resource type="Shader" path="res://scripts/map/qinglanshandao_water.gdshader" id="water"]
@@ -37,6 +37,12 @@
 
 [ext_resource type="Texture2D" path="res://assets/map-icon-kuangshi.webp" id="ore"]
 
+[ext_resource type="Texture2D" path="res://assets/map-icon-likai-xia.webp" id="exit_down"]
+
+[sub_resource type="AtlasTexture" id="Atlas_exit_up"]
+atlas = ExtResource("exit_up")
+region = Rect2(15, 19, 270, 272)
+
 [sub_resource type="AtlasTexture" id="Atlas_hex"]
 atlas = ExtResource("hex")
 region = Rect2(31, 19, 302, 330)
@@ -71,6 +77,10 @@ region = Rect2(23, 15, 254, 283)
 
 [sub_resource type="AtlasTexture" id="Atlas_exit"]
 atlas = ExtResource("exit")
+region = Rect2(15, 19, 270, 272)
+
+[sub_resource type="AtlasTexture" id="Atlas_exit_down"]
+atlas = ExtResource("exit_down")
 region = Rect2(15, 19, 270, 272)
 
 [sub_resource type="AtlasTexture" id="Atlas_ore"]
@@ -342,6 +352,13 @@ _data = {
 "points": PackedVector2Array(0.0000, 0.0000, -2.0000, 3.7500, 996.0000, 1038.0000, 4.3750, -7.0000, -4.3750, 7.0000, 980.0000, 1068.0000, 2.1250, -6.6250, -2.1250, 6.6250, 961.0000, 1094.0000, -3.2500, -4.5000, 3.2500, 4.5000, 963.0000, 1121.0000, -3.7500, -3.2500, 3.7500, 3.2500, 987.0000, 1130.0000, 0.3750, -3.8750, -0.3750, 3.8750, 993.0000, 1147.0000, 3.8750, -3.6250, -3.8750, 3.6250, 984.0000, 1161.0000, 5.2500, -4.8750, -5.2500, 4.8750, 962.0000, 1176.0000, 2.5000, -3.0000, 0.0000, 0.0000, 942.0000, 1200.0000)
 }
 point_count = 9
+
+[sub_resource type="Curve2D" id="Curve_41"]
+bake_interval = 4.0
+_data = {
+"points": PackedVector2Array(0.0000, 0.0000, -3.0000, 2.2500, 1320.0000, 1532.0000, 7.3750, -4.5000, -7.3750, 4.5000, 1296.0000, 1550.0000, 7.2500, -4.6250, -7.2500, 4.6250, 1261.0000, 1568.0000, 5.0000, -4.7500, -5.0000, 4.7500, 1238.0000, 1587.0000, 2.1250, -2.3750, 0.0000, 0.0000, 1221.0000, 1606.0000)
+}
+point_count = 5
 
 [sub_resource type="ShaderMaterial" id="MountainWater"]
 shader = ExtResource("water")
@@ -631,6 +648,13 @@ route_id = "base.map.quyu.qinglanshandao.route.r40"
 start_point = NodePath("../../Points/N36")
 end_point = NodePath("../../Points/N15")
 
+[node name="R41_N18_N38" type="Path2D" parent="Routes"]
+curve = SubResource("Curve_41")
+script = ExtResource("route")
+route_id = "base.map.quyu.qinglanshandao.route.r41"
+start_point = NodePath("../../Points/N18")
+end_point = NodePath("../../Points/N38")
+
 [node name="Points" type="Node2D" parent="."]
 z_index = 2
 
@@ -892,6 +916,15 @@ script = ExtResource("point")
 point_id = "base.map.quyu.qinglanshandao.point.n19"
 location_note = "古藤洞口"
 
+[node name="Sign" type="Sprite2D" parent="Points/N19"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N19/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit_up")
+
 [node name="N20" type="Sprite2D" parent="Points"]
 position = Vector2(1495, 748)
 scale = Vector2(0.224, 0.224)
@@ -1118,3 +1151,20 @@ texture = ExtResource("dot")
 script = ExtResource("point")
 point_id = "base.map.quyu.qinglanshandao.point.n37"
 location_note = "西瀑松径"
+
+[node name="N38" type="Sprite2D" parent="Points"]
+position = Vector2(1221, 1606)
+scale = Vector2(0.224, 0.224)
+texture = ExtResource("dot")
+script = ExtResource("point")
+point_id = "base.map.quyu.qinglanshandao.point.n38"
+location_note = "听潮原"
+
+[node name="Sign" type="Sprite2D" parent="Points/N38"]
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N38/Sign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit_down")

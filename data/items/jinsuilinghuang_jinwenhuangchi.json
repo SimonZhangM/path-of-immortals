@@ -17,13 +17,14 @@
   "stamina_cost": 0,
   "spirit_cost": 2,
   "rule_version": 1,
-  "element": "base.element.metal",
+  "element": "base.element.fire",
   "armor_capacity": 0,
   "combat": {
     "source_location": "河畔稻田四种灵物详案 2026-12-16",
     "art_outline_px": 1,
     "waste_on_insufficient": true,
-    "action_name": "振翅飞芒",
+    "action_name": "振翅炎芒",
+    "show_attack_element": true,
     "resource_bonuses": {
       "spirit": 2
     },

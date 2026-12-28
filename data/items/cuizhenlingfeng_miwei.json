@@ -1,0 +1,39 @@
+{
+  "id": "base.organ.cuizhenlingfeng_miwei",
+  "name": "采露蜜胃",
+  "type": "item",
+  "category": "item",
+  "quality": "凡品",
+  "tags": [
+    "器官",
+    "身体核心"
+  ],
+  "size": [
+    2,
+    1
+  ],
+  "icon": "res://assets/item-enemy-cuizhenlingfeng-cailumiwei.png",
+  "cooldown": 0,
+  "stamina_cost": 0,
+  "spirit_cost": 0,
+  "rule_version": 1,
+  "element": "base.element.none",
+  "armor_capacity": 0,
+  "combat": {
+    "source_location": "碧落灵渊四种灵物 2026-12-27",
+    "art_outline_px": 1,
+    "waste_on_insufficient": true,
+    "action_name": "化蜜",
+    "periodic_restore": {
+      "interval": 10,
+      "resources": {
+        "stamina": 4,
+        "spirit": 4
+      }
+    }
+  },
+  "effects": [],
+  "material_tags": [
+    "base.material_type.animal_tissue"
+  ]
+}

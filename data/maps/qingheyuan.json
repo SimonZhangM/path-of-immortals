@@ -2,7 +2,101 @@
   "id": "base.map.quyu.qingheyuan",
   "name": "青禾原",
   "exploration": {"enabled": true, "hint_length": 72},
-  "music": ["res://assets/bgm-qingshizhen-1.mp3", "res://assets/bgm-qingshizhen-2.mp3"],
+  "music": ["res://assets/bgm-qingheyuan-1.mp3"],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/plain-air.ogg", "gain_db": -18.5},
+      {"loop": "res://assets/ambience/plain-wheat.ogg", "gain_db": -20.2},
+      {"loop": "res://assets/ambience/plain-trees.ogg", "gain_db": -17}
+    ],
+    "point_levels": {
+      "base.map.quyu.qingheyuan.point.n01": [0.6, 0, 0.53],
+      "base.map.quyu.qingheyuan.point.n02": [0.49, 0.06, 0.41],
+      "base.map.quyu.qingheyuan.point.n03": [0.72, 0.29, 0.35],
+      "base.map.quyu.qingheyuan.point.n04": [0.78, 0.43, 0.28],
+      "base.map.quyu.qingheyuan.point.n05": [0.48, 0.11, 0.62],
+      "base.map.quyu.qingheyuan.point.n06": [0.63, 0.14, 0.31],
+      "base.map.quyu.qingheyuan.point.n07": [0.73, 0.25, 0.37],
+      "base.map.quyu.qingheyuan.point.n08": [0.76, 0.4, 0.56],
+      "base.map.quyu.qingheyuan.point.n09": [0.5, 0.09, 0.44],
+      "base.map.quyu.qingheyuan.point.n10": [0.64, 0.03, 0.46],
+      "base.map.quyu.qingheyuan.point.n11": [0.39, 0.09, 0.5],
+      "base.map.quyu.qingheyuan.point.n12": [0.56, 0.07, 0.78],
+      "base.map.quyu.qingheyuan.point.n13": [0.36, 0, 0.98],
+      "base.map.quyu.qingheyuan.point.n14": [0.53, 0, 0.85],
+      "base.map.quyu.qingheyuan.point.n15": [0.32, 0.02, 0.92],
+      "base.map.quyu.qingheyuan.point.n16": [0.9, 0.85, 0.32],
+      "base.map.quyu.qingheyuan.point.n17": [0.78, 0.72, 0.45],
+      "base.map.quyu.qingheyuan.point.n18": [1, 0.93, 0.24],
+      "base.map.quyu.qingheyuan.point.n19": [0.41, 0.11, 0.45],
+      "base.map.quyu.qingheyuan.point.n20": [0.72, 0.19, 0.54],
+      "base.map.quyu.qingheyuan.point.n21": [0.43, 0.05, 0.85],
+      "base.map.quyu.qingheyuan.point.n22": [0.38, 0.02, 0.36],
+      "base.map.quyu.qingheyuan.point.n23": [0.6, 0.12, 0.47],
+      "base.map.quyu.qingheyuan.point.n24": [0.35, 0.03, 0.49],
+      "base.map.quyu.qingheyuan.point.n25": [0.59, 0.08, 0.54],
+      "base.map.quyu.qingheyuan.point.n26": [0.72, 0.23, 0.5],
+      "base.map.quyu.qingheyuan.point.n27": [0.68, 0.33, 0.62],
+      "base.map.quyu.qingheyuan.point.n28": [0.92, 0.9, 0.18],
+      "base.map.quyu.qingheyuan.point.n29": [0.9, 0.74, 0.14],
+      "base.map.quyu.qingheyuan.point.n30": [0.72, 0.19, 0.38]
+    },
+    "route_peaks": {
+      "base.map.quyu.qingheyuan.route.r01": {"at": 0.35, "levels": [0.43, 0, 0.89]},
+      "base.map.quyu.qingheyuan.route.r03": {"at": 0.55, "levels": [0.9, 0.53, 0.19]},
+      "base.map.quyu.qingheyuan.route.r06": {"at": 0.47, "levels": [0.58, 0.15, 0.69]},
+      "base.map.quyu.qingheyuan.route.r12": {"at": 0.64, "levels": [0.4, 0, 1]},
+      "base.map.quyu.qingheyuan.route.r16": {"at": 0.36, "levels": [1, 1, 0.22]},
+      "base.map.quyu.qingheyuan.route.r17": {"at": 0.4, "levels": [0.86, 0.47, 0.29]},
+      "base.map.quyu.qingheyuan.route.r18": {"at": 0.5, "levels": [0.76, 0.33, 0.36]},
+      "base.map.quyu.qingheyuan.route.r20": {"at": 0.48, "levels": [0.84, 0.38, 0.16]},
+      "base.map.quyu.qingheyuan.route.r22": {"at": 0.45, "levels": [0.91, 0.48, 0.24]},
+      "base.map.quyu.qingheyuan.route.r28": {"at": 0.42, "levels": [0.57, 0.36, 0.8]},
+      "base.map.quyu.qingheyuan.route.r29": {"at": 0.33, "levels": [0.98, 1, 0.12]},
+      "base.map.quyu.qingheyuan.route.r31": {"at": 0.57, "levels": [0.83, 0.34, 0.41]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.qingheyuan.point.n03": 0.65,
+          "base.map.quyu.qingheyuan.point.n04": 0.78,
+          "base.map.quyu.qingheyuan.point.n08": 0.78,
+          "base.map.quyu.qingheyuan.point.n16": 0.8,
+          "base.map.quyu.qingheyuan.point.n17": 1,
+          "base.map.quyu.qingheyuan.point.n18": 1,
+          "base.map.quyu.qingheyuan.point.n27": 0.68,
+          "base.map.quyu.qingheyuan.point.n28": 1,
+          "base.map.quyu.qingheyuan.point.n29": 0.74,
+          "base.map.quyu.qingheyuan.point.n30": 0.61
+        },
+        "delay": [0.8, 1.85],
+        "cooldown": [38, 70],
+        "threshold": 0.45,
+        "calls": [
+          {"file": "res://assets/ambience/summer-field-2.wav", "gain_db": -16},
+          {"file": "res://assets/ambience/summer-field-1.wav", "gain_db": -16.5},
+          {"file": "res://assets/ambience/summer-field-4.wav", "gain_db": -17}
+        ]
+      },
+      {
+        "points": {
+          "base.map.quyu.qingheyuan.point.n05": 0.61,
+          "base.map.quyu.qingheyuan.point.n11": 0.75,
+          "base.map.quyu.qingheyuan.point.n12": 1,
+          "base.map.quyu.qingheyuan.point.n13": 0.95,
+          "base.map.quyu.qingheyuan.point.n15": 0.67,
+          "base.map.quyu.qingheyuan.point.n21": 0.84
+        },
+        "delay": [0.7, 1.8],
+        "cooldown": [58, 94],
+        "threshold": 0.45,
+        "calls": [
+          {"file": "res://assets/ambience/summer-bird-1.wav", "gain_db": -15},
+          {"file": "res://assets/ambience/summer-bird-4.wav", "gain_db": -15.5}
+        ]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-qingheyuan.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [2885, 1649],

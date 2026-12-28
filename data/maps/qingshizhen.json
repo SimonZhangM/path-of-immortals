@@ -8,10 +8,141 @@
       "base.map.quyu.qingshizhen.point.n08"
     ]
   },
-  "music": [
-    "res://assets/bgm-qingshizhen-1.mp3",
-    "res://assets/bgm-qingshizhen-2.mp3"
-  ],
+  "music": ["res://assets/bgm-qingshizhen-1.mp3"],
+  "ambience": {
+    "layers": [
+      {"loop": "res://assets/ambience/town-air.ogg", "gain_db": -16},
+      {"loop": "res://assets/ambience/town-creek.ogg", "gain_db": -5},
+      {"loop": "res://assets/ambience/town-wheel.ogg", "gain_db": -6, "clock": "waterwheel"}
+    ],
+    "point_levels": {
+      "base.map.quyu.qingshizhen.point.n01": [0.6, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n02": [1.0, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n03": [0.32, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n04": [0.9, 0.08, 0.0],
+      "base.map.quyu.qingshizhen.point.n05": [0.9, 0.04, 0.0],
+      "base.map.quyu.qingshizhen.point.n06": [0.6, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n07": [0.72, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n08": [0.0, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n09": [0.6, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n10": [0.55, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n11": [0.9, 0.08, 0.0],
+      "base.map.quyu.qingshizhen.point.n13": [0.55, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n14": [0.6, 0.45, 0.0],
+      "base.map.quyu.qingshizhen.point.n15": [0.9, 0.55, 0.46],
+      "base.map.quyu.qingshizhen.point.n16": [0.55, 0.2, 0.0],
+      "base.map.quyu.qingshizhen.point.n17": [0.72, 1.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n18": [0.55, 0.55, 0.0],
+      "base.map.quyu.qingshizhen.point.n19": [0.6, 0.28, 0.0],
+      "base.map.quyu.qingshizhen.point.n20": [0.72, 0.45, 0.05],
+      "base.map.quyu.qingshizhen.point.n22": [0.9, 0.08, 0.0],
+      "base.map.quyu.qingshizhen.point.n23": [0.6, 0.16, 0.0],
+      "base.map.quyu.qingshizhen.point.n24": [0.6, 0.065, 0.0],
+      "base.map.quyu.qingshizhen.point.n25": [1.0, 0.7, 0.0],
+      "base.map.quyu.qingshizhen.point.n26": [0.72, 0.08, 0.0],
+      "base.map.quyu.qingshizhen.point.n27": [0.9, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n28": [1.0, 0.13, 0.0],
+      "base.map.quyu.qingshizhen.point.n29": [0.9, 0.08, 0.0],
+      "base.map.quyu.qingshizhen.point.n30": [0.9, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n31": [0.72, 0.28, 0.0],
+      "base.map.quyu.qingshizhen.point.n32": [0.6, 0.2, 0.0],
+      "base.map.quyu.qingshizhen.point.n33": [0.72, 0.9, 0.0],
+      "base.map.quyu.qingshizhen.point.n34": [0.55, 0.04, 0.0],
+      "base.map.quyu.qingshizhen.point.n35": [0.9, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n36": [0.9, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n37": [0.55, 0.2, 0.0],
+      "base.map.quyu.qingshizhen.point.n38": [0.72, 0.13, 0.0],
+      "base.map.quyu.qingshizhen.point.n39": [0.72, 1.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n40": [0.55, 0.04, 0.0],
+      "base.map.quyu.qingshizhen.point.n41": [0.9, 0.0, 0.0],
+      "base.map.quyu.qingshizhen.point.n42": [0.6, 0.7, 0.0],
+      "base.map.quyu.qingshizhen.point.n43": [0.6, 0.08, 0.0]
+    },
+    "route_peaks": {
+      "base.map.quyu.qingshizhen.route.r22": {"at": 0.352, "levels": [0.85, 0.75, 0.731]},
+      "base.map.quyu.qingshizhen.route.r29": {"at": 0.54, "levels": [0.9, 1, 0.018]},
+      "base.map.quyu.qingshizhen.route.r64": {"at": 0.42, "levels": [0.68, 0.94, 0]}
+    },
+    "local_calls": [
+      {
+        "points": {
+          "base.map.quyu.qingshizhen.point.n40": 1,
+          "base.map.quyu.qingshizhen.point.n13": 0.58,
+          "base.map.quyu.qingshizhen.point.n09": 0.34,
+          "base.map.quyu.qingshizhen.point.n10": 0.24,
+          "base.map.quyu.qingshizhen.point.n37": 0.18
+        },
+        "delay": [0.34, 0.65],
+        "cooldown": [30, 55],
+        "threshold": 0.42,
+        "calls": [{"file": "res://assets/ambience/town-market.wav", "gain_db": -6}]
+      },
+      {
+        "points": {"base.map.quyu.qingshizhen.point.n38": 1},
+        "delay": [0.42, 1.1],
+        "cooldown": [35, 70],
+        "calls": [
+          {"file": "res://assets/ambience/town-hen.wav", "gain_db": -6},
+          {"file": "res://assets/ambience/town-hen2.wav", "gain_db": -4}
+        ]
+      },
+      {
+        "points": {"base.map.quyu.qingshizhen.point.n23": 1},
+        "delay": [0.4, 1.1],
+        "cooldown": [18, 35],
+        "calls": [
+          {"file": "res://assets/ambience/town-forge.wav", "gain_db": -3.5},
+          {"file": "res://assets/ambience/town-forge2.wav", "gain_db": -4},
+          {"file": "res://assets/ambience/town-forge-pair.wav", "gain_db": -5}
+        ]
+      },
+      {
+        "points": {"base.map.quyu.qingshizhen.point.n24": 1},
+        "delay": [0.4, 1.2],
+        "cooldown": [45, 85],
+        "calls": [{"file": "res://assets/ambience/town-horse.wav", "gain_db": -6}]
+      },
+      {
+        "points": {"base.map.quyu.qingshizhen.point.n28": 1},
+        "delay": [0.48, 1.18],
+        "cooldown": [65, 110],
+        "calls": [
+          {"file": "res://assets/ambience/town-cow.wav", "gain_db": -6},
+          {"file": "res://assets/ambience/town-cow2.wav", "gain_db": -6}
+        ]
+      },
+      {
+        "points": {"base.map.quyu.qingshizhen.point.n05": 1},
+        "delay": [2.0, 3.2],
+        "cooldown": [90, 150],
+        "threshold": 0.95,
+        "stationary": true,
+        "calls": [{"file": "res://assets/ambience/town-aura.wav", "gain_db": -6}]
+      },
+      {
+        "points": {
+          "base.map.quyu.qingshizhen.point.n02": 0.86,
+          "base.map.quyu.qingshizhen.point.n03": 0.46,
+          "base.map.quyu.qingshizhen.point.n04": 0.8,
+          "base.map.quyu.qingshizhen.point.n07": 0.6,
+          "base.map.quyu.qingshizhen.point.n11": 1,
+          "base.map.quyu.qingshizhen.point.n15": 0.55,
+          "base.map.quyu.qingshizhen.point.n22": 0.81,
+          "base.map.quyu.qingshizhen.point.n25": 0.68,
+          "base.map.quyu.qingshizhen.point.n27": 0.82,
+          "base.map.quyu.qingshizhen.point.n29": 0.84,
+          "base.map.quyu.qingshizhen.point.n30": 0.9,
+          "base.map.quyu.qingshizhen.point.n35": 0.81,
+          "base.map.quyu.qingshizhen.point.n36": 0.84,
+          "base.map.quyu.qingshizhen.point.n41": 0.82
+        },
+        "delay": [4, 9],
+        "cooldown": [24, 48],
+        "threshold": 0.35,
+        "calls": [{"file": "res://assets/ambience/town-leaves.wav", "gain_db": -7.8}]
+      }
+    ]
+  },
   "background": "res://assets/map-quyu-qingshizhen.png",
   "marker": "res://assets/map-dot.webp",
   "source_size": [

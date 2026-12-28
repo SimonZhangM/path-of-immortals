@@ -587,6 +587,8 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 		owner.pending_item_attacks.erase(item.id)
 		owner.pending_attack_origins.erase(item.id)
 		sim.equipment.modify_attack(id,attack,source,target,at)
+		var link := sim.infusion.snapshot(id)
+		if not link.is_empty(): source.infusion = link
 		sim.talismans.begin_weapon(owner,item,target,source)
 		if not sim.equipment.delay_attack(id,attack,source,target,at):
 			var result := attack_item(owner, target, item, attack, at, source)
@@ -595,7 +597,14 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 			attack_blocked = result.get("talisman_blocked",false)
 		if combo.has("followup_value"): attack.value = combo.followup_value
 		for strike in range(1, int(combo.get("count", 1))):
-			sim.schedule_followup(at + roundi(strike * combo.interval * 1_000_000), {"owner": owner, "target": target, "item": item, "first_hit": hit, "attack": attack.duplicate(true), "source": source.duplicate(true)})
+			var due := at + roundi(strike * combo.interval * 1_000_000)
+			# Show only committed follow-ups, including after a miss. A new CD is independent.
+			if item.combat.has("followup_label"): runtime.followup_due_usec = due
+			# The final element belongs to this queued strike, independent of earlier hit rolls.
+			var followup := attack.duplicate(true)
+			if strike == int(combo.count) - 1 and combo.has("final_element"):
+				followup.hit_element = combo.final_element
+			sim.schedule_followup(due, {"owner": owner, "target": target, "item": item, "first_hit": hit, "attack": followup, "source": source.duplicate(true)})
 	var restore_token := -1
 	for e: Dictionary in item.effects_for("on_activate"):
 		match e.effect:
@@ -676,7 +685,7 @@ func _activate(id: String, at: int, cost: Vector2, caster: Dictionary = {}, hp_c
 # on-contact branches still read the target when the projectile lands.
 func launch_attack(owner: PartyMemberState, target: PartyMemberState, item: ItemData, source: Dictionary) -> void:
 	var snapshot := {"flame":layers(owner,"附炎"), "resonance":{}, "supports":{}}
-	var elements := [item.element.trim_prefix("base.element.")]
+	var elements := [String(source.get("infusion", {}).get("element", item.element)).trim_prefix("base.element.")]
 	if snapshot.flame > 0:
 		snapshot.origins = Attribution.pool(owner,"附炎")
 		if "fire" not in elements: elements.append("fire")
@@ -773,7 +782,10 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	if weapon and source.get("kind")=="active" and source.get("item_id")==item.id and not source.has("spell") and sim._definitions.has(source.get("instance_id","")):
 		item_accuracy=sim.equipment.accuracy(source.instance_id,at)+TalismanRules.bonus(owner,"sustained_accuracy",at)
 	item_accuracy += float(source.get("followup_accuracy", 0))
-	var chance := art.hit_chance(owner, target, float(item.combat.get("hit_chance", .95 if item.category == "spell" else .9)) + float(p.get("hit_bonus", 0))+item_accuracy, item.element, at)
+	var link: Dictionary = source.get("infusion", {})
+	var intrinsic_element: String = attack.get("hit_element", item.element)
+	var attack_element: String = link.get("element", intrinsic_element) if link.get("part", 0) == 0 else intrinsic_element
+	var chance := art.hit_chance(owner, target, float(item.combat.get("hit_chance", .95 if item.category == "spell" else .9)) + float(p.get("hit_bonus", 0))+item_accuracy, attack_element, at)
 	var dodge_id := art.prepared(target, "dodge", at)
 	var dodge := art.trigger(dodge_id, at) if not dodge_id.is_empty() else {}
 	if not dodge.is_empty() or roll() >= chance:
@@ -846,7 +858,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		var eligible_frost := layers(target,"寒霜")
 		for batch: Dictionary in target.combat_statuses.get("寒霜",{}).get("batches",[]):
 			if batch.get("frost_attack",-1) == frost_attack: eligible_frost -= mini(batch.count,batch.fresh_bonus)
-		if item.element == "base.element.water" and eligible_frost > 0:
+		if (attack_element == "base.element.water" or link.get("element") == "base.element.water") and eligible_frost > 0:
 			art.trigger_frost(owner, target, at, float(p.get("freeze_extra", 0)) if before["寒霜"] > 0 else 0.0)
 	var parts: Array = source.get("components", [])
 	# A commanded weapon or union belongs to the casting school, regardless of
@@ -855,6 +867,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 	var scale := owner.technique_scale(school) if not school.is_empty() else 1.0
 	if parts.is_empty() or returned_edge > 0:
 		parts = EquipmentMechanics.damage_parts(item, attack, returned_edge)
+	if not link.is_empty(): BattleSimulation.Infusion.apply_part(parts, link)
 	var weapon_parts: Array = []
 	var components: Array = []
 	for part: Dictionary in parts:
@@ -926,7 +939,7 @@ func _attack_item(owner: PartyMemberState, target: PartyMemberState, item: ItemD
 		# Its own absorption quota keeps the original hit and its attachments unchanged.
 		# Allocate all shields together so that shield-break reactions still resolve once.
 		var defense_source := source.merged({"defense_only": true, "label": item.display_name + "·盾甲追加"}, true)
-		components.append({"value": defense_damage, "type": attack.damage_type, "element": item.element,
+		components.append({"value": defense_damage, "type": attack.damage_type, "element": intrinsic_element,
 			"shield_allowance": q(defense_damage * absorption), "source": defense_source})
 	var losses := settle_components(owner, target, components, round_context, at, true)
 	var direct_hp_loss: float = losses.hp_loss

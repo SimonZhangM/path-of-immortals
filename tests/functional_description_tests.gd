@@ -17,7 +17,7 @@ func run() -> void:
 	var claw := registry.get_item("base.organ.shanlang_claw")
 	check(claw != null and not registry._items.values().any(func(item: ItemData): return item.id.begins_with("base.weapon.") and item.icon_path == claw.icon_path), "wolf claw has no prototype weapon alias")
 	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ItemTooltip.FUNCTIONAL_DESCRIPTIONS_PATH)).items
-	check(catalog.size() == 273, "273 definitions")
+	check(catalog.size() == 274, "274 definitions")
 	DirAccess.make_dir_recursive_absolute(OUT)
 	# The generator already checks the complete published text. For a UI change
 	# use one real item per category and stage. Recheck every item on data changes.
@@ -88,7 +88,7 @@ func run() -> void:
 	check(glossary.has("持续") and not glossary.has("冷却") and not glossary.has("攻击") and not glossary.has("减益") and not glossary.has("增益") and not glossary.has("命中"), "only terms with descriptions add glossary rows")
 	check(not ItemTooltip._colored("消耗1层寒霜",ItemTooltip.highlighted_keywords(),22,words).contains("[url=消耗]"),"spending stacks is not paying a fee")
 	check(not ItemTooltip.keyword_meanings(registry.get_item("base.map_item.t01_0112")).has("消耗"), "throwables do not show weapon fee rules")
-	check(versions == 611, "611 versions")
+	check(versions == 612, "612 versions")
 	var seal := registry.get_item("base.map_item.expansion_zhenwenshiyin")
 	check(ItemTooltip.effect_text(seal).contains("减益：命中后有20%概率使敌方虚弱5秒。\n消耗："), "short weakness line before cost")
 	check(ItemTooltip.keyword_meanings(seal).get("虚弱","") == "敌方直接造成的伤害降低20%。重复施加可保留最晚到期时间。", "weakness glossary")

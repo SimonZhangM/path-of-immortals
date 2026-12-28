@@ -12,6 +12,7 @@ var manager: GameManager
 var enemy_side: bool = false
 var cards: Array[PartyMemberCard] = []
 var companion_cards: Array[CompanionCard] = []
+var _support_anchor: Control
 var bags: Array[InventoryView] = []
 var combat_status: RichTextLabel
 const StatusFeedback := preload("res://scripts/ui/status_icon_feedback.gd")
@@ -28,18 +29,19 @@ func configure(game: GameManager, is_enemy: bool) -> void:
 	custom_minimum_size.x = WIDTH
 	add_theme_constant_override("separation", 8)
 	manager.battle_restarted.connect(rebuild)
+	manager.battle_started.connect(_on_battle_started)
 	if not enemy_side:
-		manager.inventory_changed.connect(_refresh_player_armor)
-		manager.battle_started.connect(_on_battle_started)
+		manager.companions_changed.connect(_sync_supports)
+		manager.inventory_changed.connect(_refresh_armor)
 	rebuild()
 
-func _refresh_player_armor() -> void:
-	var player: PartyMemberState = members[0]
-	cards[0].armor_badge.update_type(player.armor_type,player.inventory,manager.registry)
+func _refresh_armor() -> void:
+	var member: PartyMemberState = members[0]
+	cards[0].armor_badge.update_type(member.armor_type,member.inventory,manager.registry)
 
 func _on_battle_started() -> void:
-	_refresh_player_armor()
-	cards[0].armor_badge.pulse()
+	_refresh_armor()
+	if not enemy_side: cards[0].armor_badge.pulse()
 
 func rebuild() -> void:
 	for child in get_children():
@@ -57,12 +59,13 @@ func rebuild() -> void:
 	# Solo status group and board share this panel's horizontal center.
 	add_child(actor_margin)
 	actor_margin.add_child(actor_row)
-	if not roster.is_empty():
+	if roster.any(func(member): return member.definition.get("role") != "companion"):
 		var supports := VBoxContainer.new()
 		supports.alignment = BoxContainer.ALIGNMENT_CENTER
 		supports.add_theme_constant_override("separation", 18)
 		actor_row.add_child(supports)
 		for index in roster.size():
+			if roster[index].definition.get("role") == "companion": continue
 			var companion := CompanionCard.new()
 			supports.add_child(companion)
 			companion.configure(manager, roster[index], 1 if enemy_side else 0, index)
@@ -86,8 +89,10 @@ func rebuild() -> void:
 	card.set_primary(true)
 	cards.append(card)
 	if not enemy_side:
-		card.add_player_armor_badge()
-		_refresh_player_armor()
+		_support_anchor = actor_slot
+		_sync_supports()
+	card.add_armor_badge(enemy_side)
+	_refresh_armor()
 	status_icons = BattleStatusIcons.new()
 	status_icons.manager = manager
 	status_icons.show_all_for_testing = preview_all_status_icons
@@ -148,6 +153,29 @@ func rebuild() -> void:
 		inventory_row.resized.connect(_layout_player_board.bind(inventory_row, bag))
 		bag.board_layout_changed.connect(_layout_player_board.bind(inventory_row, bag))
 		_layout_player_board.call_deferred(inventory_row, bag)
+
+func _sync_supports() -> void:
+	# Overflow to the left without widening the centered leader/resource column.
+	for old in companion_cards.duplicate():
+		if old.get_parent() == _support_anchor:
+			companion_cards.erase(old)
+			_support_anchor.remove_child(old)
+			old.queue_free()
+	for index in manager.companions.size():
+		var member := manager.companions[index]
+		if member.definition.get("role") != "companion": continue
+		var view := CompanionCard.new()
+		_support_anchor.add_child(view)
+		view.configure(manager, member, 0, index)
+		view.position = Vector2(-191, ACTOR_Y_OFFSET + 44 + index * 145)
+		companion_cards.append(view)
+
+func show_companion_replay(enabled: bool, mode: String) -> void:
+	for view in companion_cards:
+		view.show_replay(manager.simulation.replay if enabled else null, mode)
+		if view.get_parent() == _support_anchor and companion_cards.size() > 1:
+			var index := manager.companions.find(view.companion)
+			view.position.y = ACTOR_Y_OFFSET + (18 + index * 182 if enabled else 44 + index * 145)
 
 func _layout_player_board(stage: Control, bag: InventoryView) -> void:
 	if not is_instance_valid(bag) or bag.board_texture == null: return

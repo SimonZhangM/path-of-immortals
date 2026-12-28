@@ -156,11 +156,10 @@ func run() -> void:
 	check(fruits()==expected and not map.event_state.target_available(GUARD) and not map.content.get_node("Points/N18/Sign").visible,"peace survives reload and three respawn cycles")
 	check(map.event_state.target_available(ROAD+".point.n17"),"other encounters are unaffected")
 	walk(CAVE)
-	var hint: String = map.event_registry.events[EVENT].offering.passage_hint
-	var notice: Label = map.status_header._save_notice
-	check(not hint.strip_edges().is_empty() and notice.is_visible_in_tree() and notice.text == hint, "show configured cave notice")
-	check(not map.travel.paused and not map.is_exit_open(),"reserved entrance without a fake transfer")
+	check(map.travel.paused and map.is_exit_open() and not map.exit_dialog.confirm_button.disabled, "unlocked cave opens the travel confirmation")
+	check(map._active_exit.target_point == "base.map.quyu.biluolingyuan.point.n05", "cave leads to the southwest entrance")
 	await shot("entrance")
+	map._cancel_exit()
 	walk(GUARD)
 	check(not map.event_state.is_active() and fruits()==expected,"return journey stays clear")
 	check(map.travel.request_destination(ROAD+".point.n17"),"a legacy save beyond the closure can leave")

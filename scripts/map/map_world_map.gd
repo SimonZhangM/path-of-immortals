@@ -49,6 +49,7 @@ var _star_dragging := false
 var _star_grab_offset := 0.0
 var player_world_position := Vector2.ZERO
 var player_location_id := ""
+var _player_map_id := ""
 var catalog = preload("res://scripts/map/world_map_catalog.gd").new()
 var locations: Dictionary = catalog.locations
 var _fog := preload("res://scripts/map/world_map_fog.gd").new(catalog.data)
@@ -270,9 +271,10 @@ func _footer_label(text: String, font: Font, font_size: int) -> Label:
 	return label
 
 func world_position_for(map_id: String) -> Vector2:
-	for location: Dictionary in locations.values():
-		if not map_id.is_empty() and location.map_id == map_id:
-			return Vector2(location.position[0],location.position[1])
+	var location_id: String = catalog.location_for_map(map_id)
+	if not location_id.is_empty():
+		var location: Dictionary = locations[location_id]
+		return Vector2(location.position[0],location.position[1])
 	return map_image.texture.get_size()*0.5
 
 func present(map_id: String = "", visited: Dictionary = {}, first_arrival := false) -> void:
@@ -284,11 +286,14 @@ func present(map_id: String = "", visited: Dictionary = {}, first_arrival := fal
 		marker.queue_free()
 	quest_markers.clear()
 	player_world_position = world_position_for(map_id)
+	_player_map_id = map_id
 	player_location_id = catalog.location_for_map(map_id)
 	for location_id: String in landmark_markers:
 		landmark_markers[location_id].visible = is_location_discovered(location_id)
 		landmark_markers[location_id].modulate.a = 1.0
-	_fog.present(is_location_discovered, player_location_id if first_arrival else "")
+	# An interior shares its entrance marker, which was revealed on the approach.
+	var reveal: bool = first_arrival and not player_location_id.is_empty() and locations[player_location_id].map_id == map_id
+	_fog.present(is_location_discovered, player_location_id if reveal else "")
 	selected_location_id = ""
 	selection_ring.hide()
 	sidebar.hide()
@@ -326,12 +331,17 @@ func is_location_discovered(location_id: String) -> bool:
 	var map_id: String = locations[location_id].map_id
 	return location_id == player_location_id or not _visited.get(map_id, []).is_empty()
 
+# An interior borrows its entrance marker and region, but has its own view while inside.
+func _location_details(location_id: String) -> Dictionary:
+	var entry: Dictionary = locations[location_id]
+	return entry.get("interiors", {}).get(_player_map_id, entry)
+
 func select_location(location_id: String) -> void:
 	if not is_location_discovered(location_id): return
 	selected_location_id = location_id
-	var location: Dictionary = locations[location_id]
+	var region_id: String = locations[location_id].region_id
 	sidebar.show()
-	sidebar.display(location,catalog.regions[location.region_id],catalog.region_progress(location.region_id,_visited))
+	sidebar.display(_location_details(location_id),catalog.regions[region_id],catalog.region_progress(region_id,_visited))
 	_sync_selection()
 
 func _sync_selection() -> void:
@@ -355,7 +365,7 @@ func location_at(point: Vector2) -> String:
 func _hover_location(point: Vector2) -> void:
 	var location_id := location_at(point)
 	map_window.mouse_default_cursor_shape = CURSOR_POINTING_HAND if not location_id.is_empty() else CURSOR_ARROW
-	map_window.tooltip_text = locations[location_id].name if not location_id.is_empty() else ""
+	map_window.tooltip_text = _location_details(location_id).name if not location_id.is_empty() else ""
 
 func _map_cursor_state(point: Vector2) -> int:
 	if not location_at(point).is_empty(): return GameCursorManager.State.INTERACT

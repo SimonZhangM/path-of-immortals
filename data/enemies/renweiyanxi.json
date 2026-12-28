@@ -1,0 +1,80 @@
+{
+  "id": "base.enemy.renweiyanxi",
+  "name": "刃尾岩蜥",
+  "art_profile": "base.enemy.renweiyanxi",
+  "cultivation_rank": "base.cultivation.qi_refining",
+  "cultivation_stage": "初期",
+  "max_hp": 90,
+  "max_stamina": 34,
+  "max_spirit": 18,
+  "innate_armor_type": "重甲",
+  "innate_barrier_capacity": 0,
+  "innate_armor_capacity": 0,
+  "initial_armor": 0,
+  "initialize_equipped_full": true,
+  "battle_enabled": true,
+  "loadout": [
+    {
+      "item_id": "base.organ.renweiyanxi_wanweiren",
+      "cell": [
+        0,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.renweiyanxi_dielinjia",
+      "cell": [
+        1,
+        0
+      ]
+    },
+    {
+      "item_id": "base.organ.renweiyanxi_zhenyanji",
+      "cell": [
+        1,
+        2
+      ]
+    },
+    {
+      "item_id": "base.organ.renweiyanxi_lianshawei",
+      "cell": [
+        3,
+        0
+      ]
+    }
+  ],
+  "loot": [
+    {
+      "item_id": "base.material.renweiyanxi_wanweiren",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.renweiyanxi_dielinjia",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.renweiyanxi_zhenyanji",
+      "chance": 0.33
+    },
+    {
+      "item_id": "base.material.renweiyanxi_lianshawei",
+      "chance": 0.33
+    }
+  ],
+  "presentation": {
+    "rank_label": "炼气初期",
+    "category_label": "爬行灵兽",
+    "description": "刃尾岩蜥贴着岩脊伏行，尾骨两侧生着弯刀般的硬鳞。它能震落背上的石鳞，借崩起的碎片再打出一道岩浪。",
+    "traits": [
+      "横尾斩",
+      "耗甲追击"
+    ],
+    "battle_background": "res://assets/battle-biluolingyuan-renweiyanxi.png"
+  },
+  "element": "base.element.earth",
+  "battle_role": "ordinary",
+  "progression_rewards": {
+    "cultivation": 29,
+    "experience": 9
+  }
+}

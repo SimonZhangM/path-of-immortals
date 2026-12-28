@@ -145,6 +145,17 @@ static func runtime_error(raw: Dictionary) -> String:
 		if roundi(periodic.interval * 1_000_000) < 1: return "periodic interval rounds to zero microseconds"
 		for key: Variant in periodic.resources:
 			if key not in ["hp", "stamina", "spirit"] or not ContentRegistry._positive_number(periodic.resources[key]): return "invalid periodic resource"
+	for cue in ["windup_label", "followup_label"]:
+		if not combat.has(cue): continue
+		if not combat[cue] is String or combat[cue].strip_edges().is_empty() or combat[cue].length() > 4:
+			return "attack cue requires a short label"
+		if not raw.get("effects", []).any(func(e): return e is Dictionary and e.get("effect") == "damage"):
+			return "attack cue requires a damage item"
+		if cue == "followup_label" and not combat.has("multi_hit"):
+			return "followup cue requires a multi-hit attack"
+	if combat.has("prime_highlight"):
+		if not combat.prime_highlight is bool or not raw.get("effects", []).any(func(e): return e is Dictionary and e.get("effect") == "damage"):
+			return "prime highlight requires a damage item and a boolean"
 	if combat.get("clapper_cue", false):
 		var rule: Dictionary = combat.get("equipment_rules", {})
 		if rule.get("op") != "attack_bonus" or rule.get("condition") != "every_n" or rule.get("count") != 3: return "clapper cue requires third strike"
@@ -152,6 +163,11 @@ static func runtime_error(raw: Dictionary) -> String:
 		var combo: Variant = combat.multi_hit
 		if not combo is Dictionary or not ContentRegistry._positive_integer(combo.get("count")) or combo.count > 10 or not ContentRegistry._positive_number(combo.get("interval")) or combo.interval > 60: return "invalid multi-hit attack"
 		if not raw.effects.any(func(e: Dictionary): return e.get("effect") == "damage"): return "multi-hit requires damage"
+		if combo.has("final_element"):
+			if combo.count < 2 or not combo.final_element is String or combo.final_element == "base.element.none":
+				return "invalid final strike element"
+			if combo.has("armor_cost") or combat.get("equipment_rules", {}).get("op") == "split_attack":
+				return "final strike element requires an ordinary multi-hit attack"
 		if combo.has("armor_cost") or combo.has("followup_value"):
 			if combo.count != 2 or not ContentRegistry._positive_number(combo.get("armor_cost")) or not ContentRegistry._positive_number(combo.get("followup_value")): return "invalid armor-paid followup"
 	if combat.has("low_hp_armor"):

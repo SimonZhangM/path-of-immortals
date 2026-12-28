@@ -153,7 +153,7 @@ func _close_parcel_retry(retry: bool) -> void:
 func _process(_delta: float) -> void:
 	if not map._location_active or MapPresentation.transitioning or not map.is_visible_in_tree() or not map.startup_error.is_empty(): return
 	if map.event_state.is_active(): return
-	if map.is_breakthrough_open() or map.is_inventory_open() or map.is_character_open() or map.is_task_open() or map.is_technique_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
+	if map.is_map_panel_open() or map.is_world_map_open() or map.is_system_menu_open() or map.is_save_browser_open() or map.is_exit_open(): return
 	var saved := RiverQuest.story(map.loadout)
 	if not _parcel_deferred and not saved.parcels.is_empty() and saved.active.is_empty() and not RiverQuest.training_notice_pending(map.loadout):
 		if not map.can_save_timed_checkpoint(): return
@@ -339,7 +339,7 @@ func finish(previous: String) -> void:
 		map._try_open_exit(map.travel.current_node_id)
 		return
 	# Dismissed optional visits and blocked exits never reopen in a tight loop.
-	if previous in ["fox_leave","blocked_exit","medicine_missing","jade_missing","doctor_away","bringing_back"] or previous.ends_with("_again"): return
+	if previous in ["fox_call","fox_reminder","fox_leave","blocked_exit","medicine_missing","jade_missing","doctor_away","bringing_back"] or previous.ends_with("_again"): return
 	if try_arrival(map.travel.current_node_id): return
 	# Resuming a pre-move mirror save must not start a new fight on dismissal.
 	if previous == "mirror": return

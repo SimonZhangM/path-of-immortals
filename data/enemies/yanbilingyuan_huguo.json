@@ -3,6 +3,7 @@
   "name": "岩臂灵猿·护果",
   "art_profile": "base.enemy.yanbilingyuan_huguo",
   "cultivation_rank": "base.cultivation.qi_refining",
+  "element": "base.element.earth",
   "cultivation_stage": "中期",
   "max_hp": 104,
   "max_stamina": 55,
@@ -103,10 +104,10 @@
   "presentation": {
     "rank_label": "炼气中期·首领",
     "category_label": "灵兽首领",
-    "description": "守护灵果树的岩臂灵猿，掌捶沉重，岩纹猿皮不断恢复体灵；受伤时护境反击，并取山灵果疗伤。",
+    "description": "守护灵果树的岩臂灵猿，掌捶沉重，岩纹猿皮不断恢复体灵。伤重时掌力骤增，濒危时会取山灵果疗伤。",
     "traits": [
       "厚甲续航",
-      "护境反击"
+      "护境奋起"
     ],
     "battle_background": "res://assets/battle-diecuifeng-yanbilingyuan.webp"
   },

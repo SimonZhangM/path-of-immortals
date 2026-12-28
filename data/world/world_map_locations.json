@@ -83,6 +83,16 @@
     "base.world_location.qinglanshandao": {
       "name": "青岚山道", "map_id": "base.map.quyu.qinglanshandao", "position": [2748, 1628], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
       "map_definition": "res://data/maps/qinglanshandao.json",
+      "interiors": {
+        "base.map.quyu.biluolingyuan": {
+          "name": "碧落灵渊",
+          "map_definition": "res://data/maps/biluolingyuan.json",
+          "picture": "res://assets/map-worldmap-suolue-biluolingyuan.png",
+          "title_image": "res://assets/map-worldmap-title-biluolingyuan.png",
+          "phrase": "悬根照水 · 木脉生辉",
+          "description": "古根自岩顶垂入碧潭，木脉的微光在水下一舒一卷。循泉声望去，泉池上方悬着一滴凝而不落的青露。"
+        }
+      },
       "picture": "res://assets/map-worldmap-suolue-qinglanshandao.webp",
       "region_id": "base.world_region.qinglanshanlu",
       "title_image": "res://assets/map-worldmap-title-qinglanshandao.webp",
@@ -98,6 +108,15 @@
       "title_image": "res://assets/map-worldmap-title-pangenyouku.png",
       "phrase": "水帘藏径 · 老根盘岩",
       "description": "穿过药坡水帘，洞中别有天地。老树的根须沿崖壁垂落，潭水映着幽蓝的晶光。北边的石台上，断枝与粗根围成一座巨巢。"
+    },
+    "base.world_location.tingchaoyuan": {
+      "name": "听潮原", "map_id": "base.map.quyu.tingchaoyuan", "position": [2890, 1790], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,
+      "map_definition": "res://data/maps/tingchaoyuan.json",
+      "region_id": "base.world_region.qinglanshanlu",
+      "picture": "res://assets/map-worldmap-suolue-tingchaoyuan.png",
+      "title_image": "res://assets/map-worldmap-title-tingchaoyuan.png",
+      "phrase": "松下听潮 · 风过平芜",
+      "description": "出了盘根幽窟，草径绕过松丘，通向两片浅滩。沿西北石阶上山，可至青岚山道的古藤洞前。"
     },
     "base.world_location.xiyuanyaopo": {
       "name": "溪源药坡", "map_id": "base.map.quyu.xiyuanyaopo", "position": [2569, 1746], "marker_texture": "res://assets/UI-map-size0.webp", "marker_width": 28,

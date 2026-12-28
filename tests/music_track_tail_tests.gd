@@ -38,6 +38,7 @@ func run() -> void:
 	check(not presentation.validate_music({"music":[definition.music[0], wrong_track]}).is_empty(), "an imported texture cannot pass as a later music track")
 	presentation.enter_map(definition, 0.0)
 	check(presentation.music.playing and presentation.music.stream.get_length() > 1.0, "peak music loads and starts through normal map playback")
+	await check_continuity(presentation, definition)
 	await check_tail(presentation.music, "map playlist")
 	await presentation._uniform_fade(1.0, presentation.music, 0.0)
 	check(is_zero_approx(presentation.music.music_gain) and is_zero_approx(presentation.music.volume_linear), "battle transition reaches silence through the separate gain")
@@ -104,6 +105,7 @@ func run() -> void:
 		"base.map.quyu.wumingjiuci": "battle-bgm3.mp3",
 		"base.map.quyu.qinglanshandao": "battle2.mp3",
 		"base.map.quyu.qinglanzong": "battle-qinglanzong.mp3",
+		"base.map.quyu.tingchaoyuan": "battle-tingchaoyuan.mp3",
 		"base.map.quyu.qingshihewan": "battle.mp3",
 		"": "battle.mp3",
 	}
@@ -118,7 +120,7 @@ func run() -> void:
 		check(regional_audio.music.stream.data == expected.data and regional_audio.music.stream.loop, "regional battle track: " + map_id)
 		regional_audio.play_victory()
 		regional_manager.battle_restarted.emit()
-		check(regional_audio.music.stream.data == expected.data and not regional_audio._victory_started, "restart retains regional battle track: " + map_id)
+		check(regional_audio.music.stream.data == expected.data and not regional_audio._result_started, "restart retains regional battle track: " + map_id)
 		regional_audio.free()
 		regional_manager.free()
 	await create_timer(0.2).timeout
@@ -127,3 +129,25 @@ func run() -> void:
 	FileAccess.open(directory+"validation.json", FileAccess.WRITE).store_string(JSON.stringify(result, "\t"))
 	print("MUSIC TRACK TAIL: "+JSON.stringify(result))
 	quit(1 if failures else 0)
+
+func check_continuity(presentation, peak: Dictionary) -> void:
+	var player: MusicPlayer = presentation.music
+	player.seek(8.0)
+	await create_timer(0.1).timeout
+	var playback := player.get_stream_playback()
+	var position := player.get_playback_position()
+	await presentation.finish_loading_music(peak)
+	check(player.get_stream_playback() == playback and player.get_playback_position() >= position, "same-map reload preserves playback and position")
+	var road: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qinglanshandao.json"))
+	var tracks := preload("res://scripts/map/world_map_catalog.gd").music_for_map(road.id)
+	check(tracks == peak.music, "travel can identify a shared track before loading the destination scene")
+	await presentation.cover_map(Vector2.RIGHT, tracks)
+	check(player.get_stream_playback() == playback and not player.stream_paused and is_equal_approx(player.music_gain, presentation.MUSIC_VOLUME), "shared music plays at full gain under black")
+	check(presentation.map_id == peak.id and player.get_playback_position() > position, "source owns advancing playback until arrival commits")
+	await presentation._reveal_region(road, Vector2.RIGHT)
+	check(presentation.map_id == road.id and player.get_stream_playback() == playback, "destination takes ownership without restarting")
+	var reordered := {"id":"test.mixed", "music":["res://assets/bgm-baishacun.mp3", peak.music[0]]}
+	await presentation.finish_loading_music(reordered)
+	check(player.get_stream_playback() == playback and presentation.track_index == 1, "shared track keeps its new playlist index")
+	presentation.enter_map(peak, 0.0)
+	check(presentation.track_index == 0 and player.get_stream_playback() == playback, "return to single-track map preserves playback")
