@@ -159,6 +159,7 @@ func check_quick_save() -> void:
 		check(q.arrival(clone.state,loc.map_id,loc.point_id)=="" and q.interaction(clone.state,loc.map_id,loc.point_id)=="notice","quick mute and click")
 
 func run() -> void:
+	preload("res://tests/fixtures/legacy_patrol.gd").enable()
 	if not await prepare_street():
 		quit(1)
 		return

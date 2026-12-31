@@ -188,6 +188,11 @@
       "name": "灵石",
       "quantity": 12,
       "icon": "res://assets/UI-player-status-coin.webp"
+    },
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 20
     }
   ],
   "people": [
@@ -203,15 +208,15 @@
   "locations": {
     "gathering": {
       "name": "青石河湾·林间草坡／溪源药坡·岩荫草丛",
-      "image": "res://assets/gamemap-qingshihewan.webp"
+      "map_id": "base.map.quyu.qingshihewan"
     },
     "returning": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-quyu-qingshizhen.png"
+      "map_id": "base.map.quyu.qingshizhen"
     },
     "completed": {
       "name": "青石镇·医馆",
-      "image": "res://assets/map-quyu-qingshizhen.png"
+      "map_id": "base.map.quyu.qingshizhen"
     }
   }
 }

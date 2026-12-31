@@ -28,7 +28,7 @@ func refresh_signs() -> void:
 	var places: Dictionary = OldLampQuest.data.places
 	if map.definition.id==places.falls.map_id:
 		var point: String = places.falls.point_id
-		if OldLampQuest.accepted(map.loadout) and not _falls_exit.is_empty():
+		if (OldLampQuest.accepted(map.loadout) or OldLampQuest.stone_open(map.loadout)) and not _falls_exit.is_empty():
 			map.exits_by_point[point] = _falls_exit
 			map.sign_motion.restore(point)
 		else:
@@ -53,6 +53,11 @@ func _say(key: String) -> bool:
 
 # Actual arrivals/clicks only. Loading a save or entering at N08 must not
 # produce an exit warning; the inherited startup handler resumes scenes only.
+func try_arrival(point_id: String, clicked := false) -> bool:
+	if point_id==OldLampQuest.data.places.falls.point_id and QinglanDepartureQuest.arrival(map.loadout,map.definition.id,point_id).begins_with("fox_falls"):
+		return map.qinglan_departure_controller.try_arrival(point_id,clicked)
+	return super.try_arrival(point_id,clicked)
+
 func interact(point_id: String, clicked: bool) -> bool:
 	if map.event_state.is_active(): return owns_dialogue()
 	if try_arrival(point_id,clicked): return true

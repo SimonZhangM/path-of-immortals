@@ -48,7 +48,7 @@ func run() -> void:
 	OS.delay_msec(150)
 	s.close()
 	var entries := rows(s)
-	check(entries.any(func(r): return r.kind == "main_thread.resumed"), "Recovery logged")
+	check(entries.any(func(r): return r.kind == "main_thread.resumed" and r.fields.get("peak_gap_ms", 0) >= s.stall_ms), "Recovery preserves the preceding stall duration")
 	check(entries.any(func(r): return r.kind == "operation.end" and r.fields.operation == op and r.fields.elapsed_ms >= 0), "Operation correlation and duration")
 	check(entries.any(func(r): return r.kind == "operation.failed" and r.fields.error == "expected_failure"), "Failure reason recorded")
 	check(read_state(s).status == "closed", "Normal shutdown marked closed")

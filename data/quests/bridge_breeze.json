@@ -1,0 +1,798 @@
+{
+  "quests": {
+    "quest.main.qiaoshangfengliang": {
+      "category": "inheritance",
+      "title": "桥上风凉",
+      "gate": "after_ali_return",
+      "accepted_location": "无名旧祠·上殿平台",
+      "summary": "走到上殿平台，阿璃让我抬头。石门上有一格亮了。它好像在等我怀里这面古镜答话。",
+      "final": "welcome",
+      "people": [
+        {
+          "name": "阿璃",
+          "portrait": "res://assets/ui-portrait-npc-ali-human-lianqi-zhuji.png",
+          "portrait_region": [
+            0,
+            0,
+            502,
+            502
+          ],
+          "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+        }
+      ],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 30
+        }
+      ],
+      "scenes": {
+        "platform": {
+          "location": {
+            "map_id": "base.map.quyu.wumingjiuci",
+            "point_id": "base.map.quyu.wumingjiuci.point.n22"
+          },
+          "requires": [],
+          "objective": "",
+          "lines": [
+            "走在前头的阿璃忽然停了。她抬手往上一指。",
+            "那扇门上，刚才有块地方亮了一下。",
+            "（石门正中，圆盘外一圈凹槽积满了灰。你仰头看了半晌，没见什么异样。）",
+            "咦？怎么跑到你身上来了？",
+            "（衣襟里透出一点绿。你取出古镜，揭开包布。镜背上那线淡青，从缺口一路亮到你指间。）",
+            "镜上的光一歇，石门上便有一格凹槽泛起绿光。等那一格暗下去，手里的铜镜又亮了。",
+            "你一句，我一句的……它们说什么呢？",
+            "走近些瞧瞧。"
+          ],
+          "line_speakers": [
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu"
+          ],
+          "hide_objective": true
+        },
+        "door": {
+          "location": {
+            "map_id": "base.map.quyu.wumingjiuci",
+            "point_id": "base.map.quyu.wumingjiuci.point.n23"
+          },
+          "requires": [
+            "platform"
+          ],
+          "objective": "走近那扇石门",
+          "story_target": true,
+          "illustration": {
+            "image": "res://assets/map-event-qiaoshangfengliang-1.png",
+            "start_line": 4,
+            "end_line": 7
+          },
+          "lines": [
+            "（门缝细得连指甲也探不进去。你刚想找找门上有没有机关，脚下忽然一震。）",
+            "镜里一道绿光落在门心。那一格凹槽亮了，这回，手里的光也一直亮着。",
+            "石缝里簌簌地落下灰来。两扇厚重的石门贴着地面，缓缓向里转去。",
+            "门后漆黑。手里的古镜却映出了一片天光。",
+            "风从门里吹出来，镜上的天光随之一展，铺成一道光幕。隔着那层薄薄的光，你看见几级石阶，斜斜地往上去。",
+            "你看，台阶上还有片叶子。",
+            "她话音刚落，那片枯叶便打着旋儿穿过光幕，落到了你们脚边。",
+            "（你把古镜裹好，收回怀里。才空出手，阿璃已经牵住了你。）",
+            "走，咱们上去瞧瞧。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.narrator",
+            "base.narrator",
+            "base.narrator",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.ali"
+          ],
+          "variants": {
+            "pushed": {
+              "line_overrides": {
+                "0": "上回来，我两只手使足了劲，也没能推开一道缝。"
+              }
+            }
+          }
+        },
+        "arch": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n02"
+          },
+          "requires": [
+            "door"
+          ],
+          "objective": "和阿璃过桥，看看园子里有没有人",
+          "story_target": true,
+          "arch_route": {
+            "route_id": "base.map.quyu.dongtian.route.r01",
+            "steps": 0.2127,
+            "crest": 0.5615,
+            "crest_line": 2
+          },
+          "illustration": {
+            "image": "res://assets/map-event-qiaoshangfengliang-2.png",
+            "start_line": 9,
+            "end_line": 15
+          },
+          "lines": [
+            "（才上了几级石阶，阿璃就松开手，先你两步登上了桥顶。她忽然停住了。）",
+            "快上来！",
+            "（你赶到她身边，也愣住了。）",
+            "（山腹里竟藏着这么大一座园子。白墙顺着山势层层叠上去，飞檐从墙后挑出来，一直排到日光照不到的地方。）",
+            "从桥上望过去，几座院子的门都敞着。院里院外，满树的枯枝，连一片绿叶也没有。",
+            "我还当门后头，顶多有间石室……",
+            "你往底下看。咱们脚底下……从前是个湖吧？",
+            "湖底干裂的泥地上，几支枯荷还立着。书亭前的小码头高架在半空，底下一排木桩上，都有道齐平的白印子。",
+            "嗯。水能漫到那儿。瞧，远处那道弯弯的栈桥底下也有。",
+            "（阿璃眯起眼，伸手指着栈桥木栏上的灯，一盏盏数了起来。）",
+            "……四，五，六。光这边就这么多盏灯。要是全点起来，得多好看呀。",
+            "那你可少数了一半。",
+            "哪儿还有？",
+            "水里呀。我们村的渔船一到晚上，船头点一盏，水里就跟着亮一盏。",
+            "（阿璃趴在石栏上，低头看了看。她伸出一根手指，在底下画了个弯。）",
+            "那咱们脚底下，还有一座倒过来的桥呢。",
+            "忽然，底下书亭的白帘子动了一下。",
+            "请问，有人在吗？",
+            "隔了一会儿，山壁把最后两个字送了回来。……在吗？",
+            "亭子里有人吗——",
+            "风停了，帘子垂了下去。书案后头空无一人。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.ali",
+            "base.narrator"
+          ]
+        },
+        "court": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n03"
+          },
+          "requires": [
+            "arch"
+          ],
+          "objective": "沿屋后的小路走到主殿前庭",
+          "story_target": true,
+          "illustration": {
+            "image": "res://assets/map-event-qiaoshangfengliang-3.png",
+            "start_line": 17,
+            "end_line": 21
+          },
+          "lines": [
+            "有人在家吗——我们从祠堂那边来的！",
+            "（她偏着头，一直走到屋子的另一头才停下来。）",
+            "……连只鸟都没惊起来。",
+            "前头院门也开着。再往那边瞧瞧吧。",
+            "从这里望下去，湖岸边围着一小块黄土地。里头有木桩、吊环，还有三只挨在一块儿的木圈。",
+            "圈儿扎得这么矮，给谁钻的？",
+            "给我这样的呀。",
+            "（她伸出两只手，比了个圈。比到一半，摸了摸自己的耳朵。）",
+            "……先前那样的。",
+            "那你能钻几个？",
+            "三个。一口气就过去了。你瞧，过了木圈还能跳上那边的小木台！",
+            "（她比划着给你看。手指划过木圈旁的老树，你却多瞧了那树两眼。树干齐腰高便分了杈。）",
+            "怎么啦？",
+            "先前在潭边，镜子里也有这么棵树，开着白花。树底下有几级石阶，一直通到水里。",
+            "你瞧见水里那只手的地方？",
+            "嗯。隔得远，瞧不清这棵树底下有没有石阶。",
+            "等它开了花，咱们再去认认。",
+            "台阶口的石栏内侧，靠着一条旧长凳。阿璃掸了掸灰，才一坐下，身子就往一头溜。",
+            "哎，哎——",
+            "（你忙扶住她。她一只手还紧紧扒着凳沿。）",
+            "这凳子怎么是歪的呀？",
+            "兴许是咱们脚底下这块地歪了。",
+            "阿璃捡了颗圆溜溜的树籽，搁在石板上。树籽纹丝不动。她又将树籽往凳面上一放。",
+            "咕噜噜。树籽一路滚到你手心里。",
+            "这下可不能赖人家石板了吧？",
+            "（你们把长凳翻过来。果然，一头的两条腿短了一截。四只凳脚上各刻着一尾小鱼，连短的那两只，鱼尾巴也都好好的。）",
+            "还真是特意做成这样的。谁坐得住呀？",
+            "（你们刚把长凳放回原处，忽然听见「嗒」的一声。阿璃低头看了看你的手。）",
+            "（你摊开手。树籽还在。阿璃把它捏了过去，正要再试，忽然转过身望向阶下。）",
+            "又响了。在下面。",
+            "顺着长阶往下望，阶脚就是一座小石桥。桥那头的六角小亭里，圆桌上还摆着一套茶具。",
+            "走，咱们下去看看。"
+          ],
+          "line_speakers": [
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu"
+          ]
+        },
+        "bloom": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n04"
+          },
+          "requires": [
+            "court"
+          ],
+          "objective": "顺着石阶下去看看",
+          "story_target": true,
+          "illustration": {
+            "image": "res://assets/map-event-qiaoshangfengliang-4.png",
+            "start_line": 3,
+            "end_line": 4
+          },
+          "lines": [
+            "（你一脚踏下最后一级石阶，怀里蓦地一热。一缕碧光已经透过衣襟，落在脚边的石缝里。）",
+            "快看，底下那条根！",
+            "岩坎上一条老根压在大石底下。碧光一碰，它便动了动。嗒，又一颗小石子滚进了干沟。",
+            "（你取出古镜。包布才揭开一角，万千缕碧光便从镜缘的缺口奔涌而出，将阿璃的头发掀得向后一扬。）",
+            "是潭里的木灵气！这回往外跑了！",
+            "碧光越过桥栏，直落桥底。乱石间先亮起细细的一线，忽然分成无数条，沿着干涸的水道，朝整座园子铺了开去。"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator"
+          ],
+          "revival_after_line": 4,
+          "continues_to": "memory"
+        },
+        "memory": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n04"
+          },
+          "requires": [
+            "bloom"
+          ],
+          "objective": "",
+          "hide_objective": true,
+          "illustration": {
+            "pages": [
+              {
+                "line": 6,
+                "end_line": 7,
+                "image": "res://assets/map-event-qiaoshangfengliang-5.png"
+              },
+              {
+                "line": 11,
+                "end_line": 13,
+                "image": "res://assets/map-event-qiaoshangfengliang-6a.png"
+              },
+              {
+                "line": 14,
+                "end_line": 19,
+                "image": "res://assets/map-event-qiaoshangfengliang-6b.png"
+              },
+              {
+                "line": 20,
+                "end_line": 24,
+                "image": "res://assets/map-event-qiaoshangfengliang-6c.png"
+              },
+              {
+                "line": 37,
+                "end_line": 38,
+                "image": "res://assets/map-event-qiaoshangfengliang-7c.png"
+              },
+              {
+                "line": 39,
+                "end_line": 39,
+                "image": "res://assets/map-event-qiaoshangfengliang-7d.png"
+              },
+              {
+                "line": 40,
+                "end_line": 49,
+                "image": "res://assets/map-event-qiaoshangfengliang-8a.png"
+              },
+              {
+                "line": 50,
+                "end_line": 53,
+                "image": "res://assets/map-event-qiaoshangfengliang-9.png",
+                "transition": "mirror_ripple"
+              }
+            ],
+            "resume_line": 54
+          },
+          "lines": [
+            "脚边传来极细的一声轻响。桥砖缝里，一小片蜷着的叶子，顶起了压在头上的碎石屑。",
+            "又是一声。接着，脚底下、石阶旁、湖对岸……四面八方都响了起来。密密匝匝，像有一场雨从地底往天上落。",
+            "刚才咱们走过的那条路……快看！",
+            "石阶两边先冒出一层细绒绒的青苔。绿意越过前庭，沿着屋后的岩壁一路攀上去。大桥那头，光秃秃的枝桠上，一树嫩叶迎着天光舒展开来。",
+            "绿意沿着围栏绕过那片黄土地。木圈旁，那棵分杈的老树开花了。起先只有零星几朵，转眼便白了满树。",
+            "咦？有东西在挠我。",
+            "阿璃松开攥着树籽的手。籽壳裂了一道口，细细的白根在她掌心里打了个弯，两瓣嫩叶从指缝间探了出来。",
+            "（她小心地把手捧到你跟前。你又闻到了那股清香。木虬说起那年春水时，潭上也是这个味道。）",
+            "碧光渐收。茶亭边的桃花开得正盛，几片花瓣飘下去，落在了开裂的湖床上。",
+            "阿璃拨开石栏旁的松土，把小芽栽了进去。她伏在栏杆上，往桥下看了好一会儿。",
+            "我还当底下那座桥也要回来了呢。",
+            "（你在石栏上摊开包布。古镜才搁上去，镜子里忽然亮起一盏灯。）",
+            "（那盏灯在晃。一圈细纹漾过来，灯火碎成了好几片。）",
+            "（你这才看清。镜子里亮起来的，是水底下那盏。）",
+            "（一片粉白的花瓣打着旋落在镜中。你循着花瓣抬头，满树桃花扑面而来。）",
+            "（灯火从脚下一路弯到对岸。水里果真还有一座桥，桥下倒悬着一整座开满花的园子。）",
+            "飞瀑从高处一层层跌下来，水沫溅上桥栏。远处草地上，一团雪白的小东西嗖地连钻了三只木圈。",
+            "（你下意识往身旁一指。）",
+            "阿璃，你瞧！一口气钻了三个！",
+            "都喊第三遍了！那边写字的，还吃不吃饭呀？",
+            "（你一怔。身边不见阿璃。六角亭里坐满了人，有人端菜，有人拿着筷子，隔湖指着对面的书亭。）",
+            "书亭里那人头也没抬，随手折了只纸鹤，往外一送。纸鹤贴着水面飞来，落在一只空碗边，张开了嘴。",
+            "就差两行！",
+            "上回也是两行。去，把他的笔叼来。",
+            "满亭的人笑起来。纸鹤当真掉头飞了回去。对岸那人慌忙把笔往袖里一藏。",
+            "哎，还站着干什么？过来坐呀！",
+            "小桥头，一个挽着袖子的汉子往旁边挪了挪，笑着拍了拍身边的空位。",
+            "你……看得见我？",
+            "给你占了半天，再不来，可叫人坐了啊。",
+            "（你刚要道谢，一个背着竹篓的少年便从你身旁挤了过去，一屁股坐在了那儿。）",
+            "可累死我了。还有饭吗？",
+            "（少年卸下竹篓，接过汉子递来的饭。你这才瞧见，凳脚上刻着两尾眼熟的小鱼。）",
+            "（原来这条长凳就该摆在桥头。地上有点斜，短腿朝着桥顶，凳面恰好是平的。）",
+            "这位大哥，能不能跟你打听个事？这园子叫什么名字？",
+            "汉子低头剥着一只笋。薄薄的笋衣一片片落进篓里。他始终没抬头。",
+            "小兄弟，你听得见我说话吗？",
+            "（少年忽然放下碗，朝你这边挥起了筷子。你顺着他的目光，回过头去。）",
+            "来时那座大桥上，先露出了一顶湿淋淋的斗笠。",
+            "回来啦！",
+            "一个背剑的姑娘摘下斗笠，朝这边用力挥了两下。帽檐上的雨水甩了她一脸。",
+            "亭里的人端着碗，三三两两地迎了过来。等姑娘走到小桥头，石栏边的长凳上早挤满了人。还有人端着一锅热汤，正冲她笑。",
+            "我捎过信了呀。路上雨大，叫你们别等我。",
+            "谁等你了？你瞧，我都吃第二碗了。",
+            "好好的亭子不坐，怎么连锅都端到桥头来了？",
+            "桥上风凉，坐这儿正好。",
+            "上回下雪，你也是这么说的。",
+            "少年噗嗤一声笑了。众人往两头挪了挪，长凳正中竟又空出个地方来。",
+            "有人接过了她背上的剑，有人拿走了湿斗笠。她才坐下，一碗热腾腾的汤已经搁到了手里。",
+            "湖对面，纸鹤衔着一支笔，摇摇晃晃地飞了过来。后头追着个人，踏得满湖都是水花。",
+            "（姑娘端着汤碗，笑着又往旁边挪了挪。你也跟着笑了，下意识地往身旁看了一眼。）",
+            "轰隆——！",
+            "（碎石噼里啪啦地落进桥下。眼前一晃，阿璃沾了灰的衣袖正挡在你额前。越过她的肩头，能看见一大片干裂的湖底。）",
+            "小哥哥！听得见我说话吗？",
+            "听得见。阿璃，我听得见。",
+            "（她这才放下挡在你额前的手。另一只手还紧紧拽着你的袖子。）",
+            "吓死我了。都喊了你好几声了，那么大块石头滚下来，你还在这儿笑！",
+            "岩坎上，那条老根已长得比手臂还粗，将压在上头的大石拱进了干沟。四下渐渐静了下来。",
+            "有没有砸着你？我看看。",
+            "（她摇摇头，倒把你从头到脚看了一遍，才松开手。石栏上的古镜又只映着一角山岩了。）",
+            "刚才你喊我看，说一口气钻了三个……是那几只木圈吗？",
+            "嗯。有只雪白的小家伙，跟你说的一样，一溜烟就过去了。",
+            "那……水里那座桥呢？",
+            "也在。水正好漫到那道白印子。岸上有多少盏灯，底下就有多少盏。",
+            "还有咱们在上头试过的那条凳子。你瞧，往这儿一摆，短腿朝着桥顶，坐上去就稳当了。",
+            "你坐过啦？",
+            "差一点儿。",
+            "（你把古镜裹好，收回怀里。阿璃还在等你往下说。）",
+            "走，咱们去那座小亭里坐坐。我慢慢讲给你听。"
+          ],
+          "line_speakers": [
+            "base.narrator",
+            "base.narrator",
+            "base.npc.ali",
+            "base.narrator",
+            "base.narrator",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.garden_memory.company",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.garden_memory.crane",
+            "base.npc.garden_memory.company",
+            "base.narrator",
+            "base.npc.garden_memory.sleeves",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.garden_memory.sleeves",
+            "base.map_player.chen_yu",
+            "base.npc.garden_memory.boy",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.garden_memory.boy",
+            "base.narrator",
+            "base.narrator",
+            "base.npc.garden_memory.swordswoman",
+            "base.npc.garden_memory.sleeves",
+            "base.npc.garden_memory.swordswoman",
+            "base.npc.garden_memory.sleeves",
+            "base.npc.garden_memory.swordswoman",
+            "base.narrator",
+            "base.narrator",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ],
+          "female_lines": {
+            "52": "小姐姐！听得见我说话吗？"
+          },
+          "memories": {
+            "shield": {
+              "chat": "base.map_event.ali.stone",
+              "at": 58,
+              "replace": 1,
+              "lines": [
+                "（她摇摇头，倒把你从头到脚看了一遍，才松开手。）",
+                "你明明躲得开，怎么还拿胳膊替我挡？",
+                "那天在山道上，你不也躲得开吗？",
+                "（你一时没接上话。阿璃替你掸了掸左边的衣袖。你也伸出手，拂去了她耳尖上的一点灰。）",
+                "（石栏上的古镜又只映着一角山岩了。）"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.npc.ali",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu"
+              ],
+              "female_lines": {
+                "1": "（你托起她的胳膊。）疼不疼？你明明躲得开的呀。"
+              }
+            }
+          }
+        },
+        "pavilion": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n05"
+          },
+          "requires": [
+            "memory"
+          ],
+          "objective": "和阿璃去湖心小亭坐坐",
+          "story_target": true,
+          "illustration": {
+            "pages": [
+              {
+                "line": 3,
+                "end_line": 6,
+                "image": "res://assets/map-event-qiaoshangfengliang-10a.png"
+              },
+              {
+                "line": 34,
+                "end_line": 37,
+                "image": "res://assets/map-event-qiaoshangfengliang-10b.png"
+              },
+              {
+                "line": 46,
+                "end_line": 46,
+                "image": "res://assets/map-event-qiaoshangfengliang-11a.png"
+              },
+              {
+                "line": 47,
+                "end_line": 49,
+                "image": "res://assets/map-event-qiaoshangfengliang-11b.png"
+              },
+              {
+                "line": 50,
+                "end_line": 52,
+                "image": "res://assets/map-event-qiaoshangfengliang-11c.png"
+              }
+            ],
+            "resume_line": 53
+          },
+          "lines": [
+            "（一路上，你给她讲了纸鹤叼笔的事。讲到长凳上的空位原是给那背篓少年留的，阿璃笑得趴在了茶桌上。）",
+            "你真打算坐过去呀？",
+            "是啊。幸好那小兄弟腿脚比我快。",
+            "阿璃往旁边挪了挪，用袖子拂去身边的浮灰，抬头朝你招手。",
+            "来，你坐这儿。",
+            "（你回头看了一眼。）",
+            "别看啦，这回叫的就是你。😊",
+            "（你挨着她坐下。风把桌上那瓣桃花一直吹到她手边。她伸出一根手指，轻轻按住了。）",
+            "你刚才站在桥上笑，就是笑这个呀？",
+            "我笑那只纸鹤呢。大伙儿正挤在桥头吃饭，它真把笔叼回来了。",
+            "亭子里这么宽敞，怎么都挤到桥头去吃呀？",
+            "巧了，那个冒雨赶回来的姑娘，问的也是这句话。",
+            "（你指给她看，那顶斗笠是从哪儿冒出来的，大伙儿又是怎么端着碗在桥头等人的。说到那句「桥上风凉」，你把那汉子一本正经的神气学了个十足。）",
+            "这话她也信呀？",
+            "她说，上回下雪，你也是这么说的。",
+            "（阿璃笑了。笑着笑着，她从亭柱旁探出身子，朝来时的路望去。）",
+            "我知道他们为什么要坐桥头了。你瞧，坐在这儿，叫这根柱子一挡，只看得见半座大桥。",
+            "（你也侧过身去，正巧跟她碰了下脑袋。）",
+            "方才我一边笑，一边还往旁边看了一眼。",
+            "还惦记着那个空位呀？",
+            "找你呢。",
+            "瞧见什么好玩的，我都想叫你看。回了好几次头，你都不在。",
+            "（阿璃低下头，指尖又捏住了你的袖口。）",
+            "我也找了你好一会儿。",
+            "我不就站在你跟前吗？",
+            "嗯。明明都抓着你了，怎么喊也喊不回来。",
+            "（她还捏着那一小截衣袖。你陪她静静地坐了一会儿。风掀起白帘，露出木圈旁那棵开满白花的老树。）",
+            "阿璃，咱们把这园子修好吧。",
+            "先把湖水引回来。等天黑了，把沿湖的灯都点上，咱们再数一遍。",
+            "那你数岸上的，我数水里的。",
+            "往后在外头交了朋友，就请他们来坐坐。谁要是舍不得走，咱们就给他收拾间屋子。",
+            "我也能请人来吗？",
+            "当然。想请谁呀？",
+            "还没想好呢。就是以后遇上合得来的人，我也能跟人家说……",
+            "（她坐直了些，转过身来，煞有介事地朝你一笑。）",
+            "明儿有空吗？来我家坐坐呀。",
+            "好啊。你家在哪儿？",
+            "（她指了指脚下。你们俩一齐笑了起来。）",
+            "（你提起空茶壶，晃了晃。）看来咱们家得赶紧找水了。来了客人，总得有口茶喝吧？",
+            "我陪你去找。水从石头底下流过去，声音再小我也听得见。",
+            "这湖干了也不知多久了。万一得找上好几年呢？",
+            "那我就陪你找好几年呀。",
+            "她把桌上的两只茶盏挨着摆好，忽然朝大桥那边看了一眼。",
+            "有件事，咱们今天就能试试。",
+            "你在家等我一会儿。先别跟来啊。",
+            "她提起裙摆跑出了小亭。没一会儿，那抹浅青就从大桥上一闪，隐到了桥的另一头。",
+            "（你还在回味她那句「在家等我」，一抬头，偏又叫那根亭柱挡住了。你赶紧往旁边挪了挪。）",
+            "等了一会儿，桥顶上冒出两只棕色的耳朵尖。",
+            "有人在家吗——",
+            "在呢！阿璃，回来啦？",
+            "那对耳朵倏地竖了起来。阿璃从桥那头探出身子，使劲朝你挥手。",
+            "我回来啦——",
+            "（她提起裙摆就要往下跑。你已经站了起来。）",
+            "阿璃，等我一下！"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.narrator",
+            "base.npc.ali",
+            "base.npc.ali",
+            "base.narrator",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.narrator",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ],
+          "reply_line": 48,
+          "reply_label": "在呢！阿璃，回来啦？"
+        },
+        "welcome": {
+          "location": {
+            "map_id": "base.map.quyu.dongtian",
+            "point_id": "base.map.quyu.dongtian.point.n02"
+          },
+          "requires": [
+            "pavilion"
+          ],
+          "objective": "到大桥上去接阿璃",
+          "story_target": true,
+          "illustration": {
+            "image": "res://assets/map-event-qiaoshangfengliang-12a.png",
+            "start_line": 10,
+            "end_line": 12,
+            "female_image": "res://assets/map-event-qiaoshangfengliang-12b.png"
+          },
+          "lines": [
+            "（你才走上桥，阿璃就迎了两步。她还在笑。）",
+            "我刚才在那头都想好了。等你一答应，我就慢慢走回来，一路走，一路朝你挥手。",
+            "慢慢走？你差点儿从桥上跑下来了。",
+            "谁叫你还喊了我的名字呀。一听见你喊「阿璃」，我就想跑过去了。",
+            "（她忽然把手往身后一背，清了清嗓子。）",
+            "好好的亭子不坐，怎么跑到桥上来啦？",
+            "桥上风凉。",
+            "（阿璃扑哧一声笑了。过了一会儿，她又仰起脸看你。）",
+            "这句是学他的。那你呢？",
+            "我来接你回家呀。",
+            "（你轻轻牵起阿璃的手。她抬眼看你，脸颊微微一红，忙转过头去看桥下。嘴角却悄悄翘了起来。）",
+            "（你在她掌心里轻轻点了两下。片刻后，她也回了两下，慢慢握紧了你的手。）",
+            "（桥上的风果然有些凉。两只手拢在一起，暖烘烘的。）"
+          ],
+          "line_speakers": [
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.npc.ali",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu",
+            "base.map_player.chen_yu"
+          ],
+          "female_lines": {
+            "10": "（你轻轻牵起阿璃的手。她抿着嘴笑，往你身边挨了挨，肩膀轻轻碰了碰你的肩膀。）"
+          }
+        }
+      },
+      "garden_summary": "石门开了。阿璃牵着我穿过光幕，眼前竟有一座荒了许久的园子。",
+      "revived_summary": "阿璃认出了潭里的木灵气。绿意从小桥边漫开，转眼间，满园枯枝都生出了新叶。",
+      "revival": {
+        "texture": "res://assets/map-quyu-dongtian-muling.png",
+        "music": ["res://assets/bgm-qiyundongtian-2.mp3"],
+        "duration": 4.2,
+        "feather": 330,
+        "world_card": {
+          "picture": "res://assets/map-worldmap-suolue-dongtian-muling.png",
+          "phrase": "木气回春 · 空庭花开",
+          "description": "藤蔓垂过石壁，老树开了满枝白花。桥下的湖床仍旧干裂，风一吹，花瓣便落到当年的水道里。"
+        }
+      },
+      "water_stage": {
+        "title_image": "res://assets/map-title-dongtian-shuiling-complete.png"
+      },
+      "pavilion_summary": "镜里那条长凳上的空位，原来是留给别人的。阿璃还等着听我讲下去。",
+      "welcome_summary": "阿璃已经跑到大桥上去了。我也想试试，站在桥上接一个人回家。"
+    }
+  },
+  "speakers": {
+    "base.npc.garden_memory.company": {
+      "name": "亭里的人",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.garden_memory.crane": {
+      "name": "纸鹤",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.garden_memory.sleeves": {
+      "name": "挽袖人",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.garden_memory.boy": {
+      "name": "背篓少年",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.npc.garden_memory.swordswoman": {
+      "name": "背剑姑娘",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    }
+  }
+}

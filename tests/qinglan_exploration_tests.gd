@@ -285,12 +285,17 @@ func run() -> void:
 	var cover: ColorRect = map.get_node_or_null("ResidenceOvernight")
 	check(is_instance_valid(cover) and is_equal_approx(cover.modulate.a,1.0) and cover.get_child_count()==1 and cover.get_child(0).text=="次日清晨","morning caption on black")
 	check(WorldCalendar.current_day(map.loadout.calendar)==evening+1 and Departure.story(map.loadout).letters_day==evening,"exactly one day at full black")
-	check(WorldCalendar.current_day(disk().calendar)==evening+1 and "letters" in disk().quests[Departure.ID].done,"one save contains both dawn and completion")
+	check(WorldCalendar.current_day(disk().calendar)==evening+1 and disk().quests[Departure.ID].reward_pending and "letters" not in disk().quests[Departure.ID].done,"dawn is saved together with the pending experience")
 	if DisplayServer.get_name()!="headless":
 		await RenderingServer.frame_post_draw
 		check(root.get_texture().get_image().save_png(output+"/05-dawn.png")==OK,"saved dawn")
 	await create_timer(1.6).timeout
-	check(not controller.document.visible and not map.event_state.is_active(),"demo ending notice dismisses cleanly")
+	check(not controller.document.visible and map.reward_dialog.visible and map.reward_dialog.card.entry.quantity==50 and map.travel.paused,"the dawn reward awaits confirmation")
+	check(MapLoadoutStore.load_into(map.loadout,path).is_empty() and map.loadout.growth==baseline.growth,"loading dawn does not grant experience")
+	map._accept_reward()
+	check(not map.event_state.is_active() and WorldCalendar.current_day(map.loadout.calendar)==evening+1,"confirm without spending another day")
+	check("letters" in disk().quests[Departure.ID].done and disk().growth.experience==baseline.growth.experience+50,"one save for completion and experience")
+	check(disk().narrative.chronicles["base.chronicle.two_letters"].completed_day==evening,"the chronicle preserves the date the letters were written")
 	check(not map.has_node("ResidenceOvernight") and not map.travel.paused and map.travel.current_node_id==HOUSE and map.travel.mode=="idle","awake at the residence")
 	var sign: Sprite2D = map.mountain_side_controller.signs.entries[HOUSE].overlay
 	check(is_instance_valid(sign) and sign.visible and sign.get_meta("optional",false),"yellow Shen visit sign replaces the main sign")
@@ -301,7 +306,7 @@ func run() -> void:
 	check(map.loadout.narrative.flags.get(Departure.COMPLETED_FLAG,false),"prologue completed fact")
 	check(Departure.marker_points(map.loadout,SECT).is_empty() and QuestTracking.targets(Departure.display_entry(map.loadout,{})).is_empty(),"completion clears markers and objectives")
 	check(not map.qinglan_departure_controller.try_arrival(HOUSE),"letters do not replay")
-	check(map.loadout.growth==baseline.growth and map.loadout.snapshot().owned_units==baseline.owned_units and map.loadout.spirit_stones==baseline.spirit_stones,"story night leaves growth, inventory and currency intact")
+	check(map.loadout.growth==baseline.growth.merged({"experience":baseline.growth.experience+50},true) and map.loadout.snapshot().owned_units==baseline.owned_units and map.loadout.spirit_stones==baseline.spirit_stones,"completion adds only quest experience")
 	for id: String in baseline.quests:
 		if id!=Departure.ID: check(map.loadout.quests[id]==baseline.quests[id],"other quest remains "+id)
 	check(map.loadout.narrative.npcs==baseline.narrative.npcs,"remote NPC knowledge unchanged")

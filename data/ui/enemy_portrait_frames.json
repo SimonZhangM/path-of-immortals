@@ -1,0 +1,60 @@
+{
+  "base.cultivation.mortal": {
+    "base.element.none": "res://assets/UI-monster-fanren-portraitframe.webp"
+  },
+  "base.cultivation.qi_refining": {
+    "boss_crest": "res://assets/UI-monster-lianqi-bosscrest.png",
+    "base.element.none": "res://assets/UI-monster-lianqi-none-portraitframe.png",
+    "base.element.metal": "res://assets/UI-monster-lianqi-jin-portraitframe.png",
+    "base.element.wood": "res://assets/UI-monster-lianqi-mu-portraitframe.png",
+    "base.element.water": "res://assets/UI-monster-lianqi-shui-portraitframe.png",
+    "base.element.fire": "res://assets/UI-monster-lianqi-huo-portraitframe.png",
+    "base.element.earth": "res://assets/UI-monster-lianqi-tu-portraitframe.png",
+    "base.element.wind": "res://assets/UI-monster-lianqi-feng-portraitframe.png",
+    "base.element.thunder": "res://assets/UI-monster-lianqi-lei-portraitframe.png"
+  },
+  "base.cultivation.foundation": {
+    "boss_crest": "res://assets/UI-monster-zhuji-bosscrest.png",
+    "base.element.none": "res://assets/UI-monster-zhuji-none-portraitframe.png",
+    "base.element.metal": "res://assets/UI-monster-zhuji-jin-portraitframe.png",
+    "base.element.wood": "res://assets/UI-monster-zhuji-mu-portraitframe.png",
+    "base.element.water": "res://assets/UI-monster-zhuji-shui-portraitframe.png",
+    "base.element.fire": "res://assets/UI-monster-zhuji-huo-portraitframe.png",
+    "base.element.earth": "res://assets/UI-monster-zhuji-tu-portraitframe.png",
+    "base.element.wind": "res://assets/UI-monster-zhuji-feng-portraitframe.png",
+    "base.element.thunder": "res://assets/UI-monster-zhuji-lei-portraitframe.png"
+  },
+  "base.cultivation.golden_core": {
+    "boss_crest": "res://assets/UI-monster-jiedan-bosscrest.png",
+    "base.element.none": "res://assets/UI-monster-jiedan-none-portraitframe.png",
+    "base.element.metal": "res://assets/UI-monster-jiedan-jin-portraitframe.png",
+    "base.element.wood": "res://assets/UI-monster-jiedan-mu-portraitframe.png",
+    "base.element.water": "res://assets/UI-monster-jiedan-shui-portraitframe.png",
+    "base.element.fire": "res://assets/UI-monster-jiedan-huo-portraitframe.png",
+    "base.element.earth": "res://assets/UI-monster-jiedan-tu-portraitframe.png",
+    "base.element.wind": "res://assets/UI-monster-jiedan-feng-portraitframe.png",
+    "base.element.thunder": "res://assets/UI-monster-jiedan-lei-portraitframe.png"
+  },
+  "base.cultivation.nascent_soul": {
+    "boss_crest": "res://assets/UI-monster-yuanying-bosscrest.png",
+    "base.element.none": "res://assets/UI-monster-yuanying-none-portraitframe.png",
+    "base.element.metal": "res://assets/UI-monster-yuanying-jin-portraitframe.png",
+    "base.element.wood": "res://assets/UI-monster-yuanying-mu-portraitframe.png",
+    "base.element.water": "res://assets/UI-monster-yuanying-shui-portraitframe.png",
+    "base.element.fire": "res://assets/UI-monster-yuanying-huo-portraitframe.png",
+    "base.element.earth": "res://assets/UI-monster-yuanying-tu-portraitframe.png",
+    "base.element.wind": "res://assets/UI-monster-yuanying-feng-portraitframe.png",
+    "base.element.thunder": "res://assets/UI-monster-yuanying-lei-portraitframe.png"
+  },
+  "base.cultivation.spirit_transformation": {
+    "boss_crest": "res://assets/UI-monster-huashen-bosscrest.png",
+    "base.element.none": "res://assets/UI-monster-huashen-none-portraitframe.png",
+    "base.element.metal": "res://assets/UI-monster-huashen-jin-portraitframe.png",
+    "base.element.wood": "res://assets/UI-monster-huashen-mu-portraitframe.png",
+    "base.element.water": "res://assets/UI-monster-huashen-shui-portraitframe.png",
+    "base.element.fire": "res://assets/UI-monster-huashen-huo-portraitframe.png",
+    "base.element.earth": "res://assets/UI-monster-huashen-tu-portraitframe.png",
+    "base.element.wind": "res://assets/UI-monster-huashen-feng-portraitframe.png",
+    "base.element.thunder": "res://assets/UI-monster-huashen-lei-portraitframe.png"
+  }
+}

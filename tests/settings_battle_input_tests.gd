@@ -109,6 +109,12 @@ func run() -> void:
 	check(manager.simulation.state.phase==GameState.Phase.BATTLE, "new battle pause key starts preparation")
 	manager._unhandled_key_input(key(KEY_P))
 	check(manager.simulation.clock.paused, "new battle pause key toggles real pause")
+	settings.apply_values({"background_pause": true}, false)
+	settings.set_application_focus(false)
+	check(paused and manager.simulation.clock.paused, "background pause coexists with manual battle pause")
+	settings.set_application_focus(true)
+	check(not paused and manager.simulation.clock.paused and AudioServer.is_bus_mute(0), "return leaves a manual battle pause and existing mute intact")
+	settings.apply_values({"background_pause": false}, false)
 	await create_timer(3.2, true, false, true).timeout
 	check(Engine.max_fps == 30 and manager.simulation.clock.paused, "paused battle lets the activity hold expire")
 	var view := WorldMap.new()

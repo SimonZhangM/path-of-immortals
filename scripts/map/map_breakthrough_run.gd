@@ -318,10 +318,13 @@ func cooldown_snapshot() -> Dictionary:
 	var sim: CultivationTraining = training.simulation
 	for id: String in sim.timeline.timers:
 		var timer: Dictionary = sim.timeline.timers[id]
+		var runtime: Dictionary = sim.state.item_runtime[id]
 		var work := maxf(0.0,float(sim.state.time_usec)-float(timer.at))*float(timer.speed)
 		var entry_work := minf(float(timer.entry),work)
+		var ready: bool = runtime.get("manual_spell_ready",false) or runtime.get("barrier_stopped",false)
 		result[id]={"entry":maxf(0.0,float(timer.entry)-entry_work),
-			"remaining":maxf(0.0,float(timer.cd)-(work-entry_work)),
+			"entry_duration":sim.insertion_cooldown_usec,
+			"remaining":0.0 if ready else maxf(0.0,float(timer.cd)-(work-entry_work)),
 			"duration":sim.timeline.full_cd(id),"speed":float(timer.speed)}
 	return result
 

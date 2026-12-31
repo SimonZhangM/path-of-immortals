@@ -17,7 +17,11 @@ func until_choice(id: String) -> void:
 func finish_outing_scene(id: String, key: String) -> void:
 	var limit := 0
 	while Q.story(state,id).active==key and limit<80:
-		map._advance_dialogue()
+		if Q.story(state,id).reward_pending:
+			var before := int(state.growth.experience)
+			map._accept_reward()
+			check(state.growth.experience==before+Q.completion_experience(id),"experience after confirmation: "+id)
+		else: map._advance_dialogue()
 		limit += 1
 	check(limit<80,"scene terminates "+key)
 
@@ -361,7 +365,7 @@ func run() -> void:
 	check(Q.completed(state,Q.QINGHE) and not Q.outing_away(state,Q.QINGHE),"Qinghe restored after complete return")
 	check(state.spirit_stones==coins and state.calendar==calendar,"no invented currency reward or half-day cost")
 	for id: String in [Q.QINGHE,Q.YUNSHU]:
-		check(entry(id).category=="character" and entry(id).stage_id=="completed" and entry(id).rewards.is_empty(),"completed character task with narrative-only reward")
+		check(entry(id).category=="character" and entry(id).stage_id=="completed" and entry(id).rewards[0].quantity==(20 if id==Q.QINGHE else 10),"completed character task with experience")
 	# The header is locked while the last dialogue picture fades out.
 	if map.dialogue.picture.visible: await map.dialogue.picture.dismissed
 	await process_frame

@@ -15,7 +15,7 @@ var _heart: Heart
 var _gate: Gate
 var _wind := false
 var _particles := false
-var _collected := false
+var _jade_fallen := false
 var _ready_to_travel := false
 var _clock := 0.
 var _approach := 0.
@@ -39,9 +39,9 @@ func _set_particles(enabled: bool) -> void:
 	_sync_layers()
 
 func _sync_story() -> void:
-	_collected = Ali.jade_collected(_map.loadout)
+	_jade_fallen = Ali.jade_fallen(_map.loadout)
 	var story := Ali.saved(_map.loadout)
-	_ready_to_travel = _collected and Ali.target(_map.loadout) == Ali.ARRAY and not story.get("deferred", false)
+	_ready_to_travel = Ali.jade_collected(_map.loadout) and Ali.target(_map.loadout) == Ali.ARRAY and not story.get("deferred", false)
 	_sync_layers()
 
 func _sync_layers() -> void:
@@ -49,12 +49,12 @@ func _sync_layers() -> void:
 	visible = active
 	set_process(active)
 	if not _particles or not _ready_to_travel: _stop_gate()
-	if _particles and not _collected and _dew == null:
+	if _particles and not _jade_fallen and _dew == null:
 		_dew = Dew.new()
 		_dew.name = "Jade"
 		add_child(_dew)
 		_dew.mount(get_parent().texture)
-	if _dew != null: _dew.visible = _particles and not _collected
+	if _dew != null: _dew.visible = _particles and not _jade_fallen
 	if active and _heart == null:
 		_heart = Heart.new()
 		_heart.name = "WoodHeart"
@@ -69,7 +69,7 @@ func _process(delta: float) -> void:
 	var view := Rect2(-content.position / content.scale, _map.map_viewport.size / content.scale)
 	_heart.visible = ROOT_AREA.intersects(view)
 	if _heart.visible: _heart.seek(_clock, _wind)
-	if _particles and not _collected:
+	if _particles and not _jade_fallen:
 		_dew.visible = GEM_AREA.intersects(view)
 		if _dew.visible: _dew.seek(_clock)
 	if not _particles or not _ready_to_travel: return

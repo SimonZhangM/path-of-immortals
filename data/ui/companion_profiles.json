@@ -11,19 +11,12 @@
     "background": "res://assets/UI-companion-ali-moon.png",
     "atlas": "res://assets/UI-companion-ali-ui.png",
     "silk": "res://assets/UI-companion-ali-silk.png",
-    "realm": "炼气",
-    "layer": 1,
-    "cultivation_percent": 0,
     "talent": {
       "name": "尾尖沾灵",
       "lines": ["战前向相邻法器借灵，", "赋予或替换武器属性，持续整场。"]
     },
     "skill": {
-      "name": "掠月斩",
-      "description": "小狐狸飞扑上前，挥爪划出一道弯月。",
-      "interval": 5,
-      "damage": 5,
-      "next_damage": 6
+      "id": "base.trait.ali.moon_slash"
     }
   }
 }

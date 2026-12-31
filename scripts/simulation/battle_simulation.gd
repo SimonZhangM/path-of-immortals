@@ -101,7 +101,7 @@ func _roster_error(side: int, roster: Array) -> String:
 			return "Invalid or duplicate companion"
 		ids.append(companion.id)
 		for trait_data in companion.traits:
-			if trait_data.is_empty() or _registry.get_trait(trait_data.get("id", "")) != trait_data:
+			if trait_data.is_empty() or _registry.get_trait(trait_data.get("id", ""), companion.cultivation_layer) != trait_data:
 				return "Unknown or changed trait definition"
 	return ""
 

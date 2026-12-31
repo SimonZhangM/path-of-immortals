@@ -37,7 +37,12 @@ static func training_notice_pending(state: MapLoadoutState) -> bool:
 	return state.has_reward(data.scenes.gift_board.reward.id) and not state.narrative.flags.get(CULTIVATION_UNLOCKED_FLAG,false)
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID: return "河湾任务标识无效。"
+	var north: Dictionary = data.get("hidden_north_branch", {})
+	if not str(north.get("point_id", "")).begins_with(RIVER+".point.") or not str(north.get("route_id", "")).begins_with(RIVER+".route."):
+		return "河湾北崖隐藏支路配置无效。"
 	var cliff: Dictionary = data.get("west_cliff",{})
 	if not str(cliff.get("point_id","")).begins_with(RIVER+".point.") or not str(cliff.get("route_id","")).begins_with(RIVER+".route.") or not cliff.get("required_skill_id") is String:
 		return "河湾西崖通路配置无效。"
@@ -159,6 +164,8 @@ static func allowed(state: MapLoadoutState, id: String) -> bool:
 
 static func _stage_allowed(state: MapLoadoutState, id: String) -> bool:
 	var entry: Dictionary = data.scenes[id]
+	if id in ["array","array_again"] and MountainSideQuests.Ali.has_landed(state): return false
+	if id in ["stone_door","stone_door_again"] and MountainSideQuests.accepted(state,MountainSideQuests.BRIDGE): return false
 	if id=="invite_doctor" and not done(state,"return_jade"): return false
 	if id=="root_discovery" and done(state,"root"): return false
 	# Keep legacy completed gates valid without inventing a rescue in old saves.
@@ -185,7 +192,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String, ma
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
 	# Entry is recovered at the actual saved point too, including pre-feature saves.
-	if point_id==MountainSideQuests.Ali.LANDING and "array" in MountainSideQuests.Ali.saved(state).done: return ""
+	if point_id==MountainSideQuests.Ali.LANDING and MountainSideQuests.Ali.has_landed(state): return ""
 	if map_id==SHRINE and _stage_allowed(state,"entrance"): return "entrance"
 	if map_id==SHRINE and point_id==data.scenes.beasts_gone.point_id:
 		var prompt := _fox_prompt(state)
@@ -291,6 +298,7 @@ static func point_allowed(state: MapLoadoutState, point_id: String) -> bool:
 	if point_id == data.scenes.mirror.point_id:
 		return not courtyard_closed(state)
 	if not point_id.begins_with(RIVER + ".point."): return true
+	if point_id == data.hidden_north_branch.point_id: return false
 	if point_id == data.west_cliff.point_id and not _west_cliff_open(state): return false
 	return not detour_active(state, RIVER) or point_id in data.detour_access.points
 
@@ -300,10 +308,13 @@ static func gates(state: MapLoadoutState, map_id: String, graph: Dictionary = {}
 		result = MapTravelState.access_gates(data.detour_access, graph, current_point)
 	elif map_id==RIVER and not done(state,"injured"):
 		for id: String in data.river_gate_routes: result.routes[id] = true
-	if map_id==RIVER and not _west_cliff_open(state):
-		# Reapply even on legacy detour paths. Travel permits only the outward edge.
-		result.points[data.west_cliff.point_id] = true
-		result.routes[data.west_cliff.route_id] = true
+	if map_id==RIVER:
+		# Reapply even on legacy detour paths. Travel permits only an outward edge.
+		result.points[data.hidden_north_branch.point_id] = true
+		result.routes[data.hidden_north_branch.route_id] = true
+		if not _west_cliff_open(state):
+			result.points[data.west_cliff.point_id] = true
+			result.routes[data.west_cliff.route_id] = true
 	if map_id == SHRINE and courtyard_closed(state):
 		# The altar is a dead end behind the courtyard. An old save on the
 		# altar needs one outward step to N04, then the gate closes behind it.
@@ -345,11 +356,20 @@ static func _finish(next: MapLoadoutState) -> void:
 		next.quest_tracking.ids.erase(ID)
 	if data.scenes[id].has("next_scene"): _begin(next,data.scenes[id].next_scene)
 
+# Shen hands over the travel funds early. Only the closing line ends the quest.
+static func awaiting_experience(state: MapLoadoutState) -> bool:
+	var saved := story(state)
+	return saved.reward_pending and saved.active=="closing" and saved.line==data.scenes.closing.lines.size()-1 \
+		and (state.has_reward(data.scenes.closing.reward.id) or saved.parcels.has("closing"))
+
 static func _continue_after_reward(next: MapLoadoutState) -> void:
 	var saved := story(next)
 	if saved.line+1<data.scenes[saved.active].lines.size():
 		saved.reward_pending = false
 		saved.line += 1
+	elif saved.active=="closing":
+		# An older save can still be awaiting the funds at the very last line.
+		saved.reward_pending = true
 	else:
 		_finish(next)
 
@@ -394,7 +414,7 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 				saved.reward_pending = true
 			elif saved.line+1<entry.lines.size(): saved.line += 1
 			elif entry.has("choices"): return "请先选择要做的事。"
-			elif entry.has("handover"): saved.reward_pending = true
+			elif entry.has("handover") or saved.active=="closing": saved.reward_pending = true
 			else: _finish(next)
 		"choose":
 			if saved.active!="fox_choice" or done(next,"fox_rescue"): return "当前没有可用选项。"
@@ -413,7 +433,10 @@ static func command(state: MapLoadoutState, path: String, action: String, value 
 			saved.reward_pending = false
 		"accept":
 			if not saved.reward_pending: return ""
-			if data.scenes[saved.active].has("handover"):
+			if awaiting_experience(next):
+				CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
+				_finish(next)
+			elif data.scenes[saved.active].has("handover"):
 				var consume_error := _consume(next,[data.scenes[saved.active].handover])
 				if not consume_error.is_empty(): return consume_error
 				_finish(next)
@@ -511,6 +534,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not done(state,"closing")
 	if done(state,"clinic_arrival"):
 		_clinic_detail(state,result)
+	result.rewards.append_array(data.rewards.duplicate(true))
 	result.people = []
 	var saved := story(state)
 	if done(state,"injured") or saved.active=="injured":
@@ -520,9 +544,9 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 		var person: Dictionary = data.speakers[speaker]
 		result.people.append({"name":person.name,"portrait":person.portrait})
 	if done(state,"medicine"): result.people.append({"name":"苏清禾","portrait":"res://assets/ui-portrait-npc-suqinghe.webp"})
-	result.location = {"name":"无名旧祠" if result.stage_id=="shrine" else "青石河湾","image":"res://assets/map-quyu-wumingjiuci.png" if result.stage_id=="shrine" else "res://assets/gamemap-qingshihewan.webp"}
+	result.location = QuestTracking.location_card(SHRINE if result.stage_id=="shrine" else RIVER)
 	if result.stage_id in ["doctor","clinic","settling","completed"]:
-		result.location = {"name":"青石镇","image":"res://assets/map-quyu-qingshizhen.png"}
+		result.location = QuestTracking.location_card(TOWN)
 	return result
 
 static func _clinic_detail(state: MapLoadoutState, result: Dictionary) -> void:

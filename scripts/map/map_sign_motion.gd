@@ -56,6 +56,12 @@ func configure(points: Node, viewport: Control, config_path: String) -> String:
 			if profile.split_source_y <= region.position.y or profile.split_source_y >= region.end.y or not region.has_point(Vector2(profile.pivot_source[0], profile.pivot_source[1])):
 				return "剧情路标分区超出贴图：" + point.point_id
 		checked[point.point_id] = _make_entry(point.point_id, sign, icon, profile, category)
+		# A passage can replace an encounter. Its visibility is independent of enemy respawns.
+		var passage := point.get_node_or_null("PassageSign") as Sprite2D
+		if passage != null:
+			var arrow := passage.get_node_or_null("LocationIcon") as Sprite2D
+			if arrow==null or not config.profiles.has("location"): return "通道缺少地点路标：" + point.point_id
+			checked[point.point_id+":passage"] = _make_entry(point.point_id,passage,arrow,config.profiles.location,"location")
 	signs = checked
 	_story_profile = config.profiles.get("story", {})
 	for entry: Dictionary in signs.values():

@@ -27,7 +27,8 @@ func _run() -> void:
 	detached.bindings.map_inventory = KEY_X
 	check(Settings.value("bindings").map_inventory == KEY_I, "snapshot cannot mutate committed bindings")
 	var cursor_defaults: Dictionary = service.defaults_for_page("other")
-	check(service.defaults_for_page("game").size() == 6 and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 7 and service.defaults_for_page("audio").size() == 4 and cursor_defaults == {"custom_cursor": true, "cursor_size": "normal", "cursor_glow": true}, "page defaults cover exact supported settings")
+	var game_defaults: Dictionary = service.defaults_for_page("game")
+	check(game_defaults.size() == 7 and game_defaults.get("beginner_guides") == true and game_defaults.get("background_pause") == true and service.defaults_for_page("controls").size() == 3 and service.defaults_for_page("display").size() == 7 and service.defaults_for_page("audio").size() == 4 and cursor_defaults == {"custom_cursor": true, "cursor_size": "normal", "cursor_glow": true}, "page defaults cover exact supported settings")
 	check(InputMap.has_action("dialogue_continue") and InputMap.action_get_events("dialogue_continue").size() == 1, "dialogue action installed with one key")
 	_test_key_validation(original.bindings)
 	var changed_count := [0]
@@ -110,6 +111,7 @@ func _run() -> void:
 	check(paused and AudioServer.is_bus_mute(0), "focus loss pauses gameplay and mutes audio")
 	service.set_application_focus(true)
 	check(not paused and not AudioServer.is_bus_mute(0), "focus return releases owned pause and mute")
+	_test_window_focus()
 	paused = true
 	AudioServer.set_bus_mute(0, true)
 	service.set_application_focus(false)
@@ -193,6 +195,29 @@ func _run() -> void:
 	await create_timer(0.45).timeout
 	print("SETTINGS_RUNTIME: %d checks; %d failures" % [checks, failures])
 	quit(1 if failures else 0)
+
+func _test_window_focus() -> void:
+	service._waiting_for_focus = true
+	service._sample_window_focus(false)
+	check(not paused and not AudioServer.is_bus_mute(0), "initial activation does not block startup")
+	service.set_application_focus(true)
+	service._sample_window_focus(false)
+	check(paused and AudioServer.is_bus_mute(0), "window loss alone covers a missed application event")
+	service._sample_window_focus(true)
+	check(service._focus_seen_last_frame and paused and AudioServer.is_bus_mute(0), "first focused frame keeps mute and pause even without an application event")
+	service._sample_window_focus(true)
+	service.set_application_focus(false)
+	service._resume_window()
+	check(paused and AudioServer.is_bus_mute(0) and not service.is_foreground(), "switching away cancels the queued resume")
+	service._sample_window_focus(true)
+	check(not service._focus_seen_last_frame, "a stale window flag immediately after focus-out cannot resume")
+	service._sample_window_focus(false)
+	service._sample_window_focus(true)
+	service._sync_window_mode(true)
+	service._resume_window()
+	check(paused and AudioServer.is_bus_mute(0) and not service.is_foreground(), "minimizing during the return frame cancels resume")
+	service._sync_window_mode(false)
+	service.set_application_focus(true)
 
 func _test_smart_fps(changed_count: Array) -> void:
 	service.set_application_focus(true)

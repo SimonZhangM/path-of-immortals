@@ -206,6 +206,8 @@ func _award_victory() -> String:
 	var error := state.restore(prepared.snapshot)
 	var book_practice := 0
 	var training_credited := 0
+	var companion_caption := ""
+	var kind := BattleLoot.Victory.TRAINING if training else BattleLoot.Victory.BATTLE
 	var respawn_days := int(events.registry.events[event_id].get("respawn_days",0))
 	if error.is_empty() and respawn_days>0:
 		# Defeat deadline and loot receipt commit together; battle seconds cost no days.
@@ -215,11 +217,12 @@ func _award_victory() -> String:
 		state.encounter_cooldowns[event_id] = deadline
 	if error.is_empty() and not state.growth.is_empty() and player_status!=null:
 		_write_resources(state.growth)
-		var kind := BattleLoot.Victory.TRAINING if training else BattleLoot.Victory.BATTLE
 		var gains := BattleLoot.award_progression(state, enemy.get("progression_rewards", {}), kind)
 		book_practice = gains.practice
 		if training: training_credited = gains.cultivation
 	if error.is_empty():
+		var deployed: Array = manager.simulation.state.companions[0].map(func(member): return member.id)
+		companion_caption = BattleLoot.award_companions(state, enemy.get("progression_rewards", {}), kind, deployed)
 		MapLoadoutState.Achievements.record_battle(state,_battle_id,manager.enemies.map(func(member): return member.definition),manager.party[0].combat_hp_loss==0,manager.simulation.state.finished_at_usec)
 		MapLoadoutState.Achievements.record_ape_victory(state, manager.enemies[0])
 		MerchantRoadQuest.record_victory(state,event_id)
@@ -233,6 +236,7 @@ func _award_victory() -> String:
 	# Publish ownership only after the inventory and first-victory receipt save.
 	_sync_gained_storage(state)
 	manager._durable_snapshot = state.snapshot()
+	manager.loot_companion_caption = companion_caption
 	manager.loot_practice_caption = ""
 	if book_practice > 0:
 		var book_name: String = state.registry.library.books[state.knowledge.primary_book_id].name

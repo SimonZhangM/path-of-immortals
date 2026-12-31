@@ -42,6 +42,8 @@ static func prologue_lines_error(scene: Dictionary) -> String:
 	return ""
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID or not MapLoadoutState.valid_map_location(data.shop): return "潮声归处接取地点无效。"
 	var issue := Reply.configuration_error(data.scenes.guidance,data.speakers,["help","travel","father"])
 	if not issue.is_empty(): return issue
@@ -96,10 +98,11 @@ static func valid(raw: Variant) -> bool:
 	if not data.scenes.has(raw.active): return false
 	var scene: Dictionary = _guidance(raw) if raw.active=="guidance" else data.scenes[raw.active]
 	if raw.line>=scene.lines.size(): return false
+	if raw.active=="rejoice":
+		return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and (not raw.reward_pending or raw.line==scene.lines.size()-1)
 	if raw.reward_pending and (not scene.has("reward") or raw.line!=scene.reward_after_line): return false
 	if raw.active=="guidance": return raw.location==data.home and raw.letter_received and raw.get("home_reunited",false) and not raw.get("guidance_completed",false)
 	if raw.active in ["preparation","preparation_ready"]: return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and not raw.reward_pending
-	if raw.active=="rejoice": return raw.location==data.home and raw.letter_received and raw.get("guidance_completed",false) and not raw.reward_pending
 	if raw.get("home_reunited",false): return false
 	if raw.active=="intro": return raw.location==data.shop and not raw.letter_received
 	return raw.active=="reunion" and raw.location==data.home and raw.letter_received
@@ -151,6 +154,7 @@ static func restore_practice(state: MapLoadoutState) -> void:
 	if saved.active!="rejoice": return
 	sync_practice_flags(state)
 	if not can_report_first_qi(state):
+		saved.reward_pending = false
 		saved.active = ""
 		saved.line = 0
 		saved.location = {}
@@ -264,6 +268,8 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				saved.reward_pending = true
 			elif saved.line+1<entry.lines.size():
 				saved.line += 1
+			elif saved.active=="rejoice":
+				saved.reward_pending = true
 			else:
 				var finished_scene: String = saved.active
 				var following := ""
@@ -287,8 +293,6 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 					next.narrative.flags[GUIDED_FLAG] = true
 				elif saved.active in ["preparation","preparation_ready"]:
 					next.narrative.flags[PREPARATION_FLAG] = true
-				elif saved.active=="rejoice":
-					next.narrative.flags[COMPLETED_FLAG] = true
 				saved.active = ""
 				saved.line = 0
 				saved.location = {}
@@ -298,6 +302,15 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				elif finished_scene=="guidance" and preparation_available(next):
 					saved.active = preparation_scene(next)
 					saved.location = data.home.duplicate(true)
+		"accept" when saved.active=="rejoice":
+			if not saved.reward_pending: return ""
+			CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
+			saved.reward_pending = false
+			saved.active = ""
+			saved.line = 0
+			saved.location = {}
+			next.narrative.flags[COMPLETED_FLAG] = true
+			QinglanDepartureQuest.start_mother(next)
 		"accept":
 			if not saved.reward_pending: return ""
 			var error := next.add_reward(data.scenes[saved.active].reward)
@@ -368,8 +381,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 			var reward := source.duplicate(true)
 			reward.name = state.records[reward.item_id].name
 			result.rewards.append(reward)
+	result.rewards.append_array(data.rewards.duplicate(true))
 	result.people = data.people.duplicate(true)
 	if saved.letter_received: result.people = [data.mother_person.duplicate(true)]
-	result.location = data.locations[result.stage_id].duplicate(true)
+	var place: Dictionary = data.locations[result.stage_id]
+	result.location = QuestTracking.location_card(place.map_id,place.name)
 	if completed(state): result.stage_id = "completed"
 	return result

@@ -3,9 +3,9 @@
     2560,
     1440
   ],
-  "artwork": "res://assets/UI-tupo-zonghebuzhi.webp",
-  "artwork_sha256": "eb09617f1ff97002ed33e39099c5125a2ca5f7ffd0a18aeb203b0b104ea2aec3",
-  "reference_version": "2026-11-10-board-reference-alignment",
+  "artwork": "res://assets/UI-tupo-zonghe-diceng.png",
+  "artwork_sha256": "fcba1ef9af3b2095a81cb3449f7443606509f210603203e5bc1e9ac4a8fad63d",
+  "reference_version": "2026-12-30-layered",
   "coordinate_space": "source_pixels_top_left",
   "reference_only": false,
   "position_note": "2K源画布原位1:1；境界图、辅助卡、暂停组为实际布局，阵盘坐标以breakthrough_boards.json各ID档案为准。",
@@ -46,26 +46,26 @@
     "current": {
       "current_text": "凡人",
       "rect": [
-        1061,
+        1058,
         189,
         180,
         84
       ],
       "center": [
-        1151,
+        1148,
         231
       ]
     },
     "target": {
       "current_text": "炼气",
       "rect": [
-        1346,
+        1343,
         189,
         180,
         84
       ],
       "center": [
-        1436,
+        1433,
         231
       ]
     },
@@ -101,63 +101,22 @@
       ]
     ]
   },
-  "first_breakthrough_inscriptions": {
-    "pair_index": 0,
-    "left": {
-      "texture": "res://assets/UI-tupo-right-progress-left1.webp",
-      "rect": [
-        670,
-        609,
-        64,
-        192
-      ],
-      "well_rect": [
-        665,
-        580,
-        75,
-        251
-      ]
-    },
-    "right": {
-      "texture": "res://assets/UI-tupo-right-progress-right1.webp",
-      "rect": [
-        1814,
-        605,
-        64,
-        192
-      ],
-      "well_rect": [
-        1809,
-        576,
-        75,
-        251
-      ]
-    },
-    "note": "首次凡人→炼气；160×480透明字图等比0.4，参考竖匾留白。2026-11-05换用用户更新的透明素材，直接按原Alpha显示。"
-  },
   "central_character": {
     "rect": [
-      1097.78,
-      868.23,
-      366.24,
-      366.24
+      1139.7,
+      889.9,
+      278,
+      278
     ],
-    "center": [
-      1280.9,
-      1051.35
+    "texture": "res://assets/UI-tupo-male-fanren.png",
+    "female_rect": [
+      1139.25,
+      889.9,
+      278,
+      278
     ],
-    "seat_anchor": [
-      1281,
-      1143
-    ],
-    "future_rendering": "independent_character_art",
-    "texture": "res://assets/UI-tupo-male.webp",
-    "source_size": [
-      800,
-      800
-    ],
-    "embedded_in_composition": false,
-    "note": "2026-11-06随新版坐台左移1、下移6设计px，人物连同自带光晕和底座等比0.436；人物底座元素栏同步移动。"
+    "female_texture": "res://assets/UI-tupo-female-fanren.png",
+    "embedded_in_composition": false
   },
   "central_board": {
     "profiles": "res://data/ui/breakthrough_boards.json",
@@ -255,8 +214,6 @@
     "future_progress_bar": "between_breakthrough_progress_heading_and_success_rate_forecast",
     "progress": {
       "texture": "res://assets/UI-tupo-right-progress1.webp",
-      "filled_texture": "res://assets/UI-tupo-right-progress2.webp",
-      "star_texture": "res://assets/UI-tupo-right-progressstar.webp",
       "reference_rect": [
         1967,
         430,
@@ -270,61 +227,6 @@
         930
       ],
       "source_center_y": 60,
-      "white_line_width": 3,
-      "inner_half_height_profile": [
-        [
-          29,
-          0
-        ],
-        [
-          36,
-          2
-        ],
-        [
-          44,
-          16
-        ],
-        [
-          52,
-          24
-        ],
-        [
-          64,
-          30
-        ],
-        [
-          90,
-          33
-        ],
-        [
-          880,
-          33
-        ],
-        [
-          896,
-          31
-        ],
-        [
-          904,
-          28
-        ],
-        [
-          912,
-          22
-        ],
-        [
-          920,
-          12
-        ],
-        [
-          928,
-          0
-        ],
-        [
-          930,
-          0
-        ]
-      ],
       "value_rect": [
         1971.5,
         522,
@@ -358,7 +260,7 @@
         160
       ],
       "layout_note": "2026-11-05新版右栏：标题下边y428，进度图随标题上移27px；条下40号读数以/中心x2223.5对齐第一分隔线y590的光亮点，左右等宽容器，当前值一位小数、需求值整数金色。成功率、底部读数及容器外状态说明随底图下移30px。",
-      "note": "progress1/2共用959×120源画布与同一变换；内腔左右尖端源x=29/930、轴线y=60。星图几何中心与3设计px白条共用插值位置；白条按内腔保守半高轮廓收尖，星图不透明度等于完成度。0只显示空图，100%完整换为金图，原图字节不改。"
+      "note": "空槽保留原金框。内芯、弧形前缘和星芒共用959×120源画布，位置取真实修为比例。"
     }
   },
   "pause_resume": {
@@ -509,5 +411,67 @@
       34
     ],
     "note": "2026-11-10按参考红框，实际七系增益移至人物底座下方、倍速键上方，复用战斗图标、层数与获得顺序；无状态时隐藏。"
+  },
+  "central_platform": {
+    "rect": [
+      960.25,
+      1081.125,
+      653.1,
+      123.05
+    ],
+    "texture": "res://assets/UI-tupo-zhenxin-yuantai.png"
+  },
+  "inscriptions": {
+    "left": {
+      "rect": [
+        670,
+        609,
+        64,
+        192
+      ],
+      "well_rect": [
+        665,
+        580,
+        75,
+        251
+      ]
+    },
+    "right": {
+      "rect": [
+        1814,
+        605,
+        64,
+        192
+      ],
+      "well_rect": [
+        1809,
+        576,
+        75,
+        251
+      ]
+    },
+    "note": "首次凡人→炼气；160×480透明字图等比0.4，参考竖匾留白。2026-11-05换用用户更新的透明素材，直接按原Alpha显示。",
+    "pairs": [
+      [
+        "res://assets/UI-tupo-right-progress-left1.webp",
+        "res://assets/UI-tupo-right-progress-right1.webp"
+      ],
+      [
+        "res://assets/UI-tupo-right-progress-left2.webp",
+        "res://assets/UI-tupo-right-progress-right2.webp"
+      ],
+      [
+        "res://assets/UI-tupo-right-progress-left3.webp",
+        "res://assets/UI-tupo-right-progress-right3.webp"
+      ],
+      [
+        "res://assets/UI-tupo-right-progress-left4.webp",
+        "res://assets/UI-tupo-right-progress-right4.webp"
+      ],
+      [
+        "res://assets/UI-tupo-right-progress-left5.webp",
+        "res://assets/UI-tupo-right-progress-right5.webp"
+      ]
+    ]
   }
 }

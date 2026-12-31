@@ -10,6 +10,8 @@ class Calls:
 class Layer extends Calls:
 	var player: AudioStreamPlayer
 	var gain: float
+	var transition: String
+	var weight := 1.0
 
 class Local extends Calls:
 	var points: Dictionary
@@ -36,6 +38,7 @@ var _voice_gain := 0.0
 var _wait := 0.0
 var _presence := 0.0
 var _focus := 1.0
+var keep_during_music_gap := false
 @onready var _map: Control = get_parent()
 
 func _ready() -> void:
@@ -73,6 +76,10 @@ func configure(config: Variant, travel: MapTravelState) -> String:
 		var stream := _audio(data.get("loop")) as AudioStreamOggVorbis
 		if stream == null or not stream.loop: return "环境音需要循环 Ogg：" + str(data.get("loop"))
 		var layer := Layer.new()
+		if data.get("transition", "") not in ["", "out", "in"]:
+			return "地图环境音渐变方向无效。"
+		layer.transition = data.get("transition", "")
+		if layer.transition == "in": layer.weight = 0.0
 		layer.player = _player("Loop%d" % _layers.size())
 		layer.player.stream = stream
 		layer.gain = db_to_linear(data.gain_db)
@@ -144,7 +151,7 @@ static func _load_calls(bank: Calls, clips: Variant, threshold: Variant) -> bool
 func _process(delta: float) -> void:
 	var active: bool = _map._location_active and _map.is_visible_in_tree() and _map.can_process() \
 		and not MapPresentation.transitioning and MapPresentation.map_id == _map.definition.id \
-		and MapPresentation.music_state in ["playing", "resuming"] \
+		and (MapPresentation.music_state in ["playing", "resuming"] or keep_during_music_gap) \
 		and not _map.is_breakthrough_open() and not _map._breakthrough_adjusting and not _map.is_changing_realm()
 	if not active and _presence == 0.0: return
 	_presence = move_toward(_presence, 1.0 if active else 0.0, delta / (1.2 if active else 0.18))
@@ -166,6 +173,15 @@ func _process(delta: float) -> void:
 		_wait = _rng.randf_range(65, 100)
 		_next_allowed_msec = Time.get_ticks_msec() + ceili(_wait * 1000.0)
 
+# The same progress drives the visible scenery and the equal-power crossfade.
+# A restored scene can select its final mix before any player starts.
+func set_transition_progress(progress: float) -> void:
+	var t := smoothstep(0.0, 1.0, progress)
+	for layer in _layers:
+		match layer.transition:
+			"out": layer.weight = sqrt(1.0 - t)
+			"in": layer.weight = sqrt(t)
+
 func _mix_loops() -> Layer:
 	var origin: Array = _levels[_travel.current_node_id]
 	var target: Array = _levels[_travel.next_node_id()]
@@ -183,7 +199,12 @@ func _mix_loops() -> Layer:
 	var eligible: Layer
 	for i in _layers.size():
 		var layer := _layers[i]
-		var amount := lerpf(origin[i], target[i], progress)
+		if layer.weight == 0.0:
+			if layer.player.has_stream_playback():
+				layer.player.volume_linear = 0.0
+				layer.player.stop()
+			continue
+		var amount := lerpf(origin[i], target[i], progress) * layer.weight
 		layer.player.volume_linear = amount * layer.gain * _presence * _focus
 		if _presence == 0.0:
 			layer.player.stream_paused = true

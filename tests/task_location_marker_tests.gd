@@ -63,6 +63,17 @@ func run() -> void:
 	var sign: Sprite2D = map.quest_story_controller.signs.entries["base.map.quyu.qingshizhen.point.n14"].overlay
 	check(sign.is_visible_in_tree() and sign.texture.atlas.resource_path=="res://assets/map-dot4.webp","active task sign uses new frame")
 	check(sign.get_node("StoryIcon/SwaySymbol")!=null,"shared task icon sway retained")
+	controller.locate(QuestTracking.entries(map.loadout)[0])
+	var marker: Control = controller.markers.get_child(0).get_child(0)
+	var pin: Rect2 = marker.get_global_rect()
+	var plate := sign.get_global_transform() * sign.get_rect()
+	check(pin.intersects(plate) and absf(pin.get_center().x - plate.get_center().x) < 1.0, "pointer stays over the sign at its original position")
+	var points: Node2D = map.content.get_node("Points")
+	var layer: Node2D = controller.markers
+	check(layer.z_index >= points.z_index and layer.get_index() > points.get_index(), "pin draws over signs even at street depth")
+	check(layer.z_index <= map.player.z_index and layer.get_index() < map.player.get_index(), "player draws over pin")
+	var desired: Vector2 = map.content.position + map.size * 0.5 - pin.get_center()
+	check(map.content.position.distance_to(map._bounded_position(desired)) < 1.0, "locator centers the pin as far as map bounds allow")
 	await capture_location("deliver-herbs","base.map.quyu.qingshizhen.point.n14")
 	raw = map.loadout.snapshot()
 	raw.quest_tracking.shown = false

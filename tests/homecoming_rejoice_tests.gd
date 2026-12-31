@@ -98,16 +98,25 @@ func run() -> void:
 	var before := state.snapshot()
 	check(not HomecomingQuest.command(state,directory+"missing/final.json","advance").is_empty() and state.snapshot()==before,"failed final save does not complete task")
 	map._advance_dialogue()
+	check(HomecomingQuest.story(state).reward_pending and not HomecomingQuest.completed(state) and state.growth==resources,"pending reward does not start the farewell")
+	await reload_home()
+	check(map.reward_dialog.visible and map.reward_dialog.card.entry.quantity==50,"restore pending experience")
+	var stale: MapLoadoutState = MapLoadoutStore.candidate(state).state
+	stale.narrative.flags[HomecomingQuest.COMPLETED_FLAG] = true
+	HomecomingQuest.restore_practice(stale)
+	check(HomecomingQuest.valid(HomecomingQuest.story(stale)) and not HomecomingQuest.story(stale).reward_pending and stale.growth==resources,"a stale report cannot leave a second reward pending")
+	map._accept_reward()
+	resources.experience += 50
 	await create_timer(0.25).timeout
 	check(HomecomingQuest.completed(state) and HomecomingQuest.story(state).active.is_empty(),"last line completes task once")
-	check(not map.travel.paused,"main three completion restores movement without a training notice")
-	check(not map.dialogue.visible and not map.travel.paused,"ending releases dialogue and movement")
+	check(map.travel.paused and QinglanDepartureQuest.story(state).active=="mother","the meal flows straight into the Qinglan conversation")
+	check(map.dialogue.visible and map.qinglan_departure_controller.owns_dialogue(),"the dialogue never drops to the map")
 	entry=HomecomingQuest.display_entry(state,{})
 	check(entry.stage_id=="completed" and entry.objectives.all(func(row): return row.completed),"all prior goals retained in completed task")
 	check(HomecomingQuest.ID not in state.quest_tracking.ids,"completed quest no longer tracked")
-	check(state.growth==resources and state.carried_owned()==owned,"conversation does not grant growth or items again")
+	check(state.growth==resources and state.carried_owned()==owned,"only fifty experience on reporting the breakthrough")
 	await reload_home()
-	check(not map.dialogue.visible and HomecomingQuest.arrival(state,HomecomingQuest.data.home.map_id,HomecomingQuest.data.home.point_id).is_empty(),"completed reload and revisit never repeat")
+	check(map.dialogue.visible and QinglanDepartureQuest.story(state).active=="mother" and HomecomingQuest.arrival(state,HomecomingQuest.data.home.map_id,HomecomingQuest.data.home.point_id).is_empty(),"completed reload and revisit never repeat")
 	# Legacy actual success without a dialogue receipt catches up at home once.
 	check(state.restore(successful).is_empty(),"restore earlier real-success snapshot")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save old unreported success")

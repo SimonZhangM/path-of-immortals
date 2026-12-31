@@ -5,6 +5,9 @@ const Attribution = preload("res://scripts/simulation/battle_attribution.gd")
 # Shared T01 settlement. Owns no nodes, wall clock or UI state. Every clock is
 # scheduled through BattleSimulation's stable microsecond queue.
 const COUNTERS := {"metal": ["wood", "wind"], "wood": ["wind", "water"], "water": ["fire", "earth"], "fire": ["metal", "wood"], "earth": ["thunder", "fire"], "wind": ["earth", "thunder"], "thunder": ["water", "metal"]}
+const COUNTER_MIN_RANK := 1
+const COUNTER_ARMOR_STEP := 0.1
+const COUNTER_HP_STEP := 0.2
 var _simulation: WeakRef
 var sim: BattleSimulation:
 	get:
@@ -1087,6 +1090,13 @@ func allocate_attack_shields(owner: PartyMemberState, target: PartyMemberState, 
 	if owner.hp <= 0 and total > 0:
 		emit("shield_interrupted",at,{"target_id":target.id,"target_name":target.definition.name,"value":total,"resource":context.shield_resource})
 
+# Attack first, defense second. The portrait uses the same direction as damage.
+static func element_relation(attack: String, defense: String) -> int:
+	if not COUNTERS.has(attack) or not COUNTERS.has(defense): return 0
+	if defense in COUNTERS[attack]: return 1
+	if attack in COUNTERS[defense]: return -1
+	return 0
+
 # A status payout can share an elemental hit's shield allowance without
 # inheriting its matchup. Equipment and spell reactions opt in at the source.
 func _element_matchup(owner: PartyMemberState, target: PartyMemberState, element: String, source: Dictionary) -> int:
@@ -1094,12 +1104,8 @@ func _element_matchup(owner: PartyMemberState, target: PartyMemberState, element
 		return 0
 	if not source.get("direct_elemental", source.get("kind", "active") in ["active", "followup"]):
 		return 0
-	var defense := target.defense_element.trim_prefix("base.element.")
-	if not COUNTERS.has(defense) or rank(owner) < 1 or rank(target) < 1:
-		return 0
-	if defense in COUNTERS[element]: return 1
-	if element in COUNTERS[defense]: return -1
-	return 0
+	if rank(owner) < COUNTER_MIN_RANK or rank(target) < COUNTER_MIN_RANK: return 0
+	return element_relation(element, target.defense_element.trim_prefix("base.element."))
 
 func _counter_bonus(owner: PartyMemberState, target: PartyMemberState, element: String, source: Dictionary) -> float:
 	var bonus := 0.1 if sim.cultivation.general(owner,element,2,"乘克") else 0.0
@@ -1178,8 +1184,8 @@ func _damage_rates(owner: PartyMemberState, target: PartyMemberState, remaining:
 	# straight to HP, and an empty armor pool never applies the armor factor.
 	var matchup := _element_matchup(owner, target, element, source)
 	var bonus := _counter_bonus(owner,target,element,source) if matchup > 0 else 0.0
-	var armor_rate := 1.0 + matchup * 0.1 + bonus
-	var hp_bonus := matchup * 0.2 + bonus
+	var armor_rate := 1.0 + matchup * COUNTER_ARMOR_STEP + bonus
+	var hp_bonus := matchup * COUNTER_HP_STEP + bonus
 	# The published branch key armor_bonus multiplies only damage reaching HP.
 	if source.get("primary", false):
 		hp_bonus += float(p.get("armor_bonus", 0))

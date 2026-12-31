@@ -2,6 +2,7 @@
 const { app, BrowserWindow, ipcMain, dialog, Menu, protocol, session, shell, net, clipboard } = require('electron')
 const path = require('node:path')
 const fs = require('node:fs')
+const { Readable } = require('node:stream')
 const { createHash } = require('node:crypto')
 const { fileURLToPath, pathToFileURL } = require('node:url')
 const { readFile, stat } = fs.promises
@@ -10,6 +11,8 @@ app.setAppUserModelId('XplorMD.Reader')
 const isMD = file => /\.(md|markdown|mdown|mkd|mkdn)$/i.test(file)
 const mime = { '.png':'png','.jpg':'jpeg','.jpeg':'jpeg','.webp':'webp','.gif':'gif','.avif':'avif','.svg':'svg+xml','.bmp':'bmp','.ico':'x-icon' }
 const imageType = file => mime[path.extname(file).toLowerCase()]
+const videoTypes = { '.mp4':'video/mp4', '.m4v':'video/mp4', '.webm':'video/webm' }
+protocol.registerSchemesAsPrivileged([{scheme:'mdvideo', privileges:{stream:true}}])
 const page = pathToFileURL(path.join(__dirname, 'index.html')).href
 const example = path.resolve(__dirname, app.isPackaged ? '../../../..' : '../../..','docs','七系功法简明介绍.md')
 let win, ready = false
@@ -116,9 +119,43 @@ async function renameDoc(raw,stem) {
   return {file:target}
 }
 
+// Chromium requests byte ranges for metadata and when seeking in a local video.
+async function serveVideo(request) {
+  try {
+    const url = new URL(request.url)
+    if (url.host !== 'local' || request.method !== 'GET') return new Response(null,{status:403})
+    const doc = openedDoc(url.searchParams.get('from'))
+    const file = localFile(url.searchParams.get('src'),doc.file)
+    const type = videoTypes[path.extname(file).toLowerCase()]
+    if (!type) return new Response(null,{status:415})
+    const info = await stat(file)
+    if (!info.isFile() || !info.size) return new Response(null,{status:404})
+    const headers = {'Content-Type':type,'Accept-Ranges':'bytes','Cache-Control':'no-store'}
+    const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get('range') || '')
+    let start = 0
+    let end = info.size-1
+    if (range) {
+      if (!range[1]) start = Math.max(0,info.size-Number(range[2]))
+      else {
+        start = Number(range[1])
+        if (range[2]) end = Math.min(end,Number(range[2]))
+      }
+      if (start>end) return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+info.size}})
+      headers['Content-Range'] = 'bytes '+start+'-'+end+'/'+info.size
+    }
+    headers['Content-Length'] = String(end-start+1)
+    const stream = fs.createReadStream(file,{start,end,signal:request.signal})
+    return new Response(Readable.toWeb(stream),{status:range?206:200,headers})
+  } catch {
+    return new Response(null,{status:404})
+  }
+}
+
 function register() {
-  session.defaultSession.setPermissionRequestHandler((_wc,_p,reply) => reply(false))
-  session.defaultSession.setPermissionCheckHandler(() => false)
+  const allowFullscreen = (wc,permission) => permission==='fullscreen' && wc && wc===win?.webContents && wc.getURL()===page
+  session.defaultSession.setPermissionRequestHandler((wc,permission,reply) => reply(!!allowFullscreen(wc,permission)))
+  session.defaultSession.setPermissionCheckHandler((wc,permission) => !!allowFullscreen(wc,permission))
+  protocol.handle('mdvideo',serveVideo)
   protocol.handle('mdimage', async req => {
     try {
       const u = new URL(req.url)

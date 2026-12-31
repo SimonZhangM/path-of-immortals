@@ -4,6 +4,8 @@ const SALAMANDER := "base.enemy.xiwenlingyuan"
 const SPIDER := "base.enemy.yanfu_duzhu"
 const BOOK := "base.cultivation_book.metal_01"
 const Intimidation = preload("res://scripts/map/map_encounter_intimidation.gd")
+const Q = preload("res://scripts/quests/mountain_side_quests.gd")
+const Roster = Q.FoxReturn.Roster
 var map
 
 func _initialize() -> void:
@@ -66,8 +68,13 @@ func test_promotion() -> void:
 	growth.progress = CultivationGrowth.target(growth) - 1
 	var snapshot: Dictionary = map.loadout.snapshot()
 	snapshot.growth = growth
+	snapshot.quests[Q.FOX].accepted_location = Q.data.quests[Q.FOX].accepted_location
+	snapshot.quests[Q.FOX].done = Q.FoxReturn.STEPS.duplicate()
+	Roster.recruit(snapshot.narrative, Roster.FOX)
 	snapshot.battle_rewards = {"old": {"enemy_id": SALAMANDER, "drops": [], "intimidation_win": false}}
 	assert(map.loadout.restore(snapshot).is_empty())
+	var board: Dictionary = RiverQuest.data.scenes.gift_board.reward
+	assert(map.loadout.add_reward(board).is_empty() and map.loadout.select_board(board.item_id).is_empty())
 	map.player_status.apply_growth(map.loadout.growth)
 	assert(MapLoadoutStore.save(map.loadout, map.inventory_save_path).is_empty())
 	arrive("n07", SALAMANDER, 1, false)
@@ -78,6 +85,7 @@ func test_promotion() -> void:
 	arrive("n24", SALAMANDER, 3, true)
 	var state: MapLoadoutState = map.loadout
 	var before := state.snapshot()
+	assert(before.companion_growth[Roster.FOX].progress == 4400)
 	var event := str(map.event_state.active_id)
 	var dialog: MapEncounterDialog = map.encounter_dialog
 	dialog.activate_action(2)
@@ -96,6 +104,7 @@ func test_promotion() -> void:
 	dialog.activate_action(2)
 	assert(not dialog.visible and not map.event_state.is_active() and not map.travel.paused)
 	assert(state.growth.progress == before.growth.progress + 1100 and state.growth.experience == before.growth.experience + 4)
+	assert(state.companion_growth[Roster.FOX].progress == 5500 and "小狐狸" in map.status_header._save_notice.text)
 	assert(state.snapshot().owned_units == before.owned_units and state.battle_rewards.size() == 4)
 	assert(state.achievements.counters.kills == before.achievements.counters.kills + 1)
 	assert(state.achievements.counters.flawless_kills == before.achievements.counters.flawless_kills)
@@ -107,6 +116,7 @@ func test_promotion() -> void:
 	assert(state.snapshot() == committed)
 	assert(MapLoadoutStore.load_into(state, path).is_empty())
 	assert(state.growth == committed.growth and state.battle_rewards == committed.battle_rewards)
+	assert(state.companion_growth == committed.companion_growth)
 	assert(WorldCalendar.advance(state.calendar, 19, "test").is_empty())
 	map._sync_calendar(false)
 	assert(not map.event_state.target_available(map.travel.current_node_id))
@@ -151,6 +161,11 @@ func test_mortal_history() -> void:
 	assert(not Intimidation.settle(state, map.event_state, map.travel.current_node_id, "").error.is_empty())
 	map._retreat_encounter()
 	CultivationGrowth.advance_realm(state.growth)
+	var joined := state.snapshot()
+	joined.quests[Q.FOX].accepted_location = Q.data.quests[Q.FOX].accepted_location
+	joined.quests[Q.FOX].done = Q.FoxReturn.STEPS.duplicate()
+	Roster.recruit(joined.narrative, Roster.FOX)
+	assert(state.restore(joined).is_empty())
 	assert(state.knowledge.admit(state.registry.library, BOOK))
 	assert(MapLoadoutStore.set_primary_book(state, BOOK, map.inventory_save_path).is_empty())
 	var previous_exp := int(state.growth.experience)
@@ -167,6 +182,7 @@ func test_mortal_history() -> void:
 	assert(state.growth.progress == 500 and state.growth.experience == previous_exp + 5)
 	assert(state.achievements.experience_remainder == 0 and state.knowledge.practice_value(BOOK) == 5.0)
 	assert(BattleLoot.intimidation_wins(state.battle_rewards, SPIDER) == 5)
+	assert(state.companion_growth[Roster.FOX].progress == 0, "The initial bag cannot deploy a companion for intimidation")
 
 func close_map() -> void:
 	var path: String = map.inventory_save_path

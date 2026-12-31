@@ -1,5 +1,8 @@
 {
   "default": "res://assets/battle.mp3",
+  "battle_trim_db": {
+    "res://assets/battle.mp3": -3.0
+  },
   "victory": [
     "res://assets/victory1.mp3",
     "res://assets/victory2.mp3",

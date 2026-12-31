@@ -616,6 +616,7 @@ func _setup_shortcut_bar() -> void:
 	register_shortcut_action("map_world_map",func(): set_world_map_open(true))
 	loadout.sync_map_shortcuts()
 	shortcut_bar=preload("res://scripts/map/map_shortcut_bar.gd").new()
+	shortcut_bar.player_gender = player_status.gender
 	add_child(shortcut_bar)
 	shortcut_bar.entry_requested.connect(_open_shortcut)
 	shortcut_bar.collapsed_changed.connect(func(collapsed: bool):
@@ -833,7 +834,10 @@ func _ensure_world_map_view() -> void:
 
 func _present_world_map() -> void:
 	_ensure_world_map_view()
-	world_map.present(definition.id, loadout.map_visited, _world_reveal_pending)
+	var cards := {}
+	var garden := MountainSideQuests.garden_card(loadout.quests)
+	if not garden.is_empty(): cards[MountainSideQuests.GARDEN] = garden
+	world_map.present(definition.id, loadout.map_visited, _world_reveal_pending, cards)
 	_world_reveal_pending = false
 	_refresh_world_quest_markers()
 
@@ -926,11 +930,12 @@ func set_companion_open(open: bool) -> void:
 
 func _ensure_companion_view() -> void:
 	var human := Ali.Roster.human(loadout.narrative)
-	if companion_screen != null:
-		if companion_screen.human_form==human: return
-		companion_screen.queue_free()
 	var members := loadout.companion_members()
-	companion_screen = preload("res://scripts/map/map_companion_screen.gd").new(members[0], members.size(), human)
+	var growth: Dictionary = loadout.companion_growth.get(members[0], MapLoadoutState.CompanionGrowth.initial())
+	if companion_screen != null:
+		if companion_screen.human_form == human and companion_screen.growth == growth: return
+		companion_screen.queue_free()
+	companion_screen = preload("res://scripts/map/map_companion_screen.gd").new(members[0], loadout.registry, growth, members.size(), human)
 	add_child(companion_screen)
 	companion_screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	companion_screen.visibility_changed.connect(_update_optional_view_visibility)
@@ -1391,6 +1396,8 @@ func _sync_currency() -> void:
 
 func _sync_player_name() -> void:
 	player_status.apply_identity(loadout.narrative)
+	if shortcut_bar != null:
+		shortcut_bar.player_gender = player_status.gender
 	if is_instance_valid(player):
 		var error := player.apply_appearance(player_status.gender, int(player_status.growth.get("realm", 0)) + 1)
 		if not error.is_empty():
@@ -1411,7 +1418,7 @@ func _set_location_names(enabled: bool) -> void:
 	if enabled and sign_tooltip != null: sign_tooltip.dismiss()
 
 func _input(event: InputEvent) -> void:
-	if is_changing_realm() or (event_state!=null and event_state.phase=="overnight"):
+	if is_changing_realm() or (event_state!=null and event_state.phase in ["overnight","spring_view"]):
 		get_viewport().set_input_as_handled()
 		return
 	if not Engine.is_editor_hint() and event is InputEventKey and (event.keycode == KEY_ALT or event.physical_keycode == KEY_ALT):
@@ -1566,7 +1573,11 @@ func _input(event: InputEvent) -> void:
 		if event is InputEventKey:
 			if event.pressed and not event.echo and (event.is_action_pressed("ui_cancel") or event.is_action_pressed("map_tasks", false, true)):
 				set_task_open(false)
+			else:
+				task_screen.navigate(event)
 			get_viewport().set_input_as_handled()
+		elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			task_screen.pick_column(event.position)
 		return
 	if not Engine.is_editor_hint() and event is InputEventKey and event.pressed and not event.echo and event.is_action_pressed("map_tasks", false, true):
 		var focus := get_viewport().gui_get_focus_owner()
@@ -1944,6 +1955,7 @@ func _ensure_event_views() -> void:
 	encounter_dialog.fight_requested.connect(_confirm_encounter)
 	encounter_dialog.retreat_requested.connect(_retreat_encounter)
 	encounter_dialog.intimidate_requested.connect(_intimidate_encounter)
+	encounter_dialog.offer_requested.connect(_answer_offering.bind(true))
 	if definition.get("preview_local_scenery", false):
 		for view in [chest_dialog, chest_observation_dialog, gathering_dialog, rest_dialog, encounter_dialog]:
 			view.scenery_preview = _local_scenery
@@ -2001,7 +2013,7 @@ func _sync_completed_signs(animate: bool = false) -> void:
 
 func _sync_story_locked_signs() -> void:
 	if definition.id == Ali.MAP:
-		BareRoot.show_on(content.get_node("Background"), Ali.jade_collected(loadout))
+		BareRoot.show_on(content.get_node("Background"), Ali.jade_fallen(loadout))
 	for event: Dictionary in event_registry.events.values():
 		if event.get("enabled",true) and event.get("requires_story_flags",[]).is_empty() and event.id not in ["base.map_event.qingshizhen.shop",OldLampQuest.data.nest_event] and definition.id not in [QinglanDepartureQuest.data.map_access.map_id,RiverQuest.RIVER,RiverQuest.SHRINE]: continue
 		var point_id: String = event.point_id
@@ -2198,7 +2210,8 @@ func _present_event_progress(completed_id: String = "") -> void:
 		dialogue.dismiss()
 		reward_dialog.hide()
 		var event := event_state.active_event()
-		if event.id==Ali.TOAD and Ali.next_step(Ali.saved(loadout))=="spring":
+		var bare_root: bool = event.id==Ali.TOAD and Ali.jade_fallen(loadout)
+		if event.id==Ali.TOAD and not bare_root and Ali.next_step(Ali.saved(loadout))=="spring":
 			event.enemy_description_override = event.dew_description
 		if event.get("pending_enemy", false):
 			encounter_dialog.present(event, null)
@@ -2207,9 +2220,10 @@ func _present_event_progress(completed_id: String = "") -> void:
 		var enemy := PartyMemberState.new(loadout.registry.get_enemy(event.enemy_id), loadout.registry)
 		enemy.equip_definition_loadout()
 		_encounter_enemies[event.id] = enemy
-		encounter_dialog.present(event, enemy, Intimidation.status(loadout, event_state, travel.current_node_id))
+		var player_rank := int(loadout.registry.get_cultivation(loadout.cultivation_rank_id).get("order", 0))
+		encounter_dialog.present(event, enemy, Intimidation.status(loadout, event_state, travel.current_node_id), player_rank)
 		if definition.id == Ali.MAP:
-			BareRoot.show_on(encounter_dialog.location_illustration, event.id == Ali.TOAD and Ali.jade_collected(loadout))
+			BareRoot.show_on(encounter_dialog.location_illustration, bare_root)
 	elif event_state.phase == "reward":
 		dialogue.dismiss()
 		var active := event_state.active_event()
@@ -2241,12 +2255,16 @@ func _layout_offering() -> void:
 	if offering_choices.visible: ChoiceStyle.layout(offering_choices,self)
 
 func _answer_offering(accepting: bool) -> void:
-	if offering_choices==null or not offering_choices.visible or is_system_menu_open() or is_save_browser_open(): return
+	if is_system_menu_open() or is_save_browser_open(): return
+	var direct := event_state.phase=="encounter" and encounter_dialog.visible and encounter_dialog.offer_button.visible
+	if not direct and (offering_choices==null or not offering_choices.visible): return
 	var error := event_state.answer_offering(loadout,inventory_save_path,accepting)
 	if not error.is_empty():
-		dialogue.show_error(error)
+		if direct: _encounter_error(error)
+		else: dialogue.show_error(error)
 		return
-	offering_choices.hide()
+	if direct: encounter_dialog.hide()
+	else: offering_choices.hide()
 	if accepting:
 		_saved_loadout_revision = loadout.revision
 		inventory_catalog.replace_entries(loadout.storage_records())
@@ -2388,6 +2406,7 @@ func _present_exploration() -> void:
 	if exploration == null: return
 	var target := ""
 	if definition.id==Ali.MAP: target = Ali.target(loadout)
+	if definition.id==MountainSideQuests.GARDEN: target = MountainSideQuests.garden_target(loadout)
 	if definition.id == RiverQuest.TOWN:
 		target = MountainSideQuests.FoxReturn.route_target(loadout, MountainSideQuests.data.quests[MountainSideQuests.FOX])
 	var visited_ids: Array = loadout.map_visited.get(definition.id, [])
@@ -2399,6 +2418,8 @@ func _present_exploration() -> void:
 		exploration.rebuild(graph, visited_ids)
 		if not target.is_empty(): exploration.reveal_path_to(graph, travel.current_node_id, target)
 		FishingNetQuest.reveal_route(loadout,definition.id,exploration)
+		if definition.id==MountainSideQuests.GARDEN and MountainSideQuests.completed(loadout,MountainSideQuests.BRIDGE):
+			preload("res://scripts/map/dongtian/unfold.gd").reveal_paths(graph,exploration)
 		travel.revealed_points = exploration.revealed.duplicate()
 		travel.revealed_routes = exploration.full_routes.duplicate()
 		for point: MapRoutePoint in content.get_node("Points").get_children():
@@ -2437,7 +2458,8 @@ func _on_node_arrived(point_id: String) -> void:
 		travel.stop_at_current_node()
 		qinglan_departure_controller.begin("garden_return")
 		if not qinglan_departure_controller.retry_begin.is_empty(): return
-	if _location_active and qinglan_departure_controller!=null: qinglan_departure_controller.record_arrival(point_id)
+	if _location_active and qinglan_departure_controller!=null:
+		qinglan_departure_controller.record_arrival(point_id)
 	if _location_active and old_bench_story_controller!=null: old_bench_story_controller.record_arrival(point_id)
 	# Capture discovery before recording this arrival; the existing visit ledger persists it.
 	var first_visit: bool = point_id not in loadout.map_visited.get(definition.id, [])
@@ -2459,6 +2481,8 @@ func _on_node_arrived(point_id: String) -> void:
 	if _location_active and river_story_controller!=null and definition.id==QinglanDepartureQuest.data.locations.garden_return.map_id and point_id==QinglanDepartureQuest.data.locations.garden_return.point_id and "garden_return" in QinglanDepartureQuest.story(loadout).done:
 		river_story_controller.refresh()
 	_visit_exploration(point_id)
+	if first_visit and definition.id==MountainSideQuests.GARDEN:
+		quest_tracker_controller.refresh()
 	if discover: _show_new_routes(point_id, known_routes, known_points)
 	if _location_active: _save_location()
 	if merchant_story_controller!=null and merchant_story_controller.try_arrival(point_id): return
@@ -3049,7 +3073,7 @@ func _intimidate_encounter() -> void:
 	if event_state.phase != "encounter" or not encounter_dialog.is_visible_in_tree() or encounter_dialog.intimidate_button.disabled: return
 	encounter_dialog.set_busy(true)
 	var starting_layer := int(loadout.growth.layer)
-	var result := Intimidation.settle(loadout, event_state, travel.current_node_id, inventory_save_path)
+	var result := Intimidation.settle(loadout, event_state, travel.current_node_id, inventory_save_path, player_status.companion_ids)
 	if not result.error.is_empty():
 		_encounter_error(result.error)
 		return
@@ -3060,7 +3084,9 @@ func _intimidate_encounter() -> void:
 	Checkpoints.after_action(loadout, inventory_save_path, "encounter_intimidation")
 	present_layer_gain(starting_layer)
 	var cultivation := ("%.2f" % (result.gains.cultivation / 100.0)).rstrip("0").rstrip(".")
-	status_header.show_save_notice("已逼退%s，修为 +%s，历练 +%d" % [result.name, cultivation, result.gains.experience])
+	var notice := "已逼退%s，修为 +%s，历练 +%d" % [result.name, cultivation, result.gains.experience]
+	if not result.gains.companions.is_empty(): notice += "　" + result.gains.companions
+	status_header.show_save_notice(notice)
 
 func _confirm_encounter() -> void:
 	if event_state.phase != "encounter" or encounter_dialog.fight_button.disabled:
@@ -3101,8 +3127,6 @@ func _start_encounter_battle(direct_story := false) -> void:
 	var _battle_scripts: Array[Script]
 	if covered:
 		# Hold the cold script dependencies through load(), as on map entry.
-		# The retained map owns the roar, so the mixer can start immediately.
-		MapPresentation.play_transition_cue(self, Ali.data.transition_audio.battle)
 		var worker := Thread.new()
 		var started := worker.start(preload("res://scripts/map/map_scene_loader.gd").prepare_scripts.bind(event.battle_scene))
 		await MapPresentation.cover_battle_entry(self)
@@ -3200,12 +3224,14 @@ func resume_after_battle(snapshot: Dictionary) -> String:
 	if merchant_story_controller!=null: merchant_story_controller.set_process(true)
 	if deer_rest_controller!=null: deer_rest_controller.set_process(true)
 	if old_lamp_controller!=null: old_lamp_controller.set_process(true)
-	if travel.current_node_id in [Ali.POOL,Ali.SPRING] and mountain_side_controller!=null:
+	if travel.current_node_id in [Ali.POOL,Ali.SPRING,MountainSideQuests.DOOR] and mountain_side_controller!=null:
 		mountain_side_controller.set_process(true)
 	if qinglan_departure_controller!=null: qinglan_departure_controller.record_arrival(travel.current_node_id)
 	return ""
 
 func _exit_lock_hint(config: Dictionary) -> String:
+	if config.point_id==Ali.LANDING and not Ali.can_return_to_cavern(loadout,config.target_point):
+		return config.locked_hint
 	if OldLampQuest.exit_locked(loadout, definition.id, config.point_id): return "还是再找找吧。"
 	var east_gate: String = OldLampQuest.data.places.other.point_id
 	if east_gate in [config.point_id, config.get("target_point", "")] and not OldLampQuest.east_available(loadout):
@@ -3231,6 +3257,8 @@ func _try_open_exit(point_id: String) -> bool:
 		return false
 	if point_id==Ali.ARRAY and not loadout.narrative.flags.get("base.story.biluolingyuan.array_open",false):
 		return mountain_side_controller.try_arrival(point_id,true)
+	# The old shrine's observations must not reveal the destination before the trip.
+	if point_id==Ali.LANDING and not _exit_lock_hint(exits_by_point[point_id]).is_empty(): return false
 	if point_id==OldLampQuest.data.places.falls.point_id and not OldLampQuest.stone_open(loadout): return false
 	if OldLampQuest.exit_locked(loadout, definition.id, point_id): return false
 	if river_story_controller!=null and river_story_controller.try_exit(point_id): return true
@@ -3284,6 +3312,9 @@ func _complete_exit() -> void:
 	if RiverQuest.exit_blocked(loadout,definition.id):
 		exit_dialog.show_blocked("门外的山兽还未走远。")
 		return
+	if QinglanDepartureQuest.shrine_trip(loadout,_active_exit):
+		qinglan_departure_controller.begin_shrine_exit(_active_exit)
+		return
 	var error := _save_loadout()
 	if not error.is_empty():
 		exit_dialog.error_label.text = error
@@ -3322,7 +3353,7 @@ func _try_start_event(point_id: String, trigger: String, stationary: bool, first
 	if _try_start_story_event(point_id,trigger,stationary): return true
 	return _start_registered_event(point_id,trigger,stationary,first_visit)
 
-func _start_registered_event(point_id: String, trigger: String, stationary: bool, first_visit := false) -> bool:
+func _start_registered_event(point_id: String, trigger: String, stationary: bool, first_visit := false, direct_offer := false) -> bool:
 	if trigger=="arrival" and QinglanDepartureQuest.peak_viewed(loadout,event_registry.by_point.get(point_id,"")): return false
 	# A real exit takes over this point when the destination map becomes available.
 	if stationary and point_id==travel.current_node_id and not event_state.is_active() and event_registry.guarded_points.has(point_id) and not exits_by_point.has(point_id):
@@ -3330,7 +3361,7 @@ func _start_registered_event(point_id: String, trigger: String, stationary: bool
 		if MapEventRegistry.Offering.passage_open(loadout,guard):
 			status_header.show_save_notice(guard.offering.passage_hint)
 			return true
-	if event_state.try_start(point_id, travel.current_node_id, stationary, trigger, first_visit):
+	if event_state.try_start(point_id, travel.current_node_id, stationary, trigger, first_visit, false, direct_offer):
 		RuntimeTrace.event("map.event", {"map": definition.id, "node": point_id, "event": event_state.active_id})
 		travel.paused = true
 		_end_drag()

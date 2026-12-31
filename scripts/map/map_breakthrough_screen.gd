@@ -21,6 +21,9 @@ var board_profiles: Dictionary
 var board_reference: Control
 var board_art: TextureRect
 var character_art: TextureRect
+var character_shadow: ColorRect
+var portrait_path := ""
+var displayed_pair := -1
 var primary_art: TextureRect
 var primary_start_art: TextureRect
 var primary_running_art: TextureRect
@@ -88,9 +91,19 @@ func _init() -> void:
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.size = Vector2(2560,1440)
 	add_child(stage)
+	var platform: Dictionary = layout_reference.central_platform
+	var stone := _art("MeditationPlatform",platform.rect)
+	stone.texture = load(platform.texture)
+	_contact(stone,true)
 	ambient_vfx = preload("res://scripts/presentation/breakthrough_vfx.gd").new()
 	stage.add_child(ambient_vfx)
-	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", ambient_vfx.set_visible)
+	# The transparent ornament from the new base occludes each complete dragon.
+	for x in [640,1760]:
+		var cover := _art("InscriptionFrame",[x,512,160,384])
+		var crop := AtlasTexture.new()
+		crop.atlas = composition_art.texture
+		crop.region = cover.get_rect()
+		cover.texture = crop
 	board_profiles = JSON.parse_string(FileAccess.get_file_as_string(layout_reference.central_board.profiles))
 	board_reference = Control.new()
 	board_reference.name = "BoardReference"
@@ -101,7 +114,7 @@ func _init() -> void:
 	board_reference.set_meta("board_id",board_profiles.reference_board_id)
 	stage.add_child(board_reference)
 	character_art = _art("CharacterArtwork",layout_reference.central_character.rect)
-	character_art.texture = load(String(layout_reference.central_character.texture))
+	character_shadow = _contact(character_art,false)
 	element_buffs=BattleStatusIcons.new()
 	element_buffs.element_buffs_only=true
 	element_buffs.show_frames=false
@@ -134,6 +147,7 @@ func _init() -> void:
 	target_realm_art = _art("TargetRealm",layout_reference.realm_images.target.rect)
 	_build_inscriptions()
 	_build_progress_art()
+	preload("res://scripts/settings/game_settings.gd").watch_effect(self, "ui_particles", ambient_vfx.set_effects)
 	pause_art = _art("PauseResumeArtwork",layout_reference.pause_resume.rect)
 	change_button = _button("ChangeButton",layout_reference.bottom_buttons[0].rect)
 	change_button.pressed.connect(func(): change_requested.emit())
@@ -207,6 +221,33 @@ func _art(node_name: String, values: Array) -> TextureRect:
 	stage.add_child(art)
 	return art
 
+func _contact(art: TextureRect, platform: bool) -> ColorRect:
+	var shadow := ColorRect.new()
+	shadow.name = String(art.name)+"Shadow"
+	shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shadow.size = Vector2(art.size.x+24,89)
+	shadow.position = art.position+Vector2(-12,art.size.y-77)
+	var paint := ShaderMaterial.new()
+	paint.shader = preload("res://scripts/presentation/breakthrough_vfx/contact.gdshader")
+	paint.set_shader_parameter("stone",art.texture)
+	paint.set_shader_parameter("platform",platform)
+	paint.set_shader_parameter("extent",art.size)
+	shadow.material = paint
+	stage.add_child(shadow)
+	stage.move_child(shadow,art.get_index())
+	return shadow
+
+func _sync_character() -> void:
+	var cfg: Dictionary = layout_reference.central_character
+	var female: bool = loadout.narrative.get("identity",{}).get("gender","male")=="female"
+	var path: String = cfg.female_texture if female else cfg.texture
+	if path == portrait_path: return
+	portrait_path = path
+	character_art.position = _rect(cfg.female_rect if female else cfg.rect).position
+	character_art.texture = load(path)
+	character_shadow.position.x = character_art.position.x-12
+	character_shadow.material.set_shader_parameter("stone",character_art.texture)
+
 func _button(node_name: String, values: Array) -> Button:
 	var button := Button.new()
 	button.name = node_name
@@ -220,12 +261,13 @@ func _button(node_name: String, values: Array) -> Button:
 	return button
 
 func _build_progress_art() -> void:
-	# Empty/gold artwork, the white front and star share one source-space transform.
+	# Keep the original bezel. Draw its fill and receipt light in source space.
 	var config: Dictionary = layout_reference.right_column.progress
 	progress_fill=preload("res://scripts/map/map_breakthrough_progress.gd").new()
 	progress_fill.configure(config)
 	stage.add_child(progress_fill)
 	progress_art=progress_fill.artwork
+	ambient_vfx.mount(stage,rotation_reference,progress_fill)
 	progress_value=HBoxContainer.new()
 	progress_value.name="ActualCultivation"
 	progress_value.position=_rect(config.value_rect).position
@@ -274,11 +316,9 @@ func _build_progress_art() -> void:
 	status_value.horizontal_alignment=HORIZONTAL_ALIGNMENT_LEFT
 
 func _build_inscriptions() -> void:
-	var config: Dictionary=layout_reference.first_breakthrough_inscriptions
+	var config: Dictionary=layout_reference.inscriptions
 	left_inscription=_art("FirstBreakthroughLeftInscription",config.left.rect)
 	right_inscription=_art("FirstBreakthroughRightInscription",config.right.rect)
-	for view: TextureRect in [left_inscription,right_inscription]:
-		view.texture=load(String(config.left.texture if view==left_inscription else config.right.texture))
 
 func _numeric_glow(label: Label) -> void:
 	label.add_theme_color_override("font_color",Color("c4ffb7"))
@@ -310,7 +350,7 @@ func _refresh_progress() -> void:
 	var show_values: bool = run!=null and (int(loadout.growth.realm)==0 or run.phase=="succeeded")
 	for control: Control in [progress_value,chance_value,chance_percent,remaining_value,efficiency_value]: control.visible=show_values
 	status_value.hide()
-	progress_fill.present(float(run.progress())/run.target() if show_values else 0.0,show_values and session.started)
+	progress_fill.present(float(run.progress())/run.target() if show_values else 0.0,show_values and session.started,session.phase)
 	if run==null: return
 	status_value.text=run.status_text()
 	# Routine status stays hidden; rejected commands must explain the missing prerequisite.
@@ -391,19 +431,24 @@ func _sync_board_layout() -> void:
 	board_view.size = frame.size/loadout.board.display_scale
 	board_view.position = (frame.size-board_view.size)*0.5
 	board_view._layout_items()
+	_sync_character()
+	ambient_vfx.fit(board_art,loadout.board,loadout.growth.get("roots",[]))
 
 func board_layout_for(board_id: String) -> Dictionary:
 	# Each stable board ID has its own breakthrough layout; no borrowed fallback.
 	return board_profiles.profiles.get(board_id,{}).duplicate(true)
 
 func present_pair(index: int) -> void:
-	if index<0 or index>=layout_reference.realm_images.pairs.size(): return
+	if index<0 or index>=layout_reference.realm_images.pairs.size() or displayed_pair==index: return
+	displayed_pair=index
 	var pair: Array = layout_reference.realm_images.pairs[index]
 	current_realm_art.texture = load(String(layout_reference.realm_images.textures[pair[0]]))
 	target_realm_art.texture = load(String(layout_reference.realm_images.textures[pair[1]]))
 	assistance_view.visible = index==int(layout_reference.assistance.pair_index)
-	left_inscription.visible=index==int(layout_reference.first_breakthrough_inscriptions.pair_index)
-	right_inscription.visible=left_inscription.visible
+	var signs: Array = layout_reference.inscriptions.pairs[index]
+	left_inscription.texture = load(String(signs[0]))
+	right_inscription.texture = load(String(signs[1]))
+	ambient_vfx.present_pair(pair,index)
 
 func refresh() -> void:
 	if session==null: return
@@ -411,6 +456,8 @@ func refresh() -> void:
 	if not session.started: completion_illustration_seen=false
 	if not completed and result_view.visible: _hide_result()
 	present_pair(session.pair_index)
+	_sync_character()
+	ambient_vfx.sync_phase()
 	change_button.disabled = not session.can_adjust()
 	(composition_art.material as ShaderMaterial).set_shader_parameter("change_disabled",change_button.disabled)
 	start_button.disabled = session.phase!="ready" and not completed
@@ -441,9 +488,13 @@ func show_result() -> void:
 	present_result(session.phase,session.runtime.result_snapshot())
 
 func present_result(phase: String, result: Dictionary) -> void:
-	result_view.present(phase,result)
+	var wait_for_picture := completion_illustration != null and completion_illustration.visible
+	result_view.present(phase,result,_hero_gender(),wait_for_picture,completion_illustration_seen)
 	composition_art.hide()
 	stage.hide()
+
+func _hero_gender() -> String:
+	return "female" if loadout != null and loadout.narrative.get("identity", {}).get("gender", "male") == "female" else "male"
 
 func _hide_result() -> void:
 	result_view.hide()
@@ -456,8 +507,10 @@ func show_completion_illustration() -> void:
 		add_child(completion_illustration)
 		completion_illustration.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		completion_illustration.exit_started.connect(func(): present_result(session.phase,session.runtime.result_snapshot()))
-		completion_illustration.dismissed.connect(func(): completion_illustration_seen=true)
-	var gender := "female" if loadout != null and loadout.narrative.get("identity", {}).get("gender", "male") == "female" else "male"
+		completion_illustration.dismissed.connect(func():
+			completion_illustration_seen=true
+			result_view.start_bloom())
+	var gender := _hero_gender()
 	var variants: Dictionary = result_view.config.get("first_qi_illustration_by_gender", {})
 	var artwork: String = variants.get(gender, result_view.config.first_qi_illustration)
 	completion_illustration.present(load(artwork), gender == "female" and variants.has(gender))

@@ -60,16 +60,25 @@ func run() -> void:
 	await settle()
 	var ui = scene.get_node("MainUI")
 	var audio: GameAudio = ui.game_audio
-	assert(audio.music.playing and audio.music.stream.loop)
+	assert(audio.music.playing and not audio.music.stream.loop and audio.music.stream.data == audio._battle_track.data)
 	assert(presentation.music.context_paused and presentation.music_state == "paused")
 	var battle_stream := audio.music.stream
 	game.start_battle()
 	game.simulation._finish("victory", 0)
 	game._process(0)
 	ui._refresh()
+	assert(audio._result_started and audio.music.stream == battle_stream)
+	var fade := audio._result_fade
+	assert(fade != null and fade.is_running())
+	fade.custom_step(0.075)
+	assert(is_equal_approx(audio.music.music_gain, audio.battle_music_gain * 0.5))
+	audio.play_victory()
+	assert(audio._result_fade == fade)
+	await fade.finished
 	assert(audio.music.playing and not audio.music.stream.loop)
 	assert(audio.music.stream != battle_stream)
 	track_number(audio.music, "victory")
+	assert(is_equal_approx(audio.music.music_gain, db_to_linear(-6.0)))
 	var playback := audio.music.get_stream_playback()
 	ui._show_victory_rewards()
 	ui._review_victory()
@@ -81,7 +90,10 @@ func run() -> void:
 	audio.music.seek(audio.music.stream.get_length() - 0.1)
 	await create_timer(0.6).timeout
 	assert(not audio.music.playing)
+	assert(presentation.music.stream_paused and is_zero_approx(presentation.music.volume_linear))
+	await create_timer(2.8).timeout
 	assert(not presentation.music.context_paused and presentation.music.playing)
+	assert(presentation.music.volume_linear > 0.0)
 	assert(presentation.music.stream == region_stream and presentation.music_state in ["playing", "resuming"])
 	var region_playback: AudioStreamPlayback = presentation.music.get_stream_playback()
 	ui._refresh()
@@ -90,13 +102,13 @@ func run() -> void:
 	assert(presentation.music.get_stream_playback() == region_playback)
 	game.restart()
 	game.set_process(false)
-	assert(audio.music.playing and audio.music.stream.loop and not audio._result_started)
+	assert(audio.music.playing and audio.music.stream.data == battle_stream.data and not audio._result_started)
 	assert(presentation.music.context_paused and presentation.music_state == "paused")
 	game.start_battle()
 	game.simulation._finish("defeat", 1)
 	game._process(0)
 	ui._refresh()
-	assert(audio._result_started and audio.music.stream.loop and ui._retreat_dialog.visible)
+	assert(audio._result_started and audio.music.stream.data == battle_stream.data and ui._retreat_dialog.visible)
 	await create_timer(0.12).timeout
 	assert(audio.music.music_gain > 0 and audio.music.music_gain < db_to_linear(-6))
 	ui._refresh()
@@ -110,6 +122,9 @@ func run() -> void:
 	audio.music.seek(audio.music.stream.get_length() - 0.1)
 	await create_timer(0.6).timeout
 	assert(not audio.music.playing and not presentation.music.context_paused)
+	assert(presentation.music.stream_paused and is_zero_approx(presentation.music.volume_linear))
+	await create_timer(2.8).timeout
+	assert(presentation.music.playing and presentation.music.volume_linear > 0.0)
 	assert(presentation.music.stream == region_stream)
 	for reason: String in ["retreat", "timeout", "draw", "victory", "defeat"]:
 		game.free_practice = reason in ["victory", "defeat"]
@@ -119,16 +134,18 @@ func run() -> void:
 		game.start_battle()
 		game.simulation._finish(reason, 1)
 		ui._refresh()
-		assert(not audio._result_started and audio.music.stream.loop, reason)
+		assert(not audio._result_started and audio.music.stream.data == battle_stream.data, reason)
 	game.free_practice = false
 	game.restart()
 	await process_frame
-	game.start_battle()
-	game.simulation._finish("defeat", 1)
-	ui._refresh()
-	game.restart()
-	await create_timer(0.5).timeout
-	assert(not audio._result_started and audio.music.stream.loop and is_equal_approx(audio.music.music_gain, db_to_linear(-6)))
+	for outcome in ["victory", "defeat"]:
+		game.start_battle()
+		game.simulation._finish(outcome, 1)
+		ui._refresh()
+		assert(audio._result_fade != null and audio._result_fade.is_running())
+		game.restart()
+		await create_timer(0.5).timeout
+		assert(not audio._result_started and audio.music.stream.data == battle_stream.data and is_equal_approx(audio.music.music_gain, db_to_linear(-9)))
 	game.start_battle()
 	game.simulation._finish("defeat", 1)
 	ui._refresh()
@@ -145,5 +162,5 @@ func run() -> void:
 	scene.queue_free()
 	await settle()
 	await create_timer(0.2).timeout
-	print("RESULT MUSIC: two rotations, victory, defeat fade, replay, exclusions, restart and map return passed")
+	print("RESULT MUSIC: two rotations, victory and defeat fades, replay, exclusions, restart and map return passed")
 	quit()

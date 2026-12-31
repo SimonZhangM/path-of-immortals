@@ -66,6 +66,8 @@ static func battle_error() -> String:
 	return MapEventRegistry.story_battle_error(data.get("battle"), PREFIX + "battle", POINT, "base.enemy.chisong_liaozhu", false)
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	var battle_issue := battle_error()
 	if not battle_issue.is_empty(): return battle_issue
 	if data.get("quest_id")!=ID: return "商路惊魂配置无效。"
@@ -163,6 +165,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene:
 			var amount:=int(data.rewards[0].quantity)
 			if not next.can_credit_stones(amount): return "灵石数值超出存档整数范围。"
 			next.spirit_stones+=amount
+			CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
 			saved.stage="completed"
 			next.narrative.flags[RESCUE_FLAG]=true
 			_finish(saved)
@@ -193,6 +196,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.objectives.resize(mini(4,stage_index+1))
 	result.people=data.people.duplicate(true)
 	result.rewards=data.rewards.duplicate(true)
-	result.location={"name":"青石镇·商铺" if stage_index>=3 else "青石河湾·翻车商道","image":"res://assets/map-quyu-qingshizhen.png" if stage_index>=3 else "res://assets/gamemap-qingshihewan.webp"}
+	result.location = QuestTracking.location_card(data.shop.map_id,"青石镇·商铺") if stage_index>=3 else QuestTracking.location_card(data.road.map_id,"青石河湾·翻车商道")
 	result.has_locked_next=stage_index<3
 	return result

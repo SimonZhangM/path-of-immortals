@@ -1,21 +1,23 @@
 extends Control
-## Read-only artwork: a single ratio controls reveal, marker position and opacity.
+## The value is authoritative. Only the visible tip interpolates between payments.
+const Brush = preload("res://scripts/entry/root_particles/brush.gd")
+const RECEIPT := 0.88
 var artwork: TextureRect
-var white_line: ColorRect
-var star: TextureRect
 var value := 0.0
 var source_scale := 1.0
 var source_endpoints := Vector2.ZERO
 var source_center_y := 0.0
-var line_width := 3.0
-var inner_profile: Array = []
-var reveal_material: ShaderMaterial
+var reveal_material := ShaderMaterial.new()
+var sparks := Brush.new()
+var shown := 0.0
+var origin := 0.0
+var age := RECEIPT
+var previous_phase := ""
 
 func configure(config: Dictionary) -> void:
 	name="ActualCultivationFill"
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	var empty: Texture2D=load(String(config.texture))
-	var gold: Texture2D=load(String(config.filled_texture))
 	var bounds := Rect2(preload("res://scripts/map/map_texture_metrics.gd").inspect(empty).visible_rect)
 	var area := Rect2(config.reference_rect[0],config.reference_rect[1],config.reference_rect[2],config.reference_rect[3])
 	source_scale=area.size.x/bounds.size.x
@@ -23,59 +25,65 @@ func configure(config: Dictionary) -> void:
 	position=area.get_center()-bounds.get_center()*source_scale
 	source_endpoints=Vector2(config.source_endpoints[0],config.source_endpoints[1])
 	source_center_y=float(config.source_center_y)
-	line_width=float(config.white_line_width)
-	inner_profile=config.inner_half_height_profile.duplicate(true)
-	artwork=_texture("CultivationProgressArtwork",empty)
+	artwork=TextureRect.new()
+	artwork.name="CultivationProgressArtwork"
+	artwork.texture=empty
+	artwork.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	artwork.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	artwork.mouse_filter=Control.MOUSE_FILTER_IGNORE
 	artwork.size=size
-	reveal_material=ShaderMaterial.new()
+	add_child(artwork)
 	reveal_material.shader=preload("res://scripts/map/map_breakthrough_progress.gdshader")
-	reveal_material.set_shader_parameter("filled_texture",gold)
-	reveal_material.set_shader_parameter("endpoints",source_endpoints/empty.get_width())
+	reveal_material.set_shader_parameter("endpoints",source_endpoints)
+	reveal_material.set_shader_parameter("axis",source_center_y)
 	artwork.material=reveal_material
-	white_line=ColorRect.new()
-	white_line.name="ProgressFrontLine"
-	white_line.color=Color.WHITE
-	white_line.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	add_child(white_line)
-	star=_texture("ProgressStar",load(String(config.star_texture)))
-	star.size=star.texture.get_size()*source_scale
-	present(0.0,false)
+	add_child(sparks)
+	sparks.draw.connect(_draw_receipt)
 
-func _texture(node_name: String, texture: Texture2D) -> TextureRect:
-	var view := TextureRect.new()
-	view.name=node_name
-	view.texture=texture
-	view.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
-	view.texture_filter=CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	view.mouse_filter=Control.MOUSE_FILTER_IGNORE
-	add_child(view)
-	return view
+func set_effects(enabled: bool) -> void:
+	sparks.visible=enabled
+	reveal_material.set_shader_parameter("animated",enabled)
+	settle()
 
-func present(ratio: float, started: bool) -> void:
+func settle() -> void:
+	age=RECEIPT
+	_render(value*.01,0.0)
+
+func present(ratio: float, started: bool, phase: String) -> void:
 	ratio=clampf(ratio,0.0,1.0) if started and is_finite(ratio) else 0.0
+	var gain := ratio > value*.01+0.0000001 and previous_phase=="running" and phase in ["running","succeeded"]
+	previous_phase=phase
+	if is_equal_approx(value,ratio*100.0): return
 	value=ratio*100.0
-	reveal_material.set_shader_parameter("progress",ratio)
-	var source_x := lerpf(source_endpoints.x,source_endpoints.y,ratio)
-	var center := Vector2(source_x,source_center_y)*source_scale
-	star.position=center-star.size*0.5
-	star.modulate.a=ratio
-	star.visible=started
-	# Bound the whole 3px strip, not just its center, by the narrowest inner gap.
-	var half_width := line_width*0.5/source_scale
-	var half_height := minf(_half_height(source_x-half_width),_half_height(source_x+half_width))
-	for point: Array in inner_profile:
-		if float(point[0])>source_x-half_width and float(point[0])<source_x+half_width:
-			half_height=minf(half_height,float(point[1]))
-	half_height*=source_scale
-	white_line.size=Vector2(line_width,2.0*half_height)
-	white_line.position=center-Vector2(line_width*0.5,half_height)
-	white_line.visible=started and half_height>0.0
+	if gain and sparks.is_visible_in_tree():
+		origin=shown
+		age=0.0
+	else:
+		settle()
 
-func _half_height(source_x: float) -> float:
-	if source_x<=source_endpoints.x or source_x>=source_endpoints.y: return 0.0
-	for index in range(1,inner_profile.size()):
-		var left: Array=inner_profile[index-1]
-		var right: Array=inner_profile[index]
-		if source_x<=float(right[0]):
-			return lerpf(float(left[1]),float(right[1]),(source_x-float(left[0]))/(float(right[0])-float(left[0])))
-	return 0.0
+func advance(step: float, seconds: float) -> void:
+	if value<=0.0 or (age>=RECEIPT and previous_phase=="succeeded"): return
+	age=minf(age+step,RECEIPT)
+	var x := lerpf(origin,value*.01,smoothstep(0.0,.24,age))
+	_render(x,seconds)
+
+func _render(x: float, seconds: float) -> void:
+	shown=x
+	reveal_material.set_shader_parameter("progress",x)
+	reveal_material.set_shader_parameter("seconds",seconds)
+	sparks.position=Vector2(lerpf(source_endpoints.x,source_endpoints.y,x),source_center_y)*source_scale
+	sparks.queue_redraw()
+
+func _draw_receipt() -> void:
+	if shown<=0.0: return
+	var life := age/RECEIPT
+	var flash := sin(PI*pow(life,.6))
+	var flicker := .5+.5*cos(float(reveal_material.get_shader_parameter("seconds"))*3.1)
+	sparks.glow(Vector2.ZERO,33.0+14*flash,Brush.GOLD,.27+.3*flash)
+	sparks.star(Vector2.ZERO,10+4*flicker+11*flash,Brush.IVORY,.84,.05,1.5)
+	if age>=RECEIPT: return
+	for i in 19:
+		var ray := Vector2.from_angle(2.4*i)
+		var p := ray*(10.0+5*(i%6))*(1.0-pow(1.0-life,2.5))
+		p.y-=life*6
+		sparks.mote(p,1.7-life,Brush.GOLD,flash*(.65+.32*sin(i+life*5)))

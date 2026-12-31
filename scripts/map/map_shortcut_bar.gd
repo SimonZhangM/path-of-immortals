@@ -20,6 +20,15 @@ class BagGlow extends "res://scripts/map/map_header_feedback.gd":
 		draw_balance(Vector2.ZERO, 5, GAIN, elapsed / GAIN_SPAN)
 
 var buttons: Dictionary = {}
+var player_gender := "male":
+	set(value):
+		if player_gender == value: return
+		player_gender = value
+		for button: RoundButton in buttons.values():
+			var entry: Dictionary = button.get_meta("entry")
+			if entry.has("icon_by_gender"):
+				button.art = _entry_icon(entry)
+				button.queue_redraw()
 var toggle_button: Button
 var tooltip: Control
 var hover_timer: Timer
@@ -41,6 +50,7 @@ func _ready() -> void:
 	for entry: Dictionary in State.config.entries: add_entry(entry)
 	toggle_button=RoundButton.new()
 	toggle_button.toggle=true
+	toggle_button.backdrop = load(State.config.backdrop)
 	toggle_button.size=Vector2.ONE*float(State.config.toggle_diameter)
 	add_child(toggle_button)
 	toggle_button.pressed.connect(func():
@@ -81,14 +91,17 @@ func play_bag_reward() -> void:
 	_bag_glow.scale = Vector2(1.45, 1.85)
 	button.add_child(_bag_glow)
 
+func _entry_icon(entry: Dictionary) -> Texture2D:
+	return load(entry.get("icon_by_gender", {}).get(player_gender, entry.icon))
+
 func add_entry(entry: Dictionary) -> void:
 	if buttons.has(entry.id): return
 	var button := RoundButton.new()
 	button.name=entry.id.get_slice(".",2)
-	button.art=load(entry.icon)
+	button.art = _entry_icon(entry)
 	var icon_offset: Array = entry.get("icon_offset",[0,0])
 	button.art_offset=Vector2(float(icon_offset[0]),float(icon_offset[1]))
-	if entry.has("backdrop"): button.backdrop=load(entry.backdrop)
+	button.backdrop = load(entry.get("backdrop", State.config.backdrop))
 	button.red_dot=load(State.config.red_dot)
 	button.size=Vector2.ONE*float(State.config.icon_diameter)
 	button.set_meta("entry",entry.duplicate(true))
@@ -190,8 +203,10 @@ func _layout() -> void:
 		button.modulate.a=0.0 if collapsed else 1.0
 		button.mouse_filter = _entry_mouse_filter()
 		button.position=(_anchor() if collapsed else _entry_center(_visible_ids.find(id)))-button.size*factor*0.5
+		button.align_visuals()
 	toggle_button.scale=Vector2.ONE*factor
 	toggle_button.position=_toggle_center()-toggle_button.size*factor*0.5
+	toggle_button.align_visuals()
 	toggle_button.visible=not _visible_ids.is_empty()
 	if tooltip!=null:
 		tooltip.scale=Vector2.ONE*_viewport_factor()

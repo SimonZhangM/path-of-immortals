@@ -5,6 +5,10 @@ var cooldown_overlay: Control
 var _cooldowns: Dictionary = {}
 var _cooldown_at_usec := 0
 const CD_DESIGN_SCALE := 2560.0 / 1920.0
+const BattleItemArt := preload("res://scripts/ui/battle_item_artwork.gd")
+
+func _new_board_artwork() -> MapItemArtwork:
+	return BattleItemArt.new()
 
 func configure(model: MapLoadoutState) -> void:
 	links_enabled = false
@@ -26,18 +30,23 @@ func bind_session(value: RefCounted) -> void:
 
 func _refresh_cooldowns() -> void:
 	var run: RefCounted = session.runtime
-	_cooldowns = run.cooldown_snapshot() if run!=null else {}
+	var next: Dictionary = run.cooldown_snapshot() if run!=null else {}
+	# A discarded training session can leave the existing item nodes in place.
+	for id: String in _cooldowns:
+		if not next.has(id) and _items.has(id): _items[id].hide_sweep()
+	_cooldowns = next
 	_cooldown_at_usec = run.elapsed_usec() if run!=null else 0
-	refresh_cooldown_animation()
+	cooldown_overlay.queue_redraw()
 
 func refresh_cooldown_animation() -> void:
-	if cooldown_overlay!=null: cooldown_overlay.queue_redraw()
+	if session!=null and session.phase=="running" and not _cooldowns.is_empty():
+		cooldown_overlay.queue_redraw()
 
 func cooldown_state(id: String) -> Dictionary:
-	var entry := state.inventory.get_instance(id)
-	if entry.is_empty(): return {}
-	var item := state.registry.item_for_entry(entry)
 	if not _cooldowns.has(id):
+		var entry := state.inventory.get_instance(id)
+		if entry.is_empty(): return {}
+		var item := state.registry.item_for_entry(entry)
 		return {"entry":0.0,"remaining":float(0 if item.combat.get("first_ready",false) else item.cooldown_usec),"duration":item.cooldown_usec}
 	var current: Dictionary = _cooldowns[id].duplicate()
 	var offset := 0.0
@@ -53,16 +62,23 @@ func _draw_cooldowns() -> void:
 	if state==null: return
 	# Battle is authored at 1080p; this screen uses a 1440p design canvas.
 	cooldown_overlay.draw_set_transform(Vector2.ZERO,0,Vector2.ONE*CD_DESIGN_SCALE)
-	for entry: Dictionary in state.inventory.get_instances():
+	for id: String in _cooldowns:
+		var art: BattleItemArt = _items.get(id)
+		if art == null: continue
+		var entry := state.inventory.get_instance(id)
+		if entry.is_empty(): continue
 		var item := state.registry.item_for_entry(entry)
-		var cd := cooldown_state(entry.instance_id)
+		var cd := cooldown_state(id)
 		var footprint := layout.footprint_rect(entry.cell,item.grid_size,size)
-		var rect := Rect2(footprint.position/CD_DESIGN_SCALE,footprint.size/CD_DESIGN_SCALE).grow(-4)
-		var center := InventoryView.rotation_ring_center(rect,item)
-		if float(cd.entry)>0:
-			CooldownRing.paint_text(cooldown_overlay,center,str(ceili(float(cd.entry)/1000000.0)),32)
-		elif float(cd.duration)>0:
-			CooldownRing.paint(cooldown_overlay,center,23,float(cd.remaining)/1000000.0,float(cd.duration)/1000000.0,CooldownRing.tint(state.registry,item.element))
+		var rect := footprint.grow(-4 * CD_DESIGN_SCALE)
+		var progress := 1.0
+		if cd.entry > 0:
+			progress = 0.0
+			var badge_rect := Rect2(rect.position / CD_DESIGN_SCALE, rect.size / CD_DESIGN_SCALE)
+			CooldownRing.paint_entry(cooldown_overlay, badge_rect, ceili(cd.entry), cd.entry_duration, CooldownRing.tint(state.registry, item.element))
+		elif cd.duration > 0:
+			progress = clampf(1.0 - float(cd.remaining) / cd.duration, 0.0, 1.0)
+		art.set_sweep_progress(rect, item, state.registry, progress, CD_DESIGN_SCALE)
 	cooldown_overlay.draw_set_transform(Vector2.ZERO)
 
 func _ready() -> void:

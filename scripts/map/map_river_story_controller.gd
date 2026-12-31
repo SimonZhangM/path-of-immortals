@@ -74,6 +74,16 @@ func refresh() -> void:
 		gates.points[point_id] = true
 		for edge: Dictionary in map.travel.adjacency[guard.point_id]:
 			if edge.to==point_id: gates.routes[edge.id] = true
+	if map.definition.id==MountainSideQuests.GARDEN:
+		var garden := MountainSideQuests.story(map.loadout,MountainSideQuests.BRIDGE)
+		if "memory" not in garden.done:
+			gates.points[MountainSideQuests.GARDEN+".point.n05"] = true
+			gates.routes[MountainSideQuests.GARDEN+".route.r04"] = true
+		if not MountainSideQuests.completed(map.loadout,MountainSideQuests.BRIDGE):
+			for n in [6,7,8,9]:
+				var branch := MountainSideQuests.GARDEN+".point.n%02d"%n
+				gates.points[branch] = true
+				for edge: Dictionary in map.travel.adjacency.get(branch,[]): gates.routes[edge.id] = true
 	if map.definition.id==FishingNetQuest.data.reef.map_id and not FishingNetQuest.route_open(map.loadout):
 		gates.routes[FishingNetQuest.data.route_id] = true
 		gates.points[FishingNetQuest.data.reef.point_id] = true
@@ -240,6 +250,10 @@ func present() -> void:
 	if saved.reward_pending:
 		map.event_state.phase = "reward"
 		map._ensure_event_views()
+		if RiverQuest.awaiting_experience(map.loadout):
+			map.dialogue.dismiss()
+			map.reward_dialog.present_experience(map.loadout.growth,QuestState.completion_experience(RiverQuest.data.rewards))
+			return
 		if event.has("handover"):
 			map.dialogue.dismiss()
 		else:
@@ -291,7 +305,7 @@ func accept_reward() -> void:
 	if recover:
 		finish("jade_missing")
 		return
-	map.reward_dialog.pick_sound.play()
+	map.reward_dialog.play_transfer_pick()
 	if RiverQuest.story(map.loadout).active.is_empty(): finish(previous)
 	else: present()
 

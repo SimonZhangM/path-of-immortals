@@ -174,6 +174,9 @@ func show_save_notice(message: String, is_error := false) -> void:
 	_save_notice_tween.tween_property(_save_notice_host, "modulate:a", 0.0, 0.3)
 	_save_notice_tween.tween_callback(_save_notice_host.hide)
 
+func showing_save_notice(message: String) -> bool:
+	return _save_notice!=null and _save_notice_host.visible and _save_notice.text==message
+
 func clear_save_notice_if(message: String) -> void:
 	if _save_notice == null or _save_notice.text != message: return
 	if _save_notice_tween != null: _save_notice_tween.kill()
@@ -502,6 +505,7 @@ func set_plaque_text(title: String) -> void:
 	caption.add_theme_color_override("font_color", Color("ffda86"))
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	if title.length()==4: caption.add_theme_constant_override("line_spacing",-4)
 	caption.text = "\n".join(title.split(""))
 	caption.position = _map_title_art_rect.position + Vector2(6, 68)
 	caption.size = Vector2(_map_title_art_rect.size.x - 12, 160)

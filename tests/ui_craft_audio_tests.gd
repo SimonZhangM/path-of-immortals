@@ -17,7 +17,19 @@ func run() -> void:
 		check(player.bus == "Effects" and stream.mix_rate == 48000 and stream.stereo and stream.format == AudioStreamWAV.FORMAT_16_BITS and stream.loop_mode == AudioStreamWAV.LOOP_DISABLED, str(kind) + " is stereo PCM on Effects")
 		if kind in [&"trade", &"page"]:
 			check(is_equal_approx(player.volume_db, audio.player.volume_db - 2.0), str(kind) + " gain")
-	check(absf(GameAudio.STREAMS.pick.get_length() - 0.2) < 0.002 and FileAccess.get_sha256(GameAudio.STREAMS.pick.resource_path) != FileAccess.get_sha256(GameAudio.STREAMS.click.resource_path), "pickup no longer duplicates click")
+	var pick: AudioStreamOggVorbis = GameAudio.STREAMS.pick
+	var place: AudioStreamOggVorbis = GameAudio.STREAMS.place
+	check(not pick.loop and absf(pick.get_length() - 0.156) < 0.002, "pickup uses the first short click")
+	check(not place.loop and absf(place.get_length() - 0.184) < 0.002, "placement uses the second short click")
+	var click: AudioStreamOggVorbis = GameAudio.STREAMS.click
+	check(audio.player.stream == click and not click.loop and absf(click.get_length() - 0.160) < 0.002, "global and combat buttons share the short non-looping click")
+	check(audio.player.bus == "Effects" and is_equal_approx(audio.player.volume_db, -4.0), "global click retains Effects gain")
+	var invalid: AudioStreamOggVorbis = GameAudio.STREAMS.invalid
+	check(not invalid.loop and absf(invalid.get_length() - 0.400) < 0.002, "invalid placement uses the short non-looping rejection cue")
+	var click_hash := FileAccess.get_sha256(click.resource_path)
+	var pick_hash := FileAccess.get_sha256(pick.resource_path)
+	var place_hash := FileAccess.get_sha256(place.resource_path)
+	check(pick_hash != click_hash and place_hash != click_hash and pick_hash != place_hash, "pickup, placement and button clicks are distinct")
 	pages()
 	await equipment()
 	await trades()

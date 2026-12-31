@@ -1,7 +1,9 @@
 {
   "transition_audio": {
-    "battle": { "file": "res://assets/ambience/abyss-dragon.wav", "gain_db": -7.0 },
-    "array": { "file": "res://assets/ambience/abyss-array.wav", "gain_db": -5.0 }
+    "array": {
+      "file": "res://assets/ambience/abyss-array.wav",
+      "gain_db": -5.0
+    }
   },
   "quests": {
     "quest.character.zaijiaowoyisheng": {
@@ -28,18 +30,28 @@
       "revealed_people": [
         {
           "name": "潭影木虬",
-          "portrait": "res://assets/ui-portrait-enemy-tanyingmuqiu.png",
+          "portrait": "res://assets/ui-portrait-npc-tanyingmuqiu.png",
           "portrait_region": [
             0,
             0,
-            627,
-            627
+            502,
+            502
           ],
           "portrait_frame": "res://assets/UI-portrait-putongren.webp"
         }
       ],
       "rewards": [
-        {"kind": "item", "item_id": "base.map_item.bilingyu", "name": "碧灵玉", "quantity": 1}
+        {
+          "kind": "item",
+          "item_id": "base.map_item.bilingyu",
+          "name": "碧灵玉",
+          "quantity": 1
+        },
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
       ],
       "item_id": "base.map_item.bilingyu",
       "item_reward": {
@@ -54,7 +66,8 @@
             "point_id": "base.map.quyu.biluolingyuan.point.n36"
           },
           "requires": [],
-          "objective": "跟小狐狸去浅滩看看",
+          "objective": "听听潭边的姑娘怎么说",
+          "reveal_line": 7,
           "illustration": {
             "pages": [
               {
@@ -97,7 +110,7 @@
             "听得懂呀。那天在家，你还问我，是不是早就认出你了。",
             "在鸡舍，你一喊「别打」，我就听出是你啦。",
             "难怪我一伸手，你就往我怀里钻。",
-            "我也有句话想问你。你说过，往后饿了就去找你。",
+            "还有件事……你说过，往后饿了就去找你。",
             "（她站起来，拎起两边衣袖，低头打量了一下自己。）",
             "我现在这么大了，还算数吗？",
             "算啊。想吃什么？",
@@ -189,10 +202,71 @@
           "female_lines": {
             "8": "（好漂亮的姑娘……你正看得出神，她冲你眨了眨眼。你倒有些不好意思了。）",
             "11": "有只小狐狸跟我一起来的，方才还在这儿呢。你见着它了吗？",
-            "29": "当然算啦。想吃什么？回去我给你做。",
+            "29": "当然算啦。想吃什么呀？",
             "50": "小姐姐！"
           },
-          "name_line": 37
+          "name_line": 37,
+          "memories": {
+            "drumstick": {
+              "chat": "base.map_event.ali.roast",
+              "at": 33,
+              "replace": 2,
+              "lines": [
+                "（你忍着笑。）那我问你，上回那只烧鸡腿，好不好吃？",
+                "好吃呀！我那会儿都吃饱了，闻着香，就想着尝一口。",
+                "你这一口，倒是正好尝完了一只鸡腿。",
+                "（她耳尖动了动。）我还给你留了一只呢。",
+                "下回等我饿了，我可就不客气啦。我要吃一整只！",
+                "行，给你买一整只。"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu",
+                "base.npc.ali.girl",
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu"
+              ]
+            },
+            "coast_male": {
+              "flag": "base.story.ali.coast_hug",
+              "gender": "male",
+              "at": 26,
+              "lines": [
+                "鸡舍那回是呀。海边那回，你可猜错了。",
+                "嗯？你都快爬到我肩上了，还不是想让我抱？",
+                "那回是我想抱抱你呀。",
+                "（你下意识地摸了摸肩头。她的目光也跟着落在了那儿。）",
+                "那时候爪子太短了……算抱着了吗？",
+                "抱着了。"
+              ],
+              "line_speakers": [
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu",
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu",
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu"
+              ]
+            },
+            "coast_female": {
+              "flag": "base.story.ali.coast_hug",
+              "gender": "female",
+              "at": 26,
+              "lines": [
+                "可在海边，你怎么一下就知道，我是想抱抱你呀？",
+                "我都伸手接你了，你偏要绕过去，往我肩上够。",
+                "我还怕爪子太短，没抱好呢。",
+                "抱得可好了。那天我坐了好久，都没舍得放你下来。"
+              ],
+              "line_speakers": [
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu",
+                "base.npc.ali.girl",
+                "base.map_player.chen_yu"
+              ]
+            }
+          }
         },
         "shadow": {
           "location": {
@@ -214,6 +288,11 @@
             "resume_line": 6
           },
           "battle_objective": "迎战潭影木虬",
+          "line_audio": {
+            "line": 8,
+            "file": "res://assets/ambience/abyss-dragon.wav",
+            "gain_db": -7.0
+          },
           "reveal_line": 9,
           "lines": [
             "小哥哥，等一下。",
@@ -435,7 +514,7 @@
             "青岚山的木灵脉从此地经过，根基深厚，尚无大碍。只是这些新根……",
             "在这儿呢。你瞧，没叫水冲走。",
             "（阿璃挪开石头。木虬用须尖托起断根，仔细探了探断口。）",
-            "根须还在。",
+            "根须还在。栽回去，来年便能抽出新枝。",
             "（它将断根埋进石缝里的湿泥中，又拨来两颗小石子，轻轻压在两旁。）",
             "方才灵气流失得太快，我以为你在强取这条灵脉的生机。未辨清缘由便出手，是我之过。",
             "您是想护住这些新根。镜子是我带来的，我能帮上什么忙吗？",
@@ -509,6 +588,8 @@
           ],
           "objective": "去西北泉边，接住悬在半空的青露",
           "story_target": true,
+          "jade_fall_line": 6,
+          "array_lift_line": 21,
           "illustration": {
             "pages": [
               {
@@ -532,12 +613,12 @@
             "哎，还有一颗！",
             "（她赶紧腾出一只手去接。水珠却从指缝间漏了下去，在泉面上漾开一圈细纹。）",
             "（阿璃把两只手并在一起。一只手上只剩水痕，另一只手里还稳稳托着那滴青露。水声里传来木虬的声音。）",
-            "方才在潭边，也是这双手接住了那截断根。",
-            "它还能长好吗？",
-            "能。待它扎稳了根，来年便能抽出新枝。",
-            "（阿璃这才松了口气，把掌心那滴沉甸甸的青露递给你。）",
+            "接稳了么？",
+            "接住啦！您怎么没说它这么沉呀？",
+            "泉中的木灵气要积上许多年，才能凝成这么一滴。",
+            "（阿璃把青露放进你掌心。你用拇指轻轻一拨，它便滚了半圈，连里头的叶脉也跟着转了过来。）",
             "前辈，这滴青露……是玉？",
-            "正是。此玉名为碧灵玉。木灵气积聚多年，才凝成这么一滴。",
+            "正是。此玉名为碧灵玉。",
             "这玉与镜中的木灵气同出一脉。你且收好，试着让它靠近古镜。",
             "（你道了声谢，托起碧灵玉。还没碰到衣襟，怀里的古镜便微微一热。玉中的叶脉泛起碧光，对岸高处的一道石环也跟着亮了。）",
             "咦，那座石台……你把玉放低些试试。",
@@ -768,8 +849,7 @@
     "intro": "（小狐狸仰起鼻尖嗅了嗅，沿着水声往前跑了几步，又停下来等你。）",
     "silent": "（你握着碧灵玉，在石台上站了一会儿。脚下的刻纹暗沉沉的，石缝里也没再吹出风来。）",
     "array": "（石阶上是一座圆形石台。几道细槽通到正中，里头积着浅浅一层水。）",
-    "spring": "（泉池上方悬着一滴青露。风吹得细根轻晃，那滴青露却停在半空，一动不动。）",
-    "return": "（你拂去石墩上的灰。方才亮过的那道叶纹，又隐进了石缝里。）"
+    "spring": "（泉池上方悬着一滴青露。风吹得细根轻晃，那滴青露却停在半空，一动不动。）"
   },
   "battle_file": "res://data/map_events/biluolingyuan_encounter_n36.json"
 }

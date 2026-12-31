@@ -19,6 +19,7 @@ func patrol_entry() -> Dictionary:
 	return {}
 
 func run() -> void:
+	preload("res://tests/fixtures/legacy_patrol.gd").enable()
 	create_timer(55).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/prologue-economy-20261202/check-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
@@ -180,7 +181,8 @@ func run() -> void:
 	check(RiverQuest.command(state,path,"accept").is_empty() and state.spirit_stones==coins+12,"gift repeated confirmation harmless")
 	for i in 10:
 		if RiverQuest.story(state).active.is_empty(): break
-		map._advance_dialogue()
+		if RiverQuest.awaiting_experience(state): map._accept_reward()
+		else: map._advance_dialogue()
 	check(RiverQuest.done(state,"closing"),"main-two continues and completes after receipt")
 	check(state.restore(board_fixture).is_empty(),"old completed closing restores without new receipt")
 	coins = state.spirit_stones

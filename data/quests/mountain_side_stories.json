@@ -528,6 +528,11 @@
           "name": "灵石",
           "quantity": 6,
           "icon": "res://assets/UI-player-status-coin.webp"
+        },
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
         }
       ],
       "image": "res://assets/UI-task-mid-zhi-shanmenwaidebaofu.webp",
@@ -989,6 +994,11 @@
           "name": "灵石",
           "quantity": 6,
           "icon": "res://assets/UI-player-status-coin.webp"
+        },
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 10
         }
       ],
       "image": "res://assets/UI-task-mid-zhi-jielaidexianming.webp",
@@ -1363,6 +1373,11 @@
           "quantity": 0,
           "badge_text": "预留",
           "icon": "res://assets/item-qita-rw-shanhailiuhence.webp"
+        },
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 50
         }
       ],
       "image": "res://assets/UI-task-mid-zhi-chaohenjiuji.webp",

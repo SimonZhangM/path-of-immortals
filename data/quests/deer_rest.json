@@ -250,6 +250,11 @@
       "quantity": 1,
       "icon": "res://assets/item-qita-rw-gushulingye.webp",
       "show_tooltip": true
+    },
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 10
     }
   ],
   "legacy_tree": {

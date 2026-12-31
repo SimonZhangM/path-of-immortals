@@ -12,7 +12,7 @@ func run() -> void:
 	presentation.enter_map(map.definition,0.0)
 	var region_stream: AudioStream=presentation.music.stream
 	check(not music.playing and presentation.music.playing,"ready screen retains regional music")
-	check(music.stream is AudioStreamMP3 and music.stream.loop and music.stream.loop_offset==0,"breakthrough MP3 loops from start")
+	check(music.stream is AudioStreamMP3 and not music.stream.loop,"breakthrough uses the common gap instead of native looping")
 	check(music.bus=="Music" and is_equal_approx(music.pitch_scale,1.0),"BGM respects Music bus and normal pitch")
 	check(screen.playback_controls.get_child_count()==5,"five playback buttons")
 	check(screen.speed_buttons[4.0].symbol=="quad","four-speed uses four triangles symbol")
@@ -57,12 +57,14 @@ func run() -> void:
 	root.size=Vector2i(1920,1080)
 	await settle()
 	if DisplayServer.get_name()!="headless": await capture("running-1920")
-	# Reach the native loop boundary without waiting through the entire track.
+	# Reach the repeat boundary without waiting through the entire track.
 	var length := music.stream.get_length()
 	check(length>1.0,"actual BGM stream loaded")
 	music.seek(length-0.06)
 	await create_timer(0.3).timeout
-	check(music.playing and music.get_playback_position()<1.0,"native music loop wraps after track end")
+	check(music.stream_paused and is_zero_approx(music.volume_linear),"breakthrough music waits silently at track end")
+	await create_timer(3.0).timeout
+	check(music.playing and music.get_playback_position()<1.0,"breakthrough repeats from the beginning after the gap")
 	map.set_breakthrough_open(false)
 	check(music.stream_paused and not presentation.music.stream_paused,"closing restores map music")
 	music_position=music.get_playback_position()

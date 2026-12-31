@@ -27,11 +27,28 @@ https://freesound.org/people/Clearwavsound/sounds/541035/
 CC BY 3.0 Unported  https://creativecommons.org/licenses/by/3.0/
 截取、滤波、调整增益，与铁砧敲击声分层混音。
 
-物品拾取
-UI Pop Up — EminYILDIRIM / Freesound
-https://freesound.org/people/EminYILDIRIM/sounds/540568/
-CC BY 4.0 International  https://creativecommons.org/licenses/by/4.0/
-截取、滤波、调整包络，与石子击木声混合，转为 Ogg Vorbis。
+物品拾起与放下
+Flashlight Click by dersuperanton / Freesound
+https://freesound.org/people/dersuperanton/sounds/435845/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+分别截取两次开关声，变调、滤波、调整瞬态与音量，分层混音并转为 Ogg Vorbis。
+
+《苍澜界》 · 兵器音效
+
+普通穿刺与追击穿刺
+Nasty Knife Stab 2.wav by Aris621 / Freesound
+https://freesound.org/people/Aris621/sounds/478145/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+截取中间的刺入声，制作普通与追击两个版本，调整音量及淡入淡出，随战斗画面混音。
+
+暗器命中
+Nasty Knife Stab.wav by Aris621 / Freesound
+https://freesound.org/people/Aris621/sounds/435238/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+截取命中段，缩短尾音，调整音量及淡入淡出，随战斗画面混音。
 
 《苍澜界》 · 战斗法术音效
 
@@ -41,6 +58,13 @@ https://freesound.org/people/EminYILDIRIM/sounds/610382/
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 https://creativecommons.org/licenses/by/4.0/
 截取第四击，重采样并转为 Ogg Vorbis，调整音量后与画面同步混音。
+
+通用恢复（战斗与突破）
+Pling Ding sound by dersuperanton / Freesound
+https://freesound.org/people/dersuperanton/sounds/433646/
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+截取第三声，调整音量、重采样并转为双声道 Ogg Vorbis，与画面同步混音。
 
 金系·附灵术（灵铃层）
 Magic Aura Shimmer — EminYILDIRIM / Freesound

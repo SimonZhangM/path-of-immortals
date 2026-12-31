@@ -16,10 +16,6 @@ func commission_entry() -> Dictionary:
 
 func town_fixture() -> Dictionary:
 	var fixture := state.snapshot()
-	# Keep this original-bounty suite isolated; the shared chooser is covered by prologue_economy_tests.
-	var patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
-	if not fixture.has("granted_rewards"): fixture.granted_rewards = {}
-	fixture.granted_rewards[patrol.RECEIPT+str(patrol.month(state))] = {"item_id":MapGatheringRewards.SPIRIT_STONE_ID,"quantity":int(patrol.data.monthly_reward)}
 	for goal: Dictionary in QuestState.definition.objectives: fixture.quests[QuestState.ID].counts[goal.id] = goal.required
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
@@ -42,7 +38,6 @@ func run() -> void:
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920,1080)
 	render = DisplayServer.get_name()!="headless"
-	# Load the isolated bounty fixture before entering the shared patrol street.
 	await switch_to("qingshizhen",17)
 	if not map.startup_error.is_empty(): quit(1); return
 	check(Bounty.configuration_error().is_empty(),"commission data valid")
@@ -164,8 +159,11 @@ func run() -> void:
 	check(state.restore(legacy).is_empty() and Bench.available(state),"accepted bench survives prerequisite change without restart")
 	check(state.restore(before).is_empty(),"restore ready delivery fixture")
 	map.river_bounty_controller.present()
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==10,"experience shares the completion receipt")
 	var coins := state.spirit_stones
 	await click(map.reward_dialog.accept_button)
+	check(state.growth.experience==xp_before+10,"experience commits with the original reward")
 	check(Bounty.story(state).completed and state.spirit_stones==coins+18,"confirmed delivery grants eighteen stones once")
 	check(Bounty.quantity(state,"base.material.shanlang_fang")==1 and Bounty.quantity(state,"base.material.cslz_tusk")==1,"exactly two fangs and one tusk consumed, extra stock retained")
 	var settled := state.snapshot()

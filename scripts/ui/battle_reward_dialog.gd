@@ -7,6 +7,8 @@ var scroll: ScrollContainer
 var grid: GridContainer
 var empty_label: Label
 var practice_label: Label
+var companion_label: Label
+var loot_margin: MarginContainer
 var _busy := false
 
 func _init() -> void:
@@ -41,6 +43,7 @@ func _init() -> void:
 	preload("res://scripts/ui/ui_scrollbars.gd").apply(scroll)
 	canvas.add_child(scroll)
 	var margin := MarginContainer.new()
+	loot_margin = margin
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_top", 16)
@@ -58,24 +61,33 @@ func _init() -> void:
 	empty_label = _label("本次未获得物品", Rect2(66, 210, 408, 90), 24, Color("f9f8c8"))
 	practice_label = _label("", Rect2(58, 355, 424, 38), 22, Color("f7dc95"))
 	practice_label.name = "PrimaryBookPractice"
+	companion_label = _label("", Rect2(48, 355, 444, 38), 22, Color("a7e8d4"))
+	companion_label.name = "CompanionCultivation"
 	error_label.position = Vector2(50, 388)
 	error_label.add_theme_font_size_override("font_size", 13)
 
-func present_loot(records: Array[Dictionary], _categories: Dictionary, error: String = "", practice_caption: String = "") -> void:
+func present_loot(records: Array[Dictionary], _categories: Dictionary, error: String = "", practice_caption: String = "", companion_caption: String = "") -> void:
+	practice_label.text = practice_caption
+	practice_label.visible = error.is_empty() and not practice_caption.is_empty()
+	companion_label.visible = error.is_empty() and not companion_caption.is_empty()
+	companion_label.text = companion_caption
+	var both := practice_label.visible and companion_label.visible
+	practice_label.position.y = 323 if both else 355
+	scroll.size.y = 166 if both else (198 if practice_label.visible or companion_label.visible else 244)
+	loot_margin.add_theme_constant_override("margin_top", 4 if companion_label.visible else 16)
+	loot_margin.add_theme_constant_override("margin_bottom", 4 if companion_label.visible else 14)
 	grid.columns = clampi(records.size(), 1, 2)
 	for child in grid.get_children():
 		grid.remove_child(child)
 		child.queue_free()
 	for record in records:
 		var item_card := RewardTile.new()
-		item_card.configure(record, 152.0)
+		item_card.configure(record, (108.0 if both else 138.0) if companion_label.visible else 152.0)
+		if companion_label.visible: item_card.add_theme_constant_override("separation", 6)
 		grid.add_child(item_card)
 	empty_label.visible = records.is_empty()
 	empty_label.text = "物品结算未完成" if not error.is_empty() else "本次未获得物品"
 	error_label.text = error
-	practice_label.text = practice_caption
-	practice_label.visible = error.is_empty() and not practice_caption.is_empty()
-	scroll.size.y = 198 if practice_label.visible else 244
 	scroll.scroll_vertical = 0
 	set_busy(false)
 	show()

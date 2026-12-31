@@ -179,6 +179,9 @@ dialog::backdrop {background:#151b2a77}
 #zoom {margin:8px 20px 20px;overflow:auto;border:1px solid var(--border);border-radius:8px;flex:1}
 #imagePreview {display:flex;flex:1;overflow:auto;margin:8px 20px 20px}
 #imagePreview img {flex:none;margin:auto;max-width:none;cursor:zoom-out}
+#imagePreview video {width:100%;height:100%;min-width:0;object-fit:contain;background:#111;border-radius:8px}
+#imagePreview video:fullscreen {border-radius:0}
+#imageCaption {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #zoom table {width:max-content}
 #zoom td {max-width:38em}
 #zoom tr>:first-child {position:sticky;left:0;z-index:1;max-width:17em}

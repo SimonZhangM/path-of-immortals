@@ -1162,6 +1162,8 @@ func _refresh() -> void:
 		var summary := manager.loot_summary
 		if manager.free_practice and not manager.loot_practice_caption.is_empty():
 			summary = (summary + "\n" + manager.loot_practice_caption).strip_edges()
+		if manager.free_practice and not manager.loot_companion_caption.is_empty():
+			summary = (summary + "\n" + manager.loot_companion_caption).strip_edges()
 		_loot_label.text = summary
 		_loot_label.visible = not summary.is_empty()
 	if retry_save:
@@ -1244,7 +1246,7 @@ func _show_victory_rewards() -> void:
 			record.quantity = counts[id]
 			records.append(record)
 	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/map_inventory.json"))
-	victory_rewards.present_loot(records, config.categories, manager.loot_error, manager.loot_practice_caption)
+	victory_rewards.present_loot(records, config.categories, manager.loot_error, manager.loot_practice_caption, manager.loot_companion_caption)
 	_refresh()
 
 func _review_victory() -> void:
@@ -1485,7 +1487,14 @@ func _present_events(events: Array[Dictionary]) -> void:
 					use_generic_hit and not custom_hit, side_numbers or custom_hit,
 					kind if has_sheet and first_hit else "", direction, element if first_hit else "", BattleCues.is_critical(event))
 				if rapid and first_hit:
-					feedback.bind_chase(manager.simulation, event.at_usec)
+					feedback.chase_at_usec = event.at_usec
+				if first_hit and not event.has("derived_effect") and not event.get("periodic", false) and event.get("record_mode") != "dot":
+					# Spell damage reuses the portrait response, never the generic star sheet.
+					if spell_hit:
+						card.react_to_hit(feedback, "法术型", Vector2.ZERO, false)
+					elif custom_hit:
+						var motion_kind := "斩击" if kind == HitFeedback.MOON_SLASH else kind
+						card.react_to_hit(feedback, motion_kind, direction, cues.critical_hits.has(sound_key))
 				if first_hit and kind == "斩击" and HitFeedback.ElementImpact.water_fire_slash(item, event, events):
 					feedback.show_water_fire_slash(direction)
 				# Enemy spells and their follow-ups share the portrait arcs with ordinary hits.

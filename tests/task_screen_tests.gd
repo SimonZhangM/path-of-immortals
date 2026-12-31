@@ -10,6 +10,40 @@ func key(code: Key, repeated := false) -> void:
 	root.push_input(event,true)
 	await settle()
 
+func check_column_navigation(screen: Control) -> void:
+	var list = screen.task_list
+	var original: Array = list.entries.duplicate(true)
+	var examples: Array = original.duplicate(true)
+	for i in 9:
+		var row: Dictionary = original[0].duplicate(true)
+		row.id = "quest.test.navigation_%d" % i
+		row.accepted_at = i + 1
+		examples.append(row)
+	list.set_entries(examples)
+	await settle()
+	await click(screen.sidebar.buttons.all)
+	await key(KEY_DOWN)
+	check(list.category_id == "main" and list.sort_key == "story", "left column changes category and sort")
+	await key(KEY_DOWN)
+	check(list.category_id == "side" and list.cards.is_empty() and not screen.detail_header.visible, "empty category clears details")
+	await key(KEY_UP)
+	await click(list.cards[original[0].id])
+	var ids: Array = list.cards.keys()
+	for i in range(1, ids.size()):
+		await key(KEY_DOWN, i > 1)
+		check(list.selected_task_id == ids[i] and screen.detail_header.task_id == ids[i], "middle column follows displayed order")
+	await key(KEY_DOWN)
+	check(list.selected_task_id == ids.back() and list.scroll.scroll_vertical > 0, "stop at last card and scroll")
+	check(list.scroll.get_global_rect().encloses(list.cards[ids.back()].get_node("FrameArtwork").get_global_rect()), "selected frame remains visible")
+	await key(KEY_UP)
+	check(list.selected_task_id == ids[-2] and list.category_id == "main", "up returns to previous card only")
+	await click(screen.sidebar.buttons.main)
+	await key(KEY_UP)
+	check(list.category_id == "all", "clicking current category returns arrows to sidebar")
+	list.set_entries(original)
+	list.select_task(original[0].id)
+	await settle()
+
 func run() -> void:
 	create_timer(60).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/task-screen/run-%d/" % Time.get_ticks_usec()
@@ -42,6 +76,7 @@ func run() -> void:
 	check(not map.can_save_timed_checkpoint(),"task panel defers timed snapshot")
 	var screen: Control = map.task_screen
 	check(screen.find_child("ProgressDivider",true,false)==null and screen.detail_header.visible and screen.task_list.cards[screen.task_list.selected_task_id].button_pressed,"opening tasks shows current highlight and details")
+	await check_column_navigation(screen)
 	for resolution: Vector2i in [Vector2i(2560,1440),Vector2i(1920,1080),Vector2i(2560,1080)]:
 		root.size = resolution
 		await settle()

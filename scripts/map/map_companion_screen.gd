@@ -4,7 +4,9 @@ extends Control
 signal close_requested
 
 const PROFILES := "res://data/ui/companion_profiles.json"
+const Growth = preload("res://scripts/core/companion_growth.gd")
 const CANVAS := Vector2(1920, 1080)
+const HUMAN_FIGURE_SCALE := 0.94
 const GOLD := Color("f0cb82")
 const WARM := Color("ffedbf")
 const WHITE := Color("fff9eb")
@@ -46,8 +48,17 @@ var focus_amount := 0.0
 var focus_tween: Tween
 
 var human_form := false
+var growth: Dictionary
+var skill: Dictionary
 
-func _init(id: String, roster_size := 1, human := false) -> void:
+func _init(id: String, registry: ContentRegistry, record: Dictionary, roster_size := 1, human := false) -> void:
+	growth = record.duplicate()
+	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))
+	profile = profiles[id]
+	skill = registry.get_trait(profile.skill.id, growth.layer)
+	if human:
+		for field in ["name","portrait","background"]: profile[field] = profile.human[field]
+		skill.description = profile.human.skill_description
 	human_form = human
 	name = "MapCompanionScreen"
 	z_index = 25
@@ -60,11 +71,6 @@ func _init(id: String, roster_size := 1, human := false) -> void:
 
 func _ready() -> void:
 	# Measure the nameplate and the locked glyphs with the live scene's font.
-	var profiles: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PROFILES))
-	profile = profiles[member_id]
-	if human_form:
-		for field in ["name","portrait","background"]: profile[field] = profile.human[field]
-		profile.skill.description = profile.human.skill_description
 	sheet = load(profile.atlas)
 	var backing := ColorRect.new()
 	backing.color = Color("0a1521")
@@ -75,8 +81,15 @@ func _ready() -> void:
 	stage.clip_contents = true
 	stage.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var background := _art(stage,load(profile.background),Rect2(0,24,1920,1081))
-	sky.shader = preload("res://scripts/map/companion/moonlight.gdshader")
-	if not human_form: background.material = sky
+	if human_form:
+		# The ears start at the top of the shared story illustration.
+		background.position.y = MapStatusHeader.height_for_width(CANVAS.x)
+		background.size.y *= HUMAN_FIGURE_SCALE
+		sky.shader = preload("res://scripts/map/companion/human_framing.gdshader")
+		sky.set_shader_parameter("figure_scale", HUMAN_FIGURE_SCALE)
+	else:
+		sky.shader = preload("res://scripts/map/companion/moonlight.gdshader")
+	background.material = sky
 	_layer(stage, ambient)
 	ambient.draw.connect(_motes)
 	_layer(stage, front)
@@ -114,7 +127,7 @@ func _sync_animation() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
-	sky.set_shader_parameter("age", clock)
+	if not human_form: sky.set_shader_parameter("age", clock)
 	ambient.queue_redraw()
 	selection.sample_time(clock)
 	_cloud_time(clock)
@@ -264,18 +277,23 @@ func _roster() -> void:
 func _identity() -> void:
 	var plate := _piece(TITLE,Vector2(746,886),272,69)
 	_frame_text(plate,profile.name,32,WARM)
-	var layer := int(profile.layer)
+	var layer := int(growth.layer)
 	var phase: String = ["初期","中期","后期","圆满"][CultivationGrowth.phase_index(layer)]
-	var rank := "%s%s · %s层" % [profile.realm,phase,WorldCalendar.chinese_number(layer)]
+	var rank := "炼气%s · %s层" % [phase,WorldCalendar.chinese_number(layer)]
 	_text(rank,570,950,352,28,WHITE,HORIZONTAL_ALIGNMENT_CENTER,true)
 	_text("修为",486,1003,84,24,WARM)
 	progress.tint = Color("51dabe")
 	progress.position = Vector2(575,995)
 	progress.size = Vector2(335,16)
-	progress.max_value = 100
-	progress.value = profile.cultivation_percent
+	var required := Growth.target(growth)
+	progress.max_value = maxi(1, required)
+	progress.value = growth.progress if required > 0 else progress.max_value
 	front.add_child(progress)
-	_text("%d%%" % roundi(100 * progress.ratio),917,1003,81,23,WHITE)
+	var percent := "%d%%" % floori(100 * progress.ratio)
+	if growth.progress > 0 and progress.ratio < 0.01: percent = "<1%"
+	_text(percent,917,1003,81,23,WHITE)
+	if required > 0:
+		_text("%s / %s" % [Growth.display(growth.progress), Growth.display(required)],575,1038,335,22,WHITE)
 
 func _abilities() -> void:
 	_text("天 赋",1280,164,580,36,WARM,HORIZONTAL_ALIGNMENT_CENTER,true)
@@ -289,15 +307,19 @@ func _abilities() -> void:
 	_text(profile.talent.lines[1],1479,341,407,23,WHITE,HORIZONTAL_ALIGNMENT_LEFT)
 	_text("技 能",1280,432,580,36,WARM,HORIZONTAL_ALIGNMENT_CENTER,true)
 	_skill_slots(560,163,666)
-	_text(profile.skill.name,1312,729,400,34,Color("ffe2a0"),HORIZONTAL_ALIGNMENT_LEFT,true)
-	_text(profile.skill.description,1312,794,555,25,WHITE,HORIZONTAL_ALIGNMENT_LEFT)
-	_text("每 %d 秒出手一次，造成 %d 点斩击伤害。" % [profile.skill.interval,profile.skill.damage],1312,837,555,25,WHITE,HORIZONTAL_ALIGNMENT_LEFT)
-	var layer := int(profile.layer)
+	var layer := int(growth.layer)
+	var damage := int(skill.value)
+	_text(skill.name,1312,729,400,34,Color("ffe2a0"),HORIZONTAL_ALIGNMENT_LEFT,true)
+	_text(skill.description,1312,794,555,25,WHITE,HORIZONTAL_ALIGNMENT_LEFT)
+	_text("每 %d 秒出手一次，造成 %d 点斩击伤害。" % [skill.cooldown,damage],1312,837,555,25,WHITE,HORIZONTAL_ALIGNMENT_LEFT)
+	if layer == Growth.MAX_LAYER:
+		_text("炼气圆满 · 当前上限",1312,906,512,26,WARM)
+		return
 	var upgrade := "%s层升至%s层" % [WorldCalendar.chinese_number(layer),WorldCalendar.chinese_number(layer+1)]
 	_text(upgrade,1338,906,185,26,WARM)
 	_text("伤害",1525,906,96,25,WHITE)
-	_text(str(int(profile.skill.damage)),1623,905,45,32,WHITE,HORIZONTAL_ALIGNMENT_CENTER,true)
-	_text(str(int(profile.skill.next_damage)),1724,905,47,32,MINT,HORIZONTAL_ALIGNMENT_CENTER,true)
+	_text(str(damage),1623,905,45,32,WHITE,HORIZONTAL_ALIGNMENT_CENTER,true)
+	_text(str(ContentRegistry.trait_value(skill, layer+1)),1724,905,47,32,MINT,HORIZONTAL_ALIGNMENT_CENTER,true)
 	_text("筑基可强化",1370,973,400,23,Color("f3debb"))
 
 func _skill_slots(y: float, side: float, legend: float) -> void:
@@ -396,6 +418,7 @@ func _details() -> void:
 	_divider(1568,761,562)
 	_divider(1568,871,564)
 	_divider(1568,941,564)
+	if growth.layer == Growth.MAX_LAYER: return
 	_ramp(Vector2(1670,905),Vector2(1718,905),Color(GOLD,0.1),GOLD,2.8)
 	ink.draw_colored_polygon(PackedVector2Array([Vector2(1704,898),Vector2(1722,905),Vector2(1704,912),Vector2(1708,905)]),GOLD)
 

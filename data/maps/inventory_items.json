@@ -4947,6 +4947,27 @@
     "flavor_description": "一滴青露，原来这样沉。"
   },
   {
+    "id": "base.map_item.shenyanzhouxinpai",
+    "name": "沈砚舟的信牌",
+    "category": "key",
+    "subcategory": "关键物品",
+    "quality": "",
+    "key_item": true,
+    "grant_on_start": false,
+    "quantity": 1,
+    "acquired_at": 0,
+    "enhancement_level": 0,
+    "icon": "res://assets/item-qita-rw-shenyanzhouxinpai.webp",
+    "card_frame": "",
+    "card_border_color": "777f8a",
+    "footprint_columns": 1,
+    "footprint_rows": 1,
+    "cooldown": 0,
+    "effects": [],
+    "description": "沈砚舟托谢云舒转交的信牌。出青石镇北门、到青岚宗山门通报时，须出示此牌。",
+    "flavor_description": "牌背刻着青岚宗的印记，边角已被磨得温润。"
+  },
+  {
     "id": "base.map_item.broken_mirror",
     "name": "残破古镜",
     "category": "key",

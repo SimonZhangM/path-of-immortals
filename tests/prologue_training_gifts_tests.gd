@@ -62,6 +62,7 @@ func run() -> void:
 	if RiverQuest.story(state).reward_pending:
 		map._accept_reward()
 		finish_scene("closing")
+	map._accept_reward()
 	check(RiverQuest.done(state,"closing"),"clinic still completes main two")
 	arrive(14)
 	finish_home()

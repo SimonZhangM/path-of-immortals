@@ -706,7 +706,13 @@
           "portrait": "res://assets/ui-portrait-npc-suqinghe.webp"
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
+      ],
       "image": "res://assets/UI-task-mid-zhi-banriqingxian.webp",
       "detail_image": "res://assets/UI-task-right-zhi-banriqingxian.webp",
       "clinic_choice": {
@@ -1194,7 +1200,13 @@
           "portrait": "res://assets/ui-portrait-npc-xieyunshu.webp"
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 10
+        }
+      ],
       "image": "res://assets/UI-task-mid-zhi-gushujiyuan.webp",
       "detail_image": "res://assets/UI-task-right-zhi-gushujiyuan.webp",
       "counter_choice": {

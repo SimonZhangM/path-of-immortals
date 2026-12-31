@@ -1,5 +1,6 @@
 {
   "quest_id": "quest.prologue.zhenwaixunhu",
+  "enabled": false,
   "choice_accept": "接下巡护",
   "choice_defer": "稍后再来",
   "board_id": "base.notice_board.qingshizhen",

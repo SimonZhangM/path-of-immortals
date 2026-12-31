@@ -3,6 +3,7 @@ render_mode unshaded;
 
 uniform vec2 bar_size = vec2(200.0, 24.0);
 uniform float fill_ratio : hint_range(0.0, 1.0) = 1.0;
+uniform bool fill_from_right = false;
 uniform vec4 tint : source_color = vec4(0.686, 0.208, 0.286, 1.0);
 
 float rounded_box(vec2 p, vec2 bounds, float radius) {
@@ -13,6 +14,7 @@ float rounded_box(vec2 p, vec2 bounds, float radius) {
 void fragment() {
 	vec4 modulation = COLOR;
 	vec2 p = UV * bar_size;
+	if (fill_from_right) p.x = bar_size.x - p.x;
 	float outer = rounded_box(p, bar_size, bar_size.y * 0.5);
 	// Dark metal rim, inset track and a soft glossy upper surface.
 	vec3 color = mix(vec3(0.36, 0.33, 0.25), vec3(0.12, 0.15, 0.15), UV.y);

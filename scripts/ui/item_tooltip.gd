@@ -681,7 +681,9 @@ func configure(item: ItemData, _entry: Dictionary = {}, _owner_defense: int = -1
 		label.add_theme_font_size_override("font_size", _px(15))
 		chips.add_child(label)
 	var admitted: bool = _entry.get("book_admitted", int(_entry.get("book_level",0)) > 0 or float(_entry.get("book_practice",0)) > 0)
-	var flavor := str(item.combat.get("flavor_description", "")).strip_edges() if identified else ""
+	var flavor := ""
+	if identified:
+		flavor = CultivationDescription.spell_source(item.combat) if item.category == "spell" else str(item.combat.get("flavor_description", "")).strip_edges()
 	if not flavor.is_empty():
 		var flavor_line := Label.new()
 		flavor_line.name = "FlavorDescription"

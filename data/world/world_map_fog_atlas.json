@@ -16,6 +16,15 @@
     {
       "id": "base.world_location.wumingjiuci",
       "position": [
+        2031,
+        1731
+      ],
+      "radius": 145,
+      "seconds": 2.04
+    },
+    {
+      "id": "base.world_location.dongtian",
+      "position": [
         2000,
         1728
       ],

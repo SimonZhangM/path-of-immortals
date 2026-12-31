@@ -313,6 +313,7 @@ func patrol_progress(state: MapLoadoutState) -> void:
 	check(not Patrol.accepted(state) and Patrol.available(state), "new month requires accepting again")
 
 func run() -> void:
+	preload("res://tests/fixtures/legacy_patrol.gd").enable()
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(PATH.get_base_dir()))
 	journal_versions()
 	var registry := ContentRegistry.new()

@@ -190,7 +190,7 @@
         "base.story.qinglanchujie.clinic_done",
         "base.story.qinglanchujie.outpost_done"
       ],
-      "locked_hint": "完成辞别与问路后可前往叠翠峰。"
+      "locked_hint": "请先到镇北门，向守门人出示沈砚舟的信牌。"
     }
   ],
   "event_files": [

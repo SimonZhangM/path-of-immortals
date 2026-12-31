@@ -38,7 +38,7 @@ func present() -> void:
 		map._ensure_event_views()
 		map.dialogue.dismiss()
 		choices.hide()
-		map.reward_dialog.present_completion(DeerRestQuest.reward_record(map.loadout),false)
+		map.reward_dialog.present_completion(DeerRestQuest.reward_record(map.loadout),false,map.loadout.growth,QuestState.completion_experience(DeerRestQuest.data.rewards))
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		return

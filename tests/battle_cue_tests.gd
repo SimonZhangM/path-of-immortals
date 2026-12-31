@@ -25,6 +25,7 @@ func run() -> void:
 			failures += 1
 			push_error("Expected a non-looping stereo PCM master: " + stream.resource_path)
 	await check_spell_mix()
+	await check_first_rank_cues()
 	for spell in EXPECTED:
 		var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
 		var game: GameManager = scene.get_node("GameManager")
@@ -49,6 +50,50 @@ func run() -> void:
 		await process_frame
 	print("Battle cue checks: ", failures, " failures")
 	quit(1 if failures else 0)
+
+func check_first_rank_cues() -> void:
+	for spell: String in ["base.spell.water_05", "base.spell.earth_05"]:
+		var water := spell == "base.spell.water_05"
+		var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
+		var game: GameManager = scene.get_node("GameManager")
+		var ui = scene.get_node("MainUI")
+		game.preview_spell_id = spell
+		if water:
+			game.preview_branch = "回流"
+			game.enemy_id = "base.enemy.xianlinglingdiao"
+		ui.defer_battle_music = true
+		root.add_child(scene)
+		game.set_process(false)
+		game.restart()
+		game.start_battle()
+		game.set_speed(1)
+		var sim := game.simulation
+		sim.timeline.set_mode("preview.weapon", false)
+		sim.timeline.set_all(game.enemies[0], false)
+		var audio: GameAudio = ui.game_audio
+		audio.sound_played.connect(func(kind: String):
+			if kind in [spell, "restore", "magic"]: heard.append(kind))
+		if water:
+			sim.t01.forced_rolls.assign([0.0, 0.99])
+			game._process(4.333332)
+			expect([], "no drain sound before contact")
+			game._process(0.000001)
+			heard.sort()
+			expect([spell, "restore"], "one water impact and one actual return")
+		else:
+			game._process(7.999999)
+			expect([], "guard waits for paid activation")
+			game._process(0.000001)
+			expect([spell], "guard formed")
+			game._process(8.0)
+			expect([], "ready cooldown cannot duplicate a stored guard")
+			sim.t01.forced_rolls.assign([0.0, 0.99])
+			var used := sim.timeline.request("preview.enemy_sword")
+			assert(used)
+			game._process(0)
+			expect([spell], "spent guard immediately refills once")
+		scene.queue_free()
+		await process_frame
 
 func check_spell_mix() -> void:
 	var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()

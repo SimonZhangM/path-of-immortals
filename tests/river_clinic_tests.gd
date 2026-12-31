@@ -53,6 +53,8 @@ func run() -> void:
 	fixture.quests[QuestState.ID].story = QuestStory.migrated({"counts":fixture.quests[QuestState.ID].counts})
 	fixture.quests[RiverQuest.ID].done = ["traces","injured","entrance","root","mirror","beasts_gone"]
 	fixture.quests[RiverQuest.ID].accepted_location = RiverQuest.RIVER
+	# The normal river route has already passed the clinic introduction.
+	fixture.quests[HerbQuest.ID].accepted_location = HerbQuest.data.accepted_location
 	fixture.quest_tracking.ids = [RiverQuest.ID]
 	for unit: String in fixture.owned_units.keys():
 		if fixture.owned_units[unit] in [HERB,ROOT_HERB,JADE,BOOK]: fixture.owned_units.erase(unit)
@@ -149,7 +151,7 @@ func run() -> void:
 	check(RiverQuest.command(state,path,"accept").is_empty() and RiverQuest.bag_count(state,JADE)==1,"duplicate confirm cannot remove second jade")
 	finish_scene("return_jade_reply")
 	check(RiverQuest.arrival(state,RiverQuest.TOWN,RiverQuest.data.scenes.invite_doctor.point_id)=="invite_doctor","doctor invitation opens after river handover")
-	check(RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).rewards.is_empty(),"returning jade at river does not reveal clinic gift early")
+	check(RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1]).rewards==RiverQuest.data.rewards,"returning jade at river does not reveal clinic gift early")
 	await switch_to("qingshizhen",32)
 	await shot("invite-doctor")
 	finish_scene("invite_doctor")
@@ -181,7 +183,7 @@ func run() -> void:
 	check(RiverQuest.story(state).active=="gift_book" and RiverQuest.bag_count(state,JADE)==1,"clinic proceeds directly to gift without a second handover")
 	# Preserve advanced legacy story saves and discard an obsolete clinic prompt.
 	var clinic_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
-	check(clinic_detail.rewards.is_empty() and clinic_detail.objectives.any(func(o): return o.id=="settle" and o.completed),"settled before any gifts are mentioned")
+	check(clinic_detail.rewards==RiverQuest.data.rewards and clinic_detail.objectives.any(func(o): return o.id=="settle" and o.completed),"settled before any gifts are mentioned")
 	var advanced := state.snapshot()
 	advanced.quests[RiverQuest.ID].done.erase("return_jade")
 	advanced.quests[RiverQuest.ID].done.erase("return_jade_reply")
@@ -204,7 +206,7 @@ func run() -> void:
 	check(RiverQuest.bag_count(state,BOOK)==0,"gift dialogue alone grants no book")
 	await shot("book-receipt")
 	clinic_detail = RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
-	check(clinic_detail.rewards.size()==1 and clinic_detail.rewards[0].badge_text=="待领","mentioned book is not yet received; board and money remain hidden")
+	check(clinic_detail.rewards.size()==2 and clinic_detail.rewards[0].badge_text=="待领","mentioned book is not yet received; board and money remain hidden")
 	var branch: MapLoadoutState = MapLoadoutStore.candidate(state).state
 	branch.bag_capacity = maxi(1,branch.storage_used_slots())
 	var full: MapLoadoutState = MapLoadoutStore.candidate(branch).state
@@ -232,10 +234,10 @@ func run() -> void:
 	check(RiverQuest.story(state).active=="gift_book" and RiverQuest.story(state).line==4,"received book continues player response")
 	finish_scene("gift_book")
 	var board_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
-	check(board_detail.rewards.size()==1 and board_detail.rewards[0].badge_text=="已收","board stays hidden until first mentioned")
+	check(board_detail.rewards.size()==2 and board_detail.rewards[0].badge_text=="已收","board stays hidden until first mentioned")
 	map._advance_dialogue()
 	board_detail = RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
-	check(board_detail.rewards.size()==2 and board_detail.rewards[1].badge_text=="待领","board appears on its second line")
+	check(board_detail.rewards.size()==3 and board_detail.rewards[1].badge_text=="待领","board appears on its second line")
 	finish_scene("gift_board")
 	map._accept_reward()
 	await settle()
@@ -245,15 +247,18 @@ func run() -> void:
 	await switch_to("qingshizhen",32)
 	check(RiverQuest.story(state).active=="closing" and RiverQuest.story(state).line==1,"closing cursor restored")
 	var cash_detail := RiverQuest.display_entry(state,QuestTracking.presentation.display_entries[1])
-	check(cash_detail.rewards.size()==3 and cash_detail.rewards[2].quantity==12 and cash_detail.rewards[2].badge_text=="待领","twelve stones first appear at the second closing line")
+	check(cash_detail.rewards.size()==4 and cash_detail.rewards[2].quantity==12 and cash_detail.rewards[2].badge_text=="待领","twelve stones first appear at the second closing line")
 	finish_scene("closing")
 	map._accept_reward()
 	finish_scene("closing")
+	check(RiverQuest.awaiting_experience(state) and not RiverQuest.done(state,"closing") and map.reward_dialog.card.entry.quantity==50,"the earlier travel funds do not finish the quest")
+	map._accept_reward()
+	growth_before.experience += 50
 	check(state.narrative.flags.get(RESCUED,false) and RiverQuest.ID not in state.quest_tracking.ids,"final dialogue completes quest and untracks")
-	check(state.growth==growth_before and state.calendar==calendar_before,"quest does not heal, cultivate, grant growth or consume time")
+	check(state.growth==growth_before and state.calendar==calendar_before,"only fifty experience, no healing or time spent")
 	var entry: Dictionary = QuestTracking.entries(state).filter(func(e): return e.id==RiverQuest.ID)[0]
 	check(entry.stage_id=="completed" and not entry.has_locked_next,"completed quest detail and no next lock")
-	check(entry.rewards.size()==3 and entry.rewards.all(func(reward): return reward.badge_text=="已收"),"all three rewards have actual receipts")
+	check(entry.rewards.size()==4 and entry.rewards.slice(0,3).all(func(reward): return reward.badge_text=="已收") and entry.rewards[3].quantity==50,"all three rewards have actual receipts")
 	check(entry.objectives.all(func(row): return row.completed),"consumed herbs remain completed objectives")
 	check(state.ordinary_acquisition_allowed(JADE),"returned jade is ordinary equipment")
 	var unlocked: MapLoadoutState = MapLoadoutStore.candidate(state).state
@@ -270,7 +275,11 @@ func run() -> void:
 	check(catalog.replace_entries(state.storage_records()).is_empty(),"book included in ordinary inventory catalog")
 	catalog.collection = "key"
 	check(not catalog.visible_entries().any(func(row): return row.id==JADE) and catalog.visible_entries().any(func(row): return row.id==BOOK),"book remains a key item; spare jade becomes ordinary after its return")
+	if map.dialogue.picture.visible and not map.dialogue.picture.requested_visible: await map.dialogue.picture.dismissed
+	await settle()
 	map.set_task_open(true)
+	check(map.is_task_open(),"completed clinic releases the task panel")
+	if not map.is_task_open(): quit(1); return
 	map.task_screen.task_list.select_task(RiverQuest.ID)
 	await shot("quest-complete")
 	map.set_task_open(false)

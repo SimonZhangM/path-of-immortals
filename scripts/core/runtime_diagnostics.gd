@@ -53,8 +53,24 @@ func _process(_delta: float) -> void:
 		push_warning("运行诊断日志写入失败；已停止落盘，游戏仍可继续。")
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		RuntimeTrace.event("window.focus", {"focused": what == NOTIFICATION_APPLICATION_FOCUS_IN})
+	if session == null or what not in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_APPLICATION_FOCUS_OUT]: return
+	var focused := what == NOTIFICATION_APPLICATION_FOCUS_IN
+	RuntimeTrace.event("window.focus", {"focused": focused})
+	# Bound the trace to the first draw after activation, even if the next
+	# one-second heartbeat never arrives. A quick switch away cancels it.
+	if RenderingServer.frame_pre_draw.is_connected(_focus_draw_begin):
+		RenderingServer.frame_pre_draw.disconnect(_focus_draw_begin)
+	if RenderingServer.frame_post_draw.is_connected(_focus_draw_end):
+		RenderingServer.frame_post_draw.disconnect(_focus_draw_end)
+	if focused and DisplayServer.get_name() != "headless":
+		RenderingServer.frame_pre_draw.connect(_focus_draw_begin, CONNECT_ONE_SHOT)
+		RenderingServer.frame_post_draw.connect(_focus_draw_end, CONNECT_ONE_SHOT)
+
+func _focus_draw_begin() -> void:
+	RuntimeTrace.event("window.draw_begin", {"driver": RenderingServer.get_current_rendering_driver_name(), "vsync": DisplayServer.window_get_vsync_mode()})
+
+func _focus_draw_end() -> void:
+	RuntimeTrace.event("window.draw_end")
 
 func _exit_tree() -> void:
 	if error_logger != null:

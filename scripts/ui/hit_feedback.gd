@@ -6,6 +6,10 @@ const MISS_FONT_SIZE := 32
 const LOSS_FONT_SIZE := 30
 const CRITICAL_FONT_SIZE := int(LOSS_FONT_SIZE * 1.5)
 const CRITICAL_MARK_FONT_SIZE := 60
+const CRITICAL_PEAK := 1.20
+const CRITICAL_RISE := 0.05
+const CRITICAL_SETTLE := 0.13
+const Recoil := preload("res://scripts/ui/portrait_recoil.gd")
 const STATUS_ICON_SCALE := 1.10 * 1.10
 const ARMOR_COLOR := Color.WHITE
 const SHIELD_COLOR := Color("aebbbd")
@@ -38,12 +42,38 @@ var _has_guard_moons := false
 var _start: Vector2
 var show_slash := true
 var slot_index: int
-var _chase_sim: BattleSimulation
-var _chase_start: int
+var battle: BattleSimulation
+var chase_at_usec := -1
+var _after_finish_usec := 0
+var _pulse := false
+var _recoil: Recoil
+var _contact_frame := -1
+var _stop_at := 0.0
+var _stop_for := 0.0
 
-func bind_chase(sim: BattleSimulation, at: int) -> void:
-	_chase_sim = sim
-	_chase_start = at
+func bind_recoil(motion: Recoil, kind: String, direction: Vector2, critical: bool) -> void:
+	# A contact can start with an attachment. The number pulse is per packet,
+	# but its blade and portrait must both use the critical of the whole contact.
+	if kind == "钝击":
+		_stop_at = 2.0 / 60.0
+		_stop_for = (3.0 if critical else 2.0) / 60.0
+	elif kind == "斩击" and critical:
+		_stop_at = 3.0 / 60.0
+		_stop_for = 1.0 / 60.0
+	var chasing := chase_at_usec >= 0
+	if not motion.begin(self, kind, direction, critical, SLASH_DURATION if chasing else 0.0): return
+	_recoil = motion
+	# At 2x the next hit is only 55 ms away. Use the contact frame itself
+	# for the push so a 30 Hz display has a frame to return before hit two.
+	if chasing and battle.clock.speed_multiplier > 1.0 \
+			and battle.presentation_time_usec() < chase_at_usec + CultivationCombat.FOLLOWUP_STEP_USEC:
+		_contact_frame = Engine.get_process_frames()
+		motion.sample(self, Recoil.CHASE_PEAK[kind])
+		# The first cel is a wind-up. Pair the push with the painted strike.
+		if impact_sprite != null: impact_sprite.frame = 1
+
+func _exit_tree() -> void:
+	if _recoil != null: _recoil.release(self)
 
 func configure(amount: float, slot: int = 0, armor_loss: float = 0.0, shield_loss: float = 0.0, with_slash := true, source_icon: Texture2D = null, critical := false) -> void:
 	status_icon = source_icon
@@ -55,6 +85,12 @@ func configure(amount: float, slot: int = 0, armor_loss: float = 0.0, shield_los
 	if amount > 0 or damage_labels.is_empty():
 		damage_label = _add_number("hp", amount, HP_COLOR, critical)
 	_position_labels(slot)
+	_pulse = critical and status_icon == null
+	if _pulse:
+		_numbers.pivot_offset = _numbers.size * 0.5
+		if _numbers.get_child_count() == 1:
+			var mark := _numbers.get_child(0).get_child(0) as CriticalMark
+			_numbers.pivot_offset.y = mark.center_y
 
 func place_loss(layout: NumberLayout, others: Array[HitFeedback], blocked: Array[Rect2]) -> void:
 	var occupied: Array[Rect2] = []
@@ -70,14 +106,21 @@ func place_loss(layout: NumberLayout, others: Array[HitFeedback], blocked: Array
 		if element_impact == null or other == null or other.element != element_impact.element: continue
 		if other.auxiliary != element_impact.auxiliary:
 			(other if other.auxiliary else element_impact).hide()
-	_start = layout.pick(size, _numbers.size, occupied, blocked)
+	# Reserve the brief peak from birth. The anchor stays on the same arc.
+	var padding := _pulse_padding()
+	_start = layout.pick(size, _numbers.size + padding * 2.0, occupied, blocked) + padding
 	_numbers.position = _start
 
+func _pulse_padding() -> Vector2:
+	if not _pulse or elapsed >= CRITICAL_SETTLE: return Vector2.ZERO
+	return _numbers.pivot_offset.max(_numbers.size - _numbers.pivot_offset) * (CRITICAL_PEAK - 1.0)
+
 func number_bounds() -> Rect2:
-	var bounds := Rect2(_numbers.position, _numbers.size)
+	var padding := _pulse_padding()
+	var bounds := Rect2(_numbers.position - padding, _numbers.size + padding * 2.0)
 	if _has_guard_moons:
-		var padding := maxf(0, (BifengMoons.MIN_SPACING - bounds.size.x) * 0.5)
-		bounds = bounds.grow_individual(padding, 0, padding, 0)
+		var extra := maxf(0, (BifengMoons.MIN_SPACING - bounds.size.x) * 0.5)
+		bounds = bounds.grow_individual(extra, 0, extra, 0)
 	return bounds
 
 func show_impact(kind: String, direction: Vector2) -> void:
@@ -260,23 +303,40 @@ func _add_label(caption: String, color: Color, font_size: int, row: HBoxContaine
 	return label
 
 func _process(delta: float) -> void:
+	# Keep the hit, its numbers and the driver alive through a battle pause.
+	# Finishing while paused must still let the remaining effects fade out.
+	if battle != null and battle.clock.paused and not battle.state.is_finished(): return
 	elapsed += delta
 	var progress := clampf(elapsed / DURATION, 0, 1)
 	_numbers.position = _start + NumberLayout.FALL * progress
 	_numbers.modulate.a = 1.0 - progress
+	if _pulse:
+		var weight := 1.0 - smoothstep(CRITICAL_RISE, CRITICAL_SETTLE, elapsed)
+		if elapsed < CRITICAL_RISE:
+			weight = 1.0 - pow(1.0 - elapsed / CRITICAL_RISE, 2)
+		_numbers.scale = Vector2.ONE * lerpf(1.0, CRITICAL_PEAK, weight)
 	var action_age := elapsed
-	if _chase_sim != null:
+	if chase_at_usec >= 0:
 		# Match both contacts to simulation time. Floaters keep their normal lifetime.
-		var age := _chase_sim.presentation_time_usec() - _chase_start
-		if _chase_sim.state.is_finished():
-			_chase_start -= roundi(delta * _chase_sim.clock.speed_multiplier * 1_000_000)
+		var age := battle.presentation_time_usec() - chase_at_usec + _after_finish_usec
+		if battle.state.is_finished():
+			_after_finish_usec += roundi(delta * battle.clock.speed_multiplier * 1_000_000)
 		action_age = maxf(0, age) * SLASH_DURATION / CultivationCombat.FOLLOWUP_STEP_USEC
 	if element_impact != null: element_impact.sample(action_age)
 	if secondary_impact != null: secondary_impact.sample(action_age)
+	if _stop_for > 0.0 and action_age > _stop_at:
+		action_age = maxf(_stop_at, action_age - _stop_for)
+		# A scheduled chase must still clear its blade before the next contact.
+		if chase_at_usec >= 0:
+			action_age += (action_age - _stop_at) * _stop_for / (SLASH_DURATION - _stop_at - _stop_for)
+	if _recoil != null and _contact_frame != Engine.get_process_frames() and not _recoil.sample(self, action_age):
+		_recoil = null
 	if impact_sprite != null:
 		impact_sprite.visible = action_age < SLASH_DURATION
 		if impact_sprite.visible:
-			impact_sprite.frame = floori(action_age * 30.0)
+			# Subtracting the local hold can leave an exact cel just below its boundary.
+			var cel := floori(action_age * 30.0 + 0.000001)
+			impact_sprite.frame = maxi(1, cel) if _contact_frame >= 0 else cel
 	elif show_slash:
 		queue_redraw()
 	if elapsed >= DURATION:

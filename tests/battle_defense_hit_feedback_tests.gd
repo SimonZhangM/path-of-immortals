@@ -195,6 +195,23 @@ func check_resource_numbers(game: GameManager, ui: Control) -> void:
 		var center := portrait.get_global_transform_with_canvas() * (portrait.size * 0.5)
 		shot.get_region(Rect2i(Vector2i(center)-Vector2i(242,211),Vector2i(484,422))).save_png(OUT + "/resource-numbers-20261212.png")
 
+func check_badge_clearance(ui: Control) -> void:
+	for panel in [ui.ally_panel, ui.enemy_panel]:
+		var card: PartyMemberCard = panel.cards[0]
+		var badge := card.armor_badge.get_global_rect()
+		var sides := {}
+		for seed_no in range(1, 41):
+			clear_hits(ui)
+			card._number_layout.rng.seed = seed_no
+			var hit := card.show_hit(20, 0, 0, false, true)
+			card.place_loss(hit)
+			var box := hit.number_bounds()
+			sides[box.get_center().x > hit.size.x * 0.5] = true
+			var path := hit.get_global_transform() * box.expand(box.end + HitFeedback.NumberLayout.FALL)
+			check(not path.intersects(badge), "fall path avoids armor badge on either portrait")
+		check(sides.size() == 2, "both arcs still available")
+	clear_hits(ui)
+
 func check_side_numbers(ui: Control) -> void:
 	clear_hits(ui)
 	var enemy: PartyMemberCard = ui.enemy_panel.cards[0]
@@ -261,6 +278,7 @@ func run() -> void:
 		root.size = resolution
 		clear_hits(ui)
 		await settle()
+		check_badge_clearance(ui)
 		for side in 2:
 			var effect := actual_hit(game,ui,side,50,3.5,2.5,20)
 			await settle()

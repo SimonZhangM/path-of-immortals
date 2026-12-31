@@ -138,6 +138,7 @@ func _writer() -> void:
 	if _file == null: io_failed = true
 	var next_heartbeat := Time.get_ticks_msec() + heartbeat_ms
 	var stalled := false
+	var peak_gap := 0
 	while true:
 		var now := Time.get_ticks_msec()
 		_mutex.lock()
@@ -151,7 +152,9 @@ func _writer() -> void:
 			record("main_thread.stale", {"gap_ms": gap, "meaning": "suspected stall; loading, suspension or debugger may also cause this"})
 		elif gap < stall_ms and stalled:
 			stalled = false
-			record("main_thread.resumed", {"gap_ms": gap})
+			record("main_thread.resumed", {"gap_ms": gap, "peak_gap_ms": peak_gap})
+			peak_gap = 0
+		if stalled: peak_gap = maxi(peak_gap, gap)
 		if not io_failed:
 			for entry: Dictionary in batch: _write_line(entry)
 			if _file != null and not batch.is_empty():

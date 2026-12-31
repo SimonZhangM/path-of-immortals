@@ -45,7 +45,9 @@
         "base.dialogue.xieyunshu.chat.01",
         "base.dialogue.xieyunshu.chat.02"
       ],
-      "story": [],
+      "story": [
+        "base.dialogue.xieyunshu.chat.north_gate"
+      ],
       "revisits": [
         "base.dialogue.xieyunshu.visit.01",
         "base.dialogue.xieyunshu.visit.02",
@@ -1728,6 +1730,61 @@
             }
           ]
         }
+      ]
+    },
+    "base.dialogue.xieyunshu.chat.north_gate": {
+      "topic": "chat",
+      "label": "北门那条山路",
+      "lines": [
+        {
+          "speaker": "player",
+          "text": "云舒，你跟顾师兄来镇上，也走北门那条山路？"
+        },
+        {
+          "speaker": "npc",
+          "text": "嗯。头一回下山，顾师兄叫我别离他太远。我还当他怕我碰上灵兽呢。"
+        },
+        {
+          "speaker": "player",
+          "text": "难道是怕你走丢了？"
+        },
+        {
+          "speaker": "npc",
+          "text": "他在前头走了半里地，一回头，我还蹲在岔路口看两只松鼠抢栗子。🤭"
+        },
+        {
+          "speaker": "player",
+          "text": "你这一路倒挺热闹。我连北门都没出，守门的大哥就把我指到你们这儿来了。"
+        },
+        {
+          "speaker": "npc",
+          "text": "他是怕你碰上灵兽。上山得带信牌，北门要验的。"
+        },
+        {
+          "speaker": "player",
+          "text": "那要是宗里一个人也不认识，想去应考怎么办？"
+        },
+        {
+          "speaker": "npc",
+          "text": "来这儿报个名就好呀。核过身份和修为，驻点就能开通行凭证，不用托人。"
+        },
+        {
+          "speaker": "npc",
+          "text": "要是有同门留了信牌，带上那块牌子也能走。到了山门，还能请值守弟子替你通传。"
+        },
+        {
+          "speaker": "npc",
+          "text": "等你定下哪天走，再来找我。告诉我你上山找谁，我帮你看看有没有人给你留了牌子。"
+        }
+      ],
+      "requires_flags": [
+        "base.story.qinglanchujie.guard_asked",
+        "base.story.xieyunshu.name_known"
+      ],
+      "retire_flags": [
+        "base.story.qinglanchujie.accepted",
+        "base.story.qinglanchujie.token_received",
+        "base.story.qinglan.joined"
       ]
     }
   },

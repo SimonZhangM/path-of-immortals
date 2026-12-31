@@ -28,6 +28,31 @@ var task_list: Control
 var detail_header: Control
 var detail_body: Control
 var loadout: MapLoadoutState
+var _navigation_column: Control
+
+func pick_column(pointer: Vector2) -> void:
+	_navigation_column = null
+	for panel: Control in [left_panel, middle_panel]:
+		var local := panel.get_global_transform_with_canvas().affine_inverse() * pointer
+		if Rect2(Vector2.ZERO, panel.size).has_point(local):
+			_navigation_column = panel
+			return
+
+func navigate(event: InputEventKey) -> void:
+	if not event.pressed or _navigation_column == null or task_list.sort_button.get_popup().visible: return
+	var key := event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	if key != KEY_UP and key != KEY_DOWN: return
+	# Both dictionaries are populated in visual order, including after filtering and sorting.
+	var categories := _navigation_column == left_panel
+	var ids: Array = sidebar.buttons.keys() if categories else task_list.cards.keys()
+	var index := ids.find(sidebar.selected_category_id if categories else task_list.selected_task_id)
+	if index < 0: return
+	index += -1 if key == KEY_UP else 1
+	if index < 0 or index >= ids.size(): return
+	if categories:
+		sidebar.select_category(ids[index])
+	else:
+		task_list.select_task(ids[index])
 
 func _has_point(point: Vector2) -> bool:
 	# The shared header is drawn above this screen and retains its task toggle.
@@ -75,6 +100,7 @@ func _init() -> void:
 	_build_task_detail()
 	resized.connect(_queue_layout)
 	visibility_changed.connect(_queue_layout)
+	visibility_changed.connect(func(): _navigation_column = null)
 
 func _build_sidebar_background() -> void:
 	var layer := Node2D.new()

@@ -12,6 +12,22 @@ func key(code: Key) -> void:
 		await process_frame
 	await settle()
 
+func check_shortcut_art(map) -> void:
+	var rail = map.shortcut_bar
+	var button = rail.buttons[CHARACTER]
+	check(button.art.resource_path=="res://assets/UI-map-icon-character-male.png","legacy identity uses male artwork")
+	var previous_identity: Dictionary = map.loadout.narrative.identity
+	map.loadout.narrative.identity = previous_identity.merged({"gender":"female"},true)
+	map._sync_player_name()
+	check(button.art.resource_path=="res://assets/UI-map-icon-character-female.png","identity refresh updates the shortcut without changing unlocks")
+	check(button.art.get_image().has_mipmaps(),"female character mipmaps imported")
+	map.loadout.narrative.identity = previous_identity
+	map._sync_player_name()
+	check(button.art.resource_path=="res://assets/UI-map-icon-character-male.png","original character restored")
+	for icon in rail.buttons.values():
+		check(icon.art.get_image().has_mipmaps() and icon.art.get_size()==Vector2(314,314),"shortcut artwork dimensions and mipmaps: "+str(icon.name))
+		check(icon._backdrop_rect!=null and icon.backdrop==button.backdrop,"shared shortcut rim: "+str(icon.name))
+
 func run() -> void:
 	create_timer(45).timeout.connect(func(): quit(2))
 	directory = preload("res://tests/fixtures/isolated_save.gd").begin()
@@ -52,9 +68,7 @@ func run() -> void:
 	await settle()
 	var rail=map.shortcut_bar
 	var button=rail.buttons[CHARACTER]
-	check(button.art.resource_path=="res://assets/UI-map-icon-character.webp","user artwork loaded")
-	check(button.art.get_image().has_mipmaps(),"character mipmaps imported")
-	check(button._backdrop_rect!=null and rail.buttons[BAG]._backdrop_rect==null,"separate backdrop only for foreground artwork")
+	check_shortcut_art(map)
 	await click(button)
 	await settle()
 	check(map.is_character_open(),"real mouse click opens character panel")

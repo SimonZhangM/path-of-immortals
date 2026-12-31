@@ -6,6 +6,21 @@ const FLAG := "base.story.quest.yaoxiangruchang."
 const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 static var definition: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/prologue.json"))
 
+# Preview and settlement share the amount authored in the task's reward list.
+static func completion_experience(rewards: Array) -> int:
+	for reward: Dictionary in rewards:
+		if reward.get("kind")=="experience": return int(reward.quantity)
+	return 0
+
+static func experience_error(rewards: Array) -> String:
+	var seen := false
+	for reward: Dictionary in rewards:
+		if reward.get("kind")!="experience": continue
+		if seen or not WorldCalendar.integer_between(reward.get("quantity"),1,CultivationGrowth.MAX_EXPERIENCE):
+			return "任务历练奖励重复或数量无效。"
+		seen = true
+	return ""
+
 static func initial(day: int, location := "") -> Dictionary:
 	var counts := {}
 	for target: Dictionary in definition.objectives: counts[target.id] = 0
@@ -13,7 +28,7 @@ static func initial(day: int, location := "") -> Dictionary:
 	quest.story = QuestStory.migrated(quest)
 	var result := {ID:quest,RiverQuest.ID:RiverQuest.initial(),HerbQuest.ID:HerbQuest.initial(),HomecomingQuest.ID:HomecomingQuest.initial(),FishingNetQuest.ID:FishingNetQuest.initial(),MerchantRoadQuest.ID:MerchantRoadQuest.initial(),OldBenchQuest.ID:OldBenchQuest.initial(),QinglanDepartureQuest.ID:QinglanDepartureQuest.initial(),RiverBountyQuest.ID:RiverBountyQuest.initial(),DeerRestQuest.ID:DeerRestQuest.initial()}
 	for id: String in MountainSideQuests.IDS: result[id] = MountainSideQuests.initial()
-	result[Patrol.ID] = Patrol.initial()
+	if Patrol.enabled(): result[Patrol.ID] = Patrol.initial()
 	result[OldLampQuest.ID] = OldLampQuest.initial()
 	return result
 
@@ -61,7 +76,8 @@ static func valid(raw: Variant) -> bool:
 
 static func normalized(raw: Dictionary) -> Dictionary:
 	var result := raw.duplicate(true)
-	result[Patrol.ID] = Patrol.normalized(result.get(Patrol.ID,Patrol.initial()))
+	# Retired patrols survive in old saves only, without live dialogue or monthly updates.
+	if Patrol.enabled(): result[Patrol.ID] = Patrol.normalized(result.get(Patrol.ID,Patrol.initial()))
 	result[OldLampQuest.ID] = OldLampQuest.normalized(result.get(OldLampQuest.ID,OldLampQuest.initial()))
 	for id: String in MountainSideQuests.IDS:
 		result[id] = MountainSideQuests.normalized(result.get(id,MountainSideQuests.initial()), id)
@@ -130,7 +146,9 @@ static func arrived(state: MapLoadoutState, map_id: String) -> void:
 	if state.narrative.flags.has(MountainSideQuests.MEAL_VISIT) and state.map_location!=HomecomingQuest.data.home:
 		state.narrative.flags.erase(MountainSideQuests.MEAL_VISIT)
 	# set_map_location keeps the previous node only for moves within a region.
-	if state.map_previous_location.is_empty(): MountainSideQuests.entered_region(state,map_id)
+	if state.map_previous_location.is_empty():
+		QinglanDepartureQuest.entered_region(state,map_id)
+		MountainSideQuests.entered_region(state,map_id)
 	if map_id!=QuestStory.data.slope_map: QuestStory.clear_harvest_remarks(QuestStory.story(state).pending)
 	if state.quests[ID].counts.talk>0 and map_id==definition.map_id: record(state,"visit")
 
@@ -165,9 +183,10 @@ static func delivery_units(state: MapLoadoutState) -> Array[String]:
 # the same board, not a saved cursor at the former mayor or notice location.
 static func commission_open_here(state: MapLoadoutState) -> bool:
 	var bounty := RiverBountyQuest.story(state)
+	if RiverBountyQuest.enabled() and not bounty.active.is_empty() and bounty.location == state.map_location: return true
+	if not Patrol.enabled(): return false
 	var patrol := Patrol.story(state)
-	return (RiverBountyQuest.enabled() and not bounty.active.is_empty() and bounty.location == state.map_location) \
-		or (not patrol.active.is_empty() and patrol.location == state.map_location)
+	return not patrol.active.is_empty() and patrol.location == state.map_location
 
 static func sync_flags(state: MapLoadoutState) -> void:
 	Patrol.sync_month(state)
@@ -228,6 +247,7 @@ static func settle_delivery(state: MapLoadoutState) -> String:
 	var next := state.snapshot()
 	for unit_id: String in units: next.owned_units.erase(unit_id)
 	next.spirit_stones += int(definition.rewards[0].quantity)
+	CultivationGrowth.award_experience(next.growth,completion_experience(definition.rewards))
 	next.quests[ID].counts.deliver = 1
 	next.quest_tracking.ids.erase(ID)
 	next.quests[ID].updated_at = WorldCalendar.current_day(state.calendar)
@@ -265,6 +285,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = result.stage_id!="returning"
 	result.rewards = definition.rewards.duplicate(true)
 	result.people = definition.people.duplicate(true)
-	result.location = definition.locations[result.stage_id].duplicate(true)
+	var place: Dictionary = definition.locations[result.stage_id]
+	result.location = QuestTracking.location_card(place.map_id,place.name)
 	if quest.counts.deliver>0: result.stage_id = "completed"
 	return result

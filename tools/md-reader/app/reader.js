@@ -375,8 +375,9 @@ const help=[
   '右键点击标签可复制完整地址、在文件夹中显示、重命名或关闭文档。重命名会修改磁盘上的文件名，保留原扩展名。关闭标签不会删除文件。',
   '文档被其他程序修改时，当前页面会保留，点击下方的「确认刷新」后才会更新。',
   '把鼠标移到右侧短线上可展开章节目录。点击标题前的箭头可收起或展开子标题，点击标题文字跳转。目录顶部可全部收起、全部展开或用图钉固定目录。正文中的章节链接、相对路径或本地绝对路径的 Markdown 链接都能在这里打开。',
-  '## 宽表与插图',
+  '## 宽表、插图与视频',
   '表格会利用可见宽度。超宽时可横向滚动，或将鼠标移到表格上，点击右上角的「展开表格」查看大表。点击本地插图可查看原图。网络图片默认不加载。',
+  '点击本地 MP4、M4V 或 WebM 链接可在阅读器中播放视频。按 Esc 退出全屏或关闭预览。',
   '## 常用快捷键',
   '| 操作 | 快捷键 |\n| --- | --- |\n| 打开文档 / 重新读取 | Ctrl + O / Ctrl + R |\n| 收藏或取消 | Ctrl + D |\n| 显示或隐藏左侧栏 | Ctrl + B |\n| 后退 / 前进 | Alt + ← / Alt + → |\n| 查找 / 下一处 / 上一处 | Ctrl + F / Enter / Shift + Enter |\n| 调整字号 / 还原 | Ctrl + 加减号 / Ctrl + 0 |\n| 全屏阅读 / 退出 | F11 / Esc |'
 ].join('\n\n')
@@ -698,7 +699,7 @@ function follow(href) {
   const file=(cut<0?href:href.slice(0,cut)).split('?')[0]
   const hash=cut<0?'':href.slice(cut+1)
   if (!file) return jump(hash?anchor(hash):article)
-  if (!/\.(md|markdown|mdown|mkd|mkdn)$/i.test(decode(file))) return notify('仅支持本地 Markdown 文档和网页链接')
+  if (!/\.(md|markdown|mdown|mkd|mkdn)$/i.test(decode(file))) return notify('支持本地 Markdown、图片、视频和网页链接')
   openDoc(file,{base:current,hash,top:0})
 }
 
@@ -755,14 +756,47 @@ function previewImage(thumb,path) {
   imageViewer.showModal()
   imagePreview.scrollTo(0,0)
 }
-byId('closeImage').onclick=imagePreview.onclick=()=>imageViewer.close()
-imageViewer.onclose=()=>{if (!imageViewer.open) imagePreview.replaceChildren()}
+function previewVideo(path,title) {
+  const video=document.createElement('video')
+  video.controls=true
+  video.autoplay=true
+  video.playsInline=true
+  video.src='mdvideo://local/?'+new URLSearchParams({from:current,src:path})
+  video.onerror=()=>{
+    if (video.parentNode!==imagePreview) return
+    imagePreview.textContent='视频无法播放，请检查文件路径或视频编码。'
+  }
+  byId('imageCaption').textContent=title || basename(decode(path))
+  imagePreview.replaceChildren(video)
+  imageViewer.showModal()
+  video.focus({preventScroll:true})
+}
+byId('closeImage').onclick=()=>imageViewer.close()
+imagePreview.onclick=e=>{
+  if (!e.target.closest('video')) imageViewer.close()
+}
+imageViewer.onclose=()=>{
+  if (imageViewer.open) return
+  const video=imagePreview.querySelector('video')
+  if (video) {
+    video.pause()
+    video.removeAttribute('src')
+    video.load()
+  }
+  imagePreview.replaceChildren()
+}
 function contentClick(e) {
   const link=e.target.closest('a')
   const url=links.get(link)?.href
   const img=e.target.closest('img:not(.broken)')
   const path=url?.split('#',1)[0]
-  const imageLink=path && !/^(?:https?:|[\\/]{2})/i.test(path) && /\.(?:png|jpe?g|webp|gif|avif|bmp|svg|ico)$/i.test(decode(path))
+  const localPath=path && !/^(?:https?:|[\\/]{2})/i.test(path) ? decode(path) : ''
+  if (/\.(?:mp4|m4v|webm)$/i.test(localPath)) {
+    e.preventDefault()
+    previewVideo(path,link.textContent.trim())
+    return
+  }
+  const imageLink=/\.(?:png|jpe?g|webp|gif|avif|bmp|svg|ico)$/i.test(localPath)
   if (imageLink || (img && !url)) {
     e.preventDefault()
     previewImage(img,imageLink?path:null)

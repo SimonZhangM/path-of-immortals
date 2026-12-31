@@ -72,6 +72,22 @@
       "accepted_location": ""
     },
     {
+      "id": "quest.character.jishehoutou",
+      "category": "main",
+      "title": "鸡舍后头",
+      "summary": "镇西有人丢了鸡，想请人去鸡舍瞧瞧。",
+      "image": "res://assets/UI-task-mid-zhi-jishehoutou.png",
+      "detail_image": "res://assets/UI-task-right-zhi-jishehoutou.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "鸡舍接连少了鸡，主人守了半宿，也没看清是什么野兽。\n去镇西看看，说不定能找着脚印。",
+        "completed": "上回在祠外，我背起药篓，它站在草里看了我好久。\n今天我才走了一步，它就跟了上来。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
       "id": "quest.prologue.qinglanchujie",
       "category": "main",
       "title": "青岚初阶",
@@ -81,10 +97,10 @@
       "stage_id": "mother",
       "introductions": {
         "mother": "引气入体后，你想起沈砚舟在医馆说过的话。去青岚宗求学的念头渐渐清晰，先和娘说说这个打算。",
-        "farewells": "娘赞成你先去青岚宗学些本事，也看看山外的生活。回青石镇，把这个打算告诉叶伯和清禾，再去山下驻点问清入宗的规矩。",
-        "farewells_token": "谢云舒已交来沈砚舟留下的信牌，也讲明了入宗的规矩。出发前，还有故人未曾道别，先去当面说说吧。",
+        "farewells": "上山前，得跟叶伯和清禾好好道个别。入宗的事，也得去青岚宗驻点问一问。",
+        "farewells_token": "信牌已经收好了。出镇前，得和镇里的故人道过别再走。",
         "outpost": "叶伯鼓励你去试试，清禾也说起了自己日后上山求学的念头。去山下驻点问问，路该怎么走，入门又要考些什么。",
-        "road": "谢云舒交来沈砚舟留下的牌子，说持它可请山门弟子通报。那只是寻人的凭信，考核还得自己过。收拾妥当，便沿山路去青岚宗吧。",
+        "road": "守门人验过信牌，准我出镇了。沿着路标去青岚宗，到了山门，再请值守弟子替我通报。",
         "gate": "已抵达青岚山门。将沈砚舟留下的信牌交给值守弟子，说明来意，等候通报。",
         "gate_passed": "值守弟子已核对信牌并通报，准许你入内寻找沈砚舟。由山门进入青岚宗；入门考核与正式登记仍在后面。",
         "reunion_done": "与沈砚舟会合，前往庭院左侧测灵石核验灵根。",
@@ -96,7 +112,10 @@
         "settled": "行李已放下，先四处逛逛，熟悉青岚宗。去七峰各走一趟，看看宗里的日常。",
         "homeward": "七峰都已走过一遍。回到自己的房间歇一歇，也该给娘和清禾写信报个平安了。",
         "letters": "夜色渐深，灯下铺开两张信纸。把平安和山上的见闻写给母亲与清禾。",
-        "completed": "两封信已经写妥、封好，等着明日托寄。青岚宗的生活才刚开始，日后的路，还要一步一步走。"
+        "completed": "两封信已经写妥、封好，等着明日托寄。青岚宗的生活才刚开始，日后的路，还要一步一步走。",
+        "first_return": "临走前，想再给叶伯备些常用的药。出镇前，先看看公告栏上有没有山兽的消息。",
+        "first_slope": "带小狐狸去趟溪源药坡。回镇时捎些药给叶伯，跟他道个别。",
+        "check_token": "谢云舒把沈砚舟留下的信牌交给了我。出镇前，先给北门的守门人看一眼。"
       },
       "accepted_at": null,
       "updated_at": null,
@@ -302,6 +321,38 @@
       "accepted_location": ""
     },
     {
+      "id": "quest.character.zaijiaowoyisheng",
+      "category": "character",
+      "title": "再叫我一声",
+      "summary": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
+      "image": "res://assets/UI-task-mid-zhi-zaijiaowoyisheng.png",
+      "detail_image": "res://assets/UI-task-right-zhi-zaijiaowoyisheng.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
+        "completed": "那天在祠外，我叫她走。原来她在等我叫她回来。今天我才喊了声阿璃，她就应了。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
+      "id": "quest.main.qiaoshangfengliang",
+      "category": "inheritance",
+      "title": "桥上风凉",
+      "summary": "走到上殿平台，阿璃让我抬头。石门上有一格亮了。它好像在等我怀里这面古镜答话。",
+      "image": "res://assets/UI-task-mid-main-qiaoshangfengliang.png",
+      "detail_image": "res://assets/UI-task-right-main-qiaoshangfengliang.png",
+      "stage_id": "active",
+      "introductions": {
+        "active": "走到上殿平台，阿璃让我抬头。石门上有一格亮了。它好像在等我怀里这面古镜答话。",
+        "completed": "头一回，阿璃问「有人在家吗」，整座园子静悄悄的。第二回，她才喊了一声，我就从亭里站起来了。"
+      },
+      "accepted_at": null,
+      "updated_at": null,
+      "accepted_location": ""
+    },
+    {
       "category": "character",
       "title": "半日清闲",
       "summary": "难得相聚，陪清禾在镇里过一个不用赶路的午后。",
@@ -392,55 +443,6 @@
       "introductions": {
         "active": "刚迈进家门，娘就叫我别动。低头一看，脚下竟摆着一盘棋。",
         "completed": "娘把那颗黑石子悄悄藏进了袖子里。\n我就当没瞧见，听她从头讲起这盘棋。"
-      },
-      "accepted_at": null,
-      "updated_at": null,
-      "accepted_location": ""
-    },
-    {
-      "id": "quest.character.jishehoutou",
-      "category": "character",
-      "title": "鸡舍后头",
-      "summary": "镇西有人丢了鸡，想请人去鸡舍瞧瞧。",
-      "image": "res://assets/UI-task-mid-zhi-jishehoutou.png",
-      "detail_image": "res://assets/UI-task-right-zhi-jishehoutou.png",
-      "stage_id": "active",
-      "introductions": {
-        "active": "鸡舍接连少了鸡，主人守了半宿，也没看清是什么野兽。\n去镇西看看，说不定能找着脚印。",
-        "completed": "上回在祠外，我背起药篓，它站在草里看了我好久。\n今天我才走了一步，它就跟了上来。"
-      },
-      "accepted_at": null,
-      "updated_at": null,
-      "accepted_location": ""
-    },
-    {
-      "id": "quest.character.zaijiaowoyisheng",
-      "category": "character",
-      "title": "再叫我一声",
-      "summary": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
-      "image": "res://assets/UI-task-mid-zhi-zaijiaowoyisheng.png",
-      "detail_image": "res://assets/UI-task-right-zhi-zaijiaowoyisheng.png",
-      "stage_id": "active",
-      "introductions": {
-        "active": "小狐狸在潭边喝了两口水。我随口说了它一句，竟有人接了我的话。",
-        "completed": "那天在祠外，我叫她走。原来她在等我叫她回来。今天我才喊了声阿璃，她就应了。"
-      },
-      "accepted_at": null,
-      "updated_at": null,
-      "accepted_location": ""
-    },
-    {
-      "id": "quest.prologue.zhenwaixunhu",
-      "category": "commission",
-      "title": "镇外巡护",
-      "summary": "巡查河湾三处兽患，按月领取巡护报酬。",
-      "image": "res://assets/UI-task-mid-commission-hewanchuhuan.webp",
-      "detail_image": "res://assets/UI-task-right-commission-hewanchuhuan.webp",
-      "stage_id": "patrolling",
-      "introductions": {
-        "patrolling": "接取后，在青石河湾战胜三处不同的普通遭遇。须在当月回客栈前街口领取二十枚灵石。跨月后进度清零，需重新接取。",
-        "returning": "三处巡护已完成。请在本月内回客栈前街口找周镇长领酬。过了月，这二十枚灵石便不能补领。",
-        "completed": "本月巡护报酬已领取。下月可再到客栈前街口找周镇长重新接取。"
       },
       "accepted_at": null,
       "updated_at": null,

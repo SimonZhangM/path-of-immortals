@@ -41,7 +41,7 @@ func present() -> void:
 		var handover := OldBenchQuest.handing_over(map.loadout)
 		var record := OldBenchQuest.reward_record(map.loadout)
 		if saved.active=="returning" and saved.tools_returned:
-			map.reward_dialog.present_completion(record,false)
+			map.reward_dialog.present_completion(record,false,map.loadout.growth,QuestState.completion_experience(OldBenchQuest.data.rewards))
 		else:
 			map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 		map.reward_dialog.card.loadout = map.loadout

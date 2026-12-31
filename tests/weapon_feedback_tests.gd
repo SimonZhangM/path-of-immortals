@@ -45,8 +45,15 @@ func run() -> void:
 	var sim: BattleSimulation = game.simulation
 	check(sim.state.phase == GameState.Phase.BATTLE, "battle starts")
 	check_thunder_mix(ui.game_audio)
+	check_contact_pitch(ui.game_audio)
 	check_critical_mix(game.registry, ui.game_audio)
 	ui.game_audio.sound_played.connect(func(kind: String): heard.append(kind))
+	var cue_lengths := {"pierce": 0.140, "chase_pierce": 0.108, "throwable": 0.175}
+	for cue in cue_lengths:
+		var stab := ui.game_audio.players[cue].stream as AudioStreamWAV
+		var seconds: float = cue_lengths[cue]
+		check(stab != null and stab.stereo and stab.mix_rate == 44100 and stab.format == AudioStreamWAV.FORMAT_16_BITS, "contact PCM: " + cue)
+		check(stab.loop_mode == AudioStreamWAV.LOOP_DISABLED and absf(stab.get_length() - seconds) < 0.0001, "contact duration: " + cue)
 	for kind in ["pierce","throwable","blunt","magic","bow","whip"]:
 		check(ui.game_audio.players[kind].stream.get_length() > 0, "audio decodes: " + kind)
 	for row in [["base.map_item.hunting_bow","pierce"],["base.map_item.short_iron_hammer","blunt"],["base.map_item.t01_0111","throwable"],["base.map_item.qingshi_short_sword","hit"]]:
@@ -135,6 +142,19 @@ func run() -> void:
 	check(heard == ["bow","critical"], "one accent even when the attached hit arrives first")
 	check(impacts[-2].damage_label.get_theme_font_size("font_size") == 30 and impacts[-1].damage_label.get_theme_font_size("font_size") == 45, "only the critical damage is enlarged by 50%")
 	check(not impacts[-2].number_bounds().intersects(impacts[-1].number_bounds()), "critical and attached numbers stay apart")
+	var enemy_card: PartyMemberCard = ui.enemy_panel.cards[0]
+	var arrow := impacts[-2]
+	var number := impacts[-1]
+	arrow._process(0.02)
+	check(arrow._recoil != null and number._recoil == null, "the first hit carries the only recoil")
+	var shift: Vector2 = enemy_card.portrait.material.get_shader_parameter("offset_uv")
+	check(shift.length() > 0.044 and shift.normalized().dot(Vector2.RIGHT.rotated(arrow.impact_sprite.rotation)) > 0.999, "critical pierce follows the arrow even with an earlier attachment")
+	arrow._process(0.03)
+	number._process(0.05)
+	check(arrow._numbers.scale == Vector2.ONE and number._numbers.scale.is_equal_approx(Vector2.ONE * 1.2), "only critical digits and mark pop together")
+	number._process(0.08)
+	arrow._process(0.08)
+	check(number._numbers.scale == Vector2.ONE and enemy_card.portrait.material == null, "pierce and pulse return to rest")
 	var reverse := {"item_id":"base.map_item.hunting_bow","instance_id":"test.reverse"}
 	sim.t01.damage(game.enemies[0],owner,3,"穿刺","base.element.none",0,reverse,true,{})
 	game.presentation_events.emit(sim.drain_events())
@@ -171,6 +191,19 @@ func run() -> void:
 		check(cut.impact_sprite.visible and cut.impact_sprite.frame == i, "slash cel %d" % i)
 	cut._process(HitFeedback.SLASH_DURATION - cut.elapsed)
 	check(not cut.impact_sprite.visible and not cut.is_queued_for_deletion(), "slash ends before number")
+	sim.t01.damage(owner,game.enemies[0],4,"斩击","base.element.none",0,blade.merged({"critical":true,"primary":true}),true,{})
+	game.presentation_events.emit(sim.drain_events())
+	var strong_cut: HitFeedback = enemy_card.hit_effects.back()
+	strong_cut._process(0.05)
+	var roll: float = enemy_card.portrait.material.get_shader_parameter("roll")
+	var start_y := strong_cut._numbers.position.y
+	strong_cut._process(1.0 / 60.0)
+	check(roll > 0.119 and is_equal_approx(roll,enemy_card.portrait.material.get_shader_parameter("roll")), "critical slash holds its stronger turn for one frame")
+	check(strong_cut.impact_sprite.frame == 1 and strong_cut._numbers.position.y > start_y, "the blade stops but not the digits")
+	strong_cut._process(1.0 / 60.0)
+	check(strong_cut.impact_sprite.frame == 2, "the blade resumes")
+	strong_cut._process(0.22)
+	check(enemy_card.portrait.material == null, "the enemy returns to the original material")
 	var dart := {"item_id":"base.map_item.t01_0112","instance_id":"test.dart"}
 	sim.t01.damage(game.enemies[0],owner,3,"斩击","base.element.none",0,dart,true,{})
 	heard.clear()
@@ -196,10 +229,23 @@ func run() -> void:
 	check(slam.slot_index == 2 and impacts[1].slot_index == 1, "blunt contact remains clear")
 	check(impacts[1].impact_sprite == null and not impacts[1].show_slash, "no second impact for attached damage")
 	for i in 7:
-		slam._process(i / 30.0 + 0.00001 - slam.elapsed)
+		slam._process((i + int(i > 1)) / 30.0 + 0.00001 - slam.elapsed)
 		check(sprite.visible and sprite.frame == i, "blunt cel %d" % i)
-	slam._process(HitFeedback.SLASH_DURATION - slam.elapsed)
+		if i == 1:
+			slam._process(2.0 / 60.0)
+			check(sprite.frame == 1, "normal hammer holds its second cel two extra frames")
+	slam._process(HitFeedback.SLASH_DURATION + 2.0 / 60.0 - slam.elapsed)
 	check(not sprite.visible and not slam.is_queued_for_deletion(), "blunt ends before number")
+	sim.t01.damage(owner,game.enemies[0],6,"钝击","base.element.none",0,hammer.merged({"critical":true,"primary":true}),true,{})
+	game.presentation_events.emit(sim.drain_events())
+	var heavy: HitFeedback = enemy_card.hit_effects.back()
+	for tick in range(1,18):
+		heavy._process(tick / 60.0 - heavy.elapsed)
+		var cel: int = heavy.impact_sprite.frame if heavy.impact_sprite.visible else -1
+		check(cel == [0,1,1,1,1,1,2,2,3,3,4,4,5,5,6,6,-1][tick-1], "critical hammer holds three extra frames without skipping cells")
+		if tick == 4:
+			var press: Vector2 = enemy_card.portrait.material.get_shader_parameter("offset_uv")
+			check(press.y > 0.041 and press.y < 0.043, "critical hammer presses the portrait 20% further")
 	var ball := {"item_id":"base.map_item.t01_0113","instance_id":"test.ball"}
 	sim.t01.damage(game.enemies[0],owner,3,"钝击","base.element.none",0,ball,true,{})
 	heard.clear()
@@ -240,6 +286,7 @@ func run() -> void:
 	check_water_fire_slash(game, ui)
 	check_ordinary_magic(game, ui)
 	check_bow_whip(game, ui)
+	check_moon_slash(game, ui)
 	# Miss and UI reset must not produce failure/lingering effects.
 	sim._definitions["test.hammer"].combat.hit_chance = -100.0
 	sim.t01.activate("test.hammer",0)
@@ -258,8 +305,68 @@ func run() -> void:
 	check(bag._weapon_feedback.is_empty(), "restart removes effect")
 	scene.queue_free()
 	await settle()
+	await check_chase_and_pause()
 	print("PASS: ", checks, " weapon audio/effect checks; static renders, no mouse or saves")
 	quit()
+
+func check_chase_and_pause() -> void:
+	var scene := preload("res://scenes/main/cultivation_preview.tscn").instantiate()
+	var game: GameManager = scene.get_node("GameManager")
+	var ui = scene.get_node("MainUI")
+	game.use_saved_loadout = false
+	game.preview_spell_id = "base.spell.wind_06"
+	game.enemy_id = "base.enemy.shilianmukui"
+	root.add_child(scene)
+	game.set_process(false)
+	ui.set_process(false)
+	var hero := game.party[0]
+	hero.inventory = InventoryState.new(game.registry, hero.board.grid_size)
+	check(hero.inventory.add_item("preview.spell", game.preview_spell_id, Vector2i.ZERO), "prepare chase")
+	check(hero.inventory.add_item("preview.weapon", "base.map_item.t01_0006", Vector2i(0,1)), "equip spear")
+	for fps in [30, 60]:
+		game.restart()
+		game.start_battle()
+		game.set_speed(1)
+		var sim := game.simulation
+		sim.timeline.set_mode("preview.weapon", false)
+		sim.timeline.set_all(game.enemies[0], false)
+		sim.t01.forced_rolls.assign([0.0, 0.9, 0.0])
+		await settle()
+		game._process(11.0)
+		game.set_speed(2)
+		var card: PartyMemberCard = ui.enemy_panel.cards[0]
+		check(sim.timeline.request("preview.weapon"), "release prepared spear")
+		game._process(0.0)
+		var hit := card.hit_effects[0]
+		hit.set_process(false)
+		hit._process(0.0)
+		var dt: float = 1.0 / fps
+		var axis := Vector2.RIGHT.rotated(hit.impact_sprite.rotation)
+		check(card.portrait.material != null, "2x pierce keeps a forward pose at %d fps" % fps)
+		var shift: Vector2 = card.portrait.material.get_shader_parameter("offset_uv")
+		check(shift.dot(axis) > 0.036 and hit.impact_sprite.frame == 1, "full extension and painted strike coincide")
+		var pos := hit._numbers.position
+		var cel := hit.impact_sprite.frame
+		game.pause_battle()
+		hit._process(1.0)
+		check(not hit.is_queued_for_deletion() and hit._numbers.position == pos and hit.impact_sprite.frame == cel, "pause outlasts floater lifetime")
+		check(card.portrait.material.get_shader_parameter("offset_uv") == shift, "pause holds the same pose")
+		game.toggle_pause()
+		await process_frame
+		game._process(dt)
+		hit._process(dt)
+		var back: Vector2 = card.portrait.material.get_shader_parameter("offset_uv") if card.portrait.material != null else Vector2.ZERO
+		check(back.dot(axis) <= 0.0, "portrait releases between fast hits")
+		game._process((hit.chase_at_usec + 108_000 - sim.clock.time_usec) / 2_000_000.0)
+		check(card.hit_effects.size() == 1, "no early follow-up")
+		await process_frame
+		game._process(0.001)
+		hit._process(dt)
+		check(card.hit_effects.size() == 2 and card.hit_effects[1].chase_at_usec == hit.chase_at_usec + 110_000, "follow-up remains on time")
+		check(card.portrait.material.get_shader_parameter("offset_uv").dot(axis) > 0.036, "second hit pushes again")
+		check(not hit.impact_sprite.visible and hit._numbers.position.y > pos.y, "opener clears and numbers resume")
+	scene.queue_free()
+	await settle()
 
 func check_bow_whip(game: GameManager, ui: Node) -> void:
 	for row in [["hunting_bow","穿刺","bow","chase_pierce"], ["t01_0009","钝击","whip","chase_blunt"]]:
@@ -281,6 +388,39 @@ func check_bow_whip(game: GameManager, ui: Node) -> void:
 			var misses: Array[Dictionary] = [{"kind":"miss","target_id":game.enemies[0].id,"item_id":item_id,"talisman_blocked":blocked}]
 			ui._present_events(misses)
 			check(heard == (["talisman_block"] if blocked else []), "only a real block plays its own cue " + item_id)
+
+func check_moon_slash(game: GameManager, ui: Node) -> void:
+	var audio: GameAudio = ui.game_audio
+	audio.stop_all()
+	var hit := {"kind":"damage", "trait_id":HitFeedback.MOON_SLASH, "side":0,
+		"owner_id":"test.ali", "target_id":game.enemies[0].id, "at_usec":5000000,
+		"damage_type":"斩击", "element":"base.element.none", "value":0.0, "armor_absorbed":5.0}
+	var contacts: Array[Dictionary] = [hit, hit.merged({"value":1.0, "armor_absorbed":0.0}, true)]
+	heard.clear()
+	ui._present_events(contacts)
+	var voice: AudioStreamPlayer = audio.players[HitFeedback.MOON_SLASH]
+	check(heard == [HitFeedback.MOON_SLASH] and voice.playing and not audio.players.hit.playing, "one moon sound across packets, no weapon slash")
+	check(voice.volume_db == -8 and voice.pitch_scale == 1.0 and absf(voice.stream.get_length() - 0.392) < 0.0001, "unpitched moon master")
+	heard.clear()
+	var misses: Array[Dictionary] = [hit.merged({"kind":"miss"}, true)]
+	ui._present_events(misses)
+	check(heard.is_empty(), "no moon slash on miss")
+
+func check_contact_pitch(audio: GameAudio) -> void:
+	audio._hit_rng.seed = 6407
+	for kind in ["hit", "pierce", "blunt", "bow", "whip"]:
+		audio.stop_all()
+		audio.play(kind)
+		var first: AudioStreamPlayer = audio.players[kind]
+		var pitch := first.pitch_scale
+		audio.play(kind)
+		var second: AudioStreamPlayer = audio._voices[kind].back()
+		check(first != second and first.pitch_scale == pitch and pitch != second.pitch_scale, "independent overlapping pitch " + kind)
+		check(pitch >= 0.96 and pitch <= 1.04 and second.pitch_scale >= 0.96 and second.pitch_scale <= 1.04, "pitch range " + kind)
+	for kind in ["chase_hit", "chase_pierce", "chase_blunt", "throwable", "magic", GameAudio.THUNDER, "wolf_claw"]:
+		audio.play(kind)
+		check(audio.players[kind].pitch_scale == 1.0, "fixed pitch " + kind)
+	audio.stop_all()
 
 func check_critical_mix(registry: ContentRegistry, audio: GameAudio) -> void:
 	for row in [["qingshi_short_sword", "critical_slash", -8], ["short_iron_hammer", "critical", -5],

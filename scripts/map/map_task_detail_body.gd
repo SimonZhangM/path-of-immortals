@@ -208,6 +208,9 @@ func _objective_content(line: HBoxContainer, row: Dictionary) -> void:
 		count.name = "ProgressCount"
 		count.custom_minimum_size.x = 60
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		var inset := StyleBoxEmpty.new()
+		inset.content_margin_right = 5
+		count.add_theme_stylebox_override("normal", inset)
 		line.add_child(count)
 
 func _locked_row() -> void:

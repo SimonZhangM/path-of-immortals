@@ -50,6 +50,7 @@ var _star_grab_offset := 0.0
 var player_world_position := Vector2.ZERO
 var player_location_id := ""
 var _player_map_id := ""
+var _map_cards: Dictionary = {}
 var catalog = preload("res://scripts/map/world_map_catalog.gd").new()
 var locations: Dictionary = catalog.locations
 var _fog := preload("res://scripts/map/world_map_fog.gd").new(catalog.data)
@@ -95,12 +96,14 @@ func _init() -> void:
 	for location_id: String in locations:
 		var location: Dictionary = locations[location_id]
 		var marker := _trimmed_image(location.marker_texture,map_window,float(location.marker_width))
+		marker.pivot_offset = marker.size*0.5
 		var brightness := float(location.get("marker_brightness", 1.0))
 		marker.self_modulate = Color(brightness, brightness, brightness)
 		marker.name = location.name
 		marker.hide()
 		landmark_markers[location_id] = marker
 	selection_ring = _trimmed_image("res://assets/UI-map-selected.webp",map_window,SELECTION_MARKER_WIDTH)
+	selection_ring.pivot_offset = selection_ring.size*0.5
 	selection_ring.name = "SelectedLocation"
 	selection_ring.modulate.a = 0.75
 	selection_ring.hide()
@@ -277,7 +280,8 @@ func world_position_for(map_id: String) -> Vector2:
 		return Vector2(location.position[0],location.position[1])
 	return map_image.texture.get_size()*0.5
 
-func present(map_id: String = "", visited: Dictionary = {}, first_arrival := false) -> void:
+func present(map_id: String = "", visited: Dictionary = {}, first_arrival := false, map_cards: Dictionary = {}) -> void:
+	_map_cards = map_cards
 	_end_drag()
 	_refresh_shortcut_hints()
 	_visited = visited.duplicate(true)
@@ -334,7 +338,11 @@ func is_location_discovered(location_id: String) -> bool:
 # An interior borrows its entrance marker and region, but has its own view while inside.
 func _location_details(location_id: String) -> Dictionary:
 	var entry: Dictionary = locations[location_id]
-	return entry.get("interiors", {}).get(_player_map_id, entry)
+	var interior: Dictionary = entry.get("interiors", {}).get(_player_map_id, {})
+	if not interior.is_empty(): return interior
+	# A restored location keeps its own scenery when browsed from another map.
+	if _map_cards.has(entry.map_id): return entry.merged(_map_cards[entry.map_id], true)
+	return entry
 
 func select_location(location_id: String) -> void:
 	if not is_location_discovered(location_id): return
@@ -347,7 +355,9 @@ func select_location(location_id: String) -> void:
 func _sync_selection() -> void:
 	selection_ring.visible = landmark_markers.has(selected_location_id) and landmark_markers[selected_location_id].visible
 	if selection_ring.visible:
-		selection_ring.position = landmark_markers[selected_location_id].get_rect().get_center()-selection_ring.size*0.5+Vector2(0.5,0.5)
+		var selected: TextureRect = landmark_markers[selected_location_id]
+		selection_ring.scale = selected.scale
+		selection_ring.position = selected.get_rect().get_center()-selection_ring.size*0.5+Vector2(0.5,0.5)
 
 func location_at(point: Vector2) -> String:
 	if not Rect2(Vector2.ZERO,map_window.size).has_point(point): return ""
@@ -400,7 +410,7 @@ func _apply_zoom(anchor: Vector2, next_index: int, user_input := true) -> void:
 	if user_input and map_image.size != old_size and is_visible_in_tree() and settings != null:
 		settings.request_smooth_frames()
 	map_image.position = anchor-point*map_image.size
-	_clamp_map()
+	_clamp_map(true)
 	_sync_star()
 
 func _sync_star() -> void:
@@ -433,7 +443,24 @@ func _slider_input(event: InputEvent) -> void:
 		_set_slider_y(event.position.y-_star_grab_offset)
 		zoom_control.accept_event()
 
-func _clamp_map() -> void:
+# Only zooming or opening the map changes the spacing of discovered landmarks.
+# Scale their artwork about the center, leaving the selection targets intact.
+func _fit_landmark_markers() -> void:
+	var shown: Array[TextureRect] = []
+	for marker: TextureRect in landmark_markers.values():
+		marker.scale = Vector2.ONE
+		if not marker.visible: continue
+		var center := marker.get_rect().get_center()
+		for other in shown:
+			var gap := center.distance_to(other.get_rect().get_center())
+			var spacing := (marker.size.x+other.size.x)*0.5+2.0
+			if gap >= spacing: continue
+			var factor := gap/spacing
+			marker.scale = Vector2.ONE*minf(marker.scale.x,factor)
+			other.scale = Vector2.ONE*minf(other.scale.x,factor)
+		shown.append(marker)
+
+func _clamp_map(zoom_changed := false) -> void:
 	for axis in 2:
 		map_image.position[axis] = clampf(map_image.position[axis],minf(0,map_window.size[axis]-map_image.size[axis]),0)
 	for location_id: String in landmark_markers:
@@ -441,10 +468,13 @@ func _clamp_map() -> void:
 		var marker: TextureRect = landmark_markers[location_id]
 		var point := Vector2(location.position[0],location.position[1])
 		marker.position = map_image.position+point*zoom_levels[zoom_index]-marker.size*0.5
+	if zoom_changed: _fit_landmark_markers()
 	# Fixed UI size: the pointer sits above the actual location, not the browsed one.
 	if landmark_markers.has(player_location_id):
 		var current_marker: TextureRect = landmark_markers[player_location_id]
-		location_marker.position = Vector2(current_marker.get_rect().get_center().x-location_marker.size.x*0.5+0.5,current_marker.position.y-LOCATION_MARKER_GAP-location_marker.size.y)
+		var center := current_marker.get_rect().get_center()
+		var top := center.y-current_marker.size.y*current_marker.scale.y*0.5
+		location_marker.position = Vector2(center.x-location_marker.size.x*0.5+0.5,top-LOCATION_MARKER_GAP-location_marker.size.y)
 	_sync_selection()
 	_sync_quest_markers()
 
@@ -461,8 +491,8 @@ func show_quest_targets(targets: Array, focus := true) -> void:
 		quest_markers[id] = marker
 	if focus and not quest_markers.is_empty():
 		var id: String = quest_markers.keys()[0]
-		var point := Vector2(locations[id].position[0],locations[id].position[1])
-		map_image.position = map_window.size*0.5-point*zoom_levels[zoom_index]
+		_sync_quest_markers()
+		map_image.position += map_window.size * 0.5 - quest_markers[id].get_rect().get_center()
 		select_location(id)
 	_clamp_map()
 
@@ -471,9 +501,9 @@ func _sync_quest_markers() -> void:
 	for id: String in quest_markers:
 		var marker: TextureRect = quest_markers[id]
 		marker.visible = is_location_discovered(id)
-		var location: Dictionary = locations[id]
-		var point := Vector2(location.position[0],location.position[1])
-		marker.position = map_image.position+point*zoom_levels[zoom_index]-Vector2(marker.size.x*0.5,marker.size.y+float(location.marker_width)*0.5+4)
+		var landmark: TextureRect = landmark_markers[id]
+		var radius := landmark.size.x*landmark.scale.x*0.5
+		marker.position = landmark.get_rect().get_center()-Vector2(marker.size.x*0.5,marker.size.y+radius+4)
 
 func _map_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:

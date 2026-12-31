@@ -19,6 +19,8 @@ static func available(state: MapLoadoutState) -> bool:
 	return accepted(state) or MerchantRoadQuest.story(state).stage=="completed"
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID: return "树下旧凳任务配置无效。"
 	for location: Dictionary in [data.tree,data.smith]:
 		if not MapLoadoutState.valid_map_location(location): return "树下旧凳地点无效。"
@@ -215,6 +217,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				var payment := int(data.rewards[0].quantity)
 				if not next.can_credit_stones(payment): return "灵石数值超出存档整数范围。"
 				next.spirit_stones += payment
+				CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
 				saved.completed = true
 				_finish(saved)
 		_: return "未知树下旧凳指令。"
@@ -239,5 +242,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.repaired
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺","image":"res://assets/map-quyu-qingshizhen.png"}
+	result.location = QuestTracking.location_card(data.tree.map_id,"青石镇·古树" if result.stage_id=="repair" else "青石镇·铁匠铺")
 	return result

@@ -40,10 +40,10 @@ func _clear_effect() -> void:
 	_effect.free()
 	_effect = null
 
-func dismiss() -> void:
+func dismiss(immediate := false) -> void:
 	if not requested_visible: return
 	exit_started.emit()
-	super.dismiss()
+	super.dismiss(immediate)
 
 func handle_input(event: InputEvent) -> bool:
 	if not is_visible_in_tree(): return false

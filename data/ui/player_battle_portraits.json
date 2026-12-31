@@ -1,0 +1,8 @@
+{
+  "male": {
+    "base.cultivation.mortal": "res://assets/UI-player-male1-1-battle.webp"
+  },
+  "female": {
+    "base.cultivation.mortal": "res://assets/UI-player-female1-1-battle.webp"
+  }
+}

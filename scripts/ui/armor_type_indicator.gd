@@ -142,21 +142,5 @@ func _make_custom_tooltip(_text: String) -> Object:
 	if bodies.size() > 1: title += "等%d件" % bodies.size()
 	var tip := Tooltip.new()
 	tip.configure(armor_type, icon.texture, COLORS[armor_type], title, enemy_side)
-	if _badge:
-		# The native popup receives its final size and cursor offset after ready.
-		tip.ready.connect(_position_battle_tip.bind(tip), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+	if _badge: tip.anchor_to(self, SIDE_LEFT if enemy_side else SIDE_RIGHT)
 	return tip
-
-func _position_battle_tip(tip: Control) -> void:
-	if not is_inside_tree() or not is_instance_valid(tip) or not tip.is_inside_tree(): return
-	var popup := tip.get_window() as PopupPanel
-	if popup == null: return
-	# Both titles have the same top inset. Anchor the top edge to the badge
-	# center, ignoring the opening pulse and the different amounts of text.
-	var center := get_global_transform_with_canvas() * pivot_offset
-	var scale_x := get_parent_control().get_global_transform_with_canvas().get_scale().x
-	var offset_x := (BADGE_SIDE * 0.5 + 6) * scale_x
-	var origin := center
-	origin.x += -offset_x - popup.size.x if enemy_side else offset_x
-	var bounds := get_viewport_rect()
-	popup.position = Vector2i(origin.clamp(bounds.position, bounds.end - Vector2(popup.size)).round())

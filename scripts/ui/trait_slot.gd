@@ -8,6 +8,28 @@ var pulse: float = 0.0
 var _icon: AtlasTexture
 var _info: PanelContainer
 
+class SupportTooltip extends "res://scripts/ui/battle_badge_tooltip.gd":
+	func _init(skill: Dictionary, image: Texture2D, element: String) -> void:
+		_setup(266)
+		var title := _row()
+		_icon(title, image, 36)
+		_text(title, skill.name, 24, GOLD, true)
+		var kind := _text(title, element + "属性" + skill.damage_type, 16, INK)
+		kind.size_flags_horizontal = SIZE_EXPAND_FILL
+		kind.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		_line()
+		var seconds := String.num(skill.cooldown, 6).trim_suffix(".0")
+		var effect := "每 %s 秒自动出手，基础伤害 %d 点。" % [seconds, skill.value]
+		_text(_content, effect, 17, INK)
+
+	func place_over(pinned: Control) -> void:
+		if not is_inside_tree() or not is_instance_valid(pinned) or not pinned.is_inside_tree(): return
+		var popup := get_window() as PopupPanel
+		if popup == null: return
+		var bounds := pinned.get_viewport_rect()
+		var origin := pinned.get_global_transform_with_canvas().origin
+		popup.position = Vector2i(origin.clamp(bounds.position, bounds.end - Vector2(popup.size)).round())
+
 # The record table uses the same diamond without the live slot's timer or input.
 static func icon_for(trait_id: String) -> AtlasTexture:
 	if trait_id != "base.trait.ali.moon_slash": return null
@@ -32,11 +54,12 @@ func configure(game: GameManager, definition: Dictionary, key: String, compact :
 		_icon = icon_for(definition.id)
 		if _icon == null: return
 		texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-		tooltip_text = ""
+		tooltip_text = definition.name
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		_info = _make_custom_tooltip("%s\n每 %d 秒自动出手一次\n基础斩击伤害 %d 点" % [definition.name, int(definition.cooldown), definition.value])
-		_info.get_child(0).custom_minimum_size.x = 192
-		_info.position = Vector2(-121, 118)
+		_info = _support_tooltip()
+		# Keep the skill, both portraits and the replay totals visible above the card.
+		_info.position = Vector2(-96, 192)
+		_info.z_index = 5
 		_info.hide()
 		add_child(_info)
 		manager.battle_started.connect(_info.hide)
@@ -60,7 +83,19 @@ func _on_events(events: Array[Dictionary]) -> void:
 		if event["kind"] == "trait_activated" and event["key"] == runtime_key:
 			pulse = 0.24
 
+func _get_tooltip(_point: Vector2) -> String:
+	return "" if _info != null and _info.visible else tooltip_text
+
+func _support_tooltip() -> SupportTooltip:
+	return SupportTooltip.new(trait_data, _icon, manager.registry.get_element(trait_data.element).name)
+
 func _make_custom_tooltip(for_text: String) -> Object:
+	if _icon != null:
+		# Godot can request a custom tooltip even when the pinned card suppresses its text.
+		if _info.visible: return null
+		var tip := _support_tooltip()
+		tip.ready.connect(tip.place_over.bind(_info), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+		return tip
 	var panel := PanelContainer.new()
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color("0d1520", 0.99)

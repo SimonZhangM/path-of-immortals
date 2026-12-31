@@ -25,7 +25,13 @@
           "portrait": "res://assets/ui-portrait-npc-amao.png"
         }
       ],
-      "rewards": [],
+      "rewards": [
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 20
+        }
+      ],
       "image": "res://assets/UI-task-mid-zhi-yaofangzhiwai.png",
       "detail_image": "res://assets/UI-task-right-zhi-yaofangzhiwai.png",
       "scenes": {

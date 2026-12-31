@@ -54,6 +54,9 @@ func book_admission_error(book_id: String) -> String:
 	if int(growth.get("experience",0)) < BOOK_ADMISSION_COST: return "历练不足。"
 	return ""
 
+const CompanionGrowth = preload("res://scripts/core/companion_growth.gd")
+var companion_growth: Dictionary = {}
+
 func companion_members() -> Array[String]:
 	return preload("res://scripts/core/companion_roster.gd").members(narrative)
 
@@ -820,6 +823,8 @@ func snapshot() -> Dictionary:
 	if not lodging_bonus.is_empty(): result.lodging_bonus = lodging_bonus.duplicate(true)
 	if not food_bonus.is_empty(): result.food_bonus = food_bonus.duplicate(true)
 	result.narrative = narrative.duplicate(true)
+	if not companion_members().is_empty():
+		result.companion_growth = CompanionGrowth.normalized(companion_growth, narrative)
 	result.quests = quests.duplicate(true)
 	result.quest_tracking = quest_tracking.duplicate(true)
 	if not map_previous_location.is_empty(): result.map_previous_location = map_previous_location.duplicate()
@@ -999,6 +1004,7 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	if not QuestTracking.valid(saved_tracking,true): return "任务追踪存档无效。"
 	var saved_narrative: Variant = raw.get("narrative",DialogueJournal.initial())
 	if not DialogueJournal.valid_record(saved_narrative): return "人物姓名或对话存档无效。"
+	if not CompanionGrowth.valid(raw.get("companion_growth", {}), saved_narrative): return "同伴修为存档无效。"
 	if not MountainSideQuests.Ali.valid_history(saved_quests,saved_narrative): return "阿璃的化形记录与剧情进度不符。"
 	if not MountainSideQuests.FoxReturn.valid_history(saved_quests,saved_narrative,growth,MountainSideQuests.data.quests[MountainSideQuests.FOX]): return "小狐狸入队记录与剧情进度不符。"
 	if not DialogueJournal.valid_milestone_days(saved_narrative.get("milestone_days",{}),saved_calendar): return "剧情纪念日期无效。"
@@ -1074,6 +1080,8 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	grants = grants.duplicate(true)
 	receipts = receipts.duplicate(true)
 	RiverQuest.recover_legacy_mirror(saved_quests,owned,grants,receipts)
+	var token_issue := QinglanDepartureQuest.recover_old_token(saved_quests.get(QinglanDepartureQuest.ID,{}),owned,grants)
+	if not token_issue.is_empty(): return token_issue
 	if "registration" in saved_quests.get(QinglanDepartureQuest.ID,{}).get("done",[]):
 		if records.get(QinglanDepartureQuest.registration_reward().item_id,{}).get("category")!="board":
 			return "执事堂入门阵盘物品未配置。"
@@ -1135,6 +1143,9 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	# Membership reconstruction can advance the story revision. Check it before
 	# replacing live inventory or quest data, even when loading a legacy save.
 	var restored_narrative := DialogueJournal.normalized(saved_narrative)
+	if QinglanDepartureQuest.legacy_prelude(saved_quests.get(QinglanDepartureQuest.ID,{})):
+		restored_narrative.flags.erase(QinglanDepartureQuest.ACCEPTED_FLAG)
+		restored_narrative.flags.erase(QinglanDepartureQuest.READY_FLAG)
 	QinglanDepartureQuest.apply_membership(restored_narrative,saved_quests.get(QinglanDepartureQuest.ID,{}).get("done",[]))
 	if restored_narrative.story_revision != saved_narrative.story_revision and not DialogueJournal.valid_record(restored_narrative):
 		return "恢复入宗记录时剧情修订次数超限，原记录保留。"
@@ -1164,6 +1175,7 @@ func _restore_state(raw: Variant, enforce_warehouse_capacity: bool = false) -> S
 	if not lodging_bonus.is_empty():
 		for key in ["percent","start_day","expires_day"]: lodging_bonus[key] = int(lodging_bonus[key])
 	narrative = restored_narrative
+	companion_growth = CompanionGrowth.normalized(raw.get("companion_growth", {}), narrative)
 	quests = QuestState.normalized(saved_quests)
 	# The old encounter ledger retains victory deadlines even after respawn.
 	if not saved_quests.has(OldLampQuest.ID) and enemy_waiting.has(OldLampQuest.data.yard_event):

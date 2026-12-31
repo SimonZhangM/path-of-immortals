@@ -52,7 +52,7 @@ for slug, title, who, gate, source, image_prefix, nodes, keys, goals in [
     q = {'category': 'character', 'title': title, 'summary': re.search(r'### 2 任务提要\s+> (.+)',doc).group(1),
          'accepted_location': '青石镇·'+('医馆' if source=='suqinghe' else '宗门驻点'),
          'gate': gate, 'scenes': {}, 'final': 'return', 'people': [{'name': who,'portrait': speakers[IDS[who]]['portrait']}],
-         'rewards': [], 'image': f'res://assets/UI-task-mid-zhi-{slug}.webp', 'detail_image': f'res://assets/UI-task-right-zhi-{slug}.webp'}
+         'rewards': [{'kind': 'experience', 'name': '历练', 'quantity': 20 if source=='suqinghe' else 10}], 'image': f'res://assets/UI-task-mid-zhi-{slug}.webp', 'detail_image': f'res://assets/UI-task-right-zhi-{slug}.webp'}
     previous = []
     for i,(raw,node,key,goal) in enumerate(zip(parts,nodes,keys,goals,strict=True),1):
         if source=='suqinghe' and key=='invite': raw = raw.split('【剧情图｜半日清闲-01',1)[1]

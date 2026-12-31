@@ -178,6 +178,8 @@ func run() -> void:
 	# The music test covers a natural finish. Exercise its signal during replay
 	# here so the real map return also preserves an already resumed region track.
 	ui.game_audio.play_victory()
+	if ui.game_audio._result_fade != null:
+		await ui.game_audio._result_fade.finished
 	check(ui.game_audio.music.playing and not ui.game_audio.music.stream.loop, "victory track started before simulated completion")
 	ui.game_audio.music.stop()
 	ui.game_audio.music.finished.emit()

@@ -48,6 +48,9 @@ func configure(model: MapLoadoutState) -> void:
 	mouse_exited.connect(func(): _hover_dimensions = Vector2i.ZERO; queue_redraw())
 	_refresh_items()
 
+func _new_board_artwork() -> MapItemArtwork:
+	return MapItemArtwork.new()
+
 func _refresh_items() -> void:
 	if links_enabled:
 		links.sync(state.inventory, state.registry, state.board, not state.inventory.locked)
@@ -59,7 +62,7 @@ func _refresh_items() -> void:
 		art.remove_from_board()
 	_items.clear()
 	for entry in state.inventory.get_instances():
-		var art := MapItemArtwork.new()
+		var art := _new_board_artwork()
 		art.configure(state.record_for_entry(entry))
 		add_child(art)
 		art.attach_board_badge(EquipmentEnhancement.level(entry))

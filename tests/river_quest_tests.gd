@@ -75,7 +75,7 @@ func run() -> void:
 	check(state.restore(ready).is_empty(),"isolated first quest completed fixture")
 	check(MapLoadoutStore.save(state,path).is_empty(),"save fixture")
 	var river := RiverQuest.RIVER
-	check(map.travel.blocked_routes.size()==4 and map.travel.blocked_routes.has_all(RiverQuest.data.river_gate_routes) and map.travel.blocked_routes.has(river+".route.r41"),"rice field exit and west cliff closed")
+	check(map.travel.blocked_routes.size()==5 and map.travel.blocked_routes.has_all(RiverQuest.data.river_gate_routes) and map.travel.blocked_routes.has_all([river+".route.r01",river+".route.r41"]),"rice field exit and both cliff branches closed")
 	check(not map.travel.request_destination(river+".point.n14"),"north branch cannot be walked")
 	check(not map.travel.request_destination(river+".point.n16"),"south branch cannot be walked")
 	check(map.travel.request_destination(river+".point.n37"),"bridge remains accessible")
@@ -123,7 +123,7 @@ func run() -> void:
 	await switch_to("qingshihewan",20)
 	check(RiverQuest.story(state).line==19 and (map.reward_dialog==null or not map.reward_dialog.visible),"post-receipt reload resumes conversation without giving loan twice")
 	finish_scene("injured")
-	check(RiverQuest.done(state,"injured") and map.travel.blocked_routes=={river+".route.r41":true},"conversation and loan unlock north/south only")
+	check(RiverQuest.done(state,"injured") and map.travel.blocked_routes=={river+".route.r01":true,river+".route.r41":true},"conversation and loan unlock the river gates while cliff branches stay closed")
 	if RiverQuest.story(state).active=="blood_herb": finish_scene("blood_herb")
 	check(RiverQuest.item_count(state,"base.map_item.warm_jade")==jade_before+1,"loan granted once")
 	check(RiverQuest.command(state,path,"accept").is_empty(),"duplicate reward confirmation is harmless")

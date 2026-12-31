@@ -4,6 +4,7 @@ extends "res://scripts/map/map_large_dialog.gd"
 signal fight_requested
 signal retreat_requested
 signal intimidate_requested
+signal offer_requested
 
 const INFO_INNER_TOP := 230.0 # Lower edge of the inner gold line on both dialog backgrounds.
 const INFO_CONTENT := Rect2(689,240,660,202)
@@ -15,6 +16,7 @@ const LOOT_OFFSET_Y := -3.0
 const CARD_RECTS := [Rect2(627,671,256,134), Rect2(895,671,257,134), Rect2(1165,671,255,134)]
 const INK := Color("fbf4bf")
 const ENEMY_FRAMES = preload("res://scripts/presentation/enemy_portrait_frames.gd")
+const ElementIndicator := preload("res://scripts/ui/enemy_element_indicator.gd")
 var options := MapEncounterOptions.new()
 var canvas: Control
 var backing: TextureRect
@@ -22,9 +24,11 @@ var location_illustration: TextureRect
 var location_frame: TextureRect
 var heading: Label
 var later_button: Button
+var offer_button: Button
 var later_caption: Label
 var portrait: TextureRect
 var portrait_frame: TextureRect
+var element_badge: ElementIndicator
 var enemy_name: Label
 var rank_label: Label
 var category_label: Label
@@ -120,6 +124,25 @@ func _init() -> void:
 	enemy_description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	enemy_description.clip_text = true
 	loot_heading = _label("可能掉落", Rect2(931,480,187,42), 27, true, true)
+	offer_button = Button.new()
+	offer_button.name = "OfferFruit"
+	offer_button.focus_mode = FOCUS_NONE
+	offer_button.mouse_default_cursor_shape = CURSOR_POINTING_HAND
+	offer_button.add_theme_font_override("font",_title_font)
+	offer_button.add_theme_color_override("font_color",INK)
+	offer_button.set_meta("source_font_size",27)
+	for state in ["normal","hover","pressed","disabled"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color("385b4b") if state=="hover" else Color("19352ee8")
+		box.border_color = Color("cfb478")
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(5)
+		offer_button.add_theme_stylebox_override(state,box)
+	_place(offer_button,Rect2(1000,110,190,58))
+	offer_button.pressed.connect(func():
+		if visible and offer_button.visible and not _busy: offer_requested.emit()
+	)
+	offer_button.hide()
 	training_summary = _label("",Rect2(641.5,536,766,85),26,false,true)
 	for index in 3: _build_action(index)
 	retreat_button = action_buttons[0]
@@ -271,7 +294,9 @@ func _show_loot(enemy: PartyMemberState) -> void:
 		var label := _label(items[index].display_name, Rect2(center_x-step*0.5,616+LOOT_OFFSET_Y,step,27), 20, false, true)
 		loot_names.append(label)
 
-func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionary = {}) -> void:
+func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionary = {}, player_rank := 0) -> void:
+	offer_button.visible = event.get("direct_offer",false)
+	if offer_button.visible: offer_button.text = event.offering.choices[0]
 	_training = event.presentation.has("training_background")
 	var atlas := backing.texture as AtlasTexture
 	atlas.atlas = load(event.presentation.get("training_background",options.background))
@@ -298,6 +323,7 @@ func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionar
 	bind_framed_illustration(location_illustration, null if event.presentation.illustration.is_empty() else load(event.presentation.illustration))
 	heading.text = event.title
 	portrait.visible = not _pending_enemy
+	if element_badge != null: element_badge.hide()
 	enemy_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if _pending_enemy else HORIZONTAL_ALIGNMENT_LEFT
 	enemy_description.horizontal_alignment = enemy_name.horizontal_alignment
 	if _pending_enemy:
@@ -322,6 +348,12 @@ func present(event: Dictionary, enemy: PartyMemberState, intimidation: Dictionar
 		return
 	portrait.texture = load(enemy.definition.portrait)
 	ENEMY_FRAMES.show_definition(portrait_frame, enemy.definition)
+	if ElementIndicator.supports(enemy):
+		if element_badge == null:
+			element_badge = ElementIndicator.new()
+			portrait_frame.get_node("EnemyAttribute").add_child(element_badge)
+		element_badge.configure(enemy, player_rank)
+		element_badge.show()
 	enemy_name.text = enemy.definition.name
 	var art: Dictionary = enemy.definition.get("presentation", {})
 	rank_label.text = art.get("rank_label", "")
@@ -375,6 +407,7 @@ func _refresh_selection() -> void:
 func set_busy(value: bool) -> void:
 	_busy = value
 	later_button.disabled = value
+	offer_button.disabled = value
 	later_button.mouse_default_cursor_shape = CURSOR_ARROW if value else CURSOR_POINTING_HAND
 	for index in action_buttons.size():
 		var available := _action_enabled(index)

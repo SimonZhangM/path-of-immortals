@@ -152,7 +152,8 @@ func edge_allowed(edge: Dictionary) -> bool:
 	# A legacy save at a newly hidden point may walk outward, never back into it.
 	if hidden_points.has(edge.to): return false
 	if unopened_routes.has(edge.id) and not (edge.reverse and current_node_id == unopened_routes[edge.id]): return false
-	return not blocked_routes.has(edge.id) or hidden_points.has(edge.from) and edge.from==current_node_id
+	# A point ID permits retreat towards that point. A boolean blocks both ways.
+	return not blocked_routes.has(edge.id) or (blocked_routes[edge.id] is String and blocked_routes[edge.id]==edge.to) or hidden_points.has(edge.from) and edge.from==current_node_id
 
 static func access_gates(stage: Dictionary, graph: Dictionary, current_point: String) -> Dictionary:
 	var result := {"points":{},"routes":{}}

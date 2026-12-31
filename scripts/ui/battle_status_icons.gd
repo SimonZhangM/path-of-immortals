@@ -72,6 +72,8 @@ func configure() -> void:
 		var word := String(definition.name)
 		if element_buffs_only and not T01Definition.is_buff(word): continue
 		var slot := StatusSlot.new()
+		# Grid order can run right to left, but layer counts stay bottom-right.
+		slot.layout_direction = Control.LAYOUT_DIRECTION_LTR
 		slot.word = word
 		slot.is_buff = definition.kind == "buff"
 		slot.owner_grid = weakref(self)

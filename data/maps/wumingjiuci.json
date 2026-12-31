@@ -212,7 +212,6 @@
       "target_point": "base.map.quyu.biluolingyuan.point.n06",
       "target_facing": "left",
       "trigger": "click",
-      "required_story_flag": "base.story.biluolingyuan.array_open",
       "navigation_enabled": false,
       "locked_hint": "阵纹黯淡，传送阵尚未开启。"
     },
@@ -222,6 +221,14 @@
       "scene": "res://scenes/maps/qingshihewan.tscn",
       "target_point": "base.map.quyu.qingshihewan.point.n02",
       "target_facing": "right"
+    },
+    {
+      "point_id": "base.map.quyu.wumingjiuci.point.n23",
+      "title": "前往 栖云洞天",
+      "scene": "res://scenes/maps/dongtian.tscn",
+      "target_point": "base.map.quyu.dongtian.point.n01",
+      "target_facing": "left",
+      "trigger": "click"
     }
   ],
   "event_files": [

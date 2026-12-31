@@ -14,9 +14,18 @@ func update_sweep(rect: Rect2, sim: BattleSimulation, item: ItemData, id: String
 			progress = 0.0
 		elif not sim.state.item_runtime[id].get("manual_spell_ready", false):
 			progress = sim.activation_progress(id)
+	set_sweep_progress(rect, item, registry, progress)
+	return entry_left
+
+func hide_sweep() -> void:
+	if _sweep != null: _sweep.hide()
+
+# Battle and breakthrough supply their own presentation time. The shader's
+# light widths are in battle design pixels even on the larger breakthrough canvas.
+func set_sweep_progress(rect: Rect2, item: ItemData, registry: ContentRegistry, progress: float, design_scale := 1.0) -> void:
 	if progress >= 1.0:
-		if _sweep != null: _sweep.hide()
-		return 0
+		hide_sweep()
+		return
 	if _sweep == null:
 		_sweep = ColorRect.new()
 		_sweep.name = "CooldownSweep"
@@ -29,7 +38,6 @@ func update_sweep(rect: Rect2, sim: BattleSimulation, item: ItemData, id: String
 		add_child(_sweep)
 	_sweep.position = rect.position - position
 	_sweep.size = rect.size
-	_paint.set_shader_parameter("extent", rect.size)
+	_paint.set_shader_parameter("extent", rect.size / design_scale)
 	_paint.set_shader_parameter("progress", progress)
 	_sweep.show()
-	return entry_left

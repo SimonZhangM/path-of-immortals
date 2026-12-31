@@ -51,11 +51,15 @@
     },
     {
       "name": "交互与百业音效",
-      "description": "淬火声取自 Clearwavsound 的 Hot Knife Quenched in Water（CC BY 3.0），拾取声取自 EminYILDIRIM 的 UI Pop Up（CC BY 4.0）。两段均经剪辑与混音，来源与许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
+      "description": "淬火声取自 Clearwavsound 的 Hot Knife Quenched in Water（CC BY 3.0）。物品拾起与放下取自 dersuperanton 的 Flashlight Click（CC BY 4.0）。均经剪辑与混音，来源与许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
+    },
+    {
+      "name": "兵器音效",
+      "description": "普通与追击穿刺取自 Nasty Knife Stab 2.wav，暗器命中取自 Nasty Knife Stab.wav。两条均由 Aris621 发布于 Freesound（CC BY 4.0），经剪辑与混音。来源及许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
     },
     {
       "name": "战斗法术音效",
-      "description": "通用法术命中、附灵术、寒月刃和回春术使用 EminYILDIRIM 的录音，庚锋剑使用 Department64 的录音。均来自 Freesound，按 CC BY 4.0 授权，经剪辑与混音。完整署名和许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
+      "description": "通用恢复音取自 dersuperanton 的 Pling Ding sound。通用法术命中、附灵术、寒月刃和回春术由 EminYILDIRIM 提供，庚锋剑由 Department64 提供。均来自 Freesound（CC BY 4.0），经剪辑与混音。完整署名及许可链接见游戏目录下的 licenses/Audio-Credits.txt。"
     }
   ]
 }

@@ -231,6 +231,8 @@ static func snapshot_for_save(state: MapLoadoutState, path: String) -> Dictionar
 static func growth_save_error(state: MapLoadoutState) -> String:
 	var invalid := MapLoadoutState.growth_error(state.growth, state.new_game_version)
 	if not invalid.is_empty(): return invalid
+	if not MapLoadoutState.CompanionGrowth.valid(state.companion_growth, state.narrative):
+		return "同伴修为无效，原存档已保留。"
 	if not state.lodging_bonus.is_empty() or not state.food_bonus.is_empty():
 		if not WorldCalendar.valid_record(state.calendar): return "游戏日历存档无效。"
 		var today := WorldCalendar.current_day(state.calendar)

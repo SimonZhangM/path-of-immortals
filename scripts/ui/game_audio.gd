@@ -5,6 +5,8 @@ signal sound_played(kind: String)
 
 const DEFAULT_SPELL_HIT := "magic"
 const THUNDER := "base.spell.thunder_01"
+const MOON_SLASH := "base.trait.ali.moon_slash"
+const ORDINARY_HITS := ["hit", "pierce", "blunt", "bow", "whip"]
 const COMBAT_DB := -8.0
 const SPELL_STACK_THRESHOLD := 3
 const SPELL_STACK_TRIM_DB := -6.0
@@ -21,6 +23,7 @@ const IMPACTS := {
 	"base.spell.water_01": preload("res://assets/sfx-spell-water-01.wav"),
 	"base.spell.water_02": preload("res://assets/sfx-spell-water-02.wav"),
 	"base.spell.water_03": preload("res://assets/sfx-spell-water-03.wav"),
+	"base.spell.water_05": preload("res://assets/sfx-spell-water-05.wav"),
 	"base.spell.earth_01": preload("res://assets/sfx-spell-earth-01.wav"),
 	"base.spell.wind_01": preload("res://assets/sfx-spell-wind-01.wav"),
 }
@@ -31,6 +34,7 @@ const DERIVED_IMPACTS := {
 const SELF_CASTS := {
 	"base.spell.metal_05": preload("res://assets/sfx-spell-metal-05.wav"),
 	"base.spell.wood_07": preload("res://assets/sfx-spell-wood-07.wav"),
+	"base.spell.earth_05": preload("res://assets/sfx-spell-earth-05.wav"),
 }
 const BREAKS := {
 	"barrier_break": preload("res://assets/sfx-barrier-break.wav"),
@@ -38,6 +42,7 @@ const BREAKS := {
 	"defense_break": preload("res://assets/sfx-defense-break.wav"),
 }
 const COMBAT_CUES := {
+	MOON_SLASH: preload("res://assets/sfx-ali-moon-slash.wav"),
 	"base.spell.wind_05": preload("res://assets/sfx-wind-dodge.wav"),
 	"base.spell.metal_03": preload("res://assets/sfx-sword-screen.wav"),
 	"base.spell.fire_05": preload("res://assets/sfx-flame-imbue.wav"),
@@ -57,6 +62,7 @@ const ORGAN_CUES := {
 	"base.organ.shanlang_claw": "wolf_claw",
 }
 const MUSIC_DB := -6.0
+const VICTORY_FADE_SECONDS := 0.15
 const DEFEAT_FADE_SECONDS := 0.3
 const STREAMS := {
 	"click": preload("res://assets/click.ogg"),
@@ -85,7 +91,8 @@ static var _remaining := {}
 static var _last_track := {}
 
 var players: Dictionary = {}
-# Per-voice gains keep a quieter overlapping contact from changing an earlier one.
+# A new hit must not retune a previous tail or advance combat/music randomness.
+var _hit_rng := RandomNumberGenerator.new()
 var _voices := {}
 # Spell fallbacks and ordinary magic damage share the file, but not the gain.
 var _spell_pool: Array[AudioStreamPlayer] = []
@@ -95,6 +102,7 @@ var music: MusicPlayer
 var _result_started := false
 var _result_fade: Tween
 var _battle_track: AudioStreamMP3
+var battle_music_gain := db_to_linear(MUSIC_DB)
 var _source_map_id := ""
 
 static func _read_tracks() -> Dictionary:
@@ -106,7 +114,7 @@ func configure(manager: GameManager, defer_music: bool = false, source_map_id: S
 	for bank: Dictionary in [IMPACTS, DERIVED_IMPACTS, SELF_CASTS, BREAKS, COMBAT_CUES]:
 		for kind in bank:
 			players[kind] = _combat_player(bank[kind])
-	for kind in [THUNDER, "hit", "pierce", "critical", "critical_slash"]:
+	for kind in ORDINARY_HITS + [THUNDER, "critical", "critical_slash"]:
 		players[kind].max_polyphony = 1
 		_voices[kind] = [players[kind]]
 	_source_map_id = source_map_id
@@ -116,11 +124,15 @@ func configure(manager: GameManager, defer_music: bool = false, source_map_id: S
 	_battle_track = MusicPlayer.load_track(path, true) as AudioStreamMP3
 	if _battle_track == null and fallback is String and (not path is String or path != fallback):
 		_battle_track = MusicPlayer.load_track(fallback, true) as AudioStreamMP3
+	if _battle_track != null:
+		# Use the resolved resource, including explicit aliases and fallback maps.
+		var trim_db := float(_tracks.get("battle_trim_db", {}).get(_battle_track.resource_path, 0.0))
+		battle_music_gain = db_to_linear(MUSIC_DB + trim_db)
 	manager.inventory_interaction.connect(play)
 	music = MusicPlayer.new()
 	music.bus = "Music"
 	music.name = "BattleMusic"
-	music.music_gain = db_to_linear(MUSIC_DB)
+	music.music_gain = battle_music_gain
 	music.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(music)
 	music.finished.connect(_on_music_finished)
@@ -135,7 +147,7 @@ func configure_effects() -> void:
 		var player := AudioStreamPlayer.new()
 		player.bus = "Effects"
 		player.stream = STREAMS[kind]
-		var combat_sound: bool = kind.begins_with("chase_") or kind in ["hit", "pierce", "throwable", "blunt", "bow", "whip", "magic", "restore"]
+		var combat_sound: bool = kind.begins_with("chase_") or kind in ORDINARY_HITS or kind in ["throwable", "magic", "restore"]
 		player.volume_db = COMBAT_DB if combat_sound else -4
 		if kind == "clapper" or kind == "clapper_heavy":
 			player.pitch_scale = 0.76 if kind == "clapper_heavy" else 1.14
@@ -144,7 +156,7 @@ func configure_effects() -> void:
 		add_child(player)
 		players[kind] = player
 
-func start_music() -> void:
+func start_music(fade_in := false) -> void:
 	cancel_result_fade()
 	_result_started = false
 	if not is_instance_valid(music): return
@@ -155,26 +167,21 @@ func start_music() -> void:
 	if presentation != null and not _source_map_id.is_empty() and presentation.map_id == _source_map_id and presentation.music_state in ["playing", "resuming"]:
 		presentation.suspend_for_overlay()
 	var track := _battle_track.duplicate() as AudioStreamMP3
-	track.loop = true
-	track.loop_offset = 0.0
+	track.loop = false
 	music.stream = track
-	music.music_gain = db_to_linear(MUSIC_DB)
+	music.music_gain = 0.0 if fade_in else battle_music_gain
 	music.start_playback()
 
 func play_victory() -> void:
-	if _result_started or not is_instance_valid(music): return
-	_result_started = true
-	play_result_track(music, "victory")
+	_play_result("victory")
 
 func play_defeat() -> void:
+	_play_result("defeat")
+
+func _play_result(result: String) -> void:
 	if _result_started or not is_instance_valid(music): return
 	_result_started = true
-	if not music.playing:
-		play_result_track(music, "defeat")
-		return
-	_result_fade = music.create_tween().set_ignore_time_scale(true)
-	_result_fade.tween_property(music, "music_gain", 0.0, DEFEAT_FADE_SECONDS)
-	_result_fade.tween_callback(play_result_track.bind(music, "defeat"))
+	_result_fade = play_result_track(music, result)
 
 func cancel_result_fade() -> void:
 	if _result_fade != null and _result_fade.is_valid():
@@ -198,7 +205,19 @@ static func _next_result_track(result: String) -> AudioStreamMP3:
 			return track
 	return null
 
-static func play_result_track(player: AudioStreamPlayer, result: String) -> void:
+static func play_result_track(player: AudioStreamPlayer, result: String) -> Tween:
+	# A silent track gap needs no fade. Starting playback clears the old gap.
+	if not player.playing or player.stream_paused or is_zero_approx(player.volume_linear):
+		_start_result_track(player, result)
+		return null
+	var fade := player.create_tween().set_ignore_time_scale(true)
+	var duration := VICTORY_FADE_SECONDS if result == "victory" else DEFEAT_FADE_SECONDS
+	var gain := "music_gain" if player is MusicPlayer else "volume_linear"
+	fade.tween_property(player, gain, 0.0, duration)
+	fade.tween_callback(_start_result_track.bind(player, result))
+	return fade
+
+static func _start_result_track(player: AudioStreamPlayer, result: String) -> void:
 	player.stop()
 	var track := _next_result_track(result)
 	if track == null: return
@@ -214,11 +233,16 @@ static func play_result_track(player: AudioStreamPlayer, result: String) -> void
 		player.play()
 
 func _on_music_finished() -> void:
+	if not _result_started:
+		music.repeat_after_gap()
+		return
+	# The outgoing battle track may end before the result cue takes over.
+	if _result_fade != null and _result_fade.is_running(): return
 	var presentation := get_node_or_null("/root/MapPresentation") if is_inside_tree() else null
-	if presentation == null or not _result_started or _source_map_id.is_empty() or presentation.transitioning:
+	if presentation == null or _source_map_id.is_empty() or presentation.transitioning:
 		return
 	if presentation.map_id == _source_map_id:
-		presentation.enter_map({"id": _source_map_id, "music": presentation.playlist})
+		presentation.enter_map({"id": _source_map_id, "music": presentation.playlist}, presentation.MUSIC_FADE, true)
 
 func _combat_player(stream: AudioStream) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
@@ -287,13 +311,16 @@ func _next_voice(pool: Array) -> AudioStreamPlayer:
 func _play_attack(kind: String) -> void:
 	var voice := _next_voice(_voices[kind])
 	voice.volume_db = COMBAT_DB
+	if kind in ORDINARY_HITS:
+		voice.pitch_scale = _hit_rng.randf_range(0.96, 1.04)
 	# Either sound can arrive first, even in separate presentation batches.
-	var competing := ["hit", "pierce"] if kind == THUNDER else [THUNDER]
-	for other in competing:
-		for active: AudioStreamPlayer in _voices[other]:
-			if active.playing and active.get_playback_position() < ATTACK_WINDOW:
-				active.volume_db = COMBAT_DB + (2.0 if other == THUNDER else -3.0)
-				voice.volume_db = COMBAT_DB + (2.0 if kind == THUNDER else -3.0)
+	if kind in [THUNDER, "hit", "pierce"]:
+		var competing := ["hit", "pierce"] if kind == THUNDER else [THUNDER]
+		for other in competing:
+			for active: AudioStreamPlayer in _voices[other]:
+				if active.playing and active.get_playback_position() < ATTACK_WINDOW * active.pitch_scale:
+					active.volume_db = COMBAT_DB + (2.0 if other == THUNDER else -3.0)
+					voice.volume_db = COMBAT_DB + (2.0 if kind == THUNDER else -3.0)
 	voice.play()
 
 func play(kind: String) -> void:
@@ -305,6 +332,10 @@ func play(kind: String) -> void:
 	sound_played.emit(kind)
 
 func play_battle_hit(event: Dictionary, item: ItemData, rapid: bool, critical := false, breaking := false) -> void:
+	# Both forms use the same trait. The three arcs are one recorded contact.
+	if event.get("trait_id") == MOON_SLASH:
+		play(MOON_SLASH)
+		return
 	# Both contacts in a rapid pair keep their short damage-type cues.
 	var cue := _damage_cue(event, item)
 	if rapid:

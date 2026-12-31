@@ -4,10 +4,10 @@ const EntryMusic = preload("res://scripts/entry/entry_music.gd")
 
 func check_tail(player: MusicPlayer, label: String) -> void:
 	var length := player.stream.get_length()
-	player.seek(length - 0.8)
+	player.seek(length - 1.5)
 	await create_timer(0.06).timeout
-	var ratio := clampf(length - player.get_playback_position(), 0.0, 1.0)
-	check(absf(player.volume_linear - player.music_gain * ratio) < 0.025, label + " fades during the final second")
+	var ratio := (length - player.get_playback_position()) / 3.0
+	check(absf(player.volume_linear - player.music_gain * ratio) < 0.025, label + " fades during the last three seconds")
 	check(player.volume_linear < player.music_gain * 0.9, label + " process applies the fade")
 	player.set_context_paused(true)
 	var gain := player.volume_linear
@@ -15,14 +15,34 @@ func check_tail(player: MusicPlayer, label: String) -> void:
 	check(is_equal_approx(player.volume_linear, gain), label + " tail freezes with playback")
 	player.set_context_paused(false)
 	player.music_gain *= 0.5
-	ratio = clampf(length - player.get_playback_position(), 0.0, 1.0)
+	ratio = (length - player.get_playback_position()) / 3.0
 	check(absf(player.volume_linear - player.music_gain * ratio) < 0.025, label + " transition gain composes with the tail")
 	player.seek(0.0)
+	if player is EntryMusic:
+		await create_timer(0.45).timeout
+		check(is_equal_approx(player.volume_linear, player.music_gain), "menu returns to its scene gain after the intro")
+		return
 	await create_timer(0.06).timeout
 	check(is_equal_approx(player.volume_linear, player.music_gain), label + " seeking to the beginning restores gain")
 
+func check_gap(player: MusicPlayer, label: String, reload_map: Dictionary = {}) -> void:
+	player.seek(player.stream.get_length() - 0.1)
+	await player.finished
+	var started := Time.get_ticks_msec()
+	var queued := player.get_stream_playback()
+	await create_timer(0.25).timeout
+	if not reload_map.is_empty():
+		await root.get_node("MapPresentation").finish_loading_music(reload_map)
+	check(player.get_stream_playback() == queued and player.stream_paused and is_zero_approx(player.volume_linear), label + " holds the new track silently")
+	while player.stream_paused and Time.get_ticks_msec() - started < 3500:
+		await process_frame
+	var elapsed := Time.get_ticks_msec() - started
+	check(elapsed >= 2950 and elapsed < 3250, label + " three-second gap (%d ms)" % elapsed)
+	await create_timer(0.4).timeout
+	check(player.playing and player.get_playback_position() < 0.8 and is_equal_approx(player.volume_linear, player.music_gain), label + " starts at the beginning with restored gain")
+
 func run() -> void:
-	create_timer(25).timeout.connect(func(): quit(2))
+	create_timer(40).timeout.connect(func(): quit(2))
 	directory = "res://artifacts/diecuifeng-music-20261110/run-%d/" % Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
 	var settings := root.get_node("GameSettings")
@@ -36,7 +56,15 @@ func run() -> void:
 	check(presentation.validate_music(definition).is_empty(), "imported peak music passes normal validation")
 	var wrong_track := "res://assets/UI-startbg-haianyuantiao.webp"
 	check(not presentation.validate_music({"music":[definition.music[0], wrong_track]}).is_empty(), "an imported texture cannot pass as a later music track")
+	var town: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/maps/qingshizhen.json"))
+	presentation.enter_map(town, 0.0)
+	check(presentation.music.playing and is_equal_approx(presentation.music.volume_linear, presentation.MUSIC_VOLUME), "first town entry has no gap")
+	await check_gap(presentation.music, "town loop with same-map reload", town)
+	presentation.music.seek(presentation.music.stream.get_length() - 0.1)
+	await presentation.music.finished
+	check(presentation.music.stream_paused, "a second town loop also waits")
 	presentation.enter_map(definition, 0.0)
+	check(not presentation.music.stream_paused, "a different map cancels the old gap")
 	check(presentation.music.playing and presentation.music.stream.get_length() > 1.0, "peak music loads and starts through normal map playback")
 	await check_continuity(presentation, definition)
 	await check_tail(presentation.music, "map playlist")
@@ -50,22 +78,23 @@ func run() -> void:
 	check(presentation.music.context_paused and is_zero_approx(presentation.music.volume_linear), "transition during the tail reaches zero and pauses")
 	presentation.enter_map(definition, 0.0)
 	var remaining: float = presentation.music.stream.get_length() - presentation.music.get_playback_position()
-	check(not presentation.music.context_paused and absf(presentation.music.volume_linear - presentation.MUSIC_VOLUME * remaining) < 0.025, "resuming in the tail applies both gains")
-	presentation.music.seek(presentation.music.stream.get_length() - 0.1)
-	await create_timer(0.4).timeout
-	check(presentation.music.playing and presentation.music.get_playback_position() < 1.0 and is_equal_approx(presentation.music.volume_linear, presentation.music.music_gain), "map playlist repeats with restored gain")
+	check(not presentation.music.context_paused and absf(presentation.music.volume_linear - presentation.MUSIC_VOLUME * remaining / 3.0) < 0.025, "resuming in the tail applies both gains")
+	await check_gap(presentation.music, "map playlist")
 	presentation.music.stop()
 	var menu: MusicPlayer = EntryMusic.ensure_for(self)
 	await settle()
+	check(is_zero_approx(menu._track_gain_at(0.0)) and is_zero_approx(menu._track_gain_at(0.12)), "menu suppresses the opening transients")
+	check(is_equal_approx(menu._track_gain_at(0.165), 0.14644661) and is_equal_approx(menu._track_gain_at(0.21), 0.5), "menu half-cosine fade")
+	check(is_equal_approx(menu._track_gain_at(0.30), 1.0), "menu reaches full gain at 300 ms")
 	await check_tail(menu, "menu playlist")
 	var previous_track: int = menu.track_index
-	menu.seek(menu.stream.get_length() - 0.1)
-	await create_timer(0.4).timeout
+	await check_gap(menu, "menu playlist")
 	check(menu.track_index != previous_track and is_equal_approx(menu.volume_linear, menu.music_gain), "menu advances and restores gain")
 	menu.playlist = [wrong_track, menu.playlist[1]]
 	menu.track_index = 0
 	menu._play_track()
 	check(menu.playing and menu.track_index == 1, "bad menu track skips to the next playable slot")
+	check(is_zero_approx(menu.volume_linear), "new menu track starts silent even after fallback")
 	menu.playlist = [wrong_track]
 	menu.track_index = 0
 	menu._play_track()
@@ -78,10 +107,9 @@ func run() -> void:
 	battle.configure(manager, true)
 	battle.start_music()
 	await check_tail(battle.music, "looping battle music")
-	battle.music.seek(battle.music.stream.get_length() - 0.1)
-	await create_timer(0.4).timeout
-	check(battle.music.playing and battle.music.get_playback_position() < 1.0 and is_equal_approx(battle.music.volume_linear, battle.music.music_gain), "native loop restores gain at its beginning")
+	await check_gap(battle.music, "battle loop")
 	battle.play_victory()
+	await battle._result_fade.finished
 	await check_tail(battle.music, "victory music")
 	battle.music.seek(battle.music.stream.get_length() - 0.1)
 	await create_timer(0.4).timeout
@@ -117,10 +145,13 @@ func run() -> void:
 		regional_audio.start_music()
 		var expected_path := "res://assets/" + str(regional_tracks[map_id])
 		var expected := load(expected_path) as AudioStreamMP3
-		check(regional_audio.music.stream.data == expected.data and regional_audio.music.stream.loop, "regional battle track: " + map_id)
+		var expected_gain := db_to_linear(-9.0 if regional_tracks[map_id] == "battle.mp3" else -6.0)
+		check(regional_audio.music.stream.data == expected.data and not regional_audio.music.stream.loop, "regional battle track with managed repeat: " + map_id)
+		check(is_equal_approx(regional_audio.music.volume_linear, expected_gain), "battle gain by actual file: " + map_id)
 		regional_audio.play_victory()
 		regional_manager.battle_restarted.emit()
 		check(regional_audio.music.stream.data == expected.data and not regional_audio._result_started, "restart retains regional battle track: " + map_id)
+		check(is_equal_approx(regional_audio.music.volume_linear, expected_gain), "restart restores track gain: " + map_id)
 		regional_audio.free()
 		regional_manager.free()
 	await create_timer(0.2).timeout

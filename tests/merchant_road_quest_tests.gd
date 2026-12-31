@@ -114,7 +114,10 @@ func run() -> void:
 	before=state.snapshot(); map.inventory_save_path=directory+"missing/reward.json"
 	map._accept_reward()
 	check(state.snapshot()==before and map.reward_dialog.visible,"failed reward save retains pending dialogue and currency")
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==30,"experience shares the completion receipt")
 	map.inventory_save_path=path; map._accept_reward()
+	check(state.growth.experience==xp_before+30,"experience commits with the original reward")
 	check(Merchant.story(state).stage=="completed" and state.spirit_stones==coins+50,"shop reward completes quest once")
 	check(state.narrative.flags.get(Merchant.RESCUE_FLAG,false) and not Merchant.shop_away(state),"formal rescue unlocks ordinary shop")
 	check(map.content.get_node("Points/N16/Sign").visible,"ordinary shop sign restored")

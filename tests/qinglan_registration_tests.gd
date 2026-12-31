@@ -231,7 +231,7 @@ func run() -> void:
 	check(not Departure.valid(invalid), "out-of-order residence receipt is rejected")
 	var before_story: Dictionary = map.loadout.snapshot()
 	var reward := Departure.registration_reward()
-	check(not map.loadout.owns_item(reward.item_id) and Departure.display_entry(map.loadout,{}).rewards.is_empty(),"passing the trial alone grants and reveals no board")
+	check(not map.loadout.owns_item(reward.item_id) and Departure.display_entry(map.loadout,{}).rewards==Departure.data.rewards,"passing the trial alone grants and reveals no board")
 	# Follow the real route to the hall, revealing the return route in the same
 	# way a player does; teleport-only fixtures leave its intervening edges hidden.
 	place(map,TRIAL)
@@ -276,7 +276,7 @@ func run() -> void:
 	if map.reward_dialog==null or not map.reward_dialog.visible: quit(1); return
 	var stored := disk()
 	check(stored.owned_units==expected and MapLoadoutState.receipt_matches(stored.granted_rewards.get(reward.id),reward),"receipt and board already on disk")
-	check(Departure.display_entry(map.loadout,{}).rewards[0].badge_text=="已收","task panel shows collected reward")
+	check(Departure.display_entry(map.loadout,{}).rewards[-1].badge_text=="已收","task panel shows collected reward")
 	map._advance_dialogue()
 	check(map.reward_dialog.visible and map.event_state.phase=="reward" and map.travel.paused,"delayed advance cannot dismiss the receipt or release movement")
 	map.reward_dialog.accept_button.pressed.emit()

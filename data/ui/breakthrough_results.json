@@ -5,7 +5,11 @@
   },
   "design_size": [2560, 1440],
   "success": {
-    "texture": "res://assets/UI-tupo-chonggong.webp",
+    "texture": "res://assets/UI-tupo-chenggong.png",
+    "seats": {
+      "male": "res://assets/breakthrough/seat-male.webp",
+      "female": "res://assets/breakthrough/seat-female.webp"
+    },
     "title_art": {
       "texture": "res://assets/UI-tupo-chonggong-tupochenggong.webp",
       "region": [0, 0, 1341, 574],

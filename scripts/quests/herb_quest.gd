@@ -35,6 +35,8 @@ static func refresh_objectives(state: MapLoadoutState) -> void:
 		story(state).delivery_revealed = true
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID or not MapLoadoutState.valid_map_location(data.clinic):
 		return "医馆备药配置无效。"
 	for scene: Dictionary in data.scenes.values():
@@ -194,6 +196,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 					snapshot.owned_units.erase(unit_id)
 					remaining -= 1
 			snapshot.spirit_stones += payment
+			CultivationGrowth.award_experience(snapshot.growth,QuestState.completion_experience(data.rewards))
 			snapshot.quests[ID].completed = true
 			snapshot.quests[ID].delivery_revealed = true
 			_finish(snapshot.quests[ID])
@@ -229,5 +232,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = result.objectives.size()==1
 	result.rewards = data.rewards.duplicate(true)
 	result.people = data.people.duplicate(true)
-	result.location = data.locations[result.stage_id].duplicate(true)
+	var place: Dictionary = data.locations[result.stage_id]
+	result.location = QuestTracking.location_card(place.map_id,place.name)
 	return result

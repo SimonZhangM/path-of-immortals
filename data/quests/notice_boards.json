@@ -5,8 +5,7 @@
       "point_id": "base.map.quyu.qingshizhen.point.n37"
     },
     "commissions": [
-      "quest.prologue.hewanchuhuan",
-      "quest.prologue.zhenwaixunhu"
+      "quest.prologue.hewanchuhuan"
     ],
     "notices": []
   }

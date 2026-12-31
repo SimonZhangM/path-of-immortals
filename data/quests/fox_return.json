@@ -1,7 +1,7 @@
 {
   "quests": {
     "quest.character.jishehoutou": {
-      "category": "character",
+      "category": "main",
       "title": "鸡舍后头",
       "gate": "fox_return_after_qi",
       "accepted_location": "青石镇·公告栏",
@@ -72,7 +72,7 @@
             "（公告栏上有张寻鸡的告示。纸角折了上去，下面还挤着一行小字。）",
             "镇西那户人家丢了鸡……不知道是什么野兽干的。",
             "守了半宿，没等着。天一亮，开门一数……又少了一只？",
-            "哦，篱笆外头摆着张小凳的那家。",
+            "这都摸进镇里来了？……哦，篱笆外头摆着张小凳的那家。",
             "我去瞧瞧。篱笆底下说不定还留着脚印。"
           ],
           "line_speakers": [
@@ -229,7 +229,39 @@
             "base.map_player.chen_yu",
             "base.map_player.chen_yu",
             "base.narrator"
-          ]
+          ],
+          "memories": {
+            "meal": {
+              "chat": "base.map_event.ali.roast",
+              "at": 0,
+              "replace": 1,
+              "lines": [
+                "（你把小狐狸放在床沿，拆下一只烧鸡腿，剔去骨头，撕了块肉吹凉了递过去。它闻了闻，又抬头看看你。）",
+                "吃吧。这只付过钱了。",
+                "（你喂一块，它吃一块，眼睛都眯了起来。裹在腿边的白尾尖儿也跟着一晃一晃的。）",
+                "（小狐狸吃完了一只鸡腿。你正要拆另一只，它却伸出爪子，把油纸包往你面前推了推。）",
+                "哟，还跟我客气上了？这只留给我？",
+                "（你包好剩下的烧鸡，擦净手，倒了小半碗水搁在床边的小桌上。它伸长了脖子去够，后腿却还藏在尾巴底下。）"
+              ],
+              "line_speakers": [
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu",
+                "base.map_player.chen_yu"
+              ],
+              "female_lines": {
+                "4": "这只留给我呀？好，咱们一人一只。"
+              },
+              "page": {
+                "line": 0,
+                "end_line": 4,
+                "image": "res://assets/map-event-z16-5.png",
+                "female_image": "res://assets/map-event-z16-5-female.png"
+              }
+            }
+          }
         }
       },
       "payment": {

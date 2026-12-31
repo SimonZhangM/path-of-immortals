@@ -10,12 +10,18 @@ var original: Color
 var road: MapRoute
 var home: Color
 
+static func travel_time(distance: float) -> float:
+	return clampf(0.51 + distance * 0.00063, 0.6, 0.9)
+
+static func front(u: float) -> float:
+	return u - 0.043 * sin(TAU * u)
+
 func mount(edge: MapRoute, reverse: bool, dot: MapRoutePoint) -> void:
 	road = edge
 	path = edge.curve
 	length = path.get_baked_length()
 	backwards = reverse
-	duration = clampf(0.51 + length * 0.00063, 0.6, 0.9)
+	duration = travel_time(length)
 	target = dot
 	if dot: original = dot.modulate
 	home = road.self_modulate
@@ -54,7 +60,7 @@ func at(d: float) -> Vector2:
 
 func _draw() -> void:
 	var u := clampf(t / duration, 0.0, 1.0)
-	var head := length * (u - 0.043 * sin(TAU * u))
+	var head := length * front(u)
 	var tail := minf(110.0, length * 0.36)
 	var power := smoothstep(0.0, 0.115, t) * (1.0 - smoothstep(duration - 0.045, duration + 0.085, t))
 	if power > 0.01 and head > 1.0:
@@ -81,7 +87,7 @@ func _draw() -> void:
 		var age := (t - birth) / (0.23 + 0.15 * fmod(j * 0.617, 1.0))
 		if age < 0.0 or age >= 1.0: continue
 		var v := birth / duration
-		var p := at(length * (v - 0.043 * sin(TAU * v)))
+		var p := at(length * front(v))
 		p += Vector2(sin(j * 36.1) * 14.0, -13.0 - 13.0 * sin(j * 8.1)) * age
 		mote(p, 1.52 + 0.65 * sin(j * 33.0), Color("ffcd4d"), sin(PI * pow(age, 0.72)))
 	if not is_instance_valid(target): return

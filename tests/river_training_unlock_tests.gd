@@ -93,6 +93,7 @@ func scenario() -> void:
 	check(RiverQuest.story(state).reward_pending and map.reward_dialog.visible,"closing pauses for the travel funds")
 	map._accept_reward()
 	finish_scene("closing")
+	map._accept_reward()
 	check(not map.event_state.is_active() and not RiverQuest.training_notice_pending(state),"main two finishes without another notice")
 	await switch_to("qingshihewan",32)
 	arrive(32)

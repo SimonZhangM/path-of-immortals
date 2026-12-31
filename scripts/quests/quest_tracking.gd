@@ -19,6 +19,13 @@ static func valid(raw: Variant, allow_legacy := false) -> bool:
 		seen[id] = true
 	return true
 
+# Keep quest-specific captions, but never use a playable map texture as a thumbnail.
+static func location_card(map_id: String, caption := "", overrides := {}) -> Dictionary:
+	var place := preload("res://scripts/map/world_map_catalog.gd").map_details(map_id)
+	var image: String = overrides.get("picture", place.get("picture", ""))
+	if not image.begins_with("res://assets/map-worldmap-suolue-"): image = ""
+	return {"name":place.get("name",map_id) if caption.is_empty() else caption,"image":image}
+
 static func entries(state: MapLoadoutState) -> Array:
 	var result := []
 	for entry: Dictionary in presentation.display_entries:
@@ -26,7 +33,11 @@ static func entries(state: MapLoadoutState) -> Array:
 		elif entry.id==RiverQuest.ID and not RiverQuest.story(state).accepted_location.is_empty(): result.append(RiverQuest.display_entry(state,entry))
 		elif entry.id==HerbQuest.ID and HerbQuest.accepted(state): result.append(HerbQuest.display_entry(state,entry))
 		elif entry.id==HomecomingQuest.ID and HomecomingQuest.accepted(state): result.append(HomecomingQuest.display_entry(state,entry))
-		elif entry.id==QinglanDepartureQuest.ID and QinglanDepartureQuest.accepted(state): result.append(QinglanDepartureQuest.display_entry(state,entry))
+		elif entry.id==QinglanDepartureQuest.ID:
+			if QinglanDepartureQuest.accepted(state):
+				result.append(QinglanDepartureQuest.display_entry(state,entry))
+			elif QinglanDepartureQuest.show_trip(state):
+				result.append(QinglanDepartureQuest.trip_entry(state,entry))
 		elif entry.id==DeerRestQuest.ID and DeerRestQuest.accepted(state): result.append(DeerRestQuest.display_entry(state,entry))
 		elif entry.id==OldLampQuest.ID:
 			if OldLampQuest.accepted(state): result.append(OldLampQuest.display_entry(state,entry))

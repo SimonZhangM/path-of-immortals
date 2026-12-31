@@ -37,9 +37,9 @@ func configure(value: RefCounted, screen: CanvasItem, content: ContentRegistry) 
 	var source := MusicPlayer.load_track(config.get("music") if config is Dictionary else null, true)
 	if source != null:
 		var track := source.duplicate() as AudioStreamMP3
-		track.loop=true
-		track.loop_offset=0.0
+		track.loop=false
 		music.stream=track
+		music.finished.connect(music.repeat_after_gap)
 	add_child(music)
 	if session.runtime!=null:
 		session.runtime.presentation_events.connect(present)

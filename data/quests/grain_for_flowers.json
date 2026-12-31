@@ -56,6 +56,11 @@
           "item_id": "base.material.ningluhua",
           "name": "凝露花",
           "quantity": 2
+        },
+        {
+          "kind": "experience",
+          "name": "历练",
+          "quantity": 10
         }
       ],
       "scenes": {

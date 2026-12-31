@@ -2,6 +2,8 @@ extends "res://scripts/ui/music_player.gd"
 ## One player for the entire pre-game flow, independent of individual pages.
 const NODE_NAME := "EntryMusic"
 const CONFIG := "res://data/ui/start_menu.json"
+const HEAD_SILENCE := 0.120
+const HEAD_FADE := 0.180
 static var _pending_player: AudioStreamPlayer
 var _fade: Tween
 var _target_gain := 1.0
@@ -57,7 +59,14 @@ func _ready() -> void:
 	music_gain = _target_gain
 	_play_track()
 
-func _play_track() -> void:
+func _track_gain_at(position: float) -> float:
+	# Suppress the two opening clicks without moving the music or a paused cursor.
+	if position <= HEAD_SILENCE: return 0.0
+	if position < HEAD_SILENCE + HEAD_FADE:
+		return 0.5 - 0.5 * cos(PI * (position - HEAD_SILENCE) / HEAD_FADE)
+	return super._track_gain_at(position)
+
+func _play_track(after_track := false) -> void:
 	# Try each slot at most once. A failed load will never emit finished.
 	for _attempt in playlist.size():
 		var source := MusicPlayer.load_track(playlist[track_index], true)
@@ -65,7 +74,7 @@ func _play_track() -> void:
 			var track := source.duplicate() as AudioStreamMP3
 			track.loop = false
 			stream = track
-			start_playback()
+			start_playback(0.0, after_track)
 			return
 		track_index = (track_index + 1) % playlist.size()
 	stop()
@@ -74,7 +83,7 @@ func _play_track() -> void:
 func _next_track() -> void:
 	if playlist.is_empty(): return
 	track_index = (track_index+1)%playlist.size()
-	_play_track()
+	_play_track(true)
 
 func cancel_fade_out() -> void:
 	if _fade != null and _fade.is_valid(): _fade.kill()

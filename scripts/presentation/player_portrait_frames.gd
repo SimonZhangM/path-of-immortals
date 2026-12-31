@@ -10,18 +10,29 @@ const PORTRAIT_SOURCE_SIZE := 540.0
 const PORTRAIT_REGION := Rect2(0, 0, 502, 502)
 static var paths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/player_portrait_frames.json"))
 static var portrait_paths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/player_portraits.json"))
+static var battle_portrait_paths: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/player_battle_portraits.json"))
 static var npc_regions: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/npc_portrait_regions.json"))
 static var _portraits: Dictionary = {}
 
 static func all_portrait_paths() -> Array:
 	var result: Array = []
-	for by_rank: Dictionary in portrait_paths.values():
-		result.append_array(by_rank.values())
+	for catalog: Dictionary in [portrait_paths, battle_portrait_paths]:
+		for by_rank: Dictionary in catalog.values():
+			result.append_array(by_rank.values())
 	return result
+
+## Only the large player card uses combat art. Unlisted realms keep their own daily portrait.
+static func battle_portrait_for(rank_id: String, gender: String = "male") -> AtlasTexture:
+	var by_rank: Dictionary = battle_portrait_paths.get(gender, {})
+	if not by_rank.has(rank_id):
+		return portrait_for(rank_id, gender)
+	return _portrait_texture(by_rank[rank_id])
 
 static func portrait_for(rank_id: String, gender: String = "male") -> AtlasTexture:
 	var by_rank: Dictionary = portrait_paths.get(gender, portrait_paths.male)
-	var path: String = by_rank.get(rank_id, by_rank["base.cultivation.mortal"])
+	return _portrait_texture(by_rank.get(rank_id, by_rank["base.cultivation.mortal"]))
+
+static func _portrait_texture(path: String) -> AtlasTexture:
 	if not _portraits.has(path):
 		var source: Texture2D = load(path)
 		var atlas := AtlasTexture.new()

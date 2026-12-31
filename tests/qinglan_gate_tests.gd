@@ -6,7 +6,7 @@ const GATE_POINT := ROAD+".point.n22"
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	output = "res://artifacts/qinglan-gate-20261119/run-%d"%Time.get_ticks_usec()
+	output = "user://qinglan-gate/run-%d"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(output)
 	save_path = output+"/session.json"
 	MapLoadoutStore.GameSaveSession.index_path = output+"/index.json"
@@ -25,13 +25,18 @@ func run() -> void:
 	check(find_map(SECT)==null and road.loadout.snapshot()==original,"direct completion cannot bypass permission")
 	road._cancel_exit()
 	var fixture: Dictionary = original.duplicate(true)
+	fixture.growth.realm = 1
 	var saved := Departure.initial()
 	saved.accepted_location = Departure.data.accepted_location
 	saved.done = ["mother","pharmacy","clinic","outpost"]
 	saved.token_received = true
+	saved.dialogue_revision = 9
 	fixture.quests[Departure.ID] = saved
 	check(road.loadout.restore(fixture).is_empty(),"old four-conversation save loads unchanged")
-	check(Departure.display_entry(road.loadout,{}).stage_id=="road","old save remains on travel stage")
+	check(Departure.has_town_token(road.loadout) and not Departure.town_cleared(road.loadout) and Departure.arrival(road.loadout,ROAD,GATE_POINT).is_empty(),"uninspected pass cannot skip the town guard")
+	saved.done.append("road_departure")
+	check(road.loadout.restore(fixture).is_empty() and Departure.town_cleared(road.loadout),"legacy traveller who already walked up the mountain keeps permission")
+	check(Departure.display_entry(road.loadout,{}).stage_id=="road","legacy traveller remains on travel stage")
 	check(QuestTracking.targets(Departure.display_entry(road.loadout,{}))[0].point_id==GATE_POINT,"travel objective targets actual exit")
 	var untouched: Dictionary = road.loadout.snapshot()
 	check(not Departure.command(road.loadout,output+"/missing/fail.json","begin","gate").is_empty() and road.loadout.snapshot()==untouched,"failed begin save does not record arrival")

@@ -56,7 +56,7 @@ func run() -> void:
 			var row := effect.damage_label.get_parent()
 			var grid: BattleStatusIcons = ui.enemy_panel.status_icons if side == 0 else ui.ally_panel.status_icons
 			check(row is HBoxContainer and row.get_child_count() == 3 and row.get_child(0).text == "-" and row.get_child(1).texture == grid.icon_texture("流血") and row.get_child(2) == effect.damage_label, "minus, original bleeding art, number")
-			check(effect.damage_label.get_theme_color("font_color") == HitFeedback.HP_COLOR and not effect.show_slash, "red number without slash")
+			check(effect.damage_label.get_theme_color("font_color") == HitFeedback.HP_COLOR and not effect.show_slash and effect._recoil == null, "red number without slash or recoil")
 			check(sounds.is_empty(), "bleeding never dispatches audio")
 			if tick == 2: check(effect.damage_label.text == "1" and is_equal_approx(loss, 0.6) and target.hp == 0, "fractional lethal tick displays one and settles exact remaining HP")
 		var count_before := card.hit_effects.size()
@@ -77,7 +77,8 @@ func run() -> void:
 	check(last.is_queued_for_deletion(), "silent number cleans up")
 	clear_hits(ui)
 	var direct := actual_hit(game,ui,0,30,3,2,12)
-	check(direct.show_slash and direct.status_icon == null and sounds.size() == 1, "ordinary damage retains impact visual and audio")
+	# actual_hit passes only damage events, including armor_depleted but not shield_broken.
+	check(direct.show_slash and direct.status_icon == null and sounds == ["armor_break","pierce"], "armor break and ordinary hit retain their own sounds")
 	for side in 2:
 		var target: PartyMemberState = game.party[0] if side == 0 else game.enemies[0]
 		var source: PartyMemberState = game.enemies[0] if side == 0 else game.party[0]
@@ -85,6 +86,7 @@ func run() -> void:
 		var card: PartyMemberCard = panel.cards[0]
 		for word in ["毒蚀", "灼烧", "枯脉"]:
 			clear_hits(ui)
+			sounds.clear()
 			target.hp = 30
 			target.armor = 1
 			target.barrier = 1
@@ -100,7 +102,7 @@ func run() -> void:
 			await settle()
 			check(card.hit_effects.size() == (2 if word == "枯脉" else 1), word+" actual loss groups")
 			for hit in card.hit_effects:
-				check(hit.status_icon == panel.status_icons.icon_texture(word) and not hit.show_slash and hit.impact_sprite == null, word+" silent icon")
+				check(hit.status_icon == panel.status_icons.icon_texture(word) and not hit.show_slash and hit.impact_sprite == null and hit._recoil == null, word+" icon without contact or recoil")
 				if word == "灼烧": check(hit.damage_labels.size() == 3, "burn shows separate shield, armor and HP")
 				for key in hit.damage_labels:
 					var label: Label = hit.damage_labels[key]
@@ -114,7 +116,7 @@ func run() -> void:
 						var bounds := CooldownRing.ink_vertical_bounds(font, part.text, 30)
 						var center := part.position.y + font.get_ascent(30) + (bounds.x + bounds.y) * .5
 						check(absf(center - icon_mid) < .01, word+" icon and ink center: "+key)
-			check(sounds.size() == 1, "status ticks are silent")
+			check(sounds == (["defense_break"] if word == "灼烧" else []), "only the actual simultaneous defense break has a sound")
 	scene.queue_free()
 	await settle()
 	print("BLEED FEEDBACK: %d checks, %d failures" % [checks,failures])

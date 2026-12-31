@@ -1,5 +1,12 @@
 {
   "quest_id": "quest.prologue.hewanfengxian",
+  "rewards": [
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 50
+    }
+  ],
   "presentation": {
     "background": "res://assets/map-event-chatframe.webp",
     "background_region": [
@@ -1085,6 +1092,10 @@
     "base.map.quyu.qingshihewan.route.r15",
     "base.map.quyu.qingshihewan.route.r50"
   ],
+  "hidden_north_branch": {
+    "point_id": "base.map.quyu.qingshihewan.point.n01",
+    "route_id": "base.map.quyu.qingshihewan.route.r01"
+  },
   "west_cliff": {
     "point_id": "base.map.quyu.qingshihewan.point.n34",
     "route_id": "base.map.quyu.qingshihewan.route.r41",

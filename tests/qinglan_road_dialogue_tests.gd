@@ -3,7 +3,7 @@ const Departure = preload("res://scripts/quests/qinglan_departure_quest.gd")
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	output = "res://artifacts/qinglan-road-20261120/run-%d"%Time.get_ticks_usec()
+	output = "user://qinglan-road/run-%d"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(output)
 	save_path = output+"/session.json"
 	MapLoadoutStore.GameSaveSession.index_path = output+"/index.json"
@@ -26,7 +26,8 @@ func run() -> void:
 	for key: String in Departure.ROAD_SCENES:
 		var loc: Dictionary = Departure.data.locations[key]
 		check(Departure.arrival(map.loadout,loc.map_id,loc.point_id).is_empty(),"all farewells required for "+key)
-	saved.done.append("clinic")
+	saved.done.append_array(["clinic","town_guard"])
+	saved.dialogue_revision = 9
 	check(map.loadout.restore(fixture).is_empty(),"legacy road-stage save with no new flags loads")
 	var old_fixture: Dictionary = map.loadout.snapshot()
 	check(Departure.data.locations.road_departure.point_id=="base.map.quyu.diecuifeng.point.n03","image 1 node")

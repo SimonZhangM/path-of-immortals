@@ -299,7 +299,7 @@ point_count = 5
 [sub_resource type="Curve2D" id="Curve_35"]
 bake_interval = 4.0
 _data = {
-"points": PackedVector2Array(0, 0, 20, -16, 615, 363, -10, 15, 10, -15, 666, 306, -19, 13, 0, 0, 709, 255)
+"points": PackedVector2Array(0, 0, 14, -13, 615, 363, -8, 16, 8, -16, 652, 310, -3, 15, 0, 0, 669, 260)
 }
 point_count = 3
 
@@ -854,6 +854,17 @@ position = Vector2(0, 10)
 scale = Vector2(0.61176471, 0.61176471)
 texture = SubResource("Atlas_enemy")
 
+[node name="PassageSign" type="Sprite2D" parent="Points/N23"]
+visible = false
+position = Vector2(0, -223.928571)
+scale = Vector2(0.95663265, 0.95663265)
+texture = SubResource("Atlas_square")
+metadata/quest_sign = true
+
+[node name="LocationIcon" type="Sprite2D" parent="Points/N23/PassageSign"]
+scale = Vector2(0.820143885, 0.820143885)
+texture = SubResource("Atlas_exit_up")
+
 [node name="N24" type="Sprite2D" parent="Points"]
 position = Vector2(1092.7246, 310.9267)
 scale = Vector2(0.224, 0.224)
@@ -983,7 +994,7 @@ point_id = "base.map.quyu.wumingjiuci.point.n32"
 location_note = "东院下阶"
 
 [node name="N33" type="Sprite2D" parent="Points"]
-position = Vector2(709, 255)
+position = Vector2(669, 260)
 scale = Vector2(0.224, 0.224)
 texture = ExtResource("dot")
 script = ExtResource("point")

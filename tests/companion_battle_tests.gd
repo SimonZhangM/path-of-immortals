@@ -1,6 +1,7 @@
 extends SceneTree
 ## Fox support and per-unit infusion on the real battle timeline, without a user save.
 const Roster := preload("res://scripts/core/companion_roster.gd")
+const Growth := preload("res://scripts/core/companion_growth.gd")
 const KEY := "run.trait.0.0.0"
 const FIRE := "base.element.fire"
 const WOOD := "base.element.wood"
@@ -60,7 +61,8 @@ func run() -> void:
 	var sim := game.simulation
 	var profile: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/companion_profiles.json"))[Roster.FOX]
 	var skill: Dictionary = game.companions[0].traits[0]
-	check(profile.skill.name == skill.name and profile.skill.damage == skill.value and profile.skill.interval == skill.cooldown, "First-layer panel matches battle data")
+	check(profile.skill.id == skill.id and skill.value == 5 and skill.cooldown == 5, "Panel references the battle skill and first-layer defaults")
+	check_growth(catalog.state, skill.id)
 	game.set_speed(1.0)
 	game.start_battle()
 	sim.advance(3.0, true)
@@ -128,6 +130,43 @@ func run() -> void:
 	check_support_totals(roster)
 	print("companion_battle_tests ", failures, " failures")
 	quit(1 if failures else 0)
+
+func check_growth(state: MapLoadoutState, trait_id: String) -> void:
+	var row := Growth.initial()
+	var costs := [500,650,850,1100,1400,1750,2150,2600,3100]
+	var values := [5,6,7,8,9,10,11,12,13,15]
+	for i in 10:
+		check(state.registry.get_trait(trait_id,i+1).value == values[i], "Author's layer damage table")
+		if i < 9:
+			check(Growth.target(row) == costs[i]*100, "Same threshold as the protagonist")
+			Growth.award(row, costs[i]*100)
+	check(row.layer == 10 and Growth.target(row) == 0 and Growth.award(row, 2000) == 0, "No breakthrough progress")
+	check(Growth.award(Growth.initial(), 1500000) == 1410000, "Clamp a multi-layer award to actual progress")
+	var hero := CultivationGrowth.initial(1)
+	hero.layer = 10
+	hero.progress = CultivationGrowth.target(hero)
+	state.growth = hero
+	var snapshot := state.snapshot()
+	check(not snapshot.has("companion_growth"), "No recruit created for an old solo save")
+	var deployed := [Roster.FOX]
+	var reward := {"cultivation":3}
+	check(BattleLoot.award_companions(state,reward,BattleLoot.Victory.BATTLE,deployed).is_empty(),"Unrecruited")
+	Roster.recruit(state.narrative, Roster.FOX)
+	state.companion_growth = Growth.normalized({},state.narrative)
+	row = state.companion_growth[Roster.FOX]
+	check(BattleLoot.award_companions(state,reward,BattleLoot.Victory.BATTLE,[]).is_empty(),"Not deployed")
+	var caption := BattleLoot.award_companions(state,reward,BattleLoot.Victory.INTIMIDATION,deployed)
+	check(row.progress == 150 and "小狐狸" in caption and "+1.5" in caption, "Half of an odd base reward, no name spoiler")
+	row.progress = 49000
+	var before := state.growth.duplicate(true)
+	caption = BattleLoot.award_companions(state,{"cultivation":64},BattleLoot.Victory.BATTLE,deployed)
+	check(row.layer == 2 and row.progress == 5400 and caption == "小狐狸　修为 +64（升至二层）" and state.growth == before, "Overflow independent of a capped hero")
+	state.narrative.flags[Roster.HUMAN] = true
+	caption = BattleLoot.award_companions(state,{},BattleLoot.Victory.TRAINING,deployed)
+	check(row.progress == 7400 and "阿璃" in caption and "+20" in caption, "Same companion in human form")
+	for bad in [{"realm":1,"layer":2,"progress":65000},{"realm":1,"layer":1.5,"progress":0},{"realm":1,"layer":10,"progress":1}]:
+		check(not Growth.valid({Roster.FOX:bad}, state.narrative), "Reject corrupt companion records")
+	check(state.registry.get_trait(trait_id).value == 5, "Registry retains the original base skill")
 
 func check_support_totals(roster: Array) -> void:
 	var game := encounter("base.board.qinglan_1", roster)

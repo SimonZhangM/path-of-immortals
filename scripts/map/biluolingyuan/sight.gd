@@ -20,6 +20,10 @@ static var shore := PackedVector2Array([
 
 var _last_feet := Vector2.INF
 
+func show_glimpse(center: Vector2, amount: float) -> void:
+	# Only lift the visual veil. Input range and exploration stay at the player.
+	_fog.set_shader_parameter(&"glimpse", Vector3(center.x, center.y, amount))
+
 static func metres_at(feet: Vector2, realm: int) -> float:
 	if realm >= METRES.size(): return INF
 	if realm >= CORE_REALM: return METRES[realm]

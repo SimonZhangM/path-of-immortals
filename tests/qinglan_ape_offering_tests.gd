@@ -55,7 +55,7 @@ func pass_days(days: int) -> void:
 
 func run() -> void:
 	create_timer(55).timeout.connect(func(): quit(2))
-	directory = "res://artifacts/qinglan-ape-20261217/run-%d/"%Time.get_ticks_usec()
+	directory = "user://qinglan-ape/run-%d/"%Time.get_ticks_usec()
 	DirAccess.make_dir_recursive_absolute(directory)
 	Slots.auto_path = directory+"auto.json"
 	Session.index_path = directory+"session.json"
@@ -71,14 +71,11 @@ func run() -> void:
 	seed_quest_save(path,ROAD,17)
 	await switch_to("qinglanshandao",17)
 	if not map.startup_error.is_empty(): quit(1); return
-	var crossing := ROAD+".route.r18"
 	var route: MapRoute = map.content.get_node("Routes/R18_N17_N18")
 	check(not route.visible and route.display_spans().is_empty(),"unopened trail has no dashes or discovery hints")
 	check(not map.travel.request_destination(GUARD) and map.travel.shortest_path(ROAD+".point.n17",CAVE).is_empty(),"unopened trail blocks access to guard and cave")
-	# Simulate an open approach only in this fixture to exercise the guard.
-	map.travel.unopened_routes.erase(crossing)
-	map._exploration_presented = false
-	map._visit_exploration(ROAD+".point.n17")
+	# Approach from the coastal landing on the live route, with no permit.
+	await switch_to("qinglanshandao",38)
 	walk(GUARD)
 	check(fruits()==0 and map.encounter_dialog.visible and not map.dialogue.visible,"no fruit goes straight to encounter")
 	check(not map.travel.request_destination(CAVE),"guard blocks route")
@@ -106,7 +103,7 @@ func run() -> void:
 	press_key(KEY_SPACE)
 	check(map.encounter_dialog.visible and not map.dialogue.visible and not row.visible and fruits()==2,"declining preserves fruit and opens encounter")
 	await fight("retreat")
-	check(map.travel.current_node_id==ROAD+".point.n17" and fruits()==2 and not map.travel.request_destination(CAVE),"retreat leaves the guard")
+	check(map.travel.current_node_id==ROAD+".point.n38" and fruits()==2 and not map.travel.request_destination(CAVE),"retreat leaves the guard")
 	walk(GUARD)
 	reach_choice()
 	await click(row.get_child(1))
@@ -162,9 +159,8 @@ func run() -> void:
 	map._cancel_exit()
 	walk(GUARD)
 	check(not map.event_state.is_active() and fruits()==expected,"return journey stays clear")
-	check(map.travel.request_destination(ROAD+".point.n17"),"a legacy save beyond the closure can leave")
-	map.travel.advance(30.0)
-	check(map.travel.current_node_id == ROAD+".point.n17" and not map.travel.request_destination(GUARD),"leaving the cave side never unlocks the entrance")
+	check(not map.travel.request_destination(ROAD+".point.n17"),"no bypass from the cave before town inspection")
+	check(map.travel.request_destination(ROAD+".point.n38"),"can still return to the coast")
 	Meta.stop()
 	map.deactivate_location()
 	map.free()

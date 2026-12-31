@@ -138,6 +138,8 @@ func run() -> void:
 	await shot("03-clear-leaf")
 	finish_deer()
 	check(Deer.story(state).reward_pending and Deer.story(state).stage=="cleared" and map.reward_dialog.visible,"completion waits for one material receipt")
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==10,"experience shares the completion receipt")
 	check(map.reward_dialog.card.entry.id==Deer.data.completion_reward.item_id,"receipt uses ancient tree quest leaf")
 	check(state.records[Deer.data.completion_reward.item_id].key_item and not MapShop.new()._sale_allowed(state,Deer.data.completion_reward.item_id),"ancient tree leaf is a protected task item")
 	await shot("04-leaf-receipt")
@@ -163,6 +165,7 @@ func run() -> void:
 	check(full_error.is_empty() and Deer.story(full).stage=="completed" and full.storage_used_slots()==occupied_before,"full bag accepts quest leaf without capacity use: "+full_error)
 	var before_leaves: int = state.carried_owned().values().count(Deer.data.completion_reward.item_id)
 	map._accept_reward()
+	check(state.growth.experience==xp_before+10,"experience commits with the original reward")
 	check(Deer.story(state).stage=="completed" and not Deer.story(state).reward_pending,"material accepted completes quest: "+map.reward_dialog.error_label.text)
 	if Deer.story(state).stage!="completed": quit(1); return
 	check(state.carried_owned().values().count(Deer.data.completion_reward.item_id)==before_leaves+1 and state.has_reward(Deer.data.completion_reward.id),"exactly one task leaf granted with receipt")

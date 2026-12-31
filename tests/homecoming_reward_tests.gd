@@ -46,14 +46,19 @@ func run() -> void:
 	check(not HomecomingQuest.command(state,directory+"missing/rewards.json","advance").is_empty(),"failed completion save rejected")
 	check(state.snapshot()==before and state.records[MIRROR].name=="残破古镜","failed save preserves old mirror identity")
 	map._advance_dialogue()
+	check(HomecomingQuest.story(state).reward_pending and state.records[MIRROR].name=="残破古镜","mirror identification waits for the reward confirmation")
+	before = state.snapshot()
+	check(not HomecomingQuest.command(state,directory+"missing/rewards.json","accept").is_empty() and state.snapshot()==before,"failed confirmation preserves both mirror and experience")
+	map._accept_reward()
+	growth.experience += 50
 	await create_timer(0.25).timeout
 	check(HomecomingQuest.completed(state) and state.records[MIRROR].name=="照尘镜","task completion identifies existing mirror")
 	check(state.records[MIRROR].key_item and state.records[MIRROR].category=="key","mirror retains task-item status")
 	check(state.registry.get_item(MIRROR).display_name=="照尘镜" and ItemTooltip.effect_text(state.registry.get_item(MIRROR)).contains("先人可能曾经用过"),"shared tooltip uses qualified family history")
 	check(ItemTooltip.effect_text(state.registry.get_item(MIRROR)).contains("不知它的用法") and state.records[MIRROR].effects.is_empty(),"mirror has no invented use or powers")
-	check(state.snapshot().owned_units==owned and state.growth==growth,"completion does not duplicate either item or growth")
+	check(state.snapshot().owned_units==owned and state.growth==growth,"completion adds only fifty experience, without duplicating either item")
 	var entry := HomecomingQuest.display_entry(state,{})
-	check(entry.rewards.size()==2 and entry.rewards[0].name=="导引石" and entry.rewards[1].name=="照尘镜","two task rewards use current item names")
+	check(entry.rewards.size()==3 and entry.rewards[2].quantity==50 and entry.rewards[0].name=="导引石" and entry.rewards[1].name=="照尘镜","two task rewards use current item names")
 	check(entry.rewards[0].badge_text=="解锁" and entry.rewards[1].badge_text=="识名","badges describe changes instead of extra copies")
 	var completed := state.snapshot()
 	var reloaded := MapLoadoutStore.candidate(state)
@@ -62,11 +67,21 @@ func run() -> void:
 	check(state.restore(original).is_empty(),"restore earlier save")
 	check(state.records[MIRROR].name=="残破古镜" and state.records[GUIDE].key_item,"earlier save restores unrecognized mirror and protected guide")
 	check(state.restore(completed).is_empty(),"restore completion")
+	# The reward immediately continues into the meal. Finish that conversation before opening the task list.
+	for step in 60:
+		var meal := QinglanDepartureQuest.story(state)
+		if meal.active!="mother": break
+		if meal.reward_pending: map._accept_reward()
+		else: map._advance_dialogue()
+	if map.dialogue.picture.visible and not map.dialogue.picture.requested_visible: await map.dialogue.picture.dismissed
+	await settle()
 	map.set_task_open(true)
+	check(map.is_task_open(),"the task list is available after the meal")
+	if not map.is_task_open(): quit(1); return
 	map.task_screen.task_list.select_task(HomecomingQuest.ID)
 	await settle()
 	var slots: HBoxContainer=map.task_screen.detail_body.reward_slots
-	check(slots.get_child_count()==2,"task reward section renders both items")
+	check(slots.get_child_count()==3,"task reward section renders both items and experience")
 	var square: Control=slots.get_child(1).get_child(0)
 	var motion := InputEventMouseMotion.new()
 	motion.position=square.get_global_rect().get_center()

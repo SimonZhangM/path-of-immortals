@@ -13,12 +13,13 @@ var caption := ""
 var text: String:
 	get: return caption + " " + current_label.text + " / " + maximum_label.text
 
-func configure(title: String, icon_path: String, color: Color) -> void:
+func configure(title: String, icon_path: String, color: Color, enemy_side := false) -> void:
 	caption = title
 	name = "BarrierRow" if title == "灵盾" else "ArmorRow"
 	custom_minimum_size = Vector2(154,32)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	bar = ResourceBar.new()
+	bar.fill_from_right = enemy_side
 	bar.tint = color
 	bar.step = 0
 	add_child(bar)
@@ -33,9 +34,6 @@ func configure(title: String, icon_path: String, color: Color) -> void:
 	icon.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = MOUSE_FILTER_IGNORE
 	icon.size = Vector2(32,32)
-	if title == "护甲":
-		# Native 2K uses 4/3 of the authored layout: 1.125 units = 1.5 screen px.
-		icon.position.x = 0.375
 	add_child(icon)
 	# Alpha silhouette only; leave the user's source pixels unchanged.
 	for step in 16:
@@ -73,11 +71,12 @@ func _label(alignment: HorizontalAlignment) -> Label:
 	return label
 
 func _layout() -> void:
-	# Match the upper resource bars' center axis. Visible left edge meets the
-	# icon, and the right semicircle is the same distance from the slash.
-	var axis := (17.0 + size.x) * .5
-	bar.position = Vector2(icon.size.x,3)
-	bar.size = Vector2(maxf(30,2*(axis-icon.size.x)),26)
+	# These capsules sit beside their icons, so both rounded ends are visible.
+	var inset := 0.375 if caption == "护甲" else 0.0
+	icon.position.x = size.x - icon.size.x - inset if bar.fill_from_right else inset
+	var gap := 15.0
+	bar.position = Vector2(gap if bar.fill_from_right else icon.size.x,3)
+	bar.size = Vector2(maxf(30,size.x-icon.size.x-gap),26)
 	var half := bar.size.x * .5
 	current_label.position = Vector2.ZERO
 	current_label.size = Vector2(half-6,26)

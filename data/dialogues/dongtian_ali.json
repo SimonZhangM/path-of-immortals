@@ -1,0 +1,256 @@
+[
+  {
+    "id": "base.map_event.dongtian.bench",
+    "point_id": "base.map.quyu.dongtian.point.n03",
+    "lines": [
+      "这回我坐矮的这头。你坐那头试试。",
+      "我要是滑下来，可就挤着你了。",
+      "我扶着你呀。",
+      "（你才坐下，便顺着凳面滑了过去。阿璃伸手一扶，两个人肩挨着肩，挤在了长凳的一头。）",
+      "（你怕她坐不稳，撑着凳沿往高处挪了挪。阿璃也跟着挪了挪。）",
+      "咦，阿璃，你怎么还往高处滑呢？",
+      "……你就非得问出来呀？",
+      "（这回倒是你有些不好意思了。你悄悄松开撑着凳沿的手，又滑了回去。）"
+    ],
+    "line_speakers": [
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "1": "那我一坐下去，怕是就要往你那头滑了。",
+      "5": "阿璃，你怎么还会往高处滑呀？",
+      "6": "谁叫你把我的枕头挪走了呀。",
+      "7": "（你笑着往回挪了挪。阿璃把脑袋往你肩上一枕，舒舒服服地叹了口气。）"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.seedling",
+    "point_id": "base.map.quyu.dongtian.point.n04",
+    "lines": [
+      "咦？我栽的那棵小苗，叶子怎么缺了一块？",
+      "（你蹲下身，托起那片嫩叶。叶背上趴着一条小青虫，正埋头啃得起劲。）",
+      "咱们还没开伙，倒叫它吃上了。",
+      "阿璃捡了片落叶，等小青虫爬上去，才把它送到了一旁的树枝上。",
+      "这棵树叶子多，随你吃。那棵才两片呢。",
+      "能叫你这么护着，运气可真好。",
+      "你说小树呀，还是小青虫？",
+      "我说我。"
+    ],
+    "line_speakers": [
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.narrator",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "2": "瞧，咱家头一位客人，已经吃上了。",
+      "5": "有阿璃这么护着，真好。",
+      "7": "我呀。"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.tea",
+    "point_id": "base.map.quyu.dongtian.point.n05",
+    "lines": [
+      "（阿璃拎起那把空茶壶，像模像样地往你面前的茶盏里倒了半天。）",
+      "小哥哥，请喝茶。",
+      "（你端起面前的空茶盏，刚要往嘴边送。）",
+      "哎，当心烫！",
+      "（你竟真低头吹了两口。阿璃抿着嘴，肩膀一抖，手里的壶盖跟着轻轻一响。）",
+      "这茶不错。掌柜的，能赊一回账吗？",
+      "那就罚你在这儿陪我坐着。等这盏茶凉了，才许走。🤭",
+      "（你赶紧把茶盏拢进怀里，拿手捂严了盏口。）",
+      "咦，你捂着它做什么？",
+      "怕它凉得太快。"
+    ],
+    "line_speakers": [
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "1": "小姐姐，请喝茶。",
+      "5": "小掌柜，今儿这茶钱，能先欠着吗？",
+      "7": "（你把茶盏拢在手心里，又用袖子裹了一层。）",
+      "9": "早知道，刚才就不吹那两口了。"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.pool",
+    "point_id": "base.map.quyu.dongtian.point.n06",
+    "lines": [
+      "（阿璃俯下身，把一只耳朵贴在池沿上。）",
+      "听见水声了？",
+      "嘘。你也来听听。",
+      "（你刚把耳朵贴上去，石头里便传来两声轻响。抬眼一看，阿璃的指尖还搭在对面的池沿上。）",
+      "（你也轻轻敲了两下。）",
+      "那时候，你要是也能这么应我一下就好了。",
+      "你说我在小桥上看镜子那会儿？",
+      "嗯。我攥着你的袖子，心里就想，你倒是动一动呀。哪怕往回扯一下也好。",
+      "（你绕到阿璃身边，把袖口往她手边送了送。她抬头看了你一眼，伸手捏住了。）",
+      "阿璃，再叫我一声。",
+      "小哥哥？",
+      "（她才叫到第二个字，你那声「哎」便跟她撞在了一起。你还把袖子轻轻往回扯了一下。）",
+      "怎么应得这么快呀？我都还没叫完呢。",
+      "上回让你等太久了。"
+    ],
+    "line_speakers": [
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "1": "底下有水声吗？",
+      "9": "阿璃，你再叫我一声，好不好？",
+      "10": "小姐姐？",
+      "13": "上回你叫了我那么多声。我舍不得再让你等了。"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.flowers",
+    "point_id": "base.map.quyu.dongtian.point.n07",
+    "lines": [
+      "我知道你最喜欢哪朵花了。",
+      "这么多花，你猜得着？",
+      "（阿璃绕过半圈花圃，指了指从石栏缝里探出头来的那朵小紫花。）",
+      "还真让你猜着了。怎么猜的？",
+      "一路上你看了好多花。只有走到这儿，你回头找我了。",
+      "我是想叫你也来瞧瞧。那你呢，最喜欢哪朵？",
+      "（阿璃张了张嘴，忽然转过身去，急急忙忙地在花丛里找了起来。）",
+      "糟了。",
+      "怎么了？",
+      "我光顾着看你了。",
+      "（你瞧见阿璃的耳尖红了，正要笑她，她却抬起了眼睛。你们俩一下子都低下头去看花了。）",
+      "小哥哥，原来你的耳朵也会红呀。"
+    ],
+    "line_speakers": [
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali"
+    ],
+    "female_lines": {
+      "1": "好呀，你指给我瞧瞧。",
+      "3": "咦，你怎么知道的？",
+      "5": "我瞧它开得可爱，想叫你也来看看。阿璃喜欢哪朵呀？",
+      "10": "（你叫她瞧得脸上一热，忍不住笑了。阿璃却又往你跟前凑了凑。）",
+      "11": "小姐姐，你再笑一下。刚才你回过头来，就是这么笑的。"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.hoops",
+    "point_id": "base.map.quyu.dongtian.point.n08",
+    "lines": [
+      "你凑近些瞧瞧。这棵白花树，像不像你在潭边见过的那棵？",
+      "（你绕着老树找了一圈。树干也在齐腰处分了杈，树下几条粗根露在黄土上。）",
+      "树倒是像。可镜子里那棵，树根底下就是石阶。这儿怎么没有？",
+      "风一吹，几片白花瓣打着旋儿，穿过了头一个木圈。",
+      "小哥哥，你说，我跟镜子里那只白毛小家伙，谁钻得快？",
+      "它可快了。一眨眼，三个圈都钻过去了。",
+      "那它的尾巴呢？也过去了？",
+      "这倒没留神。",
+      "那可不能算它赢。下回我钻给你看，尾巴尖儿也过去了才算！",
+      "行，我就站这儿，替你盯着尾巴尖儿。",
+      "不行，你得蹲到那头去，就在最后一个圈儿后面。",
+      "怎么，我换个地方，你就能赢了？",
+      "嗯！你在那头张开胳膊等我，我肯定赢！"
+    ],
+    "line_speakers": [
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.narrator",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali"
+    ],
+    "female_lines": {
+      "2": "瞧着是有些像。可那几级通到水里的石阶呢？我记得就在树下呀。",
+      "4": "小姐姐，你说，我跟镜子里那只白毛小家伙，谁钻得快？",
+      "7": "哎呀，这我倒没瞧清。",
+      "9": "好呀。这回我就站在旁边，仔仔细细地瞧。",
+      "11": "我蹲在那儿，你就能跑得快些吗？",
+      "12": "你在那头叫一声「阿璃」，瞧我跑得有多快！"
+    }
+  },
+  {
+    "id": "base.map_event.dongtian.waterside",
+    "point_id": "base.map.quyu.dongtian.point.n09",
+    "lines": [
+      "（阿璃在石阶下停了脚，朝干涸的水池里张望。几茎枯荷在风里轻轻晃着。）",
+      "等水引回来了，咱们先来这儿一趟，好不好？",
+      "来数水里的灯？",
+      "灯嘛，等天黑了再数。",
+      "我想先看看咱俩的倒影。咱们站在一块儿是什么样子，我还没见过呢。",
+      "（你往阿璃身边挪了半步，跟她一块儿低头看着池底。）",
+      "嗯……还差一点儿。",
+      "（你伸手去牵她，手背却跟她的手背轻轻撞了一下。原来她也正想牵你。）",
+      "（你们俩同时缩回了手。等了一会儿，又一齐伸了出去。）",
+      "小哥哥，这回你别动。我来牵。",
+      "（阿璃牵住了你的手。池底还是那几茎枯荷，你们却并肩站着，瞧了好一会儿。）"
+    ],
+    "line_speakers": [
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.npc.ali",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "2": "想在这儿数水里的灯呀？",
+      "5": "（你笑着挨到阿璃身边，和她一起朝池子里望去。）",
+      "7": "（阿璃挽住你的胳膊，把脑袋往你肩上一靠。你也轻轻贴了贴她的脸颊。）",
+      "8": "（她一只耳朵蹭得你发痒，你忍不住笑出了声。）",
+      "9": "小姐姐，等水回来了，你也要这么笑呀。我想看咱俩一块儿笑的样子。",
+      "10": "（你好不容易忍住了笑，那只耳朵又悄悄蹭了过来。）"
+    }
+  }
+]

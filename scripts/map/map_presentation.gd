@@ -23,7 +23,7 @@ const LOADING_MUSIC_FADE := 0.5
 const WIPE_OUT := 1.0
 const WIPE_IN := 1.0
 const BATTLE_FADE := 0.5
-const MUSIC_VOLUME := 0.501187 # -6 dB, matching battle music.
+const MUSIC_VOLUME := 0.501187 # Map music, -6 dB.
 var music: MusicPlayer
 var map_id := ""
 var playlist: Array = []
@@ -121,7 +121,7 @@ func finish_loading_music(definition: Dictionary, play_destination := true, job:
 	if play_destination and (job == null or not job.cancelled):
 		enter_map(definition, LOADING_MUSIC_FADE)
 
-func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
+func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE, after_track := false) -> void:
 	preload("res://scripts/entry/entry_music.gd").finish_for(get_tree(), seconds)
 	if _continue_music(definition): return
 	var next_id: String = definition.get("id", "")
@@ -136,10 +136,13 @@ func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 		track_index = 0
 		music.music_gain = 0.0
 		music.set_context_paused(false)
-		if not _play_track():
+		if not _play_track(after_track):
 			music_state = "stopped"
 			return
 	else:
+		if after_track:
+			music.music_gain = 0.0
+			music.hold_for_track_gap()
 		music.set_context_paused(false)
 	music_state = "resuming"
 	if seconds <= 0.0:
@@ -147,12 +150,13 @@ func enter_map(definition: Dictionary, seconds: float = MUSIC_FADE) -> void:
 		music_state = "playing"
 		return
 	_fade = create_tween().set_ignore_time_scale(true)
+	if after_track: _fade.tween_interval(MusicPlayer.TRACK_GAP_SECONDS)
 	_fade.tween_property(music, "music_gain", MUSIC_VOLUME, seconds)
 	_fade.tween_callback(func():
 		if music_state == "resuming": music_state = "playing"
 	)
 
-func _play_track() -> bool:
+func _play_track(after_track := false) -> bool:
 	if playlist.is_empty(): return false
 	var loaded := MusicPlayer.load_track(playlist[track_index])
 	if loaded == null: return false
@@ -163,7 +167,7 @@ func _play_track() -> bool:
 	elif stream is AudioStreamWAV:
 		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	music.stream = stream
-	music.start_playback()
+	music.start_playback(0.0, after_track)
 	return music.has_stream_playback()
 
 func _next_track() -> void:
@@ -171,7 +175,7 @@ func _next_track() -> void:
 	if playlist.is_empty() or music_state in ["stopped", "paused"]:
 		return
 	track_index = (track_index + 1) % playlist.size()
-	if not _play_track():
+	if not _play_track(true):
 		music_state = "stopped"
 
 func _cancel_fade() -> void:
@@ -346,10 +350,6 @@ func cover_battle_entry(source: Node) -> void:
 	music_state = "paused"
 
 func cancel_battle_entry(source: Node) -> void:
-	var cue := source.get_node_or_null("TransitionCue") as AudioStreamPlayer
-	if cue != null:
-		cue.stop()
-		cue.queue_free()
 	music.set_context_paused(false)
 	music_state = "resuming"
 	await _uniform_fade(0.0, music, MUSIC_VOLUME)
@@ -376,15 +376,14 @@ func change_battle_scene(source: Node, destination: Node, source_view: CanvasIte
 	if source.has_method("deactivate_location"): source.deactivate_location()
 	if destination.has_method("activate_location"): destination.activate_location()
 	if entering_battle:
-		battle_audio.start_music()
-		battle_audio.music.music_gain = 0.0
+		battle_audio.start_music(true)
+		await _uniform_fade(0.0, battle_audio.music, battle_audio.battle_music_gain)
 	else:
 		enter_map(destination.definition, 0.0)
 		if not region_music_continues:
 			music.music_gain = 0.0
 		music_state = "resuming"
-	await _uniform_fade(0.0, battle_audio.music if entering_battle else music, MUSIC_VOLUME)
-	if not entering_battle:
+		await _uniform_fade(0.0, music, MUSIC_VOLUME)
 		music_state = "playing" if music.has_stream_playback() else "stopped"
 	_cover.hide()
 	destination.process_mode = Node.PROCESS_MODE_INHERIT

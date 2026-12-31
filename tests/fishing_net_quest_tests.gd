@@ -123,8 +123,11 @@ func run() -> void:
 	check(Net.command(state,path,"accept").is_empty() and Net.story(state).line==1,"double handover confirmation is harmless")
 	var stones: int = state.spirit_stones
 	finish_net()
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==10,"experience shares the completion receipt")
 	check(Net.story(state).reward_pending and not Net.story(state).completed,"completion reward after entire closing dialogue")
 	map._accept_reward()
+	check(state.growth.experience==xp_before+10,"experience commits with the original reward")
 	check(Net.story(state).completed and state.spirit_stones==stones+5,"completion awards five stones once")
 	check(not map.travel.paused and not map.fishing_net_story_controller.signs.entries[Net.data.dock.point_id].overlay.visible,"completion restores movement and removes marker")
 	check(Net.arrival(state,Net.data.dock.map_id,Net.data.dock.point_id).is_empty(),"completed task does not auto-repeat")

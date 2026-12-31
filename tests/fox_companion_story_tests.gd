@@ -33,6 +33,10 @@ func run() -> void:
 	Fox.Roster.recruit(raw.narrative,Fox.Roster.FOX)
 	raw.narrative.flags[RiverQuest.CULTIVATION_UNLOCKED_FLAG] = true
 	check(state.restore(raw)=="","recruited fixture")
+	check(state.companion_growth[Fox.Roster.FOX] == MapLoadoutState.CompanionGrowth.initial(), "Legacy joined save initializes without historical awards")
+	var corrupt := state.snapshot()
+	corrupt.companion_growth[Fox.Roster.FOX].progress = -1
+	check(not state.restore(corrupt).is_empty() and state.companion_growth[Fox.Roster.FOX].progress == 0, "Bad progress cannot replace live records")
 	var board: Dictionary = RiverQuest.data.scenes.gift_board.reward
 	check(state.add_reward(board)=="" and state.select_board(board.item_id)=="","equip Xiaolan")
 	check(MapLoadoutStore.save(state,path)=="","save fixture")
@@ -77,6 +81,7 @@ func exam() -> void:
 	await fight(true)
 	if failures: return
 	check(not map.event_state.is_active() and D.trial_replay_ready(state),"no story replay on the second victory")
+	check(state.companion_growth[Fox.Roster.FOX].progress == 0, "Both timed trials exclude companion rewards")
 
 	# The same opponent becomes a practice partner after the two letters.
 	var chapter := D.story(state)
@@ -84,10 +89,27 @@ func exam() -> void:
 	chapter.visited_peaks.assign(D.data.exploration.peaks.map(func(peak): return peak.id))
 	D.sync_membership_flags(state)
 	state.achievements.trial_best_usec = 56000000
+	state.companion_growth[Fox.Roster.FOX].progress = 49000
+	check(MapLoadoutStore.save(state,path).is_empty(), "Prepare a practice promotion")
+	map._ensure_companion_view()
+	check(is_equal_approx(map.companion_screen.progress.ratio, 0.98), "Read pre-promotion progress")
 	check(controller.try_arrival(POINT,true) and D.training_ready(state),"practice opens after letters")
 	await fight(false)
+	map._ensure_companion_view()
+	check(map.companion_screen.skill.value == 6 and map.companion_screen.progress.value == 1000 and map.companion_screen.progress.max_value == 65000, "Same-form screen refreshes after practice")
 	check(not map.event_state.is_active() and not state.narrative.flags.has(Fox.SLASH_SEEN),"practice cannot trigger the field scene")
 	check(state.achievements.trial_best_usec<=45000000,"practice retains personal best eligibility")
+	check(controller.try_arrival(POINT,true), "Open a second practice")
+	await map._start_encounter_battle(false)
+	var game: GameManager = current_scene.get_node("GameManager")
+	var flow = current_scene.get_node("MapBattleReturn")
+	game.set_process(false)
+	game.start_battle()
+	game.enemies[0].hp = 250
+	check(game.request_retreat() and flow.reward_error.is_empty(), "Settle partial practice")
+	check(game.loot_companion_caption.is_empty() and not game.loot_summary.is_empty(), "Practice retreat rewards only the player")
+	check((await flow.return_to_map()).is_empty() and state.companion_growth[Fox.Roster.FOX].progress == 1000, "No companion progress for retreat")
+	await settle()
 
 func fight(trial: bool, seconds := 5.2) -> void:
 	check(map.event_state.phase=="encounter","ready to fight")
@@ -100,17 +122,40 @@ func fight(trial: bool, seconds := 5.2) -> void:
 	var flow = current_scene.get_node("MapBattleReturn")
 	game.set_process(false)
 	ui._refresh()
+	var before: Dictionary = state.companion_growth[Fox.Roster.FOX].duplicate()
+	if not trial:
+		check(game.simulation.state.trait_runtime["run.trait.0.0.0"].trait.value == (5 if game.free_practice else 6), "Skill follows saved layer before combat")
+	if seconds < 5.0:
+		var boards := {}
+		for item: Dictionary in game.storage.entries(): boards[item.item_id] = item.instance_id
+		game.set_adjustment(true)
+		check(game.change_board(boards["base.map_item.bag_board"]) and game.simulation.state.companions[0].is_empty(), "Switching to the bag removes support")
+		check(game.change_board(boards["base.map_item.qinglan_board_1"]) and game.simulation.state.trait_runtime["run.trait.0.0.0"].trait.value == 6, "Re-deploy the saved layer")
+		game.set_adjustment(false)
 	check(ui.ally_panel.companion_cards.size()==int(not trial) and ui.infusion.visible!=trial,"support controls match this fight")
 	game.set_speed(1)
 	game.start_battle()
 	game.simulation.advance(seconds,true)
 	# Let the real skill timer run, then finish the fixture at a fixed time.
 	if not game.simulation.state.is_finished(): game.simulation._finish("victory",roundi(seconds*1000000))
+	if game.free_practice: flow.save_path = directory+"missing/rewards.json"
 	game._process(0)
+	if game.free_practice:
+		check(not flow.reward_error.is_empty() and game.loot_companion_caption.is_empty() and game._durable_snapshot.companion_growth[Fox.Roster.FOX] == before,"A failed save does not publish a promotion")
+		flow.save_path = path
+		flow._record_result()
+		check(game.loot_companion_caption == "小狐狸　修为 +20（升至二层）", "Retry shows exactly one promotion")
+		check(game.simulation.state.trait_runtime["run.trait.0.0.0"].trait.value == 5 and game.companions[0].traits[0].value == 5, "Keep this battle's values for review")
+	var expected := before.duplicate()
+	if not trial:
+		var points := 20 if game.free_practice else int(game.enemies[0].definition.progression_rewards.cultivation)
+		MapLoadoutState.CompanionGrowth.award(expected,points * 100)
+	check(flow._award_victory().is_empty() and game._durable_snapshot.companion_growth[Fox.Roster.FOX] == expected, "Revisiting a receipt cannot grant twice")
 	check(Fox.won_with_slash(game.simulation.state)==(not trial and seconds>=5.0),"actual skill activation")
 	check(flow.reward_error.is_empty() and flow._recorded,"battle settled "+flow.reward_error)
 	check((await flow.return_to_map())=="","return to the original map")
 	await settle()
+	check(state.companion_growth[Fox.Roster.FOX] == expected,"Persist even before the first slash")
 
 func field() -> void:
 	await switch_to("hepandaotian",26)

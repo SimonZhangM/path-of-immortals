@@ -58,6 +58,7 @@ var allow_retreat := true
 var loot_summary := ""
 var loot_item_ids: Array[String] = []
 var loot_practice_caption := ""
+var loot_companion_caption := ""
 var loot_error := ""
 @export var loadout_save_path := MapLoadoutStore.DEFAULT_PATH
 
@@ -165,7 +166,8 @@ func _ready() -> void:
 			set_process(false)
 			return
 	for id: String in roster:
-		var follower := CompanionState.new(registry.get_character(id), registry)
+		var growth: Dictionary = _durable_loadout.companion_growth.get(id, {}) if _durable_loadout != null else {}
+		var follower := CompanionState.new(registry.get_character(id), registry, int(growth.get("layer", 1)))
 		if id==CompanionRoster.FOX and _durable_loadout!=null and CompanionRoster.human(_durable_loadout.narrative):
 			var human: Dictionary = follower.definition.human_form
 			follower.definition.name = human.name
@@ -343,6 +345,7 @@ func restart() -> void:
 	loot_summary = ""
 	loot_item_ids.clear()
 	loot_practice_caption = ""
+	loot_companion_caption = ""
 	loot_error = ""
 	adjustment_open = false
 	interaction_epoch += 1

@@ -5,6 +5,9 @@ const PREFIX := "base.map_event.quest.zhenwaixunhu."
 const RECEIPT := "base.map_reward.zhenwaixunhu.month."
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/monthly_patrol.json"))
 
+static func enabled() -> bool:
+	return data.get("enabled",false)
+
 static func initial() -> Dictionary:
 	return {"cycle":-1,"accepted_at":0,"updated_at":0,"accepted_location":"","victories":[],"active":"","line":0,"location":{},"notice_deferred":false,"choice_pending":false,"reward_pending":false,"completed":false}
 
@@ -12,12 +15,13 @@ static func month(state: MapLoadoutState) -> int:
 	return WorldCalendar.current_day(state.calendar)/30
 
 static func story(state: MapLoadoutState) -> Dictionary:
-	return state.quests[ID]
+	return state.quests[ID] if state.quests.has(ID) else initial()
 
 static func board() -> Dictionary:
 	return RiverBountyQuest.boards[data.board_id].location
 
 static func accepted(state: MapLoadoutState) -> bool:
+	if not enabled(): return false
 	var saved := story(state)
 	return saved.cycle==month(state) and not saved.accepted_location.is_empty()
 
@@ -25,6 +29,7 @@ static func _can_take_patrol(state: MapLoadoutState) -> bool:
 	return int(state.growth.get("realm",0)) >= 1
 
 static func available(state: MapLoadoutState) -> bool:
+	if not enabled(): return false
 	# Existing saves can finish a patrol accepted before the first breakthrough.
 	if accepted(state):
 		if story(state).completed: return false
@@ -35,6 +40,7 @@ static func ready(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).victories.size()>=int(data.required_victories)
 
 static func sync_month(state: MapLoadoutState) -> void:
+	if not enabled(): return
 	var saved := story(state)
 	if saved.cycle < 0: return
 	# Drop an old unaccepted prompt so it cannot resume or suppress the first Qi offer.
@@ -81,6 +87,7 @@ static func normalized(raw: Dictionary) -> Dictionary:
 	return saved
 
 static func configuration_error() -> String:
+	if not enabled(): return ""
 	if data.get("quest_id")!=ID or not RiverBountyQuest.boards.has(data.get("board_id","")): return "巡护委托配置无效。"
 	if ID not in RiverBountyQuest.boards[data.board_id].commissions: return "告示处未登记巡护委托。"
 	if not ContentRegistry._positive_integer(data.get("monthly_reward")) or not ContentRegistry._positive_integer(data.get("required_victories")): return "巡护目标或报酬无效。"
@@ -150,6 +157,7 @@ static func _finish(saved: Dictionary) -> void:
 
 # Persist both unaccepted notices in a single transaction. Never postpone work in progress.
 static func leave_board(state: MapLoadoutState, path: String) -> String:
+	if not enabled(): return "此委托暂未开放。"
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
@@ -175,6 +183,7 @@ static func leave_board(state: MapLoadoutState, path: String) -> String:
 	return error
 
 static func command(state: MapLoadoutState, path: String, action: String, scene := "") -> String:
+	if not enabled(): return "此委托暂未开放。"
 	var prepared := MapLoadoutStore.candidate(state)
 	if not prepared.error.is_empty(): return prepared.error
 	var next: MapLoadoutState = prepared.state
@@ -243,7 +252,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.rewards = [{"kind":"spirit_stones","name":"灵石","quantity":int(data.monthly_reward),"icon":"res://assets/UI-player-status-coin.webp"}]
 	result.people = [{"name":"周秉和","portrait":data.speakers["base.npc.zhoubinghe"].portrait}]
 	if result.stage_id=="patrolling":
-		result.location = {"name":"青石河湾","image":"res://assets/gamemap-qingshihewan.webp"}
+		result.location = QuestTracking.location_card(RiverQuest.RIVER)
 	else:
-		result.location = {"name":data.accepted_location,"image":"res://assets/map-quyu-qingshizhen.png"}
+		result.location = QuestTracking.location_card(RiverQuest.TOWN,data.accepted_location)
 	return result

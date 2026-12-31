@@ -55,9 +55,9 @@ func panel(label: String) -> void:
 	map.set_task_open(true)
 	check(map.is_task_open(),"open task panel")
 	if not map.is_task_open(): return
-	map.task_screen.sidebar.select_category("character")
+	map.task_screen.sidebar.select_category("main")
 	map.task_screen.task_list.select_task(ID)
-	check(map.task_screen.task_list.selected_task_id==ID,"select character task")
+	check(map.task_screen.task_list.selected_task_id==ID,"select main task")
 	await capture_fox(label)
 	map.set_task_open(false)
 
@@ -154,7 +154,7 @@ func run() -> void:
 	check(D.story(state).done.is_empty() and not state.narrative.flags.has("base.story.qinglan.first_town_return"),"no sect errand or letter flags on the first qi visit")
 	check(Q.available(state,ID) and BOARD in Q.marker_points(state,TOWN) and entry(ID).is_empty(),"qi return unlocks the board before the farewells")
 	var notice: Sprite2D = map.mountain_side_controller.signs.entries[BOARD].overlay
-	check(is_instance_valid(notice) and notice.is_visible_in_tree() and notice.get_meta("optional",false),"yellow exclamation on arrival")
+	check(is_instance_valid(notice) and notice.is_visible_in_tree() and not notice.get_meta("optional",true),"main exclamation on arrival")
 	check(BOARD not in state.map_visited[TOWN] and not map.travel.shortest_path(map.travel.current_node_id,BOARD).is_empty(),"route to unseen board without exploration credit")
 	check(COOP not in map.exploration.revealed and Q.interaction(state,TOWN,COOP,true).is_empty(),"no coop reveal before the notice is accepted")
 	check(map.travel.request_destination(BOARD),"walk to the board from the town entrance")
@@ -179,17 +179,16 @@ func run() -> void:
 	check(row.people.size()==1 and row.people[0].name=="鸡舍主人" and row.objectives.size()==1 and QuestTracking.targets(row)[0].point_id==COOP,"no spoilers")
 	check(load(row.image).get_size()==Vector2(460,307) and load(row.detail_image).get_size()==Vector2(1303,434),"both panel textures")
 	await panel("active")
-	var tracking := QuestTracking.toggle(state.quest_tracking,ID,QuestTracking.entries(state))
-	check(tracking.error.is_empty() and QuestTracking.commit(state,tracking.tracking,path).is_empty(),"track the coop")
+	check(state.quest_tracking.ids==[ID] and state.quest_tracking.shown and row.category=="main","automatically track the coop as the new main objective")
 	var coop_sign: Sprite2D = map.mountain_side_controller.signs.entries[COOP].overlay
-	check(coop_sign.get_meta("optional") and coop_sign.is_visible_in_tree(),"yellow coop sign")
+	check(not coop_sign.get_meta("optional") and coop_sign.is_visible_in_tree(),"main coop sign")
 	check(COOP not in state.map_visited[TOWN] and not map.travel.shortest_path(BOARD,COOP).is_empty(),"path to coop from the notice board")
 	check(map.travel.request_destination(COOP),"walk straight to the coop")
 	map.travel.advance(40)
-	check(map.travel.current_node_id==COOP and story().active=="ask","pass the mayor without stopping for a new patrol")
+	check(map.travel.current_node_id==COOP and story().active=="ask","pass the mayor on the way to the coop")
 	var street := TOWN+".point.n37"
 	var patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
-	check(street in state.map_visited[TOWN] and patrol.arrival(state,TOWN,street)=="notice","patrol remains available after passing through")
+	check(street in state.map_visited[TOWN] and patrol.arrival(state,TOWN,street).is_empty(),"no monthly patrol on the street")
 	if failures: quit(1); return
 	finish_outing_scene(ID,"ask")
 	check(story().active=="search" and entry(ID).people.size()==1,"immediate search")
@@ -235,11 +234,23 @@ func run() -> void:
 	check(not map.shortcut_bar.buttons[COMPANIONS].visible and not map.is_companion_open(),"payment alone cannot open companions")
 	check(map.travel.request_destination(HOME),"take the fox home")
 	map.travel.advance(40)
-	check(story().active=="home" and Roster.members(state.narrative).is_empty(),"home before recruitment")
-	for i in 15:
-		check_fox_picture("5a" if i>=2 and i<8 else "5b" if i in [8,9] else "")
+	check(map.event_state.active_id=="base.map_event.ali.roast" and map.travel.paused and map.travel.destination_id==HOME,"pause on the lane en route home")
+	check_fox_picture("4a-female")
+	map._advance_dialogue()
+	await switch_to("qingshizhen",34)
+	check(map.event_state.line_index==1 and state.narrative.get("map_dialogue_destination")==HOME,"restore scent and original destination")
+	for i in range(1,8):
+		check_fox_picture("4a-female" if i<5 else "")
 		map._advance_dialogue()
-	check(not Q.completed(state,ID) and story().line==15,"last line awaits confirmation")
+	check(not map.travel.paused and map.travel.destination_id==HOME and state.spirit_stones==0,"resume walking without a second debit")
+	map.travel.advance(40)
+	check(story().active=="home" and Roster.members(state.narrative).is_empty(),"home before recruitment")
+	if failures: quit(1); return
+	for i in 20:
+		if i==2: await switch_to("qingshizhen",3)
+		check_fox_picture("5-female" if i<5 else "5a" if i>=7 and i<13 else "5b" if i in [13,14] else "")
+		map._advance_dialogue()
+	check(not Q.completed(state,ID) and story().line==20,"last line awaits confirmation")
 	failed_save("advance")
 	check(not state.map_shortcut_available("map_companions") and not map.shortcut_bar.buttons[COMPANIONS].visible,"failed save keeps companions locked")
 	var party: Array = map.player_status.companion_ids.duplicate()

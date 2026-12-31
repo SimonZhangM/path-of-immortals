@@ -260,6 +260,7 @@ func test_b1_battle_return_near_max_day() -> void:
 	await settle()
 
 func run() -> void:
+	preload("res://tests/fixtures/legacy_patrol.gd").enable()
 	create_timer(90, true, false, true).timeout.connect(func():
 		push_error("TIMEOUT")
 		quit(2))

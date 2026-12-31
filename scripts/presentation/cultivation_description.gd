@@ -40,10 +40,13 @@ static func book(p: Dictionary) -> String:
 	if p.has("deferred"): lines.append(str(p.deferred))
 	return "\n".join(lines)
 
+static func spell_source(p: Dictionary) -> String:
+	var book_name := str(p.get("presentation", {}).get("book_name", ""))
+	return "" if book_name.is_empty() else "《%s》第%d重。" % [book_name, int(p.learned_at_book_level)]
+
 static func spell(p: Dictionary) -> String:
 	var lines: PackedStringArray = []
 	var presentation: Dictionary = p.get("presentation", {})
-	if not presentation.is_empty(): lines.append("《%s》第%d重。" % [presentation.book_name, int(p.learned_at_book_level)])
 	var selected := str(p.get("selected_branch", ""))
 	if not selected.is_empty(): lines.append("已选强化【%s】：%s" % [selected, presentation.get("branch_descriptions", {}).get(selected, "已按本术强化更新下列效果。")])
 	if p.opcode == "guard_critical":

@@ -221,7 +221,7 @@ class ManualCanvas extends Control:
 				if detail != null:
 					draw_texture_rect(detail, Rect2(540, 517, 322, 57), false)
 			"cultivation":
-				draw_texture_rect_region(shot, r, Rect2(234, 93, 449, 338))
+				draw_texture_rect(shot, r, false)
 
 var initial_page := "basic"
 var page_index := -1

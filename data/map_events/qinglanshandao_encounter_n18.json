@@ -3,6 +3,7 @@
   "type": "encounter",
   "point_id": "base.map.quyu.qinglanshandao.point.n18",
   "trigger": "arrival",
+  "trigger_order": "story_first",
   "presentation": {
     "illustration": "res://assets/battle-qinglanshandao-07-N18.webp"
   },

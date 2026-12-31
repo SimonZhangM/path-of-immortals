@@ -50,6 +50,8 @@ static func refresh_objectives(state: MapLoadoutState) -> void:
 		saved.reward_pending = false
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID or not boards.has(data.get("board_id","")): return "河湾除患配置无效。"
 	if enabled() and ID not in boards[data.board_id].commissions: return "公告板未登记河湾除患。"
 	for location: Dictionary in [board(),data.mayor]:
@@ -198,6 +200,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 						snapshot.owned_units.erase(unit_id)
 						remaining -= 1
 			snapshot.spirit_stones += payment
+			CultivationGrowth.award_experience(snapshot.growth,QuestState.completion_experience(data.rewards))
 			snapshot.quests[ID].completed = true
 			snapshot.quests[ID].delivery_revealed = true
 			_finish(snapshot.quests[ID])
@@ -240,6 +243,6 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = result.objectives.size()<4
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"青石河湾" if result.stage_id=="gathering" else data.accepted_location,"image":"res://assets/gamemap-qingshihewan.webp" if result.stage_id=="gathering" else "res://assets/map-quyu-qingshizhen.png"}
+	result.location = QuestTracking.location_card(RiverQuest.RIVER) if result.stage_id=="gathering" else QuestTracking.location_card(data.mayor.map_id,data.accepted_location)
 	if not saved.active.is_empty() and saved.location==legacy_mayor(): result.location.name = "青石镇·古树"
 	return result

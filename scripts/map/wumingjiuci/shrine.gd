@@ -37,6 +37,17 @@ func _place_lights() -> void:
 	for light in _background.get_children():
 		if light is Sprite2D and light.material != null and light.material.shader == _background.FLAME_SHADER:
 			var wick: Vector4 = light.get_instance_shader_parameter(&"wick")
+			if Vector2(wick.x, wick.y) == Vector2(1560.5, 868):
+				# N34: erase the painted glow behind the sign. Only the flame
+				# belongs in front. Both draws follow the same visibility switch.
+				var fire := light.duplicate(0) as Sprite2D
+				fire.position = Vector2.ZERO
+				fire.z_index = 4
+				light.add_child(fire)
+				light.set_instance_shader_parameter(&"lamp_pass", 1)
+				fire.set_instance_shader_parameter(&"wick", wick)
+				fire.set_instance_shader_parameter(&"lamp_pass", 2)
+				continue
 			if wick.y >= 320. and wick.y <= 960. and wick.x >= 1048. and wick.x <= 2191.:
 				light.z_index = 4
 

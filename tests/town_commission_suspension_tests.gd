@@ -29,11 +29,49 @@ func open_town():
 	await settle()
 	return map
 
+func check_retired_patrol() -> void:
+	var map = await open_town()
+	var state: MapLoadoutState = map.loadout
+	var street := Bounty.board()
+	check(map.startup_error.is_empty() and map.river_bounty_controller.notice_choices==null,"no second commission chooser")
+	check(Bounty.enabled() and not Patrol.enabled() and Bounty.boards[Bounty.data.board_id].commissions==[Bounty.ID],"only the river bounty is registered")
+	check(not state.quests.has(Patrol.ID),"new games have no monthly patrol")
+	var raw := state.snapshot()
+	raw.growth = CultivationGrowth.initial(1)
+	raw.map_location = street.duplicate()
+	raw.quest_tracking = {"ids":[Patrol.ID],"shown":true}
+	for phase in ["notice","accepted","delivery","completed"]:
+		var saved := Patrol.initial()
+		saved.cycle = Patrol.month(state)
+		if phase=="notice":
+			saved.active = "notice"
+			saved.location = street.duplicate()
+			saved.choice_pending = true
+		else:
+			saved.accepted_location = Patrol.data.accepted_location
+		if phase in ["delivery","completed"]:
+			for i in int(Patrol.data.required_victories): saved.victories.append(Patrol.data.eligible_events[i].event_id)
+			if phase=="delivery":
+				saved.active = "delivery"
+				saved.location = street.duplicate()
+				saved.reward_pending = true
+			else: saved.completed = true
+		raw.quests[Patrol.ID] = saved
+		check(state.restore(raw).is_empty(),"read retired save: "+phase)
+		check(not QuestState.commission_open_here(state) and not Patrol.accepted(state) and not Patrol.available(state),"no active patrol: "+phase)
+		check(Patrol.ID not in state.quest_tracking.ids and not QuestTracking.entries(state).any(func(entry): return entry.id==Patrol.ID),"no tracker or row: "+phase)
+		check(Patrol.marker_points(state,street.map_id).is_empty() and not map.river_bounty_controller.try_arrival(street.point_id,true),"no prompt: "+phase)
+		var before := state.snapshot()
+		Patrol.record_victory(state,Patrol.data.eligible_events[0].event_id)
+		for action in ["begin","advance","choose_yes","accept"]:
+			check(not Patrol.command(state,"",action,"notice").is_empty(),"retired command rejected: "+action)
+		check(state.snapshot()==before and Patrol.story(state)==saved,"legacy progress untouched: "+phase)
+	check(state.advance_days(30,"base.test.retired_patrol").is_empty() and not Patrol.available(state),"no new patrol next month")
+	map.deactivate_location()
+	map.free()
+	await settle()
+
 func run() -> void:
-	# The formal task is reopened; retain disabled-mode regression via a local fixture.
-	check(Bounty.enabled(), "production commission is open")
-	Bounty.data.enabled = false
-	Bounty.boards[Bounty.data.board_id].commissions = []
 	create_timer(50).timeout.connect(func(): quit(2))
 	DirAccess.make_dir_recursive_absolute(OUTPUT)
 	preload("res://scripts/entry/game_save_session.gd").index_path = OUTPUT + "session.json"
@@ -42,6 +80,12 @@ func run() -> void:
 	AudioServer.set_bus_mute(0, true)
 	root.content_scale_size = Vector2i.ZERO
 	root.size = Vector2i(1920, 1080)
+	await check_retired_patrol()
+	if failures: quit(1); return
+	# Exercise the inverse configuration only in the historical suspension fixture.
+	preload("res://tests/fixtures/legacy_patrol.gd").enable()
+	Bounty.data.enabled = false
+	Bounty.boards[Bounty.data.board_id].commissions = []
 	var broken = await open_town()
 	var street := Patrol.board()
 	check(broken.startup_error == "告示处未登记巡护委托。", "later controllers preserve the first startup error")

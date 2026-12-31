@@ -70,7 +70,7 @@ func target_available(point_id: String) -> bool:
 		if not completed.has(prerequisite): return false
 	return true
 
-func try_start(point_id: String, current_point_id: String, stationary: bool, trigger: String = "click", first_visit := false, story_trigger := false) -> bool:
+func try_start(point_id: String, current_point_id: String, stationary: bool, trigger: String = "click", first_visit := false, story_trigger := false, direct_offer := false) -> bool:
 	if is_active() or not stationary or point_id != current_point_id:
 		return false
 	var event_id: String = registry.by_point.get(point_id, "")
@@ -108,6 +108,10 @@ func try_start(point_id: String, current_point_id: String, stationary: bool, tri
 		phase = "chest_observation"
 	if event.type == "gathering": gathering_started.emit(event_id)
 	if phase=="encounter" and event.has("offering") and offering_available.is_valid() and offering_available.call(event.offering.item_id):
+		# A story ending in immediate danger has already supplied the introduction.
+		if direct_offer:
+			_active_snapshot.direct_offer = true
+			return true
 		# Keep the resolved encounter (including its art and enemy) for the decline path.
 		_active_snapshot = MapEventRegistry.Offering.dialogue(event)
 		_active_snapshot.encounter = event
@@ -119,6 +123,13 @@ func active_event() -> Dictionary:
 	return _active_snapshot.duplicate(true) if _active_snapshot.get("id") == active_id else resolved_event(active_id)
 
 func answer_offering(state: MapLoadoutState, path: String, accepting: bool) -> String:
+	if accepting and phase=="encounter" and _active_snapshot.get("direct_offer",false):
+		var error := MapEventRegistry.Offering.give(state,_active_snapshot,path)
+		if not error.is_empty(): return error
+		_active_snapshot = MapEventRegistry.Offering.dialogue(_active_snapshot)
+		phase = "dialogue"
+		line_index = _active_snapshot.choice_line+1
+		return ""
 	if phase!="dialogue_paused" or not _active_snapshot.has("encounter"): return "当前没有待选的遭遇。"
 	if accepting:
 		var error := MapEventRegistry.Offering.give(state,_active_snapshot.encounter,path)

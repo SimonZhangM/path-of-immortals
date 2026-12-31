@@ -3,6 +3,7 @@ render_mode unshaded, blend_premul_alpha;
 
 // Wick in source pixels, flame length and radius of the original painted light.
 instance uniform vec4 wick;
+instance uniform int lamp_pass = 0; // 0 combined, 1 background only, 2 flame only
 varying flat vec4 motion;
 
 void vertex() {
@@ -29,6 +30,7 @@ void fragment() {
 	float old = (1.0-smoothstep(w*0.6,w+1.4,abs(p.x))) * smoothstep(-0.35,1.6,p.y)
 		* (1.0-smoothstep(1.16*h,1.39*h,p.y));
 	vec3 under = COLOR.rgb;
+	if (lamp_pass == 2) { old = 0.0; }
 	if (old>0.0) {
 		vec2 offset = vec2(w+1.9,0.0);
 		vec2 row = vec2(wick.x, wick.y-p.y);
@@ -57,4 +59,5 @@ void fragment() {
 	vec3 radiance = vec3(1.0,0.46,0.08)*(glow+near_glow);
 	fire += radiance*0.16;
 	COLOR = vec4(mix(under*old+radiance,fire,flame),mix(old,1.0,flame));
+	if (lamp_pass == 1) { COLOR = vec4(under*old,old); }
 }

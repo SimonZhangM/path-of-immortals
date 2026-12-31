@@ -76,6 +76,8 @@ func rebuild() -> void:
 	main_column.add_theme_constant_override("separation", 4)
 	actor_row.add_child(main_column)
 	var card := PartyMemberCard.new()
+	card.enemy_side = enemy_side
+	card.battle = manager.simulation
 	# Plaques and the unscaled portrait geometry share the existing enemy baseline.
 	# Resource bars keep their fixed origin independently of portrait geometry.
 	card.portrait_vertical_offset = 236.0 * (0.076470588 + 0.847058824) - 7.0 - 200.0
@@ -91,9 +93,10 @@ func rebuild() -> void:
 	if not enemy_side:
 		_support_anchor = actor_slot
 		_sync_supports()
-	card.add_armor_badge(enemy_side)
+	card.add_portrait_badges(members[0], T01CombatRules.rank(manager.party[0]))
 	_refresh_armor()
 	status_icons = BattleStatusIcons.new()
+	if enemy_side: status_icons.layout_direction = Control.LAYOUT_DIRECTION_RTL
 	status_icons.manager = manager
 	status_icons.show_all_for_testing = preview_all_status_icons
 	# Reserve height only: a wider icon row must not widen the resource bars.
@@ -198,6 +201,10 @@ func _layout_status_icons() -> void:
 	slot.visible = status_icons.visible
 	var extent := status_icons.get_combined_minimum_size()
 	status_icons.size = extent
+	if enemy_side:
+		# Keep the RTL grid's leading edge at the icon column as rows grow or shrink.
+		status_icons.offset_left = 0
+		status_icons.offset_right = extent.x
 	slot.custom_minimum_size.y = extent.y
 
 func _process(_delta: float) -> void:

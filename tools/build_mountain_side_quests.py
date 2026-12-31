@@ -98,7 +98,7 @@ quests[q6]['final']='deliver'
 quests[q6]['item_id']='base.map_item.family_parcel'
 quests[q6]['item_reward']={'id':'base.map_reward.shanmenwaidebaofu.parcel','item_id':'base.map_item.family_parcel','quantity':1}
 quests[q6]['completion_reward']={'id':'base.map_reward.shanmenwaidebaofu.thanks','item_id':'base.currency.spirit_stones','quantity':6}
-quests[q6]['rewards']=copy.deepcopy(base['rewards']);quests[q6]['rewards'][0]['quantity']=6
+quests[q6]['rewards']=[dict(base['rewards'][0],quantity=6), {'kind':'experience','name':'历练','quantity':20}]
 # Existing completed saves can collect the newly authored thanks without repeating delivery.
 s['reward_claim']={'location':dock,'requires':['deliver'],'completion_receipt':True,'objective':'向杜明川收下谢礼','lines':s['deliver']['lines'][-2:],'line_speakers':s['deliver']['line_speakers'][-2:],'illustration':copy.deepcopy(s['deliver']['illustration'])}
 
@@ -129,9 +129,8 @@ for lines_key,start_key in [('lines','start_line'),('shortfall_lines','shortfall
 s['snacks']['female_lines'] = snack_female
 assert set(s['snacks']['female_lines']) == {'7', '11'}
 quests[q7]['final']='snacks'
-quests[q7]['rewards']=[{'item_id':'base.currency.spirit_stone','name':'灵石','quantity':6,'icon':'res://assets/item-lingshi.webp'}]
 # Use the existing currency reward record (icon/id) rather than creating a currency.
-quests[q7]['rewards']=copy.deepcopy(base['rewards']);quests[q7]['rewards'][0]['quantity']=6
+quests[q7]['rewards']=[dict(base['rewards'][0],quantity=6), {'kind':'experience','name':'历练','quantity':10}]
 
 s=quests[q8]['scenes']
 for key,title,loc,req,goal,img in [('intro','第一段 栈桥旁的旧痕',location('qinglanshandao',26),[],'记录栈桥旁的旧刻痕',None),('explain','第二段 许伯说起旧航路',xu,['intro'],'请许长海辨认旧刻痕','8-2'),('compile','第四段 第一页与后来许多页',xu,['mine','shore'],'与许伯核对三处记录','8-4')]:
@@ -163,6 +162,7 @@ s['explain']['unmet_speakers']=[ids['主角'],ids['许长海'],ids['主角']]+s[
 quests[q8]['final']='compile'
 quests[q8]['completion_unlock']='base.story.travel.docks_unlocked'
 quests[q8]['rewards']=[{'kind':'unlock','name':'乘船资格','quantity':0,'badge_text':'预留','icon':'res://assets/item-qita-rw-shanhailiuhence.webp'}]
+quests[q8]['rewards'].append({'kind':'experience','name':'历练','quantity':50})
 quests[q8]['marks']={
  'landing':{'scene':'intro','title':'登岸记','shape':'舟弧上接向山折线','meaning':'由码头登岸转入山路。','route':['n26','n25','n23','n21','n22'],'environment':'栈桥石面、系船木桩、朝山折线','source':'许长海的近海行船经验；实地记录朝向与连路'},
  'tide':{'scene':'mine','title':'避潮记','shape':'水波上横，侧接阶状短线','meaning':'涨潮风浪时离开低岸，循阶上高路。','route':['n33','n30','n29','n27','n20'],'environment':'低岸水波朝向与上行石阶','source':'实地核对；许长海整理首卷时辨认'},

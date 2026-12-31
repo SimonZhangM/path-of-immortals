@@ -3,6 +3,7 @@ extends Node
 var map: Control
 var tracker: Control
 var markers: Node2D
+var _marker_depth: int
 var _marker_signature := ""
 var _shown := false
 var _tracking_paused := false
@@ -19,8 +20,11 @@ func _ready() -> void:
 	map.add_child(tracker)
 	markers = Node2D.new()
 	markers.name = "QuestTargetMarkers"
-	markers.z_index = map.player.z_index - 1
+	_marker_depth = map.content.get_node("Points").z_index + 1
+	markers.z_index = mini(_marker_depth, map.player.z_index)
 	map.content.add_child(markers)
+	# At equal depth draw after the road signs, then draw the player last.
+	map.content.move_child(markers, map.player.get_index())
 	tracker.hide_requested.connect(func(): set_shown(false))
 	tracker.list_requested.connect(func():
 		if available(): map.set_task_open(true))
@@ -78,8 +82,8 @@ func _set_reveal(amount: float) -> void:
 
 func sync_player_overlap(bounds: Rect2, delta: float) -> void:
 	# Street crossings can change the player's depth after the markers are built.
-	if markers.z_index != map.player.z_index - 1:
-		markers.z_index = map.player.z_index - 1
+	var depth := mini(_marker_depth, map.player.z_index)
+	if markers.z_index != depth: markers.z_index = depth
 	if not _shown or not tracker.is_visible_in_tree(): return
 	var target := 1.0
 	if tracker.get_rect().intersects(bounds):
@@ -195,11 +199,14 @@ func has_targets(entry: Dictionary) -> bool:
 func _center_on_nearest(candidates: Array) -> void:
 	candidates.sort_custom(func(a: Dictionary,b: Dictionary):
 		return map.player.position.distance_squared_to(map.travel.node_positions[a.point_id])<map.player.position.distance_squared_to(map.travel.node_positions[b.point_id]))
-	var point: Vector2 = map.travel.node_positions[candidates[0].point_id]
-	var area: Rect2 = map.map_viewport.get_rect()
-	if _shown and tracker.visible:
-		area.size.x = maxf(1,tracker.position.x-area.position.x-12*tracker.scale.x)
-	map.content.position = area.get_center()-map.map_viewport.position-point*map.content.scale
+	var id: String = candidates[0].point_id
+	var point: Vector2 = map.travel.node_positions[id]
+	for marker: Node2D in markers.get_children():
+		if marker.get_meta("point_id") == id:
+			var art := marker.get_child(0) as Control
+			point = marker.transform * art.get_rect().get_center()
+			break
+	map.content.position = map.size * 0.5 - map.map_viewport.position - point * map.content.scale
 	map._clamp_position()
 	map._end_drag()
 

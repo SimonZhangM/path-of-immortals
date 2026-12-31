@@ -27,16 +27,19 @@ func run() -> void:
 		if region == "qingshihewan":
 			var stone := "base.map.quyu.qingshihewan.point.n34"
 			check(events.by_point.get(stone) == "base.map_event.qingshihewan.chest_n34", "unscored chest still registered")
+			var north := "base.map.quyu.qingshihewan.point.n01"
+			check(events.by_point.get(north) == "base.map_event.qingshihewan.encounter_n01", "hidden north encounter still binds to its authored point")
 			authored.erase(stone)
 			check(not MapEventRegistry.new().load_files(definition.event_files, authored.keys()).is_empty(), "missing physical point rejected")
 		var closed: int = definition.get("exploration", {}).get("excluded_points", []).size()
 		var progress_only: Array = definition.get("exploration", {}).get("progress_excluded_points", [])
-		check(progress_only == (["base.map.quyu.qingshihewan.point.n34"] if region=="qingshihewan" else []), region + " progress-only exclusions")
+		var expected_exclusions := [RiverQuest.RIVER+".point.n01", RiverQuest.RIVER+".point.n34"] if region=="qingshihewan" else []
+		check(progress_only == expected_exclusions, region + " progress-only exclusions")
 		totals[entry.region_id] = totals.get(entry.region_id, 0) + layout.get_node("Points").get_child_count() - closed - progress_only.size()
 		layout.free()
 	var river := "base.map.quyu.qingshihewan"
-	var legacy := world.region_progress("base.world_region.qinglanshanlu", {river:[river+".point.n33",river+".point.n34"]})
-	check(legacy.visited==1, "sealed waterfall ledge never adds an extra visit from legacy saves")
+	var legacy := world.region_progress("base.world_region.qinglanshanlu", {river:[river+".point.n01",river+".point.n33",river+".point.n34"]})
+	check(legacy.visited==1, "hidden river branches never add visits from legacy saves")
 	for region_id: String in totals:
 		check(world.region_progress(region_id, {}).total == totals[region_id], "world counts each map once " + region_id)
 	print("REGIONAL ROUTES: %d checks, %d failures" % [checks,failures])
@@ -78,8 +81,9 @@ func check_layout(layout: Node, region: String, registered: Dictionary) -> void:
 		check(layout.get_node("Routes/R20_N12_N28").unopened, "pavilion crossing remains closed")
 		seen.erase(prefix+"n28")
 	if region == "qingshihewan":
-		check(seen.has(prefix+"n34") and not registered.has(prefix+"n34"), "waterfall ledge stays on the physical map only")
-		seen.erase(prefix+"n34")
+		for suffix in ["n01", "n34"]:
+			check(seen.has(prefix+suffix) and not registered.has(prefix+suffix), "hidden point stays on the physical map only: "+suffix)
+			seen.erase(prefix+suffix)
 	check(seen.size() == registered.size() and seen.keys().all(func(id): return registered.has(id)), region + " exploration membership")
 	match region:
 		"qinglanzong":

@@ -218,8 +218,14 @@ func _encounter_parts_error(equipped: Dictionary, boss: bool) -> String:
 func get_element(id: String) -> Dictionary:
 	return _elements.get(id, {}).duplicate(true)
 
-func get_trait(id: String) -> Dictionary:
-	return _traits.get(id, {}).duplicate(true)
+static func trait_value(skill: Dictionary, layer: int) -> int:
+	return int(skill.qi_refining_values[layer - 1]) if skill.has("qi_refining_values") else int(skill.value)
+
+func get_trait(id: String, layer := 1) -> Dictionary:
+	if layer < 1 or layer > 10: return {}
+	var skill: Dictionary = _traits.get(id, {}).duplicate(true)
+	if skill.has("qi_refining_values"): skill.value = trait_value(skill, layer)
+	return skill
 
 func register_element(raw: Dictionary) -> bool:
 	var error := _validate_identity(raw)
@@ -239,6 +245,10 @@ func register_trait(raw: Dictionary) -> bool:
 		error = "unsupported trait effect for this kind"
 	if error.is_empty() and not _positive_integer(raw.get("value")):
 		error = "trait value must be positive integer"
+	if error.is_empty() and raw.has("qi_refining_values"):
+		var values: Variant = raw.qi_refining_values
+		if not values is Array or values.size() != 10 or not values.all(_positive_integer) or values[0] != raw.value:
+			error = "trait requires ten positive layer values starting at its base value"
 	if error.is_empty() and raw.has("damage_type") and (raw.effect != "damage" or raw.damage_type not in ["斩击", "穿刺", "钝击", "法术型"]):
 		error = "invalid companion damage type"
 	var cd: Variant = raw.get("cooldown")

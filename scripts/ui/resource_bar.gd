@@ -2,6 +2,7 @@ class_name ResourceBar
 extends Range
 
 var tint := Color.WHITE
+var fill_from_right := false
 var display_ratio := 0.0
 var _surface: ColorRect
 var _paint: ShaderMaterial
@@ -13,6 +14,7 @@ func _ready() -> void:
 	_surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_paint = ShaderMaterial.new()
 	_paint.shader = preload("res://scripts/ui/resource_bar.gdshader")
+	_paint.set_shader_parameter("fill_from_right", fill_from_right)
 	_surface.material = _paint
 	add_child(_surface)
 	move_child(_surface, 0)

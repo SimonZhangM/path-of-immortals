@@ -2,6 +2,7 @@
   "default_map": "base.map.quyu.qingshihewan",
   "scenes": {
     "base.map.quyu.biluolingyuan": "res://scenes/maps/biluolingyuan.tscn",
+    "base.map.quyu.dongtian": "res://scenes/maps/dongtian.tscn",
     "base.map.quyu.qinglanzong": "res://scenes/maps/qinglanzong.tscn",
     "base.map.quyu.qingshihewan": "res://scenes/maps/qingshihewan.tscn",
     "base.map.quyu.hepandaotian": "res://scenes/maps/hepandaotian.tscn",

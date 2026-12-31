@@ -2,6 +2,9 @@ extends Control
 ## Presents the committed result. Confirmation and review are commands to the parent.
 signal review_requested
 signal confirmed
+const SuccessBloom := preload("res://scripts/presentation/breakthrough_vfx/success.gd")
+var bloom: SuccessBloom
+var seat_path := ""
 
 var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/breakthrough_results.json"))
 var canvas: Control
@@ -92,6 +95,28 @@ func _init() -> void:
 	review_art = _image(review_button)
 	confirm_art = _image(confirm_button)
 	resized.connect(_layout)
+	visibility_changed.connect(_sync_bloom,CONNECT_DEFERRED)
+
+func start_bloom() -> void:
+	if bloom != null: bloom.start()
+
+func _sync_bloom() -> void:
+	# Confirmation hides and presents the same receipt within one frame.
+	# Preserve its pose through the map fade, release on a real departure.
+	if not is_visible_in_tree():
+		_release_bloom()
+	elif title_art.visible and bloom == null:
+		_show_bloom(false,true)
+
+func _show_bloom(hold_intro: bool, settled: bool) -> void:
+	if bloom != null: return
+	bloom = SuccessBloom.new()
+	bloom.attach(artwork,title_art,seat_path,hold_intro,settled)
+
+func _release_bloom() -> void:
+	if bloom == null: return
+	bloom.release()
+	bloom = null
 
 func _image(parent: Node) -> TextureRect:
 	var image := TextureRect.new()
@@ -141,7 +166,7 @@ func _button(node_name: String, action: Callable) -> Button:
 	canvas.add_child(button)
 	return button
 
-func present(phase: String, result: Dictionary) -> void:
+func present(phase: String, result: Dictionary, gender := "male", hold_intro := false, settled := false) -> void:
 	if phase not in ["succeeded","failed"] or result.is_empty(): return
 	var succeeded := phase=="succeeded"
 	var layout: Dictionary=config.success if succeeded else config.failure
@@ -156,6 +181,12 @@ func present(phase: String, result: Dictionary) -> void:
 		_place_art(title_art,layout.title_art,Vector2.ZERO)
 		_place_art(review_art,layout.review_art,review_button.position)
 		_place_art(confirm_art,layout.confirm_art,confirm_button.position)
+		var next_seat: String = layout.seats.get(gender,layout.seats.male)
+		if seat_path != next_seat: _release_bloom()
+		seat_path = next_seat
+		_show_bloom(hold_intro,settled)
+	else:
+		_release_bloom()
 	var known := int(result.progress)>=0
 	current_value.text=String.num(float(result.progress)/100.0,2).trim_suffix(".0") if known else "—"
 	target_value.text=String.num(float(result.target)/100.0,2).trim_suffix(".0")

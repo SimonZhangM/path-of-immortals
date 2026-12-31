@@ -25,6 +25,8 @@ static func reveal_route(state: MapLoadoutState, map_id: String, exploration: Ma
 	exploration.full_routes[data.route_id] = true
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID: return "旧网待潮任务配置无效。"
 	for location: Dictionary in [data.dock,data.reef]:
 		if not MapLoadoutState.valid_map_location(location): return "旧网待潮地点无效。"
@@ -158,6 +160,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				var payment := int(data.rewards[0].quantity)
 				if not next.can_credit_stones(payment): return "灵石数值超出存档整数范围。"
 				next.spirit_stones += payment
+				CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
 				saved.completed = true
 				_finish(saved)
 		_: return "未知旧网待潮指令。"
@@ -182,5 +185,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = not saved.net_received
 	result.people = data.people.duplicate(true)
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩","image":"res://assets/map-quyu-baishacun.png"}
+	result.location = QuestTracking.location_card(data.dock.map_id,"白沙村·码头" if saved.net_received else "白沙村·近岸礁滩")
 	return result

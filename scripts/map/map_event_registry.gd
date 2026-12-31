@@ -99,6 +99,7 @@ static func _location_rect_valid(values: Variant, source_size: Vector2) -> bool:
 	return rect.size.x>0 and rect.size.y>0 and rect.position.x>=0 and rect.position.y>=0 and rect.end.x<=source_size.x and rect.end.y<=source_size.y
 
 static func is_unlocked(state: MapLoadoutState, event: Dictionary) -> bool:
+	if event.get("id","")==MountainSideQuests.DOOR_ENCOUNTER and MountainSideQuests.door_open(state): return false
 	if event.get("id","")==OldLampQuest.data.nest_event and OldLampQuest.nest_locked(state): return false
 	if Offering.peaceful(state,event): return false
 	if not RiverQuest.point_allowed(state,event.get("point_id","")): return false

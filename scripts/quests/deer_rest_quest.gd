@@ -66,6 +66,8 @@ static func battle_error() -> String:
 	return MapEventRegistry.story_battle_error(data.get("battle"), PREFIX + "battle", POINT, "base.enemy.biyetengling", true)
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(data.rewards)
+	if not xp_error.is_empty(): return xp_error
 	var battle_issue := battle_error()
 	if not battle_issue.is_empty(): return battle_issue
 	if data.get("quest_id")!=ID: return "鹿眠处任务配置无效。"
@@ -184,6 +186,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 			# add_reward restores its candidate; reacquire the normalized quest record.
 			saved = story(next)
 			saved.stage = "completed"
+			CultivationGrowth.award_experience(next.growth,QuestState.completion_experience(data.rewards))
 			saved.completed_day = WorldCalendar.current_day(next.calendar)
 			_finish(saved)
 		"fight","leave":
@@ -214,5 +217,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = stage_index<2
 	result.people = []
 	result.rewards = data.rewards.duplicate(true)
-	result.location = {"name":"叠翠峰·盘根石径","image":"res://assets/map-worldmap-suolue-diecuifeng.webp"}
+	result.location = QuestTracking.location_card(data.tree.map_id,"叠翠峰·盘根石径")
 	return result

@@ -193,13 +193,19 @@ func present() -> void:
 	map.event_state.line_index = int(saved.line)
 	if saved.reward_pending:
 		map._ensure_event_views()
+		var rewards: Array = QuestState.definition.rewards if model==QuestStory else model.data.rewards
+		var xp := QuestState.completion_experience(rewards)
+		if model==HomecomingQuest and saved.active=="rejoice":
+			map.dialogue.dismiss()
+			map.reward_dialog.present_experience(map.loadout.growth,xp)
+			return
 		var record: Dictionary = model.reward_record(map.loadout)
 		if model in [HomecomingQuest,FishingNetQuest]:
 			var event: Dictionary = _event(saved.active)
 			map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 			var handover: bool = model==FishingNetQuest and FishingNetQuest.handing_over(map.loadout)
 			if model==FishingNetQuest and saved.active=="returning" and not handover:
-				map.reward_dialog.present_completion(record,false)
+				map.reward_dialog.present_completion(record,false,map.loadout.growth,xp)
 			else:
 				map.reward_dialog.present(record,"关键物品",handover,false,not handover)
 			map.reward_dialog.card.loadout = map.loadout
@@ -209,7 +215,7 @@ func present() -> void:
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回取网"
 		else:
 			map.dialogue.dismiss()
-			map.reward_dialog.present_completion(record)
+			map.reward_dialog.present_completion(record,true,map.loadout.growth,xp)
 			if model==QuestStory and QuestState.delivery_units(map.loadout).is_empty():
 				map.reward_dialog.error_label.text = "行囊中需要苦艾叶、溪露苔各三株。备齐后再来找叶伯。"
 				map.reward_dialog.accept_button.get_node("AcceptCaption").text = "返回补药"
@@ -293,7 +299,9 @@ func accept_reward() -> void:
 		return
 	if action=="accept": map.reward_dialog.play_transfer_pick()
 	map.reward_dialog.hide()
-	if model.story(map.loadout).active.is_empty(): finish()
+	if model==HomecomingQuest and QinglanDepartureQuest.story(map.loadout).active=="mother":
+		map.qinglan_departure_controller.present()
+	elif model.story(map.loadout).active.is_empty(): finish()
 	else: present()
 
 func finish() -> void:

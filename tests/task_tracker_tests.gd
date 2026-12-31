@@ -61,7 +61,7 @@ func run() -> void:
 	map.content.position += tracker.get_global_rect().get_center() - body_center
 	await create_timer(0.22).timeout
 	check(tracker.modulate.a > 0.0 and tracker.modulate.a < 0.5 and tracker.position == open_position, "overlap fades without sliding")
-	check(controller.markers.z_index < map.player.z_index, "map targets stay behind the player")
+	check(controller.markers.z_index < map.player.z_index or (controller.markers.z_index == map.player.z_index and controller.markers.get_index() < map.player.get_index()), "map targets stay behind the player")
 	var hover := InputEventMouseMotion.new()
 	hover.position = tracker.list_button.get_global_rect().get_center()
 	root.push_input(hover,true)

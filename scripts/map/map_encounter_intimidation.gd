@@ -19,7 +19,7 @@ static func status(state: MapLoadoutState, events: MapEventState, point_id: Stri
 	var higher := BattleLoot.outranks_enemy(state, enemy)
 	return {"wins": wins, "required": REQUIRED_WINS, "higher": higher, "available": higher and wins >= REQUIRED_WINS}
 
-static func settle(state: MapLoadoutState, events: MapEventState, point_id: String, path: String) -> Dictionary:
+static func settle(state: MapLoadoutState, events: MapEventState, point_id: String, path: String, configured: Array = []) -> Dictionary:
 	# Recheck the live encounter, rank, saved victories and cooldown on execution.
 	if not status(state, events, point_id).get("available", false):
 		return {"error": "当前不满足威压条件。"}
@@ -36,6 +36,8 @@ static func settle(state: MapLoadoutState, events: MapEventState, point_id: Stri
 	next.encounter_cooldowns[event.id] = deadline
 	next.battle_rewards[receipt] = {"enemy_id": event.enemy_id, "drops": []}
 	var gains := BattleLoot.award_progression(next, enemy.get("progression_rewards", {}), BattleLoot.Victory.INTIMIDATION)
+	var deployed := BattleLoot.Roster.battle_members(next.narrative, configured) if next.board.id != "base.board.bag" else []
+	gains.companions = BattleLoot.award_companions(next, enemy.get("progression_rewards", {}), BattleLoot.Victory.INTIMIDATION, deployed)
 	# No actual combat took place to certify a flawless kill or a special timed feat.
 	MapLoadoutState.Achievements.record_battle(next, receipt, [enemy], false, 0)
 	Patrol.record_victory(next, event.id)

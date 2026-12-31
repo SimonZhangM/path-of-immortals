@@ -38,6 +38,14 @@ static func valid_record(raw: Variant) -> bool:
 	if not preload("res://scripts/quests/growth_chronicles.gd").valid_receipts(raw.get("chronicles", {})): return false
 	for key in ["flags","clues","npcs"]:
 		if not raw.get(key) is Dictionary: return false
+	# Optional map conversations store their current line, or -1 once heard.
+	var chats: Variant = raw.get("map_dialogues",{})
+	if not chats is Dictionary: return false
+	if raw.has("map_dialogue_destination"):
+		var destination: Variant = raw.map_dialogue_destination
+		if not destination is String or not destination.begins_with("base.map.") or ".point." not in destination: return false
+	for id: Variant in chats:
+		if not id is String or not id.begins_with("base.map_event.") or not WorldCalendar.integer_between(chats[id],-1,10000): return false
 	for id: Variant in raw.flags:
 		if not id is String or not id.begins_with("base.story.") or not raw.flags[id] is bool: return false
 	for id: Variant in raw.clues:

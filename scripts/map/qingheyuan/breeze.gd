@@ -72,7 +72,7 @@ const BLOSSOMS := [
 
 const CYCLE := PERIOD / RATE
 const Masks := preload("masks.gd")
-const SECTIONS := ["r31", "r19", "r06", "r07", "r20", "r28", "r25", "r13", "r15", "r16"]
+const SECTIONS := ["r31", "r19", "r06", "r07", "r10", "r20", "r28", "r25", "r13", "r15", "r16"]
 
 const Options := preload("res://scripts/settings/game_settings.gd")
 var _water: Material

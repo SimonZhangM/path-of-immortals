@@ -91,7 +91,11 @@ func run() -> void:
 	check(state.quest_tracking.ids==[HerbQuest.ID],"side quest tracked between main quests")
 	check(entry().category=="side" and entry().objectives[0].current==0 and entry().has_locked_next,"side task shows inventory requirement and future delivery")
 	check(Files.read(Slots.quick_path()).quests[HerbQuest.ID].accepted_location==HerbQuest.data.accepted_location,"quick save includes acceptance")
+	if map.dialogue.picture.visible and not map.dialogue.picture.requested_visible: await map.dialogue.picture.dismissed
+	await settle()
 	map.set_task_open(true)
+	check(map.is_task_open(),"the task list opens after the introduction fades out")
+	if not map.is_task_open(): quit(1); return
 	map.task_screen.task_list.set_category("side")
 	map.task_screen.task_list.select_task(HerbQuest.ID)
 	await settle()
@@ -181,8 +185,11 @@ func run() -> void:
 	check(not HerbQuest.command(state,directory+"missing/fail.json","accept").is_empty() and state.snapshot()==before,"failed settlement leaves herbs, stones and completion unchanged")
 	await switch_to("qingshizhen",32)
 	check(map.reward_dialog.visible and HerbQuest.story(state).reward_pending,"payment resumes after reload")
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==20,"experience shares the completion receipt")
 	await shot("side-payment")
 	await click(map.reward_dialog.accept_button)
+	check(state.growth.experience==xp_before+20,"experience commits with the original reward")
 	check(state.spirit_stones==stones+12 and HerbQuest.quantity(state)==1 and HerbQuest.story(state).completed,"real receipt consumes exactly three herbs, pays twelve stones and completes side")
 	check(entry().objectives.all(func(row): return row.completed) and entry().stage_id=="completed","completed objectives survive consumed inventory")
 	before = state.snapshot()

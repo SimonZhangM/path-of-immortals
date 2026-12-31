@@ -174,11 +174,20 @@ func prepare(registry: MapEventRegistry) -> String:
 				frame_atlas.atlas = frame_texture
 				frame_atlas.region = Rect2(crop[0], crop[1], crop[2], crop[3])
 				frame_texture = frame_atlas
-			var images: Array = []
-			for page: Dictionary in art.get("pages",[{"image":art.get("image","")}]):
-				var image_texture := load(page.image) as Texture2D
-				if image_texture == null: return "剧情场景图片无效。"
-				images.append(image_texture)
+			var images: Array[Dictionary] = []
+			for page: Dictionary in art.get("pages",[art]):
+				if not page.get("cut",false) is bool: return "剧情插图切换方式无效。"
+				var transition: Variant = page.get("transition","")
+				if transition not in ["","mirror_ripple"] or (transition!="" and (images.is_empty() or page.get("cut",false))):
+					return "剧情插图转场无效：" + event.id
+				var shot := {"cut":page.get("cut",false),"transition":transition}
+				for key in ["image","female_image"]:
+					if key=="female_image" and not page.has(key): continue
+					if not page.get(key) is String or not ResourceLoader.exists(page[key],"Texture2D"):
+						return "剧情场景图片无效：" + event.id
+					shot[key] = load(page[key]) as Texture2D
+					if shot[key]==null: return "剧情场景图片无效：" + page[key]
+				images.append(shot)
 			var slot: Array = art.image_slot
 			if frame_texture == null or not Rect2(Vector2.ZERO, frame_texture.get_size()).encloses(Rect2(slot[0], slot[1], slot[2], slot[3])):
 				return "地图事件插画窗口超出框架或图片无效。"
@@ -241,8 +250,15 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	elif not show_picture or not show_dialogue: _follow_picture_opacity = false
 	_set_body_alpha(picture.modulate.a if _follow_picture_opacity else 1.0)
 	if show_picture:
-		var target_image: Texture2D = _textures[event.id].illustration_images[maxi(0,page)]
-		picture.configure(_textures[event.id].illustration_frame, target_image, art.image_slot)
+		# The dialogue registry can be prepared before the saved identity is restored.
+		var images: Array = _textures[event.id].illustration_images
+		var shot: Dictionary = images[maxi(0,page)]
+		# Only ripple from the preceding shot. Resuming inside the new page is a normal entrance.
+		var ripple_from: Texture2D = null
+		if shot.transition=="mirror_ripple" and page>0 and line_index==int(art.pages[page].line):
+			ripple_from = _shot_texture(images[page-1])
+		var target_image := _shot_texture(shot)
+		picture.configure(_textures[event.id].illustration_frame, target_image, art.image_slot, shot.cut, ripple_from)
 		root_display.present(art.get("root_display",{}),line_index,target_image.get_size())
 	else:
 		root_display.dismiss()
@@ -250,7 +266,12 @@ func present(event: Dictionary, line: String, speaker_id: String = "", phase: St
 	show()
 	_layout()
 
-func dismiss() -> void:
+func _shot_texture(shot: Dictionary) -> Texture2D:
+	if player_status!=null and player_status.gender=="female" and shot.has("female_image"):
+		return shot.female_image
+	return shot.image
+
+func dismiss(immediate := false) -> void:
 	_clear_error()
 	_phase = ""
 	playback.suspend()
@@ -260,7 +281,7 @@ func dismiss() -> void:
 		_set_body_alpha(picture.modulate.a)
 	else:
 		for view in [background,portrait,portrait_rim,text_label,speaker_name,next_marker]: view.hide()
-	picture.dismiss()
+	picture.dismiss(immediate)
 	if not picture.visible: hide()
 
 func _set_body_alpha(alpha: float) -> void:

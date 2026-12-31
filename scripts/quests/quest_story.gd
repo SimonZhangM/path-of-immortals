@@ -7,6 +7,8 @@ const HARVEST_REMARKS := ["kuaiye_only","xilutai_only","both"]
 static var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/prologue_story.json"))
 
 static func configuration_error() -> String:
+	var xp_error := QuestState.experience_error(QuestState.definition.rewards)
+	if not xp_error.is_empty(): return xp_error
 	if data.get("quest_id")!=ID: return "任务剧情ID无效。"
 	for key in ["home","shop"]:
 		if not data.get(key) is Dictionary or not MapLoadoutState.valid_map_location(data[key]) or data[key].is_empty(): return "任务剧情地点无效。"
@@ -100,7 +102,7 @@ static func arrival(state: MapLoadoutState, map_id: String, point_id: String) ->
 	if not saved.active.is_empty():
 		return saved.active if saved.location=={"map_id":map_id,"point_id":point_id} else ""
 	# Keep the existing scene receipt, but discovery is independent of herb delivery.
-	if map_id==data.slope_map and point_id==data.waterfall_point and unfinished(state,"waterfall") and not OldLampQuest.accepted(state):
+	if map_id==data.slope_map and point_id==data.waterfall_point and unfinished(state,"waterfall") and not OldLampQuest.accepted(state) and not OldLampQuest.stone_open(state) and not QinglanDepartureQuest.arrival(state,map_id,point_id).begins_with("fox_falls"):
 		return "waterfall"
 	if state.quests[ID].counts.deliver>0: return ""
 	if map_id==data.slope_map and not saved.pending.is_empty(): return saved.pending[0]

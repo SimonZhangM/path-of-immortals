@@ -1,5 +1,5 @@
 extends "res://scripts/map/map_quest_offer_controller.gd"
-## Shared notice location selects between the one-time bounty and monthly patrol.
+## Only prepare the shared chooser if the second commission is registered.
 const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
 const MENU_ID := "base.map_event.quest.hewanchuhuan.board_selection"
 var notice_choices: HBoxContainer
@@ -18,6 +18,10 @@ func _menu_event() -> Dictionary:
 func _ready() -> void:
 	super._ready()
 	if not map.startup_error.is_empty(): return
+	signs = preload("res://scripts/map/map_quest_signs.gd").new()
+	signs.configure(map.content.get_node("Points"),map.sign_motion)
+	refresh_signs()
+	if not Patrol.enabled(): return
 	map.startup_error = Patrol.configuration_error()
 	if not map.startup_error.is_empty(): return
 	var registry := MapEventRegistry.new()
@@ -33,9 +37,6 @@ func _ready() -> void:
 	map.add_child(notice_choices)
 	map.resized.connect(_layout_choices)
 	map.dialogue.picture.layout_changed.connect(_layout_choices)
-	signs = preload("res://scripts/map/map_quest_signs.gd").new()
-	signs.configure(map.content.get_node("Points"),map.sign_motion)
-	refresh_signs()
 
 func refresh_signs() -> void:
 	if signs==null: return
@@ -45,13 +46,14 @@ func refresh_signs() -> void:
 	signs.show_task_at(points,"commission")
 
 func owns_dialogue() -> bool:
-	return map.event_state.active_id.begins_with(RiverBountyQuest.PREFIX) or map.event_state.active_id.begins_with(Patrol.PREFIX)
+	return map.event_state.active_id.begins_with(RiverBountyQuest.PREFIX) or (Patrol.enabled() and map.event_state.active_id.begins_with(Patrol.PREFIX))
 
 func try_arrival(point_id: String, clicked := false) -> bool:
-	if not map.startup_error.is_empty() or notice_choices == null: return false
+	if not map.startup_error.is_empty() or signs == null: return false
 	if map.event_state.is_active(): return owns_dialogue()
 	_offers.clear()
 	for candidate: GDScript in [RiverBountyQuest,Patrol]:
+		if candidate==Patrol and not Patrol.enabled(): continue
 		var scene: String = candidate.interaction(map.loadout,map.definition.id,point_id) if clicked else candidate.arrival(map.loadout,map.definition.id,point_id)
 		if scene=="reminder" and not OldBenchQuest.arrival(map.loadout,map.definition.id,point_id).is_empty(): continue
 		if scene.is_empty(): continue
@@ -128,7 +130,7 @@ func present() -> void:
 	map.dialogue.present(event,DialogueJournal.render_text(event.lines[saved.line],map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused" if saved.choice_pending or saved.reward_pending else "dialogue",int(saved.line))
 	if saved.reward_pending:
 		map._ensure_event_views()
-		map.reward_dialog.present_completion(model.reward_record(map.loadout),false)
+		map.reward_dialog.present_completion(model.reward_record(map.loadout),false,map.loadout.growth,QuestState.completion_experience(model.data.get("rewards",[])))
 		map.reward_dialog.card.loadout = map.loadout
 		map.reward_dialog.card.mouse_filter = Control.MOUSE_FILTER_STOP
 		if model==RiverBountyQuest:
@@ -138,7 +140,7 @@ func present() -> void:
 
 func has_street_choice() -> bool:
 	if not ChoiceStyle.can_choose(notice_choices) and not ChoiceStyle.can_choose(choices): return false
-	return map.travel.current_node_id == Patrol.board().point_id
+	return map.travel.current_node_id == model.board().point_id
 
 func handle_choice_input(event: InputEvent) -> bool:
 	if is_instance_valid(notice_choices) and notice_choices.visible:

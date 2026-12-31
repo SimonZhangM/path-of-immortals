@@ -62,6 +62,8 @@ var _base_gain: Dictionary = {}
 var _focused := true
 var _minimized := false
 var _waiting_for_focus := false
+var _windows_focus := false
+var _focus_seen_last_frame := false
 var _frame_hold: Timer
 var _owns_pause := false
 var _owns_mute := false
@@ -129,7 +131,8 @@ func _ready() -> void:
 	ensure_audio_buses()
 	if DisplayServer.get_name() != "headless":
 		get_window().min_size = MIN_WINDOW
-	if DisplayServer.get_name() == "Windows":
+	_windows_focus = DisplayServer.get_name() == "Windows"
+	if _windows_focus:
 		get_window().dpi_changed.connect(_update_window_icon, CONNECT_DEFERRED)
 		_update_window_icon()
 	if not _window_defaults_captured:
@@ -289,17 +292,39 @@ func _process(_delta: float) -> void:
 	var minimized := window.mode == Window.MODE_MINIMIZED
 	if minimized != _minimized:
 		_sync_window_mode(minimized)
-	if _waiting_for_focus and not minimized and window.has_focus():
-		# Finish the frame measured in the background before resuming gameplay.
+	if minimized: return
+	if _windows_focus:
+		_sample_window_focus(window.has_focus())
+	elif _waiting_for_focus and window.has_focus():
 		_resume_window.call_deferred()
+
+func _sample_window_focus(has_focus: bool) -> void:
+	# WM_ACTIVATE and WM_ACTIVATEAPP can arrive in different frames. Only
+	# re-arm after observing the window unfocused or receiving a real focus-in.
+	if not has_focus:
+		if _focused and not _waiting_for_focus:
+			set_application_focus(false)
+		_waiting_for_focus = true
+		_focus_seen_last_frame = false
+		return
+	if not _waiting_for_focus: return
+	# Let one foreground frame finish before releasing pause and mute. Never
+	# require a draw signal to resume: Windows may skip drawing an occluded frame.
+	if not _focus_seen_last_frame:
+		_focus_seen_last_frame = true
+		RuntimeTrace.event("window.resume_pending", {"paused": get_tree().paused, "muted": AudioServer.is_bus_mute(0)})
+		return
+	_resume_window.call_deferred()
 
 func _sync_window_mode(minimized: bool) -> void:
 	_minimized = minimized
+	_focus_seen_last_frame = false
 	_waiting_for_focus = not minimized
 	if minimized: _apply_focus(false)
 
 func _resume_window() -> void:
 	if not is_inside_tree() or not _waiting_for_focus or _minimized: return
+	if _windows_focus and not _focus_seen_last_frame: return
 	var window := get_window()
 	if window.mode != Window.MODE_MINIMIZED and window.has_focus():
 		set_application_focus(true)
@@ -492,7 +517,7 @@ func _apply_audio(values: Dictionary) -> void:
 func _notification(what: int) -> void:
 	if not is_inside_tree() or _base_gain.is_empty(): return
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT: set_application_focus(false)
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN or (_windows_focus and what == NOTIFICATION_WM_WINDOW_FOCUS_IN):
 		# Windows may send focus-in before updating the minimized flag.
 		# Sample both together before allowing the next gameplay frame.
 		if DisplayServer.get_name() == "headless":
@@ -502,6 +527,7 @@ func _notification(what: int) -> void:
 
 func set_application_focus(focused: bool) -> void:
 	_waiting_for_focus = false
+	_focus_seen_last_frame = false
 	# A focus event may precede the next mode sample. Never resume a minimized window.
 	if DisplayServer.get_name() != "headless" and is_inside_tree() and get_window().mode == Window.MODE_MINIMIZED:
 		_minimized = true
@@ -516,7 +542,10 @@ func _apply_focus(focused: bool) -> void:
 	_apply_frame_limit()
 	preload("res://scripts/entry/save_metadata.gd").set_application_focus(focused)
 	_update_focus_effects()
-	if changed: foreground_changed.emit(focused)
+	if changed:
+		if is_inside_tree():
+			RuntimeTrace.event("window.applied", {"focused": focused, "paused": get_tree().paused, "muted": AudioServer.is_bus_mute(0), "minimized": _minimized})
+		foreground_changed.emit(focused)
 
 func _update_focus_effects() -> void:
 	var tree := get_tree() if is_inside_tree() else null

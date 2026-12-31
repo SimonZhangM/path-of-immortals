@@ -4,7 +4,7 @@ signal task_selected(task_id: String)
 signal entries_changed
 const Tag = preload("res://scripts/map/map_task_category_tag.gd")
 const HARMONY = preload("res://assets/fonts/HarmonyOS_Sans_SC_Regular.ttf")
-const SORT_KEYS := ["accepted_at", "accepted_location", "updated_at"]
+const SORT_KEYS := ["accepted_at", "accepted_location", "updated_at", "story"]
 const NORMAL_FRAME := "res://assets/UI-task-mid-taskbar1.webp"
 const SELECTED_FRAME := "res://assets/UI-task-mid-taskbar2.webp"
 const COMPLETED_STAMP := "res://assets/UI-task-right-finished1.webp"
@@ -19,7 +19,9 @@ var entries: Array = []
 var category_id := "all"
 var selected_task_id := ""
 var sort_key := "accepted_at"
+var _other_sort := "accepted_at"
 var sort_button: OptionButton
+var scroll: ScrollContainer
 var rows: VBoxContainer
 var cards: Dictionary = {}
 
@@ -82,7 +84,7 @@ func _init() -> void:
 	popup.add_theme_constant_override("v_separation", 16)
 	sort_button.item_selected.connect(func(index: int): set_sort(SORT_KEYS[index]))
 	heading.add_child(sort_button)
-	var scroll := ScrollContainer.new()
+	scroll = ScrollContainer.new()
 	scroll.name = "TaskRowsScroll"
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -100,14 +102,24 @@ func _init() -> void:
 	rows.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rows.add_theme_constant_override("separation", 28)
 	frame_padding.add_child(rows)
+	rows.sort_children.connect(_reveal_selected)
 	_refresh_rows()
 
 func set_category(id: String) -> void:
+	if id!=category_id:
+		if id=="main":
+			_other_sort = sort_key
+			sort_button.add_item("按剧情顺序排列")
+			sort_key = "story"
+		elif category_id=="main":
+			sort_button.remove_item(SORT_KEYS.find("story"))
+			sort_key = _other_sort
+		sort_button.select(SORT_KEYS.find(sort_key))
 	category_id = id
 	_refresh_rows()
 
 func set_sort(key: String) -> void:
-	if not SORT_KEYS.has(key): return
+	if not SORT_KEYS.has(key) or (key=="story" and category_id!="main"): return
 	sort_key = key
 	sort_button.select(SORT_KEYS.find(key))
 	_refresh_rows()
@@ -118,7 +130,7 @@ func set_entries(value: Array) -> void:
 
 func ordered_entries() -> Array:
 	var visible_entries := entries.filter(func(entry: Dictionary): return category_id == "all" or entry.category == category_id)
-	visible_entries.sort_custom(_comes_before)
+	if sort_key!="story": visible_entries.sort_custom(_comes_before)
 	return visible_entries
 
 func _comes_before(a: Dictionary, b: Dictionary) -> bool:
@@ -153,7 +165,20 @@ func select_task(id: String, notify := true) -> void:
 	for key: String in cards:
 		cards[key].set_pressed_no_signal(key == id)
 		_refresh_card_frame(cards[key])
-	if notify: task_selected.emit(id)
+	if notify:
+		_reveal_selected()
+		task_selected.emit(id)
+
+func _reveal_selected() -> void:
+	if not cards.has(selected_task_id): return
+	# Keep the gold frame inside the clip as well as the card itself.
+	var card: Button = cards[selected_task_id]
+	var top := card.position.y
+	var bottom := top + card.size.y + 2.0 * rows.position.y
+	if top < scroll.scroll_vertical:
+		scroll.scroll_vertical = floori(top)
+	elif bottom > scroll.scroll_vertical + scroll.size.y:
+		scroll.scroll_vertical = ceili(bottom - scroll.size.y)
 
 func _build_card(entry: Dictionary) -> void:
 	var button := Button.new()

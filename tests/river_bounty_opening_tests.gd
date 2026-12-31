@@ -19,12 +19,19 @@ func run() -> void:
 	var fixture := town_fixture()
 	fixture.quests[MerchantRoadQuest.ID] = {"accepted_at":1,"updated_at":1,"accepted_location":RiverQuest.TOWN,"stage":"completed","active":"","line":0,"location":{},"reward_pending":false,"town_talk_done":true}
 	fixture.quests[Bounty.ID] = Bounty.initial()
+	# A suspended patrol choice in a pre-retirement save used to own the same street.
+	const Patrol = preload("res://scripts/quests/monthly_patrol_quest.gd")
+	fixture.growth = CultivationGrowth.initial(1)
+	var stale := Patrol.initial()
+	stale.merge({"cycle":Patrol.month(state),"active":"notice","choice_pending":true,"location":Bounty.board().duplicate()},true)
+	fixture.quests[Patrol.ID] = stale
 	for unit: String in fixture.owned_units.keys():
 		if fixture.owned_units[unit] in ["base.material.shanlang_fang","base.material.cslz_tusk"]: fixture.owned_units.erase(unit)
 	check(state.restore(fixture).is_empty() and Bounty.configuration_error().is_empty(),"unaccepted commission fixture and content valid")
 	check(MapLoadoutStore.save(state,path).is_empty(),"isolated fixture saves")
 	arrive(37)
 	check(Bounty.story(state).active=="notice","street node opens mayor conversation")
+	check(map.river_bounty_controller.notice_choices==null and Patrol.story(state)==stale,"no chooser or interruption from the retired patrol")
 	check("折角" in Bounty.event("notice").lines[0] and Bounty.event("notice").line_speakers[0]=="base.map_player.chen_yu","opening describes the mayor turning the page from player perspective")
 	map._advance_dialogue()
 	check(map.dialogue.speaker_name.text=="周秉和","mayor speaks at street entry")

@@ -1,5 +1,5 @@
 extends "res://scripts/map/map_quest_story_controller.gd"
-## Idle startup resumes only persisted dialogue; a new chapter needs a click/arrival.
+## Resume a persisted scene, including the meal and the first return from Qinghe Plain.
 var arrival_pending := false
 var route_pending: Dictionary = {}
 var route_restored := false
@@ -7,6 +7,7 @@ const ChoiceStyle = preload("res://scripts/map/map_task_choice_style.gd")
 var choices: HBoxContainer
 var fight_button: Button
 var _trial_starting := false
+var _leaving_shrine := false
 var _choice_fade: Tween
 var _showing_demo_notice := false
 var document: Control
@@ -89,8 +90,10 @@ func record_arrival(point_id: String) -> void:
 	if arrival_pending: set_process(true)
 
 func _process(delta: float) -> void:
-	# Completing main three at home merely exposes the red sign. It never chains
-	# into this chapter, including a reload on the same untouched node.
+	# Recheck the actual node after a transfer, saved arrival or battle settlement.
+	if QinglanDepartureQuest.lookback_due(map.loadout,map.definition.id,map.travel.current_node_id): arrival_pending = true
+	if not arrival_pending and map.loadout.map_previous_location.is_empty():
+		arrival_pending = QinglanDepartureQuest.arrival(map.loadout,map.definition.id,map.travel.current_node_id) in ["town_return","fox_coast","fox_vine"]
 	if QinglanDepartureQuest.story(map.loadout).active.is_empty() and not arrival_pending:
 		set_process(false)
 		return
@@ -128,14 +131,55 @@ func try_arrival(point_id: String, clicked := false) -> bool:
 		present()
 		return true
 	var scene := QinglanDepartureQuest.arrival(map.loadout,map.definition.id,point_id)
-	if scene.is_empty(): return false
+	if scene.is_empty():
+		if map.travel.mode!="idle" and not clicked: return false
+		var event := QinglanDepartureQuest.town_remark(map.loadout,point_id)
+		if event.is_empty(): return false
+		var config := QinglanDepartureQuest.data
+		var speakers := {}
+		for actor: String in event.line_speakers: speakers[actor] = config.speakers[actor]
+		event.merge({"type":"dialogue","presentation":config.presentation,"speaker_id":event.line_speakers[0],"speakers":speakers})
+		map.travel.stop_at_current_node()
+		map.mountain_side_controller._local_dialogue(event)
+		return true
+	# Passing the pharmacy on the way to another service should not start the chapter.
+	var first_farewell := scene in ["pharmacy","clinic_outing"] and not QinglanDepartureQuest.accepted(map.loadout)
+	var early_outpost: bool = point_id==QinglanDepartureQuest.data.locations.outpost.point_id and not QinglanDepartureQuest.friends_farewells_done(saved)
+	if not clicked and map.travel.mode!="idle" and (first_farewell or early_outpost):
+		arrival_pending = false
+		return false
 	arrival_pending = false
+	if scene in QinglanDepartureQuest.RETURN_SCENES or scene in ["fox_falls_known","return_plan","town_guard"]: map.travel.stop_at_current_node()
 	begin(scene)
 	return true
 
 func try_exit(point_id: String) -> bool:
+	if point_id==MountainSideQuests.GARDEN_ENTRY and QinglanDepartureQuest.awaiting_plan(map.loadout):
+		return try_arrival(point_id)
 	if not QinglanDepartureQuest.is_gate(map.definition.id,point_id): return false
 	return try_arrival(point_id)
+
+# This runs only after the ordinary exit confirmation and its lock checks.
+func begin_shrine_exit(exit: Dictionary) -> void:
+	var error := _story_command("leave_shrine","shrine_exit",exit)
+	map.exit_dialog.set_busy(false)
+	if not error.is_empty():
+		map.exit_dialog.error_label.text = error
+		return
+	map.exit_dialog.hide()
+	map._active_exit.clear()
+	present()
+
+func _cross_shrine() -> void:
+	if _leaving_shrine: return
+	_leaving_shrine = true
+	map.dialogue.dismiss()
+	var exit: Dictionary = map.exits_by_point[map.travel.current_node_id]
+	var error: String = await preload("res://scripts/map/map_transfer.gd").run(map,exit)
+	if not error.is_empty() and is_instance_valid(map):
+		_leaving_shrine = false
+		present()
+		map.dialogue.show_error(error)
 
 func record_peak_entry(event: Dictionary) -> void:
 	var before: int = QinglanDepartureQuest.story(map.loadout).visited_peaks.size()
@@ -159,6 +203,10 @@ func present() -> void:
 	var event := QinglanDepartureQuest.event(saved.active,map.loadout)
 	if saved.reward_pending:
 		map._ensure_event_views()
+		if saved.active=="letters":
+			map.dialogue.dismiss()
+			map.reward_dialog.present_experience(map.loadout.growth,QuestState.completion_experience(QinglanDepartureQuest.data.rewards))
+			return
 		map.dialogue.present(event,DialogueJournal.render_event_line(event,int(saved.line),map.loadout.narrative),event.line_speakers[saved.line],"dialogue_paused",int(saved.line))
 		map.reward_dialog.present(QinglanDepartureQuest.reward_record(map.loadout),"灵石",false,false,false)
 		map.reward_dialog.card.loadout = map.loadout
@@ -202,7 +250,12 @@ func finish() -> void:
 	route_pending.clear()
 	route_restored = false
 	set_process(false)
+	var falls: bool = map.event_state.active_id in [QinglanDepartureQuest.PREFIX+"fox_falls",QinglanDepartureQuest.PREFIX+"fox_falls_known"]
 	super.finish()
+	if falls:
+		if not map.old_lamp_controller.try_arrival(map.travel.current_node_id):
+			map._try_open_exit(map.travel.current_node_id)
+		return
 	if map.mountain_side_controller!=null and map.travel.current_node_id==QinglanDepartureQuest.data.locations.clinic.point_id and "clinic" in QinglanDepartureQuest.story(map.loadout).done:
 		map.mountain_side_controller.try_arrival(map.travel.current_node_id)
 	if QinglanDepartureQuest.is_gate(map.definition.id,map.travel.current_node_id) and "gate" in QinglanDepartureQuest.story(map.loadout).done:
@@ -225,6 +278,9 @@ func show_trial_choice() -> void:
 
 func advance() -> void:
 	if map.event_state.phase=="overnight": return
+	if QinglanDepartureQuest.crossing_shrine(map.loadout):
+		_cross_shrine()
+		return
 	if storage_notice!=null and storage_notice.visible:
 		var error := _story_command("advance")
 		if not error.is_empty():
@@ -360,7 +416,7 @@ func _spend_night() -> void:
 	dawn.tween_property(cover,"modulate:a",0.0,MapEventPicture.FADE_IN_SECONDS)
 	await dawn.finished
 	cover.queue_free()
-	if error.is_empty(): finish()
+	if error.is_empty(): present()
 	else: map.event_state.phase = "dialogue_paused"
 
 func handle_choice_input(event: InputEvent) -> bool:

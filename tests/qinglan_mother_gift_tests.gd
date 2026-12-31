@@ -41,7 +41,7 @@ func run() -> void:
 	while Departure.story(state).line<int(entry.reward_after_line):
 		map._advance_dialogue()
 	check(state.spirit_stones==37 and not Departure.story(state).reward_pending,"gift is not granted ahead of receipt")
-	check(Departure.story(state).line==19 and entry.line_speakers[19]=="base.map_player.chen_yu","receipt follows player's acceptance")
+	check(Departure.story(state).line==entry.reward_after_line and entry.line_speakers[entry.reward_after_line]=="base.map_player.chen_yu","receipt follows player's acceptance")
 	map._advance_dialogue()
 	check(Departure.story(state).reward_pending and map.reward_dialog.visible,"actual receipt shown")
 	check(map.event_state.phase=="reward" and map.dialogue.visible and not map.reward_dialog.shade.visible,"receipt retains farewell picture and dialogue")
@@ -59,11 +59,11 @@ func run() -> void:
 	check(Departure.story(state).reward_pending and map.reward_dialog.visible and state.spirit_stones==37,"pending receipt resumes after disk reload")
 	map.reward_dialog.accept_button.pressed.emit()
 	check(state.spirit_stones==237 and state.has_reward(entry.reward.id),"real accept button grants exactly 200 once")
-	check(not map.reward_dialog.visible and not Departure.story(state).reward_pending and Departure.story(state).line==20,"receipt continues mother's reassurance")
+	check(not map.reward_dialog.visible and not Departure.story(state).reward_pending and Departure.story(state).line==entry.reward_after_line+1,"receipt continues mother's reassurance")
 	var received := state.snapshot()
 	check(Departure.command(state,path,"accept").is_empty() and state.snapshot()==received,"duplicate acceptance grants nothing")
 	await switch_to("baishacun",5)
-	check(state.spirit_stones==237 and Departure.story(state).line==20 and (map.reward_dialog==null or not map.reward_dialog.visible),"received gift and dialogue cursor survive disk reload")
+	check(state.spirit_stones==237 and Departure.story(state).line==entry.reward_after_line+1 and (map.reward_dialog==null or not map.reward_dialog.visible),"received gift and dialogue cursor survive disk reload")
 	finish_departure()
 	check(Departure.story(state).done==["mother"] and not map.travel.paused and state.spirit_stones==237,"farewell finishes only after remaining dialogue")
 	check(Departure.arrival(state,Departure.data.locations.mother.map_id,Departure.data.locations.mother.point_id).is_empty(),"finished farewell does not replay")
@@ -76,7 +76,7 @@ func run() -> void:
 		old.line = index
 		check(Departure.valid(old),"legacy mother cursor accepted: "+str(index))
 		var migrated := Departure.normalized(old)
-		check(migrated.line==mini(index,15) and Departure.normalized(migrated)==migrated,"legacy mother cursor inserts gift once: "+str(index))
+		check(migrated.line==mini(index,15)+(6 if index>10 else 0) and Departure.normalized(migrated)==migrated,"legacy mother cursor inserts gift once: "+str(index))
 	old.line = 18
 	check(not Departure.valid(old),"invalid legacy mother cursor rejected")
 	old.active = ""; old.line = 0; old.location = {}; old.done = ["mother"]

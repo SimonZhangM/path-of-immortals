@@ -16,6 +16,14 @@ const FoxReturn = preload("res://scripts/quests/fox_return_quest.gd")
 const FOX := FoxReturn.ID
 const Ali = preload("res://scripts/quests/ali_spring_quest.gd")
 const SPRING := Ali.ID
+const Memories = preload("res://scripts/quests/ali_travel_memories.gd")
+const BRIDGE := "quest.main.qiaoshangfengliang"
+const BRIDGE_FINISHED := "base.story.qiaoshangfengliang.completed"
+const GARDEN_STEPS := ["platform","door","arch","court","bloom","memory","pavilion","welcome"]
+const DOOR := Ali.SHRINE+".point.n23"
+const GARDEN := "base.map.quyu.dongtian"
+const GARDEN_ENTRY := GARDEN+".point.n01"
+const DOOR_ENCOUNTER := "base.map_event.wumingjiuci.encounter_n23"
 const CLINIC_RETURN := "base.dialogue.suqinghe.story.return"
 const CLINIC_LETTER := "base.dialogue.suqinghe.story.letter"
 const AMAO_RETURN := "base.story.suqinghe.amao_return"
@@ -24,14 +32,14 @@ const MEAL_VISIT := "base.story.mother.meal_this_visit"
 const CHARACTERS := [QINGHE,YUNSHU,BOAT]
 const QINGHE_MET := "base.story.suqinghe.met_after_return"
 const REVISIT := {QINGHE:"clinic_choice",YUNSHU:"counter_choice"}
-const IDS := [PARCEL,NAME,MARKS,PRESCRIPTION,QINGHE,YUNSHU,GRAIN,SHEN,BOAT,CHESS,FOX,SPRING]
+const IDS := [PARCEL,NAME,MARKS,PRESCRIPTION,QINGHE,YUNSHU,GRAIN,SHEN,BOAT,CHESS,FOX,SPRING,BRIDGE]
 const PREFIX := "base.map_event.quest.mountain_sides."
 const XU_KNOWN := "base.story.xuchanghai.name_known"
 static var data: Dictionary = _load_data()
 
 static func _load_data() -> Dictionary:
 	var result: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/mountain_side_stories.json"))
-	for file in ["character_outings","grain_for_flowers","shen_visit","yunshu_boat","mother_chess","qinghe_prescription","fox_return"]:
+	for file in ["character_outings","grain_for_flowers","shen_visit","yunshu_boat","mother_chess","qinghe_prescription","fox_return","bridge_breeze"]:
 		var extra: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests/"+file+".json"))
 		result.quests.merge(extra.quests)
 		result.speakers.merge(extra.speakers)
@@ -48,8 +56,17 @@ static func story(state: MapLoadoutState, id: String) -> Dictionary:
 static func _mark_interpreted(mark: String, done: Array) -> bool:
 	return ("explain" if mark=="landing" else "compile") in done
 
+# In the four-stop prototype N04 could bloom before the two walk-up scenes existed.
+static func _garden_progress(raw: Dictionary) -> Dictionary:
+	if (raw.get("done")==["platform","door"] and raw.get("active")=="bloom") or raw.get("done")==["platform","door","bloom"]:
+		var restored := raw.duplicate(true)
+		restored.done.insert(2,"arch")
+		restored.done.insert(3,"court")
+		return restored
+	return raw
+
 static func normalized(raw: Dictionary, id: String = "") -> Dictionary:
-	var result := raw.duplicate(true)
+	var result := (_garden_progress(raw) if id==BRIDGE else raw).duplicate(true)
 	result.sponsored_transfers = result.get("sponsored_transfers", [])
 	for key: String in ["variant","deferred","outing_started"]: result[key] = result.get(key,initial()[key])
 	for key in ["line","accepted_at","updated_at"]: result[key] = int(result[key])
@@ -77,13 +94,23 @@ static func valid(id: String, raw: Variant) -> bool:
 		if not WorldCalendar.integer_between(raw.get(key),0,1000 if key=="line" else WorldCalendar.MAX_DAY): return false
 	if not raw.get("location") is Dictionary or not raw.get("records") is Dictionary: return false
 	var def: Dictionary = data.quests[id]
+	if raw.has("memories") and not Memories.valid(def.scenes.get(raw.active,{}),raw.memories): return false
 	var variant: Variant = raw.get("variant", "")
 	if not variant is String or not raw.get("deferred",false) is bool or not raw.get("outing_started",false) is bool: return false
 	if id==FOX and not FoxReturn.valid(raw,def): return false
 	if id==SPRING and not Ali.valid(raw,def): return false
+	if id==BRIDGE:
+		raw = _garden_progress(raw)
+		if raw.done!=GARDEN_STEPS.slice(0,raw.done.size()): return false
+		if not raw.active.is_empty() and (raw.done.size()>=GARDEN_STEPS.size() or raw.active!=GARDEN_STEPS[raw.done.size()]): return false
+		if raw.accepted_location.is_empty()!=raw.done.is_empty(): return false
+		if raw.has("returned") and (raw.returned!=true or "door" not in raw.done): return false
+		if raw.has("approaching_crest"):
+			if raw.approaching_crest!=true or raw.active!="arch" or raw.location!=_start_location(def.scenes.arch): return false
+			if raw.line!=def.scenes.arch.arch_route.crest_line: return false
 	if id not in CHARACTERS and id not in [GRAIN,SHEN,PRESCRIPTION,FOX,SPRING]:
 		if raw.get("deferred",false) or raw.get("outing_started",false): return false
-		if not variant.is_empty() and (id!=MARKS or raw.active!="compile"): return false
+		if not variant.is_empty() and id!=BRIDGE and (id!=MARKS or raw.active!="compile"): return false
 	if not variant.is_empty() and not def.scenes.get(raw.active,{}).get("variants",{}).has(variant): return false
 	if id not in [FOX,SPRING] and raw.get("deferred",false) and (raw.active!="invite" or raw.get("outing_started",false)): return false
 	if id==CHESS and (raw.done.is_empty() and raw.active.is_empty())!=raw.accepted_location.is_empty(): return false
@@ -122,7 +149,8 @@ static func valid(id: String, raw: Variant) -> bool:
 		if not def.scenes.has(step) or not def.scenes[step].has("shortfall_lines"): return false
 		sponsored_seen[step] = true
 	if raw.accepted_location not in ["",def.accepted_location] and raw.accepted_location not in def.get("legacy_accepted_locations",[]): return false
-	if raw.accepted_location.is_empty() and (not raw.done.is_empty() or not raw.transfers.is_empty() or not raw.active.is_empty()): return false
+	var before_acceptance: bool = id==BRIDGE and raw.active=="platform"
+	if raw.accepted_location.is_empty() and not before_acceptance and (not raw.done.is_empty() or not raw.transfers.is_empty() or not raw.active.is_empty()): return false
 	var seen := {}
 	for step: Variant in raw.done:
 		if not step is String or not def.scenes.has(step) or seen.has(step): return false
@@ -148,9 +176,11 @@ static func valid(id: String, raw: Variant) -> bool:
 	if raw.active.is_empty(): return raw.line==0 and raw.location.is_empty() and not raw.reward_pending and not raw.unmet
 	if not def.scenes.has(raw.active) or raw.active in raw.done: return false
 	var scene: Dictionary = def.scenes[raw.active]
-	if raw.location!=scene.location and raw.location not in scene.get("legacy_locations", []): return false
+	# Old arch saves were made at the west end. Finish those in place.
+	if raw.location!=scene.location and raw.location!=_start_location(scene) and raw.location not in scene.get("legacy_locations", []): return false
 	if raw.unmet and not scene.has("unmet_lines"): return false
 	var current := event(id,raw.active,raw.unmet,raw.active in sponsored,variant)
+	Memories.apply(current,raw.get("memories",[]))
 	if id==FOX and raw.active=="settle": FoxReturn.settlement(current,def,raw)
 	if id==SPRING: Ali.adapt(current,raw)
 	var count: int = current.lines.size()
@@ -174,6 +204,12 @@ static func _boat_prerequisites(quests: Dictionary) -> bool:
 	return "registration" in chapter and "residence" in chapter and "return" in quests.get(YUNSHU,{}).get("done",[])
 
 static func valid_companions(quests: Dictionary) -> bool:
+	var bridge: Dictionary = quests.get(BRIDGE,{})
+	var departure: Dictionary = quests.get(QinglanDepartureQuest.ID,{})
+	if departure.get("active")=="return_plan" or "return_plan" in departure.get("done",[]):
+		if "welcome" not in bridge.get("done",[]): return false
+	if not bridge.get("active","").is_empty() or not bridge.get("done",[]).is_empty():
+		if "return" not in quests.get(SPRING,{}).get("done",[]): return false
 	if not quests.get(PRESCRIPTION,{}).get("accepted_location","").is_empty() and quests.get(MerchantRoadQuest.ID,{}).get("stage")!="completed": return false
 	if quests.get(QINGHE,{}).get("variant")=="empty_cart" and "followup" not in quests.get(PRESCRIPTION,{}).get("done",[]): return false
 	if not quests.get(CHESS,{}).get("accepted_location","").is_empty() and "residence" not in quests.get(QinglanDepartureQuest.ID,{}).get("done",[]): return false
@@ -212,18 +248,54 @@ static func configuration_error() -> String:
 			if not options is Dictionary: return "重访选项配置无效。"
 			for field in ["prompt","visit","resume"]:
 				if not options.get(field) is String or options[field].strip_edges().is_empty(): return "重访选项缺少文字。"
-		if not def.scenes.has(def.final): return "支线缺少结尾。"
+		if def.final=="" and def.has("next_objective"):
+			for target: Dictionary in def.next_objective.targets:
+				if target.is_empty() or not MapLoadoutState.valid_map_location(target): return "后续任务地点无效。"
+		elif not def.scenes.has(def.final): return "支线缺少结尾。"
+		if id==BRIDGE:
+			if def.final!=GARDEN_STEPS.back() or def.scenes.keys()!=GARDEN_STEPS: return "洞天场次或结尾无效。"
+			var route: Variant = def.scenes.arch.get("arch_route")
+			if not route is Dictionary or route.get("route_id")!=GARDEN+".route.r01": return "洞天拱桥路线无效。"
+			if typeof(route.get("steps"))!=TYPE_FLOAT or typeof(route.get("crest"))!=TYPE_FLOAT or not (0.0<route.steps and route.steps<route.crest and route.crest<1.0):
+				return "拱桥对白应依次停在石阶和桥心。"
+			if not WorldCalendar.integer_between(route.get("crest_line"),1,def.scenes.arch.lines.size()-1): return "桥心对白起句无效。"
+			var bloom: Dictionary = def.scenes.get("bloom",{})
+			var revival: Dictionary = def.get("revival",{})
+			if bloom.get("location",{}).get("map_id")!=GARDEN or bloom.get("lines",[]).size()!=bloom.get("line_speakers",[]).size():
+				return "洞天复苏缺少地点或对白。"
+			if not WorldCalendar.integer_between(bloom.get("revival_after_line"),0,bloom.get("lines",[]).size()-2) or bloom.line_speakers[bloom.revival_after_line]!="base.npc.ali":
+				return "洞天复苏需要接在阿璃说完话之后。"
+			if not revival.get("texture") is String or not ResourceLoader.exists(revival.texture,"Texture2D") or not revival.get("world_card") is Dictionary:
+				return "洞天复苏底图或地点信息无效。"
+			if not revival.world_card.get("picture") is String or not ResourceLoader.exists(revival.world_card.picture,"Texture2D"):
+				return "洞天复苏缩略图无效。"
+			var water: Variant = def.get("water_stage")
+			if not water is Dictionary or not water.get("title_image") is String or not ResourceLoader.exists(water.title_image,"Texture2D"):
+				return "洞天水灵气吊牌无效。"
+			if water.has("after_scene"):
+				var gate: Variant = water.after_scene
+				if not gate is Dictionary or not gate.get("quest_id") is String or not gate.get("scene") is String or gate.quest_id.is_empty() or gate.scene.is_empty():
+					return "洞天水灵气阶段缺少剧情条件。"
+				var card: Variant = water.get("world_card")
+				if not card is Dictionary or not card.get("phrase") is String or not card.get("description") is String:
+					return "洞天水灵气阶段缺少世界地图介绍。"
+				for path: Variant in [water.get("texture"),card.get("picture")]:
+					if not path is String or not ResourceLoader.exists(path,"Texture2D"):
+						return "洞天水灵气底图和缩略图须同时配置。"
+			for field in ["duration","feather"]:
+				if typeof(revival.get(field)) not in [TYPE_INT,TYPE_FLOAT] or revival[field]<=0: return "洞天复苏渐变参数无效。"
 		if id==PRESCRIPTION and not WorldCalendar.integer_between(def.get("delay_days"),1,WorldCalendar.MAX_DAY): return "医馆开场日期无效。"
-		var has_experience := false
-		for grant: Dictionary in def.rewards:
-			if grant.get("kind")!="experience": continue
-			if has_experience or not WorldCalendar.integer_between(grant.get("quantity"),1,CultivationGrowth.MAX_EXPERIENCE): return "任务历练奖励重复或数量无效。"
-			has_experience = true
+		var xp_error := QuestState.experience_error(def.rewards)
+		if not xp_error.is_empty(): return xp_error
 		if def.has("completion_reward"):
 			var reward: Dictionary = def.completion_reward
 			if not str(reward.get("id","")).begins_with("base.map_reward.") or reward.get("item_id")!=MapGatheringRewards.SPIRIT_STONE_ID or not WorldCalendar.integer_between(reward.get("quantity"),1,10000): return "支线完成谢礼配置无效。"
 		for key: String in def.scenes:
 			var scene: Dictionary = def.scenes[key]
+			if scene.has("line_audio"):
+				var cue: Variant = scene.line_audio
+				if not cue is Dictionary or not WorldCalendar.integer_between(cue.get("line"),1,scene.lines.size()-1): return "支线音效触发句无效。"
+				if not cue.get("file") is String or not ResourceLoader.exists(cue.file,"AudioStreamWAV") or typeof(cue.get("gain_db")) not in [TYPE_INT,TYPE_FLOAT]: return "支线对白音效配置无效。"
 			if scene.has("continues_to"):
 				if not def.scenes.has(scene.continues_to) or def.scenes[scene.continues_to].location!=scene.location or key not in def.scenes[scene.continues_to].requires: return "连续剧情配置无效。"
 			if scene.has("agree_scene"):
@@ -252,6 +324,8 @@ static func configuration_error() -> String:
 				if alternate.line_speakers.size()!=alternate.lines.size(): return "人物对白与说话人数量不匹配。"
 				for i in alternate.lines.size():
 					if alternate.lines[i].is_empty() or not data.speakers.has(alternate.line_speakers[i]): return "支线分支说话人无效。"
+			var memory_error := Memories.configuration_error(scene,data.speakers)
+			if not memory_error.is_empty(): return memory_error
 			if not MapLoadoutState.valid_map_location(scene.location) or scene.location.is_empty(): return "支线地点无效。"
 			for req: String in scene.requires:
 				if not def.scenes.has(req): return "支线前置无效。"
@@ -264,6 +338,11 @@ static func configuration_error() -> String:
 					if ev.lines[i].is_empty() or not data.speakers.has(ev.line_speakers[i]): return "支线说话人无效。"
 			if scene.has("transfer"):
 				if scene.transfer.kind not in ["grant_item","take_item","grant_coins","spend_coins"] or not WorldCalendar.integer_between(scene.transfer.line,0,scene.lines.size()-1): return "支线交付配置无效。"
+			if id==SPRING and key=="spring":
+				if not scene.has("transfer") or not WorldCalendar.integer_between(scene.get("jade_fall_line"),1,int(scene.transfer.line)-1):
+					return "碧灵玉落入阿璃掌心的对白位置无效。"
+				if not WorldCalendar.integer_between(scene.get("array_lift_line"),int(scene.transfer.line)+2,scene.lines.size()-2):
+					return "碧灵玉再次引动古阵的对白位置无效。"
 			if scene.has("shortfall_lines"):
 				if scene.get("transfer",{}).get("kind") != "spend_coins": return "请客分支必须对应灵石付款。"
 				if not scene.shortfall_lines is Array or not scene.get("shortfall_speakers") is Array: return "请客分支对白必须为数组。"
@@ -276,7 +355,9 @@ static func configuration_error() -> String:
 
 static func accepted(state: MapLoadoutState, id: String) -> bool:
 	# A conversation at home leaves a completed memory, never a travel objective.
-	if id==SPRING: return Ali.Roster.human(state.narrative)
+	if id==SPRING:
+		var progress := story(state,id)
+		return Ali.Roster.transformed(state.narrative) or (progress.active=="form" and progress.line>=data.quests[id].scenes.form.reveal_line)
 	if id==CHESS: return completed(state,id)
 	if id==BOAT: return story(state,id).outing_started
 	if id in [GRAIN,SHEN,PRESCRIPTION,FOX]: return "invite" in story(state,id).done
@@ -285,10 +366,73 @@ static func accepted(state: MapLoadoutState, id: String) -> bool:
 static func completed(state: MapLoadoutState, id: String) -> bool:
 	return data.quests[id].final in story(state,id).done
 
+static func door_open(state: MapLoadoutState) -> bool:
+	return "door" in state.quests.get(BRIDGE,{}).get("done",[])
+
+static func garden_revived(state: MapLoadoutState) -> bool:
+	return _garden_revived(state.quests)
+
+static func _garden_revived(quests: Variant) -> bool:
+	# The save browser can supply an unvalidated legacy record.
+	if not quests is Dictionary or not quests.get(BRIDGE) is Dictionary: return false
+	var saved: Dictionary = quests[BRIDGE]
+	if saved.get("done") is Array and "bloom" in saved.done: return true
+	return saved.get("active")=="bloom" and typeof(saved.get("line")) in [TYPE_INT,TYPE_FLOAT] and saved.line>data.quests[BRIDGE].scenes.bloom.revival_after_line
+
+static func garden_stage(quests: Variant) -> Dictionary:
+	if not _garden_revived(quests): return {}
+	var garden: Dictionary = data.quests[BRIDGE]
+	# Merely importing water artwork must never advance the story.
+	var water: Dictionary = garden.water_stage
+	if water.get("after_scene") is Dictionary and water.has("texture") and water.get("world_card") is Dictionary:
+		var gate: Dictionary = water.after_scene
+		var progress: Variant = quests.get(gate.get("quest_id",""))
+		if progress is Dictionary and progress.get("done") is Array and gate.get("scene") in progress.done:
+			return water
+	return garden.revival
+
+static func garden_card(quests: Variant) -> Dictionary:
+	return garden_stage(quests).get("world_card",{})
+
+static func garden_target(state: MapLoadoutState) -> String:
+	if not door_open(state) or completed(state,BRIDGE): return ""
+	var next: String = GARDEN_STEPS[story(state,BRIDGE).done.size()]
+	return data.quests[BRIDGE].scenes[next].location.point_id
+
+# Navigation still leads to N02. A route conversation belongs to the last
+# node actually visited, so neither stop reveals the road beyond the bridge.
+static func _start_location(scene: Dictionary) -> Dictionary:
+	if scene.has("arch_route"): return {"map_id":GARDEN,"point_id":GARDEN_ENTRY}
+	return scene.location
+
+static func crossing_door(state: MapLoadoutState) -> bool:
+	var saved := story(state,BRIDGE)
+	return saved.active=="door" and saved.line==data.quests[BRIDGE].scenes.door.lines.size()-1
+
+static func door_trip_allowed(state: MapLoadoutState, from: String, to: String) -> bool:
+	if state.map_location.get("point_id")!=from: return false
+	if from==GARDEN_ENTRY: return to==DOOR and door_open(state)
+	return from==DOOR and to==GARDEN_ENTRY and (crossing_door(state) or story(state,BRIDGE).get("returned",false))
+
+# Only mutate the staged destination. The saved last line remains retryable until commit_arrival.
+static func land_at_door(state: MapLoadoutState) -> String:
+	var saved := story(state,BRIDGE)
+	match state.map_location.get("point_id"):
+		GARDEN_ENTRY:
+			if crossing_door(state):
+				_finish(state,BRIDGE)
+				saved.updated_at = WorldCalendar.current_day(state.calendar)
+			elif not saved.get("returned",false): return "石门尚未开启。"
+			elif completed(state,BRIDGE): Ali.Roster.enter_garden(state.narrative)
+		DOOR:
+			if not door_open(state): return "尚未穿过石门。"
+			Ali.Roster.leave_garden(state.narrative)
+			saved.returned = true
+		_: return "石门落点与剧情不符。"
+	return ""
+
 static func completion_experience(id: String) -> int:
-	for grant: Dictionary in data.quests[id].rewards:
-		if grant.get("kind")=="experience": return int(grant.quantity)
-	return 0
+	return QuestState.completion_experience(data.quests[id].rewards)
 
 static func dock_travel_unlocked(state: MapLoadoutState) -> bool:
 	# Completion is authoritative, including saves made before the benefit existed.
@@ -298,6 +442,7 @@ static func available(state: MapLoadoutState, id: String) -> bool:
 	if accepted(state,id): return true
 	if id==NAME and outing_blocked(state,NAME): return false
 	match data.quests[id].gate:
+		"after_ali_return": return completed(state,SPRING)
 		"ali_at_pool": return Ali.Roster.joined(state.narrative,Ali.Roster.FOX)
 		FoxReturn.GATE: return FoxReturn.unlocked(state.growth)
 		"settled_home":
@@ -362,6 +507,7 @@ static func choosing(state: MapLoadoutState, id: String) -> bool:
 
 static func _variant(state: MapLoadoutState, id: String, key: String) -> String:
 	var variants: Dictionary = data.quests[id].scenes[key].get("variants",{})
+	if id==BRIDGE and key=="door" and RiverQuest.done(state,"stone_door"): return "pushed"
 	if id==PRESCRIPTION and key=="report" and WorldCalendar.current_day(state.calendar)>story(state,id).updated_at: return "late"
 	if id==QINGHE and key=="invite" and completed(state,PRESCRIPTION): return "empty_cart"
 	if id==BOAT and key=="bridge":
@@ -396,6 +542,7 @@ static func scene_ready(state: MapLoadoutState, id: String, key: String) -> bool
 	var saved := story(state,id)
 	if key in saved.done or not available(state,id): return false
 	if id==SPRING: return Ali.ready(state,key)
+	if id==BRIDGE and key=="door" and not MapEventRegistry.story_allowed(state,DOOR): return false
 	if id==PRESCRIPTION and key!="shop":
 		if RiverQuest.doctor_away(state) or outing_away(state,QINGHE) or not _clinic_reunion_clear(state): return false
 		if key=="followup" and not _followup_due(state): return false
@@ -470,6 +617,7 @@ static func interaction(state: MapLoadoutState, map_id: String, point: String, c
 		for key: String in data.quests[id].scenes:
 			var scene: Dictionary = data.quests[id].scenes[key]
 			if id==SPRING and key=="shadow": continue # Only the R39 checkpoint starts this scene.
+			if scene.has("arch_route"): continue # The west end is a destination, not a trigger.
 			if scene.location!=loc or scene.get("topic_only",false) or (not clicked and (scene.get("optional",false) or scene.get("manual",false))): continue
 			if scene_ready(state,id,key): return {"id":id,"scene":key}
 	return {}
@@ -477,7 +625,7 @@ static func interaction(state: MapLoadoutState, map_id: String, point: String, c
 static func marker_points(state: MapLoadoutState, map_id: String) -> Array[String]:
 	var points: Array[String] = []
 	for id: String in IDS:
-		if id==CHESS: continue
+		if id in [CHESS,BRIDGE]: continue
 		if id==SPRING:
 			if map_id==Ali.MAP:
 				var target := Ali.target(state)
@@ -530,12 +678,15 @@ static func event(id: String, key: String, unmet := false, sponsored := false, v
 # A failed first write may show the intended opening, never an unrelated default.
 static func opening_event(state: MapLoadoutState, id: String, key: String) -> Dictionary:
 	var scene: Dictionary = data.quests[id].scenes.get(key,{})
-	if scene.is_empty() or not story(state,id).active.is_empty() or state.map_location!=scene.location or not scene_ready(state,id,key): return {}
-	return event(id,key,scene.has("unmet_lines") and not xu_known(state),false,_variant(state,id,key))
+	if scene.is_empty() or not story(state,id).active.is_empty() or state.map_location!=_start_location(scene) or not scene_ready(state,id,key): return {}
+	var result := event(id,key,scene.has("unmet_lines") and not xu_known(state),false,_variant(state,id,key))
+	Memories.apply(result,Memories.select(scene,state.narrative))
+	return result
 
 static func current_event(state: MapLoadoutState, id: String) -> Dictionary:
 	var saved := story(state,id)
 	var result := event(id,saved.active,saved.unmet,saved.active in saved.sponsored_transfers,saved.variant)
+	Memories.apply(result,saved.get("memories",[]))
 	if id==FOX and saved.active=="settle": FoxReturn.settlement(result,data.quests[id],saved)
 	if id==SPRING: Ali.adapt(result,saved,state)
 	if id==SHEN and saved.get("uses_notes",false):
@@ -581,11 +732,24 @@ static func reward_record(state: MapLoadoutState, id: String) -> Dictionary:
 static func _finish(state: MapLoadoutState, id: String) -> void:
 	var saved := story(state,id)
 	var key: String = saved.active
+	if id==BRIDGE and key=="platform":
+		saved.accepted_location = data.quests[id].accepted_location
+		saved.accepted_at = WorldCalendar.current_day(state.calendar)
+	if id==BRIDGE and key==data.quests[id].final:
+		DialogueConditions.apply_facts(state.narrative,[BRIDGE_FINISHED])
 	# Only a confirmed ending credits experience and recruits in the same save.
 	if key==data.quests[id].final and key not in saved.done:
 		CultivationGrowth.award_experience(state.growth,completion_experience(id))
-		if id==FOX: FoxReturn.Roster.recruit(state.narrative,data.quests[id].companion_id)
+		if id==FOX:
+			FoxReturn.Roster.recruit(state.narrative,data.quests[id].companion_id)
+			state.companion_growth = MapLoadoutState.CompanionGrowth.normalized(state.companion_growth, state.narrative)
 	saved.done.append(key)
+	if id==FOX and key=="home" and QinglanDepartureQuest.before_transformation(state):
+		# Persist the post-recruitment dialogue together with the party and XP.
+		var journey := QinglanDepartureQuest.story(state)
+		journey.active = "fox_basket"
+		journey.location = state.map_location.duplicate()
+		journey.updated_at = WorldCalendar.current_day(state.calendar)
 	if id==MARKS:
 		for mark: String in data.quests[id].marks:
 			if data.quests[id].marks[mark].scene==key:
@@ -603,6 +767,7 @@ static func _finish(state: MapLoadoutState, id: String) -> void:
 	saved.reward_pending = false
 	saved.unmet = false
 	saved.variant = ""
+	saved.erase("memories")
 	saved.deferred = false
 
 static func command(state: MapLoadoutState, path: String, id: String, action: String, key := "", departure := {}) -> String:
@@ -616,7 +781,10 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 	var finishing_scene: String = saved.active
 	if (id==NAME or id in CHARACTERS) and outing_blocked(next,id):
 		return "请先结束这次同行。"
-	if action=="begin":
+	if action=="begin" and id==BRIDGE and key=="arch" and saved.has("approaching_crest"):
+		if next.map_location!=saved.location: return "请回到拱桥继续。"
+		saved.erase("approaching_crest")
+	elif action=="begin":
 		if not saved.active.is_empty():
 			if saved.active!=key or saved.location!=next.map_location: return "请先完成当前对白。"
 			if not saved.deferred: return ""
@@ -628,17 +796,20 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 					saved.line = 0
 			if id in [GRAIN,BOAT,PRESCRIPTION]: saved.variant = "again"
 			if id==SHEN: saved.variant = "later" if saved.variant in ["again","later"] else "again"
-		if not def.scenes.has(key) or next.map_location!=def.scenes[key].location or not scene_ready(next,id,key): return "当前地点或进度不能开始这段对白。"
+		if not def.scenes.has(key) or next.map_location!=_start_location(def.scenes[key]) or not scene_ready(next,id,key): return "当前地点或进度不能开始这段对白。"
 		saved.active = key
 		saved.location = next.map_location.duplicate(true)
 		saved.unmet = def.scenes[key].has("unmet_lines") and not xu_known(next)
-		if finishing_scene.is_empty(): saved.variant = _variant(next,id,key)
+		if finishing_scene.is_empty():
+			saved.variant = _variant(next,id,key)
+			var memories := Memories.select(def.scenes[key],next.narrative)
+			if not memories.is_empty(): saved.memories = memories
 		if id==SPRING and key=="shadow":
 			if departure.is_empty(): return "请从潭心青石往回走。"
 			saved.departure = Ali.departure_delta(state,departure)
 		if id==SPRING and key=="array" and saved.line==0 and next.narrative.flags.get(Ali.SEEN,false):
 			saved.line = 1
-		if saved.accepted_location.is_empty():
+		if saved.accepted_location.is_empty() and not (id==BRIDGE and key=="platform"):
 			saved.accepted_location = def.accepted_location
 			saved.accepted_at = WorldCalendar.current_day(next.calendar)
 	elif action=="reply":
@@ -683,6 +854,8 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 		var scene: Dictionary = current_event(next,id)
 		var transfer: Dictionary = scene.get("transfer",{})
 		if action=="advance":
+			if id==BRIDGE and crossing_door(next): return "请与阿璃一起穿过石门。"
+			if id==BRIDGE and saved.has("approaching_crest"): return "请先走到桥心。"
 			if saved.line==scene.get("reply_line",-1): return "请先接话。"
 			if saved.deferred or choosing(next,id): return "请先回应邀约。"
 			if saved.reward_pending: return ""
@@ -695,6 +868,8 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 				saved.reward_pending = true
 			elif saved.line+1<scene.lines.size():
 				saved.line += 1
+				if scene.has("arch_route") and saved.location.point_id==GARDEN_ENTRY and saved.line==scene.arch_route.crest_line:
+					saved.approaching_crest = true
 			elif completion_offer(id,saved,scene):
 				if def.has("completion_reward") and not next.can_credit_stones(int(def.completion_reward.quantity)): return "灵石数额超出存档可记录的范围。"
 				saved.reward_pending = true
@@ -738,6 +913,8 @@ static func command(state: MapLoadoutState, path: String, id: String, action: St
 	if id!=SHEN or not completed(state,id):
 		story(next,id).updated_at = WorldCalendar.current_day(next.calendar)
 	# Reject impossible transitions before either working save or quick save is replaced.
+	if id in [BRIDGE,FOX,SPRING] and accepted(next,id) and not accepted(state,id) and QinglanDepartureQuest.ID not in state.quest_tracking.ids:
+		next.quest_tracking = {"ids":[id],"shown":true}
 	if not valid(id,story(next,id)) or not valid_companions(next.quests): return "任务进度无效，原存档已保留。"
 	if id==QINGHE and "registration" in QinglanDepartureQuest.story(next).done:
 		DialogueConditions.apply_facts(next.narrative,[QINGHE_MET])
@@ -793,14 +970,21 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 			if id==FOX and key=="settle" and not FoxReturn.payment_visible(saved,def):
 				result.has_locked_next = true
 				continue
-			if key not in saved.done and not scene_ready(state,id,key):
+			if key not in saved.done and not (id==BRIDGE and key=="door") and not scene_ready(state,id,key):
 				result.has_locked_next = true
 				continue
-			var row := {"id":key,"text":scene.objective,"completed":key in saved.done,"show_count":false,"targets":[] if id in [SHEN,CHESS] else [scene.location.duplicate(true)]}
+			var done: bool = key in saved.done
+			if id==BRIDGE and key=="bloom": done = "memory" in saved.done
+			var row := {"id":key,"text":scene.objective,"completed":done,"show_count":false,"targets":[] if id in [SHEN,CHESS] else [scene.location.duplicate(true)]}
 			if scene.get("story_target",false): row.targets[0].story_target = true
 			if id==MARKS and key=="intro" and saved.records.size()==3: row.illustration = def.record_art.notes
 			if id==MARKS and key=="compile" and key in saved.done: row.illustration = def.record_art.journal
 			result.objectives.append(row)
+		if id==BRIDGE and door_open(state):
+			result.summary = def.revived_summary if garden_revived(state) else def.garden_summary
+			if "memory" in saved.done: result.summary = def.pavilion_summary
+			if "pavilion" in saved.done: result.summary = def.welcome_summary
+			if completed(state,id): result.summary = result.introductions.completed
 		if id==PRESCRIPTION and "shop" in saved.done and not completed(state,id):
 			var waiting := ""
 			if "report" in saved.done and not _followup_due(state): waiting = def.waiting_text
@@ -829,7 +1013,7 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 			var pending: Array[String] = []
 			for row: Dictionary in result.objectives:
 				if not row.completed: pending.append(row.text)
-			var intro: String = def.summary
+			var intro: String = result.summary if id==BRIDGE else def.summary
 			if id==FOX and ("settle" in saved.done or saved.deferred or saved.get("payment_step","").begins_with("revisit.")):
 				intro = def.home_summary if "settle" in saved.done else def.waiting_summary
 				result.summary = intro
@@ -851,13 +1035,10 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	if id in [GRAIN,SHEN,PRESCRIPTION,FOX]: map_id = def.scenes.invite.location.map_id
 	if id==CHESS: map_id = def.scenes.door.location.map_id
 	if id==SPRING: map_id = Ali.SHRINE if "array" in saved.done else Ali.MAP
+	if id==BRIDGE: map_id = GARDEN if door_open(state) else Ali.SHRINE
 	for row: Dictionary in result.objectives:
 		if not row.completed and not row.targets.is_empty():
 			map_id = row.targets[0].map_id
 			break
-	var map_names := {Ali.MAP:"碧落灵渊",Ali.SHRINE:"无名旧祠","base.map.quyu.qingshizhen":"青石镇","base.map.quyu.baishacun":"白沙村","base.map.quyu.qinglanshandao":"青岚山道","base.map.quyu.qingshihewan":"青石河湾","base.map.quyu.qinglanzong":"青岚宗","base.map.quyu.diecuifeng":"叠翠峰","base.map.quyu.qingheyuan":"青禾原"}
-	var region := map_id.trim_prefix("base.map.quyu.")
-	var image_region := "qingheshiwan" if region == "qingshihewan" else region
-	var suffix := ".webp" if image_region == "wumingjiuci" else ".png"
-	result.location = {"name":map_names.get(map_id,map_id),"image":"res://assets/map-quyu-"+image_region+suffix}
+	result.location = QuestTracking.location_card(map_id,"",garden_card(state.quests) if map_id==GARDEN else {})
 	return result

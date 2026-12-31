@@ -522,7 +522,8 @@ func check_spell(spell: String, branch: String, cooldown: float, travel_usec: in
 	ui.game_audio.sound_played.connect(func(kind): sounds.append(kind))
 	game.presentation_events.connect(func(batch): events.append_array(batch))
 	var dedicated := spell in ["base.spell.fire_01", "base.spell.thunder_01", "base.spell.metal_01",
-		"base.spell.wood_01", "base.spell.water_01", "base.spell.water_02", "base.spell.water_03", "base.spell.earth_01", "base.spell.wind_01"]
+		"base.spell.wood_01", "base.spell.water_01", "base.spell.water_02", "base.spell.water_03",
+		"base.spell.water_05", "base.spell.earth_01", "base.spell.wind_01"]
 	var impact_cue := spell if dedicated else "magic"
 	var thunder := spell == "base.spell.thunder_01"
 	var spear := spell == "base.spell.thunder_02"

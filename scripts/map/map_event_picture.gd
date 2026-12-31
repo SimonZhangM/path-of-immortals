@@ -20,6 +20,7 @@ var previous_illustration: TextureRect
 var window: Control
 var _slot := Rect2()
 var _ruyi_clip: ShaderMaterial
+var _ripple: ShaderMaterial
 var requested_visible := false
 var _requested_frame: Texture2D
 var _requested_image: Texture2D
@@ -61,7 +62,7 @@ func _init() -> void:
 	add_child(frame)
 	hide()
 
-func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: Array) -> void:
+func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: Array, cut := false, ripple_from: Texture2D = null) -> void:
 	var slot := Rect2(image_slot[0], image_slot[1], image_slot[2], image_slot[3])
 	if requested_visible and _same_texture(_requested_frame,frame_texture) and _same_texture(_requested_image,image_texture) and _requested_slot==slot:
 		return
@@ -75,6 +76,12 @@ func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: A
 	var was_fading_out := _fading_out
 	var frame_changed := not _same_texture(frame.texture,frame_texture)
 	_fading_out = false
+	if cut:
+		_cancel_group_tween()
+		_install(frame_texture,image_texture,slot,false)
+		_set_group_alpha(1.0)
+		show()
+		return
 	# A same-frame image change must not restart an unfinished entrance curve.
 	if entering or was_fading_out or frame_changed: _cancel_group_tween()
 	if not entering and frame_changed:
@@ -86,7 +93,8 @@ func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: A
 			_install(frame_texture,image_texture,slot,false)
 			_fade_group(1,fade_in_seconds))
 		return
-	_install(frame_texture,image_texture,slot,not entering)
+	var ripple := ripple_from!=null and not was_fading_out and illustration.texture==ripple_from
+	_install(frame_texture,image_texture,slot,not entering,ripple)
 	if entering:
 		_set_group_alpha(0)
 		show()
@@ -97,23 +105,21 @@ func configure(frame_texture: Texture2D, image_texture: Texture2D, image_slot: A
 	elif modulate.a<1 and _group_tween==null:
 		_fade_group(1,fade_in_seconds*(1-modulate.a))
 
-func dismiss() -> void:
+func dismiss(immediate := false) -> void:
 	if not requested_visible: return
 	requested_visible = false
 	_revision += 1
 	var revision := _revision
 	_cancel_group_tween()
 	_fading_out = true
-	_fade_group(0,fade_out_seconds,func():
+	_fade_group(0,0.0 if immediate else fade_out_seconds,func():
 		if revision!=_revision: return
 		_fading_out = false
 		_cancel_image_tween()
-		previous_illustration.hide()
-		previous_illustration.texture = null
 		hide()
 		dismissed.emit())
 
-func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, crossfade: bool) -> void:
+func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, crossfade: bool, ripple := false) -> void:
 	frame.texture = frame_texture
 	_slot = slot
 	var source: Texture2D = frame_texture.atlas if frame_texture is AtlasTexture else frame_texture
@@ -132,20 +138,27 @@ func _install(frame_texture: Texture2D, image_texture: Texture2D, slot: Rect2, c
 		previous_illustration.texture = illustration.texture
 		illustration.texture = image_texture
 		if crossfade and previous_illustration.texture!=null:
-			# An opaque old image under the incoming image avoids a transparent dip.
-			previous_illustration.show()
-			illustration.modulate.a = 0
 			_image_tween = create_tween().set_ignore_time_scale(true)
-			_image_tween.tween_property(illustration,"modulate:a",1.0,CROSSFADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-			_image_tween.finished.connect(func():
-				_image_tween = null
+			if ripple and _ruyi_clip!=null and previous_illustration.texture.get_size()==image_texture.get_size():
+				# Both images share the covered UVs. Only the illustration folds, never the frame.
 				previous_illustration.hide()
-				previous_illustration.texture = null)
+				illustration.modulate.a = 1
+				_ripple = ShaderMaterial.new()
+				_ripple.shader = preload("res://scripts/ui/dialogue_mirror_ripple.gdshader")
+				_ripple.set_shader_parameter("previous_image",previous_illustration.texture)
+				_ripple.set_shader_parameter("window_size",window.size)
+				_ripple.set_shader_parameter("slot_size",slot.size)
+				illustration.material = _ripple
+				_image_tween.tween_method(func(t: float): _ripple.set_shader_parameter("progress",t),0.0,1.0,CROSSFADE_SECONDS)
+			else:
+				# An opaque old image under the incoming image avoids a transparent dip.
+				previous_illustration.show()
+				illustration.modulate.a = 0
+				_image_tween.tween_property(illustration,"modulate:a",1.0,CROSSFADE_SECONDS).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+			_image_tween.finished.connect(_finish_image_tween)
 			play_after_preparation_frame(_image_tween)
 		else:
-			previous_illustration.hide()
 			previous_illustration.texture = null
-			illustration.modulate.a = 1
 	layout_changed.emit()
 
 func _fade_group(alpha: float, seconds: float, finished := Callable()) -> void:
@@ -183,7 +196,16 @@ func _cancel_group_tween() -> void:
 
 func _cancel_image_tween() -> void:
 	if _image_tween!=null: _image_tween.kill()
+	_finish_image_tween()
+
+func _finish_image_tween() -> void:
 	_image_tween = null
+	illustration.modulate.a = 1
+	previous_illustration.hide()
+	previous_illustration.texture = null
+	if _ripple!=null:
+		illustration.material = _ruyi_clip
+		_ripple = null
 
 func _same_texture(first: Texture2D, second: Texture2D) -> bool:
 	if first==second: return true
@@ -215,6 +237,7 @@ func layout_for(view_size: Vector2, dialogue_rect: Rect2) -> void:
 		frame.size = frame.texture.get_size() * ratio
 		frame.position = window.position - _slot.position * ratio
 		_ruyi_clip.set_shader_parameter("window_size", window.size)
+		if _ripple!=null: _ripple.set_shader_parameter("window_size",window.size)
 	else:
 		frame.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		frame.position = Vector2.ZERO

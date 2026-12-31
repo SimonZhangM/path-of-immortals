@@ -145,8 +145,11 @@ func run() -> void:
 		state.set_bag_capacity(state.storage_used_slots()-index)
 		check(state.storage_used_slots()>=state.storage_capacity_limit() and state.storage_over_capacity()==(index==1) and herb.item_id not in state.snapshot().owned_units.values(),"full or overloaded bag without this kind of flower")
 		var before := state.snapshot()
+		var xp_before := int(state.growth.experience)
+		check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==10,"experience shares the completion receipt")
 		check(not isolated_command(Q.GRAIN,"accept","",directory+"missing/file.json").is_empty() and state.snapshot()==before,"save failure keeps reward pending")
 		map._accept_reward()
+		check(state.growth.experience==xp_before+10,"experience commits with the original reward")
 		var flower: String = herb.item_id
 		check(state.snapshot().owned_units.values().count(flower)==before.owned_units.values().count(flower)+2 and state.spirit_stones==before.spirit_stones,"exactly two flowers and no coins")
 		check(Q.completed(state,Q.GRAIN) and Q.GRAIN not in state.quest_tracking.ids and Q.marker_points(state,AREA).is_empty(),"completion clears tracking")

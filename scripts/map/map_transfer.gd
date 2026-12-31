@@ -15,6 +15,20 @@ static func run(source: Control, exit: Dictionary) -> String:
 	var tree := source.get_tree()
 	var standalone := tree.current_scene == null
 	if not _owns_transfer(tree, source, standalone): return INTERRUPTED
+	if exit.point_id in [QinglanDepartureQuest.data.town_pass.exit,QinglanDepartureQuest.data.locations.gate.point_id] and source.travel.current_node_id!=exit.point_id:
+		return "请先走到出口。"
+	var north_error := QinglanDepartureQuest.north_exit_error(source.loadout,exit.point_id)
+	if not north_error.is_empty(): return north_error
+	var shrine_trip := QinglanDepartureQuest.shrine_trip(source.loadout,exit)
+	if shrine_trip and not QinglanDepartureQuest.crossing_shrine(source.loadout):
+		return "请先听阿璃说完。"
+	var door_trip: bool = exit.point_id in [MountainSideQuests.DOOR,MountainSideQuests.GARDEN_ENTRY]
+	if door_trip and (source.travel.current_node_id!=exit.point_id or not MountainSideQuests.door_trip_allowed(source.loadout,exit.point_id,exit.target_point)):
+		return "现在还不能穿过石门。"
+	var to_cavern: bool = exit.point_id == Ali.LANDING
+	if to_cavern and (source.definition.id != Ali.SHRINE or source.travel.current_node_id != Ali.LANDING \
+			or not Ali.can_return_to_cavern(source.loadout, exit.target_point)):
+		return "古阵暂时无法传送。"
 	var presentation := tree.root.get_node("MapPresentation")
 	var path: String = exit.scene
 	if not ResourceLoader.exists(path,"PackedScene"):
@@ -30,11 +44,13 @@ static func run(source: Control, exit: Dictionary) -> String:
 	var source_id: String = source.definition.id
 	var target_id: String = exit.target_point.get_slice(".point.", 0)
 	var outgoing: Vector2 = presentation.direction(source.travel.node_positions[exit.point_id],source._source_size(),false)
+	var restore_dialog: bool = source.exit_dialog.visible
 	source.exit_dialog.hide()
 	source.process_mode = Node.PROCESS_MODE_DISABLED
 	var story_trip: bool = source_id == Ali.MAP and exit.point_id == Ali.ARRAY and Ali.crossing(source.loadout)
+	var from_array: bool = story_trip and exit.target_point == Ali.LANDING
 	var passage
-	if story_trip and exit.target_point == Ali.LANDING and Options.value("map_particles", true):
+	if from_array and Options.value("map_particles", true):
 		passage = load("res://scripts/map/biluolingyuan/spirit/passage.gd").new()
 		await passage.send(source, exit.point_id)
 	# Resource reading proceeds during the outgoing animation. No scene building
@@ -53,7 +69,6 @@ static func run(source: Control, exit: Dictionary) -> String:
 			break
 		await tree.process_frame
 	var destination: Control
-	var from_array := false
 	var scene: PackedScene
 	if error.is_empty():
 		scene = ResourceLoader.load_threaded_get(path) as PackedScene
@@ -66,6 +81,7 @@ static func run(source: Control, exit: Dictionary) -> String:
 			error = "目的地路径节点不存在。"
 		else:
 			destination.staged_startup = true
+			if from_array or to_cavern or door_trip: destination.zoom_factor = source.zoom_factor
 			destination.defer_optional_views = true
 			destination.defer_map_music = true
 			destination.defer_location_save = true
@@ -88,10 +104,13 @@ static func run(source: Control, exit: Dictionary) -> String:
 		destination.loadout.set_map_location(destination.definition.id,destination.travel.current_node_id)
 		var crossed_map: bool = destination.definition.id != source.definition.id
 		if story_trip:
-			from_array = exit.target_point == Ali.LANDING
 			error = Ali.land(destination.loadout)
-		elif crossed_map:
+		elif door_trip:
+			error = MountainSideQuests.land_at_door(destination.loadout)
+		elif crossed_map and not to_cavern:
 			error = destination.loadout.advance_days(TRAVEL_DAYS,"base.map_action.transfer")
+			if error.is_empty() and shrine_trip:
+				error = QinglanDepartureQuest.land_from_shrine(destination.loadout)
 		if error.is_empty():
 			error = destination.commit_arrival(crossed_map)
 	RuntimeTrace.end(operation,error,{"preparation_ms":(Time.get_ticks_usec()-started)/1000.0,
@@ -107,13 +126,14 @@ static func run(source: Control, exit: Dictionary) -> String:
 			await presentation.cancel_map(source,-outgoing)
 			if _owns_transfer(tree, source, standalone):
 				source.process_mode = source_mode
-				if is_instance_valid(source.exit_dialog): source.exit_dialog.show()
+				if restore_dialog and is_instance_valid(source.exit_dialog):
+					source.exit_dialog.show()
 		return error
 	# Notify other views only after the arrival and its event records are committed.
 	destination.loadout.changed.emit()
 	var incoming: Vector2 = presentation.direction(destination.travel.node_positions[exit.target_point],destination._source_size(),true)
-	if from_array:
-		if passage: passage.prepare_arrival(destination)
+	if passage: passage.prepare_arrival(destination)
+	if from_array or to_cavern:
 		presentation.play_transition_cue(destination, Ali.data.transition_audio.array)
 	await presentation.reveal_map(source,destination,incoming)
 	if passage and _owns_transfer(tree, destination, false):

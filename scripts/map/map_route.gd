@@ -37,6 +37,12 @@ extends Path2D
 		queue_redraw()
 var _connected_curve: Curve2D
 var _shared_route: MapRoute
+# Visual clipping for a directed reveal. Routing always uses the full curve.
+var reveal_ratio := 1.0:
+	set(value):
+		if reveal_ratio == value: return
+		reveal_ratio = value
+		queue_redraw()
 var exploration_full := true
 var exploration_hint_start := false
 var exploration_hint_end := false
@@ -121,6 +127,18 @@ func _draw_span(begin: float, end: float) -> void:
 		_draw_hint(begin, end)
 		return
 	var points := curve.get_baked_points()
+	if reveal_ratio < 1.0:
+		end = minf(end, curve.get_baked_length() * reveal_ratio)
+		if end <= begin: return
+		var clipped := PackedVector2Array([points[0]])
+		var remaining := end
+		for i in range(1,points.size()):
+			remaining -= points[i-1].distance_to(points[i])
+			if remaining <= 0.0:
+				clipped.append(curve.sample_baked(end))
+				break
+			clipped.append(points[i])
+		points = clipped
 	# Only trim the drawn stroke. Travel and exploration keep both full curves.
 	if not shared_start_with.is_empty() and is_instance_valid(_shared_route) and _shared_route.visible and _shared_route.exploration_full:
 		var other := _shared_route.curve.get_baked_points()

@@ -1,5 +1,5 @@
 extends RefCounted
-## One-way trip. The dialogue cursor stays on the last warning through preparation;
+## The dialogue cursor stays on the last warning through preparation;
 ## only the battle settlement can advance it, and only the destination can finish the array.
 const ID := "quest.character.zaijiaowoyisheng"
 const MAP := "base.map.quyu.biluolingyuan"
@@ -35,6 +35,11 @@ static func jade_collected(state: MapLoadoutState) -> bool:
 	# The transfer commits on 收下, several lines before the spring scene ends.
 	return "spring" in saved(state).transfers
 
+static func jade_fallen(state: MapLoadoutState) -> bool:
+	# Ali catches the drop before the guardian asks the player to keep it.
+	var progress := saved(state)
+	return jade_collected(state) or (progress.active=="spring" and progress.line>=data.quests[ID].scenes.spring.jade_fall_line)
+
 static func next_step(progress: Dictionary) -> String:
 	return STEPS[progress.done.size()] if progress.done.size()<STEPS.size() else ""
 
@@ -62,8 +67,16 @@ static func valid(progress: Dictionary, def: Dictionary) -> bool:
 static func valid_history(quests: Dictionary, narrative: Dictionary) -> bool:
 	var progress: Dictionary = quests.get(ID,{})
 	if not progress.get("accepted_location","").is_empty() and not Roster.joined(narrative,Roster.FOX): return false
-	var known: bool = "form" in progress.get("done",[]) or (progress.get("active")=="form" and progress.line>data.quests[ID].scenes.form.name_line)
-	return known==Roster.human(narrative)
+	var known: bool = "form" in progress.get("done",[])
+	if progress.get("active")=="form":
+		var form: Dictionary = data.quests[ID].scenes.form.duplicate(true)
+		preload("res://scripts/quests/ali_travel_memories.gd").apply(form,progress.get("memories",[]))
+		known = progress.line>form.name_line
+	var departure: Dictionary = quests.get(QinglanDepartureQuest.ID,{})
+	var left: bool = "shrine_exit" in departure.get("done",[])
+	if (left or departure.get("active")=="shrine_exit") and not known: return false
+	if narrative.flags.get(Roster.TRAVEL_AS_FOX,false) and not left: return false
+	return known==Roster.transformed(narrative)
 
 static func ready(state: MapLoadoutState, key: String) -> bool:
 	if not Roster.joined(state.narrative,Roster.FOX) or key!=next_step(saved(state)): return false
@@ -75,7 +88,6 @@ static func target(state: MapLoadoutState) -> String:
 	var progress := saved(state)
 	if not Roster.joined(state.narrative,Roster.FOX): return ""
 	match next_step(progress):
-		"form": return POOL
 		"shadow": return SHORE if progress.active.is_empty() else ""
 		"spring": return SPRING
 		"array": return ARRAY
@@ -87,7 +99,7 @@ static func battle_ready(state: MapLoadoutState) -> bool:
 
 # The map still permits inventory edits and regeneration on a moving edge.
 # Persist only fields that changed since leaving the stone, never a nested save.
-const TRIP_FIELDS := ["growth","board_id","placements","owned_units","unit_enhancements","learning",
+const TRIP_FIELDS := ["growth","companion_growth","board_id","placements","owned_units","unit_enhancements","learning",
 	"map_shortcuts","spirit_stones","food_bonus","achievements","quest_tracking","calendar","lodging_bonus"]
 
 static func departure_delta(state: MapLoadoutState, original: Dictionary) -> Dictionary:
@@ -142,6 +154,14 @@ static func land(state: MapLoadoutState) -> String:
 	_close(state,true)
 	return ""
 
+static func has_landed(state: MapLoadoutState) -> bool:
+	# Only land() completes this step. RiverQuest's "array" is just an observation.
+	return "array" in saved(state).done
+
+static func can_return_to_cavern(state: MapLoadoutState, target_point: String) -> bool:
+	# Give the landing conversation priority, including on a freshly restored map.
+	return target_point==ARRAY and has_landed(state) and next_step(saved(state))!="return"
+
 # Keep the same illustration indices relative to the common dialogue after each opening.
 static func adapt(event: Dictionary, progress: Dictionary, state: MapLoadoutState = null) -> void:
 	match progress.active:
@@ -170,8 +190,10 @@ static func objectives(state: MapLoadoutState, entry: Dictionary) -> void:
 	var progress := saved(state)
 	var scenes: Dictionary = data.quests[ID].scenes
 	var met: bool = "shadow" in progress.done or (progress.active=="shadow" and progress.line>=scenes.shadow.reveal_line)
+	if not Roster.transformed(state.narrative): entry.people[0] = data.speakers["base.npc.ali.girl"].duplicate(true)
 	if met: entry.people.append_array(data.quests[ID].revealed_people)
-	if "spring" not in progress.done: entry.rewards.clear()
+	if "spring" not in progress.done:
+		entry.rewards = entry.rewards.filter(func(row: Dictionary): return row.kind=="experience")
 	for key in ["form","shadow","spring","array"]:
 		var complete: bool = key in progress.done
 		if not complete and key!=next_step(progress): break

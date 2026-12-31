@@ -1,5 +1,12 @@
 {
   "quest_id": "quest.prologue.chaoshengguichu",
+  "rewards": [
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 50
+    }
+  ],
   "shop": {
     "map_id": "base.map.quyu.qingshizhen",
     "point_id": "base.map.quyu.qingshizhen.point.n14"
@@ -407,7 +414,9 @@
         "好。刚才只顾着行气，倒没觉得饿，现在才想起还没吃饭。",
         "饭还温着呢，正好吃。娘去给你盛。😊",
         "（将书合好，放到桌边。起身时，你又静静感受了一下，那缕灵息仍在体内。）",
-        "（跟着娘走到桌边，接过她递来的碗。窗外潮声如旧，你低头吃了两口饭，想起方才的情形，又不由得笑了。）"
+        "（跟着娘走到桌边，接过她递来的碗。窗外潮声如旧，你低头吃了两口饭，想起方才的情形，又不由得笑了。）",
+        "（吃完饭，你把两只碗摞在一起。娘伸手来接，你却还捧着碗没松手。）",
+        "怎么了？有话想跟娘说？"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
@@ -431,7 +440,9 @@
         "base.map_player.chen_yu",
         "base.npc.mother",
         "base.map_player.chen_yu",
-        "base.map_player.chen_yu"
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.mother"
       ],
       "dismiss_together": true
     },
@@ -488,31 +499,31 @@
   "locations": {
     "intro": {
       "name": "青石镇",
-      "image": "res://assets/map-quyu-qingshizhen.png"
+      "map_id": "base.map.quyu.qingshizhen"
     },
     "homeward": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     },
     "chat": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     },
     "talks": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     },
     "practice": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     },
     "guidance": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     },
     "rejoice": {
       "name": "白沙村",
-      "image": "res://assets/map-quyu-baishacun.png"
+      "map_id": "base.map.quyu.baishacun"
     }
   },
   "objectives": {

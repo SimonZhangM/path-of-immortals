@@ -6,6 +6,7 @@ const RACE_ICONS := {"鬼":"ghost", "鬼物":"ghost", "ghost":"ghost", "魔":"de
 # Shared normalized artwork geometry. The existing portrait rect is authoritative;
 # only the independent overlay grows, so a frame never resizes the monster itself.
 static var geometry: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/enemy_portrait_geometry.json"))
+static var realms: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/ui/enemy_portrait_frames.json"))
 
 static func canvas_scale() -> float:
 	var portrait_radius_uv: float = geometry.portrait_radius / geometry.portrait_canvas_size
@@ -26,10 +27,47 @@ static func create_overlay(portrait: TextureRect) -> TextureRect:
 	return frame
 
 static func show_definition(frame: TextureRect, definition: Dictionary) -> void:
-	var path: String = definition.get("portrait_frame", "")
+	show_rim(frame, definition, definition.get("cultivation_rank", ""), false)
+	show_attribute(frame, definition)
+
+# The encounter and the battle share the ring. Only the main enemy in combat
+# (including replay) can wear a crest. Minor stages never select a texture.
+static func show_rim(frame: TextureRect, definition: Dictionary, rank_id: String, in_battle: bool) -> void:
+	var realm: Dictionary = realms.get(rank_id, {})
+	var element: String = definition.get("element", "base.element.none")
+	var path: String = realm.get(element, realm.get("base.element.none", definition.get("portrait_frame", "")))
 	frame.texture = load(path) as Texture2D if not path.is_empty() else null
 	frame.visible = frame.texture != null
-	show_attribute(frame, definition)
+	var boss: bool = in_battle and definition.get("battle_role") == "boss"
+	var crest := frame.get_node_or_null("BossCrest") as TextureRect
+	if boss and realm.has("boss_crest"):
+		if crest == null:
+			crest = _create_crest(frame)
+		crest.texture = load(realm.boss_crest)
+		crest.show()
+	elif crest != null:
+		crest.hide()
+		crest.texture = null
+	var mark := frame.get_node_or_null("EnemyAttribute") as TextureRect
+	if mark != null and mark.visible:
+		_place_attribute(frame, mark, false)
+
+static func _create_crest(frame: TextureRect) -> TextureRect:
+	var crest := TextureRect.new()
+	crest.name = "BossCrest"
+	crest.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	crest.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	crest.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	# Approved transparent 60 px slot on a 240 px ring, centered 6 px below its apex.
+	var diameter: float = 2.0 * geometry.frame_outer_radius / geometry.frame_canvas_size
+	var center_y := 0.5 - diameter * 114.0 / 240.0
+	var half_side := diameter * 30.0 / 240.0
+	crest.set_anchor(SIDE_RIGHT, 0.5 + half_side, true)
+	crest.set_anchor(SIDE_LEFT, 0.5 - half_side, true)
+	crest.set_anchor(SIDE_BOTTOM, center_y + half_side, true)
+	crest.set_anchor(SIDE_TOP, center_y - half_side, true)
+	frame.add_child(crest)
+	return crest
 
 # A single slot belongs to the body element. Only an explicit race can fill
 # an otherwise empty slot. Attacks, species names and ranks are not elements.
@@ -71,7 +109,12 @@ static func _place_attribute(frame: TextureRect, mark: TextureRect, compact: boo
 	if not mark.visible: return
 	var scale_factor: float = diameter * geometry.attribute_marker_ratio / maxf(ink.size.x, ink.size.y)
 	mark.size = mark.texture.get_size() * scale_factor
-	top.y += float(geometry.attribute_marker_offset_y)
+	var crest := frame.get_node_or_null("BossCrest") as TextureRect
+	if crest != null and crest.visible:
+		# A race-only icon on an elemental-neutral boss must clear the top ornament.
+		top = frame.size * 0.5 + diameter * Vector2(0.37, 0.312)
+	else:
+		top.y += float(geometry.attribute_marker_offset_y)
 	mark.position = top - ink.get_center() * scale_factor
 
 static func _layout(portrait: TextureRect, frame: TextureRect) -> void:

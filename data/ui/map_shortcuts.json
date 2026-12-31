@@ -5,14 +5,15 @@
   "bottom_center": 56,
   "toggle_diameter": 32,
   "tooltip_delay": 1.0,
+  "backdrop": "res://scripts/map/map_shortcut_backdrop.gdshader",
   "red_dot": "res://assets/UI-map-icon-reddot.webp",
   "entries": [
-    {"id":"base.map_shortcut.character","action":"map_character","title":"角色","description":"查看身份、境界与灵根","icon":"res://assets/UI-map-icon-character.webp","icon_offset":[0,-2],"backdrop":"res://assets/UI-map-icon-bag.webp","source":"character","unlock":"always"},
-    {"id":"base.map_shortcut.companions","action":"map_companions","title":"同伴","description":"查看同伴、天赋与技能","icon":"res://assets/UI-map-icon-companion.png","icon_offset":[1,-1],"backdrop":"res://assets/UI-map-icon-bag.webp","source":"companions","unlock":"companions","dynamic":true},
-    {"id":"base.map_shortcut.breakthrough","action":"map_breakthrough","title":"突破","description":"调整阵盘，尝试突破境界","icon":"res://assets/UI-map-icon-tupo.webp","source":"breakthrough","unlock":"breakthrough","dynamic":true},
-    {"id":"base.map_shortcut.bag","action":"map_inventory","title":"储物袋","description":"查看物品、整理阵盘","icon":"res://assets/UI-map-icon-bag.webp","source":"items","unlock":"always"},
-    {"id":"base.map_shortcut.techniques","action":"map_techniques","title":"功法","description":"查看、修习与管理功法","icon":"res://assets/UI-map-icon-gongfa.webp","source":"books","unlock":"book"},
-    {"id":"base.map_shortcut.tasks","action":"map_tasks","title":"任务","description":"查看任务与当前目标","icon":"res://assets/UI-map-icon-task.webp","source":"quests","unlock":"task"},
-    {"id":"base.map_shortcut.world","action":"map_world_map","title":"地图","description":"查看已到访地点与当前位置","icon":"res://assets/UI-map-icon-map.webp","source":"locations","unlock":"world"}
+    {"id":"base.map_shortcut.character","action":"map_character","title":"角色","description":"查看身份、境界与灵根","icon":"res://assets/UI-map-icon-character-male.png","icon_by_gender":{"female":"res://assets/UI-map-icon-character-female.png"},"icon_offset":[0,-2],"source":"character","unlock":"always"},
+    {"id":"base.map_shortcut.companions","action":"map_companions","title":"同伴","description":"查看同伴、天赋与技能","icon":"res://assets/UI-map-icon-companion-natural.png","icon_offset":[1,-1],"source":"companions","unlock":"companions","dynamic":true},
+    {"id":"base.map_shortcut.breakthrough","action":"map_breakthrough","title":"突破","description":"调整阵盘，尝试突破境界","icon":"res://assets/UI-map-icon-tupo-natural.png","source":"breakthrough","unlock":"breakthrough","dynamic":true},
+    {"id":"base.map_shortcut.bag","action":"map_inventory","title":"储物袋","description":"查看物品、整理阵盘","icon":"res://assets/UI-map-icon-bag-natural.png","source":"items","unlock":"always"},
+    {"id":"base.map_shortcut.techniques","action":"map_techniques","title":"功法","description":"查看、修习与管理功法","icon":"res://assets/UI-map-icon-gongfa-natural.png","source":"books","unlock":"book"},
+    {"id":"base.map_shortcut.tasks","action":"map_tasks","title":"任务","description":"查看任务与当前目标","icon":"res://assets/UI-map-icon-task-natural.png","source":"quests","unlock":"task"},
+    {"id":"base.map_shortcut.world","action":"map_world_map","title":"地图","description":"查看已到访地点与当前位置","icon":"res://assets/UI-map-icon-map-natural.png","source":"locations","unlock":"world"}
   ]
 }

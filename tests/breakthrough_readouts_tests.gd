@@ -51,13 +51,13 @@ func run() -> void:
 	check(screen.efficiency_number.text=="0.0" and screen.efficiency_unit.text=="/天","initial efficiency zero, requested unit")
 	for side: String in ["left","right"]:
 		var view: TextureRect=screen.left_inscription if side=="left" else screen.right_inscription
-		var cfg: Dictionary=screen.layout_reference.first_breakthrough_inscriptions[side]
+		var cfg: Dictionary=screen.layout_reference.inscriptions[side]
 		check(view.texture.resource_path.ends_with("progress-"+side+"1.webp"),"correct first pair picture "+side)
 		check(view.size==Vector2(64,192) and screen._rect(cfg.well_rect).encloses(view.get_rect()),"proportional inscription contained inside gold well "+side)
 	screen.present_pair(1)
-	check(not screen.left_inscription.visible and not screen.right_inscription.visible,"first pair pictures hidden for later breakthrough")
+	check(screen.left_inscription.texture.resource_path.ends_with("left2.webp") and screen.right_inscription.texture.resource_path.ends_with("right2.webp"),"later pair uses its own inscriptions")
 	screen.present_pair(0)
-	check(screen.left_inscription.visible and screen.right_inscription.visible,"first pair pictures restored")
+	check(screen.left_inscription.texture.resource_path.ends_with("left1.webp") and screen.right_inscription.texture.resource_path.ends_with("right1.webp"),"first pair pictures restored")
 	check(flow.start(),"actual training starts")
 	active.advance(6)
 	check(active.recent_gain()==400 and active.progress()==400,"two real payments total 4.0, never projected to daily rate")

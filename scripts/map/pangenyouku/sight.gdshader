@@ -6,6 +6,7 @@ uniform float feather;
 uniform float sight_px; // horizontal half-cover radius, in unscaled map pixels
 uniform vec2 actor;
 uniform vec2 wake;
+uniform vec3 glimpse = vec3(0.0); // xy: story focus in map pixels, z: opening
 uniform float age;
 uniform vec3 forks[4]; // xy is a connected point, z is the current opening.
 uniform vec2 facets[5];
@@ -33,7 +34,7 @@ vec4 fog(vec2 p) {
 	float dist = radius(p-actor);
 	// Even with the strongest crystal and negative noise offsets (under 356 px),
 	// the branch clamp below guarantees full black beyond this bound.
-	if (dist*.82 > sight_px + feather + 356.*strength) {
+	if (dist*.82 > sight_px + feather + 356.*strength && glimpse.z <= 0.) {
 		return vec4(0.,0.,0.,1.);
 	}
 	vec2 flow = vec2(7.2,-3.8)*age;
@@ -63,6 +64,11 @@ vec4 fog(vec2 p) {
 	}
 	float depth = d + strength*(smoothstep(.35*sight_px,1.14*sight_px,d)*(density*155.+fine.y*26.) - local*95.);
 	float offset = (depth-sight_px)/feather;
+	if (glimpse.z > 0.) {
+		// A separate soft opening in the same mist, never a corridor to the actor.
+		float edge = radius(p - glimpse.xy) + density * 48. + fine.y * 14.;
+		offset = min(offset, (edge - mix(-160., 226., glimpse.z)) / 112.);
+	}
 	float cover = smoothstep(-1.,1.,offset);
 	float veil = smoothstep(-.77,.91,offset) * (1.-smoothstep(.25,1.68,offset));
 	vec3 abyss = mix(vec3(.008,.015,.027),vec3(.030,.049,.069),tissue);

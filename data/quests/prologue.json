@@ -98,6 +98,11 @@
       "name": "灵石",
       "quantity": 12,
       "icon": "res://assets/UI-player-status-coin.webp"
+    },
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 20
     }
   ],
   "people": [
@@ -110,19 +115,19 @@
   "locations": {
     "morning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-quyu-qingshizhen.png"
+      "map_id": "base.map.quyu.qingshizhen"
     },
     "gathering": {
       "name": "溪源药坡",
-      "image": "res://assets/map-quyu-xiyuanyaopo.png"
+      "map_id": "base.map.quyu.xiyuanyaopo"
     },
     "returning": {
       "name": "青石镇·药材铺",
-      "image": "res://assets/map-quyu-qingshizhen.png"
+      "map_id": "base.map.quyu.qingshizhen"
     },
     "travel": {
       "name": "溪源药坡",
-      "image": "res://assets/map-quyu-xiyuanyaopo.png"
+      "map_id": "base.map.quyu.xiyuanyaopo"
     }
   },
   "display_objectives": [

@@ -306,6 +306,11 @@
       "name": "灵石",
       "quantity": 5,
       "icon": "res://assets/UI-player-status-coin.webp"
+    },
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 5
     }
   ],
   "people": [

@@ -141,19 +141,35 @@ func present(record: Dictionary, _category_name: String, handover := false, dim_
 
 # This is a pending grant, unlike present_changes(). Only the quest command
 # may publish the award and the corresponding resource feedback on confirm.
-func present_completion(record: Dictionary, dim_background := true) -> void:
+func present_completion(record: Dictionary, dim_background := true, growth: Dictionary = {}, experience := 0) -> void:
 	present(record,"",false,dim_background)
 	completion_pending = true
 	heading.text = "任务奖励"
 	var item_id: String = record.get("id","")
 	if not item_id.begins_with("base.currency."): completion_item_id = item_id
 	accept_button.get_node("AcceptCaption").text = "确认"
+	if experience>0:
+		# Preserve the main card's tooltip and the single confirmation for both grants.
+		var extra := RewardTile.new()
+		var xp := _experience_record(growth,experience)
+		extra.configure(xp)
+		extra.quantity_label.visible = xp.quantity>0
+		extra.size = extra.get_combined_minimum_size()
+		var gap := 32.0
+		card.position.x = (DESIGN_SIZE.x-card.size.x-gap-extra.size.x)*0.5
+		extra.position = card.position + Vector2(card.size.x+gap,0)
+		canvas.add_child(extra)
+		change_cards.append(extra)
+
+func _experience_record(growth: Dictionary, amount: int) -> Dictionary:
+	var credit := CultivationGrowth.experience_credit(growth,amount)
+	return {"id":"base.currency.experience","name":"历练" if credit>0 else "历练已达上限",
+		"icon":"res://assets/UI-player-status-exp.webp","quantity":credit}
 
 func present_experience(growth: Dictionary, amount: int) -> void:
-	var credit := CultivationGrowth.experience_credit(growth,amount)
-	present_completion({"id":"base.currency.experience","name":"历练" if credit>0 else "历练已达上限",
-		"icon":"res://assets/UI-player-status-exp.webp","quantity":credit})
-	card.quantity_label.visible = credit>0
+	var xp := _experience_record(growth,amount)
+	present_completion(xp)
+	card.quantity_label.visible = xp.quantity>0
 
 # Completions have their own cue after the saved resource increase is known.
 func play_transfer_pick() -> void:

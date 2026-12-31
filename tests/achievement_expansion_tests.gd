@@ -120,7 +120,7 @@ func replay_battle(seconds: float, win: bool, fail_save := false, retreat_damage
 	var game: GameManager=battle.get_node("GameManager")
 	var ui=battle.get_node("MainUI")
 	check(ui.get_node("BattleBackground").texture.resource_path=="res://assets/battle-qinglanzong-shilianmukui-v2.png","approved landscape loaded normally")
-	check(ui.game_audio._battle_track.resource_path=="res://assets/battle-qinglanzong.mp3" and ui.game_audio.music.playing and ui.game_audio.music.stream.loop,"sect music plays and loops")
+	check(ui.game_audio._battle_track.resource_path=="res://assets/battle-qinglanzong.mp3" and ui.game_audio.music.playing and not ui.game_audio.music.stream.loop,"sect music plays with managed repeat")
 	game.set_process(false)
 	if fail_save and retreat_damage > 0:
 		game.set_adjustment(true)

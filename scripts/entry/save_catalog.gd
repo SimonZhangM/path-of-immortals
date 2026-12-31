@@ -121,6 +121,8 @@ func describe(path: String, slot: int) -> Dictionary:
 		if not str(location.map_id).is_empty() and location.map_id == map_location.get("map_id",""):
 			row.location = location.name
 			row.picture = location.picture
+			if location.map_id == MountainSideQuests.GARDEN:
+				row.picture = MountainSideQuests.garden_card(raw.get("quests")).get("picture",row.picture)
 			break
 	if row.picture.is_empty():
 		var preview: Dictionary = config.get("map_previews",{}).get(str(map_location.get("map_id","")),{})

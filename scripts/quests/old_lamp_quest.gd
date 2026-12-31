@@ -4,6 +4,7 @@ extends RefCounted
 const ID := "quest.prologue.buyonglaijiewo"
 const PREFIX := "base.map_event.quest.buyonglaijiewo."
 const PLAYER := "base.map_player.chen_yu"
+const FOX_OPENED := "base.story.xiyuanyaopo.fox_opened_falls"
 const EAST_TRIED := "base.story.pangenyouku.east_tried"
 const EAST_FOUND := "base.story.pangenyouku.east_found"
 const Roster = preload("res://scripts/core/companion_roster.gd")
@@ -37,7 +38,8 @@ static func valid(raw: Variant) -> bool:
 	if not raw.get("active") is String or not WorldCalendar.integer_between(raw.get("line"),0,1000): return false
 	if raw.active=="": return raw.line==0 and not raw.reward_pending and raw.stage not in ["breaking","found"]
 	var scene: Dictionary = data.scenes.get(raw.active,{})
-	if scene.get("stage")!=raw.stage or raw.line>=scene.lines.size(): return false
+	var guiding: bool = raw.stage=="unseen" and raw.active in ["east_first","east_guide"]
+	if (not guiding and scene.get("stage")!=raw.stage) or raw.line>=scene.lines.size(): return false
 	return not raw.reward_pending or (raw.active in ["rocks","bury"] and raw.line==scene.lines.size()-1)
 
 static func configuration_error() -> String:
@@ -65,20 +67,20 @@ static func has_qi(state: MapLoadoutState) -> bool:
 	return int(state.growth.get("realm",0))>=1
 
 static func stone_open(state: MapLoadoutState) -> bool:
-	return story(state).stage in ["open","inside","found","deep","fight","lamp","return","completed"]
+	return state.narrative.flags.get(FOX_OPENED,false) or story(state).stage in ["open","inside","found","deep","fight","lamp","return","completed"]
 
 static func cave_locked(state: MapLoadoutState) -> bool:
 	return accepted(state) and story(state).stage!="completed"
 
 static func east_available(state: MapLoadoutState) -> bool:
-	return story(state).stage=="completed" and Roster.joined(state.narrative,"base.character.ali")
+	return (story(state).stage=="completed" or (story(state).stage=="unseen" and stone_open(state))) and Roster.joined(state.narrative,Roster.FOX)
 
 # Only start on a physical visit or click. An interrupted scene resumes via arrival().
 static func east_scene(state: MapLoadoutState) -> String:
-	if story(state).stage!="completed": return ""
+	if story(state).stage!="completed" and not east_available(state): return ""
 	var tried: bool = state.narrative.flags.get(EAST_TRIED,false)
 	if not east_available(state): return "east_retry" if tried else "east_alone"
-	if Roster.human(state.narrative) or state.narrative.flags.get(EAST_FOUND,false): return ""
+	if Roster.transformed(state.narrative) or state.narrative.flags.get(EAST_FOUND,false): return ""
 	return "east_again" if tried else "east_first"
 
 # A legacy save can be inside before the stone was moved. Only the way back
@@ -89,6 +91,7 @@ static func exit_locked(state: MapLoadoutState, map_id: String, point_id: String
 	return point_id != data.places.entry.point_id or story(state).stage not in ["search", "blocked", "breaking"]
 
 static func nest_locked(state: MapLoadoutState) -> bool:
+	if not accepted(state) and state.narrative.flags.get(FOX_OPENED,false): return true
 	return cave_locked(state) and story(state).stage not in ["fight","lamp","return"]
 
 static func nest_waiting(state: MapLoadoutState) -> bool:
@@ -137,7 +140,8 @@ static func _next(saved: Dictionary, scene := "") -> void:
 	saved.active = scene
 	saved.line = 0
 	saved.reward_pending = false
-	if scene!="": saved.stage = data.scenes[scene].stage
+	# The guide can lead through the cave before the separate letter is ever found.
+	if not scene.is_empty() and not scene.begins_with("east_"): saved.stage = data.scenes[scene].stage
 
 static func _end_scene(state: MapLoadoutState, saved: Dictionary) -> void:
 	match saved.active:
@@ -149,6 +153,9 @@ static func _end_scene(state: MapLoadoutState, saved: Dictionary) -> void:
 			var falls: Dictionary = data.places.falls
 			var visited: bool = falls.point_id in state.map_visited.get(falls.map_id,[])
 			_next(saved,"known" if visited or not QuestStory.unfinished(state,"waterfall") else "unknown")
+		"known","unknown":
+			if state.narrative.flags.get(FOX_OPENED,false): saved.stage = "open"
+			_next(saved)
 		"inspect": _next(saved,"idea" if has_qi(state) else "blocked")
 		"blocked":
 			saved.was_blocked = true
@@ -202,7 +209,7 @@ static func command(state: MapLoadoutState, path: String, action: String, scene 
 				_next(story(next),"brother")
 		_: return "未知旧灯奇遇指令。"
 	# Exploring the east passage must not redate the completed encounter.
-	if story(state).stage!="completed": saved.updated_at = WorldCalendar.current_day(next.calendar)
+	if not eligible.begins_with("east_"): saved.updated_at = WorldCalendar.current_day(next.calendar)
 	next.quest_tracking = QuestTracking.normalized(next.quest_tracking,QuestTracking.entries(next))
 	var error := MapLoadoutStore.save(next,path)
 	if not error.is_empty(): return error
@@ -237,5 +244,5 @@ static func display_entry(state: MapLoadoutState, presentation: Dictionary) -> D
 	result.has_locked_next = current not in ["return","completed"]
 	result.rewards = [{"kind":"item","name":"乌铁矿镐","item_id":data.pick.item_id,"quantity":data.pick.quantity},
 		{"kind":"experience","name":"历练","quantity":data.experience}]
-	result.location = {"name":"河畔稻田·旧篱荒院","image":"res://assets/map-worldmap-suolue-hepandaotian.png"}
+	result.location = QuestTracking.location_card(data.places.yard.map_id,"河畔稻田·旧篱荒院")
 	return result

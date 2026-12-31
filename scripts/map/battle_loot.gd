@@ -3,6 +3,9 @@ extends RefCounted
 
 enum Victory { BATTLE, TRAINING, INTIMIDATION }
 
+const CompanionGrowth = preload("res://scripts/core/companion_growth.gd")
+const Roster = preload("res://scripts/core/companion_roster.gd")
+
 const ENEMY_PHASES := {"初期": 0, "中期": 1, "后期": 2, "圆满": 3, "大圆满": 3}
 
 static func outranks_enemy(state: MapLoadoutState, enemy: Dictionary) -> bool:
@@ -23,16 +26,37 @@ static func intimidation_wins(receipts: Dictionary, enemy_id: String) -> int:
 			total += 1
 	return total
 
+static func _base_cultivation(rewards: Dictionary, kind: Victory) -> int:
+	if kind == Victory.TRAINING:
+		return CultivationGrowth.cents(QinglanDepartureQuest.training_reward("victory", 0, 1))
+	return CultivationGrowth.cents(float(rewards.get("cultivation", 0)) * (0.5 if kind == Victory.INTIMIDATION else 1.0))
+
+# Use the deployed roster, even when combat ended before the first skill fired.
+# Publish captions only once the caller has committed the reward receipt.
+static func award_companions(state: MapLoadoutState, rewards: Dictionary, kind: Victory, deployed: Array) -> String:
+	var amount := _base_cultivation(rewards, kind)
+	var captions := PackedStringArray()
+	for id in state.companion_members():
+		if id not in deployed: continue
+		var record: Dictionary = state.companion_growth[id]
+		var before := int(record.layer)
+		var credited := CompanionGrowth.award(record, amount)
+		if credited <= 0: continue
+		var character := state.registry.get_character(id)
+		var human := id == Roster.FOX and Roster.human(state.narrative)
+		var caption := "%s　修为 +%s" % [character.human_form.name if human else character.name, CompanionGrowth.display(credited)]
+		if record.layer != before:
+			caption += "（升至%s层）" % WorldCalendar.chinese_number(record.layer)
+		captions.append(caption)
+	return "\n".join(captions)
+
 # The caller owns the uncommitted candidate. Practice follows actual credited
 # cultivation, including the smaller reward and any cap on the current realm.
 static func award_progression(state: MapLoadoutState, rewards: Dictionary, kind: Victory) -> Dictionary:
 	var half_reward := kind == Victory.INTIMIDATION
-	var amount: int
-	if kind == Victory.TRAINING:
-		amount = CultivationGrowth.cents(QinglanDepartureQuest.training_reward("victory", 0, 1))
-	else:
-		var base := float(rewards.get("cultivation", 0)) * (0.5 if half_reward else 1.0)
-		amount = MapLoadoutState.Achievements.cultivation(state, CultivationGrowth.cents(base))
+	var amount := _base_cultivation(rewards, kind)
+	if kind != Victory.TRAINING:
+		amount = MapLoadoutState.Achievements.cultivation(state, amount)
 	var credited := CultivationGrowth.award(state.growth, amount)
 	if kind != Victory.TRAINING and credited < amount: state.achievements.cultivation_remainder = 0
 	var practice := 0

@@ -155,8 +155,11 @@ func run() -> void:
 	check(Bench.story(state).line==1,"handover resumes smith reply")
 	var stones: int = state.spirit_stones
 	finish_bench()
+	var xp_before := int(state.growth.experience)
+	check(map.reward_dialog.change_cards.size()==1 and map.reward_dialog.change_cards[0].entry.quantity==5,"experience shares the completion receipt")
 	check(Bench.story(state).reward_pending and not Bench.story(state).completed,"payment follows final dialogue")
 	map._accept_reward()
+	check(state.growth.experience==xp_before+5,"experience commits with the original reward")
 	check(Bench.story(state).completed and state.spirit_stones==stones+5,"five spirit stones paid once")
 	check(not map.travel.paused and not map.old_bench_story_controller.signs.entries[Bench.data.smith.point_id].overlay.visible,"completion restores free movement and sign")
 	check(Bench.command(state,path,"accept").is_empty() and state.spirit_stones==stones+5,"double payment confirmation harmless")

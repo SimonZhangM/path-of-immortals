@@ -1,0 +1,65 @@
+[
+  {
+    "id": "base.map_event.ali.roast",
+    "point_id": "base.map.quyu.qingshizhen.point.n34",
+    "lines": [
+      "（刚拐出巷子，客栈那头飘来一阵烧鸡的香味。怀里的小狐狸抬起头，鼻尖一个劲儿地动。）",
+      "闻着了？",
+      "（你故意往前走了两步。小狐狸扒着你的胳膊，扭过头去，冲着客栈那头嗅了又嗅。）",
+      "小家伙，你倒是跟我走了，鼻子还落在客栈里呢。",
+      "（你一转身往客栈走，它的尾巴尖儿就摇了起来。）",
+      "佟姐，给我包只烧鸡。",
+      "（你付过钱，刚接过油纸包，那只小鼻子又凑了过来。）",
+      "当心烫。回家给你拆个鸡腿，尝尝鲜。"
+    ],
+    "line_speakers": [
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu"
+    ],
+    "female_lines": {
+      "3": "好啦好啦，再往前走，你这小脑袋可就转不过来啦。"
+    },
+    "illustration": {
+      "image": "res://assets/map-event-z16-4a.png",
+      "female_image": "res://assets/map-event-z16-4a-female.png",
+      "start_line": 0,
+      "end_line": 4
+    }
+  },
+  {
+    "id": "base.map_event.ali.stone",
+    "point_id": "base.map.quyu.qinglanshandao.point.n18",
+    "lines": [
+      "老藤后忽然传来一声怒吼。洞口一头巨猿直起身子，举起一块大石！",
+      "快躲开！",
+      "（你闪到岩壁下，回头一看，小狐狸还在路当中。巨猿双臂一挥，大石直朝它砸了下去！）",
+      "（你猛扑回去，一把将小狐狸捞进怀里，就势滚到路旁的岩石后，弓起身子将它护在身下。）",
+      "轰！大石砸在小狐狸方才站着的地方，碎石四下飞溅。",
+      "（碎石擦过左臂，袖子上洇出一点血。小狐狸急得呜了一声，伸爪搭住了你的手腕。）",
+      "我没事，别担心。（你起身将小狐狸护在身后，握紧兵器，盯住洞口的巨猿。）"
+    ],
+    "line_speakers": [
+      "base.narrator",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu",
+      "base.narrator",
+      "base.map_player.chen_yu",
+      "base.map_player.chen_yu"
+    ],
+    "illustration": {
+      "image": "res://assets/map-event-ali-stone.png",
+      "start_line": 3,
+      "end_line": 5,
+      "female_image": "res://assets/map-event-ali-stone-female.png"
+    },
+    "from_point": "base.map.quyu.qinglanshandao.point.n38",
+    "encounter_id": "base.map_event.qinglanshandao.encounter_n18"
+  }
+]

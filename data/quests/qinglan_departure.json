@@ -1,10 +1,63 @@
 {
   "quest_id": "quest.prologue.qinglanchujie",
-  "accepted_location": "白沙村·母亲的家",
+  "accepted_location": "青石镇",
+  "first_return": {
+    "board": {
+      "id": "board",
+      "text": "回青石镇看看公告栏",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n18",
+          "story_target": true
+        }
+      ]
+    },
+    "basket": {
+      "id": "basket",
+      "text": "带小狐狸回青石镇的家",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n03",
+          "story_target": true
+        }
+      ]
+    },
+    "slope": {
+      "id": "slope",
+      "text": "带小狐狸去溪源药坡",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.quyu.xiyuanyaopo",
+          "point_id": "base.map.quyu.xiyuanyaopo.point.n01",
+          "story_target": true
+        }
+      ]
+    }
+  },
   "locations": {
     "mother": {
       "map_id": "base.map.quyu.baishacun",
       "point_id": "base.map.quyu.baishacun.point.n05"
+    },
+    "town_return": {
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n30"
+    },
+    "fox_basket": {
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n03"
+    },
+    "fox_falls": {
+      "map_id": "base.map.quyu.xiyuanyaopo",
+      "point_id": "base.map.quyu.xiyuanyaopo.point.n19"
     },
     "pharmacy": {
       "map_id": "base.map.quyu.qingshizhen",
@@ -73,6 +126,26 @@
     "letters": {
       "map_id": "base.map.quyu.qinglanzong",
       "point_id": "base.map.quyu.qinglanzong.point.n33"
+    },
+    "return_plan": {
+      "map_id": "base.map.quyu.dongtian",
+      "point_id": "base.map.quyu.dongtian.point.n01"
+    },
+    "shrine_exit": {
+      "map_id": "base.map.quyu.wumingjiuci",
+      "point_id": "base.map.quyu.wumingjiuci.point.n01"
+    },
+    "fox_coast": {
+      "map_id": "base.map.quyu.tingchaoyuan",
+      "point_id": "base.map.quyu.tingchaoyuan.point.n05"
+    },
+    "fox_vine": {
+      "map_id": "base.map.quyu.qinglanshandao",
+      "point_id": "base.map.quyu.qinglanshandao.point.n38"
+    },
+    "town_guard": {
+      "map_id": "base.map.quyu.qingshizhen",
+      "point_id": "base.map.quyu.qingshizhen.point.n07"
     }
   },
   "presentation": {
@@ -251,6 +324,17 @@
         502
       ],
       "portrait_frame": "res://assets/UI-portrait-putongren.webp"
+    },
+    "base.narrator": {
+      "name": "旁白",
+      "portrait": "res://assets/ui-portrait-pangbai.webp",
+      "portrait_region": [
+        0,
+        0,
+        376,
+        376
+      ],
+      "portrait_frame": "res://assets/UI-portrait-putongren.webp"
     }
   },
   "scenes": {
@@ -267,8 +351,14 @@
         "村里有相熟的人照应，娘也照顾得了自己。你想去，就安心去学，别光顾着担心家里。",
         "那我得空就回来。",
         "回来也好，托信也好，让我知道你平安。真有难处，别只挑好听的说。",
-        "嗯。我先回镇里，跟叶伯和清禾姐说一声。",
-        "（娘替你系紧包袱，又用衣物垫好装镜子的布包。）",
+        "嗯。上山前，我得跟叶伯和清禾姐好好道个别。",
+        "对了，回镇还得去趟药坡。",
+        "怎么，叶伯托你采药了？",
+        "没。我想趁着还在镇里，再替他备些常用的药。",
+        "那先去问问他，铺里缺哪几味。",
+        "我要是先跟他说了，他准又说，铺里的事不用我操心。",
+        "（娘笑了。）这话我倒也听他说过好几回。",
+        "（你起身去收拾行李。娘帮你把装镜子的布包垫在衣裳中间，系紧了包袱。）",
         "镜子收稳些。它的事没弄清楚之前，不必逢人就讲。",
         "嗯。到了宗门，我先踏踏实实学本事。",
         "这就对了。东西拿齐了再走，别出了村又跑回来找。",
@@ -288,8 +378,8 @@
         "（你依言取出包袱，又重新收入袋中，来回试了两次。）",
         "会用了。娘，这下路上可方便多了。",
         "已换上储物袋，当前储物上限为{capacity}。",
-        "慢慢就用惯了。这袋子你收好，往后也能一直用着。",
-        "（你将储物袋系在腰间，走到门口，又回头看了一眼。母亲站在门边，朝你摆了摆手。）",
+        "慢慢就用惯了。对了，见着你叶伯，替娘问声好。",
+        "（你把桌边的药篓也收进袋里，系好袋口，走到门边。回头一看，娘还站在你身后。）",
         "娘，我走啦。",
         "去吧，路上慢些。"
       ],
@@ -320,6 +410,12 @@
         "base.map_player.chen_yu",
         "base.npc.mother",
         "base.map_player.chen_yu",
+        "base.npc.mother",
+        "base.map_player.chen_yu",
+        "base.npc.mother",
+        "base.map_player.chen_yu",
+        "base.npc.mother",
+        "base.map_player.chen_yu",
         "base.map_player.chen_yu",
         "base.npc.mother",
         "base.map_player.chen_yu",
@@ -333,18 +429,18 @@
       "illustration": {
         "image": "res://assets/map-event-4-1.webp"
       },
-      "reward_after_line": 19,
+      "reward_after_line": 25,
       "reward": {
         "id": "base.map_reward.qinglanchujie.mother_travel_funds",
         "item_id": "base.currency.spirit_stones",
         "quantity": 200
       },
       "storage_upgrade": {
-        "after_line": 29,
+        "after_line": 35,
         "capacity": 100
       },
       "notices": {
-        "30": {
+        "36": {
           "layout": "tiny",
           "text": "已换上储物袋，\n当前储物上限为{capacity}。"
         }
@@ -354,6 +450,74 @@
         "travel": "这一趟能翻过好几座山了。瞧见什么新鲜的，记得也写给娘看看。真有难处，别只挑好听的说。",
         "father": "家里有了消息，娘会捎信给你。你也得让我知道上哪儿找你呀。真有难处，别只挑好听的说。"
       }
+    },
+    "town_return": {
+      "step": "town_return",
+      "lines": [
+        "先回家拿几块包药的净布，再去趟溪源药坡。",
+        "前阵子河湾的山兽都跑到路边来了。这几天也不知怎么样了，先去瞧瞧有没有新告示。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "fox_basket": {
+      "step": "fox_basket",
+      "lines": [
+        "（你从柜里拿了几块净布，又从储物袋里取出药篓。才往地上一搁，一只毛茸茸的脑袋便探了进去。）",
+        "还记得这个呀？",
+        "（你照上回那样，往篓里铺了块布。小狐狸在里头转了两圈，卧了下来。一截白尾尖搭在篓沿上。）",
+        "坐稳啦。咱们去趟溪源药坡，回来把药给叶伯捎去，正好跟他道个别。",
+        "那儿有道瀑布。等我忙完了，带你去玩水，好不好？",
+        "（篓沿上那截白尾尖，轻轻扫了扫你的耳朵。）"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "fox_falls": {
+      "step": "fox_falls",
+      "lines": [
+        "（背上的药篓忽然一轻。小狐狸蹿上溪边的石头，沿着溪水往上跑去。）",
+        "哎，慢点儿！那边石头滑！",
+        "（它轻巧地跳过两块湿漉漉的青石，在水帘旁坐了下来，回头望着你。）",
+        "说好了我带你来，倒叫你在前头等我了。",
+        "（你跟着它绕到水帘后。一块大石横在洞口。小狐狸凑到石缝前，鼻尖动了动。）",
+        "有风……里头还有路？",
+        "（你让小狐狸退开，握紧兵器，运起灵力，顺着石上的裂缝一击。半边山石碎落，露出一条窄道。）",
+        "这下过得去了。你可别跑远啊。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "fox_falls_known": {
+      "step": "fox_falls",
+      "lines": [
+        "（背上的药篓忽然一轻。小狐狸蹿上溪边的石头，沿着溪水往上跑去。）",
+        "哎，慢点儿！那边石头滑！",
+        "（它轻巧地跳过两块湿漉漉的青石，在水帘旁坐了下来，回头望着你。）",
+        "说好了我带你来，倒叫你在前头等我了。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
     },
     "pharmacy": {
       "step": "pharmacy",
@@ -497,8 +661,8 @@
         "他托人带消息时提过，伤他的妖物很不简单。可明明已经占了上风，怎么只把人打伤，自己就走了呢……",
         "他当时也说想不明白。我到的时候，已经看不见那东西了。",
         "嗯，先不猜了。人能平安回来就好。对了，他还给你留了东西。",
-        "（云舒从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
-        "沈师兄留了话，你若来问路，就把这块牌子交给你。到了山门报他的名字，值守弟子会替你通传。",
+        "（云舒从收着往来信件的木匣里取出一块木牌，对过旁边的留字，放在你面前。）",
+        "沈师兄特意嘱咐过，等你拿定主意，要动身去宗里求学了，就把这块信牌交给你。到了山门报他的名字，值守弟子会替你通传。",
         "拿着牌子见过沈师兄，接下来怎么安排？",
         "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
         "考什么？",
@@ -507,10 +671,10 @@
         "就再练练，准备好了再试。别想着硬撑到受伤。",
         "去山门该走哪条路？",
         "（云舒从柜台下抽出一张常备的山路图摊开，指尖点在通往山门的路上。）",
-        "沿正路走，岔口认青岚宗的路标。别往封着的山径钻。到门口把牌子给值守弟子看，说清来意就行。",
+        "先到北门，把这块信牌给守门人看。出了镇，沿途认准青岚宗的路标。到了山门，再把牌子给值守弟子看就好。",
         "好，谢谢你。",
         "等你通过考核，我们就是同门啦。到时再来，我可要听你说说第一天过得怎么样。😊",
-        "（接过牌子妥善收好，又将图上的路线看了一遍。）"
+        "（你把信牌收进储物袋，又将图上的路线看了一遍。）"
       ],
       "line_speakers": [
         "base.npc.xieyunshu",
@@ -565,8 +729,8 @@
         "他托人带消息时提过，伤他的妖物很不简单。可明明已经占了上风，怎么只把人打伤，自己就走了呢……",
         "他当时也说想不明白。我到的时候，已经看不见那东西了。",
         "嗯，先不猜了。人能平安回来就好。对了，他还给你留了东西。",
-        "（云舒从收着往来信件的木匣里取出一块牌子，核对附在旁边的留字，才递过来。）",
-        "沈师兄留了话，你若来问路，就把这块牌子交给你。到了山门报他的名字，值守弟子会替你通传。",
+        "（云舒从收着往来信件的木匣里取出一块木牌，对过旁边的留字，放在你面前。）",
+        "沈师兄特意嘱咐过，等你拿定主意，要动身去宗里求学了，就把这块信牌交给你。到了山门报他的名字，值守弟子会替你通传。",
         "拿着牌子见过沈师兄，接下来怎么安排？",
         "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
         "考什么？",
@@ -575,10 +739,10 @@
         "就再练练，准备好了再试。别想着硬撑到受伤。",
         "去山门该走哪条路？",
         "（云舒从柜台下抽出一张常备的山路图摊开，指尖点在通往山门的路上。）",
-        "沿正路走，岔口认青岚宗的路标。别往封着的山径钻。到门口把牌子给值守弟子看，说清来意就行。",
+        "先到北门，把这块信牌给守门人看。出了镇，沿途认准青岚宗的路标。到了山门，再把牌子给值守弟子看就好。",
         "好，谢谢你。",
         "等你通过考核，我们就是同门啦。到时再来，我可要听你说说第一天过得怎么样。😊",
-        "（接过牌子妥善收好，又将图上的路线看了一遍。）"
+        "（你把信牌收进储物袋，又将图上的路线看了一遍。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
@@ -649,8 +813,8 @@
         "已经{player.cultivation}了？",
         "嗯，照着《引气诀》学，后来又请人指点，才弄明白。",
         "好！看来这阵子没少下工夫。",
-        "入门还要考核吧？我在山下驻点问路时，听说要先测灵根。",
-        "是。走，我带你去考核台。先测灵根，执事会把后面的规矩说清楚。",
+        "云舒说，考核前得先测灵根。沈师兄，咱们这就去吗？",
+        "嗯，我带你去考核台。到了那儿，执事会把规矩说清楚。",
         "这回换你带路了。",
         "宗里的路我熟，你跟着就行。",
         "（石阶上有两个人正往下走。前头那人的包袱松了，后头那人拉住他，替他重新打了个结。你和沈砚舟侧身让他们过去。）"
@@ -1619,8 +1783,8 @@
         "他托人带消息时提过，伤他的妖物很不简单。可明明已经占了上风，怎么只把人打伤，自己就走了呢……",
         "他当时也说想不明白。我到的时候，已经看不见那东西了。",
         "嗯，先不猜了。人能平安回来就好。对了，他还给你留了东西。",
-        "（云舒从收着往来信件的木匣里取出一块牌子，扫了一眼附在旁边的留字，笑着递过来。）",
-        "沈师兄留了话，你若来问路，就把这块牌子交给你。到了山门报他的名字，值守弟子会替你通传。",
+        "（云舒从收着往来信件的木匣里取出一块木牌，对过旁边的留字，放在你面前。）",
+        "沈师兄特意嘱咐过，等你拿定主意，要动身去宗里求学了，就把这块信牌交给你。到了山门报他的名字，值守弟子会替你通传。",
         "拿着牌子见过沈师兄，接下来怎么安排？",
         "还得过入门考核。验明身份、见过沈师兄后，就去考核台。考过了，再登记入门。",
         "考什么？",
@@ -1629,10 +1793,10 @@
         "就再练练，准备好了再试。别想着硬撑到受伤。",
         "去山门该走哪条路？",
         "（云舒从柜台下抽出一张常备的山路图摊开，指尖点在通往山门的路上。）",
-        "沿正路走，岔口认青岚宗的路标。别往封着的山径钻。到门口把牌子给值守弟子看，说清来意就行。",
+        "先到北门，把这块信牌给守门人看。出了镇，沿途认准青岚宗的路标。到了山门，再把牌子给值守弟子看就好。",
         "好，谢谢你。",
         "等你通过考核，我们就是同门啦。到时再来，我可要听你说说第一天过得怎么样。😊",
-        "（接过牌子妥善收好，又将图上的路线看了一遍。）"
+        "（你把信牌收进储物袋，又将图上的路线看了一遍。）"
       ],
       "line_speakers": [
         "base.map_player.chen_yu",
@@ -1668,9 +1832,235 @@
           "base.story.xieyunshu.knows_cultivation"
         ]
       }
+    },
+    "return_plan": {
+      "step": "return_plan",
+      "lines": [
+        "（走到石阶前，你回头望了一眼。阿璃数过的那几盏灯，已半掩在新长出的枝叶间。）",
+        "等会儿出了前面那道门，就又是那座旧祠了。",
+        "阿璃，下回再来，你还在桥上等我吗？",
+        "下回换你等我。我从亭子里跑过来，你可得一眼就认出我。",
+        "那还用认？脚步声我都听得出来。",
+        "走吧，咱们回去。",
+        "嗯！等回了镇上，我想……",
+        "阿璃说到一半，低头拨了拨袖口。",
+        "怎么啦？",
+        "没什么。咱们走吧。",
+        "好。来，脚下这级石阶缺了个角。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.narrator",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu"
+      ],
+      "female_lines": {
+        "5": "来，牵着我。咱们回去吧。",
+        "8": "（她方才答应得那么快，这会儿却连脚步都慢了下来。……心里藏着事呢？）",
+        "10": "好。咱们慢慢走。你什么时候想说了，我就听着。"
+      },
+      "already_talked": {
+        "6": "嗯。对了，出了祠堂，我还像上回那样，变回小狐狸。",
+        "7": "阿璃低头拽了拽你的袖口，仰起脸来。",
+        "8": "怎么，还有事？",
+        "9": "要是走累了，你还背我吗？",
+        "10": "背。药篓里那块软布，我可一直给你留着呢。"
+      }
+    },
+    "shrine_exit": {
+      "step": "shrine_exit",
+      "lines": [
+        "（你正要跨过门槛，阿璃轻轻扯了扯你的袖口。）",
+        "小哥哥，等一等。出了这道门，咱们就会碰见人了吧？",
+        "嗯。赶得巧，兴许还能遇见几个一块儿采过药的熟人。",
+        "那……我想先变回小狐狸。",
+        "怎么了？你怕见着他们？",
+        "我也想大大方方地跟你走在街上。可你瞧……",
+        "她抬手捂住两只耳朵，指缝里还露着一点耳尖。",
+        "要是有人问起我从哪儿来，你怎么说呀？",
+        "从山里来。",
+        "哪座山呀？",
+        "……",
+        "你瞧，我才问了两句。",
+        "要是叫人知道我能变成人，想把我捉去怎么办？你肯定会拦着。我怕连你也跟着受伤。",
+        "好，听你的。外头要是有人问，我就说是从前在河湾救过的那只小狐狸。",
+        "真有谁来抓你，就往我身后躲。我会护着你。",
+        "那……你还叫我阿璃吗？",
+        "当然。倒是我叫你，你还应不应？",
+        "你试试呀。",
+        "阿璃松开手，衣摆在门槛边轻轻一拂。一只小狐狸蹲在了你脚边。",
+        "阿璃？",
+        "（它仰起脸，拿鼻尖在你垂下的手心里碰了两下。）",
+        "嗯，听见了。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.narrator",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.map_player.chen_yu",
+        "base.npc.ali",
+        "base.narrator",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ],
+      "female_lines": {
+        "1": "小姐姐，等一等。出了这道门，咱们就会碰见人了吧？",
+        "4": "方才在石阶上，你就在担心这件事呀？",
+        "5": "嗯。我也想大大方方地跟你走在街上。可你瞧……",
+        "13": "嗯，哪样自在，咱们就用哪副模样。有人问，我就说是从前在河湾救过的那只。",
+        "14": "真要有人来抓你，记得往我身边跑。我会护着你的。",
+        "16": "当然啦。可我叫你的时候，你还应不应呀？"
+      },
+      "illustration": {
+        "image": "res://assets/map-event-4-1a.png",
+        "start_line": 6,
+        "end_line": 17
+      },
+      "early_female": "怎么啦？你是怕叫人瞧见吗？",
+      "cavern_lines": {
+        "0": "（走到洞口，阿璃轻轻扯了扯你的袖口。）",
+        "1": "小哥哥，等一等。外头那条山路上，会有旁人经过吧？",
+        "2": "嗯。有人走山路，也有人从海边过来。",
+        "18": "阿璃松开手，衣摆轻轻一拂。一只小狐狸蹲在了你脚边。"
+      },
+      "cavern_female": "小姐姐，等一等。外头那条山路上，会有旁人经过吧？"
+    },
+    "river_lookback": {
+      "step": "river_lookback",
+      "illustration": {
+        "image": "res://assets/map-event-4-1b.png",
+        "start_line": 3,
+        "end_line": 4
+      },
+      "lines": [
+        "（你脚下一顿。后颈忽地一凉，寒意顺着脊背直往下钻。）",
+        "……怎么背后直发毛？",
+        "（你猛地回过头去。）",
+        "（你盯着来路看了好一会儿，连个人影也没见着。）",
+        "奇怪，刚才分明觉得有人在看我……",
+        "（腿边轻轻蹭了一下。你这才发觉，方才一转身，自己就伸手把小狐狸护在了身后。）"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "fox_coast": {
+      "step": "fox_coast",
+      "lines": [
+        "（刚钻出洞，一阵海风迎面吹来。小狐狸眯起眼睛，使劲抖了抖耳朵。）",
+        "咱们在山肚子里绕了半天，竟绕到海边来了。",
+        "（你在洞口找了块石头坐下。小狐狸跳到你身边，学着你的样子，仰起脸来迎着风。）",
+        "闻见没？白沙村那边，我娘一推开窗，满屋子都是这股咸味儿。",
+        "那天我跟娘说，想去青岚宗。临出门一回头，她就站在我身后。",
+        "其实……那会儿我挺想抱她一下的。",
+        "（你笑了笑。）小时候，捧着条活蹦乱跳的鱼都敢往她怀里扑。如今倒好，两手空空的，愣是没好意思。",
+        "（膝头忽然一沉。你伸手去接，小狐狸却越过你的手，两只前爪攀着你的衣襟，使劲儿往上够。）",
+        "怎么，说着说着，你倒要我抱了？",
+        "（你伸手托住它。小狐狸把下巴搁在你肩上。海风一阵阵吹来，你们就这么坐了一会儿。）",
+        "（一只毛茸茸的耳朵蹭过你的脸颊。你顺着小狐狸的目光朝北望去，海岸边有条小路，沿着山坡打了个弯，隐进了树丛里。）",
+        "咦，那条山路是通到哪儿的？",
+        "（你刚说完，它就从你膝头跳了下去。）",
+        "你也想知道？走，咱们瞧瞧去。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ],
+      "female_lines": {
+        "6": "可我怕一抱，就舍不得走了。到头来只说了句「娘，我走啦」。",
+        "8": "（你俯下身，把肩膀凑了过去。）想抱抱我呀？这样够得着了吧？"
+      },
+      "illustration": {
+        "image": "res://assets/map-event-ali-coast.png",
+        "female_image": "res://assets/map-event-ali-coast-female.png",
+        "start_line": 7,
+        "end_line": 9
+      }
+    },
+    "fox_vine": {
+      "step": "fox_vine",
+      "lines": [
+        "（刚转上山道，小狐狸忽然停住，仰起鼻尖嗅了嗅。）",
+        "怎么了？闻见什么了？",
+        "（一阵风吹动了山壁上的老藤。藤蔓后头，隐约露出一个洞口。）",
+        "嗯？这风里……好像有一丝灵气。",
+        "（小狐狸已经朝洞口跑了几步。见你没跟上，又折回来，轻轻拽了拽你的裤脚。）",
+        "你也觉出来了？好，咱们过去看看。别跑太远啊。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "town_guard": {
+      "step": "town_guard",
+      "lines": [
+        "守门人见你背着包袱，问道：「往山上去？可带了通行的信牌？」",
+        "带了，是青岚宗的谢姑娘交给我的。",
+        "（你取出沈砚舟的信牌，递了过去。）",
+        "守门人将信牌翻过来，仔细看了看背面的印记，点点头，把牌子还给了你。",
+        "「是青岚宗的印记。收好了，到了山门还得用。去吧，山路上当心些。」",
+        "多谢。"
+      ],
+      "line_speakers": [
+        "base.narrator",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.narrator",
+        "base.narrator",
+        "base.map_player.chen_yu"
+      ]
     }
   },
-  "rewards": [],
+  "rewards": [
+    {
+      "kind": "experience",
+      "name": "历练",
+      "quantity": 50
+    }
+  ],
   "people": {
     "mother": {
       "name": "母亲",
@@ -1755,6 +2145,20 @@
           "map_id": "base.map.quyu.qingshizhen",
           "point_id": "base.map.quyu.qingshizhen.point.n01",
           "world_location_id": "base.world_location.qingshizhen"
+        }
+      ]
+    },
+    {
+      "id": "town_guard",
+      "text": "到青石镇北门，向守门人出示沈砚舟的信牌",
+      "show_count": false,
+      "completed": false,
+      "targets": [
+        {
+          "map_id": "base.map.quyu.qingshizhen",
+          "point_id": "base.map.quyu.qingshizhen.point.n07",
+          "world_location_id": "base.world_location.qingshizhen",
+          "story_target": true
         }
       ]
     },
@@ -1907,7 +2311,9 @@
   },
   "battle": {
     "id": "base.map_event.quest.qinglanchujie.battle",
-    "requires_story_flags": ["base.story.prologue.completed"],
+    "requires_story_flags": [
+      "base.story.prologue.completed"
+    ],
     "type": "encounter",
     "point_id": "base.map.quyu.qinglanzong.point.n31",
     "trigger": "click",
@@ -2252,5 +2658,282 @@
     32,
     33,
     34
-  ]
+  ],
+  "legacy_mother_location": "白沙村·母亲的家",
+  "shrine_landing": {
+    "map_id": "base.map.quyu.qingshihewan",
+    "point_id": "base.map.quyu.qingshihewan.point.n02"
+  },
+  "river_lookback_points": [
+    "base.map.quyu.qingshihewan.point.n05",
+    "base.map.quyu.qingshihewan.point.n30",
+    "base.map.quyu.qingshihewan.point.n31"
+  ],
+  "first_return_title": "头趟回镇",
+  "return_visit": {
+    "herb_priority": [
+      "base.material.shiruzhi",
+      "base.material.ningluhua",
+      "base.material.jinwenjue",
+      "base.material.xilutai"
+    ],
+    "pharmacy": {
+      "intro": {
+        "lines": [
+          "回来啦？你娘身子可好？",
+          "好着呢，还托我给您问好。",
+          "（听见「回来啦」三个字，脚边的小狐狸抬头看了你一眼。）",
+          "哟，身后还跟着一个呢。",
+          "嗯，跟我一块儿回来的小狐狸。",
+          "（你把药篓往柜台旁一搁，腾出叶伯惯常放药秤的那一角。）"
+        ],
+        "line_speakers": [
+          "base.npc.yesongnian",
+          "base.map_player.chen_yu",
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian",
+          "base.map_player.chen_yu",
+          "base.map_player.chen_yu"
+        ]
+      },
+      "empty": {
+        "lines": [
+          "（你顺手拿起柜边的竹筛，替叶伯把堆在一处的药叶摊开。）",
+          "回来就找活儿干。先放下，坐会儿。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "one": {
+        "lines": [
+          "叶伯，给您带了些{all}。",
+          "我瞧瞧。嗯，收拾得挺干净。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "first_pair": {
+        "lines": [
+          "苦艾叶、溪露苔，都给您带来了。",
+          "叶伯拎起那包溪露苔，伸手摸了摸底下的药纸。",
+          "一点儿也没洇。还记得呢。",
+          "您头一回就叮嘱过的。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.narrator",
+          "base.npc.yesongnian",
+          "base.map_player.chen_yu"
+        ]
+      },
+      "few": {
+        "lines": [
+          "叶伯，这回给您带了{all}。",
+          "叶伯挨个打开，边看边点头。",
+          "嗯，分得仔细。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.narrator",
+          "base.npc.yesongnian"
+        ]
+      },
+      "many": {
+        "lines": [
+          "叶伯，给您带了些药。您瞧，{first}，还有这个……"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu"
+        ]
+      },
+      "fern": {
+        "lines": [
+          "（你揭开一层纸，把里头那片蕨叶轻轻展平。）",
+          "金纹蕨。嗯，叶尖儿都留得好好的。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "other": {
+        "lines": [
+          "（你解开第三包药上的棉线，递给叶伯。）",
+          "{third}。嗯，收拾得挺仔细。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "moss": {
+        "lines": [
+          "底下还有包溪露苔，单搁的。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu"
+        ]
+      },
+      "last": {
+        "lines": [
+          "底下还有一包{fourth}。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu"
+        ]
+      },
+      "more": {
+        "lines": [
+          "这几包也给您。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu"
+        ]
+      },
+      "labels": {
+        "lines": [
+          "（叶伯低头看了看纸签上的药名，笑了。）",
+          "这一包包的，你倒替我把药柜都想了一遍。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "harvested": {
+        "lines": [
+          "（叶伯拈起一张纸签，翻到背面。看完这一张，又翻了一张。）",
+          "叶伯，药名都写在正面呢。",
+          "我认得这些药。",
+          "（纸签背面，照着他从前教你的，记着采药的日子和地方。）",
+          "我看看你这趟，都走到哪儿去了。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian",
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "pause": {
+        "lines": [
+          "（你笑着伸手去拿竹筛。手才搭上筛沿，又停了下来。）",
+          "怎么了？"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu",
+          "base.npc.yesongnian"
+        ]
+      },
+      "tell": {
+        "lines": [
+          "叶伯，我有件事想跟您说。"
+        ],
+        "line_speakers": [
+          "base.map_player.chen_yu"
+        ]
+      }
+    },
+    "clinic": {
+      "lines": [
+        "怎么站那么远？进来呀。",
+        "（你还没迈步，小狐狸先从你脚边探出头来。）",
+        "咦，原来我招一招手，能叫进来两个呀。",
+        "清禾姐，这是跟我回来的小狐狸。",
+        "清禾把脚边的药篮往里挪了挪。",
+        "来，给你腾个地方。",
+        "回家这一趟，还顺利吗？",
+        "顺利。清禾姐，我想去青岚宗了。",
+        "（清禾的手还搭在药篮上。听见这话，她慢慢直起身，望向你。）"
+      ],
+      "line_speakers": [
+        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
+        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
+        "base.narrator",
+        "base.npc.suqinghe",
+        "base.npc.suqinghe",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "outpost": {
+      "lines": [
+        "咦，你脚边这只小狐狸，也要跟你上山吗？",
+        "嗯，这只小狐狸跟我一道走。",
+        "那你可得走慢些。你迈一步，它得跑好几步呢。"
+      ],
+      "line_speakers": [
+        "base.npc.xieyunshu",
+        "base.map_player.chen_yu",
+        "base.npc.xieyunshu"
+      ]
+    },
+    "road_departure": {
+      "lines": [
+        "牌子、书、包袱……都带着了。",
+        "（才走出两步，你听见身后有只小爪子轻轻刨了刨地。）",
+        "（小狐狸还坐在原处，歪着头望着你。）",
+        "还有你。",
+        "（你弯腰摊开手。它跑过来，在你手心里碰了两下。）",
+        "齐啦。走吧。"
+      ],
+      "line_speakers": [
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu",
+        "base.map_player.chen_yu"
+      ]
+    },
+    "without_book": "牌子、包袱……都带着了。"
+  },
+  "town_pass": {
+    "reward": {
+      "id": "base.map_reward.qinglanchujie.shenyanzhouxinpai",
+      "item_id": "base.map_item.shenyanzhouxinpai",
+      "quantity": 1
+    },
+    "exit": "base.map.quyu.qingshizhen.point.n02",
+    "north_route": "base.map.quyu.qingshizhen.route.r02",
+    "mountain_route": "base.map.quyu.qinglanshandao.route.r18",
+    "locked_hint": "请先到镇北门，向守门人出示沈砚舟的信牌。",
+    "remarks": {
+      "mortal": "守门人抬手拦住了你。「山里有灵兽出没，凡人不能从这儿上山。回去吧。」",
+      "ask": "劳驾，去青岚宗，是从这儿出镇吗？",
+      "reply": "守门人点了点头。「是这条路。山上常有灵兽出没，得有信牌才能过去。青岚宗在镇里有间铺子，你先去那儿问问吧。」",
+      "herbs": "（我还得去趟溪源药坡，给叶伯捎些草药。信牌的事，等回来再问吧。）",
+      "both": "（信牌是拿到了，可我还没跟叶伯和清禾姐道别呢。总不能就这么走了。）",
+      "pharmacy": "（还没跟叶伯道别呢。先回趟药铺，跟他好好说一声。）",
+      "clinic": "（我还没跟清禾姐道别呢。先去趟医馆吧。）",
+      "missing": "（咦，信牌呢？明明收好了的……再找找。）",
+      "again": "守门人朝镇里指了指。「等你拿到信牌，再从这儿上山吧。」",
+      "empty": "（本想给叶伯捎些药，身上倒是一味都没剩。等带了药，再来跟他道别吧。）",
+      "later": "（身上连一味药都没有，拿什么去见叶伯呀？先给他备点药，再来问信牌的事吧。）"
+    },
+    "mortal_hint": "山道上有灵兽出没，凡人不得上山。",
+    "ask_hint": "先去镇里的青岚宗驻点问问信牌的事。",
+    "farewell_hint": "上山前，先和镇里的故人道别。",
+    "asked_openings": {
+      "outpost_new": "两样都是。我叫{player.full_name}，想拜入青岚宗，也想见见沈砚舟师兄。北门的守门人让我来这儿问信牌的事。",
+      "known": "云舒，我打算上青岚宗了。守门的大哥说，上山得带信牌，叫我来这儿问问。",
+      "after_chat": "云舒，上回你说，等我定下日子就来找你。我想好了，这就准备上青岚宗。能帮我看看，有人给我留过信牌吗？"
+    }
+  },
+  "legacy_garden_location": "洞天·石阶",
+  "cavern_exit": {
+    "map_id": "base.map.quyu.biluolingyuan",
+    "point_id": "base.map.quyu.biluolingyuan.point.n05"
+  },
+  "cavern_landing": {
+    "map_id": "base.map.quyu.qinglanshandao",
+    "point_id": "base.map.quyu.qinglanshandao.point.n19"
+  }
 }

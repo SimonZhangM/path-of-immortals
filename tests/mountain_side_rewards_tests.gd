@@ -49,7 +49,7 @@ func run() -> void:
 	before = state.snapshot()
 	check(not Q.command(state,directory+"missing/save.json",Q.PARCEL,"accept").is_empty() and state.snapshot()==before,"failed confirmation is retryable")
 	check(Q.command(state,path,Q.PARCEL,"accept").is_empty(),"finish parcel reward")
-	check(state.spirit_stones==16 and Q.completed(state,Q.PARCEL),"six coins and completion together")
+	check(state.spirit_stones==16 and Q.completed(state,Q.PARCEL) and state.growth.experience==fixture.growth.experience+20,"six coins and twenty experience together")
 	var receipt: String = Q.data.quests[Q.PARCEL].completion_reward.id
 	check(state.has_reward(receipt),"durable reward receipt")
 	check(not Q.scene_ready(state,Q.PARCEL,"reward_claim"),"new completion has no catch-up prompt")
@@ -66,7 +66,7 @@ func run() -> void:
 	for line in Q.data.quests[Q.PARCEL].scenes.reward_claim.lines:
 		check(Q.command(state,path,Q.PARCEL,"advance").is_empty(),"read catch-up line")
 	check(Q.story(state,Q.PARCEL).reward_pending and state.spirit_stones==10 and Q.command(state,path,Q.PARCEL,"accept").is_empty(),"confirm catch-up once")
-	check(state.spirit_stones==16 and state.has_reward(receipt),"legacy gets exactly six coins")
+	check(state.spirit_stones==16 and state.has_reward(receipt) and state.growth.experience==settled.growth.experience,"legacy gets exactly six coins without experience twice")
 	check(not Q.scene_ready(state,Q.PARCEL,"reward_claim"),"catch-up cannot repeat")
 	for key: String in ["confront","snacks"]:
 		var done: Array = ["intro","help"] if key=="confront" else ["intro","help","confront"]
@@ -78,6 +78,12 @@ func run() -> void:
 		check(state.restore(fixture).is_empty(),"Yunshu transfer fixture "+key)
 		check(Q.command(state,path,Q.NAME,"accept").is_empty(),"Yunshu transfer "+key)
 		check(state.spirit_stones==(16 if key=="confront" else 9),"separate gift and snack amounts "+key)
+	fixture = ending_fixture(Q.NAME,"snacks",["intro","help","confront"],["confront","snacks"])
+	check(state.restore(fixture).is_empty(),"snack bill already settled")
+	check(Q.command(state,path,Q.NAME,"advance").is_empty() and Q.story(state,Q.NAME).reward_pending,"last line offers experience after the snack bill")
+	check(Q.command(state,path,Q.NAME,"accept").is_empty() and Q.completed(state,Q.NAME) and state.growth.experience==fixture.growth.experience+10 and state.spirit_stones==fixture.spirit_stones,"ten experience without another payment")
+	settled = state.snapshot()
+	check(Q.command(state,path,Q.NAME,"accept").is_empty() and state.snapshot()==settled,"no repeated payment or experience")
 	fixture = ending_fixture(Q.MARKS,"compile",["intro","explain","mine","shore"],[])
 	for mark: String in Q.data.quests[Q.MARKS].marks:
 		fixture.quests[Q.MARKS].records[mark] = {"status":"interpreted" if mark=="landing" else "observed","observed_at":0}
@@ -85,7 +91,8 @@ func run() -> void:
 	check(not Q.dock_travel_unlocked(state),"not unlocked before ending")
 	before = state.snapshot()
 	check(not Q.command(state,directory+"missing/save.json",Q.MARKS,"advance").is_empty() and state.snapshot()==before,"failed save does not unlock")
-	check(Q.command(state,path,Q.MARKS,"advance").is_empty(),"finish record quest")
+	check(Q.command(state,path,Q.MARKS,"advance").is_empty() and Q.story(state,Q.MARKS).reward_pending and not Q.dock_travel_unlocked(state),"wait before unlocking travel")
+	check(Q.command(state,path,Q.MARKS,"accept").is_empty() and state.growth.experience==before.growth.experience+50,"finish record quest with fifty experience")
 	check(Q.dock_travel_unlocked(state) and state.narrative.flags.get(Q.data.quests[Q.MARKS].completion_unlock,false),"completion records dock entitlement")
 	legacy = state.snapshot()
 	legacy.narrative.flags.erase(Q.data.quests[Q.MARKS].completion_unlock)

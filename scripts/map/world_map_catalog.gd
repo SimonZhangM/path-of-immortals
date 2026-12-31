@@ -3,6 +3,7 @@ extends RefCounted
 # Read-only presentation data. Node membership comes from the shipped layouts,
 # without instantiating travel scenes or changing the player's visit ledger.
 static var _cached_data: Dictionary = {}
+static var _maps_by_id: Dictionary = {}
 static var _cached_points_by_map: Dictionary = {}
 static var _initialized := false
 var data: Dictionary
@@ -26,6 +27,16 @@ static func _ensure_data() -> void:
 	if not _cached_data.is_empty(): return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/world/world_map_locations.json"))
 	_cached_data = parsed if parsed is Dictionary else {"locations": {}, "regions": {}}
+
+# Cards need the interior's own scenery, even when it shares the entrance marker.
+static func map_details(map_id: String) -> Dictionary:
+	if _maps_by_id.is_empty():
+		_ensure_data()
+		for location: Dictionary in _cached_data.get("locations", {}).values():
+			var id: String = location.get("map_id", "")
+			if not id.is_empty(): _maps_by_id[id] = location
+			_maps_by_id.merge(location.get("interiors", {}))
+	return _maps_by_id.get(map_id, {})
 
 # Playable interiors can have events, music and routes before they have world markers.
 static func definition_paths() -> Dictionary:
